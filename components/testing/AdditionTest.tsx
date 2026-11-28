@@ -113,14 +113,14 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
 const NUM = 'text-right tracking-[0.15em] pr-[calc(0.25rem+1px)]';
 const numbersWidth = (cols: number): string => `calc(${cols}ch + ${cols * 0.15}em + 0.75rem)`;
 export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.map(q => String(q.a + q.b).length));
-// The carry row above the first number (Julian): a small box above each column a carry goes into (the tens, the
+// The carry row above the first number (Julian; the boxes 20% bigger, greenish edges with a little shadow): a small box above each column a carry goes into (the tens, the
 // hundreds, …), each exactly over its column's digits. The row is always there (also without boxes), so the operation
 // never moves from one question to the next. Box k sits over column k + 1: a digit's place, from the right, is the
 // padding, the letter spacing after the last digit, then (1ch + 0.15em) for each column
 const CarryRow = ({ n, box }: { n: number; box: (k: number) => ReactElement }) => (
-  <span className="relative block h-[0.8em]">
+  <span className="relative block h-[0.96em]">
     {Array.from({ length: n }, (_, k) => (
-      <span key={k} className="absolute top-0 bottom-[0.08em] w-[1ch]" style={{ right: `calc(0.25rem + 1px + 0.15em + ${k + 1} * (1ch + 0.15em))` }}>{box(k)}</span>
+      <span key={k} className="absolute top-0 bottom-[0.096em] w-[1.2ch]" style={{ right: `calc(0.25rem + 1px + 0.15em - 0.1ch + ${k + 1} * (1ch + 0.15em))` }}>{box(k)}</span>
     ))}
   </span>
 );
@@ -213,7 +213,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     return () => el.removeEventListener('beforeinput', onBefore);
   }, []);
   // the carry coming down (see drops): green and a little bigger in its box, then down to the answer's tens, growing to
-  // the answer's size (the box's digits are 0.55 of it); there it becomes the answer's first digit
+  // the answer's size (the box's digits are 0.66 of it); there it becomes the answer's first digit
   const commitRef = useRef<(v: string) => void>(() => {});
   const landTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(landTimer.current), []);
@@ -231,7 +231,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     const anim = el.animate([
       { transform: 'translateY(0) scale(1)' },
       { transform: 'translateY(0) scale(1.35)', offset: 0.3 },
-      { transform: `translateY(${dy}px) scale(${1 / 0.55})` },
+      { transform: `translateY(${dy}px) scale(${1 / 0.66})` },
     ], { duration: 1000, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
     anim.onfinish = land;
     return () => { anim.onfinish = null; anim.cancel(); };
@@ -277,9 +277,9 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         else if (e.key === 'ArrowLeft' && k + 1 < boxes) { e.preventDefault(); carryInputs.current[k + 1]?.focus(); }
         else if (e.key === 'ArrowRight' && k > 0) { e.preventDefault(); carryInputs.current[k - 1]?.focus(); }
       }}
-      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center font-mono font-black text-[0.55em] leading-none ${drop !== null && k === boxes - 1 ? 'border-[#00994c] text-transparent' : 'border-zinc-500 focus:border-amber-400 text-amber-300'}`} />
+      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center font-mono font-black text-[0.66em] leading-none ${drop !== null && k === boxes - 1 ? 'border-[#00994c] text-transparent' : 'border-[#3fae7a]/75 shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)] focus:border-amber-400 text-amber-300'}`} />
     {drop && k === boxes - 1 && (
-      <span ref={dropEl} aria-hidden="true" className="absolute inset-0 z-10 flex items-center justify-center font-mono font-black text-[0.55em] leading-none pointer-events-none" style={{ color: RIGHT }}>{drop}</span>
+      <span ref={dropEl} aria-hidden="true" className="absolute inset-0 z-10 flex items-center justify-center font-mono font-black text-[0.66em] leading-none pointer-events-none" style={{ color: RIGHT }}>{drop}</span>
     )}
     </>
   );
@@ -381,7 +381,7 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
         <div className="flex flex-wrap items-end gap-6">
           <Column q={q} cols={widestResult(t.questions)} answer={<span className={`block ${NUM}`} style={{ color: RIGHT }}>{q.a + q.b}</span>}
             carry={<CarryRow n={carryBoxes(q)} box={k => (
-              <span className="flex items-center justify-center w-full h-full border border-zinc-700 rounded-[0.12em] text-[0.55em] leading-none" style={{ color: RIGHT }}>{carriesOf(q)[k] ? '1' : ''}</span>
+              <span className="flex items-center justify-center w-full h-full border border-[#3fae7a]/75 shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)] rounded-[0.12em] text-[0.66em] leading-none" style={{ color: RIGHT }}>{carriesOf(q)[k] ? '1' : ''}</span>
             )} />} />
           {/* (Julian) twice the size it was (on a phone a little less, so it doesn't break into many lines); a red ✗ after a wrong answer */}
           <div className="text-[1.25rem] sm:text-[1.75rem] leading-snug text-zinc-300 flex flex-col gap-1 pb-1">
