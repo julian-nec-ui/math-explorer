@@ -114,7 +114,7 @@ export function makeChoices(q: { a: number; b: number; carry: boolean; digits: n
   // (small sums without carry: only the close ones — 16 for 4 + 2 would be too easy to rule out)
   const near = q.digits === 1 && !q.carry
     ? [s + 1, s - 1, s + 2, s - 2, s + 3]
-    : [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 11, s - 9, Number(String(s).split('').reverse().join(''))];
+    : [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 11, s - 9, ...(s % 10 !== 0 ? [Number(String(s).split('').reverse().join(''))] : [])]; // (turned round only without a 0 at the end: 860 → 68 would be too easy)
   if (q.digits >= 2) near.push(s + 100, s - 100);
   const wrong: number[] = [];
   for (const v of [...first.filter(ok), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);

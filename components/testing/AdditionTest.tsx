@@ -48,15 +48,16 @@ const Stepper = ({ label, onClick, disabled, children }: { label: string; onClic
 // Multiple choice (Julian; then 15% smaller): the four answers as pills — round, a little oval — each with a small switch in it that
 // looks like a toggle (it isn't one: they are radio buttons, one picked at a time). Picked: the knob slides over and
 // glows, the pill lights up in the cyan of the + sign
-const ChoicePill = ({ value, checked, onSelect, focusable, pillRef }: { value: number; checked: boolean; onSelect: () => void; focusable: boolean; pillRef: (el: HTMLButtonElement | null) => void }) => (
+// (Julian) each pill only as wide as it needs: its number's room is the most digits any answer of the test has (`digits`)
+const ChoicePill = ({ value, checked, onSelect, focusable, pillRef, digits }: { value: number; checked: boolean; onSelect: () => void; focusable: boolean; pillRef: (el: HTMLButtonElement | null) => void; digits: number }) => (
   <button ref={pillRef} type="button" role="radio" aria-checked={checked} tabIndex={focusable ? 0 : -1} onClick={onSelect}
-    className={`flex items-center gap-[0.32rem] sm:gap-[0.64rem] w-full min-w-0 pl-[0.32rem] sm:pl-[0.53rem] pr-[0.64rem] sm:pr-[1.06rem] py-[0.32rem] sm:py-[0.425rem] rounded-full border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/25 transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] ${checked
+    className={`flex items-center gap-[0.32rem] sm:gap-[0.64rem] w-max pl-[0.32rem] sm:pl-[0.53rem] pr-[0.64rem] sm:pr-[1.06rem] py-[0.32rem] sm:py-[0.425rem] rounded-full border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/25 transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] ${checked
       ? 'border-cyan-400 bg-linear-[90deg,rgba(34,211,238,0.24)_0%,rgba(34,211,238,0.07)_100%] shadow-[0_0_0_3px_rgba(34,211,238,0.14),0_6px_16px_rgba(0,0,0,0.45)]'
       : 'border-zinc-700 bg-zinc-900 hover:border-zinc-500 hover:bg-zinc-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_3px_8px_rgba(0,0,0,0.35)]'}`}>
     <span aria-hidden="true" className={`relative shrink-0 w-[1.7rem] h-[0.98rem] sm:w-[2.3375rem] sm:h-[1.275rem] rounded-full border transition-colors duration-200 ${checked ? 'bg-cyan-500/40 border-cyan-300' : 'bg-zinc-800 border-zinc-600'}`}>
       <span className={`absolute top-1/2 left-[3px] -translate-y-1/2 w-[0.6375rem] h-[0.6375rem] sm:w-[0.935rem] sm:h-[0.935rem] rounded-full transition-[translate,background-color,box-shadow] duration-300 ease-[cubic-bezier(.3,1.5,.5,1)] ${checked ? 'translate-x-[0.7225rem] sm:translate-x-[1.02rem] bg-cyan-100 shadow-[0_0_10px_rgba(103,232,249,0.9)]' : 'bg-zinc-500'}`} />
     </span>
-    <span className={`ml-auto font-mono font-black text-[1.02rem] sm:text-[1.4875rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
+    <span style={{ minWidth: `calc(${digits} * (1ch + 0.08em))` }} className={`ml-auto text-right font-mono font-black text-[1.02rem] sm:text-[1.4875rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
   </button>
 );
 
@@ -273,6 +274,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const given = t.answers[t.index];
   useEffect(() => { setValue(given === null || given === undefined ? '' : String(given)); }, [t.index, given]);
   const choiceRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const choiceDigits = Math.max(1, ...t.questions.flatMap(x => x.choice ?? []).map(v => String(v).length));
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
     // (multiple choice: the picked answer, else the first, gets the keyboard)
@@ -356,8 +358,10 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       <form ref={form} className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2 sm:gap-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
         {q.choice ? (<>
           <Column q={q} cols={widestResult(t.questions)} answer={<span className={`block ${NUM} transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value || '?'}</span>} />
-          {/* (Julian) 2 × 2 on a phone and a tablet, the four in a row on a wide screen; ← → ↑ ↓ move, Enter checks */}
-          <div role="radiogroup" aria-label={`${q.a} plus ${q.b} equals`} className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3 max-md:basis-full md:flex-1 md:max-w-[28.9rem] xl:max-w-[44.2rem]"
+          {/* (Julian) on a phone one under the other (four in one line don't fit there, not even half the size: the
+              smallest font the browser draws is too big for that); from sm up side by side, as many in a row as fit.
+              ← → ↑ ↓ move, Enter checks */}
+          <div role="radiogroup" aria-label={`${q.a} plus ${q.b} equals`} className="flex max-sm:flex-col max-sm:items-start sm:flex-wrap gap-2 sm:gap-3 max-md:basis-full md:flex-1"
             onKeyDown={e => {
               const ch = q.choice!;
               const at = Math.max(0, ch.indexOf(Number(value)));
@@ -367,7 +371,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
             }}>
             {q.choice.map((v, i) => (
               <ChoicePill key={i} value={v} checked={value === String(v)} onSelect={() => setValue(String(v))}
-                focusable={value === '' ? i === 0 : value === String(v)} pillRef={el => { choiceRefs.current[i] = el; }} />
+                focusable={value === '' ? i === 0 : value === String(v)} pillRef={el => { choiceRefs.current[i] = el; }} digits={choiceDigits} />
             ))}
           </div>
           <span className="basis-full h-0" aria-hidden="true" />
