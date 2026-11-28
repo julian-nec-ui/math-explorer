@@ -231,7 +231,9 @@ export default function MathExplorer(): ReactElement {
                 colRef={colRef}
                 cell={cell}
                 timerGap={timerGap}
-                elapsed={testing ? (testOp ? test.elapsed : 0) : x.elapsed}
+                // (Julian) a test with a timer shows only the time left; without one the time from 0
+                elapsed={testing ? (testOp ? (test.remaining ?? test.elapsed) : 0) : x.elapsed}
+                timeLabel={testing && testOp && test.remaining !== null ? 'Time left' : 'Time elapsed'}
                 problem={problem}
                 isAnimating={isAnimating}
                 paused={x.paused}
@@ -268,10 +270,9 @@ export default function MathExplorer(): ReactElement {
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}
               {testing ? (
-                <TestWindow label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover}>
-                  {/* Testing (Julian): the explanation window inside the test frame */}
-                  <StepsWindow sw={sw} steps={testOp ? test.log : []} status="" isAnimating={false} ready label={activeConfig.label} idle="Ready to test..." inFrame />
-                </TestWindow>
+                // (Julian) no explanation window while testing — not on the right, not at the bottom: what is right or wrong
+                // is explained going through the answers at the end
+                <TestWindow label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} />
               ) : (
               <DigitDrums.Provider value={drums}>
               <BoardView

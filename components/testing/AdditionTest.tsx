@@ -62,11 +62,13 @@ const ChoicePill = ({ value, checked, onSelect, focusable, pillRef }: { value: n
 
 function Setup({ t }: { t: AdditionTest }): ReactElement {
   const groups = groupsOf(t.level);
+  const retake = t.retakeOf !== null;
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       {/* (Julian) on a phone Start test comes right after the level and the timer, high enough to be seen at once; the list
           of the additions and the last results come after it */}
-      <div className="flex flex-col gap-2">
+      {/* (Julian) a retake shows only the answers (written / multiple choice), the timer and Start test */}
+      {!retake && <div className="flex flex-col gap-2">
         <span className={LABEL}>Level</span>
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="radiogroup" aria-label="Level">
           {LEVELS.map(l => (
@@ -77,7 +79,7 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Answers</span>
         <div className="flex">
@@ -85,20 +87,20 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
             {(['write', 'choice'] as const).map(m => (
               <button key={m} type="button" role="radio" aria-checked={t.mode === m} onClick={() => t.setMode(m)}
                 className={`px-3 py-1.5 text-xs font-black uppercase tracking-[1.5px] cursor-pointer whitespace-nowrap ${t.mode === m ? 'bg-amber-500/15 text-amber-300' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
-                {m === 'write' ? 'Write it' : 'Multiple choice'}
+                {m === 'write' ? 'Write it' : <>{/* (a phone: too narrow for the whole name) */}<span className="sm:hidden">Choice</span><span className="max-sm:hidden">Multiple choice</span></>}
               </button>
             ))}
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-2 max-md:order-1">
+      {!retake && <div className="flex flex-col gap-2 max-md:order-1">
         <span className={LABEL}>{groups.length * PER_GROUP} additions</span>
         <ol className="grid grid-cols-1 sm:grid-cols-[auto_auto] sm:justify-start gap-x-10 gap-y-1 text-sm text-zinc-300">
           {groups.map((g, i) => (
             <li key={i}><span className="text-amber-300 font-bold">{PER_GROUP} ×</span> {groupLabel(g)}</li>
           ))}
         </ol>
-      </div>
+      </div>}
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Timer</span>
         <div className="flex flex-wrap items-center gap-4">
@@ -120,7 +122,7 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
         </div>
       </div>
       <div><button type="button" className={START} onClick={t.start}>Start test</button></div>
-      {t.history.length > 0 && (
+      {!retake && t.history.length > 0 && (
         <div className="flex flex-col gap-1 max-md:order-2">
           <span className={LABEL}>Last results</span>
           <ul className="text-xs text-zinc-400 flex flex-col gap-0.5">
@@ -329,26 +331,15 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
           </div>
           <span className="text-[0.98rem] text-amber-300 whitespace-nowrap">{groupLabel(q)}</span>
         </div>
-        {t.remaining !== null && (
-          <div className="max-md:hidden flex items-center gap-2">
-            <span className={`${LABEL} whitespace-nowrap`}>Time left</span>
-            <SevenSeg text={formatElapsed(t.remaining)} label={`Time left ${formatElapsed(t.remaining)}`} />
-          </div>
-        )}
       </div>
       {/* (phone) the frame covers the controls while the test runs, so the elapsed time is shown here (Julian: it must
           stay in view), and under it the time left when there is a timer; each on its own line, the digits a little smaller */}
+      {/* (Julian) one time only: with a timer the time left, without one the time from 0 (from md up it is in the controls) */}
       <div className="md:hidden flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
-          <span className={`${LABEL} whitespace-nowrap`}>Time elapsed</span>
-          <div className="[zoom:0.7]"><SevenSeg text={formatElapsed(t.elapsed)} label={`Elapsed time ${formatElapsed(t.elapsed)}`} /></div>
+          <span className={`${LABEL} whitespace-nowrap`}>{t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
+          <div className="[zoom:0.7]"><SevenSeg text={formatElapsed(t.remaining ?? t.elapsed)} label={`${t.remaining !== null ? 'Time left' : 'Elapsed time'} ${formatElapsed(t.remaining ?? t.elapsed)}`} /></div>
         </div>
-        {t.remaining !== null && (
-          <div className="flex items-center justify-between gap-2">
-            <span className={`${LABEL} whitespace-nowrap`}>Time left</span>
-            <div className="[zoom:0.7]"><SevenSeg text={formatElapsed(t.remaining)} label={`Time left ${formatElapsed(t.remaining)}`} /></div>
-          </div>
-        )}
       </div>
       <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
         <div className="h-full bg-amber-500 transition-[width] duration-300" style={{ width: `${(t.answered / t.questions.length) * 100}%` }} />
@@ -463,8 +454,8 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={PRIMARY} onClick={t.retake}>Retake</button>
+        {/* (Julian) both go back to the setup: Retake with the same additions, New test with everything free (the level too) */}
         <button type="button" className={SECONDARY} onClick={t.newTest}>New test</button>
-        <button type="button" className={SECONDARY} onClick={t.toSetup}>Change level</button>
       </div>
       {/* (Julian) the result as a 3D ring: correct and wrong answers, the score in the middle */}
       <ResultChart score={t.score} total={t.questions.length} />

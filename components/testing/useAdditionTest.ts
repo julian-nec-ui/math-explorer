@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { carryBoxes, carryText, carryExpectedText, isRight, makeTest, type Level, type Question } from './additionModel';
+import { carryBoxes, carryText, carryExpectedText, isRight, makeChoices, makeTest, type Level, type Question } from './additionModel';
 
 // The addition test's state (Julian):
 // - setup: the level, and the timer — No time, or a countdown set in whole minutes (60 s steps);
@@ -29,6 +29,9 @@ export function useAdditionTest() {
   const [level, setLevel] = useState<Level>('beginner');
   const [timerOn, setTimerOn] = useState(false);
   const [mode, setMode] = useState<AnswerMode>('write');
+  // Retake (Julian): back to the setup with the same additions kept here — the answers (written / multiple choice) and
+  // the timer can be changed there, not the level; Start test begins them again
+  const [retakeOf, setRetakeOf] = useState<Question[] | null>(null);
   const [minutes, setMinutesRaw] = useState(5);
   const setMinutes = (m: number) => setMinutesRaw(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(m))));
   const [phase, setPhase] = useState<Phase>('setup');
@@ -99,12 +102,20 @@ export function useAdditionTest() {
     return () => window.clearInterval(id);
   }, [phase, limit, finish]);
 
-  const start = () => begin(makeTest(level, mode === 'choice'));
-  const retake = () => begin(questions);
-  const newTest = () => begin(makeTest(level, mode === 'choice'));
+  // (a retake as multiple choice keeps the four answers it had, or gets them now; written, it has none)
+  const start = () => {
+    const qs = retakeOf
+      ? retakeOf.map(q => { const { choice, ...plain } = q; return mode === 'choice' ? { ...plain, choice: choice ?? makeChoices(plain) } : plain; })
+      : makeTest(level, mode === 'choice');
+    setRetakeOf(null);
+    begin(qs);
+  };
   const toSetup = () => { setPhase('setup'); setElapsed(0); setLog([]); };
+  const retake = () => { setRetakeOf(questions); toSetup(); };
+  // New test (Julian): the setup again, everything free to change; new numbers at Start
+  const newTest = () => { setRetakeOf(null); toSetup(); };
   // Cancel test (Julian): stops the test under way, back to the setup; nothing is scored or kept
-  const cancel = () => { setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
+  const cancel = () => { setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
   const reset = useCallback(() => { setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
 
   // The answer to the current question (Julian: a history to go back to — any question can be opened again and its
@@ -137,7 +148,7 @@ export function useAdditionTest() {
   const next = () => { if (!canNext) return; if (phase === 'running') setIndex(index + 1); else setReview(review + 1); };
 
   return {
-    level, setLevel, mode, setMode, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
+    level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

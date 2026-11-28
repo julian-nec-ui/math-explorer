@@ -17,9 +17,11 @@ const EDGE_3 = 'md:-mr-[6px]';
 const LAND_QUERY = '(min-width: 48rem) and (max-height: 37.49rem)';
 const subscribeLand = (cb: () => void) => { const q = window.matchMedia(LAND_QUERY); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, paused, stepDelay, setStepDelay, onTogglePause, canPrev, canNext, onPrev, onNext, seeking, band, testing = false }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, paused, stepDelay, setStepDelay, onTogglePause, canPrev, canNext, onPrev, onNext, seeking, band, testing = false, timeLabel = 'Time elapsed' }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
+  // (Julian) 'Time left' in a test with a timer (then `elapsed` is the time left)
+  timeLabel?: string;
   onTogglePause: () => void;
   canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; seeking: boolean;
   // Testing mode (Julian): no step delay and no Pause there, for now
@@ -92,9 +94,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
           centred */}
       <div className="flex md:hidden land:flex! land:justify-start items-center justify-center gap-2">
-        <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">Time elapsed</span>
+        <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
         {/* the digits 10% smaller on a phone (Julian) */}
-        <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed)} label={`Elapsed time ${formatElapsed(elapsed)}`} /></div>
+        <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
       </div>
       {/* As wide as its widest row (on a phone too, Julian: FLOAT ends in line with the step delay's drum, not at the
           screen's edge) */}
@@ -108,10 +110,10 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           INTEGER / FLOAT are 10px further down than before (mb: 4px + 10px) */}
       <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative h-[2.6875rem] mb-[14px]`}>
         <div className="absolute left-0 top-0 flex flex-col items-start gap-1.5">
-          <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">Time elapsed</span>
+          <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
           {/* (fractions: the column stands beside the fractions' drums, so the digits are 15% smaller there, to end before
               them) */}
-          <div className={followLine ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`Elapsed time ${formatElapsed(elapsed)}`} /></div>
+          <div className={followLine ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
         </div>
       </div>
       {/* How many digits each number has: now on the board, next to each number (see OperandDrum) */}
