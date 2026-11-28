@@ -102,14 +102,22 @@ const withoutCarry = (a: number, b: number): number => {
   for (; x >= 10 || y >= 10; p *= 10, x = Math.floor(x / 10), y = Math.floor(y / 10)) r += (((x % 10) + (y % 10)) % 10) * p;
   return r + (x + y) * p;
 };
+const rand = (n: number): number => {
+  const c = globalThis.crypto;
+  if (c?.getRandomValues) { const u = new Uint32Array(1); const lim = Math.floor(2 ** 32 / n) * n; do c.getRandomValues(u); while (u[0] >= lim); return u[0] % n; }
+  return Math.floor(Math.random() * n);
+};
 const shuffle = <T,>(xs: T[]): T[] => {
   const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
 export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number }): number[] {
   const s = q.a + q.b;
-  const ok = (v: number) => v > 0 && v !== s;
+  // (Julian) without carry the wrong answers have as many digits as the right one: 3 + 2 → only 1–9, two 2-digit
+  // numbers → only 2-digit answers (no carry, so nothing can spill into one more digit)
+  const len = String(s).length;
+  const ok = (v: number) => v > 0 && v !== s && (q.carry || String(v).length === len);
   const first = q.carry ? [withoutCarry(q.a, q.b)] : [];
   // (small sums without carry: only the close ones — 16 for 4 + 2 would be too easy to rule out)
   const near = q.digits === 1 && !q.carry
@@ -118,11 +126,10 @@ export function makeChoices(q: { a: number; b: number; carry: boolean; digits: n
   if (q.digits >= 2) near.push(s + 100, s - 100);
   const wrong: number[] = [];
   for (const v of [...first.filter(ok), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
-  for (let d = 3; wrong.length < 3; d++) if (ok(s + d) && !wrong.includes(s + d)) wrong.push(s + d);
-  // (Julian) the right answer is never the first: second, third or fourth
-  const all = shuffle([s, ...wrong]);
-  if (all[0] === s) { const j = 1 + Math.floor(Math.random() * 3); [all[0], all[j]] = [all[j], all[0]]; }
-  return all;
+  for (let d = 3; wrong.length < 3 && d < 10 ** len; d++) for (const v of [s + d, s - d]) if (wrong.length < 3 && ok(v) && !wrong.includes(v)) wrong.push(v);
+  // (Julian) the right answer anywhere, the first place too: a fair shuffle (Fisher–Yates), each order as likely —
+  // from the browser's crypto random numbers when there are any
+  return shuffle([s, ...wrong]);
 }
 
 export function makeTest(level: Level, choice = false): Question[] {
