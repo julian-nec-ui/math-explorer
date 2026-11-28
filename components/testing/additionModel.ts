@@ -119,7 +119,10 @@ export function makeChoices(q: { a: number; b: number; carry: boolean; digits: n
   const wrong: number[] = [];
   for (const v of [...first.filter(ok), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
   for (let d = 3; wrong.length < 3; d++) if (ok(s + d) && !wrong.includes(s + d)) wrong.push(s + d);
-  return shuffle([s, ...wrong]);
+  // (Julian) the right answer is never the first: second, third or fourth
+  const all = shuffle([s, ...wrong]);
+  if (all[0] === s) { const j = 1 + Math.floor(Math.random() * 3); [all[0], all[j]] = [all[j], all[0]]; }
+  return all;
 }
 
 export function makeTest(level: Level, choice = false): Question[] {

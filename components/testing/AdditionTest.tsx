@@ -45,18 +45,18 @@ const Stepper = ({ label, onClick, disabled, children }: { label: string; onClic
   <button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="w-8 h-8 rounded-lg border border-zinc-600 bg-zinc-800 text-zinc-100 text-lg font-black leading-none cursor-pointer hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-default">{children}</button>
 );
 
-// Multiple choice (Julian): the four answers as pills — round, a little oval — each with a small switch in it that
+// Multiple choice (Julian; then 15% smaller): the four answers as pills — round, a little oval — each with a small switch in it that
 // looks like a toggle (it isn't one: they are radio buttons, one picked at a time). Picked: the knob slides over and
 // glows, the pill lights up in the cyan of the + sign
 const ChoicePill = ({ value, checked, onSelect, focusable, pillRef }: { value: number; checked: boolean; onSelect: () => void; focusable: boolean; pillRef: (el: HTMLButtonElement | null) => void }) => (
   <button ref={pillRef} type="button" role="radio" aria-checked={checked} tabIndex={focusable ? 0 : -1} onClick={onSelect}
-    className={`flex items-center gap-1.5 sm:gap-3 w-full min-w-0 pl-1.5 sm:pl-2.5 pr-3 sm:pr-5 py-1.5 sm:py-2 rounded-full border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/25 transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] ${checked
+    className={`flex items-center gap-[0.32rem] sm:gap-[0.64rem] w-full min-w-0 pl-[0.32rem] sm:pl-[0.53rem] pr-[0.64rem] sm:pr-[1.06rem] py-[0.32rem] sm:py-[0.425rem] rounded-full border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/25 transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] ${checked
       ? 'border-cyan-400 bg-linear-[90deg,rgba(34,211,238,0.24)_0%,rgba(34,211,238,0.07)_100%] shadow-[0_0_0_3px_rgba(34,211,238,0.14),0_6px_16px_rgba(0,0,0,0.45)]'
       : 'border-zinc-700 bg-zinc-900 hover:border-zinc-500 hover:bg-zinc-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_3px_8px_rgba(0,0,0,0.35)]'}`}>
-    <span aria-hidden="true" className={`relative shrink-0 w-8 h-[1.15rem] sm:w-11 sm:h-6 rounded-full border transition-colors duration-200 ${checked ? 'bg-cyan-500/40 border-cyan-300' : 'bg-zinc-800 border-zinc-600'}`}>
-      <span className={`absolute top-1/2 left-[3px] -translate-y-1/2 w-[0.75rem] h-[0.75rem] sm:w-[1.1rem] sm:h-[1.1rem] rounded-full transition-[translate,background-color,box-shadow] duration-300 ease-[cubic-bezier(.3,1.5,.5,1)] ${checked ? 'translate-x-[0.85rem] sm:translate-x-[1.2rem] bg-cyan-100 shadow-[0_0_10px_rgba(103,232,249,0.9)]' : 'bg-zinc-500'}`} />
+    <span aria-hidden="true" className={`relative shrink-0 w-[1.7rem] h-[0.98rem] sm:w-[2.3375rem] sm:h-[1.275rem] rounded-full border transition-colors duration-200 ${checked ? 'bg-cyan-500/40 border-cyan-300' : 'bg-zinc-800 border-zinc-600'}`}>
+      <span className={`absolute top-1/2 left-[3px] -translate-y-1/2 w-[0.6375rem] h-[0.6375rem] sm:w-[0.935rem] sm:h-[0.935rem] rounded-full transition-[translate,background-color,box-shadow] duration-300 ease-[cubic-bezier(.3,1.5,.5,1)] ${checked ? 'translate-x-[0.7225rem] sm:translate-x-[1.02rem] bg-cyan-100 shadow-[0_0_10px_rgba(103,232,249,0.9)]' : 'bg-zinc-500'}`} />
     </span>
-    <span className={`ml-auto font-mono font-black text-[1.2rem] sm:text-[1.75rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
+    <span className={`ml-auto font-mono font-black text-[1.02rem] sm:text-[1.4875rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
   </button>
 );
 
@@ -366,7 +366,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         {q.choice ? (<>
           <Column q={q} cols={widestResult(t.questions)} answer={<span className={`block ${NUM} transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value || '?'}</span>} />
           {/* (Julian) 2 × 2 on a phone and a tablet, the four in a row on a wide screen; ← → ↑ ↓ move, Enter checks */}
-          <div role="radiogroup" aria-label={`${q.a} plus ${q.b} equals`} className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3 max-md:basis-full md:flex-1 md:max-w-[34rem] xl:max-w-[52rem]"
+          <div role="radiogroup" aria-label={`${q.a} plus ${q.b} equals`} className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3 max-md:basis-full md:flex-1 md:max-w-[28.9rem] xl:max-w-[44.2rem]"
             onKeyDown={e => {
               const ch = q.choice!;
               const at = Math.max(0, ch.indexOf(Number(value)));
