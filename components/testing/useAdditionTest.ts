@@ -10,7 +10,9 @@ import { carryBoxes, carryText, carryExpectedText, isRight, makeTest, type Level
 //   numbers again; New Test: new numbers at random, same level.
 // The last results are kept in the browser (`history`, newest first, at most 10).
 export type Phase = 'setup' | 'running' | 'done';
-export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean };
+export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; choice?: boolean };
+// how the answer is given (Julian): written in the column, or picked from four (multiple choice)
+export type AnswerMode = 'write' | 'choice';
 
 const HISTORY_KEY = 'math-explorer-test-history';
 const readHistory = (): TestResult[] => {
@@ -26,6 +28,7 @@ export const MAX_MINUTES = 60;
 export function useAdditionTest() {
   const [level, setLevel] = useState<Level>('beginner');
   const [timerOn, setTimerOn] = useState(false);
+  const [mode, setMode] = useState<AnswerMode>('write');
   const [minutes, setMinutesRaw] = useState(5);
   const setMinutes = (m: number) => setMinutesRaw(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(m))));
   const [phase, setPhase] = useState<Phase>('setup');
@@ -74,7 +77,7 @@ export function useAdditionTest() {
       ...(up ? ["Time's up."] : []),
       `Done! Score ${score} / ${questions.length}`,
     ]);
-    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up };
+    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}) };
     setHistory(h => {
       const next = [result, ...h].slice(0, 10);
       try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* storage off */ }
@@ -96,9 +99,9 @@ export function useAdditionTest() {
     return () => window.clearInterval(id);
   }, [phase, limit, finish]);
 
-  const start = () => begin(makeTest(level));
+  const start = () => begin(makeTest(level, mode === 'choice'));
   const retake = () => begin(questions);
-  const newTest = () => begin(makeTest(level));
+  const newTest = () => begin(makeTest(level, mode === 'choice'));
   const toSetup = () => { setPhase('setup'); setElapsed(0); setLog([]); };
   // Cancel test (Julian): stops the test under way, back to the setup; nothing is scored or kept
   const cancel = () => { setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
@@ -134,7 +137,7 @@ export function useAdditionTest() {
   const next = () => { if (!canNext) return; if (phase === 'running') setIndex(index + 1); else setReview(review + 1); };
 
   return {
-    level, setLevel, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
+    level, setLevel, mode, setMode, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

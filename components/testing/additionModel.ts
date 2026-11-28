@@ -32,7 +32,8 @@ const GROUPS: Record<Level, Group[]> = {
 export const groupsOf = (level: Level): Group[] => GROUPS[level];
 export const groupLabel = (g: Group): string => `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`;
 
-export type Question = Group & { a: number; b: number };
+// choice (Julian): a multiple-choice test — the four answers to pick from (one right, three wrong), shuffled
+export type Question = Group & { a: number; b: number; choice?: number[] };
 
 // Carry (Julian): in a test with carry the carries are written too, in small boxes above the first number — one above each
 // column the carry goes into, from the tens to the longer number's leftmost column (what comes out of that last column
@@ -53,9 +54,10 @@ export const carriesOf = (q: { a: number; b: number }): number[] => {
 };
 // 1 digit with carry (Julian): a box above the tens too — the carry is written there, and at Check it turns green and
 // comes down into the result as its first digit (8 + 7: 5 typed, 1 above, Check → 15)
-export const dropsCarry = (q: Question): boolean => q.carry && columnsOf(q) === 1;
+export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && columnsOf(q) === 1;
 // how many carry boxes a question has (none in the groups without carry)
-export const carryBoxes = (q: Question): number => (q.carry ? columnsOf(q) - 1 + (dropsCarry(q) ? 1 : 0) : 0);
+// (none either in a multiple-choice test: only the answer is picked)
+export const carryBoxes = (q: Question): number => (q.carry && !q.choice ? columnsOf(q) - 1 + (dropsCarry(q) ? 1 : 0) : 0);
 export const carryRight = (q: Question, carry: string[] | undefined): boolean =>
   carriesOf(q).slice(0, carryBoxes(q)).every((c, k) => Number(carry?.[k] || 0) === c);
 export const isRight = (q: Question, value: number | null | undefined, carry: string[] | undefined): boolean =>
@@ -92,7 +94,38 @@ export function makeQuestion(g: Group, used: Set<string>): Question {
   return last;
 }
 
-export function makeTest(level: Level): Question[] {
+// Multiple choice (Julian): 4 answers, 3 of them wrong — wrong the way a child gets it wrong: the carry forgotten,
+// a ten or a unit too many or too few, the digits turned round
+// (the carry forgotten: each column keeps only its units digit, the leftmost one is written whole — 957 + 167 → 1014)
+const withoutCarry = (a: number, b: number): number => {
+  let r = 0, p = 1, x = a, y = b;
+  for (; x >= 10 || y >= 10; p *= 10, x = Math.floor(x / 10), y = Math.floor(y / 10)) r += (((x % 10) + (y % 10)) % 10) * p;
+  return r + (x + y) * p;
+};
+const shuffle = <T,>(xs: T[]): T[] => {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number }): number[] {
+  const s = q.a + q.b;
+  const ok = (v: number) => v > 0 && v !== s;
+  const first = q.carry ? [withoutCarry(q.a, q.b)] : [];
+  // (small sums without carry: only the close ones — 16 for 4 + 2 would be too easy to rule out)
+  const near = q.digits === 1 && !q.carry
+    ? [s + 1, s - 1, s + 2, s - 2, s + 3]
+    : [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 11, s - 9, Number(String(s).split('').reverse().join(''))];
+  if (q.digits >= 2) near.push(s + 100, s - 100);
+  const wrong: number[] = [];
+  for (const v of [...first.filter(ok), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  for (let d = 3; wrong.length < 3; d++) if (ok(s + d) && !wrong.includes(s + d)) wrong.push(s + d);
+  return shuffle([s, ...wrong]);
+}
+
+export function makeTest(level: Level, choice = false): Question[] {
   const used = new Set<string>();
-  return groupsOf(level).flatMap(g => Array.from({ length: PER_GROUP }, () => makeQuestion(g, used)));
+  return groupsOf(level).flatMap(g => Array.from({ length: PER_GROUP }, () => {
+    const q = makeQuestion(g, used);
+    return choice ? { ...q, choice: makeChoices(q) } : q;
+  }));
 }

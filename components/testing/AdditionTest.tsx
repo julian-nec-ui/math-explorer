@@ -45,6 +45,21 @@ const Stepper = ({ label, onClick, disabled, children }: { label: string; onClic
   <button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="w-8 h-8 rounded-lg border border-zinc-600 bg-zinc-800 text-zinc-100 text-lg font-black leading-none cursor-pointer hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-default">{children}</button>
 );
 
+// Multiple choice (Julian): the four answers as pills — round, a little oval — each with a small switch in it that
+// looks like a toggle (it isn't one: they are radio buttons, one picked at a time). Picked: the knob slides over and
+// glows, the pill lights up in the cyan of the + sign
+const ChoicePill = ({ value, checked, onSelect, focusable, pillRef }: { value: number; checked: boolean; onSelect: () => void; focusable: boolean; pillRef: (el: HTMLButtonElement | null) => void }) => (
+  <button ref={pillRef} type="button" role="radio" aria-checked={checked} tabIndex={focusable ? 0 : -1} onClick={onSelect}
+    className={`flex items-center gap-1.5 sm:gap-3 w-full min-w-0 pl-1.5 sm:pl-2.5 pr-3 sm:pr-5 py-1.5 sm:py-2 rounded-full border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/25 transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] ${checked
+      ? 'border-cyan-400 bg-linear-[90deg,rgba(34,211,238,0.24)_0%,rgba(34,211,238,0.07)_100%] shadow-[0_0_0_3px_rgba(34,211,238,0.14),0_6px_16px_rgba(0,0,0,0.45)]'
+      : 'border-zinc-700 bg-zinc-900 hover:border-zinc-500 hover:bg-zinc-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_3px_8px_rgba(0,0,0,0.35)]'}`}>
+    <span aria-hidden="true" className={`relative shrink-0 w-8 h-[1.15rem] sm:w-11 sm:h-6 rounded-full border transition-colors duration-200 ${checked ? 'bg-cyan-500/40 border-cyan-300' : 'bg-zinc-800 border-zinc-600'}`}>
+      <span className={`absolute top-1/2 left-[3px] -translate-y-1/2 w-[0.75rem] h-[0.75rem] sm:w-[1.1rem] sm:h-[1.1rem] rounded-full transition-[translate,background-color,box-shadow] duration-300 ease-[cubic-bezier(.3,1.5,.5,1)] ${checked ? 'translate-x-[0.85rem] sm:translate-x-[1.2rem] bg-cyan-100 shadow-[0_0_10px_rgba(103,232,249,0.9)]' : 'bg-zinc-500'}`} />
+    </span>
+    <span className={`ml-auto font-mono font-black text-[1.2rem] sm:text-[1.75rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
+  </button>
+);
+
 function Setup({ t }: { t: AdditionTest }): ReactElement {
   const groups = groupsOf(t.level);
   return (
@@ -61,6 +76,19 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
               {l.label}{!l.ready && <span className="hidden sm:inline ml-1.5 normal-case tracking-normal font-semibold text-zinc-500">soon</span>}
             </button>
           ))}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className={LABEL}>Answers</span>
+        <div className="flex">
+          <div className="flex rounded-lg border border-zinc-700 overflow-hidden" role="radiogroup" aria-label="Answers">
+            {(['write', 'choice'] as const).map(m => (
+              <button key={m} type="button" role="radio" aria-checked={t.mode === m} onClick={() => t.setMode(m)}
+                className={`px-3 py-1.5 text-xs font-black uppercase tracking-[1.5px] cursor-pointer whitespace-nowrap ${t.mode === m ? 'bg-amber-500/15 text-amber-300' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
+                {m === 'write' ? 'Write it' : 'Multiple choice'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <div className="flex flex-col gap-2 max-md:order-1">
@@ -97,7 +125,7 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
           <span className={LABEL}>Last results</span>
           <ul className="text-xs text-zinc-400 flex flex-col gap-0.5">
             {t.history.slice(0, 5).map(h => (
-              <li key={h.at}>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {LEVELS.find(l => l.id === h.level)?.label} · <span className="text-zinc-200 font-bold">{h.score} / {h.total}</span> · {formatElapsed(h.ms)}{h.timeUp ? " · time's up" : ''}</li>
+              <li key={h.at}>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {LEVELS.find(l => l.id === h.level)?.label} · <span className="text-zinc-200 font-bold">{h.score} / {h.total}</span> · {formatElapsed(h.ms)}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</li>
             ))}
           </ul>
         </div>
@@ -242,8 +270,12 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   // (going back to a question: its answer is in the box again, to be changed — Julian)
   const given = t.answers[t.index];
   useEffect(() => { setValue(given === null || given === undefined ? '' : String(given)); }, [t.index, given]);
+  const choiceRefs = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
+    // (multiple choice: the picked answer, else the first, gets the keyboard)
+    const ch = t.questions[t.index]?.choice;
+    if (ch) choiceRefs.current[Math.max(0, ch.indexOf(t.answers[t.index] ?? NaN))]?.focus({ preventScroll: true });
     const show = () => form.current?.scrollIntoView({ block: 'nearest' });
     const id = window.setTimeout(show, 350);
     // (and again when the keyboard opens or closes: the page changes height)
@@ -331,6 +363,24 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         ))}
       </div>
       <form ref={form} className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2 sm:gap-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
+        {q.choice ? (<>
+          <Column q={q} cols={widestResult(t.questions)} answer={<span className={`block ${NUM} transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value || '?'}</span>} />
+          {/* (Julian) 2 × 2 on a phone and a tablet, the four in a row on a wide screen; ← → ↑ ↓ move, Enter checks */}
+          <div role="radiogroup" aria-label={`${q.a} plus ${q.b} equals`} className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3 max-md:basis-full md:flex-1 md:max-w-[34rem] xl:max-w-[52rem]"
+            onKeyDown={e => {
+              const ch = q.choice!;
+              const at = Math.max(0, ch.indexOf(Number(value)));
+              const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+              if (step) { e.preventDefault(); const j = value === '' ? 0 : (at + step + ch.length) % ch.length; setValue(String(ch[j])); choiceRefs.current[j]?.focus(); }
+              else if (e.key === 'Enter') { e.preventDefault(); send(); }
+            }}>
+            {q.choice.map((v, i) => (
+              <ChoicePill key={i} value={v} checked={value === String(v)} onSelect={() => setValue(String(v))}
+                focusable={value === '' ? i === 0 : value === String(v)} pillRef={el => { choiceRefs.current[i] = el; }} />
+            ))}
+          </div>
+          <span className="basis-full h-0" aria-hidden="true" />
+        </>) : (
         <Column q={q} cols={widestResult(t.questions)} carry={<CarryRow n={boxes} box={carryBox} />} answer={
           <input ref={input} value={value} readOnly={drop !== null} inputMode="numeric" autoComplete="off" aria-label={`${q.a} plus ${q.b} equals`}
             onKeyDown={e => {
@@ -339,7 +389,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
             }}
             onChange={e => { const d = e.target.value.replace(/\D/g, ''); setValue(d.length > columns + 1 ? value : d); }}
             className="w-full max-md:-ml-[0.625rem] max-md:w-[calc(100%+0.625rem)] bg-zinc-950 border border-zinc-600 focus:border-amber-400 outline-none rounded-md text-right font-mono font-black text-[1.75rem] sm:text-[2rem] leading-none sm:leading-normal py-1 sm:py-0 text-amber-200 px-1 tracking-[0.15em]" />
-        } />
+        } />)}
         <div className="flex items-center gap-1.5 sm:gap-3">
           <button type="submit" className={PRIMARY} disabled={value === '' || drop !== null}>Check</button>
           {/* (Julian) the test ends only here (or when the time is up) */}
@@ -392,6 +442,18 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
             </span>
             {/* (Julian) "Your answer" 20% smaller, the answer and its ✓ / ✗ 10% smaller (than 1.25rem / 1.75rem) */}
             <span className="whitespace-nowrap text-[1rem] sm:text-[1.4rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given ?? '—'}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
+            {/* multiple choice: the four answers again — the right one green, the one picked (if wrong) red */}
+            {q.choice && (
+              <span className="flex flex-wrap gap-1.5 sm:gap-2 pt-1" aria-label="The answers to pick from">
+                {q.choice.map((v, i) => {
+                  const ok = v === q.a + q.b, picked = v === given;
+                  return (
+                    <span key={i} className="px-3 py-0.5 rounded-full border-2 font-mono font-black text-[1rem] sm:text-[1.2rem] tabular-nums"
+                      style={ok ? { borderColor: RIGHT, color: RIGHT, background: 'rgba(0,153,76,0.12)' } : picked ? { borderColor: WRONG, color: '#fff', background: WRONG } : { borderColor: '#3f3f46', color: '#a1a1aa' }}>{v}</span>
+                  );
+                })}
+              </span>
+            )}
             {/* (Julian) the carries count too: written as in the boxes, the leftmost column first (– : an empty box) */}
             {carryBoxes(q) > 0 && (
               <span className="whitespace-nowrap text-[1rem] sm:text-[1.4rem]">Your carry: <b className={ANS} style={{ color: cRight ? RIGHT : WRONG }}>{carryText(q, t.carries[t.review])}</b>{cRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
