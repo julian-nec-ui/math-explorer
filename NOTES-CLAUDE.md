@@ -739,3 +739,4 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Review write (Julian): „Correct:” în stânga rezultatului corect, pe rândul lui (coloana are pl 4.4rem / sm 5.4rem pentru el); „Your answer” mutat ultimul, sub „Your carry”, aliniat cu rândul rezultatului (pe telefon blocul de text e sub coloană). Multiple choice neschimbat.
 - Steady (Julian): textul dintre « » are lățimea celui mai lat posibil (Question 88 / 18; la review Question 88 · cel mai lung grup), cifre tabulare — șevroanele nu se mai mișcă.
 - Review pe telefon: între « » „Question N” și grupa pe două rânduri (altfel » ieșea din ecran).
+- Telefon (Julian): tastatura rămâne deschisă — după ultima căsuță de carry cursorul rămâne acolo (nu mai sare pe Check), tasta Go a tastaturii (enterKeyHint="go") verifică; la Check căsuța unităților (există la orice întrebare) primește focusul imediat (keepKeyboard), deci tastatura nu se închide între întrebări.

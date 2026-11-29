@@ -260,7 +260,12 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const writable = q && q.carry && !q.choice ? columns : nCells;
   const checkBtn = useRef<HTMLButtonElement>(null);
   // after the carry box above column k + 1: down to that column's box, or (past the numbers) to Check
-  const afterCarry = (k: number) => { if (k + 1 < writable) focusCell(k + 1); else checkBtn.current?.focus(); };
+  // (Julian, phone) the keyboard must stay open: past the last column the cursor stays in the carry box — the keyboard's
+  // Go key checks (Enter submits the form) — instead of going to the Check button, which would close it
+  const afterCarry = (k: number) => { if (k + 1 < writable) focusCell(k + 1); };
+  // at Check, the units box of the next question takes the keyboard at once (an input to an input, in the same tap):
+  // it is the one box every question has, so the keyboard never closes between questions
+  const keepKeyboard = () => { const a = document.activeElement; if (a instanceof HTMLInputElement && form.current?.contains(a)) cellRefs.current[0]?.focus({ preventScroll: true }); };
   const [focusC, setFocusC] = useState<number | null>(null);
   const focusCell = (k: number) => { const el = cellRefs.current[k]; if (el) { el.focus({ preventScroll: true }); el.select(); } };
   // the carry coming down (see drops): green and a little bigger in its box, then down into the answer's leftmost box,
@@ -268,7 +273,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const commitRef = useRef<(v: string) => void>(() => {});
   const landTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(landTimer.current), []);
-  useEffect(() => { commitRef.current = (v: string) => { const n = Number(v); t.submit(n, carry); setLast({ n: t.index + 1, q: t.questions[t.index], value: n, carry }); }; });
+  useEffect(() => { commitRef.current = (v: string) => { const n = Number(v); keepKeyboard(); t.submit(n, carry); setLast({ n: t.index + 1, q: t.questions[t.index], value: n, carry }); }; });
   useLayoutEffect(() => {
     if (drop === null || drop === '') return;
     const el = dropEl.current, box = carryInputs.current[boxes - 1], ans = cellRefs.current[columns];
@@ -320,6 +325,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   if (!q) return <></>;
   const commit = (v: string) => {
     const n = Number(v);
+    keepKeyboard();
     t.submit(n, carry);
     setLast({ n: t.index + 1, q, value: n, carry });
   };
@@ -337,7 +343,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   };
   const cellBox = (k: number) => (
     <>
-    <input ref={el => { cellRefs.current[k] = el; }} readOnly={drop !== null || k >= writable} tabIndex={k >= writable ? -1 : undefined} value={cells[k] ?? ''} inputMode="numeric" autoComplete="off" maxLength={2}
+    <input ref={el => { cellRefs.current[k] = el; }} readOnly={drop !== null || k >= writable} tabIndex={k >= writable ? -1 : undefined} value={cells[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
       aria-label={k === 0 ? `${q.a} plus ${q.b} equals, units` : `${q.a} plus ${q.b} equals, ${['units', 'tens', 'hundreds', 'thousands'][k] ?? 'column ' + (k + 1)}`}
       onFocus={e => { e.currentTarget.select(); setFocusK(k); }}
       onBlur={() => setFocusK(f => (f === k ? null : f))}
@@ -363,7 +369,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   );
   const carryBox = (k: number) => (
     <>
-    <input ref={el => { carryInputs.current[k] = el; }} readOnly={drop !== null} value={carry[k] ?? ''} inputMode="numeric" autoComplete="off" maxLength={2}
+    <input ref={el => { carryInputs.current[k] = el; }} readOnly={drop !== null} value={carry[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
       aria-label={`Carry into the ${['tens', 'hundreds', 'thousands'][k] ?? 'next column'}`}
       onFocus={e => { e.currentTarget.select(); setFocusC(k); }}
       onBlur={() => setFocusC(f => (f === k ? null : f))}
