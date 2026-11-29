@@ -48,8 +48,8 @@ const Steady = ({ children, widest }: { children: ReactNode; widest: ReactNode[]
     <span className="[grid-area:1/1] whitespace-nowrap text-center">{children}</span>
   </span>
 );
-const NavButton = ({ dir, onClick, disabled }: { dir: 'prev' | 'next'; onClick: () => void; disabled: boolean }) => (
-  <button type="button" aria-label={dir === 'prev' ? 'Previous question' : 'Next question'} title={dir === 'prev' ? 'Previous question' : 'Next question'} onClick={onClick} disabled={disabled} className={NAV}>
+const NavButton = ({ dir, onClick, disabled, slim = false }: { dir: 'prev' | 'next'; onClick: () => void; disabled: boolean; slim?: boolean }) => (
+  <button type="button" aria-label={dir === 'prev' ? 'Previous question' : 'Next question'} title={dir === 'prev' ? 'Previous question' : 'Next question'} onClick={onClick} disabled={disabled} className={`${NAV} ${slim ? 'max-sm:w-7' : ''}`}>
     <Chevrons dir={dir} />
   </button>
 );
@@ -253,9 +253,12 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     cs.forEach((c, k) => { if (c) top = k; });
     if (top < 0) return '';
     for (let k = 0; k <= top; k++) if (!cs[k]) return '';
-    return cs.slice(0, top + 1).reverse().join('').replace(/^0+(?=\d)/, '');
+    return cs.slice(0, top + 1).reverse().join('');
   };
-  const answerValue = q?.choice ? value : cellsValue(cells);
+  // (the digits as written, a 0 in front kept — what the carry comes down in front of; the answer itself without it)
+  const noLead = (v: string) => v.replace(/^0+(?=\d)/, '');
+  const cellsRaw = cellsValue(cells);
+  const answerValue = q?.choice ? value : noLead(cellsRaw);
   // (Julian) with carry the leftmost box is locked: only the carry coming down fills it — the child writes the others
   const writable = q && q.carry && !q.choice ? columns : nCells;
   const checkBtn = useRef<HTMLButtonElement>(null);
@@ -278,7 +281,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     if (drop === null || drop === '') return;
     const el = dropEl.current, box = carryInputs.current[boxes - 1], ans = cellRefs.current[columns];
     // (Julian) a 0 written there comes down too, then fades away: the answer gets no 0 in front
-    const v = drop === '0' ? answerValue : drop + answerValue;
+    const v = drop === '0' ? answerValue : noLead(drop + cellsRaw);
     // (the answer with the carry in it stays in view a moment, then it is kept; the timer outlives this effect — setDrop(null) re-runs it)
     // ('' : landed — still nothing can be typed or checked until it is kept)
     const land = () => { if (drop !== '0') setCells(c => c.map((x, k) => (k === columns ? drop : x))); setDrop(''); landTimer.current = window.setTimeout(() => { setDrop(null); commitRef.current(v); }, 450); };
@@ -338,7 +341,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const send = () => {
     if (answerValue === '' || drop !== null || !changed) return;
     const d = drops ? carry[boxes - 1] : '';
-    if (d && answerValue.length === columns && !cells[columns]) { setDrop(d); return; }
+    if (d && cellsRaw.length === columns && !cells[columns]) { setDrop(d); return; }
     commit(answerValue);
   };
   const cellBox = (k: number) => (
@@ -543,13 +546,13 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
           </div>
           {/* (Julian) twice the size it was (on a phone a little less, so it doesn't break into many lines); a red ✗ after a wrong answer */}
           <div className="text-[1.25rem] sm:text-[1.75rem] leading-snug text-zinc-300 flex flex-col gap-1 pb-1">
-            <span className="flex items-center gap-[0.6875rem] text-amber-300 text-[0.9rem] sm:text-[1.35rem]">
-              <NavButton dir="prev" onClick={t.prev} disabled={!t.canPrev} />
-              {/* (a phone: the group on a second line, so the » stays on the screen) */}
-              <Steady widest={[...new Set(t.questions.map(x => groupLabel(x)))].map(g => <>Question {'8'.repeat(String(t.questions.length).length)}<span className="max-sm:hidden"> · </span><br className="sm:hidden" />{g}</>)}>
-                Question {t.review + 1}<span className="max-sm:hidden"> · </span><br className="sm:hidden" />{groupLabel(q)}
+            {/* (Julian, phone) on one line: narrower « », less room beside them, and "Q16" for "Question 16" */}
+            <span className="flex items-center gap-[0.3rem] sm:gap-[0.6875rem] text-amber-300 text-[0.9rem] sm:text-[1.35rem]">
+              <NavButton dir="prev" onClick={t.prev} disabled={!t.canPrev} slim />
+              <Steady widest={[...new Set(t.questions.map(x => groupLabel(x)))].map(g => <><span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{'8'.repeat(String(t.questions.length).length)} · {g}</>)}>
+                <span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{t.review + 1} · {groupLabel(q)}
               </Steady>
-              <NavButton dir="next" onClick={t.next} disabled={!t.canNext} />
+              <NavButton dir="next" onClick={t.next} disabled={!t.canNext} slim />
             </span>
             {q.choice && (<>
             {/* (Julian) "Your answer" 20% smaller, the answer and its ✓ / ✗ 10% smaller (than 1.25rem / 1.75rem) */}
@@ -580,7 +583,7 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
                     const w = t.carries[t.review]?.[k] ?? '';
                     const ok = carryBoxes(q) > 0 && Number(w || 0) === carriesOf(q)[k];
                     return (
-                      <span key={j} className={`inline-flex items-center justify-center w-[1.05em] h-[1.05em] rounded-[0.13em] border bg-zinc-950 font-mono font-black text-[0.85em] leading-none shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)]`}
+                      <span key={j} className={`inline-flex items-center justify-center w-[1.155em] h-[1.155em] rounded-[0.14em] border bg-zinc-950 font-mono font-black text-[0.85em] leading-none shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)]`}
                         style={{ borderColor: ok ? '#3fae7a' : WRONG, color: ok ? RIGHT : WRONG }}>{w && w !== '0' ? w : ''}</span>
                     );
                   })}
