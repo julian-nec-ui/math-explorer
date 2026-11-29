@@ -4,14 +4,15 @@
 //   1 digit, no carry · 2 digits, no carry · 1 digit, with carry · 2 digits, with carry · 3 digits, no carry ·
 //   3 digits, with carry
 // "With carry": at least one column carries (a mix: sometimes one column, sometimes all of them).
-// Medium / Advanced / Pro: to be defined (shown, not yet available).
+// Medium (Julian): 4, 5 and 6 digits; Advanced: 7, 8, 9; Pro: 10, 11, 12 — each 3 no carry then 3 with carry, 18 in all.
+// Each level has its colour (Julian): Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd (was #3f7876, #687e7d, #728d8d, #1188d4).
 
 export type Level = 'beginner' | 'medium' | 'advanced' | 'pro';
-export const LEVELS: { id: Level; label: string; ready: boolean }[] = [
-  { id: 'beginner', label: 'Beginner', ready: true },
-  { id: 'medium', label: 'Medium', ready: false },
-  { id: 'advanced', label: 'Advanced', ready: false },
-  { id: 'pro', label: 'Pro', ready: false },
+export const LEVELS: { id: Level; label: string; ready: boolean; color: string }[] = [
+  { id: 'beginner', label: 'Beginner', ready: true, color: '#dbaf57' },
+  { id: 'medium', label: 'Medium', ready: true, color: '#b3e798' },
+  { id: 'advanced', label: 'Advanced', ready: true, color: '#67c936' },
+  { id: 'pro', label: 'Pro', ready: true, color: '#0091bd' },
 ];
 
 export type Group = { digits: number; carry: boolean };
@@ -25,9 +26,9 @@ const GROUPS: Record<Level, Group[]> = {
     { digits: 3, carry: false },
     { digits: 3, carry: true },
   ],
-  medium: [],
-  advanced: [],
-  pro: [],
+  medium: [4, 5, 6].flatMap(digits => [{ digits, carry: false }, { digits, carry: true }]),
+  advanced: [7, 8, 9].flatMap(digits => [{ digits, carry: false }, { digits, carry: true }]),
+  pro: [10, 11, 12].flatMap(digits => [{ digits, carry: false }, { digits, carry: true }]),
 };
 export const groupsOf = (level: Level): Group[] => GROUPS[level];
 export const groupLabel = (g: Group): string => `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`;
@@ -82,10 +83,22 @@ const randInt = (lo: number, hi: number): number => lo + Math.floor(Math.random(
 const randNumber = (digits: number): number => (digits === 1 ? randInt(1, 9) : randInt(10 ** (digits - 1), 10 ** digits - 1));
 
 // One question of a group, different from the ones already in `used` (a + b and b + a count as the same)
+// two numbers of `digits` digits that carry nowhere: column by column, the two digits add up to 9 at most (the leftmost
+// ones never 0) — made directly, since for long numbers a random pair almost always carries somewhere
+const noCarryPair = (digits: number): [number, number] => {
+  let a = 0, b = 0;
+  for (let k = digits - 1; k >= 0; k--) {
+    const lead = k === digits - 1 && digits > 1;
+    const x = lead ? randInt(1, 8) : randInt(0, 9);
+    const y = lead ? randInt(1, 9 - x) : randInt(0, 9 - x);
+    a = a * 10 + x; b = b * 10 + y;
+  }
+  return [a, b];
+};
 export function makeQuestion(g: Group, used: Set<string>): Question {
   let last: Question = { ...g, a: 0, b: 0 };
   for (let i = 0; i < 5000; i++) {
-    const a = randNumber(g.digits), b = randNumber(g.digits);
+    const [a, b] = g.carry || g.digits === 1 ? [randNumber(g.digits), randNumber(g.digits)] : noCarryPair(g.digits);
     if (hasCarry(a, b) !== g.carry) continue;
     last = { ...g, a, b };
     const key = `${Math.min(a, b)}+${Math.max(a, b)}`;

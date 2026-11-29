@@ -744,3 +744,19 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Rânduri egale prin qRows (primele rânduri cu unul în plus dacă nu se împarte). Pe telefon pătrățelele 2.1rem și 0.15rem între ele (shrink-0) ca să încapă 6 pe rând (18 → 3 × 6 la 384px).
 - Review pe telefon (Julian): textul dintre « » pe un rând — « » mai înguste (w-7), 0.3rem lângă ele, „Q16” în loc de „Question 16” (pe desktop rămâne Question). Căsuțele „Your carry” +10% (1.155em), cifra centrată cu loc sus și jos.
 - Corectat: la 274 + 805 cu 0 la sute („079”) carry-ul nu cobora (0-ul din față era scos înainte) → acum se verifică după cifrele scrise (cellsRaw), carry-ul coboară în fața lor → 1079.
+- Medium / Advanced / Pro (Julian): 18 întrebări fiecare, 3 fără carry + 3 cu carry pentru 4/5/6, 7/8/9, 10/11/12 cifre. Fără carry generat direct pe coloane (cifre cu suma ≤ 9). Culori niveluri: Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #3f7876 (ales: plin cu culoarea; altfel numele în culoarea lui). Coloana se micșorează ca să încapă (font min(1.75/2rem, (100cqw − 1.6rem − pad)/(cols·1.15 + 1.1)), @container pe Running/Done). „Your carry” se poate rupe pe rânduri.
+- La review „Carry” din nou în stânga căsuțelor (acolo e loc, în spațiul lui „Correct:”); în timpul testului rămâne în dreapta.
+- În timpul testului write coloana lasă 1.6rem pentru „Carry” din dreapta (pad), la fel la toate întrebările, ca să nu iasă din chenar pe telefon la Pro.
+- TestWindow: corpul ramei overflow-x-hidden (pe telefon apărea o bară de scroll orizontală jos, deși nimic nu ieșea în afară).
+- Pro: culoarea #687e7d (Julian, în loc de #3f7876).
+- Pro: culoarea #728d8d (Julian).
+- Pro: culoarea #1188d4 (Julian).
+- Medium–Pro (Julian): cifrele cu 40% mai apropiate (--tr 0.33em în loc de 0.55em; căsuțe --sq 0.87em, carry --cq 0.76em), virgule de mii puse peste, la jumătatea distanței dintre cifre (Num), și virgule în text (Your answer, Saved, variantele de la multiple choice). Beginner neschimbat.
+- Virgulele de mii −10% (scale 0.9, la aceeași linie de bază), Julian.
+- Learning/Testing: click-ul alege jumătatea de sub el; click pe jumătatea activă nu mai comută (Julian). Tastatura comută ca înainte.
+- Cifrele întrebării (numerele adunate) în #a3c2c2 în loc de alb (Julian).
+- Cifrele întrebării acum #cbe1e7 (Julian).
+- Butoanele de nivel (Beginner…Pro) au aceeași lățime (cea mai lată): pe un rând unde încap (@container ≥30rem), altfel 2×2 (Julian).
+- Pro: culoarea #0091bd (Julian).
+- Fereastra testului mai lată cu 25px spre stânga de la md în sus (MORE_LEFT = 25/22rem; TITLE_GAP 20px → 2.75px, ca să nu treacă peste MULTIPLICATION). Pe telefon / tabletă în picioare ocupă deja toată lățimea (Julian).
+- Fereastra testului încă 30px spre stânga (MORE_LEFT = 55/22rem). Se oprește la 20px de titlul operației curente (nu de cel mai lung), deci la MULTIPLICATION stă mai la dreapta (Julian a ales).

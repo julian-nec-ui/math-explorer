@@ -21,6 +21,9 @@ const LEFT_OUT = 0.4375; // rem: 7px nominal
 // `labels`: every operation's name; the frame's left edge clears the widest of them as a title (MULTIPLICATION) by
 // TITLE_GAP, so it sits at the same place for every operation and never covers the name (Julian)
 const TITLE_GAP = 1.25; // rem: 20px nominal
+// (Julian) the frame 25px + 30px further left than before, from md up (on a phone it already fills the board area's
+// width); it stops TITLE_GAP short of the operation's own title (a long one, MULTIPLICATION, keeps it more to the right)
+const MORE_LEFT = 55 / 22; // rem: 55px at Julian's 22px root
 
 // `leaving` (back to learning): the closing animation (testOut) over the board, then `onLeft`. On a phone the frame closes
 // exactly where it was (`phoneBox`, its place in the panel, kept while it was shown), drawn in the panel: the board area
@@ -63,11 +66,15 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
         copy.style.left = '0';
         copy.style.top = '0';
         h1.parentElement.appendChild(copy);
-        let w = 0;
-        for (const l of labels) { copy.textContent = l.toUpperCase(); w = Math.max(w, copy.getBoundingClientRect().width); }
+        const titleEnd = (ls: string[]) => {
+          let w = 0;
+          for (const l of ls) { copy.textContent = l.toUpperCase(); w = Math.max(w, copy.getBoundingClientRect().width); }
+          return h1.getBoundingClientRect().left + w + TITLE_GAP * rem - (p.left + panel.clientLeft);
+        };
+        // where it was (clear of the widest title), MORE_LEFT further left, but never over this operation's own title
+        x = Math.max(Math.max(x, titleEnd(labels)) - MORE_LEFT * rem, titleEnd([label]));
         copy.remove();
-        x = Math.max(x, h1.getBoundingClientRect().left + w + TITLE_GAP * rem - (p.left + panel.clientLeft));
-      }
+      } else x -= MORE_LEFT * rem;
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));
     };
@@ -77,7 +84,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
     ro.observe(panel);
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, [wide, panel, labels]);
+  }, [wide, panel, labels, label]);
   // gone when the animation ends (and in any case a little after it: no animation, a hidden tab)
   const leftRef = useRef(onLeft);
   useEffect(() => { leftRef.current = onLeft; });
@@ -98,7 +105,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
   const onEnd = (e: AnimationEvent<HTMLDivElement>) => { if (leaving && e.target === e.currentTarget) onLeft?.(); };
   const body = (
     <>
-      <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto p-5 max-md:pt-3 max-md:pb-3 flex flex-col gap-4 max-md:gap-2">
+      <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 flex flex-col gap-4 max-md:gap-2">
         <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · Test</div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>
