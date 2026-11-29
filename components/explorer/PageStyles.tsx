@@ -58,6 +58,18 @@ export function PageStyles(): ReactElement {
         /* the test's answer boxes: their own blinking cursor (Julian: 90% of the box's height) */
         @keyframes caretBlink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
         .animate-caret { animation: caretBlink 1.06s infinite; }
+        /* (Julian, float tests) the 0s the shorter number can get: their dashed boxes come in, glow while empty, a 0 written pops in */
+        @keyframes zeroIn { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
+        .animate-zero-in { animation: zeroIn 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+        @keyframes zeroGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(203, 225, 231, 0); } 50% { box-shadow: 0 0 0.3em 0.03em rgba(203, 225, 231, 0.5); } }
+        .animate-zero-glow { animation: zeroGlow 1.6s ease-in-out infinite; }
+        @keyframes zeroPop { 0% { transform: scale(1.5); color: #fcd34d; } 100% { transform: scale(1); } }
+        .animate-zero-pop { animation: zeroPop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+        /* (Julian) the test's dialogs: the backdrop fades in, the window rises and grows a little into place */
+        @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-backdrop-in { animation: backdropIn 0.2s ease-out both; }
+        @keyframes dialogIn { from { opacity: 0; transform: translateY(0.75rem) scale(0.94); } to { opacity: 1; transform: none; } }
+        .animate-dialog-in { animation: dialogIn 0.28s cubic-bezier(0.2, 1.1, 0.4, 1) both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
         [data-entering] { overflow-x: clip; }
         .animate-test-out { animation: testOut 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }

@@ -50,7 +50,7 @@ export default function MathExplorer(): ReactElement {
   // `leaving`), over the board that is already back; then it is gone
   // The addition test (Julian; the other operations: later). A fresh test (setup) each time testing mode is entered or
   // the operation changes
-  const test = useAdditionTest();
+  const test = useAdditionTest(problem.numberTypes.addition === 'float');
   const testOp = activeOp === 'addition';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);

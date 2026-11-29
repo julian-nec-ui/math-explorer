@@ -252,7 +252,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       ) : null}
       </div>
       {/* FLOAT: how many decimal places each number gets (0 to 4); 5px of extra space above */}
-      {numberTypes[activeOp] === 'float' && (
+      {/* (Julian) not in a test: there the level sets the decimals */}
+      {numberTypes[activeOp] === 'float' && !testing && (
         <div className="mt-1.25 flex flex-col gap-1.5" role="group" aria-label="Decimal places">
           {(['n1', 'n2'] as const).map(w => {
             const d = effectiveDecimals(w);

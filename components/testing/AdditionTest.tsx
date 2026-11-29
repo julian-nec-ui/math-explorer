@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
-import { carriesOf, carryBoxes, carryRight, carryText, dropsCarry, groupLabel, groupsOf, isRight, LEVELS, PER_GROUP, type Question } from './additionModel';
+import { carriesOf, carryBoxes, carryRight, carryText, decimalsLabel, decOf, dropsCarry, groupLabel, groupsOf, isRight, LEVELS, PER_GROUP, showNum, showOperand, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 
@@ -26,6 +27,11 @@ const RETAKE = `${PUSH} border-[#831a00] bg-linear-[90deg,#bd2600_0%,#e62e00_35%
 // New test (Julian): the same button as Retake — gradient, 3D push, size, white text — made from his #179c6d (was #1a9976, #168365, #18a070)
 const NEW_TEST = `${PUSH} border-[#0d593e] bg-linear-[90deg,#138059_0%,#179c6d_35%,#5dba99_55%,#159165_80%,#106c4b_100%]`;
 // The setup's picks (Julian): the one chosen — level, answers, timer — background and edge in his #99003d, the text white (before: #ed7e5f, #c1f1f1, #118888 / #cce6e6, #005c80 / #eef4f7, #b30047), its edge too
+// Close in the dialogs (Julian): a red gradient, the same 3D push
+const CLOSE = `${PUSH} border-[#7f1018] bg-linear-[90deg,#a3141f_0%,#d42a2a_35%,#ee6a5f_55%,#c4202a_80%,#8c111b_100%]`;
+// (Julian) in the dialog, under the pointer they get a little darker (not lighter): more contrast with their white text —
+// a dark layer laid over the colour only, under the text (a filter would darken the white text too)
+const DIALOG_HOVER = "hover:brightness-100! relative isolate before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-black/0 before:transition-colors before:duration-150 hover:before:bg-black/25";
 const PICKED_SEG = 'bg-[#99003d] text-white shadow-[inset_0_0_0_1px_#99003d]';
 // Wrong / right (Julian): his red #c80453 (also the wrong questions' background) and his green #00994c; a red ✗ only
 // after a wrong answer in the review
@@ -65,7 +71,7 @@ const Stepper = ({ label, onClick, disabled, children }: { label: string; onClic
 // looks like a toggle (it isn't one: they are radio buttons, one picked at a time). Picked: the knob slides over and
 // glows, the pill lights up in the cyan of the + sign
 // (Julian) each pill only as wide as it needs: its number's room is the most digits any answer of the test has (`digits`)
-const ChoicePill = ({ value, checked, onSelect, focusable, pillRef, digits }: { value: string; checked: boolean; onSelect: () => void; focusable: boolean; pillRef: (el: HTMLButtonElement | null) => void; digits: number }) => (
+const ChoicePill = ({ value, checked, onSelect, focusable, pillRef, digits, font = 'font-mono' }: { value: string; checked: boolean; onSelect: () => void; focusable: boolean; pillRef: (el: HTMLButtonElement | null) => void; digits: number; font?: string }) => (
   <button ref={pillRef} type="button" role="radio" aria-checked={checked} tabIndex={focusable ? 0 : -1} onClick={onSelect}
     className={`flex items-center gap-[0.32rem] sm:gap-[0.64rem] w-max pl-[0.32rem] sm:pl-[0.53rem] pr-[0.64rem] sm:pr-[1.06rem] py-[0.32rem] sm:py-[0.425rem] rounded-full border-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/25 transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.97] ${checked
       ? 'border-cyan-400 bg-linear-[90deg,rgba(34,211,238,0.24)_0%,rgba(34,211,238,0.07)_100%] shadow-[0_0_0_3px_rgba(34,211,238,0.14),0_6px_16px_rgba(0,0,0,0.45)]'
@@ -73,12 +79,12 @@ const ChoicePill = ({ value, checked, onSelect, focusable, pillRef, digits }: { 
     <span aria-hidden="true" className={`relative shrink-0 w-[1.7rem] h-[0.98rem] sm:w-[2.3375rem] sm:h-[1.275rem] rounded-full border transition-colors duration-200 ${checked ? 'bg-cyan-500/40 border-cyan-300' : 'bg-zinc-800 border-zinc-600'}`}>
       <span className={`absolute top-1/2 left-[3px] -translate-y-1/2 w-[0.6375rem] h-[0.6375rem] sm:w-[0.935rem] sm:h-[0.935rem] rounded-full transition-[translate,background-color,box-shadow] duration-300 ease-[cubic-bezier(.3,1.5,.5,1)] ${checked ? 'translate-x-[0.7225rem] sm:translate-x-[1.02rem] bg-cyan-100 shadow-[0_0_10px_rgba(103,232,249,0.9)]' : 'bg-zinc-500'}`} />
     </span>
-    <span style={{ minWidth: `calc(${digits} * (1ch + 0.08em))` }} className={`ml-auto text-right font-mono font-black text-[1.02rem] sm:text-[1.4875rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
+    <span style={{ minWidth: `calc(${digits} * (1ch + 0.08em))` }} className={`ml-auto text-right ${font} font-black text-[1.02rem] sm:text-[1.4875rem] leading-none tabular-nums tracking-[0.04em] sm:tracking-[0.08em] transition-colors duration-200 ${checked ? 'text-cyan-50' : 'text-zinc-100'}`}>{value}</span>
   </button>
 );
 
 function Setup({ t }: { t: AdditionTest }): ReactElement {
-  const groups = groupsOf(t.level);
+  const groups = groupsOf(t.level, t.float);
   const retake = t.retakeOf !== null;
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -114,7 +120,7 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
         </div>
       </div>
       {!retake && <div className="flex flex-col gap-2 max-md:order-1">
-        <span className={LABEL}>{groups.length * PER_GROUP} additions</span>
+        <span className={LABEL}>{groups.length * PER_GROUP} additions{t.float ? ` · ${decimalsLabel(t.level)}` : ''}</span>
         <ol className="grid grid-cols-1 sm:grid-cols-[auto_auto] sm:justify-start gap-x-10 gap-y-1 text-sm text-zinc-300">
           {groups.map((g, i) => (
             <li key={i}><span className="text-amber-300 font-bold">{PER_GROUP} ×</span> {groupLabel(g)}</li>
@@ -147,7 +153,7 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
           <span className={LABEL}>Last results</span>
           <ul className="text-xs text-zinc-400 flex flex-col gap-0.5">
             {t.history.slice(0, 5).map(h => (
-              <li key={h.at}>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {LEVELS.find(l => l.id === h.level)?.label} · <span className="text-zinc-200 font-bold">{h.score} / {h.total}</span> · {formatElapsed(h.ms)}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</li>
+              <li key={h.at}>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {LEVELS.find(l => l.id === h.level)?.label} · <span className="text-zinc-200 font-bold">{h.score} / {h.total}</span> · {formatElapsed(h.ms)}{h.float ? ' · float' : ''}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</li>
             ))}
           </ul>
         </div>
@@ -171,9 +177,17 @@ const SQ = 'var(--sq)';
 const CQ = 'var(--cq)';
 const PITCH = `(1ch + ${TR})`;
 // the centre of column k (0: the units), from the numbers' right edge
-const colCentre = (k: number) => `0.25rem + 1px + ${TR} + 0.5ch + ${k} * ${PITCH}`;
+// (float, Julian) at the decimal point the columns open by --pg (0 for whole numbers), so the point has its own room —
+// about 2px between it and the answer boxes on each side: the columns from `dec` on (left of the point) move left by it
+const colCentre = (k: number, dec = 0) => `0.25rem + 1px + ${TR} + 0.5ch + ${k} * ${PITCH}${dec > 0 && k >= dec ? ' + var(--pg)' : ''}`;
+// the middle of the room between column dec − 1 and column dec: where the point goes
+const pointAt = (dec: number) => `${colCentre(dec - 1)} + ${PITCH} / 2 + var(--pg) / 2`;
+// (float, Julian) the 1 without the little foot under it: the 1 of the sans font, in the column of a mono 1 (the columns
+// stay measured in the mono font's ch — the sans font's own digits don't match its ch); in the answers to pick from the
+// whole number is in the sans font
+const numFont = (q: { da?: number }): string => (q.da !== undefined ? 'font-sans' : 'font-mono');
 const NUM = 'text-right tracking-[var(--tr)] pr-[calc(0.25rem+1px)]';
-const numbersWidth = (cols: number): string => `calc(${cols} * ${PITCH} + 0.75rem + 0.3em)`;
+const numbersWidth = (cols: number): string => `calc(${cols} * ${PITCH} + 0.75rem + 0.3em + var(--pg))`;
 export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.map(q => String(q.a + q.b).length));
 // (Julian, write) the numbers' room only as wide as the longest number of the test (3 digits in Beginner), so the line
 // under them is no longer than it needs: the box for the carry that comes out, and a 4-digit result, sit under the +
@@ -182,10 +196,10 @@ const colsFor = (qs: Question[], q: Question): number => (q.choice ? widestResul
 // The carry row above the first number (Julian; greenish edges with a little shadow): a square box above each column a
 // carry goes into (the tens, the hundreds, …, and the one past the numbers), centred over its column. The row is always
 // there (also without boxes), so the operation never moves from one question to the next. Box k sits over column k + 1
-const CarryRow = ({ n, box, labelRight = false }: { n: number; box: (k: number) => ReactElement; labelRight?: boolean }) => (
+const CarryRow = ({ n, box, labelRight = false, dec = 0 }: { n: number; box: (k: number) => ReactElement; labelRight?: boolean; dec?: number }) => (
   <span className="relative block h-[0.96em]">
     {Array.from({ length: n }, (_, k) => (
-      <span key={k} className="absolute top-0" style={{ width: CQ, height: CQ, right: `calc(${colCentre(k + 1)} - ${CQ} / 2)` }}>{box(k)}</span>
+      <span key={k} className="absolute top-0" style={{ width: CQ, height: CQ, right: `calc(${colCentre(k + 1, dec)} - ${CQ} / 2)` }}>{box(k)}</span>
     ))}
     {/* (Julian) "Carry" beside the boxes, halfway up them — as big as the question numbers under the progress line: on their
         left, or (write: the numbers' room is only as wide as the numbers, the last box reaches over the +) on their right,
@@ -193,55 +207,202 @@ const CarryRow = ({ n, box, labelRight = false }: { n: number; box: (k: number) 
     {n > 0 && (
       // (placed in the numbers' own font, so ch / em measure the columns; the word itself in its own size)
       <span aria-hidden="true" className="absolute top-0 flex items-center"
-        style={labelRight ? { height: CQ, left: `calc(100% - (${colCentre(0)}) + ${CQ} / 2 - 0.5ch + 0.2rem)` } : { height: CQ, right: `calc(${colCentre(n)} + ${CQ} / 2 + 0.4rem)` }}>
+        style={labelRight ? { height: CQ, left: `calc(100% - (${colCentre(0)}) + ${CQ} / 2 - 0.5ch + 0.2rem)` } : { height: CQ, right: `calc(${colCentre(n, dec)} + ${CQ} / 2 + 0.4rem)` }}>
         <span className="font-sans font-black text-[0.8625rem] leading-none tracking-normal text-[#3fae7a] whitespace-nowrap">Carry</span>
       </span>
     )}
   </span>
 );
 // The answer's boxes (Julian): squares, one under each column, centred on its digits (box k under column k)
-const AnswerRow = ({ n, cell }: { n: number; cell: (k: number) => ReactElement }) => (
+// (float, Julian) the decimal point is already there, between the boxes under the numbers' points: only digits are written
+const AnswerRow = ({ n, cell, dec = 0 }: { n: number; cell: (k: number) => ReactElement; dec?: number }) => (
   // (Julian) 5px lower, a little more apart from the line; the buttons beside them come down with them
   <span className="relative block mt-[0.227rem]" style={{ height: SQ }}>
     {Array.from({ length: n }, (_, k) => (
-      <span key={k} className="absolute top-0" style={{ width: SQ, height: SQ, right: `calc(${colCentre(k)} - ${SQ} / 2)` }}>{cell(k)}</span>
+      <span key={k} className="absolute top-0" style={{ width: SQ, height: SQ, right: `calc(${colCentre(k, dec)} - ${SQ} / 2)` }}>{cell(k)}</span>
     ))}
+    {dec > 0 && n > dec && (
+      <span aria-hidden="true" className="absolute z-10 rounded-full bg-[#cbe1e7] pointer-events-none" style={{ width: 'var(--pd)', height: 'var(--pd)', bottom: '0.06em', right: `calc(${pointAt(dec)} - var(--pd) / 2)` }} />
+    )}
   </span>
 );
 // (Julian: Medium to Pro, up to 12 digits) the column's size shrinks so the whole of it fits the width there is: at most
 // 1.75rem (2rem from sm), else what the test frame's width (100cqw, less `pad` taken beside it) allows for `cols` columns
 // — everything in it is measured in em, so it all shrinks together (write: `pad` keeps room for "Carry" on the right of
 // the carry boxes, the same for every question so nothing changes size between them)
-// (Julian, Medium to Pro) numbers in the text with thousands commas too
-const fmt = (n: number, dense: boolean): string => (dense ? n.toLocaleString('en-US') : String(n));
 // a number written in the column, right-aligned on its columns; `dense`: with a comma between every 3 digits from the
 // right, halfway between the two digits (laid over, so the digits keep their columns; 10% smaller, Julian)
-const Num = ({ text, dense, className = '', style }: { text: string; dense: boolean; className?: string; style?: CSSProperties }) => (
-  <span className={`relative ${NUM} ${className}`} style={style}>
-    {text}
-    {dense && /^\d+$/.test(text) && Array.from({ length: Math.floor((text.length - 1) / 3) }, (_, i) => (
-      <span key={i} aria-hidden="true" className="absolute top-0 tracking-normal" style={{ right: `calc(${colCentre(3 * (i + 1) - 1)} + 0.5ch + ${TR} / 2)`, transform: 'translateX(50%) scale(0.9)', transformOrigin: '50% 80%' }}>,</span>
-    ))}
-  </span>
-);
+// `dec` (float, Julian): the decimal point laid over the same way, between the columns dec and dec − 1; the commas only
+// in the whole part. The text can end in blanks (U+00A0): the places a number with fewer decimals doesn't have
+// `ghost` (float, Julian): a dashed box over each of the `ghosts` places the number doesn't have (its missing decimals,
+// the rightmost ones), for the 0 that can go there — as the placeholders of the addition in Learning
+const Num = ({ text, dense, dec = 0, className = '', style, ghosts = 0, ghost }: { text: string; dense: boolean; dec?: number; className?: string; style?: CSSProperties; ghosts?: number; ghost?: (k: number) => ReactElement }) => {
+  const digits = /^[\d\u00a0]+$/.test(text);
+  const whole = digits ? text.length - dec : 0;
+  return (
+    <span className={`relative ${NUM} ${className}`} style={style}>
+      {dec > 0 && whole > 0 ? <>{footless(text.slice(0, whole))}<span className="ml-[var(--pg)]">{blankAsZero(text.slice(whole))}</span></> : dec > 0 ? footless(text) : text}
+      {dense && digits && Array.from({ length: Math.max(0, Math.floor((whole - 1) / 3)) }, (_, i) => (
+        <span key={i} aria-hidden="true" className="absolute top-0 tracking-normal" style={{ right: `calc(${colCentre(dec + 3 * (i + 1) - 1, dec)} + 0.5ch + ${TR} / 2)`, transform: 'translateX(50%) scale(0.9)', transformOrigin: '50% 80%' }}>,</span>
+      ))}
+      {dec > 0 && whole > 0 && (
+        <span aria-hidden="true" className="absolute top-0 tracking-normal" style={{ right: `calc(${pointAt(dec)})`, transform: 'translateX(50%)' }}>.</span>
+      )}
+      {ghost && Array.from({ length: ghosts }, (_, k) => (
+        <span key={`g${k}`} className="absolute top-1/2 -translate-y-1/2 tracking-normal" style={{ width: SQ, height: SQ, right: `calc(${colCentre(k)} - ${SQ} / 2)` }}>{ghost(k)}</span>
+      ))}
+    </span>
+  );
+};
+// the blanks at the end as unseen 0s: a space isn't as wide as a digit in the sans font (float), a 0 is
+function blankAsZero(t: string): ReactNode {
+  const n = t.length - t.replace(/\u00a0+$/, '').length;
+  return n ? <>{footless(t.slice(0, t.length - n))}<span className="invisible">{'0'.repeat(n)}</span></> : footless(t);
+}
+// each 1 drawn in the sans font, in a box exactly one column wide (1ch + the spacing after it, as a letter of the text)
+function footless(t: string): ReactNode {
+  if (!t.includes('1')) return t;
+  return t.split(/(1)/).map((part, i) => (part === '1'
+    ? <span key={i} className="inline-block w-[1ch] mr-[var(--tr)] text-center font-sans tracking-normal">1</span>
+    : part));
+}
+// (an answer box, a carry box: a 1 written in it without the foot too, float)
+const oneFont = (float: boolean, v: string | undefined): string => (float && v === '1' ? 'font-sans' : '[font-family:inherit]');
+// a number of the question as written in its column (float: the places it doesn't have left blank)
+const operandText = (q: Question, which: 'a' | 'b'): string => {
+  const s = String(which === 'a' ? q.a : q.b);
+  const blanks = decOf(q) - ((which === 'a' ? q.da : q.db) ?? 0);
+  return blanks > 0 ? s.slice(0, s.length - blanks) + '\u00a0'.repeat(blanks) : s;
+};
+// (float) how many 0s the number with fewer decimals can get: as many as it has decimals less than the other
+const gapsOf = (q: Question): number => (q.da !== undefined ? Math.abs(q.da - (q.db ?? 0)) : 0);
+// (the boxes come in one after the other, from the point to the right)
+const zeroDelay = (q: Question, k: number): CSSProperties => ({ animationDelay: `${0.25 + (gapsOf(q) - 1 - k) * 0.15}s` });
+// the 0 shown already there (multiple choice, the review): dashed, a little dimmer than the numbers' digits
+function zeroShown(q: Question, k: number): ReactElement {
+  return (
+    <span className="animate-zero-in flex items-center justify-center w-full h-full border border-dashed border-zinc-500 rounded-[0.12em] leading-none text-zinc-400" style={zeroDelay(q, k)}>0</span>
+  );
+}
+// (phone) the browser draws no font smaller than its minimum (18px for Julian), so a long column (Pro, decimals) can't
+// shrink its font any more: then the whole of it is zoomed down until it fits the width there is (`dep`: measured again
+// when it changes — the question)
+const Fit = ({ children, className = '', dep }: { children: ReactNode; className?: string; dep: unknown }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, box = el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => {
+      el.style.zoom = '';
+      const need = el.scrollWidth, have = box.clientWidth;
+      if (need > have + 0.5) el.style.zoom = String(Math.max(0.5, have / need));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [dep]);
+  return <div ref={ref} className={`max-w-none shrink-0 ${className}`}>{children}</div>;
+};
 // the numbers of the question in #cbe1e7 (Julian), not white
-const Column = ({ q, cols, answer, carry, pad = '0rem', dense = false }: { q: Question; cols: number; answer?: ReactElement; carry?: ReactElement; pad?: string; dense?: boolean }) => (
-  <div className="inline-grid gap-x-3 font-mono font-black [--colfs:1.75rem] sm:[--colfs:2rem] leading-none sm:leading-tight text-[#cbe1e7] tabular-nums"
-    style={{ gridTemplateColumns: `auto ${numbersWidth(cols)}`, fontSize: `min(var(--colfs), calc((100cqw - 1.6rem - ${pad}) / ${(cols * (dense ? 0.93 : 1.15) + 1.1).toFixed(2)}))`,
-      ...(dense ? { '--tr': '0.33em', '--sq': '0.87em', '--cq': '0.76em' } : { '--tr': '0.55em', '--sq': '1.05em', '--cq': '0.86em' }) } as CSSProperties}>
+const Column = ({ q, cols, answer, carry, pad = '0rem', dense = false, ghost }: { q: Question; cols: number; answer?: ReactElement; carry?: ReactElement; pad?: string; dense?: boolean; ghost?: (k: number) => ReactElement }) => (
+  <div className={`inline-grid gap-x-3 font-mono font-black [--colfs:1.75rem] sm:[--colfs:2rem] leading-none sm:leading-tight text-[#cbe1e7] tabular-nums`}
+    style={{ gridTemplateColumns: `auto ${numbersWidth(cols)}`, fontSize: `min(var(--colfs), calc((100cqw - 1.6rem - ${pad}) / ${(cols * (dense ? 0.93 : 1.15) + 1.1 + (q.da !== undefined ? 0.3 : 0)).toFixed(2)}))`,
+      ...(dense ? { '--tr': '0.33em', '--sq': '0.87em', '--cq': '0.76em' } : { '--tr': '0.55em', '--sq': '1.05em', '--cq': '0.86em' }),
+      // (float, Julian) the answer boxes bigger: as wide as a column less ~2px, so ~2px between two of them; the point
+      // (--pd across) gets --pg more room, ~2px on each side of it
+      ...(q.da !== undefined ? { '--sq': 'calc(1ch + var(--tr) - 0.09rem)', '--pd': '0.18em', '--pg': 'calc(var(--pd) + 0.09rem)' } : { '--pg': '0px' }) } as CSSProperties}>
     {carry && <><span />{carry}</>}
     <span />
-    <Num text={String(q.a)} dense={dense} />
+    <Num text={operandText(q, 'a')} dense={dense} dec={decOf(q)} ghost={(q.da ?? 0) < (q.db ?? 0) ? ghost : undefined} ghosts={gapsOf(q)} />
     {/* (Julian) the + 20px nearer the numbers, and raised halfway between the two numbers (half a line up, plus ~0.1em:
         its own middle sits that much under the digits' middle) — write; multiple choice: in line with the second number */}
     <span className={`text-cyan-400 translate-x-[0.909rem] ${q.choice ? '-translate-y-[0.1em]' : '-translate-y-[0.6em] sm:-translate-y-[0.725em]'}`}>+</span>
-    <Num text={String(q.b)} dense={dense} />
+    <Num text={operandText(q, 'b')} dense={dense} dec={decOf(q)} ghost={(q.db ?? 0) < (q.da ?? 0) ? ghost : undefined} ghosts={gapsOf(q)} />
     {/* the line under the operation: 2px higher than my-1 (Julian), the answer stays where it was */}
     <span className="col-span-2 h-[3px] mt-[0.125rem] mb-[0.375rem] rounded-full bg-zinc-500" />
     <span />
     <span className="text-right">{answer}</span>
   </div>
 );
+
+// The test's dialogs (Julian): modal — a dark metal window (a gradient, a light top edge, a sheen) over a dimmed,
+// blurred page. × (top right), the red button, Esc or a click outside it close it (back to the test); the green button
+// does what it asks. Both darken under the pointer. The red one has the keyboard at first (the safe answer)
+// `oneLine` (Julian, Cancel test): the title on one line — a wider window, on a phone the title on its own line under the
+// sign, and if it still doesn't fit it is zoomed down (the browser's smallest font is too big for it on a phone)
+function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = false, children }: { id: string; title: string; onClose: () => void; ok: () => void; okLabel: string; closeLabel: string; oneLine?: boolean; children: ReactNode }): ReactElement {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // (once, when it opens: the test's clock re-renders it ten times a second)
+  const closeFn = useRef(onClose);
+  useEffect(() => { closeFn.current = onClose; });
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeFn.current(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  return createPortal(
+    <div className="animate-backdrop-in fixed inset-0 z-[100] flex overflow-y-auto overscroll-contain p-4 max-sm:p-2 bg-black/60 backdrop-blur-[3px]" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`}
+        className={`animate-dialog-in relative m-auto w-full ${oneLine ? 'max-w-[36rem]' : 'max-w-[27rem]'} rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-6 text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.5),0_1.5rem_3rem_rgba(0,0,0,0.6),0_0_0_1px_rgba(0,0,0,0.4)]`}>
+        {/* the metal's sheen: a soft light band across the top */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl bg-linear-[180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_100%]" />
+        <button type="button" aria-label="Close" title="Close" onClick={onClose}
+          className="absolute z-10 top-3 right-3 flex items-center justify-center w-8 h-8 rounded-full border border-[#4a5059] bg-linear-[180deg,#3a3f46,#23262c] text-zinc-300 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.4)] hover:text-white hover:brightness-125 active:scale-95 transition-[filter,transform]">
+          <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+        </button>
+        <div className={`relative flex items-center gap-3 ${oneLine ? 'max-sm:flex-col max-sm:items-start sm:pr-9' : 'pr-9'}`}>
+          <span aria-hidden="true" className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-amber-500/60 bg-amber-500/15 text-amber-300 text-xl font-black shadow-[0_0_14px_rgba(245,158,11,0.3)]">!</span>
+          {oneLine ? (
+            <div className="min-w-0 flex-1 max-sm:w-full">
+              <Fit dep={title}><h2 id={`${id}-title`} className="text-[1.15rem] sm:text-[1.3rem] font-black leading-tight text-white whitespace-nowrap">{title}</h2></Fit>
+            </div>
+          ) : (
+            <h2 id={`${id}-title`} className="text-[1.15rem] sm:text-[1.3rem] font-black leading-tight text-white">{title}</h2>
+          )}
+        </div>
+        <div id={`${id}-text`} className="relative">{children}</div>
+        <div className="relative mt-5 flex flex-wrap justify-end gap-1.5 sm:gap-2">
+          <button type="button" className={`${START_TEST} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
+          <button ref={closeRef} type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={onClose}>{closeLabel}</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+// Finish test with questions not answered yet (Julian): says so and lists them — a number opens that question; Finish
+// anyway ends the test as it is (the unanswered ones count as wrong)
+function UnansweredDialog({ missing, total, onClose, onGo, onFinish }: { missing: number[]; total: number; onClose: () => void; onGo: (i: number) => void; onFinish: () => void }): ReactElement {
+  const n = missing.length;
+  return (
+    <TestDialog id="unanswered" title="You have unanswered questions" onClose={onClose} ok={onFinish} okLabel="Finish anyway" closeLabel="Close">
+      <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-300">
+        You answered <b className="text-white">{total - n}</b> of <b className="text-white">{total}</b>. {n === 1 ? 'This question is' : `These ${n} questions are`} still waiting for you — tap one to go back to it:
+      </p>
+      <div className="mt-3 flex flex-wrap gap-1.5" role="list" aria-label="Unanswered questions">
+        {missing.map(i => (
+          <button key={i} type="button" role="listitem" onClick={() => onGo(i)} aria-label={`Question ${i + 1}`}
+            className="w-9 h-9 rounded-md border border-amber-600 bg-amber-500/15 text-amber-300 text-[0.95rem] font-black cursor-pointer hover:bg-amber-500/30 active:scale-95 transition-[background-color,transform]">{i + 1}</button>
+        ))}
+      </div>
+      <p className="mt-3 text-[0.85rem] text-zinc-400">If you finish now, they count as wrong.</p>
+    </TestDialog>
+  );
+}
+// Cancel test (Julian): asked first — Yes (green) cancels it, No (red) goes back to it
+function CancelDialog({ answered, total, onClose, onCancel }: { answered: number; total: number; onClose: () => void; onCancel: () => void }): ReactElement {
+  return (
+    <TestDialog id="cancel-test" title="Do you really want to cancel this test?" oneLine onClose={onClose} ok={onCancel} okLabel="Yes" closeLabel="No">
+      <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-300">
+        {answered > 0
+          ? <>You have answered <b className="text-white">{answered}</b> of <b className="text-white">{total}</b> questions. If you cancel, the test stops here and nothing is saved.</>
+          : <>If you cancel, the test stops here and nothing is saved.</>}
+      </p>
+    </TestDialog>
+  );
+}
 
 function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];
@@ -271,6 +432,17 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const [cells, setCells] = useState<string[]>([]);
   const [focusK, setFocusK] = useState<number | null>(null);
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
+  // (float, Julian) the 0s the shorter number can get: written first (the cursor starts there), only a 0 is taken; they
+  // help line the places up and don't count — the question is right when its result is (kept per question here)
+  const gaps = q && !q.choice ? gapsOf(q) : 0;
+  const [zeros, setZeros] = useState<Record<number, string[]>>({});
+  const zs = zeros[t.index] ?? [];
+  const zeroRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [focusZ, setFocusZ] = useState<number | null>(null);
+  // Finish test with questions left without an answer: the dialog (see UnansweredDialog)
+  const [ask, setAsk] = useState(false);
+  // Cancel test: asked first (see CancelDialog)
+  const [askCancel, setAskCancel] = useState(false);
   // the answer the boxes make: right to left with no empty box in between (else none yet); a 0 in front falls away
   const cellsValue = (cs: string[]): string => {
     let top = -1;
@@ -331,7 +503,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     setCells(Array.from({ length: nCells }, (_, k) => g[g.length - 1 - k] ?? ''));
   }, [t.index, given, nCells]);
   const choiceRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const choiceDigits = Math.max(1, ...t.questions.flatMap(x => x.choice ?? []).map(v => fmt(v, dense).length));
+  const choiceDigits = Math.max(1, ...t.questions.flatMap(x => (x.choice ?? []).map(v => showNum(x, v, dense).length)));
   useEffect(() => {
     // (write: the first empty box from the right, the units if all are written)
     const g = t.answers[t.index];
@@ -339,7 +511,10 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     const qq = t.questions[t.index];
     const lim = qq && qq.carry && !qq.choice ? Math.max(String(qq.a).length, String(qq.b).length) : cellRefs.current.length;
     const first = cellRefs.current[len < lim ? len : 0];
-    if (!t.questions[t.index]?.choice) first?.focus({ preventScroll: true });
+    // (float: the 0s first, while they aren't all written and there is no answer yet)
+    const gz = qq && !qq.choice ? gapsOf(qq) : 0;
+    const zero = gz > 0 && len === 0 && !Array.from({ length: gz }, (_, j) => (zeros[t.index] ?? [])[j]).every(Boolean) ? zeroRefs.current[gz - 1] : null;
+    if (!t.questions[t.index]?.choice) (zero ?? first)?.focus({ preventScroll: true });
     // (multiple choice: the picked answer, else the first, gets the keyboard)
     const ch = t.questions[t.index]?.choice;
     if (ch) choiceRefs.current[Math.max(0, ch.indexOf(t.answers[t.index] ?? NaN))]?.focus({ preventScroll: true });
@@ -387,12 +562,36 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         else if (e.key === 'ArrowRight' && k > 0) { e.preventDefault(); focusCell(k - 1); }
         else if (e.key === 'ArrowUp' && boxes > 0) { e.preventDefault(); carryInputs.current[Math.min(boxes - 1, k)]?.focus(); }
       }}
-      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center font-mono font-black leading-none text-amber-200 caret-transparent ${k >= writable ? 'border-dashed border-zinc-700 pointer-events-none' : 'border-zinc-600 focus:border-amber-400'}`} />
+      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center ${oneFont(q.da !== undefined, cells[k])} font-black leading-none text-amber-200 caret-transparent ${k >= writable ? 'border-dashed border-zinc-700 pointer-events-none' : 'border-zinc-600 focus:border-amber-400'}`} />
     {/* (Julian) the cursor: 85% of the box's height, a little thicker, in its middle (the browser's own one is as tall as the box) */}
     {focusK === k && !cells[k] && drop === null && (
       <span aria-hidden="true" className="animate-caret pointer-events-none absolute left-1/2 top-[7.5%] h-[85%] w-[0.09em] -translate-x-1/2 rounded-full bg-amber-300" />
     )}
     </>
+  );
+  const afterZero = (k: number) => { if (k > 0) zeroRefs.current[k - 1]?.focus(); else focusCell(0); };
+  const zeroBox = (k: number) => (
+    <span className="animate-zero-in relative block w-full h-full" style={zeroDelay(q, k)}>
+      <input ref={el => { zeroRefs.current[k] = el; }} readOnly={drop !== null} value={zs[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
+        aria-label="A 0 for the number with fewer decimals"
+        onFocus={e => { e.currentTarget.select(); setFocusZ(k); }}
+        onBlur={() => setFocusZ(f => (f === k ? null : f))}
+        onChange={e => {
+          const d = e.target.value.replace(/\D/g, '').slice(-1);
+          if (d && d !== '0') return; // (only a 0 goes there)
+          setZeros(z => { const cur = Array.from({ length: gaps }, (_, j) => (z[t.index] ?? [])[j] ?? ''); cur[k] = d; return { ...z, [t.index]: cur }; });
+          if (d) afterZero(k);
+        }}
+        onKeyDown={e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); focusCell(0); }
+          else if (e.key === 'ArrowLeft' && k + 1 < gaps) { e.preventDefault(); zeroRefs.current[k + 1]?.focus(); }
+          else if (e.key === 'ArrowRight' && k > 0) { e.preventDefault(); zeroRefs.current[k - 1]?.focus(); }
+        }}
+        className={`block w-full h-full p-0 bg-transparent border border-dashed outline-none rounded-[0.12em] text-center [font-family:inherit] font-black leading-none caret-transparent text-[#cbe1e7] focus:border-amber-400 ${zs[k] ? 'border-zinc-500 animate-zero-pop' : 'border-zinc-300/80 animate-zero-glow'}`} />
+      {focusZ === k && !zs[k] && (
+        <span aria-hidden="true" className="animate-caret pointer-events-none absolute left-1/2 top-[7.5%] h-[85%] w-[0.09em] -translate-x-1/2 rounded-full bg-amber-300" />
+      )}
+    </span>
   );
   const carryBox = (k: number) => (
     <>
@@ -410,13 +609,13 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         else if (e.key === 'ArrowLeft' && k + 1 < boxes) { e.preventDefault(); carryInputs.current[k + 1]?.focus(); }
         else if (e.key === 'ArrowRight' && k > 0) { e.preventDefault(); carryInputs.current[k - 1]?.focus(); }
       }}
-      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center font-mono font-black text-[0.66em] leading-none caret-transparent ${drop !== null && k === boxes - 1 ? 'border-[#00994c] text-transparent' : 'border-[#3fae7a]/75 shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)] focus:border-amber-400 text-amber-300'}`} />
+      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center ${oneFont(q.da !== undefined, carry[k])} font-black text-[0.66em] leading-none caret-transparent ${drop !== null && k === boxes - 1 ? 'border-[#00994c] text-transparent' : 'border-[#3fae7a]/75 shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)] focus:border-amber-400 text-amber-300'}`} />
     {/* (Julian) its cursor too: 80% of the box's height, in its middle, thick */}
     {focusC === k && !carry[k] && drop === null && (
       <span aria-hidden="true" className="animate-caret pointer-events-none absolute left-1/2 top-[10%] h-[80%] w-[0.075em] -translate-x-1/2 rounded-full bg-amber-300" />
     )}
     {drop && k === boxes - 1 && (
-      <span ref={dropEl} aria-hidden="true" className="absolute inset-0 z-10 flex items-center justify-center font-mono font-black text-[0.66em] leading-none pointer-events-none" style={{ color: RIGHT }}>{drop}</span>
+      <span ref={dropEl} aria-hidden="true" className="absolute inset-0 z-10 flex items-center justify-center font-black text-[0.66em] leading-none pointer-events-none" style={{ color: RIGHT }}>{drop}</span>
     )}
     </>
   );
@@ -458,11 +657,13 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       </div>
       <form ref={form} className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2 sm:gap-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
         {q.choice ? (<>
-          <Column q={q} cols={colsFor(t.questions, q)} dense={dense} answer={<Num text={value || '?'} dense={dense} className={`block transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`} />} />
+          <Column q={q} cols={colsFor(t.questions, q)} dense={dense} ghost={k => zeroShown(q, k)} answer={<Num text={value || '?'} dense={dense} dec={decOf(q)} className={`block transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`} />} />
           {/* (Julian) on a phone one under the other (four in one line don't fit there, not even half the size: the
               smallest font the browser draws is too big for that); from sm up side by side, as many in a row as fit.
               ← → ↑ ↓ move, Enter checks */}
-          <div role="radiogroup" aria-label={`${q.a} plus ${q.b} equals`} className="flex max-sm:flex-col max-sm:items-start sm:flex-wrap gap-2 sm:gap-3 max-md:basis-full md:flex-1"
+          {/* (Fit: on a phone the longest answers — Pro with decimals — zoom down rather than run off the edge) */}
+          <Fit dep={t.index} className="max-md:basis-full md:flex-1 md:shrink">
+          <div role="radiogroup" aria-label={`${showOperand(q, 'a')} plus ${showOperand(q, 'b')} equals`} className="flex max-sm:flex-col max-sm:items-start sm:flex-wrap gap-2 sm:gap-3"
             onKeyDown={e => {
               const ch = q.choice!;
               const at = Math.max(0, ch.indexOf(Number(value)));
@@ -471,20 +672,22 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
               else if (e.key === 'Enter') { e.preventDefault(); send(); }
             }}>
             {q.choice.map((v, i) => (
-              <ChoicePill key={i} value={fmt(v, dense)} checked={value === String(v)} onSelect={() => setValue(String(v))}
+              <ChoicePill key={i} font={numFont(q)} value={showNum(q, v, dense)} checked={value === String(v)} onSelect={() => setValue(String(v))}
                 focusable={value === '' ? i === 0 : value === String(v)} pillRef={el => { choiceRefs.current[i] = el; }} digits={choiceDigits} />
             ))}
           </div>
+          </Fit>
           <span className="basis-full h-0" aria-hidden="true" />
         </>) : (
-        <Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} carry={<CarryRow n={boxes} box={carryBox} labelRight />} answer={<AnswerRow n={nCells} cell={cellBox} />} />)}
+        // (Fit: on a phone a long one — Pro with decimals — zooms down rather than run off the edge, "Carry" with it)
+        <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
         {/* (Julian) "Finish test": on a phone the three are a little tighter (less padding, no letter spacing, 4px apart) so they fit on one line */}
         <div className="flex items-center gap-1 sm:gap-3">
           <button ref={checkBtn} type="submit" className={`${PRIMARY} ${TIGHT}`} disabled={answerValue === '' || drop !== null || !changed}>Check</button>
           {/* (Julian) the test ends only here (or when the time is up) */}
           {/* (Julian) "Finish test" */}
-          <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.finishNow}>Finish test</button>
-          <button type="button" className={`${CANCEL} ${TIGHT}`} onClick={t.cancel}>Cancel<span className="max-sm:hidden"> test</span></button>
+          <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={() => (t.answered < t.questions.length ? setAsk(true) : t.finishNow())}>Finish test</button>
+          <button type="button" className={`${CANCEL} ${TIGHT}`} onClick={() => setAskCancel(true)}>Cancel<span className="max-sm:hidden"> test</span></button>
         </div>
       </form>
       {/* (Julian) every question answered: said in big letters (then 30% smaller), in the cyan of the +, under the rest — the answers can still
@@ -492,9 +695,16 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       {t.answered === t.questions.length && (
         <div className="font-black uppercase tracking-[0.12em] text-cyan-400 text-[0.91rem] sm:text-[1.12rem] leading-none" role="status">Questions completed</div>
       )}
+      {ask && (
+        <UnansweredDialog total={t.questions.length} missing={t.answers.flatMap((a, i) => (a === null ? [i] : []))}
+          onClose={() => setAsk(false)} onGo={i => { setAsk(false); t.goTo(i); }} onFinish={() => { setAsk(false); t.finishNow(); }} />
+      )}
+      {askCancel && (
+        <CancelDialog answered={t.answered} total={t.questions.length} onClose={() => setAskCancel(false)} onCancel={() => { setAskCancel(false); t.cancel(); }} />
+      )}
       <div className="min-h-6 text-sm" aria-live="polite">
         {/* (only kept: whether it is right is told at Finish, the answer can still be changed) */}
-        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {fmt(last.q.a, dense)} + {fmt(last.q.b, dense)} = <span className="text-amber-200">{fmt(last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · carry <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
+        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {showOperand(last.q, 'a', dense)} + {showOperand(last.q, 'b', dense)} = <span className="text-amber-200">{showNum(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · carry <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
       </div>
     </div>
   );
@@ -558,17 +768,17 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
       {q && (
         <div className="flex flex-wrap items-end gap-6">
           {/* (Julian, write) "Correct" on the left of the right result, on its line; "Your answer" on the same line, on the right */}
-          <div className={q.choice ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
-          <Column q={q} cols={colsFor(t.questions, q)} pad={q.choice ? '0rem' : '5.4rem'} dense={dense} answer={q.choice ? <Num text={String(q.a + q.b)} dense={dense} className="block" style={{ color: RIGHT }} /> : (
+          <Fit dep={t.review} className={q.choice ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
+          <Column q={q} cols={colsFor(t.questions, q)} pad={q.choice ? '0rem' : '5.4rem'} dense={dense} ghost={k => zeroShown(q, k)} answer={q.choice ? <Num text={String(q.a + q.b)} dense={dense} dec={decOf(q)} className="block" style={{ color: RIGHT }} /> : (
             <span className="flex items-baseline justify-end">
               <span className="font-sans font-normal tracking-normal whitespace-nowrap text-zinc-300 text-[0.93rem] sm:text-[1.302rem] mr-[0.6rem]">Correct:</span>
-              <Num text={String(q.a + q.b)} dense={dense} className="block" style={{ color: RIGHT }} />
+              <Num text={String(q.a + q.b)} dense={dense} dec={decOf(q)} className="block" style={{ color: RIGHT }} />
             </span>
           )}
-            carry={<CarryRow n={carryBoxes(q)} box={k => (
-              <span className="flex items-center justify-center w-full h-full border border-[#3fae7a]/75 shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)] rounded-[0.12em] text-[0.66em] leading-none" style={{ color: RIGHT }}>{carriesOf(q)[k] ? '1' : ''}</span>
+            carry={<CarryRow n={carryBoxes(q)} dec={decOf(q)} box={k => (
+              <span className={`flex items-center justify-center w-full h-full border border-[#3fae7a]/75 shadow-[0_0_0.14em_rgba(63,174,122,0.45),0_0.05em_0.1em_rgba(0,0,0,0.55)] rounded-[0.12em] text-[0.66em] leading-none ${q.da !== undefined ? 'font-sans' : ''}`} style={{ color: RIGHT }}>{carriesOf(q)[k] ? '1' : ''}</span>
             )} />} />
-          </div>
+          </Fit>
           {/* (Julian) twice the size it was (on a phone a little less, so it doesn't break into many lines); a red ✗ after a wrong answer */}
           <div className="text-[1.25rem] sm:text-[1.75rem] leading-snug text-zinc-300 flex flex-col gap-1 pb-1">
             {/* (Julian, phone) on one line: narrower « », less room beside them, and "Q16" for "Question 16" */}
@@ -581,7 +791,7 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
             </span>
             {q.choice && (<>
             {/* (Julian) "Your answer" 20% smaller, the answer and its ✓ / ✗ 10% smaller (than 1.25rem / 1.75rem) */}
-              <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? '—' : fmt(given, dense)}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
+              <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? '—' : showNum(q, given, dense)}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
             </>)}
             {/* multiple choice: the four answers again — the right one green, the one picked (if wrong) red */}
             {q.choice && (
@@ -589,8 +799,8 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
                 {q.choice.map((v, i) => {
                   const ok = v === q.a + q.b, picked = v === given;
                   return (
-                    <span key={i} className="px-3 py-0.5 rounded-full border-2 font-mono font-black text-[1rem] sm:text-[1.2rem] tabular-nums"
-                      style={ok ? { borderColor: RIGHT, color: RIGHT, background: 'rgba(0,153,76,0.12)' } : picked ? { borderColor: WRONG, color: '#fff', background: WRONG } : { borderColor: '#3f3f46', color: '#a1a1aa' }}>{fmt(v, dense)}</span>
+                    <span key={i} className={`px-3 py-0.5 rounded-full border-2 ${numFont(q)} font-black text-[1rem] sm:text-[1.2rem] tabular-nums`}
+                      style={ok ? { borderColor: RIGHT, color: RIGHT, background: 'rgba(0,153,76,0.12)' } : picked ? { borderColor: WRONG, color: '#fff', background: WRONG } : { borderColor: '#3f3f46', color: '#a1a1aa' }}>{showNum(q, v, dense)}</span>
                   );
                 })}
               </span>
@@ -616,7 +826,7 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
                 {cRight ? <b className={ANS} style={{ color: RIGHT }}>✓</b> : <b className={ANS} style={{ color: WRONG }}>✗</b>}</span>
             )}
             {/* (Julian, write) last: on the line of the right result, under the carries */}
-            {!q.choice && <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? '—' : fmt(given, dense)}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>}
+            {!q.choice && <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? '—' : showNum(q, given, dense)}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>}
           </div>
         </div>
       )}

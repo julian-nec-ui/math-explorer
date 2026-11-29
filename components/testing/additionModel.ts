@@ -30,11 +30,37 @@ const GROUPS: Record<Level, Group[]> = {
   advanced: [7, 8, 9].flatMap(digits => [{ digits, carry: false }, { digits, carry: true }]),
   pro: [10, 11, 12].flatMap(digits => [{ digits, carry: false }, { digits, carry: true }]),
 };
-export const groupsOf = (level: Level): Group[] => GROUPS[level];
+// Float (Julian): the same levels and groups with decimal numbers — a 1-digit number becomes 2 digits (3.4); each number
+// has `digits` digits in all, of them its decimals: Beginner 1, Medium 1–2, Advanced 2–3, Pro 2–4; from Medium up the
+// two numbers can have different decimals (12.5 + 3.27: the point lines up, the shorter one's places stay empty)
+export const FLOAT_DECIMALS: Record<Level, [number, number]> = { beginner: [1, 1], medium: [1, 2], advanced: [2, 3], pro: [2, 4] };
+export const groupsOf = (level: Level, float = false): Group[] => (float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
+export const decimalsLabel = (level: Level): string => {
+  const [lo, hi] = FLOAT_DECIMALS[level];
+  return lo === hi ? `${lo} decimal${lo > 1 ? 's' : ''}` : `${lo}–${hi} decimals`;
+};
+// (float: the same label — the numbers show their points; "decimals" too made it too long for a phone)
 export const groupLabel = (g: Group): string => `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`;
 
 // choice (Julian): a multiple-choice test — the four answers to pick from (one right, three wrong), shuffled
-export type Question = Group & { a: number; b: number; choice?: number[] };
+// da / db (float): the decimals of each number. Then a and b are kept as whole numbers on the same footing — both
+// times 10 to the larger of the two (decOf): 12.5 + 3.27 is 1250 + 327 — so the columns, the carries and the answer work
+// as for whole numbers, the point drawn between the columns decOf and decOf − 1
+export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number };
+export const decOf = (q: { da?: number; db?: number }): number => Math.max(q.da ?? 0, q.db ?? 0);
+// a number of the question as written (n: on the question's footing), with its point and (dense) thousands commas
+export const showNum = (q: { da?: number; db?: number }, n: number, dense = false): string => {
+  const d = decOf(q);
+  const s = String(n).padStart(d + 1, '0');
+  const whole = s.slice(0, s.length - d);
+  const w = dense ? Number(whole).toLocaleString('en-US') : whole;
+  return d ? `${w}.${s.slice(s.length - d)}` : w;
+};
+// one of the two numbers as written, with only its own decimals (12.5, not 12.50)
+export const showOperand = (q: Question, which: 'a' | 'b', dense = false): string => {
+  const own = (which === 'a' ? q.da : q.db) ?? 0;
+  return showNum({ da: own }, (which === 'a' ? q.a : q.b) / 10 ** (decOf(q) - own), dense);
+};
 
 // Carry (Julian): in a test with carry the carries are written too, in small boxes above the first number — one above each
 // column the carry goes into, from the tens to the longer number's leftmost column (what comes out of that last column
@@ -95,7 +121,44 @@ const noCarryPair = (digits: number): [number, number] => {
   }
   return [a, b];
 };
-export function makeQuestion(g: Group, used: Set<string>): Question {
+// Float (see FLOAT_DECIMALS): each number's digits drawn place by place (p: 0 the units, −1 the tenths, …), its first
+// digit and its last decimal never 0 (no 03.4, no 3.40); without carry the two digits of each place they share add up
+// to 9 at most, made directly
+const floatPair = (g: Group, level: Level): Question => {
+  const [lo, hi] = FLOAT_DECIMALS[level];
+  const n = g.digits;
+  const da = randInt(lo, Math.min(hi, n - 1));
+  const db = level === 'beginner' ? da : randInt(lo, Math.min(hi, n - 1));
+  const d = Math.max(da, db);
+  const range = (dec: number, p: number): [number, number] | null => {
+    const top = n - dec - 1;
+    if (p > top || p < -dec) return null;
+    return [p === top || p === -dec ? 1 : 0, 9];
+  };
+  let a = 0, b = 0;
+  for (let p = -d; p <= n - Math.min(da, db) - 1; p++) {
+    const ra = range(da, p), rb = range(db, p);
+    let x = 0, y = 0;
+    if (ra && rb && !g.carry) { x = randInt(ra[0], 9 - rb[0]); y = randInt(rb[0], 9 - x); }
+    else { if (ra) x = randInt(ra[0], ra[1]); if (rb) y = randInt(rb[0], rb[1]); }
+    a += x * 10 ** (p + d); b += y * 10 ** (p + d);
+  }
+  return { ...g, a, b, da, db };
+};
+export function makeQuestion(g: Group, used: Set<string>, level?: Level): Question {
+  if (level) {
+    let last = floatPair(g, level);
+    for (let i = 0; i < 5000; i++) {
+      const q = floatPair(g, level);
+      if (hasCarry(q.a, q.b) !== g.carry) continue;
+      last = q;
+      const key = `${q.da}:${q.a}+${q.db}:${q.b}`;
+      if (used.has(key)) continue;
+      used.add(key);
+      return q;
+    }
+    return last;
+  }
   let last: Question = { ...g, a: 0, b: 0 };
   for (let i = 0; i < 5000; i++) {
     const [a, b] = g.carry || g.digits === 1 ? [randNumber(g.digits), randNumber(g.digits)] : noCarryPair(g.digits);
@@ -127,30 +190,35 @@ const shuffle = <T,>(xs: T[]): T[] => {
   for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
-export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number }): number[] {
+export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number }): number[] {
   const s = q.a + q.b;
+  const float = q.da !== undefined;
+  const d = decOf(q);
+  // (float, different decimals) the point not lined up: the digits added as written, right-aligned (12.5 + 3.27 → 4.52)
+  const unaligned = float && q.da !== q.db ? q.a / 10 ** (d - (q.da ?? 0)) + q.b / 10 ** (d - (q.db ?? 0)) : null;
   // (Julian) without carry the wrong answers have as many digits as the right one: 3 + 2 → only 1–9, two 2-digit
   // numbers → only 2-digit answers (no carry, so nothing can spill into one more digit)
   const len = String(s).length;
   const ok = (v: number) => v > 0 && v !== s && (q.carry || String(v).length === len);
   const first = q.carry ? [withoutCarry(q.a, q.b)] : [];
+  if (unaligned !== null && unaligned > 0 && unaligned !== s) first.unshift(unaligned);
   // (small sums without carry: only the close ones — 16 for 4 + 2 would be too easy to rule out)
   const near = q.digits === 1 && !q.carry
     ? [s + 1, s - 1, s + 2, s - 2, s + 3]
-    : [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 11, s - 9, ...(s % 10 !== 0 ? [Number(String(s).split('').reverse().join(''))] : [])]; // (turned round only without a 0 at the end: 860 → 68 would be too easy)
+    : [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 11, s - 9, ...(s % 10 !== 0 && !float ? [Number(String(s).split('').reverse().join(''))] : [])]; // (turned round only without a 0 at the end: 860 → 68 would be too easy)
   if (q.digits >= 2) near.push(s + 100, s - 100);
   const wrong: number[] = [];
-  for (const v of [...first.filter(ok), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  for (const v of [...first.filter(v => ok(v) || v === unaligned), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
   for (let d = 3; wrong.length < 3 && d < 10 ** len; d++) for (const v of [s + d, s - d]) if (wrong.length < 3 && ok(v) && !wrong.includes(v)) wrong.push(v);
   // (Julian) the right answer anywhere, the first place too: a fair shuffle (Fisher–Yates), each order as likely —
   // from the browser's crypto random numbers when there are any
   return shuffle([s, ...wrong]);
 }
 
-export function makeTest(level: Level, choice = false): Question[] {
+export function makeTest(level: Level, choice = false, float = false): Question[] {
   const used = new Set<string>();
-  return groupsOf(level).flatMap(g => Array.from({ length: PER_GROUP }, () => {
-    const q = makeQuestion(g, used);
+  return groupsOf(level, float).flatMap(g => Array.from({ length: PER_GROUP }, () => {
+    const q = makeQuestion(g, used, float ? level : undefined);
     return choice ? { ...q, choice: makeChoices(q) } : q;
   }));
 }
