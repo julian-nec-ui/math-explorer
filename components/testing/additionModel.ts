@@ -52,19 +52,21 @@ export const carriesOf = (q: { a: number; b: number }): number[] => {
   }
   return out;
 };
-// 1 digit with carry (Julian): a box above the tens too — the carry is written there, and at Check it turns green and
-// comes down into the result as its first digit (8 + 7: 5 typed, 1 above, Check → 15)
-export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && columnsOf(q) === 1;
-// how many carry boxes a question has (none in the groups without carry)
-// (none either in a multiple-choice test: only the answer is picked)
-export const carryBoxes = (q: Question): number => (q.carry && !q.choice ? columnsOf(q) - 1 + (dropsCarry(q) ? 1 : 0) : 0);
+// The carry out of the leftmost column (Julian): a box for it too, above the column past the numbers (8 + 7: above the
+// tens; 83 + 65: above the hundreds) — it counts like the others (83 + 65 carries 1 there). At Check, written there with
+// only the columns of the numbers typed in the answer, it turns green and comes down into the result as its first digit
+// (8 + 7: 5 typed, 1 above, Check → 15; 83 + 65: 48 typed, 1 above → 148)
+export const dropsCarry = (q: Question): boolean => q.carry && !q.choice;
+// how many carry boxes a question has: one above each column a carry can go into, the one past the numbers included
+// (none in the groups without carry, none in a multiple-choice test: only the answer is picked)
+export const carryBoxes = (q: Question): number => (q.carry && !q.choice ? columnsOf(q) : 0);
 export const carryRight = (q: Question, carry: string[] | undefined): boolean =>
   carriesOf(q).slice(0, carryBoxes(q)).every((c, k) => Number(carry?.[k] || 0) === c);
 export const isRight = (q: Question, value: number | null | undefined, carry: string[] | undefined): boolean =>
   value !== null && value !== undefined && value === q.a + q.b && carryRight(q, carry);
 // the carries as written, leftmost column first ("1 –")
 export const carryText = (q: Question, carry: string[] | undefined): string =>
-  Array.from({ length: carryBoxes(q) }, (_, k) => carry?.[k] || '–').reverse().join(' ');
+  Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');
 export const carryExpectedText = (q: Question): string => carriesOf(q).slice(0, carryBoxes(q)).map(c => (c ? '1' : '–')).reverse().join(' ');
 
 // Does adding a and b carry in any column?

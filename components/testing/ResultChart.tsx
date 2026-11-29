@@ -97,8 +97,18 @@ export function ResultChart({ score, total }: { score: number; total: number }):
           const [x0, y0] = pt(IRX, IRY, a), [x1, y1] = pt(RX, RY, a);
           return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />;
         })}
-        {/* the score, in the middle of the ring */}
-        <text x={CX} y={CY + 6} textAnchor="middle" className="font-black" fontSize="17" fill="#f4f4f5">{score}/{total}</text>
+        {/* (Julian) on each colour, how many: the correct ones on the green, the wrong ones on the red — in the middle of
+            the slice's top, halfway between the hole and the outer edge */}
+        {slices.map(sl => {
+          const [x, y] = pt((RX + IRX) / 2, (RY + IRY) / 2, (sl.from + sl.to) / 2);
+          return (
+            <text key={sl.c} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="font-black" fontSize="15" fill="#ffffff"
+              stroke="rgba(0,0,0,0.45)" strokeWidth="2.5" paintOrder="stroke">{sl.c === 'r' ? score : wrong}</text>
+          );
+        })}
+        {/* the score, in the middle of the ring (Julian): halfway down the dark of the hole — between the back wall's
+            lower edge (CY − IRY + DEPTH) and the hole's front edge (CY + IRY) */}
+        <text x={CX} y={CY + DEPTH / 2} textAnchor="middle" dominantBaseline="central" className="font-black" fontSize="17" fill="#f4f4f5">{score}/{total}</text>
       </svg>
       <ul className="flex flex-col gap-2.5 text-sm sm:text-base max-md:order-first">
         {/* (Julian) the overall score first, in line with the two rows under it: big, 3D, coloured by how good it is */}

@@ -55,6 +55,9 @@ export function PageStyles(): ReactElement {
         [data-entering] [data-enter-dir="l"] { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         [data-entering] [data-enter-dir="r"] { animation: enterFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         @keyframes enterFade { from { opacity: 0; } }
+        /* the test's answer boxes: their own blinking cursor (Julian: 90% of the box's height) */
+        @keyframes caretBlink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+        .animate-caret { animation: caretBlink 1.06s infinite; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
         [data-entering] { overflow-x: clip; }
         .animate-test-out { animation: testOut 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }

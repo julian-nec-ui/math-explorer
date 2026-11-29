@@ -705,3 +705,37 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Multiple choice pe telefon (Julian): una sub alta (4 pe un rând nu încap nici la jumătate — fontul minim al browserului 18px). Pastilele w-max, locul numărului = cele mai multe cifre din variantele testului; de la sm câte încap pe rând. Corectul tot niciodată primul.
 - Multiple choice: regula „corectul niciodată primul” SCOASĂ (Julian) — oriunde, amestecare Fisher–Yates cu crypto.getRandomValues (fără bias).
 - Multiple choice fără carry (Julian): variantele greșite au tot atâtea cifre cât răspunsul corect (3 + 2 → doar 1–9; 2 cifre fără carry → doar numere de 2 cifre).
+- Setup (Julian): alegerea (Level, Answers, Timer) în #ed7e5f — text, fundal ușor, margine (PICKED / PICKED_SEG). „Multiple choices” peste tot (și pe telefon, litere mai strânse acolo).
+- Setup: culoarea alegerii schimbată #ed7e5f → #c1f1f1 (Julian).
+- Setup: culoarea alegerii acum #118888 (Julian, după #c1f1f1).
+- Setup: textul alegerii #cce6e6, marginea și fundalul rămân #118888 (Julian).
+- Setup: alegerea acum fundal și margine #005c80 (plin), text #eef4f7 (Julian).
+- Setup: alegerea acum fundal și margine #b30047, text alb (Julian).
+- Setup: alegerea acum #99003d, text alb (Julian).
+- Start test (Julian): gradientul de dinainte refăcut din #1f7a1f (START_TEST: #165516 → #1f7a1f → #5e9f5e → #1c6e1c → #134a13, margine #114311). Finish rămâne #00994c.
+- Finish (Julian): același buton ca Start test (START_TEST, #1f7a1f).
+- Retake (Julian): gradientul și 3D-ul păstrate, culoarea principală #e62e00 (RETAKE: #bd2600 → #e62e00 → #f06a45 → #d62b00 → #9f2000, margine #831a00). Check rămâne amber.
+- New test (Julian): același buton ca Retake (gradient, 3D, mărime, text alb), din #1a9976 (NEW_TEST: #157d61 → #1a9976 → #5fb89f → #188e6e → #126a51, margine #0f5743).
+- New test: culoarea acum #168365 (#126b53 → #168365 → #5ca893 → #147a5e → #0f5a46, margine #0d4b3a), Julian.
+- New test: culoarea acum #18a070 (#14835c → #18a070 → #5dbd9b → #169568 → #116e4d, margine #0e5b40), Julian.
+- New test: culoarea acum #179c6d (#138059 → #179c6d → #5dba99 → #159165 → #106c4b, margine #0d593e), Julian.
+- Inelul de rezultat (Julian): scorul „N/18” coborât (y = CY + 21) ca să stea complet în negrul găurii; pe fiecare bucată numărul ei — pe verde câte corecte, pe roșu câte greșite (la mijlocul feliei, între gaură și margine, alb cu contur închis).
+- Inel: scorul la jumătatea negrului găurii (centrat vertical, y = CY + DEPTH/2), Julian.
+- Review (Julian): rândul „Your carry” e păstrat invizibil la întrebările fără carry (când testul are carry-uri), ca blocul « Question / Your answer / Your carry » să aibă mereu aceeași înălțime și butoanele să nu se miște.
+- Carry corectat (Julian, 83 + 65 fără răspuns arăta „Your carry: – ✓”): la TOATE grupele cu carry există și căsuța pentru carry-ul care iese din coloana din stânga (peste coloana de după numere) — se punctează (83 + 65 → 1 acolo) și coboară în rezultat la Check ca la 1 cifră (dropsCarry pentru toate). Fără răspuns, carry-ul nu mai e niciodată ✓.
+- Carry (Julian): un 0 scris în căsuța din stânga coboară la Check și dispare (fade), fără 0 în fața răspunsului. La review „Your carry:” arată căsuțe mici ca deasupra numerelor (margine verzuie, umbră), doar cu 1-urile; căsuța greșită are margine roșie; apoi ✓/✗.
+- Carry (Julian): eticheta „Carry” în stânga căsuțelor de deasupra numerelor, la jumătatea lor, verde #3fae7a, 0.8625rem (ca numerele întrebărilor). Numerele întrebărilor de sub bara de progres (md+) +15%: text-xs → 0.8625rem.
+- Write it (Julian): în loc de un singur câmp, o căsuță pentru fiecare cifră, sub fiecare coloană, cât cifrele de sus, cifra amber (AnswerRow / cells). Cu carry mereu o căsuță în plus în stânga (pentru carry-ul care iese; poate rămâne goală). Cursorul pornește la unități și sare spre stânga după fiecare cifră; Backspace în căsuță goală → înapoi la dreapta și o șterge; ← → ↑. Valoarea = căsuțele fără gol între ele; 0 în față cade. Carry-ul coboară în căsuța din stânga. Review: „Your answer/Your carry” −7%, căsuțele de la Your carry mai mici (0.95em × 1.08em, cifra 0.85em).
+- Căsuțe pătrate (Julian): răspunsul în pătrate SQ = 1.05em (cifra la fel de mare ca sus, egal distanțată de margini), carry în pătrate CQ = 0.86em, „Your carry” la review în pătrate 1.05em. Pentru loc, coloanele s-au rărit: tracking 0.55em (PITCH = 1ch + 0.55em); totul centrat pe coloană cu colCentre(k).
+- Cursorul din căsuțele răspunsului (Julian): 90% din înălțimea pătratului, la mijloc — cursorul browserului ascuns (caret-transparent), unul propriu care clipește (.animate-caret în PageStyles), doar în căsuța goală focusată.
+- Cursorul: acum 85% din înălțime și mai gros (0.09em ≈ 4px), Julian.
+- Varianta A (Julian, test pentru clasa 1): la grupele cu carry, după fiecare cifră scrisă cursorul urcă MEREU în căsuța de carry de deasupra coloanei următoare (nu dezvăluie dacă e carry); cu o cifră acolo sau ↓ coboară la coloana următoare; după căsuța din stânga → butonul Check. Căsuța din stânga a răspunsului e blocată (margine punctată), o umple doar carry-ul care coboară. Cursor propriu și în căsuțele de carry: 80% din înălțime, gros.
+- Coloana (Julian): „+” cu 20px mai la dreapta (0.909rem) și ridicat 0.1em ca să fie la mijlocul cifrelor; căsuțele răspunsului 5px mai jos (mt 0.227rem), butoanele Check/Finish/Cancel coboară cu ele (items-end).
+- Write (Julian): locul numerelor doar cât cel mai lung număr al testului (widestOperand, 3 la Beginner) → linia mai scurtă, totul mai la stânga; căsuța carry-ului care iese și a 4-a cifră a rezultatului stau sub „+”. „+” ridicat la jumătatea distanței dintre cele două numere (−0.6em / sm −0.725em), poziția orizontală păstrată. „Carry” în dreapta căsuțelor (deasupra unităților), fiindcă în stânga nu mai e loc. Multiple choice neschimbat.
+- Check (Julian): activ doar când e ceva nou de păstrat — răspuns nepăstrat sau schimbat (cifre sau carry) față de cel salvat; la o întrebare deja verificată, neschimbată, e dezactivat (la final rămân doar Finish și Cancel). Când toate întrebările au răspuns: „QUESTIONS COMPLETED” mare, cyan ca „+”, sub butoane (răspunsurile se pot schimba până la Finish).
+- „QUESTIONS COMPLETED” −30% (0.91rem / sm 1.12rem), Julian.
+- Butonul Finish → „Finish test” (Julian).
+- Pe telefon Check / Finish test / Cancel mai strânse (TIGHT: padding 0.3rem, fără letter-spacing, 4px între ele) ca să încapă pe un rând cu „Finish test”.
+- Review write (Julian): „Correct:” în stânga rezultatului corect, pe rândul lui (coloana are pl 4.4rem / sm 5.4rem pentru el); „Your answer” mutat ultimul, sub „Your carry”, aliniat cu rândul rezultatului (pe telefon blocul de text e sub coloană). Multiple choice neschimbat.
+- Steady (Julian): textul dintre « » are lățimea celui mai lat posibil (Question 88 / 18; la review Question 88 · cel mai lung grup), cifre tabulare — șevroanele nu se mai mișcă.
+- Review pe telefon: între « » „Question N” și grupa pe două rânduri (altfel » ieșea din ecran).
