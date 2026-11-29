@@ -10,7 +10,6 @@ import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.
 
-const PILL = 'px-3 py-1.5 rounded-lg border text-xs font-black uppercase tracking-[1.5px] cursor-pointer transition-colors disabled:cursor-default';
 // 3D push buttons (Julian), like Pause: a left-to-right gradient (darker edges, a light band a little right of the
 // middle), a light top edge, a dark bottom edge and a drop under it; pressed, it sinks 2px and its drop shrinks
 const PUSH = 'whitespace-nowrap px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg border text-xs font-black uppercase tracking-[1px] sm:tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default';
@@ -94,16 +93,25 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
       {!retake && <div className="@container flex flex-col gap-2">
         <span className={LABEL}>Level</span>
         {/* (Julian) the four levels all as wide as the widest: in one row where it fits (desktop, tablet), else two by two */}
-        <div className="grid grid-cols-2 @min-[30rem]:grid-cols-4 @min-[30rem]:w-max gap-2" role="radiogroup" aria-label="Level">
-          {LEVELS.map(l => (
-            <button key={l.id} type="button" role="radio" aria-checked={t.level === l.id} disabled={!l.ready} title={l.ready ? undefined : 'Coming soon'}
-              onClick={() => t.setLevel(l.id)}
-              // (Julian) each level in its own colour: picked, filled with it; otherwise its name in it
-              style={t.level === l.id ? { background: l.color, borderColor: l.color, color: l.id === 'pro' ? '#ffffff' : '#141414' } : { borderColor: `${l.color}66`, color: l.color }}
-              className={`${PILL} ${t.level === l.id ? '' : 'bg-zinc-900'} disabled:opacity-40`}>
-              {l.label}{!l.ready && <span className="hidden sm:inline ml-1.5 normal-case tracking-normal font-semibold text-zinc-500">soon</span>}
-            </button>
-          ))}
+        {/* (Julian) like the band keys of an old radio: one block of keys touching each other, no borders — each one raised
+            (dark, lit on top, shaded below), its name in its level's colour; the picked one is pushed in and stays in, filled
+            with its colour, its name white; picking another pops it back out */}
+        <div className="grid grid-cols-2 @min-[30rem]:grid-cols-4 @min-[30rem]:w-max rounded-lg overflow-hidden bg-[#0c0d10] p-[3px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]" role="radiogroup" aria-label="Level">
+          {LEVELS.map(l => {
+            const on = t.level === l.id;
+            return (
+              <button key={l.id} type="button" role="radio" aria-checked={on} disabled={!l.ready} title={l.ready ? undefined : 'Coming soon'}
+                onClick={() => t.setLevel(l.id)}
+                style={on
+                  ? { color: '#ffffff', background: `radial-gradient(ellipse 70% 85% at 50% 50%, color-mix(in srgb, ${l.color} 50%, black) 0%, color-mix(in srgb, ${l.color} 72%, black) 45%, ${l.color} 100%)`, boxShadow: 'inset 0 3px 6px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.18), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)', textShadow: '0 1px 2px rgba(0,0,0,0.65)' }
+                  : { color: l.color }}
+                className={`relative rounded-[0.09rem] px-3 py-2 text-xs font-black uppercase tracking-[1.5px] cursor-pointer disabled:cursor-default disabled:opacity-40 transition-[translate,background,box-shadow,color] duration-150 ease-out ${on
+                  ? 'translate-y-[2px]'
+                  : 'bg-linear-[180deg,#363b43_0%,#272b31_45%,#1d2025_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-3px_0_rgba(0,0,0,0.45),inset_1px_0_0_rgba(255,255,255,0.05),inset_-1px_0_0_rgba(0,0,0,0.6)] hover:brightness-125 active:translate-y-[2px]'}`}>
+                {l.label}{!l.ready && <span className="hidden sm:inline ml-1.5 normal-case tracking-normal font-semibold text-zinc-500">soon</span>}
+              </button>
+            );
+          })}
         </div>
       </div>}
       <div className="flex flex-col gap-2">
@@ -119,11 +127,12 @@ function Setup({ t }: { t: AdditionTest }): ReactElement {
           </div>
         </div>
       </div>
-      {!retake && <div className="flex flex-col gap-2 max-md:order-1">
-        <span className={LABEL}>{groups.length * PER_GROUP} additions{t.float ? ` · ${decimalsLabel(t.level)}` : ''}</span>
-        <ol className="grid grid-cols-1 sm:grid-cols-[auto_auto] sm:justify-start gap-x-10 gap-y-1 text-sm text-zinc-300">
+      {/* (Julian) the list of the additions, title too, all in the picked level's colour, a little bigger */}
+      {!retake && <div className="flex flex-col gap-2 max-md:order-1" style={{ color: LEVELS.find(l => l.id === t.level)?.color }}>
+        <span className="text-[12px] font-bold uppercase tracking-wider">{groups.length * PER_GROUP} additions{t.float ? ` · ${decimalsLabel(t.level)}` : ''}</span>
+        <ol className="grid grid-cols-1 sm:grid-cols-[auto_auto] sm:justify-start gap-x-10 gap-y-1 text-[0.95rem]">
           {groups.map((g, i) => (
-            <li key={i}><span className="text-amber-300 font-bold">{PER_GROUP} ×</span> {groupLabel(g)}</li>
+            <li key={i}><span className="font-bold">{PER_GROUP} ×</span> {groupLabel(g)}</li>
           ))}
         </ol>
       </div>}
