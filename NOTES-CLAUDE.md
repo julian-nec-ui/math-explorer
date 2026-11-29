@@ -740,3 +740,5 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Steady (Julian): textul dintre « » are lățimea celui mai lat posibil (Question 88 / 18; la review Question 88 · cel mai lung grup), cifre tabulare — șevroanele nu se mai mișcă.
 - Review pe telefon: între « » „Question N” și grupa pe două rânduri (altfel » ieșea din ecran).
 - Telefon (Julian): tastatura rămâne deschisă — după ultima căsuță de carry cursorul rămâne acolo (nu mai sare pe Check), tasta Go a tastaturii (enterKeyHint="go") verifică; la Check căsuța unităților (există la orice întrebare) primește focusul imediat (keepKeyboard), deci tastatura nu se închide între întrebări.
+- Rezultate (Julian): pătrățelele întrebărilor în rânduri egale — câte rânduri cere lățimea, apoi împărțite egal (18 pe telefon: 3 × 6), centrate pe telefon (grid, ResizeObserver). Cifrele din ele +30% (1.17rem), pătrățelele la fel de mari.
+- Rânduri egale prin qRows (primele rânduri cu unul în plus dacă nu se împarte). Pe telefon pătrățelele 2.1rem și 0.15rem între ele (shrink-0) ca să încapă 6 pe rând (18 → 3 × 6 la 384px).
