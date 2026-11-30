@@ -2,6 +2,104 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
+## >>> START HERE — current state and all the rules (updated 29 Nov 2026, iteration 169) <<<
+This section is the truth. If anything lower down in the file contradicts it, this section wins (the sections lower down
+are history, in chronological order; the newest lines are at the bottom of the file).
+
+### Julian and how to talk to him
+- Julian writes in Romanian (often dictated, so with typos): **always answer in Romanian, briefly**. No long lists of
+  changes in chat (the changes page shows them). **No git commands in chat** (he does git himself).
+- Every request = one iteration. At the end of each iteration: tsc + eslint, verification in Chrome, build + publish the
+  changes page, a 1–3 sentence report.
+- If he says "revert": restore exactly the previous version (`prev/` in the cloud pipeline holds the previous iteration).
+- One question at a time, only when the request is ambiguous; otherwise do it and say what you chose.
+
+### Where things are
+- Project: `/Users/julian/react/nextjs/math-explorer` on his Mac; in device_bash it is `$HOME/mnt/math-explorer`.
+  Next.js 15 / React 19 / Tailwind 4 / TS strict / pnpm. The dev server is already running at **http://localhost:3000**
+  in his Chrome (Claude in Chrome) — there you check everything.
+- Deleting files on the device: only with device_request_delete_permission (it was granted for the project folder,
+  per session).
+- `claude-tools/` (in the project) = copies of the cloud pipeline scripts: `build.js` (builds the real app into one
+  HTML), `build_changes.py` (changes page: tree + GitHub-style diff + app), `shot.py` (playwright screenshot).
+
+### Mandatory checks before reporting
+1. `npx tsc --noEmit -p .` → no output.
+2. `NODE_PATH=$(cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd) npx eslint components app` → **0 errors**
+   (warnings are OK, ~18 old ones).
+3. Chrome (tab on localhost:3000): replace the page body with an iframe of the given size and test inside it:
+   `document.body.innerHTML='<iframe id=f src="/" style="width:Wpx;height:Hpx;border:0"></iframe>'`, wait ~4.5 s,
+   `d=f.contentDocument`. **Viewports: desktop 1456×828, tablet 820×1180 and 1180×820, phone 384×824 and 824×384.**
+   Check there is no horizontal overflow (`d.documentElement.scrollWidth<=W`) and look at the screenshot (zoom).
+   - Switch Learning/Testing: `button[role=switch]` with a dispatched MouseEvent click (`detail:1`, clientX at the right
+     edge for Testing, at the left edge for Learning).
+   - Level buttons: `[aria-label=Level] button`; "Show me how" / "Start test" buttons by text; the test frame
+     `[data-test-frame]`; demo: `button[aria-label="Next step"]` etc.
+   - **Save/restore the test history**: before testing, `sessionStorage.savedHist = localStorage['math-explorer-test-history']`,
+     and at the end put it back (otherwise his history is polluted).
+   - Scripts >45 s time out → split them.
+   - Screenshot coordinates: the frame is 1456 wide (scale = 1456/innerWidth).
+4. Digit alignment (Julian, 29 Nov): every digit of the operands must sit exactly under the one above it — measured
+   centres of the glyphs in a column, max difference ~0 px (done; see "The digit 1 without the foot" below).
+
+### Iteration pipeline (cloud workspace; disappears between sessions — rebuild it from claude-tools/)
+- Stage the changed files (device_stage_files; for a new pipeline stage the whole of `components/`, `app/globals.css`
+  and the needed node_modules: react, react-dom, scheduler, tailwindcss, typescript — see the paths in build.js) into
+  `/mnt/user-data/uploads/math-explorer/`.
+- `sleep 2; cd /home/claude/mxiter && echo N > iteration && node /home/claude/appbuild/build.js /mnt/user-data/uploads/math-explorer site/app.html && python3 build_changes.py prev /mnt/user-data/uploads/math-explorer site/app.html site/index.html "Iterația N — titlu" && python3 shot.py`
+- Publish: publish_files, slug **4a8cc00b-3744-4fe8-9bee-f9c599011a4d** ("math-explorer changes"), file
+  `site/index.html` as `index.html`, base_version = the version returned by the last publish (or get_artifact).
+- Only AFTER publishing: `rm -rf prev && cp -r /mnt/user-data/uploads/math-explorer prev` (prev = snapshot of the
+  iteration that was just published; if you copy it before the build, the diff comes out empty).
+- If the slug can't be republished (another session/account): create a new artifact and write the new slug here.
+
+### General rules for look and code
+- Distances in **rem** (Julian's root font is 22px; 1px ≈ 0.045rem). When he says "N px", convert it.
+- The Learning↔Testing animations DO NOT change. Never `cursor-not-allowed`.
+- Buttons: hover = they darken (overlay ::before, not filter brightness — filter dims white text too).
+- Keep a copy before every risky change; verify on disk (grep/md5) that the file really changed.
+
+### Testing mode — addition (components/testing/*)
+- `additionModel.ts`: questions per level (Beginner/Medium/Advanced/Pro), integer or float
+  (`useAdditionTest(problem.numberTypes.addition === 'float')`); float: decimals increase, from Medium the operands have
+  different numbers of decimals, the point comes pre-placed in the result. `makeDemo(level)` = one example per group
+  (integers, then decimals; 12 at Pro). `withoutCarry` exported.
+- **Scoring (Julian): only the final result counts**; the helper 0s (dashed "ghost" boxes for missing digits/decimals)
+  are not penalized; the carry is still scored.
+- `useAdditionTest.ts`: begin/finish, demo/showMe/endDemo, Retake = begin(questions) (starts directly).
+- `AdditionTest.tsx` (~104KB): Setup (colored addition list, radio-key level buttons — unpressed ones keep their color,
+  the pressed one is filled with white text; "Show me how" and "Start test" buttons), Column/Num/CarryRow/AnswerRow,
+  Demo, the dialogs.
+- Dialogs (metal window, X, Esc, click outside, green ok / red close, the title on one line with Fit):
+  TestDialog, UnansweredDialog, CancelDialog, **LeaveTestDialog** (exported; MathExplorer opens it when you switch to
+  Learning during a test or demo; the demo's Close opens it too). Texts: test → "the current test stops here and nothing
+  gets saved"; demo → title "Do you want to exit this window?", text "Show me how window will stop. You can watch it
+  again anytime." (#66ffff, centred).
+- Colors: CARRY `#6be83f` (carry text + digits); carry box borders `#b3e0ff`/85; question digits `#cbe1e7`; levels
+  Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd; New Numbers = #31b5a1 radial gradient; result tile
+  #264c73 (grows, then fades); highlighted input digits **#ff297e** (animate-digit-hi, delay `--hd`; revert
+  animate-digit-out 0.55 s); mistakes: red tiles / corrected #009933; bold text in the balloon #00ccff, in the mistake
+  steps ERR_BOLD (red Close gradient as text), correct things in the mistake = CARRY green.
+- **Show me how (Demo)**: DemoStep `{text, dur, target, band?, zeros, cells, carry, pop?, press?, wrong?, drop?, carryUp?,
+  marks, err?}`; the steps in the mistake block have dur ×1.6. The column band slides 1.1 s, then flashes; then the
+  column's digits turn red; the carry goes up in a green bubble and lands; the last carry drops. Balloon w-fit, px
+  0.68rem, max-w-full / sm:max-w-[34rem]. Controls « » (disabled while playing; clicking them = pause and show the
+  step), ⏸ Pause / ▶ Play (green), Close. At the end: "Well done N/N", Start test / Watch again, ResultChart (donut).
+- **The digit 1 without the foot** everywhere in tests: `footless()` in AdditionTest.tsx renders each "1" as
+  `<span class="inline-flex justify-center w-[1ch] mr-[var(--tr)] tracking-normal"><span class="font-sans">1</span></span>`
+  — the outer box is 1ch of the MONO font (as wide as every other digit), and the sans glyph (wider than 1ch) is
+  centred with flex. **Not inline-block + text-center** (an overflowing glyph stays flush left → the 1 was ~3px off,
+  Julian saw it, fixed 29 Nov). numFont returns 'font-sans' where needed, oneFont for inputs.
+
+### Learning mode (Explain to Me) — see the sections lower down (boards, drums, steps window, Prev/Next, phone).
+- OperationTabs: the original "snake" line stays; the active tab only has a pressed effect (translate 0.045rem, inset
+  shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
+
+### Changes page
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 169: 1796015166-9d7c) — left: tree of the files changed in this iteration;
+  right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
+  are no longer used.)
+
 ## Project
 - Path on Julian's Mac: `/Users/julian/react/nextjs/math-explorer`
 - Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict (`noUnusedLocals`, `noUnusedParameters`), pnpm.
@@ -775,3 +873,51 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Butoanele de nivel ca clapele de bandă ale unui radio vechi (Julian): un bloc, clapele lipite, fără margini; neapăsate: închise, ridicate (lumină sus, umbră jos), numele în culoarea nivelului; apăsată: intră 2px, umbră înăuntru, fundal în culoarea nivelului (gradient mai închis sus), numele alb.
 - Clapele de nivel: colțuri rotunjite ~1px (0.045rem); clapa apăsată are fundal cu gradient radial, mai închis spre centru (sub textul alb), spre culoarea nivelului la margini (Julian).
 - Clapele de nivel: colțuri 2px (0.09rem) în loc de 1px (Julian).
+- Show me how (Julian): buton albastru lângă Start test; demo animat pentru nivelul ales (și Float): 2 adunări (fără / cu carry, cele mai scurte numere ale nivelului; float de la Medium cu zecimale diferite; carry cu carry și din ultima coloană). Pași: coloana luminată (band), cifra scrisă (pop), carry în căsuța verde, 0-urile și punctul la float, carry-ul care coboară, Check apăsat, rezultat. Balon de explicație sub operație, cu vârful sub ținta pasului. Merge singur; Pause/Play, Next, Close; la final Start test / Watch again / Close. Primele 3 coloane explicate pe larg, restul mai repede.
+- Show me how: butoanele în ordinea « (pasul înapoi), » (pasul următor), Pause/Play, Close (Julian). « merge și de pe ecranul final, la ultimul pas.
+- Setup: Show me how în stânga, Start test în dreapta (Julian).
+- Show me how, la final (Julian): „Well done! 2 / 2” verde și inelul 3D al rezultatului (ResultChart, 100%), amândouă cu o animație pop (popIn în PageStyles), apoi „Now it's your turn!” și butoanele.
+  (ordinea: Well done → Now it's your turn → Start test / Watch again → inelul; Close rămâne doar sus, în bară.)
+- Show me how: « » dezactivate cât rulează animația; active doar pe Pause sau la final (Julian).
+- Show me how, extins (Julian): câte un exemplu din fiecare grup al nivelului, întâi cu numere întregi, apoi aceleași grupuri cu zecimale (12 exemple, indiferent de INTEGER/FLOAT). La primul exemplu cu carry (întregi) și la primul cu carry (zecimale): o greșeală — scris fără carry, Check, „✗ Wrong!” (cifre roșii) și de ce, apoi rezolvat corect. La zecimale carry-ul trece și peste punct. Explicațiile lungi doar prima dată; coloanele de după a 3-a, câte un pas scurt.
+- Show me how: carry-ul din ultima coloană (fără nimic sub el) — căsuța lui și locul din rezultat se luminează (amber), apoi o copie verde a lui 1 coboară animat (crește puțin, zboară, se face cât cifrele rezultatului) în locul lui; pasul următor: e prima cifră a rezultatului. La toate nivelurile și exemplele cu carry (Julian).
+- Pause / Play cu iconițe peste tot (Julian): explicațiile (toate operațiile) aveau deja ⏸ / ▶ la Pause / Resume; Show me how are acum și el ⏸ Pause (amber) / ▶ Play (verde, ca Resume).
+- Show me how, greșeala explicată pas cu pas (Julian): după „✗ Wrong!” se trece coloană cu coloană de la dreapta: ce e corect (verde), unde trebuia urcat carry-ul (intră în căsuța lui), unde a fost uitat (cifra corectată, verde, „not X”), carry-ul din față (coboară animat dacă lipsea); apoi „Now it's right … every column that should have got a carry came out 1 too small”, Check din nou, ✓. Înlocuiește rezolvarea obișnuită la acel exemplu.
+- New Numbers (Learning): fundal #00cca3 cu gradient radial mai închis spre centru (ca la clapele de nivel), margine #007a62, hover puțin mai luminos + strălucire verde-turcoaz; restul la fel (Julian).
+- New Numbers: culoarea #0ba790 în loc de #00cca3 (același gradient radial, umbră, margine #066856), Julian.
+- New Numbers: culoarea #31b5a1 (margine #1d6e62); același gradient radial, umbră, hover (Julian).
+- Explain to Me / New Numbers / Stop: la hover culoarea se închide puțin (gradientele mai închise), nu se deschide; mărirea și strălucirea rămân (Julian).
+- Clapele de nivel: cea apăsată coboară mai puțin (1px / 0.045rem în loc de 2px) și umbra dinăuntru e mai mică (2px 4px, 0.45) — mai discret (Julian).
+- Tab-urile operațiilor (Addition…Fractions) ca clapele radio, discret (Julian): un bloc, clapele lipite, neapăsate închise cu numele gri; apăsată intră 1px, umbră mică dinăuntru, fundal în culoarea operației (gradient radial mai închis spre centru), numele alb. Linia „snake” din jurul tab-urilor a fost scoasă.
+- Tab-urile operațiilor: înapoi la linia „snake” de la început (Julian); doar tab-ul activ are în plus efectul de apăsare: 1px mai jos, umbră dinăuntru sus și pe laturi, o nuanță slabă a culorii lui, mai închisă spre centru. (Clapele-bloc de la iterația 140 au fost scoase.)
+- Show me how, carry-ul care urcă (Julian): după ce se scrie cifra, deasupra ei apare un balon verde rotunjit cu 1 alb (fade-in), crește puțin, se stabilizează, apoi zboară în căsuța de carry de peste coloana următoare și devine 1-ul ei (abia atunci apare acolo, cu pop). Carry-ul fără nimic sub el coboară animat, ca înainte.
+- Show me how, cifrele rezultatului (Julian): fiecare cifră scrisă e albă pe o plăcuță metalică deschisă (albastru-cer; verde când e găsită corectă, roșu când e greșită), care crește încet din mijlocul căsuței, trece puțin peste mărime, apoi se așază și rămâne (growIn, 1s).
+- Show me how: cifra rezultatului crește pe o plăcuță #2288aa, apoi plăcuța dispare treptat și rămâne cifra albă pe căsuța neagră (Julian). La greșeală plăcuțele roșii/verzi rămân. La explicarea greșelii, carry-ul din față coboară mereu animat (și când răspunsul greșit avea deja 1 acolo).
+- Show me how, corecturi (Julian): coloanele cu 2px mai depărtate (roomy: --tr + 0.14rem, 3px; marginea dreptunghiului e pe dinăuntru); dreptunghiul coloanei doar cât o cifră + 1px de fiecare parte (nu mai acoperă virgule/puncte), alunecă încet (1.1s) la coloana următoare și acolo face un mic flash (se ridică, strălucește) și revine; „Carry” mutat la dreapta, de unde se termină linia de sub numere; cifrele de carry #00ffcc (nu galben); plăcuța cifrei din rezultat #0099ff (apoi dispare); toți pașii de 1.6 ori mai lenți, animațiile de carry mai lente.
+- Show me how: dreptunghiul coloanei din nou lat cât era înainte (căsuța + 0.16em, contur 2px în afară), cu alunecarea și flash-ul păstrate; plăcuța cifrei care crește: #50a0c8 (Julian).
+- Show me how: plăcuța cifrei care crește: #3a7592 (Julian).
+- Cifra 1 fără codiță PESTE TOT în teste (Julian): numerele din coloană (footless), căsuțele de răspuns și de carry, carry-ul care coboară, review (carry, Your carry), variantele de la multiple choice (font-sans), Show me how (plăcuțe, carry, balon). Learning folosea deja fontul sans (1 fără codiță).
+- Show me how: dreptunghiul coloanei doar cât e conținutul ei — de la căsuța de carry de deasupra (dacă are) sau de la primul număr, până la căsuța din rezultat, cu aceeași margine sus și jos; căsuțele rezultatului cu 1px mai mari pe fiecare parte; plăcuța cifrei care crește #24495b (Julian).
+- Carry: textul „Carry” și toate cifrele de carry (căsuțele din test, carry-ul care coboară, review, Your carry corect, Show me how) în #79ff4d (CARRY), Julian. Carry greșit din review rămâne roșu.
+- Show me how: plăcuța cifrei care crește: #1b024d (Julian).
+- Learning apăsat cu un test în curs sau cu Show me how pornit (Julian): întâi dialogul (LeaveTestDialog, același TestDialog ca la Cancel, titlul pe un rând): test — „Do you really want to leave this test?” (câte a răspuns, nimic nu se salvează); demo — „Do you want to stop Show me how?”. Yes verde = pleacă (testul anulat / demo oprit), No roșu / X / Esc / click afară = rămâne.
+- Carry (text și cifre): puțin mai închis, #6be83f în loc de #79ff4d (Julian).
+- Show me how: balonul de explicație doar cât textul (w-fit), ~15px (0.68rem) stânga/dreapta, se rupe pe rânduri la lățimea ferestrei (telefon) / 34rem (tabletă, desktop), text mai mare de la sm (1.15rem). Dialogurile: „!” cu 1px mai la stânga și mai gros (Julian).
+- Căsuțele de carry (test, review, Your carry, Show me how): conturul #b3e0ff în loc de verde (Julian). Balonul verde care duce carry-ul sus rămâne verde.
+- Show me how: plăcuța cifrei care crește: #264c73 (Julian).
+- Show me how: cifrele de intrare din coloana care se adună (sub dreptunghi) devin #ff5252, cu fade-in și o strălucire (copie suprapusă în Num, `hi`); carry-ul rămâne în culoarea lui (Julian).
+- Dialogul de plecare din Show me how: text scurtat — „Show me how will stop. You can watch it again anytime.” (Julian).
+- Dialogurile de plecare în Learning: textul centrat; la test „…the current test stops here and nothing gets saved.”; la Show me how, „Show me how” în #66ffff (Julian).
+- Show me how, ordinea pe coloană (Julian): dreptunghiul alunecă, face flash-ul, se așază; apoi cifrele de intrare din coloană trec încet în roșu-cărămiziu deschis #e8674f (digitHi, întârziere --hd: 1.2s la prima coloană, 2.1s după o mutare); când dreptunghiul pleacă, la jumătatea drumului (0.55s) cifrele vechi revin încet la #cbe1e7 (digitOut).
+- Show me how: cifrele de intrare evidențiate în #ff6600 (în loc de #e8674f), Julian.
+- Show me how, greșeala: cuvintele bold din balon în roșul cu gradient al lui Close (text cu gradient, ERR_BOLD); cele deja colorate (✗ Wrong!, cifra corectă verde) își păstrează culoarea (Julian).
+- Show me how: în explicațiile obișnuite cuvintele bold din balon sunt #00ccff; la greșeală rămân în roșul cu gradient (Julian).
+- Show me how: cifrele de intrare evidențiate în #ff2e2e (în loc de #ff6600), Julian.
+- Show me how, greșeala: tot ce e corect / ce trebuia făcut (calculul corect, cifra corectă, carry-ul care trebuia urcat/coborât, rezultatul corect, ✓) în verdele carry-ului #6be83f; plăcuțele cifrelor corectate tot în verdele acesta (Julian).
+- Show me how: cifrele de intrare evidențiate în #ff3333 (Julian).
+- Show me how: cifrele de intrare evidențiate în #ff297e (Julian).
+- Show me how, greșeala: plăcuțele cifrelor corectate în #009933 (gradient #33c266 → #009933 → #006b24), nu verdele carry-ului (Julian).
+- Show me how (Julian): Close în timpul demonstrației deschide același dialog ca Learning („Do you want to exit Show me how?”, Yes/No; demo-ul stă cât e deschis, No îl reia ca înainte); la final Close iese direct. « / » pun pauza: arată pasul și se opresc acolo, merge mai departe doar cu Play (și după « de pe ecranul final).
+- Dialogul de ieșire din Show me how (Learning și Close): titlul „Do you want to exit this window?”, textul „Show me how window will stop. You can watch it again anytime.” („Show me how” în #66ffff), Julian.
+
+- 29 Nov 2026 (iteration 169): the "1" in the test columns centred exactly (outer inline-flex justify-center w-[1ch] mono box); measured 0 px misalignment at 1456, 1180, 820, 824, 384 (Show me how at every step + test). Added the "START HERE" section at the top and claude-tools/.

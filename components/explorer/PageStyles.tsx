@@ -70,6 +70,24 @@ export function PageStyles(): ReactElement {
         .animate-backdrop-in { animation: backdropIn 0.2s ease-out both; }
         @keyframes dialogIn { from { opacity: 0; transform: translateY(0.75rem) scale(0.94); } to { opacity: 1; transform: none; } }
         .animate-dialog-in { animation: dialogIn 0.28s cubic-bezier(0.2, 1.1, 0.4, 1) both; }
+        /* (Julian, Show me how's end) the result pops in: small, a bounce past its size, then in place */
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.12); } 80% { transform: scale(0.96); } 100% { opacity: 1; transform: scale(1); } }
+        .animate-pop-in { animation: popIn 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+        /* (Julian, Show me how) a digit written: it grows slowly out of the middle of its box, a little past its size, then settles */
+        @keyframes growIn { 0% { opacity: 0; transform: scale(0); } 25% { opacity: 1; } 70% { transform: scale(1.14); } 85% { transform: scale(0.97); } 100% { opacity: 1; transform: scale(1); } }
+        .animate-grow-in { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both; }
+        /* …on a #264c73 tile that then fades away, leaving the white digit on the black box (Julian) */
+        @keyframes tileFade { 0%, 55% { background-color: #264c73; box-shadow: 0 0 10px rgba(38,76,115,0.6); } 100% { background-color: transparent; box-shadow: 0 0 0 rgba(38,76,115,0); } }
+        /* (Show me how) the lit column fades in where it first appears */
+        @keyframes bandIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-band-in { animation: bandIn 0.6s ease-out both; }
+        /* (Julian) the digits being added: brick red, a little lighter, slowly — once the lit column has settled over them (--hd);
+           when it moves on, half way to the next column, they turn slowly back */
+        @keyframes digitHi { from { color: #cbe1e7; } to { color: #ff297e; text-shadow: 0 0 10px rgba(255,41,126,0.5); } }
+        .animate-digit-hi { animation: digitHi 0.9s ease-in-out var(--hd, 1.1s) both; }
+        @keyframes digitOut { from { color: #ff297e; text-shadow: 0 0 10px rgba(255,41,126,0.5); } to { color: #cbe1e7; text-shadow: none; } }
+        .animate-digit-out { animation: digitOut 0.9s ease-in-out 0.55s both; }
+        .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
         [data-entering] { overflow-x: clip; }
         .animate-test-out { animation: testOut 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }

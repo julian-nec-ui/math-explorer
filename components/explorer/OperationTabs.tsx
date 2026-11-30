@@ -97,9 +97,15 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
             disabled={isAnimating}
             onClick={() => onSelect(op.id)}
             aria-pressed={active}
-            className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[9.5px] sm:text-[11px] font-semibold cursor-pointer transition-all hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 bg-transparent ${active ? 'font-bold' : 'text-zinc-400 hover:text-zinc-200'}`}
-            // No background: the active tab is shown by its stretch of the line and its name, both in its colour
-            style={active ? { color: op.color } : undefined}
+            className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[9.5px] sm:text-[11px] font-semibold cursor-pointer transition-all hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 ${active ? 'font-bold translate-y-[0.045rem]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`}
+            // The active tab is shown by its stretch of the line and its name, both in its colour — and (Julian) pushed in
+            // a little, like a radio's band key: 1px lower, a shadow inside along its top and sides, a faint tint of its
+            // colour, darker towards the middle
+            style={active ? {
+              color: op.color,
+              background: `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${op.color} 10%, transparent) 70%, color-mix(in srgb, ${op.color} 18%, transparent) 100%)`,
+              boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.07)',
+            } : undefined}
           >
             <span className="relative max-w-full truncate">{op.label}</span>
             {!op.board && <span className="relative hidden sm:inline text-[8px] font-bold uppercase tracking-wider px-1 py-px rounded bg-zinc-800 text-zinc-500 border border-zinc-700">Soon</span>}

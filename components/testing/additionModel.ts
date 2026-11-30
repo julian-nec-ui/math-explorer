@@ -175,7 +175,7 @@ export function makeQuestion(g: Group, used: Set<string>, level?: Level): Questi
 // Multiple choice (Julian): 4 answers, 3 of them wrong — wrong the way a child gets it wrong: the carry forgotten,
 // a ten or a unit too many or too few, the digits turned round
 // (the carry forgotten: each column keeps only its units digit, the leftmost one is written whole — 957 + 167 → 1014)
-const withoutCarry = (a: number, b: number): number => {
+export const withoutCarry = (a: number, b: number): number => {
   let r = 0, p = 1, x = a, y = b;
   for (; x >= 10 || y >= 10; p *= 10, x = Math.floor(x / 10), y = Math.floor(y / 10)) r += (((x % 10) + (y % 10)) % 10) * p;
   return r + (x + y) * p;
@@ -213,6 +213,29 @@ export function makeChoices(q: { a: number; b: number; carry: boolean; digits: n
   // (Julian) the right answer anywhere, the first place too: a fair shuffle (Fisher–Yates), each order as likely —
   // from the browser's crypto random numbers when there are any
   return shuffle([s, ...wrong]);
+}
+
+// Show me how (Julian): the additions of the animated demo of a level — one of each of its groups, first with whole
+// numbers, then the same groups with decimals. With decimals, from Medium up, two numbers with different decimals (to
+// show the 0s); with carry, a carry out of the last column (to show it coming down) and, with decimals, one over the
+// point (from the tenths into the units)
+export function makeDemo(level: Level): Question[] {
+  const used = new Set<string>();
+  const pick = (g: Group, float: boolean): Question => {
+    const mk = () => makeQuestion(g, used, float ? level : undefined);
+    let q = mk();
+    for (let i = 0; i < 400; i++) {
+      const gapsOk = !float || level === 'beginner' || q.da !== q.db;
+      const lastOk = !g.carry || carriesOf(q)[columnsOf(q) - 1] === 1;
+      const pointOk = !g.carry || !float || carriesOf(q)[decOf(q) - 1] === 1;
+      // (and a carry before the last column too, when there is more than one: so forgetting it gives a wrong answer)
+      const innerOk = !g.carry || columnsOf(q) < 2 || carriesOf(q).slice(0, -1).includes(1);
+      if (gapsOk && lastOk && pointOk && innerOk) break;
+      q = mk();
+    }
+    return q;
+  };
+  return [...groupsOf(level).map(g => pick(g, false)), ...groupsOf(level, true).map(g => pick(g, true))];
 }
 
 export function makeTest(level: Level, choice = false, float = false): Question[] {

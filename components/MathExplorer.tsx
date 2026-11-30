@@ -19,7 +19,7 @@ import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { TestWindow } from './explorer/TestWindow';
-import { AdditionTestView } from './testing/AdditionTest';
+import { AdditionTestView, LeaveTestDialog } from './testing/AdditionTest';
 import { useAdditionTest } from './testing/useAdditionTest';
 import { useExplanation } from './explorer/useExplanation';
 import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap, useViewSize } from './explorer/useLayoutMeasures';
@@ -68,7 +68,13 @@ export default function MathExplorer(): ReactElement {
   // itself is CSS (PageStyles: enterFromLeft / enterFromRight)
   const [entering, setEntering] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  // (Julian) back to Learning with a test or a Show me how under way: asked first (LeaveTestDialog)
+  const [leaveAsk, setLeaveAsk] = useState(false);
   const changeMode = (m: Mode) => {
+    if (mode === 'testing' && m === 'learning' && testOp && (test.phase === 'running' || test.demo)) { setLeaveAsk(true); return; }
+    goMode(m);
+  };
+  const goMode = (m: Mode) => {
     x.resetResult();
     const back = mode === 'testing' && m === 'learning';
     setTestLeaving(back);
@@ -210,6 +216,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center justify-between gap-x-4 gap-y-3`}>
             <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating} />} />
+            {leaveAsk && <LeaveTestDialog t={test} onStay={() => setLeaveAsk(false)} onLeave={() => { setLeaveAsk(false); if (test.demo) test.endDemo(); else test.cancel(); goMode('learning'); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,
               under INTEGER / FLOAT (see below); this copy then stays invisible and out of the way,
