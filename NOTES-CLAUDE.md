@@ -110,6 +110,19 @@ are history, in chronological order; the newest lines are at the bottom of the f
   "Now running…" and the step start only after those 850ms (startSteps waits the rest of them), the badge stays
   1.7s (it. 175; before 1.25s), the dots slower (0.95s, 0.22s apart).
 - Back to Autoplay: it plays on from the current step.
+- (it. 177, Julian) Show me how WAITS FOR PLAY when it opens (paused, Autoplay selected; Play glows green —
+  `animate-play-hint` — until first pressed: `started`). Watch again plays at once (it was asked for).
+  (it. 178) While it glows Play is a little smaller (scale 0.9, z-20) so its ring fits between its neighbours; its
+  clip-path on Autoplay is `inset(-1rem)` (a 0 left inset cut the ring). On Autoplay « » are off until it has been
+  started, and while it plays; when paused they work and Play goes on from where they left it.
+  (it. 180, Julian) On Autoplay » is ALWAYS off (going on step by step is Step by step's); « works only while paused
+  after at least one step; Play goes on from where « left it (video-player model).
+  (it. 179) Play / Pause always the same width (Steady with both labels): its neighbours never move; the glow only
+  scales it. (In Chrome tests: its textContent is now 'PausePlay…' — find it by includes('Pause') && includes('Play').)
+- The "?" is contextual: on Autoplay it explains Autoplay (Play / Pause / « » while paused / switch), on Step by step
+  the step help; it is disabled while Autoplay plays (pause first), active when paused and always in Step by step.
+- Step by step: under the balloon's text a recap line when the lit column uses a carry: "↳ The 1 came from the
+  {units…}: 9 + 6 = 15" (computed in Demo: `recap`, from the columns before it).
 - (it. 173, Julian) Show me how opens from both sides, meeting in the middle: `animate-demo-in` on the Demo's root
   (PageStyles demoIn: a two-strip clip-path polygon, 1s, fill backwards so nothing stays clipped). The same on the running test's root (Start test, Retake; it. 174).
 - (it. 176, Julian: every change of view animated, consistently, 1s) The result after Finish (Done) comes in
@@ -125,7 +138,7 @@ are history, in chronological order; the newest lines are at the bottom of the f
   shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
 
 ### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 176: 1796018780-f9a2) — left: tree of the files changed in this iteration;
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 180: 1796021040-16d1) — left: tree of the files changed in this iteration;
   right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
   are no longer used.)
 
@@ -957,3 +970,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 174): Start test opens with the same both-sides animation.
 - 30 Nov 2026 (iteration 175): "Now running…" shown 1.7s.
 - 30 Nov 2026 (iteration 176): Done animated (both sides); the set-up wipes in from the left when coming back to it.
+- 30 Nov 2026 (iteration 177): Show me how waits for Play (glowing); contextual ? (off while playing); carry recap line in Step by step.
+- 30 Nov 2026 (iteration 178): « » off on Autoplay before the first Play; Play ring no longer cut (smaller while glowing).
+- 30 Nov 2026 (iteration 179): Play / Pause button keeps one width in every state.
+- 30 Nov 2026 (iteration 180): on Autoplay » always off; « only while paused after a step.

@@ -1060,7 +1060,9 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     return qs.flatMap((q, n) => demoSteps(q, { first: n === 0, firstCarry: n === firstCarry, firstFloat: n === firstFloat, firstGaps: n === firstGaps, mistake: n === mistakeInt || n === mistakeFloat }).map(s => ({ q, n, s })));
   });
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // (Julian) it waits for Play when it opens — so a child knows it was they who started it (Play glows meanwhile)
+  const [paused, setPaused] = useState(true);
+  const [started, setStarted] = useState(false);
   // (Julian) « / » step through and stop there: the demo goes on only with Play
   // Close while it plays: asked first, as when going to Learning (the demo waits meanwhile)
   const [askClose, setAskClose] = useState(false);
@@ -1189,6 +1191,19 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const prevBand = prevItem && prevItem.n === cur.n && prevItem.s.target === 'band' ? prevItem.s.band : undefined;
   const moved = s.target === 'band' && prevBand !== undefined && prevBand !== s.band;
   const pops = new Set(s.pop ?? []);
+  // the carry the lit column uses: from the column before it (its digits, its own carry in, its sum)
+  const recap = (() => {
+    const k = s.target === 'band' ? s.band : undefined;
+    if (k === undefined || k < 1 || s.carry[k - 1] !== '1') return null;
+    let c = 0, expr = '', sum = 0;
+    for (let j = 0; j < k; j++) {
+      const parts = [digitAt(q.a, j), digitAt(q.b, j)].filter((x): x is number => x !== null);
+      sum = parts.reduce((x, y) => x + y, 0) + c;
+      expr = [...parts, ...(c ? [1] : [])].join(' + ');
+      c = sum >= 10 ? 1 : 0;
+    }
+    return c ? { from: placeName(q, k - 1), expr, sum } : null;
+  })();
   // (Julian) a step shown with « » is played from its start: from the step before it, as when it plays by itself —
   // the band slides over, the digits light up, the answer's digit grows, the carry flies up — then it stops
   const go = (target: number) => {
@@ -1213,6 +1228,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     window.clearTimeout(startT.current);
     if (m === 'auto') { setStepMode(false); window.clearTimeout(busyT.current); setBusy(false); setPaused(false); return; }
     switchedAt.current = Date.now();
+    setStarted(true);
     setStepMode(true);
     setPaused(true);
     let seen = false;
@@ -1229,15 +1245,18 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   // (in Step by step: which step of this example)
   const exSteps = items.filter(x => x.n === cur.n).length;
   const exStep = i - items.findIndex(x => x.n === cur.n) + 1;
-  const prevOff = i === 0 || (stepMode ? busy : playing);
-  const nextOff = done || (stepMode ? busy : playing);
+  // (Julian) on Autoplay only « , only while paused, once a step has been done (to see it again; Play goes on from
+  // there, as a video player does); » is Step by step's — on Autoplay it stays off
+  const prevOff = i === 0 || (stepMode ? busy : playing || !started);
+  const nextOff = done || (stepMode ? busy : true);
   // (on a phone: the switch takes the whole row, the buttons go under it)
   const modeSwitch = !done && (
     <div className="flex items-center gap-1.5 max-sm:w-full">
       <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<Fit key="a" dep={stepMode} className="px-1.5">Autoplay</Fit>, <Fit key="s" dep={stepMode} className="px-1.5">Step by step</Fit>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
         ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
-      <button type="button" aria-label="How Step by step works" title="How Step by step works" onClick={() => setHelp('again')}
-        className="shrink-0 flex items-center justify-center w-[1.875rem] h-[1.875rem] rounded-full border border-[#4a5059] bg-linear-[180deg,#3a3f46,#23262c] text-[0.95rem] font-black text-zinc-200 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.4)] hover:text-white hover:brightness-125 active:scale-95 transition-[filter,transform]">?</button>
+      {/* (Julian) ? tells about the mode it is in (Autoplay / Step by step); while Autoplay plays it is off — pause first */}
+      <button type="button" aria-label={stepMode ? 'How Step by step works' : 'How Autoplay works'} title={stepMode ? 'How Step by step works' : 'How Autoplay works'} onClick={() => setHelp('again')} disabled={!stepMode && playing}
+        className="shrink-0 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center w-[1.875rem] h-[1.875rem] rounded-full border border-[#4a5059] bg-linear-[180deg,#3a3f46,#23262c] text-[0.95rem] font-black text-zinc-200 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.4)] hover:text-white hover:brightness-125 active:scale-95 transition-[filter,transform]">?</button>
     </div>
   );
   const controls = (
@@ -1251,9 +1270,12 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           Autoplay the other way round. It keeps its look while it goes) */}
       <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
         <span className="min-w-0">
-          <button type="button" tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => setPaused(p => !p)} disabled={done}
-            style={{ transitionProperty: 'clip-path, transform, box-shadow, filter', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem -1rem -1rem 0%)' }}>
-            <PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? 'Play' : 'Pause'}
+          <button type="button" tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? 'animate-play-hint scale-[0.9] relative z-20' : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { setStarted(true); setPaused(p => !p); }} disabled={done}
+            style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
+            {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
+            <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>]}>
+              <span className="inline-flex items-center justify-center gap-1.5"><PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? 'Play' : 'Pause'}</span>
+            </Steady>
           </button>
         </span>
       </span>
@@ -1264,13 +1286,22 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     // (Julian) opening: from both sides, meeting in the middle (animate-demo-in, 1s)
     <div className="animate-demo-in @container flex flex-col gap-3 sm:gap-4">
       {help && (
-        <TestDialog id="step-help" icon="?" title="Step by step" onClose={closeHelp} ok={closeHelp} okLabel="Got it">
+        <TestDialog id="step-help" icon="?" title={stepMode ? 'Step by step' : 'Autoplay'} onClose={closeHelp} ok={closeHelp} okLabel="Got it">
+          {stepMode ? (
           <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
             <li><b className="text-white">»</b> <b className="text-[#66ffff]">Next</b>: goes to the next step, plays it from the start, then stops.</li>
             <li><b className="text-white">«</b> <b className="text-[#66ffff]">Previous</b>: goes back one step and plays it again.</li>
             <li>Every step waits for you: read it, look at the numbers, then press <b className="text-white">»</b> when you are ready.</li>
             <li>Want it to play by itself again? Switch to <b className="text-[#66ffff]">Autoplay</b>.</li>
           </ul>
+          ) : (
+          <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
+            <li><b className="text-white">▶</b> <b className="text-[#66ffff]">Play</b>: the steps run by themselves, one after the other, and each one is explained.</li>
+            <li><b className="text-white">⏸</b> <b className="text-[#66ffff]">Pause</b>: it stops where it is. While it is paused, <b className="text-white">«</b> goes back one step, to see it again.</li>
+            <li>Press <b className="text-white">Play</b> again and it goes on from there.</li>
+            <li>Want to go at your own pace? Switch to <b className="text-[#66ffff]">Step by step</b>.</li>
+          </ul>
+          )}
         </TestDialog>
       )}
       {askClose && <LeaveTestDialog t={t} onStay={() => { setAskClose(false); setPaused(askWasPaused); }} onLeave={() => { setAskClose(false); t.endDemo(); }} />}
@@ -1304,7 +1335,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           {/* (the buttons before the ring, as after a test: in view at once on a phone; Close is the one up in the bar) */}
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.start}>Start test</button>
-            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setPaused(false); }}>Watch again</button>
+            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setStarted(true); setPaused(false); }}>Watch again</button>
           </div>
           <div className="animate-pop-in [animation-delay:0.25s]"><ResultChart score={qs.length} total={qs.length} /></div>
         </div>
@@ -1345,6 +1376,10 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
             style={arrow ? { marginLeft: arrow.left } : undefined} role="status" aria-live="polite">
             <span aria-hidden="true" className="absolute -top-[7px] w-3 h-3 rotate-45 border-l border-t border-cyan-400/50 bg-[#1c3440]" style={{ left: (arrow?.x ?? 24) - 6 }} />
             {s.text}
+            {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
+            {stepMode && recap && (
+              <span className="mt-1.5 block border-t border-cyan-400/25 pt-1.5 text-[0.85em] text-zinc-300">↳ The <b style={{ color: CARRY }}>1</b> came from the {recap.from}: {recap.expr} = {recap.sum}.</span>
+            )}
           </div>
         </div>
       )}

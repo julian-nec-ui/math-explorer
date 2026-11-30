@@ -110,6 +110,9 @@ export function PageStyles(): ReactElement {
           100% { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
         }
         .animate-wipe-in { animation: wipeIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        /* Show me how waits for Play (Julian): Play glows green around, softly, until it is pressed */
+        @keyframes playHint { 0%, 100% { outline-color: rgba(74, 222, 128, 0); outline-offset: 1px; } 50% { outline-color: rgba(74, 222, 128, 0.85); outline-offset: 4px; } }
+        .animate-play-hint { outline: 2px solid transparent; animation: playHint 1.4s ease-in-out infinite; }
         .animate-demo-in { animation: demoIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
