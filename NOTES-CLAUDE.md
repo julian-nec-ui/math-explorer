@@ -138,7 +138,7 @@ are history, in chronological order; the newest lines are at the bottom of the f
   shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
 
 ### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 186: 1796024793-9f25) — left: tree of the files changed in this iteration;
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 187: 1796025487-0ae1) — left: tree of the files changed in this iteration;
   right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
   are no longer used.)
 
@@ -980,3 +980,4 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 184): the help windows' « » 13% smaller (1em instead of 1.15em), stroke 3.2 so they stay as thick.
 - 30 Nov 2026 (iteration 185): the help windows' « » 1px bigger (calc(1em + 0.045rem)).
 - 30 Nov 2026 (iteration 186): help « » back to 1em (it. 185 undone); instead their two arrows 1px further apart (paths offset 6.5 instead of 5.5).
+- 30 Nov 2026 (iteration 187): Autoplay help — "Press Play again" in the same #66ffff as the Play line above.

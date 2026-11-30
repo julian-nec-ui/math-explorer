@@ -1321,7 +1321,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
             <li><HelpSign sign="play" /> <b className="text-[#66ffff]">Play</b>: the steps run by themselves, one after the other, and each one is explained.</li>
             <li><HelpSign sign="pause" /> <b className="text-[#66ffff]">Pause</b>: it stops where it is.<span className="block mt-1">While it is paused, <HelpSign sign="prev" /> goes back one step, to see it again.</span></li>
-            <li>Press <b className="text-white">Play</b> again and it goes on from there.</li>
+            <li>Press <b className="text-[#66ffff]">Play</b> again and it goes on from there.</li>
             <li>Want to go at your own pace? Switch to <b className="text-[#66ffff]">Step by step</b>.</li>
           </ul>
           )}
