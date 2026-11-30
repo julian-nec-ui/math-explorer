@@ -60,11 +60,12 @@ const Chevrons = ({ dir }: { dir: 'prev' | 'next' }) => (
 // The help's signs (Julian): no background (not the ⏸ emoji) — ▶ green, ⏸ in the amber of Pause, both as big;
 // « » bigger and thicker, white
 const HelpSign = ({ sign }: { sign: 'play' | 'pause' | 'prev' | 'next' }) => (
-  // (« » 13% smaller than ▶ ⏸, Julian — the stroke thickened in step, so the lines stay as thick)
+  // (« » 13% smaller than ▶ ⏸, Julian — the stroke thickened in step, so the lines stay as thick; the two arrows
+  // of each 1px further apart)
   <svg viewBox="0 0 16 16" aria-hidden="true" className={`inline-block ${sign === 'prev' || sign === 'next' ? 'w-[1em] h-[1em] align-[-0.14em]' : 'w-[1.15em] h-[1.15em] align-[-0.2em]'}`}>
     {sign === 'play' && <path d="M4 2 13.5 8 4 14z" fill="#3ecf6b" />}
     {sign === 'pause' && <><rect x="3" y="2" width="3.6" height="12" rx="0.9" fill="#f0bd3a" /><rect x="9.4" y="2" width="3.6" height="12" rx="0.9" fill="#f0bd3a" /></>}
-    {(sign === 'prev' || sign === 'next') && <path d={sign === 'prev' ? 'M8 3 3 8 8 13M13.5 3 8.5 8l5 5' : 'M2.5 3 7.5 8 2.5 13M8 3 13 8 8 13'} fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />}
+    {(sign === 'prev' || sign === 'next') && <path d={sign === 'prev' ? 'M7.5 3 2.5 8 7.5 13M14 3 9 8l5 5' : 'M2 3 7 8 2 13M8.5 3 13.5 8 8.5 13'} fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />}
   </svg>
 );
 // (Julian) text that changes in place (between the « »): as wide as the widest it can be, so what is beside it never
