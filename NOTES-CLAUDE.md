@@ -108,8 +108,14 @@ are history, in chronological order; the newest lines are at the bottom of the f
   the PUSH class's own transition would override a transition class) while its room shrinks to 0 (grid 1fr→0fr, and
   the gap with a negative margin), so Close (z-10) slides left over it; back to Autoplay the other way round.
   "Now running…" and the step start only after those 850ms (startSteps waits the rest of them), the badge stays
-  1.25s, the dots slower (0.95s, 0.22s apart).
-- Back to Autoplay: it plays on from the current step. In Step by step the subtitle shows "step X of Y" (of the example).
+  1.7s (it. 175; before 1.25s), the dots slower (0.95s, 0.22s apart).
+- Back to Autoplay: it plays on from the current step.
+- (it. 173, Julian) Show me how opens from both sides, meeting in the middle: `animate-demo-in` on the Demo's root
+  (PageStyles demoIn: a two-strip clip-path polygon, 1s, fill backwards so nothing stays clipped). The same on the running test's root (Start test, Retake; it. 174).
+- (it. 176, Julian: every change of view animated, consistently, 1s) The result after Finish (Done) comes in
+  the same way (animate-demo-in). Back to the set-up (Close of Show me how, Cancel test, New Test): `animate-wipe-in`
+  (PageStyles wipeIn: clip from the left to the right + a little slide), only when coming back — AdditionTestView
+  remembers the last view (state set during render), the first opening of Testing has the frame's own entrance. In Step by step the subtitle shows "step X of Y" (of the example).
 - Where the carry came from: the texts say "the carry from the {units/tens…}", and the carry digit in its box swells
   and glows green when its column gets lit (`animate-carry-used`, delay --cu).
 - Learning/Testing knob: slides 1.5s, as long as the page change (testIn / testOut 1.5s); ease-out cubic-bezier(0.16, 1, 0.3, 1) (Julian, it. 171): starts fast, then slows down and settles gently, both ways (`ease` prop of SlideToggle).
@@ -119,7 +125,7 @@ are history, in chronological order; the newest lines are at the bottom of the f
   shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
 
 ### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 172: 1796017530-ee93) — left: tree of the files changed in this iteration;
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 176: 1796018780-f9a2) — left: tree of the files changed in this iteration;
   right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
   are no longer used.)
 
@@ -947,3 +953,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 170): Show me how Autoplay | Step by step (see START HERE); Learning/Testing knob 1.5s.
 - 30 Nov 2026 (iteration 171): Learning/Testing knob ease-out (fast start, gentle settle), both directions.
 - 30 Nov 2026 (iteration 172): Show me how — Pause wiped out / Close slides left with the switch (850ms); Now running after the motion, 1.25s, slower dots.
+- 30 Nov 2026 (iteration 173): Show me how opening animation from both sides to the middle (1s).
+- 30 Nov 2026 (iteration 174): Start test opens with the same both-sides animation.
+- 30 Nov 2026 (iteration 175): "Now running…" shown 1.7s.
+- 30 Nov 2026 (iteration 176): Done animated (both sides); the set-up wipes in from the left when coming back to it.

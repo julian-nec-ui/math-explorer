@@ -95,11 +95,12 @@ const ChoicePill = ({ value, checked, onSelect, focusable, pillRef, digits, font
   </button>
 );
 
-function Setup({ t }: { t: AdditionTest }): ReactElement {
+function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }): ReactElement {
   const groups = groupsOf(t.level, t.float);
   const retake = t.retakeOf !== null;
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    // (Julian) back here from Show me how, a test or its result: it comes in from the left, wiping over to the right (1s)
+    <div className={`${back ? 'animate-wipe-in ' : ''}flex flex-col gap-4 sm:gap-5`}>
       {/* (Julian) on a phone Start test comes right after the level and the timer, high enough to be seen at once; the list
           of the additions and the last results come after it */}
       {/* (Julian) a retake shows only the answers (written / multiple choice), the timer and Start test */}
@@ -682,7 +683,8 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   );
   return (
     // (Julian, phone) compact, so that everything fits above the keyboard: smaller gaps; the clocks on their own lines
-    <div className="@container flex flex-col gap-2 sm:gap-4">
+    // (Julian) Start test: it comes in as Show me how does — from both sides, meeting in the middle (1s)
+    <div className="animate-demo-in @container flex flex-col gap-2 sm:gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {/* (Julian) back and forth through the questions, to change an answer until Finish */}
@@ -808,7 +810,8 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
     return () => ro.disconnect();
   }, [nQ]);
   return (
-    <div className="@container flex flex-col gap-4">
+    // (Julian) the result after Finish: in from both sides, meeting in the middle, as Start test and Show me how (1s)
+    <div className="animate-demo-in @container flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="text-2xl font-black text-zinc-100">Score {t.score} / {t.questions.length}</span>
         {t.timeUp && <span className="text-sm font-bold" style={{ color: WRONG }}>{"Time's up"}</span>}
@@ -1258,7 +1261,8 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     </div>
   );
   return (
-    <div className="@container flex flex-col gap-3 sm:gap-4">
+    // (Julian) opening: from both sides, meeting in the middle (animate-demo-in, 1s)
+    <div className="animate-demo-in @container flex flex-col gap-3 sm:gap-4">
       {help && (
         <TestDialog id="step-help" icon="?" title="Step by step" onClose={closeHelp} ok={closeHelp} okLabel="Got it">
           <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
@@ -1284,7 +1288,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
         <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
           <div className="h-full transition-[width] duration-300" style={{ width: `${(Math.min(i, items.length) / items.length) * 100}%`, background: level?.color }} />
         </div>
-        {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.25s, once all has stopped moving) */}
+        {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.7s, once all has stopped moving) */}
         {badge > 0 && !done && (
           <span key={badge} aria-hidden="true" className="animate-run-badge pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-[0.1em] rounded-full border border-[#8fa3b3]/60 bg-linear-[160deg,#2b3440_0%,#151b22_100%] px-2 sm:px-3 py-0.5 sm:py-1 text-[0.72rem] sm:text-[1rem] font-black uppercase tracking-[0.08em] sm:tracking-[0.12em] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_18px_rgba(0,204,255,0.25),0_6px_14px_rgba(0,0,0,0.5)]">
             <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">Now running</span>
@@ -1367,5 +1371,10 @@ export function LeaveTestDialog({ t, onStay, onLeave }: { t: AdditionTest; onSta
 }
 
 export function AdditionTestView({ t }: { t: AdditionTest }): ReactElement {
-  return t.phase === 'setup' ? (t.demo ? <Demo t={t} /> : <Setup t={t} />) : t.phase === 'running' ? <Running t={t} /> : <Done t={t} />;
+  // (the set-up animated only when coming back to it — not when Testing opens: the frame has its own entrance then)
+  const view = t.phase === 'setup' ? (t.demo ? 'demo' : 'setup') : t.phase;
+  const [seen, setSeen] = useState(view);
+  const [back, setBack] = useState(false);
+  if (seen !== view) { setSeen(view); setBack(view === 'setup'); }
+  return view === 'demo' ? <Demo t={t} /> : view === 'setup' ? <Setup t={t} back={back} /> : view === 'running' ? <Running t={t} /> : <Done t={t} />;
 }

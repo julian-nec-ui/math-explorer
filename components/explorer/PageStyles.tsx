@@ -88,14 +88,29 @@ export function PageStyles(): ReactElement {
         @keyframes digitOut { from { color: #ff297e; text-shadow: 0 0 10px rgba(255,41,126,0.5); } to { color: #cbe1e7; text-shadow: none; } }
         .animate-digit-out { animation: digitOut 0.9s ease-in-out 0.55s both; }
         /* Show me how, Step by step (Julian): "Now running…" in a corner — it comes towards us (fades in, grows from
-           afar, out of a blur), stays, and fades away; 1.25s, the dots slower (Julian) */
+           afar, out of a blur), stays, and fades away; 1.7s (Julian), the dots slower */
         @keyframes runBadge { 0% { opacity: 0; transform: scale(0.6); filter: blur(4px); } 22% { opacity: 1; transform: scale(1.06); filter: blur(0); } 32% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
-        .animate-run-badge { animation: runBadge 1.25s cubic-bezier(0.3, 1, 0.5, 1) both; }
+        .animate-run-badge { animation: runBadge 1.7s cubic-bezier(0.3, 1, 0.5, 1) both; }
         @keyframes runDot { 0%, 100% { opacity: 0.2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-0.12em); } }
         .animate-run-dot { animation: runDot 0.95s ease-in-out infinite; }
         /* the carry used by the lit column (where it came from): it swells and glows green once the column is lit */
         @keyframes carryUsed { 0%, 100% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.6); text-shadow: 0 0 0.35em rgba(107,232,63,0.9); } }
         .animate-carry-used { animation: carryUsed 1s ease-in-out var(--cu, 1.3s) both; }
+        /* Show me how opening (Julian): it comes in from both sides and meets in the middle (1s) — two curtains, the left
+           one from the left edge, the right one from the right edge (one polygon: the two strips joined by a line at
+           the bottom), each half sliding a little in from its side; no fill after: its buttons' shadows aren't cut */
+        @keyframes demoIn {
+          0% { clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%); opacity: 0.4; }
+          100% { clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%); opacity: 1; }
+        }
+        /* Back to the test's set-up (Julian; after Close, Cancel test, New test): it comes in from the left, wiped over to the
+           right, sliding a little in; 1s like the others, no fill after */
+        @keyframes wipeIn {
+          0% { clip-path: inset(0 100% 0 0); opacity: 0.4; transform: translateX(-1.2rem); }
+          100% { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+        }
+        .animate-wipe-in { animation: wipeIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .animate-demo-in { animation: demoIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
         [data-entering] { overflow-x: clip; }
