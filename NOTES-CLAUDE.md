@@ -91,12 +91,29 @@ are history, in chronological order; the newest lines are at the bottom of the f
   centred with flex. **Not inline-block + text-center** (an overflowing glyph stays flush left → the 1 was ~3px off,
   Julian saw it, fixed 29 Nov). numFont returns 'font-sans' where needed, oneFont for inputs.
 
+### Show me how: Autoplay | Step by step (iteration 170, 30 Nov 2026)
+- `SlideToggle` (explorer/ModeToggle.tsx) = the same switch as Learning/Testing, generic; labels can be nodes (in the
+  demo they are wrapped in `Fit`, so they fit their half even with Julian's minimum font size; on a phone the switch
+  takes its row, up to 16rem). Demo: `stepMode`, slides in 850ms. Autoplay when it opens and after Watch again.
+- Autoplay: as before (Pause / Play; « » only while paused). Step by step: no Pause/Play, only « »; `go(target)` plays
+  the step from its start: shows the step before it (same example), then after 40ms the step itself (a timer, not rAF —
+  rAF stops in a hidden tab), so the band slides, digits light, the answer digit grows, the carry bubble flies; a first
+  step of an example: the frame is rebuilt (`nonce` key). « » are disabled while it plays (`busy`, min(dur, 2.8s)).
+- Help modal (TestDialog with icon "?", only "Got it"; X, Esc, outside click): the first time Step by step is picked
+  (localStorage `math-explorer-step-help-seen`), or with the "?" button beside the switch; while it is open the demo
+  doesn't advance. When the first-time help closes (or at once if already seen): "Now running…" badge (metal text, 3
+  dots, 1.5s, `animate-run-badge`) on the right of the progress bar, and the current step plays.
+- Back to Autoplay: it plays on from the current step. In Step by step the subtitle shows "step X of Y" (of the example).
+- Where the carry came from: the texts say "the carry from the {units/tens…}", and the carry digit in its box swells
+  and glows green when its column gets lit (`animate-carry-used`, delay --cu).
+- Learning/Testing knob: slides 1.5s (cubic-bezier(.65,0,.35,1)), as long as the page change (testIn / testOut 1.5s).
+
 ### Learning mode (Explain to Me) — see the sections lower down (boards, drums, steps window, Prev/Next, phone).
 - OperationTabs: the original "snake" line stays; the active tab only has a pressed effect (translate 0.045rem, inset
   shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
 
 ### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 169: 1796015166-9d7c) — left: tree of the files changed in this iteration;
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 170: 1796016647-4e4c) — left: tree of the files changed in this iteration;
   right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
   are no longer used.)
 
@@ -921,3 +938,4 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Dialogul de ieșire din Show me how (Learning și Close): titlul „Do you want to exit this window?”, textul „Show me how window will stop. You can watch it again anytime.” („Show me how” în #66ffff), Julian.
 
 - 29 Nov 2026 (iteration 169): the "1" in the test columns centred exactly (outer inline-flex justify-center w-[1ch] mono box); measured 0 px misalignment at 1456, 1180, 820, 824, 384 (Show me how at every step + test). Added the "START HERE" section at the top and claude-tools/.
+- 30 Nov 2026 (iteration 170): Show me how Autoplay | Step by step (see START HERE); Learning/Testing knob 1.5s.

@@ -87,6 +87,15 @@ export function PageStyles(): ReactElement {
         .animate-digit-hi { animation: digitHi 0.9s ease-in-out var(--hd, 1.1s) both; }
         @keyframes digitOut { from { color: #ff297e; text-shadow: 0 0 10px rgba(255,41,126,0.5); } to { color: #cbe1e7; text-shadow: none; } }
         .animate-digit-out { animation: digitOut 0.9s ease-in-out 0.55s both; }
+        /* Show me how, Step by step (Julian): "Now running…" in a corner — it comes towards us (fades in, grows from
+           afar, out of a blur), stays, and fades away; 1.5s */
+        @keyframes runBadge { 0% { opacity: 0; transform: scale(0.6); filter: blur(4px); } 22% { opacity: 1; transform: scale(1.06); filter: blur(0); } 32% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
+        .animate-run-badge { animation: runBadge 1.5s cubic-bezier(0.3, 1, 0.5, 1) both; }
+        @keyframes runDot { 0%, 100% { opacity: 0.2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-0.12em); } }
+        .animate-run-dot { animation: runDot 0.6s ease-in-out infinite; }
+        /* the carry used by the lit column (where it came from): it swells and glows green once the column is lit */
+        @keyframes carryUsed { 0%, 100% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.6); text-shadow: 0 0 0.35em rgba(107,232,63,0.9); } }
+        .animate-carry-used { animation: carryUsed 1s ease-in-out var(--cu, 1.3s) both; }
         .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
         [data-entering] { overflow-x: clip; }

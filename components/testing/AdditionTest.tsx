@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import { carriesOf, carryBoxes, columnsOf, withoutCarry, carryRight, carryText, decimalsLabel, decOf, dropsCarry, groupLabel, groupsOf, isRight, LEVELS, PER_GROUP, showNum, showOperand, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
+import { SlideToggle } from '../explorer/ModeToggle';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
@@ -389,13 +390,15 @@ const Column = ({ q, cols, answer, carry, pad = '0rem', dense = false, ghost, ba
 // does what it asks. Both darken under the pointer. The red one has the keyboard at first (the safe answer)
 // `oneLine` (Julian, Cancel test): the title on one line — a wider window, on a phone the title on its own line under the
 // sign, and if it still doesn't fit it is zoomed down (the browser's smallest font is too big for it on a phone)
-function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = false, children }: { id: string; title: string; onClose: () => void; ok: () => void; okLabel: string; closeLabel: string; oneLine?: boolean; children: ReactNode }): ReactElement {
+function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = false, icon = '!', children }: { id: string; title: string; onClose: () => void; ok: () => void; okLabel: string; closeLabel?: string; oneLine?: boolean; icon?: string; children: ReactNode }): ReactElement {
   const closeRef = useRef<HTMLButtonElement>(null);
+  // (without a Close button — a help — the ok button gets the focus)
+  const okRef = useRef<HTMLButtonElement>(null);
   // (once, when it opens: the test's clock re-renders it ten times a second)
   const closeFn = useRef(onClose);
   useEffect(() => { closeFn.current = onClose; });
   useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true });
+    (closeRef.current ?? okRef.current)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeFn.current(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -411,7 +414,7 @@ function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = fal
           <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
         </button>
         <div className={`relative flex items-center gap-3 ${oneLine ? 'max-sm:flex-col max-sm:items-start sm:pr-9' : 'pr-9'}`}>
-          <span aria-hidden="true" className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-amber-500/60 bg-amber-500/15 text-amber-300 text-xl font-black shadow-[0_0_14px_rgba(245,158,11,0.3)]"><span className="-translate-x-[0.045rem]" style={{ textShadow: '0.6px 0 0 currentColor, -0.6px 0 0 currentColor' }}>!</span></span>
+          <span aria-hidden="true" className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-amber-500/60 bg-amber-500/15 text-amber-300 text-xl font-black shadow-[0_0_14px_rgba(245,158,11,0.3)]"><span className="-translate-x-[0.045rem]" style={{ textShadow: '0.6px 0 0 currentColor, -0.6px 0 0 currentColor' }}>{icon}</span></span>
           {oneLine ? (
             <div className="min-w-0 flex-1 max-sm:w-full">
               <Fit dep={title}><h2 id={`${id}-title`} className="text-[1.15rem] sm:text-[1.3rem] font-black leading-tight text-white whitespace-nowrap">{title}</h2></Fit>
@@ -422,8 +425,8 @@ function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = fal
         </div>
         <div id={`${id}-text`} className="relative">{children}</div>
         <div className="relative mt-5 flex flex-wrap justify-end gap-1.5 sm:gap-2">
-          <button type="button" className={`${START_TEST} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
-          <button ref={closeRef} type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={onClose}>{closeLabel}</button>
+          <button ref={okRef} type="button" className={`${START_TEST} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
+          {closeLabel && <button ref={closeRef} type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={onClose}>{closeLabel}</button>}
         </div>
       </div>
     </div>,
@@ -1000,12 +1003,12 @@ function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
     const name = placeName(q, k);
     const out = sum >= 10 ? 1 : 0;
     // (the first three columns told in full, in two steps; then one quick step each)
-    if (k < 3) push({ target: 'band', band: k, dur: 3000, text: <>The <b>{name}</b>: <b>{expr} = {sum}</b>{c ? <> (the last <b>1</b> is the carry)</> : null}.</> });
+    if (k < 3) push({ target: 'band', band: k, dur: 3000, text: <>The <b>{name}</b>: <b>{expr} = {sum}</b>{c ? <> (the last <b>1</b> is the carry from the {placeName(q, k - 1)})</> : null}.</> });
     cells[k] = String(sum % 10);
     if (out && k < boxes) carry[k] = '1';
     push({ target: 'band', band: k, dur: k < 3 ? 3000 : 1700, pop: [`c${k}`], ...(out && k < boxes ? { carryUp: k } : {}), text: k < 3
       ? (out ? <>Write <b>{sum % 10}</b> under the {name}, and carry <b>1</b> up to the {placeName(q, k + 1)}{dec > 0 && k === dec - 1 ? <> — over the point</> : null}.</> : <>Write <b>{sum % 10}</b> under the {name}.</>)
-      : <><b>{expr} = {sum}</b>: write <b>{sum % 10}</b>{out ? <>, carry <b>1</b></> : null}.</> });
+      : <>{c ? <>The {name}, with the carry from the {placeName(q, k - 1)}: </> : null}<b>{expr} = {sum}</b>: write <b>{sum % 10}</b>{out ? <>, carry <b>1</b></> : null}.</> });
     c = out;
   }
   if (c && q.carry) {
@@ -1035,6 +1038,8 @@ const demoCell = (v: string, pop: boolean, locked: boolean, mark = '', aim = fal
     )}
   </span>
 );
+// (the Step by step help is shown by itself only the first time — remembered here)
+const STEP_HELP_KEY = 'math-explorer-step-help-seen';
 function Demo({ t }: { t: AdditionTest }): ReactElement {
   const qs = t.demo ?? [];
   const [items] = useState(() => {
@@ -1054,14 +1059,27 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   // Close while it plays: asked first, as when going to Learning (the demo waits meanwhile)
   const [askClose, setAskClose] = useState(false);
   const [askWasPaused, setAskWasPaused] = useState(false);
+  // (Julian) Autoplay | Step by step — Autoplay when it opens: it plays by itself (Pause / Play). Step by step: only « »,
+  // each one goes to its step, plays it from its start, and stops there (« » wait while it plays: `busy`)
+  const [stepMode, setStepMode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const busyT = useRef(0);
+  const raf = useRef(0);
+  useEffect(() => () => { window.clearTimeout(busyT.current); window.clearTimeout(raf.current); }, []);
+  // the help (the first time Step by step is picked — remembered — or with ?)
+  const [help, setHelp] = useState<null | 'first' | 'again'>(null);
+  // "Now running…" (a new key plays it again)
+  const [badge, setBadge] = useState(0);
+  // (a step played again with no step before it in its example: its frame is built anew)
+  const [nonce, setNonce] = useState(0);
   const done = i >= items.length;
   const playing = !paused && !done;
   const cur = items[Math.min(i, items.length - 1)];
   useEffect(() => {
-    if (paused || done) return;
+    if (paused || done || help) return;
     const id = window.setTimeout(() => setI(x => x + 1), cur.s.dur);
     return () => window.clearTimeout(id);
-  }, [i, paused, done, cur]);
+  }, [i, paused, done, cur, help]);
   // the balloon's pointer: under what the step speaks of
   const wrap = useRef<HTMLDivElement>(null);
   const [arrow, setArrow] = useState<{ x: number; left: number } | null>(null);
@@ -1162,30 +1180,100 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const prevBand = prevItem && prevItem.n === cur.n && prevItem.s.target === 'band' ? prevItem.s.band : undefined;
   const moved = s.target === 'band' && prevBand !== undefined && prevBand !== s.band;
   const pops = new Set(s.pop ?? []);
+  // (Julian) a step shown with « » is played from its start: from the step before it, as when it plays by itself —
+  // the band slides over, the digits light up, the answer's digit grows, the carry flies up — then it stops
+  const go = (target: number) => {
+    window.clearTimeout(raf.current);
+    window.clearTimeout(busyT.current);
+    setLanded(-1);
+    if (target >= items.length) { setBusy(false); setI(items.length); return; }
+    setBusy(true);
+    busyT.current = window.setTimeout(() => setBusy(false), Math.min(items[target].s.dur, 2800));
+    if (target > 0 && items[target - 1].n === items[target].n) {
+      setI(target - 1);
+      // (a timer, not animation frames: those wait while the page is hidden)
+      raf.current = window.setTimeout(() => setI(target), 40);
+    } else { setNonce(x => x + 1); setI(target); }
+  };
+  const startSteps = () => { setBadge(b => b + 1); go(Math.min(i, items.length - 1)); };
+  const pickMode = (m: 'auto' | 'step') => {
+    if (m === 'auto') { setStepMode(false); window.clearTimeout(busyT.current); setBusy(false); setPaused(false); return; }
+    setStepMode(true);
+    setPaused(true);
+    let seen = false;
+    try { seen = localStorage.getItem(STEP_HELP_KEY) === '1'; } catch { /* no storage: shown each time */ }
+    if (seen) startSteps(); else setHelp('first');
+  };
+  const closeHelp = () => {
+    const first = help === 'first';
+    setHelp(null);
+    if (!first) return;
+    try { localStorage.setItem(STEP_HELP_KEY, '1'); } catch { /* no storage */ }
+    startSteps();
+  };
+  // (in Step by step: which step of this example)
+  const exSteps = items.filter(x => x.n === cur.n).length;
+  const exStep = i - items.findIndex(x => x.n === cur.n) + 1;
+  const prevOff = i === 0 || (stepMode ? busy : playing);
+  const nextOff = done || (stepMode ? busy : playing);
+  // (on a phone: the switch takes the whole row, the buttons go under it)
+  const modeSwitch = !done && (
+    <div className="flex items-center gap-1.5 max-sm:w-full">
+      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<Fit key="a" dep={stepMode} className="px-1.5">Autoplay</Fit>, <Fit key="s" dep={stepMode} className="px-1.5">Step by step</Fit>]} onChange={pickMode} ms={850} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
+        ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
+      <button type="button" aria-label="How Step by step works" title="How Step by step works" onClick={() => setHelp('again')}
+        className="shrink-0 flex items-center justify-center w-[1.875rem] h-[1.875rem] rounded-full border border-[#4a5059] bg-linear-[180deg,#3a3f46,#23262c] text-[0.95rem] font-black text-zinc-200 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.4)] hover:text-white hover:brightness-125 active:scale-95 transition-[filter,transform]">?</button>
+    </div>
+  );
   const controls = (
     <div className="flex flex-wrap items-center gap-1 sm:gap-2">
       {/* (Julian) « » first (a step back, a step on), then Pause / Play, then Close; « » only when it stands still — paused, or at the end */}
-      <button type="button" aria-label="Previous step" title="Previous step" className={`${NAV} max-sm:w-8`} onClick={() => { setLanded(-1); setPaused(true); setI(x => Math.max(0, Math.min(items.length - 1, x - 1))); }} disabled={playing || i === 0}><Chevrons dir="prev" /></button>
-      <button type="button" aria-label="Next step" title="Next step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); setI(x => Math.min(items.length, x + 1)); }} disabled={playing || done}><Chevrons dir="next" /></button>
+      <button type="button" aria-label="Previous step" title="Previous step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); go(Math.max(0, Math.min(items.length - 1, i - 1))); }} disabled={prevOff}><Chevrons dir="prev" /></button>
+      <button type="button" aria-label="Next step" title="Next step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); go(Math.min(items.length, i + 1)); }} disabled={nextOff}><Chevrons dir="next" /></button>
       {/* (Julian) with its icon, as the explanations' Pause / Resume: ⏸ amber while it plays, ▶ green while it stands still */}
-      <button type="button" className={`${paused ? RESUME : PRIMARY} ${TIGHT} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => setPaused(p => !p)} disabled={done}>
-        <PlayPauseIcon play={paused} />{paused ? 'Play' : 'Pause'}
-      </button>
+      {/* (Step by step: no Pause / Play — only « ») */}
+      {!stepMode && (
+        <button type="button" className={`${paused ? RESUME : PRIMARY} ${TIGHT} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => setPaused(p => !p)} disabled={done}>
+          <PlayPauseIcon play={paused} />{paused ? 'Play' : 'Pause'}
+        </button>
+      )}
       <button type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER}`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); setAskClose(true); }}>Close</button>
     </div>
   );
   return (
     <div className="@container flex flex-col gap-3 sm:gap-4">
+      {help && (
+        <TestDialog id="step-help" icon="?" title="Step by step" onClose={closeHelp} ok={closeHelp} okLabel="Got it">
+          <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
+            <li><b className="text-white">»</b> <b className="text-[#66ffff]">Next</b>: goes to the next step, plays it from the start, then stops.</li>
+            <li><b className="text-white">«</b> <b className="text-[#66ffff]">Previous</b>: goes back one step and plays it again.</li>
+            <li>Every step waits for you: read it, look at the numbers, then press <b className="text-white">»</b> when you are ready.</li>
+            <li>Want it to play by itself again? Switch to <b className="text-[#66ffff]">Autoplay</b>.</li>
+          </ul>
+        </TestDialog>
+      )}
       {askClose && <LeaveTestDialog t={t} onStay={() => { setAskClose(false); setPaused(askWasPaused); }} onLeave={() => { setAskClose(false); t.endDemo(); }} />}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.12em]" style={{ color: level?.color }}>Show me how · {level?.label}</span>
-          {!done && <span className="text-sm text-zinc-400">Example {cur.n + 1} of {qs.length} · {groupLabel(q)}{q.da !== undefined ? ' · decimals' : ''}</span>}
+          {!done && <span className="text-sm text-zinc-400">Example {cur.n + 1} of {qs.length} · {groupLabel(q)}{q.da !== undefined ? ' · decimals' : ''}{stepMode ? ` · step ${exStep} of ${exSteps}` : ''}</span>}
         </div>
-        {controls}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {modeSwitch}
+          {controls}
+        </div>
       </div>
-      <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
-        <div className="h-full transition-[width] duration-300" style={{ width: `${(Math.min(i, items.length) / items.length) * 100}%`, background: level?.color }} />
+      <div className="relative">
+        <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
+          <div className="h-full transition-[width] duration-300" style={{ width: `${(Math.min(i, items.length) / items.length) * 100}%`, background: level?.color }} />
+        </div>
+        {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.5s) */}
+        {badge > 0 && !done && (
+          <span key={badge} aria-hidden="true" className="animate-run-badge pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-[0.1em] rounded-full border border-[#8fa3b3]/60 bg-linear-[160deg,#2b3440_0%,#151b22_100%] px-2 sm:px-3 py-0.5 sm:py-1 text-[0.72rem] sm:text-[1rem] font-black uppercase tracking-[0.08em] sm:tracking-[0.12em] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_18px_rgba(0,204,255,0.25),0_6px_14px_rgba(0,0,0,0.5)]">
+            <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">Now running</span>
+            {[0, 1, 2].map(d => <span key={d} className="animate-run-dot inline-block text-[#7fdcff]" style={{ animationDelay: `${d * 0.15}s` }}>.</span>)}
+          </span>
+        )}
       </div>
       {done ? (
         <div className="flex flex-col items-start gap-4 py-2">
@@ -1195,12 +1283,12 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           {/* (the buttons before the ring, as after a test: in view at once on a phone; Close is the one up in the bar) */}
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.start}>Start test</button>
-            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setI(0); setPaused(false); }}>Watch again</button>
+            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setPaused(false); }}>Watch again</button>
           </div>
           <div className="animate-pop-in [animation-delay:0.25s]"><ResultChart score={qs.length} total={qs.length} /></div>
         </div>
       ) : (
-        <div ref={wrap} className="relative flex flex-col gap-3 sm:gap-4">
+        <div ref={wrap} key={nonce} className="relative flex flex-col gap-3 sm:gap-4">
           {s.carryUp !== undefined && landed !== i && (
             <span ref={bubbleRef} key={`b${i}`} aria-hidden="true" className="pointer-events-none absolute z-30 flex items-center justify-center rounded-[0.3em] border border-[#3fae7a] bg-linear-[180deg,#1fb866_0%,#00994c_55%,#007a3d_100%] font-black leading-none text-white shadow-[0_0_14px_rgba(0,153,76,0.6),0_3px_8px_rgba(0,0,0,0.5)] opacity-0" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>1</span>
           )}
@@ -1218,7 +1306,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
                   }}
                   carry={<CarryRow n={boxes} dec={decOf(q)} labelAtLine box={k => (
                     <span data-demo-carry={k} className={`relative flex items-center justify-center w-full h-full bg-zinc-950 border rounded-[0.12em] text-[0.66em] leading-none text-[#6be83f] ${s.drop && k === boxes - 1 ? 'border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)]' : 'border-[#b3e0ff]/85 shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)]'}`}>
-                      {s.carry[k] && !(s.carryUp === k && landed !== i) && <span data-demo-carry-digit className={`${pops.has(`k${k}`) || (s.carryUp === k && landed === i) ? 'animate-zero-pop' : ''} ${s.drop && k === boxes - 1 ? 'opacity-30' : ''} ${s.carry[k] === '1' ? 'font-sans' : ''}`}>{s.carry[k]}</span>}
+                      {s.carry[k] && !(s.carryUp === k && landed !== i) && <span data-demo-carry-digit style={{ '--cu': moved ? '2.2s' : '1.3s' } as unknown as CSSProperties} className={`${pops.has(`k${k}`) || (s.carryUp === k && landed === i) ? 'animate-zero-pop' : s.target === 'band' && s.band === k + 1 && prevBand !== s.band ? 'inline-block animate-carry-used' : ''} ${s.drop && k === boxes - 1 ? 'opacity-30' : ''} ${s.carry[k] === '1' ? 'font-sans' : ''}`}>{s.carry[k]}</span>}
                       {/* (the carry coming down: a copy of it, green, flown from here into its place in the answer) */}
                       {s.drop && k === boxes - 1 && <span ref={dropRef} aria-hidden="true" className="absolute inset-0 z-20 flex items-center justify-center font-sans pointer-events-none" style={{ color: CARRY }}>1</span>}
                     </span>
