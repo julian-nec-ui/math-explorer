@@ -1096,6 +1096,13 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const [badge, setBadge] = useState(0);
   // (Julian: "Running first step…" — or the step's number in its example when it starts further on)
   const [badgeStep, setBadgeStep] = useState(1);
+  // (Julian) « » in Step by step: the same badge says "Processing step N…" — 0.4s in, 1.6s there, 0.4s out
+  const [badgeKind, setBadgeKind] = useState<'run' | 'proc'>('run');
+  const stepNo = (at: number) => at - items.findIndex(x => x.n === items[at].n) + 1;
+  const announce = (at: number) => {
+    if (!stepMode || at >= items.length) return;
+    setBadgeKind('proc'); setBadgeStep(stepNo(at)); setBadge(b => b + 1);
+  };
   // (a step played again with no step before it in its example: its frame is built anew)
   const [nonce, setNonce] = useState(0);
   // (Julian) not started after 3s: a balloon under Play — "Press ▶ PLAY to start the demo" (its little Play starts it
@@ -1108,6 +1115,15 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const hintRef = useRef<HTMLSpanElement>(null);
   const [hintDx, setHintDx] = useState(0);
   const hintDxNow = useRef(0);
+  // (Julian) its triangle pulses with Play's ring — the very same beat: its animation started at the ring's start time
+  const triRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tri = triRef.current, play = tri?.parentElement?.previousElementSibling;
+    if (hint !== 'on' || !tri || !play) return;
+    const ring = play.getAnimations().find(a => (a as CSSAnimation).animationName === 'playHint');
+    const beat = tri.getAnimations().find(a => (a as CSSAnimation).animationName === 'triPulse');
+    if (ring && beat && ring.startTime !== null) beat.startTime = ring.startTime;
+  }, [hint]);
   useLayoutEffect(() => {
     const el = hintRef.current, fr = el?.closest('[data-test-frame]');
     if (hint !== 'on' || !el || !fr) return;
@@ -1280,7 +1296,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     // (Julian) 500ms after the switch has stopped the badge comes in; the step starts once the badge is fully in (it
     // announces it, then it happens)
     startT.current = window.setTimeout(() => {
-      setBadgeStep(at - items.findIndex(x => x.n === items[at].n) + 1);
+      setBadgeKind('run'); setBadgeStep(stepNo(at));
       setBadge(b => b + 1);
       startT.current = window.setTimeout(() => go(at), BADGE_IN_MS);
     }, Math.max(0, SWITCH_MS + 500 - (Date.now() - switchedAt.current)));
@@ -1323,8 +1339,8 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const controls = (
     <div className="flex flex-wrap items-center gap-1 sm:gap-2">
       {/* (Julian) « » first (a step back, a step on), then Pause / Play, then Close; « » only when it stands still — paused, or at the end */}
-      <button type="button" aria-label="Previous step" title="Previous step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); go(Math.max(0, Math.min(items.length - 1, i - 1))); }} disabled={prevOff}><Chevrons dir="prev" /></button>
-      <button type="button" aria-label="Next step" title="Next step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); go(Math.min(items.length, i + 1)); }} disabled={nextOff}><Chevrons dir="next" /></button>
+      <button type="button" aria-label="Previous step" title="Previous step" className={`${NAV} max-sm:w-8`} onClick={() => { const at = Math.max(0, Math.min(items.length - 1, i - 1)); setPaused(true); announce(at); go(at); }} disabled={prevOff}><Chevrons dir="prev" /></button>
+      <button type="button" aria-label="Next step" title="Next step" className={`${NAV} max-sm:w-8`} onClick={() => { const at = Math.min(items.length, i + 1); setPaused(true); announce(at); go(at); }} disabled={nextOff}><Chevrons dir="next" /></button>
       {/* (Julian) with its icon, as the explanations' Pause / Resume: ⏸ amber while it plays, ▶ green while it stands still */}
       {/* (Step by step: no Pause / Play — only « ». Julian: it goes with the switch, in the same 850ms — wiped out from
           left to right while Close slides left into its place (its room shrinks to nothing, the gap too); back on
@@ -1342,7 +1358,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
             <span ref={hintRef} role="status" style={{ marginLeft: hintDx }} className={`${hint === 'leaving' ? 'animate-hint-out' : 'animate-hint-in'} absolute z-40 left-1/2 top-[calc(100%+0.97rem)] -translate-x-[calc(50%+1rem)] flex items-center gap-1.5 whitespace-nowrap max-sm:whitespace-normal max-sm:w-[12rem] max-sm:flex-wrap max-sm:justify-center max-sm:text-center max-sm:gap-y-1 max-sm:text-[0.8rem] rounded-xl border border-[#a7f3be] bg-linear-[160deg,#3b4048_0%,#272b32_45%,#1b1e23_100%] pl-3 pr-4 py-[calc(0.5rem+1px)] text-[0.9rem] font-black uppercase tracking-[0.08em] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5),0_0.6rem_1.4rem_rgba(0,0,0,0.6)]`}>
               {/* its pointer, up at Play */}
               {/* (Julian) a triangle only — big, no bar under it (it. 194) — in the green of Play's glowing ring — under Play's middle (the balloon itself is 1rem to the left) */}
-              <span aria-hidden="true" style={{ left: `calc(50% + 1rem - ${hintDx}px)` }} className="absolute bottom-full -translate-x-1/2 w-0 h-0 border-x-[0.62rem] border-x-transparent border-b-[0.815rem] border-b-[#86efa3]" />
+              <span aria-hidden="true" ref={triRef} style={{ left: `calc(50% + 1rem - ${hintDx}px)` }} className="animate-tri-pulse absolute bottom-full -translate-x-1/2 w-0 h-0 border-x-[0.62rem] border-x-transparent border-b-[0.815rem] border-b-[#86efa3]" />
               <span className="bg-linear-[180deg,#ffffff_0%,#dfe6ec_45%,#9fadb8_100%] bg-clip-text text-transparent">Press</span>
               <button type="button" onClick={startPlay} disabled={hint === 'leaving'} aria-label="Play"
                 className="inline-flex items-center gap-1 uppercase rounded-md border border-[#145c2a] hover:brightness-[0.82] transition-[filter] duration-150 bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%] px-1.5 py-[0.1rem] text-[0.68rem] tracking-[0.06em] text-white cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.25),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px" style={{ textShadow: '0 1px 1px rgba(0,0,0,0.45)' }}>
@@ -1405,8 +1421,8 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
         </div>
         {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.7s, once all has stopped moving) */}
         {badge > 0 && !done && (
-          <span key={badge} aria-hidden="true" className="animate-run-badge pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-[0.1em] rounded-full border border-[#8fa3b3]/60 bg-linear-[160deg,#2b3440_0%,#151b22_100%] px-2 sm:px-3 py-0.5 sm:py-1 text-[0.72rem] sm:text-[1rem] font-black uppercase tracking-[0.08em] sm:tracking-[0.12em] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_18px_rgba(0,204,255,0.25),0_6px_14px_rgba(0,0,0,0.5)]">
-            <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">{badgeStep === 1 ? 'Running first step' : `Running step ${badgeStep}`}</span>
+          <span key={badge} aria-hidden="true" className={`${badgeKind === 'proc' ? 'animate-proc-badge' : 'animate-run-badge'} pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-[0.1em] rounded-full border border-[#8fa3b3]/60 bg-linear-[160deg,#2b3440_0%,#151b22_100%] px-2 sm:px-3 py-0.5 sm:py-1 text-[0.72rem] sm:text-[1rem] font-black uppercase tracking-[0.08em] sm:tracking-[0.12em] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_18px_rgba(0,204,255,0.25),0_6px_14px_rgba(0,0,0,0.5)]`}>
+            <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">{badgeKind === 'proc' ? `Processing step ${badgeStep}` : badgeStep === 1 ? 'Running first step' : `Running step ${badgeStep}`}</span>
             {[0, 1, 2].map(d => <span key={d} className="animate-run-dot inline-block text-[#7fdcff]" style={{ animationDelay: `${d * 0.22}s` }}>.</span>)}
           </span>
         )}

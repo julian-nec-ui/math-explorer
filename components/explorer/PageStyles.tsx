@@ -90,6 +90,9 @@ export function PageStyles(): ReactElement {
         /* Show me how, Step by step (Julian): "Now running…" in a corner — it comes towards us (fades in, grows from
            afar, out of a blur), stays, and fades away; 1.7s (Julian), the dots slower */
         @keyframes runBadge { 0% { opacity: 0; transform: scale(0.6); filter: blur(4px); } 22% { opacity: 1; transform: scale(1.06); filter: blur(0); } 32% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
+        /* « » in Step by step (Julian): "Processing step N…" — 0.4s coming in, 1.6s there, 0.4s going (2.4s) */
+        @keyframes procBadge { 0% { opacity: 0; transform: scale(0.75); filter: blur(3px); } 16.7% { opacity: 1; transform: scale(1); filter: blur(0); } 83.3% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.03); } }
+        .animate-proc-badge { animation: procBadge 2.4s ease-in-out both; }
         .animate-run-badge { animation: runBadge 1.7s cubic-bezier(0.3, 1, 0.5, 1) both; }
         @keyframes runDot { 0%, 100% { opacity: 0.2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-0.12em); } }
         .animate-run-dot { animation: runDot 0.95s ease-in-out infinite; }
@@ -117,6 +120,10 @@ export function PageStyles(): ReactElement {
         /* …and coming (Julian): from behind, a little forward and down */
         @keyframes hintIn { from { opacity: 0; transform: translateY(-0.5rem) scale(0.82); filter: blur(3px); } to { opacity: 1; transform: none; filter: blur(0); } }
         .animate-hint-in { animation: hintIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        /* its triangle, in the ring's beat (same 1.4s; started at the ring's start time in Demo): dimmer when the ring is
+           faint, full and a little up towards Play when the ring is bright */
+        @keyframes triPulse { 0%, 100% { opacity: 0.45; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+        .animate-tri-pulse { animation: triPulse 1.4s ease-in-out infinite; }
         /* the "Press Play" balloon going away (Julian): it fades, a little smaller, in 0.6s */
         @keyframes hintOut { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(3px); transform: scale(0.92); } }
         .animate-hint-out { animation: hintOut 0.6s ease-in forwards; }

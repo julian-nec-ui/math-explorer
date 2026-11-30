@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 197) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 199) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -162,6 +162,8 @@ Each iteration (N = the next number):
     - Size and placement: 1rem left of Play's centre; kept inside the frame by a measured shift (hintDx); 2 lines
       and 12rem wide on phones.
     - Pressing either Play makes it fade out in 0.6s, then the demo plays. Its X closes it for good.
+    - Its triangle pulses in the ring's beat (animate-tri-pulse 1.4s: opacity 0.45→1, 2px up; its animation's
+      startTime set to the ring's — exactly in phase).
 - Autoplay controls: « (only while paused, after a step), » ALWAYS off, Play/Pause, Close. Play continues from where
   « left it (video-player model).
 - **"?"** sits exactly halfway between the switch and «. It is contextual (Autoplay help or Step help), with SVG
@@ -171,6 +173,8 @@ Each iteration (N = the next number):
   - The first time, the help window opens (localStorage `math-explorer-step-help-seen`).
   - 500ms after the switch stops, the badge "Running first step…" / "Running step N…" appears (1.7s, slow dots).
     The step starts when the badge is fully in (+375ms).
+  - Pressing « or » shows the same badge saying "Processing step N…" (animate-proc-badge: 0.4s in, 1.6s there,
+    0.4s out; `badgeKind` 'proc' / 'run'; restarts on every press).
   - « » go one step back or on, play that step from its start (render the step before it, then the step after 40ms),
     and are off while it animates (`busy`).
   - The subtitle shows "step X of Y".
@@ -179,7 +183,7 @@ Each iteration (N = the next number):
   Start test / Watch again (which plays at once) and the ResultChart.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 197: 1796032521-3de0)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 199: 1796033140-59d2)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1037,3 +1041,5 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 195): Press-Play balloon border light green #a7f3be (shadow kept), its X circle border lighter still #d6fbe1; triangle stays #86efa3.
 - 30 Nov 2026 (iteration 196): Press-Play balloon kept inside the test frame (measured shift hintDx; its pointer stays under Play) — a tablet sideways had it 16px out; all phone/tablet sizes checked.
 - 30 Nov 2026 (iteration 197): START HERE rewritten in full (resume steps, pipeline rebuild, all current behaviour); claude-tools/chrome-helpers.js added.
+- 30 Nov 2026 (iteration 198): « » in Step by step show "Processing step N…" (0.4s in / 1.6s / 0.4s out).
+- 30 Nov 2026 (iteration 199): the balloon's triangle pulses in phase with Play's ring (same 1.4s, startTime synced).
