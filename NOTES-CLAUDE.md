@@ -138,7 +138,7 @@ are history, in chronological order; the newest lines are at the bottom of the f
   shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
 
 ### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 181: 1796021942-7633) — left: tree of the files changed in this iteration;
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 182: 1796022623-626d) — left: tree of the files changed in this iteration;
   right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
   are no longer used.)
 
@@ -975,3 +975,4 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 179): Play / Pause button keeps one width in every state.
 - 30 Nov 2026 (iteration 180): on Autoplay » always off; « only while paused after a step.
 - 30 Nov 2026 (iteration 181): the badge says "Running first step…" (or "Running step N…", N = step in its example, when Step by step starts further on) instead of "Now running…" (`badgeStep`).
+- 30 Nov 2026 (iteration 182): going to Step by step — the badge comes 500ms after the switch has stopped (≈1.35s after the click), the step starts once the badge is fully in (+BADGE_IN_MS 375ms, ≈1.75s); « » off meanwhile (busy).

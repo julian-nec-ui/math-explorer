@@ -1045,6 +1045,8 @@ const demoCell = (v: string, pop: boolean, locked: boolean, mark = '', aim = fal
 const STEP_HELP_KEY = 'math-explorer-step-help-seen';
 // Autoplay | Step by step: how long the switch slides — Pause goes / comes in the same time, with the same ease
 const SWITCH_MS = 850;
+// (the badge's coming in: 22% of its 1.7s — PageStyles runBadge)
+const BADGE_IN_MS = 375;
 const SWITCH_MOTION: CSSProperties = { transitionDuration: `${SWITCH_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)' };
 function Demo({ t }: { t: AdditionTest }): ReactElement {
   const qs = t.demo ?? [];
@@ -1223,8 +1225,16 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   };
   const startSteps = () => {
     window.clearTimeout(startT.current);
+    // (« » wait meanwhile)
+    setBusy(true);
     const at = Math.min(i, items.length - 1);
-    startT.current = window.setTimeout(() => { setBadgeStep(at - items.findIndex(x => x.n === items[at].n) + 1); setBadge(b => b + 1); go(at); }, Math.max(0, SWITCH_MS - (Date.now() - switchedAt.current)));
+    // (Julian) 500ms after the switch has stopped the badge comes in; the step starts once the badge is fully in (it
+    // announces it, then it happens)
+    startT.current = window.setTimeout(() => {
+      setBadgeStep(at - items.findIndex(x => x.n === items[at].n) + 1);
+      setBadge(b => b + 1);
+      startT.current = window.setTimeout(() => go(at), BADGE_IN_MS);
+    }, Math.max(0, SWITCH_MS + 500 - (Date.now() - switchedAt.current)));
   };
   const pickMode = (m: 'auto' | 'step') => {
     window.clearTimeout(startT.current);
