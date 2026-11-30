@@ -1081,6 +1081,8 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const [help, setHelp] = useState<null | 'first' | 'again'>(null);
   // "Now running…" (a new key plays it again)
   const [badge, setBadge] = useState(0);
+  // (Julian: "Running first step…" — or the step's number in its example when it starts further on)
+  const [badgeStep, setBadgeStep] = useState(1);
   // (a step played again with no step before it in its example: its frame is built anew)
   const [nonce, setNonce] = useState(0);
   const done = i >= items.length;
@@ -1222,7 +1224,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const startSteps = () => {
     window.clearTimeout(startT.current);
     const at = Math.min(i, items.length - 1);
-    startT.current = window.setTimeout(() => { setBadge(b => b + 1); go(at); }, Math.max(0, SWITCH_MS - (Date.now() - switchedAt.current)));
+    startT.current = window.setTimeout(() => { setBadgeStep(at - items.findIndex(x => x.n === items[at].n) + 1); setBadge(b => b + 1); go(at); }, Math.max(0, SWITCH_MS - (Date.now() - switchedAt.current)));
   };
   const pickMode = (m: 'auto' | 'step') => {
     window.clearTimeout(startT.current);
@@ -1322,7 +1324,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
         {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.7s, once all has stopped moving) */}
         {badge > 0 && !done && (
           <span key={badge} aria-hidden="true" className="animate-run-badge pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-[0.1em] rounded-full border border-[#8fa3b3]/60 bg-linear-[160deg,#2b3440_0%,#151b22_100%] px-2 sm:px-3 py-0.5 sm:py-1 text-[0.72rem] sm:text-[1rem] font-black uppercase tracking-[0.08em] sm:tracking-[0.12em] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_18px_rgba(0,204,255,0.25),0_6px_14px_rgba(0,0,0,0.5)]">
-            <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">Now running</span>
+            <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">{badgeStep === 1 ? 'Running first step' : `Running step ${badgeStep}`}</span>
             {[0, 1, 2].map(d => <span key={d} className="animate-run-dot inline-block text-[#7fdcff]" style={{ animationDelay: `${d * 0.22}s` }}>.</span>)}
           </span>
         )}
