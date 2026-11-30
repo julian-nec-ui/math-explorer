@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 203) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 206) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -58,10 +58,20 @@ down are history, in chronological order. The newest one-line entries are at the
 4. Chrome, in Julian's tab on localhost:3000. Paste the helpers from `claude-tools/chrome-helpers.js`; keep their
    source in sessionStorage, because the tab reloads on every file save. They test inside an iframe of a given size.
    - Sizes always: desktop **1456×828**, tablet **820×1180** and **1180×820**, phone **384×824** and **824×384**.
-   - Apple / Android too (Julian, 30 Nov): iPhone SE 375×667 and 667×375, iPhone 390×844, Pro Max 430×932 and
-     932×430, Android 360×800, Pixel 412×915, iPad mini 768×1024. `check2(W,H)` (chrome-helpers.js) does all the Show me how
-     checks (layout + Play/explanation logic) — run it on ALL 13 sizes after any Show me how change; also LOOK at the short
-     landscape phone (667×375): things can be scrolled out of sight there.
+   - **The full device list (Julian, 30 Nov: "every phone, Apple and Android, every desktop") — 17 sizes:**
+     - phones portrait: iPhone SE 375×667, iPhone 390×844, Pro Max 430×932, Android 360×800, Pixel 412×915, 384×824;
+     - phones sideways: 667×375, 824×384, 932×430;
+     - tablets: iPad mini 768×1024, 820×1180, 1180×820;
+     - desktops: 1280×720, 1366×768, 1456×828 (his), 1920×1080, 2560×1440.
+   - Scripted checks in `claude-tools/chrome-helpers.js` (paste, keep the source in sessionStorage, eval again after each
+     reload):
+     - `check2(W,H)` — Show me how: layout (balloon, X, buttons, ? dialog, switch, badge) and the Play/explanation logic;
+     - `check3(W,H)` — the write-mode test: types an answer and the last carry, which must come down by itself; Check
+       on, boxes inside the frame, no overlap, no overflow.
+     Run BOTH on all 17 sizes after any change in Testing (each call < 45 s: one or two sizes per call). Then LOOK at
+     screenshots of at least the smallest phone (360×800), the short sideways phone (667×375) and one desktop.
+   - When done, `location.reload()` the tab: it is Julian's own app and must not be left on a test iframe.
+   - Last full run: 30 Nov 2026, iteration 206 — all 17 sizes OK for check3 (check2 at it. 205).
    - Look at screenshots (zoom on the region). Screenshot coordinates are in a 1456-wide frame.
    - To look at a moment of an animation, freeze it (see chrome-helpers.js).
    - **Test history:** before a run that finishes a test, save `localStorage['math-explorer-test-history']` in
@@ -121,6 +131,20 @@ Each iteration (N = the next number):
   Dashed ghost 0s fill missing decimals.
 - **Scoring: only the final result counts.** Helper 0s aren't penalized; the carry is scored.
 - Retake = begin(questions), which starts directly.
+- Write-mode test, the LAST carry (the box above the column past the numbers, `drops`) (it. 204, Julian): as soon as the
+  child writes it, after 350ms it comes down by itself into the locked leftmost answer box. It does NOT wait for
+  Check.
+  - The flight: it grows in its box, flies down, arrives 30% smaller than its place, then grows slowly to its size
+    (1.7s).
+  - Landed, the answer's digit takes over in the carry's green, turning amber (`animate-carry-landed`), so nothing
+    vanishes and reappears. Check is then on, and the answer is kept only by Check.
+  - Changed or cleared: what came down is removed (and comes down again if there is a new digit).
+  - Check pressed before it came down: it comes down, then it is kept (`commitAfter`).
+- Check in the write-mode test (it. 206, Julian): ON as soon as anything is written (`anyWritten`: an answer digit or a
+  carry), and it stays on, also while the last carry comes down. Pressed during the drop, the answer is kept right after
+  it lands. OFF only with nothing written, or when a kept answer is unchanged.
+  - Pressed with empty boxes in the answer (e.g. only a carry written): nothing is kept. The empty boxes flash red
+    twice (animate-missing / -b, alternating so each press flashes again), and the first empty box takes the cursor.
 - Colours:
   - CARRY #6be83f (text and digits); carry box borders #b3e0ff/85.
   - Question digits #cbe1e7; highlighted input digits #ff297e.
@@ -195,7 +219,7 @@ Each iteration (N = the next number):
   Start test / Watch again (which plays at once) and the ResultChart.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 203: 1796036299-96cc)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 206: 1796039810-cd92)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1059,3 +1083,6 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 201): Autoplay — the very first step (i = 0) lasts 70% of its time after Play (it was read while waiting for Play).
 - 30 Nov 2026 (iteration 202): before the first Play the explanation balloon is hidden (`textOn`; on a wrapper div — the balloon's own dialogIn animation holds its opacity; layout kept). It fades in 0.6s when it really starts playing (after the Press-Play balloon has faded, if it was there); Step by step / Autoplay switch / Watch again turn it on. First step's time = 600 + 0.7·dur.
 - 30 Nov 2026 (iteration 203): all 13 sizes re-checked with check2 (layout + Play/explanation logic). Fixed: on a short landscape phone the page scrolled to the hidden explanation and Play went out of sight — while waiting it now scrolls Play into view.
+- 30 Nov 2026 (iteration 204): test — the last carry comes down into the answer by itself once written (smooth landing: 30% smaller, grows, green→amber); Check then on.
+- 30 Nov 2026 (iteration 205): everything re-checked on 17 sizes (phones Apple/Android portrait+sideways, tablets, desktops up to 2560×1440) with check2 + check3 — all OK; check3 added to chrome-helpers.js; NOTES §3 has the full list and the procedure.
+- 30 Nov 2026 (iteration 206): test Check on as soon as anything is written and through the carry drop (pressed then: kept after landing); with empty boxes it flashes them red instead of keeping.

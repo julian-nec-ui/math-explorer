@@ -130,6 +130,15 @@ export function PageStyles(): ReactElement {
         /* Show me how's balloon: its new words fade in while it slides over (Julian) */
         @keyframes textIn { from { opacity: 0; } to { opacity: 1; } }
         .animate-text-in { animation: textIn 0.45s ease-out both; }
+        /* the test's last carry, landed in the answer (Julian): it keeps the carry's green a moment, then turns to the
+           answer's amber — no vanishing, no jump */
+        @keyframes carryLanded { 0%, 25% { color: #6be83f; } 100% { color: #fde68a; } }
+        .animate-carry-landed { animation: carryLanded 1.2s ease-out both; }
+        /* Check with empty answer boxes (Julian): the empty ones flash red twice */
+        @keyframes missingFlash { 0%, 50%, 100% { border-color: rgb(82 82 91); box-shadow: none; } 25%, 75% { border-color: #ff5c93; box-shadow: 0 0 10px rgba(255,92,147,0.6); } }
+        .animate-missing { animation: missingFlash 1.2s ease-in-out both; }
+        @keyframes missingFlashB { 0%, 50%, 100% { border-color: rgb(82 82 91); box-shadow: none; } 25%, 75% { border-color: #ff5c93; box-shadow: 0 0 10px rgba(255,92,147,0.6); } }
+        .animate-missing-b { animation: missingFlashB 1.2s ease-in-out both; } /* (the same, so a second Check flashes again) */
         .animate-demo-in { animation: demoIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }

@@ -87,3 +87,37 @@ window.check2 = async (W, H) => {
   return base + ' | ' + (iss.length ? iss.join('; ') : 'play/text OK');
 };
 // The Play button has data-demo-play. Run check2 on all 13 sizes of NOTES §3 after any Show me how change.
+
+// check3(W, H) (it. 205): the write-mode test — Beginner, question 7 (1 digit with carry): types the units digit and
+// the last carry; after 2.4 s the carry must have come down (the answer = a + b), Check on, the boxes and Check inside
+// the frame, no buttons overlapping, no horizontal overflow. It does NOT press Check (the history stays clean), but
+// save / restore the history anyway (sessionStorage.savedHist).
+window.check3 = async (W, H) => {
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  document.body.innerHTML = '<iframe id=f src="/" style="width:' + W + 'px;height:' + H + 'px;border:0"></iframe>';
+  await w(4500);
+  const d = document.getElementById('f').contentDocument; window.D = d;
+  const b = d.querySelector('button[role=switch]'); const r = b.getBoundingClientRect();
+  b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: r.right - 5, clientY: r.top + 5 }));
+  await w(2500);
+  [...d.querySelectorAll('[aria-label=Level] button')].find(x => x.textContent.startsWith('Beginner')).click(); await w(200);
+  [...d.querySelectorAll('button')].find(x => x.textContent.trim() === 'Start test').click(); await w(1500);
+  const fr = d.querySelector('[data-test-frame]'); const F = fr.getBoundingClientRect(); const iss = [];
+  [...fr.querySelectorAll('button')].find(x => x.textContent.trim() === '7').click(); await w(300);
+  const u = [...fr.querySelectorAll('input')].find(x => x.getAttribute('aria-label')?.endsWith('units'));
+  const m = u.getAttribute('aria-label').match(/^([0-9]+) plus ([0-9]+)/); const a = +m[1], bb = +m[2];
+  const set = (el, v) => { const s = Object.getOwnPropertyDescriptor(d.defaultView.HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new d.defaultView.Event('input', { bubbles: true })); };
+  const cells = [...fr.querySelectorAll('input[aria-label*="equals"]')]; const cs = [...fr.querySelectorAll('input[aria-label^="Carry into"]')];
+  if (!cs.length) iss.push('no carry box');
+  cells[0].focus(); set(cells[0], String((a + bb) % 10)); await w(150);
+  if (cs.length) { cs[cs.length - 1].focus(); set(cs[cs.length - 1], '1'); }
+  await w(2400);
+  const got = cells.map(x => x.value).reverse().join(''); if (got !== String(a + bb)) iss.push('answer ' + got);
+  const ck = [...fr.querySelectorAll('button')].find(x => x.textContent.trim() === 'Check'); if (ck.disabled) iss.push('Check off');
+  for (const el of [...cells, ...cs, ck]) { const q = el.getBoundingClientRect(); if (q.left < F.left - 1 || q.right > F.right + 1) iss.push('out of frame'); }
+  const R = [...fr.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect());
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const p = R[i], c = R[j]; if (p.left < c.right - 1 && c.left < p.right - 1 && p.top < c.bottom - 1 && c.top < p.bottom - 1) iss.push('overlap'); }
+  if (d.documentElement.scrollWidth > W) iss.push('overflowX');
+  return W + 'x' + H + ' test: ' + (iss.length ? [...new Set(iss)].join('; ') : 'OK (' + a + '+' + bb + '=' + got + ')');
+};
+// After a test run: location.reload() — the tab is Julian's own app; leave it on the app, not on a test iframe.

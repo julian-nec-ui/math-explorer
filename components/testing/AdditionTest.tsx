@@ -544,7 +544,16 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   // growing to the answer's size (the box's digits are 0.66 of it); there it becomes the answer's first digit
   const commitRef = useRef<(v: string) => void>(() => {});
   const landTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(landTimer.current), []);
+  // (the carry starting to come down a moment after it is written; Check pressed before it came down: kept once landed)
+  const dropT = useRef(0);
+  const commitAfter = useRef(false);
+  // (just landed: the answer's digit in the carry's green, turning to the answer's amber)
+  const [landed, setLanded] = useState(false);
+  // (Check with empty boxes left: they flash red — a new key each time)
+  const [missing, setMissing] = useState(0);
+  useEffect(() => { setMissing(0); }, [t.index]);
+  useEffect(() => { setLanded(false); }, [t.index]);
+  useEffect(() => () => { window.clearTimeout(landTimer.current); window.clearTimeout(dropT.current); }, []);
   useEffect(() => { commitRef.current = (v: string) => { const n = Number(v); keepKeyboard(); t.submit(n, carry); setLast({ n: t.index + 1, q: t.questions[t.index], value: n, carry }); }; });
   useLayoutEffect(() => {
     if (drop === null || drop === '') return;
@@ -553,15 +562,25 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     const v = drop === '0' ? answerValue : noLead(drop + cellsRaw);
     // (the answer with the carry in it stays in view a moment, then it is kept; the timer outlives this effect — setDrop(null) re-runs it)
     // ('' : landed — still nothing can be typed or checked until it is kept)
-    const land = () => { if (drop !== '0') setCells(c => c.map((x, k) => (k === columns ? drop : x))); setDrop(''); landTimer.current = window.setTimeout(() => { setDrop(null); commitRef.current(v); }, 450); };
+    // (Julian) it comes down by itself as soon as it is written: landed, it stays in the answer and Check is on — the
+    // answer is kept only by Check (if Check brought it down, it is kept right after)
+    const land = () => {
+      if (drop !== '0') { setCells(c => c.map((x, k) => (k === columns ? drop : x))); setLanded(true); }
+      if (commitAfter.current) { commitAfter.current = false; setDrop(''); landTimer.current = window.setTimeout(() => { setDrop(null); commitRef.current(v); }, 450); }
+      else setDrop(null);
+    };
     if (!el || !box || !ans) { land(); return; }
     const b = box.getBoundingClientRect(), a = ans.getBoundingClientRect();
     const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+    // (Julian) it grows a little in its box, flies down and arrives 30% smaller than its place, then grows slowly to its
+    // size there — it doesn't vanish and come back: the answer's digit takes over from it in the same look
+    const full = 1 / 0.66;
     const anim = el.animate([
-      { transform: 'translateY(0) scale(1)' },
-      { transform: 'translateY(0) scale(1.35)', offset: 0.3 },
-      { transform: `translateY(${dy}px) scale(${1 / 0.66})`, opacity: drop === '0' ? 0 : 1 },
-    ], { duration: 1000, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
+      { transform: 'translateY(0) scale(1)', easing: 'ease-out' },
+      { transform: 'translateY(0) scale(1.35)', offset: 0.22, easing: 'cubic-bezier(.45,0,.3,1)' },
+      { transform: `translateY(${dy}px) scale(${full * 0.7})`, offset: 0.62, easing: 'cubic-bezier(.3,0,.25,1)' },
+      { transform: `translateY(${dy}px) scale(${full})`, opacity: drop === '0' ? 0 : 1 },
+    ], { duration: 1700, fill: 'forwards' });
     anim.onfinish = land;
     return () => { anim.onfinish = null; anim.cancel(); };
     // (only when a carry starts coming down)
@@ -610,10 +629,23 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const savedAnswer = t.answers[t.index];
   const changed = answerValue !== (savedAnswer === null || savedAnswer === undefined ? '' : String(savedAnswer))
     || (!q.choice && carry.join('|') !== (t.carries[t.index] ?? []).join('|'));
+  // (Julian) Check is on as soon as anything is written — a digit of the answer or a carry — and stays on, also while
+  // the last carry comes down (pressed then: kept as soon as it has landed). Off only with nothing written, or with an
+  // answer already kept and unchanged
+  const anyWritten = q.choice ? value !== '' : cells.some(Boolean) || carry.some(Boolean);
   const send = () => {
-    if (answerValue === '' || drop !== null || !changed) return;
+    if (!anyWritten || !changed) return;
+    if (drop !== null) { commitAfter.current = true; return; }
     const d = drops ? carry[boxes - 1] : '';
-    if (d && cellsRaw.length === columns && !cells[columns]) { setDrop(d); return; }
+    if (d && cellsRaw.length === columns && !cells[columns]) { window.clearTimeout(dropT.current); commitAfter.current = true; setDrop(d); return; }
+    // (something written, but the answer has empty boxes: not kept — the empty boxes flash red and the first takes the
+    // cursor, so the child sees what is left to write)
+    if (answerValue === '') {
+      setMissing(m => m + 1);
+      const k = Array.from({ length: writable }, (_, j) => j).find(j => !cells[j]);
+      if (k !== undefined) focusCell(k);
+      return;
+    }
     commit(answerValue);
   };
   const cellBox = (k: number) => (
@@ -635,7 +667,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         else if (e.key === 'ArrowRight' && k > 0) { e.preventDefault(); focusCell(k - 1); }
         else if (e.key === 'ArrowUp' && boxes > 0) { e.preventDefault(); carryInputs.current[Math.min(boxes - 1, k)]?.focus(); }
       }}
-      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center ${oneFont(q.da !== undefined, cells[k])} font-black leading-none text-amber-200 caret-transparent ${k >= writable ? 'border-dashed border-zinc-700 pointer-events-none' : 'border-zinc-600 focus:border-amber-400'}`} />
+      className={`block w-full h-full p-0 bg-zinc-950 border outline-none rounded-[0.12em] text-center ${oneFont(q.da !== undefined, cells[k])} font-black leading-none text-amber-200 caret-transparent ${landed && k === columns && drops ? 'animate-carry-landed' : ''} ${missing && k < writable && !cells[k] ? (missing % 2 ? 'animate-missing' : 'animate-missing-b') : ''} ${k >= writable ? 'border-dashed border-zinc-700 pointer-events-none' : 'border-zinc-600 focus:border-amber-400'}`} />
     {/* (Julian) the cursor: 85% of the box's height, a little thicker, in its middle (the browser's own one is as tall as the box) */}
     {focusK === k && !cells[k] && drop === null && (
       <span aria-hidden="true" className="animate-caret pointer-events-none absolute left-1/2 top-[7.5%] h-[85%] w-[0.09em] -translate-x-1/2 rounded-full bg-amber-300" />
@@ -675,6 +707,15 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       onChange={e => {
         const d = e.target.value.replace(/\D/g, '').slice(-1);
         setCarry(c => c.map((x, j) => (j === k ? d : x)));
+        // (Julian) the last carry — nothing under it to add: it comes down into its place in the answer by itself, a
+        // moment after it is written (changed or cleared: what came down goes away first)
+        if (drops && k === boxes - 1) {
+          window.clearTimeout(dropT.current);
+          setCells(c => c.map((x, j) => (j === columns ? '' : x)));
+          setLanded(false);
+          if (d) dropT.current = window.setTimeout(() => setDrop(d), 350);
+          return;
+        }
         if (d) afterCarry(k);
       }}
       onKeyDown={e => {
@@ -757,7 +798,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
         <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
         {/* (Julian) "Finish test": on a phone the three are a little tighter (less padding, no letter spacing, 4px apart) so they fit on one line */}
         <div className="flex items-center gap-1 sm:gap-3">
-          <button ref={checkBtn} type="submit" className={`${PRIMARY} ${TIGHT}`} disabled={answerValue === '' || drop !== null || !changed}>Check</button>
+          <button ref={checkBtn} type="submit" className={`${PRIMARY} ${TIGHT}`} disabled={!anyWritten || !changed}>Check</button>
           {/* (Julian) the test ends only here (or when the time is up) */}
           {/* (Julian) "Finish test" */}
           <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={() => (t.answered < t.questions.length ? setAsk(true) : t.finishNow())}>Finish test</button>
