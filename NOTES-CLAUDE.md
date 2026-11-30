@@ -2,145 +2,191 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state and all the rules (updated 29 Nov 2026, iteration 169) <<<
-This section is the truth. If anything lower down in the file contradicts it, this section wins (the sections lower down
-are history, in chronological order; the newest lines are at the bottom of the file).
+## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 197) <<<
+This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
+down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
-### Julian and how to talk to him
-- Julian writes in Romanian (often dictated, so with typos): **always answer in Romanian, briefly**. No long lists of
-  changes in chat (the changes page shows them). **No git commands in chat** (he does git himself).
-- Every request = one iteration. At the end of each iteration: tsc + eslint, verification in Chrome, build + publish the
-  changes page, a 1–3 sentence report.
-- If he says "revert": restore exactly the previous version (`prev/` in the cloud pipeline holds the previous iteration).
-- One question at a time, only when the request is ambiguous; otherwise do it and say what you chose.
+### 0. Resuming after an interruption — do this first
+1. Read this whole section. Then read the last ~30 lines of the file (the newest changes, one per iteration).
+2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
+   `$HOME/mnt/math-explorer`. Chrome is reached with Claude in Chrome: Julian's tab on http://localhost:3000; the dev
+   server is already running (`pnpm dev`; port 3000).
+3. Run `npx tsc --noEmit -p .` once to see that the project is clean.
+4. The cloud pipeline (/home/claude/...) is LOST in a new session. Rebuild it as in §5 before the first publish.
+5. Get the changes page's live version: get_artifact on slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d. That gives the
+   base_version for the next publish. If this session can't republish that slug, create a new artifact and write the
+   new slug here.
+6. Iteration number: the last one is written in §7. The next request is +1.
 
-### Where things are
-- Project: `/Users/julian/react/nextjs/math-explorer` on his Mac; in device_bash it is `$HOME/mnt/math-explorer`.
-  Next.js 15 / React 19 / Tailwind 4 / TS strict / pnpm. The dev server is already running at **http://localhost:3000**
-  in his Chrome (Claude in Chrome) — there you check everything.
-- Deleting files on the device: only with device_request_delete_permission (it was granted for the project folder,
-  per session).
-- `claude-tools/` (in the project) = copies of the cloud pipeline scripts: `build.js` (builds the real app into one
-  HTML), `build_changes.py` (changes page: tree + GitHub-style diff + app), `shot.py` (playwright screenshot).
+### 1. Julian and how to talk to him
+- Julian writes in Romanian, often dictated, so expect typos ("query" = carry, "chevron/șevron" = « », "pop-up balloon",
+  etc.). **Always answer in Romanian, briefly.** No long lists of changes in chat (the changes page shows them).
+  **No git commands in chat** — he does git himself.
+- One request = one iteration: change → tsc + eslint → verify in Chrome (all sizes that matter) → update this file →
+  build + publish the changes page → a short report in Romanian.
+- When he asks "ce părere ai? / sincer", give an honest opinion, with reasons, no flattery. Then do it, unless a real
+  question remains. When something he asks has a catch (e.g. "Running first step" when it isn't the first step), say
+  so and do the sensible variant.
+- "revert" = restore exactly the previous version. `prev/` in the cloud pipeline is the previous iteration. Copies of
+  changed files are also kept in /tmp/bk170/ on the device before risky edits (temporary).
+- Ask at most one question, and only when the request is truly ambiguous.
 
-### Mandatory checks before reporting
+### 2. Where things are
+- Project: `/Users/julian/react/nextjs/math-explorer`. In device_bash: `$HOME/mnt/math-explorer`. Stack: Next.js 15
+  (app router), React 19, Tailwind CSS 4, TypeScript strict (`noUnusedLocals`/`noUnusedParameters`), pnpm.
+- The app runs at the ROOT: http://localhost:3000/ — there is no basePath. Requests to /math-explorer give a 404 locally;
+  that is the GitHub Pages path, and it's not a bug.
+- Deleting files on the device needs device_request_delete_permission (granted per session for the project folder).
+- `claude-tools/` (in the project) holds:
+  - `build.js` — builds the real app into one HTML file;
+  - `build_changes.py` — the changes page;
+  - `shot.py` — a playwright screenshot plus page errors;
+  - `chrome-helpers.js` — openStep / check for the Chrome tests.
+- Main files:
+  - `components/MathExplorer.tsx` — the page, the modes, LeaveTestDialog on going to Learning.
+  - `components/explorer/` — ModeToggle.tsx (SlideToggle + ModeToggle), PageStyles.tsx (ALL keyframes / animation
+    classes), OperationTabs, ActionButtons, TestWindow, …
+  - `components/testing/` — AdditionTest.tsx (~124KB: Setup, Running, Done, Demo = Show me how, the dialogs),
+    additionModel.ts, useAdditionTest.ts, ResultChart.tsx.
+  - `components/math/` — the Learning boards, SevenSeg, shared.tsx, …
+
+### 3. Mandatory checks before reporting
 1. `npx tsc --noEmit -p .` → no output.
 2. `NODE_PATH=$(cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd) npx eslint components app` → **0 errors**
-   (warnings are OK, ~18 old ones).
-3. Chrome (tab on localhost:3000): replace the page body with an iframe of the given size and test inside it:
-   `document.body.innerHTML='<iframe id=f src="/" style="width:Wpx;height:Hpx;border:0"></iframe>'`, wait ~4.5 s,
-   `d=f.contentDocument`. **Viewports: desktop 1456×828, tablet 820×1180 and 1180×820, phone 384×824 and 824×384.**
-   Check there is no horizontal overflow (`d.documentElement.scrollWidth<=W`) and look at the screenshot (zoom).
-   - Switch Learning/Testing: `button[role=switch]` with a dispatched MouseEvent click (`detail:1`, clientX at the right
-     edge for Testing, at the left edge for Learning).
-   - Level buttons: `[aria-label=Level] button`; "Show me how" / "Start test" buttons by text; the test frame
-     `[data-test-frame]`; demo: `button[aria-label="Next step"]` etc.
-   - **Save/restore the test history**: before testing, `sessionStorage.savedHist = localStorage['math-explorer-test-history']`,
-     and at the end put it back (otherwise his history is polluted).
-   - Scripts >45 s time out → split them.
-   - Screenshot coordinates: the frame is 1456 wide (scale = 1456/innerWidth).
-4. Digit alignment (Julian, 29 Nov): every digit of the operands must sit exactly under the one above it — measured
-   centres of the glyphs in a column, max difference ~0 px (done; see "The digit 1 without the foot" below).
+   (~18 old warnings are fine).
+3. Check on disk that the change is really there (grep / md5).
+4. Chrome, in Julian's tab on localhost:3000. Paste the helpers from `claude-tools/chrome-helpers.js`; keep their
+   source in sessionStorage, because the tab reloads on every file save. They test inside an iframe of a given size.
+   - Sizes always: desktop **1456×828**, tablet **820×1180** and **1180×820**, phone **384×824** and **824×384**.
+   - Apple / Android too (Julian, 30 Nov): iPhone SE 375×667 and 667×375, iPhone 390×844, Pro Max 430×932 and
+     932×430, Android 360×800, Pixel 412×915, iPad mini 768×1024. `check(W,H)` does the Show me how checks.
+   - Look at screenshots (zoom on the region). Screenshot coordinates are in a 1456-wide frame.
+   - To look at a moment of an animation, freeze it (see chrome-helpers.js).
+   - **Test history:** before a run that finishes a test, save `localStorage['math-explorer-test-history']` in
+     sessionStorage.savedHist, and put it back afterwards.
+   - Each javascript_tool call must finish in under 45 s. Split long runs, or run them in the background and read
+     window.LOG later. Timers in a hidden tab are throttled: odd timings there aren't bugs.
+   - Real phones can't be driven from here; sizes are emulated. Say so when asked about devices.
+5. Digit alignment: the digits of a column must sit exactly under each other (measured glyph centres, ~0 px).
 
-### Iteration pipeline (cloud workspace; disappears between sessions — rebuild it from claude-tools/)
-- Stage the changed files (device_stage_files; for a new pipeline stage the whole of `components/`, `app/globals.css`
-  and the needed node_modules: react, react-dom, scheduler, tailwindcss, typescript — see the paths in build.js) into
-  `/mnt/user-data/uploads/math-explorer/`.
-- `sleep 2; cd /home/claude/mxiter && echo N > iteration && node /home/claude/appbuild/build.js /mnt/user-data/uploads/math-explorer site/app.html && python3 build_changes.py prev /mnt/user-data/uploads/math-explorer site/app.html site/index.html "Iterația N — titlu" && python3 shot.py`
-- Publish: publish_files, slug **4a8cc00b-3744-4fe8-9bee-f9c599011a4d** ("math-explorer changes"), file
-  `site/index.html` as `index.html`, base_version = the version returned by the last publish (or get_artifact).
-- Only AFTER publishing: `rm -rf prev && cp -r /mnt/user-data/uploads/math-explorer prev` (prev = snapshot of the
-  iteration that was just published; if you copy it before the build, the diff comes out empty).
-- If the slug can't be republished (another session/account): create a new artifact and write the new slug here.
+### 4. General rules for look and code
+- Distances in **rem**: Julian's root font is 22px, so 1px ≈ 0.045rem. "N px" from him = N × 0.045rem.
+- Julian's Chrome has a big **minimum font size**: tiny text doesn't get smaller. To fit text into a box, use the `Fit`
+  component (zoom), not a smaller font size.
+- The Learning↔Testing page animations don't change. Never use `cursor-not-allowed`.
+- Hover = buttons darken. Use an overlay ::before (DIALOG_HOVER), not brightness, which dims white text; the small
+  balloon Play uses brightness 0.82.
+- If a class's transition is overridden by another class (PUSH has its own transition), set
+  transitionProperty / transitionDuration inline.
+- Play / Pause keep ONE width (Steady with both labels), so their neighbours never move.
 
-### General rules for look and code
-- Distances in **rem** (Julian's root font is 22px; 1px ≈ 0.045rem). When he says "N px", convert it.
-- The Learning↔Testing animations DO NOT change. Never `cursor-not-allowed`.
-- Buttons: hover = they darken (overlay ::before, not filter brightness — filter dims white text too).
-- Keep a copy before every risky change; verify on disk (grep/md5) that the file really changed.
+### 5. The iteration pipeline (cloud workspace) — and rebuilding it from scratch
+Layout:
+- `/home/claude/appbuild/build.js` (a copy of claude-tools/build.js);
+- `/home/claude/mxiter/`, containing build_changes.py, shot.py, `iteration` (the number), `site/` (app.html +
+  index.html), and `prev/` (snapshot of the last published iteration).
 
-### Testing mode — addition (components/testing/*)
-- `additionModel.ts`: questions per level (Beginner/Medium/Advanced/Pro), integer or float
-  (`useAdditionTest(problem.numberTypes.addition === 'float')`); float: decimals increase, from Medium the operands have
-  different numbers of decimals, the point comes pre-placed in the result. `makeDemo(level)` = one example per group
-  (integers, then decimals; 12 at Pro). `withoutCarry` exported.
-- **Scoring (Julian): only the final result counts**; the helper 0s (dashed "ghost" boxes for missing digits/decimals)
-  are not penalized; the carry is still scored.
-- `useAdditionTest.ts`: begin/finish, demo/showMe/endDemo, Retake = begin(questions) (starts directly).
-- `AdditionTest.tsx` (~104KB): Setup (colored addition list, radio-key level buttons — unpressed ones keep their color,
-  the pressed one is filled with white text; "Show me how" and "Start test" buttons), Column/Num/CarryRow/AnswerRow,
-  Demo, the dialogs.
-- Dialogs (metal window, X, Esc, click outside, green ok / red close, the title on one line with Fit):
-  TestDialog, UnansweredDialog, CancelDialog, **LeaveTestDialog** (exported; MathExplorer opens it when you switch to
-  Learning during a test or demo; the demo's Close opens it too). Texts: test → "the current test stops here and nothing
-  gets saved"; demo → title "Do you want to exit this window?", text "Show me how window will stop. You can watch it
-  again anytime." (#66ffff, centred).
-- Colors: CARRY `#6be83f` (carry text + digits); carry box borders `#b3e0ff`/85; question digits `#cbe1e7`; levels
-  Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd; New Numbers = #31b5a1 radial gradient; result tile
-  #264c73 (grows, then fades); highlighted input digits **#ff297e** (animate-digit-hi, delay `--hd`; revert
-  animate-digit-out 0.55 s); mistakes: red tiles / corrected #009933; bold text in the balloon #00ccff, in the mistake
-  steps ERR_BOLD (red Close gradient as text), correct things in the mistake = CARRY green.
-- **Show me how (Demo)**: DemoStep `{text, dur, target, band?, zeros, cells, carry, pop?, press?, wrong?, drop?, carryUp?,
-  marks, err?}`; the steps in the mistake block have dur ×1.6. The column band slides 1.1 s, then flashes; then the
-  column's digits turn red; the carry goes up in a green bubble and lands; the last carry drops. Balloon w-fit, px
-  0.68rem, max-w-full / sm:max-w-[34rem]. Controls « » (disabled while playing; clicking them = pause and show the
-  step), ⏸ Pause / ▶ Play (green), Close. At the end: "Well done N/N", Start test / Watch again, ResultChart (donut).
-- **The digit 1 without the foot** everywhere in tests: `footless()` in AdditionTest.tsx renders each "1" as
-  `<span class="inline-flex justify-center w-[1ch] mr-[var(--tr)] tracking-normal"><span class="font-sans">1</span></span>`
-  — the outer box is 1ch of the MONO font (as wide as every other digit), and the sans glyph (wider than 1ch) is
-  centred with flex. **Not inline-block + text-center** (an overflowing glyph stays flush left → the 1 was ~3px off,
-  Julian saw it, fixed 29 Nov). numFont returns 'font-sans' where needed, oneFont for inputs.
+Rebuild:
+1. Stage into `/mnt/user-data/uploads/math-explorer/` with device_stage_files (max 50 files per call, so several
+   calls):
+   - all of `components/**` (~51 files), `app/globals.css`, `app/layout.tsx`, NOTES-CLAUDE.md, claude-tools/*;
+   - these 11 node_modules files (paths under node_modules/.pnpm/, versions as in build.js):
+     - react@19.3.1 …/react/cjs/react.production.js and react-jsx-runtime.production.js
+     - react-dom@19.3.1_react@19.3.1 …/react-dom/cjs/react-dom.production.js and react-dom-client.production.js
+     - scheduler@0.28.0 …/scheduler/cjs/scheduler.production.js
+     - typescript@5.9.3 …/typescript/lib/typescript.js
+     - tailwindcss@4.3.4 …/tailwindcss/dist/lib.js, index.css, theme.css, preflight.css, utilities.css
+   - If the versions changed (pnpm update), fix the paths in build.js.
+2. `mkdir -p /home/claude/appbuild /home/claude/mxiter/site`, then copy the scripts into place.
+3. `cp -r /mnt/user-data/uploads/math-explorer /home/claude/mxiter/prev`. The first diff will then be empty; that's fine.
+   Playwright with chromium is needed by shot.py; if it is missing, skip shot.py.
 
-### Show me how: Autoplay | Step by step (iteration 170, 30 Nov 2026)
-- `SlideToggle` (explorer/ModeToggle.tsx) = the same switch as Learning/Testing, generic; labels can be nodes (in the
-  demo they are wrapped in `Fit`, so they fit their half even with Julian's minimum font size; on a phone the switch
-  takes its row, up to 16rem). Demo: `stepMode`, slides in 850ms. Autoplay when it opens and after Watch again.
-- Autoplay: as before (Pause / Play; « » only while paused). Step by step: no Pause/Play, only « »; `go(target)` plays
-  the step from its start: shows the step before it (same example), then after 40ms the step itself (a timer, not rAF —
-  rAF stops in a hidden tab), so the band slides, digits light, the answer digit grows, the carry bubble flies; a first
-  step of an example: the frame is rebuilt (`nonce` key). « » are disabled while it plays (`busy`, min(dur, 2.8s)).
-- Help modal (TestDialog with icon "?", only "Got it"; X, Esc, outside click): the first time Step by step is picked
-  (localStorage `math-explorer-step-help-seen`), or with the "?" button beside the switch; while it is open the demo
-  doesn't advance. When the first-time help closes (or at once if already seen): "Now running…" badge (metal text, 3
-  dots, 1.5s, `animate-run-badge`) on the right of the progress bar, and the current step plays.
-- (it. 172, Julian) The switch and Pause move together, SWITCH_MS = 850ms, ease cubic-bezier(.65,0,.35,1)
-  (SWITCH_MOTION): going to Step by step, Pause (keeping its look) is wiped out left→right (its clip-path, set inline:
-  the PUSH class's own transition would override a transition class) while its room shrinks to 0 (grid 1fr→0fr, and
-  the gap with a negative margin), so Close (z-10) slides left over it; back to Autoplay the other way round.
-  "Now running…" and the step start only after those 850ms (startSteps waits the rest of them), the badge stays
-  1.7s (it. 175; before 1.25s), the dots slower (0.95s, 0.22s apart).
-- Back to Autoplay: it plays on from the current step.
-- (it. 177, Julian) Show me how WAITS FOR PLAY when it opens (paused, Autoplay selected; Play glows green —
-  `animate-play-hint` — until first pressed: `started`). Watch again plays at once (it was asked for).
-  (it. 178) While it glows Play is a little smaller (scale 0.9, z-20) so its ring fits between its neighbours; its
-  clip-path on Autoplay is `inset(-1rem)` (a 0 left inset cut the ring). On Autoplay « » are off until it has been
-  started, and while it plays; when paused they work and Play goes on from where they left it.
-  (it. 180, Julian) On Autoplay » is ALWAYS off (going on step by step is Step by step's); « works only while paused
-  after at least one step; Play goes on from where « left it (video-player model).
-  (it. 179) Play / Pause always the same width (Steady with both labels): its neighbours never move; the glow only
-  scales it. (In Chrome tests: its textContent is now 'PausePlay…' — find it by includes('Pause') && includes('Play').)
-- The "?" is contextual: on Autoplay it explains Autoplay (Play / Pause / « » while paused / switch), on Step by step
-  the step help; it is disabled while Autoplay plays (pause first), active when paused and always in Step by step.
-- Step by step: under the balloon's text a recap line when the lit column uses a carry: "↳ The 1 came from the
-  {units…}: 9 + 6 = 15" (computed in Demo: `recap`, from the columns before it).
-- (it. 173, Julian) Show me how opens from both sides, meeting in the middle: `animate-demo-in` on the Demo's root
-  (PageStyles demoIn: a two-strip clip-path polygon, 1s, fill backwards so nothing stays clipped). The same on the running test's root (Start test, Retake; it. 174).
-- (it. 176, Julian: every change of view animated, consistently, 1s) The result after Finish (Done) comes in
-  the same way (animate-demo-in). Back to the set-up (Close of Show me how, Cancel test, New Test): `animate-wipe-in`
-  (PageStyles wipeIn: clip from the left to the right + a little slide), only when coming back — AdditionTestView
-  remembers the last view (state set during render), the first opening of Testing has the frame's own entrance. In Step by step the subtitle shows "step X of Y" (of the example).
-- Where the carry came from: the texts say "the carry from the {units/tens…}", and the carry digit in its box swells
-  and glows green when its column gets lit (`animate-carry-used`, delay --cu).
-- Learning/Testing knob: slides 1.5s, as long as the page change (testIn / testOut 1.5s); ease-out cubic-bezier(0.16, 1, 0.3, 1) (Julian, it. 171): starts fast, then slows down and settles gently, both ways (`ease` prop of SlideToggle).
+Each iteration (N = the next number):
+1. device_stage_files of the changed files (plus NOTES-CLAUDE.md).
+2. Run:
+   `sleep 2; cd /home/claude/mxiter && grep -c "<something new>" /mnt/user-data/uploads/math-explorer/<file> && echo N > iteration && node /home/claude/appbuild/build.js /mnt/user-data/uploads/math-explorer site/app.html && python3 build_changes.py prev /mnt/user-data/uploads/math-explorer site/app.html site/index.html "Iterația N — <titlu scurt>" && python3 shot.py`
+   (shot.py must print `[]`, meaning no page errors).
+3. Publish with publish_files: slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d, files [{as: index.html, path:
+   /home/claude/mxiter/site/index.html}], base_version = the last version, label "Iterația N".
+4. ONLY AFTER publishing: `cd /home/claude/mxiter && rm -rf prev && cp -r /mnt/user-data/uploads/math-explorer prev`.
+   If you copy it before the build, the diff comes out empty.
+5. Write the new version into §7 (sed on the device), and add a one-line entry at the bottom of this file.
 
-### Learning mode (Explain to Me) — see the sections lower down (boards, drums, steps window, Prev/Next, phone).
-- OperationTabs: the original "snake" line stays; the active tab only has a pressed effect (translate 0.045rem, inset
-  shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
+### 6. What the app is now (Testing mode — addition)
+- Levels: Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd (radio keys; unpressed keep their colour).
+  Integer / Float (`useAdditionTest(problem.numberTypes.addition === 'float')`).
+- Float: decimals increase; from Medium the operands have different numbers of decimals; the point comes pre-placed.
+  Dashed ghost 0s fill missing decimals.
+- **Scoring: only the final result counts.** Helper 0s aren't penalized; the carry is scored.
+- Retake = begin(questions), which starts directly.
+- Colours:
+  - CARRY #6be83f (text and digits); carry box borders #b3e0ff/85.
+  - Question digits #cbe1e7; highlighted input digits #ff297e.
+  - Result tile #264c73: it grows, then fades.
+  - Mistakes: red tiles, corrected ones #009933.
+  - Balloon bold #00ccff; in the mistake block ERR_BOLD (red text gradient).
+- The digit 1 without the foot everywhere in tests: `footless()` puts the sans "1" in an inline-flex
+  justify-center box 1ch of the MONO font wide. Not inline-block + text-center: that put it ~3px off.
+- Dialogs (TestDialog: metal window, X, Esc, outside click, green ok / red close, optional `icon`, optional
+  `closeLabel`): UnansweredDialog, CancelDialog, LeaveTestDialog (when going to Learning during a test or demo, and on
+  the demo's Close). The "?" help windows use the same dialog.
+- View changes are all animated, 1s:
+  - Show me how, Start test / Retake and the result after Finish come in from both sides, meeting in the middle
+    (`animate-demo-in`: a clip-path polygon, fill backwards).
+  - Back to the set-up (Close of the demo, Cancel test, New Test) wipes in from the left (`animate-wipe-in`).
+    AdditionTestView remembers the last view; the first opening of Testing has no extra animation.
+- Learning/Testing switch (ModeToggle → SlideToggle): the knob slides in 1.5s, as long as the page change,
+  ease-out cubic-bezier(0.16,1,0.3,1).
 
-### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 187: 1796025487-0ae1) — left: tree of the files changed in this iteration;
-  right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
-  are no longer used.)
+### 6b. Show me how (Demo in AdditionTest.tsx) — exact current behaviour
+- Steps: `demoSteps(q, ctx)` → DemoStep {text, dur, target, band?, zeros, cells, carry, pop?, press?, wrong?, drop?,
+  carryUp?, marks, err?}.
+  - All durations ×1.6.
+  - makeDemo(level) gives one example per group (integers, then decimals; 12 at Pro).
+  - The first carry example (integer and decimal) shows the mistake "forgetting the carry", explained step by step.
+- Per step:
+  - the column band slides in 1.1s and flashes;
+  - the column's digits turn #ff297e;
+  - the answer digit grows on a #264c73 tile;
+  - the carry flies up in a green bubble;
+  - the last carry drops into place;
+  - the carry used by the lit column swells green (`animate-carry-used`).
+- Texts say where the carry came from. In Step by step the balloon has a recap line: "↳ The 1 came from the units:
+  9 + 6 = 15".
+- Opening state: Autoplay is selected and it **waits for Play**.
+  - Play glows: a 3px ring rgba(134,239,163), and Play is scale 0.9 while it glows.
+  - « » are off until the first Play.
+  - After 3 s without Play, the **Press-Play balloon** appears under Play:
+    - Look: metal, border #a7f3be, green triangle #86efa3 under Play's middle, text "PRESS [mini PLAY] TO START THE
+      DEMO" in white metal, X in the corner (glossy red, circle border #d6fbe1). It comes in with animate-hint-in.
+    - Size and placement: 1rem left of Play's centre; kept inside the frame by a measured shift (hintDx); 2 lines
+      and 12rem wide on phones.
+    - Pressing either Play makes it fade out in 0.6s, then the demo plays. Its X closes it for good.
+- Autoplay controls: « (only while paused, after a step), » ALWAYS off, Play/Pause, Close. Play continues from where
+  « left it (video-player model).
+- **"?"** sits exactly halfway between the switch and «. It is contextual (Autoplay help or Step help), with SVG
+  signs: ▶ green, ⏸ amber, « » white and thick. It is disabled while Autoplay plays.
+- **Step by step:**
+  - The switch slides in 850ms (SWITCH_MS). Pause is wiped out left→right at the same time, and Close slides left.
+  - The first time, the help window opens (localStorage `math-explorer-step-help-seen`).
+  - 500ms after the switch stops, the badge "Running first step…" / "Running step N…" appears (1.7s, slow dots).
+    The step starts when the badge is fully in (+375ms).
+  - « » go one step back or on, play that step from its start (render the step before it, then the step after 40ms),
+    and are off while it animates (`busy`).
+  - The subtitle shows "step X of Y".
+  - Back to Autoplay: it continues from the current step.
+- Close while running → LeaveTestDialog ("Do you want to exit this window?"). The end screen shows Well done N/N,
+  Start test / Watch again (which plays at once) and the ResultChart.
+
+### 7. Changes page and the last iteration
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 197: 1796032521-3de0)
+- Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
+  and the real app below. The older slugs lower down in the file are no longer used.
+
+### 8. Learning mode (Explain to Me)
+See the sections lower down: boards, drums, steps window, Prev/Next, phone layouts. OperationTabs keep the original
+"snake" line; the active tab only has a pressed effect. ModeToggle: a click picks the half that was clicked.
+TestWindow: MORE_LEFT 55/22rem.
 
 ## Project
 - Path on Julian's Mac: `/Users/julian/react/nextjs/math-explorer`
@@ -981,3 +1027,13 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 185): the help windows' « » 1px bigger (calc(1em + 0.045rem)).
 - 30 Nov 2026 (iteration 186): help « » back to 1em (it. 185 undone); instead their two arrows 1px further apart (paths offset 6.5 instead of 5.5).
 - 30 Nov 2026 (iteration 187): Autoplay help — "Press Play again" in the same #66ffff as the Play line above.
+- 30 Nov 2026 (iteration 188): Play ring 3px lighter; "Press Play to start the demo" balloon after 3s.
+- 30 Nov 2026 (iteration 189): ? centred between the switch and «; Press-Play balloon: triangle pointer, left 1rem, lower, red X, animated in, hover.
+- 30 Nov 2026 (iteration 190): Press-Play balloon 1px lower (top 100%+0.835rem), its triangle 1px bigger, plus a 2px green base line along its edge (twice the triangle's base, w-1.77rem); its X lighter and glossy (SVG gradient #ff8a8f→#e8434c→#c4202a + soft red glow).
+- 30 Nov 2026 (iteration 191): the balloon's green base line longer (2.4rem) and 3px thick (down from the edge).
+- 30 Nov 2026 (iteration 192): under the balloon's green base line a second step, half as long (1.2rem), 2px, joined, rounded bottom corners.
+- 30 Nov 2026 (iteration 193): second step removed; the green base line now lies right on top of the balloon's edge (bottom-full), the triangle stands on it (bottom 100%+3px).
+- 30 Nov 2026 (iteration 194): the base line removed; the balloon 3px lower (top 100%+0.97rem); its green triangle bigger (half-base 0.62rem, height 0.815rem), its tip where it was.
+- 30 Nov 2026 (iteration 195): Press-Play balloon border light green #a7f3be (shadow kept), its X circle border lighter still #d6fbe1; triangle stays #86efa3.
+- 30 Nov 2026 (iteration 196): Press-Play balloon kept inside the test frame (measured shift hintDx; its pointer stays under Play) — a tablet sideways had it 16px out; all phone/tablet sizes checked.
+- 30 Nov 2026 (iteration 197): START HERE rewritten in full (resume steps, pipeline rebuild, all current behaviour); claude-tools/chrome-helpers.js added.

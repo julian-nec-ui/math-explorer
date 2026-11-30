@@ -111,8 +111,15 @@ export function PageStyles(): ReactElement {
         }
         .animate-wipe-in { animation: wipeIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         /* Show me how waits for Play (Julian): Play glows green around, softly, until it is pressed */
-        @keyframes playHint { 0%, 100% { outline-color: rgba(74, 222, 128, 0); outline-offset: 1px; } 50% { outline-color: rgba(74, 222, 128, 0.85); outline-offset: 4px; } }
-        .animate-play-hint { outline: 2px solid transparent; animation: playHint 1.4s ease-in-out infinite; }
+        /* (it. 188) 3px, a lighter green — near the light band in the middle of Play */
+        @keyframes playHint { 0%, 100% { outline-color: rgba(134, 239, 163, 0); outline-offset: 1px; } 50% { outline-color: rgba(134, 239, 163, 0.95); outline-offset: 4px; } }
+        .animate-play-hint { outline: 3px solid transparent; animation: playHint 1.4s ease-in-out infinite; }
+        /* …and coming (Julian): from behind, a little forward and down */
+        @keyframes hintIn { from { opacity: 0; transform: translateY(-0.5rem) scale(0.82); filter: blur(3px); } to { opacity: 1; transform: none; filter: blur(0); } }
+        .animate-hint-in { animation: hintIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        /* the "Press Play" balloon going away (Julian): it fades, a little smaller, in 0.6s */
+        @keyframes hintOut { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(3px); transform: scale(0.92); } }
+        .animate-hint-out { animation: hintOut 0.6s ease-in forwards; }
         .animate-demo-in { animation: demoIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }

@@ -1098,6 +1098,44 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const [badgeStep, setBadgeStep] = useState(1);
   // (a step played again with no step before it in its example: its frame is built anew)
   const [nonce, setNonce] = useState(0);
+  // (Julian) not started after 3s: a balloon under Play — "Press ▶ PLAY to start the demo" (its little Play starts it
+  // too; X closes it for good). Pressed: the balloon fades away in 0.6s, then it plays
+  const [hint, setHint] = useState<'off' | 'on' | 'leaving'>('off');
+  const [hintClosed, setHintClosed] = useState(false);
+  const hintT = useRef(0);
+  // (kept inside the test frame on every screen — a tablet held sideways had it 16px out on the left: moved as little as
+  // needed, its pointer staying under Play)
+  const hintRef = useRef<HTMLSpanElement>(null);
+  const [hintDx, setHintDx] = useState(0);
+  const hintDxNow = useRef(0);
+  useLayoutEffect(() => {
+    const el = hintRef.current, fr = el?.closest('[data-test-frame]');
+    if (hint !== 'on' || !el || !fr) return;
+    const fit = () => {
+      // (its own width and its middle: it may still be growing in, scaled about its middle)
+      const r = el.getBoundingClientRect(), f = fr.getBoundingClientRect();
+      const mid = r.left + r.width / 2 - hintDxNow.current, half = el.offsetWidth / 2;
+      const lo = f.left + 10, hi = f.right - 18;
+      const dx = mid - half < lo ? lo - (mid - half) : mid + half > hi ? hi - (mid + half) : 0;
+      hintDxNow.current = dx;
+      setHintDx(dx);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [hint]);
+  useEffect(() => {
+    if (started || stepMode || hintClosed) return;
+    const id = window.setTimeout(() => setHint('on'), 3000);
+    return () => window.clearTimeout(id);
+  }, [started, stepMode, hintClosed]);
+  useEffect(() => () => window.clearTimeout(hintT.current), []);
+  const startPlay = () => {
+    setStarted(true);
+    if (hint !== 'on') { setHint('off'); setPaused(false); return; }
+    setHint('leaving');
+    hintT.current = window.setTimeout(() => { setHint('off'); setPaused(false); }, 600);
+  };
   const done = i >= items.length;
   const playing = !paused && !done;
   const cur = items[Math.min(i, items.length - 1)];
@@ -1274,7 +1312,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const nextOff = done || (stepMode ? busy : true);
   // (on a phone: the switch takes the whole row, the buttons go under it)
   const modeSwitch = !done && (
-    <div className="flex items-center gap-1.5 max-sm:w-full">
+    <div className="flex items-center gap-[0.5625rem] max-sm:w-full">
       <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<Fit key="a" dep={stepMode} className="px-1.5">Autoplay</Fit>, <Fit key="s" dep={stepMode} className="px-1.5">Step by step</Fit>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
         ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
       {/* (Julian) ? tells about the mode it is in (Autoplay / Step by step); while Autoplay plays it is off — pause first */}
@@ -1292,14 +1330,36 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           left to right while Close slides left into its place (its room shrinks to nothing, the gap too); back on
           Autoplay the other way round. It keeps its look while it goes) */}
       <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
-        <span className="min-w-0">
-          <button type="button" tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? 'animate-play-hint scale-[0.9] relative z-20' : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { setStarted(true); setPaused(p => !p); }} disabled={done}
+        <span className="relative min-w-0">
+          <button type="button" tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? 'animate-play-hint scale-[0.9] relative z-20' : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } setPaused(p => !p); }} disabled={done || hint === 'leaving'}
             style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
             {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
             <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>]}>
               <span className="inline-flex items-center justify-center gap-1.5"><PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? 'Play' : 'Pause'}</span>
             </Steady>
           </button>
+          {hint !== 'off' && !stepMode && (
+            <span ref={hintRef} role="status" style={{ marginLeft: hintDx }} className={`${hint === 'leaving' ? 'animate-hint-out' : 'animate-hint-in'} absolute z-40 left-1/2 top-[calc(100%+0.97rem)] -translate-x-[calc(50%+1rem)] flex items-center gap-1.5 whitespace-nowrap max-sm:whitespace-normal max-sm:w-[12rem] max-sm:flex-wrap max-sm:justify-center max-sm:text-center max-sm:gap-y-1 max-sm:text-[0.8rem] rounded-xl border border-[#a7f3be] bg-linear-[160deg,#3b4048_0%,#272b32_45%,#1b1e23_100%] pl-3 pr-4 py-[calc(0.5rem+1px)] text-[0.9rem] font-black uppercase tracking-[0.08em] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5),0_0.6rem_1.4rem_rgba(0,0,0,0.6)]`}>
+              {/* its pointer, up at Play */}
+              {/* (Julian) a triangle only — big, no bar under it (it. 194) — in the green of Play's glowing ring — under Play's middle (the balloon itself is 1rem to the left) */}
+              <span aria-hidden="true" style={{ left: `calc(50% + 1rem - ${hintDx}px)` }} className="absolute bottom-full -translate-x-1/2 w-0 h-0 border-x-[0.62rem] border-x-transparent border-b-[0.815rem] border-b-[#86efa3]" />
+              <span className="bg-linear-[180deg,#ffffff_0%,#dfe6ec_45%,#9fadb8_100%] bg-clip-text text-transparent">Press</span>
+              <button type="button" onClick={startPlay} disabled={hint === 'leaving'} aria-label="Play"
+                className="inline-flex items-center gap-1 uppercase rounded-md border border-[#145c2a] hover:brightness-[0.82] transition-[filter] duration-150 bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%] px-1.5 py-[0.1rem] text-[0.68rem] tracking-[0.06em] text-white cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.25),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px" style={{ textShadow: '0 1px 1px rgba(0,0,0,0.45)' }}>
+                <svg viewBox="0 0 12 12" className="w-2 h-2" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>Play
+              </button>
+              <span className="bg-linear-[180deg,#ffffff_0%,#dfe6ec_45%,#9fadb8_100%] bg-clip-text text-transparent">to start the demo</span>
+              <button type="button" aria-label="Close" title="Close" onClick={() => { setHint('off'); setHintClosed(true); }}
+                className="absolute -top-2.5 -right-2.5 flex items-center justify-center w-6 h-6 rounded-full border border-[#d6fbe1] bg-linear-[180deg,#3a3f46,#23262c] text-[#d93a43] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.5)] hover:brightness-125">
+                {/* (Julian) the X in the red of Close's edge (not its light middle), bigger */}
+                {/* (Julian) a little lighter, glossy: a light top fading into the red, and a soft red glow */}
+                <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 drop-shadow-[0_0_2px_rgba(255,70,80,0.65)]" aria-hidden="true">
+                  <defs><linearGradient id="hint-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8a8f" /><stop offset="0.45" stopColor="#e8434c" /><stop offset="1" stopColor="#c4202a" /></linearGradient></defs>
+                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="url(#hint-x)" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            </span>
+          )}
         </span>
       </span>
       <button type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} z-10`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); setAskClose(true); }}>Close</button>
@@ -1333,7 +1393,8 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.12em]" style={{ color: level?.color }}>Show me how · {level?.label}</span>
           {!done && <span className="text-sm text-zinc-400">Example {cur.n + 1} of {qs.length} · {groupLabel(q)}{q.da !== undefined ? ' · decimals' : ''}{stepMode ? ` · step ${exStep} of ${exSteps}` : ''}</span>}
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {/* (Julian) the ? halfway between the switch and « (the two gaps equal; « and the rest stay where they were) */}
+        <div className="flex flex-wrap items-center gap-x-[0.5625rem] gap-y-2">
           {modeSwitch}
           {controls}
         </div>
