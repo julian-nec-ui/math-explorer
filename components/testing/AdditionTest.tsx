@@ -57,6 +57,16 @@ const Chevrons = ({ dir }: { dir: 'prev' | 'next' }) => (
     <path d={dir === 'prev' ? 'M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5' : 'M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+// The help's signs (Julian): no background (not the ⏸ emoji) — ▶ green, ⏸ in the amber of Pause, both as big;
+// « » bigger and thicker, white
+const HelpSign = ({ sign }: { sign: 'play' | 'pause' | 'prev' | 'next' }) => (
+  // (« » 13% smaller than ▶ ⏸, Julian — the stroke thickened in step, so the lines stay as thick)
+  <svg viewBox="0 0 16 16" aria-hidden="true" className={`inline-block ${sign === 'prev' || sign === 'next' ? 'w-[1em] h-[1em] align-[-0.14em]' : 'w-[1.15em] h-[1.15em] align-[-0.2em]'}`}>
+    {sign === 'play' && <path d="M4 2 13.5 8 4 14z" fill="#3ecf6b" />}
+    {sign === 'pause' && <><rect x="3" y="2" width="3.6" height="12" rx="0.9" fill="#f0bd3a" /><rect x="9.4" y="2" width="3.6" height="12" rx="0.9" fill="#f0bd3a" /></>}
+    {(sign === 'prev' || sign === 'next') && <path d={sign === 'prev' ? 'M8 3 3 8 8 13M13.5 3 8.5 8l5 5' : 'M2.5 3 7.5 8 2.5 13M8 3 13 8 8 13'} fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />}
+  </svg>
+);
 // (Julian) text that changes in place (between the « »): as wide as the widest it can be, so what is beside it never
 // moves — the widest ones laid unseen in the same place, the digits all equally wide
 const Steady = ({ children, widest }: { children: ReactNode; widest: ReactNode[] }) => (
@@ -1301,15 +1311,15 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
         <TestDialog id="step-help" icon="?" title={stepMode ? 'Step by step' : 'Autoplay'} onClose={closeHelp} ok={closeHelp} okLabel="Got it">
           {stepMode ? (
           <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
-            <li><b className="text-white">»</b> <b className="text-[#66ffff]">Next</b>: goes to the next step, plays it from the start, then stops.</li>
-            <li><b className="text-white">«</b> <b className="text-[#66ffff]">Previous</b>: goes back one step and plays it again.</li>
-            <li>Every step waits for you: read it, look at the numbers, then press <b className="text-white">»</b> when you are ready.</li>
+            <li><HelpSign sign="next" /> <b className="text-[#66ffff]">Next</b>: goes to the next step, plays it from the start, then stops.</li>
+            <li><HelpSign sign="prev" /> <b className="text-[#66ffff]">Previous</b>: goes back one step and plays it again.</li>
+            <li>Every step waits for you: read it, look at the numbers, then press <HelpSign sign="next" /> when you are ready.</li>
             <li>Want it to play by itself again? Switch to <b className="text-[#66ffff]">Autoplay</b>.</li>
           </ul>
           ) : (
           <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
-            <li><b className="text-white">▶</b> <b className="text-[#66ffff]">Play</b>: the steps run by themselves, one after the other, and each one is explained.</li>
-            <li><b className="text-white">⏸</b> <b className="text-[#66ffff]">Pause</b>: it stops where it is. While it is paused, <b className="text-white">«</b> goes back one step, to see it again.</li>
+            <li><HelpSign sign="play" /> <b className="text-[#66ffff]">Play</b>: the steps run by themselves, one after the other, and each one is explained.</li>
+            <li><HelpSign sign="pause" /> <b className="text-[#66ffff]">Pause</b>: it stops where it is.<span className="block mt-1">While it is paused, <HelpSign sign="prev" /> goes back one step, to see it again.</span></li>
             <li>Press <b className="text-white">Play</b> again and it goes on from there.</li>
             <li>Want to go at your own pace? Switch to <b className="text-[#66ffff]">Step by step</b>.</li>
           </ul>
