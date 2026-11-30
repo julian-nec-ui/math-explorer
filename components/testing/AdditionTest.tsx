@@ -1146,18 +1146,21 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     return () => window.clearTimeout(id);
   }, [started, stepMode, hintClosed]);
   useEffect(() => () => window.clearTimeout(hintT.current), []);
+  // (Julian) the explanation shows only once it really plays: after the balloon has gone, if it was there
+  const [textOn, setTextOn] = useState(false);
   const startPlay = () => {
     setStarted(true);
-    if (hint !== 'on') { setHint('off'); setPaused(false); return; }
+    if (hint !== 'on') { setHint('off'); setTextOn(true); setPaused(false); return; }
     setHint('leaving');
-    hintT.current = window.setTimeout(() => { setHint('off'); setPaused(false); }, 600);
+    hintT.current = window.setTimeout(() => { setHint('off'); setTextOn(true); setPaused(false); }, 600);
   };
   const done = i >= items.length;
   const playing = !paused && !done;
   const cur = items[Math.min(i, items.length - 1)];
   useEffect(() => {
     if (paused || done || help) return;
-    const id = window.setTimeout(() => setI(x => x + 1), cur.s.dur);
+    // (Julian) the very first step, once Play is pressed, 30% shorter — counted after its words have faded in (0.6s)
+    const id = window.setTimeout(() => setI(x => x + 1), i === 0 ? 600 + Math.round(cur.s.dur * 0.7) : cur.s.dur);
     return () => window.clearTimeout(id);
   }, [i, paused, done, cur, help]);
   // the balloon's pointer: under what the step speaks of
@@ -1167,23 +1170,40 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     const w = wrap.current;
     if (!w || done) return;
     const place = () => {
-      const sel = cur.s.target === 'column' ? '[data-demo-target="column"]' : `[data-demo-target="${cur.s.target}"]`;
-      const el = w.querySelector(sel) ?? w.querySelector('[data-demo-target="column"]');
+      // (Julian) where it points: a lit column → the middle of that column's answer box (where the band is GOING —
+      // the band itself is still sliding over then); the whole addition → the middle of all its digits (not the whole
+      // block with the +); a 0, the point, Check → that thing
       const balloon = w.querySelector<HTMLElement>('[data-demo-balloon]');
-      if (!el || !balloon) return;
-      const r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
+      const wr = w.getBoundingClientRect();
+      let span: { l: number; r: number } | null = null;
+      if (cur.s.target === 'band' && cur.s.band !== undefined) {
+        const c = w.querySelector(`[data-demo-cell="${cur.s.band}"]`)?.getBoundingClientRect();
+        if (c) span = { l: c.left, r: c.right };
+      } else if (cur.s.target === 'column') {
+        const cs = [...w.querySelectorAll('[data-demo-cell]')].filter(e => Number((e as HTMLElement).dataset.demoCell) < columnsOf(cur.q)).map(e => e.getBoundingClientRect());
+        if (cs.length) span = { l: Math.min(...cs.map(c => c.left)), r: Math.max(...cs.map(c => c.right)) };
+      }
+      if (!span) {
+        const el = w.querySelector(`[data-demo-target="${cur.s.target}"]`) ?? w.querySelector('[data-demo-target="column"]');
+        const r = el?.getBoundingClientRect();
+        if (r) span = { l: r.left, r: r.right };
+      }
+      if (!span || !balloon) return;
       const bw = balloon.offsetWidth;
-      const x = r.left + r.width / 2 - wr.left;
+      const x = (span.l + span.r) / 2 - wr.left;
       const left = Math.max(0, Math.min(wr.width - bw, x - bw / 2));
       setArrow({ x: Math.max(14, Math.min(bw - 14, x - left)), left });
     };
     place();
     // (on a phone the balloon can fall under the frame's edge: brought into view, as little as needed)
-    w.querySelector('[data-demo-balloon]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // (while it waits for Play the explanation is hidden: Play is what must be in view — on a phone held sideways the
+    // page had scrolled to the hidden balloon, Play out of sight above)
+    if (textOn || stepMode) w.querySelector('[data-demo-balloon]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    else w.closest('[data-test-frame]')?.querySelector('[data-demo-play]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const ro = new ResizeObserver(place);
     ro.observe(w);
     return () => ro.disconnect();
-  }, [i, done, cur]);
+  }, [i, done, cur, textOn, stepMode]);
   // the last carry coming down (as in the test): it grows a little in its box, then flies down into its place,
   // growing to the answer's size (the box's digit is 0.66 of it)
   const dropRef = useRef<HTMLSpanElement>(null);
@@ -1303,6 +1323,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   };
   const pickMode = (m: 'auto' | 'step') => {
     window.clearTimeout(startT.current);
+    setTextOn(true);
     if (m === 'auto') { setStepMode(false); window.clearTimeout(busyT.current); setBusy(false); setPaused(false); return; }
     switchedAt.current = Date.now();
     setStarted(true);
@@ -1347,7 +1368,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           Autoplay the other way round. It keeps its look while it goes) */}
       <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
         <span className="relative min-w-0">
-          <button type="button" tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? 'animate-play-hint scale-[0.9] relative z-20' : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } setPaused(p => !p); }} disabled={done || hint === 'leaving'}
+          <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? 'animate-play-hint scale-[0.9] relative z-20' : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } setPaused(p => !p); }} disabled={done || hint === 'leaving'}
             style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
             {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
             <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>]}>
@@ -1435,7 +1456,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           {/* (the buttons before the ring, as after a test: in view at once on a phone; Close is the one up in the bar) */}
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.start}>Start test</button>
-            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setStarted(true); setPaused(false); }}>Watch again</button>
+            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setStarted(true); setTextOn(true); setPaused(false); }}>Watch again</button>
           </div>
           <div className="animate-pop-in [animation-delay:0.25s]"><ResultChart score={qs.length} total={qs.length} /></div>
         </div>
@@ -1472,14 +1493,22 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           {/* the balloon: rounded, a little glow, its pointer up under what it speaks of; it comes in at each step */}
           {/* (Julian) only as wide as its text, ~15px on each side of it; a long text wraps — up to the frame's width on a
               phone, 34rem from sm (tablet, desktop), where the text is also a little bigger */}
-          <div data-demo-balloon key={i} className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] py-[0.55rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
+          {/* (Julian) one balloon that stays: it slides to what the step speaks of together with the band (1.1s, the same
+              ease), its pointer too, and its words change as it goes (they fade in) */}
+          {/* (Julian) hidden until Play is first pressed — before that nothing has begun; then it fades in (0.6s). On a
+              wrapper: the balloon's own entrance animation holds its opacity */}
+          <div style={{ opacity: textOn || stepMode ? 1 : 0, visibility: textOn || stepMode ? 'visible' : 'hidden', transition: 'opacity 600ms ease-out, visibility 0ms' }}>
+          <div data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1100ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] py-[0.55rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
             style={arrow ? { marginLeft: arrow.left } : undefined} role="status" aria-live="polite">
-            <span aria-hidden="true" className="absolute -top-[7px] w-3 h-3 rotate-45 border-l border-t border-cyan-400/50 bg-[#1c3440]" style={{ left: (arrow?.x ?? 24) - 6 }} />
-            {s.text}
-            {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
-            {stepMode && recap && (
-              <span className="mt-1.5 block border-t border-cyan-400/25 pt-1.5 text-[0.85em] text-zinc-300">↳ The <b style={{ color: CARRY }}>1</b> came from the {recap.from}: {recap.expr} = {recap.sum}.</span>
-            )}
+            <span aria-hidden="true" className="absolute -top-[7px] w-3 h-3 rotate-45 border-l border-t border-cyan-400/50 bg-[#1c3440] transition-[left] duration-[1100ms] ease-in-out" style={{ left: (arrow?.x ?? 24) - 6 }} />
+            <span key={i} className="animate-text-in block">
+              {s.text}
+              {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
+              {stepMode && recap && (
+                <span className="mt-1.5 block border-t border-cyan-400/25 pt-1.5 text-[0.85em] text-zinc-300">↳ The <b style={{ color: CARRY }}>1</b> came from the {recap.from}: {recap.expr} = {recap.sum}.</span>
+              )}
+            </span>
+          </div>
           </div>
         </div>
       )}

@@ -64,3 +64,26 @@ window.check = async (W, H) => {
 //   .forEach(a => { a.pause(); a.currentTime = 200; }) — CSS transitions: a.constructor.name === 'CSSTransition'.
 // Play / Pause button: its textContent is 'PausePlay…' (Steady) — find it with includes('Pause') && includes('Play').
 // Test history: sessionStorage.savedHist = localStorage['math-explorer-test-history'] before, put back after.
+
+// check2(W, H) (it. 203): check() plus the Play / explanation logic — before Play the explanation is hidden (its
+// wrapper's opacity 0) and » is off; after Play it is shown (opacity 1) and inside the frame; » stays off on Autoplay.
+window.check2 = async (W, H) => {
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  const base = await check(W, H); const iss = [];
+  await openStep(W, H, 'Medium', false);
+  const d = D; const fr = d.querySelector('[data-test-frame]');
+  const wrp = d.querySelector('[data-demo-balloon]').parentElement;
+  const op = () => +d.defaultView.getComputedStyle(wrp).opacity;
+  if (op() !== 0) iss.push('text visible before Play');
+  const pb = fr.querySelector('[data-demo-play]'); const n = fr.querySelector('button[aria-label="Next step"]');
+  if (!n.disabled) iss.push('» on before Play');
+  pb.click(); await w(1000);
+  if (op() < 0.99) iss.push('text not shown after Play');
+  const bal = d.querySelector('[data-demo-balloon]').getBoundingClientRect(); const F = fr.getBoundingClientRect();
+  if (bal.left < F.left - 1 || bal.right > F.right + 1) iss.push('explanation out');
+  if (!n.disabled) iss.push('» on in Autoplay');
+  pb.click(); await w(300);
+  if (d.documentElement.scrollWidth > W) iss.push('overflowX');
+  return base + ' | ' + (iss.length ? iss.join('; ') : 'play/text OK');
+};
+// The Play button has data-demo-play. Run check2 on all 13 sizes of NOTES §3 after any Show me how change.

@@ -127,6 +127,9 @@ export function PageStyles(): ReactElement {
         /* the "Press Play" balloon going away (Julian): it fades, a little smaller, in 0.6s */
         @keyframes hintOut { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(3px); transform: scale(0.92); } }
         .animate-hint-out { animation: hintOut 0.6s ease-in forwards; }
+        /* Show me how's balloon: its new words fade in while it slides over (Julian) */
+        @keyframes textIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-text-in { animation: textIn 0.45s ease-out both; }
         .animate-demo-in { animation: demoIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }

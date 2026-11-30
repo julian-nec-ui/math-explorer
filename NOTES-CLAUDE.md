@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 199) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 203) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -59,7 +59,9 @@ down are history, in chronological order. The newest one-line entries are at the
    source in sessionStorage, because the tab reloads on every file save. They test inside an iframe of a given size.
    - Sizes always: desktop **1456×828**, tablet **820×1180** and **1180×820**, phone **384×824** and **824×384**.
    - Apple / Android too (Julian, 30 Nov): iPhone SE 375×667 and 667×375, iPhone 390×844, Pro Max 430×932 and
-     932×430, Android 360×800, Pixel 412×915, iPad mini 768×1024. `check(W,H)` does the Show me how checks.
+     932×430, Android 360×800, Pixel 412×915, iPad mini 768×1024. `check2(W,H)` (chrome-helpers.js) does all the Show me how
+     checks (layout + Play/explanation logic) — run it on ALL 13 sizes after any Show me how change; also LOOK at the short
+     landscape phone (667×375): things can be scrolled out of sight there.
    - Look at screenshots (zoom on the region). Screenshot coordinates are in a 1456-wide frame.
    - To look at a moment of an animation, freeze it (see chrome-helpers.js).
    - **Test history:** before a run that finishes a test, save `localStorage['math-explorer-test-history']` in
@@ -151,9 +153,19 @@ Each iteration (N = the next number):
   - the carry flies up in a green bubble;
   - the last carry drops into place;
   - the carry used by the lit column swells green (`animate-carry-used`).
+- The explanation balloon (it. 200, Julian) is ONE element that stays (no key per step). It slides with the band —
+  margin-left and its pointer's left both transition 1.1s ease-in-out, like the band's `right` — and its words change
+  as it goes: the inner span is keyed by step, animate-text-in 0.45s.
+  - Where the pointer points: a band step → the middle of that column's ANSWER CELL (`[data-demo-cell=k]`). Measuring
+    the band itself was the bug: it is still sliding when measured, so the pointer stayed on the old column.
+  - A whole-addition step (target 'column': "let's add…", "Well done") → the middle of all the digit cells (< columnsOf).
+  - Others (0, point, Check) → that element.
+  - (Measuring in a hidden/background tab: transitions don't advance there — don't trust those numbers.)
 - Texts say where the carry came from. In Step by step the balloon has a recap line: "↳ The 1 came from the units:
   9 + 6 = 15".
-- Opening state: Autoplay is selected and it **waits for Play**.
+- Opening state: Autoplay is selected and it **waits for Play**. The explanation balloon is hidden until it really plays (`textOn`), then fades in 0.6s.
+  While it waits, the page scrolls so that Play (`data-demo-play`) is centred in view — not to the hidden explanation
+  (on 667×375 Play had gone out of sight above); once it plays it scrolls to the explanation (block nearest).
   - Play glows: a 3px ring rgba(134,239,163), and Play is scale 0.9 while it glows.
   - « » are off until the first Play.
   - After 3 s without Play, the **Press-Play balloon** appears under Play:
@@ -183,7 +195,7 @@ Each iteration (N = the next number):
   Start test / Watch again (which plays at once) and the ResultChart.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 199: 1796033140-59d2)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 203: 1796036299-96cc)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1043,3 +1055,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 197): START HERE rewritten in full (resume steps, pipeline rebuild, all current behaviour); claude-tools/chrome-helpers.js added.
 - 30 Nov 2026 (iteration 198): « » in Step by step show "Processing step N…" (0.4s in / 1.6s / 0.4s out).
 - 30 Nov 2026 (iteration 199): the balloon's triangle pulses in phase with Play's ring (same 1.4s, startTime synced).
+- 30 Nov 2026 (iteration 200): Show me how balloon slides with the band (1.1s) to the column it speaks of, its text changing as it goes; whole-addition steps point at the middle of the digits.
+- 30 Nov 2026 (iteration 201): Autoplay — the very first step (i = 0) lasts 70% of its time after Play (it was read while waiting for Play).
+- 30 Nov 2026 (iteration 202): before the first Play the explanation balloon is hidden (`textOn`; on a wrapper div — the balloon's own dialogIn animation holds its opacity; layout kept). It fades in 0.6s when it really starts playing (after the Press-Play balloon has faded, if it was there); Step by step / Autoplay switch / Watch again turn it on. First step's time = 600 + 0.7·dur.
+- 30 Nov 2026 (iteration 203): all 13 sizes re-checked with check2 (layout + Play/explanation logic). Fixed: on a short landscape phone the page scrolled to the hidden explanation and Play went out of sight — while waiting it now scrolls Play into view.
