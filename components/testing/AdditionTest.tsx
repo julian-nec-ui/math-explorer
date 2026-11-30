@@ -1040,6 +1040,9 @@ const demoCell = (v: string, pop: boolean, locked: boolean, mark = '', aim = fal
 );
 // (the Step by step help is shown by itself only the first time — remembered here)
 const STEP_HELP_KEY = 'math-explorer-step-help-seen';
+// Autoplay | Step by step: how long the switch slides — Pause goes / comes in the same time, with the same ease
+const SWITCH_MS = 850;
+const SWITCH_MOTION: CSSProperties = { transitionDuration: `${SWITCH_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)' };
 function Demo({ t }: { t: AdditionTest }): ReactElement {
   const qs = t.demo ?? [];
   const [items] = useState(() => {
@@ -1065,7 +1068,10 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const [busy, setBusy] = useState(false);
   const busyT = useRef(0);
   const raf = useRef(0);
-  useEffect(() => () => { window.clearTimeout(busyT.current); window.clearTimeout(raf.current); }, []);
+  // (Julian) "Now running…" and the step only once the switch and the buttons have stopped moving (850ms)
+  const startT = useRef(0);
+  const switchedAt = useRef(0);
+  useEffect(() => () => { window.clearTimeout(busyT.current); window.clearTimeout(raf.current); window.clearTimeout(startT.current); }, []);
   // the help (the first time Step by step is picked — remembered — or with ?)
   const [help, setHelp] = useState<null | 'first' | 'again'>(null);
   // "Now running…" (a new key plays it again)
@@ -1195,9 +1201,15 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       raf.current = window.setTimeout(() => setI(target), 40);
     } else { setNonce(x => x + 1); setI(target); }
   };
-  const startSteps = () => { setBadge(b => b + 1); go(Math.min(i, items.length - 1)); };
+  const startSteps = () => {
+    window.clearTimeout(startT.current);
+    const at = Math.min(i, items.length - 1);
+    startT.current = window.setTimeout(() => { setBadge(b => b + 1); go(at); }, Math.max(0, SWITCH_MS - (Date.now() - switchedAt.current)));
+  };
   const pickMode = (m: 'auto' | 'step') => {
+    window.clearTimeout(startT.current);
     if (m === 'auto') { setStepMode(false); window.clearTimeout(busyT.current); setBusy(false); setPaused(false); return; }
+    switchedAt.current = Date.now();
     setStepMode(true);
     setPaused(true);
     let seen = false;
@@ -1219,7 +1231,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   // (on a phone: the switch takes the whole row, the buttons go under it)
   const modeSwitch = !done && (
     <div className="flex items-center gap-1.5 max-sm:w-full">
-      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<Fit key="a" dep={stepMode} className="px-1.5">Autoplay</Fit>, <Fit key="s" dep={stepMode} className="px-1.5">Step by step</Fit>]} onChange={pickMode} ms={850} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
+      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<Fit key="a" dep={stepMode} className="px-1.5">Autoplay</Fit>, <Fit key="s" dep={stepMode} className="px-1.5">Step by step</Fit>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
         ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
       <button type="button" aria-label="How Step by step works" title="How Step by step works" onClick={() => setHelp('again')}
         className="shrink-0 flex items-center justify-center w-[1.875rem] h-[1.875rem] rounded-full border border-[#4a5059] bg-linear-[180deg,#3a3f46,#23262c] text-[0.95rem] font-black text-zinc-200 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.4)] hover:text-white hover:brightness-125 active:scale-95 transition-[filter,transform]">?</button>
@@ -1231,13 +1243,18 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       <button type="button" aria-label="Previous step" title="Previous step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); go(Math.max(0, Math.min(items.length - 1, i - 1))); }} disabled={prevOff}><Chevrons dir="prev" /></button>
       <button type="button" aria-label="Next step" title="Next step" className={`${NAV} max-sm:w-8`} onClick={() => { setPaused(true); go(Math.min(items.length, i + 1)); }} disabled={nextOff}><Chevrons dir="next" /></button>
       {/* (Julian) with its icon, as the explanations' Pause / Resume: ⏸ amber while it plays, ▶ green while it stands still */}
-      {/* (Step by step: no Pause / Play — only « ») */}
-      {!stepMode && (
-        <button type="button" className={`${paused ? RESUME : PRIMARY} ${TIGHT} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => setPaused(p => !p)} disabled={done}>
-          <PlayPauseIcon play={paused} />{paused ? 'Play' : 'Pause'}
-        </button>
-      )}
-      <button type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER}`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); setAskClose(true); }}>Close</button>
+      {/* (Step by step: no Pause / Play — only « ». Julian: it goes with the switch, in the same 850ms — wiped out from
+          left to right while Close slides left into its place (its room shrinks to nothing, the gap too); back on
+          Autoplay the other way round. It keeps its look while it goes) */}
+      <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
+        <span className="min-w-0">
+          <button type="button" tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => setPaused(p => !p)} disabled={done}
+            style={{ transitionProperty: 'clip-path, transform, box-shadow, filter', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem -1rem -1rem 0%)' }}>
+            <PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? 'Play' : 'Pause'}
+          </button>
+        </span>
+      </span>
+      <button type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} z-10`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); setAskClose(true); }}>Close</button>
     </div>
   );
   return (
@@ -1267,11 +1284,11 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
         <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
           <div className="h-full transition-[width] duration-300" style={{ width: `${(Math.min(i, items.length) / items.length) * 100}%`, background: level?.color }} />
         </div>
-        {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.5s) */}
+        {/* (Julian) Step by step starting: "Now running…" in the corner, metal, coming towards us and fading away (1.25s, once all has stopped moving) */}
         {badge > 0 && !done && (
           <span key={badge} aria-hidden="true" className="animate-run-badge pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-[0.1em] rounded-full border border-[#8fa3b3]/60 bg-linear-[160deg,#2b3440_0%,#151b22_100%] px-2 sm:px-3 py-0.5 sm:py-1 text-[0.72rem] sm:text-[1rem] font-black uppercase tracking-[0.08em] sm:tracking-[0.12em] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_18px_rgba(0,204,255,0.25),0_6px_14px_rgba(0,0,0,0.5)]">
             <span className="bg-linear-[90deg,#c9d6df_0%,#ffffff_30%,#7fdcff_55%,#e6eef3_80%,#9fb2c0_100%] bg-clip-text text-transparent">Now running</span>
-            {[0, 1, 2].map(d => <span key={d} className="animate-run-dot inline-block text-[#7fdcff]" style={{ animationDelay: `${d * 0.15}s` }}>.</span>)}
+            {[0, 1, 2].map(d => <span key={d} className="animate-run-dot inline-block text-[#7fdcff]" style={{ animationDelay: `${d * 0.22}s` }}>.</span>)}
           </span>
         )}
       </div>

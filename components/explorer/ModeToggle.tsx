@@ -7,10 +7,10 @@ export type Mode = 'learning' | 'testing';
 // A two-way switch (Julian): a knob slides between the two halves; the active half's name is lit (the first: cyan, the
 // second: amber). A click picks the half under it, clicking the active half does nothing; the keyboard (detail 0)
 // toggles. `ms`: how long the knob takes to slide over
-export function SlideToggle<T extends string>({ value, options, labels, onChange, disabled = false, ms = 300, ariaLabel, className = 'w-[13rem]', labelClass = 'text-[11px] tracking-wider' }: { value: T; options: [T, T]; labels: [ReactNode, ReactNode]; onChange: (v: T) => void; disabled?: boolean; ms?: number; ariaLabel: string; className?: string; labelClass?: string }): ReactElement {
+export function SlideToggle<T extends string>({ value, options, labels, onChange, disabled = false, ms = 300, ariaLabel, className = 'w-[13rem]', labelClass = 'text-[11px] tracking-wider', ease }: { value: T; options: [T, T]; labels: [ReactNode, ReactNode]; onChange: (v: T) => void; disabled?: boolean; ms?: number; ariaLabel: string; className?: string; labelClass?: string; ease?: string }): ReactElement {
   const second = value === options[1];
   // (the same ease both ways, as the page's own change: slow at both ends)
-  const motion = { transitionDuration: `${ms}ms`, transitionTimingFunction: ms > 600 ? 'cubic-bezier(0.65, 0, 0.35, 1)' : 'cubic-bezier(0.22, 1, 0.36, 1)' };
+  const motion = { transitionDuration: `${ms}ms`, transitionTimingFunction: ease ?? (ms > 600 ? 'cubic-bezier(0.65, 0, 0.35, 1)' : 'cubic-bezier(0.22, 1, 0.36, 1)') };
   return (
     <button
       type="button"
@@ -45,11 +45,11 @@ export function SlideToggle<T extends string>({ value, options, labels, onChange
 
 // Learning mode / Testing mode (Julian): under the operation's name, learning on at first. The knob slides as long as
 // the page itself changes (1.5s: the test frame's entrance / exit) — to the right going to Testing, to the left going
-// back to Learning
+// back to Learning. (Julian) it starts fast, then slows down and settles gently — both ways
 // (one word each: with a big minimum font size in the browser, 'Learning mode' didn't fit its half)
 export function ModeToggle({ mode, onChange, disabled = false }: { mode: Mode; onChange: (m: Mode) => void; disabled?: boolean }): ReactElement {
   return (
-    <SlideToggle value={mode} options={['learning', 'testing']} labels={['Learning', 'Testing']} onChange={onChange} disabled={disabled} ms={1500}
+    <SlideToggle value={mode} options={['learning', 'testing']} labels={['Learning', 'Testing']} onChange={onChange} disabled={disabled} ms={1500} ease="cubic-bezier(0.16, 1, 0.3, 1)"
       ariaLabel={mode === 'testing' ? 'Testing mode (switch to learning mode)' : 'Learning mode (switch to testing mode)'} />
   );
 }

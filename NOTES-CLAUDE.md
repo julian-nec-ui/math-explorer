@@ -103,17 +103,23 @@ are history, in chronological order; the newest lines are at the bottom of the f
   (localStorage `math-explorer-step-help-seen`), or with the "?" button beside the switch; while it is open the demo
   doesn't advance. When the first-time help closes (or at once if already seen): "Now running…" badge (metal text, 3
   dots, 1.5s, `animate-run-badge`) on the right of the progress bar, and the current step plays.
+- (it. 172, Julian) The switch and Pause move together, SWITCH_MS = 850ms, ease cubic-bezier(.65,0,.35,1)
+  (SWITCH_MOTION): going to Step by step, Pause (keeping its look) is wiped out left→right (its clip-path, set inline:
+  the PUSH class's own transition would override a transition class) while its room shrinks to 0 (grid 1fr→0fr, and
+  the gap with a negative margin), so Close (z-10) slides left over it; back to Autoplay the other way round.
+  "Now running…" and the step start only after those 850ms (startSteps waits the rest of them), the badge stays
+  1.25s, the dots slower (0.95s, 0.22s apart).
 - Back to Autoplay: it plays on from the current step. In Step by step the subtitle shows "step X of Y" (of the example).
 - Where the carry came from: the texts say "the carry from the {units/tens…}", and the carry digit in its box swells
   and glows green when its column gets lit (`animate-carry-used`, delay --cu).
-- Learning/Testing knob: slides 1.5s (cubic-bezier(.65,0,.35,1)), as long as the page change (testIn / testOut 1.5s).
+- Learning/Testing knob: slides 1.5s, as long as the page change (testIn / testOut 1.5s); ease-out cubic-bezier(0.16, 1, 0.3, 1) (Julian, it. 171): starts fast, then slows down and settles gently, both ways (`ease` prop of SlideToggle).
 
 ### Learning mode (Explain to Me) — see the sections lower down (boards, drums, steps window, Prev/Next, phone).
 - OperationTabs: the original "snake" line stays; the active tab only has a pressed effect (translate 0.045rem, inset
   shadow). ModeToggle: a click selects the half that was clicked. TestWindow: MORE_LEFT 55/22rem.
 
 ### Changes page
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 170: 1796016647-4e4c) — left: tree of the files changed in this iteration;
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 172: 1796017530-ee93) — left: tree of the files changed in this iteration;
   right: GitHub-style diff against the previous iteration + the real app below. (The older slugs lower down in the file
   are no longer used.)
 
@@ -939,3 +945,5 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 
 - 29 Nov 2026 (iteration 169): the "1" in the test columns centred exactly (outer inline-flex justify-center w-[1ch] mono box); measured 0 px misalignment at 1456, 1180, 820, 824, 384 (Show me how at every step + test). Added the "START HERE" section at the top and claude-tools/.
 - 30 Nov 2026 (iteration 170): Show me how Autoplay | Step by step (see START HERE); Learning/Testing knob 1.5s.
+- 30 Nov 2026 (iteration 171): Learning/Testing knob ease-out (fast start, gentle settle), both directions.
+- 30 Nov 2026 (iteration 172): Show me how — Pause wiped out / Close slides left with the switch (850ms); Now running after the motion, 1.25s, slower dots.
