@@ -53,6 +53,9 @@ export const explainClear = (): void => {
   emit();
 };
 
+// (the step shown now, if any: a balloon made later doesn't read it aloud again)
+export const explainCurrentKey = (): number | null => current?.key ?? null;
+
 // (Prev / Next run the steps again without waiting: the balloon is not read aloud then)
 export const explainSeeking = (): boolean => seek.active;
 

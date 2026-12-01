@@ -8,7 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainSeeking, explainSubscribe, type Say } from '../math/explain';
+import { explainCurrentKey, explainSeeking, explainSubscribe, type Say } from '../math/explain';
 
 const VOICE_KEY = 'math-explorer-voice';
 // (Julian: less synthetic) the most natural English voice the browser has: the Premium / Enhanced / Natural / Neural
@@ -37,6 +37,10 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 const speak = (text: string) => {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
+  // (Julian heard old steps when only hovering a button: Chrome keeps what is asked before the page was ever clicked
+  // and plays it at the first interaction. So nothing is asked before a real click on the page)
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (ua && !ua.hasBeenActive) return;
   if (!bestVoice) pickVoice();
   // (read as words: "−" and "=" said, not skipped)
   const u = new SpeechSynthesisUtterance(text.replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by '));
@@ -154,16 +158,31 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on
   const [voice, setVoice] = useState(false);
   useEffect(() => { try { setVoice(localStorage.getItem(VOICE_KEY) === '1'); } catch { /* storage unavailable */ } }, []);
+  // Only a NEW step is read (Julian: nothing when coming back to the page, hovering or clicking elsewhere): what was
+  // already shown when this balloon was made is not, nor is a step read twice. Turning 🔊 on reads the one shown now
+  const spoken = useRef<number | null>(explainCurrentKey());
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
   useEffect(() => {
     if (!say) { hush(); return; }
-    if (voice && !explainSeeking()) speak(say.text);
-  }, [say, voice]);
-  useEffect(() => () => hush(), []);
+    if (spoken.current === say.key) return;
+    spoken.current = say.key;
+    if (voiceRef.current && !explainSeeking()) speak(say.text);
+  }, [say]);
+  // (nothing left over from an earlier page or explanation; silent when the page is hidden or left)
+  useEffect(() => {
+    hush();
+    const onHide = () => { if (document.visibilityState === 'hidden') hush(); };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', hush);
+    return () => { hush(); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', hush); };
+  }, []);
   const toggleVoice = () => {
     const v = !voice;
     setVoice(v);
     try { localStorage.setItem(VOICE_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
     if (!v) hush();
+    else if (say) { spoken.current = say.key; speak(say.text); }
   };
 
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
