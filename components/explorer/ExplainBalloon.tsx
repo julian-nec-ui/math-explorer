@@ -75,7 +75,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       if (!view || !box || !panel) return;
       const shown = (els: Element[]) => els.filter(a => a.isConnected && !a.closest('[data-drum]')).map(a => a.getBoundingClientRect()).filter(r => r.width && r.height);
       // 'auto' (multiplication, division, fractions): the lit digits, under everything drawn
-      const drawn = say.anchors ? [] : shown([...view.querySelectorAll('.rounded-md.border-2, [data-opline], [data-say]')]);
+      // (a board that keeps the room for its rows still to come marks it data-say-room: the balloon goes under that room,
+      // so it never covers a row about to be written)
+      const drawn = say.anchors ? [] : shown([...view.querySelectorAll('.rounded-md.border-2, [data-opline], [data-say], [data-say-room]')]);
       let rs = say.anchors ? shown(say.anchors) : shown([...view.querySelectorAll('[data-variant="highlight"], [data-variant="ghostHighlight"], [data-say]')]);
       if (!rs.length) rs = drawn;
       if (!rs.length) return;
@@ -88,7 +90,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const x = (Math.min(...rs.map(r => r.left)) + Math.max(...rs.map(r => r.right))) / 2 - pr.left;
       // (under them; but never past the panel's bottom — then it covers what is under it)
       const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
-      const top = Math.max(vr.top - pr.top + 4, Math.min(want, pr.height - box.offsetHeight - 8));
+      // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
+      const floor = Math.min(pr.height, window.innerHeight - pr.top) - box.offsetHeight - 8;
+      const top = Math.max(vr.top - pr.top + 4, Math.min(want, floor));
       const w = box.offsetWidth;
       // (from the board area's left edge — the board may reach into its padding — but clear of the controls column when
       // that stands beside the balloon's height)
@@ -105,7 +109,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         const cy = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2 - pr.top;
         side = true;
         left = Math.round(sideLeft);
-        tp = Math.max(vr.top - pr.top + 4, Math.min(cy - bh / 2, pr.height - bh - 8));
+        tp = Math.max(vr.top - pr.top + 4, Math.min(cy - bh / 2, floor));
         py = Math.round(Math.max(14, Math.min(bh - 14, cy - tp)));
         px = 0;
       }
@@ -116,12 +120,14 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     measure();
     // (again once the board has settled: a row coming in, the board rescaling)
     const t1 = window.setTimeout(measure, 350), t2 = window.setTimeout(measure, 1200);
+    // (and while it stays: a row written during the step moves it down under that row)
+    const tick = window.setInterval(measure, 700);
     window.addEventListener('resize', measure);
     // (the board area scrolling, or the page: it follows)
     const view = viewRef.current;
     view?.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('scroll', measure, { passive: true, capture: true });
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.removeEventListener('resize', measure); view?.removeEventListener('scroll', measure); window.removeEventListener('scroll', measure, { capture: true }); };
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearInterval(tick); window.removeEventListener('resize', measure); view?.removeEventListener('scroll', measure); window.removeEventListener('scroll', measure, { capture: true }); };
   }, [say, viewRef]);
 
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on

@@ -290,7 +290,7 @@ export default function MathExplorer(): ReactElement {
                 in testing: the test frame keeps 3px to the bottom, Julian; and in testing under md it reaches over the panel's
                 right padding (p-3 / sm:p-5), so the frame ends 3px from the panel's edge, like on desktop) and
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
-            <div ref={viewRef} data-enter="f" className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${testing ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : ''}`}>
+            <div ref={viewRef} data-enter="f" className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${testing ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {!testing && <ExplainBalloon viewRef={viewRef} />}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and

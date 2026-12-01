@@ -54,7 +54,8 @@ export function useViewSize(viewRef: Ref<HTMLDivElement>): { viewWidth: number; 
         // (a phone held sideways, narrower than md, Julian: the boards are as tall as the screen above the steps window,
         // not only the room under the controls; the page scrolls to show them)
         const top = window.matchMedia(SIDE_QUERY).matches ? 0 : el.getBoundingClientRect().top + window.scrollY;
-        const h = Math.round(Math.max(120, window.innerHeight - top - (steps?.offsetHeight ?? 0) - 8) * k);
+        // (Learning, Julian: the room kept under the board for the explanation balloon — the area's bottom padding — too)
+        const h = Math.round(Math.max(120, window.innerHeight - top - (steps?.offsetHeight ?? 0) - 8 - (parseFloat(cs.paddingBottom) || 0)) * k);
         setViewHeight(prev => (prev === h ? prev : h));
       } else {
         setViewHeight((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * k);

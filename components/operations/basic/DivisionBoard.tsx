@@ -137,7 +137,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
   return (
     // NATURAL numbers (Julian): drawn SIGN_ROOM px further left, the tags, the sign buttons, ":" and "=" moved back by as
     // much (signShift): only the numbers slide (see MultiplicationBoard)
-    <div ref={boardRef} className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
+    <div ref={boardRef} data-say-room className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
       {/* N1 (the dividend), after moving the decimal point. Zeros added for the shift, and the zeros brought down
           after its last digit, are drawn as ghost cells; only N1's own digits can be turned */}
       {Array.from({ length: cols }, (_, k) => {

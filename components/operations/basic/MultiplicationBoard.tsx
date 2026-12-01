@@ -131,7 +131,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
     // NATURAL numbers (Julian): the whole board drawn SIGN_ROOM px further left (translate: no change in size, so FitBoard
     // keeps it where it is) and the tags, the sign buttons, the × and the first line's left end moved back by as much
     // (signShift): only the numbers slide
-    <div className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
+    <div data-say-room className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
       {/* The operation sign, halfway between N1 and N2 */}
       <div data-fit className="absolute -translate-y-1/2 text-cyan-500" style={{ ...toRem({ left: opLeft, top: (yN1 + yN2 + cell) / 2 }), ...signShift(!signs) }}>
         <OpIcon op="multiplication" />
