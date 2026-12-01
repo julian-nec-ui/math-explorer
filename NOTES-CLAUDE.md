@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Dec 2026, after iteration 235) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Dec 2026, after iteration 236) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -270,7 +270,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 235: 1796117307-230d)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 236: 1796117733-b602)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1178,3 +1178,4 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 1 Dec 2026 (iteration 233): 🔊 less synthetic (Julian) — ExplainBalloon picks the best English voice: Premium / Natural / Neural > Enhanced > "Google US English" (Chrome, online) > Samantha / Ava / … > other en; novelty voices never (NOVELTY list). Julian's Chrome (Mac) has no Premium voice installed → Google US English. Better on a Mac: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → English → Ava/Zoe (Premium). A truly human voice would need a cloud TTS (OpenAI / ElevenLabs / Google Cloud) through the Express server — key + cost; only if Julian wants it.
 - 1 Dec 2026 (iteration 234) — STEP 2 finished + STEPS 3 and 4 (Julian: "finish them all"): balloons in MULTIPLICATION, DIVISION, FRACTIONS. Each script has `say(text, kid?)` → onStatus + explainSay(kid, 'auto' | 'aside'). 'auto': the balloon points at the lit digits (Digit now carries data-variant; the lowest group of them only), and sits under everything drawn incl. the boards' reserved room ([data-say-room] on the Mul / Div board box: it never covers a row about to be written); no room under them on a wide screen → to their RIGHT, pointer turned to the left (Pos.side / py). 'aside' (fractions): always to the right of everything drawn (desktop / tablet). Never below the panel or the screen (floor). Re-measured every 700 ms while shown. STEP 3: mul / div add a step "Same signs make a plus. / Different signs make a minus." (+ the status line "Signs: − × + gives −") before Done when a factor is negative; mul also "Count the decimals: a + b = c. The answer gets c." STEP 4 (fractions): "Adding a minus means taking away." on the first step; all fraction steps have kid texts (top / bottom words). Phone: the board area keeps 3.5rem at its bottom in Learning (phone:pb-[3.5rem]!, subtracted from viewHeight) so the balloon has room above the steps bar — the boards are a little smaller there. Speech: "a/b" read "a over b", × "times", ÷ "divided by". NOT done: Step by step in Learning (Pause / Next serve). While testing in the ctl iframe stub speech: D.defaultView.speechSynthesis.speak = () => {} (Julian's 🔊 is on).
 - 1 Dec 2026 (iteration 235): columns named by their place (Julian: "Let's take the first column… then we move to the second…"), balloon, voice and steps window. explain.ts columnWord / columnIntro: "Let's take the first column", "Now we move to the second column", "And now the last column" (last only when there are ≥ 3 and the total is known). AddSub: every column (total = len). Mul (adding the rows) and Div (each subtraction): the first line spoken in a column gets the intro (colName() once per column; mul has no "last", a final carry may add a column).
+- 1 Dec 2026 (iteration 236): no lone word on a balloon's last line (Julian). ExplainBalloon fitWidth: once per text / screen size / max-width, the box is made as narrow as possible without adding a line (binary search on its width, inline style), + text-wrap: balance on the text ([data-say-text]). Show me how's balloon text: text-wrap: pretty.

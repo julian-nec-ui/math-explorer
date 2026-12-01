@@ -66,6 +66,26 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<Pos | null>(null);
   const [phone, setPhone] = useState(false);
+  // (Julian: no single word left alone on the last line) the balloon is made as narrow as it can be without taking
+  // more lines: its lines come out even (and the text is balanced too, text-wrap: balance). Once per text and width
+  const fitKey = useRef('');
+  const fitWidth = (box: HTMLElement, key: number) => {
+    const txt = box.querySelector<HTMLElement>('[data-say-text]');
+    const k = `${key}|${window.innerWidth}|${window.innerHeight}|${getComputedStyle(box).maxWidth}|${getComputedStyle(box).fontSize}`;
+    if (!txt || fitKey.current === k) return;
+    fitKey.current = k;
+    box.style.width = '';
+    const full = box.offsetWidth, h0 = txt.offsetHeight;
+    const lineH = parseFloat(getComputedStyle(txt).lineHeight) || 24;
+    if (h0 < lineH * 1.5) return;
+    let lo = Math.round(full * 0.35), hi = full;
+    while (hi - lo > 2) {
+      const mid = (lo + hi) >> 1;
+      box.style.width = `${mid}px`;
+      if (txt.offsetHeight > h0) lo = mid; else hi = mid;
+    }
+    box.style.width = `${hi}px`;
+  };
   useLayoutEffect(() => {
     if (!say) { setPos(null); return; }
     // (drawn in the page's panel, not in the board area: on a phone the area ends right under the board, and the balloon
@@ -73,6 +93,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     const measure = () => {
       const view = viewRef.current, box = boxRef.current, panel = view?.closest<HTMLElement>('[data-panel]');
       if (!view || !box || !panel) return;
+      fitWidth(box, say.key);
       const shown = (els: Element[]) => els.filter(a => a.isConnected && !a.closest('[data-drum]')).map(a => a.getBoundingClientRect()).filter(r => r.width && r.height);
       // 'auto' (multiplication, division, fractions): the lit digits, under everything drawn
       // (a board that keeps the room for its rows still to come marks it data-say-room: the balloon goes under that room,
@@ -165,7 +186,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
           <polygon points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="#1c3440" />
           <polyline points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="1" strokeLinejoin="round" />
         </svg>
-        <span key={say.key} className="animate-text-in block">{say.text}</span>
+        <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">{say.text}</span>
         {/* 🔊 read aloud: on / off */}
         <button type="button" onClick={toggleVoice} aria-pressed={voice} title={voice ? 'Stop reading aloud' : 'Read aloud'} aria-label={voice ? 'Stop reading aloud' : 'Read aloud'}
           className={`absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-colors ${voice ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400 hover:text-cyan-300'}`}>

@@ -1616,7 +1616,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
                 </svg>
               );
             })}
-            <span key={i} className="animate-text-in block">
+            <span key={i} className="animate-text-in block [text-wrap:pretty]">
               {s.text}
               {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
               {stepMode && recap && (
