@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 206) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Nov 2026, after iteration 228) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -101,7 +101,8 @@ Layout:
 Rebuild:
 1. Stage into `/mnt/user-data/uploads/math-explorer/` with device_stage_files (max 50 files per call, so several
    calls):
-   - all of `components/**` (~51 files), `app/globals.css`, `app/layout.tsx`, NOTES-CLAUDE.md, claude-tools/*;
+   - all of `components/**` (~51 files), `app/globals.css`, `app/layout.tsx`, `lib/testStore.ts` + `lib/api.ts` (build.js bundles
+     lib/testStore.ts since it. 226; build_changes.py also diffs lib/), NOTES-CLAUDE.md, claude-tools/*;
    - these 11 node_modules files (paths under node_modules/.pnpm/, versions as in build.js):
      - react@19.3.1 …/react/cjs/react.production.js and react-jsx-runtime.production.js
      - react-dom@19.3.1_react@19.3.1 …/react-dom/cjs/react-dom.production.js and react-dom-client.production.js
@@ -148,7 +149,7 @@ Each iteration (N = the next number):
 - Colours:
   - CARRY #6be83f (text and digits); carry box borders #b3e0ff/85.
   - Question digits #cbe1e7; highlighted input digits #ff297e.
-  - Result tile #264c73: it grows, then fades.
+  - Result tile #0033cc (it. 219; before #32460c, #264c73): it grows, then fades.
   - Mistakes: red tiles, corrected ones #009933.
   - Balloon bold #00ccff; in the mistake block ERR_BOLD (red text gradient).
 - The digit 1 without the foot everywhere in tests: `footless()` puts the sans "1" in an inline-flex
@@ -170,6 +171,16 @@ Each iteration (N = the next number):
   - All durations ×1.6.
   - makeDemo(level) gives one example per group (integers, then decimals; 12 at Pro).
   - The first carry example (integer and decimal) shows the mistake "forgetting the carry", explained step by step.
+- (it. 210, Julian: 6–7-year-olds need time to follow) ALL content animations are 0.3s slower than they were:
+  - band and balloon slides 1.4s (transition duration-[1400ms]);
+  - band flash 1.2s (delay 1.4s);
+  - digits lighting digitHi / digitOut 1.2s, with --hd 1.5s (2.4s after a move);
+  - answer digit growIn 1.3s, tileFade 2.5s;
+  - carry bubble up to 2.7s;
+  - demo last-carry drop 2.1s; test last-carry drop 2.0s;
+  - carry-used pulse 1.3s (--cu 1.6s / 2.5s).
+  Every Show me how step is 0.3s longer (dur·1.6 + 300); busy ≤ 3.1s. The controls (switch, Pause wipe, dialogs,
+  badges) keep their pace. The figures below are the older ones +0.3s.
 - Per step:
   - the column band slides in 1.1s and flashes;
   - the column's digits turn #ff297e;
@@ -184,6 +195,20 @@ Each iteration (N = the next number):
     the band itself was the bug: it is still sliding when measured, so the pointer stayed on the old column.
   - A whole-addition step (target 'column': "let's add…", "Well done") → the middle of all the digit cells (< columnsOf).
   - Others (0, point, Check) → that element.
+  - (it. 207, Julian) The pointer is an SVG arrow only (14×8px, fill like the balloon, cyan outline on its two upper
+    sides). The square turned 45° is gone: its lower half showed as a background, and it was 16.5px wide (w-3 =
+    0.75rem at 22px) but placed for 12px, so it sat ~3px right. Its middle is now exactly at arrow.x (left = x − 7).
+  - (it. 208, Julian) A whole-addition step (target 'column') with more than one answer box gets a pointer under EACH
+    answer box, the last carry's box included (state arrow = {xs, left, size, minW}).
+    - Size: twice as big (28px) where there is room; between close boxes (10 digits on a phone) as big as fits
+      (gap − 4px, at least 8px), so they never overlap.
+    - The balloon gets a min-width covering them all. Its ResizeObserver also watches the balloon itself.
+    - Column steps keep one 14px pointer.
+  - The pointer and band effects also depend on `nonce`. A step played again from the start rebuilds the frame (new
+    key) without changing i, and the effect kept measuring the old, detached frame, so the pointer jumped to the left.
+  - To check where it points, use its DESTINATION: wrap.left + balloon marginLeft + svg left + 7. Don't use its
+    on-screen rect. Chrome doesn't run transitions while the window isn't in front (even with visibilityState
+    'visible'), so rects can be frozen mid-way.
   - (Measuring in a hidden/background tab: transitions don't advance there — don't trust those numbers.)
 - Texts say where the carry came from. In Step by step the balloon has a recap line: "↳ The 1 came from the units:
   9 + 6 = 15".
@@ -215,11 +240,37 @@ Each iteration (N = the next number):
     and are off while it animates (`busy`).
   - The subtitle shows "step X of Y".
   - Back to Autoplay: it continues from the current step.
+- (it. 211, Julian) The demo's answer digits leave ~2px between the digit and the box's top and bottom.
+  - They are sized by a measured `zoom` on `[data-digit]`: (cell height − 2×0.09rem) / (0.753 × font size), plus
+    translate-y 0.019em because the font sets digits high. A smaller font-size can't do it: Julian's minimum font
+    size holds it up in the tiny 10-digit boxes on a phone.
+  - The answer boxes' edges are lighter: #8fa9bf (they were zinc-600).
+  - Measured, per digit 0–9: 1.9–2.8px on desktop, and 1.9–2.5px on a phone at Pro.
 - Close while running → LeaveTestDialog ("Do you want to exit this window?"). The end screen shows Well done N/N,
   Start test / Watch again (which plays at once) and the ResultChart.
 
+### 6c. Saving tests and closing the page (it. 226, Julian)
+- `lib/testStore.ts` is THE storage layer: loadHistory / saveHistory, saveProgress / loadUnfinished / discardUnfinished.
+  Components and hooks never touch localStorage directly.
+  - Now: localStorage keys `math-explorer-test-history` and `math-explorer-test-unfinished`.
+  - Later (agreed with Julian): the same functions go through axios (lib/api.ts) to the Express server
+    (server/index.ts, port 4000, `pnpm dev` starts it), then to a database (SQLite → Postgres/Supabase), with
+    localStorage kept as the offline buffer.
+  - Before a DB: decide child profiles / login (whose results?) and hosting (GitHub Pages can't run Express).
+- While a test runs (useAdditionTest), the snapshot is saved on every answer, every 3 s, and on pagehide.
+  - A `beforeunload` listener asks the browser's own "Leave site?" question. NO page can show its own window when
+    the tab or window closes; the words and buttons are the browser's.
+  - Finish and Cancel discard the snapshot.
+- On opening, if an unfinished test exists: ResumeTestDialog (TestDialog, focus on Continue).
+  - Continue (green) goes to Addition / Testing; MathExplorer's `resumeNow` runs test.resume() after the reset effect.
+    Answers, carries, index and clock resume; the time away is not counted.
+  - Discard (red) drops it. X / Esc / outside hides it for now; it is offered again on the next load.
+- Answers typed but not yet Checked are not saved (only kept answers).
+- In Chrome tests: an unfinished test left in localStorage shows the dialog in Julian's tab. Remove
+  `math-explorer-test-unfinished` after testing.
+
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 206: 1796039810-cd92)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 228: 1796093940-0e94)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1086,3 +1137,25 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 30 Nov 2026 (iteration 204): test — the last carry comes down into the answer by itself once written (smooth landing: 30% smaller, grows, green→amber); Check then on.
 - 30 Nov 2026 (iteration 205): everything re-checked on 17 sizes (phones Apple/Android portrait+sideways, tablets, desktops up to 2560×1440) with check2 + check3 — all OK; check3 added to chrome-helpers.js; NOTES §3 has the full list and the procedure.
 - 30 Nov 2026 (iteration 206): test Check on as soon as anything is written and through the carry drop (pressed then: kept after landing); with empty boxes it flashes them red instead of keeping.
+- 30 Nov 2026 (iteration 207): Show me how balloon pointer — an SVG arrow only (no diamond background), exactly centred (was ~3px right); effects depend on nonce (a step replayed from its start pointed far left).
+- 30 Nov 2026 (iteration 208): whole-addition steps of Show me how: a pointer under each answer box (carry box too), twice as big where there is room, smaller between close boxes.
+- 30 Nov 2026 (iteration 209): after Play the explanation balloon comes in slower, popping: 1s opacity + scale 0.92→1 (soft overshoot) on its wrapper; first step = 1000 + 0.7·dur.
+- 30 Nov 2026 (iteration 210): every content animation of Show me how and the test 0.3s slower; each demo step +0.3s.
+- 30 Nov 2026 (iteration 211): Show me how answer digits ~2px from the box top/bottom (zoomed, measured), answer box edges #8fa9bf.
+- 30 Nov 2026 (iteration 212): the explanation balloon's pointers 1px taller (h = w·4/7 + 1) and outlined in a lighter cyan rgba(165,243,252,0.9) than the balloon's edge.
+- 30 Nov 2026 (iteration 213): Show me how carry going up no longer vanishes: in its box the bubble's tile fades (child span), its 1 turns green and shrinks to 0.72; then the box's 1 pops 0.58→1.15→1 in 0.38s (animate-carry-settle).
+- 30 Nov 2026 (iteration 214): demo answer digits 1.5px smaller in all (gap = 2×0.09rem + 1.5px; ~0.75px more above and below).
+- 30 Nov 2026 (iteration 215): demo texts say "no carry" on every column without one, and the last step says "Well done! The result is correct and there is no carry." (or "…, and every carry was added.").
+- 30 Nov 2026 (iteration 216): "no carry" in the demo texts bold in #ff0066 (NO_CARRY).
+- 30 Nov 2026 (iteration 217): no "9 or less" in the demo texts (confusing, Julian): "Write 8 under the units, and there is no carry." / first example "This one has no carry." ("10 or more" kept where it explains a carry).
+- 30 Nov 2026 (iteration 218): the demo answer digit's growing tile #32460c (was #264c73; PageStyles tileFade).
+- 30 Nov 2026 (iteration 219): the demo answer digit's tile #0033cc (was #32460c).
+- 30 Nov 2026 (iteration 220): the demo answer digit (growing on its tile, and after) in #33ffff; red/green mistake tiles keep white digits.
+- 30 Nov 2026 (iteration 221): digits on the green (ok) tiles of the mistake explanation 0.5px more room above and below (data-digit="ok", gap +1px).
+- 30 Nov 2026 (iteration 222): band moving to another column — old digits turn back first (digit-out 1.2s, no delay), 200ms pause, then band + balloon slide (transition-delay BAND_WAIT 1.4s), new digits light 100ms after it arrives (--hd 2.9s); such steps last MOVE_EXTRA 1.5s longer (movesBand()).
+- 30 Nov 2026 (iteration 223): new column digits light 200ms (was 100ms) after the band arrives (--hd 3.0s when moved).
+- 30 Nov 2026 (iteration 224): no "10 or more" either (Julian: explicit, not a rule): "13: write 3, and carry 1 up to the tens." / intro "when a column makes, say, 13, write 3 and carry 1…".
+- 30 Nov 2026 (iteration 225): Firefox check (Julian's Firefox, read-only screenshots — he clicks). "STEP BY STEP" was tiny there (Fit/zoom over-shrank): the switch labels now use FitScale (transform scale, no layout feedback). Firefox can only be SEEN by computer use (tier read): ask Julian to navigate.
+- 30 Nov 2026 (iteration 226): lib/testStore.ts storage layer; running test saved as it goes; browser "Leave site?" during a test; ResumeTestDialog (Continue / Discard) on reopening.
+- 30 Nov 2026 (iteration 227): browser "Leave site?" also while Show me how is open and while a Learning explanation runs (MathExplorer guardLeave). Note: in the tab driven by Claude in Chrome the browser auto-accepts it — test closing in a normal tab, after a real click.
+- 30 Nov 2026 (iteration 228): ResumeTestDialog text regrouped (no orphan "s"): a line, two pills (answered · time), Continue / Discard lines; nowrap groups + text-wrap balance.

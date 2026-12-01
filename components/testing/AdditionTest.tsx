@@ -33,6 +33,9 @@ const RESUME = `${PUSH} border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%
 const PlayPauseIcon = ({ play }: { play: boolean }) => (play
   ? <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
   : <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0" aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>);
+// (Julian, it. 210) every content animation of Show me how and the test 0.3s slower, for 6–7-year-olds to follow (the band
+// and the balloon 1.4s, digits lighting 1.2s, the answer digit growing 1.3s, the carry flights, the last carry coming
+// down) and every Show me how step 0.3s longer; the controls (switch, Pause, dialogs) keep their pace
 // Show me how: the blue of « » (the same 3D push)
 const SHOW_ME = `${PUSH} border-[#12416e] bg-linear-[90deg,#1a5a96_0%,#2378c4_30%,#6aa8e0_55%,#2a82cc_78%,#185a94_100%]`;
 // (Show me how, the mistake) bold words in the red gradient of Close, as text (words already coloured keep their colour)
@@ -49,6 +52,8 @@ const WRONG = '#c80453';
 const RIGHT = '#00994c';
 // the carries (Julian): the word "Carry" and every carry digit, everywhere
 const CARRY = '#6be83f';
+// (Julian) "no carry" in the demo's words: bold, in this pink — the child sees at once that nothing goes up
+const NO_CARRY = '#ff0066';
 // « » beside "Question N / 18" (Julian): the Prev / Next buttons of the controls, without their text, in a lighter blue —
 // the same 3D push (gradient, light top edge, drop; pressed it sinks 2px)
 const NAV = 'flex items-center justify-center w-10 h-7 rounded-lg border border-[#12416e] bg-linear-[90deg,#1a5a96_0%,#2378c4_30%,#6aa8e0_55%,#2a82cc_78%,#185a94_100%] text-white cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100';
@@ -360,6 +365,21 @@ const Fit = ({ children, className = '', dep }: { children: ReactNode; className
   }, [dep]);
   return <div ref={ref} className={`max-w-none shrink-0 ${className}`}>{children}</div>;
 };
+// A label scaled down to fit its box with a transform, not zoom (Firefox shrank the zoomed "Step by step" far too much,
+// it. 225): the transform doesn't change the layout, so the measuring can't feed back into itself
+const FitScale = ({ children, pad = 12 }: { children: ReactNode; pad?: number }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, box = el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => { const k = Math.min(1, (box.clientWidth - pad) / Math.max(1, el.offsetWidth)); el.style.transform = k < 1 ? `scale(${k})` : ''; };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [pad]);
+  return <span ref={ref} className="inline-block whitespace-nowrap origin-center">{children}</span>;
+};
 // the numbers of the question in #cbe1e7 (Julian), not white
 // `band` (Show me how): the column being added, lit across the whole operation
 // `roomy` (Show me how, Julian): the columns 2px further apart (1px on each side of a digit, and of a comma or a point)
@@ -391,8 +411,8 @@ const Column = ({ q, cols, answer, carry, pad = '0rem', dense = false, ghost, ba
       // flashes a little when it gets there)
       // (Julian) only as tall as what is in that column — from its carry box (or its first number) down to its answer
       // box, the same little margin above and below
-      <span data-demo-target="band" aria-hidden="true" className={`animate-band-in pointer-events-none absolute ${carry && !bandFromCarry ? 'top-[calc(0.96em-0.14em)]' : '-top-[0.14em]'} -bottom-[0.14em] rounded-[0.2em] bg-cyan-400/10 shadow-[0_0_0_2px_rgba(34,211,238,0.6),0_0_16px_rgba(34,211,238,0.35)] transition-[right] duration-[1100ms] ease-in-out`}
-        style={{ width: `calc(${SQ} + 0.16em)`, right: `calc(${colCentre(band, decOf(q))} - (${SQ} + 0.16em) / 2)` }} />
+      <span data-demo-target="band" aria-hidden="true" className={`animate-band-in pointer-events-none absolute ${carry && !bandFromCarry ? 'top-[calc(0.96em-0.14em)]' : '-top-[0.14em]'} -bottom-[0.14em] rounded-[0.2em] bg-cyan-400/10 shadow-[0_0_0_2px_rgba(34,211,238,0.6),0_0_16px_rgba(34,211,238,0.35)] transition-[right] duration-[1400ms] ease-in-out`}
+        style={{ width: `calc(${SQ} + 0.16em)`, right: `calc(${colCentre(band, decOf(q))} - (${SQ} + 0.16em) / 2)`, transitionDelay: bandFrom !== undefined ? `${BAND_WAIT}s` : '0s' }} />
     )}
   </div>
 );
@@ -402,7 +422,7 @@ const Column = ({ q, cols, answer, carry, pad = '0rem', dense = false, ghost, ba
 // does what it asks. Both darken under the pointer. The red one has the keyboard at first (the safe answer)
 // `oneLine` (Julian, Cancel test): the title on one line — a wider window, on a phone the title on its own line under the
 // sign, and if it still doesn't fit it is zoomed down (the browser's smallest font is too big for it on a phone)
-function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = false, icon = '!', children }: { id: string; title: string; onClose: () => void; ok: () => void; okLabel: string; closeLabel?: string; oneLine?: boolean; icon?: string; children: ReactNode }): ReactElement {
+function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close, focusOk = false, oneLine = false, icon = '!', children }: { id: string; title: string; onClose: () => void; ok: () => void; okLabel: string; closeLabel?: string; close?: () => void; focusOk?: boolean; oneLine?: boolean; icon?: string; children: ReactNode }): ReactElement {
   const closeRef = useRef<HTMLButtonElement>(null);
   // (without a Close button — a help — the ok button gets the focus)
   const okRef = useRef<HTMLButtonElement>(null);
@@ -410,7 +430,7 @@ function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = fal
   const closeFn = useRef(onClose);
   useEffect(() => { closeFn.current = onClose; });
   useEffect(() => {
-    (closeRef.current ?? okRef.current)?.focus({ preventScroll: true });
+    ((focusOk ? okRef.current : null) ?? closeRef.current ?? okRef.current)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeFn.current(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -438,7 +458,7 @@ function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, oneLine = fal
         <div id={`${id}-text`} className="relative">{children}</div>
         <div className="relative mt-5 flex flex-wrap justify-end gap-1.5 sm:gap-2">
           <button ref={okRef} type="button" className={`${START_TEST} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
-          {closeLabel && <button ref={closeRef} type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={onClose}>{closeLabel}</button>}
+          {closeLabel && <button ref={closeRef} type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={close ?? onClose}>{closeLabel}</button>}
         </div>
       </div>
     </div>,
@@ -580,7 +600,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       { transform: 'translateY(0) scale(1.35)', offset: 0.22, easing: 'cubic-bezier(.45,0,.3,1)' },
       { transform: `translateY(${dy}px) scale(${full * 0.7})`, offset: 0.62, easing: 'cubic-bezier(.3,0,.25,1)' },
       { transform: `translateY(${dy}px) scale(${full})`, opacity: drop === '0' ? 0 : 1 },
-    ], { duration: 1700, fill: 'forwards' });
+    ], { duration: 2000, fill: 'forwards' });
     anim.onfinish = land;
     return () => { anim.onfinish = null; anim.cancel(); };
     // (only when a carry starts coming down)
@@ -984,13 +1004,13 @@ function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
   // (Julian: slower still, for a first-grader: every step lasts 1.6 times longer)
   // (the mistake's steps: `err` — their bold words in the red of Close, Julian)
   let err = false;
-  const push = (s: Omit<DemoStep, 'zeros' | 'cells' | 'carry' | 'marks'>) => steps.push({ ...s, dur: Math.round(s.dur * 1.6), zeros, cells: [...cells], carry: [...carry], marks: [...marks], ...(err ? { err: true } : {}) });
+  const push = (s: Omit<DemoStep, 'zeros' | 'cells' | 'carry' | 'marks'>) => steps.push({ ...s, dur: Math.round(s.dur * 1.6) + 300, zeros, cells: [...cells], carry: [...carry], marks: [...marks], ...(err ? { err: true } : {}) });
   const A = showOperand(q, 'a'), B = showOperand(q, 'b');
   if (ctx.firstFloat) push({ target: 'column', dur: 3400, text: <>Now the same with <b>decimal numbers</b>: they are added the same way, column by column — the points stay one under the other.</> });
   push({ target: 'column', dur: ctx.first || ctx.firstCarry ? 4200 : 2600, text: ctx.first
-    ? <>Let&apos;s add <b>{A} + {B}</b>, column by column, starting from the right. Here every column makes 9 or less: <b>no carry</b>.</>
+    ? <>Let&apos;s add <b>{A} + {B}</b>, column by column, starting from the right. This one has <b style={{ color: NO_CARRY }}>no carry</b>.</>
     : ctx.firstCarry
-      ? <>Let&apos;s add <b>{A} + {B}</b>. This one <b>has carry</b>: when a column makes 10 or more, write its units and carry the 1 into the green box over the next column.</>
+      ? <>Let&apos;s add <b>{A} + {B}</b>. This one <b>has carry</b>: when a column makes, say, 13, write <b>3</b> and carry <b style={{ color: CARRY }}>1</b> into the green box over the next column.</>
       : <>{groupLabel(q)}: let&apos;s add <b>{A} + {B}</b>.</> });
   if (gaps > 0) {
     const shorter = (q.da ?? 0) < (q.db ?? 0) ? A : B;
@@ -1031,8 +1051,8 @@ function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
       if (ci && k < boxes) {
         carry[k] = '1';
         push({ target: 'band', band: k, dur: 4200, carryUp: k, text: k < cols - 1
-          ? <>But {sum} is 10 or more: its <b style={{ color: CARRY }}>1</b> had to be carried up to the {placeName(q, k + 1)}{dec > 0 && k === dec - 1 ? <> — over the point</> : null}. <b>That</b> is what was forgotten.</>
-          : <>{sum} is 10 or more: its <b style={{ color: CARRY }}>1</b> goes up — and, with nothing to add there, it comes down in front.</> });
+          ? <><b>{sum}</b>: write <b>{d}</b>, and carry <b style={{ color: CARRY }}>1</b> up to the {placeName(q, k + 1)}{dec > 0 && k === dec - 1 ? <> — over the point</> : null}. <b>That</b> is what was forgotten.</>
+          : <><b>{sum}</b>: write <b>{d}</b>, and carry <b style={{ color: CARRY }}>1</b> — with nothing to add over there, it comes down in front.</> });
       }
     }
     // the place in front: the last carry
@@ -1062,8 +1082,8 @@ function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
     cells[k] = String(sum % 10);
     if (out && k < boxes) carry[k] = '1';
     push({ target: 'band', band: k, dur: k < 3 ? 3000 : 1700, pop: [`c${k}`], ...(out && k < boxes ? { carryUp: k } : {}), text: k < 3
-      ? (out ? <>Write <b>{sum % 10}</b> under the {name}, and carry <b>1</b> up to the {placeName(q, k + 1)}{dec > 0 && k === dec - 1 ? <> — over the point</> : null}.</> : <>Write <b>{sum % 10}</b> under the {name}.</>)
-      : <>{c ? <>The {name}, with the carry from the {placeName(q, k - 1)}: </> : null}<b>{expr} = {sum}</b>: write <b>{sum % 10}</b>{out ? <>, carry <b>1</b></> : null}.</> });
+      ? (out ? <>Write <b>{sum % 10}</b> under the {name}, and carry <b>1</b> up to the {placeName(q, k + 1)}{dec > 0 && k === dec - 1 ? <> — over the point</> : null}.</> : <>Write <b>{sum % 10}</b> under the {name}, and there is <b style={{ color: NO_CARRY }}>no carry</b>.</>)
+      : <>{c ? <>The {name}, with the carry from the {placeName(q, k - 1)}: </> : null}<b>{expr} = {sum}</b>: write <b>{sum % 10}</b>{out ? <>, carry <b>1</b></> : <>, <b style={{ color: NO_CARRY }}>no carry</b></>}.</> });
     c = out;
   }
   if (c && q.carry) {
@@ -1073,26 +1093,40 @@ function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
     push({ target: 'band', band: cols, dur: 2200, text: <>…and it is the first digit of the answer: <b>1</b>.</> });
   }
   push({ target: 'check', dur: 2200, press: true, text: <>Press <b>Check</b> to save the answer.</> });
-  push({ target: 'column', dur: 2600, text: <><b>{A} + {B} = {showNum(q, q.a + q.b)}</b> <b style={{ color: RIGHT }}>✓</b> Well done!</> });
+  // (Julian) said plainly at the end: the result is correct, and whether there was a carry
+  push({ target: 'column', dur: 3000, text: <><b>{A} + {B} = {showNum(q, q.a + q.b)}</b> <b style={{ color: RIGHT }}>✓</b> Well done! The result is <b style={{ color: RIGHT }}>correct</b>{q.carry ? <>, and every <b style={{ color: CARRY }}>carry</b> was added.</> : <> and there is <b style={{ color: NO_CARRY }}>no carry</b>.</>}</> });
   return steps;
 }
 // a box of the demo: as in the test (amber digits, green-edged carry boxes, dashed 0s), only shown — `pop`: just written
 // (`aim`: the place the last carry comes down into, lit while it comes)
+// (Julian, it. 211) the answer's digits a little smaller than their box: ~2px between the digit's top and the box's
+// top, and between its foot and the box's bottom — sized by zoom in Demo (a digit is ~0.753 of its font size high; a
+// smaller font size would be held up by Julian's minimum font size in tiny boxes), nudged 0.019em down (the font sets
+// its digits a little high); the boxes' edges lighter (#8fa9bf)
 const demoCell = (v: string, pop: boolean, locked: boolean, mark = '', aim = false, k = 0) => (
-  <span data-demo-cell={k} className={`flex items-center justify-center w-full h-full bg-zinc-950 border rounded-[0.12em] leading-none transition-colors duration-300 ${mark === 'wrong' && v ? 'border-[#c80453] text-[#ff5c93] shadow-[0_0_10px_rgba(200,4,83,0.5)]' : mark === 'ok' && v ? 'border-[#00994c] text-[#4ade80] shadow-[0_0_10px_rgba(0,153,76,0.5)]' : aim ? 'border-dashed border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.55)]' : locked && !v ? 'border-dashed border-zinc-700 text-amber-200' : 'border-zinc-600 text-amber-200'}`}>
+  <span data-demo-cell={k} className={`flex items-center justify-center w-full h-full bg-zinc-950 border rounded-[0.12em] leading-none transition-colors duration-300 ${mark === 'wrong' && v ? 'border-[#c80453] text-[#ff5c93] shadow-[0_0_10px_rgba(200,4,83,0.5)]' : mark === 'ok' && v ? 'border-[#00994c] text-[#4ade80] shadow-[0_0_10px_rgba(0,153,76,0.5)]' : aim ? 'border-dashed border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.55)]' : locked && !v ? 'border-dashed border-zinc-700 text-amber-200' : 'border-[#8fa9bf] text-amber-200'}`}>
     {/* (Julian) the digit written, white: it grows out of the middle of the box on a #2288aa tile, a little past its size,
         settles, then the tile fades away and the digit stays, white on the black box (in the mistake: a red tile when
         wrong, a green one when found right — they stay) */}
     {v && (
-      <span key={v} className={`flex items-center justify-center w-[calc(100%-0.1em)] h-[calc(100%-0.1em)] rounded-[0.1em] text-white ${mark === 'wrong'
+      <span key={v} className={`flex items-center justify-center w-[calc(100%-0.1em)] h-[calc(100%-0.1em)] rounded-[0.1em] ${mark ? 'text-white' : 'text-[#33ffff]'} ${mark === 'wrong'
         ? 'bg-linear-[160deg,#ff8fb3_0%,#e0336f_55%,#a3123f_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.25),0_0_8px_rgba(0,0,0,0.35)]'
         : mark === 'ok'
           ? 'bg-linear-[160deg,#33c266_0%,#009933_50%,#006b24_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.25),0_0_8px_rgba(0,0,0,0.35)]'
           : ''} ${pop ? (mark ? 'animate-grow-in' : 'animate-grow-in-fade') : ''} ${v === '1' ? 'font-sans' : ''}`}
-        style={{ textShadow: '0 1px 2px rgba(0,0,0,0.55)' }}>{v}</span>
+        style={{ textShadow: '0 1px 2px rgba(0,0,0,0.55)' }}><span data-digit={mark === 'ok' ? 'ok' : ''} className="leading-none translate-y-[0.019em]">{v}</span></span>
     )}
   </span>
 );
+// (Julian, it. 222) when the band moves on to another column: first the old column's digits turn back to their colour
+// (1.2s), a 200ms pause, THEN the band slides (1.4s), and 200ms after it arrives (it. 223) the new digits light up — so nothing
+// moves while digits are still red. A step that moves the band lasts MOVE_EXTRA longer
+const BAND_WAIT = 1.4; // s: the old digits back (1.2) + 0.2
+const MOVE_EXTRA = 1500;
+const movesBand = (items: { n: number; s: DemoStep }[], i: number): boolean => {
+  const a = items[i - 1], b = items[i];
+  return !!a && !!b && a.n === b.n && a.s.target === 'band' && b.s.target === 'band' && a.s.band !== undefined && a.s.band !== b.s.band;
+};
 // (the Step by step help is shown by itself only the first time — remembered here)
 const STEP_HELP_KEY = 'math-explorer-step-help-seen';
 // Autoplay | Step by step: how long the switch slides — Pause goes / comes in the same time, with the same ease
@@ -1200,13 +1234,14 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const cur = items[Math.min(i, items.length - 1)];
   useEffect(() => {
     if (paused || done || help) return;
-    // (Julian) the very first step, once Play is pressed, 30% shorter — counted after its words have faded in (0.6s)
-    const id = window.setTimeout(() => setI(x => x + 1), i === 0 ? 600 + Math.round(cur.s.dur * 0.7) : cur.s.dur);
+    // (Julian) the very first step, once Play is pressed, 30% shorter — counted after its words have come in (1s)
+    const id = window.setTimeout(() => setI(x => x + 1), (i === 0 ? 1000 + Math.round(cur.s.dur * 0.7) : cur.s.dur) + (movesBand(items, i) ? MOVE_EXTRA : 0));
     return () => window.clearTimeout(id);
   }, [i, paused, done, cur, help]);
   // the balloon's pointer: under what the step speaks of
   const wrap = useRef<HTMLDivElement>(null);
-  const [arrow, setArrow] = useState<{ x: number; left: number } | null>(null);
+  // (xs: where its pointers stand, from the balloon's left; big: several, twice the size — see place)
+  const [arrow, setArrow] = useState<{ xs: number[]; left: number; size: number; minW?: number } | null>(null);
   useLayoutEffect(() => {
     const w = wrap.current;
     if (!w || done) return;
@@ -1230,10 +1265,21 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
         if (r) span = { l: r.left, r: r.right };
       }
       if (!span || !balloon) return;
-      const bw = balloon.offsetWidth;
-      const x = (span.l + span.r) / 2 - wr.left;
-      const left = Math.max(0, Math.min(wr.width - bw, x - bw / 2));
-      setArrow({ x: Math.max(14, Math.min(bw - 14, x - left)), left });
+      // (Julian) a step about the whole addition, with more than one answer box: a pointer under EACH answer box (the
+      // last carry's box too), twice as big; the balloon at least as wide as they need
+      const boxes = cur.s.target === 'column' ? [...w.querySelectorAll('[data-demo-cell]')].map(e => e.getBoundingClientRect()) : [];
+      const big = boxes.length > 1;
+      const mids = big ? boxes.map(c => (c.left + c.right) / 2 - wr.left).sort((a, b) => a - b) : [(span.l + span.r) / 2 - wr.left];
+      const minW = big ? Math.min(wr.width, mids[mids.length - 1] - mids[0] + 64) : undefined;
+      const bw = Math.max(minW ?? 0, big ? balloon.scrollWidth : balloon.offsetWidth);
+      const mid = (mids[0] + mids[mids.length - 1]) / 2;
+      const left = Math.max(0, Math.min(wr.width - bw, mid - bw / 2));
+      // (twice as big — 28px — where there is room; boxes close together (many digits on a phone): as big as fits between
+      // two of them, never under the normal 14px... unless even that doesn't fit)
+      const gap = big ? Math.min(...mids.slice(1).map((x, n) => x - mids[n])) : Infinity;
+      const size = big ? Math.max(8, Math.min(28, gap - 4)) : 14;
+      const edge = size / 2 + 10;
+      setArrow({ xs: mids.map(x => Math.max(edge, Math.min(bw - edge, x - left))), left, size, minW });
     };
     place();
     // (on a phone the balloon can fall under the frame's edge: brought into view, as little as needed)
@@ -1243,8 +1289,11 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     else w.closest('[data-test-frame]')?.querySelector('[data-demo-play]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const ro = new ResizeObserver(place);
     ro.observe(w);
+    const bal = w.querySelector('[data-demo-balloon]');
+    if (bal) ro.observe(bal);
     return () => ro.disconnect();
-  }, [i, done, cur, textOn, stepMode]);
+  // (nonce too: a step played again from the start rebuilds the frame — measured on the old one, the pointer went astray)
+  }, [i, done, cur, textOn, stepMode, nonce]);
   // the last carry coming down (as in the test): it grows a little in its box, then flies down into its place,
   // growing to the answer's size (the box's digit is 0.66 of it)
   const dropRef = useRef<HTMLSpanElement>(null);
@@ -1261,9 +1310,9 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       { transform: 'translate(0, 0) scale(1)' },
       { transform: 'translate(0, 0) scale(1.4)', offset: 0.3 },
       { transform: `translate(${dx / z}px, ${dy / z}px) scale(${1 / 0.66})` },
-    ], { duration: 1800, delay: 600, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
+    ], { duration: 2100, delay: 600, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
     return () => anim.cancel();
-  }, [i, done, cur]);
+  }, [i, done, cur, nonce]);
   // (Julian) a carry going up: a green bubble with a white 1 appears over the digit just written, grows a little,
   // settles, then flies up into the carry box over the next column and becomes its 1 (shown there once it has landed)
   const bubbleRef = useRef<HTMLSpanElement>(null);
@@ -1282,18 +1331,22 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     el.style.top = `${a.top - wr.top - size * 0.9}px`;
     const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top - size * 0.4);
     const end = b.height / size;
-    const total = Math.min(2400, cur.s.dur - 400);
+    const total = Math.min(2700, cur.s.dur - 400);
+    // (Julian) it doesn't vanish and come back: in its box it sheds its green tile, its 1 turns the carry's green and
+    // shrinks a little — then the box's own 1 takes over from that size and pops up to its real size (animate-carry-settle)
     const anim = el.animate([
       { opacity: 0, transform: 'translate(0, 0) scale(0.3)' },
-      { opacity: 1, transform: 'translate(0, 0) scale(1.25)', offset: 0.22 },
-      { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: 0.4 },
-      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end})`, offset: 0.92 },
-      { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(${end})` },
+      { opacity: 1, transform: 'translate(0, 0) scale(1.25)', offset: 0.2 },
+      { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: 0.36 },
+      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end})`, offset: 0.84, color: '#ffffff' },
+      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end * 0.72})`, color: CARRY },
     ], { duration: total, delay: 250, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
+    const tile = el.firstElementChild as HTMLElement | null;
+    const fade = tile?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: total, delay: 250, fill: 'forwards' });
     const step = i;
     anim.onfinish = () => setLanded(step);
-    return () => { anim.onfinish = null; anim.cancel(); };
-  }, [i, done, cur]);
+    return () => { anim.onfinish = null; anim.cancel(); fade?.cancel(); };
+  }, [i, done, cur, nonce]);
   // (Julian) the lit column: when it gets to a new column (it slides there in 1.1s), it flashes a little — rises, glows —
   // and settles back
   const lastBand = useRef<string>('');
@@ -1309,9 +1362,27 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 2px rgba(34,211,238,0.6), 0 0 16px rgba(34,211,238,0.35)' },
       { transform: 'translateY(-0.12em) scale(1.04)', boxShadow: '0 0 0 3px rgba(165,243,252,0.95), 0 0 26px rgba(34,211,238,0.8)', offset: 0.4 },
       { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 2px rgba(34,211,238,0.6), 0 0 16px rgba(34,211,238,0.35)' },
-    ], { duration: 900, delay: prev ? 1100 : 200, easing: 'ease-in-out' });
+    ], { duration: 1200, delay: prev ? (BAND_WAIT + 1.4) * 1000 : 200, easing: 'ease-in-out' });
     return () => anim.cancel();
-  }, [i, done, cur]);
+  }, [i, done, cur, nonce]);
+  // (the answer's digits: zoomed to their box less ~2px above and below — see demoCell)
+  useLayoutEffect(() => {
+    const w = wrap.current;
+    if (!w || done) return;
+    const fit = () => w.querySelectorAll<HTMLElement>('[data-digit]').forEach(el => {
+      const cell = el.closest<HTMLElement>('[data-demo-cell]'), tile = el.parentElement;
+      if (!cell || !tile) return;
+      const fs = parseFloat(getComputedStyle(tile).fontSize);
+      // (~2px above and below, then 1.5px more in all — it. 214, Julian: ~0.75px more on each side)
+      // (on a green tile — corrected / found right — 0.5px more above and below, it. 221)
+      const gap = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.09 + 1.5 + (el.dataset.digit === 'ok' ? 1 : 0);
+      el.style.zoom = String(Math.max(0.3, (cell.clientHeight - gap) / (0.753 * fs)));
+    });
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(w);
+    return () => ro.disconnect();
+  });
   const level = LEVELS.find(l => l.id === t.level);
   const dense = widestOperand(qs) >= 4;
   const q = cur.q, s = cur.s;
@@ -1342,7 +1413,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     setLanded(-1);
     if (target >= items.length) { setBusy(false); setI(items.length); return; }
     setBusy(true);
-    busyT.current = window.setTimeout(() => setBusy(false), Math.min(items[target].s.dur, 2800));
+    busyT.current = window.setTimeout(() => setBusy(false), Math.min(items[target].s.dur, 3100) + (movesBand(items, target) ? MOVE_EXTRA : 0));
     if (target > 0 && items[target - 1].n === items[target].n) {
       setI(target - 1);
       // (a timer, not animation frames: those wait while the page is hidden)
@@ -1391,7 +1462,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   // (on a phone: the switch takes the whole row, the buttons go under it)
   const modeSwitch = !done && (
     <div className="flex items-center gap-[0.5625rem] max-sm:w-full">
-      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<Fit key="a" dep={stepMode} className="px-1.5">Autoplay</Fit>, <Fit key="s" dep={stepMode} className="px-1.5">Step by step</Fit>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
+      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
         ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
       {/* (Julian) ? tells about the mode it is in (Autoplay / Step by step); while Autoplay plays it is off — pause first */}
       <button type="button" aria-label={stepMode ? 'How Step by step works' : 'How Autoplay works'} title={stepMode ? 'How Step by step works' : 'How Autoplay works'} onClick={() => setHelp('again')} disabled={!stepMode && playing}
@@ -1504,12 +1575,16 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       ) : (
         <div ref={wrap} key={nonce} className="relative flex flex-col gap-3 sm:gap-4">
           {s.carryUp !== undefined && landed !== i && (
-            <span ref={bubbleRef} key={`b${i}`} aria-hidden="true" className="pointer-events-none absolute z-30 flex items-center justify-center rounded-[0.3em] border border-[#3fae7a] bg-linear-[180deg,#1fb866_0%,#00994c_55%,#007a3d_100%] font-black leading-none text-white shadow-[0_0_14px_rgba(0,153,76,0.6),0_3px_8px_rgba(0,0,0,0.5)] opacity-0" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>1</span>
+            <span ref={bubbleRef} key={`b${i}`} aria-hidden="true" className="pointer-events-none absolute z-30 flex items-center justify-center font-black font-sans leading-none text-white opacity-0" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>
+              {/* (its green tile, apart: it fades in the box while the 1 stays) */}
+              <span className="absolute inset-0 rounded-[0.3em] border border-[#3fae7a] bg-linear-[180deg,#1fb866_0%,#00994c_55%,#007a3d_100%] shadow-[0_0_14px_rgba(0,153,76,0.6),0_3px_8px_rgba(0,0,0,0.5)]" />
+              <span className="relative">1</span>
+            </span>
           )}
           <div className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2">
             <Fit dep={cur.n}>
               <div data-demo-target="column" className="inline-block">
-                <Column q={q} cols={widestOperand(qs)} pad="3.2rem" dense={dense} roomy band={s.target === 'band' ? s.band : undefined} bandFromCarry={s.band !== undefined && s.band >= 1 && s.band - 1 < boxes} bandFrom={moved ? prevBand : undefined} hiDelay={moved ? '2.1s' : '1.2s'}
+                <Column q={q} cols={widestOperand(qs)} pad="3.2rem" dense={dense} roomy band={s.target === 'band' ? s.band : undefined} bandFromCarry={s.band !== undefined && s.band >= 1 && s.band - 1 < boxes} bandFrom={moved ? prevBand : undefined} hiDelay={moved ? `${BAND_WAIT + 1.4 + 0.2}s` : '1.5s'}
                   ghost={k => {
                     const filled = k >= gaps - s.zeros;
                     return (
@@ -1520,7 +1595,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
                   }}
                   carry={<CarryRow n={boxes} dec={decOf(q)} labelAtLine box={k => (
                     <span data-demo-carry={k} className={`relative flex items-center justify-center w-full h-full bg-zinc-950 border rounded-[0.12em] text-[0.66em] leading-none text-[#6be83f] ${s.drop && k === boxes - 1 ? 'border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)]' : 'border-[#b3e0ff]/85 shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)]'}`}>
-                      {s.carry[k] && !(s.carryUp === k && landed !== i) && <span data-demo-carry-digit style={{ '--cu': moved ? '2.2s' : '1.3s' } as unknown as CSSProperties} className={`${pops.has(`k${k}`) || (s.carryUp === k && landed === i) ? 'animate-zero-pop' : s.target === 'band' && s.band === k + 1 && prevBand !== s.band ? 'inline-block animate-carry-used' : ''} ${s.drop && k === boxes - 1 ? 'opacity-30' : ''} ${s.carry[k] === '1' ? 'font-sans' : ''}`}>{s.carry[k]}</span>}
+                      {s.carry[k] && !(s.carryUp === k && landed !== i) && <span data-demo-carry-digit style={{ '--cu': moved ? `${BAND_WAIT + 1.5}s` : '1.6s' } as unknown as CSSProperties} className={`${s.carryUp === k && landed === i ? 'inline-block animate-carry-settle' : pops.has(`k${k}`) ? 'animate-zero-pop' : s.target === 'band' && s.band === k + 1 && prevBand !== s.band ? 'inline-block animate-carry-used' : ''} ${s.drop && k === boxes - 1 ? 'opacity-30' : ''} ${s.carry[k] === '1' ? 'font-sans' : ''}`}>{s.carry[k]}</span>}
                       {/* (the carry coming down: a copy of it, green, flown from here into its place in the answer) */}
                       {s.drop && k === boxes - 1 && <span ref={dropRef} aria-hidden="true" className="absolute inset-0 z-20 flex items-center justify-center font-sans pointer-events-none" style={{ color: CARRY }}>1</span>}
                     </span>
@@ -1538,10 +1613,24 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
               ease), its pointer too, and its words change as it goes (they fade in) */}
           {/* (Julian) hidden until Play is first pressed — before that nothing has begun; then it fades in (0.6s). On a
               wrapper: the balloon's own entrance animation holds its opacity */}
-          <div style={{ opacity: textOn || stepMode ? 1 : 0, visibility: textOn || stepMode ? 'visible' : 'hidden', transition: 'opacity 600ms ease-out, visibility 0ms' }}>
-          <div data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1100ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] py-[0.55rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
-            style={arrow ? { marginLeft: arrow.left } : undefined} role="status" aria-live="polite">
-            <span aria-hidden="true" className="absolute -top-[7px] w-3 h-3 rotate-45 border-l border-t border-cyan-400/50 bg-[#1c3440] transition-[left] duration-[1100ms] ease-in-out" style={{ left: (arrow?.x ?? 24) - 6 }} />
+          <div style={{ opacity: textOn || stepMode ? 1 : 0, visibility: textOn || stepMode ? 'visible' : 'hidden', transform: textOn || stepMode ? 'none' : 'scale(0.92)', transformOrigin: `${arrow ? arrow.left + (arrow.xs[0] + arrow.xs[arrow.xs.length - 1]) / 2 : 0}px 0px`,
+            // (Julian, it. 209) a little slower, popping up: 1s, growing from 92% with a soft overshoot
+            transition: 'opacity 1000ms ease-out, transform 1000ms cubic-bezier(0.34, 1.4, 0.5, 1), visibility 0ms' }}>
+          <div data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1400ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] py-[0.55rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
+            style={{ ...(arrow ? { marginLeft: arrow.left, minWidth: arrow.minW } : {}), transitionDelay: moved ? `${BAND_WAIT}s` : '0s' }} role="status" aria-live="polite">
+            {/* (Julian) its pointer: only the arrow up — no square turned on its corner (its lower half showed over the
+                balloon as a background), exactly centred on what it points at (14px wide, its middle at arrow.x) */}
+            {(arrow?.xs ?? [24]).map((x, n) => {
+              // (one shape at any size: w wide, h = 4/7 of it, its base on the balloon's edge)
+              const w = arrow?.size ?? 14, h = w * 4 / 7 + 1; // (+1px taller, Julian)
+              return (
+                <svg key={n} aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className="absolute overflow-visible transition-[left] duration-[1400ms] ease-in-out" style={{ left: x - w / 2, top: 1 - h, width: w, height: h, transitionDelay: moved ? `${BAND_WAIT}s` : '0s' }}>
+                  <polygon points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="#1c3440" />
+                  {/* (Julian) its outline a lighter shade of the balloon's cyan edge */}
+                  <polyline points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="1" strokeLinejoin="round" />
+                </svg>
+              );
+            })}
             <span key={i} className="animate-text-in block">
               {s.text}
               {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
@@ -1571,6 +1660,32 @@ export function LeaveTestDialog({ t, onStay, onLeave }: { t: AdditionTest; onSta
           ? <>You have answered <b className="text-white">{t.answered}</b> of <b className="text-white">{t.questions.length}</b> questions. If you go to Learning now, the current test stops here and nothing gets saved.</>
           : <>If you go to Learning now, the current test stops here and nothing gets saved.</>}
       </p>
+    </TestDialog>
+  );
+}
+
+// (Julian, it. 226) a test left unfinished — the page closed or reloaded during it — offered back when the page opens:
+// Continue (green) picks it up where it stopped, answers and clock; Discard (red) drops it; X / Esc / outside: later
+// (it stays saved, offered again next time)
+export function ResumeTestDialog({ t, onContinue }: { t: AdditionTest; onContinue: () => void }): ReactElement | null {
+  const u = t.pending;
+  const [hidden, setHidden] = useState(false);
+  if (!u || hidden) return null;
+  const done = u.answers.filter(v => v !== null && v !== undefined).length;
+  const level = LEVELS.find(l => l.id === u.level);
+  return (
+    <TestDialog id="resume-test" title="Continue your unfinished test?" oneLine onClose={() => setHidden(true)} ok={onContinue} okLabel="Continue" closeLabel="Discard" close={t.discardPending} focusOk>
+      {/* (Julian, it. 228) in short lines that never leave a word alone on a line: the groups kept together (nowrap),
+          the lines balanced (text-wrap: balance) — on a phone too */}
+      <div className="mt-3 flex flex-col items-center gap-2 text-center text-[0.95rem] leading-relaxed text-zinc-300 [text-wrap:balance]">
+        <p>You left a <b style={{ color: level?.color }}>{level?.label}</b> test before finishing it.</p>
+        <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+          <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5"><b className="text-white">{done}</b> of <b className="text-white">{u.questions.length}</b> answered</span>
+          <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5">time <b className="text-white">{(() => { const sec = Math.round(u.elapsedMs / 1000), m = Math.floor(sec / 60); return m ? `${m} min ${sec % 60} s` : `${sec} s`; })()}</b></span>
+        </p>
+        <p><span className="whitespace-nowrap"><b className="text-[#66ffff]">Continue</b> goes on</span> <span className="whitespace-nowrap">where you stopped.</span></p>
+        <p><span className="whitespace-nowrap"><b className="text-[#ff5c93]">Discard</b> drops it —</span> <span className="whitespace-nowrap">nothing is saved.</span></p>
+      </div>
     </TestDialog>
   );
 }

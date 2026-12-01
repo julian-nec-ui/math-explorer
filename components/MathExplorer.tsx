@@ -19,7 +19,7 @@ import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { TestWindow } from './explorer/TestWindow';
-import { AdditionTestView, LeaveTestDialog } from './testing/AdditionTest';
+import { AdditionTestView, LeaveTestDialog, ResumeTestDialog } from './testing/AdditionTest';
 import { useAdditionTest } from './testing/useAdditionTest';
 import { useExplanation } from './explorer/useExplanation';
 import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap, useViewSize } from './explorer/useLayoutMeasures';
@@ -54,6 +54,20 @@ export default function MathExplorer(): ReactElement {
   const testOp = activeOp === 'addition';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
+  // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
+  // Learning (the test itself: in useAdditionTest). Its words are the browser's; Chrome shows it only after a real
+  // click or key in the page
+  const guardLeave = !!test.demo || isAnimating;
+  useEffect(() => {
+    if (!guardLeave) return;
+    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [guardLeave]);
+  // (Julian, it. 226) an unfinished test offered back on opening: Continue goes to Addition / Testing, then (after the
+  // reset just above has run) picks the test up again
+  const [resumeNow, setResumeNow] = useState(false);
+  useEffect(() => { if (resumeNow && testing && testOp) { setResumeNow(false); test.resume(); } }, [resumeNow, testing, testOp, test]);
   const testContent = testOp ? <AdditionTestView t={test} /> : undefined;
   // A test under way (Julian, phone): the frame covers the panel, which is then exactly the visible height whichever way
   // the screen is — with the keyboard open a phone held upright is wider than tall ("landscape" for media queries)
@@ -216,6 +230,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center justify-between gap-x-4 gap-y-3`}>
             <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating} />} />
+            {test.pending && <ResumeTestDialog t={test} onContinue={() => { if (activeOp !== 'addition') problem.selectOp('addition'); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />}
             {leaveAsk && <LeaveTestDialog t={test} onStay={() => setLeaveAsk(false)} onLeave={() => { setLeaveAsk(false); if (test.demo) test.endDemo(); else test.cancel(); goMode('learning'); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,

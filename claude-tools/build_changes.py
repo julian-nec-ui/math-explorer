@@ -8,7 +8,7 @@ changed = []
 for root, _, fs in os.walk(cur):
     for f in fs:
         p = os.path.relpath(os.path.join(root, f), cur)
-        if not p.startswith(('components/', 'app/')) or not p.endswith(('.ts', '.tsx', '.css')):
+        if not p.startswith(('components/', 'app/', 'lib/')) or not p.endswith(('.ts', '.tsx', '.css')):
             continue
         a = os.path.join(prev, p)
         new = open(os.path.join(cur, p)).read()

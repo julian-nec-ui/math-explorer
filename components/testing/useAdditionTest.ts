@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { carryBoxes, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, showNum, showOperand, type Level, type Question } from './additionModel';
+import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgress, type UnfinishedTest } from '../../lib/testStore';
 
 // The addition test's state (Julian):
 // - setup: the level, and the timer — No time, or a countdown set in whole minutes (60 s steps);
@@ -14,13 +15,8 @@ export type TestResult = { at: number; level: Level; score: number; total: numbe
 // how the answer is given (Julian): written in the column, or picked from four (multiple choice)
 export type AnswerMode = 'write' | 'choice';
 
-const HISTORY_KEY = 'math-explorer-test-history';
-const readHistory = (): TestResult[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
-    return Array.isArray(v) ? v.slice(0, 10) : [];
-  } catch { return []; }
-};
+// (kept through lib/testStore — later a database behind the Express server)
+const readHistory = loadHistory;
 
 export const MIN_MINUTES = 1;
 export const MAX_MINUTES = 60;
@@ -87,9 +83,10 @@ export function useAdditionTest(float = false) {
       `Done! Score ${score} / ${questions.length}`,
     ]);
     const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}) };
+    discardUnfinished();
     setHistory(h => {
       const next = [result, ...h].slice(0, 10);
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* storage off */ }
+      saveHistory(next);
       return next;
     });
   }, [limit, questions, level]);
@@ -124,7 +121,7 @@ export function useAdditionTest(float = false) {
   // New test (Julian): the setup again, everything free to change; new numbers at Start
   const newTest = () => { setRetakeOf(null); toSetup(); };
   // Cancel test (Julian): stops the test under way, back to the setup; nothing is scored or kept
-  const cancel = () => { setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
+  const cancel = () => { discardUnfinished(); setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
   const reset = useCallback(() => { setDemo(null); setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
 
   // The answer to the current question (Julian: a history to go back to — any question can be opened again and its
@@ -148,6 +145,47 @@ export function useAdditionTest(float = false) {
   const finishNow = () => { if (phase === 'running') finish(answers, carries, false); };
   const answered = answers.filter(v => v !== null).length;
 
+  // (Julian, it. 226) the test under way is saved as it goes — every answer at once, the clock every 3 s and when the
+  // page goes away — so closing the page loses nothing: when it opens again, the unfinished test is offered back
+  const snapshot = useCallback((): Omit<UnfinishedTest, 'v' | 'savedAt'> => ({
+    level, mode, timerOn, minutes, questions, answers, carries, index, elapsedMs: performance.now() - startAt.current,
+  }), [level, mode, timerOn, minutes, questions, answers, carries, index]);
+  useEffect(() => { if (phase === 'running') saveProgress(snapshot()); }, [phase, snapshot]);
+  useEffect(() => {
+    if (phase !== 'running') return;
+    const id = window.setInterval(() => saveProgress(snapshot()), 3000);
+    const away = () => saveProgress(snapshot());
+    // and the browser's own question when the page is closed or reloaded during a test (its words and buttons are the
+    // browser's: no page may show its own window there)
+    const ask = (e: BeforeUnloadEvent) => { away(); e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('pagehide', away);
+    window.addEventListener('beforeunload', ask);
+    return () => { window.clearInterval(id); window.removeEventListener('pagehide', away); window.removeEventListener('beforeunload', ask); };
+  }, [phase, snapshot]);
+  // the unfinished test found when the page opens (see MathExplorer: Continue / Discard)
+  const [pending, setPending] = useState<UnfinishedTest | null>(null);
+  useEffect(() => { const id = window.setTimeout(() => setPending(loadUnfinished()), 0); return () => window.clearTimeout(id); }, []);
+  const resume = () => {
+    const u = pending;
+    if (!u) return;
+    setPending(null);
+    setDemo(null);
+    setRetakeOf(null);
+    setLevel(u.level); setMode(u.mode); setTimerOn(u.timerOn); setMinutesRaw(u.minutes);
+    setQuestions(u.questions);
+    setAnswers(u.questions.map((_, i) => u.answers[i] ?? null));
+    setCarries(u.questions.map((q, i) => u.carries[i] ?? Array.from({ length: carryBoxes(q) }, () => '')));
+    setIndex(Math.min(Math.max(0, u.index), u.questions.length - 1));
+    setTimeUp(false);
+    setReview(0);
+    setLog([]);
+    // (the clock goes on from where it was: the time away doesn't count)
+    startAt.current = performance.now() - u.elapsedMs;
+    setElapsed(u.elapsedMs);
+    setPhase('running');
+  };
+  const discardPending = () => { discardUnfinished(); setPending(null); };
+
   const score = questions.filter((q, i) => isRight(q, answers[i], carries[i])).length;
   const remaining = limit !== null ? Math.max(0, limit - elapsed) : null;
   // Prev / Next: through the questions while the test runs (to change an answer), through the results after it
@@ -157,6 +195,7 @@ export function useAdditionTest(float = false) {
   const next = () => { if (!canNext) return; if (phase === 'running') setIndex(index + 1); else setReview(review + 1); };
 
   return {
+    pending, resume, discardPending,
     float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };

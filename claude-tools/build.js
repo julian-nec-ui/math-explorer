@@ -15,7 +15,7 @@ const TWDIR = path.join(NM, 'tailwindcss@4.3.4/node_modules/tailwindcss');
 // Every component of the app (not the flow diagram page's)
 const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? walk(path.posix.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.posix.join(dir, e.name)] : []);
-const SOURCES = walk('components').filter(f => !/(Mermaid|AlgorithmFlow)\.tsx$/.test(f)).sort();
+const SOURCES = [...walk('components'), ...(fs.existsSync(path.join(ROOT, 'lib/testStore.ts')) ? ['lib/testStore.ts'] : [])].filter(f => !/(Mermaid|AlgorithmFlow)\.tsx$/.test(f)).sort();
 
 const LIBS = {
   'react': path.join(NM, 'react@19.3.1/node_modules/react/cjs/react.production.js'),

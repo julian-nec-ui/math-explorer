@@ -75,18 +75,18 @@ export function PageStyles(): ReactElement {
         .animate-pop-in { animation: popIn 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
         /* (Julian, Show me how) a digit written: it grows slowly out of the middle of its box, a little past its size, then settles */
         @keyframes growIn { 0% { opacity: 0; transform: scale(0); } 25% { opacity: 1; } 70% { transform: scale(1.14); } 85% { transform: scale(0.97); } 100% { opacity: 1; transform: scale(1); } }
-        .animate-grow-in { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both; }
-        /* …on a #264c73 tile that then fades away, leaving the white digit on the black box (Julian) */
-        @keyframes tileFade { 0%, 55% { background-color: #264c73; box-shadow: 0 0 10px rgba(38,76,115,0.6); } 100% { background-color: transparent; box-shadow: 0 0 0 rgba(38,76,115,0); } }
+        .animate-grow-in { animation: growIn 1.3s cubic-bezier(0.33, 1, 0.5, 1) both; }
+        /* …on a #0033cc tile that then fades away, leaving the white digit on the black box (Julian) */
+        @keyframes tileFade { 0%, 55% { background-color: #0033cc; box-shadow: 0 0 10px rgba(0,51,204,0.6); } 100% { background-color: transparent; box-shadow: 0 0 0 rgba(0,51,204,0); } }
         /* (Show me how) the lit column fades in where it first appears */
         @keyframes bandIn { from { opacity: 0; } to { opacity: 1; } }
         .animate-band-in { animation: bandIn 0.6s ease-out both; }
         /* (Julian) the digits being added: brick red, a little lighter, slowly — once the lit column has settled over them (--hd);
            when it moves on, half way to the next column, they turn slowly back */
         @keyframes digitHi { from { color: #cbe1e7; } to { color: #ff297e; text-shadow: 0 0 10px rgba(255,41,126,0.5); } }
-        .animate-digit-hi { animation: digitHi 0.9s ease-in-out var(--hd, 1.1s) both; }
+        .animate-digit-hi { animation: digitHi 1.2s ease-in-out var(--hd, 1.4s) both; }
         @keyframes digitOut { from { color: #ff297e; text-shadow: 0 0 10px rgba(255,41,126,0.5); } to { color: #cbe1e7; text-shadow: none; } }
-        .animate-digit-out { animation: digitOut 0.9s ease-in-out 0.55s both; }
+        .animate-digit-out { animation: digitOut 1.2s ease-in-out 0s both; } /* (at once: the band waits for them, it. 222) */
         /* Show me how, Step by step (Julian): "Now running…" in a corner — it comes towards us (fades in, grows from
            afar, out of a blur), stays, and fades away; 1.7s (Julian), the dots slower */
         @keyframes runBadge { 0% { opacity: 0; transform: scale(0.6); filter: blur(4px); } 22% { opacity: 1; transform: scale(1.06); filter: blur(0); } 32% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
@@ -98,7 +98,7 @@ export function PageStyles(): ReactElement {
         .animate-run-dot { animation: runDot 0.95s ease-in-out infinite; }
         /* the carry used by the lit column (where it came from): it swells and glows green once the column is lit */
         @keyframes carryUsed { 0%, 100% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.6); text-shadow: 0 0 0.35em rgba(107,232,63,0.9); } }
-        .animate-carry-used { animation: carryUsed 1s ease-in-out var(--cu, 1.3s) both; }
+        .animate-carry-used { animation: carryUsed 1.3s ease-in-out var(--cu, 1.6s) both; }
         /* Show me how opening (Julian): it comes in from both sides and meets in the middle (1s) — two curtains, the left
            one from the left edge, the right one from the right edge (one polygon: the two strips joined by a line at
            the bottom), each half sliding a little in from its side; no fill after: its buttons' shadows aren't cut */
@@ -139,8 +139,11 @@ export function PageStyles(): ReactElement {
         .animate-missing { animation: missingFlash 1.2s ease-in-out both; }
         @keyframes missingFlashB { 0%, 50%, 100% { border-color: rgb(82 82 91); box-shadow: none; } 25%, 75% { border-color: #ff5c93; box-shadow: 0 0 10px rgba(255,92,147,0.6); } }
         .animate-missing-b { animation: missingFlashB 1.2s ease-in-out both; } /* (the same, so a second Check flashes again) */
+        /* a carry landed in its box (Julian): from the small size the flying 1 arrived at, it pops up to its real size (0.38s) */
+        @keyframes carrySettle { 0% { transform: scale(0.58); } 65% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        .animate-carry-settle { animation: carrySettle 0.38s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
         .animate-demo-in { animation: demoIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-        .animate-grow-in-fade { animation: growIn 1s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.2s ease-in both; }
+        .animate-grow-in-fade { animation: growIn 1.3s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.5s ease-in both; }
         [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
         [data-entering] { overflow-x: clip; }
         .animate-test-out { animation: testOut 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }
