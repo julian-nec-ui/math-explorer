@@ -55,6 +55,11 @@ export function PageStyles(): ReactElement {
         [data-entering] [data-enter-dir="l"] { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         [data-entering] [data-enter-dir="r"] { animation: enterFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         @keyframes enterFade { from { opacity: 0; } }
+        /* (Julian) the elapsed time and the switches after Learning ↔ Testing: one after the other (see ControlsColumn cascade) */
+        /* (Julian) the explanation balloon in Learning: it grows slowly out of its pointer (see ExplainBalloon) */
+        @keyframes sayIn { from { opacity: 0; scale: 0.35; } 60% { opacity: 1; } to { opacity: 1; scale: 1; } }
+        .animate-say-in { animation: sayIn 1.1s cubic-bezier(0.34, 1.25, 0.5, 1) both; }
+        .animate-cascade-in { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
         /* the test's answer boxes: their own blinking cursor (Julian: 90% of the box's height) */
         @keyframes caretBlink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
         .animate-caret { animation: caretBlink 1.06s infinite; }
@@ -73,6 +78,11 @@ export function PageStyles(): ReactElement {
         /* (Julian, Show me how's end) the result pops in: small, a bounce past its size, then in place */
         @keyframes popIn { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.12); } 80% { transform: scale(0.96); } 100% { opacity: 1; transform: scale(1); } }
         .animate-pop-in { animation: popIn 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+        /* (Julian) a number's decimal places changed: the cells after the point slide into place */
+        @keyframes decIn { from { opacity: 0; translate: -0.9rem 0; } to { opacity: 1; translate: 0 0; } }
+        @keyframes decBack { from { opacity: 0; translate: 0.9rem 0; } to { opacity: 1; translate: 0 0; } }
+        .animate-dec-in { animation: decIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .animate-dec-back { animation: decBack 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
         /* (Julian, Show me how) a digit written: it grows slowly out of the middle of its box, a little past its size, then settles */
         @keyframes growIn { 0% { opacity: 0; transform: scale(0); } 25% { opacity: 1; } 70% { transform: scale(1.14); } 85% { transform: scale(0.97); } 100% { opacity: 1; transform: scale(1); } }
         .animate-grow-in { animation: growIn 1.3s cubic-bezier(0.33, 1, 0.5, 1) both; }

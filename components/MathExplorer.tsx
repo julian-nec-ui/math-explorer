@@ -12,6 +12,7 @@ import { ActionButtons } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
 import { ControlsColumn } from './explorer/ControlsColumn';
+import { ExplainBalloon } from './explorer/ExplainBalloon';
 import { OperationTabs } from './explorer/OperationTabs';
 import { PageStyles } from './explorer/PageStyles';
 import { SignButton } from './explorer/SignButton';
@@ -182,7 +183,8 @@ export default function MathExplorer(): ReactElement {
     run: x.boardRun,
     onStatus: x.announce,
     onDone: x.finish,
-    renderSign: (which, sign) => <SignButton which={which} sign={sign} disabled={isAnimating} onToggle={problem.toggleSign} />,
+    signs: problem.signMode !== 'natural',
+    renderSign: (which, sign) => <SignButton which={which} sign={sign} disabled={isAnimating} onToggle={problem.toggleSign} hidden={problem.signMode === 'natural'} />,
     onCycleDigit: problem.cycleDigit,
     hoverEdit: !isAnimating,
     availableWidth: Math.max(0, boardViewW - 16),
@@ -289,6 +291,8 @@ export default function MathExplorer(): ReactElement {
                 right padding (p-3 / sm:p-5), so the frame ends 3px from the panel's edge, like on desktop) and
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
             <div ref={viewRef} data-enter="f" className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${testing ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : ''}`}>
+              {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
+              {!testing && <ExplainBalloon viewRef={viewRef} />}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}
               {testing ? (

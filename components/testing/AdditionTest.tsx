@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import { carriesOf, carryBoxes, columnsOf, withoutCarry, carryRight, carryText, decimalsLabel, decOf, dropsCarry, groupLabel, groupsOf, isRight, LEVELS, PER_GROUP, showNum, showOperand, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
-import { SlideToggle } from '../explorer/ModeToggle';
+import { FitScale, SlideToggle } from '../explorer/ModeToggle';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
@@ -364,21 +364,6 @@ const Fit = ({ children, className = '', dep }: { children: ReactNode; className
     return () => ro.disconnect();
   }, [dep]);
   return <div ref={ref} className={`max-w-none shrink-0 ${className}`}>{children}</div>;
-};
-// A label scaled down to fit its box with a transform, not zoom (Firefox shrank the zoomed "Step by step" far too much,
-// it. 225): the transform doesn't change the layout, so the measuring can't feed back into itself
-const FitScale = ({ children, pad = 12 }: { children: ReactNode; pad?: number }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current, box = el?.parentElement;
-    if (!el || !box) return;
-    const fit = () => { const k = Math.min(1, (box.clientWidth - pad) / Math.max(1, el.offsetWidth)); el.style.transform = k < 1 ? `scale(${k})` : ''; };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [pad]);
-  return <span ref={ref} className="inline-block whitespace-nowrap origin-center">{children}</span>;
 };
 // the numbers of the question in #cbe1e7 (Julian), not white
 // `band` (Show me how): the column being added, lit across the whole operation

@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
-import { CarryHop, Digit, LAND_FIT, OpIcon, OperandDrum, REM_PX, commaAfter, drumScaleFor, numberValue, revealBand, usePhoneEdge, usePhoneSide, type DigitVariant, type FracPart } from '../../math/shared';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { CarryHop, Digit, LAND_FIT, OpIcon, OperandDrum, REM_PX, SIGN_MS, SIGN_EASE, commaAfter, drumScaleFor, numberValue, revealBand, usePhoneEdge, usePhoneSide, type DigitVariant, type FracPart } from '../../math/shared';
 import { Bracket, Crossable, FracComma, EXPR_GAP, Eq, FR_HOP_END, FR_HOP_MS, FR_LAND_MS, FactorChip, type Frac, FracView, type FractionBoardProps, type Hop, MAX_WHOLE_PIECES, type Mark, Mul, Num, Paren, SignMark, SmallEq, Times, WarningIcon, gcd, lcm, primeFactors } from './model';
 import { runFractions } from './script';
 export { hasZeroDenominator } from './model';
@@ -22,7 +22,7 @@ const subscribeMd = (cb: () => void) => {
 let lastFit = 1;
 const FIT_MS = 600;
 
-export default function FractionBoard({ num1, num2, run, onStatus, onDone, renderSign, hoverEdit = false, availableWidth, availableHeight, leftRoom = 0, fraction, onCycleFractionDigit }: FractionBoardProps): ReactElement {
+export default function FractionBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, hoverEdit = false, availableWidth, availableHeight, leftRoom = 0, fraction, onCycleFractionDigit }: FractionBoardProps): ReactElement {
   const f1: Frac = { n: numberValue(fraction.n1), d: numberValue(fraction.d1), s: num1.sign };
   const f2: Frac = { n: numberValue(fraction.n2), d: numberValue(fraction.d2), s: num2.sign };
   const ready = (['n1', 'd1', 'n2', 'd2'] as const).every(k => fraction[k].digits.length > 0);
@@ -254,6 +254,12 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
   const simp = line3?.simp ?? null;
   const sign = sN;
 
+  // NATURAL numbers (Julian): the sign button's room closes (the fraction slides left inside its brackets) while the
+  // button fades out; with + / − it opens again and the button slides in from the left
+  const signSlot = (node: ReactNode) => (
+    <span className="flex shrink-0 justify-end" style={{ width: signs ? '2rem' : 0, marginRight: signs ? 0 : '-0.5rem', transition: `width ${SIGN_MS}ms ${SIGN_EASE}, margin-right ${SIGN_MS}ms ${SIGN_EASE}` }}>{node}</span>
+  );
+
   return (
     // The jumping square stays outside the zoomed part (it is placed in screen pixels)
     <div className="flex flex-col items-start">
@@ -269,7 +275,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
             {/* How many digits its numerator and denominator have (see OperandDrum) */}
             <div data-fracdrums className="relative right-[0.28125rem] desk:translate-x-(--fd) flex flex-col justify-center gap-3 mr-1" style={{ zoom: drumZoom, ...drumShift }}><OperandDrum part="n1" /><OperandDrum part="d1" /></div>
             <Bracket side="left" />
-            <div className="flex items-center gap-2">{renderSign('n1', num1.sign)}{problemFrac('n1', f1, amp1)}</div>
+            <div className="flex items-center gap-2">{signSlot(renderSign('n1', num1.sign))}{problemFrac('n1', f1, amp1)}</div>
             <Bracket side="right" />
           </div>
           <span />
@@ -279,7 +285,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
             {/* How many digits its numerator and denominator have (see OperandDrum) */}
             <div data-fracdrums className="relative right-[0.28125rem] desk:translate-x-(--fd) flex flex-col justify-center gap-3 mr-1" style={{ zoom: drumZoom, ...drumShift }}><OperandDrum part="n2" /><OperandDrum part="d2" /></div>
             <Bracket side="left" />
-            <div className="flex items-center gap-2">{renderSign('n2', num2.sign)}{problemFrac('n2', f2, amp2)}</div>
+            <div className="flex items-center gap-2">{signSlot(renderSign('n2', num2.sign))}{problemFrac('n2', f2, amp2)}</div>
             <Bracket side="right" />
           </div>
           <span />

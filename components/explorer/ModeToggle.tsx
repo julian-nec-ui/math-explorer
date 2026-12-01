@@ -1,9 +1,25 @@
 "use client";
 
-import type { ReactElement, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 
 export type Mode = 'learning' | 'testing';
 
+// A label scaled down to fit its box with a transform, not zoom (Firefox shrank the zoomed "Step by step" far too much,
+// it. 225): the transform doesn't change the layout, so the measuring can't feed back into itself
+// (`left`: scaled towards its left edge, for a label at the start of a row)
+export const FitScale = ({ children, pad = 12, left = false }: { children: ReactNode; pad?: number; left?: boolean }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, box = el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => { const k = Math.min(1, (box.clientWidth - pad) / Math.max(1, el.offsetWidth)); el.style.transform = k < 1 ? `scale(${k})` : ''; };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [pad]);
+  return <span ref={ref} className={`inline-block whitespace-nowrap ${left ? 'origin-left' : 'origin-center'}`}>{children}</span>;
+};
 // A two-way switch (Julian): a knob slides between the two halves; the active half's name is lit (the first: cyan, the
 // second: amber). A click picks the half under it, clicking the active half does nothing; the keyboard (detail 0)
 // toggles. `ms`: how long the knob takes to slide over

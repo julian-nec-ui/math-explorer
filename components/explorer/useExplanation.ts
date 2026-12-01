@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { pace, pauseAll, resumeAll, seekStart, seekEnd, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
+import { explainClear, pace, pauseAll, resumeAll, seekStart, seekEnd, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -114,6 +114,7 @@ export function useExplanation() {
     if (!keepBoard) uncover(false);
     if (seekingRef.current) stopSeek();
     navReset();
+    explainClear();
     nav.perStep = [];
     nav.timeAt = []; nav.timeDone = null;
     setAtStart(false);

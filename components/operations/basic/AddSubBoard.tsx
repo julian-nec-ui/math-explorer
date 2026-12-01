@@ -8,13 +8,13 @@
 
 import { useContext, useState, useEffect, useRef, Fragment, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { usePhone, CELL, CELL_W, REM_PX, OperandTag, OperandDrum, DigitDrums, DrumZoom, drumScaleFor, DRUM_REACH, DRUM_W, CarryHop, Digit, SumPop, OpIcon, ResultSign, toRem, useCellSize, intLength, CARRY_CHIP, BORROW_CHIP, chipSize, pickVariant, type NumberData, type BadgeKind } from '../../math/shared';
+import { usePhone, CELL, CELL_W, REM_PX, OperandTag, OperandDrum, DigitDrums, DrumZoom, drumScaleFor, DRUM_REACH, DRUM_W, CarryHop, Digit, SumPop, OpIcon, ResultSign, toRem, useCellSize, intLength, CARRY_CHIP, BORROW_CHIP, chipSize, pickVariant, SIGN_ROOM, SIGN_MS, SIGN_EASE, signShift, useDecSlide, type NumberData, type BadgeKind } from '../../math/shared';
 import { type AddSubBoardProps, type Badge, COMMA_SLOT, CommaSeparator, type CustomCSSProperties, DOT_OUTER, DecimalPoint, type DotState, EmptyCell, type ExprFly, type FlightData, G, type ResultDigit, type RewrittenView, digitAt } from './addsub/model';
 import { runAddSub } from './addsub/script';
 import { useAddSubFit } from './addsub/useFit';
 import { OP_BAR, OP_MARK } from './geometry';
 
-export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, renderSign, onCycleDigit, hoverEdit = false, availableWidth, availableHeight, leftRoom = 0, stepsClosed = false, pageMidX, smoothFit = false, onNaturalWidth }: AddSubBoardProps): ReactElement {
+export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, renderSign, signs = true, onCycleDigit, hoverEdit = false, availableWidth, availableHeight, leftRoom = 0, stepsClosed = false, pageMidX, smoothFit = false, onNaturalWidth }: AddSubBoardProps): ReactElement {
   // The digit-count drums sit left of the N1 / N2 tags: the board keeps room for them too (see OperandDrum)
   const hasDrums = !!useContext(DigitDrums);
   const [mounted, setMounted] = useState(false);
@@ -86,6 +86,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
   // Shared grid for all rows, with one column reserved for the final carry
   const layoutDec = Math.max(num1.decimalCount, num2.decimalCount);
   const layoutInt = Math.max(intLength(num1), intLength(num2), 1) + 1;
+  const slide = useDecSlide(layoutDec);
 
   // Left edge (px) of each column's slot inside a row, computed from the same widths the rows use:
   // the 40px first column, digit cells, 12px commas, the decimal point (DOT_OUTER), and the gap between them
@@ -111,16 +112,18 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
   useEffect(() => runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setSwapDist, fitRef, setSwapMs, setSwapping, onStatus, setBadges, setZero, setCrossedFading, setCrossed, resultRefs, setExpr, exprPartRefs, carryRefs, exprSlotRef, setCurrentColumn, setOpMark, topRefs, setHop, zeroRef, opMarkRef, bottomRefs, setSumChip, setResult, setComputedColumns, lineRef, setFlight, setFadingCols, setResultSign, onDone }), [run]);
 
   // Draws a row's slots on the shared grid: integer digits (with commas), point, decimals
+  // (the decimal places changed: the last `slide.n` columns and the point slide into place, see useDecSlide)
+  const slideIn = (col: number, node: ReactNode) => (col < slide.n ? <div className={`flex shrink-0 ${slide.cls}`}>{node}</div> : node);
   const renderSlots = (key: string, cell: (col: number) => ReactNode, commaVisible: (col: number) => boolean, dot: DotState) => {
     const out: ReactNode[] = [];
     for (let j = layoutInt - 1; j >= 0; j--) {
       const col = layoutDec + j;
-      out.push(<Fragment key={`${key}-c${col}`}>{cell(col)}</Fragment>);
+      out.push(<Fragment key={`${key}-c${col}`}>{slideIn(col, cell(col))}</Fragment>);
       if (j > 0 && j % 3 === 0) out.push(<CommaSeparator key={`${key}-comma${col}`} visible={commaVisible(col)} />);
     }
     if (layoutDec > 0) {
-      out.push(<DecimalPoint key={`${key}-dot`} state={dot} />);
-      for (let col = layoutDec - 1; col >= 0; col--) out.push(<Fragment key={`${key}-c${col}`}>{cell(col)}</Fragment>);
+      out.push(<Fragment key={`${key}-dot`}>{slideIn(0, <DecimalPoint state={dot} />)}</Fragment>);
+      for (let col = layoutDec - 1; col >= 0; col--) out.push(<Fragment key={`${key}-c${col}`}>{slideIn(col, cell(col))}</Fragment>);
     }
     return out;
   };
@@ -353,7 +356,12 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
       className={`${natural ? 'mr-auto' : 'mx-auto'} mb-auto shrink-0 ${smoothFit ? 'transition-[margin-left,width,height] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''}`}
       style={natural ? { ...toRem({ width: Math.max(0, natural.w * fit - shift), height: natural.h * fit + drop }), marginLeft: `max(0px, calc((${availableWidth ? `${(availableWidth + 16) / REM_PX}rem` : '100%'} - ${(natural.w * fit) / REM_PX}rem) / 2))` } : undefined}
     >
-    <div ref={rootRef} className={`relative w-max flex flex-col gap-4 pb-4 ${smoothFit ? 'transition-[padding,transform,margin-left,margin-top] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]' : 'transition-[padding] duration-500'} ${view?.outerMinus ? 'pr-2 pl-[3.625rem] max-sm:pr-8' : hasDrums ? 'pl-[8.1875rem]' : 'pl-14'}`} style={{ transform: `scale(${fit})`, transformOrigin: 'top left', ...(shift ? toRem({ marginLeft: -shift }) : {}), ...(drop ? toRem({ marginTop: drop }) : {}) }}>
+    {/* NATURAL numbers (Julian): everything in the board SIGN_ROOM px to the left (less padding on the left, as much more
+        on the right: the same width, so the board doesn't move or rescale) while the tags, the sign buttons, the
+        operation sign and the line's left end are moved back by as much (signShift): only the numbers slide */}
+    <div ref={rootRef} className={`relative w-max flex flex-col gap-4 pb-4 ${smoothFit ? 'transition-[padding,transform,margin-left,margin-top] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]' : 'transition-[padding] duration-500'} ${view?.outerMinus ? 'pr-2 pl-[3.625rem] max-sm:pr-8' : hasDrums ? 'pl-[8.1875rem]' : 'pl-14'}`} style={{ transform: `scale(${fit})`, transformOrigin: 'top left', ...(shift ? toRem({ marginLeft: -shift }) : {}), ...(drop ? toRem({ marginTop: drop }) : {}),
+      ...(view?.outerMinus ? {} : { paddingLeft: `calc(${hasDrums ? '8.1875rem' : '3.5rem'} - ${(signs ? 0 : SIGN_ROOM) / REM_PX}rem)`, paddingRight: `${(signs ? 0 : SIGN_ROOM) / REM_PX}rem`,
+        transition: `padding ${SIGN_MS}ms ${SIGN_EASE}${smoothFit ? ', transform 600ms cubic-bezier(0.22,1,0.36,1), margin-left 600ms cubic-bezier(0.22,1,0.36,1), margin-top 600ms cubic-bezier(0.22,1,0.36,1)' : ''}` }) }}>
       {/* −( … ): when the result takes a minus in front, a pink minus and a pair of brackets around both numbers,
           all of it above the dividing line and inside its length */}
       {view?.outerMinus && (() => {
@@ -383,16 +391,16 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
       <div ref={row1Ref} className="flex items-end gap-1.5 relative">
         <div className="w-10 shrink-0" />
         {/* Sign buttons and digit counts belong to the numbers as entered, so they hide while the board shows the rewritten problem */}
-        {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2" style={toRem({ left: operandSignLeft })}>{renderSign('n1', num1.sign)}</div>}
+        {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2" style={{ ...toRem({ left: operandSignLeft }), ...signShift(!signs) }}>{renderSign('n1', num1.sign)}</div>}
         {/* N1 ▶ / N2 ▶: on the left of its sign button, 8px from it (no column on the right any more, so the digits can
             use the whole width); the board keeps room for it on the left (pl-14) */}
-        {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.9375rem]" data-drumbox style={toRem({ left: operandSignLeft - 8 })}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
+        {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.9375rem]" data-drumbox style={{ ...toRem({ left: operandSignLeft - 8 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
         {renderNumberRow(view ? view.top : num1, true)}
         {renderZero('top')}
       </div>
 
       <div ref={row2Ref} className="flex items-end gap-1.5 mt-3.75 relative">
-        {!view && num2.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2" style={toRem({ left: operandSignLeft })}>{renderSign('n2', num2.sign)}</div>}
+        {!view && num2.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2" style={{ ...toRem({ left: operandSignLeft }), ...signShift(!signs) }}>{renderSign('n2', num2.sign)}</div>}
         {/* The operation sign: left edge aligned with the start of the dividing line,
             raised to halfway between the signs of N1 and N2
             (half the row height + the gap between rows: 16px + 15px) */}
@@ -400,11 +408,11 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
             from the N1 / N2 tags (so it moves only with them), not from the row's start. Its 40px slot still holds the
             row's place (no taller than the digits: N2 31px under N1, as in every operation) */}
         <div className="w-10 shrink-0 self-center" />
-          <div className="absolute z-10 top-1/2 -translate-y-1/2 text-cyan-500" style={toRem({ left: operandSignLeft - 50, marginTop: -(cell + 31) / 2 })}>
+          <div className="absolute z-10 top-1/2 -translate-y-1/2 text-cyan-500" style={{ ...toRem({ left: operandSignLeft - 50, marginTop: -(cell + 31) / 2 }), ...signShift(!signs) }}>
             <OpIcon op={view ? view.op : op} />
             <span className="sr-only">{view ? (view.op === 'addition' ? 'Addition' : 'Subtraction') : (op === 'addition' ? 'Addition' : 'Subtraction')}</span>
           </div>
-        {!view && num2.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.9375rem]" data-drumbox style={toRem({ left: operandSignLeft - 8 })}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
+        {!view && num2.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.9375rem]" data-drumbox style={{ ...toRem({ left: operandSignLeft - 8 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
         {renderNumberRow(view ? view.bottom : num2, false)}
         {renderZero('bottom')}
         {renderOpMark()}
@@ -414,11 +422,12 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
       <div ref={lineRef} data-opline className={`h-1 bg-zinc-700 my-2 rounded-full ${view?.outerMinus ? 'self-start' : ''}`}
         style={view?.outerMinus ? toRem({ marginLeft: 4 - OUTER_PAD, width: outerRight })
           // (Julian) It reaches left under the digit-count drums too (drawn bigger when the board shrinks: DrumZoom)
-          : hasDrums && !view ? toRem({ marginLeft: Math.min(0, operandSignLeft - DRUM_REACH - DRUM_W * (drumScaleFor(fit, phone) / fit - 1)) }) : undefined} />
+          : { ...toRem({ marginLeft: (hasDrums && !view ? Math.min(0, operandSignLeft - DRUM_REACH - DRUM_W * (drumScaleFor(fit, phone) / fit - 1)) : 0) + (signs ? 0 : SIGN_ROOM) }), transition: `margin-left ${SIGN_MS}ms ${SIGN_EASE}` }} />
 
       <div className="flex items-end gap-1.5 relative">
         <div className="w-10 shrink-0" />
-        {resultSign === 1 && resultLeadCol >= 0 && (
+        {/* (no + in front of the result with NATURAL numbers) */}
+        {signs && resultSign === 1 && resultLeadCol >= 0 && (
           <div className="absolute top-1/2 -translate-y-1/2" style={toRem({ left: resultSignLeft })}>
             <ResultSign sign={resultSign} />
           </div>

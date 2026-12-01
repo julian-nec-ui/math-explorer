@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { CARRY_CHIP, CarryChip, CarryHop, OperandTag, OperandDrum, Digit, SumPop, ResultSign, ThousandsComma, commaAfter, pickVariant, revealBand, toRem, useCellSize, lowerScale, lowerStyle } from '../../math/shared';
+import { CARRY_CHIP, CarryChip, CarryHop, OperandTag, OperandDrum, Digit, SumPop, ResultSign, ThousandsComma, commaAfter, pickVariant, revealBand, toRem, useCellSize, lowerScale, lowerStyle, REM_PX, SIGN_ROOM, SIGN_MS, SIGN_EASE, signShift, useDecSlide } from '../../math/shared';
 import { COMMA_NUDGE, COMMA_W, type Cell, type Chip, DOT_ROOM, type DivisionBoardProps, GAP, type Line, type Mover, type SideMul, type WorkRow, planDivision } from './division/model';
 import { runDivision } from './division/script';
 export type { DivisionResult, DivisionMethod } from './division/model';
 
 // Long division: N1 : N2 = quotient, with the subtractions written under the dividend.
-export default function DivisionBoard({ num1, num2, run, onStatus, onDone, renderSign, onCycleDigit, hoverEdit = false, method = 'classic', result = 'remainder', availableHeight }: DivisionBoardProps): ReactElement {
+export default function DivisionBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, onCycleDigit, hoverEdit = false, method = 'classic', result = 'remainder', availableHeight }: DivisionBoardProps): ReactElement {
   const cell = useCellSize();
   const P = cell + GAP;
   // The numbers are shown as entered until the explanation moves their decimal points
@@ -101,8 +101,11 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
   const lowY = (top: number) => yWork + (top - yWork) * ls;
   const glyph = 'absolute flex items-center justify-center text-3xl font-light text-cyan-500';
   // A decimal point in the gap after the cell at `left`
-  const decimalPoint = (left: number, y: number, key: string) => (
-    <div key={key} className="absolute z-20 w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_4px_rgba(103,232,249,0.9)]" style={toRem({ left: left + cell + (GAP + DOT_ROOM) / 2 - 3, top: y + cell - 9 })} />
+  // (a number's decimal places changed: its cells after the point, and the point, slide into place — useDecSlide)
+  const slide1 = useDecSlide(num1.decimalCount);
+  const slide2 = useDecSlide(num2.decimalCount);
+  const decimalPoint = (left: number, y: number, key: string, cls = '') => (
+    <div key={key} className={`absolute z-20 ${cls} w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_4px_rgba(103,232,249,0.9)]`} style={toRem({ left: left + cell + (GAP + DOT_ROOM) / 2 - 3, top: y + cell - 9 })} />
   );
   // A red frame round a number being subtracted (#ff005c, 5px, as the column being added in multiplication)
   const renderFrames = (low: boolean) => frames.filter(f => (f.y >= yWork) === low).map(f => (
@@ -132,7 +135,9 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
   );
 
   return (
-    <div ref={boardRef} className="relative mx-auto" style={toRem({ width, height })}>
+    // NATURAL numbers (Julian): drawn SIGN_ROOM px further left, the tags, the sign buttons, ":" and "=" moved back by as
+    // much (signShift): only the numbers slide (see MultiplicationBoard)
+    <div ref={boardRef} className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
       {/* N1 (the dividend), after moving the decimal point. Zeros added for the shift, and the zeros brought down
           after its last digit, are drawn as ghost cells; only N1's own digits can be turned */}
       {Array.from({ length: cols }, (_, k) => {
@@ -141,7 +146,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
         // shows there only for the moment it is brought down
         if (!own && wholeInputs && !hl.has(`D:${k}`)) return null;
         return (
-          <div key={`a${k}`} className="absolute" style={toRem({ left: x(k), top: yD })}>
+          <div key={`a${k}`} className={`absolute ${own && k >= num1.digits.length - slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(k), top: yD })}>
             <Digit
               digit={k < D.length ? D[k] : 0}
               variant={pickVariant({ highlighted: hl.has(`D:${k}`), computed: own && usedD.has(k), ghost: !own })}
@@ -154,29 +159,29 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
           </div>
         );
       })}
-      {cols > 0 && <div data-fit className="absolute" style={toRem(signPos(yD))}>{renderSign('n1', num1.sign)}</div>}
-      {cols > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={toRem({ left: S0 - 53, top: yD + cell / 2 })}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
+      {cols > 0 && <div data-fit className="absolute" style={{ ...toRem(signPos(yD)), ...signShift(!signs) }}>{renderSign('n1', num1.sign)}</div>}
+      {cols > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: S0 - 53, top: yD + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
       {Array.from({ length: plan.intLen }, (_, k) => commaAfter(k, plan.intLen) && <ThousandsComma key={`kd${k}`} left={x(k) + cell + GAP - COMMA_NUDGE} top={yD + cell - 28} />)}
-      {cols > plan.intLen && !wholeInputs && decimalPoint(x(plan.intLen - 1), yD, 'pd')}
+      {cols > plan.intLen && !wholeInputs && decimalPoint(x(plan.intLen - 1), yD, 'pd', slide1.n ? slide1.cls : '')}
       {V.map((_, t) => t < vInt && commaAfter(t, vInt) && <ThousandsComma key={`kv${t}`} left={xDiv(t) + cell + GAP - COMMA_NUDGE} top={yV + cell - 28} />)}
-      {plan.vDec > 0 && decimalPoint(xDiv(vInt - 1), yV, 'pv')}
+      {plan.vDec > 0 && decimalPoint(xDiv(vInt - 1), yV, 'pv', slide2.n ? slide2.cls : '')}
       {quot.map((c, t) => t + 1 < quot.length && commaAfter(c.col ?? 0, plan.intLen) && <ThousandsComma key={`kq${t}`} left={x(c.col ?? 0) + cell + GAP - COMMA_NUDGE} top={yQ + cell - 28} />)}
       {quot.some(c => (c.col ?? 0) >= plan.intLen) && decimalPoint(x(plan.intLen - 1), yQ, 'pq')}
 
       {/* The division sign: two thick dots */}
-      <svg data-fit className="absolute text-cyan-500" style={toRem({ ...colonPos, width: 10, height: 24 })} viewBox="0 0 10 24" aria-label="divided by">
+      <svg data-fit className="absolute text-cyan-500" style={{ ...toRem({ ...colonPos, width: 10, height: 24 }), ...signShift(!signs) }} viewBox="0 0 10 24" aria-label="divided by">
         <circle cx="5" cy="5" r="4" fill="currentColor" />
         <circle cx="5" cy="19" r="4" fill="currentColor" />
       </svg>
 
       {/* N2 (the divisor) */}
-      {n > 0 && <div data-fit className="absolute" style={toRem(signPos(yV))}>{renderSign('n2', num2.sign)}</div>}
-      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={toRem({ left: S0 - 53, top: yV + cell / 2 })}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
+      {n > 0 && <div data-fit className="absolute" style={{ ...toRem(signPos(yV)), ...signShift(!signs) }}>{renderSign('n2', num2.sign)}</div>}
+      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: S0 - 53, top: yV + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
       {V.map((v: number, t: number) => {
         // Zeros added when the decimal points move (equalize) are ghost cells; only N2's own digits can be turned
         const own = t + plan.vOffset < num2.digits.length;
         return (
-          <div key={`b${t}`} className="absolute" style={toRem({ left: xDiv(t), top: yV })}>
+          <div key={`b${t}`} className={`absolute ${own && t + plan.vOffset >= num2.digits.length - slide2.n ? slide2.cls : ''}`} style={toRem({ left: xDiv(t), top: yV })}>
             <Digit
               digit={v}
               variant={pickVariant({ highlighted: hl.has('V'), computed: false, ghost: !own })}
@@ -190,10 +195,11 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
         );
       })}
 
-      <div data-fit data-opline="center" className={glyph} style={toRem({ ...eqPos, width: 20, height: cell })}>=</div>
+      <div data-fit data-opline="center" className={glyph} style={{ ...toRem({ ...eqPos, width: 20, height: cell }), ...signShift(!signs) }}>=</div>
 
       {/* The quotient */}
-      {qSign !== null && (
+      {/* (no sign in front of the result with NATURAL numbers) */}
+      {signs && qSign !== null && (
         <div className="absolute flex items-center" style={toRem({ ...qSignPos, height: cell })}>
           <ResultSign sign={qSign} />
         </div>

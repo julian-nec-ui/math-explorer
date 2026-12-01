@@ -7,6 +7,10 @@ import { EMPTY, newFraction, type DigitCounts } from './problem';
 // The problem being explained: the operation, its numbers (and the fractions' parts), how many digits and decimals
 // each has, integer / float, the division's options, and everything that changes them. Every change clears the
 // explanation (`resetResult`); nothing changes while one runs (`isAnimating`)
+export type SignMode = 'natural' | 'integer';
+// a number's size, its decimals counted (for comparing two numbers)
+const magnitude = (n: NumberData): number => Number(n.digits.join('') || '0') / 10 ** (n.decimalCount || 0);
+
 export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean; resetResult: (keepBoard?: boolean) => void }) {
   const [digitCounts, setDigitCounts] = useState<Record<MathOp, DigitCounts>>({
     // Every number starts with 1 digit (Julian); the drums go up to 12
@@ -20,6 +24,10 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer',
   });
   const [activeOp, setActiveOp] = useState<MathOp>('addition');
+  // (Julian, it. 229) NATURAL | + / − — natural numbers (0, 1, 2…: both numbers always positive, and a subtraction's
+  // first number at least as big as the second, so its result is never negative) or integers (signs can be changed with
+  // the ± buttons, as before). Natural when the page opens
+  const [signMode, setSignMode] = useState<SignMode>('natural');
   const [num1, setNum1] = useState<NumberData>({ digits: [], decimalCount: 0, sign: 1 });
   const [num2, setNum2] = useState<NumberData>({ digits: [], decimalCount: 0, sign: 1 });
   // Fractions: the numerators and denominators (their signs are N1's and N2's)
@@ -38,7 +46,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     return () => window.clearTimeout(id);
   }, []);
 
-  const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op]) => {
+  // (`keep`: the board stays mounted if it hasn't run, so it can animate the change — WHOLE | DECIMAL, decimal places)
+  const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op], keep = false) => {
     // Floats get the decimal places chosen for each number. New numbers are never ones the operation can't explain
     // (its `blocked` in the registry, e.g. a fraction with the denominator 0): they are drawn again until they can be
     const blockedFor = OPERATIONS.find(o => o.id === op)?.blocked;
@@ -54,10 +63,15 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       // Fractions: new numerators and denominators too (N1 and N2 only give them their signs)
       fraction = op === 'fractions' ? newFraction(fracCounts) : fracParts;
     } while (blockedFor?.({ num1: a, num2: b, fraction }) && ++tries < 100);
+    // (natural numbers: a subtraction's bigger number first — the drums follow if their digit counts swap)
+    if (signMode === 'natural' && op === 'subtraction' && magnitude(a) < magnitude(b)) {
+      [a, b] = [b, a];
+      if (a.digits.length !== b.digits.length) setDigitCounts(prev => ({ ...prev, [op]: { n1: a.digits.length, n2: b.digits.length } }));
+    }
     setNum1(a);
     setNum2(b);
     if (op === 'fractions') setFracParts(fraction);
-    resetResult();
+    resetResult(keep);
   };
   
   const selectOp = (op: MathOp) => {
@@ -99,13 +113,15 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     if (digs[which] < d + 1) digs[which] = d + 1;
     setDecimalCounts(prev => ({ ...prev, [activeOp]: decs }));
     setDigitCounts(prev => ({ ...prev, [activeOp]: digs }));
-    regenerate(digs.n1, digs.n2, numberTypes[activeOp], activeOp, decs);
+    regenerate(digs.n1, digs.n2, numberTypes[activeOp], activeOp, decs, true);
   };
   
   // Removes leading zeros left by turning the digit drums, and syncs the sliders with the new lengths
+  // (natural numbers: a subtraction turned by the drums into a smaller first number gets them swapped, bigger first)
   const cleanOperands = (): [NumberData, NumberData] => {
-    const a = cleanNumber(num1);
-    const b = cleanNumber(num2);
+    let a = cleanNumber(num1);
+    let b = cleanNumber(num2);
+    if (signMode === 'natural' && activeOp === 'subtraction' && magnitude(a) < magnitude(b)) [a, b] = [b, a];
     setNum1(a);
     setNum2(b);
     setDigitCounts(prev => ({ ...prev, [activeOp]: { n1: a.digits.length, n2: b.digits.length } }));
@@ -142,14 +158,26 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     resetResult(true); // the board stays mounted
   };
 
-  // INTEGER / FLOAT
+  // NATURAL | + / − (see signMode): natural turns both signs back to +, and draws new numbers so a subtraction's first
+  // is the bigger one
+  const chooseSignMode = (m: SignMode) => {
+    if (isAnimating || m === signMode) return;
+    setSignMode(m);
+    if (m === 'natural') {
+      setNum1(prev => ({ ...prev, sign: 1 }));
+      setNum2(prev => ({ ...prev, sign: 1 }));
+      if (activeOp === 'subtraction' && magnitude(num1) < magnitude(num2)) { const a = num1, b = num2; setNum1({ ...b, sign: 1 }); setNum2({ ...a, sign: 1 }); setDigitCounts(prev => ({ ...prev, subtraction: { n1: b.digits.length, n2: a.digits.length } })); }
+    }
+    resetResult(true);
+  };
+  // WHOLE / DECIMAL (was INTEGER / FLOAT)
   const chooseType = (t: NumberType) => {
     setNumberTypes(prev => ({ ...prev, [activeOp]: t }));
     // A float needs at least 2 digits (one before the point), so in division FLOAT raises 1-digit numbers to 2
     const c = digitCounts[activeOp];
     const next = t === 'float' && activeOp === 'division' ? { n1: Math.max(2, c.n1), n2: Math.max(2, c.n2) } : c;
     if (next !== c) setDigitCounts(prev => ({ ...prev, [activeOp]: next }));
-    regenerate(next.n1, next.n2, t);
+    regenerate(next.n1, next.n2, t, activeOp, decimalCounts[activeOp], true);
   };
   // Division: the decimal method (CLASSIC / EQUAL DECIMALS) and the result (REMAINDER / DECIMALS)
   const chooseDivisionMethod = (m: DivisionMethod) => {
@@ -164,6 +192,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   };
 
   return {
+    signMode, chooseSignMode,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
     divisionMethod, divisionResult, effectiveDivisionResult,
     regenerate, selectOp, handleDigitCountChange, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,

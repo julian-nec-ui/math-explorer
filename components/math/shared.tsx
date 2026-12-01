@@ -3,6 +3,7 @@
 // Digit, Drum (steel drums), RollingDigit, chips (carries / borrows), marks (tags, icons, signs)
 export * from './types';
 export * from './timing';
+export * from './explain';
 export * from './layout';
 export * from './numbers';
 export * from './RollingDigit';

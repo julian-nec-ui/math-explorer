@@ -121,6 +121,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
     return (
       <div
         ref={rootRef}
+        data-variant={variant}
         {...handlers}
         onClick={phone && !visible ? openPhone : undefined}
         onPointerDown={phone && visible ? arm : undefined}
@@ -146,7 +147,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
 
   return (
     <div {...handlers} className="shrink-0">
-      <div className={`${compact ? 'w-9 h-9' : CELL} shrink-0 flex items-center justify-center rounded-md border-2 font-extrabold ${compact ? (variant === 'result' ? 'text-[26px]' : 'text-[24px]') : variant === 'result' ? 'text-[28px] md:text-[32px]' : operand ? 'text-[22px] md:text-[25px]' : 'text-lg md:text-xl'} transition-all duration-700 relative ${VARIANT[variant]}`}>
+      <div data-variant={variant} className={`${compact ? 'w-9 h-9' : CELL} shrink-0 flex items-center justify-center rounded-md border-2 font-extrabold ${compact ? (variant === 'result' ? 'text-[26px]' : 'text-[24px]') : variant === 'result' ? 'text-[28px] md:text-[32px]' : operand ? 'text-[22px] md:text-[25px]' : 'text-lg md:text-xl'} transition-all duration-700 relative ${VARIANT[variant]}`}>
         <RollingDigit value={digit} />
       </div>
     </div>

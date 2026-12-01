@@ -25,6 +25,8 @@ export interface BoardProps {
   onStatus: (text: string) => void;
   onDone: () => void;
   renderSign: (which: 'n1' | 'n2', sign: 1 | -1) => ReactNode;
+  // + / − (true, the default) or NATURAL numbers (false: no sign buttons, the numbers SIGN_ROOM closer to their tags)
+  signs?: boolean;
   onCycleDigit: (which: 'n1' | 'n2', index: number, direction: 1 | -1) => void;
   hoverEdit?: boolean;
   availableWidth?: number;

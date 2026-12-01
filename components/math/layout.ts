@@ -1,7 +1,7 @@
 // Sizes and geometry: the digit cells, board px written as rem (so a board scales with the font), the cell size in px
 // for the current screen, and how much the lower part of a tall board shrinks to fit
 
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 
 // Digit cells: 36px on phones, 43px from the md breakpoint (48rem) up
 export const CELL_W = 'w-9 md:w-10.75';
@@ -27,6 +27,32 @@ export const lowerScale = (available: number | undefined, top: number, bottom: n
 export const lowerStyle = (s: number, right: number, top: number): CSSProperties => (s < 1
   ? { transform: `scale(${s})`, transformOrigin: `${right / REM_PX}rem ${top / REM_PX}rem` }
   : {});
+
+// NATURAL | + / − (Julian): with natural numbers there are no sign buttons and the first digit sits 20px after the
+// N1 ▶ / N2 ▶ tags, SIGN_ROOM px closer than with signs (8 + 32 + 13 = 53 → 20). Switching, the tags stay put, the
+// numbers slide over and the sign buttons slide in from the left (or fade out): SIGN_MS, SIGN_EASE
+export const SIGN_ROOM = 33;
+export const SIGN_MS = 700;
+export const SIGN_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+export const signShift = (natural: boolean, ms = SIGN_MS): CSSProperties => ({ marginLeft: `${(natural ? SIGN_ROOM : 0) / REM_PX}rem`, transition: `margin-left ${ms}ms ${SIGN_EASE}` });
+
+// WHOLE | DECIMAL and the number of decimal places (Julian): when a number's decimal places change, the leading digits
+// stay where they are and the last `n` cells (those after the point, or those that just lost it) slide into place
+// (animate-dec-in from the left when the point came or moved left, animate-dec-back from the right when it went back).
+// `n` = 0: nothing to animate. Set before paint, cleared after the animation
+export const useDecSlide = (dec: number): { n: number; cls: string } => {
+  const prev = useRef(dec);
+  const [s, setS] = useState({ n: 0, cls: '' });
+  useLayoutEffect(() => {
+    if (prev.current === dec) return;
+    const grew = dec > prev.current;
+    setS({ n: Math.max(dec, prev.current), cls: grew ? 'animate-dec-in' : 'animate-dec-back' });
+    prev.current = dec;
+    const t = setTimeout(() => setS({ n: 0, cls: '' }), 750);
+    return () => clearTimeout(t);
+  }, [dec]);
+  return s;
+};
 
 export const toRem = (style: Record<string, number>): CSSProperties => {
   const out: Record<string, string> = {};

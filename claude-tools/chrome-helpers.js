@@ -19,7 +19,7 @@ window.openStep = async (W, H, lvl = 'Pro', step = true, dw = 600) => {
   [...d.querySelectorAll('button')].find(x => x.textContent.trim() === 'Show me how').click();
   await w(800);
   if (step) {
-    const sw = [...d.querySelectorAll('button[role=switch]')][1]; const sr = sw.getBoundingClientRect();
+    const sw = d.querySelector('[data-test-frame] button[role=switch]'); const sr = sw.getBoundingClientRect();
     sw.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: sr.right - 5, clientY: sr.top + 5 }));
     await w(dw);
   }
@@ -50,7 +50,7 @@ window.check = async (W, H) => {
   fr.querySelector('button[aria-label^=How]').click(); await w(500);
   const dg = d.querySelector('[role=dialog]').getBoundingClientRect(); if (dg.left < 0 || dg.right > W + 1) iss.push('dialog out');
   d.querySelector('[role=dialog] button[aria-label=Close]').click(); await w(300);
-  const sw = [...d.querySelectorAll('button[role=switch]')][1]; const sr = sw.getBoundingClientRect();
+  const sw = d.querySelector('[data-test-frame] button[role=switch]'); const sr = sw.getBoundingClientRect();
   if (sr.right > F.right + 1) iss.push('switch out');
   sw.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: sr.right - 5, clientY: sr.top + 5 }));
   await w(1700);

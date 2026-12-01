@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { nav, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, intLength, CARRY_CHIP, type NumberData, type BadgeKind } from '../../../math/shared';
+import { explainSay, nav, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, intLength, CARRY_CHIP, type NumberData, type BadgeKind } from '../../../math/shared';
 import { type Badge, type ExprFly, FLIGHT_MS, type FlightData, type ResultDigit, type RewrittenView, compareMagnitude, digitAt, toColumns } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -80,7 +80,12 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
   const undoExtra = (fn: (before: Snap) => Promise<void>) => { extras[curStep] = fn; };
   // (a board made again — Prev — ends this run at once, even before React unmounts it)
   const myGen = nav.gen;
-  const say = (text: string) => {
+  // `kid` (Julian, it. 232): the same step in a few easy words for a child of 6–7, in the balloon under the column being
+  // worked on (`atCol`; -1: under the line, the whole problem) or under `at`. Without it the step's own text is used
+  let atCol = -1;
+  const resultCells = (): (Element | null | undefined)[] => Object.values(resultRefs.current).filter(e => e?.firstElementChild);
+  const anchors = (): (Element | null | undefined)[] => (atCol >= 0 ? [topRefs.current[atCol], resultRefs.current[atCol]] : [lineRef.current]);
+  const say = (text: string, kid?: string, at?: (Element | null | undefined)[]) => {
     if (nav.gen !== myGen) { alive = false; return; }
     ends[curStep] = lastSnap;
     if (!text.startsWith('Done')) {
@@ -97,6 +102,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       nav.undoDone = async () => { restore(before); await sleep(750); };
     }
     onStatus(text);
+    explainSay(kid ?? text, at ?? anchors(), text.startsWith('Done'));
   };
   const a = num1, b = num2;
   (async () => {
@@ -166,7 +172,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         const sum = `${ea} + ${eb}`;
         say(signA < 0
           ? `${original} = −(${sum}): both parts are negative, so we add the numbers and keep the minus in front. We use carries.`
-          : `${original} = ${sum}: subtracting a negative number means adding it. We use carries.`);
+          : `${original} = ${sum}: subtracting a negative number means adding it. We use carries.`,
+          signA < 0 ? 'Both numbers have a minus. Add them, keep the minus.' : 'Minus a minus is a plus. So we add!');
         putView({ top, bottom, op: 'addition', outerMinus });
         rewritten = true;
         if (!(await wait(3000 * REWRITE))) return;
@@ -179,7 +186,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       if (!(op === 'subtraction' && signA > 0)) {
         say(op === 'addition'
           ? `${original} = ${posText} − ${negText}: adding a negative number means subtracting it. We put the positive number, ${posText}, on top.`
-          : `${original} = ${posText} − ${negText}: subtracting a negative number means adding it, so we put the positive number, ${posText}, on top and subtract ${negText}.`);
+          : `${original} = ${posText} − ${negText}: subtracting a negative number means adding it, so we put the positive number, ${posText}, on top and subtract ${negText}.`,
+          op === 'addition' ? `Adding a minus number means taking away. ${posText} goes on top.` : `Minus a minus is a plus. ${posText} goes on top.`);
         if (posFirst) {
           putView({ top, bottom, op: 'subtraction', outerMinus: false });
         } else {
@@ -193,7 +201,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       // A larger number can't be taken from a smaller one column by column, so subtract the other way round
       const width = Math.max(intLength(a), intLength(b), 1), decs = Math.max(a.decimalCount, b.decimalCount);
       if (compareMagnitude(toColumns(top, width, decs), toColumns(bottom, width, decs)) < 0) {
-        say(`${negText} is larger than ${posText}, so we swap them and subtract the other way round: ${posText} − ${negText} = −(${negText} − ${posText}). The minus stays in front of the result.`);
+        say(`${negText} is larger than ${posText}, so we swap them and subtract the other way round: ${posText} − ${negText} = −(${negText} − ${posText}). The minus stays in front of the result.`,
+          `${negText} is bigger. Swap them! The answer gets a minus.`);
         // (a plain positive subtraction like 3 − 8 has no rewrite yet: show it as entered before the swap)
         putView({ top, bottom, op: 'subtraction', outerMinus: false });
         [top, bottom] = [bottom, top];
@@ -332,9 +341,11 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       if (missing) setZero({ col, row: missing, sub: subtract, fading: false });
       // (Julian) each part of a column is its own step (Prev / Next stop at each): the column lit with its sign, the
       // calculation coming down, the carry added, the borrow, the digit written
+      atCol = col;
       say(!subtract
         ? `Next column: ${t} + ${btm}${carry ? ', and the carry 1' : ''}`
-        : `Next column: ${t} − ${btm}${carry ? `, and ${t} lent 1` : ''}`);
+        : `Next column: ${t} − ${btm}${carry ? `, and ${t} lent 1` : ''}`,
+        !subtract ? `Now this column: ${t} + ${btm}${carry ? ', and the carry 1' : ''}.` : `Now this column: ${t} − ${btm}.`);
       if (!(await wait(col === 0 && !rewritten ? 1000 * START : 1000))) return;
 
       // Subtraction: this digit lent 1 to the column on the right. The red mark drops onto it, and the digit is
@@ -356,7 +367,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
           setHop(null);
           if (t > 0) {
             setCrossed(prev => ({ ...prev, [col]: String(t - 1) }));
-            say(`${t} lent 1 to the column on the right, so it is now ${t - 1}.`);
+            say(`${t} lent 1 to the column on the right, so it is now ${t - 1}.`, `${t} gave 1 away. Now it is ${t - 1}.`);
             if (!(await wait(1000))) return;
           }
         }
@@ -384,15 +395,15 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
           centre(missing2 === 'bottom' ? zeroRef.current : bottomRefs.current[col]),
         ];
         if (!subtract) {
-          say(`${t} + ${btm} = ${t + btm}`);
+          say(`${t} + ${btm} = ${t + btm}`, `${t} + ${btm} = ${t + btm}.`);
           if (!(await showCalc(col, String(t), '+', String(btm), String(t + btm), from))) return;
           if (carry) {
-            say(`${t + btm} + the carry 1 = ${t + btm + carry}`);
+            say(`${t + btm} + the carry 1 = ${t + btm + carry}`, `Add the carry: ${t + btm} + 1 = ${t + btm + carry}.`);
             if (!(await addCarry(col, t + btm, carry))) return;
           }
           setExpr(null);
         } else if (!next) {
-          say(`${left} − ${btm} = ${digit}`);
+          say(`${left} − ${btm} = ${digit}`, `${t - carry} − ${btm} = ${digit}.`);
           if (!(await showCalc(col, String(t - carry), '−', String(btm), String(digit), from))) return;
           setExpr(null);
         }
@@ -406,11 +417,11 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         // The whole sum (e.g. 12) appears where the result digit goes
         const c = cellEl.getBoundingClientRect(), sl = slotEl.getBoundingClientRect();
         const x = c.left + c.width / 2, y = c.top + c.height / 2;
-        say(`${t + btm + carry} goes on the result row: ${digit} is written, the 1 is carried`);
+        say(`${t + btm + carry} goes on the result row: ${digit} is written, the 1 is carried`, `${t + btm + carry} has two digits. Too big for one box!`);
         setSumChip({ x, y, text: String(t + btm + carry), lead: 1, kind: 'carry', splitting: false });
         undoExtra(async () => { setSumChip(sc => (sc ? { ...sc, splitting: true } : sc)); await sleep(450); });
         if (!(await wait(900))) return;
-        say(`Write ${digit}, carry 1 up to the next column`);
+        say(`Write ${digit}, carry 1 up to the next column`, `Write ${digit}. Carry the 1 to the next column.`);
         // It splits: the units become the result digit, the tens jump to this column's carry corner
         setSumChip(prev => (prev ? { ...prev, splitting: true } : prev));
         res[col] = { value: digit, id: `r${runId}-${col}` };
@@ -439,7 +450,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         const from = topRefs.current[col + 1]!.getBoundingClientRect(), to = topRefs.current[col]!.getBoundingClientRect();
         // (just above the digit, so the digit itself stays readable)
         const x = to.left + to.width / 2, y = to.top - 16;
-        say(`${left} is less than ${btm} → borrow 10 from the left: ${t - carry} becomes ${t - carry + 10}`);
+        say(`${left} is less than ${btm} → borrow 10 from the left: ${t - carry} becomes ${t - carry + 10}`, `${t - carry} is less than ${btm}. Borrow 10 from the left!`);
         setHop({ x0: from.left + from.width / 2, y0: from.top + from.height / 2, x1: x, y1: y, value: 10, kind: 'borrow', key: `h${runId}-${col}` });
         // backwards: the ten goes back to the digit on the left
         undoExtra(async (before) => {
@@ -461,10 +472,10 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         if (!(await wait(600))) return;
         setSumChip(null);
         // Then the calculation comes down with the borrowed ten (Julian): "13 − 7 =", 6
-        say(`${withTen} − ${btm} = ${digit}`);
+        say(`${withTen} − ${btm} = ${digit}`, `Now ${withTen} − ${btm} = ${digit}.`);
         if (!(await showCalc(col, withTen, '−', String(btm), String(digit), calcFrom))) return;
         setExpr(null);
-        say(`Write ${digit}`);
+        say(`Write ${digit}`, `Write ${digit} under the line.`);
         undoExtra(async () => { fadeOut(resultRefs.current[col]?.firstElementChild); await sleep(450); });
         res[col] = { value: digit, id: `r${runId}-${col}` };
         setResult({ ...res });
@@ -475,7 +486,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         addBadge(col, carry);
         if (!(await wait(900))) return;
       } else {
-        say(`Write ${digit}${next && !subtract ? ', carry 1' : ''}`);
+        say(`Write ${digit}${next && !subtract ? ', carry 1' : ''}`, `Write ${digit} under the line.`);
         undoExtra(async () => { fadeOut(resultRefs.current[col]?.firstElementChild); await sleep(450); });
         res[col] = { value: digit, id: `r${runId}-${col}` };
         setResult({ ...res });
@@ -491,10 +502,11 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
     }
     setCurrentColumn(-1);
     setOpMark(null);
+    atCol = -1;
 
     const lastCol = carry ? len : len - 1;
     if (carry) {
-      say('The last carry moves left, drops below the line and becomes the first digit of the result.');
+      say('The last carry moves left, drops below the line and becomes the first digit of the result.', 'The last carry comes down. It starts the answer!', [resultRefs.current[len], carryRefs.current[len - 1]]);
       const startEl = carryRefs.current[len - 1];
       const endEl = resultRefs.current[len];
       if (startEl && endEl) {
@@ -526,7 +538,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       if (res[c].value === 0) fading.add(c); else break;
     }
     if (fading.size > 0) {
-      say('Leading zeros are removed.');
+      say('Leading zeros are removed.', 'Zeros in front mean nothing. We take them away.', [...fading].map(c => resultRefs.current[c]));
       setFadingCols(fading);
       if (!(await wait(1000))) return;
       fading.forEach(c => { delete res[c]; });
@@ -544,7 +556,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
     const worked = shown as RewrittenView | null;
     if (worked) {
       const plain = formatNumber(resultDigits, dec, 1);
-      say(`So ${fmt(worked.top)} ${worked.op === 'addition' ? '+' : '−'} ${fmt(worked.bottom)} = ${plain}${outerMinus && !allZero ? `, and with the minus in front the result is ${resultText}` : ''}.`);
+      say(`So ${fmt(worked.top)} ${worked.op === 'addition' ? '+' : '−'} ${fmt(worked.bottom)} = ${plain}${outerMinus && !allZero ? `, and with the minus in front the result is ${resultText}` : ''}.`,
+        `${fmt(worked.top)} ${worked.op === 'addition' ? '+' : '−'} ${fmt(worked.bottom)} = ${plain}.${outerMinus && !allZero ? ` Add the minus: ${resultText}.` : ''}`, resultCells());
       if (!(await wait(2000))) return;
       if (rowsSwapped) {
         if (!(await swapRows(null))) return;
@@ -552,10 +565,10 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         putView(null);
         if (!(await wait(600))) return;
       }
-      say(`So ${original} = ${resultText}.`);
+      say(`So ${original} = ${resultText}.`, `So ${original} = ${resultText}.`, resultCells());
       if (!(await wait(1200))) return;
     }
-    say(doneMessage(resultText));
+    say(doneMessage(resultText), `All done! The answer is ${resultText}.`, resultCells());
     onDone();
 
   })();

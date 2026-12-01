@@ -49,6 +49,7 @@ const props = (c: BoardContext): BoardProps => ({
   onStatus: c.onStatus,
   onDone: c.onDone,
   renderSign: c.renderSign,
+  signs: c.signs,
   onCycleDigit: c.onCycleDigit,
   hoverEdit: c.hoverEdit,
   availableWidth: c.availableWidth,

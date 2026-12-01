@@ -1,13 +1,13 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState, type ReactElement } from 'react';
-import { CarryChip, DigitDrums, DRUM_REACH, DRUM_W, DrumZoom, OperandTag, OperandDrum, CarryHop, Digit, SumPop, OpIcon, ResultSign, ThousandsComma, commasBefore, pickVariant, toRem, useCellSize, lowerScale, lowerStyle, CARRY_CHIP, type BoardProps } from '../../math/shared';
+import { CarryChip, DigitDrums, DRUM_REACH, DRUM_W, DrumZoom, OperandTag, OperandDrum, CarryHop, Digit, SumPop, OpIcon, ResultSign, ThousandsComma, commasBefore, pickVariant, toRem, useCellSize, lowerScale, lowerStyle, CARRY_CHIP, REM_PX, SIGN_ROOM, SIGN_MS, SIGN_EASE, signShift, useDecSlide, type BoardProps } from '../../math/shared';
 import { COMMA_NUDGE, COMMA_W, type Cell, type Chip, DOT_ROOM, GAP, LEFT, OP_BAR, OP_MARK } from './multiplication/model';
 import { runMultiplication } from './multiplication/script';
 
 // Long multiplication: N1 is multiplied by each digit of N2 in turn (from the right),
 // each partial product is shifted one place to the left, then the partial products are added.
-export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone, renderSign, onCycleDigit, hoverEdit = false, availableHeight }: BoardProps): ReactElement {
+export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, onCycleDigit, hoverEdit = false, availableHeight }: BoardProps): ReactElement {
   const cell = useCellSize();
   const P = cell + GAP;
   const m = num1.digits.length;
@@ -101,7 +101,8 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   const line1Left = hasDrums ? Math.min(opLeft, signLeft - DRUM_REACH - DRUM_W * (drumZoom - 1)) : opLeft;
   // The partial products' + and the lines start at the × or, once wider rows are written, before their first digit
   const leftCol = Math.max(operandLead, ...partials.flatMap(r => Object.keys(r).map(Number)), ...Object.keys(sum).map(Number));
-  const lineLeft = Math.min(opLeft, x(leftCol) - 95);
+  // (NATURAL numbers: the digits are drawn SIGN_ROOM further left, see below, the × not: so the line may start that much later)
+  const lineLeft = Math.min(opLeft + (signs ? 0 : SIGN_ROOM), x(leftCol) - 95);
 
   // Thousands separators of one row: every 3 integer digits, counted from the row's own decimal point (`dec`
   // digits from the right), when the row has digits on both sides. Whole numbers get extra room for each comma
@@ -119,14 +120,20 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       ));
   };
 
-  const dot = (y: number, decimals: number, key: string) => decimals > 0 && (
-    <div key={key} className="absolute z-20 w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_4px_rgba(103,232,249,0.9)]" style={toRem({ left: x(decimals - 1) - (GAP + DOT_ROOM) / 2 - 3, top: y + cell - 9 })} />
+  // (a number's decimal places changed: its cells after the point, and the point, slide into place — useDecSlide)
+  const slide1 = useDecSlide(num1.decimalCount);
+  const slide2 = useDecSlide(num2.decimalCount);
+  const dot = (y: number, decimals: number, key: string, cls = '') => decimals > 0 && (
+    <div key={key} className={`absolute z-20 w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_4px_rgba(103,232,249,0.9)] ${cls}`} style={toRem({ left: x(decimals - 1) - (GAP + DOT_ROOM) / 2 - 3, top: y + cell - 9 })} />
   );
 
   return (
-    <div className="relative mx-auto" style={toRem({ width, height })}>
+    // NATURAL numbers (Julian): the whole board drawn SIGN_ROOM px further left (translate: no change in size, so FitBoard
+    // keeps it where it is) and the tags, the sign buttons, the × and the first line's left end moved back by as much
+    // (signShift): only the numbers slide
+    <div className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
       {/* The operation sign, halfway between N1 and N2 */}
-      <div data-fit className="absolute -translate-y-1/2 text-cyan-500" style={toRem({ left: opLeft, top: (yN1 + yN2 + cell) / 2 })}>
+      <div data-fit className="absolute -translate-y-1/2 text-cyan-500" style={{ ...toRem({ left: opLeft, top: (yN1 + yN2 + cell) / 2 }), ...signShift(!signs) }}>
         <OpIcon op="multiplication" />
       </div>
 
@@ -134,7 +141,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       {num1.digits.map((v: number, idx: number) => {
         const col = m - 1 - idx;
         return (
-          <div key={`a${idx}`} className="absolute" style={toRem({ left: x(col), top: yN1 })}>
+          <div key={`a${idx}`} className={`absolute ${col < slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(col), top: yN1 })}>
             <Digit
               digit={v}
               variant={pickVariant({ highlighted: hl1 === col, computed: done1.has(col), ghost: false })}
@@ -147,16 +154,16 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
           </div>
         );
       })}
-      {m > 0 && <div data-fit className="absolute" style={toRem({ left: signLeft, top: yN1 + (cell - 32) / 2 })}>{renderSign('n1', num1.sign)}</div>}
-      {m > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={toRem({ left: signLeft - 8, top: yN1 + cell / 2 })}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
-      {dot(yN1, num1.decimalCount, 'd1')}
+      {m > 0 && <div data-fit className="absolute" style={{ ...toRem({ left: signLeft, top: yN1 + (cell - 32) / 2 }), ...signShift(!signs) }}>{renderSign('n1', num1.sign)}</div>}
+      {m > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: signLeft - 8, top: yN1 + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
+      {dot(yN1, num1.decimalCount, 'd1', slide1.n ? slide1.cls : '')}
       {rowCommas(num1.digits.map((_, idx) => m - 1 - idx), yN1, 'k1-', num1.decimalCount)}
 
       {/* N2 */}
       {num2.digits.map((v: number, idx: number) => {
         const col = n - 1 - idx;
         return (
-          <div key={`b${idx}`} className="absolute" style={toRem({ left: x(col), top: yN2 })}>
+          <div key={`b${idx}`} className={`absolute ${col < slide2.n ? slide2.cls : ''}`} style={toRem({ left: x(col), top: yN2 })}>
             <Digit
               digit={v}
               variant={pickVariant({ highlighted: hl2 === col, computed: done2.has(col), ghost: false })}
@@ -169,15 +176,15 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
           </div>
         );
       })}
-      {n > 0 && <div data-fit className="absolute" style={toRem({ left: signLeft, top: yN2 + (cell - 32) / 2 })}>{renderSign('n2', num2.sign)}</div>}
-      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={toRem({ left: signLeft - 8, top: yN2 + cell / 2 })}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
-      {dot(yN2, num2.decimalCount, 'd2')}
+      {n > 0 && <div data-fit className="absolute" style={{ ...toRem({ left: signLeft, top: yN2 + (cell - 32) / 2 }), ...signShift(!signs) }}>{renderSign('n2', num2.sign)}</div>}
+      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: signLeft - 8, top: yN2 + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
+      {dot(yN2, num2.decimalCount, 'd2', slide2.n ? slide2.cls : '')}
       {rowCommas(num2.digits.map((_, idx) => n - 1 - idx), yN2, 'k2-', num2.decimalCount)}
 
       {/* The line under the operands keeps the operands' length (Julian): wider partial rows don't stretch it while the
           explanation runs (only the + of the partial products and the second line follow them) */}
       {/* (Julian) It reaches left under the digit-count drums too (drawn bigger when the board shrinks: DrumZoom) */}
-      <div data-opline className="absolute h-1 bg-zinc-700 rounded-full transition-[left,width] duration-500" style={toRem({ left: line1Left, top: yLine1, width: width - line1Left })} />
+      <div data-opline className="absolute h-1 bg-zinc-700 rounded-full" style={{ ...toRem({ left: line1Left, top: yLine1, width: width - line1Left - (signs ? 0 : SIGN_ROOM) }), ...signShift(!signs), transition: `left 500ms, width ${SIGN_MS}ms ${SIGN_EASE}, margin-left ${SIGN_MS}ms ${SIGN_EASE}` }} />
 
       {/* Under the first line: drawn smaller towards the units column when needed (ls, see above) */}
       <div className="absolute inset-0 pointer-events-none" style={lowerStyle(ls, width, lowTop)}>
@@ -217,7 +224,8 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
         </>
       )}
 
-      {resultSign !== null && finalLead >= 0 && (
+      {/* (no sign in front of the result with NATURAL numbers) */}
+      {signs && resultSign !== null && finalLead >= 0 && (
         <div className="absolute flex items-center" style={toRem({ left: x(Math.max(finalLead, operandLead)) - 53, top: yFinal, height: cell })}>
           <ResultSign sign={resultSign} />
         </div>

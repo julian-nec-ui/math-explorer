@@ -1,11 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { CountDrum, REM_PX, STEP_DELAYS_MS, toRem, type NumberType } from '../math/shared';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
 import { BOARD_LIFT, COL_DROP, DRUM_BOX_H, EDGE_5 } from './constants';
-import type { Problem } from './useProblem';
+import type { Problem, SignMode } from './useProblem';
+import { FitScale, SlideToggle } from './ModeToggle';
+
+// The two switches' slide: the ease of Learning / Testing, shorter (a small switch)
+const TOGGLE_MS = 900;
+const TOGGLE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 // Integer / Float / Redo (+ the decimal method in division, + the decimal places for floats). From md up: on the line of the first operand (N1), aligned with the left edge of the canvas
 // (N1's cells start 60px down the board area: 16px padding + 44px, so this is centred on them).
@@ -65,18 +70,37 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       const timer = [...document.querySelectorAll('[role="timer"]')].find(t => t.getBoundingClientRect().width > 0);
       // (not on a phone held sideways: there the timer sits at the column's left, the group just after FLOAT)
       // (and not while the group isn't shown — testing mode: nothing to measure, and measuring it looped)
-      if (!g || !drum || !nav || !timer || !g.offsetParent || getComputedStyle(g).position !== 'absolute' || window.matchMedia('(min-width: 48rem)').matches) {
+      if (!nav || !nav.offsetParent || !timer || window.matchMedia('(min-width: 48rem)').matches) {
         setSdShift(prev => (prev === 0 ? prev : 0)); setNavShift(prev => (prev === 0 ? prev : 0)); return;
       }
       const right = timer.getBoundingClientRect().right;
+      const n = right - nav.getBoundingClientRect().right;
+      setNavShift(prev => (Math.abs(n) < 0.5 ? prev : Math.round((prev + n) * 2) / 2));
+      // (the step delay now has its own row on an upright phone, ending there by itself: nothing to shift)
+      if (!g || !drum || !g.offsetParent || getComputedStyle(g).position !== 'absolute') { setSdShift(prev => (prev === 0 ? prev : 0)); return; }
       // (without the slide it may be in — learning coming back, Julian: it slides in from the left; `translate`, used
       // here, is apart from that `transform`)
       const t = getComputedStyle(g).transform;
       const slide = t && t !== 'none' ? new DOMMatrix(t).m41 : 0;
       const d = right - (drum.getBoundingClientRect().right - slide);
       setSdShift(prev => (Math.abs(d) < 0.5 ? prev : Math.round((prev + d) * 2) / 2));
-      const n = right - nav.getBoundingClientRect().right;
-      setNavShift(prev => (Math.abs(n) < 0.5 ? prev : Math.round((prev + n) * 2) / 2));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  });
+  // Phone held upright (Julian): WHOLE | DECIMAL and NATURAL | + / − share the first row and end exactly under the
+  // elapsed time's last digit, like the step delay's drum and Next: the grid gets that width, measured on the page
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gridW, setGridW] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const g = gridRef.current;
+      const timer = [...document.querySelectorAll('[role="timer"]')].find(t => t.getBoundingClientRect().width > 0);
+      if (!g || !timer || window.matchMedia('(min-width: 48rem)').matches) { setGridW(prev => (prev === null ? prev : null)); return; }
+      const k = REM_PX / (parseFloat(getComputedStyle(document.documentElement).fontSize) || REM_PX);
+      const w = Math.round((timer.getBoundingClientRect().right - g.getBoundingClientRect().left) * k * 2) / 2;
+      setGridW(prev => (prev !== null && Math.abs(prev - w) < 0.5 ? prev : w));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -86,14 +110,28 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (a phone held sideways, Julian: at the top, beside the board, all of it on the screen)
   const land = useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
   const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7;
+  // Learning ↔ Testing (Julian): the elapsed time, WHOLE | DECIMAL, NATURAL | + / − and the decimal places slide in
+  // from the left one after the other (`cascade(i)`), like the rest of the page. Not when the page first opens: only
+  // after a switch (`switched`); `key` remounts them on every switch, so the animation runs again. Measured layouts
+  // (gridW, the shifts) that saw them moving measure again at the end
+  const [switched, setSwitched] = useState(false);
+  const firstMode = useRef(testing);
+  useLayoutEffect(() => {
+    if (firstMode.current === testing && !switched) return;
+    setSwitched(true);
+    const t = window.setTimeout(() => window.dispatchEvent(new Event('resize')), 1900);
+    return () => window.clearTimeout(t);
+  }, [testing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cascade = (i: number): { className: string; style?: CSSProperties } => (switched ? { className: 'animate-cascade-in', style: { animationDelay: `${0.75 + i * 0.15}s` } } : { className: '' });
+  const modeKey = testing ? 't' : 'l';
   const { activeOp, numberTypes, divisionMethod, effectiveDivisionResult, effectiveDecimals, changeDecimals, chooseType, chooseDivisionMethod, chooseDivisionResult } = problem;
   return (
-    <div ref={colRef} className={`flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={toRem({ top: colTop })}>
+    <div ref={colRef} data-controls className={`flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={toRem({ top: colTop })}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
           centred */}
-      <div className="flex md:hidden land:flex! land:justify-start items-center justify-center gap-2">
+      <div key={`tp${modeKey}`} className={`flex md:hidden land:flex! land:justify-start items-center justify-center gap-2 ${cascade(0).className}`} style={cascade(0).style}>
         <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
         {/* the digits 10% smaller on a phone (Julian) */}
         <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
@@ -101,7 +139,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* As wide as its widest row (on a phone too, Julian: FLOAT ends in line with the step delay's drum, not at the
           screen's edge) */}
       {/* (Julian) on a phone 4px lower: 5px between the elapsed time's digits and the step delay's drum, as between the drum and Pause / Prev / Next */}
-      <div className="relative grid w-max grid-cols-[auto_1fr] gap-2 phone:mt-1">
+      <div ref={gridRef} className="relative grid w-max grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1" style={gridW !== null ? toRem({ width: gridW }) : undefined}>
       {/* Elapsed time (Julian), tablet / desktop: first, where INTEGER / FLOAT were (its top is what the column lines up
           with the line under the operands, data-colanchor), everything else under it. TIME ELAPSED over the digits, both
           centred on the buttons; placed absolutely in a row as tall as they are, so the timer (a little wider than the
@@ -109,7 +147,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) Its digits start at the same left edge as the title's first letter, INTEGER, STEP DELAY and Pause, and
           INTEGER / FLOAT are 10px further down than before (mb: 4px + 10px) */}
       <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative h-[2.6875rem] mb-[14px]`}>
-        <div className="absolute left-0 top-0 flex flex-col items-start gap-1.5">
+        <div key={`td${modeKey}`} className={`absolute left-0 top-0 flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
           <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
           {/* (fractions: the column stands beside the fractions' drums, so the digits are 15% smaller there, to end before
               them) */}
@@ -119,28 +157,45 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* How many digits each number has: now on the board, next to each number (see OperandDrum) */}
       {/* Fractions are made of whole numbers: no INTEGER / FLOAT there (Julian). From desk up the rest moves up into their
           row; on a phone their room stays (empty), so the step delay keeps its place on that row, under the elapsed time */}
-      {(['integer', 'float'] as NumberType[]).map(t => {
-        const active = numberTypes[activeOp] === t;
-        return (
-          <button
-            type="button"
-            disabled={isAnimating || activeOp === 'fractions'}
-            aria-hidden={activeOp === 'fractions' || undefined}
-            key={t}
-            onClick={() => chooseType(t)}
-            className={`whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all hover:-translate-y-px hover:shadow-[0_0_10px_rgba(6,182,212,0.35)] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none ${t === 'float' ? EDGE_3 : ''} ${activeOp === 'fractions' ? 'invisible desk:hidden' : ''} ${active ? 'bg-cyan-500/10 border-cyan-500 text-cyan-500 hover:bg-cyan-500/20' : 'border-zinc-700 text-zinc-500 hover:border-cyan-700 hover:text-cyan-300'}`}
-          >
-            {t.toUpperCase()}
-          </button>
-        );
-      })}
+      {/* WHOLE | DECIMAL (Julian: a slide switch like Learning / Testing, a click picks the half it lands on) */}
+      <div key={`w${modeKey}`} className={`col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'fractions' ? 'invisible desk:hidden' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+        <SlideToggle<NumberType>
+          value={numberTypes[activeOp]}
+          options={['integer', 'float']}
+          labels={[<FitScale key="w">Whole</FitScale>, <FitScale key="d">Decimal</FitScale>]}
+          onChange={chooseType}
+          disabled={isAnimating || activeOp === 'fractions'}
+          ms={TOGGLE_MS}
+          ease={TOGGLE_EASE}
+          ariaLabel="Whole numbers or numbers with decimals"
+          className="w-full min-w-[7.5rem] max-md:min-w-0 land:min-w-0 land:w-[6.5rem]"
+          labelClass="text-[10px] tracking-wider"
+        />
+      </div>
+      {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
+          signs that can be changed. Not in a test: tests are natural numbers */}
+      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={cascade(activeOp === 'fractions' ? 1 : 2).style}>
+        <SlideToggle<SignMode>
+          value={problem.signMode}
+          options={['natural', 'integer']}
+          labels={[<FitScale key="n">Natural</FitScale>, <FitScale key="s">+ / −</FitScale>]}
+          onChange={problem.chooseSignMode}
+          disabled={isAnimating}
+          ms={TOGGLE_MS}
+          ease={TOGGLE_EASE}
+          ariaLabel="Natural numbers or numbers with signs"
+          className="w-full min-w-[7.5rem] max-md:min-w-0 land:min-w-0 land:w-[6.5rem]"
+          labelClass="text-[10px] tracking-wider"
+        />
+      </div>
       {/* Step delay (Julian; on a phone the drum sits 15px after its label, from md up at the column's right edge): extra time after each explanation step, 0 / 0.5 / 1 / 1.5 / 2 s, on a drum like the digit
           counts (it stops at 0 and 2); the label left-aligned with INTEGER, the drum right-aligned with FLOAT. Unlike
           the other controls it works while an explanation runs: the step under way finishes as it was, the
           next ones take the new delay */}
-      {/* (Julian) On a phone it sits on INTEGER / FLOAT's row, 1rem after FLOAT, centred on it (out of the grid, so the
-          column stays as wide as INTEGER / FLOAT); Pause comes under it, 4px below the drum */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-start gap-[0.9375rem] desk:justify-between desk:gap-0 phone:absolute phone:mt-0 phone:top-0 phone:left-[calc(100%+1rem)] phone:h-[1.625rem] phone:whitespace-nowrap`} style={sdShift ? { translate: `${sdShift}px 0` } : undefined} ref={sdRef} role="group" aria-label="Step delay">
+      {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
+          (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
+          sits on the first one's row, 1rem after it */}
+      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-between land:justify-start land:gap-[0.9375rem] land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={sdShift ? { translate: `${sdShift}px 0` } : undefined} ref={sdRef} role="group" aria-label="Step delay">
         <span className="text-[8.8px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
         <div className="relative desk:left-[6px]">
           <CountDrum
@@ -253,18 +308,20 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       </div>
       {/* FLOAT: how many decimal places each number gets (0 to 4); 5px of extra space above */}
       {/* (Julian) not in a test: there the level sets the decimals */}
-      {numberTypes[activeOp] === 'float' && !testing && (
-        <div className="mt-1.25 flex flex-col gap-1.5" role="group" aria-label="Decimal places">
+      {/* (Julian) its room is kept with WHOLE numbers too (hidden), and it is never wider than the switches above: the board
+          doesn't move when DECIMAL is chosen (held sideways: as wide as its content, as before — the board is beside it) */}
+      {activeOp !== 'fractions' && !testing && (
+        <div key={`d${modeKey}`} className={`mt-1.25 w-0 min-w-full land:w-max land:min-w-0 flex flex-col gap-1.5 ${numberTypes[activeOp] === 'float' ? '' : 'invisible'} ${cascade(3).className}`} style={cascade(3).style} role="group" aria-label="Decimal places" aria-hidden={numberTypes[activeOp] === 'float' ? undefined : true}>
           {(['n1', 'n2'] as const).map(w => {
             const d = effectiveDecimals(w);
             const step = 'w-6.5 h-6.5 flex items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 text-sm font-bold leading-none transition-all hover:-translate-y-px hover:border-cyan-700 hover:text-cyan-300 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300';
             return (
               <div key={w} className="flex items-center gap-2">
                 {/* 5px more between the label and the − button (mr-1.25 on top of the row's 8px gap) */}
-                <span className={`w-22 shrink-0 mr-1.25 text-[8px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}>{w.toUpperCase()} Decimals</span>
-                <button type="button" className={step} onClick={() => changeDecimals(w, -1)} disabled={isAnimating || d <= 0} aria-label={`Fewer decimal places in ${w.toUpperCase()}`}>−</button>
+                <span className={`flex-1 min-w-0 land:flex-none land:w-22 mr-1.25 text-[8px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}><FitScale pad={0} left>{w.toUpperCase()} Decimals</FitScale></span>
+                <button type="button" className={step} onClick={() => changeDecimals(w, -1)} disabled={isAnimating || d <= 0 || numberTypes[activeOp] !== 'float'} aria-label={`Fewer decimal places in ${w.toUpperCase()}`}>−</button>
                 <span className={`w-6.5 text-center text-xs font-bold ${w === 'n1' ? 'text-cyan-400' : 'text-pink-400'}`} aria-live="polite">{d}</span>
-                <button type="button" className={step} onClick={() => changeDecimals(w, 1)} disabled={isAnimating || d >= 4} aria-label={`More decimal places in ${w.toUpperCase()}`}>+</button>
+                <button type="button" className={step} onClick={() => changeDecimals(w, 1)} disabled={isAnimating || d >= 4 || numberTypes[activeOp] !== 'float'} aria-label={`More decimal places in ${w.toUpperCase()}`}>+</button>
               </div>
             );
           })}
