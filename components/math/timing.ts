@@ -108,8 +108,12 @@ export const resumeAll = (): void => {
   frozen.forEach(a => { try { a.play(); } catch { /* gone */ } });
   frozen.clear();
 };
+// (Julian, it. 256) Prev / Next: whatever is being said stops at once (the balloon registers how), so the step under
+// way is finished without waiting for the voice
+export const seekStartHooks = new Set<() => void>();
 export const seekStart = (): void => {
   seek.active = true;
+  seekStartHooks.forEach(f => f());
   seekGen++;
   document.documentElement.classList.add('mx-seek');
   frozen.forEach(a => { try { a.finish(); } catch { /* gone or endless */ } });

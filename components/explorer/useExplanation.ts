@@ -6,6 +6,10 @@ import { useElapsedTimer } from './useElapsedTimer';
 // (a reset remounts it) and run flag, and the elapsed-time counter
 // (Julian) only after an earlier explanation (the counter not at 0); at 0 it starts at once
 const START_DELAY_MS = 1000;
+// Prev / Next while it runs (Julian, it. 244): taps closer than TAP_MS count once; a second Prev within PREV_AGAIN_MS goes
+// to the step before
+const TAP_MS = 450;
+const PREV_AGAIN_MS = 1500;
 
 export function useExplanation() {
   const [status, setStatus] = useState('');
@@ -171,9 +175,13 @@ export function useExplanation() {
   const finished = !isAnimating && boardRun && numbered > 0;
   // (Julian) clickable only once the explanation is finished, or while it is paused; otherwise (running, before one,
   // after Stop) not
-  const canPrev = !seeking && ((isAnimating && paused && !atStart && numbered > 0) || finished);
+  // (Julian, it. 244) also while it runs: Next ends the step under way at once and the next one plays, whole, and the
+  // explanation goes on by itself; Prev plays the step under way again from its start (pressed again within PREV_AGAIN_MS:
+  // the step before). Nothing pauses
+  const running = isAnimating && !paused && !seeking && !atStart && numbered > 0;
+  const canPrev = !seeking && ((isAnimating && paused && !atStart && numbered > 0) || finished || running);
   const ahead = atStart ? frontier.step > 0 || frontier.done : numbered < frontier.step || (numbered === frontier.step && frontier.done);
-  const canNext = !seeking && isAnimating && paused && ahead;
+  const canNext = !seeking && ((isAnimating && paused && ahead) || running);
   // A step's place: shown whole (see navEnd); the furthest step, when not finished: where it was paused
   // (Julian) the clock at a step: what it showed when that step began; the furthest step, when not finished: where it
   // was paused
@@ -189,8 +197,44 @@ export function useExplanation() {
   // Prev (Julian): the step is first played backwards on the board as it is (the script's own backward moves, see
   // nav.undo), then the board is made again up to the step before, without waiting, under a still copy of it. Where
   // there is no backward play (paused in the middle of a step, other boards), the copy fades into the step before
+  // (a child tapping fast: presses closer than TAP_MS count once)
+  const lastTap = useRef(0);
+  const tapOk = () => { const t = performance.now(); if (t - lastTap.current < TAP_MS) return false; lastTap.current = t; return true; };
+  const lastPrev = useRef(0);
+  // Running: the board made again and run without waiting up to the start of the step (its announcement), under a still
+  // copy of it; from there on at the normal speed
+  const prevRunning = () => {
+    const now = performance.now();
+    const target = now - lastPrev.current < PREV_AGAIN_MS && numbered > 1 ? numbered - 1 : numbered;
+    lastPrev.current = now;
+    makeCover();
+    const reached = frontierRef.current, learnt = nav.perStep, times = nav.timeAt, timeDone = nav.timeDone;
+    resetResult(true);
+    setBoardKey(k => k + 1);
+    setFrontier(reached);
+    nav.perStep = learnt;
+    nav.timeAt = times; nav.timeDone = timeDone;
+    timerSet(nav.timeAt[target] ?? elapsed);
+    timerGo();
+    setIsAnimating(true);
+    nav.target = { step: target, fired: -1 };
+    nav.onStop = () => { stopSeek(); uncover(true); };
+    seekingRef.current = true;
+    setSeeking(true);
+    seekStart();
+    setBoardRun(true);
+  };
+  // Running: on without waiting (the rest of this step shown at once) to the next step's announcement; then normal
+  const nextRunning = () => {
+    nav.target = { step: numbered + 1, fired: -1 };
+    nav.onStop = () => { stopSeek(); };
+    seekingRef.current = true;
+    setSeeking(true);
+    seekStart();
+  };
   const prevStep = async () => {
-    if (!canPrev) return;
+    if (!canPrev || !tapOk()) return;
+    if (running) { prevRunning(); return; }
     const target = finished ? numbered : numbered - 1;
     const whole = !finished && nav.step === numbered && nav.fired - nav.base === (nav.perStep[numbered] ?? 0) - 1;
     const back = finished ? nav.undoDone : whole ? nav.undo[numbered] : null;
@@ -221,7 +265,8 @@ export function useExplanation() {
     setBoardRun(true);
   };
   const nextStep = () => {
-    if (!canNext) return;
+    if (!canNext || !tapOk()) return;
+    if (running) { nextRunning(); return; }
     const f = frontierRef.current;
     const target = atStart ? 1 : numbered + 1;
     // past the last step: on to the end

@@ -3,16 +3,21 @@
 // (ExplainBalloon) and listens here. The step then stays on screen long enough to be read (`readMs`, added to the
 // board's next pause, like the step delay)
 
-import { pace, seek } from './timing';
+import { pace, pausableTimeout, seek, seekStartHooks } from './timing';
 
 export interface Say {
   // the words in the balloon
   text: string;
+  // (Julian: picture, words and voice together) the step's words in the order they came: the first with the step, the
+  // others added while its animation runs (explainAdd), each said when it comes
+  parts: string[];
   // what it points at (its pointer goes under their middle; the balloon sits under the lowest of them). null ('auto'):
   // the digits lit on the board (data-variant="highlight"), and the balloon under everything drawn so far
   anchors: Element[] | null;
   // ('aside', fractions: a board that grows in every direction) to the right of everything drawn, its pointer to the left
   aside: boolean;
+  // ('beside', division: its work grows down under the lit digits) to the right of the lit digits, its pointer to the left
+  beside: boolean;
   // a new one each time (the text fades in again)
   key: number;
 }
@@ -31,7 +36,7 @@ const emit = () => listeners.forEach(l => l(current));
 
 // Reading time (Julian: a first-grader reads slowly): READ_MS_PER_WORD a word, at least READ_MIN_MS. The animation of the
 // step runs meanwhile, so the balloon stays on after it ends
-export const READ_MS_PER_WORD = 1100;
+export const READ_MS_PER_WORD = 850;
 export const READ_MIN_MS = 3000;
 export const readMs = (text: string): number => {
   const words = text.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
@@ -40,9 +45,23 @@ export const readMs = (text: string): number => {
 
 // A board's step: show `text` under `anchors`. Call it right after the step is announced (onStatus): its reading time
 // goes on top of the step delay the page has just set. `last`: the final words (nothing comes after them to wait)
-export const explainSay = (text: string, anchors: (Element | null | undefined)[] | 'auto' | 'aside', last = false): void => {
-  current = { text, anchors: typeof anchors === 'string' ? null : anchors.filter((a): a is Element => !!a), aside: anchors === 'aside', key: ++n };
-  if (!last) pace.owed += readMs(text);
+export const explainSay = (text: string, anchors: (Element | null | undefined)[] | 'auto' | 'aside' | 'beside', last = false): void => {
+  // (with the voice on, the voice sets the pace — see explainGate — instead of the reading time)
+  if (voiceOn) speaking = true;
+  current = { text, parts: [text], anchors: typeof anchors === 'string' ? null : anchors.filter((a): a is Element => !!a), aside: anchors === 'aside', beside: anchors === 'beside', key: ++n };
+  if (!last && !voiceOn) pace.owed += readMs(text);
+  emit();
+};
+
+// More words for the step under way, at the moment the board shows them (the product written, the carry kept…): they
+// appear in the balloon and are said then. The board's next pause is longer by the time it takes to say them
+export const ADD_MS_PER_WORD = 420;
+export const explainAdd = (text: string): void => {
+  if (!current) return;
+  current = { ...current, parts: [...current.parts, text], text: `${current.text} ${text}` };
+  const words = text.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
+  if (!voiceOn) pace.owed += Math.max(900, words * ADD_MS_PER_WORD);
+  else speaking = true;
   emit();
 };
 
@@ -67,4 +86,48 @@ export const columnWord = (i: number, total?: number): string => (total !== unde
 export const columnIntro = (i: number, total?: number): string => {
   const w = columnWord(i, total);
   return i === 0 ? "Let's take the first column" : w === 'last' ? 'And now the last column' : `Now we move to the ${w} column`;
+};
+
+// (Julian, it. 245) the board can wait for the voice: the balloon says when it starts and stops speaking; explainSpoken()
+// resolves when nothing is being said (at once without the voice, while seeking, or after SPOKEN_MAX_MS at most)
+const SPOKEN_MAX_MS = 15000;
+let speaking = false;
+const waiters: (() => void)[] = [];
+export const explainSpeaking = (on: boolean): void => {
+  speaking = on;
+  if (!on) waiters.splice(0).forEach(f => f());
+};
+// (true: the voice was speaking — the words have been heard, their reading time is over)
+export const explainSpoken = (): Promise<boolean> => (speaking && !seek.active
+  ? new Promise<boolean>(res => { waiters.push(() => res(true)); window.setTimeout(() => res(true), SPOKEN_MAX_MS); })
+  : Promise.resolve(false));
+
+// (Julian, it. 246) with the voice on, the next step waits until the voice has finished, then GATE_MS more (pausable),
+// so the child doesn't lose the thread; the reading time is not added then. The boards' `say` awaits this first
+let voiceOn = false;
+export const explainVoice = (on: boolean): void => { voiceOn = on; if (!on) explainSpeaking(false); };
+export const GATE_MS = 250;
+// (Julian, it. 255/258) the page can hold the explanation a moment: no new balloon and no new step until every hold is
+// over — the board sliding into place at the start, the pointer over the balloon (1.5 s), over 🔊 / ▾ (2 s, or until
+// clicked), the voice menu open. Plain timers (not the board's pauses, so Prev / Next keep their count); Prev / Next
+// drop them all
+const holds = new Set<Promise<void>>();
+const releases = new Set<() => void>();
+export const explainHold = (ms = Infinity): (() => void) => {
+  let done!: () => void;
+  const h = new Promise<void>(res => { done = res; });
+  let t = 0;
+  const release = () => { window.clearTimeout(t); holds.delete(h); releases.delete(release); done(); };
+  if (Number.isFinite(ms)) t = window.setTimeout(release, ms);
+  holds.add(h);
+  releases.add(release);
+  return release;
+};
+seekStartHooks.add(() => { [...releases].forEach(r => r()); });
+// (for checking in the browser's console)
+if (typeof window !== 'undefined') (window as unknown as { __mxHolds: Set<Promise<void>> }).__mxHolds = holds;
+export const explainGate = async (): Promise<void> => {
+  const spoke = await explainSpoken();
+  while (holds.size && !seek.active) await Promise.race(holds);
+  if (spoke) await new Promise<void>(res => pausableTimeout(() => res(), GATE_MS));
 };

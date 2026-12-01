@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { columnIntro, explainSay, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
+import { columnIntro, explainAdd, explainGate, explainSay, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
 import { type Cell, type Chip, type DivisionMethod, type DivisionResult, type Line, type Mover, type SideMul, TEN, type WorkRow, ZERO, planDivision, quotientUpTo } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -37,7 +37,8 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
   const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the
   // balloon under the board, pointing at the lit digits
-  const say = (text: string, kid?: string) => { onStatus(text); explainSay(kid ?? text, 'auto', text.startsWith('Done')); };
+  // (with the voice on, a step waits for the voice to finish first: explainGate)
+  const say = async (text: string, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'beside', text.startsWith('Done')); };
   let seq = 0;
   const id = (p: string) => `${p}${seq++}`;
 
@@ -71,6 +72,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     const D = plan.Dt;
     const cellPx = () => layout.current.cell;
     const divisor = plan.divisor;
+    const divText = formatNumber(divisor.toString());
     const at = (k: number) => (k < D.length ? D[k] : 0);
     const rowsLocal: WorkRow[] = [];
     const linesLocal: Line[] = [];
@@ -79,24 +81,22 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     const pushRows = () => setRows(rowsLocal.map(r => ({ ...r, cells: { ...r.cells } })));
     const digitsOf = (v: bigint) => String(v).split('').map(Number);
     const places = (k: number) => `${k} decimal place${k === 1 ? '' : 's'}`;
-    const fmt = (x: NumberData) => {
-      const i = x.digits.length - x.decimalCount;
-      return x.digits.slice(0, i).join('') + (x.decimalCount ? '.' + x.digits.slice(i).join('') : '');
-    };
-    const dividendText = plan.dt ? `${D.slice(0, D.length - plan.dt).join('')}.${D.slice(D.length - plan.dt).join('')}` : D.join('');
+    // (Julian, it. 256) with the thousands separators: 12,345
+    const fmt = (x: NumberData) => formatNumber(x.digits.join(''), x.decimalCount);
+    const dividendText = formatNumber(D.join(''), plan.dt);
 
     if (plan.shift > 0) {
       const s = plan.shift;
-      say(method === 'equalize'
-        ? `${fmt(num1)} has ${places(num1.decimalCount)} and ${fmt(num2)} has ${places(num2.decimalCount)}. We give both the same number of decimal places, ${s}, and move the decimal point ${s} place${s > 1 ? 's' : ''} to the right in both numbers (zeros fill the empty places). Both become whole numbers and the quotient stays the same: ${dividendText} ÷ ${divisor}.`
-        : `The divisor has ${places(s)}, so we move the decimal point ${s} place${s > 1 ? 's' : ''} to the right in both numbers. Now the divisor is a whole number: ${dividendText} ÷ ${divisor}.`,
-        `Move the point ${s} place${s > 1 ? 's' : ''} right in both. Now ${dividendText} ÷ ${divisor}.`);
+      await say(method === 'equalize'
+        ? `${fmt(num1)} has ${places(num1.decimalCount)} and ${fmt(num2)} has ${places(num2.decimalCount)}. We give both the same number of decimal places, ${s}, and move the decimal point ${s} place${s > 1 ? 's' : ''} to the right in both numbers (zeros fill the empty places). Both become whole numbers and the quotient stays the same: ${dividendText} ÷ ${divText}.`
+        : `The divisor has ${places(s)}, so we move the decimal point ${s} place${s > 1 ? 's' : ''} to the right in both numbers. Now the divisor is a whole number: ${dividendText} ÷ ${divText}.`,
+        `Move the point ${s} place${s > 1 ? 's' : ''} right in both. Now ${dividendText} ÷ ${divText}.`);
       setShifted(true);
       if (!(await wait(3200))) return;
     } else {
       setShifted(true);
     }
-    say(`We divide by ${divisor}, taking the digits of N1 from left to right.`, `Divide by ${divisor}. Start on the left.`);
+    await say(`We divide by ${divText}, taking the digits of N1 from left to right.`, `${dividendText} ÷ ${divText}. How many times does ${divText} fit? We start from the left.`);
     // Start: 30% longer (1600 → 2080 ms, and the first step the same)
     if (!(await wait(2080))) return;
 
@@ -109,8 +109,8 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     let minStart = 0;
     const takenCols = Array.from({ length: k + 1 }, (_, i) => i);
     setHl(new Set(takenCols.map(c => `D:${c}`)));
-    say(k === 0 ? `We start with ${cur}.` : `${cur / TEN} is smaller than ${divisor}, so we take one more digit: ${cur}.`,
-      k === 0 ? `Start with ${cur}.` : `${cur / TEN} is too small. Take one more digit: ${cur}.`);
+    await say(k === 0 ? `We start with ${cur}.` : `${cur / TEN} is smaller than ${divText}, so we take one more digit: ${cur}.`,
+      k === 0 ? `Take the first digit: ${cur}.` : `${cur / TEN} is too small for ${divText}. Take one more digit: ${cur}.`);
     if (!(await wait(k === 0 ? 2080 : 1600))) return;
 
     let yCursor = layout.current.yWork;
@@ -121,11 +121,13 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
       const rem = cur - prod;
       const minCols = Array.from({ length: k - minStart + 1 }, (_, i) => minStart + i);
       setHl(new Set([...minCols.map(c => `${minRow}:${c}`), 'V']));
-      say(q > 0
-        ? `How many times does ${divisor} fit into ${cur}? ${q} time${q > 1 ? 's' : ''}, because ${q} × ${divisor} = ${prod}.`
-        : `${divisor} doesn't fit into ${cur}, so we write 0 in the quotient.`,
-        q > 0 ? `${divisor} fits into ${cur} ${q} time${q > 1 ? 's' : ''}. Write ${q}.` : `${divisor} does not fit into ${cur}. Write 0.`);
+      await say(q > 0
+        ? `How many times does ${divText} fit into ${cur}? ${q} time${q > 1 ? 's' : ''}, because ${q} × ${divText} = ${prod}.`
+        : `${divText} doesn't fit into ${cur}, so we write 0 in the quotient.`,
+        `How many times does ${divText} fit into ${cur}?`);
       if (!(await wait(1800))) return;
+      // (Julian: said when the quotient's digit is written)
+      explainAdd(q > 0 ? `${q} time${q > 1 ? 's' : ''}! Write ${q} in the answer.` : `Not even once. Write 0 in the answer.`);
       // The quotient so far, with its decimal point once the division reaches the dividend's decimals
       const shown = quotientUpTo(plan, k);
       quotLocal.splice(0, quotLocal.length, ...shown.map(d => ({ value: d.value, col: d.col, id: `q${d.col}` })));
@@ -143,7 +145,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         const dv = digitsOf(divisor);
         const side: SideMul = { id: id('s'), k, y: prodY + cellPx() + 28, prodY, divisor: dv, q, prod: pd, shown: 0, active: null, carry: 0, fly: false };
         setSide({ ...side });
-        say(`Where does ${prod} come from? We multiply ${divisor} × ${q} on the side.`, `Where does ${prod} come from? ${divisor} × ${q}.`);
+        await say(`Where does ${prod} come from? We multiply ${divText} × ${q} on the side.`, `Where does ${prod} come from? ${divText} × ${q}.`);
         if (!(await wait(1400))) return;
         // As in addition (Julian): each column's sum pops up where its digit goes; a carry waiting in the column's corner
         // hops into it first ("+ 1"); a sum of 10 or more splits: the units stay as the digit, the tens hop to the next
@@ -170,7 +172,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
           const exprAt = { right: L.x(colOf(pd.length, j)) - 6, y: at2.y, cx: at2.x };
           side.expr = { key: id('e'), ...exprAt, parts: [String(q), '×', String(dv[t])], slot: false, eq: true, result: String(m) };
           setSide({ ...side });
-          say(`${q} × ${dv[t]} = ${m}` + (carry ? `, plus the carry ${carry}` : ''), `${q} × ${dv[t]} = ${m}.` + (carry ? ` Then add the carry ${carry}.` : ''));
+          await say(`${q} × ${dv[t]} = ${m}` + (carry ? `, plus the carry ${carry}` : ''), `${q} × ${dv[t]} = ${m}.` + (carry ? ` Then add the carry ${carry}.` : ''));
           if (!(await wait(1300))) return;
           if (carry) {
             // "m + [ ] =": the carry chip flies from its corner into the gap, then "= p"
@@ -186,7 +188,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
             if (!(await wait(900))) return;
             side.expr = { key, ...exprAt, parts: [String(m), '+'], slot: true, eq: true, result: String(p) };
             setSide({ ...side });
-            say(`${m} + ${carry} = ${p}`, `${m} + ${carry} = ${p}.`);
+            await say(`${m} + ${carry} = ${p}`, `${m} + ${carry} = ${p}.`);
             if (!(await wait(1300))) return;
             side.chip = null;
           }
@@ -196,7 +198,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
           if (next && !(await wait(900))) return;
           if (next) {
             // it splits: the units become the digit, the tens hop to the next column's corner
-            say(`${p}: write ${digit}, carry ${next}.`);
+            await say(`${p}: write ${digit}, carry ${next}.`);
             side.pop = { ...side.pop!, splitting: true };
             side.shown += 1;
             const to = corner(t - 1);
@@ -210,7 +212,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
             setSide({ ...side });
             if (!(await wait(700))) return;
           } else {
-            say(`Write ${digit}.`);
+            await say(`Write ${digit}.`);
             side.pop = null;
             side.shown += 1;
             setSide({ ...side });
@@ -225,7 +227,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
           side.carry = 0;
           side.hop = { x0: from.x, y0: from.y, x1: at2.x, y1: at2.y, value: carry, key: id('sh') };
           setSide({ ...side });
-          say(`The carry ${carry} goes in front: ${q} × ${divisor} = ${prod}.`, `The carry ${carry} goes in front. So ${q} × ${divisor} = ${prod}.`);
+          await say(`The carry ${carry} goes in front: ${q} × ${divText} = ${prod}.`, `The carry ${carry} goes in front. So ${q} × ${divText} = ${prod}.`);
           if (!(await wait(HOP_MS))) return;
           side.hop = null;
           side.shown = pd.length;
@@ -235,7 +237,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         side.active = null;
         side.carry = 0;
         setSide({ ...side });
-        say(`${q} × ${divisor} = ${prod}. Now it goes into its place, under ${cur}.`, `${q} × ${divisor} = ${prod}. Put it under ${cur}.`);
+        await say(`${q} × ${divText} = ${prod}. Now it goes into its place, under ${cur}.`, `${q} × ${divText} = ${prod}. Put it under ${cur}.`);
         if (!(await wait(1100))) return;
         // The product rises into its place
         side.fly = true;
@@ -250,7 +252,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         yCursor = product.y + cellPx();
         // The two numbers of the subtraction, each in a red frame (as the column being added in multiplication)
         setFrames([{ y: minRowY, from: minStart, to: k }, { y: product.y, from: pStart, to: k }]);
-        say(`${prod} is under ${cur}: now we subtract ${cur} − ${prod}.`, `Now take away: ${cur} − ${prod}.`);
+        await say(`${prod} is under ${cur}: now we subtract ${cur} − ${prod}.`, `Now take away: ${cur} − ${prod}.`);
         if (!(await wait(1100))) return;
         linesLocal.push({ id: id('l'), y: yCursor + 8, from: Math.min(minStart, pStart), to: k });
         setLines([...linesLocal]);
@@ -275,7 +277,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         for (let c = pStart; c <= k; c++) sProd.cells[c] = { value: prodAt(c), id: id('p') };
         rowsLocal.push(sTop, sProd);
         pushRows();
-        say(`We take ${cur} and ${prod} aside and subtract them there.`, `Take away ${cur} − ${prod} on the side.`);
+        await say(`We take ${cur} and ${prod} aside and subtract them there.`, `Take away ${cur} − ${prod} on the side.`);
         if (!(await wait(80))) return;
         sTop.y = SY; sTop.dx = DX;
         sProd.y = SY + cl0 + 16; sProd.dx = DX;
@@ -315,11 +317,11 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
             if (md > 0) {
               sTop.crossed = { ...sTop.crossed, [c]: String(md - 1) };
               pushRows();
-              { const nm = colName(); say(`${nm}${md} lent 1 to the column on the right, so it is now ${md - 1}.`, `${nm}${md} gave 1 away. Now it is ${md - 1}.`); }
+              { const nm = colName(); await say(`${nm}${md} lent 1 to the column on the right, so it is now ${md - 1}.`, `${nm}${md} gave 1 away. Now it is ${md - 1}.`); }
               if (!(await wait(1000))) return;
             }
           }
-          { const nm = colName(); say(next ? `${nm}${left} is less than ${pdd} → borrow 10: ${md + 10 - borrow} − ${pdd} = ${digit}` : `${nm}${left} − ${pdd} = ${digit}`,
+          { const nm = colName(); await say(next ? `${nm}${left} is less than ${pdd} → borrow 10: ${md + 10 - borrow} − ${pdd} = ${digit}` : `${nm}${left} − ${pdd} = ${digit}`,
             next ? `${nm}${md - borrow} is less than ${pdd}. Borrow 10! ${md + 10 - borrow} − ${pdd} = ${digit}.` : `${nm}${md - borrow} − ${pdd} = ${digit}.`); }
           if (next) {
             // The ten jumps from the digit on the left onto this one, which shows for a moment with the ten added
@@ -344,7 +346,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
           if (borrow) {
             // As the carry in addition: the borrow goes to the pair that made it, from its result digit up into this
             // column's top-left corner; at the next column it slides on into that column's corner, where it is used
-            say(`We borrowed 1 from the next digit on the left: we mark it.`, 'We borrowed 1 from here. We mark it.');
+            await say(`We borrowed 1 from the next digit on the left: we mark it.`, 'We borrowed 1 from here. We mark it.');
             setHop({ x0: X(c) + DX + cl / 2, y0: remRow.y + cl / 2, x1: X(c) - 4 + DX + CARRY_CHIP / 2, y1: topY - 12 + CARRY_CHIP / 2, key: id('h'), value: 1 });
             if (!(await wait(HOP_MS))) return;
             setHop(null);
@@ -369,7 +371,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         }
 
         // The difference glides up into its place under the line; the copies aside fade away, and the frames go
-        say(`${cur} − ${prod} = ${rem}. It goes into its place.`, `${cur} − ${prod} = ${rem}. That is what is left.`);
+        await say(`${cur} − ${prod} = ${rem}. It goes into its place.`, `${cur} − ${prod} = ${rem}. ${rem} is left.`);
         sTop.fading = true;
         sProd.fading = true;
         remRow.move = true;
@@ -400,7 +402,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
       const target = rowsLocal.find(r => r.id === minRow);
       if (!target) { cur = value; break; }
       const down = at(k);
-      say(k >= D.length
+      await say(k >= D.length
         ? 'No digits are left, so we bring down a 0 and continue after the decimal point.'
         : k === plan.intLen && plan.intLen < D.length
           ? `We reach the decimal point, so the quotient gets one too. Bring down the next digit, ${down}.`
@@ -439,17 +441,17 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     // (Julian) the sign rule, its own step for a child
     if (/[1-9]/.test(qDigits) && (num1.sign < 0 || num2.sign < 0)) {
       const same = num1.sign === num2.sign;
-      say(`Signs: ${num1.sign < 0 ? '−' : '+'} ÷ ${num2.sign < 0 ? '−' : '+'} gives ${same ? '+' : '−'} (${same ? 'the same signs give a plus' : 'different signs give a minus'}).`,
+      await say(`Signs: ${num1.sign < 0 ? '−' : '+'} ÷ ${num2.sign < 0 ? '−' : '+'} gives ${same ? '+' : '−'} (${same ? 'the same signs give a plus' : 'different signs give a minus'}).`,
         same ? 'Same signs make a plus. The answer is positive.' : 'Different signs make a minus. The answer gets a minus.');
       if (!(await wait(1200))) return;
     }
     if (plan.decimalMode) {
       // With decimals we keep dividing after the decimal point instead of giving a remainder
-      say(doneMessage(quotientText, cur === ZERO ? '' : ` (we stop after ${qDecimals} decimal place${qDecimals === 1 ? '' : 's'})`), `All done! The answer is ${quotientText}.`);
+      await say(doneMessage(quotientText, cur === ZERO ? '' : ` (we stop after ${qDecimals} decimal place${qDecimals === 1 ? '' : 's'})`), `All done! The answer is ${quotientText}.`);
     } else {
       // As in JavaScript and C: the remainder takes the sign of the dividend
       const remText = formatNumber(String(cur), 0, num1.sign);
-      say(doneMessage(
+      await say(doneMessage(
         quotientText,
         cur === ZERO ? ' (no remainder)' : `, remainder ${remText}`,
       ), cur === ZERO ? `All done! The answer is ${quotientText}. Nothing is left.` : `All done! The answer is ${quotientText}, and ${remText} is left.`);

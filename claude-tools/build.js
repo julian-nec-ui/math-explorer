@@ -49,6 +49,9 @@ for (const rel of SOURCES) {
   }
   modules[idOf(rel)] = { code: out.outputText, deps };
 }
+// (it. 250) lib/api (axios → the app's Express server) is not part of this page: a stand-in that always fails, so the
+// voice falls back to the browser's own
+if (!modules['lib/api']) modules['lib/api'] = { code: "exports.api = { get: function () { return Promise.reject(new Error('no api')); }, post: function () { return Promise.reject(new Error('no api')); } };", deps: {} };
 for (const [id, m] of Object.entries(modules)) for (const d of Object.values(m.deps)) if (!modules[d]) throw new Error(`${id} needs ${d}`);
 
 const bundle = `(function () {

@@ -9,3 +9,7 @@ node_modules/
 # Next.js build / dev-server output (made again on every run)
 .next/
 out/
+
+# secrets (never committed)
+.env
+.env*.local

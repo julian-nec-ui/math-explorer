@@ -27,6 +27,10 @@ import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap,
 import { useProblem } from './explorer/useProblem';
 import { useStepDelay } from './explorer/useStepDelay';
 import { useStepsWindow } from './explorer/useStepsWindow';
+import { explainHold } from './math/explain';
+
+// (it. 255) the board's slide away from the controls: one slow, gentle move (ease-in-out), not a jump
+const SLIDE_MS = 1600; // (it. 258: was 1000 — Julian: still too fast)
 
 // A phone held upright in testing mode (Julian): the panel is exactly the screen's height and the test frame fills what
 // is left under the controls, so nothing scrolls and its closed "Ready to test..." strip stays on the screen
@@ -119,6 +123,38 @@ export default function MathExplorer(): ReactElement {
   const bandInline = useHeaderBand(headerRef, titleSlotRef, bandRef, tabsRef);
 
   const viewRef = useRef<HTMLDivElement>(null);
+  // (Julian, it. 254) the board never runs into the controls column: when an explanation starts (and while it runs),
+  // if anything it draws — or will draw (data-will) — would reach over the column at the same height, the board area
+  // slides right just enough (+6px), animated. Nothing moves while digits are added or the drums are turned; back
+  // to its place when the board is cleared
+  const [nudge, setNudge] = useState(0);
+  const nudgeRef = useRef(0);
+  nudgeRef.current = nudge;
+  useEffect(() => {
+    if (!x.boardRun || testing) { setNudge(0); return; }
+    const check = (first = false) => {
+      const view = viewRef.current, colEl = document.querySelector('[data-controls]');
+      if (!view || !colEl || !window.matchMedia('(min-width: 48rem)').matches) return;
+      const c = colEl.getBoundingClientRect();
+      // (where the slide is now — mid-transition too — so a move under way isn't counted twice)
+      const now = parseFloat(getComputedStyle(view).translate) || 0;
+      let need = 0;
+      view.querySelectorAll('[data-opline], [data-fit], [data-will], .h-1.rounded-full').forEach(e => {
+        if (e.closest('[data-drum]') || e.closest('[data-drumbox]') || e.closest('[data-tag]') || e.querySelector('[data-tag]')) return;
+        const r = e.getBoundingClientRect();
+        if (!r.width && !r.height) return;
+        if (r.top < c.bottom && r.bottom > c.top) need = Math.max(need, c.right + 6 - (r.left - now));
+      });
+      if (need > nudgeRef.current + 0.5) {
+        setNudge(Math.ceil(need));
+        // (it. 255) at the start: the first balloon and the first step wait until the board has slid into place
+        if (first) explainHold(SLIDE_MS + 500);
+      }
+    };
+    check(true);
+    const t = window.setInterval(() => check(), 200);
+    return () => window.clearInterval(t);
+  }, [x.boardRun, testing]);
   const { viewWidth, viewHeight } = useViewSize(viewRef);
   const sw = useStepsWindow(tabsRef, viewWidth, testing);
   const { stepsUi, stepsExtra, frozenViewW, onNaturalWidth, closedCentred, smoothFit } = sw;
@@ -290,7 +326,7 @@ export default function MathExplorer(): ReactElement {
                 in testing: the test frame keeps 3px to the bottom, Julian; and in testing under md it reaches over the panel's
                 right padding (p-3 / sm:p-5), so the frame ends 3px from the panel's edge, like on desktop) and
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
-            <div ref={viewRef} data-enter="f" className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${testing ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
+            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${testing ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {!testing && <ExplainBalloon viewRef={viewRef} />}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and

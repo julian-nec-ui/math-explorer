@@ -8,7 +8,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainCurrentKey, explainSeeking, explainSubscribe, type Say } from '../math/explain';
+import { seekStartHooks } from '../math/timing';
+import { explainCurrentKey, explainHold, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 
 const VOICE_KEY = 'math-explorer-voice';
 // (Julian: less synthetic) the most natural English voice the browser has: the Premium / Enhanced / Natural / Neural
@@ -26,39 +27,220 @@ const voiceRank = (v: SpeechSynthesisVoice): number => {
   return 10 + us;
 };
 let bestVoice: SpeechSynthesisVoice | null = null;
+// (Julian: a voice he likes) the one chosen in the balloon's voice menu, remembered; otherwise the best ranked
+const VOICE_NAME_KEY = 'math-explorer-voice-name';
+const englishVoices = (): SpeechSynthesisVoice[] => window.speechSynthesis.getVoices().filter(v => voiceRank(v) >= 0).sort((a, b) => voiceRank(b) - voiceRank(a));
 const pickVoice = () => {
-  const vs = window.speechSynthesis.getVoices().filter(v => voiceRank(v) >= 0).sort((a, b) => voiceRank(b) - voiceRank(a));
-  bestVoice = vs[0] ?? null;
+  const vs = englishVoices();
+  let chosen: string | null = null;
+  try { chosen = localStorage.getItem(VOICE_NAME_KEY); } catch { /* storage unavailable */ }
+  bestVoice = vs.find(v => v.name === chosen) ?? vs[0] ?? null;
 };
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   pickVoice();
   window.speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 }
-const speak = (text: string) => {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+// (Julian: the voice a little behind the picture — not "write 6, carry 1" before it is written) each sentence is said on
+// its own: the first SAY_START_MS after the balloon appears, the next ones SAY_GAP_MS after the one before ends
+const SAY_START_MS = 200;
+// (it. 255) Kokoro a little slower than its natural pace (1), for a 6-7 year old
+const KOKORO_SPEED = 0.85;
+const SAY_GAP_MS = 1700; // (it. 255: was 1300 — Julian: too fast for a child)
+let sayGen = 0;
+// (a sentence ends at . ! ? followed by a space and a capital letter — never inside a number like 2.5)
+const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[A-Z])/).map(t => t.trim()).filter(Boolean);
+// A queue of sentences: speak() starts a new step (what was being said stops), speakMore() adds words that come during
+// the step (Julian: said when the board shows them, right after what is being said, ADD_GAP_MS after it)
+const ADD_GAP_MS = 200;
+// (read as words: "−" and "=" said, not skipped)
+const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\s+/g, ' ').trim();
+
+// A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
+// a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".
+// Until it is ready (or if it fails), the browser's own voice says the sentence
+const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/+esm';
+const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+export const KOKORO_VOICES: { id: string; label: string }[] = [
+  { id: 'af_heart', label: 'Heart' }, { id: 'af_bella', label: 'Bella' }, { id: 'af_nicole', label: 'Nicole' },
+  { id: 'am_michael', label: 'Michael' }, { id: 'bf_emma', label: 'Emma (British)' },
+];
+type KAudio = { toBlob?: () => Blob; toWav?: () => ArrayBuffer };
+type KTts = { generate: (text: string, o: { voice: string; speed?: number }) => Promise<KAudio> };
+let kokoro: KTts | null = null;
+let kokoroLoading: Promise<KTts | null> | null = null;
+let kokoroState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+const kokoroListeners = new Set<() => void>();
+const setKokoroState = (st: typeof kokoroState) => { kokoroState = st; kokoroListeners.forEach(f => f()); };
+export const kokoroSupported = (): boolean => typeof navigator !== 'undefined' && 'gpu' in navigator;
+// (Julian: no console noise) the voice engine (onnxruntime) prints harmless warnings when it starts — "Some nodes were
+// not assigned to the preferred execution providers…": they are left out of the console; everything else shows
+let quieted = false;
+const quietOnnx = () => {
+  if (quieted || typeof console === 'undefined') return;
+  quieted = true;
+  const noisy = (args: unknown[]) => args.some(a => typeof a === 'string' && /onnxruntime|VerifyEachNodeIsAssignedToAnEp|execution providers/.test(a));
+  for (const k of ['warn', 'log', 'error'] as const) {
+    const orig = console[k].bind(console);
+    console[k] = (...args: unknown[]) => { if (!noisy(args)) orig(...args); };
+  }
+};
+const loadKokoro = (): Promise<KTts | null> => {
+  kokoroLoading ??= (async () => {
+    quietOnnx();
+    setKokoroState('loading');
+    try {
+      const m = (await import(/* webpackIgnore: true */ KOKORO_URL)) as { KokoroTTS: { from_pretrained: (id: string, o: { dtype: string; device: string }) => Promise<KTts> } };
+      // (only with WebGPU: measured on Julian's Mac, a sentence takes ~0.6 s there, 6–8 s without it — too slow to keep up)
+      if (!kokoroSupported()) throw new Error('no WebGPU');
+      const k = await m.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: 'fp32', device: 'webgpu' });
+      // (the first sentence takes a few seconds more: made once now, not during the explanation)
+      await k.generate('Hello.', { voice: 'af_heart' });
+      kokoro = k;
+      setKokoroState('ready');
+      return kokoro;
+    } catch {
+      kokoroLoading = null;
+      setKokoroState('failed');
+      return null;
+    }
+  })();
+  return kokoroLoading;
+};
+const chosenVoice = (): string | null => { try { return localStorage.getItem(VOICE_NAME_KEY); } catch { return null; } };
+// (no choice made yet: the natural voice by default where the device can make it — nothing for a child to set)
+const kokoroVoice = (): string | null => { const c = chosenVoice(); return c?.startsWith('kokoro:') ? c.slice(7) : !c && kokoroSupported() ? 'af_heart' : null; };
+// (Julian, it. 257) every page load starts with Heart: a voice chosen in the menu lasts until the page is loaded again
+// (without WebGPU: the best browser voice, as before)
+if (typeof window !== 'undefined') {
+  try { if (kokoroSupported()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); else localStorage.removeItem(VOICE_NAME_KEY); } catch { /* storage unavailable */ }
+  if ('speechSynthesis' in window) pickVoice();
+}
+// (one sentence at a time: they are made in the order they will be said)
+let genChain: Promise<unknown> = Promise.resolve();
+const makeAudio = (text: string, voice: string): Promise<Blob | null> => {
+  if (!kokoro) { void loadKokoro(); return Promise.resolve(null); }
+  const k = kokoro;
+  const p = genChain.then(async () => {
+    const a = await k.generate(spokenText(text), { voice, speed: KOKORO_SPEED });
+    return a.toBlob ? a.toBlob() : a.toWav ? new Blob([a.toWav()], { type: 'audio/wav' }) : null;
+  }).catch(() => null);
+  genChain = p;
+  return p;
+};
+let audioEl: HTMLAudioElement | null = null;
+const stopAudio = () => { if (audioEl) { audioEl.onended = null; audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; } };
+
+type Item = { text: string; gap: number; audio: Promise<Blob | null> | null };
+let queue: Item[] = [];
+let playing = false;
+const allowed = () => {
   // (Julian heard old steps when only hovering a button: Chrome keeps what is asked before the page was ever clicked
   // and plays it at the first interaction. So nothing is asked before a real click on the page)
   const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-  if (ua && !ua.hasBeenActive) return;
+  return !(ua && !ua.hasBeenActive);
+};
+const utter = (text: string) => {
   if (!bestVoice) pickVoice();
-  // (read as words: "−" and "=" said, not skipped)
-  const u = new SpeechSynthesisUtterance(text.replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by '));
+  const u = new SpeechSynthesisUtterance(spokenText(text));
   if (bestVoice) u.voice = bestVoice;
   u.lang = bestVoice?.lang ?? 'en-US';
   // (a little slower than normal, for a child; the natural voices sound odd much slower)
-  u.rate = bestVoice && /Google/.test(bestVoice.name) ? 0.9 : 0.88;
+  u.rate = bestVoice && /Google/.test(bestVoice.name) ? 0.82 : 0.8;
   u.pitch = 1.05;
+  return u;
+};
+// (each sentence's audio is started as soon as it is queued, so it is ready when its turn comes)
+const item = (text: string, gap: number): Item => {
+  const v = kokoroVoice();
+  return { text, gap, audio: v ? makeAudio(text, v) : null };
+};
+const playNext = async (gen: number) => {
+  if (gen !== sayGen) return;
+  const it = queue.shift();
+  if (!it) { playing = false; explainSpeaking(false); return; }
+  playing = true;
+  const next = () => { window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
+  const blob = it.audio ? await it.audio : null;
+  if (gen !== sayGen) return;
+  if (blob) {
+    stopAudio();
+    const a = new Audio(URL.createObjectURL(blob));
+    // (a little slower, for a child; the pitch kept)
+    a.playbackRate = 0.95;
+    audioEl = a;
+    a.onended = () => { if (audioEl === a) { URL.revokeObjectURL(a.src); audioEl = null; } next(); };
+    a.play().catch(() => { audioEl = null; const u = utter(it.text); u.onend = next; window.speechSynthesis.speak(u); });
+    return;
+  }
+  const u = utter(it.text);
+  u.onend = next;
   window.speechSynthesis.speak(u);
 };
-const hush = () => { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+// (Julian, it. 258) the balloon and the voice come together: speak() says when the first sentence's sound is ready (the
+// natural voice makes it first; at most READY_MAX_MS), the balloon shows then and the voice starts SAY_START_MS later
+const READY_MAX_MS = 3000;
+const speak = (text: string): Promise<void> => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve();
+  window.speechSynthesis.cancel();
+  stopAudio();
+  const gen = ++sayGen;
+  queue = [];
+  playing = false;
+  explainSpeaking(false);
+  if (!allowed()) return Promise.resolve();
+  queue = sentences(text).map((t, i) => item(t, i ? SAY_GAP_MS : 0));
+  playing = true;
+  explainSpeaking(true);
+  const first = queue[0]?.audio;
+  const ready = first ? Promise.race([first.then(() => undefined), new Promise<void>(r => { window.setTimeout(r, READY_MAX_MS); })]) : Promise.resolve();
+  void ready.then(() => { if (gen === sayGen) window.setTimeout(() => { void playNext(gen); }, SAY_START_MS); });
+  return ready;
+};
+const speakMore = (text: string) => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !allowed()) return;
+  for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
+  if (!playing) { explainSpeaking(true); void playNext(sayGen); }
+};
+const hush = () => { sayGen++; queue = []; playing = false; explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+seekStartHooks.add(hush);
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
+// (Julian) a button's name, shown 0.3 s after the pointer comes over it (the browser's own tooltip takes over a second)
+const Tip = ({ children }: { children: string }) => (
+  <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+0.3rem)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-cyan-400/40 bg-[#0f1a21] px-2 py-0.5 text-[0.75rem] font-medium text-zinc-200 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-hover:delay-300 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+    {children}
+  </span>
+);
+
 interface Pos { left: number; top: number; px: number; side: boolean; py: number }
 
 export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement | null> }): ReactElement | null {
+  // (it. 258) what the board says (`incoming`) and what the balloon shows (`say`): a new step is shown when its voice is
+  // ready, so they come together
+  const [incoming, setIncoming] = useState<Say | null>(null);
+  useEffect(() => explainSubscribe(setIncoming), []);
   const [say, setSay] = useState<Say | null>(null);
-  useEffect(() => explainSubscribe(setSay), []);
+  const incomingRef = useRef<Say | null>(null);
+  incomingRef.current = incoming;
+  // (Julian, it. 258) the pointer over the balloon holds it — no new step, no move — 1.5 s; over 🔊 / ▾ 2 s or until
+  // clicked; the voice menu open: until it closes. Then it goes on by itself, the pointer still there or not
+  const [held, setHeld] = useState(0);
+  const heldRef = useRef(0);
+  heldRef.current = held;
+  const holdFor = (ms: number) => {
+    const rel = explainHold(ms);
+    setHeld(h => h + 1);
+    let done = false;
+    const end = () => { if (done) return; done = true; rel(); setHeld(h => h - 1); };
+    window.setTimeout(end, Number.isFinite(ms) ? ms : 0x7fffffff);
+    return end;
+  };
+  const boxHold = useRef<(() => void) | null>(null);
+  const btnHold = useRef<(() => void) | null>(null);
+  const menuHold = useRef<(() => void) | null>(null);
+  const onBoxEnter = () => { if (!boxHold.current) { const e = holdFor(1500); boxHold.current = () => { e(); boxHold.current = null; }; window.setTimeout(() => { boxHold.current = null; }, 1500); } };
+  const onBtnEnter = () => { btnHold.current?.(); btnHold.current = holdFor(2000); };
+  const releaseBtn = () => { btnHold.current?.(); btnHold.current = null; boxHold.current?.(); };
   // a new balloon (after none) grows in again: `round` changes
   const [round, setRound] = useState(0);
   const had = useRef(false);
@@ -69,20 +251,28 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
 
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<Pos | null>(null);
+  const posRef = useRef<Pos | null>(null);
+  posRef.current = pos;
   const [phone, setPhone] = useState(false);
   // (Julian: no single word left alone on the last line) the balloon is made as narrow as it can be without taking
   // more lines: its lines come out even (and the text is balanced too, text-wrap: balance). Once per text and width
   const fitKey = useRef('');
+  const fitEl = useRef<HTMLElement | null>(null);
   const fitWidth = (box: HTMLElement, key: number) => {
     const txt = box.querySelector<HTMLElement>('[data-say-text]');
-    const k = `${key}|${window.innerWidth}|${window.innerHeight}|${getComputedStyle(box).maxWidth}|${getComputedStyle(box).fontSize}`;
-    if (!txt || fitKey.current === k) return;
+    const k = `${key}|${box.textContent?.length ?? 0}|${window.innerWidth}|${window.innerHeight}|${getComputedStyle(box).maxWidth}|${getComputedStyle(box).fontSize}`;
+    // (and once per element: the first balloon after none is made anew — its `round` key — right after its first fit)
+    if (!txt || (fitKey.current === k && fitEl.current === box)) return;
     fitKey.current = k;
-    box.style.width = '';
-    const full = box.offsetWidth, h0 = txt.offsetHeight;
-    const lineH = parseFloat(getComputedStyle(txt).lineHeight) || 24;
-    if (h0 < lineH * 1.5) return;
-    let lo = Math.round(full * 0.35), hi = full;
+    fitEl.current = box;
+    // (from its widest — its max-width, or what the board area leaves — with the width set: left to itself, fit-content
+    // with balanced text broke "Multiply by each bottom digit. Then add the rows." in two although it fits in one)
+    const view = viewRef.current;
+    const maxW = parseFloat(getComputedStyle(box).maxWidth) || 416;
+    const full = Math.round(Math.min(maxW, view ? view.getBoundingClientRect().width - 24 : maxW));
+    box.style.width = `${full}px`;
+    const h0 = txt.offsetHeight;
+    let lo = Math.round(full * 0.3), hi = full;
     while (hi - lo > 2) {
       const mid = (lo + hi) >> 1;
       box.style.width = `${mid}px`;
@@ -90,11 +280,22 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     }
     box.style.width = `${hi}px`;
   };
+  // (a font that arrives after the first fit — the balloon's bold weight is loaded when first used — makes the text
+  // narrower: fitted again then)
+  useEffect(() => {
+    const f = document.fonts;
+    if (!f) return;
+    const again = () => { fitKey.current = ''; };
+    f.addEventListener('loadingdone', again);
+    return () => f.removeEventListener('loadingdone', again);
+  }, []);
   useLayoutEffect(() => {
     if (!say) { setPos(null); return; }
     // (drawn in the page's panel, not in the board area: on a phone the area ends right under the board, and the balloon
     // may then reach over the steps bar under it rather than cover the board)
     const measure = () => {
+      // (held under the pointer: it stays where it is, see holdFor)
+      if (heldRef.current > 0 && posRef.current) return;
       const view = viewRef.current, box = boxRef.current, panel = view?.closest<HTMLElement>('[data-panel]');
       if (!view || !box || !panel) return;
       fitWidth(box, say.key);
@@ -102,9 +303,15 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // 'auto' (multiplication, division, fractions): the lit digits, under everything drawn
       // (a board that keeps the room for its rows still to come marks it data-say-room: the balloon goes under that room,
       // so it never covers a row about to be written)
-      const drawn = say.anchors ? [] : shown([...view.querySelectorAll('.rounded-md.border-2, [data-opline], [data-say], [data-say-room]')]);
-      let rs = say.anchors ? shown(say.anchors) : shown([...view.querySelectorAll('[data-variant="highlight"], [data-variant="ghostHighlight"], [data-say]')]);
-      if (!rs.length) rs = drawn;
+      // (a board that marks the cell being written, data-say — multiplication, Julian: the balloon right under that cell,
+      // close to what is computed, not under the whole board)
+      const marked = say.anchors ? [] : shown([...view.querySelectorAll('[data-say]')]);
+      // (Julian: next to what is computed, never down at the bottom of the board: nothing lit → under the lowest digits
+      // actually written, e.g. the operands at the start, the result at the end)
+      const cells = say.anchors || marked.length ? [] : shown([...view.querySelectorAll('.rounded-md.border-2, [data-opline]')]);
+      const drawn = say.aside ? cells : [];
+      let rs = say.anchors ? shown(say.anchors) : marked.length ? marked : shown([...view.querySelectorAll('[data-variant="highlight"], [data-variant="ghostHighlight"]')]);
+      if (!rs.length) rs = cells;
       if (!rs.length) return;
       // (lit digits far apart — the quotient at the top and the work under it: the lowest ones, where the work is)
       if (!say.anchors) {
@@ -128,9 +335,19 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       let left = Math.round(Math.max(lo, Math.min(hi, x - w / 2)));
       let px = Math.round(Math.max(18, Math.min(w - 18, x - left)));
       let tp = top, side = false, py = 0;
+      // (Julian: it covered the + between the rows) nothing drawn on the board under it: lower, past what it would cover
+      // — a digit, an operation sign, a line
+      const obstacles = shown([...view.querySelectorAll('[data-fit], .rounded-md.border-2, [data-opline]')]).filter(o => !rs.some(r => r.left === o.left && r.top === o.top));
+      for (let pass = 0; pass < 4; pass++) {
+        const t0 = pr.top + tp, l0 = pr.left + left;
+        const hit = obstacles.filter(o => o.left < l0 + w - 2 && o.right > l0 + 2 && o.top < t0 + bh - 2 && o.bottom > t0 + 2);
+        if (!hit.length) break;
+        tp = Math.max(...hit.map(o => o.bottom)) - pr.top + 10;
+      }
+      tp = Math.min(tp, floor);
       // (no room under them on a wide screen — it would cover digits: to their right instead, if it fits there)
       const sideLeft = Math.max(...(say.aside ? [...rs, ...drawn] : rs).map(r => r.right)) - pr.left + 18;
-      if ((want > top + 2 || say.aside) && sideLeft <= hi && !window.matchMedia('(max-width: 47.99rem)').matches) {
+      if ((want > top + 2 || say.aside || say.beside) && sideLeft <= hi && !window.matchMedia('(max-width: 47.99rem)').matches) {
         const cy = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2 - pr.top;
         side = true;
         left = Math.round(sideLeft);
@@ -157,18 +374,59 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
 
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on
   const [voice, setVoice] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  // (the in-browser natural voice: its loading state for the menu; loaded at once when it was chosen before)
+  const [kState, setKState] = useState(kokoroState);
+  useEffect(() => {
+    const f = () => setKState(kokoroState);
+    kokoroListeners.add(f);
+    return () => { kokoroListeners.delete(f); };
+  }, []);
   useEffect(() => { try { setVoice(localStorage.getItem(VOICE_KEY) === '1'); } catch { /* storage unavailable */ } }, []);
+  // (the boards' pace follows the voice while it is on: explainGate)
+  useEffect(() => { explainVoice(voice); return () => explainVoice(false); }, [voice]);
+  // (the natural voice is fetched only once 🔊 is on)
+  useEffect(() => { if (voice && kokoroVoice()) void loadKokoro(); }, [voice]);
   // Only a NEW step is read (Julian: nothing when coming back to the page, hovering or clicking elsewhere): what was
   // already shown when this balloon was made is not, nor is a step read twice. Turning 🔊 on reads the one shown now
   const spoken = useRef<number | null>(explainCurrentKey());
+  const spokenParts = useRef(0);
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
+  const pending = useRef<number | null>(null);
   useEffect(() => {
-    if (!say) { hush(); return; }
-    if (spoken.current === say.key) return;
-    spoken.current = say.key;
-    if (voiceRef.current && !explainSeeking()) speak(say.text);
-  }, [say]);
+    const it = incoming;
+    if (!it) { hush(); pending.current = null; setSay(null); return; }
+    // (the words added during the step, explainAdd: said as they come)
+    if (spoken.current === it.key) {
+      if (it.parts.length > spokenParts.current && voiceRef.current && !explainSeeking()) speakMore(it.parts.slice(spokenParts.current).join(' '));
+      else if (!playing) explainSpeaking(false);
+      spokenParts.current = it.parts.length;
+      if (pending.current !== it.key) setSay(it);
+      return;
+    }
+    spoken.current = it.key;
+    spokenParts.current = it.parts.length;
+    if (voiceRef.current && !explainSeeking()) {
+      pending.current = it.key;
+      void speak(it.text).then(() => {
+        if (pending.current !== it.key) return;
+        pending.current = null;
+        const cur = incomingRef.current;
+        if (cur && cur.key === it.key) setSay(cur);
+      });
+    } else {
+      pending.current = null;
+      explainSpeaking(false);
+      setSay(it);
+    }
+  }, [incoming]);
+  // (the voice menu open holds the explanation until it closes)
+  useEffect(() => {
+    if (!menu) { menuHold.current?.(); menuHold.current = null; return; }
+    menuHold.current = holdFor(Infinity);
+  }, [menu]);
   // (nothing left over from an earlier page or explanation; silent when the page is hidden or left)
   useEffect(() => {
     hush();
@@ -182,7 +440,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     setVoice(v);
     try { localStorage.setItem(VOICE_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
     if (!v) hush();
-    else if (say) { spoken.current = say.key; speak(say.text); }
+    else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text); }
   };
 
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
@@ -191,12 +449,13 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   return createPortal(
     <div
       key={round}
+      onMouseEnter={onBoxEnter}
       className="absolute z-40 animate-say-in"
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: `${pos?.px ?? 0}px 0px`,
         transition: 'left 1100ms cubic-bezier(0.45, 0, 0.25, 1), top 1100ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
-        className={`relative w-fit ${phone ? 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]' : 'max-w-[26rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] pr-[2.4rem] py-[0.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit ${phone ? 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]' : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[4.4rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className="absolute overflow-visible" style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
@@ -205,16 +464,57 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
           <polygon points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="#1c3440" />
           <polyline points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="1" strokeLinejoin="round" />
         </svg>
-        <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">{say.text}</span>
+        {/* (Julian) on a phone each sentence on its own line ("2 × 8 = 16." / "Write 6, carry 1."): narrow and tall; on a
+            tablet or desktop they follow each other, on one line when they fit */}
+        <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
+          {/* (the words added during the step fade in as they come) */}
+          {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
+            .map(({ t, k, fresh }, n) => <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}{t}</span>)}
+        </span>
         {/* 🔊 read aloud: on / off */}
-        <button type="button" onClick={toggleVoice} aria-pressed={voice} title={voice ? 'Stop reading aloud' : 'Read aloud'} aria-label={voice ? 'Stop reading aloud' : 'Read aloud'}
-          className={`absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-colors ${voice ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400 hover:text-cyan-300'}`}>
-          <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
-            <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
-            {voice ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
-          </svg>
-        </button>
+        {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
+            it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
+            have their own row at the bottom (the balloon one line taller) */}
+        <div className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : 'top-1.5 right-1.5'}`}>
+          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleVoice(); }} aria-pressed={voice} aria-label={voice ? 'Stop reading aloud' : 'Read aloud'}
+            className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
+            <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+              <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
+              {voice ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
+            </svg>
+            <Tip>{voice ? 'Stop reading aloud' : 'Read aloud'}</Tip>
+          </button>
+          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
+            className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
+            <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {!menu && <Tip>Choose the voice</Tip>}
+          </button>
+          {/* the menu opens to the right, from the arrow */}
+          {menu && (
+            <div role="menu" className="absolute left-[calc(100%-1.5rem)] top-[calc(100%+0.4rem)] z-50 max-h-[16rem] w-max min-w-[12rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in">
+              {kokoroSupported() && <div className="px-2 pt-1 pb-0.5 text-[0.7rem] uppercase tracking-wider text-cyan-400/80">Natural voices{kState === 'loading' ? ' — loading…' : kState === 'failed' ? ' — could not load' : ''}</div>}
+              {kokoroSupported() && KOKORO_VOICES.map(v => {
+                const on = kokoroVoice() === v.id;
+                return (
+                  <button key={`kokoro:${v.id}`} type="button" role="menuitemradio" aria-checked={on}
+                    onClick={() => { try { localStorage.setItem(VOICE_NAME_KEY, `kokoro:${v.id}`); } catch { /* storage unavailable */ } void loadKokoro(); setMenu(false); if (!voice) toggleVoice(); else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text); } }}
+                    className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${on ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>
+                    {v.label}
+                  </button>
+                );
+              })}
+              <div className="px-2 pt-2 pb-0.5 text-[0.7rem] uppercase tracking-wider text-zinc-500">{"This device's voices"}</div>
+              {voices.map(v => (
+                <button key={v.name} type="button" role="menuitemradio" aria-checked={!kokoroVoice() && bestVoice?.name === v.name}
+                  onClick={() => { try { localStorage.setItem(VOICE_NAME_KEY, v.name); } catch { /* storage unavailable */ } pickVoice(); setMenu(false); if (!voice) toggleVoice(); else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text); } }}
+                  className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${!kokoroVoice() && bestVoice?.name === v.name ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>
+                  {v.name}{v.localService ? '' : ' (online)'}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>,
     panel,

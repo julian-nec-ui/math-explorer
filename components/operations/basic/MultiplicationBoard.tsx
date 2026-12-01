@@ -59,6 +59,8 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   });
 
   const [hl1, setHl1] = useState(-1);
+  // (Julian) at the start of each row: N1's digits lit one after the other, right to left, then all together for a moment
+  const [sweep1, setSweep1] = useState<Set<number>>(new Set());
   const [hl2, setHl2] = useState(-1);
   const [done1, setDone1] = useState<Set<number>>(new Set());
   const [done2, setDone2] = useState<Set<number>>(new Set());
@@ -85,7 +87,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   const [resultSign, setResultSign] = useState<1 | -1 | null>(null);
   const [resultDec, setResultDec] = useState(0);
 
-  useEffect(() => runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setDone1, setHl1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }), []);
+  useEffect(() => runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }), []);
 
   const finalRow = multi ? sum : partials[0] ?? {};
   const finalCols = Object.keys(finalRow).map(Number).filter(c => !fading.has(c));
@@ -103,6 +105,17 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   const leftCol = Math.max(operandLead, ...partials.flatMap(r => Object.keys(r).map(Number)), ...Object.keys(sum).map(Number));
   // (NATURAL numbers: the digits are drawn SIGN_ROOM further left, see below, the × not: so the line may start that much later)
   const lineLeft = Math.min(opLeft + (signs ? 0 : SIGN_ROOM), x(leftCol) - 95);
+  // (Julian, it. 255) where that + and line will finally start (the widest partial product or the sum), known before the
+  // first step: the page slides the board once, slowly, at the start of Explain (see MathExplorer's nudge), never mid-way
+  const finalLeftCol = (() => {
+    if (!multi) return operandLead;
+    const A = BigInt(num1.digits.join('') || '0'), B = num2.digits.map(Number);
+    const len = (v: bigint) => (v === BigInt(0) ? 1 : v.toString().length);
+    let c = Math.max(operandLead, len(A * BigInt(num2.digits.join('') || '0')) - 1);
+    B.slice().reverse().forEach((d, i) => { c = Math.max(c, i + len(A * BigInt(d)) - 1); });
+    return c;
+  })();
+  const finalLineLeft = Math.min(opLeft + (signs ? 0 : SIGN_ROOM), x(finalLeftCol) - 95);
 
   // Thousands separators of one row: every 3 integer digits, counted from the row's own decimal point (`dec`
   // digits from the right), when the row has digits on both sides. Whole numbers get extra room for each comma
@@ -133,6 +146,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
     // (signShift): only the numbers slide
     <div data-say-room className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
       {/* The operation sign, halfway between N1 and N2 */}
+      {multi && <div data-will aria-hidden="true" className="absolute w-px pointer-events-none" style={toRem({ left: finalLineLeft, top: yN1, height: height - yN1 })} />}
       <div data-fit className="absolute -translate-y-1/2 text-cyan-500" style={{ ...toRem({ left: opLeft, top: (yN1 + yN2 + cell) / 2 }), ...signShift(!signs) }}>
         <OpIcon op="multiplication" />
       </div>
@@ -144,7 +158,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
           <div key={`a${idx}`} className={`absolute ${col < slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(col), top: yN1 })}>
             <Digit
               digit={v}
-              variant={pickVariant({ highlighted: hl1 === col, computed: done1.has(col), ghost: false })}
+              variant={pickVariant({ highlighted: hl1 === col || sweep1.has(col), computed: done1.has(col), ghost: false })}
               isNum1
               onIncrement={() => onCycleDigit('n1', idx, 1)}
               onDecrement={() => onCycleDigit('n1', idx, -1)}
@@ -188,6 +202,14 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
 
       {/* Under the first line: drawn smaller towards the units column when needed (ls, see above) */}
       <div className="absolute inset-0 pointer-events-none" style={lowerStyle(ls, width, lowTop)}>
+      {/* (Julian) where the explanation balloon points: the cell being written now — the product's digit while
+          multiplying, the sum's digit while adding the rows (data-say, see ExplainBalloon) */}
+      {/* (a new row starting, before its first digit: its placeholder 0s, or where its first digit goes) */}
+      {(sumCol >= 0 || hl2 >= 0) && (
+        <div data-say aria-hidden="true" className="absolute pointer-events-none" style={toRem(sumCol >= 0 ? { left: x(sumCol), top: ySum, width: cell, height: cell }
+          : hl1 >= 0 ? { left: x(hl2 + hl1), top: yP(hl2), width: cell, height: cell }
+            : { left: x(Math.max(hl2 - 1, 0)), top: yP(hl2), width: x(0) + cell - x(Math.max(hl2 - 1, 0)), height: cell })} />
+      )}
       {/* The partial products */}
       {partials.map((row, i) => Object.entries(row).map(([k, c]) => {
         const col = Number(k);
