@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { explainSay, nav, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, intLength, CARRY_CHIP, type NumberData, type BadgeKind } from '../../../math/shared';
+import { columnIntro, explainSay, nav, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, intLength, CARRY_CHIP, type NumberData, type BadgeKind } from '../../../math/shared';
 import { type Badge, type ExprFly, FLIGHT_MS, type FlightData, type ResultDigit, type RewrittenView, compareMagnitude, digitAt, toColumns } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -342,10 +342,12 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       // (Julian) each part of a column is its own step (Prev / Next stop at each): the column lit with its sign, the
       // calculation coming down, the carry added, the borrow, the digit written
       atCol = col;
+      // (Julian) each column by its place: the first, the second, …, the last
+      const intro = columnIntro(col, len);
       say(!subtract
-        ? `Next column: ${t} + ${btm}${carry ? ', and the carry 1' : ''}`
-        : `Next column: ${t} − ${btm}${carry ? `, and ${t} lent 1` : ''}`,
-        !subtract ? `Now this column: ${t} + ${btm}${carry ? ', and the carry 1' : ''}.` : `Now this column: ${t} − ${btm}.`);
+        ? `${intro}: ${t} + ${btm}${carry ? ', and the carry 1' : ''}`
+        : `${intro}: ${t} − ${btm}${carry ? `, and ${t} lent 1` : ''}`,
+        !subtract ? `${intro}: ${t} + ${btm}${carry ? ', and the carry 1' : ''}.` : `${intro}: ${t} − ${btm}.`);
       if (!(await wait(col === 0 && !rewritten ? 1000 * START : 1000))) return;
 
       // Subtraction: this digit lent 1 to the column on the right. The red mark drops onto it, and the digit is

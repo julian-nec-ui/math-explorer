@@ -55,3 +55,13 @@ export const explainClear = (): void => {
 
 // (Prev / Next run the steps again without waiting: the balloon is not read aloud then)
 export const explainSeeking = (): boolean => seek.active;
+
+// Columns by their place (Julian, it. 235): "Let's take the first column", "Now we move to the second column", … the
+// last one called "the last column" (when there are 3 or more and `total` is known). `i` counts from the right, from 0
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth'];
+export const columnWord = (i: number, total?: number): string => (total !== undefined && total >= 3 && i === total - 1 ? 'last' : ORDINALS[i] ?? `${i + 1}th`);
+// "Let's take the first column" / "Now we move to the third column" / "And now the last column"
+export const columnIntro = (i: number, total?: number): string => {
+  const w = columnWord(i, total);
+  return i === 0 ? "Let's take the first column" : w === 'last' ? 'And now the last column' : `Now we move to the ${w} column`;
+};

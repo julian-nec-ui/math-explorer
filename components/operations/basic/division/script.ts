@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { explainSay, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
+import { columnIntro, explainSay, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
 import { type Cell, type Chip, type DivisionMethod, type DivisionResult, type Line, type Mover, type SideMul, TEN, type WorkRow, ZERO, planDivision, quotientUpTo } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -289,6 +289,9 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         const topY = sTop.y;
         let borrow = 0;
         for (let c = k; c >= minStart; c--) {
+          // (Julian) the column named by its place the first time it is spoken of: "Let's take the first column: …"
+          let named = false;
+          const colName = () => { if (named) return ''; named = true; return `${columnIntro(k - c, k - minStart + 1)}. `; };
           setHl(new Set([`${sTop.id}:${c}`, `${sProd.id}:${c}`]));
           moveIncoming(c);
           if (!(await wait(1000))) return;
@@ -312,12 +315,12 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
             if (md > 0) {
               sTop.crossed = { ...sTop.crossed, [c]: String(md - 1) };
               pushRows();
-              say(`${md} lent 1 to the column on the right, so it is now ${md - 1}.`, `${md} gave 1 away. Now it is ${md - 1}.`);
+              { const nm = colName(); say(`${nm}${md} lent 1 to the column on the right, so it is now ${md - 1}.`, `${nm}${md} gave 1 away. Now it is ${md - 1}.`); }
               if (!(await wait(1000))) return;
             }
           }
-          say(next ? `${left} is less than ${pdd} → borrow 10: ${md + 10 - borrow} − ${pdd} = ${digit}` : `${left} − ${pdd} = ${digit}`,
-            next ? `${md - borrow} is less than ${pdd}. Borrow 10! ${md + 10 - borrow} − ${pdd} = ${digit}.` : `${md - borrow} − ${pdd} = ${digit}.`);
+          { const nm = colName(); say(next ? `${nm}${left} is less than ${pdd} → borrow 10: ${md + 10 - borrow} − ${pdd} = ${digit}` : `${nm}${left} − ${pdd} = ${digit}`,
+            next ? `${nm}${md - borrow} is less than ${pdd}. Borrow 10! ${md + 10 - borrow} − ${pdd} = ${digit}.` : `${nm}${md - borrow} − ${pdd} = ${digit}.`); }
           if (next) {
             // The ten jumps from the digit on the left onto this one, which shows for a moment with the ten added
             // (just above the digit, so the digit itself stays readable); then the digit is crossed out with it above

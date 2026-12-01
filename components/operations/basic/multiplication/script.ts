@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { explainSay, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
+import { columnIntro, explainSay, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
 
@@ -244,6 +244,9 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       // in that digit's corner, like while multiplying; past the last digits it stays on the bottom row
       const topRow = (col: number) => { const i = parts.findIndex(r => r[col]); return i < 0 ? n - 1 : i; };
       for (let col = 0; col <= maxCol || carry > 0; col++) {
+        // (Julian) the column named by its place the first time it is spoken of: "Let's take the first column: …"
+        let named = false;
+        const colName = () => { if (named) return ''; named = true; return `${columnIntro(col)}: `; };
         setSumCol(col);
         moveIncoming('sum', col, topRow(col));
         if (!(await wait(1000))) return;
@@ -278,7 +281,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
               if (first) {
                 show();
                 if (!(await wait(zeros ? 1700 : 800))) return;
-                say(`${v(real[0])} + ${terms} = ${acc + add}`, `${v(real[0])} + ${terms} = ${acc + add}.`);
+                { const nm = colName(); say(`${nm}${v(real[0])} + ${terms} = ${acc + add}`, `${nm}${v(real[0])} + ${terms} = ${acc + add}.`); }
               } else {
                 // the running sum moves under the frame and the digit (or the 0s, as one 0) is added to it
                 frame.label = `${acc} + ${zeros ? 0 : v(real[p])}`;
@@ -311,7 +314,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
             frame.label = `${acc} + ${carry}`;
             show();
             if (!(await wait(1000))) return;
-            say(`${acc} + ${carry} (the carry) = ${acc + carry}`, `Add the carry: ${acc} + ${carry} = ${acc + carry}.`);
+            { const nm = colName(); say(`${nm}${acc} + ${carry} (the carry) = ${acc + carry}`, `${nm}Add the carry: ${acc} + ${carry} = ${acc + carry}.`); }
             acc += carry;
             frame.label = `= ${acc}`;
             show();
@@ -319,10 +322,10 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
           }
           setColAdd(null);
         }
-        say(stepwise
-          ? `The column gives ${total} → write ${digit}${next ? `, carry ${next}` : ''}`
-          : `${expr} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          `${stepwise ? `The column makes ${total}` : `${expr} = ${total}`}. Write ${digit}${next ? `, carry ${next}` : ''}.`);
+        { const nm = colName(); say(stepwise
+          ? `${nm}The column gives ${total} → write ${digit}${next ? `, carry ${next}` : ''}`
+          : `${nm}${expr} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`,
+          `${nm}${stepwise ? `The column makes ${total}` : `${expr} = ${total}`}. Write ${digit}${next ? `, carry ${next}` : ''}.`); }
         const writeDigit = () => { s[col] = { value: digit, id: `s${col}` }; setSum({ ...s }); };
         if (next) {
           const L = lay();
