@@ -32,6 +32,12 @@ down are history, in chronological order. The newest one-line entries are at the
   7. Does it still work with the voice ON (things wait for the voice — what is on the screen meanwhile?) and OFF?
   If one of these fails, fix it before reporting. If something in the request is unclear, ask BEFORE doing it (one
   short question). If it is clear, do it, then say plainly whether you are satisfied and what you could not check.
+- **(Julian, 2 Dec 2026, 02:17 — an hour lost) Time and talking:** before any long check (a full How-to-use audit is
+  ~3 min per run and size) say how long it will take and ask; check only the stops / parts that changed; send a short
+  status every few minutes; when a fix grows beyond the request, stop and ask. Aim to finish a normal request in
+  10–15 min. Test traps that cost time: a REAL click in a test iframe is needed before anything is spoken
+  (userActivation); move the real mouse to a corner (hover 1450,820) — over a balloon it holds it; Next.js needs ~2–3 s
+  after a save before a new iframe gets the new code.
   Learn from the history at the bottom of this file: the same kinds of slips came back (balloon under the tour bar,
   caption over a list, balloon sliding across the screen with old words, bar resizing on Pause/Resume, stale anchors
   after the board was made anew).
