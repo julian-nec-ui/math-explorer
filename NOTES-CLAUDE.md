@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 295) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 296) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 295: 1796224511-e00f)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 296: 1796225654-f065)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1378,3 +1378,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   tour (the four controls of an explanation under way); the closing stop (New Numbers / Learning-Testing) stays last.
   Pause's words: "Pause holds everything for a moment" (it said "stops everything", clashing with Stop). Published
   without a browser run (Julian: go) — only the order of stops changed; tsc + eslint clean.
+- 2 Dec 2026 (iteration 296) (Julian): How to use, the step delay stop (every operation): the hand really turns it — up twice
+  (0 → 0.5 → 1 s) with a caption "0.5 seconds" / "1 second", then down back to where it was (so the explanation later in
+  the tour keeps its pace; also put back on leaving the stop). Words: "…The time is in seconds." Act got `delay`
+  {get, set} (refs to the page's stepDelay). Checked on desktop: 0 → 0.5 → 1 → 0.5 → 0, captions, no overlap.

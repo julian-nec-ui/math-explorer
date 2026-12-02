@@ -10,7 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainClear, explainHold, explainRetarget, explainSpoken, explainTour, explainWhenShown, nav, pauseAll, readMs, resumeAll, voiceCtl, type MathOp, type NumberData } from '../math/shared';
+import { explainClear, explainHold, explainRetarget, explainSpoken, explainTour, explainWhenShown, nav, pauseAll, readMs, resumeAll, STEP_DELAYS_MS, voiceCtl, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
 import { prepareTourVoice, savedVoiceOn } from './ExplainBalloon';
 
@@ -34,6 +34,8 @@ interface Act {
   explain: { start: () => void; stop: () => void };
   until: (ok: () => boolean, maxMs: number) => Promise<boolean>;
   hide: () => void;
+  // (it. 296) the step delay, really turned (index into STEP_DELAYS_MS)
+  delay: { get: () => number; set: (i: number) => void };
   // (it. 281) the finger held down (a swipe) or lifted; a short label beside the hand ("Voice off"…), null: none
   press: (down: boolean) => void;
   // (`side`: level with the hand, on its left — not above it, where a list opening upwards goes)
@@ -193,11 +195,30 @@ const STOPS: Stop[] = [
       return a.wait(800);
     } },
   { find: () => els(one('[aria-label="Step delay"]')),
-    kid: 'Next, the step delay. It makes me wait a little longer after each step.',
+    kid: 'Next, the step delay. It makes me wait a little longer after each step. The time is in seconds.',
     act: async a => {
-      const d = drum(/^Step delay/);
-      if (!(await a.point(d, ...UP))) return false;
-      return a.tap();
+      // (Julian, it. 296) really turned: up twice (0 → 0.5 → 1 second), the seconds shown beside the hand, then back
+      // down to where it was (the explanation later in the tour keeps its pace)
+      const was = a.delay.get();
+      a.onLeave(() => a.delay.set(was));
+      if (!(await a.point(drum(/^Step delay/), ...UP))) return false;
+      for (let i = 0; i < 2; i++) {
+        if (!(await a.tap())) return false;
+        const v = Math.min(STEP_DELAYS_MS.length - 1, a.delay.get() + 1);
+        a.delay.set(v);
+        a.caption(`${STEP_DELAYS_MS[v] / 1000} ${STEP_DELAYS_MS[v] === 1000 ? 'second' : 'seconds'}`);
+        if (!(await a.wait(1300))) return false;
+      }
+      if (!(await a.point(drum(/^Step delay/), ...DOWN))) return false;
+      while (a.delay.get() > was) {
+        if (!(await a.tap())) return false;
+        const v = a.delay.get() - 1;
+        a.delay.set(v);
+        a.caption(`${STEP_DELAYS_MS[v] / 1000} ${STEP_DELAYS_MS[v] === 1000 ? 'second' : 'seconds'}`);
+        if (!(await a.wait(1000))) return false;
+      }
+      a.caption(null);
+      return true;
     } },
   { find: () => els(byText(/^Explain to Me$/)),
     kid: 'Now the big button. Press Explain to Me, and I show you, step by step, how it is done! Look:', said: true,
@@ -389,7 +410,7 @@ const short = (st: Stop, kid: string): Stop => ({ ...st, kid });
 const WHEELS = 'Next, the wheels. Green gives a number one more digit, red takes one away. On a phone or a tablet, you can also slide a wheel up or down.';
 const DIGITS = 'Next, the digits. Tap the three little dots on a digit: its wheel opens, and you can turn it. Make your own numbers!';
 const DECIMAL = 'Next, whole numbers or numbers with a decimal point. Here you also choose how many digits come after the point.';
-const DELAY = 'Next, the step delay: a little more time after each step.';
+const DELAY = 'Next, the step delay: a little more time after each step. The time is in seconds.';
 const NAV = 'Next, Pause, Prev and Next: Pause holds everything for a moment, Prev and Next go one step back, or one step on.';
 const n = (d: number[]): NumberData => ({ digits: d, decimalCount: 0, sign: 1 });
 const div = (cls: string) => visible(all('button').filter(b => b.textContent?.trim() === cls));
@@ -529,6 +550,11 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   panelRef: RefObject<HTMLDivElement | null>; problemRef: RefObject<Problem>; stepDelay: number; setStepDelay: (i: number) => void;
   explain: { start: () => void; stop: () => void }; onEnd: () => void;
 }): ReactElement | null {
+  // (it. 296) the step delay as it is now, and its setter
+  const delayRef = useRef(stepDelay);
+  delayRef.current = stepDelay;
+  const setStepDelayRef = useRef(setStepDelay);
+  setStepDelayRef.current = setStepDelay;
   // (it. 293) the page's latest Explain to Me / stop: a stop's own render is older than the example it put on the board
   const explainRef = useRef(explain);
   explainRef.current = explain;
@@ -744,6 +770,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     const undos: (() => void)[] = [];
     const act: Act = {
       point, tap, wait, light, until, hide, p: () => problemRef.current,
+      delay: { get: () => delayRef.current, set: i => setStepDelayRef.current(i) },
       press: d => setDown(d),
       caption: (t, side = false) => setCaption(t ? { text: t, side } : null),
       onLeave: u => { undos.push(u); },
