@@ -62,8 +62,10 @@ export default function MathExplorer(): ReactElement {
   // (it. 303, Julian) and the subtraction test: the same test, its own state
   const addTest = useAdditionTest(problem.numberTypes.addition === 'float');
   const subTest = useAdditionTest(problem.numberTypes.subtraction === 'float', 'sub');
-  const test = activeOp === 'subtraction' ? subTest : addTest;
-  const testOp = activeOp === 'addition' || activeOp === 'subtraction';
+  // (it. 308) and multiplication
+  const mulTest = useAdditionTest(problem.numberTypes.multiplication === 'float', 'mul');
+  const test = activeOp === 'subtraction' ? subTest : activeOp === 'multiplication' ? mulTest : addTest;
+  const testOp = activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -342,9 +344,9 @@ export default function MathExplorer(): ReactElement {
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
             <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!testing && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
-            {(addTest.pending ?? subTest.pending) && (() => {
+            {(addTest.pending ?? subTest.pending ?? mulTest.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
-              const pt = addTest.pending ? addTest : subTest, pop: MathOp = addTest.pending ? 'addition' : 'subtraction';
+              const pt = addTest.pending ? addTest : subTest.pending ? subTest : mulTest, pop: MathOp = addTest.pending ? 'addition' : subTest.pending ? 'subtraction' : 'multiplication';
               return <ResumeTestDialog key={pop} t={pt} onContinue={() => { if (activeOp !== pop) problem.selectOp(pop); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />;
             })()}
             {learnLeaveTo && isAnimating && (

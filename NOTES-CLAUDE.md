@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 306) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 308) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 306: 1796232381-8a80)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 308: 1796234540-af16)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1478,3 +1478,40 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   butoanele prin seen(), deci copia vizibilă a benzii.
 - Capcane: aria-hidden e pe „gaura” luminată — nu o filtra cu closest('[aria-hidden=true]'); un apel JS > 45 s îngheață
   CDP: pornește runner-ul cu .then(r => window.TL = r) și citește apoi.
+
+### Iterația 307 — Show me how pentru scădere (pasul 2; Julian: pașii 2, 3, 4 cu oprire după fiecare — 3 = înmulțire, 4 = împărțire)
+- `demoStepsSub(q, ctx)` (AdditionTest.tsx), ales din `demoSteps` când q.op === 'sub'. `subCols(q)`: pe coloană t, u,
+  `lent` (a dat 1 coloanei din dreapta), `need` (împrumută), d, `lead` (0 în față — nu se scrie; lungimea minimă dec+1).
+  `subExpr`: „12 − 7”, „5 − 1 − 3” (− 1 = ce a împrumutat), „10 − 1 − 4”.
+- Pași: intro (prima: no borrow; prima cu împrumut: regula — top mai mic → 1 în căsuța roșie de deasupra coloanei din
+  stânga, cifra primește +10); 0-uri la zecimale; pe coloană: împrumut (2 pași: „X is smaller than Y. Borrow 1 from…”,
+  bula roșie urcă în căsuță: „now 10 more: 12 − 7 = 5”), scrie cifra; coloana care a dat: „(the − 1: it lent 1 …)”;
+  0 în față: un pas „… = 0. A 0 in front is not written.” Final: „A − B = R ✓ … every borrow was marked / no borrow”.
+- Greșeala (primul exemplu cu împrumut, întreg și zecimal, unde smallFromBig ≠ rezultat): „mic din mare”, Check ✗, apoi
+  coloană cu coloană: împrumutul pus, cifra reparată (verde), coloanele care au dat.
+- Demo: bula care urcă are placă roșie la scădere, culoarea finală markColor; cifrele din căsuțe roșii; „Borrow” la
+  CarryRow labelAtLine; recap în Step by step: „↳ This column lent 1 to the units: 12 − 7 = 5.”; carryUsed strălucește
+  în currentColor (verde la adunare, roșu la scădere). Fără căsuța blocată / coborâre la scădere.
+- makeDemo(level, op): la scădere cu împrumut — greșeala „mic din mare” dă alt rezultat; float — împrumut peste virgulă;
+  fără împrumut — prima cifră de sus > cea de jos (fără 0 în față).
+- Verificat: Step by step pe Beginner, desktop, citind balonul, căsuțele și răspunsul la fiecare pas (vezi răspunsul către Julian).
+- Capcană: o salvare de fișier în timpul unei rulări reîncarcă iframe-ul (Fast Refresh) — nu edita cât rulează un test lung.
+
+### Iterația 308 — testul de înmulțire, întregi (pasul 3a; urmează 3b zecimale, 3c Show me how)
+- Julian a ales: Beginner 1/2/3 cifre × 1 cifră, Medium 4/5/6 × 1, Advanced 2 × 2, Pro 3 × 2; câte 3 fără / 3 cu
+  transport (Advanced/Pro: 9 + 9, `Group.n`, `groupSize`); la 2 cifre: rândurile parțiale + suma, toate punctate.
+- Model (additionModel.ts): Op 'mul'; `Group.bd` (cifrele înmulțitorului); MUL_GROUPS, `groupsOf(level, float, op)`;
+  `resultOf` a·b; `carriesOf` la ×1 cifră = zecile fiecărui produs (pot fi 1–8); căsuța din afara numerelor coboară
+  ca la adunare (dropsCarry); `hasMulCarry` (orice transport în rânduri, la 2 cifre și la adunarea rândurilor);
+  `mulPair` construiește direct perechi fără transport; primul număr fără 0 la coadă; înmulțitor 2–9 / 11–99 fără 0.
+  `isMul2`, `partialsOf` ([a·u, a·z·10]), `mul2Widths` (p1 la+1, p2 la+2, sumă la+2); rândurile se țin în `carries[i]`
+  ([p1, p2] ca text), `carryBoxes` = 2, `markBoxes` = 0 (nu se desenează căsuțe), `carryRight` le compară.
+  Variante greșite: `mulNoCarry`, a·(b±1), ±10…; la 2 cifre al doilea rând nemutat la stânga.
+- UI: semnul ×, `opWord`; `Mul2Column` (numerele, linie, rândul 1, „+” rândul 2 cu 0-ul gata pus, linie, suma);
+  `rowBox(r)(k)` — dreapta→stânga, la capătul rândului trece la următorul, apoi la sumă; ↓ sare la rândul următor.
+  `work` = [rândul 1, rândul 2] înlocuiește `carry` la submit/changed. Done: rândurile și suma corecte (verde),
+  „Your rows: 170 + 2380 ✓”. Setup: „18 multiplications”, „3 × 2 digits × 1 digit · with carry”; Show me how ascuns la
+  înmulțire; FLOAT ignorat deocamdată (întregi).
+- MathExplorer: al treilea hook (mulTest); testul neterminat oferit și pentru înmulțire.
+- Verificat desktop: 86 × 4 cu transport 2 și 3 (coboară) → 344; Advanced 34 × 75: rândurile 170 și 2380, suma 2550,
+  Check, Finish → 1/18, review corect; telefon 495×1100 Pro (104 × 22) încape.

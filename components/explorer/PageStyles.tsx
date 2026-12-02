@@ -137,7 +137,7 @@ export function PageStyles(): ReactElement {
         @keyframes runDot { 0%, 100% { opacity: 0.2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-0.12em); } }
         .animate-run-dot { animation: runDot 0.95s ease-in-out infinite; }
         /* the carry used by the lit column (where it came from): it swells and glows green once the column is lit */
-        @keyframes carryUsed { 0%, 100% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.6); text-shadow: 0 0 0.35em rgba(107,232,63,0.9); } }
+        @keyframes carryUsed { 0%, 100% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.6); text-shadow: 0 0 0.35em currentColor; } }
         .animate-carry-used { animation: carryUsed 1.3s ease-in-out var(--cu, 1.6s) both; }
         /* Show me how opening (Julian): it comes in from both sides and meets in the middle (1s) — two curtains, the left
            one from the left edge, the right one from the right edge (one polygon: the two strips joined by a line at

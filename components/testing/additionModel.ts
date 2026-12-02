@@ -15,7 +15,9 @@ export const LEVELS: { id: Level; label: string; ready: boolean; color: string }
   { id: 'pro', label: 'Pro', ready: true, color: '#0091bd' },
 ];
 
-export type Group = { digits: number; carry: boolean };
+// (multiplication, it. 308) `bd`: the second number's digits (1, or 2 at Advanced / Pro); `n`: how many questions of
+// the group (else PER_GROUP)
+export type Group = { digits: number; carry: boolean; bd?: number; n?: number };
 export const PER_GROUP = 3;
 const GROUPS: Record<Level, Group[]> = {
   beginner: [
@@ -34,16 +36,26 @@ const GROUPS: Record<Level, Group[]> = {
 // has `digits` digits in all, of them its decimals: Beginner 1, Medium 1–2, Advanced 2–3, Pro 2–4; from Medium up the
 // two numbers can have different decimals (12.5 + 3.27: the point lines up, the shorter one's places stay empty)
 export const FLOAT_DECIMALS: Record<Level, [number, number]> = { beginner: [1, 1], medium: [1, 2], advanced: [2, 3], pro: [2, 4] };
-export const groupsOf = (level: Level, float = false): Group[] => (float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
+// Multiplication (it. 308, Julian): Beginner 1, 2, 3 digits × 1 digit; Medium 4, 5, 6 digits × 1 digit; Advanced 2 × 2
+// digits; Pro 3 × 2 digits — 3 without carry, then 3 with carry (Advanced / Pro: 9 and 9)
+const MUL_GROUPS: Record<Level, Group[]> = {
+  beginner: [1, 2, 3].flatMap(digits => [{ digits, carry: false, bd: 1 }, { digits, carry: true, bd: 1 }]),
+  medium: [4, 5, 6].flatMap(digits => [{ digits, carry: false, bd: 1 }, { digits, carry: true, bd: 1 }]),
+  advanced: [{ digits: 2, carry: false, bd: 2, n: 9 }, { digits: 2, carry: true, bd: 2, n: 9 }],
+  pro: [{ digits: 3, carry: false, bd: 2, n: 9 }, { digits: 3, carry: true, bd: 2, n: 9 }],
+};
+export const groupsOf = (level: Level, float = false, op: Op = 'add'): Group[] => (op === 'mul' ? MUL_GROUPS[level] : float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
+export const groupSize = (g: Group): number => g.n ?? PER_GROUP;
 export const decimalsLabel = (level: Level): string => {
   const [lo, hi] = FLOAT_DECIMALS[level];
   return lo === hi ? `${lo} decimal${lo > 1 ? 's' : ''}` : `${lo}–${hi} decimals`;
 };
 // (float: the same label — the numbers show their points; "decimals" too made it too long for a phone)
 // (it. 303, Julian) the same test for subtraction: `op` 'sub' — "carry" becomes "borrow"
-export type Op = 'add' | 'sub';
+export type Op = 'add' | 'sub' | 'mul';
 export const groupLabel = (g: Group & { op?: Op }, op: Op = 'add'): string => {
   const sub = (g.op ?? op) === 'sub';
+  if ((g.op ?? op) === 'mul') { const bd = g.bd ?? 1; return `${g.digits} digit${g.digits > 1 ? 's' : ''} × ${bd} digit${bd > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`; }
   return `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? (sub ? 'with borrow' : 'with carry') : (sub ? 'no borrow' : 'no carry')}`;
 };
 
@@ -53,7 +65,13 @@ export const groupLabel = (g: Group & { op?: Op }, op: Op = 'add'): string => {
 // as for whole numbers, the point drawn between the columns decOf and decOf − 1
 export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op };
 // the right result: a + b, or (subtraction) a − b — never negative, a ≥ b
-export const resultOf = (q: { a: number; b: number; op?: Op }): number => (q.op === 'sub' ? q.a - q.b : q.a + q.b);
+export const resultOf = (q: { a: number; b: number; op?: Op }): number => (q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b : q.a + q.b);
+// (multiplication by 2 digits, it. 308) the two partial rows written under the line: a × the units digit, and a × the
+// tens digit with its 0 at the end (47 × 23: 141 and 940), then their sum; they are kept where the carries are kept
+export const isMul2 = (q: { op?: Op; b: number }): boolean => q.op === 'mul' && q.b >= 10;
+export const partialsOf = (q: { a: number; b: number }): [number, number] => [q.a * (q.b % 10), q.a * Math.floor(q.b / 10) * 10];
+// the boxes of each row (always as many as the longest can need, so they don't tell the answer's length)
+export const mul2Widths = (q: { a: number }): { p1: number; p2: number; sum: number } => { const la = String(q.a).length; return { p1: la + 1, p2: la + 2, sum: la + 2 }; };
 export const decOf = (q: { da?: number; db?: number }): number => Math.max(q.da ?? 0, q.db ?? 0);
 // a number of the question as written (n: on the question's footing), with its point and (dense) thousands commas
 export const showNum = (q: { da?: number; db?: number }, n: number, dense = false): string => {
@@ -83,6 +101,11 @@ export const carriesOf = (q: { a: number; b: number; op?: Op }): number[] => {
   const out: number[] = [];
   let c = 0;
   const sub = q.op === 'sub';
+  // (multiplication by one digit: the carry of each column is the tens of its product — 7 × 8 + 3 = 59: 5)
+  if (q.op === 'mul') {
+    for (let k = 0, x = q.a; k < columnsOf(q); k++, x = Math.floor(x / 10)) { c = Math.floor(((x % 10) * (q.b % 10) + c) / 10); out.push(c); }
+    return out;
+  }
   for (let k = 0, x = q.a, y = q.b; k < columnsOf(q); k++, x = Math.floor(x / 10), y = Math.floor(y / 10)) {
     c = sub ? ((x % 10) - (y % 10) - c < 0 ? 1 : 0) : ((x % 10) + (y % 10) + c >= 10 ? 1 : 0);
     out.push(c);
@@ -93,19 +116,24 @@ export const carriesOf = (q: { a: number; b: number; op?: Op }): number[] => {
 // tens; 83 + 65: above the hundreds) — it counts like the others (83 + 65 carries 1 there). At Check, written there with
 // only the columns of the numbers typed in the answer, it turns green and comes down into the result as its first digit
 // (8 + 7: 5 typed, 1 above, Check → 15; 83 + 65: 48 typed, 1 above → 148)
-export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && q.op !== 'sub';
+export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && q.op !== 'sub' && !isMul2(q);
 // how many carry boxes a question has: one above each column a carry can go into, the one past the numbers included
 // (none in the groups without carry, none in a multiple-choice test: only the answer is picked)
 // (subtraction: no box past the numbers — nothing borrows from there)
-export const carryBoxes = (q: Question): number => (q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
-export const carryRight = (q: Question, carry: string[] | undefined): boolean =>
-  carriesOf(q).slice(0, carryBoxes(q)).every((c, k) => Number(carry?.[k] || 0) === c);
+// (multiplication by 2 digits: the two partial rows are kept here — 2 entries, none shown as boxes: see markBoxes)
+export const carryBoxes = (q: Question): number => (isMul2(q) ? (q.choice ? 0 : 2) : q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
+// the carry boxes drawn over the numbers
+export const markBoxes = (q: Question): number => (isMul2(q) ? 0 : carryBoxes(q));
+export const carryRight = (q: Question, carry: string[] | undefined): boolean => {
+  if (isMul2(q)) { if (q.choice) return true; const [p1, p2] = partialsOf(q); return carry?.[0] !== undefined && carry[0] !== '' && Number(carry[0]) === p1 && carry?.[1] !== undefined && carry[1] !== '' && Number(carry[1]) === p2; }
+  return carriesOf(q).slice(0, carryBoxes(q)).every((c, k) => Number(carry?.[k] || 0) === c);
+};
 export const isRight = (q: Question, value: number | null | undefined, carry: string[] | undefined): boolean =>
   value !== null && value !== undefined && value === resultOf(q) && carryRight(q, carry);
 // the carries as written, leftmost column first ("1 –")
-export const carryText = (q: Question, carry: string[] | undefined): string =>
+export const carryText = (q: Question, carry: string[] | undefined): string => isMul2(q) ? `${carry?.[0] || '–'} + ${carry?.[1] || '–'}` :
   Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');
-export const carryExpectedText = (q: Question): string => carriesOf(q).slice(0, carryBoxes(q)).map(c => (c ? '1' : '–')).reverse().join(' ');
+export const carryExpectedText = (q: Question): string => isMul2(q) ? partialsOf(q).join(' + ') : carriesOf(q).slice(0, carryBoxes(q)).map(c => (c ? String(c) : '–')).reverse().join(' ');
 
 // Does adding a and b carry in any column?
 export const hasCarry = (a: number, b: number): boolean => {
@@ -201,7 +229,45 @@ function makeSub(g: Group, used: Set<string>, level?: Level): Question {
   }
   return last;
 }
+// Multiplication (it. 308): any carry in a row of the work (and, by 2 digits, in adding the two rows) makes it "with carry"
+export const hasMulCarry = (a: number, b: number): boolean => {
+  const rows = b >= 10 ? [b % 10, Math.floor(b / 10)] : [b];
+  for (const y of rows) for (let x = a, c = 0; x > 0; x = Math.floor(x / 10)) { c = Math.floor(((x % 10) * y + c) / 10); if (c) return true; }
+  return b >= 10 && hasCarry(a * (b % 10), a * Math.floor(b / 10) * 10);
+};
+// the second number: 2–9 (1 digit), else 11–99 without a 0 (×10 teaches nothing here); without carry made from small
+// digits so a carry-free pair turns up
+const mulPair = (g: Group): [number, number] => {
+  const bd = g.bd ?? 1;
+  const digit = (lo: number, hi: number) => randInt(lo, hi);
+  if (g.carry) {
+    const a = g.digits === 1 ? digit(2, 9) : randNumber(g.digits);
+    const b = bd === 1 ? digit(2, 9) : digit(1, 9) * 10 + digit(1, 9);
+    return [a, b];
+  }
+  const b = bd === 1 ? (g.digits === 1 ? digit(2, 4) : digit(2, 3)) : digit(1, 2) * 10 + digit(1, 3);
+  const top = Math.max(1, Math.floor(9 / (bd === 1 ? b : Math.max(b % 10, Math.floor(b / 10)))));
+  let a = 0;
+  for (let k = 0; k < g.digits; k++) a = a * 10 + (k === 0 ? digit(g.digits === 1 ? 2 : 1, Math.max(g.digits === 1 ? 2 : 1, top)) : digit(0, top));
+  return [a, b];
+};
+function makeMul(g: Group, used: Set<string>): Question {
+  let last: Question = { ...g, a: 2, b: 2, op: 'mul' };
+  for (let i = 0; i < 5000; i++) {
+    const [a, b] = mulPair(g);
+    // (no 0 at the end of the first number: × 10 teaches nothing here)
+    if (a < 2 || a % 10 === 0 || hasMulCarry(a, b) !== g.carry) continue;
+    const q: Question = { ...g, a, b, op: 'mul' };
+    last = q;
+    const key = g.digits === 1 ? `${Math.min(a, b)}x${Math.max(a, b)}` : `${a}x${b}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return q;
+  }
+  return last;
+}
 export function makeQuestion(g: Group, used: Set<string>, level?: Level, op: Op = 'add'): Question {
+  if (op === 'mul') return makeMul(g, used);
   if (op === 'sub') return makeSub(g, used, level);
   if (level) {
     let last = floatPair(g, level);
@@ -280,7 +346,27 @@ function subChoices(q: { a: number; b: number; carry: boolean; digits: number; d
   for (let k = 3; wrong.length < 3 && k < 10 ** (len + 1); k++) for (const v of [s + k, s - k]) if (wrong.length < 3 && v >= 0 && v !== s && !wrong.includes(v)) wrong.push(v);
   return shuffle([s, ...wrong]);
 }
+// (multiplication) the carries forgotten: each column keeps only the units of its product, the leftmost whole (47 × 3 → 1221)
+export const mulNoCarry = (a: number, b: number): number => {
+  let r = 0, p = 1, x = a;
+  for (; x >= 10; p *= 10, x = Math.floor(x / 10)) r += (((x % 10) * b) % 10) * p;
+  return r + x * b * p;
+};
+function mulChoices(q: { a: number; b: number; carry: boolean; digits: number }): number[] {
+  const s = q.a * q.b, len = String(s).length;
+  const two = q.b >= 10;
+  const ok = (v: number) => v > 0 && v !== s && (q.carry || String(v).length === len);
+  const first = two
+    ? [q.a * (q.b % 10) + q.a * Math.floor(q.b / 10), ...(q.carry ? [s + 10, s - 10] : [])] // (the second row not moved left)
+    : [...(q.carry ? [mulNoCarry(q.a, q.b)] : []), q.a * (q.b + 1), q.a * (q.b - 1)];
+  const near = [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 100, s - 100, ...(two ? [s + q.a, s - q.a] : [])];
+  const wrong: number[] = [];
+  for (const v of [...first.filter(ok), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  for (let k = 3; wrong.length < 3 && k < 10 ** (len + 1); k++) for (const v of [s + k, s - k]) if (wrong.length < 3 && v > 0 && v !== s && !wrong.includes(v)) wrong.push(v);
+  return shuffle([s, ...wrong]);
+}
 export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op }): number[] {
+  if (q.op === 'mul') return mulChoices(q);
   if (q.op === 'sub') return subChoices(q);
   const s = q.a + q.b;
   const float = q.da !== undefined;
@@ -310,12 +396,25 @@ export function makeChoices(q: { a: number; b: number; carry: boolean; digits: n
 // numbers, then the same groups with decimals. With decimals, from Medium up, two numbers with different decimals (to
 // show the 0s); with carry, a carry out of the last column (to show it coming down) and, with decimals, one over the
 // point (from the tenths into the units)
-export function makeDemo(level: Level): Question[] {
+// (subtraction, it. 307: with borrow, one where the mistake — the smaller digit from the bigger — gives a wrong answer;
+// with decimals, a borrow over the point, from the units into the tenths)
+export function makeDemo(level: Level, op: Op = 'add'): Question[] {
   const used = new Set<string>();
   const pick = (g: Group, float: boolean): Question => {
-    const mk = () => makeQuestion(g, used, float ? level : undefined);
+    const mk = () => makeQuestion(g, used, float ? level : undefined, op);
     let q = mk();
     for (let i = 0; i < 400; i++) {
+      if (op === 'sub') {
+        const gapsOk = !float || level === 'beginner' || q.da !== q.db || !g.carry;
+        const showsOk = !g.carry || smallFromBig(q.a, q.b) !== resultOf(q);
+        const pointOk = !g.carry || !float || carriesOf(q)[decOf(q) - 1] === 1;
+        // (without borrow: no 0 in front of the answer — 186 − 182 = 4 shows little)
+        const p = 10 ** (columnsOf(q) - 1);
+        const leadOk = g.carry || g.digits === 1 || Math.floor(q.a / p) > Math.floor(q.b / p);
+        if (gapsOk && showsOk && pointOk && leadOk) break;
+        q = mk();
+        continue;
+      }
       const gapsOk = !float || level === 'beginner' || q.da !== q.db;
       const lastOk = !g.carry || carriesOf(q)[columnsOf(q) - 1] === 1;
       const pointOk = !g.carry || !float || carriesOf(q)[decOf(q) - 1] === 1;
@@ -331,8 +430,10 @@ export function makeDemo(level: Level): Question[] {
 
 export function makeTest(level: Level, choice = false, float = false, op: Op = 'add'): Question[] {
   const used = new Set<string>();
-  return groupsOf(level, float).flatMap(g => Array.from({ length: PER_GROUP }, () => {
-    const q = makeQuestion(g, used, float ? level : undefined, op);
+  // (multiplication: whole numbers for now — its decimals come next, it. 308)
+  const fl = float && op !== 'mul';
+  return groupsOf(level, fl, op).flatMap(g => Array.from({ length: groupSize(g) }, () => {
+    const q = makeQuestion(g, used, fl ? level : undefined, op);
     return choice ? { ...q, choice: makeChoices(q) } : q;
   }));
 }

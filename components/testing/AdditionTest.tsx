@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
-import { carriesOf, carryBoxes, columnsOf, withoutCarry, carryRight, carryText, decimalsLabel, decOf, dropsCarry, groupLabel, groupsOf, isRight, LEVELS, resultOf, PER_GROUP, showNum, showOperand, type Question } from './additionModel';
+import { carriesOf, carryBoxes, columnsOf, withoutCarry, carryRight, carryText, decimalsLabel, decOf, dropsCarry, groupLabel, groupsOf, groupSize, isMul2, isRight, LEVELS, markBoxes, mul2Widths, partialsOf, resultOf, smallFromBig, showNum, showOperand, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
@@ -55,7 +55,8 @@ const CARRY = '#6be83f';
 // (it. 303) the borrows of a subtraction: the red of the borrows in Learning
 const BORROW = '#ff6b6b';
 const markColor = (q: { op?: string }): string => (q.op === 'sub' ? BORROW : CARRY);
-const signOf = (q: { op?: string }): string => (q.op === 'sub' ? '−' : '+');
+const signOf = (q: { op?: string }): string => (q.op === 'sub' ? '−' : q.op === 'mul' ? '×' : '+');
+const opWord = (q: { op?: string }): string => (q.op === 'sub' ? 'minus' : q.op === 'mul' ? 'times' : 'plus');
 // (Julian) "no carry" in the demo's words: bold, in this pink — the child sees at once that nothing goes up
 const NO_CARRY = '#ff0066';
 // « » beside "Question N / 18" (Julian): the Prev / Next buttons of the controls, without their text, in a lighter blue —
@@ -116,7 +117,7 @@ const ChoicePill = ({ value, checked, onSelect, focusable, pillRef, digits, font
 );
 
 function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }): ReactElement {
-  const groups = groupsOf(t.level, t.float);
+  const groups = groupsOf(t.level, t.float, t.op);
   const retake = t.retakeOf !== null;
   return (
     // (Julian) back here from Show me how, a test or its result: it comes in from the left, wiping over to the right (1s)
@@ -163,10 +164,10 @@ function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }): ReactE
       </div>
       {/* (Julian) the list of the additions, title too, all in the picked level's colour, a little bigger */}
       {!retake && <div className="flex flex-col gap-2 max-md:order-1" style={{ color: LEVELS.find(l => l.id === t.level)?.color }}>
-        <span className="text-[12px] font-bold uppercase tracking-wider">{groups.length * PER_GROUP} {t.op === 'sub' ? 'subtractions' : 'additions'}{t.float ? ` · ${decimalsLabel(t.level)}` : ''}</span>
+        <span className="text-[12px] font-bold uppercase tracking-wider">{groups.reduce((n, g) => n + groupSize(g), 0)} {t.op === 'sub' ? 'subtractions' : t.op === 'mul' ? 'multiplications' : 'additions'}{t.float && t.op !== 'mul' ? ` · ${decimalsLabel(t.level)}` : ''}</span>
         <ol className="grid grid-cols-1 sm:grid-cols-[auto_auto] sm:justify-start gap-x-10 gap-y-1 text-[0.95rem]">
           {groups.map((g, i) => (
-            <li key={i}><span className="font-bold">{PER_GROUP} ×</span> {groupLabel(g, t.op)}</li>
+            <li key={i}><span className="font-bold">{groupSize(g)} ×</span> {groupLabel(g, t.op)}</li>
           ))}
         </ol>
       </div>}
@@ -193,8 +194,8 @@ function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }): ReactE
       {/* (Julian) Show me how: an animated demo of the level picked — two additions solved step by step, with explanations */}
       <div className="flex flex-wrap items-stretch gap-1.5 sm:gap-2">
         {/* (Julian) Show me how first (left), then Start test — on one line on a phone too (tighter there) */}
-        {/* (it. 303) subtraction: its own Show me how comes next */}
-        {t.op !== 'sub' && <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={t.showMe}>Show me how</button>}
+        {/* (it. 308) multiplication: its Show me how comes later */}
+        {t.op !== 'mul' && <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={t.showMe}>Show me how</button>}
         <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.start}>Start test</button>
       </div>
       {!retake && t.history.length > 0 && (
@@ -241,7 +242,8 @@ const numbersWidth = (cols: number): string => `calc(${cols} * ${PITCH} + 0.75re
 export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.map(q => String(resultOf(q)).length));
 // (Julian, write) the numbers' room only as wide as the longest number of the test (3 digits in Beginner), so the line
 // under them is no longer than it needs: the box for the carry that comes out, and a 4-digit result, sit under the +
-export const widestOperand = (qs: Question[]): number => Math.max(1, ...qs.map(q => Math.max(String(q.a).length, String(q.b).length)));
+// (multiplication by 2 digits: its rows are 2 longer than the first number — the 0 at the end and one digit more)
+export const widestOperand = (qs: Question[]): number => Math.max(1, ...qs.map(q => (isMul2(q) && !q.choice ? mul2Widths(q).sum : Math.max(String(q.a).length, String(q.b).length))));
 const colsFor = (qs: Question[], q: Question): number => (q.choice ? widestResult(qs) : widestOperand(qs));
 // The carry row above the first number (Julian; greenish edges with a little shadow): a square box above each column a
 // carry goes into (the tens, the hundreds, …, and the one past the numbers), centred over its column. The row is always
@@ -408,6 +410,27 @@ const Column = ({ q, cols, answer, carry, pad = '0rem', dense = false, ghost, ba
   </div>
 );
 
+// Multiplication by 2 digits (it. 308, Julian): written as at school — the two numbers, a line, the first row (× the
+// units digit), "+" and the second row (× the tens digit, its 0 at the end already there), a line, the sum
+const Mul2Column = ({ q, cols, dense = false, pad = '0rem', p1, p2, sum }: { q: Question; cols: number; dense?: boolean; pad?: string; p1: ReactElement; p2: ReactElement; sum: ReactElement }) => (
+  <div className="relative inline-grid gap-x-3 font-mono font-black [--colfs:1.75rem] sm:[--colfs:2rem] leading-none sm:leading-tight text-[#cbe1e7] tabular-nums"
+    style={{ gridTemplateColumns: `auto ${numbersWidth(cols)}`, fontSize: `min(var(--colfs), calc((100cqw - 1.6rem - ${pad}) / ${(cols * (dense ? 0.93 : 1.15) + 1.1).toFixed(2)}))`,
+      ...(dense ? { '--tr': '0.33em', '--sq': '0.87em', '--cq': '0.76em' } : { '--tr': '0.55em', '--sq': '1.05em', '--cq': '0.86em' }), '--pg': '0px' } as unknown as CSSProperties}>
+    <span />
+    <Num text={String(q.a)} dense={dense} />
+    <span className="text-cyan-400 translate-x-[0.909rem] -translate-y-[0.1em]">×</span>
+    <Num text={String(q.b)} dense={dense} />
+    <span className="col-span-2 h-[3px] mt-[0.125rem] mb-[0.375rem] rounded-full bg-zinc-500" />
+    <span />
+    <span className="text-right">{p1}</span>
+    <span className="self-center mt-[0.3rem] text-cyan-400 translate-x-[0.909rem]">+</span>
+    <span className="text-right mt-[0.3rem]">{p2}</span>
+    <span className="col-span-2 h-[3px] mt-[0.4rem] mb-[0.375rem] rounded-full bg-zinc-500" />
+    <span />
+    <span className="text-right">{sum}</span>
+  </div>
+);
+
 // The test's dialogs (Julian): modal — a dark metal window (a gradient, a light top edge, a sheen) over a dimmed,
 // blurred page. × (top right), the red button, Esc or a click outside it close it (back to the test); the green button
 // does what it asks. Both darken under the pointer. The red one has the keyboard at first (the safe answer)
@@ -497,7 +520,13 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   // (a tap) or ↑ from the answer opens the box above the column being written, a digit typed there goes back to the answer
   const [carry, setCarry] = useState<string[]>([]);
   const carryInputs = useRef<(HTMLInputElement | null)[]>([]);
-  const boxes = q ? carryBoxes(q) : 0;
+  const boxes = q ? markBoxes(q) : 0;
+  // (multiplication by 2 digits, it. 308: the two partial rows — their digits per box, kept as the question's "carries")
+  const mul2 = q ? isMul2(q) && !q.choice : false;
+  const mw = q && mul2 ? mul2Widths(q) : { p1: 0, p2: 0, sum: 0 };
+  const [pRows, setPRows] = useState<string[][]>([[], []]);
+  const pRefs = useRef<(HTMLInputElement | null)[][]>([[], []]);
+  const [focusP, setFocusP] = useState<string | null>(null);
   const givenCarry = t.carries[t.index];
   useEffect(() => { setCarry(Array.from({ length: boxes }, (_, k) => givenCarry?.[k] ?? '')); }, [t.index, givenCarry, boxes]);
   // 1 digit with carry (Julian): at Check the carry written above the tens turns green and comes down into the answer,
@@ -512,7 +541,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   // carry box above. With carry there is one box more on the left (always, so the boxes don't tell whether the result
   // gets one digit more): the carry out of the leftmost column comes down into it at Check, or it is typed there
   const columns = q ? Math.max(String(q.a).length, String(q.b).length) : 1;
-  const nCells = q && !q.choice ? columns + (q.carry && q.op !== 'sub' ? 1 : 0) : 0;
+  const nCells = q && !q.choice ? (mul2 ? mw.sum : columns + (q.carry && q.op !== 'sub' ? 1 : 0)) : 0;
   const [cells, setCells] = useState<string[]>([]);
   const [focusK, setFocusK] = useState<number | null>(null);
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -539,8 +568,16 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const noLead = (v: string) => v.replace(/^0+(?=\d)/, '');
   const cellsRaw = cellsValue(cells);
   const answerValue = q?.choice ? value : noLead(cellsRaw);
+  // (2 digits: the rows as written — the second with its 0; what is kept in place of the carries)
+  const pVal = (k: number): string => {
+    const r = pRows[k] ?? [];
+    if (k === 0) return noLead(cellsValue(r));
+    const body = cellsValue(r.slice(1));
+    return body ? noLead(body + '0') : '';
+  };
+  const work = mul2 ? [pVal(0), pVal(1)] : carry;
   // (Julian) with carry the leftmost box is locked: only the carry coming down fills it — the child writes the others
-  const writable = q && q.carry && !q.choice && q.op !== 'sub' ? columns : nCells;
+  const writable = q && q.carry && !q.choice && q.op !== 'sub' && !mul2 ? columns : nCells;
   const checkBtn = useRef<HTMLButtonElement>(null);
   // after the carry box above column k + 1: down to that column's box, or (past the numbers) to Check
   // (Julian, phone) the keyboard must stay open: past the last column the cursor stays in the carry box — the keyboard's
@@ -565,7 +602,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   useEffect(() => { setMissing(0); }, [t.index]);
   useEffect(() => { setLanded(false); }, [t.index]);
   useEffect(() => () => { window.clearTimeout(landTimer.current); window.clearTimeout(dropT.current); }, []);
-  useEffect(() => { commitRef.current = (v: string) => { const n = Number(v); keepKeyboard(); t.submit(n, carry); setLast({ n: t.index + 1, q: t.questions[t.index], value: n, carry }); }; });
+  useEffect(() => { commitRef.current = (v: string) => { const n = Number(v); keepKeyboard(); t.submit(n, work); setLast({ n: t.index + 1, q: t.questions[t.index], value: n, carry: work }); }; });
   useLayoutEffect(() => {
     if (drop === null || drop === '') return;
     const el = dropEl.current, box = carryInputs.current[boxes - 1], ans = cellRefs.current[columns];
@@ -605,6 +642,13 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     setValue(g);
     setCells(Array.from({ length: nCells }, (_, k) => g[g.length - 1 - k] ?? ''));
   }, [t.index, given, nCells]);
+  useEffect(() => {
+    const qq = t.questions[t.index];
+    if (!qq || !isMul2(qq) || qq.choice) return;
+    const w = mul2Widths(qq), g = t.carries[t.index] ?? [];
+    const row = (v: string, n: number) => Array.from({ length: n }, (_, k) => v[v.length - 1 - k] ?? '');
+    setPRows([row(g[0] ?? '', w.p1), row(g[1] ?? '', w.p2).map((x, k) => (k === 0 ? '0' : x))]);
+  }, [t.index, t.questions, t.carries]);
   const choiceRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const choiceDigits = Math.max(1, ...t.questions.flatMap(x => (x.choice ?? []).map(v => showNum(x, v, dense).length)));
   useEffect(() => {
@@ -617,7 +661,9 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
     // (float: the 0s first, while they aren't all written and there is no answer yet)
     const gz = qq && !qq.choice ? gapsOf(qq) : 0;
     const zero = gz > 0 && len === 0 && !Array.from({ length: gz }, (_, j) => (zeros[t.index] ?? [])[j]).every(Boolean) ? zeroRefs.current[gz - 1] : null;
-    if (!t.questions[t.index]?.choice) (zero ?? first)?.focus({ preventScroll: true });
+    // (2 digits: the first row's units first, while nothing is written in it)
+    const p0 = qq && isMul2(qq) && !qq.choice && !(t.carries[t.index]?.[0]) ? pRefs.current[0][0] : null;
+    if (!t.questions[t.index]?.choice) (p0 ?? zero ?? first)?.focus({ preventScroll: true });
     // (multiple choice: the picked answer, else the first, gets the keyboard)
     const ch = t.questions[t.index]?.choice;
     if (ch) choiceRefs.current[Math.max(0, ch.indexOf(t.answers[t.index] ?? NaN))]?.focus({ preventScroll: true });
@@ -631,19 +677,19 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const commit = (v: string) => {
     const n = Number(v);
     keepKeyboard();
-    t.submit(n, carry);
-    setLast({ n: t.index + 1, q, value: n, carry });
+    t.submit(n, work);
+    setLast({ n: t.index + 1, q, value: n, carry: work });
   };
   // (Julian) Check only when there is something new to keep: an answer not kept yet, or one changed since (the digits
   // or the carries) — a question already checked, unchanged, leaves it off (at the end, with every question answered,
   // only Finish and Cancel are left)
   const savedAnswer = t.answers[t.index];
   const changed = answerValue !== (savedAnswer === null || savedAnswer === undefined ? '' : String(savedAnswer))
-    || (!q.choice && carry.join('|') !== (t.carries[t.index] ?? []).join('|'));
+    || (!q.choice && work.join('|') !== (t.carries[t.index] ?? []).join('|'));
   // (Julian) Check is on as soon as anything is written — a digit of the answer or a carry — and stays on, also while
   // the last carry comes down (pressed then: kept as soon as it has landed). Off only with nothing written, or with an
   // answer already kept and unchanged
-  const anyWritten = q.choice ? value !== '' : cells.some(Boolean) || carry.some(Boolean);
+  const anyWritten = q.choice ? value !== '' : cells.some(Boolean) || work.some(Boolean);
   const send = () => {
     if (!anyWritten || !changed) return;
     if (drop !== null) { commitAfter.current = true; return; }
@@ -662,7 +708,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
   const cellBox = (k: number) => (
     <>
     <input ref={el => { cellRefs.current[k] = el; }} readOnly={drop !== null || k >= writable} tabIndex={k >= writable ? -1 : undefined} value={cells[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
-      aria-label={k === 0 ? `${q.a} ${q.op === 'sub' ? 'minus' : 'plus'} ${q.b} equals, units` : `${q.a} ${q.op === 'sub' ? 'minus' : 'plus'} ${q.b} equals, ${['units', 'tens', 'hundreds', 'thousands'][k] ?? 'column ' + (k + 1)}`}
+      aria-label={k === 0 ? `${q.a} ${opWord(q)} ${q.b} equals, units` : `${q.a} ${opWord(q)} ${q.b} equals, ${['units', 'tens', 'hundreds', 'thousands'][k] ?? 'column ' + (k + 1)}`}
       onFocus={e => { e.currentTarget.select(); setFocusK(k); }}
       onBlur={() => setFocusK(f => (f === k ? null : f))}
       onChange={e => {
@@ -709,6 +755,36 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       )}
     </span>
   );
+  // a box of a partial row (2 digits): right to left as the answer; at the row's end on to the next row (then the sum)
+  const nextRow = (r: number) => { if (r === 0) pRefs.current[1][1]?.focus(); else focusCell(0); };
+  const rowBox = (r: number, k: number) => (r === 1 && k === 0 ? (
+    // (the second row's 0 at the end: already there)
+    <span className="flex items-center justify-center w-full h-full border border-dashed border-zinc-600 rounded-[0.12em] leading-none text-zinc-400">0</span>
+  ) : (
+    <>
+    <input ref={el => { pRefs.current[r][k] = el; }} value={pRows[r]?.[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
+      aria-label={`${r === 0 ? 'First' : 'Second'} row, ${['units', 'tens', 'hundreds', 'thousands', 'ten thousands'][k] ?? 'column ' + (k + 1)}`}
+      onFocus={e => { e.currentTarget.select(); setFocusP(`${r}:${k}`); }}
+      onBlur={() => setFocusP(f => (f === `${r}:${k}` ? null : f))}
+      onChange={e => {
+        const d = e.target.value.replace(/\D/g, '').slice(-1);
+        setPRows(rows => rows.map((row, j) => (j === r ? row.map((x, i) => (i === k ? d : x)) : row)));
+        if (d) { if (k + 1 < (r === 0 ? mw.p1 : mw.p2)) pRefs.current[r][k + 1]?.focus(); else nextRow(r); }
+      }}
+      onKeyDown={e => {
+        const lo = r === 1 ? 1 : 0, n = r === 0 ? mw.p1 : mw.p2;
+        if (e.key === 'Backspace' && !pRows[r]?.[k] && k > lo) { e.preventDefault(); setPRows(rows => rows.map((row, j) => (j === r ? row.map((x, i) => (i === k - 1 ? '' : x)) : row))); pRefs.current[r][k - 1]?.focus(); }
+        else if (e.key === 'ArrowLeft' && k + 1 < n) { e.preventDefault(); pRefs.current[r][k + 1]?.focus(); }
+        else if (e.key === 'ArrowRight' && k > lo) { e.preventDefault(); pRefs.current[r][k - 1]?.focus(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); nextRow(r); }
+        else if (e.key === 'ArrowUp' && r === 1) { e.preventDefault(); pRefs.current[0][0]?.focus(); }
+      }}
+      className="block w-full h-full p-0 bg-zinc-950 border border-zinc-600 focus:border-amber-400 outline-none rounded-[0.12em] text-center [font-family:inherit] font-black leading-none text-amber-200 caret-transparent" />
+    {focusP === `${r}:${k}` && !pRows[r]?.[k] && (
+      <span aria-hidden="true" className="animate-caret pointer-events-none absolute left-1/2 top-[7.5%] h-[85%] w-[0.09em] -translate-x-1/2 rounded-full bg-amber-300" />
+    )}
+    </>
+  ));
   const carryBox = (k: number) => (
     <>
     <input ref={el => { carryInputs.current[k] = el; }} readOnly={drop !== null} value={carry[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
@@ -789,7 +865,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
               ← → ↑ ↓ move, Enter checks */}
           {/* (Fit: on a phone the longest answers — Pro with decimals — zoom down rather than run off the edge) */}
           <Fit dep={t.index} className="max-md:basis-full md:flex-1 md:shrink">
-          <div role="radiogroup" aria-label={`${showOperand(q, 'a')} ${q.op === 'sub' ? 'minus' : 'plus'} ${showOperand(q, 'b')} equals`} className="flex max-sm:flex-col max-sm:items-start sm:flex-wrap gap-2 sm:gap-3"
+          <div role="radiogroup" aria-label={`${showOperand(q, 'a')} ${opWord(q)} ${showOperand(q, 'b')} equals`} className="flex max-sm:flex-col max-sm:items-start sm:flex-wrap gap-2 sm:gap-3"
             onKeyDown={e => {
               const ch = q.choice!;
               const at = Math.max(0, ch.indexOf(Number(value)));
@@ -806,7 +882,8 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
           <span className="basis-full h-0" aria-hidden="true" />
         </>) : (
         // (Fit: on a phone a long one — Pro with decimals — zooms down rather than run off the edge, "Carry" with it)
-        <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} sub={q.op === 'sub'} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
+        mul2 ? <Fit dep={t.index}><Mul2Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} p1={<AnswerRow n={mw.p1} cell={k => rowBox(0, k)} />} p2={<AnswerRow n={mw.p2} cell={k => rowBox(1, k)} />} sum={<AnswerRow n={nCells} cell={cellBox} />} /></Fit>
+        : <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} sub={q.op === 'sub'} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
         {/* (Julian) "Finish test": on a phone the three are a little tighter (less padding, no letter spacing, 4px apart) so they fit on one line */}
         <div className="flex items-center gap-1 sm:gap-3">
           <button ref={checkBtn} type="submit" className={`${PRIMARY} ${TIGHT}`} disabled={!anyWritten || !changed}>Check</button>
@@ -830,7 +907,7 @@ function Running({ t }: { t: AdditionTest }): ReactElement {
       )}
       <div className="min-h-6 text-sm" aria-live="polite">
         {/* (only kept: whether it is right is told at Finish, the answer can still be changed) */}
-        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)} = <span className="text-amber-200">{showNum(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
+        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)} = <span className="text-amber-200">{showNum(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
       </div>
     </div>
   );
@@ -853,7 +930,8 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
   const resultRight = given !== null && given !== undefined && q !== undefined && given === resultOf(q);
   // (no answer: the carries aren't right either — Julian)
   const cRight = q !== undefined && given !== null && given !== undefined && carryRight(q, t.carries[t.review]);
-  const anyCarry = t.questions.some(x => carryBoxes(x) > 0);
+  const anyCarry = t.questions.some(x => markBoxes(x) > 0);
+  const anyRows = t.questions.some(x => isMul2(x) && !x.choice);
   // (Julian) the question squares in even rows: as many rows as the width needs, then the squares shared out evenly
   // among them (18 on a phone: 3 rows of 6, not 7 + 7 + 4), centred on a phone; the grid as compact as it can be
   const nQ = t.questions.length;
@@ -896,15 +974,26 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
         <div className="flex flex-wrap items-end gap-6">
           {/* (Julian, write) "Correct" on the left of the right result, on its line; "Your answer" on the same line, on the right */}
           <Fit dep={t.review} className={q.choice ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
+          {isMul2(q) && !q.choice ? (
+            // (2 digits: the right rows and the right sum, green)
+            <Mul2Column q={q} cols={colsFor(t.questions, q)} pad="5.4rem" dense={dense}
+              p1={<Num text={String(partialsOf(q)[0])} dense={dense} className="block mt-[0.227rem]" style={{ color: RIGHT }} />}
+              p2={<Num text={String(partialsOf(q)[1])} dense={dense} className="block mt-[0.227rem]" style={{ color: RIGHT }} />}
+              sum={<span className="flex items-baseline justify-end">
+                <span className="font-sans font-normal tracking-normal whitespace-nowrap text-zinc-300 text-[0.93rem] sm:text-[1.302rem] mr-[0.6rem]">Correct:</span>
+                <Num text={String(resultOf(q))} dense={dense} className="block" style={{ color: RIGHT }} />
+              </span>} />
+          ) : (
           <Column q={q} cols={colsFor(t.questions, q)} pad={q.choice ? '0rem' : '5.4rem'} dense={dense} ghost={k => zeroShown(q, k)} answer={q.choice ? <Num text={String(resultOf(q))} dense={dense} dec={decOf(q)} className="block" style={{ color: RIGHT }} /> : (
             <span className="flex items-baseline justify-end">
               <span className="font-sans font-normal tracking-normal whitespace-nowrap text-zinc-300 text-[0.93rem] sm:text-[1.302rem] mr-[0.6rem]">Correct:</span>
               <Num text={String(resultOf(q))} dense={dense} dec={decOf(q)} className="block" style={{ color: RIGHT }} />
             </span>
           )}
-            carry={<CarryRow n={carryBoxes(q)} dec={decOf(q)} box={k => (
-              <span className={`flex items-center justify-center w-full h-full border border-[#b3e0ff]/85 shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)] rounded-[0.12em] text-[0.66em] leading-none font-sans`} style={{ color: markColor(q) }}>{carriesOf(q)[k] ? '1' : ''}</span>
+            carry={<CarryRow n={markBoxes(q)} dec={decOf(q)} box={k => (
+              <span className={`flex items-center justify-center w-full h-full border border-[#b3e0ff]/85 shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)] rounded-[0.12em] text-[0.66em] leading-none font-sans`} style={{ color: markColor(q) }}>{carriesOf(q)[k] ? String(carriesOf(q)[k]) : ''}</span>
             )} sub={q.op === 'sub'} />} />
+          )}
           </Fit>
           {/* (Julian) twice the size it was (on a phone a little less, so it doesn't break into many lines); a red ✗ after a wrong answer */}
           <div className="text-[1.25rem] sm:text-[1.75rem] leading-snug text-zinc-300 flex flex-col gap-1 pb-1">
@@ -936,20 +1025,28 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
             {/* (Julian) the line is kept (unseen) where a question has no carry, in a test that has carries: going through
                 the answers, the block keeps its height and the buttons under it never move */}
             {anyCarry && (
-              <span aria-hidden={carryBoxes(q) === 0 || undefined} className={`flex flex-wrap items-center gap-[0.3em] text-[0.93rem] sm:text-[1.302rem] ${carryBoxes(q) > 0 ? '' : 'invisible'}`}>Your {q.op === 'sub' ? 'borrow' : 'carry'}:
+              <span aria-hidden={markBoxes(q) === 0 || undefined} className={`flex flex-wrap items-center gap-[0.3em] text-[0.93rem] sm:text-[1.302rem] ${markBoxes(q) > 0 ? '' : 'invisible'}`}>Your {q.op === 'sub' ? 'borrow' : 'carry'}:
                 {/* (Julian) the carries as they were written: each in its small box, as above the numbers — green edged,
                     only the 1s in them (an empty box, or a 0: no carry); a box that is wrong has a red edge */}
-                <span className="inline-flex flex-wrap gap-[0.2em]" aria-label={carryBoxes(q) > 0 ? carryText(q, t.carries[t.review]) : undefined}>
-                  {Array.from({ length: Math.max(1, carryBoxes(q)) }, (_, j) => {
-                    const k = carryBoxes(q) - 1 - j; // (leftmost first)
+                <span className="inline-flex flex-wrap gap-[0.2em]" aria-label={markBoxes(q) > 0 ? carryText(q, t.carries[t.review]) : undefined}>
+                  {Array.from({ length: Math.max(1, markBoxes(q)) }, (_, j) => {
+                    const k = markBoxes(q) - 1 - j; // (leftmost first)
                     const w = t.carries[t.review]?.[k] ?? '';
-                    const ok = carryBoxes(q) > 0 && Number(w || 0) === carriesOf(q)[k];
+                    const ok = markBoxes(q) > 0 && Number(w || 0) === carriesOf(q)[k];
                     return (
                       <span key={j} className={`inline-flex items-center justify-center w-[1.155em] h-[1.155em] rounded-[0.14em] border bg-zinc-950 font-sans font-black text-[0.85em] leading-none shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)]`}
                         style={{ borderColor: ok ? '#b3e0ff' : WRONG, color: ok ? markColor(q) : WRONG }}>{w && w !== '0' ? w : ''}</span>
                     );
                   })}
                 </span>
+                {cRight ? <b className={ANS} style={{ color: RIGHT }}>✓</b> : <b className={ANS} style={{ color: WRONG }}>✗</b>}</span>
+            )}
+            {/* (it. 308, multiplication by 2 digits) the two rows as written, each right or wrong */}
+            {anyRows && (
+              <span aria-hidden={!isMul2(q) || q.choice ? true : undefined} className={`flex flex-wrap items-center gap-[0.3em] text-[0.93rem] sm:text-[1.302rem] ${isMul2(q) && !q.choice ? '' : 'invisible'}`}>Your rows:
+                {[0, 1].map(r => { const w = t.carries[t.review]?.[r] ?? ''; const ok = given !== null && given !== undefined && w !== '' && Number(w) === partialsOf(q)[r]; return (
+                  <b key={r} className={ANS} style={{ color: ok ? RIGHT : WRONG }}>{r ? '+ ' : ''}{w || '—'}</b>
+                ); })}
                 {cRight ? <b className={ANS} style={{ color: RIGHT }}>✓</b> : <b className={ANS} style={{ color: WRONG }}>✗</b>}</span>
             )}
             {/* (Julian, write) last: on the line of the right result, under the carries */}
@@ -983,7 +1080,111 @@ const digitAt = (n: number, k: number): number | null => { const s = String(n); 
 // what the demo says the first time only, and where it shows a mistake (Julian): the first example with carry of the
 // whole numbers and the first of the decimals — written without the carry, checked, wrong, why, then done right
 type DemoCtx = { first: boolean; firstCarry: boolean; firstFloat: boolean; firstGaps: boolean; mistake: boolean };
+// (subtraction, it. 307) each column: its top digit t, bottom digit u (none: 0), the 1 it lent to the column on its
+// right (`lent`), whether it borrows itself (`need`) and the digit it gives; `lead`: a 0 in front, not written
+type SubCol = { t: number; u: number | null; lent: number; need: boolean; d: number; lead: boolean };
+const subCols = (q: Question): SubCol[] => {
+  const cols = columnsOf(q), b = carriesOf(q), len = Math.max(String(resultOf(q)).length, decOf(q) + 1);
+  return Array.from({ length: cols }, (_, k) => {
+    const t = digitAt(q.a, k) ?? 0, u = digitAt(q.b, k), lent = k > 0 ? b[k - 1] : 0, need = b[k] === 1;
+    return { t, u, lent, need, d: (need ? t + 10 : t) - lent - (u ?? 0), lead: k >= len };
+  });
+};
+// "12 − 7", "5 − 1 − 3" (the − 1: what it lent), "10 − 1 − 4"
+const subExpr = (c: SubCol): string => [c.need ? c.t + 10 : c.t, ...(c.lent ? [1] : []), ...(c.u !== null ? [c.u] : [])].join(' − ');
+// Show me how for a subtraction (it. 307, Julian): as the addition's, with the borrows — when the top digit is too small,
+// 1 is borrowed from the column on the left (a 1 in the red box over it) and the top digit gets 10 more; that column then
+// has 1 less. The mistake shown: in a column with borrow, the smaller digit taken from the bigger one
+function demoStepsSub(q: Question, ctx: DemoCtx): DemoStep[] {
+  const cols = columnsOf(q), gaps = gapsOf(q), boxes = carryBoxes(q), dec = decOf(q);
+  const steps: DemoStep[] = [];
+  let zeros = 0;
+  let cells: string[] = Array.from({ length: cols }, () => '');
+  let marks: string[] = Array.from({ length: cols }, () => '');
+  const carry: string[] = Array.from({ length: boxes }, () => '');
+  let err = false;
+  const push = (x: Omit<DemoStep, 'zeros' | 'cells' | 'carry' | 'marks'>) => steps.push({ ...x, dur: Math.round(x.dur * 1.6) + 300, zeros, cells: [...cells], carry: [...carry], marks: [...marks], ...(err ? { err: true } : {}) });
+  const A = showOperand(q, 'a'), B = showOperand(q, 'b'), R = showNum(q, resultOf(q));
+  const cs = subCols(q);
+  const over = (k: number) => (dec > 0 && k === dec - 1 ? <> — over the point</> : null);
+  if (ctx.firstFloat) push({ target: 'column', dur: 3400, text: <>Now the same with <b>decimal numbers</b>: they are subtracted the same way, column by column — the points stay one under the other.</> });
+  push({ target: 'column', dur: ctx.first || ctx.firstCarry ? 4200 : 2600, text: ctx.first
+    ? <>Let&apos;s subtract <b>{A} − {B}</b>, column by column, starting from the right. This one has <b style={{ color: NO_CARRY }}>no borrow</b>: every top digit is big enough.</>
+    : ctx.firstCarry
+      ? <>Let&apos;s subtract <b>{A} − {B}</b>. This one <b>has borrow</b>: when the top digit is <b>smaller</b> than the one under it, borrow <b style={{ color: BORROW }}>1</b> from the column on the left — write it in the red box over that column — and the top digit gets <b>10 more</b>.</>
+      : <>{groupLabel(q)}: let&apos;s subtract <b>{A} − {B}</b>.</> });
+  if (gaps > 0) {
+    const shorter = (q.da ?? 0) < (q.db ?? 0) ? A : B;
+    push({ target: 'zero', dur: ctx.firstGaps ? 4600 : 2400, text: ctx.firstGaps
+      ? <><b>{shorter}</b> has fewer decimals. Write <b>0</b> in the empty {gaps > 1 ? 'places' : 'place'}: it doesn&apos;t change the number, and both numbers get the same decimals, so the points line up.</>
+      : <><b>{shorter}</b> has fewer decimals: <b>0</b> in the empty {gaps > 1 ? 'places' : 'place'}.</> });
+    for (let k = gaps - 1; k >= 0; k--) { zeros++; push({ target: 'zero', dur: 1200, pop: [`z${k}`], text: <>Write <b>0</b>.</> }); }
+  }
+  if (ctx.firstFloat) push({ target: 'point', dur: 3800, text: <>The point of the answer is <b>already there</b>, right under the points of the numbers. You only write the digits.</> });
+  if (ctx.mistake) {
+    err = true;
+    // (the mistake: in every column the smaller digit from the bigger one — no borrow; Check — wrong; then column by
+    // column: where a borrow was needed (it goes into its box now, the digit mended, green), where a column that lent
+    // was taken whole; at the end the answer is right)
+    const wrong = String(smallFromBig(q.a, q.b));
+    push({ target: 'column', dur: 3600, text: <>First, a <b>mistake</b> many make: when the top digit is smaller, taking the <b>smaller digit from the bigger one</b> instead of borrowing.</> });
+    cells = cells.map((_, k) => (k < wrong.length && !(cs[k].lead && wrong[wrong.length - 1 - k] === '0') ? wrong[wrong.length - 1 - k] : ''));
+    push({ target: 'column', dur: 2800, pop: cells.map((_, k) => `c${k}`), text: <>Like this: <b>{showNum(q, Number(wrong))}</b>.</> });
+    push({ target: 'check', dur: 1800, press: true, text: <>Check…</> });
+    marks = cells.map(v => (v ? 'wrong' : ''));
+    push({ target: 'column', dur: 3600, wrong: true, text: <><b style={{ color: WRONG }}>✗ Wrong!</b> Let&apos;s find out <b>where</b> it went wrong, column by column, from the right.</> });
+    cs.forEach((c, k) => {
+      const name = placeName(q, k), was = cells[k], d = c.lead ? '' : String(c.d);
+      if (c.need && k < boxes) {
+        push({ target: 'band', band: k, dur: 4600, text: <>The <b>{name}</b>: {c.lent ? <>{c.t} − 1 (lent) </> : <>{c.t} </>}is <b>smaller</b> than {c.u ?? 0}! Taking {c.u ?? 0} − {c.t - c.lent < 0 ? 0 : c.t - c.lent} is <b style={{ color: WRONG }}>the mistake</b>. Borrow <b style={{ color: BORROW }}>1</b> from the {placeName(q, k + 1)}{over(k)}.</> });
+        carry[k] = '1';
+        push({ target: 'band', band: k, dur: 3600, carryUp: k, text: <>The <b>{name}</b> get 10 more: <b style={{ color: BORROW }}>{subExpr(c)} = {c.d}</b>.</> });
+        cells[k] = d; marks[k] = d ? 'ok' : '';
+        push({ target: 'band', band: k, dur: 3000, pop: [`c${k}`], text: <>So the {name} get <b style={{ color: RIGHT }}>{c.d}</b>{was && was !== d ? <>, not <b style={{ color: WRONG }}>{was}</b></> : null}.</> });
+      } else if (c.lent) {
+        cells[k] = d; marks[k] = d ? 'ok' : '';
+        push({ target: 'band', band: k, dur: 4600, pop: [`c${k}`], text: <>The <b>{name}</b> <b style={{ color: BORROW }}>lent 1</b>, so they have 1 less: <b>{subExpr(c)} = {c.d}</b>{c.lead ? <> — a 0 in front is not written</> : was && was !== d ? <>, not <b style={{ color: WRONG }}>{was}</b></> : null}.</> });
+      } else {
+        marks[k] = d ? 'ok' : '';
+        push({ target: 'band', band: k, dur: 3400, text: <>The <b>{name}</b>: {subExpr(c)} = {c.d}. The <b style={{ color: RIGHT }}>{c.d}</b> is right.</> });
+      }
+    });
+    push({ target: 'column', dur: 4600, text: <>Now it&apos;s right: <b style={{ color: RIGHT }}>{R}</b>, not <b style={{ color: WRONG }}>{showNum(q, Number(wrong))}</b>. When the top digit is smaller, <b>borrow</b> — never turn the digits round.</> });
+    marks = marks.map(() => '');
+    push({ target: 'check', dur: 2200, press: true, text: <>Press <b>Check</b> again.</> });
+    push({ target: 'column', dur: 2600, text: <><b style={{ color: RIGHT }}>{A} − {B} = {R}</b> <b style={{ color: RIGHT }}>✓</b> Remember: <b>when the top digit is too small, borrow!</b></> });
+    return steps;
+  }
+  cs.forEach((c, k) => {
+    const name = placeName(q, k);
+    const told = k < 3;
+    const borrow = c.need && k < boxes;
+    if (borrow) {
+      push({ target: 'band', band: k, dur: told ? 3600 : 2600, text: <>The <b>{name}</b>: {c.lent ? <>{c.t} − 1 (lent to the {placeName(q, k - 1)}) </> : <>{c.t} </>}is <b>smaller</b> than {c.u ?? 0}. Borrow <b style={{ color: BORROW }}>1</b> from the {placeName(q, k + 1)}{over(k)}.</> });
+      carry[k] = '1';
+      push({ target: 'band', band: k, dur: told ? 3400 : 2400, carryUp: k, text: <>Now the {name} have 10 more: <b>{subExpr(c)} = {c.d}</b>.</> });
+    } else if (c.lead) {
+      // (a 0 in front: said in one step, not written)
+      push({ target: 'band', band: k, dur: 3200, text: <>The <b>{name}</b>: <b>{subExpr(c)} = 0</b>{c.lent ? <> (it lent 1 to the {placeName(q, k - 1)})</> : null}. A <b>0</b> in front is <b>not written</b>.</> });
+      return;
+    } else if (told) {
+      push({ target: 'band', band: k, dur: 3000, text: <>The <b>{name}</b>: <b>{subExpr(c)} = {c.d}</b>{c.lent ? <> (the − <b style={{ color: BORROW }}>1</b>: it lent 1 to the {placeName(q, k - 1)})</> : null}.</> });
+    }
+    if (c.lead) {
+      push({ target: 'band', band: k, dur: 2600, text: <>A <b>0</b> in front is <b>not written</b>: the answer is <b>{R}</b>.</> });
+      return;
+    }
+    cells[k] = String(c.d);
+    push({ target: 'band', band: k, dur: told ? 2800 : 1700, pop: [`c${k}`], text: told || borrow
+      ? <>Write <b>{c.d}</b> under the {name}{borrow || c.lent ? null : <>, <b style={{ color: NO_CARRY }}>no borrow</b></>}.</>
+      : <>{c.lent ? <>The {name}, with the <b style={{ color: BORROW }}>1</b> they lent: </> : null}<b>{subExpr(c)} = {c.d}</b>: write <b>{c.d}</b>.</> });
+  });
+  push({ target: 'check', dur: 2200, press: true, text: <>Press <b>Check</b> to save the answer.</> });
+  push({ target: 'column', dur: 3000, text: <><b>{A} − {B} = {R}</b> <b style={{ color: RIGHT }}>✓</b> Well done! The result is <b style={{ color: RIGHT }}>correct</b>{q.carry ? <>, and every <b style={{ color: BORROW }}>borrow</b> was marked.</> : <> and there is <b style={{ color: NO_CARRY }}>no borrow</b>.</>}</> });
+  return steps;
+}
 function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
+  if (q.op === 'sub') return demoStepsSub(q, ctx);
   const cols = columnsOf(q), gaps = gapsOf(q), boxes = carryBoxes(q), dec = decOf(q);
   const nCells = cols + (q.carry ? 1 : 0);
   const steps: DemoStep[] = [];
@@ -1132,7 +1333,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
     const firstCarry = qs.findIndex(q => q.carry && !isFloat(q));
     const firstFloat = qs.findIndex(isFloat);
     // (the mistake: where forgetting the carry gives a wrong answer — not 1 digit, 8 + 7 is 15 either way)
-    const wrongShows = (q: Question) => q.carry && withoutCarry(q.a, q.b) !== q.a + q.b;
+    const wrongShows = (q: Question) => q.carry && (q.op === 'sub' ? smallFromBig(q.a, q.b) : withoutCarry(q.a, q.b)) !== resultOf(q);
     const mistakeInt = qs.findIndex(q => wrongShows(q) && !isFloat(q));
     const mistakeFloat = qs.findIndex(q => wrongShows(q) && isFloat(q));
     const firstGaps = qs.findIndex(q => gapsOf(q) > 0);
@@ -1330,7 +1531,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       { opacity: 1, transform: 'translate(0, 0) scale(1.25)', offset: 0.2 },
       { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: 0.36 },
       { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end})`, offset: 0.84, color: '#ffffff' },
-      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end * 0.72})`, color: CARRY },
+      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end * 0.72})`, color: markColor(cur.q) },
     ], { duration: total, delay: 250, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
     const tile = el.firstElementChild as HTMLElement | null;
     const fade = tile?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: total, delay: 250, fill: 'forwards' });
@@ -1387,6 +1588,8 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
   const recap = (() => {
     const k = s.target === 'band' ? s.band : undefined;
     if (k === undefined || k < 1 || s.carry[k - 1] !== '1') return null;
+    // (subtraction: this column lent 1 to the one on its right — what that one did with it)
+    if (q.op === 'sub') { const c = subCols(q)[k - 1]; return c ? { from: placeName(q, k - 1), expr: subExpr(c), sum: c.d, sub: true } : null; }
     let c = 0, expr = '', sum = 0;
     for (let j = 0; j < k; j++) {
       const parts = [digitAt(q.a, j), digitAt(q.b, j)].filter((x): x is number => x !== null);
@@ -1394,7 +1597,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
       expr = [...parts, ...(c ? [1] : [])].join(' + ');
       c = sum >= 10 ? 1 : 0;
     }
-    return c ? { from: placeName(q, k - 1), expr, sum } : null;
+    return c ? { from: placeName(q, k - 1), expr, sum, sub: false } : null;
   })();
   // (Julian) a step shown with « » is played from its start: from the step before it, as when it plays by itself —
   // the band slides over, the digits light up, the answer's digit grows, the carry flies up — then it stops
@@ -1568,7 +1771,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
           {s.carryUp !== undefined && landed !== i && (
             <span ref={bubbleRef} key={`b${i}`} aria-hidden="true" className="pointer-events-none absolute z-30 flex items-center justify-center font-black font-sans leading-none text-white opacity-0" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>
               {/* (its green tile, apart: it fades in the box while the 1 stays) */}
-              <span className="absolute inset-0 rounded-[0.3em] border border-[#3fae7a] bg-linear-[180deg,#1fb866_0%,#00994c_55%,#007a3d_100%] shadow-[0_0_14px_rgba(0,153,76,0.6),0_3px_8px_rgba(0,0,0,0.5)]" />
+              <span className={`absolute inset-0 rounded-[0.3em] border ${q.op === 'sub' ? 'border-[#ff8a8a] bg-linear-[180deg,#f05252_0%,#d42a2a_55%,#a3141f_100%] shadow-[0_0_14px_rgba(212,42,42,0.6),0_3px_8px_rgba(0,0,0,0.5)]' : 'border-[#3fae7a] bg-linear-[180deg,#1fb866_0%,#00994c_55%,#007a3d_100%] shadow-[0_0_14px_rgba(0,153,76,0.6),0_3px_8px_rgba(0,0,0,0.5)]'}`} />
               <span className="relative">1</span>
             </span>
           )}
@@ -1584,14 +1787,14 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
                       </span>
                     );
                   }}
-                  carry={<CarryRow n={boxes} dec={decOf(q)} labelAtLine box={k => (
-                    <span data-demo-carry={k} className={`relative flex items-center justify-center w-full h-full bg-zinc-950 border rounded-[0.12em] text-[0.66em] leading-none text-[#6be83f] ${s.drop && k === boxes - 1 ? 'border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)]' : 'border-[#b3e0ff]/85 shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)]'}`}>
+                  carry={<CarryRow n={boxes} dec={decOf(q)} labelAtLine sub={q.op === 'sub'} box={k => (
+                    <span data-demo-carry={k} className={`relative flex items-center justify-center w-full h-full bg-zinc-950 border rounded-[0.12em] text-[0.66em] leading-none ${q.op === 'sub' ? 'text-[#ff6b6b]' : 'text-[#6be83f]'} ${s.drop && k === boxes - 1 ? 'border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)]' : 'border-[#b3e0ff]/85 shadow-[0_0_0.14em_rgba(179,224,255,0.4),0_0.05em_0.1em_rgba(0,0,0,0.55)]'}`}>
                       {s.carry[k] && !(s.carryUp === k && landed !== i) && <span data-demo-carry-digit style={{ '--cu': moved ? `${BAND_WAIT + 1.5}s` : '1.6s' } as unknown as CSSProperties} className={`${s.carryUp === k && landed === i ? 'inline-block animate-carry-settle' : pops.has(`k${k}`) ? 'animate-zero-pop' : s.target === 'band' && s.band === k + 1 && prevBand !== s.band ? 'inline-block animate-carry-used' : ''} ${s.drop && k === boxes - 1 ? 'opacity-30' : ''} ${s.carry[k] === '1' ? 'font-sans' : ''}`}>{s.carry[k]}</span>}
                       {/* (the carry coming down: a copy of it, green, flown from here into its place in the answer) */}
                       {s.drop && k === boxes - 1 && <span ref={dropRef} aria-hidden="true" className="absolute inset-0 z-20 flex items-center justify-center font-sans pointer-events-none" style={{ color: CARRY }}>1</span>}
                     </span>
                   )} />}
-                  answer={<AnswerRow n={s.cells.length} dec={decOf(q)} cell={k => demoCell(s.cells[k], pops.has(`c${k}`), q.carry && k === s.cells.length - 1, s.marks[k], !!s.drop && k === s.cells.length - 1, k)} />} />
+                  answer={<AnswerRow n={s.cells.length} dec={decOf(q)} cell={k => demoCell(s.cells[k], pops.has(`c${k}`), q.carry && q.op !== 'sub' && k === s.cells.length - 1, s.marks[k], !!s.drop && k === s.cells.length - 1, k)} />} />
               </div>
             </Fit>
             <span data-demo-target="check" className={`${PRIMARY} ${TIGHT} pointer-events-none ${s.press ? 'translate-y-0.5 brightness-110 ring-2 ring-amber-300' : 'opacity-60'}`}>Check</span>
@@ -1626,7 +1829,7 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
               {s.text}
               {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
               {stepMode && recap && (
-                <span className="mt-1.5 block border-t border-cyan-400/25 pt-1.5 text-[0.85em] text-zinc-300">↳ The <b style={{ color: CARRY }}>1</b> came from the {recap.from}: {recap.expr} = {recap.sum}.</span>
+                <span className="mt-1.5 block border-t border-cyan-400/25 pt-1.5 text-[0.85em] text-zinc-300">{recap.sub ? <>↳ This column lent <b style={{ color: BORROW }}>1</b> to the {recap.from}: {recap.expr} = {recap.sum}.</> : <>↳ The <b style={{ color: CARRY }}>1</b> came from the {recap.from}: {recap.expr} = {recap.sum}.</>}</span>
               )}
             </span>
           </div>
