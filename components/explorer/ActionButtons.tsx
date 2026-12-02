@@ -14,12 +14,11 @@ export function ActionButtons({ wide, label, busy, explainDisabled, title, onExp
   // (Julian, it. 297: the text 30% smaller — 14.3px → 10px —, as tall as Pause / Prev / Next above them, aligned with them)
   // (it. 298: the text exactly as Pause / Prev / Next's — 12px, black, upper case, 1.5px apart — and their corners, rounded-lg;
   // the same size of button)
-  const phone = wide ? 'phone:w-[calc((100%-2.625rem)/3)] phone:text-xs! phone:font-black! phone:uppercase phone:tracking-[1.5px] phone:rounded-lg! phone:h-[1.9rem]! phone:px-1! phone:landscape:w-[calc((100%-0.3125rem-2.625rem)/3+0.3125rem)] phone:landscape:px-[0.375rem]!' : '';
+  const phone = wide ? 'phone:w-[calc((100%-2.625rem)/3)] phone:text-xs! phone:font-black! phone:uppercase phone:tracking-[1.5px] phone:rounded-lg! phone:h-[1.9rem]! phone:px-1! phone:landscape:w-[calc((100%-0.3125rem-2.625rem)/3+0.3125rem)] phone:landscape:px-[0.375rem]! phone:portrait:w-[calc((100%-0.375rem-2.625rem)/3+0.375rem)]' : '';
   // (upper case "EXPLAIN TO ME" is wider than "PAUSE": on the narrowest phones it is drawn a little smaller, only when it
   // doesn't fit — never wider than its button)
-  // (it. 299: a phone held sideways keeps 2px more on each side of the text)
-  const sideways = typeof window !== 'undefined' && window.matchMedia('(orientation: landscape) and (max-height: 37.49rem)').matches;
-  const fit = (t: string) => (wide ? <FitScale pad={sideways ? 12 : 8}>{t}</FitScale> : t);
+  // (it. 302: upright too — 6px of air each side of the text)
+  const fit = (t: string) => (wide ? <FitScale pad={12}>{t}</FitScale> : t);
   // (Julian) under the pointer the three get a little darker (their gradients darker), not lighter; the rest of the hover
   // (bigger, the glow) as before
   return (

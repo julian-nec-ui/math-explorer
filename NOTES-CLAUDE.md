@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 301) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 302) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 301: 1796228738-de7e)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 302: 1796229889-476c)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1424,3 +1424,8 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   (grid of 8 columns), compact there: the label on two short lines ("N1" over "DECIMALS"), − / + w-6 h-6, value w-5,
   gaps 1.5, N2 group ml-3. Measured 1160×536 / 1300×560 with DECIMAL on: the row 445–487, ending under Stop's right edge
   (506), above the steps bar (506 / 530); screenshot looked at.
+
+### Iterația 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte
+- Explain/New/Stop și Pause/Prev/Next: +0.375rem lățime fiecare, centrele păstrate (rândul mutat -0.1875rem, gap-ul micșorat la 0.9375rem; banda `phone:portrait:min-w-[calc(100%+0.375rem)]` + `-translate-x-[0.1875rem]`).
+- FitScale pad 12 pe etichetele din ActionButtons (6px de aer de fiecare parte a textului).
+- Măsurat: 536 → 10.6/156, 187.2/156, 363.8/156 pe ambele rânduri; 495 → 10.6/142.3 …; textul are 7px față de margine; landscape neschimbat.
