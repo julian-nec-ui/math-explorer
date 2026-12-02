@@ -8,10 +8,11 @@
 // they are; Resume goes on from there). At the end (or Skip) the page is put back as it was before the tour.
 // Addition first; the other operations and a tour of the whole app later.
 
-import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainClear, explainHold, explainRetarget, explainSpoken, explainTour, explainWhenShown, nav, pauseAll, readMs, resumeAll, voiceCtl } from '../math/shared';
 import type { Problem } from './useProblem';
+import { prepareTourVoice, savedVoiceOn } from './ExplainBalloon';
 
 // (the first of them that is on the screen)
 const visible = (els: Element[]): HTMLElement | null =>
@@ -26,12 +27,19 @@ interface Act {
   point: (el: HTMLElement | null, fx?: number, fy?: number) => Promise<boolean>;
   tap: () => Promise<boolean>;
   wait: (ms: number) => Promise<boolean>;
-  light: (targets: HTMLElement[]) => void;
+  // (`centre`, it. 287: the balloon not under all of it — a big area — but in the middle of that area's part on the screen)
+  light: (targets: HTMLElement[], centre?: HTMLElement | null) => void;
   p: () => Problem;
   // (it. 275) a real explanation: started, then stopped after a few steps; `until` waits (paused: standing still)
   explain: { start: () => void; stop: () => void };
   until: (ok: () => boolean, maxMs: number) => Promise<boolean>;
   hide: () => void;
+  // (it. 281) the finger held down (a swipe) or lifted; a short label beside the hand ("Voice off"…), null: none
+  press: (down: boolean) => void;
+  // (`side`: level with the hand, on its left — not above it, where a list opening upwards goes)
+  caption: (text: string | null, side?: boolean) => void;
+  // what the page must get back if the stop is left half-way (Back, Next, Skip): run then, or at the stop's end
+  onLeave: (undo: () => void) => void;
 }
 // (`said`: its act already took the time — no reading time after it)
 // (`intro`: what the hand shows before the words come — Julian, it. 276: over both drums first, then the words)
@@ -61,7 +69,7 @@ const STOPS: Stop[] = [
       return a.wait(600);
     } },
   { find: () => els(...all('[data-drumbox]').filter(e => e.getBoundingClientRect().width > 0).slice(0, 2) as HTMLElement[], drum(/^N1/), drum(/^N2/)),
-    kid: 'Next, the wheels. The green arrow gives a number one more digit. The red arrow takes one away.',
+    kid: 'Next, the wheels. The green arrow gives a number one more digit. The red arrow takes one away. On a phone or a tablet, you can also slide your finger up or down on a wheel. With a mouse, you can scroll on it.',
     intro: async a => {
       if (!(await a.point(drum(/^N1/)))) return false;
       if (!(await a.point(drum(/^N2/)))) return false;
@@ -79,10 +87,31 @@ const STOPS: Stop[] = [
       if (!(await a.point(n1(), ...DOWN))) return false;
       if (!(await a.tap())) return false;
       { const p = a.p(); p.handleDigitCountChange('n1', Math.max(1, p.digitCounts[p.activeOp].n1 - 1)); }
-      return a.wait(900);
+      if (!(await a.wait(900))) return false;
+      // (Julian, it. 281) a swipe: the finger down on the wheel, up — one more digit — then down — one less
+      const count = (d: 1 | -1) => { const p = a.p(); p.handleDigitCountChange('n1', Math.max(1, Math.min(12, p.digitCounts[p.activeOp].n1 + d))); };
+      if (!(await a.point(n1(), 0.4, 0.82))) return false;
+      a.caption('Slide up');
+      a.press(true);
+      const up = a.point(n1(), 0.4, 0.18);
+      if (!(await a.wait(450))) return false;
+      count(1);
+      if (!(await up)) return false;
+      a.press(false);
+      if (!(await a.wait(700))) return false;
+      a.caption('Slide down');
+      a.press(true);
+      const down = a.point(n1(), 0.4, 0.82);
+      if (!(await a.wait(450))) return false;
+      count(-1);
+      if (!(await down)) return false;
+      a.press(false);
+      if (!(await a.wait(700))) return false;
+      a.caption(null);
+      return true;
     } },
   { find: () => { const d = one('.steps-scroll [data-variant]'); return els(d); },
-    kid: 'Next, the digits. You can change any digit yourself, to make your own numbers!',
+    kid: 'Next, the digits. Tap the three little dots on a digit: a wheel opens, and it turns just like the wheels before. Make your own numbers!',
     act: async a => {
       const first = one('.steps-scroll [data-variant]');
       if (!first) return true;
@@ -91,14 +120,37 @@ const STOPS: Stop[] = [
       const row = all('.steps-scroll [data-variant]').filter(e => Math.abs(e.getBoundingClientRect().top - t) < 3) as HTMLElement[];
       const last = row.sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left)[row.length - 1];
       a.light(els(last));
-      if (!(await a.point(last))) return false;
+      // (Julian, it. 281) as a child does it: the three dots first (top right) — the digit's wheel opens — then its green
+      // half twice, and a swipe up
+      const dots = last.querySelector<HTMLElement>('[data-digit-dots]');
+      if (!(await a.point(dots ?? last))) return false;
+      a.caption('Tap the dots');
+      if (!(await a.tap())) return false;
+      dots?.click();
+      a.onLeave(() => last.dispatchEvent(new Event('mx-digit-close')));
+      if (!(await a.wait(900))) return false;
+      a.caption(null);
+      // (the cell the wheel is in: it may have grown, on a phone)
+      const cell = () => (last.isConnected ? last : one('.steps-scroll [data-op-digit="1"]'));
+      if (!(await a.point(cell(), 0.5, 0.27))) return false;
       for (let i = 0; i < 2; i++) {
         if (!(await a.tap())) return false;
         const p = a.p();
         p.cycleDigit('n1', p.num1.digits.length - 1, 1);
         if (!(await a.wait(800))) return false;
       }
-      return true;
+      if (!(await a.point(cell(), 0.5, 0.8))) return false;
+      a.caption('Slide up');
+      a.press(true);
+      const up = a.point(cell(), 0.5, 0.2);
+      if (!(await a.wait(450))) return false;
+      { const p = a.p(); p.cycleDigit('n1', p.num1.digits.length - 1, 1); }
+      if (!(await up)) return false;
+      a.press(false);
+      if (!(await a.wait(900))) return false;
+      a.caption(null);
+      cell()?.dispatchEvent(new Event('mx-digit-close'));
+      return a.wait(600);
     } },
   { find: () => els(one('[aria-label="Whole numbers or numbers with decimals"]')),
     kid: 'Next, this switch: whole numbers, or numbers with a decimal point. Here you choose how many digits come after the point.',
@@ -153,10 +205,16 @@ const STOPS: Stop[] = [
       // (Julian, it. 275) it really starts: the first steps of the explanation, with their words and voice, then it
       // stops and the tour goes on
       if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+      // (Julian, it. 287) first the board's window is lit and the balloon goes to its middle (not down under the tour
+      // bar), then the button is pressed and the explanation's own balloons go on from there
+      const area = one('.steps-scroll');
+      a.light(els(byText(/^Explain to Me$/), area), area);
+      if (!(await a.wait(1300))) return false;
       if (!(await a.tap())) return false;
       a.hide();
       a.explain.start();
-      a.light(els(one('.steps-scroll')));
+      // (only the window lit now; the balloon stays in its middle until the explanation's first words take it)
+      a.light(els(area), area);
       if (!(await a.until(() => nav.step >= 3, 45000))) return false;
       // the third step's words to their end (the fourth held back meanwhile)
       const release = explainHold();
@@ -174,11 +232,47 @@ const STOPS: Stop[] = [
       return a.point(one('button[aria-label="One step on"]'));
     } },
   { find: () => els(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]'), one('[aria-label="Choose the voice"]')),
-    kid: 'Next, my voice. Tap the speaker to hear me read. The little arrow picks a voice.', self: true,
+    kid: 'Next, my voice. Tap the speaker to turn my voice off, and tap it again to turn it back on. The little arrow opens a list of voices. On a phone, the list opens upwards.', self: true, said: true,
     act: async a => {
-      if (!(await a.point(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]')))) return false;
-      if (!(await a.tap())) return false;
-      return a.point(one('[aria-label="Choose the voice"]'));
+      // (Julian, it. 281) really done: the words first, then the speaker off and on again, then the list opened and
+      // closed — downwards, and (not on a phone, where it always does) upwards, as on a phone
+      const speaker = () => one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]');
+      if (!(await a.point(speaker()))) return false;
+      const heard = await explainSpoken();
+      // (voice off: a few seconds to start reading, the hand shows the rest while the words are read)
+      if (!heard && !(await a.wait(readMs('Next, my voice. Tap the speaker to turn my voice off.') * 0.5))) return false;
+      const was = speaker()?.getAttribute('aria-pressed') === 'true';
+      const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
+      a.onLeave(() => setVoice(was));
+      for (const on of [!was, was]) {
+        if (!(await a.tap())) return false;
+        setVoice(on);
+        a.caption(on ? 'Voice on' : 'Voice off');
+        if (!(await a.wait(1500))) return false;
+      }
+      a.caption(null);
+      const menu = (open: boolean, up = false) => window.dispatchEvent(new CustomEvent('mx-voice-menu', { detail: { open, up } }));
+      a.onLeave(() => menu(false));
+      const phone = !window.matchMedia('(min-width: 48rem)').matches;
+      // (it. 288: where there is no room under it the list opens upwards on a computer too — then once is enough)
+      let flipped = false;
+      for (const up of phone ? [true] : [false, true]) {
+        if (up && flipped) break;
+        if (!(await a.point(one('[aria-label="Choose the voice"]')))) return false;
+        if (up && !phone) { a.caption('On a phone', true); if (!(await a.wait(900))) return false; }
+        if (!(await a.tap())) return false;
+        menu(true, up);
+        // (the label once the list is fully open — it pops in for 0.7s: it finds its place beside the list, not under it)
+        if (!(await a.wait(750))) return false;
+        a.caption(up ? (phone ? 'It opens upwards' : 'On a phone: upwards') : 'Pick a voice', up);
+        if (!(await a.wait(2000))) return false;
+        if (!up) flipped = !!document.querySelector('[role="menu"]')?.className.includes('bottom-[');
+        if (!(await a.tap())) return false;
+        menu(false);
+        a.caption(null);
+        if (!(await a.wait(700))) return false;
+      }
+      return true;
     } },
   { find: () => els(one('[role="switch"][aria-label^="Learning mode"]')),
     kid: 'Last, Learning and Testing. When you are ready, switch to Testing and try it yourself. Have fun!',
@@ -200,6 +294,16 @@ export function HowToUseButton({ onClick, disabled }: { onClick: () => void; dis
   );
 }
 
+// (it. 284) two labels in one place: as wide as the wider, `on` shows the second (the tour bar keeps its size)
+function Both({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }): ReactElement {
+  return (
+    <span className="inline-grid">
+      <span className={`col-start-1 row-start-1 flex items-center justify-center gap-1 sm:gap-1.5 ${on ? 'invisible' : ''}`}>{a}</span>
+      <span className={`col-start-1 row-start-1 flex items-center justify-center gap-1 sm:gap-1.5 ${on ? '' : 'invisible'}`}>{b}</span>
+    </span>
+  );
+}
+
 export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd }: {
   panelRef: RefObject<HTMLDivElement | null>; problemRef: RefObject<Problem>; stepDelay: number; setStepDelay: (i: number) => void;
   explain: { start: () => void; stop: () => void }; onEnd: () => void;
@@ -211,6 +315,77 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   const [hand, setHand] = useState<{ x: number; y: number } | null>(null);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
+  // (it. 281) a short label beside the hand; the finger held down for a swipe
+  const [caption, setCaption] = useState<{ text: string; side: boolean } | null>(null);
+  // (it. 288) the label never covers the balloon, a menu, the tour bar or a control: of a few places around the hand
+  // (its preferred one first) it takes the first that is free and on the screen
+  const capRef = useRef<HTMLDivElement>(null);
+  const capSide = useRef(false);
+  capSide.current = !!caption?.side;
+  // (its box at its full size — it pops in from small, so the drawn box is smaller at first — and as big as it gets while
+  // it pops (12% over), plus 4px all round)
+  const full = (el: HTMLElement) => {
+    const b = el.getBoundingClientRect(), cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2;
+    const hw = (el.offsetWidth * 1.12) / 2 + 4, hh = (el.offsetHeight * 1.12) / 2 + 4;
+    return { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh };
+  };
+  const placeCaption = () => {
+    const el = capRef.current;
+    if (!el) return;
+    const places = [
+      ...(capSide.current ? ['calc(-100% - 1.6rem) 10%'] : ['1.4rem -150%']),
+      '1.8rem -50%', 'calc(-100% - 1.8rem) -50%', 'calc(-100% - 0.75rem) -150%', '1.6rem 10%', 'calc(-100% - 1.6rem) 10%',
+      '-50% 2.8rem', '-50% calc(-100% - 0.8rem)', '-50% calc(-100% - 3rem)', '1.8rem calc(-100% - 2rem)', 'calc(-100% - 1.8rem) calc(-100% - 2rem)',
+    ];
+    const avoid = [...document.querySelectorAll('[data-panel] > div.absolute.z-40 > [role="status"], [role="menu"], [role="group"][aria-label="How to use"], button, [role="switch"], [role="spinbutton"], [data-variant], [data-drum-real], [data-drumbox]')]
+      .filter(e => !(e as HTMLElement).closest('[aria-hidden="true"]')).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+    // (and just above / under the balloon, when the hand is on it — on a phone its 🔊 / ▾ are at its bottom)
+    const prev = el.style.translate;
+    const bal = document.querySelector('[data-panel] > div.absolute.z-40 > [role="status"]')?.getBoundingClientRect();
+    if (bal) {
+      el.style.translate = '0px 0px';
+      const o = el.getBoundingClientRect(), hh = el.offsetHeight * 1.12, ww = el.offsetWidth;
+      const yAbove = bal.top - 12 - hh - o.top, yUnder = bal.bottom + 12 - o.top;
+      for (const dx of [-ww / 2, -ww, 0]) { places.push(`${Math.round(dx)}px ${Math.round(yAbove)}px`); places.push(`${Math.round(dx)}px ${Math.round(yUnder)}px`); }
+    }
+    let best = places[0], bestC = Infinity;
+    for (const p of places) {
+      el.style.translate = p;
+      const r = full(el);
+      const off = r.left < 4 || r.top < 4 || r.right > window.innerWidth - 4 || r.bottom > window.innerHeight - 4 ? 1e6 : 0;
+      const c = off + avoid.reduce((s, o) => s + Math.max(0, Math.min(r.right, o.right) - Math.max(r.left, o.left)) * Math.max(0, Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top)), 0);
+      if (c < bestC - 1) { best = p; bestC = c; }
+      if (c === 0) break;
+    }
+    // (it keeps its place while that is still free: it doesn't hop about)
+    if (prev && prev !== best) {
+      el.style.translate = prev;
+      const r = full(el);
+      const free = !(r.left < 4 || r.top < 4 || r.right > window.innerWidth - 4 || r.bottom > window.innerHeight - 4) && !avoid.some(o => Math.min(r.right, o.right) - Math.max(r.left, o.left) > 1 && Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top) > 1);
+      if (free) return;
+    }
+    el.style.translate = best;
+  };
+  const placeRef = useRef(placeCaption);
+  placeRef.current = placeCaption;
+  useLayoutEffect(() => { if (capRef.current) capRef.current.style.translate = ''; placeRef.current(); }, [caption]);
+  useLayoutEffect(() => placeRef.current());
+  // (and again while it is shown: a menu opening, the balloon moving)
+  useEffect(() => {
+    if (!caption) return;
+    const t = window.setInterval(() => placeRef.current(), 150);
+    return () => window.clearInterval(t);
+  }, [caption]);
+  // (Julian, it. 283) the tour starts with the voice on, in Heart, once Heart is ready; at its end the voice is put
+  // back as it was (on / off)
+  const [voiceReady, setVoiceReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const was = savedVoiceOn();
+    void prepareTourVoice().then(() => { if (live) setVoiceReady(true); });
+    return () => { live = false; window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on: was } })); };
+  }, []);
+  const [down, setDown] = useState(false);
   const handRef = useRef<HTMLDivElement>(null);
   const targets = useRef<HTMLElement[]>([]);
   // (the hand's point on the screen; kept in screen terms so it follows the page when it scrolls)
@@ -231,7 +406,19 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     const pr = p.getBoundingClientRect();
     return { left: r.left - pr.left - p.clientLeft + p.scrollLeft, top: r.top - pr.top - p.clientTop + p.scrollTop, width: r.width, height: r.height };
   };
+  // (it. 286) the stop shown now: what it lights is found again when the board has been made anew under it (the page
+  // put back at the stop's start, a digit count changed): the old elements are gone, the hole and the balloon follow
+  // the new ones
+  const curStop = useRef<Stop | null>(null);
   const measure = () => {
+    if (targets.current.length && targets.current.every(e => !e.isConnected) && curStop.current && !curStop.current.self) {
+      const fresh = curStop.current.find();
+      if (fresh.length) {
+        targets.current = fresh;
+        const b = fresh.filter(e => e.getAttribute('role') !== 'spinbutton');
+        explainRetarget(b.length ? b : fresh.slice(0, 1));
+      }
+    }
     const ts = targets.current.filter(e => e.isConnected);
     if (ts.length) {
       const rs = ts.map(e => e.getBoundingClientRect()).filter(r => r.width || r.height);
@@ -265,8 +452,10 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   useEffect(() => () => { if (pausedRef.current) voiceCtl.resume(); }, []);
 
   useEffect(() => {
+    if (!voiceReady) return;
     let live = true;
     const stop = STOPS[step];
+    curStop.current = stop ?? null;
     if (!stop) { end(); return; }
     // (a wait that stands still while paused; false: the stop was left)
     const wait = async (ms: number) => {
@@ -290,7 +479,33 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       return wait(450);
     };
     // (more of the page lit: the balloon moves under all of it)
-    const light = (ts: HTMLElement[]) => { targets.current = ts; measure(); const b = ts.filter(e => e.getAttribute('role') !== 'spinbutton'); if (b.length) explainRetarget(b); };
+    const light = (ts: HTMLElement[], centre: HTMLElement | null = null) => {
+      targets.current = ts;
+      measure();
+      if (centre) { centreBalloon(centre); return; }
+      const b = ts.filter(e => e.getAttribute('role') !== 'spinbutton');
+      if (b.length) explainRetarget(b);
+    };
+    // (Julian, it. 287) Explain to Me pressed: the whole board area is lit, and the balloon under it went down to the
+    // panel's bottom, under the tour bar. Instead it goes to the middle of the lit part that is on the screen (above the
+    // bar): an invisible 1px mark there, the balloon (as tall as it is now) centred on it; from there the explanation's
+    // own balloons take over as before
+    const centreBalloon = (area: HTMLElement) => {
+      const p = panelRef.current;
+      if (!p) return;
+      const ar = area.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      const barTop = document.querySelector('[role="group"][aria-label="How to use"]')?.getBoundingClientRect().top ?? window.innerHeight;
+      const top = Math.max(ar.top, 0), bottom = Math.min(ar.bottom, barTop - 8, window.innerHeight);
+      const balloon = [...p.querySelectorAll<HTMLElement>(':scope > div.absolute.z-40')].find(e => e.style.visibility !== 'hidden' && e.getAttribute('aria-hidden') !== 'true');
+      const bh = balloon?.firstElementChild?.getBoundingClientRect().height ?? 100;
+      const y = Math.max(top, (top + bottom) / 2 - bh / 2 - 12);
+      const mark = document.createElement('div');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.style.cssText = `position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:${(ar.left + ar.right) / 2 - pr.left - p.clientLeft + p.scrollLeft}px;top:${y - pr.top - p.clientTop + p.scrollTop}px`;
+      p.appendChild(mark);
+      undos.push(() => mark.remove());
+      explainRetarget([mark]);
+    };
     const until = async (ok: () => boolean, maxMs: number) => {
       let left = maxMs;
       while (!ok() && left > 0) {
@@ -300,8 +515,12 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       return live;
     };
     const hide = () => { aim.current = null; setHand(null); };
+    const undos: (() => void)[] = [];
     const act: Act = {
       point, tap, wait, light, until, hide, p: () => problemRef.current,
+      press: d => setDown(d),
+      caption: (t, side = false) => setCaption(t ? { text: t, side } : null),
+      onLeave: u => { undos.push(u); },
       explain: {
         start: () => { explaining.current = true; explain.start(); },
         stop: () => { explaining.current = false; explain.stop(); },
@@ -310,6 +529,9 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     (async () => {
       // (each stop starts from the page as it was: a stop left half-way — Next, Back — leaves nothing behind)
       if (step > 0 && before.current) problemRef.current.restore(before.current.p);
+      // (Julian, it. 286) the last stop's words dissolve where they are as the hand leaves for this one; this stop's
+      // balloon grows in under what it speaks of when its words come (it doesn't slide across the page)
+      explainClear(true);
       if (!stop.self) {
         targets.current = stop.find();
         const t0 = targets.current[0];
@@ -319,6 +541,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
         if (stop.intro && !(await stop.intro(act))) return;
       }
       // (a drum's wheel is drawn apart from its box: the balloon goes under the box, N1 / N2 with it)
+      // (found again now: the board may have been made anew since the stop began — it. 286)
+      if (!stop.self) { const fresh = stop.find(); if (fresh.length) targets.current = fresh; }
       const boxes = targets.current.filter(e => e.getAttribute('role') !== 'spinbutton');
       const anchor = boxes.length ? boxes : targets.current.slice(0, 1);
       explainTour(stop.kid, stop.self ? targets.current : anchor);
@@ -329,16 +553,20 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       const shown = stop.act ? stop.act(act) : wait(300);
       const heard = explainSpoken();
       if (!(await shown)) return;
+      undos.splice(0).forEach(u => u());
       if (!(await heard) && !stop.said) { if (!(await wait(readMs(stop.kid) * 0.5))) return; }
       if (!(await wait(AFTER_MS))) return;
       if (live) setStep(s => (s === step ? s + 1 : s));
     })();
     return () => {
       live = false;
+      undos.splice(0).forEach(u => u());
+      setCaption(null);
+      setDown(false);
       if (explaining.current) { explaining.current = false; if (pausedRef.current) resumeAll(); explain.stop(); }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+  }, [step, voiceReady]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') end(); };
     window.addEventListener('keydown', k);
@@ -348,7 +576,40 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
 
   const panel = panelRef.current;
   if (!panel) return null;
-  const btn = 'px-2.5 sm:px-3 py-1.5 rounded-lg border text-[11px] sm:text-xs font-black uppercase tracking-[1.2px] sm:tracking-[1.5px] cursor-pointer transition-[filter,translate] hover:brightness-125 active:translate-y-px disabled:opacity-40 disabled:cursor-default';
+  // (Julian, it. 281) the tour bar's buttons look like the page's own: Pause / Resume as the page's Pause (amber, green
+  // when paused, with ⏸ / ▶), Back and Next as one pair of the page's Prev / Next — the same blue, 1px of shade between
+  // them, their outer ends cut to an arrow's point (Back's to the left, Next's to the right) — sinking in when pressed
+  // (it. 284) the bar never changes size: each button / the counter is as wide as its widest label (both drawn in one
+  // grid cell, the other hidden), so Pause ↔ Resume, Next ↔ Done, 9 ↔ 10 don't move its border. On a phone: smaller
+  const raised = 'shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)]';
+  const press3d = 'cursor-pointer select-none touch-manipulation transition-[box-shadow,filter] duration-150 ease-out hover:brightness-115 disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100';
+  const label = 'text-[10px] sm:text-xs font-black uppercase tracking-[0.8px] sm:tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] whitespace-nowrap';
+  // (it. 284) the push: one movement down while the finger / button is held, one back when let go — never two at once
+  // (it was a CSS :active and a click animation over each other: jerky). A tap too short to see still shows it whole
+  const PUSH = [{ translate: '0 0', scale: '1' }, { translate: '0 2px', scale: '0.95' }];
+  const push = {
+    onPointerDown: (e: { currentTarget: HTMLButtonElement }) => {
+      const el = e.currentTarget;
+      if (el.disabled) return;
+      el.getAnimations().forEach(a => a.cancel());
+      el.dataset.pushAt = String(performance.now());
+      el.animate(PUSH, { duration: 110, easing: 'ease-out', fill: 'forwards' });
+    },
+    onPointerUp: (e: { currentTarget: HTMLButtonElement }) => release(e.currentTarget),
+    onPointerLeave: (e: { currentTarget: HTMLButtonElement }) => release(e.currentTarget),
+    onPointerCancel: (e: { currentTarget: HTMLButtonElement }) => release(e.currentTarget),
+  };
+  function release(el: HTMLButtonElement) {
+    const at = Number(el.dataset.pushAt);
+    if (!at) return;
+    delete el.dataset.pushAt;
+    const back = el.animate([...PUSH].reverse(), { duration: 220, delay: Math.max(0, 110 - (performance.now() - at)), easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)', fill: 'forwards' });
+    back.finished.then(() => el.getAnimations().forEach(a => a.cancel())).catch(() => {});
+  }
+  const arrowBtn = `${label} ${press3d} flex items-center gap-1 h-7 sm:h-[1.875rem] [--tip:0.6rem] sm:[--tip:0.8rem] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25)]`;
+  const icon = 'w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0';
+  const chev = 'w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0';
+  const last = step >= STOPS.length - 1;
   return (
     <>
       {createPortal(
@@ -360,20 +621,49 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
               style={{ left: hole.left, top: hole.top, width: hole.width, height: hole.height, boxShadow: '0 0 0 200vmax rgba(0,0,0,0.6), 0 0 18px rgba(103,232,249,0.6)' }} />
           )}
           {hand && (
-            <div ref={handRef} aria-hidden="true" className="absolute z-[45] pointer-events-none text-[2.25rem] leading-none drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)] transition-[left,top] ease-in-out"
-              style={{ left: hand.x, top: hand.y, translate: '-35% -8%', transitionDuration: `${MOVE_MS - 50}ms`, transitionProperty: paused ? 'none' : 'left, top' }}>👆</div>
+            <div ref={handRef} aria-hidden="true" className="absolute z-[45] pointer-events-none text-[2.25rem] leading-none drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)] transition-[left,top,scale] ease-in-out"
+              style={{ left: hand.x, top: hand.y, translate: '-35% -8%', scale: down ? '0.84' : '1', transitionDuration: `${MOVE_MS - 50}ms, ${MOVE_MS - 50}ms, 180ms`, transitionProperty: paused ? 'none' : 'left, top, scale' }}>👆</div>
+          )}
+          {/* (it. 281) what the hand is doing, in two or three words, just above it (on its left near the panel's right edge) */}
+          {hand && caption && (
+            <div key={caption.text} ref={capRef} aria-live="polite" className="absolute z-[46] pointer-events-none whitespace-nowrap rounded-full border border-cyan-200/60 bg-cyan-400 px-2.5 py-1 text-[0.75rem] font-black uppercase tracking-wider text-zinc-950 shadow-[0_3px_10px_rgba(0,0,0,0.5)] animate-pop-in transition-[left,top] ease-in-out"
+              style={{ left: hand.x, top: hand.y, transitionDuration: `${MOVE_MS - 50}ms` }}>{caption.text}</div>
           )}
         </>,
         panel,
       )}
       {createPortal(
-        <div role="group" aria-label="How to use" className="fixed z-[200] left-1/2 -translate-x-1/2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1.5 sm:gap-2 rounded-2xl border border-cyan-500/40 bg-[#0f1a21]/95 px-2 sm:px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6)] w-max max-w-[calc(100vw-1rem)]">
+        <div role="group" aria-label="How to use" className="fixed z-[200] left-1/2 -translate-x-1/2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 sm:gap-2 rounded-2xl border border-cyan-500/40 bg-[#0f1a21]/95 px-1.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6)] w-max max-w-[calc(100vw-1rem)]">
           {/* (Julian, it. 276) Pause / Resume first; Back and Next side by side */}
-          <button type="button" className={`${btn} ${paused ? 'border-[#145c2a] bg-[#1d7a3c]' : 'border-[#7a5200] bg-[#b07a00]'} text-white min-w-[5.25rem]`} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
-          <button type="button" className={`${btn} border-zinc-600 text-zinc-200`} disabled={step === 0} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => Math.max(0, s - 1)); }}>Back</button>
-          <button type="button" className={`${btn} border-cyan-600 bg-cyan-700 text-white`} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => s + 1); }}>{step >= STOPS.length - 1 ? 'Done' : 'Next'}</button>
-          <span className="text-[11px] font-bold text-zinc-400 tabular-nums whitespace-nowrap min-w-9 text-center">{Math.min(step + 1, STOPS.length)} / {STOPS.length}</span>
-          <button type="button" className={`${btn} border-zinc-700 text-zinc-400`} onClick={end}>Skip</button>
+          <button type="button" {...push} onClick={togglePause} aria-label={paused ? 'Resume' : 'Pause'}
+            className={`${label} ${press3d} ${raised} flex items-center justify-center h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}>
+            <Both on={paused}
+              a={<><svg viewBox="0 0 12 12" className={icon} aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>Pause</>}
+              b={<><svg viewBox="0 0 12 12" className={icon} aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>Resume</>} />
+          </button>
+          {/* Back | Next: one pair (the shadow drawn around the cut shapes, see `raised` for the others) */}
+          <div className="flex items-stretch gap-px drop-shadow-[0_3px_0_rgba(0,0,0,0.45)]">
+            <button type="button" aria-label="Back" disabled={step === 0} {...push} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => Math.max(0, s - 1)); }}
+              className={`${arrowBtn} rounded-r-md pr-2 sm:pr-3 pl-[calc(var(--tip)+0.15rem)]`}
+              style={{ clipPath: 'polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%)' }}>
+              <svg viewBox="0 0 16 16" className={chev} aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              Back
+            </button>
+            <button type="button" aria-label={last ? 'Done' : 'Next'} {...push} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => s + 1); }}
+              className={`${arrowBtn} rounded-l-md pl-2 sm:pl-3 pr-[calc(var(--tip)+0.15rem)]`}
+              style={{ clipPath: 'polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%)' }}>
+              <Both on={last} a="Next" b="Done" />
+              <svg viewBox="0 0 16 16" className={chev} aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+          <span className="inline-flex flex-col items-center text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap">
+            <Both on={!voiceReady}
+              a={<span className="text-zinc-400">{Math.min(step + 1, STOPS.length)} / {STOPS.length}</span>}
+              b={<span className="text-cyan-300 animate-pulse" title="Getting my voice ready">🔊 …</span>} />
+            {/* (the widest the counter gets: its place kept from the start) */}
+            <span className="block h-0 overflow-hidden invisible" aria-hidden="true">{STOPS.length} / {STOPS.length}</span>
+          </span>
+          <button type="button" {...push} className={`${label} ${press3d} h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border border-zinc-700 text-zinc-400! hover:text-zinc-200!`} onClick={end}>Skip</button>
         </div>,
         document.body,
       )}

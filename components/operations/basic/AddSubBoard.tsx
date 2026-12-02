@@ -354,6 +354,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
         steps window slides open or closed the area's width changes every frame, and the digits must not follow it
         (Julian; see toggleSteps in MathExplorer). With `smoothFit` they glide to their new place instead */}
     <div
+      data-op-board
       className={`${natural ? 'mr-auto' : 'mx-auto'} mb-auto shrink-0 ${smoothFit ? 'transition-[margin-left,width,height] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''}`}
       style={natural ? { ...toRem({ width: Math.max(0, natural.w * fit - shift), height: natural.h * fit + drop }), marginLeft: `max(0px, calc((${availableWidth ? `${(availableWidth + 16) / REM_PX}rem` : '100%'} - ${(natural.w * fit) / REM_PX}rem) / 2))` } : undefined}
     >

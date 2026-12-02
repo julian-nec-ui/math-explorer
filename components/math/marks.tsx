@@ -16,8 +16,9 @@ export const OperandTag = ({ label, color, fixed = false }: { label: string; col
   </span>
 );
 
-export const OpIcon = ({ op }: { op: MathOp }): ReactElement => (
-  <svg viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 block" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+// (`enter`: how it comes in when its tab is chosen, see PageStyles opSign…; its own operation by default)
+export const OpIcon = ({ op, enter = op }: { op: MathOp; enter?: MathOp }): ReactElement => (
+  <svg data-op-icon={enter} viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 block" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
     {op === 'addition' && <path d="M0 12h24M12 0v24" />}
     {op === 'subtraction' && <path d="M0 12h24" />}
     {op === 'multiplication' && <path d="M1 1l22 22M23 1 1 23" />}

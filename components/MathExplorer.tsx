@@ -40,6 +40,9 @@ const PHONE_TEST_FIT = (testing: boolean, cls: string): string => (testing ? cls
 // Every operation's name (the test frame keeps clear of the widest title)
 const OP_LABELS = OPERATIONS.map(o => o.label);
 
+// (it. 280) how long a new operation's board takes to come in (its last part, division's buttons: 0.66s + 0.55s)
+const OP_ENTER_MS = 1600;
+
 export default function MathExplorer(): ReactElement {
   const x = useExplanation();
   const { isAnimating } = x;
@@ -149,6 +152,26 @@ export default function MathExplorer(): ReactElement {
     const id = window.setTimeout(() => { setEntering(false); window.dispatchEvent(new Event('resize')); }, 1700);
     return () => { window.clearTimeout(id); for (const el of els) delete el.dataset.enterDir; };
   }, [entering]);
+
+  // (Julian, it. 280) Another operation tab chosen in Learning, from whichever tab: its board comes in animated (it comes
+  // down and fades in, the numbers drop in, the operation sign spins in; in division its buttons slide down). The
+  // panel's data-op-enter for OP_ENTER_MS, set before the new board is painted; taken off and put back at once when
+  // tabs are switched quickly, so what stays on the page (the drums) plays again too. The CSS: PageStyles (opBoardIn …).
+  // Not on the way back from Testing (it has its own entrance) nor at the start
+  const opEnterSkip = useRef({ first: true, testing, entering });
+  opEnterSkip.current.testing = testing;
+  opEnterSkip.current.entering = entering;
+  useLayoutEffect(() => {
+    const skip = opEnterSkip.current;
+    const panel = panelRef.current;
+    if (skip.first) { skip.first = false; return; }
+    if (!panel || skip.testing || skip.entering) return;
+    panel.removeAttribute('data-op-enter');
+    void panel.offsetWidth;
+    panel.setAttribute('data-op-enter', '');
+    const id = window.setTimeout(() => panel.removeAttribute('data-op-enter'), OP_ENTER_MS);
+    return () => { window.clearTimeout(id); panel.removeAttribute('data-op-enter'); };
+  }, [activeOp]);
 
   // Header: from lg up the control band stays on the title's row while it fits (see useHeaderBand)
   const headerRef = useRef<HTMLDivElement>(null);
@@ -286,7 +309,7 @@ export default function MathExplorer(): ReactElement {
           phone / tablet the panel starts at the top (justify-start) */}
       <PageStyles />
 
-      <main className="flex-1 min-w-0 desk:py-[1.5vh] flex flex-col items-center justify-start desk:justify-center">
+      <main className="flex-1 min-w-0 desk:py-[0.625rem] flex flex-col items-center justify-start desk:justify-center">
         <div className="w-full desk:w-[99vw]">
           {/* Panel, background #15161e with a discreet gradient of close shades.
               Phone (also held sideways): fills the screen edge to edge and the page scrolls (header, board, then the steps);
@@ -294,14 +317,15 @@ export default function MathExplorer(): ReactElement {
               The panel's rounded border shows on a phone too, its top at the screen's top and its bottom at the screen's
               bottom (min-h-dvh, border included): the page only scrolls when the content is taller (Julian).
               Tablet and desktop (`desk`: at least 48rem wide and 37.5rem tall, see globals.css): 99% of the screen width
-              and 97% of its height; the board scrolls inside the middle area */}
-          <div ref={panelRef} data-panel data-entering={entering || undefined} className={`${PHONE_TEST_FIT(testing, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[97vh] flex flex-col gap-3 2xl:gap-0 bg-linear-to-br from-[#191a23] via-[#15161e] to-[#111219] border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
+              and the full height less 0.625rem above and below (Julian, it. 278: was 97%; its content 0.625rem under its top edge); the board scrolls inside the middle area */}
+          <div ref={panelRef} data-panel data-entering={entering || undefined} className={`${PHONE_TEST_FIT(testing, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 bg-linear-to-br from-[#191a23] via-[#15161e] to-[#111219] border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
             {/* 3D title (same for every operation): metallic light-to-shade gradient on the letters, an extruded
                 edge built from stacked 1px shadows that get darker downwards, and a soft cast shadow. Raised 5px */}
             {/* Header. The operation tabs always keep the same look (one row, full names) at the top right.
                 From lg up: title, control band and tabs on one row while they fit (`bandInline`, measured above).
-                Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column */}
-            <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center justify-between gap-x-4 gap-y-3`}>
+                Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
+                (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
+            <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
             <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!testing && activeOp === 'addition' && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
             {test.pending && <ResumeTestDialog t={test} onContinue={() => { if (activeOp !== 'addition') problem.selectOp('addition'); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />}
             {leaveAsk && <LeaveTestDialog t={test} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}

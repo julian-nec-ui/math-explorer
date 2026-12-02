@@ -121,3 +121,46 @@ window.check3 = async (W, H) => {
   return W + 'x' + H + ' test: ' + (iss.length ? [...new Set(iss)].join('; ') : 'OK (' + a + '+' + bb + '=' + got + ')');
 };
 // After a test run: location.reload() — the tab is Julian's own app; leave it on the app, not on a test iframe.
+
+// ---------------------------------------------------------------------------------------------------------------
+// (Julian, 2 Dec 2026, it. 288) OVERLAP / VISIBILITY AUDIT — run it before reporting ANY change that shows, moves or
+// animates something (balloons, captions, menus, bars, dialogs, hands, frames…). It lists, for the window `W` (Julian's
+// tab or a test iframe's contentWindow):
+//   - every floating thing (balloon, tour bar, menu, caption pill, dialog) that covers a control, a digit cell, a sign,
+//     another floating thing, or the tour's lit area (the "hole") — with the size of the overlap in px;
+//   - every floating thing that is off the screen, cut by its edge, or under the tour bar.
+// It is a sampler: call it at the moments that matter (each stop of the tour, each step of an animation, the end
+// state), or use mxAuditFor(W, ms) to sample every 150 ms and collect the distinct findings. An empty list = clean.
+// Covering something dimmed outside the tour's hole may be acceptable — but say so, don't skip it.
+function mxOverlaps(W = window) {
+  const D = W.document, vw = W.innerWidth, vh = W.innerHeight;
+  const opacity = e => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= +W.getComputedStyle(n).opacity; return o; };
+  // (the part of an element really on view: cut by every box above it that clips — e.g. a long menu's far items)
+  const vrect = e => { const r0 = e.getBoundingClientRect(); let l = r0.left, t = r0.top, rr = r0.right, b = r0.bottom; for (let n = e.parentElement; n && n !== D.body; n = n.parentElement) { const s = W.getComputedStyle(n); if (/(auto|scroll|hidden|clip)/.test(s.overflow + s.overflowX + s.overflowY)) { const c = n.getBoundingClientRect(); l = Math.max(l, c.left); t = Math.max(t, c.top); rr = Math.min(rr, c.right); b = Math.min(b, c.bottom); } } return { left: l, top: t, right: rr, bottom: b, width: Math.max(0, rr - l), height: Math.max(0, b - t) }; };
+  const vis = e => { const s = W.getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || e.getAttribute('aria-hidden') === 'true') return false; const r = vrect(e); return r.width > 1 && r.height > 1 && opacity(e) > 0.1; };
+  const name = e => (e.getAttribute('aria-label') || e.getAttribute('role') || e.dataset.variant || e.tagName.toLowerCase()) + (e.textContent ? ` "${e.textContent.trim().slice(0, 18)}"` : '');
+  const bar = D.querySelector('[role="group"][aria-label="How to use"]');
+  const floats = [...D.querySelectorAll('[data-panel] > div.absolute.z-40 > [role="status"], [role="group"][aria-label="How to use"], [role="menu"], [aria-live="polite"].rounded-full, [role="dialog"], [role="alertdialog"]')].filter(vis);
+  const things = [...D.querySelectorAll('button, [role="switch"], [role="spinbutton"], [data-variant], [data-op-icon], [data-opline], [data-drum-real]')].filter(vis);
+  const hole = [...D.querySelectorAll('[data-panel] > div.pointer-events-none.rounded-xl.border-2')].find(vis);
+  const cut = (a, b) => { const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return w > 2 && h > 2 ? `${Math.round(w)}×${Math.round(h)}` : null; };
+  const out = [];
+  for (const f of floats) {
+    const a = f.getBoundingClientRect();
+    if (a.left < -1 || a.top < -1 || a.right > vw + 1 || a.bottom > vh + 1) out.push(`OFF-SCREEN ${name(f)} [${Math.round(a.left)},${Math.round(a.top)}–${Math.round(a.right)},${Math.round(a.bottom)}] in ${vw}×${vh}`);
+    if (bar && f !== bar && !bar.contains(f)) { const c = cut(a, bar.getBoundingClientRect()); if (c) out.push(`UNDER TOUR BAR ${name(f)} (${c})`); }
+    if (hole && !f.closest('[role="group"]')) { const c = cut(a, hole.getBoundingClientRect()); if (c) out.push(`COVERS LIT AREA ${name(f)} (${c})`); }
+    for (const t of things) { if (f.contains(t) || t.contains(f)) continue; const c = cut(a, vrect(t)); if (c) out.push(`${name(f)} COVERS ${name(t)} (${c})`); }
+    for (const g of floats) { if (g === f || f.contains(g) || g.contains(f) || g === bar) continue; const c = cut(a, vrect(g)); if (c) out.push(`${name(f)} OVER ${name(g)} (${c})`); }
+  }
+  return out;
+}
+// Samples mxOverlaps every 150 ms for `ms` and returns the distinct findings with the first time each was seen
+async function mxAuditFor(W = window, ms = 20000) {
+  const seen = new Map(), t0 = performance.now();
+  while (performance.now() - t0 < ms) {
+    for (const m of mxOverlaps(W)) if (!seen.has(m)) seen.set(m, Math.round(performance.now() - t0));
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return [...seen].map(([m, t]) => `${t}ms ${m}`);
+}

@@ -55,6 +55,32 @@ export function PageStyles(): ReactElement {
         [data-entering] [data-enter-dir="l"] { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         [data-entering] [data-enter-dir="r"] { animation: enterFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         @keyframes enterFade { from { opacity: 0; } }
+        /* (Julian, it. 280) Another operation tab chosen (see MathExplorer opEnter: data-op-enter on the panel for 1.6s):
+           the board comes down from above and fades in, its numbers drop in after it with a small bounce (N1, then N2),
+           the operation sign spins in and settles, and in division CLASSIC, EQUAL DECIMALS, then REMAINDER / DECIMALS
+           slide down one after the other. Only \`from\` / \`backwards\`: each part ends on its own look. \`translate\`,
+           \`scale\`, \`rotate\`: not \`transform\`, which the boards use for their own scale */
+        @keyframes opBoardIn { from { opacity: 0; translate: 0 -1.5rem; } }
+        @keyframes opDigitIn { 0% { opacity: 0; translate: 0 -1.75rem; scale: 0.7; } 60% { opacity: 1; translate: 0 0.2rem; scale: 1.06; } 80% { translate: 0 -0.06rem; scale: 0.98; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+        /* (Julian, it. 282) each operation's sign comes in its own way, calmly (no overshoot), fading in all the way to its
+           place: + a quarter turn; − from the left; × from above; ÷ from below; fractions' + grows out of its middle */
+        @keyframes opSignTurn { from { opacity: 0; rotate: -90deg; scale: 0.7; } }
+        @keyframes opSignLeft { from { opacity: 0; translate: -1.75rem 0; } }
+        @keyframes opSignTop { from { opacity: 0; translate: 0 -1.75rem; } }
+        @keyframes opSignBottom { from { opacity: 0; translate: 0 1.75rem; } }
+        @keyframes opSignGrow { from { opacity: 0; scale: 0.25; } }
+        @keyframes opFadeIn { from { opacity: 0; } }
+        @keyframes opDropIn { from { opacity: 0; translate: 0 -1.25rem; clip-path: inset(0 0 100% 0 round 0.5rem); } to { opacity: 1; translate: 0 0; clip-path: inset(0 0 0 0 round 0.5rem); } }
+        [data-op-enter] [data-op-board] { animation: opBoardIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        [data-op-enter] [data-op-digit] { animation: opDigitIn 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.2s backwards; }
+        [data-op-enter] [data-op-digit="2"] { animation-delay: 0.38s; }
+        [data-op-enter] [data-op-icon] { animation: opSignTurn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s backwards; }
+        [data-op-enter] [data-op-icon="subtraction"] { animation-name: opSignLeft; }
+        [data-op-enter] [data-op-icon="multiplication"] { animation-name: opSignTop; }
+        [data-op-enter] [data-op-icon="division"] { animation-name: opSignBottom; }
+        [data-op-enter] [data-op-icon="fractions"] { animation-name: opSignGrow; }
+        [data-op-enter] [data-drum-real] { animation: opFadeIn 0.8s ease-out backwards; }
+        [data-op-enter] [data-op-drop] { animation: opDropIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(0.3s + var(--d, 0) * 0.18s) backwards; }
         /* (Julian) the elapsed time and the switches after Learning ↔ Testing: one after the other (see ControlsColumn cascade) */
         /* (Julian) the explanation balloon in Learning: it grows slowly out of its pointer (see ExplainBalloon) */
         @keyframes sayIn { from { opacity: 0; scale: 0.35; } 60% { opacity: 1; } to { opacity: 1; scale: 1; } }

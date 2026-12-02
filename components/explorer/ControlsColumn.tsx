@@ -22,6 +22,33 @@ const EDGE_3 = 'md:-mr-[6px]';
 const LAND_QUERY = '(min-width: 48rem) and (max-height: 37.49rem)';
 const subscribeLand = (cb: () => void) => { const q = window.matchMedia(LAND_QUERY); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
 
+// (Julian, it. 281) The + / − of NATURAL | + / −: drawn, not typed — both bigger and a little bold, and balanced: the minus's
+// bar exactly as long (and as thick) as the plus's (the font's + was much smaller than its −). Sized from the label's
+// font size as it is really drawn (a browser's minimum font size makes the words bigger than their 10px, and `em` would
+// not follow it), so they stay in proportion to NATURAL on every screen
+const PM_K = 1.25;
+function PlusMinus(): ReactElement {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [px, setPx] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) setPx(PM_K * (parseFloat(getComputedStyle(el).fontSize) || 10));
+  }, []);
+  const size = px ? { width: px, height: px } : { width: `${PM_K}em`, height: `${PM_K}em` };
+  const icon = (d: string) => (
+    <svg viewBox="0 0 12 12" className="block shrink-0 overflow-visible" style={size} aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+  return (
+    <span ref={ref} className="inline-flex items-center gap-[0.3em] align-middle" aria-label="plus or minus">
+      {icon('M1.25 6h9.5M6 1.25v9.5')}
+      <span aria-hidden="true" className="opacity-60 font-bold">/</span>
+      {icon('M1.25 6h9.5')}
+    </span>
+  );
+}
+
 export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, paused, stepDelay, setStepDelay, onTogglePause, canPrev, canNext, onPrev, onNext, seeking, band, testing = false, timeLabel = 'Time elapsed' }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
@@ -207,7 +234,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
         <SlideToggle<SignMode>
           value={problem.signMode}
           options={['natural', 'integer']}
-          labels={[<FitScale key="n">Natural</FitScale>, <FitScale key="s">+ / −</FitScale>]}
+          labels={[<FitScale key="n">Natural</FitScale>, <FitScale key="s"><PlusMinus /></FitScale>]}
           onChange={problem.chooseSignMode}
           disabled={isAnimating}
           ms={TOGGLE_MS}
@@ -305,6 +332,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
               <button
                 type="button"
                 key={m}
+                data-op-drop
+                style={{ '--d': m === 'classic' ? 0 : 1 } as CSSProperties}
                 disabled={isAnimating}
                 title={hint}
                 aria-pressed={active}
@@ -326,6 +355,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
               <button
                 type="button"
                 key={r}
+                data-op-drop
+                style={{ '--d': 2 } as CSSProperties}
                 disabled={isAnimating || locked}
                 title={locked ? 'Numbers with decimals always give a result with decimals' : hint}
                 aria-pressed={active}

@@ -26,6 +26,7 @@ function FramedBoard({ viewW, smooth, onNaturalWidth, anchored, children }: { vi
   return (
     <div
       ref={ref}
+      data-op-board
       className={`w-max shrink-0 mb-auto px-2 pb-4 ${w || anchored ? '' : 'mx-auto'} ${smooth ? 'transition-[margin-left] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''}`}
       style={anchored ? undefined : w && viewW ? toRem({ marginLeft: Math.max(0, (viewW - w) / 2) }) : undefined}
     >
@@ -41,8 +42,9 @@ export function BoardView({ activeOp, framed, board, boardViewW, viewHeight, smo
   const phone = usePhone();
   if (activeOp === 'multiplication' || activeOp === 'division') {
     return (
-      <FitBoard availableWidth={Math.max(0, boardViewW - 16)} availableHeight={viewHeight} smooth={smoothFit} onNaturalWidth={onNaturalWidth} leftRoom={leftRoom} stepsClosed={stepsClosed} pageMidX={pageMidX} longest={longest}>
-        <div className="w-max pb-4">{board}</div>
+      // (key: made anew when multiplication ↔ division, so the board's entrance plays again, see MathExplorer opEnter)
+      <FitBoard key={activeOp} availableWidth={Math.max(0, boardViewW - 16)} availableHeight={viewHeight} smooth={smoothFit} onNaturalWidth={onNaturalWidth} leftRoom={leftRoom} stepsClosed={stepsClosed} pageMidX={pageMidX} longest={longest}>
+        <div data-op-board className="w-max pb-4">{board}</div>
       </FitBoard>
     );
   }

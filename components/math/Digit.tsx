@@ -53,6 +53,15 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
   const hide = () => { clearClose(); setLeaving(true); closeTimer.current = window.setTimeout(() => setOpen(false), 750); };
 
   const visible = open && !leaving;
+  // (How to use, it. 281: the tour opens a digit's drum through its dots, like a child would, and closes it again with
+  // this event — no pointer of its own leaves the digit)
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const close = () => hide();
+    el.addEventListener('mx-digit-close', close);
+    return () => el.removeEventListener('mx-digit-close', close);
+  });
   // A phone (Julian): a tap on the digit (or its dots) opens the drum and the digit grows to twice its size, over its
   // neighbours (they don't move), so it is easy to turn; it goes back 3 s after the last touch, or at once on a tap
   // outside it
@@ -122,6 +131,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
       <div
         ref={rootRef}
         data-variant={variant}
+        data-op-digit={isNum1 ? '1' : '2'}
         {...handlers}
         onClick={phone && !visible ? openPhone : undefined}
         onPointerDown={phone && visible ? arm : undefined}
@@ -132,7 +142,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
           <span className="translate-y-1.75"><RollingDigit value={digit} /></span>
           {/* Three small steel dots: click them to change this digit. With a mouse only the dots themselves react (13×3 px,
               plus 1 px around them: 15×5 px); on a touch screen the area stays bigger (24×20 px), so a finger can hit it */}
-          <div aria-hidden="true" {...dotHandlers} className="absolute top-[3px] right-[3px] w-[15px] h-[5px] flex justify-center items-center gap-0.5 cursor-pointer pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:w-6 pointer-coarse:h-5 pointer-coarse:pt-1 pointer-coarse:pr-1 pointer-coarse:justify-end pointer-coarse:items-start">
+          <div aria-hidden="true" data-digit-dots {...dotHandlers} className="absolute top-[3px] right-[3px] w-[15px] h-[5px] flex justify-center items-center gap-0.5 cursor-pointer pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:w-6 pointer-coarse:h-5 pointer-coarse:pt-1 pointer-coarse:pr-1 pointer-coarse:justify-end pointer-coarse:items-start">
             {[0, 1, 2].map(i => (
               <span key={i} className="block size-[3px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f4f7fa,#cfdae3_45%,#9aa9b5_85%,#6b7b88)] shadow-[0_0_1px_rgba(0,0,0,0.6)]" />
             ))}

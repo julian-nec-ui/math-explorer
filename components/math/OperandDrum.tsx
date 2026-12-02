@@ -204,7 +204,7 @@ export function DrumLayer({ host }: { host: RefObject<HTMLDivElement | null> }):
       {c.parts.map(part => {
         const v = c.value(part);
         return (
-          <div key={part} ref={el => { els.current[part] = el; }} onPointerDownCapture={phone ? () => touch(part) : undefined} onWheelCapture={phone ? () => touch(part) : undefined} className="absolute left-0 top-0 z-20 origin-top-left" style={{ visibility: 'hidden' }}>
+          <div key={part} data-drum-real ref={el => { els.current[part] = el; }} onPointerDownCapture={phone ? () => touch(part) : undefined} onWheelCapture={phone ? () => touch(part) : undefined} className="absolute left-0 top-0 z-20 origin-top-left" style={{ visibility: 'hidden' }}>
             <CountDrum value={v} min={1} max={c.max} onChange={x => c.set(part, x)} color={part.endsWith('1') ? 'cyan' : 'pink'} disabled={c.disabled} label={`${c.label(part)}: ${v}`} />
           </div>
         );

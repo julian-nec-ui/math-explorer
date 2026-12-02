@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Dec 2026, after iteration 277) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 288) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -19,6 +19,22 @@ down are history, in chronological order. The newest one-line entries are at the
 6. Iteration number: the last one is written in §7. The next request is +1.
 
 ### 1. Julian and how to talk to him
+- **(Julian, 2 Dec 2026 — he was unhappy, and rightly: each small slip costs HIM time.) Think before handing over, not
+  after he finds it.** For every change that shows, moves or animates anything, ask yourself — and answer by measuring,
+  in code, not by hoping:
+  1. Does it cover anything — a button, a group of buttons, a digit, a sign, a bar, a balloon, a menu, the lit area — at
+     any moment of its animation, not only at the end? (run `mxOverlaps` / `mxAuditFor`, §3.6)
+  2. Is it fully on the screen, not under the tour bar, not cut by an edge, on every size (desktop, tablet, phone)?
+  3. Is it where the child is looking (near the hand / the thing explained), not travelling across the page?
+  4. Is the motion calm — not too fast, not jerky, no two animations fighting, no jump at its start or end?
+  5. Does anything around it move or resize because of it (labels changing width, bars growing)?
+  6. Do the words, the hand, the balloon and the voice happen at the same moment?
+  7. Does it still work with the voice ON (things wait for the voice — what is on the screen meanwhile?) and OFF?
+  If one of these fails, fix it before reporting. If something in the request is unclear, ask BEFORE doing it (one
+  short question). If it is clear, do it, then say plainly whether you are satisfied and what you could not check.
+  Learn from the history at the bottom of this file: the same kinds of slips came back (balloon under the tour bar,
+  caption over a list, balloon sliding across the screen with old words, bar resizing on Pause/Resume, stale anchors
+  after the board was made anew).
 - Julian writes in Romanian, often dictated, so expect typos ("query" = carry, "chevron/șevron" = « », "pop-up balloon",
   etc.). **Always answer in Romanian, briefly.** No long lists of changes in chat (the changes page shows them).
   **No git commands in chat** — he does git himself.
@@ -80,6 +96,13 @@ down are history, in chronological order. The newest one-line entries are at the
      window.LOG later. Timers in a hidden tab are throttled: odd timings there aren't bugs.
    - Real phones can't be driven from here; sizes are emulated. Say so when asked about devices.
 5. Digit alignment: the digits of a column must sit exactly under each other (measured glyph centres, ~0 px).
+6. **Overlap / visibility audit (Julian, 2 Dec 2026 — mandatory for anything that shows, moves or animates):** paste
+   `mxOverlaps` and `mxAuditFor` from `claude-tools/chrome-helpers.js`. `mxOverlaps(W)` lists every floating thing
+   (balloon, tour bar, menu, caption, dialog) that covers a control / digit / sign / drum / another floating thing /
+   the tour's lit area, and every one off the screen or under the tour bar. `await mxAuditFor(W, ms)` samples it every
+   150 ms and returns the distinct findings with their time — run it through the whole animation or tour stop, on the
+   desktop and phone sizes at least. Report the result (clean, or what remains and why it is acceptable).
+   Remember the voice: with it on, a board's balloon waits for its voice — what is shown in the meantime counts too.
 
 ### 4. General rules for look and code
 - Distances in **rem**: Julian's root font is 22px, so 1px ≈ 0.045rem. "N px" from him = N × 0.045rem.
@@ -270,7 +293,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 277: 1796186688-f50e)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 288: 1796198654-8965)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1224,3 +1247,61 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - 1 Dec 2026 (iteration 275) (Julian): the tour's Explain to Me stop really starts an explanation (MathExplorer passes explain={{ start: startAnimation, stop: () => x.resetResult() }}): the hand taps it and hides, the light covers the board area (.steps-scroll), the first steps play with their own balloons and voice; once nav.step reaches 3 the next step is held (explainHold) until the third's words are over (+700 ms; no voice: 2.5 s), then it is stopped (resetResult) and the tour goes on (`said`: no reading time after it). The tour's Pause also pauses that explanation (pauseAll / resumeAll); leaving the stop stops it. Checked: steps 1–3 shown ('Adding means…', 'We add column by column…', 'Let's take the first column: 3 + 7.'), stopped, tour on to 8 / 10.
 - 1 Dec 2026 (iteration 276) (Julian): tour bar order Pause/Resume (first, min width so it doesn't jump), Back, Next side by side, n / 10, Skip; smaller padding on a phone, w-max ≤ 100vw − 1rem (checked: fits an upright phone view). Stops can have an `intro` (the hand's show before the words): the drums stop — the hand goes over N1's drum, N2's, back to N1, then the balloon comes and the act (green up ×2, red down ×1) follows. Each stop's words now begin with what comes now ('First, the tabs on top.', 'Next, the wheels.', 'Next, the digits.', 'Next, this switch:', 'And this one:', 'Next, the step delay.', 'Now the big button.', 'Next, Pause, Prev and Next.', 'Next, my voice.', 'Last, Learning and Testing.').
 - 1 Dec 2026 (iteration 277) (Julian: getting back from Testing wasn't obvious): (1) TestWindow `onBack`: a '← Back to Learning' pill top-left of the test frame (operation colour, bigger arrow that moves left on hover, glow) → changeMode('learning') (LeaveTestDialog when a test or Show me how would stop, else straight back). (2) In Testing the operation tabs stay visible, dimmed (opacity-45, full on hover/focus; OperationTabs `dim`); on desktop the test frame now starts 0.5rem under them (TestWindow measures the nav). A tab in Testing → fromTest(op): its own operation = Back to Learning; another one = Learning there — asked first if a test / Show me how is running (`leaveTo`): LeaveTestDialog got toLabel / fromLabel → 'Leave the Addition test and go to Subtraction?' / 'Stop Show me how and go to Subtraction?' with the answered count; nothing running: no question. Checked desktop (Show me how → Subtraction tab → question → Yes → Learning Subtraction; Back to Learning) and an upright phone view (tabs, Back button).
+- 2 Dec 2026 (iteration 278) (Julian: the whole app higher, more room; title, control band and tabs in line near the top; a bigger test window): tablet/desktop — main py 0.625rem (was 1.5vh), the panel h calc(100dvh − 1.25rem) (was 97vh), its padding-top 0.625rem (desk:pt-[0.625rem]!, was 2rem at lg); the header row items-start on desk (title, Explain band and tabs' tops in line, ~0.7rem under the panel's top). The test window gains the height (checked at 1456×828: frame 83 → 809). Measured at Julian's 2056×1169: panel top 18 → 14 px, title/band/tabs 61/63/75 → 22/29/29. Phones unchanged.
+- 2 Dec 2026 (iteration 279) (Julian): the test window (tablet/desktop) 1.25rem (20px) wider, its left edge further left (TestWindow WIDER, subtracted after the title rule). Checked at 1456: frame left 364 → 336 px, the controls column ends at 208.
+- 2 Dec 2026 (iteration 280) (Julian): another operation tab chosen in Learning (from any tab) → its board comes in animated. MathExplorer `opEnter` (useLayoutEffect on activeOp; skipped at the start, in Testing and on the way back from Testing): the panel gets `data-op-enter` for OP_ENTER_MS 1600 (taken off + offsetWidth + put back, so quick switches replay). CSS in PageStyles: `[data-op-board]` (AddSubBoard root, FitBoard child in BoardView — FitBoard keyed by activeOp, FramedBoard) opBoardIn (fade + down 1.5rem, 0.8s); `[data-op-digit]` (editable Digit root, "1"/"2") opDigitIn bounce at 0.2s / 0.38s; `[data-op-icon]` (OpIcon svg, division's ÷ svg) opSignIn spin+pop at 0.55s; division's = `[data-op-eq]` at 0.7s; `[data-drum-real]` (DrumLayer) fade; division's CLASSIC / EQUAL DECIMALS / REMAINDER+DECIMALS `[data-op-drop]` with --d 0/1/2 slide down at 0.3s + d·0.18s. Uses translate/scale/rotate properties and `backwards` fill only (no clash with the boards' transform or hover translate). Checked by sampling computed styles for all 5 tabs.
+- 2 Dec 2026 (iteration 281) (Julian): How to use + the + / − switch.
+  - Drums stop: words add "On a phone or a tablet, you can also slide your finger up or down on a wheel. With a mouse, you can scroll on it."; after the arrows the hand swipes up (count +1) and down (−1) with the finger held (`press`) and a caption "Slide up / Slide down".
+  - Digits stop: done as a child does it — the hand goes to the three dots (`[data-digit-dots]`, really clicked: the digit's wheel opens, on a phone grown), taps the green half twice, swipes up once, then the wheel is closed with the `mx-digit-close` event (Digit listens on its root). Words: "Tap the three little dots on a digit: a wheel opens, and it turns just like the wheels before."
+  - Voice stop: the words first (voice on: until spoken; off: half the reading time of the first sentence), then the speaker really off and on again (window event `mx-voice` {on}, not saved, the voice not re-read; captions "Voice off / Voice on", order from the current state), then the list: opened downwards ("Pick a voice") and closed, then "On a phone" and opened upwards (`mx-voice-menu` {open, up}; ExplainBalloon `menuUp`); on a phone only upwards. Caption `side` (left of the hand) so it doesn't cover the upward list.
+  - Act got press / caption / onLeave (undo run when a stop is left half-way or ends: voice back, menu closed, digit wheel closed).
+  - Tour bar: Pause/Resume as the page's Pause (amber/green metallic, ⏸ / ▶ icons, 3D, push); Back | Next as one pair in the Prev/Next blue, 1px gap of shade, outer ends cut to arrow points (clip-path, TIP 0.8rem, shadow via drop-shadow on the pair), « / » icons; every bar button gets a short push animation on click (WAAPI translate/scale) plus :active. Phone 536 emulated: bar 514 wide, fits.
+  - NATURAL | + / −: `PlusMinus` in ControlsColumn — + and − drawn as SVG, same bar length (1.25→10.75 of 12) and stroke 2, size 1.25 × the label's computed font size (px, read in a layout effect: Chrome's minimum font size enlarges the words but not `em`; Julian's Chrome: 22.5px icons beside the 18px NATURAL).
+- 2 Dec 2026 (iteration 282) (Julian): the tab-change sign animation is no longer the same spin for all: OpIcon `data-op-icon={enter ?? op}` (FractionBoard passes enter="fractions", division's ÷ svg "division"); PageStyles opSignTurn (+: quarter turn −90°, from 0.7), opSignLeft (−: from the left, 1.75rem), opSignTop (×: from above), opSignBottom (÷: from below), opSignGrow (fractions' +: from 0.25 scale); all 1s cubic-bezier(0.4,0,0.2,1) at 0.5s, opacity rising all the way, no overshoot. Division / fractions variants were my proposal. Checked by sampling (opacity 0.01 → 0.38 → 0.85 → 1 along the way, for all 5).
+- 2 Dec 2026 (iteration 283) (Julian): How to use always starts with the voice ON and in Heart. ExplainBalloon `prepareTourVoice(maxMs 15000)`: Heart chosen (kokoroSupported), pickVoice, `mx-voice` {on:true} (not saved), then waits for loadKokoro (or the time limit); HowToUseTour `voiceReady` gates the stops (the bar shows a pulsing "🔊 …" instead of "1 / 10" meanwhile). On unmount (Skip, Done, Esc) the voice goes back to what 🔊 saved (`savedVoiceOn`). Checked in an iframe (audio stubbed: HTMLMediaElement.play and speechSynthesis.speak): saved off → speaker on at the start, Heart ready after ~1.6s (cached), "1 / 10" then; after Skip the saved state is still off.
+  - Test hygiene addition: the tour now forces Heart, so in test iframes also stub `W.HTMLMediaElement.prototype.play` (Kokoro plays through an Audio element), not only speechSynthesis.
+- 2 Dec 2026 (iteration 284) (Julian): the How to use bar keeps its size and the push is smooth.
+  - `Both` (module-level in HowToUse): two labels in one grid cell, the other `invisible` → Pause/Resume, Next/Done and the counter ("🔊 …" / "n / 10", plus a hidden "10 / 10") are always as wide as their widest; measured: desk bar 603.3 wide at 426.4 through Pause → Resume → Pause → last stop (Done); phone 514 unchanged.
+  - Push: no CSS :active transform any more and no click animation; `push` handlers — pointerdown: WAAPI down (translate 0 2px, scale 0.95, 110ms, fill); pointerup/leave/cancel: back (220ms, slight spring), started only after the down has finished (a 30ms tap still shows it whole), then the animations are cancelled. Sampled: tap 0.69→1.7→0.35→0px; hold 2px, release back to none.
+  - Phone (below sm): label 10px / tracking 0.8px, buttons h-7, px-2, icons smaller, --tip 0.6rem (clip-path uses var(--tip)), bar gap-1 px-1.5 py-1.5.
+  - Re-check of it. 279–283 in iframes (desk 1456×828, tablet 1056×1408, phone 536×1160): test frame left 336 (desk) / 334 (tablet), 28px clear of the Learning|Testing switch, phone full width as before; tab entrance running (× from above at 0.7s: opacity 0.09, −35px; division buttons one after another); +/− 23px icons beside the 18px words on all three.
+- 2 Dec 2026 (iteration 285) (Julian): division's = no longer shown with the problem (unique among the operations): opacity 0 (aria-hidden) until the quotient's first digit is written (`quot.length`), then it fades in (700ms). It stays in the DOM: ControlsColumn aligns on it (`data-opline="center"`). Its tab-change animation (data-op-eq) removed; only the dots (÷, from below) animate. Checked: on the tab 0 at 0.6s and settled; during Explain to Me 1 when the first quotient digit appears (step 4).
+- 2 Dec 2026 (iteration 286) (Julian): How to use — a stop's balloon no longer slides to the next stop's place (it stayed ~3.4s with the old words while the hand went over the drums, then slid 1.6s).
+  - HowToUse step effect: explainClear(true) right at the stop's start (as the hand leaves). ExplainBalloon: when a free (tour) say goes to null, its element (kept in `lastEl`, already taken out by React) is put back in the panel without animate-say-in, aria-hidden, pointer-events none, and faded out where it is (550ms: opacity 0, 0.4rem up, blur 2px), then removed. The next stop's balloon mounts anew (round++) right under its target with the usual sayIn growth.
+  - Bug found on the way (old, hidden by the sliding): the stop's restore() remakes the board after find() ran, so its anchors were disconnected elements → the new balloon had no place (left 0, hidden). Fixed: targets found again just before explainTour; and HowToUse measure() re-finds the current stop's targets (curStop) when all of them are disconnected, with explainRetarget.
+  - Checked (iframe 1456): old balloon fades in place 1 → 0.30 in 0.5s at 892,89; nothing for ~3.1s while the hand shows both drums; new balloon at 390 under the drums, growing in (0.46 → 1).
+- 2 Dec 2026 (iteration 287) (Julian): How to use, the Explain to Me stop — the balloon went down under the tour bar: `light(.steps-scroll)` retargeted the free balloon under the whole board area (it reaches below the screen), and with the voice on the explanation's first balloon waits for its voice, so that showed. Now `light(targets, centre)`: `centreBalloon(area)` puts an invisible 1px mark (panel child, removed by the stop's undo) at the middle of the area's visible part (above the bar), the balloon's height taken into account, and retargets to it. Order: hand on the button → button + area lit, balloon slides to the middle (wait 1300) → tap → explanation starts (area lit, centre again) → its balloons go on from there. Checked: area visible 154–738 (mid 446, x 727) → balloon mid 451, x 728; then "Adding means…" from there.
+- 2 Dec 2026 (iteration 288) (Julian, unhappy about slips he had to find): the overlap rule (§1 checklist, §3.6) and the audit
+  tool `mxOverlaps` / `mxAuditFor` in claude-tools/chrome-helpers.js (it measures the VISIBLE part of things: items scrolled
+  out of a menu don't count). Run on the whole tour (desktop 1456×828, ~170 s per run) it found my own slips, now fixed:
+  - Tour balloon (free say) placement in ExplainBalloon: places tried — under what it speaks of (and under the line/sign
+    right under it: `under`), centred then shifted right/left in 40px steps, also 14/28px lower; to its right (shifted
+    down/up); above it (`Pos.up`: pointer at the bottom, rotated 180°, fill #14232c). Cost = overlap area with controls ×1,
+    with what it speaks of ×30, with the tour bar ×60; first zero wins, else the least; kept within the screen and above
+    the tour bar. Before: it covered the very buttons it spoke of (Pause/Prev/Next, the decimal ± the hand presses), sat
+    under the tour bar (switches, step delay) and over the next controls.
+  - Voice menu: opens upwards on any screen when there is no room under it (its full height ×1.12 for the pop, measured
+    from its buttons — it pops in scaled); transform-origin at the side next to its buttons (it grew over them). The tour's
+    "On a phone" demo is skipped when the list already opened upwards.
+  - Captions beside the hand: placed by `placeCaption` among ~11 places around the hand, avoiding the balloon, menus, the
+    bar and controls, judged at FULL size ×1.12 + 4px (they pop in small — measuring then fooled it), kept while still
+    free, re-checked every 150ms; set 450ms after a menu opens.
+  - Result, desktop: clean except a 2×3px touch of a caption and a digit while the hand moves.
+  - Test trap: the real mouse pointer over the balloon in a test iframe holds it (hover hold) — move the pointer to a
+    corner (computer hover 1450,820) before auditing.
+  - Phone (495×1100 emulated): much better, but the screen is too full for a 15rem balloon to touch nothing: it still
+    covers dimmed controls, and at the decimals stop the lit ± buttons on the smallest phones. Asked Julian how he wants
+    the phone tour balloon (open question).
+- 2 Dec 2026, 02:17 — STOPPED by Julian, very angry (rightly). What happened after iteration 288 was published:
+  - He chose, for the tour on a phone, "the balloon fixed right above the tour bar, full width, no pointer".
+  - I wrote it (ExplainBalloon: Pos.dock, max-w calc(100vw-2rem) when docked, no transition when docked, left = xMin,
+    lit test ignoring the balloon's own 🔊/▾; HowToUse: caption places above/under the balloon, wait 750ms after the menu
+    opens) but it is NOT verified and NOT published: the audit showed the docked balloon OFF-SCREEN at every stop on the
+    495×1100 phone frame, cause not found yet.
+  - THE FILES ON DISK (components/explorer/ExplainBalloon.tsx, HowToUse.tsx) STILL CONTAIN THAT UNFINISHED PHONE CODE.
+    The published iteration 288 versions are in the cloud pipeline's prev/ (lost with the session). Restoring them was
+    refused by the permission check without Julian's explicit OK — ask him first (or let him restore with git).
+  - **Lesson (Julian): I spent about an hour without telling him how long it would take or asking whether to go on.**
+    From now on: before any long verification (a full tour audit is ~3 min per run per size) say how long it will take
+    and ask; check only the steps that changed, not the whole tour again and again; give him a short status every few
+    minutes; when a fix grows beyond the request, stop and ask instead of going on alone.

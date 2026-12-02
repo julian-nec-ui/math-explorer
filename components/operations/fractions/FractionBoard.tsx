@@ -280,7 +280,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
           </div>
           <span />
           <span />
-          <span className="text-cyan-500 -ml-[1.1875rem]"><OpIcon op="addition" /></span>
+          <span className="text-cyan-500 -ml-[1.1875rem]"><OpIcon op="addition" enter="fractions" /></span>
           <div className="flex items-stretch gap-2">
             {/* How many digits its numerator and denominator have (see OperandDrum) */}
             <div data-fracdrums className="relative right-[0.28125rem] desk:translate-x-(--fd) flex flex-col justify-center gap-3 mr-1" style={{ zoom: drumZoom, ...drumShift }}><OperandDrum part="n2" /><OperandDrum part="d2" /></div>

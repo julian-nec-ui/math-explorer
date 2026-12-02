@@ -169,7 +169,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
       {quot.some(c => (c.col ?? 0) >= plan.intLen) && decimalPoint(x(plan.intLen - 1), yQ, 'pq')}
 
       {/* The division sign: two thick dots */}
-      <svg data-fit className="absolute text-cyan-500" style={{ ...toRem({ ...colonPos, width: 10, height: 24 }), ...signShift(!signs) }} viewBox="0 0 10 24" aria-label="divided by">
+      <svg data-fit data-op-icon="division" className="absolute text-cyan-500" style={{ ...toRem({ ...colonPos, width: 10, height: 24 }), ...signShift(!signs) }} viewBox="0 0 10 24" aria-label="divided by">
         <circle cx="5" cy="5" r="4" fill="currentColor" />
         <circle cx="5" cy="19" r="4" fill="currentColor" />
       </svg>
@@ -195,7 +195,10 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
         );
       })}
 
-      <div data-fit data-opline="center" className={glyph} style={{ ...toRem({ ...eqPos, width: 20, height: cell }), ...signShift(!signs) }}>=</div>
+      {/* (Julian, it. 285) the = isn't shown with the problem (no other operation has one there): it fades in only when
+          the quotient starts to be written under it. It stays in the page meanwhile, unseen: the controls column lines
+          up on it (data-opline) */}
+      <div data-fit data-opline="center" aria-hidden={quot.length === 0} className={`${glyph} transition-opacity duration-700 ease-out ${quot.length ? 'opacity-100' : 'opacity-0'}`} style={{ ...toRem({ ...eqPos, width: 20, height: cell }), ...signShift(!signs) }}>=</div>
 
       {/* The quotient */}
       {/* (no sign in front of the result with NATURAL numbers) */}

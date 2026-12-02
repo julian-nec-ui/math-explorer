@@ -36,6 +36,7 @@ let phoneBox: { top: number; left: number; width: number; height: number } | nul
 // the controls, so the question, the answer box, Check / Cancel test, the progress and the steps strip all fit above the
 // keyboard. The same element, only `fixed` (the panel's backdrop filter makes it the frame's containing block), so the
 // frame isn't mounted again and its entrance animation doesn't play again
+const WIDER = 1.25;
 export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; children?: ReactNode }): ReactElement {
   const markRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
@@ -77,6 +78,8 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
         x = Math.max(Math.max(x, titleEnd(labels)) - MORE_LEFT * rem, titleEnd([label]));
         copy.remove();
       } else x -= MORE_LEFT * rem;
+      // (Julian, it. 279) 1.25rem (20px) wider, to the left
+      x -= WIDER * rem;
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));
       const nav = panel.querySelector('nav[aria-label="Operations"]')?.getBoundingClientRect();
