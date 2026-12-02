@@ -21,7 +21,7 @@ import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton, HowToUseTour } from './explorer/HowToUse';
 import { TestWindow } from './explorer/TestWindow';
-import { AdditionTestView, LeaveTestDialog, ResumeTestDialog } from './testing/AdditionTest';
+import { AdditionTestView, LeaveTestDialog, ResumeTestDialog, TestDialog } from './testing/AdditionTest';
 import { useAdditionTest } from './testing/useAdditionTest';
 import { useExplanation } from './explorer/useExplanation';
 import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap, useViewSize } from './explorer/useLayoutMeasures';
@@ -59,8 +59,11 @@ export default function MathExplorer(): ReactElement {
   // `leaving`), over the board that is already back; then it is gone
   // The addition test (Julian; the other operations: later). A fresh test (setup) each time testing mode is entered or
   // the operation changes
-  const test = useAdditionTest(problem.numberTypes.addition === 'float');
-  const testOp = activeOp === 'addition';
+  // (it. 303, Julian) and the subtraction test: the same test, its own state
+  const addTest = useAdditionTest(problem.numberTypes.addition === 'float');
+  const subTest = useAdditionTest(problem.numberTypes.subtraction === 'float', 'sub');
+  const test = activeOp === 'subtraction' ? subTest : addTest;
+  const testOp = activeOp === 'addition' || activeOp === 'subtraction';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -77,7 +80,7 @@ export default function MathExplorer(): ReactElement {
   // reset just above has run) picks the test up again
   const [resumeNow, setResumeNow] = useState(false);
   useEffect(() => { if (resumeNow && testing && testOp) { setResumeNow(false); test.resume(); } }, [resumeNow, testing, testOp, test]);
-  const testContent = testOp ? <AdditionTestView t={test} /> : undefined;
+  const testContent = testOp ? <AdditionTestView key={activeOp} t={test} /> : undefined;
   // A test under way (Julian, phone): the frame covers the panel, which is then exactly the visible height whichever way
   // the screen is — with the keyboard open a phone held upright is wider than tall ("landscape" for media queries)
   const testCover = testOp && test.phase === 'running';
@@ -106,6 +109,18 @@ export default function MathExplorer(): ReactElement {
     if (mode === 'testing' && m === 'learning' && testOp && (test.phase === 'running' || test.demo)) { setLeaveAsk(true); return; }
     goMode(m);
   };
+  // (Julian, it. 304) another tab while an explanation runs (or is paused): asked first — "Leave the Addition learning
+  // session?" in the test's dialog; Yes stops the explanation, then (once it has really stopped) goes to that tab
+  const [learnLeaveTo, setLearnLeaveTo] = useState<MathOp | null>(null);
+  const [goAfterStop, setGoAfterStop] = useState<MathOp | null>(null);
+  const fromLearning = (op: MathOp) => {
+    if (op === activeOp) return;
+    if (isAnimating) { setLearnLeaveTo(op); return; }
+    problem.selectOp(op);
+  };
+  useEffect(() => {
+    if (goAfterStop && !isAnimating) { const op = goAfterStop; setGoAfterStop(null); problem.selectOp(op); }
+  }, [goAfterStop, isAnimating, problem]);
   const fromTest = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
     if (testOp && (test.phase === 'running' || test.demo)) { setLeaveTo(op); setLeaveAsk(true); return; }
@@ -327,7 +342,17 @@ export default function MathExplorer(): ReactElement {
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
             <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!testing && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
-            {test.pending && <ResumeTestDialog t={test} onContinue={() => { if (activeOp !== 'addition') problem.selectOp('addition'); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />}
+            {(addTest.pending ?? subTest.pending) && (() => {
+              // (the unfinished test's own operation: Continue goes there)
+              const pt = addTest.pending ? addTest : subTest, pop: MathOp = addTest.pending ? 'addition' : 'subtraction';
+              return <ResumeTestDialog key={pop} t={pt} onContinue={() => { if (activeOp !== pop) problem.selectOp(pop); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />;
+            })()}
+            {learnLeaveTo && isAnimating && (
+              <TestDialog id="leave-learning" title={`Leave the ${activeConfig.label} learning session?`} oneLine onClose={() => setLearnLeaveTo(null)}
+                ok={() => { const to = learnLeaveTo; setLearnLeaveTo(null); setGoAfterStop(to); x.stopComputation(); }} okLabel="Yes" closeLabel="No">
+                <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300">The <b className="text-[#66ffff]">{activeConfig.label}</b> explanation will stop and you go to <b className="text-white">{OPERATIONS.find(o => o.id === learnLeaveTo)?.label}</b>. You can explain it again anytime.</p>
+              </TestDialog>
+            )}
             {leaveAsk && <LeaveTestDialog t={test} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
               onStay={() => { setLeaveAsk(false); setLeaveTo(null); }}
               onLeave={() => { const to = leaveTo; setLeaveAsk(false); setLeaveTo(null); if (test.demo) test.endDemo(); else test.cancel(); goMode('learning'); if (to) problem.selectOp(to); }} />}
@@ -340,7 +365,7 @@ export default function MathExplorer(): ReactElement {
                 {actions(false)}
               </div>
             </div>
-            <OperationTabs navRef={tabsRef} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={testing ? fromTest : problem.selectOp} dim={testing} />
+            <OperationTabs navRef={tabsRef} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={testing ? fromTest : fromLearning} dim={testing} askWhileBusy={!testing && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}

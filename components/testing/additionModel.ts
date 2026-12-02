@@ -40,13 +40,20 @@ export const decimalsLabel = (level: Level): string => {
   return lo === hi ? `${lo} decimal${lo > 1 ? 's' : ''}` : `${lo}–${hi} decimals`;
 };
 // (float: the same label — the numbers show their points; "decimals" too made it too long for a phone)
-export const groupLabel = (g: Group): string => `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`;
+// (it. 303, Julian) the same test for subtraction: `op` 'sub' — "carry" becomes "borrow"
+export type Op = 'add' | 'sub';
+export const groupLabel = (g: Group & { op?: Op }, op: Op = 'add'): string => {
+  const sub = (g.op ?? op) === 'sub';
+  return `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? (sub ? 'with borrow' : 'with carry') : (sub ? 'no borrow' : 'no carry')}`;
+};
 
 // choice (Julian): a multiple-choice test — the four answers to pick from (one right, three wrong), shuffled
 // da / db (float): the decimals of each number. Then a and b are kept as whole numbers on the same footing — both
 // times 10 to the larger of the two (decOf): 12.5 + 3.27 is 1250 + 327 — so the columns, the carries and the answer work
 // as for whole numbers, the point drawn between the columns decOf and decOf − 1
-export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number };
+export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op };
+// the right result: a + b, or (subtraction) a − b — never negative, a ≥ b
+export const resultOf = (q: { a: number; b: number; op?: Op }): number => (q.op === 'sub' ? q.a - q.b : q.a + q.b);
 export const decOf = (q: { da?: number; db?: number }): number => Math.max(q.da ?? 0, q.db ?? 0);
 // a number of the question as written (n: on the question's footing), with its point and (dense) thousands commas
 export const showNum = (q: { da?: number; db?: number }, n: number, dense = false): string => {
@@ -70,11 +77,14 @@ export const showOperand = (q: Question, which: 'a' | 'b', dense = false): strin
 export const columnsOf = (q: { a: number; b: number }): number => Math.max(String(q.a).length, String(q.b).length);
 // the carry into each column above the units: [into the tens, into the hundreds, …], 0 or 1 — up to the column past
 // the numbers (what comes out of the leftmost one)
-export const carriesOf = (q: { a: number; b: number }): number[] => {
+// (subtraction, it. 303) the borrows instead: [the units borrow from the tens, the tens from the hundreds, …] — box k sits
+// over column k + 1, the column lent from, as a carry's box does (the leftmost column never borrows: a ≥ b)
+export const carriesOf = (q: { a: number; b: number; op?: Op }): number[] => {
   const out: number[] = [];
   let c = 0;
+  const sub = q.op === 'sub';
   for (let k = 0, x = q.a, y = q.b; k < columnsOf(q); k++, x = Math.floor(x / 10), y = Math.floor(y / 10)) {
-    c = (x % 10) + (y % 10) + c >= 10 ? 1 : 0;
+    c = sub ? ((x % 10) - (y % 10) - c < 0 ? 1 : 0) : ((x % 10) + (y % 10) + c >= 10 ? 1 : 0);
     out.push(c);
   }
   return out;
@@ -83,14 +93,15 @@ export const carriesOf = (q: { a: number; b: number }): number[] => {
 // tens; 83 + 65: above the hundreds) — it counts like the others (83 + 65 carries 1 there). At Check, written there with
 // only the columns of the numbers typed in the answer, it turns green and comes down into the result as its first digit
 // (8 + 7: 5 typed, 1 above, Check → 15; 83 + 65: 48 typed, 1 above → 148)
-export const dropsCarry = (q: Question): boolean => q.carry && !q.choice;
+export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && q.op !== 'sub';
 // how many carry boxes a question has: one above each column a carry can go into, the one past the numbers included
 // (none in the groups without carry, none in a multiple-choice test: only the answer is picked)
-export const carryBoxes = (q: Question): number => (q.carry && !q.choice ? columnsOf(q) : 0);
+// (subtraction: no box past the numbers — nothing borrows from there)
+export const carryBoxes = (q: Question): number => (q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
 export const carryRight = (q: Question, carry: string[] | undefined): boolean =>
   carriesOf(q).slice(0, carryBoxes(q)).every((c, k) => Number(carry?.[k] || 0) === c);
 export const isRight = (q: Question, value: number | null | undefined, carry: string[] | undefined): boolean =>
-  value !== null && value !== undefined && value === q.a + q.b && carryRight(q, carry);
+  value !== null && value !== undefined && value === resultOf(q) && carryRight(q, carry);
 // the carries as written, leftmost column first ("1 –")
 export const carryText = (q: Question, carry: string[] | undefined): string =>
   Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');
@@ -103,6 +114,9 @@ export const hasCarry = (a: number, b: number): boolean => {
   }
   return false;
 };
+
+// Does a − b (a ≥ b) borrow in any column?
+export const hasBorrow = (a: number, b: number): boolean => carriesOf({ a, b, op: 'sub' }).some(Boolean);
 
 const randInt = (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1));
 // a number with exactly `digits` digits (1 digit: 1–9, never 0)
@@ -145,7 +159,50 @@ const floatPair = (g: Group, level: Level): Question => {
   }
   return { ...g, a, b, da, db };
 };
-export function makeQuestion(g: Group, used: Set<string>, level?: Level): Question {
+// Subtraction (it. 303): a > b, never a negative result. Both numbers have `digits` digits, except 1 digit with borrow:
+// a teen minus one digit (13 − 7), the first subtraction with a borrow a child meets. Without borrow each column's top
+// digit is at least the bottom one (made directly). Float: with borrow any decimals (the bigger number first); without
+// borrow both the same decimals (else a place only the second number has would always borrow)
+const subPair = (g: Group): [number, number] => {
+  if (g.digits === 1) {
+    if (g.carry) { const a = randInt(11, 18); return [a, randInt((a % 10) + 1, 9)]; }
+    const a = randInt(2, 9); return [a, randInt(1, a - 1)];
+  }
+  if (g.carry) { const a = randNumber(g.digits), b = randNumber(g.digits); return a >= b ? [a, b] : [b, a]; }
+  let a = 0, b = 0;
+  for (let k = g.digits - 1; k >= 0; k--) {
+    const lead = k === g.digits - 1;
+    const x = lead ? randInt(1, 9) : randInt(0, 9);
+    const y = lead ? randInt(1, x) : randInt(0, x);
+    a = a * 10 + x; b = b * 10 + y;
+  }
+  return [a, b];
+};
+function makeSub(g: Group, used: Set<string>, level?: Level): Question {
+  let last: Question = { ...g, a: 2, b: 1, op: 'sub' };
+  for (let i = 0; i < 5000; i++) {
+    let q: Question;
+    if (level) {
+      const f = floatPair({ ...g, carry: true }, level);
+      let { a, b, da, db } = f;
+      if (!g.carry && da !== db) continue;
+      if (a < b) { [a, b] = [b, a]; [da, db] = [db, da]; }
+      q = { ...g, a, b, da, db, op: 'sub' };
+    } else {
+      const [a, b] = subPair(g);
+      q = { ...g, a, b, op: 'sub' };
+    }
+    if (q.a <= q.b || hasBorrow(q.a, q.b) !== g.carry) continue;
+    last = q;
+    const key = `${q.da}:${q.a}-${q.db}:${q.b}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return q;
+  }
+  return last;
+}
+export function makeQuestion(g: Group, used: Set<string>, level?: Level, op: Op = 'add'): Question {
+  if (op === 'sub') return makeSub(g, used, level);
   if (level) {
     let last = floatPair(g, level);
     for (let i = 0; i < 5000; i++) {
@@ -190,7 +247,41 @@ const shuffle = <T,>(xs: T[]): T[] => {
   for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
-export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number }): number[] {
+// (subtraction) the borrow forgotten: in each column the smaller digit taken from the bigger one (52 − 37 → 25)
+export const smallFromBig = (a: number, b: number): number => {
+  let r = 0, p = 1;
+  for (let x = a, y = b; x > 0 || y > 0; p *= 10, x = Math.floor(x / 10), y = Math.floor(y / 10)) r += Math.abs((x % 10) - (y % 10)) * p;
+  return r;
+};
+// (subtraction) borrowed, but the column lent from not made 1 smaller (52 − 37 → 25: 12 − 7 = 5, then 5 − 3 = 2, not 4 − 3)
+export const borrowKept = (a: number, b: number): number => {
+  let r = 0, p = 1;
+  for (let x = a, y = b; x > 0 || y > 0; p *= 10, x = Math.floor(x / 10), y = Math.floor(y / 10)) {
+    const t = x % 10, u = y % 10;
+    r += (t >= u ? t - u : t + 10 - u) * p;
+  }
+  return r;
+};
+function subChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number }): number[] {
+  const s = q.a - q.b;
+  const float = q.da !== undefined;
+  const d = decOf(q);
+  const unaligned = float && q.da !== q.db ? Math.abs(q.a / 10 ** (d - (q.da ?? 0)) - q.b / 10 ** (d - (q.db ?? 0))) : null;
+  const len = String(s).length;
+  const ok = (v: number) => v >= 0 && v !== s && (q.carry || String(v).length === len);
+  const first = q.carry ? [smallFromBig(q.a, q.b), borrowKept(q.a, q.b)] : [];
+  if (unaligned !== null && unaligned > 0 && unaligned !== s) first.unshift(unaligned);
+  const near = q.digits === 1 && !q.carry
+    ? [s + 1, s - 1, s + 2, s - 2, s + 3]
+    : [s + 10, s - 10, s + 1, s - 1, s + 2, s - 2, s + 11, s - 9];
+  if (q.digits >= 2) near.push(s + 100, s - 100);
+  const wrong: number[] = [];
+  for (const v of [...first.filter(v => ok(v) || v === unaligned), ...shuffle(near.filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  for (let k = 3; wrong.length < 3 && k < 10 ** (len + 1); k++) for (const v of [s + k, s - k]) if (wrong.length < 3 && v >= 0 && v !== s && !wrong.includes(v)) wrong.push(v);
+  return shuffle([s, ...wrong]);
+}
+export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op }): number[] {
+  if (q.op === 'sub') return subChoices(q);
   const s = q.a + q.b;
   const float = q.da !== undefined;
   const d = decOf(q);
@@ -238,10 +329,10 @@ export function makeDemo(level: Level): Question[] {
   return [...groupsOf(level).map(g => pick(g, false)), ...groupsOf(level, true).map(g => pick(g, true))];
 }
 
-export function makeTest(level: Level, choice = false, float = false): Question[] {
+export function makeTest(level: Level, choice = false, float = false, op: Op = 'add'): Question[] {
   const used = new Set<string>();
   return groupsOf(level, float).flatMap(g => Array.from({ length: PER_GROUP }, () => {
-    const q = makeQuestion(g, used, float ? level : undefined);
+    const q = makeQuestion(g, used, float ? level : undefined, op);
     return choice ? { ...q, choice: makeChoices(q) } : q;
   }));
 }

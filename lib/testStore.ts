@@ -8,6 +8,7 @@ import type { Level, Question } from '../components/testing/additionModel';
 
 const HISTORY_KEY = 'math-explorer-test-history';
 const UNFINISHED_KEY = 'math-explorer-test-unfinished';
+// (it. 303) the results of every operation in one list, each marked with its operation: at most 10 of each, 40 in all
 
 // A test under way, saved as it goes (every answer, and the clock every few seconds): if the page is closed or
 // reloaded, it is offered again (continue / discard) when the page opens
@@ -28,11 +29,11 @@ export type UnfinishedTest = {
 export function loadHistory(): TestResult[] {
   try {
     const v = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
-    return Array.isArray(v) ? v.slice(0, 10) : [];
+    return Array.isArray(v) ? v.slice(0, 40) : [];
   } catch { return []; }
 }
 export function saveHistory(h: TestResult[]): void {
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 10))); } catch { /* storage off */ }
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 40))); } catch { /* storage off */ }
 }
 
 export function saveProgress(t: Omit<UnfinishedTest, 'v' | 'savedAt'>): void {

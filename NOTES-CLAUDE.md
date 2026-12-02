@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 302) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 304) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 302: 1796229889-476c)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 304: 1796231179-7504)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1429,3 +1429,29 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Explain/New/Stop și Pause/Prev/Next: +0.375rem lățime fiecare, centrele păstrate (rândul mutat -0.1875rem, gap-ul micșorat la 0.9375rem; banda `phone:portrait:min-w-[calc(100%+0.375rem)]` + `-translate-x-[0.1875rem]`).
 - FitScale pad 12 pe etichetele din ActionButtons (6px de aer de fiecare parte a textului).
 - Măsurat: 536 → 10.6/156, 187.2/156, 363.8/156 pe ambele rânduri; 495 → 10.6/142.3 …; textul are 7px față de margine; landscape neschimbat.
+
+### Iterația 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una)
+- Julian a ales: una câte una; nivelele propuse (aceleași grupe ca la adunare, „no borrow / with borrow”); Integer ȘI Float
+  acum; la fracții: același numitor întâi (adunare/scădere), numitori diferiți la nivelele mari, răspuns num/numitor.
+- Același cod ca adunarea, parametrizat: `Question.op?: 'sub'` (Op = 'add' | 'sub' în additionModel.ts);
+  `resultOf(q)`; `carriesOf` dă împrumuturile la scădere (box k deasupra coloanei k+1, cea din care se împrumută);
+  `carryBoxes` = coloane − 1 la scădere (fără cutie dincolo de numere), `dropsCarry` false, fără căsuța blocată.
+- Întrebări: a > b, rezultatul ≥ 0; 1 cifră cu împrumut = 11–18 minus o cifră (13 − 7); fără împrumut construit direct
+  (cifra de sus ≥ cea de jos); float fără împrumut: aceleași zecimale. Variante greșite: `smallFromBig` (mic din mare),
+  `borrowKept` (împrumutat, dar coloana nu scade cu 1), ±1/±10/…
+- UI: semnul − (signOf), „Borrow” și cifrele împrumutului în roșu BORROW #ff6b6b (markColor), „Your borrow”, „N subtractions”.
+  Show me how ascuns la scădere până la pasul 2.
+- MathExplorer: două hook-uri (addTest, subTest = useAdditionTest(float, 'sub')); `test` = cel al tabului; testul
+  neterminat se oferă din hook-ul operației lui (Continue merge pe tabul ei).
+- Istoric: o listă comună, fiecare rezultat cu `op` (lipsă = adunare); testStore păstrează 40, câte 10 pe operație.
+- Verificat: generatorul pe toate nivelele/int/float/choice (a > b, împrumut corect, 4 variante distincte ≥ 0); în Chrome
+  desktop: 65 − 17 cu împrumut 1 → 48, Check, Finish, review (Borrow ✓, 48 ✓), setup cu lista și Last results.
+- Pasul 2 (urmează): Show me how pentru scădere (demoSteps cu împrumut).
+
+### Iterația 304 — alt tab în timpul unei explicații: întrebat întâi (Julian)
+- În Learning, cu o explicație în curs (sau pe pauză), celelalte taburi rămân active (OperationTabs `askWhileBusy`; tabul
+  curent rămâne dezactivat; în tur nu). Click → TestDialog (exportat din AdditionTest.tsx) „Leave the {Op} learning
+  session?”, text contextual (explicația {Op} se oprește, mergi la {Alt op}); Yes (verde) / No (roșu) / X / Esc.
+- Yes: `x.stopComputation()` apoi `goAfterStop` — selectOp abia după ce isAnimating a devenit false (selectOp refuză în timpul animației).
+- Verificat desktop: Explain to Me pe Addition → click Subtraction → dialogul → Yes → Subtraction, explicația oprită.
+- (it. 304, după întrebarea lui Julian) Verificat și pe tabletă 1056×1408, telefon 495×1100 și landscape 1160×536: tabul e activ, dialogul e în ecran, Yes → Subtraction cu explicația oprită; No (landscape) → rămâne pe Addition, explicația continuă.

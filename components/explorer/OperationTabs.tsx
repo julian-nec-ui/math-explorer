@@ -23,7 +23,7 @@ const roundedPath = (pts: [number, number][], r: number | ((corner: [number, num
 // Operation tabs: five equal columns below lg (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
 // `hidden`: testing mode (Julian): not shown, but its room (and its width, which the steps window's lines up with) stays
-export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean }): ReactElement {
+export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean }): ReactElement {
   // Operation tabs as a "snake": one line that runs down the left edge of the first tab, along its bottom, up between
   // the first two tabs, along the top of the second, down again, along the bottom of the third, and so on, ending with
   // the right edge of the last tab. The active tab's stretch of the line (a U around it) is drawn in its colour.
@@ -95,7 +95,8 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
             key={op.id}
             data-op={op.id}
             type="button"
-            disabled={isAnimating}
+            // (Julian, it. 304) during an explanation the other tabs stay on: a click asks first (MathExplorer)
+            disabled={isAnimating && (!askWhileBusy || active)}
             onClick={() => onSelect(op.id)}
             aria-pressed={active}
             className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[10.5px] sm:text-[11px] land:text-[13px] font-semibold cursor-pointer transition-all hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 ${active ? 'font-bold translate-y-[0.045rem]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`}

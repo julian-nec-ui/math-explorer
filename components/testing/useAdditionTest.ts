@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { carryBoxes, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, showNum, showOperand, type Level, type Question } from './additionModel';
+import { carryBoxes, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, showNum, showOperand, type Level, type Op, type Question } from './additionModel';
 import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgress, type UnfinishedTest } from '../../lib/testStore';
 
 // The addition test's state (Julian):
@@ -11,18 +11,22 @@ import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgre
 //   numbers again; New Test: new numbers at random, same level.
 // The last results are kept in the browser (`history`, newest first, at most 10).
 export type Phase = 'setup' | 'running' | 'done';
-export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; choice?: boolean; float?: boolean };
+export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; choice?: boolean; float?: boolean; op?: Op };
 // how the answer is given (Julian): written in the column, or picked from four (multiple choice)
 export type AnswerMode = 'write' | 'choice';
 
 // (kept through lib/testStore — later a database behind the Express server)
-const readHistory = loadHistory;
+// (it. 303) one list for every operation, each entry with its operation (none: addition); each test shows its own
+const readHistory = (op: Op): TestResult[] => loadHistory().filter(h => (h.op ?? 'add') === op).slice(0, 10);
 
 export const MIN_MINUTES = 1;
 export const MAX_MINUTES = 60;
 
 // float (Julian): INTEGER / FLOAT of the controls — a new test is made with decimal numbers when FLOAT is on
-export function useAdditionTest(float = false) {
+// op (it. 303, Julian): 'sub' — the same test for subtraction (borrows instead of carries)
+export function useAdditionTest(float = false, op: Op = 'add') {
+  const sign = op === 'sub' ? '−' : '+';
+  const markWord = op === 'sub' ? 'borrow' : 'carry';
   const [level, setLevel] = useState<Level>('beginner');
   const [timerOn, setTimerOn] = useState(false);
   const [mode, setMode] = useState<AnswerMode>('write');
@@ -46,7 +50,7 @@ export function useAdditionTest(float = false) {
   const [review, setReview] = useState(0);
   const [log, setLog] = useState<string[]>([]);
   const [history, setHistory] = useState<TestResult[]>([]);
-  useEffect(() => { const id = window.setTimeout(() => setHistory(readHistory()), 0); return () => window.clearTimeout(id); }, []);
+  useEffect(() => { const id = window.setTimeout(() => setHistory(readHistory(op)), 0); return () => window.clearTimeout(id); }, [op]);
   const startAt = useRef(0);
   const limit = timerOn ? minutes * 60_000 : null;
 
@@ -74,22 +78,22 @@ export function useAdditionTest(float = false) {
     // (only now is it said what was right: while the test runs the answers can still be changed, Julian)
     setLog([
       ...questions.map((q, i) => {
-        const c = carryBoxes(q) > 0 ? ` · carry ${carryText(q, carried[i])}` : '';
+        const c = carryBoxes(q) > 0 ? ` · ${markWord} ${carryText(q, carried[i])}` : '';
         const ok = isRight(q, given[i], carried[i]);
         const g = given[i];
-        return `${i + 1}. ${showOperand(q, 'a')} + ${showOperand(q, 'b')} = ${g === null || g === undefined ? '—' : showNum(q, g)}${c} ${ok ? '✓' : `(correct: ${showNum(q, q.a + q.b)}${c ? ` · carry ${carryExpectedText(q)}` : ''})`}`;
+        return `${i + 1}. ${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')} = ${g === null || g === undefined ? '—' : showNum(q, g)}${c} ${ok ? '✓' : `(correct: ${showNum(q, resultOf(q))}${c ? ` · ${markWord} ${carryExpectedText(q)}` : ''})`}`;
       }),
       ...(up ? ["Time's up."] : []),
       `Done! Score ${score} / ${questions.length}`,
     ]);
-    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}) };
+    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op === 'sub' ? { op } : {}) };
     discardUnfinished();
-    setHistory(h => {
-      const next = [result, ...h].slice(0, 10);
-      saveHistory(next);
-      return next;
-    });
-  }, [limit, questions, level]);
+    // (the other operations' results kept as they are: at most 10 of each)
+    const all = [result, ...loadHistory()];
+    const per: Record<string, number> = {};
+    saveHistory(all.filter(h => { const k = h.op ?? 'add'; per[k] = (per[k] ?? 0) + 1; return per[k] <= 10; }));
+    setHistory(h => [result, ...h].slice(0, 10));
+  }, [limit, questions, level, op, sign, markWord]);
 
   // the clock while the test runs (and the end when the time is up)
   const answersRef = useRef(answers);
@@ -110,7 +114,7 @@ export function useAdditionTest(float = false) {
     setDemo(null);
     const qs = retakeOf
       ? retakeOf.map(q => { const { choice, ...plain } = q; return mode === 'choice' ? { ...plain, choice: choice ?? makeChoices(plain) } : plain; })
-      : makeTest(level, mode === 'choice', float);
+      : makeTest(level, mode === 'choice', float, op);
     setRetakeOf(null);
     begin(qs);
   };
@@ -133,7 +137,7 @@ export function useAdditionTest(float = false) {
     const carried = carries.map((c, i) => (i === index ? carry : c));
     setAnswers(given);
     setCarries(carried);
-    setLog(questions.flatMap((q, i) => (given[i] === null ? [] : [`${i + 1}. ${showOperand(q, 'a')} + ${showOperand(q, 'b')} = ${showNum(q, given[i] as number)}${carryBoxes(q) > 0 ? ` · carry ${carryText(q, carried[i])}` : ''}`])));
+    setLog(questions.flatMap((q, i) => (given[i] === null ? [] : [`${i + 1}. ${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')} = ${showNum(q, given[i] as number)}${carryBoxes(q) > 0 ? ` · ${markWord} ${carryText(q, carried[i])}` : ''}`])));
     const n = questions.length;
     for (let k = 1; k < n; k++) {
       const j = (index + k) % n;
@@ -164,7 +168,8 @@ export function useAdditionTest(float = false) {
   }, [phase, snapshot]);
   // the unfinished test found when the page opens (see MathExplorer: Continue / Discard)
   const [pending, setPending] = useState<UnfinishedTest | null>(null);
-  useEffect(() => { const id = window.setTimeout(() => setPending(loadUnfinished()), 0); return () => window.clearTimeout(id); }, []);
+  // (only this operation's: the questions say which — none: addition)
+  useEffect(() => { const id = window.setTimeout(() => { const u = loadUnfinished(); setPending(u && (u.questions[0]?.op ?? 'add') === op ? u : null); }, 0); return () => window.clearTimeout(id); }, [op]);
   const resume = () => {
     const u = pending;
     if (!u) return;
@@ -196,7 +201,7 @@ export function useAdditionTest(float = false) {
 
   return {
     pending, resume, discardPending,
-    float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
+    op, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }
