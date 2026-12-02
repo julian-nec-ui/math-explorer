@@ -55,6 +55,11 @@ export function PageStyles(): ReactElement {
         [data-entering] [data-enter-dir="l"] { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         [data-entering] [data-enter-dir="r"] { animation: enterFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
         @keyframes enterFade { from { opacity: 0; } }
+        /* (Julian, it. 290) the balloon's words underlined as they are said: a metallic green line drawn in under each word
+           (left to right) and kept; the word being said now has it thicker and glowing */
+        .say-w { background-image: linear-gradient(90deg, #15803d 0%, #4ade80 22%, #bbf7d0 42%, #22c55e 60%, #86efac 80%, #166534 100%); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 0.12em; transition: background-size 0.28s ease-out; }
+        .say-w.said { background-size: 100% 0.12em; }
+        .say-w.saying { background-image: linear-gradient(90deg, #22c55e 0%, #86efac 25%, #f0fdf4 45%, #4ade80 65%, #bbf7d0 85%, #16a34a 100%); background-size: 100% 0.2em; }
         /* (Julian, it. 280) Another operation tab chosen (see MathExplorer opEnter: data-op-enter on the panel for 1.6s):
            the board comes down from above and fades in, its numbers drop in after it with a small bounce (N1, then N2),
            the operation sign spins in and settles, and in division CLASSIC, EQUAL DECIMALS, then REMAINDER / DECIMALS

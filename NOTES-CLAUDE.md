@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 289) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 290) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -293,7 +293,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 289: 1796199962-3723)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 290: 1796200373-bf11)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1316,3 +1316,17 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   - Checked (495×1100, only the stops concerned, ~1.5 min): stops 2, 4, 9 — no off-screen, nothing under the bar, nothing
     over the lit area, no caption over the list; screenshot of stop 4 looked at. Desktop untouched by these changes.
   - (The 02:17 entry above is resolved by this: the files now hold the finished phone code.)
+- 2 Dec 2026 (iteration 290) (Julian): the balloon's words underlined in metallic green as they are said — cumulative
+  (karaoke): said words keep a thin line, the word being said a thicker, brighter one. Only while the voice speaks.
+  - ExplainBalloon: module store `prog` {key, s, w} + `progSubs`; speak(text, key) resets it (progKey, progS = -1);
+    playNext: each sentence item ++progS; browser voice → `onboundary` (word charIndex in the spoken text, mapped to the
+    written words in proportion); Kokoro → rAF while the audio plays: currentTime / duration against the words weighed
+    by length + 2 (estimated, per sentence, so no drift beyond a sentence); end of a sentence → w = Infinity; hush → null.
+  - Render: every word of every sentence a `.say-w` span (spaces left as text, widths unchanged — fitWidth unaffected);
+    class `said` / `saying` from pg (sentence index n in the step's order = the spoken order).
+  - CSS (PageStyles): background-image gradient line at the bottom, size 0 → 100% × 0.12em (drawn left to right,
+    0.28s); saying: 0.2em, lighter gradient. No filter (it would glow the letters too).
+  - Checked: desktop with a simulated browser voice (boundary events) and a simulated Heart (fake currentTime): words
+    underlined in order, kept; screenshot looked at. Phone 495×1100: a whole Explain to Me (6 steps) — every step's
+    words all underlined (14/14, 9/9, 8/8, 5/5, 5/5, 6/6), balloon on screen. Test needs a REAL click in the iframe
+    first (userActivation), else nothing is spoken.

@@ -144,6 +144,16 @@ let audioEl: HTMLAudioElement | null = null;
 const stopAudio = () => { if (audioEl) { audioEl.onended = null; audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; } };
 
 type Item = { text: string; gap: number; audio: Promise<Blob | null> | null };
+// (Julian, it. 290) the words being said are underlined in metallic green, karaoke-like and cumulative: `s` the
+// sentence being said (counted in the step's order, as the balloon shows them), `w` its word now (Infinity: all said),
+// `key` the balloon (step) they belong to. Only while the voice speaks: nothing is underlined with it off
+type Prog = { key: number; s: number; w: number } | null;
+let prog: Prog = null;
+let progKey = -1;
+let progS = -1;
+const progSubs = new Set<() => void>();
+const setProg = (p: Prog) => { if (p === prog || (p && prog && p.key === prog.key && p.s === prog.s && p.w === prog.w)) return; prog = p; progSubs.forEach(f => f()); };
+const wordsIn = (t: string) => t.split(/\s+/).filter(Boolean);
 let queue: Item[] = [];
 let playing = false;
 const allowed = () => {
@@ -188,7 +198,20 @@ const playNext = async (gen: number) => {
   const it = queue.shift();
   if (!it) { playing = false; explainSpeaking(false); return; }
   playing = true;
-  const next = () => { window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
+  const s = ++progS, key = progKey, words = wordsIn(it.text);
+  setProg({ key, s, w: 0 });
+  const done = () => { if (gen === sayGen) setProg({ key, s, w: Infinity }); };
+  const next = () => { done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
+  // (the browser's voice says where each word starts; its words are counted on the text as written — "×" is said
+  // "times": one word each, so the counts match, else in proportion)
+  const bounds = (u: SpeechSynthesisUtterance) => {
+    const said = spokenText(it.text), total = wordsIn(said).length || 1;
+    u.onboundary = e => {
+      if (gen !== sayGen || (e.name && e.name !== 'word')) return;
+      const before = wordsIn(said.slice(0, e.charIndex)).length;
+      setProg({ key, s, w: Math.min(words.length - 1, Math.round((before * words.length) / total)) });
+    };
+  };
   const blob = it.audio ? await it.audio : null;
   if (gen !== sayGen) return;
   if (blob) {
@@ -198,10 +221,24 @@ const playNext = async (gen: number) => {
     a.playbackRate = 0.95;
     audioEl = a;
     a.onended = () => { if (audioEl === a) { URL.revokeObjectURL(a.src); audioEl = null; } next(); };
-    a.play().catch(() => { audioEl = null; const u = utter(it.text); u.onend = next; window.speechSynthesis.speak(u); });
+    // (the natural voice gives the whole sentence's sound only: each word's moment is estimated from how far the sound
+    // has played, the words weighed by their length — a sentence at a time, so it never drifts further than that)
+    const weights = words.map(w => w.length + 2), total = weights.reduce((x, y) => x + y, 0) || 1;
+    const follow = () => {
+      if (audioEl !== a || gen !== sayGen) return;
+      if (a.duration > 0 && !a.paused) {
+        const at = (a.currentTime / a.duration) * total;
+        let k = 0, sum = weights[0] ?? 0;
+        while (k < words.length - 1 && sum < at) { k++; sum += weights[k]; }
+        setProg({ key, s, w: k });
+      }
+      requestAnimationFrame(follow);
+    };
+    a.play().then(() => requestAnimationFrame(follow)).catch(() => { audioEl = null; const u = utter(it.text); bounds(u); u.onend = next; window.speechSynthesis.speak(u); });
     return;
   }
   const u = utter(it.text);
+  bounds(u);
   u.onend = next;
   window.speechSynthesis.speak(u);
 };
@@ -210,11 +247,14 @@ const playNext = async (gen: number) => {
 const READY_MAX_MS = 3000;
 // (it. 259) how long a new balloon may still find its place; after that it stays (see measure)
 const SETTLE_MS = 1300;
-const speak = (text: string): Promise<void> => {
+const speak = (text: string, key = -1): Promise<void> => {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve();
   window.speechSynthesis.cancel();
   stopAudio();
   const gen = ++sayGen;
+  progKey = key;
+  progS = -1;
+  setProg(null);
   queue = [];
   playing = false;
   explainSpeaking(false);
@@ -234,7 +274,7 @@ const speakMore = (text: string) => {
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };
-const hush = () => { sayGen++; queue = []; playing = false; vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+const hush = () => { setProg(null); sayGen++; queue = []; playing = false; vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
 seekStartHooks.add(hush);
 pauseHooks.add(hush);
 
@@ -515,6 +555,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
 
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on
   const [voice, setVoice] = useState(false);
+  // (it. 290) which words have been said (see Prog)
+  const [pg, setPg] = useState<Prog>(prog);
+  useEffect(() => { const f = () => setPg(prog); progSubs.add(f); return () => { progSubs.delete(f); }; }, []);
   const [menu, setMenu] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   // (the in-browser natural voice: its loading state for the menu; loaded at once when it was chosen before)
@@ -554,7 +597,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     spokenParts.current = it.parts.length;
     if (voiceRef.current && !explainSeeking()) {
       pending.current = it.key;
-      void speak(it.text).then(() => {
+      void speak(it.text, it.key).then(() => {
         if (pending.current !== it.key) return;
         pending.current = null;
         const cur = incomingRef.current;
@@ -625,7 +668,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     setVoice(v);
     try { localStorage.setItem(VOICE_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
     if (!v) hush();
-    else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text); }
+    else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
   };
 
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
@@ -659,7 +702,16 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
           {/* (the words added during the step fade in as they come) */}
           {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
-            .map(({ t, k, fresh }, n) => <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}{t}</span>)}
+            .map(({ t, k, fresh }, n) => {
+              // (it. 290) each word underlined once said (the one being said brighter), sentence by sentence
+              let wi = 0;
+              const mark = (i: number) => (!voice || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
+              return (
+                <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}
+                  {t.split(/(\s+)/).map((piece, j) => (!piece || /^\s+$/.test(piece) ? piece : <span key={j} className={`say-w ${mark(wi++)}`}>{piece}</span>))}
+                </span>
+              );
+            })}
         </span>
         {/* 🔊 read aloud: on / off */}
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
@@ -688,7 +740,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
                 const on = kokoroVoice() === v.id;
                 return (
                   <button key={`kokoro:${v.id}`} type="button" role="menuitemradio" aria-checked={on}
-                    onClick={() => { try { localStorage.setItem(VOICE_NAME_KEY, `kokoro:${v.id}`); } catch { /* storage unavailable */ } void loadKokoro(); setMenu(false); if (!voice) toggleVoice(); else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text); } }}
+                    onClick={() => { try { localStorage.setItem(VOICE_NAME_KEY, `kokoro:${v.id}`); } catch { /* storage unavailable */ } void loadKokoro(); setMenu(false); if (!voice) toggleVoice(); else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); } }}
                     className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${on ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>
                     {v.label}
                   </button>
@@ -697,7 +749,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
               <div className="px-2 pt-2 pb-0.5 text-[0.7rem] uppercase tracking-wider text-zinc-500">{"This device's voices"}</div>
               {voices.map(v => (
                 <button key={v.name} type="button" role="menuitemradio" aria-checked={!kokoroVoice() && bestVoice?.name === v.name}
-                  onClick={() => { try { localStorage.setItem(VOICE_NAME_KEY, v.name); } catch { /* storage unavailable */ } pickVoice(); setMenu(false); if (!voice) toggleVoice(); else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text); } }}
+                  onClick={() => { try { localStorage.setItem(VOICE_NAME_KEY, v.name); } catch { /* storage unavailable */ } pickVoice(); setMenu(false); if (!voice) toggleVoice(); else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); } }}
                   className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${!kokoroVoice() && bestVoice?.name === v.name ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>
                   {v.name}{v.localService ? '' : ' (online)'}
                 </button>
