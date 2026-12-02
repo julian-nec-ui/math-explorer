@@ -15,8 +15,16 @@ import type { Problem } from './useProblem';
 import { prepareTourVoice, savedVoiceOn } from './ExplainBalloon';
 
 // (the first of them that is on the screen)
-const visible = (els: Element[]): HTMLElement | null =>
-  (els.find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) as HTMLElement | undefined) ?? null;
+// (it. 297: really seen — a control may exist twice, e.g. Explain to Me in the header band, hidden on a phone, and in the
+// controls column: the hidden one has a size too, and the tour lit it, up by the title)
+const seen = (e: Element) => {
+  const r = e.getBoundingClientRect();
+  if (!(r.width > 0 && r.height > 0)) return false;
+  if (e.closest('[aria-hidden="true"]')) return false;
+  for (let n: Element | null = e; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.visibility === 'hidden' || st.display === 'none' || +st.opacity === 0) return false; }
+  return true;
+};
+const visible = (els: Element[]): HTMLElement | null => (els.find(seen) as HTMLElement | undefined) ?? null;
 const all = (sel: string) => [...document.querySelectorAll(sel)];
 const one = (sel: string) => visible(all(sel));
 const byText = (re: RegExp) => visible(all('button').filter(b => re.test(b.textContent?.trim() ?? '')));
@@ -70,7 +78,7 @@ const STOPS: Stop[] = [
       a.p().selectOp('addition');
       return a.wait(600);
     } },
-  { find: () => els(...all('[data-drumbox]').filter(e => e.getBoundingClientRect().width > 0).slice(0, 2) as HTMLElement[], drum(/^N1/), drum(/^N2/)),
+  { find: () => els(...all('[data-drumbox]').filter(seen).slice(0, 2) as HTMLElement[], drum(/^N1/), drum(/^N2/)),
     kid: 'Next, the wheels. The green arrow gives a number one more digit. The red arrow takes one away. On a phone or a tablet, you can also slide your finger up or down on a wheel. With a mouse, you can scroll on it.',
     intro: async a => {
       if (!(await a.point(drum(/^N1/)))) return false;
@@ -245,7 +253,8 @@ const STOPS: Stop[] = [
       release();
       return ok && a.wait(700);
     } },
-  { find: () => els(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]'), one('button[aria-label="One step back"]')?.parentElement as HTMLElement | null),
+  // (it. 297: the three buttons themselves — on a phone Prev / Next's box has no size of its own, display: contents)
+  { find: () => els(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]'), one('button[aria-label="One step back"]'), one('button[aria-label="One step on"]')),
     kid: 'Next, Pause, Prev and Next. Pause holds everything for a moment. Prev and Next go one step back, or one step on.',
     act: async a => {
       if (!(await a.point(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]')))) return false;
@@ -471,7 +480,7 @@ const TOURS: Record<MathOp, Stop[]> = {
   fractions: [
     tabsStop('fractions', 'First, the tabs on top. Now we are in Fractions: adding parts of a whole.'),
     // (fractions have no drum boxes: the balloon goes under the first fraction's digits, next to its two wheels)
-    { find: () => els(...(all('.steps-scroll [data-op-digit]').filter(e => e.getBoundingClientRect().width > 0).slice(0, 2) as HTMLElement[]), drum(/^Numerator 1/), drum(/^Denominator 1/)),
+    { find: () => els(...(all('.steps-scroll [data-op-digit]').filter(seen).slice(0, 2) as HTMLElement[]), drum(/^Numerator 1/), drum(/^Denominator 1/)),
       kid: 'Next, the wheels. Each fraction has two. The top one is the numerator: how many pieces we take. The bottom one is the denominator: into how many equal pieces the whole is cut. It can never be 0.',
       intro: async a => {
         if (!(await a.point(drum(/^Numerator 1/)))) return false;

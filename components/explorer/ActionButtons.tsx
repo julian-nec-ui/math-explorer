@@ -10,7 +10,8 @@ export function ActionButtons({ wide, label, busy, explainDisabled, title, onExp
   const pad = wide ? 'px-2' : 'px-2 sm:px-5 lg:px-4';
   // (Julian) on a phone, in the band under the controls: each button as wide as before (a third of the row less the old
   // padding and gaps: 42px), the text inside 30% bigger, 24% less tall (40px → 30.4px; 32px → 24.3px from sm)
-  const phone = wide ? 'phone:w-[calc((100%-2.625rem)/3)] phone:text-[14.3px]! phone:h-[1.9rem]!' : '';
+  // (Julian, it. 297: the text 30% smaller — 14.3px → 10px —, as tall as Pause / Prev / Next above them, aligned with them)
+  const phone = wide ? 'phone:w-[calc((100%-2.625rem)/3)] phone:text-[10px]! phone:h-[1.9rem]!' : '';
   // (Julian) under the pointer the three get a little darker (their gradients darker), not lighter; the rest of the hover
   // (bigger, the glow) as before
   return (

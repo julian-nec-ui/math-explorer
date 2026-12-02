@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 296) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 297) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 296: 1796225654-f065)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 297: 1796227025-45af)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1382,3 +1382,19 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   (0 → 0.5 → 1 s) with a caption "0.5 seconds" / "1 second", then down back to where it was (so the explanation later in
   the tour keeps its pace; also put back on leaving the stop). Words: "…The time is in seconds." Act got `delay`
   {get, set} (refs to the page's stepDelay). Checked on desktop: 0 → 0.5 → 1 → 0.5 → 0, captions, no overlap.
+- 2 Dec 2026 (iteration 297) (Julian):
+  - How to use lit the WRONG control on a phone ("Now the big button" circled the tabs): Explain to Me exists twice (the
+    header band, visibility hidden on a phone but with a size, and the controls column); `visible()` took the first with
+    a size. Now `seen()`: a size AND not visibility:hidden / display:none / opacity 0 / inside aria-hidden. The
+    Pause/Prev/Next stop lights the three buttons themselves (Prev/Next's box is display:contents on a phone now).
+    Checked, multiplication tour, every stop's lit controls: phone 495×1100, tablet 1056×1408, desktop 1456×828, phone
+    sideways 1160×536 — each stop lights exactly what it speaks of.
+  - Phone (upright and sideways, `phone:` = not desk): Pause · Prev · Next on ONE row, exactly as wide as the Explain to
+    Me · New Numbers · Stop band under them, each button as wide as the one under it (calc((var(--col-w) − 2.625rem)/3),
+    gaps 1.3125rem; --col-w = the controls column's width, measured with a ResizeObserver, in rem); the row itself is
+    w-0 (it must not widen the switches' grid — it did, and sideways the step delay, placed after that grid, jumped onto
+    the board); Prev/Next shrink-0 (they shrank). Both rows h-[1.9rem]. Band text 14.3px → 10px (−30%). Pause no longer
+    beside NATURAL sideways. Measured on 4 phone sizes: left/width identical per column, no text overflow, step delay
+    in place. Desktop/tablet untouched (desktop's New Numbers already overflowed 8px before — not this change).
+  - Not done: Julian's "60% of the screen" sideways — there the board stands beside the column; the rows take the
+    column's width instead (said so).
