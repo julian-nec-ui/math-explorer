@@ -192,15 +192,32 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   };
 
   // (How to use, it. 274) the tour really presses things: what was there before it, put back after it
-  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2 });
+  // (it. 293: the fractions and division's choices too — every operation has its tour)
+  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult });
   const restore = (st: ReturnType<typeof snapshot>) => {
     setDigitCounts(st.digitCounts); setDecimalCounts(st.decimalCounts); setNumberTypes(st.numberTypes);
     setActiveOp(st.activeOp); setSignMode(st.signMode); setNum1(st.num1); setNum2(st.num2);
+    setFracCounts(st.fracCounts); setFracParts(st.fracParts); setDivisionMethod(st.divisionMethod); setDivisionResult(st.divisionResult);
+    resetResult(true);
+  };
+  // (How to use, it. 293) a chosen example, so the explanation shows what is special in each operation (52 − 17 borrows,
+  // 23 × 14 has two rows, 47 ÷ 3 leaves a remainder, 1/2 + 1/3 needs a common denominator): whole, natural numbers
+  const setExample = (op: MathOp, a: number[], b: number[], frac?: FractionParts) => {
+    const n = (d: number[]): NumberData => ({ digits: d, decimalCount: 0, sign: 1 });
+    setActiveOp(op);
+    setNumberTypes(prev => ({ ...prev, [op]: 'integer' }));
+    setDecimalCounts(prev => ({ ...prev, [op]: { n1: 0, n2: 0 } }));
+    setDigitCounts(prev => ({ ...prev, [op]: { n1: a.length, n2: b.length } }));
+    setSignMode('natural');
+    setNum1(n(a));
+    setNum2(n(b));
+    if (frac) { setFracParts(frac); setFracCounts({ n1: frac.n1.digits.length, d1: frac.d1.digits.length, n2: frac.n2.digits.length, d2: frac.d2.digits.length }); }
+    if (op === 'division') { setDivisionMethod('classic'); setDivisionResult('remainder'); }
     resetResult(true);
   };
 
   return {
-    signMode, chooseSignMode, snapshot, restore,
+    signMode, chooseSignMode, snapshot, restore, setExample,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
     divisionMethod, divisionResult, effectiveDivisionResult,
     regenerate, selectOp, handleDigitCountChange, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,

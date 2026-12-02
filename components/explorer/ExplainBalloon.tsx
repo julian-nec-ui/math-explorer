@@ -358,6 +358,10 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
 
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<Pos | null>(null);
+  // (it. 294) leaving the docked place (a phone, the tour): straight to the new one — gliding, the taller balloon of the
+  // explanation went under the tour bar on the way
+  const wasDock = useRef(false);
+  useLayoutEffect(() => { wasDock.current = !!pos?.dock; }, [pos]);
   const posRef = useRef<Pos | null>(null);
   posRef.current = pos;
   const [phone, setPhone] = useState(false);
@@ -432,7 +436,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // (under them; but never past the panel's bottom — then it covers what is under it)
       const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
       // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
-      const floor = Math.min(pr.height, window.innerHeight - pr.top) - box.offsetHeight - 8;
+      // (it. 294: nor under the How-to-use bar, for the explanation's own balloons during the tour too)
+      const tourBar = document.querySelector('[role="group"][aria-label="How to use"]')?.getBoundingClientRect();
+      const floor = Math.min(pr.height, window.innerHeight - pr.top, tourBar ? tourBar.top - pr.top : Infinity) - box.offsetHeight - 8;
       // (How to use, it. 269 — `free`: right under the control spoken of, anywhere on the panel, nothing pushed)
       const free = !!say.free;
       const top = free ? Math.min(want, floor) : Math.max(vr.top - pr.top + 4, Math.min(want, floor));
@@ -547,6 +553,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         if (next.top > held.top + 2) { b.pos = { ...b.pos, top: b.pos.top + (next.top - held.top) }; held.top = next.top; }
         next = held;
       }
+      // (it. 294) whatever placed it — the held place included —: never under the How-to-use bar
+      if (tourBar && pr.top + next.top + bh > tourBar.top - 8) next = { ...next, top: Math.round(tourBar.top - 8 - bh - pr.top) };
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && !!p.up === !!next.up && !!p.dock === !!next.dock && Math.abs(p.py - next.py) < 1 ? p : next));
       setPhone(!window.matchMedia('(min-width: 48rem)').matches);
     };
@@ -694,7 +702,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       className="absolute z-40 animate-say-in"
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px`,
         // (docked above the tour bar on a phone: it keeps to the bar at once while the page scrolls, no gliding under it)
-        transition: pos?.dock ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
+        transition: pos?.dock || wasDock.current ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
         className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[4.4rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>

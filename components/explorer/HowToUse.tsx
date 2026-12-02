@@ -10,7 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainClear, explainHold, explainRetarget, explainSpoken, explainTour, explainWhenShown, nav, pauseAll, readMs, resumeAll, voiceCtl } from '../math/shared';
+import { explainClear, explainHold, explainRetarget, explainSpoken, explainTour, explainWhenShown, nav, pauseAll, readMs, resumeAll, voiceCtl, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
 import { prepareTourVoice, savedVoiceOn } from './ExplainBalloon';
 
@@ -225,7 +225,7 @@ const STOPS: Stop[] = [
       return ok && a.wait(700);
     } },
   { find: () => els(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]'), one('button[aria-label="One step back"]')?.parentElement as HTMLElement | null),
-    kid: 'Next, Pause, Prev and Next. Pause stops everything. Prev and Next go one step back, or one step on.',
+    kid: 'Next, Pause, Prev and Next. Pause holds everything for a moment. Prev and Next go one step back, or one step on.',
     act: async a => {
       if (!(await a.point(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]')))) return false;
       if (!(await a.point(one('button[aria-label="One step back"]')))) return false;
@@ -280,6 +280,224 @@ const STOPS: Stop[] = [
     act: async a => { const m = one('[role="switch"][aria-label^="Learning mode"]'); if (!(await a.point(m, 0.75, 0.5))) return false; return a.tap(); } },
 ];
 
+// ---------------------------------------------------------------------------------------------------------------------
+// (Julian, it. 293) How to use for every operation, in the spirit of addition's: the same hand, words, voice and green
+// words; the stops shared with addition (its acts reused) with shorter words, and each operation's own stops in detail.
+// Its Explain to Me runs on a chosen example that shows what is special (a borrow, two rows, a remainder, a common
+// denominator) until that moment has been explained, then the tour goes on. The last stop: New Numbers (Testing is
+// addition's only)
+const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions' };
+const balloonText = () => document.querySelector('[data-say-text]')?.textContent ?? '';
+const tabsStop = (op: MathOp, kid: string): Stop => ({
+  find: STOPS[0].find, kid,
+  act: async a => {
+    const other: MathOp = op === 'addition' ? 'subtraction' : 'addition';
+    if (!(await a.point(byText(/^Addition$/)))) return false;
+    if (!(await a.point(byText(/^Fractions$/)))) return false;
+    if (!(await a.point(byText(new RegExp(`^${NAMES[other]}$`))))) return false;
+    if (!(await a.tap())) return false;
+    a.p().selectOp(other);
+    if (!(await a.wait(1600))) return false;
+    if (!(await a.point(byText(new RegExp(`^${NAMES[op]}$`))))) return false;
+    if (!(await a.tap())) return false;
+    a.p().selectOp(op);
+    return a.wait(1700);
+  },
+});
+const explainStop = (kid: string, example: (p: Problem) => void, done: RegExp): Stop => ({
+  find: STOPS[6].find, kid, said: true,
+  act: async a => {
+    // (the chosen example on the board first; the balloon and the hand go on as in addition)
+    example(a.p());
+    if (!(await a.wait(900))) return false;
+    if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+    const area = one('.steps-scroll');
+    a.light(els(byText(/^Explain to Me$/), area), area);
+    if (!(await a.wait(1300))) return false;
+    if (!(await a.tap())) return false;
+    a.hide();
+    a.explain.start();
+    a.light(els(area), area);
+    // (until the special moment has been shown; its words to their end, the next step held back meanwhile)
+    if (!(await a.until(() => done.test(balloonText()), 90000))) return false;
+    const release = explainHold();
+    const heard = await explainSpoken(TOUR_SPOKEN_MS);
+    const ok = await a.wait(heard ? 900 : 3000);
+    a.explain.stop();
+    release();
+    return ok && a.wait(700);
+  },
+});
+// (Julian, it. 294) a simple two-digit example explained from start to end (no carry, no borrow, no remainder)
+const busy = () => all('button').some(b => /^Processing/.test(b.textContent?.trim() ?? ''));
+const fullExplainStop = (kid: string, example: (p: Problem) => void): Stop => ({
+  find: STOPS[6].find, kid, said: true,
+  act: async a => {
+    example(a.p());
+    if (!(await a.wait(900))) return false;
+    if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+    const area = one('.steps-scroll');
+    a.light(els(byText(/^Explain to Me$/), area), area);
+    if (!(await a.wait(1300))) return false;
+    if (!(await a.tap())) return false;
+    a.hide();
+    a.explain.start();
+    a.light(els(area), area);
+    // (it runs to its end: started, then finished; the last words to their end)
+    if (!(await a.until(busy, 8000))) return false;
+    if (!(await a.until(() => !busy(), 180000))) return false;
+    const heard = await explainSpoken(TOUR_SPOKEN_MS);
+    if (!(await a.wait(heard ? 1200 : 3000))) return false;
+    a.explain.stop();
+    return a.wait(700);
+  },
+});
+// (Julian, it. 294) the red Stop: an explanation is started, and a moment later Stop ends it, everything at once
+const stopStop: Stop = {
+  find: () => els(byText(/^Explain to Me$/), byText(/^Stop$/)),
+  kid: 'And the red Stop button stops everything at once. Look: I start, and then I stop.', said: true,
+  act: async a => {
+    if (!(await a.point(byText(/^Stop$/)))) return false;
+    const heard = await explainSpoken(TOUR_SPOKEN_MS);
+    if (!heard && !(await a.wait(2500))) return false;
+    if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+    if (!(await a.tap())) return false;
+    a.explain.start();
+    if (!(await a.until(busy, 8000))) return false;
+    if (!(await a.wait(4500))) return false;
+    if (!(await a.point(byText(/^Stop$/)))) return false;
+    a.caption('Stop!');
+    if (!(await a.tap())) return false;
+    a.explain.stop();
+    if (!(await a.wait(1800))) return false;
+    a.caption(null);
+    return a.wait(500);
+  },
+};
+const newNumbersStop: Stop = {
+  find: () => els(byText(/^New Numbers$/)),
+  kid: 'Last, New Numbers gives you a new problem. Change the numbers, press Explain to Me, and watch again. Have fun!',
+  act: async a => {
+    if (!(await a.point(byText(/^New Numbers$/)))) return false;
+    if (!(await a.tap())) return false;
+    const p = a.p(), op = p.activeOp;
+    p.regenerate(p.digitCounts[op].n1, p.digitCounts[op].n2, p.numberTypes[op]);
+    return a.wait(1200);
+  },
+};
+const short = (st: Stop, kid: string): Stop => ({ ...st, kid });
+const WHEELS = 'Next, the wheels. Green gives a number one more digit, red takes one away. On a phone or a tablet, you can also slide a wheel up or down.';
+const DIGITS = 'Next, the digits. Tap the three little dots on a digit: its wheel opens, and you can turn it. Make your own numbers!';
+const DECIMAL = 'Next, whole numbers or numbers with a decimal point. Here you also choose how many digits come after the point.';
+const DELAY = 'Next, the step delay: a little more time after each step.';
+const NAV = 'Next, Pause, Prev and Next: Pause holds everything for a moment, Prev and Next go one step back, or one step on.';
+const n = (d: number[]): NumberData => ({ digits: d, decimalCount: 0, sign: 1 });
+const div = (cls: string) => visible(all('button').filter(b => b.textContent?.trim() === cls));
+const TOURS: Record<MathOp, Stop[]> = {
+  addition: [...STOPS.slice(0, 6),
+    fullExplainStop('Now the big button. Let us try 23 + 14. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('addition', [2, 3], [1, 4])),
+    STOPS[7], stopStop, ...STOPS.slice(8)],
+  subtraction: [
+    tabsStop('subtraction', 'First, the tabs on top. Now we are in Subtraction: taking one number away from another.'),
+    short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
+    short(STOPS[4], 'And this switch: plain numbers, where the top number is always the bigger one, or numbers with a minus. Then the answer can be below zero.'),
+    short(STOPS[5], DELAY),
+    fullExplainStop('Now the big button. Let us try 48 − 23. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('subtraction', [4, 8], [2, 3])),
+    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+  ],
+  multiplication: [
+    tabsStop('multiplication', 'First, the tabs on top. Now we are in Multiplication: adding the same number many times.'),
+    short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
+    short(STOPS[4], 'And this switch: plain numbers, or numbers with a minus. Minus times minus makes plus!'),
+    short(STOPS[5], DELAY),
+    fullExplainStop('Now the big button. Let us try 12 × 3. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('multiplication', [1, 2], [3])),
+    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+  ],
+  division: [
+    tabsStop('division', 'First, the tabs on top. Now we are in Division: sharing a number into equal groups.'),
+    short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
+    { find: () => els(div('CLASSIC'), div('EQUAL DECIMALS')),
+      kid: 'Next, these two matter for numbers with a decimal point. CLASSIC moves the point of the number we divide by. EQUAL DECIMALS gives both numbers the same digits after the point.',
+      act: async a => {
+        if (!(await a.point(div('CLASSIC')))) return false;
+        if (!(await a.point(div('EQUAL DECIMALS')))) return false;
+        if (!(await a.tap())) return false;
+        a.p().chooseDivisionMethod('equalize');
+        if (!(await a.wait(1400))) return false;
+        if (!(await a.point(div('CLASSIC')))) return false;
+        if (!(await a.tap())) return false;
+        a.p().chooseDivisionMethod('classic');
+        return a.wait(800);
+      } },
+    { find: () => els(div('REMAINDER'), div('DECIMALS')),
+      kid: 'And these two: REMAINDER stops at whole numbers and keeps what is left over. DECIMALS goes on after the point.',
+      act: async a => {
+        if (!(await a.point(div('REMAINDER')))) return false;
+        if (!(await a.point(div('DECIMALS')))) return false;
+        if (!(await a.tap())) return false;
+        a.p().chooseDivisionResult('decimals');
+        if (!(await a.wait(1400))) return false;
+        if (!(await a.point(div('REMAINDER')))) return false;
+        if (!(await a.tap())) return false;
+        a.p().chooseDivisionResult('remainder');
+        return a.wait(800);
+      } },
+    short(STOPS[4], 'And this switch: plain numbers, or numbers with a minus.'),
+    short(STOPS[5], DELAY),
+    fullExplainStop('Now the big button. Let us try 48 ÷ 2. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('division', [4, 8], [2])),
+    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+  ],
+  fractions: [
+    tabsStop('fractions', 'First, the tabs on top. Now we are in Fractions: adding parts of a whole.'),
+    // (fractions have no drum boxes: the balloon goes under the first fraction's digits, next to its two wheels)
+    { find: () => els(...(all('.steps-scroll [data-op-digit]').filter(e => e.getBoundingClientRect().width > 0).slice(0, 2) as HTMLElement[]), drum(/^Numerator 1/), drum(/^Denominator 1/)),
+      kid: 'Next, the wheels. Each fraction has two. The top one is the numerator: how many pieces we take. The bottom one is the denominator: into how many equal pieces the whole is cut. It can never be 0.',
+      intro: async a => {
+        if (!(await a.point(drum(/^Numerator 1/)))) return false;
+        return a.point(drum(/^Denominator 1/));
+      },
+      act: async a => {
+        if (!(await a.point(drum(/^Numerator 1/), ...UP))) return false;
+        if (!(await a.tap())) return false;
+        { const p = a.p(); p.handleFracCountChange('n1', Math.min(6, p.fracCounts.n1 + 1)); }
+        if (!(await a.wait(1000))) return false;
+        if (!(await a.point(drum(/^Numerator 1/), ...DOWN))) return false;
+        if (!(await a.tap())) return false;
+        { const p = a.p(); p.handleFracCountChange('n1', Math.max(1, p.fracCounts.n1 - 1)); }
+        return a.wait(900);
+      } },
+    { find: () => els(one('.steps-scroll [data-op-digit]')),
+      kid: DIGITS,
+      act: async a => {
+        const d = one('.steps-scroll [data-op-digit]');
+        if (!d) return true;
+        a.light(els(d));
+        const dots = d.querySelector<HTMLElement>('[data-digit-dots]');
+        if (!(await a.point(dots ?? d))) return false;
+        a.caption('Tap the dots');
+        if (!(await a.tap())) return false;
+        dots?.click();
+        a.onLeave(() => d.dispatchEvent(new Event('mx-digit-close')));
+        if (!(await a.wait(900))) return false;
+        a.caption(null);
+        if (!(await a.point(d.isConnected ? d : one('.steps-scroll [data-op-digit]'), 0.5, 0.27))) return false;
+        for (let i = 0; i < 2; i++) {
+          if (!(await a.tap())) return false;
+          const p = a.p();
+          p.cycleFractionDigit('n1', p.fracParts.n1.digits.length - 1, 1);
+          if (!(await a.wait(800))) return false;
+        }
+        (d.isConnected ? d : one('.steps-scroll [data-op-digit]'))?.dispatchEvent(new Event('mx-digit-close'));
+        return a.wait(600);
+      } },
+    short(STOPS[4], 'And this switch: plain fractions, or fractions with a minus.'),
+    short(STOPS[5], DELAY),
+    explainStop('Now the big button. Look at 1/2 + 1/3: the pieces have different sizes, so first we find a common bottom number. Press Explain to Me and watch!',
+      p => p.setExample('fractions', [1], [1], { n1: n([1]), d1: n([2]), n2: n([1]), d2: n([3]) }), /is our common bottom number|is in both lists/),
+    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+  ],
+};
+
 interface Box { left: number; top: number; width: number; height: number }
 const PAD = 6;
 const MOVE_MS = 850;
@@ -311,6 +529,11 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   panelRef: RefObject<HTMLDivElement | null>; problemRef: RefObject<Problem>; stepDelay: number; setStepDelay: (i: number) => void;
   explain: { start: () => void; stop: () => void }; onEnd: () => void;
 }): ReactElement | null {
+  // (it. 293) the page's latest Explain to Me / stop: a stop's own render is older than the example it put on the board
+  const explainRef = useRef(explain);
+  explainRef.current = explain;
+  // (it. 293) the tour of the operation it was started in
+  const stops = useRef(TOURS[problemRef.current.activeOp] ?? STOPS).current;
   // (an explanation started by the tour is running: Pause holds it too)
   const explaining = useRef(false);
   const [step, setStep] = useState(0);
@@ -457,7 +680,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   useEffect(() => {
     if (!voiceReady) return;
     let live = true;
-    const stop = STOPS[step];
+    const stop = stops[step];
     curStop.current = stop ?? null;
     if (!stop) { end(); return; }
     // (a wait that stands still while paused; false: the stop was left)
@@ -525,8 +748,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       caption: (t, side = false) => setCaption(t ? { text: t, side } : null),
       onLeave: u => { undos.push(u); },
       explain: {
-        start: () => { explaining.current = true; explain.start(); },
-        stop: () => { explaining.current = false; explain.stop(); },
+        start: () => { explaining.current = true; explainRef.current.start(); },
+        stop: () => { explaining.current = false; explainRef.current.stop(); },
       },
     };
     (async () => {
@@ -566,7 +789,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       undos.splice(0).forEach(u => u());
       setCaption(null);
       setDown(false);
-      if (explaining.current) { explaining.current = false; if (pausedRef.current) resumeAll(); explain.stop(); }
+      if (explaining.current) { explaining.current = false; if (pausedRef.current) resumeAll(); explainRef.current.stop(); }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, voiceReady]);
@@ -612,7 +835,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   const arrowBtn = `${label} ${press3d} flex items-center gap-1 h-7 sm:h-[1.875rem] [--tip:0.6rem] sm:[--tip:0.8rem] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25)]`;
   const icon = 'w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0';
   const chev = 'w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0';
-  const last = step >= STOPS.length - 1;
+  const last = step >= stops.length - 1;
   return (
     <>
       {createPortal(
@@ -661,10 +884,10 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
           </div>
           <span className="inline-flex flex-col items-center text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap">
             <Both on={!voiceReady}
-              a={<span className="text-zinc-400">{Math.min(step + 1, STOPS.length)} / {STOPS.length}</span>}
+              a={<span className="text-zinc-400">{Math.min(step + 1, stops.length)} / {stops.length}</span>}
               b={<span className="text-cyan-300 animate-pulse" title="Getting my voice ready">🔊 …</span>} />
             {/* (the widest the counter gets: its place kept from the start) */}
-            <span className="block h-0 overflow-hidden invisible" aria-hidden="true">{STOPS.length} / {STOPS.length}</span>
+            <span className="block h-0 overflow-hidden invisible" aria-hidden="true">{stops.length} / {stops.length}</span>
           </span>
           <button type="button" {...push} className={`${label} ${press3d} h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border border-zinc-700 text-zinc-400! hover:text-zinc-200!`} onClick={end}>Skip</button>
         </div>,

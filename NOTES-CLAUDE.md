@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 292) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 295) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 292: 1796201010-7f55)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 295: 1796224511-e00f)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1344,3 +1344,37 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   explainSpoken() gave up after SPOKEN_MAX_MS 15 s and that text takes ~25 s read slowly. explainSpoken(maxMs) now takes
   a limit; HowToUse uses TOUR_SPOKEN_MS 60000 everywhere. Checked (simulated Heart, 3.5 s per sentence): stop 2 left at
   27.4 s, after all 44 words had turned green. Same code on phone / desktop (no size-dependent path).
+- 2 Dec 2026 (iteration 293) (Julian): How to use for subtraction, multiplication, division and fractions (the button on every
+  operation). HowToUse `TOURS[op]` (addition = STOPS unchanged): shared stops reuse addition's acts with shorter words;
+  `tabsStop` (visits another tab and comes back), `explainStop(kid, example, done)` (puts a chosen example with
+  `problem.setExample` — 52 − 17, 23 × 14, 47 ÷ 3, 1/2 + 1/3 — then runs Explain to Me until the balloon text matches
+  `done`: /^Now \d+ − \d+ = /, the first product, /Put it under/, /is in both lists|…common bottom…/), division's CLASSIC /
+  EQUAL DECIMALS and REMAINDER / DECIMALS stops (really pressed, then put back), fractions' own wheels (numerator /
+  denominator, "never 0") and digits (cycleFractionDigit) stops, no WHOLE|DECIMAL stop in fractions, and a last
+  New Numbers stop instead of Learning/Testing (tests are addition's only). useProblem: snapshot/restore also keep
+  fracCounts, fracParts, divisionMethod, divisionResult; `setExample(op, a, b, frac?)`.
+  - Bug fixed on the way: the tour started the explanation with the Explain-to-Me function of the stop's first render
+    (old numbers) → `explainRef` (always the latest).
+  - Checked: desktop 1456×828, the explain stops of all 4 (the example on the board, the explanation reaches its special
+    moment, the tour goes on). With the voice OFF one more step may start before the stop (the hold only bites at the
+    voice gate); with the voice on (the tour always turns it on) it is held. Phone 495×1100: division's method stop,
+    + see the line below for the other new stops.
+  - Julian (08:36): "don't spend infinite time — but finish the job": check stop by stop, only what is new.
+  - Phone 495×1100, the new stops one by one: division REMAINDER/DECIMALS clean; fractions digits clean; New Numbers
+    clean. Fractions wheels: the balloon never showed — fractions have no [data-drumbox] and the drums themselves are
+    left out as anchors → anchored to the first fraction's two digits; then clean on phone and desktop.
+  - Not run: the full tours start to end per operation (each stop of them was checked once, desktop or phone).
+- 2 Dec 2026 (iteration 294) (Julian): How to use — a complete simple example and the Stop button, in every operation.
+  - `fullExplainStop(kid, example)`: a two-digit example with no carry / borrow / remainder, explained from start to end
+    (waits for "Processing…" to appear and go, then the last words): addition 23 + 14, subtraction 48 − 23,
+    multiplication 12 × 3, division 48 ÷ 2 (addition's tour too: its old partial stop replaced). Fractions keep 1/2 + 1/3.
+  - `stopStop` (after the explanation, every operation): words first, then the hand presses Explain to Me, after ~4.5 s
+    presses Stop (caption "Stop!") and the explanation ends.
+  - ExplainBalloon: the explanation's own balloons never under the tour bar (floor and a final clamp), and leaving the
+    docked place on a phone they jump instead of gliding (`wasDock`): they slid under the bar while growing.
+  - Checked: desktop, all 4 operations — the example to its result (37, 25, 36, 24) and the Stop demo, no overlap.
+    Phone 495×1100: subtraction's explain + Stop stops and fractions' Stop stop — clean after the two fixes above.
+- 2 Dec 2026 (iteration 295) (Julian, my proposal): How to use — the Stop stop moved right after Pause / Prev / Next in every
+  tour (the four controls of an explanation under way); the closing stop (New Numbers / Learning-Testing) stays last.
+  Pause's words: "Pause holds everything for a moment" (it said "stops everything", clashing with Stop). Published
+  without a browser run (Julian: go) — only the order of stops changed; tsc + eslint clean.
