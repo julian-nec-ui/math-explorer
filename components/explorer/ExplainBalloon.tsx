@@ -204,10 +204,23 @@ const playNext = async (gen: number) => {
   const next = () => { done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
   // (the browser's voice says where each word starts; its words are counted on the text as written — "×" is said
   // "times": one word each, so the counts match, else in proportion)
+  const weights = words.map(w => w.length + 2), wTotal = weights.reduce((x, y) => x + y, 0) || 1;
+  const wordAt = (f: number) => { const at = f * wTotal; let k = 0, sum = weights[0] ?? 0; while (k < words.length - 1 && sum < at) { k++; sum += weights[k]; } return k; };
   const bounds = (u: SpeechSynthesisUtterance) => {
     const said = spokenText(it.text), total = wordsIn(said).length || 1;
+    // (it. 291) many phones' voices never say where a word starts (no boundary events): then the words follow an
+    // estimate of the time — about 11.5 letters a second at the rate used — until the real events come, if they do
+    let real = false, t0 = 0;
+    const est = (said.length / 11.5) * 1000;
+    const tick = () => {
+      if (gen !== sayGen || real || !t0) return;
+      if (!window.speechSynthesis.paused) setProg({ key, s, w: wordAt(Math.min(0.98, (performance.now() - t0) / est)) });
+      requestAnimationFrame(tick);
+    };
+    u.onstart = () => { t0 = performance.now(); requestAnimationFrame(tick); };
     u.onboundary = e => {
       if (gen !== sayGen || (e.name && e.name !== 'word')) return;
+      real = true;
       const before = wordsIn(said.slice(0, e.charIndex)).length;
       setProg({ key, s, w: Math.min(words.length - 1, Math.round((before * words.length) / total)) });
     };
@@ -223,14 +236,13 @@ const playNext = async (gen: number) => {
     a.onended = () => { if (audioEl === a) { URL.revokeObjectURL(a.src); audioEl = null; } next(); };
     // (the natural voice gives the whole sentence's sound only: each word's moment is estimated from how far the sound
     // has played, the words weighed by their length — a sentence at a time, so it never drifts further than that)
-    const weights = words.map(w => w.length + 2), total = weights.reduce((x, y) => x + y, 0) || 1;
+    // (a phone may not know the sound's length — duration Infinity / NaN: the time estimate then)
+    const started = performance.now(), est = (spokenText(it.text).length / 11.5) * 1000;
     const follow = () => {
       if (audioEl !== a || gen !== sayGen) return;
-      if (a.duration > 0 && !a.paused) {
-        const at = (a.currentTime / a.duration) * total;
-        let k = 0, sum = weights[0] ?? 0;
-        while (k < words.length - 1 && sum < at) { k++; sum += weights[k]; }
-        setProg({ key, s, w: k });
+      if (!a.paused) {
+        const f = Number.isFinite(a.duration) && a.duration > 0 ? a.currentTime / a.duration : Math.min(0.98, (performance.now() - started) / est);
+        setProg({ key, s, w: wordAt(f) });
       }
       requestAnimationFrame(follow);
     };

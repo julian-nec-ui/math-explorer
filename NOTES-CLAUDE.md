@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 290) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 292) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -293,7 +293,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 290: 1796200373-bf11)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 292: 1796201010-7f55)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1330,3 +1330,11 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
     underlined in order, kept; screenshot looked at. Phone 495×1100: a whole Explain to Me (6 steps) — every step's
     words all underlined (14/14, 9/9, 8/8, 5/5, 5/5, 6/6), balloon on screen. Test needs a REAL click in the iframe
     first (userActivation), else nothing is spoken.
+- 2 Dec 2026 (iteration 291) (Julian): no underline — the said words change their TEXT colour to one plain metallic green
+  (#4ade80, no gradient), cumulative, 0.2s colour transition (PageStyles `.say-w.said, .say-w.saying`). Phones whose voice
+  sends no word boundaries: the words follow a time estimate (11.5 letters/s) from onstart until real boundary events
+  come; Kokoro without a known duration: the same estimate. Julian checked on his phone: it works (a little slow, fine).
+- 2 Dec 2026 (iteration 292) (Julian): How to use cut the wheels' words ("…you can also slide your finger") and went on:
+  explainSpoken() gave up after SPOKEN_MAX_MS 15 s and that text takes ~25 s read slowly. explainSpoken(maxMs) now takes
+  a limit; HowToUse uses TOUR_SPOKEN_MS 60000 everywhere. Checked (simulated Heart, 3.5 s per sentence): stop 2 left at
+  27.4 s, after all 44 words had turned green. Same code on phone / desktop (no size-dependent path).

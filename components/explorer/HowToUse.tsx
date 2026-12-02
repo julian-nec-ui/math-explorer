@@ -218,7 +218,7 @@ const STOPS: Stop[] = [
       if (!(await a.until(() => nav.step >= 3, 45000))) return false;
       // the third step's words to their end (the fourth held back meanwhile)
       const release = explainHold();
-      const heard = await explainSpoken();
+      const heard = await explainSpoken(TOUR_SPOKEN_MS);
       const ok = await a.wait(heard ? 700 : 2500);
       a.explain.stop();
       release();
@@ -238,7 +238,7 @@ const STOPS: Stop[] = [
       // closed — downwards, and (not on a phone, where it always does) upwards, as on a phone
       const speaker = () => one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]');
       if (!(await a.point(speaker()))) return false;
-      const heard = await explainSpoken();
+      const heard = await explainSpoken(TOUR_SPOKEN_MS);
       // (voice off: a few seconds to start reading, the hand shows the rest while the words are read)
       if (!heard && !(await a.wait(readMs('Next, my voice. Tap the speaker to turn my voice off.') * 0.5))) return false;
       const was = speaker()?.getAttribute('aria-pressed') === 'true';
@@ -283,6 +283,8 @@ const STOPS: Stop[] = [
 interface Box { left: number; top: number; width: number; height: number }
 const PAD = 6;
 const MOVE_MS = 850;
+// (Julian, it. 292) the tour waits for its words to be said to the end before going on (it cut the wheels' words at 15 s)
+const TOUR_SPOKEN_MS = 60000;
 const AFTER_MS = 1100;
 
 export function HowToUseButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }): ReactElement {
@@ -552,7 +554,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       if (stop.self) { targets.current = stop.find(); measure(); if (!(await wait(400))) return; }
       // the hand shows it while the words are said; then the words' end, then on
       const shown = stop.act ? stop.act(act) : wait(300);
-      const heard = explainSpoken();
+      const heard = explainSpoken(TOUR_SPOKEN_MS);
       if (!(await shown)) return;
       undos.splice(0).forEach(u => u());
       if (!(await heard) && !stop.said) { if (!(await wait(readMs(stop.kid) * 0.5))) return; }

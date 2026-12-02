@@ -126,8 +126,9 @@ export const explainSpeaking = (on: boolean): void => {
   if (!on) waiters.splice(0).forEach(f => f());
 };
 // (true: the voice was speaking — the words have been heard, their reading time is over)
-export const explainSpoken = (): Promise<boolean> => (speaking && !seek.active
-  ? new Promise<boolean>(res => { waiters.push(() => res(true)); window.setTimeout(() => res(true), SPOKEN_MAX_MS); })
+// (`maxMs`: How to use waits longer — its words can take more than 15 s, read slowly: it. 292)
+export const explainSpoken = (maxMs = SPOKEN_MAX_MS): Promise<boolean> => (speaking && !seek.active
+  ? new Promise<boolean>(res => { waiters.push(() => res(true)); window.setTimeout(() => res(true), maxMs); })
   : Promise.resolve(false));
 
 // (Julian, it. 246) with the voice on, the next step waits until the voice has finished, then GATE_MS more (pausable),
