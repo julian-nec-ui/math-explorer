@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { explainGate, explainSay, paced, pausableTimeout, doneMessage } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, doneMessage } from '../../math/shared';
 import { FR_HOP_MS, FR_HOP_PAUSE, FR_LAND_MS, type Frac, type Hop, MAX_MULTIPLES, MAX_WHOLE_PIECES, type Mark, listLength, listOf, powerText, showFrac } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -48,7 +48,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child in the balloon
   // under the board
   // (with the voice on, a step waits for the voice to finish first: explainGate)
-  const say = async (text: string, kid?: string, last = false) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last || text.startsWith('Done')); };
+  const say = async (text: string, kid?: string, last = false) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last || text.startsWith('Done')); await explainWhenShown(); };
   const centre = (k: string) => {
     const r = refs.current[k]?.getBoundingClientRect();
     return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;

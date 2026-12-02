@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { columnIntro, explainAdd, explainGate, explainSay, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
+import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
 import { type Cell, type Chip, type DivisionMethod, type DivisionResult, type Line, type Mover, type SideMul, TEN, type WorkRow, ZERO, planDivision, quotientUpTo } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -38,7 +38,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the
   // balloon under the board, pointing at the lit digits
   // (with the voice on, a step waits for the voice to finish first: explainGate)
-  const say = async (text: string, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'beside', text.startsWith('Done')); };
+  const say = async (text: string, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'beside', text.startsWith('Done')); await explainWhenShown(); };
   let seq = 0;
   const id = (p: string) => `${p}${seq++}`;
 

@@ -124,6 +124,29 @@ export const explainHold = (ms = Infinity): (() => void) => {
   return release;
 };
 seekStartHooks.add(() => { [...releases].forEach(r => r()); });
+
+// (Julian, it. 262) the board acts when the balloon shows its words (and the voice starts right after), not before:
+// with the voice on the balloon waits for its sound to be ready, so the boards' say waits for it too
+// (explainWhenShown); the balloon reports what it shows (explainShown). No balloon on the page, Prev / Next: at once
+let shownKey = 0;
+let balloons = 0;
+const shownWaiters: { key: number; done: () => void }[] = [];
+export const explainBalloonMounted = (on: boolean): void => { balloons += on ? 1 : -1; if (balloons <= 0) shownWaiters.splice(0).forEach(w => w.done()); };
+export const explainShown = (key: number): void => {
+  shownKey = Math.max(shownKey, key);
+  for (let i = shownWaiters.length - 1; i >= 0; i--) if (shownWaiters[i].key <= shownKey) shownWaiters.splice(i, 1)[0].done();
+};
+const SHOWN_MAX_MS = 3500;
+export const explainWhenShown = (): Promise<void> => {
+  const key = current?.key ?? 0;
+  if (!key || key <= shownKey || balloons <= 0 || seek.active) return Promise.resolve();
+  return new Promise<void>(res => {
+    const w = { key, done: () => { window.clearTimeout(t); res(); } };
+    const t = window.setTimeout(() => { const i = shownWaiters.indexOf(w); if (i >= 0) shownWaiters.splice(i, 1); res(); }, SHOWN_MAX_MS);
+    shownWaiters.push(w);
+  });
+};
+seekStartHooks.add(() => { shownWaiters.splice(0).forEach(w => w.done()); });
 // (for checking in the browser's console)
 if (typeof window !== 'undefined') (window as unknown as { __mxHolds: Set<Promise<void>> }).__mxHolds = holds;
 export const explainGate = async (): Promise<void> => {

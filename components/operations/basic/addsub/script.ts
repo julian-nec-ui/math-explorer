@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { columnIntro, explainGate, explainSay, nav, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, intLength, CARRY_CHIP, type NumberData, type BadgeKind } from '../../../math/shared';
+import { columnIntro, explainGate, explainSay, explainWhenShown, nav, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, intLength, CARRY_CHIP, type NumberData, type BadgeKind } from '../../../math/shared';
 import { type Badge, type ExprFly, FLIGHT_MS, type FlightData, type ResultDigit, type RewrittenView, compareMagnitude, digitAt, toColumns } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -106,6 +106,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
     }
     onStatus(text);
     explainSay(kid ?? text, at ?? anchors(), text.startsWith('Done'));
+    await explainWhenShown();
   };
   const a = num1, b = num2;
   (async () => {

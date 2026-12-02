@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { seekStartHooks } from '../math/timing';
-import { explainCurrentKey, explainHold, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
+import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 
 const VOICE_KEY = 'math-explorer-voice';
 // (Julian: less synthetic) the most natural English voice the browser has: the Premium / Enhanced / Natural / Neural
@@ -414,6 +414,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   const spokenParts = useRef(0);
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
+  // (it. 262) the board's say waits until its balloon is on the screen (explainWhenShown): told here
+  useEffect(() => { explainBalloonMounted(true); return () => explainBalloonMounted(false); }, []);
+  useEffect(() => { if (say) explainShown(say.key); }, [say]);
   const pending = useRef<number | null>(null);
   useEffect(() => {
     const it = incoming;

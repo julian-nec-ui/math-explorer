@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { columnIntro, explainAdd, explainGate, explainSay, explainSpoken, pace, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
+import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, pace, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
 
@@ -44,7 +44,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the
   // balloon under the board, pointing at the lit digits
   // (with the voice on, a step waits for the voice to finish first: explainGate)
-  const say = async (text: string, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'auto', text.startsWith('Done')); };
+  const say = async (text: string, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'auto', text.startsWith('Done')); await explainWhenShown(); };
   const lay = () => layout.current;
   let seq = 0;
 
