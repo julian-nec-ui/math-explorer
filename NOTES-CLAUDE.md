@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 300) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 301) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 300: 1796228321-929b)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 301: 1796228738-de7e)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1420,3 +1420,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   and them. The decimals block gets `land:order-last` → the three right under Pause/Prev/Next (1160×536: 386–427, the
   bar at 506). With DECIMAL on, the N2 DECIMALS row is half under the bar until scrolled (it is where the three were) —
   asked Julian. 917×516 (not `land`) unchanged and clear.
+- 2 Dec 2026 (iteration 301) (Julian, option 1): phone held sideways (`land`), N1 and N2 DECIMALS side by side on ONE row
+  (grid of 8 columns), compact there: the label on two short lines ("N1" over "DECIMALS"), − / + w-6 h-6, value w-5,
+  gaps 1.5, N2 group ml-3. Measured 1160×536 / 1300×560 with DECIMAL on: the row 445–487, ending under Stop's right edge
+  (506), above the steps bar (506 / 530); screenshot looked at.

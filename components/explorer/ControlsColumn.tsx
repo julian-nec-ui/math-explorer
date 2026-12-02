@@ -393,19 +393,24 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           doesn't move when DECIMAL is chosen (held sideways: as wide as its content, as before — the board is beside it) */}
       {/* (Julian, it. 300) held sideways the decimal places come AFTER Explain to Me / New Numbers / Stop (order-last): their
           kept room pushed the three down under the steps bar at the bottom; now the three stand right under Pause / Prev /
-          Next and don't move when DECIMAL is chosen */}
+          Next and don't move when DECIMAL is chosen. (it. 301) N1 and N2 DECIMALS side by side on one row there, so they
+          stay above the steps bar too */}
       {showDec && land && (
-        <div key={`d${modeKey}`} className={`mt-1.25 w-0 min-w-full land:w-max land:min-w-0 land:order-last flex flex-col gap-1.5 phone:grid phone:grid-cols-[repeat(4,max-content)] phone:items-center phone:gap-x-2 phone:gap-y-1 transition-[opacity,translate] duration-500 ease-in-out ${numberTypes[activeOp] === 'float' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3 pointer-events-none'} ${cascade(3).className}`} style={cascade(3).style} role="group" aria-label="Decimal places" aria-hidden={numberTypes[activeOp] === 'float' ? undefined : true}>
+        <div key={`d${modeKey}`} className={`mt-1.25 w-0 min-w-full land:w-max land:min-w-0 land:order-last flex flex-col gap-1.5 phone:grid phone:grid-cols-[repeat(4,max-content)] land:grid-cols-[repeat(8,max-content)]! land:gap-x-1.5! phone:items-center phone:gap-x-2 phone:gap-y-1 transition-[opacity,translate] duration-500 ease-in-out ${numberTypes[activeOp] === 'float' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3 pointer-events-none'} ${cascade(3).className}`} style={cascade(3).style} role="group" aria-label="Decimal places" aria-hidden={numberTypes[activeOp] === 'float' ? undefined : true}>
           {(['n1', 'n2'] as const).map(w => {
             const d = effectiveDecimals(w);
-            const step = 'w-6.5 h-6.5 flex items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 text-sm font-bold leading-none transition-all hover:-translate-y-px hover:border-cyan-700 hover:text-cyan-300 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300';
+            const step = 'w-6.5 h-6.5 land:w-6 land:h-6 flex items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 text-sm font-bold leading-none transition-all hover:-translate-y-px hover:border-cyan-700 hover:text-cyan-300 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300';
             return (
               <div key={w} className="flex items-center gap-2 phone:contents">
                 {/* 5px more between the label and the − button (mr-1.25 on top of the row's 8px gap) */}
                 {/* (Julian, it. 266) phone, upright or sideways: the label 1.5px bigger, − 0 + 20px after it (not at the far end) */}
-                <span className={`flex-1 min-w-0 mr-1.25 phone:flex-none phone:mr-3 text-[8px] phone:text-[9.5px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}><FitScale pad={0} left>{w.toUpperCase()} Decimals</FitScale></span>
+                <span className={`flex-1 min-w-0 mr-1.25 phone:flex-none phone:mr-3 land:mr-1 ${w === 'n2' ? 'land:ml-3' : ''} text-[8px] phone:text-[9.5px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}>
+                  {/* (it. 301, sideways: on two short lines — "N1" over "DECIMALS" — so both groups fit in the column) */}
+                  <span className="land:hidden"><FitScale pad={0} left>{w.toUpperCase()} Decimals</FitScale></span>
+                  <span className="hidden land:inline-flex flex-col leading-[1.05]"><span>{w.toUpperCase()}</span><span>Decimals</span></span>
+                </span>
                 <button type="button" className={step} onClick={() => changeDecimals(w, -1)} disabled={isAnimating || d <= 0 || numberTypes[activeOp] !== 'float'} aria-label={`Fewer decimal places in ${w.toUpperCase()}`}>−</button>
-                <span className={`w-6.5 text-center text-xs font-bold ${w === 'n1' ? 'text-cyan-400' : 'text-pink-400'}`} aria-live="polite">{d}</span>
+                <span className={`w-6.5 land:w-5 text-center text-xs font-bold ${w === 'n1' ? 'text-cyan-400' : 'text-pink-400'}`} aria-live="polite">{d}</span>
                 <button type="button" className={step} onClick={() => changeDecimals(w, 1)} disabled={isAnimating || d >= 4 || numberTypes[activeOp] !== 'float'} aria-label={`More decimal places in ${w.toUpperCase()}`}>+</button>
               </div>
             );
