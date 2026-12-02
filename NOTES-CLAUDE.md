@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 288) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 289) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -293,7 +293,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 288: 1796198654-8965)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 289: 1796199962-3723)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1305,3 +1305,14 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
     From now on: before any long verification (a full tour audit is ~3 min per run per size) say how long it will take
     and ask; check only the steps that changed, not the whole tour again and again; give him a short status every few
     minutes; when a fix grows beyond the request, stop and ask instead of going on alone.
+- 2 Dec 2026 (iteration 289) (Julian: "fix the phone variant") — the tour balloon on a phone, finished:
+  - Docked (Pos.dock): from the left edge (xMin), max-w calc(100vw-2rem) from the first render (`phone && say.free`,
+    not after the first measure — the first measure then saw the narrow width, a taller box, and chose the top, then
+    jumped), no pointer, no gliding (transition none), sayIn from its middle (transformOrigin 50% 50%; with px −100 it
+    grew in off the left edge).
+  - Top or bottom: at the top only when what it speaks of (not counting its own 🔊/▾) ends in the lower half of the
+    space above the tour bar; else right above the bar. Decided by where that thing is, not by the balloon's height.
+  - Voice stop on a phone: no caption for the list (the open list takes nearly the whole width; the balloon says it).
+  - Checked (495×1100, only the stops concerned, ~1.5 min): stops 2, 4, 9 — no off-screen, nothing under the bar, nothing
+    over the lit area, no caption over the list; screenshot of stop 4 looked at. Desktop untouched by these changes.
+  - (The 02:17 entry above is resolved by this: the files now hold the finished phone code.)

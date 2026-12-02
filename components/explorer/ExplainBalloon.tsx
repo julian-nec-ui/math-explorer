@@ -469,8 +469,10 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
           const l = xMin;
           // (what it speaks of, not counting its own 🔊 / ▾ — the voice stop speaks of those, and they go with it)
           const own = say.anchors ? shown(say.anchors.filter(a => !box.contains(a))) : rs;
-          const lit = (t: number) => own.some(r => Math.min(l + w, r.right) - Math.max(l, r.left) > 0 && Math.min(t + bh, r.bottom) - Math.max(t, r.top) > 0);
-          const t = !lit(yMax) ? yMax : !lit(yMin) ? yMin : yMax;
+          // (at the top only when what it speaks of is in the lower half of the screen — decided by where that is, not
+          // by the balloon's height, which settles a moment later as its text is fitted: no jumping from top to bottom)
+          const low = own.length ? Math.max(...own.map(r => r.bottom)) : -Infinity;
+          const t = low > (yMin + (barR ? barR.top : window.innerHeight)) / 2 ? yMin : yMax;
           left = Math.round(l - pr.left);
           tp = t - pr.top;
           side = false;
@@ -635,12 +637,12 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       ref={el => { if (el) lastEl.current = el; }}
       onMouseEnter={onBoxEnter}
       className="absolute z-40 animate-say-in"
-      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: `${pos?.px ?? 0}px 0px`,
+      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px`,
         // (docked above the tour bar on a phone: it keeps to the bar at once while the page scrolls, no gliding under it)
         transition: pos?.dock ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
-        className={`relative w-fit ${phone ? (pos?.dock ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[4.4rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[4.4rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock ? 'hidden' : ''}`} style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)

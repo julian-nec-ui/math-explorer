@@ -264,7 +264,8 @@ const STOPS: Stop[] = [
         menu(true, up);
         // (the label once the list is fully open — it pops in for 0.7s: it finds its place beside the list, not under it)
         if (!(await a.wait(750))) return false;
-        a.caption(up ? (phone ? 'It opens upwards' : 'On a phone: upwards') : 'Pick a voice', up);
+        // (on a phone the open list takes nearly the whole width: no room for a label — the balloon says it already)
+        if (!phone) a.caption(up ? 'On a phone: upwards' : 'Pick a voice', up);
         if (!(await a.wait(2000))) return false;
         if (!up) flipped = !!document.querySelector('[role="menu"]')?.className.includes('bottom-[');
         if (!(await a.tap())) return false;
