@@ -70,10 +70,12 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       const timer = [...document.querySelectorAll('[role="timer"]')].find(t => t.getBoundingClientRect().width > 0);
       // (not on a phone held sideways: there the timer sits at the column's left, the group just after FLOAT)
       // (and not while the group isn't shown — testing mode: nothing to measure, and measuring it looped)
-      if (!nav || !nav.offsetParent || !timer || window.matchMedia('(min-width: 48rem)').matches) {
+      // (it. 261: no timer in Learning — then the switches' right end, the grid's)
+      const ref = timer ?? gridRef.current;
+      if (!nav || !nav.offsetParent || !ref || window.matchMedia('(min-width: 48rem)').matches) {
         setSdShift(prev => (prev === 0 ? prev : 0)); setNavShift(prev => (prev === 0 ? prev : 0)); return;
       }
-      const right = timer.getBoundingClientRect().right;
+      const right = ref.getBoundingClientRect().right;
       const n = right - nav.getBoundingClientRect().right;
       setNavShift(prev => (Math.abs(n) < 0.5 ? prev : Math.round((prev + n) * 2) / 2));
       // (the step delay now has its own row on an upright phone, ending there by itself: nothing to shift)
@@ -131,11 +133,12 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
           centred */}
-      <div key={`tp${modeKey}`} className={`flex md:hidden land:flex! land:justify-start items-center justify-center gap-2 ${cascade(0).className}`} style={cascade(0).style}>
+      {/* (Julian, it. 261) the elapsed time only in Testing (Show me how, the test): in Learning it said nothing to a child */}
+      {testing && <div key={`tp${modeKey}`} className={`flex md:hidden land:flex! land:justify-start items-center justify-center gap-2 ${cascade(0).className}`} style={cascade(0).style}>
         <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
         {/* the digits 10% smaller on a phone (Julian) */}
         <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
-      </div>
+      </div>}
       {/* As wide as its widest row (on a phone too, Julian: FLOAT ends in line with the step delay's drum, not at the
           screen's edge) */}
       {/* (Julian) on a phone 4px lower: 5px between the elapsed time's digits and the step delay's drum, as between the drum and Pause / Prev / Next */}
@@ -146,13 +149,13 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           buttons) never widens the column. On a phone the timer has its own row at the top (above) */}
       {/* (Julian) Its digits start at the same left edge as the title's first letter, INTEGER, STEP DELAY and Pause, and
           INTEGER / FLOAT are 10px further down than before (mb: 4px + 10px) */}
-      <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative h-[2.6875rem] mb-[14px]`}>
-        <div key={`td${modeKey}`} className={`absolute left-0 top-0 flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
+      <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative ${testing ? 'h-[2.6875rem] mb-[14px]' : 'h-0 -mb-2'}`}>
+        {testing && <div key={`td${modeKey}`} className={`absolute left-0 top-0 flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
           <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
           {/* (fractions: the column stands beside the fractions' drums, so the digits are 15% smaller there, to end before
               them) */}
           <div className={followLine ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
-        </div>
+        </div>}
       </div>
       {/* How many digits each number has: now on the board, next to each number (see OperandDrum) */}
       {/* Fractions are made of whole numbers: no INTEGER / FLOAT there (Julian). From desk up the rest moves up into their

@@ -85,6 +85,10 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     const fmt = (x: NumberData) => formatNumber(x.digits.join(''), x.decimalCount);
     const dividendText = formatNumber(D.join(''), plan.dt);
 
+    // (Julian, it. 259) first what dividing means, in a child's words
+    await say(`Division: ${fmt(num1)} ÷ ${fmt(num2)}.`, 'Dividing means sharing into equal groups. 12 ÷ 3 asks: how many 3s fit in 12? Four!');
+    if (!(await wait(1500))) return;
+
     if (plan.shift > 0) {
       const s = plan.shift;
       await say(method === 'equalize'
@@ -116,6 +120,9 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     let yCursor = layout.current.yWork;
 
     for (;;) {
+      // (Julian, it. 259) the next step only once the voice has finished with this one
+      await explainGate();
+      if (!alive) return;
       const q = Number(cur / divisor);
       const prod = BigInt(q) * divisor;
       const rem = cur - prod;

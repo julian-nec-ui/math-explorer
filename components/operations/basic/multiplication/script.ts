@@ -114,6 +114,9 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     const parts: Record<number, Cell>[] = [];
     const pushParts = () => setPartials(parts.map(r => ({ ...r })));
 
+    // (Julian, it. 259) first what multiplying means, in a child's words
+    await say(`Multiplication: ${tA} × ${tB}.`, 'Multiplying means adding the same number many times. 3 × 4 is 4 + 4 + 4.');
+    if (!(await wait(1500))) return;
     // (Julian: not so abrupt) first a gentle start, then the rule
     await say(`We multiply ${tA} by ${tB}.`, multi ? "Let's multiply! We have a top number and a bottom number." : "Let's multiply! We have a top number and one bottom digit.");
     if (!(await wait(1200))) return;
@@ -126,6 +129,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     if (!(await wait(2080))) return;
 
     for (let i = 0; i < n; i++) {
+      // (Julian, it. 259) the next row only once the voice has finished with the last one
+      if (i > 0) { await explainGate(); if (!alive) return; }
       const d = b(i);
       const row: Record<number, Cell> = {};
       // (Julian, it. 258) the placeholder zeros come only after the words saying why, one by one (below)
@@ -175,15 +180,18 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         // A 0 in either digit (Julian): the same steps, at half the time (the carry's jump too)
         const zero = a(j) === 0 || d === 0;
         const quick = (ms: number) => wait(zero ? ms / 2 : ms);
-        setHl1(j);
-        moveIncoming('top', i + j);
-        if (!(await quick(1000))) return;
+        // (Julian, it. 259) the next digit only once the voice has finished with the last one; then the light moves to
+        // it and its balloon comes with its words, together
+        if (j > 0) { await explainGate(); if (!alive) return; }
         const pr = a(j) * d;
         const p = pr + carry;
         const digit = p % 10;
         const next = Math.floor(p / 10);
+        setHl1(j);
+        moveIncoming('top', i + j);
         await say(`${a(j)} × ${d}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          `${a(j)} × ${d} = ${pr}.`);
+          j > 0 ? `Now the next top digit, ${a(j)}. ${a(j)} × ${d} = ${pr}.` : `${a(j)} × ${d} = ${pr}.`);
+        if (!(await quick(1000))) return;
         // (Julian: words, picture and voice together) what is done next is said when it is shown
         const writeWords = () => explainAdd(next ? `Write ${digit}. Keep ${next} for the next digit.` : `Write ${digit}.`);
         const writeDigit = () => { row[i + j] = { value: digit, id: `p${i}-${i + j}` }; pushParts(); };
@@ -256,6 +264,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
           carry = next;
         }
       }
+      await explainGate();
+      if (!alive) return;
       setHl1(-1);
 
       // The row's last carry: slides left, then drops down and becomes the first digit of the partial product
@@ -297,6 +307,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       // in that digit's corner, like while multiplying; past the last digits it stays on the bottom row
       const topRow = (col: number) => { const i = parts.findIndex(r => r[col]); return i < 0 ? n - 1 : i; };
       for (let col = 0; col <= maxCol || carry > 0; col++) {
+        // (Julian, it. 259) the next column only once the voice has finished with this one
+        if (col > 0) { await explainGate(); if (!alive) return; }
         // (Julian) the column named by its place the first time it is spoken of: "Let's take the first column: …"
         let named = false;
         const colName = () => { if (named) return ''; named = true; return `${columnIntro(col)}: `; };

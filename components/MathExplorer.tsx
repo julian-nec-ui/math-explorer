@@ -93,6 +93,25 @@ export default function MathExplorer(): ReactElement {
     if (mode === 'testing' && m === 'learning' && testOp && (test.phase === 'running' || test.demo)) { setLeaveAsk(true); return; }
     goMode(m);
   };
+  // (Julian, it. 261) the phone's Back button during a test or Show me how: our own question (LeaveTestDialog), every
+  // time — the browser's own "Leave site?" has a box that stops it for good, which no page can take away. An extra
+  // history entry catches Back; it is taken away again when the test ends
+  const guardBack = testing && testOp && (test.phase === 'running' || !!test.demo);
+  useEffect(() => {
+    if (!guardBack) return;
+    window.history.pushState({ mxGuard: true }, '');
+    let ours = false;
+    const onPop = () => {
+      if (ours) return;
+      window.history.pushState({ mxGuard: true }, '');
+      setLeaveAsk(true);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if ((window.history.state as { mxGuard?: boolean } | null)?.mxGuard) { ours = true; window.history.back(); }
+    };
+  }, [guardBack]);
   const goMode = (m: Mode) => {
     x.resetResult();
     const back = mode === 'testing' && m === 'learning';

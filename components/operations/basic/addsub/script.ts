@@ -157,6 +157,15 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       setSwapping(false);
       return wait(Math.round(500 * k));
     };
+    // (Julian, it. 259) first what the operation means, in a child's words; then how we do it
+    await say(op === 'addition' ? `We add: ${original}.` : `We subtract: ${original}.`,
+      op === 'addition' ? 'Adding means putting numbers together. The answer is how much we have in all.'
+        : 'Subtracting means taking away. The answer is how much is left.');
+    if (!alive || !(await wait(1500))) return;
+    await say('We work column by column, from right to left.',
+      op === 'addition' ? 'We add column by column, from right to left.' : 'We take away column by column, from right to left.');
+    if (!alive || !(await wait(1500))) return;
+
     // Start timing. When the problem is rewritten first (signs taken out of the numbers, rows swapped, the brackets
     // and the pink minus), those steps are 30% shorter; when it starts straight away, the start is 30% longer
     const REWRITE = 0.7, START = 1.3;
@@ -333,6 +342,9 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
     let calcFrom: (ReturnType<typeof centre>)[] = [];
 
     for (let col = 0; col < len; col++) {
+      // (Julian, it. 259) the next column only once the voice has finished with this one: the board, the balloon and
+      // the words move on together
+      if (col > 0) { await explainGate(); if (!alive) return; }
       const idx = len - 1 - col;
       const t = topCols[idx], btm = bottomCols[idx];
       setCurrentColumn(col);

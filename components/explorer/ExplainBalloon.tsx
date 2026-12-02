@@ -179,6 +179,8 @@ const playNext = async (gen: number) => {
 // (Julian, it. 258) the balloon and the voice come together: speak() says when the first sentence's sound is ready (the
 // natural voice makes it first; at most READY_MAX_MS), the balloon shows then and the voice starts SAY_START_MS later
 const READY_MAX_MS = 3000;
+// (it. 259) how long a new balloon may still find its place; after that it stays (see measure)
+const SETTLE_MS = 1300;
 const speak = (text: string): Promise<void> => {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve();
   window.speechSynthesis.cancel();
@@ -197,7 +199,9 @@ const speak = (text: string): Promise<void> => {
   return ready;
 };
 const speakMore = (text: string) => {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !allowed()) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  // (nothing can be said: nobody waits for it)
+  if (!allowed()) { if (!playing) explainSpeaking(false); return; }
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };
@@ -289,8 +293,10 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     f.addEventListener('loadingdone', again);
     return () => f.removeEventListener('loadingdone', again);
   }, []);
+  const lockRef = useRef<{ key: number; t: number; base?: { pos: Pos; sx: number; sy: number } }>({ key: -1, t: 0 });
   useLayoutEffect(() => {
     if (!say) { setPos(null); return; }
+    if (lockRef.current.key !== say.key) lockRef.current = { key: say.key, t: performance.now() };
     // (drawn in the page's panel, not in the board area: on a phone the area ends right under the board, and the balloon
     // may then reach over the steps bar under it rather than cover the board)
     const measure = () => {
@@ -355,7 +361,19 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         py = Math.round(Math.max(14, Math.min(bh - 14, cy - tp)));
         px = 0;
       }
-      const next: Pos = { left, top: Math.round(tp), px, side, py };
+      let next: Pos = { left, top: Math.round(tp), px, side, py };
+      // (Julian, it. 259) a step's balloon stays where it was put while its words are said: it settles in the first
+      // SETTLE_MS (the board making room), then only moves down if a row written during the step would be under it —
+      // never along the row after the next digit. The next step's balloon moves, together with its words
+      // (the board area scrolling under it — following a new row — carries it along)
+      const p0 = posRef.current, lk = lockRef.current;
+      if (p0 && lk.key === say.key && performance.now() - lk.t > SETTLE_MS) {
+        if (!lk.base) lk.base = { pos: p0, sx: view.scrollLeft, sy: view.scrollTop };
+        const b = lk.base;
+        const held: Pos = { ...b.pos, left: b.pos.left - (view.scrollLeft - b.sx), top: b.pos.top - (view.scrollTop - b.sy) };
+        if (next.top > held.top + 2) { b.pos = { ...b.pos, top: b.pos.top + (next.top - held.top) }; held.top = next.top; }
+        next = held;
+      }
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && Math.abs(p.py - next.py) < 1 ? p : next));
       setPhone(!window.matchMedia('(min-width: 48rem)').matches);
     };
@@ -364,12 +382,14 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     const t1 = window.setTimeout(measure, 350), t2 = window.setTimeout(measure, 1200);
     // (and while it stays: a row written during the step moves it down under that row)
     const tick = window.setInterval(measure, 700);
-    window.addEventListener('resize', measure);
+    // (a new window size: it finds its place again)
+    const resized = () => { lockRef.current = { key: lockRef.current.key, t: performance.now() }; measure(); };
+    window.addEventListener('resize', resized);
     // (the board area scrolling, or the page: it follows)
     const view = viewRef.current;
     view?.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('scroll', measure, { passive: true, capture: true });
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearInterval(tick); window.removeEventListener('resize', measure); view?.removeEventListener('scroll', measure); window.removeEventListener('scroll', measure, { capture: true }); };
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearInterval(tick); window.removeEventListener('resize', resized); view?.removeEventListener('scroll', measure); window.removeEventListener('scroll', measure, { capture: true }); };
   }, [say, viewRef]);
 
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on
@@ -422,6 +442,16 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       setSay(it);
     }
   }, [incoming]);
+  // (Julian, it. 259) a click anywhere outside the menu (and its buttons) closes it, the voice as it was
+  const menuBox = useRef<HTMLDivElement>(null);
+  // (on a phone the menu opens upwards, right-aligned to its buttons: no wider than the room on their left)
+  const [menuMaxW, setMenuMaxW] = useState(300);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => { if (!menuBox.current?.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [menu]);
   // (the voice menu open holds the explanation until it closes)
   useEffect(() => {
     if (!menu) { menuHold.current?.(); menuHold.current = null; return; }
@@ -452,15 +482,15 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       onMouseEnter={onBoxEnter}
       className="absolute z-40 animate-say-in"
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: `${pos?.px ?? 0}px 0px`,
-        transition: 'left 1100ms cubic-bezier(0.45, 0, 0.25, 1), top 1100ms cubic-bezier(0.45, 0, 0.25, 1)' }}
+        transition: 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
         className={`relative w-fit ${phone ? 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]' : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[4.4rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className="absolute overflow-visible" style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
-          ? { left: 1 - h - (w - h) / 2, top: pos.py - h / 2, width: w, height: h, rotate: '-90deg', transition: 'top 1100ms cubic-bezier(0.45, 0, 0.25, 1)' }
-          : { left: (pos?.px ?? 24) - w / 2, top: 1 - h, width: w, height: h, transition: 'left 1100ms cubic-bezier(0.45, 0, 0.25, 1)' }}>
+          ? { left: 1 - h - (w - h) / 2, top: pos.py - h / 2, width: w, height: h, rotate: '-90deg', transition: 'top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }
+          : { left: (pos?.px ?? 24) - w / 2, top: 1 - h, width: w, height: h, transition: 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}>
           <polygon points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="#1c3440" />
           <polyline points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="1" strokeLinejoin="round" />
         </svg>
@@ -475,7 +505,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
             it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
             have their own row at the bottom (the balloon one line taller) */}
-        <div className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : 'top-1.5 right-1.5'}`}>
+        <div ref={menuBox} className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : 'top-1.5 right-1.5'}`}>
           <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleVoice(); }} aria-pressed={voice} aria-label={voice ? 'Stop reading aloud' : 'Read aloud'}
             className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
@@ -485,14 +515,14 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
             </svg>
             <Tip>{voice ? 'Stop reading aloud' : 'Read aloud'}</Tip>
           </button>
-          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
+          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenuMaxW(Math.max(180, (menuBox.current?.getBoundingClientRect().right ?? 300) - 20)); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
             className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
             {!menu && <Tip>Choose the voice</Tip>}
           </button>
           {/* the menu opens to the right, from the arrow */}
           {menu && (
-            <div role="menu" className="absolute left-[calc(100%-1.5rem)] top-[calc(100%+0.4rem)] z-50 max-h-[16rem] w-max min-w-[12rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in">
+            <div role="menu" style={phone ? { maxWidth: menuMaxW } : undefined} className={`absolute ${phone ? 'right-0 bottom-[calc(100%+0.4rem)] [&_button]:truncate' : 'left-[calc(100%-1.5rem)] top-[calc(100%+0.4rem)]'} z-50 max-h-[16rem] w-max min-w-[11rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in`}>
               {kokoroSupported() && <div className="px-2 pt-1 pb-0.5 text-[0.7rem] uppercase tracking-wider text-cyan-400/80">Natural voices{kState === 'loading' ? ' — loading…' : kState === 'failed' ? ' — could not load' : ''}</div>}
               {kokoroSupported() && KOKORO_VOICES.map(v => {
                 const on = kokoroVoice() === v.id;

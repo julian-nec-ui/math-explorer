@@ -195,12 +195,13 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
   // The 0 chip in a row's empty cell (see `zero`): twice a carry chip (40px, 20px digit), centred in the cell
   // The + / − between the rows (see `opMark`): centred in the 31px between N1's and N2's cells, in the column's slot
   // the +/− between the highlighted pair: OP_MARK square, OP_BAR thick (nominal px; the gap between the rows is ~31)
+  // (Julian, it. 260) its centre exactly halfway between the two digits (it sat 2px low)
   const renderOpMark = () => opMark && (
     <div
       ref={opMarkRef}
       aria-hidden="true"
       className="pointer-events-none absolute z-30 flex items-center justify-center transition-[left] duration-500 ease-in-out"
-      style={toRem({ left: slotLeft[opMark.col] ?? 0, top: -31 / 2 - 12 + 2, width: cell, height: 24 })}
+      style={toRem({ left: slotLeft[opMark.col] ?? 0, top: -31 / 2 - 12, width: cell, height: 24 })}
     >
       {/* drawn as two flat bars (no font glyph): sharp, no shadow, and big enough to read in the gap between the rows */}
       <span className="relative block animate-pop-in" style={toRem({ width: OP_MARK, height: OP_MARK })}>
