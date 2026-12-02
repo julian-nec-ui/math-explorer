@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 298) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 300) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 298: 1796227520-980d)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 300: 1796228321-929b)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1409,3 +1409,14 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
     `phone:landscape:w-[min(var(--col-w),60vw)]`; --col-w now set on the column root (both rows use it).
   - Measured (4 phone sizes + desktop): both rows identical per column (e.g. 917×516: 164 each, 60% of the screen),
     identical computed font / weight / case / spacing / radius, no label outside its button; screenshot looked at.
+- 2 Dec 2026 (iteration 299) (Julian), phone held sideways only: the 6 buttons each 5px (0.3125rem) wider to the right,
+  their left edges where they were (gap 1rem; the band's box min(col,60vw)+0.3125rem with justify-between gives the same
+  lefts), 2px (0.125rem) more padding each side (px-[0.375rem]), and the labels' FitScale pad 12 (was 8) when sideways.
+  Measured 917×516 and 1160×536: lefts unchanged, widths +5px, both rows aligned, ~7px of air each side of the text.
+  Seen, not touched (old): sideways the steps bar at the bottom covers the lower half of Explain/New/Stop until the page
+  is scrolled — told Julian.
+- 2 Dec 2026 (iteration 300) (Julian: fix it): phone held sideways (`land`: ≥48rem wide, <37.5rem tall), the steps bar
+  (sticky, bottom) covered Explain/New/Stop until the page was scrolled: the decimal places' kept room sat between Pause
+  and them. The decimals block gets `land:order-last` → the three right under Pause/Prev/Next (1160×536: 386–427, the
+  bar at 506). With DECIMAL on, the N2 DECIMALS row is half under the bar until scrolled (it is where the three were) —
+  asked Julian. 917×516 (not `land`) unchanged and clear.
