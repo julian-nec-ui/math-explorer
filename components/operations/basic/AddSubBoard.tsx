@@ -327,7 +327,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
           ) : (
             <div
               key={`${expr.key}f${i}`}
-              className={`fixed z-100 pointer-events-none whitespace-nowrap leading-none font-black text-[#58c7fe] transition-[left,top] duration-650 ease-in-out ${expr.shown ? 'opacity-0' : ''}`}
+              className={`fixed z-100 pointer-events-none whitespace-nowrap leading-none font-black text-[#58c7fe] transition-[left,top] duration-1000 ease-in-out ${expr.shown ? 'opacity-0' : ''}`}
               style={{ left: (f.to ?? f.from).x, top: (f.to ?? f.from).y, translate: '-50% -50%', fontSize: expr.size }}
             >
               {f.text}

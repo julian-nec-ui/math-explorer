@@ -297,7 +297,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         setExpr({ ...base, fly });
         await sleep(750);
       });
-      if (!(await wait(700))) return false;
+      // (Julian, it. 268: slower — 1 s down, was 650 ms)
+      if (!(await wait(1050))) return false;
       setExpr({ ...base, shown: true });
       if (!(await wait(300))) return false;
       setExpr({ ...base, shown: true, eq: true, result });
@@ -421,11 +422,11 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
             await say(`${t + btm} + the carry 1 = ${t + btm + carry}`, `Add the carry: ${t + btm} + 1 = ${t + btm + carry}.`);
             if (!(await addCarry(col, t + btm, carry))) return;
           }
-          setExpr(null);
+          // (Julian, it. 268) the calculation and its result stay until the digit is written / the sum split (below):
+          // it no longer vanishes to come back a moment later
         } else if (!next) {
           await say(`${left} − ${btm} = ${digit}`, `${t - carry} − ${btm} = ${digit}.`);
           if (!(await showCalc(col, String(t - carry), '−', String(btm), String(digit), from))) return;
-          setExpr(null);
         }
         calcFrom = from;
       }
@@ -437,11 +438,15 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         // The whole sum (e.g. 12) appears where the result digit goes
         const c = cellEl.getBoundingClientRect(), sl = slotEl.getBoundingClientRect();
         const x = c.left + c.width / 2, y = c.top + c.height / 2;
-        await say(`${t + btm + carry} goes on the result row: ${digit} is written, the 1 is carried`, `${t + btm + carry} has two digits. Too big for one box!`);
-        setSumChip({ x, y, text: String(t + btm + carry), lead: 1, kind: 'carry', splitting: false });
+        // (Julian, it. 268) the sum stays where it was worked out (its 1 now green): said what happens to it, then, once
+        // the words are over, it splits — the digit written, the 1 up to the next column
+        await say(`${t + btm + carry} goes on the result row: ${digit} is written, the 1 is carried`,
+          `${t + btm + carry} has two digits. We write ${digit} and carry the 1 to the top.`, undefined,
+          () => { setExpr(null); setSumChip({ x, y, text: String(t + btm + carry), lead: 1, kind: 'carry', splitting: false }); });
         undoExtra(async () => { setSumChip(sc => (sc ? { ...sc, splitting: true } : sc)); await sleep(450); });
-        if (!(await wait(900))) return;
-        await say(`Write ${digit}, carry 1 up to the next column`, `Write ${digit}. Carry the 1 to the next column.`);
+        await explainGate();
+        if (!alive) return;
+        if (!(await wait(500))) return;
         // It splits: the units become the result digit, the tens jump to this column's carry corner
         setSumChip(prev => (prev ? { ...prev, splitting: true } : prev));
         res[col] = { value: digit, id: `r${runId}-${col}` };
@@ -494,23 +499,28 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         // Then the calculation comes down with the borrowed ten (Julian): "13 − 7 =", 6
         await say(`${withTen} − ${btm} = ${digit}`, `Now ${withTen} − ${btm} = ${digit}.`);
         if (!(await showCalc(col, withTen, '−', String(btm), String(digit), calcFrom))) return;
-        setExpr(null);
-        await say(`Write ${digit}`, `Write ${digit} under the line.`);
+        // (it. 268) the calculation's result becomes the written digit, in the same moment as its words
+        await say(`Write ${digit}`, `Write ${digit} under the line.`, undefined, () => {
+          setExpr(null);
+          res[col] = { value: digit, id: `r${runId}-${col}` };
+          setResult({ ...res });
+          setComputedColumns(prev => new Set(prev).add(col));
+        });
         undoExtra(async () => { fadeOut(resultRefs.current[col]?.firstElementChild); await sleep(450); });
-        res[col] = { value: digit, id: `r${runId}-${col}` };
-        setResult({ ...res });
-        setComputedColumns(prev => new Set(prev).add(col));
         if (!(await wait(600))) return;
         setSumChip(null);
         carry = next;
         addBadge(col, carry);
         if (!(await wait(900))) return;
       } else {
-        await say(`Write ${digit}${next && !subtract ? ', carry 1' : ''}`, `Write ${digit} under the line.`);
+        // (it. 268) the calculation's result becomes the written digit, in the same moment as its words
+        await say(`Write ${digit}${next && !subtract ? ', carry 1' : ''}`, `Write ${digit} under the line.`, undefined, () => {
+          setExpr(null);
+          res[col] = { value: digit, id: `r${runId}-${col}` };
+          setResult({ ...res });
+          setComputedColumns(prev => new Set(prev).add(col));
+        });
         undoExtra(async () => { fadeOut(resultRefs.current[col]?.firstElementChild); await sleep(450); });
-        res[col] = { value: digit, id: `r${runId}-${col}` };
-        setResult({ ...res });
-        setComputedColumns(prev => new Set(prev).add(col));
         if (!(await wait(1000))) return;
 
         carry = next;
@@ -522,6 +532,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
     }
     setCurrentColumn(-1);
     setOpMark(null);
+    setExpr(null);
     atCol = -1;
 
     const lastCol = carry ? len : len - 1;

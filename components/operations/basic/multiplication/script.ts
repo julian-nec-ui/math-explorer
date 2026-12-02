@@ -78,6 +78,13 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
   // The whole number (e.g. 56) where the digit goes, then: the units are written (`write`) and the tens jump to
   // the carry corner, where they become the usual chip
   // `shown`: the number is already on the board (multiplication with a carry), go straight to the split
+  // (Julian, it. 268) a two-digit result stays on its cell while its words are said ("Write 6. Keep 3…"); it splits
+  // only once they are over (without the voice: time to read them)
+  const settle = async (): Promise<boolean> => {
+    const heard = await explainSpoken();
+    if (!alive) return false;
+    return wait(heard ? 300 : 1300);
+  };
   const showAndHop = async (cx: number, cy: number, total: number, carry: number, chipX: number, chipY: number, write: () => void, shown = false) => {
     const text = String(total);
     const lead = text.length - 1;
@@ -232,15 +239,16 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
           const cx = L.x(i + j) + L.cell / 2, cy = L.yP(i) + L.cell / 2;
           const total = String(p);
           setPop({ x: cx, y: cy, text: total, lead: next ? total.length - 1 : 0, splitting: false, key: `pt${seq++}` });
-          if (!(await quick(800))) return;
           if (next) {
             writeWords();
+            if (!(await settle())) return;
             if (!(await showAndHop(cx, cy, p, next, L.chipX(i + j, 'left'), L.chipY.top(i), writeDigit, true))) return;
             setDone1(prev => new Set(prev).add(j));
             carry = next;
             addChip('top', i + j, carry, i);
             if (!(await quick(600))) return;
           } else {
+            if (!(await quick(800))) return;
             setPop(prev => (prev ? { ...prev, splitting: true } : prev));
             writeWords();
             writeDigit();
@@ -251,9 +259,14 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
             if (!(await quick(400))) return;
           }
         } else if (next) {
+          // (it. 268) the product on its cell becomes the coloured number in the same moment (no blink), stays while
+          // "Write 6. Keep 3…" is said, then splits
           const L = lay();
+          const cx = L.x(i + j) + L.cell / 2, cy = L.yP(i) + L.cell / 2;
+          setPop({ x: cx, y: cy, text: String(p), lead: String(p).length - 1, splitting: false, key: `pt${seq++}` });
           writeWords();
-          if (!(await showAndHop(L.x(i + j) + L.cell / 2, L.yP(i) + L.cell / 2, p, next, L.chipX(i + j, 'left'), L.chipY.top(i), writeDigit))) return;
+          if (!(await settle())) return;
+          if (!(await showAndHop(cx, cy, p, next, L.chipX(i + j, 'left'), L.chipY.top(i), writeDigit, true))) return;
           setDone1(prev => new Set(prev).add(j));
           carry = next;
           addChip('top', i + j, carry, i);
@@ -392,11 +405,14 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         { const nm = colName(); await say(stepwise
           ? `${nm}The column gives ${total} → write ${digit}${next ? `, carry ${next}` : ''}`
           : `${nm}${expr} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          `${nm}${stepwise ? `The column makes ${total}` : `${expr} = ${total}`}. Write ${digit}${next ? `. Keep ${next} for the next column` : ''}.`, enterCol); }
+          `${nm}${stepwise ? `The column makes ${total}` : `${expr} = ${total}`}. Write ${digit}${next ? `. Keep ${next} for the next column` : ''}.`,
+          () => { enterCol(); if (next) { const L = lay(); setPop({ x: L.x(col) + L.cell / 2, y: L.ySum + L.cell / 2, text: String(total), lead: String(total).length - 1, splitting: false, key: `pt${seq++}` }); } }); }
         const writeDigit = () => { s[col] = { value: digit, id: `s${col}` }; setSum({ ...s }); };
         if (next) {
           const L = lay();
-          if (!(await showAndHop(L.x(col) + L.cell / 2, L.ySum + L.cell / 2, total, next, L.chipX(col, 'left'), L.chipY.top(topRow(col)), writeDigit))) return;
+          // (it. 268) the column's total is on its cell already (with its words): split once they are over
+          if (!(await settle())) return;
+          if (!(await showAndHop(L.x(col) + L.cell / 2, L.ySum + L.cell / 2, total, next, L.chipX(col, 'left'), L.chipY.top(topRow(col)), writeDigit, true))) return;
           carry = next;
           addChip('sum', col, carry, topRow(col));
           if (!(await wait(600))) return;
