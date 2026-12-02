@@ -32,6 +32,8 @@ export interface OperationConfig {
   label: string;
   icon: string;
   color: string; // the tab's colour (also the title's)
+  // (Julian, it. 270) the active tab's edge, when not its colour
+  tabEdge?: string;
   category: CategoryId;
   // Draws the operation's board; an operation without one isn't ready yet (its tab shows "Soon")
   board?: (ctx: BoardContext) => ReactElement;
@@ -72,7 +74,7 @@ export const OPERATIONS: OperationConfig[] = [
   // The division board is also remounted when the decimal method changes
   { id: 'division', label: 'Division', icon: '÷', color: '#5feded', category: 'basic', framed: true,
     board: c => <DivisionBoard key={`division-${c.divisionMethod}-${c.divisionResult}-${c.boardKey}`} {...props(c)} method={c.divisionMethod} result={c.divisionResult} /> },
-  { id: 'fractions', label: 'Fractions', icon: '/', color: '#cc0052', category: 'fractions', framed: true,
+  { id: 'fractions', label: 'Fractions', icon: '/', color: '#ff3300', category: 'fractions', framed: true,
     board: c => <FractionBoard key={`fractions-${c.boardKey}`} {...props(c)} fraction={c.fraction} onCycleFractionDigit={c.onCycleFractionDigit} />,
     blocked: c => (hasZeroDenominator(c.fraction) ? 'We can’t divide by zero: change the denominator 0 first.' : null) },
 ];

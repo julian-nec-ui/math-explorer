@@ -67,7 +67,8 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
       }
       // The line closes every tab: on the side the snake leaves open (the top of tabs 1, 3, 5, the bottom of 2, 4),
       // with the same rounded turns, so each junction between tabs has a curve on both sides and every tab is framed
-      const close = tabs.map((_, i) => roundedPath([[xs[i], edge(i)], [xs[i], other(i)], [xs[i + 1], other(i)], [xs[i + 1], edge(i)]], radius)).join(' ');
+      // (Julian, it. 272) except the active tab: its open side has no line at all, only its coloured U
+      const close = tabs.map((_, i) => i === a ? '' : roundedPath([[xs[i], edge(i)], [xs[i], other(i)], [xs[i + 1], other(i)], [xs[i + 1], edge(i)]], radius)).join(' ');
       setSnake({ base: roundedPath(pts, radius), close, active, w: box.width, h: box.height });
     };
     const ro = new ResizeObserver(measure);
@@ -84,7 +85,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
           {/* The grey line: thin and close to the panel's background (#15161e), discreet but visible */}
           <path d={snake.base} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />
           <path d={snake.close} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />
-          <path d={snake.active} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
+          <path d={snake.active} fill="none" stroke={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
         </svg>
       )}
       {OPERATIONS.map(op => {
@@ -101,12 +102,18 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
             // The active tab is shown by its stretch of the line and its name, both in its colour — and (Julian) pushed in
             // a little, like a radio's band key: 1px lower, a shadow inside along its top and sides, a faint tint of its
             // colour, darker towards the middle
-            style={active ? {
-              color: op.color,
-              background: `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${op.color} 10%, transparent) 70%, color-mix(in srgb, ${op.color} 18%, transparent) 100%)`,
-              boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.07)',
-            } : undefined}
+            style={active ? { color: op.color } : undefined}
           >
+            {/* (Julian, it. 273) its tint and inner shadow fade out towards its open side (the side with no line: the top of
+                the 1st, 3rd, 5th tab, the bottom of the 2nd, 4th) into the page's background, so no edge shows there */}
+            {active && (
+              <span aria-hidden="true" className="absolute inset-0 rounded-[inherit] pointer-events-none"
+                style={{
+                  background: `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${op.color} 10%, transparent) 70%, color-mix(in srgb, ${op.color} 18%, transparent) 100%)`,
+                  boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.07)',
+                  maskImage: `linear-gradient(${OPERATIONS.indexOf(op) % 2 === 0 ? 'to top' : 'to bottom'}, #000 35%, transparent 100%)`,
+                }} />
+            )}
             <span className="relative max-w-full truncate">{op.label}</span>
             {!op.board && <span className="relative hidden sm:inline text-[8px] font-bold uppercase tracking-wider px-1 py-px rounded bg-zinc-800 text-zinc-500 border border-zinc-700">Soon</span>}
           </button>
