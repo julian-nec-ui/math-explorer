@@ -292,6 +292,14 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           band under them, each button exactly as wide as the one under it (the same formula, the same gaps): aligned.
           The row is 0 wide itself (the buttons go on past it), so it never widens the grid of switches — held sideways
           the step delay stands right after that grid */}
+      {/* (Julian, it. 305) phone, upright and sideways: this row and the Explain to Me band swap places — the band here,
+          above it, as wide as the column (--col-w, as before: a 0-wide cell, so it never widens the grid), where Pause was
+          (the same margins, swapped: the band −0.5px, this row mt-1); the rows land exactly where the other one was. From md up (tablet, desktop) the band stays at the end */}
+      {band && (
+        <div className="hidden phone:block col-span-2 w-0 -mt-[0.5px]">
+          <div className="w-[var(--col-w)]">{band}</div>
+        </div>
+      )}
       <div className={`col-span-2 ${EDGE_3} mt-1 flex flex-col gap-2 desk:gap-3 phone:flex-row phone:w-0 phone:gap-[1.3125rem] phone:landscape:gap-[1rem] phone:portrait:gap-[0.9375rem] phone:portrait:-translate-x-[0.1875rem] phone:mr-0!`}>
       {/* Pause / Resume (Julian): freezes the explanation exactly where it is, and goes on from there. Amber
           (Pause) / green (Resume), darker, a metallic gradient from left to right, slightly 3D, with a shadow; pressed, it sinks in and springs
@@ -338,7 +346,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       </div>
       {/* Division only: how the decimal points are moved before dividing (the grid's second row) */}
       {activeOp === 'division' ? (
-        <div className="contents land:grid! land:grid-cols-[10.25rem_10.25rem] land:col-span-2 land:w-0 land:gap-2" role="group" aria-label="Decimal method">
+        <div className="contents land:grid! land:grid-cols-[repeat(4,max-content)] land:col-span-2 land:w-0 land:gap-1.5" role="group" aria-label="Decimal method">
+          {/* (Julian, it. 306) held sideways the four on ONE row (CLASSIC · EQUAL DECIMALS · REMAINDER · DECIMALS), each as
+              wide as its word: on two rows the second ran under the steps bar at the bottom (1160×536) */}
           {/* (Julian) on a phone held sideways two by two under Pause, as wide as the column (out of the grid's columns, so INTEGER / FLOAT keep their width) */}
           {([
             ['classic', 'CLASSIC', 'Move the decimal point by the divisor’s decimal places, so the divisor becomes a whole number'],
@@ -378,7 +388,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
                 title={locked ? 'Numbers with decimals always give a result with decimals' : hint}
                 aria-pressed={active}
                 onClick={() => chooseDivisionResult(r)}
-                className={`whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all hover:-translate-y-px hover:shadow-[0_0_10px_rgba(6,182,212,0.35)] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none mt-2 ${r === 'decimals' ? EDGE_3 : ''} ${active ? 'bg-cyan-500/10 border-cyan-500 text-cyan-500 hover:bg-cyan-500/20' : 'border-zinc-700 text-zinc-500 hover:border-cyan-700 hover:text-cyan-300'}`}
+                className={`whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all hover:-translate-y-px hover:shadow-[0_0_10px_rgba(6,182,212,0.35)] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none mt-2 land:mt-0 ${r === 'decimals' ? EDGE_3 : ''} ${active ? 'bg-cyan-500/10 border-cyan-500 text-cyan-500 hover:bg-cyan-500/20' : 'border-zinc-700 text-zinc-500 hover:border-cyan-700 hover:text-cyan-300'}`}
               >
                 {label}
               </button>
@@ -420,7 +430,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* The control band, when it doesn't fit on the title's row: under the controls, 20px apart (the 8px gap
           plus mt-3), exactly as wide as they are (w-0 min-w-full: it takes the column's width, never widens it). Phone: one row of three. From md up: Explain to Me on its own row,
           New Numbers and Stop under it */}
-      {band}
+      {band && <div className="contents phone:hidden">{band}</div>}
     </div>
   );
 }

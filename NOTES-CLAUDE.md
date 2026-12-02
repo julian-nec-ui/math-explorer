@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 304) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 306) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 304: 1796231179-7504)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 306: 1796232381-8a80)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1455,3 +1455,26 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Yes: `x.stopComputation()` apoi `goAfterStop` — selectOp abia după ce isAnimating a devenit false (selectOp refuză în timpul animației).
 - Verificat desktop: Explain to Me pe Addition → click Subtraction → dialogul → Yes → Subtraction, explicația oprită.
 - (it. 304, după întrebarea lui Julian) Verificat și pe tabletă 1056×1408, telefon 495×1100 și landscape 1160×536: tabul e activ, dialogul e în ecran, Yes → Subtraction cu explicația oprită; No (landscape) → rămâne pe Addition, explicația continuă.
+
+### Iterația 305 — telefon (portrait + landscape): Explain/New/Stop deasupra, Pause/Prev/Next dedesubt (Julian)
+- Rândurile și-au schimbat locul, aceleași mărimi. Tableta și desktopul (desk) neschimbate — părerea mea, aprobată implicit.
+- Cum: ControlsColumn randează `band` de două ori, doar CSS: în grila switch-urilor, chiar înainte de rândul Pause, într-o
+  celulă `hidden phone:block col-span-2 w-0 -mt-[0.5px]` cu un div `w-[var(--col-w)]` (100%-urile benzii = lățimea
+  coloanei, ca înainte); la final `contents phone:hidden`. Rândul Pause are din nou mt-1. (phone:order nu mergea: rândul
+  Pause e în grila interioară, banda în coloana exterioară.) ActionButtons n-are ref-uri/stare: dublura e sigură; turul
+  găsește copia vizibilă prin seen().
+- Măsurat: rândurile exact inversate (495: Explain y 323, Pause y 381.3 — exact pozițiile vechi inversate; x/lățimi
+  identice; la fel 536×1160, 1160×536, 917×516); 0 suprapuneri; tableta 1056×1408 neschimbată.
+- Observat (NU schimbat, era și înainte): împărțire în landscape 1160×536 — rândul REMAINDER / DECIMALS cade sub bara de pași.
+
+### Iterația 306 — împărțire în landscape: metodele pe un singur rând; turul verificat pe telefon (Julian)
+- Land (1160×536): CLASSIC · EQUAL DECIMALS · REMAINDER · DECIMALS pe UN rând (`land:grid-cols-[repeat(4,max-content)]
+  land:gap-1.5`, REMAINDER/DECIMALS `land:mt-0`). Măsurat: rândul 438–475, bara de pași începe la 506; dreapta 576,
+  cifrele tablei încep la 674. 917×516 nu e `land` (48rem = 1056px la 22px root): acolo pagina se derulează, neschimbat.
+- How to use după inversarea rândurilor (it. 305), măsurat ce e în fereastra luminată la fiecare oprire (tourLit: butoanele
+  cu centrul în `[data-panel] > div.pointer-events-none.rounded-xl.border-2`), telefon 495×1100 și 1160×536:
+  Explain stop → [Explain to Me]; Pause/Prev/Next → [Pause, Prev, Next]; Stop → [Explain to Me, New Numbers, Stop]
+  (stopStop luminează intenționat Explain + Stop); taburi, switch-uri, voce, Learning/Testing corecte. Turul găsește
+  butoanele prin seen(), deci copia vizibilă a benzii.
+- Capcane: aria-hidden e pe „gaura” luminată — nu o filtra cu closest('[aria-hidden=true]'); un apel JS > 45 s îngheață
+  CDP: pornește runner-ul cu .then(r => window.TL = r) și citește apoi.
