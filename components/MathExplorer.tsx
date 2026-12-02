@@ -5,7 +5,7 @@
 // (useStepsWindow, StepsWindow), the header (Title, OperationTabs, ActionButtons), the controls (ControlsColumn), the
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FractionParts } from './math/shared';
 import { OPERATIONS } from './operations/registry';
 import { ActionButtons } from './explorer/ActionButtons';
@@ -19,6 +19,7 @@ import { SignButton } from './explorer/SignButton';
 import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
+import { HowToUseButton, HowToUseTour } from './explorer/HowToUse';
 import { TestWindow } from './explorer/TestWindow';
 import { AdditionTestView, LeaveTestDialog, ResumeTestDialog } from './testing/AdditionTest';
 import { useAdditionTest } from './testing/useAdditionTest';
@@ -89,6 +90,9 @@ export default function MathExplorer(): ReactElement {
   const panelRef = useRef<HTMLDivElement>(null);
   // (Julian) back to Learning with a test or a Show me how under way: asked first (LeaveTestDialog)
   const [leaveAsk, setLeaveAsk] = useState(false);
+  // (Julian, it. 269) How to use: a guided tour of the page (addition first)
+  const [tour, setTour] = useState(false);
+  const endTour = useCallback(() => setTour(false), []);
   const changeMode = (m: Mode) => {
     if (mode === 'testing' && m === 'learning' && testOp && (test.phase === 'running' || test.demo)) { setLeaveAsk(true); return; }
     goMode(m);
@@ -286,7 +290,7 @@ export default function MathExplorer(): ReactElement {
                 From lg up: title, control band and tabs on one row while they fit (`bandInline`, measured above).
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating} />} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!testing && activeOp === 'addition' && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
             {test.pending && <ResumeTestDialog t={test} onContinue={() => { if (activeOp !== 'addition') problem.selectOp('addition'); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />}
             {leaveAsk && <LeaveTestDialog t={test} onStay={() => setLeaveAsk(false)} onLeave={() => { setLeaveAsk(false); if (test.demo) test.endDemo(); else test.cancel(); goMode('learning'); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
@@ -348,6 +352,7 @@ export default function MathExplorer(): ReactElement {
             <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${testing ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {!testing && <ExplainBalloon viewRef={viewRef} />}
+              {tour && !testing && <HowToUseTour panelRef={panelRef} onEnd={endTour} />}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}
               {testing ? (

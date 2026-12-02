@@ -331,21 +331,23 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
       // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
       const floor = Math.min(pr.height, window.innerHeight - pr.top) - box.offsetHeight - 8;
-      const top = Math.max(vr.top - pr.top + 4, Math.min(want, floor));
+      // (How to use, it. 269 — `free`: right under the control spoken of, anywhere on the panel, nothing pushed)
+      const free = !!say.free;
+      const top = free ? Math.min(want, floor) : Math.max(vr.top - pr.top + 4, Math.min(want, floor));
       const w = box.offsetWidth;
       // (from the board area's left edge — the board may reach into its padding — but clear of the controls column when
       // that stands beside the balloon's height)
       const bh = box.offsetHeight;
       const col = document.querySelector('[data-controls]')?.getBoundingClientRect();
       const colClear = col && col.width && col.top < pr.top + top + bh && col.bottom > pr.top + top ? col.right - pr.left + 12 : -Infinity;
-      const lo = Math.max(vr.left - pr.left + 4, colClear), hi = vr.right - pr.left - w - 8;
+      const lo = free ? 8 : Math.max(vr.left - pr.left + 4, colClear), hi = free ? pr.width - w - 8 : vr.right - pr.left - w - 8;
       let left = Math.round(Math.max(lo, Math.min(hi, x - w / 2)));
       let px = Math.round(Math.max(18, Math.min(w - 18, x - left)));
       let tp = top, side = false, py = 0;
       // (Julian: it covered the + between the rows) nothing drawn on the board under it: lower, past what it would cover
       // — a digit, an operation sign, a line
       const obstacles = shown([...view.querySelectorAll('[data-fit], .rounded-md.border-2, [data-opline]')]).filter(o => !rs.some(r => r.left === o.left && r.top === o.top));
-      for (let pass = 0; pass < 4; pass++) {
+      for (let pass = 0; pass < (free ? 0 : 4); pass++) {
         const t0 = pr.top + tp, l0 = pr.left + left;
         const hit = obstacles.filter(o => o.left < l0 + w - 2 && o.right > l0 + 2 && o.top < t0 + bh - 2 && o.bottom > t0 + 2);
         if (!hit.length) break;
@@ -354,7 +356,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       tp = Math.min(tp, floor);
       // (no room under them on a wide screen — it would cover digits: to their right instead, if it fits there)
       const sideLeft = Math.max(...(say.aside ? [...rs, ...drawn] : rs).map(r => r.right)) - pr.left + 18;
-      if ((want > top + 2 || say.aside || say.beside) && sideLeft <= hi && !window.matchMedia('(max-width: 47.99rem)').matches) {
+      if (!free && (want > top + 2 || say.aside || say.beside) && sideLeft <= hi && !window.matchMedia('(max-width: 47.99rem)').matches) {
         const cy = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2 - pr.top;
         side = true;
         left = Math.round(sideLeft);

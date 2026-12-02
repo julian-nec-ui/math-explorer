@@ -23,6 +23,8 @@ export interface Say {
   // (Julian, it. 265) what the board shows for this step (the digits it lights…): done when the balloon appears, in
   // the same moment, so picture, words and voice start together (once)
   onShow?: () => void;
+  // (How to use) placed right under its anchors, anywhere on the page (not kept to the board area)
+  free?: boolean;
 }
 const once = (f: () => void): (() => void) => { let done = false; return () => { if (!done) { done = true; f(); } }; };
 
@@ -57,6 +59,13 @@ export const explainSay = (text: string, anchors: (Element | null | undefined)[]
   if (show && (balloons <= 0 || seek.active)) show();
   current = { text, parts: [text], anchors: typeof anchors === 'string' ? null : anchors.filter((a): a is Element => !!a), aside: anchors === 'aside', beside: anchors === 'beside', key: ++n, onShow: show };
   if (!last && !voiceOn) pace.owed += readMs(text);
+  emit();
+};
+
+// (How to use, it. 269) words about a control of the page, under it: shown and said like a step, but nothing waits
+export const explainTour = (text: string, anchors: Element[]): void => {
+  if (voiceOn) speaking = true;
+  current = { text, parts: [text], anchors, aside: false, beside: false, key: ++n, free: true };
   emit();
 };
 
