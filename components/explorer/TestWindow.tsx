@@ -36,11 +36,13 @@ let phoneBox: { top: number; left: number; width: number; height: number } | nul
 // the controls, so the question, the answer box, Check / Cancel test, the progress and the steps strip all fit above the
 // keyboard. The same element, only `fixed` (the panel's backdrop filter makes it the frame's containing block), so the
 // frame isn't mounted again and its entrance animation doesn't play again
-export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; children?: ReactNode }): ReactElement {
+export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; children?: ReactNode }): ReactElement {
   const markRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const [left, setLeft] = useState<number | null>(null);
+  // (Julian, it. 277) the operation tabs stay visible (dimmed) in Testing: the frame starts under them
+  const [top, setTop] = useState<number>(GAP);
   useLayoutEffect(() => {
     const mq = window.matchMedia(WIDE);
     const on = () => setWide(mq.matches);
@@ -77,6 +79,9 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       } else x -= MORE_LEFT * rem;
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));
+      const nav = panel.querySelector('nav[aria-label="Operations"]')?.getBoundingClientRect();
+      const t = nav && nav.height > 0 && nav.left > p.left + (x + 1) ? (nav.bottom - p.top - panel.clientTop) / rem + 0.5 : GAP;
+      setTop(prev => (Math.abs(prev - t) < 0.01 ? prev : t));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -106,7 +111,20 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
   const body = (
     <>
       <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 flex flex-col gap-4 max-md:gap-2">
-        <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · Test</div>
+        {/* (Julian, it. 277) the way back, clear: ← Back to Learning (asked first when a test or Show me how would stop) */}
+        <div className="flex items-center gap-3 flex-wrap">
+          {onBack && !leaving && (
+            <button type="button" onClick={onBack} title="Back to Learning"
+              className="group shrink-0 flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-full border bg-zinc-950/60 text-[11px] font-black uppercase tracking-[1.5px] cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-zinc-800/80"
+              style={{ color, borderColor: `color-mix(in srgb, ${color} 55%, transparent)`, boxShadow: `0 0 0 0 transparent` }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 0 12px color-mix(in srgb, ${color} 45%, transparent)`; }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 0 0 0 transparent'; }}>
+              <svg viewBox="0 0 20 16" className="w-5 h-4 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true"><path d="M8 2 2 8l6 6M2.5 8H18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              Back to Learning
+            </button>
+          )}
+          <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · Test</div>
+        </div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>
       {children}
@@ -118,7 +136,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       <div ref={markRef} className="w-0 shrink-0" aria-hidden="true" />
       {wide && panel ? (left !== null && createPortal(
         // concentric with the panel's corners (1rem) at 3px in
-        <div data-test-frame onAnimationEnd={onEnd} className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: `${GAP}rem`, right: `${GAP}rem`, bottom: `${GAP}rem`, left: `${left}rem`, '--test-r': '0.8125rem' } as CSSProperties}>
+        <div data-test-frame onAnimationEnd={onEnd} className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: `${top}rem`, right: `${GAP}rem`, bottom: `${GAP}rem`, left: `${left}rem`, '--test-r': '0.8125rem' } as CSSProperties}>
           {body}
         </div>,
         panel,

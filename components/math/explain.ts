@@ -62,10 +62,20 @@ export const explainSay = (text: string, anchors: (Element | null | undefined)[]
   emit();
 };
 
+// (How to use, it. 274) its Pause: the voice stops where it is and goes on from there (the balloon fills these in)
+export const voiceCtl = { pause: (): void => {}, resume: (): void => {} };
+
 // (How to use, it. 269) words about a control of the page, under it: shown and said like a step, but nothing waits
 export const explainTour = (text: string, anchors: Element[]): void => {
   if (voiceOn) speaking = true;
   current = { text, parts: [text], anchors, aside: false, beside: false, key: ++n, free: true };
+  emit();
+};
+
+// (How to use, it. 274) the tour's balloon follows what it is showing (more of the page lit): the same words, new anchors
+export const explainRetarget = (anchors: Element[]): void => {
+  if (!current?.free) return;
+  current = { ...current, anchors };
   emit();
 };
 
@@ -82,8 +92,10 @@ export const explainAdd = (text: string): void => {
 };
 
 // The board is cleared (a reset, Stop, new numbers, a board made again)
-export const explainClear = (): void => {
-  if (current === null) return;
+// (How to use's words stay while the tour changes the page — the page clears the balloon on every change —: only
+// `force`, the tour's own end, takes them away)
+export const explainClear = (force = false): void => {
+  if (current === null || (current.free && !force)) return;
   current = null;
   emit();
 };

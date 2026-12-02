@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { pauseHooks, seekStartHooks } from '../math/timing';
-import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
+import { voiceCtl, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 
 const VOICE_KEY = 'math-explorer-voice';
 // (Julian: less synthetic) the most natural English voice the browser has: the Premium / Enhanced / Natural / Neural
@@ -154,7 +154,23 @@ const item = (text: string, gap: number): Item => {
   const v = kokoroVoice();
   return { text, gap, audio: v ? makeAudio(text, v) : null };
 };
+// (How to use's Pause, it. 274) the voice held where it is: the sentence pauses, the next one waits
+let vPaused = false;
+const vWaiters: (() => void)[] = [];
+voiceCtl.pause = () => {
+  vPaused = true;
+  if (audioEl) audioEl.pause();
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.pause();
+};
+voiceCtl.resume = () => {
+  vPaused = false;
+  if (audioEl) void audioEl.play().catch(() => {});
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume();
+  vWaiters.splice(0).forEach(f => f());
+};
 const playNext = async (gen: number) => {
+  if (gen !== sayGen) return;
+  while (vPaused) await new Promise<void>(r => { vWaiters.push(r); });
   if (gen !== sayGen) return;
   const it = queue.shift();
   if (!it) { playing = false; explainSpeaking(false); return; }
@@ -205,7 +221,7 @@ const speakMore = (text: string) => {
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };
-const hush = () => { sayGen++; queue = []; playing = false; explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+const hush = () => { sayGen++; queue = []; playing = false; vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
 seekStartHooks.add(hush);
 pauseHooks.add(hush);
 
@@ -370,7 +386,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // never along the row after the next digit. The next step's balloon moves, together with its words
       // (the board area scrolling under it — following a new row — carries it along)
       const p0 = posRef.current, lk = lockRef.current;
-      if (p0 && lk.key === say.key && performance.now() - lk.t > SETTLE_MS) {
+      if (p0 && lk.key === say.key && !say.free && performance.now() - lk.t > SETTLE_MS) {
         if (!lk.base) lk.base = { pos: p0, sx: view.scrollLeft, sy: view.scrollTop };
         const b = lk.base;
         const held: Pos = { ...b.pos, left: b.pos.left - (view.scrollLeft - b.sx), top: b.pos.top - (view.scrollTop - b.sy) };

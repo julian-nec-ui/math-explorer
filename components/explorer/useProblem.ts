@@ -191,8 +191,16 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     resetResult();
   };
 
+  // (How to use, it. 274) the tour really presses things: what was there before it, put back after it
+  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2 });
+  const restore = (st: ReturnType<typeof snapshot>) => {
+    setDigitCounts(st.digitCounts); setDecimalCounts(st.decimalCounts); setNumberTypes(st.numberTypes);
+    setActiveOp(st.activeOp); setSignMode(st.signMode); setNum1(st.num1); setNum2(st.num2);
+    resetResult(true);
+  };
+
   return {
-    signMode, chooseSignMode,
+    signMode, chooseSignMode, snapshot, restore,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
     divisionMethod, divisionResult, effectiveDivisionResult,
     regenerate, selectOp, handleDigitCountChange, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,

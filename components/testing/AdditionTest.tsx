@@ -1633,17 +1633,19 @@ function Demo({ t }: { t: AdditionTest }): ReactElement {
 
 // Back to Learning while a test or a Show me how is under way (Julian): asked first, in the same dialog as Cancel test —
 // the title on one line; Yes (green) leaves (the test is cancelled, nothing saved / the demo stops), No (red) stays
-export function LeaveTestDialog({ t, onStay, onLeave }: { t: AdditionTest; onStay: () => void; onLeave: () => void }): ReactElement {
+export function LeaveTestDialog({ t, onStay, onLeave, toLabel, fromLabel = 'Addition' }: { t: AdditionTest; onStay: () => void; onLeave: () => void; toLabel?: string; fromLabel?: string }): ReactElement {
+  // (Julian, it. 277) the question says where to: back to Learning here, or on to another operation (`toLabel`)
+  const where = toLabel ? <>go to <b className="text-white">{toLabel}</b></> : <>go to Learning</>;
   return t.demo ? (
-    <TestDialog id="leave-demo" title="Do you want to exit this window?" oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
-      <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300"><b className="text-[#66ffff]">Show me how</b> window will stop. You can watch it again anytime.</p>
+    <TestDialog id="leave-demo" title={toLabel ? `Stop Show me how and go to ${toLabel}?` : 'Do you want to exit this window?'} oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
+      <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300"><b className="text-[#66ffff]">Show me how</b> window will stop{toLabel ? <> and you {where}</> : null}. You can watch it again anytime.</p>
     </TestDialog>
   ) : (
-    <TestDialog id="leave-test" title="Do you really want to leave this test?" oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
+    <TestDialog id="leave-test" title={toLabel ? `Leave the ${fromLabel} test and go to ${toLabel}?` : 'Do you really want to leave this test?'} oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
       <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300">
         {t.answered > 0
-          ? <>You have answered <b className="text-white">{t.answered}</b> of <b className="text-white">{t.questions.length}</b> questions. If you go to Learning now, the current test stops here and nothing gets saved.</>
-          : <>If you go to Learning now, the current test stops here and nothing gets saved.</>}
+          ? <>You have answered <b className="text-white">{t.answered}</b> of <b className="text-white">{t.questions.length}</b> questions. If you {where} now, the current test stops here and nothing gets saved.</>
+          : <>If you {where} now, the current test stops here and nothing gets saved.</>}
       </p>
     </TestDialog>
   );
