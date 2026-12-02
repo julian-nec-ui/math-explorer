@@ -8,7 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { seekStartHooks } from '../math/timing';
+import { pauseHooks, seekStartHooks } from '../math/timing';
 import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 
 const VOICE_KEY = 'math-explorer-voice';
@@ -45,7 +45,7 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 const SAY_START_MS = 200;
 // (it. 255) Kokoro a little slower than its natural pace (1), for a 6-7 year old
 const KOKORO_SPEED = 0.85;
-const SAY_GAP_MS = 1700; // (it. 255: was 1300 — Julian: too fast for a child)
+const SAY_GAP_MS = 1100; // (it. 263: 1700 was too long, Julian; 1300 before it. 255)
 let sayGen = 0;
 // (a sentence ends at . ! ? followed by a space and a capital letter — never inside a number like 2.5)
 const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[A-Z])/).map(t => t.trim()).filter(Boolean);
@@ -207,6 +207,7 @@ const speakMore = (text: string) => {
 };
 const hush = () => { sayGen++; queue = []; playing = false; explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
 seekStartHooks.add(hush);
+pauseHooks.add(hush);
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (Julian) a button's name, shown 0.3 s after the pointer comes over it (the browser's own tooltip takes over a second)
@@ -426,7 +427,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       if (it.parts.length > spokenParts.current && voiceRef.current && !explainSeeking()) speakMore(it.parts.slice(spokenParts.current).join(' '));
       else if (!playing) explainSpeaking(false);
       spokenParts.current = it.parts.length;
-      if (pending.current !== it.key) setSay(it);
+      if (pending.current !== it.key) { it.onShow?.(); setSay(it); }
       return;
     }
     spoken.current = it.key;
@@ -437,11 +438,12 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         if (pending.current !== it.key) return;
         pending.current = null;
         const cur = incomingRef.current;
-        if (cur && cur.key === it.key) setSay(cur);
+        if (cur && cur.key === it.key) { cur.onShow?.(); setSay(cur); }
       });
     } else {
       pending.current = null;
       explainSpeaking(false);
+      it.onShow?.();
       setSay(it);
     }
   }, [incoming]);

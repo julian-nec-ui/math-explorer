@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { explainClear, pace, pauseAll, resumeAll, seekStart, seekEnd, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
+import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -9,7 +9,8 @@ const START_DELAY_MS = 1000;
 // Prev / Next while it runs (Julian, it. 244): taps closer than TAP_MS count once; a second Prev within PREV_AGAIN_MS goes
 // to the step before
 const TAP_MS = 450;
-const PREV_AGAIN_MS = 1500;
+// (it. 263) Resume without the voice: time to read its words
+const RESUME_READ_MS = 1800;
 
 export function useExplanation() {
   const [status, setStatus] = useState('');
@@ -30,13 +31,7 @@ export function useExplanation() {
   // (there: everything stops, paused). `fast`: without waiting (Prev, under a still copy of the board); otherwise at
   // the normal speed (Next: the way it goes forwards)
   const coverRef = useRef<((fade: boolean) => void) | null>(null);
-  const seekTo = (place: NavPlace | null, fast: boolean, fadeCover = false) => {
-    nav.target = place;
-    nav.onStop = () => { stopSeek(); pauseAll(); setPaused(true); uncover(fadeCover); };
-    seekingRef.current = true;
-    setSeeking(true);
-    if (fast) seekStart();
-  };
+
   const uncover = (fade: boolean) => { const c = coverRef.current; coverRef.current = null; c?.(fade); };
   // A still copy of the board area and its overlays, over them, while the board is made again underneath
   const makeCover = () => {
@@ -78,18 +73,9 @@ export function useExplanation() {
   // (`live`: where it was paused in its last step, when not finished)
   type Frontier = { step: number; done: boolean; live: NavPlace | null };
   const frontierRef = useRef<Frontier>({ step: 0, done: false, live: null });
-  const [frontier, setFrontierState] = useState<Frontier>({ step: 0, done: false, live: null });
+  const [, setFrontierState] = useState<Frontier>({ step: 0, done: false, live: null });
   const setFrontier = (f: Frontier) => { frontierRef.current = f; setFrontierState(f); };
-  const runFromStart = () => { setAtStart(false); setBoardKey(k => k + 1); setBoardRun(true); };
-  const togglePause = () => {
-    if (!isAnimating || seeking) return;
-    if (paused && atStart) { setPaused(false); timerGo(); runFromStart(); return; }
-    if (paused) { resumeAll(); setPaused(false); timerGo(); return; }
-    pauseAll(); setPaused(true); timerHold();
-    // paused in the furthest step: Next will come back exactly here
-    const f = frontierRef.current;
-    if (!f.done && nav.step === f.step) { setFrontier({ ...f, live: navHere() }); liveTime.current = nav.clock(); }
-  };
+
   const [boardRun, setBoardRun] = useState(false);
 
   // `keepBoard` keeps the board mounted (used while turning a digit's drum,
@@ -162,7 +148,7 @@ export function useExplanation() {
   // The board finished its explanation
   // (a Next that ran past the last step: the explanation is simply finished)
   const finish = () => {
-    if (seekingRef.current) { stopSeek(); setPaused(false); }
+    if (seekingRef.current) { stopSeek(); setPaused(false); uncover(true); }
     navFinish();
     setFrontier({ step: frontierRef.current.step, done: true, live: null });
     timerHold(); setIsAnimating(false);
@@ -173,40 +159,22 @@ export function useExplanation() {
   // There it stays paused: Resume goes on normally from there. The counter keeps what it showed
   const numbered = steps.filter(l => l.startsWith('Step ')).length;
   const finished = !isAnimating && boardRun && numbered > 0;
-  // (Julian) clickable only once the explanation is finished, or while it is paused; otherwise (running, before one,
-  // after Stop) not
-  // (Julian, it. 244) also while it runs: Next ends the step under way at once and the next one plays, whole, and the
-  // explanation goes on by itself; Prev plays the step under way again from its start (pressed again within PREV_AGAIN_MS:
-  // the step before). Nothing pauses
-  const running = isAnimating && !paused && !seeking && !atStart && numbered > 0;
-  const canPrev = !seeking && ((isAnimating && paused && !atStart && numbered > 0) || finished || running);
-  const ahead = atStart ? frontier.step > 0 || frontier.done : numbered < frontier.step || (numbered === frontier.step && frontier.done);
-  const canNext = !seeking && ((isAnimating && paused && ahead) || running);
-  // A step's place: shown whole (see navEnd); the furthest step, when not finished: where it was paused
-  // (Julian) the clock at a step: what it showed when that step began; the furthest step, when not finished: where it
-  // was paused
+  // (Julian, it. 263) Prev / Next / Resume, one rule for the child: a step always starts from its beginning.
+  //  - Prev: the step before (none before the first: off), from its beginning — the board shown at once as it was
+  //    there (made again unseen, under a still copy), then that step plays normally, words and voice
+  //  - Next: what is left of this step is done unseen (under a still copy), then the next step plays normally
+  //  - Pause: everything stops at once (the voice too); Resume says so ("Resuming the current step from the
+  //    beginning.", shown and said) and plays the current step again from its beginning
+  // (taps closer than TAP_MS count once)
+  const [resuming, setResuming] = useState(false);
+  const busy = seeking || resuming;
+  const canPrev = !busy && (finished ? numbered >= 1 : isAnimating && numbered >= 2);
+  const canNext = !busy && isAnimating && numbered >= 1;
   const liveTime = useRef(0);
-  const timeOf = (step: number): number | undefined => {
-    const f = frontierRef.current;
-    return !f.done && step === f.step && f.live ? liveTime.current : nav.timeAt[step];
-  };
-  const placeOf = (step: number): NavPlace => {
-    const f = frontierRef.current;
-    return !f.done && step === f.step && f.live ? f.live : navEnd(step);
-  };
-  // Prev (Julian): the step is first played backwards on the board as it is (the script's own backward moves, see
-  // nav.undo), then the board is made again up to the step before, without waiting, under a still copy of it. Where
-  // there is no backward play (paused in the middle of a step, other boards), the copy fades into the step before
-  // (a child tapping fast: presses closer than TAP_MS count once)
   const lastTap = useRef(0);
   const tapOk = () => { const t = performance.now(); if (t - lastTap.current < TAP_MS) return false; lastTap.current = t; return true; };
-  const lastPrev = useRef(0);
-  // Running: the board made again and run without waiting up to the start of the step (its announcement), under a still
-  // copy of it; from there on at the normal speed
-  const prevRunning = () => {
-    const now = performance.now();
-    const target = now - lastPrev.current < PREV_AGAIN_MS && numbered > 1 ? numbered - 1 : numbered;
-    lastPrev.current = now;
+  // The board made again, unseen, up to the beginning of step `target` (its words), then on normally from there
+  const playFrom = (target: number) => {
     makeCover();
     const reached = frontierRef.current, learnt = nav.perStep, times = nav.timeAt, timeDone = nav.timeDone;
     resetResult(true);
@@ -224,60 +192,40 @@ export function useExplanation() {
     seekStart();
     setBoardRun(true);
   };
-  // Running: on without waiting (the rest of this step shown at once) to the next step's announcement; then normal
-  const nextRunning = () => {
+  const togglePause = () => {
+    if (!isAnimating || busy) return;
+    if (!paused) { pauseAll(); setPaused(true); timerHold(); return; }
+    // Resume: said first, then the current step again from its beginning
+    const step = Math.max(1, numbered);
+    setResuming(true);
+    explainSay('Resuming the current step from the beginning.', 'auto', true);
+    void (async () => {
+      await explainWhenShown();
+      // (the voice says it — or, without it, time to read it)
+      if (!(await explainSpoken())) await new Promise(r => { window.setTimeout(r, RESUME_READ_MS); });
+      await new Promise(r => { window.setTimeout(r, 300); });
+      setResuming(false);
+      setPaused(false);
+      playFrom(step);
+    })();
+  };
+  const prevStep = () => {
+    if (!canPrev || !tapOk()) return;
+    setPaused(false);
+    playFrom(finished ? numbered : numbered - 1);
+  };
+  const nextStep = () => {
+    if (!canNext || !tapOk()) return;
+    // (paused: it runs again — unseen — to the next step)
+    makeCover();
+    if (paused) { resumeAll(); setPaused(false); timerGo(); }
     nav.target = { step: numbered + 1, fired: -1 };
-    nav.onStop = () => { stopSeek(); };
+    nav.onStop = () => { stopSeek(); uncover(true); };
     seekingRef.current = true;
     setSeeking(true);
     seekStart();
   };
-  const prevStep = async () => {
-    if (!canPrev || !tapOk()) return;
-    if (running) { prevRunning(); return; }
-    const target = finished ? numbered : numbered - 1;
-    const whole = !finished && nav.step === numbered && nav.fired - nav.base === (nav.perStep[numbered] ?? 0) - 1;
-    const back = finished ? nav.undoDone : whole ? nav.undo[numbered] : null;
-    const keep = elapsed;
-    seekingRef.current = true;
-    setSeeking(true);
-    if (back) { try { await back(); } catch { /* the board is made again anyway */ } }
-    makeCover();
-    const reached = frontierRef.current, learnt = nav.perStep, times = nav.timeAt, timeDone = nav.timeDone;
-    resetResult(true);
-    setBoardKey(k => k + 1);
-    setFrontier(reached);
-    nav.perStep = learnt;
-    nav.timeAt = times; nav.timeDone = timeDone;
-    // the clock goes back to what it showed at that step (0 at the very beginning)
-    timerSet(target < 1 ? 0 : timeOf(target) ?? keep);
-    setIsAnimating(true);
-    setPaused(true);
-    if (target < 1) {
-      setAtStart(true);
-      seekingRef.current = false;
-      setSeeking(false);
-      uncover(!back);
-      return;
-    }
-    seekTo(placeOf(target), true, !back);
-    // (a fresh board, made with run = true, as in begin)
-    setBoardRun(true);
-  };
-  const nextStep = () => {
-    if (!canNext || !tapOk()) return;
-    if (running) { nextRunning(); return; }
-    const f = frontierRef.current;
-    const target = atStart ? 1 : numbered + 1;
-    // past the last step: on to the end
-    const toEnd = f.done && target > f.step;
-    seekTo(toEnd ? null : placeOf(target), false);
-    // the clock jumps to what it showed there
-    const t = toEnd ? nav.timeDone : timeOf(target);
-    if (t != null) timerSet(t);
-    if (atStart) runFromStart();
-    else resumeAll();
-  };
+  void liveTime; void navEnd; void navHere; void atStart;
 
   return { status, setStatus, steps, isAnimating, boardKey, boardRun, paused, elapsed, togglePause, announce, resetResult, stopComputation, begin, finish, canPrev, canNext, prevStep, nextStep, seeking };
 }

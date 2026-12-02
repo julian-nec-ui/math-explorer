@@ -63,7 +63,6 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   const [sdShift, setSdShift] = useState(0);
   // (and Prev / Next, Julian: Next ends there too, the pair moved right; Pause stays at the left)
   const navRef = useRef<HTMLDivElement>(null);
-  const [navShift, setNavShift] = useState(0);
   useLayoutEffect(() => {
     const measure = () => {
       const g = sdRef.current, drum = g?.querySelector('.rounded-md'), nav = navRef.current;
@@ -73,11 +72,10 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       // (it. 261: no timer in Learning — then the switches' right end, the grid's)
       const ref = timer ?? gridRef.current;
       if (!nav || !nav.offsetParent || !ref || window.matchMedia('(min-width: 48rem)').matches) {
-        setSdShift(prev => (prev === 0 ? prev : 0)); setNavShift(prev => (prev === 0 ? prev : 0)); return;
+        setSdShift(prev => (prev === 0 ? prev : 0)); return;
       }
       const right = ref.getBoundingClientRect().right;
-      const n = right - nav.getBoundingClientRect().right;
-      setNavShift(prev => (Math.abs(n) < 0.5 ? prev : Math.round((prev + n) * 2) / 2));
+      // (it. 266: Prev / Next have their own row under Pause on a phone now — no shift)
       // (the step delay now has its own row on an upright phone, ending there by itself: nothing to shift)
       if (!g || !drum || !g.offsetParent || getComputedStyle(g).position !== 'absolute') { setSdShift(prev => (prev === 0 ? prev : 0)); return; }
       // (without the slide it may be in — learning coming back, Julian: it slides in from the left; `translate`, used
@@ -127,6 +125,33 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   const cascade = (i: number): { className: string; style?: CSSProperties } => (switched ? { className: 'animate-cascade-in', style: { animationDelay: `${0.75 + i * 0.15}s` } } : { className: '' });
   const modeKey = testing ? 't' : 'l';
   const { activeOp, numberTypes, divisionMethod, effectiveDivisionResult, effectiveDecimals, changeDecimals, chooseType, chooseDivisionMethod, chooseDivisionResult } = problem;
+  // N1 / N2 DECIMALS (Julian, it. 267): right under WHOLE | DECIMAL (desk / tablet; an upright phone: under the row it
+  // shares with NATURAL | + / −). DECIMAL chosen: what is under it slides down to make room and the rows slide in from
+  // above; WHOLE: back up. Held sideways (land): where they were, at the bottom, their room kept (the column is full)
+  const isFloat = numberTypes[activeOp] === 'float';
+  const showDec = activeOp !== 'fractions' && !testing;
+  const decSlot = (only: string) => showDec && !land && (
+    <div className={`${only} col-span-2 grid transition-[grid-template-rows,margin-top] duration-500 ease-in-out ${isFloat ? 'grid-rows-[1fr] mt-0.5' : 'grid-rows-[0fr] -mt-2'}`} role="group" aria-label="Decimal places" aria-hidden={isFloat ? undefined : true} inert={!isFloat}>
+      <div className="min-h-0 overflow-hidden">
+        <div className={`flex flex-col gap-1.5 phone:grid phone:grid-cols-[repeat(4,max-content)] phone:items-center phone:gap-x-2 phone:gap-y-1 py-0.5 transition-[translate,opacity] duration-500 ease-in-out ${isFloat ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
+            {(['n1', 'n2'] as const).map(w => {
+              const d = effectiveDecimals(w);
+              const step = 'w-6.5 h-6.5 flex items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 text-sm font-bold leading-none transition-all hover:-translate-y-px hover:border-cyan-700 hover:text-cyan-300 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300';
+              return (
+                <div key={w} className="flex items-center gap-2 phone:contents">
+                  {/* 5px more between the label and the − button (mr-1.25 on top of the row's 8px gap) */}
+                  {/* (Julian, it. 266) phone, upright or sideways: the label 1.5px bigger, − 0 + 20px after it (not at the far end) */}
+                  <span className={`flex-1 min-w-0 mr-1.25 phone:flex-none phone:mr-3 text-[8px] phone:text-[9.5px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}><FitScale pad={0} left>{w.toUpperCase()} Decimals</FitScale></span>
+                  <button type="button" className={step} onClick={() => changeDecimals(w, -1)} disabled={isAnimating || d <= 0 || numberTypes[activeOp] !== 'float'} aria-label={`Fewer decimal places in ${w.toUpperCase()}`}>−</button>
+                  <span className={`w-6.5 text-center text-xs font-bold ${w === 'n1' ? 'text-cyan-400' : 'text-pink-400'}`} aria-live="polite">{d}</span>
+                  <button type="button" className={step} onClick={() => changeDecimals(w, 1)} disabled={isAnimating || d >= 4 || numberTypes[activeOp] !== 'float'} aria-label={`More decimal places in ${w.toUpperCase()}`}>+</button>
+                </div>
+              );
+            })}
+        </div>
+      </div>
+    </div>
+  );
   return (
     <div ref={colRef} data-controls className={`flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={toRem({ top: colTop })}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
@@ -175,6 +200,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           labelClass="text-[10px] tracking-wider"
         />
       </div>
+      {decSlot('max-md:hidden!')}
       {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
           signs that can be changed. Not in a test: tests are natural numbers */}
       <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={cascade(activeOp === 'fractions' ? 1 : 2).style}>
@@ -191,6 +217,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           labelClass="text-[10px] tracking-wider"
         />
       </div>
+      {decSlot('md:hidden!')}
       {/* Step delay (Julian; on a phone the drum sits 15px after its label, from md up at the column's right edge): extra time after each explanation step, 0 / 0.5 / 1 / 1.5 / 2 s, on a drum like the digit
           counts (it stops at 0 and 2); the label left-aligned with INTEGER, the drum right-aligned with FLOAT. Unlike
           the other controls it works while an explanation runs: the step under way finishes as it was, the
@@ -198,8 +225,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
           (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
           sits on the first one's row, 1rem after it */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-between land:justify-start land:gap-[0.9375rem] land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={sdShift ? { translate: `${sdShift}px 0` } : undefined} ref={sdRef} role="group" aria-label="Step delay">
-        <span className="text-[8.8px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
+      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={sdShift ? { translate: `${sdShift}px 0` } : undefined} ref={sdRef} role="group" aria-label="Step delay">
+        {/* (Julian, it. 266) phone, upright or sideways: bigger, its drum 10px after it (not at the far end) */}
+        <span className="text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
         <div className="relative desk:left-[6px]">
           <CountDrum
             value={stepDelay}
@@ -218,7 +246,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           gap minus 4px), to win room below */}
       {/* (Julian) On a phone Pause, Prev and Next share one row (from md up Prev / Next stay under Pause, 12px lower). On a
           phone the row doesn't widen the column (w-0, the buttons go on past it), so INTEGER / FLOAT keep their width */}
-      <div className={`col-span-2 ${EDGE_3} mt-1 flex gap-2 phone:w-0 desk:flex-col desk:gap-3`}>
+      {/* (Julian, it. 266) phone, upright or sideways: Prev / Next on the row under Pause (side by side they ran into it).
+          Held sideways Pause sits beside NATURAL | + / − (as the step delay beside WHOLE | DECIMAL): no row more */}
+      <div className={`col-span-2 ${EDGE_3} mt-1 flex flex-col phone:items-start gap-2 phone:w-0 desk:gap-3`}>
       {/* Pause / Resume (Julian): freezes the explanation exactly where it is, and goes on from there. Amber
           (Pause) / green (Resume), darker, a metallic gradient from left to right, slightly 3D, with a shadow; pressed, it sinks in and springs
           back. Only while an explanation runs */}
@@ -228,7 +258,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
         disabled={!isAnimating || seeking}
         aria-pressed={paused}
         title={paused ? 'Go on from here' : 'Stop for a moment, exactly here'}
-        className={`${testing ? 'hidden!' : ''} shrink-0 phone:min-w-[6.75rem] flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-black uppercase tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100 ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}
+        className={`${testing ? 'hidden!' : ''} shrink-0 phone:min-w-[6.75rem] land:absolute land:left-[calc(100%+1rem)] land:top-[2.625rem] flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-black uppercase tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100 ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}
       >
         {paused ? (
           <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
@@ -240,7 +270,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (testing mode: not here — the test has its own «» beside "Question N / 18", Julian) */}
       {/* Prev / Next (Julian): under Pause, made exactly like it (the same 3D look, shadows, push), #104070 with a #40668c metallic gradient, white text and double chevrons.
           While paused, or once the explanation is finished: one step back / on (see prevStep / nextStep) */}
-      <div ref={navRef} className={`${testing ? 'hidden!' : ''} shrink-0 grid grid-cols-2 gap-2`} style={navShift ? { translate: `${navShift}px 0` } : undefined}>
+      <div ref={navRef} className={`${testing ? 'hidden!' : ''} shrink-0 grid grid-cols-2 gap-2 phone:w-max`}>
         {([['prev', 'Prev', canPrev, onPrev, 'One step back'], ['next', 'Next', canNext, onNext, 'One step on']] as const).map(([k, label, can, go, hint]) => (
           <button
             key={k}
@@ -249,7 +279,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
             disabled={!can}
             title={hint}
             aria-label={hint}
-            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border border-[#0a2a4a] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] text-white text-xs font-black uppercase tracking-[1.5px] text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100`}
+            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 phone:min-w-[6.75rem] rounded-lg border border-[#0a2a4a] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] text-white text-xs font-black uppercase tracking-[1.5px] text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100`}
           >
             {k === 'prev' && (
               <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -313,15 +343,16 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) not in a test: there the level sets the decimals */}
       {/* (Julian) its room is kept with WHOLE numbers too (hidden), and it is never wider than the switches above: the board
           doesn't move when DECIMAL is chosen (held sideways: as wide as its content, as before — the board is beside it) */}
-      {activeOp !== 'fractions' && !testing && (
-        <div key={`d${modeKey}`} className={`mt-1.25 w-0 min-w-full land:w-max land:min-w-0 flex flex-col gap-1.5 ${numberTypes[activeOp] === 'float' ? '' : 'invisible'} ${cascade(3).className}`} style={cascade(3).style} role="group" aria-label="Decimal places" aria-hidden={numberTypes[activeOp] === 'float' ? undefined : true}>
+      {showDec && land && (
+        <div key={`d${modeKey}`} className={`mt-1.25 w-0 min-w-full land:w-max land:min-w-0 flex flex-col gap-1.5 phone:grid phone:grid-cols-[repeat(4,max-content)] phone:items-center phone:gap-x-2 phone:gap-y-1 transition-[opacity,translate] duration-500 ease-in-out ${numberTypes[activeOp] === 'float' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3 pointer-events-none'} ${cascade(3).className}`} style={cascade(3).style} role="group" aria-label="Decimal places" aria-hidden={numberTypes[activeOp] === 'float' ? undefined : true}>
           {(['n1', 'n2'] as const).map(w => {
             const d = effectiveDecimals(w);
             const step = 'w-6.5 h-6.5 flex items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 text-sm font-bold leading-none transition-all hover:-translate-y-px hover:border-cyan-700 hover:text-cyan-300 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300';
             return (
-              <div key={w} className="flex items-center gap-2">
+              <div key={w} className="flex items-center gap-2 phone:contents">
                 {/* 5px more between the label and the − button (mr-1.25 on top of the row's 8px gap) */}
-                <span className={`flex-1 min-w-0 land:flex-none land:w-22 mr-1.25 text-[8px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}><FitScale pad={0} left>{w.toUpperCase()} Decimals</FitScale></span>
+                {/* (Julian, it. 266) phone, upright or sideways: the label 1.5px bigger, − 0 + 20px after it (not at the far end) */}
+                <span className={`flex-1 min-w-0 mr-1.25 phone:flex-none phone:mr-3 text-[8px] phone:text-[9.5px] font-bold uppercase whitespace-nowrap ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}><FitScale pad={0} left>{w.toUpperCase()} Decimals</FitScale></span>
                 <button type="button" className={step} onClick={() => changeDecimals(w, -1)} disabled={isAnimating || d <= 0 || numberTypes[activeOp] !== 'float'} aria-label={`Fewer decimal places in ${w.toUpperCase()}`}>−</button>
                 <span className={`w-6.5 text-center text-xs font-bold ${w === 'n1' ? 'text-cyan-400' : 'text-pink-400'}`} aria-live="polite">{d}</span>
                 <button type="button" className={step} onClick={() => changeDecimals(w, 1)} disabled={isAnimating || d >= 4 || numberTypes[activeOp] !== 'float'} aria-label={`More decimal places in ${w.toUpperCase()}`}>+</button>

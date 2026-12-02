@@ -97,7 +97,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
             disabled={isAnimating}
             onClick={() => onSelect(op.id)}
             aria-pressed={active}
-            className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[9.5px] sm:text-[11px] font-semibold cursor-pointer transition-all hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 ${active ? 'font-bold translate-y-[0.045rem]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`}
+            className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[10.5px] sm:text-[11px] land:text-[13px] font-semibold cursor-pointer transition-all hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 ${active ? 'font-bold translate-y-[0.045rem]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`}
             // The active tab is shown by its stretch of the line and its name, both in its colour — and (Julian) pushed in
             // a little, like a radio's band key: 1px lower, a shadow inside along its top and sides, a faint tint of its
             // colour, darker towards the middle

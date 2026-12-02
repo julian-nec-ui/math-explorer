@@ -38,7 +38,8 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the
   // balloon under the board, pointing at the lit digits
   // (with the voice on, a step waits for the voice to finish first: explainGate)
-  const say = async (text: string, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'beside', text.startsWith('Done')); await explainWhenShown(); };
+  // (it. 265) `onShow`: what the board shows for the step, done when its balloon appears (picture, words, voice together)
+  const say = async (text: string, kid?: string, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'beside', text.startsWith('Done'), onShow); await explainWhenShown(); };
   let seq = 0;
   const id = (p: string) => `${p}${seq++}`;
 
@@ -112,9 +113,9 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     let minRowY = layout.current.yD;
     let minStart = 0;
     const takenCols = Array.from({ length: k + 1 }, (_, i) => i);
-    setHl(new Set(takenCols.map(c => `D:${c}`)));
     await say(k === 0 ? `We start with ${cur}.` : `${cur / TEN} is smaller than ${divText}, so we take one more digit: ${cur}.`,
-      k === 0 ? `Take the first digit: ${cur}.` : `${cur / TEN} is too small for ${divText}. Take one more digit: ${cur}.`);
+      k === 0 ? `Take the first digit: ${cur}.` : `${cur / TEN} is too small for ${divText}. Take one more digit: ${cur}.`,
+      () => setHl(new Set(takenCols.map(c => `D:${c}`))));
     if (!(await wait(k === 0 ? 2080 : 1600))) return;
 
     let yCursor = layout.current.yWork;
@@ -127,11 +128,11 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
       const prod = BigInt(q) * divisor;
       const rem = cur - prod;
       const minCols = Array.from({ length: k - minStart + 1 }, (_, i) => minStart + i);
-      setHl(new Set([...minCols.map(c => `${minRow}:${c}`), 'V']));
       await say(q > 0
         ? `How many times does ${divText} fit into ${cur}? ${q} time${q > 1 ? 's' : ''}, because ${q} × ${divText} = ${prod}.`
         : `${divText} doesn't fit into ${cur}, so we write 0 in the quotient.`,
-        `How many times does ${divText} fit into ${cur}?`);
+        `How many times does ${divText} fit into ${cur}?`,
+        () => setHl(new Set([...minCols.map(c => `${minRow}:${c}`), 'V'])));
       if (!(await wait(1800))) return;
       // (Julian: said when the quotient's digit is written)
       explainAdd(q > 0 ? `${q} time${q > 1 ? 's' : ''}! Write ${q} in the answer.` : `Not even once. Write 0 in the answer.`);
@@ -301,6 +302,8 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
           // (Julian) the column named by its place the first time it is spoken of: "Let's take the first column: …"
           let named = false;
           const colName = () => { if (named) return ''; named = true; return `${columnIntro(k - c, k - minStart + 1)}. `; };
+          // (Julian, it. 265) the next column only once the voice has finished with this one
+          if (c < k) { await explainGate(); if (!alive) return; }
           setHl(new Set([`${sTop.id}:${c}`, `${sProd.id}:${c}`]));
           moveIncoming(c);
           if (!(await wait(1000))) return;

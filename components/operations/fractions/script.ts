@@ -48,7 +48,8 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child in the balloon
   // under the board
   // (with the voice on, a step waits for the voice to finish first: explainGate)
-  const say = async (text: string, kid?: string, last = false) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last || text.startsWith('Done')); await explainWhenShown(); };
+  // (it. 265) `onShow`: what the board shows for the step, done when its balloon appears (picture, words, voice together)
+  const say = async (text: string, kid?: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last || text.startsWith('Done'), onShow); await explainWhenShown(); };
   const centre = (k: string) => {
     const r = refs.current[k]?.getBoundingClientRect();
     return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
@@ -86,13 +87,11 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
     if (!(await wait(2080))) return;
 
     if (f1.d === f2.d) {
-      setHl('d');
-      await say(`Both fractions have the denominator ${D}: their pieces are the same size, so we can add the numerators straight away.`, 'Same bottom numbers! Just add the tops.');
+      await say(`Both fractions have the denominator ${D}: their pieces are the same size, so we can add the numerators straight away.`, 'Same bottom numbers! Just add the tops.', false, () => setHl('d'));
       if (!(await wait(1800))) return;
     } else {
-      setHl('d');
       const byFactors = listLength(f1.d, k1) > MAX_MULTIPLES || listLength(f2.d, k2) > MAX_MULTIPLES;
-      await say(`The denominators ${f1.d} and ${f2.d} are different: the pieces have different sizes. We need a common denominator: the least common multiple (LCM) of ${f1.d} and ${f2.d}.`, 'Different bottoms: the pieces are not the same size. Find one bottom for both.');
+      await say(`The denominators ${f1.d} and ${f2.d} are different: the pieces have different sizes. We need a common denominator: the least common multiple (LCM) of ${f1.d} and ${f2.d}.`, 'Different bottoms: the pieces are not the same size. Find one bottom for both.', false, () => setHl('d'));
       if (!(await wait(1800))) return;
       if (byFactors) {
         // Prime factorization, row by row: the multiplication first, then the same written with powers
@@ -169,16 +168,17 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
         { f: f2, k: k2, set: setAmp2, id: '2' },
       ];
       for (const st of steps) {
-        setHl(`f${st.id}`);
+        // (it. 265) the fraction lights when its words appear
+        const light = () => setHl(`f${st.id}`);
         // The LCM is found: back up to the fraction being amplified (Julian: on a phone held sideways the lists took the
         // screen, and the amplifying happened out of sight)
         if (st.k === 1) {
           showFractions(st.id);
-          await say(`${showFrac(st.f)} already has the denominator ${D}: it stays as it is.`, `${showFrac(st.f)} already has ${D} at the bottom.`);
+          await say(`${showFrac(st.f)} already has the denominator ${D}: it stays as it is.`, `${showFrac(st.f)} already has ${D} at the bottom.`, false, light);
           if (!(await wait(1500))) return;
           continue;
         }
-        await say(`${st.f.d} × ${st.k} = ${D}, so we multiply the numerator AND the denominator of ${showFrac(st.f)} by ${st.k}. The fraction keeps its value: the pieces just get smaller.`, `${st.f.d} × ${st.k} = ${D}. Multiply the top and the bottom by ${st.k}.`);
+        await say(`${st.f.d} × ${st.k} = ${D}, so we multiply the numerator AND the denominator of ${showFrac(st.f)} by ${st.k}. The fraction keeps its value: the pieces just get smaller.`, `${st.f.d} × ${st.k} = ${D}. Multiply the top and the bottom by ${st.k}.`, false, light);
         st.set({ k: st.k, crossed: false, n: st.f.n * st.k, d: D });
         showFractions(st.id);
         if (!(await wait(2000))) return;

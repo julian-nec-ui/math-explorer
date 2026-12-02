@@ -94,9 +94,15 @@ export const pausableTimeout = (fn: () => void, ms: number): void => {
   timers.add(t);
   if (!pauseState.paused) arm(t, ms);
 };
+// (Julian, it. 263) Pause stops everything at once: the voice too (the balloon registers how)
+export const pauseHooks = new Set<() => void>();
+const resumeWaiters: (() => void)[] = [];
+// (resolves when the explanation runs again; at once when it isn't paused)
+export const whenResumed = (): Promise<void> => (pauseState.paused ? new Promise<void>(res => { resumeWaiters.push(res); }) : Promise.resolve());
 export const pauseAll = (): void => {
   if (pauseState.paused) return;
   pauseState.paused = true;
+  pauseHooks.forEach(f => f());
   const now = performance.now();
   timers.forEach(t => { window.clearTimeout(t.id); t.gen++; t.remaining = Math.max(0, t.due - now); });
   document.getAnimations().forEach(a => { if (a.playState === 'running') { a.pause(); frozen.add(a); } });
@@ -107,6 +113,7 @@ export const resumeAll = (): void => {
   timers.forEach(t => arm(t, t.remaining));
   frozen.forEach(a => { try { a.play(); } catch { /* gone */ } });
   frozen.clear();
+  resumeWaiters.splice(0).forEach(f => f());
 };
 // (Julian, it. 256) Prev / Next: whatever is being said stops at once (the balloon registers how), so the step under
 // way is finished without waiting for the voice

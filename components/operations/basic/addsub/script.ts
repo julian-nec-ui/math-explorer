@@ -86,7 +86,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
   const resultCells = (): (Element | null | undefined)[] => Object.values(resultRefs.current).filter(e => e?.firstElementChild);
   const anchors = (): (Element | null | undefined)[] => (atCol >= 0 ? [topRefs.current[atCol], resultRefs.current[atCol]] : [lineRef.current]);
   // (with the voice on, a step waits for the voice to finish first: explainGate)
-  const say = async (text: string, kid?: string, at?: (Element | null | undefined)[]) => {
+  // (it. 265) `onShow`: what the board shows for the step, done when its balloon appears (picture, words, voice together)
+  const say = async (text: string, kid?: string, at?: (Element | null | undefined)[], onShow?: () => void) => {
     await explainGate();
     if (!alive) return;
     if (nav.gen !== myGen) { alive = false; return; }
@@ -105,7 +106,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       nav.undoDone = async () => { restore(before); await sleep(750); };
     }
     onStatus(text);
-    explainSay(kid ?? text, at ?? anchors(), text.startsWith('Done'));
+    explainSay(kid ?? text, at ?? anchors(), text.startsWith('Done'), onShow);
     await explainWhenShown();
   };
   const a = num1, b = num2;
@@ -348,11 +349,14 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       if (col > 0) { await explainGate(); if (!alive) return; }
       const idx = len - 1 - col;
       const t = topCols[idx], btm = bottomCols[idx];
-      setCurrentColumn(col);
-      setOpMark({ col, sub: subtract });
-      moveIncomingBadge(col);
       const missing: 'top' | 'bottom' | null = !digitAt(top, col, dec) ? 'top' : !digitAt(bottom, col, dec) ? 'bottom' : null;
-      if (missing) setZero({ col, row: missing, sub: subtract, fading: false });
+      // (Julian, it. 265) the column lights, with its sign (and a missing digit's 0), when its words appear
+      const lightCol = () => {
+        setCurrentColumn(col);
+        setOpMark({ col, sub: subtract });
+        moveIncomingBadge(col);
+        if (missing) setZero({ col, row: missing, sub: subtract, fading: false });
+      };
       // (Julian) each part of a column is its own step (Prev / Next stop at each): the column lit with its sign, the
       // calculation coming down, the carry added, the borrow, the digit written
       atCol = col;
@@ -361,7 +365,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       await say(!subtract
         ? `${intro}: ${t} + ${btm}${carry ? ', and the carry 1' : ''}`
         : `${intro}: ${t} − ${btm}${carry ? `, and ${t} lent 1` : ''}`,
-        !subtract ? `${intro}: ${t} + ${btm}${carry ? ', and the carry 1' : ''}.` : `${intro}: ${t} − ${btm}.`);
+        !subtract ? `${intro}: ${t} + ${btm}${carry ? ', and the carry 1' : ''}.` : `${intro}: ${t} − ${btm}.`, undefined, lightCol);
       if (!(await wait(col === 0 && !rewritten ? 1000 * START : 1000))) return;
 
       // Subtraction: this digit lent 1 to the column on the right. The red mark drops onto it, and the digit is
