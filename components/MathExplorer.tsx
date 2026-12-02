@@ -368,7 +368,7 @@ export default function MathExplorer(): ReactElement {
                 seeking={x.seeking}
                 testing={testing}
                 band={bandInline || testing ? null : (
-                  <div data-enter className="phone:-mt-[0.5px] desk:mt-3 w-0 min-w-full bg-zinc-800/50 px-3 py-2.5 desk:py-2 rounded-2xl border border-zinc-700 phone:bg-transparent phone:border-0 phone:p-0 phone:rounded-none">
+                  <div data-enter className="phone:-mt-[0.5px] desk:mt-3 w-0 min-w-full phone:landscape:min-w-0 phone:landscape:w-[min(var(--col-w),60vw)] bg-zinc-800/50 px-3 py-2.5 desk:py-2 rounded-2xl border border-zinc-700 phone:bg-transparent phone:border-0 phone:p-0 phone:rounded-none">
                     {/* (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
                         Me under Pause's left edge, Stop ending under the Fractions tab, equal gaps between them; the board under it follows */}
                     <div className="grid grid-cols-3 desk:grid-cols-2 gap-2 phone:flex phone:justify-between">

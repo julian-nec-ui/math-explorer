@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 297) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 298) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 297: 1796227025-45af)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 298: 1796227520-980d)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1398,3 +1398,14 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
     in place. Desktop/tablet untouched (desktop's New Numbers already overflowed 8px before — not this change).
   - Not done: Julian's "60% of the screen" sideways — there the board stands beside the column; the rows take the
     column's width instead (said so).
+- 2 Dec 2026 (iteration 298) (Julian), phone only (upright and sideways):
+  - Explain to Me / New Numbers / Stop: the text exactly as Pause / Prev / Next's (12px, font-black, upper case,
+    tracking 1.5px) and the same corners (rounded-lg); same size of button as before; px-1; colours and press as before.
+    The labels sit in a FitScale (pad 8): upper case "EXPLAIN TO ME" / "NEW NUMBERS" are drawn smaller only when they
+    don't fit (Julian's 18px minimum font: 0.77–0.96; a real 390px phone ≈ 1). In the desktop column FitScale also
+    stops New Numbers overflowing its button (it ran 8px over before).
+  - Sideways: both rows at most 60% of the screen wide — the buttons narrower, the text the same:
+    `phone:landscape:w-[calc((min(var(--col-w),60vw)-2.625rem)/3)]` on Pause/Prev/Next, and the band's box
+    `phone:landscape:w-[min(var(--col-w),60vw)]`; --col-w now set on the column root (both rows use it).
+  - Measured (4 phone sizes + desktop): both rows identical per column (e.g. 917×516: 164 each, 60% of the screen),
+    identical computed font / weight / case / spacing / radius, no label outside its button; screenshot looked at.
