@@ -306,8 +306,8 @@ const STOPS: Stop[] = [
       return true;
     } },
   { find: () => els(one('[role="switch"][aria-label^="Learning mode"]')),
-    kid: 'Last, Learning and Testing. When you are ready, switch to Testing and try it yourself. Have fun!',
-    act: async a => { const m = one('[role="switch"][aria-label^="Learning mode"]'); if (!(await a.point(m, 0.75, 0.5))) return false; return a.tap(); } },
+    kid: 'Last, Learning, Lessons and Testing. Lessons teach you step by step, from the very beginning. When you are ready, switch to Testing and try it yourself. Have fun!',
+    act: async a => { const m = one('[role="switch"][aria-label^="Learning mode"]'); if (!(await a.point(m, 0.84, 0.5))) return false; return a.tap(); } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------

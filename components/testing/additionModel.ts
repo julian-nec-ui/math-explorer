@@ -17,7 +17,12 @@ export const LEVELS: { id: Level; label: string; ready: boolean; color: string }
 
 // (multiplication, it. 308) `bd`: the second number's digits (1, or 2 at Advanced / Pro); `n`: how many questions of
 // the group (else PER_GROUP)
-export type Group = { digits: number; carry: boolean; bd?: number; n?: number };
+// (division, it. 309) `carry`: with a remainder (or decimals); `table`: Beginner — the times table backwards
+// (fractions, it. 311) `fk`: how the denominators go together — same, one a multiple of the other, nothing in common,
+// a common factor; `carry` there means subtraction
+// (fractions, it. 313) `fop`: add, subtract, multiply or divide
+export type FOp = 'add' | 'sub' | 'mul' | 'div';
+export type Group = { digits: number; carry: boolean; bd?: number; n?: number; table?: boolean; fk?: 'same' | 'multiple' | 'coprime' | 'shared'; fop?: FOp };
 export const PER_GROUP = 3;
 const GROUPS: Record<Level, Group[]> = {
   beginner: [
@@ -44,7 +49,20 @@ const MUL_GROUPS: Record<Level, Group[]> = {
   advanced: [{ digits: 2, carry: false, bd: 2, n: 9 }, { digits: 2, carry: true, bd: 2, n: 9 }],
   pro: [{ digits: 3, carry: false, bd: 2, n: 9 }, { digits: 3, carry: true, bd: 2, n: 9 }],
 };
-export const groupsOf = (level: Level, float = false, op: Op = 'add'): Group[] => (op === 'mul' ? MUL_GROUPS[level] : float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
+// Division (it. 309, Julian): Beginner the times table backwards (56 : 7), Medium 2 digits : 1 digit, Advanced 3 : 1,
+// Pro 4 : 1 — 9 exact, then 9 with a remainder (or, with DECIMALS, going on after the point)
+const DIV_GROUPS: Record<Level, Group[]> = {
+  beginner: [{ digits: 2, carry: false, bd: 1, n: 9, table: true }, { digits: 2, carry: true, bd: 1, n: 9, table: true }],
+  medium: [{ digits: 2, carry: false, bd: 1, n: 9 }, { digits: 2, carry: true, bd: 1, n: 9 }],
+  advanced: [{ digits: 3, carry: false, bd: 1, n: 9 }, { digits: 3, carry: true, bd: 1, n: 9 }],
+  pro: [{ digits: 4, carry: false, bd: 1, n: 9 }, { digits: 4, carry: true, bd: 1, n: 9 }],
+};
+// Fractions (it. 311, Julian): Beginner the same denominator, Medium one a multiple of the other (1/2 + 1/4), Advanced
+// nothing in common (1/3 + 1/4), Pro a common factor (1/4 + 1/6) — 9 additions, then 9 subtractions
+const FK: Record<Level, Group['fk']> = { beginner: 'same', medium: 'multiple', advanced: 'coprime', pro: 'shared' };
+// (it. 313, Julian) and multiplication and division: 5 additions, 5 subtractions, 4 multiplications, 4 divisions
+const fracGroups = (level: Level): Group[] => ([['add', 5], ['sub', 5], ['mul', 4], ['div', 4]] as const).map(([fop, n]) => ({ digits: 1, carry: fop === 'sub', n, fk: FK[level], fop }));
+export const groupsOf = (level: Level, float = false, op: Op = 'add'): Group[] => (op === 'frac' ? fracGroups(level) : op === 'div' ? DIV_GROUPS[level] : op === 'mul' ? MUL_GROUPS[level] : float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
 export const groupSize = (g: Group): number => g.n ?? PER_GROUP;
 export const decimalsLabel = (level: Level): string => {
   const [lo, hi] = FLOAT_DECIMALS[level];
@@ -52,9 +70,18 @@ export const decimalsLabel = (level: Level): string => {
 };
 // (float: the same label — the numbers show their points; "decimals" too made it too long for a phone)
 // (it. 303, Julian) the same test for subtraction: `op` 'sub' — "carry" becomes "borrow"
-export type Op = 'add' | 'sub' | 'mul';
-export const groupLabel = (g: Group & { op?: Op }, op: Op = 'add'): string => {
+export type Op = 'add' | 'sub' | 'mul' | 'div' | 'frac';
+export const groupLabel = (g: Group & { op?: Op; dm?: boolean }, op: Op = 'add', dm = false): string => {
   const sub = (g.op ?? op) === 'sub';
+  if ((g.op ?? op) === 'frac') {
+    const f = g.fop ?? (g.carry ? 'sub' : 'add');
+    if (f === 'mul' || f === 'div') return f === 'mul' ? 'multiplication' : 'division';
+    return `${{ same: 'same denominator', multiple: 'one denominator a multiple', coprime: 'different denominators', shared: 'a common factor' }[g.fk ?? 'same']} · ${f === 'sub' ? 'subtraction' : 'addition'}`;
+  }
+  if ((g.op ?? op) === 'div') {
+    const dec = g.dm ?? dm;
+    return `${g.table ? 'times table' : `${g.digits} digits : 1 digit`} · ${g.carry ? (dec ? 'with decimals' : 'with remainder') : (dec ? 'exact' : 'no remainder')}`;
+  }
   if ((g.op ?? op) === 'mul') { const bd = g.bd ?? 1; return `${g.digits} digit${g.digits > 1 ? 's' : ''} × ${bd} digit${bd > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`; }
   return `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? (sub ? 'with borrow' : 'with carry') : (sub ? 'no borrow' : 'no carry')}`;
 };
@@ -63,9 +90,46 @@ export const groupLabel = (g: Group & { op?: Op }, op: Op = 'add'): string => {
 // da / db (float): the decimals of each number. Then a and b are kept as whole numbers on the same footing — both
 // times 10 to the larger of the two (decOf): 12.5 + 3.27 is 1250 + 327 — so the columns, the carries and the answer work
 // as for whole numbers, the point drawn between the columns decOf and decOf − 1
-export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op };
+// `dm` (division, it. 309): the result with decimals (up to 3), not with a remainder
+// `fr` (fractions): [numerator 1, denominator 1, numerator 2, denominator 2]
+// `fs` (fractions with + / −, it. 313): the sign of each fraction
+export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number] };
+export const fopOf = (q: { fop?: FOp; carry?: boolean }): FOp => q.fop ?? (q.carry ? 'sub' : 'add');
 // the right result: a + b, or (subtraction) a − b — never negative, a ≥ b
-export const resultOf = (q: { a: number; b: number; op?: Op }): number => (q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b : q.a + q.b);
+// (division, it. 309) the answer as one number: with a remainder quotient·1000 + remainder (59 : 7 → 8003); with
+// decimals the result in thousandths, cut after the 3rd decimal as in Learning (59 : 7 → 8428 = 8.428)
+export const DIV_SCALE = 1000;
+// (fractions, it. 311) a fraction as one number: numerator·1000 + denominator (5/6 → 5006)
+const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
+// (it. 313: a negative fraction is the negative of its number — −5/6 → −5006; the numerator carries the sign)
+export const fracOf = (v: number): [number, number] => { const s = v < 0 ? -1 : 1, a = Math.abs(v); return [s * Math.floor(a / DIV_SCALE), a % DIV_SCALE]; };
+export const fracVal = (n: number, d: number): number => (n < 0 ? -1 : 1) * (Math.abs(n) * DIV_SCALE + d);
+// the result, simplified, its sign on the numerator (fs: the signs of the two fractions)
+export const fracCalc = (fr: [number, number, number, number], fop: FOp, fs: [number, number] = [1, 1]): [number, number] => {
+  const n1 = fr[0] * fs[0], d1 = fr[1], n2 = fr[2] * fs[1], d2 = fr[3];
+  let n = 0, d = 1;
+  if (fop === 'add' || fop === 'sub') { n = fop === 'sub' ? n1 * d2 - n2 * d1 : n1 * d2 + n2 * d1; d = d1 * d2; }
+  else if (fop === 'mul') { n = n1 * n2; d = d1 * d2; }
+  else { n = n1 * d2; d = d1 * n2; }
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d) || 1;
+  return [n / g, d / g];
+};
+export const fracResult = (fr: [number, number, number, number], sub: boolean): [number, number] => fracCalc(fr, sub ? 'sub' : 'add');
+const fracSymbol = (f: FOp): string => ({ add: '+', sub: '−', mul: '×', div: ':' }[f]);
+export const resultOf = (q: { a: number; b: number; op?: Op; dm?: boolean }): number => (q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b
+  : q.op === 'frac' && (q as Question).fr ? fracVal(...fracCalc((q as Question).fr!, fopOf(q as Question), (q as Question).fs))
+  : q.op === 'div' ? (q.dm ? Math.floor((q.a * DIV_SCALE) / q.b) : Math.floor(q.a / q.b) * DIV_SCALE + (q.a % q.b)) : q.a + q.b);
+// an answer as the child reads it: "8 r 3", "8.428", "3.5"; the other operations as written (showNum)
+export const answerText = (q: Question, v: number, dense = false): string => {
+  if (q.op === 'frac') { const [n, d] = fracOf(v); return `${n < 0 ? '−' : ''}${Math.abs(n)}/${d}`; }
+  if (q.op !== 'div') return showNum(q, v, dense);
+  const w = Math.floor(v / DIV_SCALE), f = v % DIV_SCALE;
+  // (no thousands commas: the question on its line has none either)
+  const whole = String(w);
+  if (!q.dm) return f ? `${whole} r ${f}` : whole;
+  return f ? `${whole}.${String(f).padStart(3, '0').replace(/0+$/, '')}` : whole;
+};
 // (multiplication by 2 digits, it. 308) the two partial rows written under the line: a × the units digit, and a × the
 // tens digit with its 0 at the end (47 × 23: 141 and 940), then their sum; they are kept where the carries are kept
 export const isMul2 = (q: { op?: Op; b: number }): boolean => q.op === 'mul' && q.b >= 10;
@@ -121,15 +185,30 @@ export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && q.op
 // (none in the groups without carry, none in a multiple-choice test: only the answer is picked)
 // (subtraction: no box past the numbers — nothing borrows from there)
 // (multiplication by 2 digits: the two partial rows are kept here — 2 entries, none shown as boxes: see markBoxes)
-export const carryBoxes = (q: Question): number => (isMul2(q) ? (q.choice ? 0 : 2) : q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
+export const carryBoxes = (q: Question): number => (q.op === 'div' || q.op === 'frac' ? 0 : isMul2(q) ? (q.choice ? 0 : 2) : q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
 // the carry boxes drawn over the numbers
 export const markBoxes = (q: Question): number => (isMul2(q) ? 0 : carryBoxes(q));
 export const carryRight = (q: Question, carry: string[] | undefined): boolean => {
   if (isMul2(q)) { if (q.choice) return true; const [p1, p2] = partialsOf(q); return carry?.[0] !== undefined && carry[0] !== '' && Number(carry[0]) === p1 && carry?.[1] !== undefined && carry[1] !== '' && Number(carry[1]) === p2; }
   return carriesOf(q).slice(0, carryBoxes(q)).every((c, k) => Number(carry?.[k] || 0) === c);
 };
+// (fractions: any equal fraction is right — 10/12 for 5/6)
+export const answerRight = (q: Question, value: number | null | undefined): boolean => {
+  if (value === null || value === undefined) return false;
+  if (q.op === 'frac') { const [n, d] = fracOf(value), [rn, rd] = fracOf(resultOf(q)); return d > 0 && n * rd === rn * d; }
+  return value === resultOf(q);
+};
 export const isRight = (q: Question, value: number | null | undefined, carry: string[] | undefined): boolean =>
-  value !== null && value !== undefined && value === resultOf(q) && carryRight(q, carry);
+  answerRight(q, value) && carryRight(q, carry);
+// the question as a line of text: "58 : 7", "1/2 + 1/3"
+export const exprText = (q: Question): string => {
+  if (q.op === 'frac' && q.fr) {
+    const one = (k: 0 | 1) => (q.fs ? `(${q.fs[k] < 0 ? '−' : '+'}${q.fr![k * 2]}/${q.fr![k * 2 + 1]})` : `${q.fr![k * 2]}/${q.fr![k * 2 + 1]}`);
+    return `${one(0)} ${fracSymbol(fopOf(q))} ${one(1)}`;
+  }
+  const sign = q.op === 'sub' ? '−' : q.op === 'mul' ? '×' : q.op === 'div' ? ':' : '+';
+  return `${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')}`;
+};
 // the carries as written, leftmost column first ("1 –")
 export const carryText = (q: Question, carry: string[] | undefined): string => isMul2(q) ? `${carry?.[0] || '–'} + ${carry?.[1] || '–'}` :
   Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');
@@ -266,7 +345,64 @@ function makeMul(g: Group, used: Set<string>): Question {
   }
   return last;
 }
-export function makeQuestion(g: Group, used: Set<string>, level?: Level, op: Op = 'add'): Question {
+// Division (it. 309): divisor 2–9; exact or with a remainder 1 … divisor − 1; the dividend with `digits` digits (the
+// table: quotient 2–9). With decimals, a remainder means the result goes on after the point
+function makeDiv(g: Group, used: Set<string>, dm: boolean): Question {
+  let last: Question = { ...g, a: 4, b: 2, op: 'div', ...(dm ? { dm: true } : {}) };
+  for (let i = 0; i < 5000; i++) {
+    const b = randInt(2, 9);
+    const lo = g.table ? 2 : Math.ceil(10 ** (g.digits - 1) / b), hi = g.table ? 9 : Math.floor((10 ** g.digits - 1) / b);
+    if (lo > hi) continue;
+    const qt = randInt(lo, hi), r = g.carry ? randInt(1, b - 1) : 0, a = b * qt + r;
+    if (!g.table && String(a).length !== g.digits) continue;
+    const q: Question = { ...g, a, b, op: 'div', ...(dm ? { dm: true } : {}) };
+    last = q;
+    const key = `${a}:${b}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return q;
+  }
+  return last;
+}
+// Fractions (it. 311): proper fractions (numerator 1 … denominator − 1); a subtraction never below 0 (the bigger first)
+function makeFrac(g: Group, used: Set<string>, sg = false): Question {
+  const fop = g.fop ?? (g.carry ? 'sub' : 'add');
+  // (× and : — no common denominator needed: the denominators only grow with the level)
+  const DMAX: Record<string, number> = { same: 5, multiple: 7, coprime: 9, shared: 12 };
+  const pickD = (): [number, number] => {
+    if (fop === 'mul' || fop === 'div') { const m = DMAX[g.fk ?? 'same']; return [randInt(2, m), randInt(2, m)]; }
+    switch (g.fk) {
+      case 'multiple': { const d1 = randInt(2, 5), k = randInt(2, d1 <= 3 ? 4 : 2); return Math.random() < 0.5 ? [d1, d1 * k] : [d1 * k, d1]; }
+      case 'coprime': { for (;;) { const d1 = randInt(2, 9), d2 = randInt(2, 9); if (d1 !== d2 && gcd(d1, d2) === 1) return [d1, d2]; } }
+      case 'shared': { for (;;) { const d1 = randInt(4, 12), d2 = randInt(4, 12); if (d1 !== d2 && gcd(d1, d2) > 1 && d1 % d2 && d2 % d1) return [d1, d2]; } }
+      default: { const d = randInt(3, 9); return [d, d]; }
+    }
+  };
+  let last: Question = { ...g, a: 1, b: 1, op: 'frac', fr: [1, 2, 1, 4] };
+  for (let i = 0; i < 5000; i++) {
+    const [d1, d2] = pickD();
+    let fr: [number, number, number, number] = [randInt(1, d1 - 1), d1, randInt(1, d2 - 1), d2];
+    if (fr[0] * fr[3] === fr[2] * fr[1]) continue; // (two equal fractions: nothing to learn)
+    // (each fraction already in its simplest form — no 4/8 — and no whole number for a result: 1/4 + 3/4)
+    if (gcd(fr[0], fr[1]) !== 1 || gcd(fr[2], fr[3]) !== 1) continue;
+    // (+ / −: each fraction its sign, at least one negative)
+    const fs: [number, number] | undefined = sg ? (() => { const a = Math.random() < 0.5 ? -1 : 1, b = Math.random() < 0.5 ? -1 : 1; return a > 0 && b > 0 ? (Math.random() < 0.5 ? [-1, 1] : [1, -1]) : [a, b]; })() : undefined;
+    // (positive only: a subtraction never below 0 — the bigger first)
+    if (!sg && fop === 'sub' && fr[0] * fr[3] < fr[2] * fr[1]) fr = [fr[2], fr[3], fr[0], fr[1]];
+    const [rn, rd] = fracCalc(fr, fop, fs);
+    if (rd === 1 || rn === 0) continue; // (no whole number, no 0, for a result)
+    const q: Question = { ...g, a: fr[0], b: fr[2], op: 'frac', fr, fop, ...(fs ? { fs } : {}) };
+    last = q;
+    const key = `${fr.join('/')}${fop}${fs ? fs.join('') : ''}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    return q;
+  }
+  return last;
+}
+export function makeQuestion(g: Group, used: Set<string>, level?: Level, op: Op = 'add', dm = false, sg = false): Question {
+  if (op === 'frac') return makeFrac(g, used, sg);
+  if (op === 'div') return makeDiv(g, used, dm);
   if (op === 'mul') return makeMul(g, used);
   if (op === 'sub') return makeSub(g, used, level);
   if (level) {
@@ -365,7 +501,52 @@ function mulChoices(q: { a: number; b: number; carry: boolean; digits: number })
   for (let k = 3; wrong.length < 3 && k < 10 ** (len + 1); k++) for (const v of [s + k, s - k]) if (wrong.length < 3 && v > 0 && v !== s && !wrong.includes(v)) wrong.push(v);
   return shuffle([s, ...wrong]);
 }
-export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op }): number[] {
+// (division) wrong the way a child gets it wrong: one too many / too few times, the remainder forgotten, a remainder as
+// big as the divisor or more (one time too few), a 0 in the quotient left out (412 : 4 → 13); with decimals one whole
+// too many / few, the point in the wrong place, a decimal off by one
+function divChoices(q: { a: number; b: number; carry: boolean; dm?: boolean }): number[] {
+  const s = resultOf({ ...q, op: 'div' }), S = DIV_SCALE;
+  const qt = Math.floor(q.a / q.b), r = q.a % q.b;
+  const dropZero = (n: number) => Number(String(n).replace(/0/g, '') || '0');
+  const cands = q.dm
+    ? [s + S, s - S, Math.floor(s / 10), s * 10, s + 1, s - 1, s + 100, s - 100, dropZero(qt) * S + (s % S)]
+    : [(qt + 1) * S + r, (qt - 1) * S + r, ...(r ? [qt * S] : [qt * S + 1]), (qt - 1) * S + r + q.b, dropZero(qt) * S + r, qt * S + ((r + 1) % q.b), (qt + 2) * S + r];
+  const ok = (v: number) => v > 0 && v !== s && (q.dm || v % S < 1000) && Math.floor(v / S) >= 1;
+  const wrong: number[] = [];
+  for (const v of [...cands.slice(0, 4).filter(ok), ...shuffle(cands.slice(4).filter(ok))]) if (!wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  for (let k = 1; wrong.length < 3 && k < 50; k++) for (const v of [s + k * S, s - k * S]) if (wrong.length < 3 && ok(v) && !wrong.includes(v)) wrong.push(v);
+  return shuffle([s, ...shuffle(wrong).slice(0, 3)]);
+}
+// (fractions) the numerators added and the denominators added (1/2 + 1/3 → 2/5), one fraction not amplified to the
+// common denominator, the denominators multiplied but the numerators only added, one more / less on top — all
+// simplified, none equal to the right one
+function fracChoices(q: { carry: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+  const fr = q.fr ?? [1, 2, 1, 4], fop = fopOf(q), fs = q.fs ?? [1, 1];
+  const [rn, rd] = fracCalc(fr, fop, q.fs);
+  const n1 = fr[0] * fs[0], d1 = fr[1], n2 = fr[2] * fs[1], d2 = fr[3];
+  const L = (d1 * d2) / gcd(d1, d2);
+  const simp = (n: number, d: number): number | null => { if (n === 0 || d <= 0) return null; const g = gcd(n, d); return fracVal(n / g, d / g); };
+  const op = (x: number, y: number) => (fop === 'sub' ? x - y : x + y);
+  const cands: (number | null)[] = fop === 'mul'
+    // (×: across — top × bottom; the denominators kept; the tops added)
+    ? [simp(n1 * d2, d1 * n2), simp(n1 * n2, L), simp(n1 + n2, d1 * d2), simp(n1 * n2, d1 + d2)]
+    : fop === 'div'
+      // (:: straight across without turning the second one round; the first one turned instead)
+      ? [simp(n1 * n2, d1 * d2), simp(d1 * n2, n1 * d2), simp(n1 * d1, n2 * d2), simp(n1, d1 * n2)]
+      : [simp(op(n1, n2), d1 === d2 ? d1 + d2 : op(d1, d2)), simp(op(n1 * (L / d1), n2), L), simp(op(n1, n2 * (L / d2)), L), simp(op(n1, n2), L), simp(op(n1, n2), d1 * d2)];
+  // (+ / −: the sign wrong — the right size with the other sign — first)
+  if (q.fs) cands.unshift(simp(-rn, rd));
+  cands.push(simp(rn + 1, rd), simp(rn - 1, rd), simp(rn, rd + 1), simp(rn * 2 + 1, rd * 2));
+  const s = fracVal(rn, rd);
+  const same = (v: number) => { const [n, d] = fracOf(v); return n * rd === rn * d; };
+  const wrong: number[] = [];
+  for (const v of cands) if (v !== null && !same(v) && !wrong.includes(v) && wrong.length < 3 && fracOf(v)[1] > 1 && (q.fs || v > 0)) wrong.push(v);
+  for (let k = 2; wrong.length < 3 && k < 30; k++) { const v = simp(rn * k + 1, rd * k); if (v !== null && !same(v) && !wrong.includes(v)) wrong.push(v); }
+  return shuffle([s, ...wrong]);
+}
+export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+  if (q.op === 'frac') return fracChoices(q);
+  if (q.op === 'div') return divChoices(q);
   if (q.op === 'mul') return mulChoices(q);
   if (q.op === 'sub') return subChoices(q);
   const s = q.a + q.b;
@@ -398,7 +579,29 @@ export function makeChoices(q: { a: number; b: number; carry: boolean; digits: n
 // point (from the tenths into the units)
 // (subtraction, it. 307: with borrow, one where the mistake — the smaller digit from the bigger — gives a wrong answer;
 // with decimals, a borrow over the point, from the units into the tenths)
-export function makeDemo(level: Level, op: Op = 'add'): Question[] {
+// (multiplication, division, fractions, it. 312) one example of each group of the level, chosen to show what matters:
+// × 1 digit with carry — a carry out of the last column (it comes down) and one before it; × 2 digits with carry — a
+// carry in adding the rows; division — at least 2 digits in the quotient from Medium up, with a remainder that isn't
+// tiny; fractions — different denominators whose result can be simplified when it can
+function makeDemoMore(level: Level, op: Op, dm: boolean, sg = false): Question[] {
+  const used = new Set<string>();
+  return groupsOf(level, false, op).map(g => {
+    let q = makeQuestion(g, used, undefined, op, dm, sg);
+    for (let i = 0; i < 400; i++) {
+      let ok = true;
+      if (op === 'mul' && !isMul2(q) && g.carry) ok = carriesOf(q)[columnsOf(q) - 1] > 0 && (columnsOf(q) < 2 || carriesOf(q).slice(0, -1).some(Boolean));
+      if (op === 'mul' && isMul2(q) && g.carry) { const [p1, p2] = partialsOf(q); ok = hasCarry(p1, p2) && String(q.a * q.b).length <= mul2Widths(q).sum; }
+      if (op === 'div') ok = g.table || String(Math.floor(q.a / q.b)).length >= 2;
+      // (fractions: the addition one whose result can be simplified, to show that step too)
+      if (op === 'frac' && q.fr) { const [n1, d1, n2, d2] = q.fr; const f = fopOf(q), lcm = (d1 * d2) / gcd(d1, d2); ok = f === 'mul' ? gcd(n1 * n2, d1 * d2) > 1 : f === 'div' ? gcd(n1 * d2, d1 * n2) > 1 : (g.fk === 'same' || (d1 !== d2 && Math.max(d1, d2) <= 12)) && (f === 'sub' || fracCalc(q.fr, 'add', q.fs)[1] < lcm); }
+      if (ok) break;
+      q = makeQuestion(g, used, undefined, op, dm, sg);
+    }
+    return q;
+  });
+}
+export function makeDemo(level: Level, op: Op = 'add', dm = false, sg = false): Question[] {
+  if (op === 'mul' || op === 'div' || op === 'frac') return makeDemoMore(level, op, dm, sg);
   const used = new Set<string>();
   const pick = (g: Group, float: boolean): Question => {
     const mk = () => makeQuestion(g, used, float ? level : undefined, op);
@@ -428,12 +631,32 @@ export function makeDemo(level: Level, op: Op = 'add'): Question[] {
   return [...groupsOf(level).map(g => pick(g, false)), ...groupsOf(level, true).map(g => pick(g, true))];
 }
 
-export function makeTest(level: Level, choice = false, float = false, op: Op = 'add'): Question[] {
+export function makeTest(level: Level, choice = false, float = false, op: Op = 'add', dm = false, sg = false): Question[] {
   const used = new Set<string>();
-  // (multiplication: whole numbers for now — its decimals come next, it. 308)
-  const fl = float && op !== 'mul';
+  // (multiplication, division: whole numbers for now — their decimal numbers come later, it. 308 / 309)
+  const fl = float && op !== 'mul' && op !== 'div' && op !== 'frac';
   return groupsOf(level, fl, op).flatMap(g => Array.from({ length: groupSize(g) }, () => {
-    const q = makeQuestion(g, used, fl ? level : undefined, op);
+    const q = makeQuestion(g, used, fl ? level : undefined, op, dm, sg);
     return choice ? { ...q, choice: makeChoices(q) } : q;
   }));
+}
+
+// (it. 316, Lessons) the examples of a lesson: one addition of each group given (`fl`: with decimals, as at that level),
+// chosen as Show me how chooses them — with carry, a carry out of the last column and one before it; decimals: a carry
+// over the point, and from Medium on two numbers with different decimals (to show the 0s)
+export function makeExamples(list: { g: Group; fl?: Level }[]): Question[] {
+  const used = new Set<string>();
+  return list.map(({ g, fl }) => {
+    const mk = () => makeQuestion(g, used, fl);
+    let q = mk();
+    for (let i = 0; i < 400; i++) {
+      const gapsOk = !fl || fl === 'beginner' || q.da !== q.db;
+      const lastOk = !g.carry || carriesOf(q)[columnsOf(q) - 1] === 1;
+      const pointOk = !g.carry || !fl || carriesOf(q)[decOf(q) - 1] === 1;
+      const innerOk = !g.carry || columnsOf(q) < 2 || carriesOf(q).slice(0, -1).includes(1);
+      if (gapsOk && lastOk && pointOk && innerOk) break;
+      q = mk();
+    }
+    return q;
+  });
 }

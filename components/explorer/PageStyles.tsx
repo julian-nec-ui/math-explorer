@@ -65,6 +65,10 @@ export function PageStyles(): ReactElement {
            slide down one after the other. Only \`from\` / \`backwards\`: each part ends on its own look. \`translate\`,
            \`scale\`, \`rotate\`: not \`transform\`, which the boards use for their own scale */
         @keyframes opBoardIn { from { opacity: 0; translate: 0 -1.5rem; } }
+        /* (it. 318) the operation's name, in step with the board: written in from left to right (its shadows kept by the
+           negative insets), coming down 0.5rem, fading in */
+        @keyframes titleIn { from { opacity: 0; translate: 0 -0.5rem; clip-path: inset(-30% 100% -60% -5%); } to { clip-path: inset(-30% -5% -60% -5%); } }
+        .animate-title-in { animation: titleIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         @keyframes opDigitIn { 0% { opacity: 0; translate: 0 -1.75rem; scale: 0.7; } 60% { opacity: 1; translate: 0 0.2rem; scale: 1.06; } 80% { translate: 0 -0.06rem; scale: 0.98; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
         /* (Julian, it. 282) each operation's sign comes in its own way, calmly (no overshoot), fading in all the way to its
            place: + a quarter turn; − from the left; × from above; ÷ from below; fractions' + grows out of its middle */

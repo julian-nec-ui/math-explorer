@@ -53,7 +53,7 @@ const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[A-Z])
 // the step (Julian: said when the board shows them, right after what is being said, ADD_GAP_MS after it)
 const ADD_GAP_MS = 200;
 // (read as words: "−" and "=" said, not skipped)
-const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\s+/g, ' ').trim();
+const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d)\s*:\s*(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
 // a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".
@@ -156,6 +156,8 @@ const setProg = (p: Prog) => { if (p === prog || (p && prog && p.key === prog.ke
 const wordsIn = (t: string) => t.split(/\s+/).filter(Boolean);
 let queue: Item[] = [];
 let playing = false;
+// (it. 315, Show me how) who waits for the voice to finish what it was given (or to be hushed)
+const doneWaiters: (() => void)[] = [];
 const allowed = () => {
   // (Julian heard old steps when only hovering a button: Chrome keeps what is asked before the page was ever clicked
   // and plays it at the first interaction. So nothing is asked before a real click on the page)
@@ -196,7 +198,7 @@ const playNext = async (gen: number) => {
   while (vPaused) await new Promise<void>(r => { vWaiters.push(r); });
   if (gen !== sayGen) return;
   const it = queue.shift();
-  if (!it) { playing = false; explainSpeaking(false); return; }
+  if (!it) { playing = false; explainSpeaking(false); doneWaiters.splice(0).forEach(f => f()); return; }
   playing = true;
   const s = ++progS, key = progKey, words = wordsIn(it.text);
   setProg({ key, s, w: 0 });
@@ -286,9 +288,123 @@ const speakMore = (text: string) => {
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };
-const hush = () => { setProg(null); sayGen++; queue = []; playing = false; vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+const hush = () => { setProg(null); sayGen++; queue = []; playing = false; doneWaiters.splice(0).forEach(f => f()); vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
 seekStartHooks.add(hush);
 pauseHooks.add(hush);
+
+// ——— (it. 315, Julian) the same voice for Show me how in Testing ———
+// Its balloons say their words with this voice, the words turning green as they are said (the same `prog`), with the
+// same 🔊 (on / off, remembered — shared with Learning) and the same voice menu.
+const VOICE_EVT = 'mx-voice';
+export const voiceSay = (text: string, key: number): { ready: Promise<void>; done: Promise<void> } => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !allowed()) return { ready: Promise.resolve(), done: Promise.resolve() };
+  const done = new Promise<void>(r => { doneWaiters.push(r); });
+  const ready = speak(text, key);
+  if (!queue.length && !playing) doneWaiters.splice(0).forEach(f => f());
+  return { ready, done };
+};
+export const voiceHush = (): void => hush();
+export const voicePause = (): void => voiceCtl.pause();
+export const voiceResume = (): void => voiceCtl.resume();
+export const sayParts = (text: string): string[] => sentences(text);
+export const useVoiceProg = (): Prog => {
+  const [pg, setPg] = useState<Prog>(prog);
+  useEffect(() => { const f = () => setPg(prog); progSubs.add(f); return () => { progSubs.delete(f); }; }, []);
+  return pg;
+};
+// 🔊 on / off, as saved (shared with Learning's balloon: it listens to the same event)
+export const setVoiceOn = (on: boolean): void => {
+  try { localStorage.setItem(VOICE_KEY, on ? '1' : '0'); } catch { /* storage unavailable */ }
+  if (!on) hush();
+  else if (kokoroVoice()) void loadKokoro();
+  window.dispatchEvent(new CustomEvent(VOICE_EVT, { detail: { on } }));
+};
+export const useVoiceOn = (): boolean => {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setOn(savedVoiceOn());
+    if (savedVoiceOn() && kokoroVoice()) void loadKokoro();
+    const f = (e: Event) => setOn(!!(e as CustomEvent<{ on: boolean }>).detail?.on);
+    window.addEventListener(VOICE_EVT, f);
+    return () => window.removeEventListener(VOICE_EVT, f);
+  }, []);
+  return on;
+};
+// 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
+export function VoiceControls({ on, onPicked, up = false, className = '' }: { on: boolean; onPicked?: () => void; up?: boolean; className?: string }): ReactElement {
+  const [menu, setMenu] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [kState, setKState] = useState(kokoroState);
+  useEffect(() => { const f = () => setKState(kokoroState); kokoroListeners.add(f); return () => { kokoroListeners.delete(f); }; }, []);
+  const box = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [flip, setFlip] = useState(false);
+  // (the menu is drawn on top of the whole page — in a portal, placed by the buttons: nothing in the page can cover it)
+  const [at, setAt] = useState<{ r: number; t?: number; b?: number; maxH: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!menu) { setFlip(false); setAt(null); return; }
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    const roomUp = r.top - 12, roomDown = window.innerHeight - r.bottom - 12;
+    const upNow = up ? roomUp > 160 || roomUp >= roomDown : roomDown < 220 && roomUp > roomDown;
+    setFlip(upNow);
+    setAt({ r: Math.max(8, window.innerWidth - r.right), ...(upNow ? { b: window.innerHeight - r.top + 6 } : { t: r.bottom + 6 }), maxH: Math.min(256, upNow ? roomUp : roomDown) });
+  }, [menu, up]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(false);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  }, [menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [menu]);
+  const pick = (name: string, kok: boolean) => {
+    try { localStorage.setItem(VOICE_NAME_KEY, name); } catch { /* storage unavailable */ }
+    if (kok) void loadKokoro(); else pickVoice();
+    setMenu(false);
+    if (!on) setVoiceOn(true); else onPicked?.();
+  };
+  const upward = flip;
+  return (
+    <div ref={box} className={`${/\babsolute\b/.test(className) ? '' : 'relative'} flex items-center gap-1 ${className}`}>
+      <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'}
+        className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
+        <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+          <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
+          {on ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
+        </svg>
+        <Tip>{on ? 'Stop reading aloud' : 'Read aloud'}</Tip>
+      </button>
+      <button type="button" onClick={() => { setVoices(englishVoices()); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
+        className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
+        <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        {!menu && <Tip>Choose the voice</Tip>}
+      </button>
+      {menu && at && createPortal(
+        <div ref={menuRef} role="menu" style={{ position: 'fixed', right: at.r, top: at.t, bottom: at.b, maxHeight: at.maxH }} className={`${upward ? 'origin-bottom-right' : 'origin-top-right'} z-[300] w-max min-w-[11rem] max-w-[min(18rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium normal-case tracking-normal shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in [&_button]:truncate`}>
+          {kokoroSupported() && <div className="px-2 pt-1 pb-0.5 text-[0.7rem] uppercase tracking-wider text-cyan-400/80">Natural voices{kState === 'loading' ? ' — loading…' : kState === 'failed' ? ' — could not load' : ''}</div>}
+          {kokoroSupported() && KOKORO_VOICES.map(v => {
+            const sel = kokoroVoice() === v.id;
+            return <button key={`kokoro:${v.id}`} type="button" role="menuitemradio" aria-checked={sel} onClick={() => pick(`kokoro:${v.id}`, true)}
+              className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${sel ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>{v.label}</button>;
+          })}
+          <div className="px-2 pt-2 pb-0.5 text-[0.7rem] uppercase tracking-wider text-zinc-500">{"This device's voices"}</div>
+          {voices.map(v => (
+            <button key={v.name} type="button" role="menuitemradio" aria-checked={!kokoroVoice() && bestVoice?.name === v.name} onClick={() => pick(v.name, false)}
+              className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${!kokoroVoice() && bestVoice?.name === v.name ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>{v.name}{v.localService ? '' : ' (online)'}</button>
+          ))}
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (Julian) a button's name, shown 0.3 s after the pointer comes over it (the browser's own tooltip takes over a second)

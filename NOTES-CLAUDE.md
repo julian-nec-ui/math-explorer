@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Dec 2026, after iteration 308) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 318) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 308: 1796234540-af16)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796278806-94d1)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1515,3 +1515,168 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - MathExplorer: al treilea hook (mulTest); testul neterminat oferit și pentru înmulțire.
 - Verificat desktop: 86 × 4 cu transport 2 și 3 (coboară) → 344; Advanced 34 × 75: rândurile 170 și 2380, suma 2550,
   Check, Finish → 1/18, review corect; telefon 495×1100 Pro (104 × 22) încape.
+
+### Iterația 309 — testul de împărțire (pasul 4a; urmează 4b Show me how cu explicații; 3b/3c înmulțire rămân de făcut)
+- Julian: în „Write it” copilul scrie câtul și restul (pașii pe hârtie; Show me how arată tot calculul); un comutator
+  **Remainder | Decimals** în setup (Decimals: rezultatul după virgulă, cel mult 3 zecimale, tăiat ca în Learning).
+  Nivelele mele: Beginner tabla înapoi (cât 2–9), Medium 2 cifre : 1, Advanced 3 : 1, Pro 4 : 1; câte 9 exacte + 9 cu
+  rest/zecimale (DIV_GROUPS, `table`).
+- Model: Op 'div', `dm` pe întrebare; răspunsul e UN număr: rest → cât·1000 + rest; zecimale → miimi
+  (`resultOf`, `DIV_SCALE`); `answerText(q, v)` („8 r 3”, „8.428”, „3.5”, celelalte operații = showNum) — folosit
+  pentru pastile, Saved, Your answer, log; `carryBoxes` = 0 la împărțire. Variante greșite: ±1 dată, restul uitat,
+  rest ≥ împărțitor, 0 sărit din cât; la zecimale ±1 întreg, virgula mutată, ±0.1 / ±0.001.
+- UI: `DivLine` (59 : 7 = …) pe un rând; căsuțele câtului stânga→dreapta (exact câte cifre are câtul), „r” (portocaliu)
+  + căsuța restului, sau punctul + 3 căsuțe de zecimale (cele de la coadă pot rămâne goale). `divBox`, `divValue`.
+  Choice: DivLine cu „?”/valoarea aleasă + pastile. Done: DivLine cu răspunsul corect verde. Show me how ascuns la
+  împărțire (vine la 4b); FLOAT ignorat (întregi). Hook: `divResult`/`setDivResult`; rezultatul în istoric cu `dm`.
+- MathExplorer: al 4-lea hook (divTest); testOp = orice în afară de fracții; testul neterminat — găsit cu .find.
+- Verificat desktop: Medium rest 58 : 7 = 8 r 2 → Saved corect; Decimals 27 : 2 = 13.5 → Score 1/18, review ✓;
+  telefon 495×1100 Pro Decimals Multiple choice (7071 : 9: 785.666 + 3 greșite) încape.
+- Capcană test: scoaterea unui iframe cu un test în curs declanșează pagehide → saveProgress → următorul iframe
+  arată „Continue your unfinished test?”. Șterge cheia DUPĂ ce scoți iframe-ul.
+
+### Iterația 310 — împărțirea verificată pe tabletă / telefon (Julian a întrebat)
+- divCheck(w, h, level, dec, choice): tabletă 1056×1408, telefon 495×1100, 1160×536, 917×516 × (Remainder write, Decimals
+  write, Decimals choice), Pro: nimic în afara ecranului, 0 suprapuneri, formularul în ecran.
+- Reparat: în landscape (1160×536) la Multiple choices rândul „6617 : 8 = ?” stătea jos, lângă pastile → învelit în
+  `basis-full` (întâi întrebarea, pastilele dedesubt); pastilele aveau virgule de mii (1,932.6) iar întrebarea nu →
+  `answerText` nu mai pune virgule la împărțire.
+
+### Iterația 311 — testul de fracții (Julian: „hai să terminăm cu fracțiile”, excelent pe telefon și tabletă)
+- Nivele (fk): Beginner același numitor, Medium un numitor multiplu al celuilalt, Advanced numitori prime între ei,
+  Pro un factor comun (numitorul comun < produs); 9 adunări + 9 scăderi (`carry` = scădere). Fracții proprii, fiecare
+  în forma cea mai simplă, rezultatul niciodată negativ și niciodată întreg.
+- Model: Op 'frac', `Question.fr` [n1, d1, n2, d2]; valoarea = numărător·1000 + numitor (`fracVal`, `fracOf`);
+  `resultOf` = rezultatul simplificat; `answerRight` acceptă orice fracție egală (10/12 pentru 5/6) — folosit de
+  isRight și de Done; `exprText(q)` pentru log / Saved; variante greșite: numărători + numărători și numitori +
+  numitori (1/2 + 1/3 = 2/5), o fracție neamplificată, ±1 sus, toate simplificate, niciuna egală cu cea corectă.
+- UI: `Frac` (sus, bară, jos) și `FracLine` (fracție, semn, fracție, =, răspuns); scris: două căsuțe (sus/jos, până
+  la 3 cifre), ↓/↑ între ele, Backspace în cea de jos goală urcă; Choice: FracLine cu „?” / fracția aleasă + pastile;
+  Done: răspunsul corect simplificat, verde; „Your answer: 2/16 ✓ = 1/8 simplified”. Setup: „18 fractions”.
+  Show me how doar la adunare și scădere (restul vin după).
+- MathExplorer: al 5-lea hook (fracTest); testOp = true (toate operațiile au test).
+- Verificat: desktop Medium 1/4 − 1/8, scris 2/16 → Saved, Score 1/18, „✓ = 1/8 simplified”; opCheck Pro scris și
+  choice pe 1056×1408, 495×1100, 1160×536, 917×516: nimic în afara ecranului, 0 suprapuneri, cursorul în căsuța de sus.
+- `opCheck(op, w, h, level, choice, qi)` — runner general pentru teste (vezi conversație), de refolosit.
+
+### Iterația 312 — Show me how pentru înmulțire, împărțire, fracții (Julian: detaliat, fără suprapuneri pe telefon/tabletă)
+- makeDemo(level, op, dm) → `makeDemoMore`: câte un exemplu pe grupă (× 1 cifră cu transport: transport în ultima
+  coloană și unul înainte; × 2 cifre cu transport: transport la adunarea rândurilor; împărțire: cât de ≥ 2 cifre de la
+  Medium; fracții: adunarea cu rezultat care se simplifică). Împărțirea urmează comutatorul Remainder | Decimals.
+- × 1 cifră (`demoStepsMul1`): pe coloană, ca adunarea — banda, „7 × 3 + 2 = 23”, transportul (orice cifră) urcă în
+  căsuță cu bula (bula și coborârea arată acum valoarea transportului, nu „1”), ultimul coboară; greșeala „transportul
+  uitat” (`mulNoCarry`) la primul exemplu unde schimbă rezultatul; recap Step by step: „↳ The 3 came from the units:
+  6 × 4 = 24”. `mulCol(q, k)`.
+- Panoul (`DemoStep.pane`, target 'pane', `focus` = selector; pointerul balonului sub el): `paneStep`, `DemoPane`, `demoBox`.
+  - × 2 cifre (`demoStepsMul2`): rândul 1 cifră cu cifră („9 × 3 = 27: write 7, keep 2 in mind”), 0-ul rândului 2 („the
+    row moves one place to the left”), rândul 2, adunarea rândurilor coloană cu coloană, Check, final.
+  - Împărțire (`demoStepsDiv`): ca la școală, monospațiat sub deîmpărțit (rânduri `DivRow {t, col, line, minus}`,
+    col(i) sare peste punct): „5 is smaller than 9 … take 59”, „How many times does 9 fit in 59? 9 × 6 = 54, 9 × 7 = 63
+    is too much. So 6.”, produsul scris dedesubt cu −, linia, restul, „Bring down the next digit”, 0 în cât când nu
+    încape; Remainder: restul în căsuța r; Decimals: punctul, „.0” la deîmpărțit, 0-uri coborâte, max 3 zecimale;
+    final cu proba (cât × împărțitor + rest = deîmpărțit).
+  - Fracții (`demoStepsFrac`): același numitor — doar numărătorii; altfel multiplii („10s: 10, 20, 30, 40 · 8s: …
+    → 40”), fiecare fracție amplificată (7/10 = 7×4/10×4 = 28/40), operația, „Never add the bottom numbers … is not
+    14/18!” la primul exemplu, scrierea sus/jos, simplificarea (÷ g) sau „can’t be made simpler”, Check, final.
+- Verificat desktop pas cu pas (demoRun: textul balonului + tabla la fiecare pas, balon peste tablă / în afara ecranului):
+  înmulțire Beginner (6 exemple, cu greșeala la 58 × 7) și Pro (101 × 22, 629 × 83), împărțire Advanced rest (594 : 9,
+  878 : 3) și Medium Decimals (98 : 7, 77 : 2 = 38.5), fracții Pro (7/10 + 7/8, 3/8 − 3/10): 0 probleme. Telefon/tabletă:
+  vezi răspunsul către Julian.
+- Capcană: rezultatul unui javascript_tool care conține multe „=” / „/” poate fi blocat („Cookie/query string data”) —
+  înlocuiește-le în textul întors.
+- (it. 312) Telefon/tabletă (demoRun, primele 13 pași): × Pro, : Pro Decimals, fracții Pro pe 495×1100 și 1160×536,
+  × Pro pe 1056×1408, : Pro Decimals pe 917×516, × Medium pe 495×1100 — 0 probleme. Reparat: căsuțele goale ale
+  răspunsului la fracții erau linii (lipsea --sq: pus pe `data-demo-fracs`); în land calculul împărțirii mai mic și mai
+  strâns (`[--dfs:1.9rem] land:[--dfs:1.3rem]`, `land:leading-[1.04]`) — 7726 : 2 cu 8 rânduri + balonul încap în 536px.
+- Julian (21:10): vrea să VADĂ că lucrez — listă de pași (TaskCreate/TaskUpdate) + un mesaj scurt după fiecare pas, mai
+  ales la rulări lungi de verificare. Spune dinainte cât durează.
+
+### Iterația 313 — fracții: × și :, și semne + / − în test și Show me how (Julian)
+- Grupe pe nivel: 5 adunări, 5 scăderi, 4 înmulțiri, 4 împărțiri (`Group.fop`, `fopOf`; carry rămâne = scădere).
+  × / :: numitori 2…5 / 7 / 9 / 12 după nivel (DMAX pe fk). Rezultat niciodată întreg sau 0.
+- Setup fracții: **Numbers: Positive | + / −** (`fracSigns` în hook; makeTest/makeDemo/makeQuestion primesc `sg`);
+  cu + / −: `Question.fs` [±1, ±1], cel puțin una negativă; fără semne scăderea rămâne ≥ 0. Rezultat în istoric `sg`.
+- Model: `fracCalc(fr, fop, fs)` (simplificat, semnul pe numărător); `fracOf`/`fracVal` cu semn (−5/6 → −5006);
+  answerText „−5/6”; exprText „(+1/2) : (−3/5)”; fracChoices pe fop: × — în cruce, numitorii păstrați, sus adunat; : —
+  fără întoarcere, prima întoarsă; cu semne întâi „semnul greșit”.
+- UI: `Signed` (paranteze, + verde / − roșu), `SFrac` (fracție cu semn dintr-un număr), FracLine cu semne (font /11);
+  răspunsul scris are în față un buton ± (`fneg`, aria-pressed) când întrebarea are semne.
+- Show me how fracții rescris (`demoStepsFrac`): rândurile de lucru vin gata în pas (`pane.wr`, `pane.asg` = semnul
+  răspunsului); × — „Signs first” (aceleași → +, diferite → −), „top × top, bottom × bottom” (fără numitor comun);
+  : — „turn it upside down and multiply” (rândul 2/3 : 4/5 = 2/3 × 5/4); + / − cu semne — „(+3) − (−6) = (+9). Taking
+  away (−6) is the same as adding (+6)”, „A + and a −: take the smaller from the bigger, keep the sign of the bigger”.
+- Verificat: desktop Show me how Medium cu semne, 4 exemple pas cu pas (0 probleme); testul Pro cu semne, scris și
+  choice pe 1456×828, 495×1100, 1160×536, 1056×1408, 917×516 (0 suprapuneri, nimic în afara ecranului); pe telefon:
+  (−3/7) : (−5/12) scris 36/35, butonul ± comută − / +, Saved, Score 1/18 ✓; Show me how Pro cu semne pe 495, 1160,
+  1056 (primii 13 pași): 0 probleme.
+
+### Iterația 314 — „Back to Testing” în test / rezultat / Show me how (Julian)
+- TestWindow `backLabel`; MathExplorer `inTest` = testOp && (phase !== 'setup' || demo) → „← Back to Testing”, altfel
+  „← Back to Learning” (ca înainte). `backFromFrame`: setup → Learning; test în curs sau Show me how → LeaveTestDialog cu
+  `toTesting` („If you go back to Testing now…”), Yes → cancel / endDemo și rămâne în Testing (setup); rezultatul
+  (done) → direct la setup (newTest), fără întrebare. Comutatorul Learning/Testing de sus și taburile — neschimbate.
+- Verificat (backFlow) desktop și 495×1100: setup→Learning, running→Testing (dialog, Yes → setup în Testing), demo →
+  Testing (No rămâne, Yes → setup), done → setup direct, setup → Learning mode.
+- (it. 314, verificare cerută de Julian) backVis pe 495×1100, 536×1160, 1160×536, 917×516, 1056×1408: în setup, test,
+  dialog, Show me how (+ dialog), rezultat — butonul în ecran, dialogul în ecran, butoanele dialogului separate, balonul
+  în ecran. „Suprapunerile” raportate erau controalele Learning de SUB cadrul testului (elementFromPoint în mijlocul
+  butonului = butonul; doar colțurile rotunjite dau părintele). Observat, NEschimbat (era și înainte, it. 277): în
+  landscape 1160×536 cadrul testului urcă peste rândul taburilor estompate, iar numele lor se văd ușor prin capul
+  cadrului, în spatele „Back to Testing”.
+
+### Iterația 315 — Show me how vorbește (Julian)
+- ExplainBalloon exportă `voiceSay(text,key) → {ready, done}`, `voiceHush/Pause/Resume`, `sayParts`, `useVoiceProg`,
+  `setVoiceOn` / `useVoiceOn` (aceeași cheie `math-explorer-voice` ca Learning: difuzorul e comun), `VoiceControls`
+  (difuzor + meniul ▾ al vocilor; meniul e în portal pe body, fixed, z-300, se întoarce în sus când nu are loc,
+  se închide la scroll/resize — pe telefon îl acopereau Close/Autoplay).
+- Demo (AdditionTest): hintul „Press Play to start the demo.” e citit, cuvintele se fac verzi cumulativ, Play e
+  luminat ca la hover cât se spune „Play”; fiecare pas citit cu cuvinte verzi (`markSaid`, index pe poziția
+  caracterelor); Autoplay așteaptă vocea (+600 ms) când e pornită; Pause/Play pun vocea pe pauză / o reiau; « »
+  recitesc pasul; Close pune pe pauză (Stay reia); ieșirea o oprește. `spokenText`: „:” = divided by, „ r ” =
+  remainder, „→·” pauze, fără paranteze.
+- Balonul: difuzorul sus-dreapta (sm+) / jos-dreapta (telefon). Landscape: balonul apărea cu animație și era măsurat
+  mic → rămânea sub marginea cadrului (1160×536, 917×516); acum `scrollIntoView` încă o dată la 520 ms.
+- Verificat (vLayout, voce stub) adunare (beginner), împărțire și fracții (pro) pe 495×1100, 536×1160, 1160×536,
+  917×516, 1056×1408, 1456×828: hintul și difuzorul în ecran, balonul în ecran la 8 pași, difuzorul nu acoperă
+  cuvintele, balonul nu acoperă tabla, meniul vocilor în ecran și deasupra. Vocea reală (Kokoro) NU a fost ascultată
+  în testele automate.
+
+
+### Iterația 316 — Lessons (Julian): adunarea predată de la zero
+- Plan (Julian, 2 Dec 2026): al treilea mod **Lessons** (Learning · Lessons · Testing). Adunarea întâi; când e gata și
+  bună, celelalte operații la fel. Lecții progresive: Basic 1 Units and tens · 2 Adding 1 digit (<10) · 3 Making 10 and
+  more · 4 2 digits no carry · 5 2 digits with carry · 6 3 digits · 7 Big numbers (până la 12) ; Advanced 8 Decimal
+  numbers · 9 Numbers with a minus (it. 319) · 10 Decimals with plus and minus (it. 319). Fiecare lecție: **Learn**
+  (imagini + balon cu voce, cuvinte verzi) → **Show me** (3–4 exemple random = Demo din AdditionTest; More examples) →
+  **Try it** (copilul face pașii, cu corectare: it. 320) ; **How to use** pentru Lessons: it. 321.
+- Cod: `components/testing/Lessons.tsx` (LESSONS, pagini cu numere random, PlaceNum / Blocks / Dots / MiniColumn,
+  useLessons — progres în localStorage `math-explorer-lessons` {id: {learn, show}}, LessonsView, Learn, Lesson,
+  LeaveLessonDialog). `additionModel.makeExamples`. `Demo` exportat, cu `lesson` (titlu, culoare, More examples, Next
+  lesson, onDone; fără inelul de scor; greșeala comună abia de la al doilea exemplu). SlideToggle acceptă N opțiuni
+  (`knobs` = culorile butonului); ModeToggle 3 părți, 14rem, Lessons = violet. MathExplorer: `framed` (Lessons sau
+  Testing: aspectul cu cadru) vs `testing` (doar testul); ControlsColumn `lessons` = coloana ascunsă; TestWindow `kind`
+  („Addition · Lessons”), înapoi: „Back to Lessons” din lecție (întrebare dacă rulează Show me), „Back to Learning” din
+  listă. Tabul altei operații în Lessons → Learning acolo (ca în Testing); altă operație cu Lessons deschis → mesaj
+  „coming soon” + Addition lessons. HowToUse: ultima oprire pomenește Lessons, apasă la 0.84 (Testing).
+- ATENȚIE la teste: `.click()` (detail 0) pe comutator trece acum la URMĂTOAREA parte (learning → lessons); pentru
+  Testing clic real pe treimea dreaptă.
+- Verificat (it. 316, lCheck: iframe, voce fără clic real = nu vorbește): lecțiile 1 (+2), 5, 8 pe 495×1100, 536×1160,
+  1160×536, 917×516, 1056×1408, 1456×828 — balonul, « Back / Next în ecran, nimic suprapus, desenul nu iese din cutie;
+  Show me: Play în ecran, balonul demo în ecran la 6 pași; Show me până la capăt (lecția 2): More examples / Next lesson,
+  bifa ✓ Show me salvată. Comutatorul: Learning → Testing → Lessons → lecție → Testing → Learning. Landscape: « Back /
+  Next ieșeau sub margine la lecția 1 → se aduce în ecran balonul + butoanele, desenul ×0.8 în `land`.
+  NEVERIFICAT: vocea reală (Kokoro) în Learn.
+
+### Iterația 317 — taburile operațiilor animate (Julian; cerut în 10 minute)
+- OperationTabs: la schimbarea tabului, tab VECIN → un strat (`slideRef`, absolut în nav) alunecă din tabul vechi în
+  cel nou (560ms, ease-in-out), nuanța trecând din culoarea veche în cea nouă (WAAPI); nuanța tabului nou apare la
+  final. Tab mai DEPARTE → nuanța noului tab „urcă din fundal” (scale 0.72→1 + fade, ușor overshoot). U-ul colorat al
+  liniei apare după. Textul își schimbă culoarea în 300ms. prefers-reduced-motion: fără animație.
+- Verificat (tabTest, poziția stratului la fiecare 100ms): 1456×828, 495×1100, 917×516 — alunecă lin, rămâne în rândul
+  taburilor, nuanța finală vizibilă. NEVERIFICAT: 536×1160, 1160×536, 1056×1408 (cerut rapid).
+
+### Iterația 318 — numele operației animat, în pas cu tabla (Julian)
+- Title: `key={label}` + `animate-title-in` (PageStyles titleIn: scris de la stânga la dreapta cu clip-path, coboară
+  0.5rem, fade; 0.8s, aceeași curbă ca opBoardIn). Nu la deschiderea paginii (`first` ref). Merge și în Testing / Lessons.
+- Verificat (tt): 1456×828 și 495×1100 — opacitatea titlului = a tablei la fiecare 180ms (în pas), la final fără clip,
+  la încărcare fără animație; captură la 200ms: se scrie de la stânga. NEVERIFICAT pe celelalte 4 ecrane (aceeași CSS).

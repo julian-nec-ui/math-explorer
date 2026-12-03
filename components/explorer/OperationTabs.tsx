@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactElement, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
 
@@ -78,14 +78,50 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
     return () => ro.disconnect();
   }, [activeOp, navRef]);
 
+  // (Julian, it. 317) another tab chosen: the lit look moves there. To a tab next to it it SLIDES over (its tint going
+  // from the old operation's colour to the new one's), then the tab settles; further away it rises out of the
+  // background in place (grows a little and fades in). The coloured U of the line fades in when it has arrived
+  const prevOp = useRef(activeOp);
+  const slideRef = useRef<HTMLSpanElement>(null);
+  const uRef = useRef<SVGPathElement>(null);
+  useLayoutEffect(() => {
+    const from = prevOp.current;
+    prevOp.current = activeOp;
+    const nav = navRef.current;
+    if (from === activeOp || !nav || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const i = OPERATIONS.findIndex(o => o.id === from), j = OPERATIONS.findIndex(o => o.id === activeOp);
+    const ob = nav.querySelector<HTMLElement>(`button[data-op="${from}"]`), nb = nav.querySelector<HTMLElement>(`button[data-op="${activeOp}"]`);
+    const tint = nb?.querySelector<HTMLElement>('[data-tab-tint]');
+    if (!ob || !nb || !tint) return;
+    const MS = 560, EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+    const anims: Animation[] = [];
+    const tintBg = (c: string) => `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${c} 12%, transparent) 70%, color-mix(in srgb, ${c} 22%, transparent) 100%)`;
+    const slide = slideRef.current;
+    if (Math.abs(i - j) === 1 && slide) {
+      const n = nav.getBoundingClientRect(), a = ob.getBoundingClientRect(), b = nb.getBoundingClientRect();
+      const box = (r: DOMRect) => ({ left: `${r.left - n.left}px`, top: `${r.top - n.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      const c0 = OPERATIONS[i].color, c1 = OPERATIONS[j].color;
+      anims.push(slide.animate([{ ...box(a), background: tintBg(c0), opacity: 1 }, { ...box(b), background: tintBg(c1), opacity: 1 }], { duration: MS, easing: EASE, fill: 'none' }));
+      anims.push(tint.animate([{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], { duration: MS + 120 }));
+    } else {
+      anims.push(tint.animate([{ opacity: 0, transform: 'scale(0.72)' }, { opacity: 1, transform: 'scale(1)' }], { duration: MS, easing: 'cubic-bezier(0.34, 1.35, 0.5, 1)' }));
+    }
+    // (the U: measured anew after the change — faded in once the tint is there)
+    const u = uRef.current;
+    if (u) anims.push(u.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: MS + 240 }));
+    return () => anims.forEach(x => x.cancel());
+  }, [activeOp, navRef]);
+
   return (
     <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-5 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
+      {/* the tint that slides between two neighbouring tabs (shown only while it slides) */}
+      <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />
       {snake && (
         <svg className="pointer-events-none absolute inset-0 overflow-visible" width={snake.w} height={snake.h} aria-hidden="true">
           {/* The grey line: thin and close to the panel's background (#15161e), discreet but visible */}
           <path d={snake.base} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />
           <path d={snake.close} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />
-          <path d={snake.active} fill="none" stroke={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
+          <path ref={uRef} d={snake.active} fill="none" stroke={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
         </svg>
       )}
       {OPERATIONS.map(op => {
@@ -99,7 +135,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
             disabled={isAnimating && (!askWhileBusy || active)}
             onClick={() => onSelect(op.id)}
             aria-pressed={active}
-            className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[10.5px] sm:text-[11px] land:text-[13px] font-semibold cursor-pointer transition-all hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 ${active ? 'font-bold translate-y-[0.045rem]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`}
+            className={`relative min-w-0 flex flex-row items-center justify-center gap-0.5 sm:gap-1 px-0 sm:px-2.5 lg:px-2 rounded-md text-[10.5px] sm:text-[11px] land:text-[13px] font-semibold cursor-pointer transition-all duration-300 hover:brightness-125 disabled:opacity-50 disabled:hover:brightness-100 py-1.5 ${active ? 'font-bold translate-y-[0.045rem]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`}
             // The active tab is shown by its stretch of the line and its name, both in its colour — and (Julian) pushed in
             // a little, like a radio's band key: 1px lower, a shadow inside along its top and sides, a faint tint of its
             // colour, darker towards the middle
@@ -108,7 +144,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
             {/* (Julian, it. 273) its tint and inner shadow fade out towards its open side (the side with no line: the top of
                 the 1st, 3rd, 5th tab, the bottom of the 2nd, 4th) into the page's background, so no edge shows there */}
             {active && (
-              <span aria-hidden="true" className="absolute inset-0 rounded-[inherit] pointer-events-none"
+              <span data-tab-tint aria-hidden="true" className="absolute inset-0 rounded-[inherit] pointer-events-none"
                 style={{
                   background: `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${op.color} 10%, transparent) 70%, color-mix(in srgb, ${op.color} 18%, transparent) 100%)`,
                   boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.07)',

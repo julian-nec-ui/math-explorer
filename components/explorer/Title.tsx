@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react';
+import { useRef, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { EDGE_5 } from './constants';
 
 // Each operation's title is tinted with its tab's colour, fading from left to right
@@ -32,12 +32,17 @@ const TITLE_3D: CSSProperties = {
 // `under`: what sits 20px under the name (on a phone 0.3125rem, Julian: everything below moves up), aligned with it on the left (the learning / testing switch, Julian): in the flow on
 // a phone; from desk up hanging under the title's row, so nothing else moves
 export function Title({ slotRef, titleRef, label, color, under }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode }): ReactElement {
+  // (Julian, it. 318) another operation: its name no longer jumps in — it comes in with the board (the same 0.8s and
+  // ease as opBoardIn): written in from left to right, coming down a little and fading in. Not when the page opens
+  const first = useRef(label);
+  const moved = first.current !== label;
   return (
     <div ref={slotRef} className="relative order-1 shrink-0 lg:w-[24rem] 2xl:w-[27.5rem]">
     <h1
       ref={titleRef}
+      key={label}
       // 10px from the panel's left edge (Julian; see EDGE_5)
-      className={`w-max -mt-1.25 ${EDGE_5} text-[32px] sm:text-[39px] md:text-[43px] 2xl:text-[50px] land:text-[34px]! font-black tracking-[calc(-0.05em+3px)]`}
+      className={`${moved ? 'animate-title-in' : ''} w-max -mt-1.25 ${EDGE_5} text-[32px] sm:text-[39px] md:text-[43px] 2xl:text-[50px] land:text-[34px]! font-black tracking-[calc(-0.05em+3px)]`}
       style={{
         ...TITLE_3D,
         // Light and shade from top to bottom (keeps the 3D look) over the operation's colours from left to right

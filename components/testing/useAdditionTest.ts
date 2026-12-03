@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, showNum, showOperand, type Level, type Op, type Question } from './additionModel';
+import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, exprText, type Level, type Op, type Question } from './additionModel';
 import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgress, type UnfinishedTest } from '../../lib/testStore';
 
 // The addition test's state (Julian):
@@ -11,7 +11,7 @@ import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgre
 //   numbers again; New Test: new numbers at random, same level.
 // The last results are kept in the browser (`history`, newest first, at most 10).
 export type Phase = 'setup' | 'running' | 'done';
-export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; choice?: boolean; float?: boolean; op?: Op };
+export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; choice?: boolean; float?: boolean; op?: Op; dm?: boolean; sg?: boolean };
 // how the answer is given (Julian): written in the column, or picked from four (multiple choice)
 export type AnswerMode = 'write' | 'choice';
 
@@ -25,19 +25,22 @@ export const MAX_MINUTES = 60;
 // float (Julian): INTEGER / FLOAT of the controls — a new test is made with decimal numbers when FLOAT is on
 // op (it. 303, Julian): 'sub' — the same test for subtraction (borrows instead of carries)
 export function useAdditionTest(float = false, op: Op = 'add') {
-  const sign = op === 'sub' ? '−' : op === 'mul' ? '×' : '+';
   const markWord = op === 'sub' ? 'borrow' : 'carry';
   // (multiplication by 2 digits: the partial rows are kept where the carries are)
   const mw = (q: Question) => (isMul2(q) ? 'partials' : markWord);
   const [level, setLevel] = useState<Level>('beginner');
   const [timerOn, setTimerOn] = useState(false);
   const [mode, setMode] = useState<AnswerMode>('write');
+  // (division, it. 309, Julian) the result with a remainder, or with decimals (up to 3)
+  const [divResult, setDivResult] = useState<'remainder' | 'decimals'>('remainder');
+  // (fractions, it. 313, Julian) positive fractions only, or each with its sign (+ / −), as in Learning
+  const [fracSigns, setFracSigns] = useState(false);
   // Retake (Julian): back to the setup with the same additions kept here — the answers (written / multiple choice) and
   // the timer can be changed there, not the level; Start test begins them again
   const [retakeOf, setRetakeOf] = useState<Question[] | null>(null);
   // Show me how (Julian): the demo's two additions while it plays (from the setup, for the level picked)
   const [demo, setDemo] = useState<Question[] | null>(null);
-  const showMe = () => { if (op !== 'mul') setDemo(makeDemo(level, op)); };
+  const showMe = () => setDemo(makeDemo(level, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns));
   const endDemo = () => setDemo(null);
   const [minutes, setMinutesRaw] = useState(5);
   const setMinutes = (m: number) => setMinutesRaw(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(m))));
@@ -83,19 +86,19 @@ export function useAdditionTest(float = false, op: Op = 'add') {
         const c = carryBoxes(q) > 0 ? ` · ${mw(q)} ${carryText(q, carried[i])}` : '';
         const ok = isRight(q, given[i], carried[i]);
         const g = given[i];
-        return `${i + 1}. ${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')} = ${g === null || g === undefined ? '—' : showNum(q, g)}${c} ${ok ? '✓' : `(correct: ${showNum(q, resultOf(q))}${c ? ` · ${mw(q)} ${carryExpectedText(q)}` : ''})`}`;
+        return `${i + 1}. ${exprText(q)} = ${g === null || g === undefined ? '—' : answerText(q, g)}${c} ${ok ? '✓' : `(correct: ${answerText(q, resultOf(q))}${c ? ` · ${mw(q)} ${carryExpectedText(q)}` : ''})`}`;
       }),
       ...(up ? ["Time's up."] : []),
       `Done! Score ${score} / ${questions.length}`,
     ]);
-    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op !== 'add' ? { op } : {}) };
+    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op !== 'add' ? { op } : {}), ...(questions[0]?.dm ? { dm: true } : {}), ...(questions[0]?.fs ? { sg: true } : {}) };
     discardUnfinished();
     // (the other operations' results kept as they are: at most 10 of each)
     const all = [result, ...loadHistory()];
     const per: Record<string, number> = {};
     saveHistory(all.filter(h => { const k = h.op ?? 'add'; per[k] = (per[k] ?? 0) + 1; return per[k] <= 10; }));
     setHistory(h => [result, ...h].slice(0, 10));
-  }, [limit, questions, level, op, sign, markWord]);
+  }, [limit, questions, level, op, markWord]);
 
   // the clock while the test runs (and the end when the time is up)
   const answersRef = useRef(answers);
@@ -116,7 +119,7 @@ export function useAdditionTest(float = false, op: Op = 'add') {
     setDemo(null);
     const qs = retakeOf
       ? retakeOf.map(q => { const { choice, ...plain } = q; return mode === 'choice' ? { ...plain, choice: choice ?? makeChoices(plain) } : plain; })
-      : makeTest(level, mode === 'choice', float, op);
+      : makeTest(level, mode === 'choice', float, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns);
     setRetakeOf(null);
     begin(qs);
   };
@@ -139,7 +142,7 @@ export function useAdditionTest(float = false, op: Op = 'add') {
     const carried = carries.map((c, i) => (i === index ? carry : c));
     setAnswers(given);
     setCarries(carried);
-    setLog(questions.flatMap((q, i) => (given[i] === null ? [] : [`${i + 1}. ${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')} = ${showNum(q, given[i] as number)}${carryBoxes(q) > 0 ? ` · ${mw(q)} ${carryText(q, carried[i])}` : ''}`])));
+    setLog(questions.flatMap((q, i) => (given[i] === null ? [] : [`${i + 1}. ${exprText(q)} = ${answerText(q, given[i] as number)}${carryBoxes(q) > 0 ? ` · ${mw(q)} ${carryText(q, carried[i])}` : ''}`])));
     const n = questions.length;
     for (let k = 1; k < n; k++) {
       const j = (index + k) % n;
@@ -203,7 +206,7 @@ export function useAdditionTest(float = false, op: Op = 'add') {
 
   return {
     pending, resume, discardPending,
-    op, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
+    op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

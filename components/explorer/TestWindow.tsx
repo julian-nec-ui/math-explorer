@@ -37,7 +37,8 @@ let phoneBox: { top: number; left: number; width: number; height: number } | nul
 // keyboard. The same element, only `fixed` (the panel's backdrop filter makes it the frame's containing block), so the
 // frame isn't mounted again and its entrance animation doesn't play again
 const WIDER = 1.25;
-export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; children?: ReactNode }): ReactElement {
+// `backLabel` (Julian, it. 314): "Back to Testing" while a test, its result or Show me how is open — back to the test's set-up
+export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; children?: ReactNode }): ReactElement {
   const markRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
@@ -117,16 +118,16 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
         {/* (Julian, it. 277) the way back, clear: ← Back to Learning (asked first when a test or Show me how would stop) */}
         <div className="flex items-center gap-3 flex-wrap">
           {onBack && !leaving && (
-            <button type="button" onClick={onBack} title="Back to Learning"
+            <button type="button" onClick={onBack} title={backLabel}
               className="group shrink-0 flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-full border bg-zinc-950/60 text-[11px] font-black uppercase tracking-[1.5px] cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-zinc-800/80"
               style={{ color, borderColor: `color-mix(in srgb, ${color} 55%, transparent)`, boxShadow: `0 0 0 0 transparent` }}
               onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 0 12px color-mix(in srgb, ${color} 45%, transparent)`; }}
               onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 0 0 0 transparent'; }}>
               <svg viewBox="0 0 20 16" className="w-5 h-4 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true"><path d="M8 2 2 8l6 6M2.5 8H18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Back to Learning
+              {backLabel}
             </button>
           )}
-          <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · Test</div>
+          <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · {kind}</div>
         </div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>

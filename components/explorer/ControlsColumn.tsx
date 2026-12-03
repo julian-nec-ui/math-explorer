@@ -49,7 +49,7 @@ function PlusMinus(): ReactElement {
   );
 }
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, paused, stepDelay, setStepDelay, onTogglePause, canPrev, canNext, onPrev, onNext, seeking, band, testing = false, timeLabel = 'Time elapsed' }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, paused, stepDelay, setStepDelay, onTogglePause, canPrev, canNext, onPrev, onNext, seeking, band, testing = false, lessons = false, timeLabel = 'Time elapsed' }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
   // (Julian) 'Time left' in a test with a timer (then `elapsed` is the time left)
@@ -58,6 +58,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; seeking: boolean;
   // Testing mode (Julian): no step delay and no Pause there, for now
   testing?: boolean;
+  // (it. 316) Lessons: nothing here is used by a lesson — the column is not shown
+  lessons?: boolean;
   // The control band, when it doesn't fit on the title's row (null otherwise)
   band: ReactNode;
 }): ReactElement {
@@ -193,7 +195,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
     </div>
   );
   return (
-    <div ref={colRef} data-controls className={`flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
+    <div ref={colRef} data-controls className={`${lessons ? 'hidden!' : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
