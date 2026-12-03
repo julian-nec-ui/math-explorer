@@ -9,9 +9,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceProg, voiceHush, voiceResume, voiceSay, VoiceControls } from '../explorer/ExplainBalloon';
-import { makeExamples, type Group, type Level } from './additionModel';
+import { makeExamples, makeQuestion, resultOf, showNum, showOperand, type Group, type Level, type Question } from './additionModel';
 import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TestDialog, TIGHT } from './AdditionTest';
 import type { AdditionTest } from './useAdditionTest';
+import { TryIt } from './TryIt';
 
 // the places' colours (the same in every picture and every word that names them)
 const UNITS = '#38bdf8';
@@ -24,6 +25,7 @@ const PLACE_NAMES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 
 const LESSON_COLOR = '#a78bfa';
 
 const rnd = (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1));
+const fmtS = (v: number): string => (v < 0 ? `−${Math.abs(v)}` : String(v));
 const U = ({ children }: { children: ReactNode }) => <b style={{ color: UNITS }}>{children}</b>;
 const T = ({ children }: { children: ReactNode }) => <b style={{ color: TENS }}>{children}</b>;
 const H = ({ children }: { children: ReactNode }) => <b style={{ color: HUNDREDS }}>{children}</b>;
@@ -90,7 +92,7 @@ function Dots({ a, b, joined = false }: { a: number; b: number; joined?: boolean
 // an addition in a column: the strings already lined up (decimals: the points one under the other). `carry`: the carry
 // row (a 1 over its column, spaces elsewhere); `hi`: a column lit (from the right); `ghost`: places of B written as a 0
 // added only to line up; `colors`: each column in its place's colour
-function MiniColumn({ a, b, s = '', carry = '', hi, ghost = [], colors = true }: { a: string; b: string; s?: string; carry?: string; hi?: number; ghost?: number[]; colors?: boolean }): ReactElement {
+function MiniColumn({ a, b, s = '', carry = '', hi, ghost = [], colors = true, sign = '+' }: { a: string; b: string; s?: string; carry?: string; hi?: number; ghost?: number[]; colors?: boolean; sign?: string }): ReactElement {
   const w = Math.max(a.length, b.length, s.length, carry.length);
   const p = [a, b, s].map(x => x.indexOf('.')).find(x => x >= 0);
   const pt = p === undefined ? -1 : (a.indexOf('.') >= 0 ? a.length - 1 - a.indexOf('.') : b.length - 1 - b.indexOf('.'));
@@ -118,16 +120,67 @@ function MiniColumn({ a, b, s = '', carry = '', hi, ghost = [], colors = true }:
     <div className="inline-flex flex-col items-end px-2">
       {carry.trim() ? row(carry, 'c') : <div className="h-[1.3rem]" />}
       {row(a, 'n')}
-      <div className="flex items-center"><span className="mr-1 text-[1.75rem] font-black text-zinc-300">+</span>{row(b, 'n')}</div>
+      <div className="flex items-center"><span className="mr-1 text-[1.75rem] font-black text-zinc-300">{sign}</span>{row(b, 'n')}</div>
       <div className="h-[0.2rem] self-stretch rounded-full bg-zinc-300 my-1" />
       {s ? row(s, 's') : <div className="h-[2.3rem]" />}
     </div>
   );
 }
 
+// (it. 321) a number line from lo to hi: 0 lit, a point at `at` and an arrow of the move `move` from it (right: adding
+// a positive number, left: adding a negative one); `step`: the ticks' spacing (0.5 for decimals)
+const MINUS = '#ff6b9a';
+function NumberLine({ lo = -10, hi = 10, at, move, step = 1 }: { lo?: number; hi?: number; at?: number; move?: number; step?: number }): ReactElement {
+  const n = Math.round((hi - lo) / step);
+  const x = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+  const end = at !== undefined && move !== undefined ? at + move : undefined;
+  const fmt = (v: number) => (v < 0 ? `−${Math.abs(v)}` : String(v));
+  return (
+    <div className="relative w-[16.5rem] sm:w-[19rem] h-[5.2rem] mx-2">
+      {/* the line, its two halves: below zero (pink) and above it (green) */}
+      <div className="absolute left-0 right-0 top-[2.6rem] h-[0.18rem] rounded-full" style={{ background: `linear-gradient(90deg, ${MINUS}aa 0%, ${MINUS}aa ${x(0)}, #4ade80aa ${x(0)}, #4ade80aa 100%)` }} />
+      {Array.from({ length: n + 1 }, (_, k) => {
+        const v = lo + k * step, whole = Math.abs(v - Math.round(v)) < 1e-9;
+        return (
+          <span key={k} className="absolute top-[2.3rem] -translate-x-1/2 flex flex-col items-center" style={{ left: x(v) }}>
+            <span className={`block w-px ${whole ? 'h-[0.8rem] bg-zinc-300' : 'h-[0.45rem] mt-[0.18rem] bg-zinc-500'}`} />
+            {whole && (Math.round(v) % (hi - lo > 12 ? 2 : 1) === 0 || v === 0 || v === at || v === end) && <span className={`mt-0.5 text-[0.62rem] font-bold leading-none ${v === 0 ? 'text-white' : v < 0 ? 'text-[#ff9dbb]' : 'text-[#86efac]'}`}>{fmt(Math.round(v))}</span>}
+          </span>
+        );
+      })}
+      {/* the move: an arrow over the line, from where we start to where we end */}
+      {end !== undefined && at !== undefined && (
+        <span className="animate-grow-x absolute top-[1.15rem] h-[0.9rem] origin-left" style={{ left: x(Math.min(at, end)), width: `calc(${x(Math.max(at, end))} - ${x(Math.min(at, end))})`, transformOrigin: end >= at ? 'left' : 'right' }}>
+          <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
+            <path d="M0 8 Q50 -6 100 8" fill="none" stroke={move! >= 0 ? '#4ade80' : MINUS} strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="absolute -top-[0.5rem] text-[0.95rem] font-black leading-none" style={end >= at ? { right: '-0.3rem', color: '#4ade80' } : { left: '-0.3rem', color: MINUS }}>{end >= at ? '▸' : '◂'}</span>
+        </span>
+      )}
+      {at !== undefined && <span className="absolute top-[2.35rem] -translate-x-1/2 w-[0.7rem] h-[0.7rem] rounded-full border-2 border-white bg-cyan-400 shadow-[0_0_8px_#22d3ee]" style={{ left: x(at) }} />}
+      {end !== undefined && <span className="animate-pop-in absolute top-[2.3rem] -translate-x-1/2 w-[0.8rem] h-[0.8rem] rounded-full border-2 border-white bg-amber-400 shadow-[0_0_8px_#f59e0b] [animation-delay:0.6s]" style={{ left: x(end) }} />}
+    </div>
+  );
+}
+// (it. 321) the examples of the lessons with a minus: a and b without their signs, the column work they need, and the
+// addition as written. kinds: 'nb' a minus on the bigger number, first (−27 + 15 → −12); 'pb' a minus on the smaller,
+// second (27 + (−15) → 12); 'nn' both with a minus (−27 + (−15) → −42)
+const neg = (t: string) => `−${t}`;
+function signedExample(kind: 'nb' | 'pb' | 'nn', g: Group, fl: Level | undefined, used: Set<string>): Question {
+  if (kind === 'nn') {
+    const q = makeExamples([{ g, fl }])[0];
+    const A = showOperand(q, 'a'), B = showOperand(q, 'b');
+    return { ...q, op: 'add', sx: `${neg(A)} + (${neg(B)})`, sr: neg(showNum(q, resultOf(q))), sn: 'ab', sneg: true };
+  }
+  let q = makeQuestion(g, used, fl, 'sub');
+  for (let i = 0; i < 200 && resultOf(q) === 0; i++) q = makeQuestion(g, used, fl, 'sub');
+  const A = showOperand(q, 'a'), B = showOperand(q, 'b'), R = showNum(q, resultOf(q));
+  return kind === 'nb' ? { ...q, sx: `${neg(A)} + ${B}`, sr: neg(R), sn: 'a', sneg: true } : { ...q, sx: `${A} + (${neg(B)})`, sr: R, sn: 'b', sneg: false };
+}
+
 // ——— the lessons ———
 type Page = { text: ReactNode; pic?: ReactNode };
-export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level }[]; soon?: boolean };
+export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; soon?: boolean };
 const g = (digits: number, carry: boolean): Group => ({ digits, carry });
 const pad = (x: string, n: number) => x.padStart(n, ' ');
 const sumNoCarry = (d: number): [number, number] => {
@@ -224,24 +277,46 @@ export const LESSONS: LessonDef[] = [
       { text: <>Then add <b>column by column</b>, from the right, as always: {A} + {B} = <b>{S}</b>. A carry can even jump <b>over the point</b>.</>, pic: <MiniColumn a={`${A}0`} b={B} s={S} /> },
     ];
   } },
-  { id: 'a9', part: 'advanced', title: 'Numbers with a minus', sub: 'Plus and minus signs', soon: true },
-  { id: 'a10', part: 'advanced', title: 'Decimals with plus and minus', sub: 'Everything together', soon: true },
+  { id: 'a9', part: 'advanced', title: 'Numbers with a minus', sub: 'Below zero: plus and minus signs', examples: [], signed: [{ kind: 'nb', g: g(2, false) }, { kind: 'pb', g: g(2, true) }, { kind: 'nn', g: g(2, true) }], pages: () => {
+    const p = -rnd(2, 6), m = rnd(p < -4 ? 5 : 4, 8);
+    const s = rnd(2, 5), t = -rnd(s + 2, 9);
+    const n1 = rnd(2, 5), n2 = rnd(2, 4);
+    const big = rnd(6, 9), small = rnd(2, big - 2);
+    return [
+      { text: <>Numbers can go <b>below zero</b>. They have a <b style={{ color: MINUS }}>minus</b> in front: <b style={{ color: MINUS }}>{neg(String(-p))}</b> is {-p} steps to the <b>left</b> of 0.</>, pic: <NumberLine at={p} /> },
+      { text: <>Adding a <b style={{ color: '#4ade80' }}>positive</b> number moves to the <b>right</b>. <b>{neg(String(-p))} + {m}</b>: start at {neg(String(-p))}, go {m} steps right, and you land on <b>{fmtS(p + m)}</b>.</>, pic: <NumberLine at={p} move={m} /> },
+      { text: <>Adding a <b style={{ color: MINUS }}>negative</b> number moves to the <b>left</b>. <b>{s} + ({neg(String(-t))})</b>: start at {s}, go {-t} steps left: <b>{fmtS(s + t)}</b>.</>, pic: <NumberLine at={s} move={t} /> },
+      { text: <><b style={{ color: MINUS }}>Same signs</b>: add the numbers and keep the sign. <b>{neg(String(n1))} + ({neg(String(n2))})</b>: {n1} + {n2} = {n1 + n2}, so the answer is <b style={{ color: MINUS }}>{neg(String(n1 + n2))}</b>.</>, pic: <NumberLine at={-n1} move={-n2} /> },
+      { text: <><b>Different signs</b>: subtract the smaller number from the bigger one, and the answer gets the sign of the <b>bigger</b> one. <b>{neg(String(big))} + {small}</b>: {big} − {small} = {big - small}, and {big} has the minus: <b style={{ color: MINUS }}>{neg(String(big - small))}</b>.</>, pic: <MiniColumn a={String(big)} b={String(small)} s={String(big - small)} sign="−" /> },
+    ];
+  } },
+  { id: 'a10', part: 'advanced', title: 'Decimals with plus and minus', sub: 'Everything together', examples: [], signed: [{ kind: 'nb', g: g(2, false), fl: 'beginner' }, { kind: 'pb', g: g(2, true), fl: 'medium' }, { kind: 'nn', g: g(2, true), fl: 'beginner' }], pages: () => {
+    const h = rnd(1, 4) + 0.5;
+    const a = rnd(31, 79) / 10, b100 = rnd(105, 295);
+    const A = a.toFixed(1), B = (b100 / 100).toFixed(2), R = (a - b100 / 100).toFixed(2);
+    return [
+      { text: <>Decimal numbers can have a <b style={{ color: MINUS }}>minus</b> too: <b style={{ color: MINUS }}>{neg(h.toFixed(1))}</b> is {h.toFixed(1)} steps to the left of 0 — between {neg(String(Math.ceil(h)))} and {neg(String(Math.floor(h)))}.</>, pic: <NumberLine lo={-5} hi={5} step={0.5} at={-h} /> },
+      { text: <>The rules don&apos;t change. <b style={{ color: MINUS }}>Same signs</b>: add, and keep the sign. <b>Different signs</b>: subtract the smaller from the bigger, and take the sign of the <b>bigger</b> one.</>, pic: <NumberLine lo={-5} hi={5} step={0.5} at={-h} move={h + 1.5} /> },
+      { text: <><b>{neg(A)} + {B}</b>: {A} is bigger, so we work out <b>{A} − {B}</b>. Line up the points and write <b>0</b> in the empty place.</>, pic: <MiniColumn a={`${A}0`} b={B} ghost={[0]} sign="−" /> },
+      { text: <>Column by column, from the right: {A}0 − {B} = <b>{R}</b>. {A} has the minus, so the answer is <b style={{ color: MINUS }}>{neg(R)}</b>.</>, pic: <MiniColumn a={`${A}0`} b={B} s={R} sign="−" /> },
+    ];
+  } },
 ];
 
 // ——— what is done (remembered) ———
 const LESSONS_KEY = 'math-explorer-lessons';
-type Progress = Record<string, { learn?: boolean; show?: boolean }>;
+type Progress = Record<string, { learn?: boolean; show?: boolean; try?: boolean }>;
 const loadProgress = (): Progress => { try { return JSON.parse(localStorage.getItem(LESSONS_KEY) ?? '{}') as Progress; } catch { return {}; } };
 
 export type LessonsState = ReturnType<typeof useLessons>;
 export function useLessons() {
   const [open, setOpen] = useState<number | null>(null);
-  const [part, setPart] = useState<'learn' | 'show'>('learn');
+  const [part, setPart] = useState<'learn' | 'show' | 'try'>('learn');
   // (a new seed: new random numbers — in the pictures and the examples)
   const [seed, setSeed] = useState(1);
   const [progress, setProgress] = useState<Progress>({});
   useEffect(() => { setProgress(loadProgress()); }, []);
-  const mark = useCallback((id: string, what: 'learn' | 'show') => {
+  const mark = useCallback((id: string, what: 'learn' | 'show' | 'try') => {
     setProgress(p => {
       if (p[id]?.[what]) return p;
       const next = { ...p, [id]: { ...p[id], [what]: true } };
@@ -249,7 +324,7 @@ export function useLessons() {
       return next;
     });
   }, []);
-  const openLesson = useCallback((i: number, at: 'learn' | 'show' = 'learn') => { voiceHush(); setOpen(i); setPart(at); setSeed(x => x + 1); }, []);
+  const openLesson = useCallback((i: number, at: 'learn' | 'show' | 'try' = 'learn') => { voiceHush(); setOpen(i); setPart(at); setSeed(x => x + 1); }, []);
   const close = useCallback(() => { voiceHush(); setOpen(null); }, []);
   return { open, part, setPart, seed, setSeed, progress, mark, openLesson, close };
 }
@@ -312,7 +387,7 @@ function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: number; o
 }
 
 // ——— the list ———
-function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number; done: { learn?: boolean; show?: boolean }; here: boolean; onOpen: () => void }): ReactElement {
+function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number; done: { learn?: boolean; show?: boolean; try?: boolean }; here: boolean; onOpen: () => void }): ReactElement {
   const tick = (on: boolean | undefined, label: string) => (
     <span className={`whitespace-nowrap rounded-full border px-1.5 py-px text-[0.62rem] font-bold uppercase tracking-wide ${on ? 'border-[#00994c] bg-[#00994c]/25 text-[#4ade80]' : 'border-zinc-700 text-zinc-500'}`}>{on ? '✓ ' : ''}{label}</span>
   );
@@ -324,7 +399,7 @@ function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number; done:
         <span className="text-[0.78rem] leading-tight text-zinc-400">{def.sub}</span>
         <span className="flex flex-wrap gap-1">
           {def.soon ? <span className="rounded-full border border-amber-500/60 px-1.5 py-px text-[0.62rem] font-bold uppercase tracking-wide text-amber-300">Coming next</span>
-            : <>{tick(done.learn, 'Learn')}{def.examples && tick(done.show, 'Show me')}{here && <span className="rounded-full bg-violet-500 px-1.5 py-px text-[0.62rem] font-black uppercase tracking-wide text-white">Start here</span>}</>}
+            : <>{tick(done.learn, 'Learn')}{def.examples && tick(done.show, 'Show me')}{def.examples && tick(done.try, 'Try it')}{here && <span className="rounded-full bg-violet-500 px-1.5 py-px text-[0.62rem] font-black uppercase tracking-wide text-white">Start here</span>}</>}
         </span>
       </span>
     </>
@@ -338,7 +413,7 @@ function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number; done:
 
 // the lessons inside the frame: the list, or one lesson (Learn / Show me)
 export function LessonsView({ ls, opLabel, onAddition }: { ls: LessonsState; opLabel: string; onAddition?: () => void }): ReactElement {
-  const firstOpen = LESSONS.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || ls.progress[d.id]?.show)));
+  const firstOpen = LESSONS.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || (ls.progress[d.id]?.show && ls.progress[d.id]?.try))));
   if (onAddition) return (
     <div className="flex flex-col items-start gap-3 py-2">
       <p className="text-[1rem] text-zinc-300">Lessons for <b className="text-white">{opLabel}</b> are coming soon. Start with the <b className="text-[#66ffff]">Addition</b> lessons.</p>
@@ -347,7 +422,7 @@ export function LessonsView({ ls, opLabel, onAddition }: { ls: LessonsState; opL
   );
   if (ls.open === null) return (
     <div className="animate-demo-in flex flex-col gap-4">
-      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn to add <b className="text-white">step by step</b>, from the very beginning. Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples.</p>
+      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn to add <b className="text-white">step by step</b>, from the very beginning. Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples, then <b className="text-violet-300">Try it</b> yourself.</p>
       {(['basic', 'advanced'] as const).map(part => (
         <section key={part} className="flex flex-col gap-2">
           <h3 className="text-[0.8rem] font-black uppercase tracking-[0.18em]" style={{ color: part === 'basic' ? LESSON_COLOR : '#f0abfc' }}>{part === 'basic' ? 'Basic' : 'Advanced'}{part === 'advanced' && <span className="ml-2 normal-case tracking-normal font-semibold text-zinc-500">when Basic is done</span>}</h3>
@@ -365,7 +440,13 @@ function Lesson({ ls }: { ls: LessonsState }): ReactElement {
   const i = ls.open ?? 0;
   const def = LESSONS[i];
   const nextI = LESSONS.findIndex((d, k) => k > i && !d.soon);
-  const examples = useMemo(() => (def.examples ? makeExamples(def.examples) : []), [def, ls.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // (new random ones each time: Show me's examples, and each round of Try it — 3 exercises)
+  const makeQs = useCallback((): Question[] => {
+    if (def.signed) { const used = new Set<string>(); return def.signed.map(x => signedExample(x.kind, x.g, x.fl, used)); }
+    return def.examples ? makeExamples(def.examples) : [];
+  }, [def]);
+  const examples = useMemo(() => makeQs(), [makeQs, ls.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const makeTry = useCallback(() => makeQs().slice(0, 3), [makeQs]);
   const { mark, setPart, setSeed, openLesson, close } = ls;
   const t = useMemo(() => ({ demo: examples, endDemo: close, level: 'beginner', start: () => {} }) as unknown as AdditionTest, [examples, close]);
   const onShowDone = useCallback(() => mark(def.id, 'show'), [mark, def.id]);
@@ -384,14 +465,18 @@ function Lesson({ ls }: { ls: LessonsState }): ReactElement {
         <div className="flex flex-wrap items-center gap-1.5">
           {tab(ls.part === 'learn', 1, 'Learn', () => { voiceHush(); setPart('learn'); setSeed(x => x + 1); })}
           {def.examples && tab(ls.part === 'show', 2, 'Show me', () => { voiceHush(); setPart('show'); setSeed(x => x + 1); })}
-          {def.examples && tab(false, 3, 'Try it', undefined, true)}
+          {def.examples && tab(ls.part === 'try', 3, 'Try it', () => { voiceHush(); setPart('try'); setSeed(x => x + 1); })}
         </div>
       </div>
       {ls.part === 'learn' ? (
         <Learn key={`l${ls.seed}`} def={def} seed={ls.seed} endLabel={def.examples ? 'Show me »' : nextLabel}
           onEnd={() => { mark(def.id, 'learn'); if (def.examples) { voiceHush(); setPart('show'); setSeed(x => x + 1); } else toNext(); }} />
       ) : (
-        <Demo key={`d${ls.seed}`} t={t} lesson={{ title: 'Show me: examples', color: LESSON_COLOR, onMore: () => { voiceHush(); setSeed(x => x + 1); }, next: { label: nextLabel, go: toNext }, onDone: onShowDone }} />
+        ls.part === 'show' ? (
+        <Demo key={`d${ls.seed}`} t={t} lesson={{ title: 'Show me: examples', color: LESSON_COLOR, onMore: () => { voiceHush(); setSeed(x => x + 1); }, next: { label: 'Try it »', go: () => { voiceHush(); setPart('try'); setSeed(x => x + 1); } }, onDone: onShowDone }} />
+        ) : (
+        <TryIt key={`t${ls.seed}`} make={makeTry} onFinish={() => mark(def.id, 'try')} next={{ label: nextLabel, go: toNext }} />
+        )
       )}
     </div>
   );

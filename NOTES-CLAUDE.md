@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 318) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 322) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796278806-94d1)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796284421-718e)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1646,9 +1646,9 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Plan (Julian, 2 Dec 2026): al treilea mod **Lessons** (Learning · Lessons · Testing). Adunarea întâi; când e gata și
   bună, celelalte operații la fel. Lecții progresive: Basic 1 Units and tens · 2 Adding 1 digit (<10) · 3 Making 10 and
   more · 4 2 digits no carry · 5 2 digits with carry · 6 3 digits · 7 Big numbers (până la 12) ; Advanced 8 Decimal
-  numbers · 9 Numbers with a minus (it. 319) · 10 Decimals with plus and minus (it. 319). Fiecare lecție: **Learn**
+  numbers · 9 Numbers with a minus (it. 321, gata) · 10 Decimals with plus and minus (it. 321, gata). Fiecare lecție: **Learn**
   (imagini + balon cu voce, cuvinte verzi) → **Show me** (3–4 exemple random = Demo din AdditionTest; More examples) →
-  **Try it** (copilul face pașii, cu corectare: it. 320) ; **How to use** pentru Lessons: it. 321.
+  **Try it** (copilul face pașii, cu corectare: it. 322, gata) ; **How to use** pentru Lessons: it. 323.
 - Cod: `components/testing/Lessons.tsx` (LESSONS, pagini cu numere random, PlaceNum / Blocks / Dots / MiniColumn,
   useLessons — progres în localStorage `math-explorer-lessons` {id: {learn, show}}, LessonsView, Learn, Lesson,
   LeaveLessonDialog). `additionModel.makeExamples`. `Demo` exportat, cu `lesson` (titlu, culoare, More examples, Next
@@ -1680,3 +1680,45 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   0.5rem, fade; 0.8s, aceeași curbă ca opBoardIn). Nu la deschiderea paginii (`first` ref). Merge și în Testing / Lessons.
 - Verificat (tt): 1456×828 și 495×1100 — opacitatea titlului = a tablei la fiecare 180ms (în pas), la final fără clip,
   la încărcare fără animație; captură la 200ms: se scrie de la stânga. NEVERIFICAT pe celelalte 4 ecrane (aceeași CSS).
+
+### Iterația 319 — numele operației alunecă dintr-o parte (Julian: it. 318 „prea searbădă”)
+- Title: prop `index` (poziția tabului); noul nume vine din STÂNGA dacă tabul nou e la stânga celui vechi, din DREAPTA
+  dacă e la dreapta (4rem + fade, 0.8s, aceeași curbă ca tabla). PageStyles titleFromLeft / titleFromRight (titleIn
+  scos). Verificat (tt) 1456×828 și 495×1100: direcția corectă, opacitatea titlului = a tablei la fiecare 160ms.
+
+### Iterația 320 — numele: modelul B (Julian) + Addition animat și el
+- Title: numele vechi IESE într-o parte (copie absolută aria-hidden, titleToLeft / titleToRight, 0.6s, fade) cât cel
+  nou INTRĂ din cealaltă (0.8s, ca tabla). Bug it. 319: „Addition” nu se anima (comparam cu primul nume) → acum
+  contor `n` al schimbărilor. Verificat (tt) 1456×828 și 495×1100: Add→Div, Div→Add, Add→Mul, Mul→Add — direcțiile
+  bune, copia veche dispare la final.
+
+### Iterația 321 — Lessons 9 (numere cu minus) și 10 (zecimale cu +/−) (Julian)
+- Question: `sx` (adunarea scrisă cu semne), `sr` (răspunsul cu semn), `sn` ('a' / 'b' / 'ab'), `sneg` (numărul mai
+  mare are minus); a, b = numerele FĂRĂ semn, `op` = calculul în coloană (ambele cu minus → add; semne diferite → sub,
+  mare − mic). AdditionTest `demoStepsSigned`: regula semnelor (2–3 pași), apoi pașii obișnuiți de adunare / scădere
+  (fără ultimul „well done”), apoi „So −74 + 61 = −13 ✓”; în Demo un rând `data-demo-signed` deasupra coloanei
+  („−74 + 61 = ?”, la final răspunsul, roz dacă e negativ). DemoStep `signedDone`.
+- Lessons: `NumberLine` (−10…10 sau −5…5 cu jumătăți; 0 alb, minus roz, plus verde; punct de start cyan, săgeată
+  animată `animate-grow-x`, punct de sosire amber), `signedExample` ('nb' −A + B, 'pb' A + (−B), 'nn' −A + (−B)),
+  `MiniColumn sign`. L9: 5 pagini (sub zero, + pozitiv → dreapta, + negativ → stânga, aceleași semne, semne diferite);
+  exemple 2 cifre. L10: 4 pagini cu zecimale (dreapta cu jumătăți, regulile, −A + B cu 0 scris, rezultat); exemple cu
+  zecimale (beginner / medium).
+- Verificat (lCheck) L9 și L10 pe 495×1100, 536×1160, 1160×536, 917×516, 1056×1408, 1456×828: paginile Learn (balon,
+  « Back / Next în ecran, nimic suprapus, desenul în cutie), Show me (Play, balonul și rândul cu semne în ecran, rândul
+  nu acoperă balonul) la 8 momente. Dreapta numerelor era prea lată pe telefon portrait (425 > 400) → 16.5rem sub sm.
+  Exemplul −74 + 61: pașii semnelor, scăderea 74 − 61, „So −74 + 61 = −13 ✓”, răspunsul roz sus. NEVERIFICAT: vocea reală.
+
+### Iterația 322 — Try it (Julian: copilul face singur pașii)
+- `components/testing/TryIt.tsx`: `plan(q)` → pașii de cerut: cifra răspunsului pe coloană (adunare: cu transportul
+  intrat; scădere: cu împrumutul, explicat în întrebare), transportul 1 în căsuța verde (sau în față la ultima coloană),
+  la lecțiile cu minus întâi „Same / Different signs”, „Add / Subtract”, la final semnul răspunsului. `Board` (căsuțe ca
+  în test, coloana întrebată luminată, 0-urile de aliniere punctate, punctul între unități și zecimi), tastatură 0–9
+  (și tastatura fizică), butoane pentru alegeri. Greșit: balon roșu cu de ce + „Try again”, căsuța tremură (shakeX);
+  a doua greșeală: „I'll write it for you” și se scrie singur. 3 exerciții noi random pe rundă, „Next exercise”, la
+  final „Try more” / Next lesson; bifă ✓ Try it (progress.try), „Start here” cere și Try it. Totul citit cu voce,
+  cuvinte verzi (cheie 800_000+). `data-expect` pe tastatură = răspunsul (pentru teste).
+- Lessons: tabul 3 Try it activ; Show me → „Try it »”; Back to Lessons întreabă și din Try it.
+- Verificat (solve: rezolvă singur, o greșeală intenționată la primul pas, măsoară la fiecare pas): lecțiile 3, 5, 8,
+  9, 10 pe 495×1100, 536×1160, 1160×536, 917×516, 1056×1408, 1456×828 — balonul, tastatura, Next / Finish în ecran,
+  tabla nu acoperă balonul, nu iese din cutie, mesajul „Not quite” apare, finalul „All done”. Găsit și reparat: punctul
+  zecimal era după zecimi (58. în loc de 5.8). NEVERIFICAT: vocea reală.

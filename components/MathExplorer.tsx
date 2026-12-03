@@ -121,7 +121,7 @@ export default function MathExplorer(): ReactElement {
   const inTest = testOp && (test.phase !== 'setup' || !!test.demo);
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
-    if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part === 'show') setLessonAsk(true); else ls.close(); return; }
+    if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }
     if (!inTest) { changeMode('learning'); return; }
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     test.newTest();
@@ -373,7 +373,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!framed && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!framed && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
             {(addTest.pending ?? subTest.pending ?? mulTest.pending ?? divTest.pending ?? fracTest.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = ([[addTest, 'addition'], [subTest, 'subtraction'], [mulTest, 'multiplication'], [divTest, 'division'], [fracTest, 'fractions']] as const).find(([h]) => h.pending)!;

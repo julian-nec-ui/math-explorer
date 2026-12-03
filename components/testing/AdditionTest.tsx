@@ -1280,7 +1280,7 @@ function Done({ t }: { t: AdditionTest }): ReactElement {
 // the column being added lit, each digit written into its box, the carries into theirs, with decimals the 0s and the
 // point — each step explained in a balloon under the operation, pointing at what it speaks of. It plays by itself;
 // Pause / Play, Next (one step on), Close. At the end: Start test, Watch again, Close
-type DemoStep = { text: ReactNode; dur: number; target: 'band' | 'zero' | 'point' | 'check' | 'column' | 'pane'; pane?: Pane; focus?: string; band?: number; zeros: number; cells: string[]; carry: string[]; pop?: string[]; press?: boolean; wrong?: boolean; drop?: boolean; carryUp?: number; marks: string[]; err?: boolean };
+type DemoStep = { text: ReactNode; dur: number; target: 'band' | 'zero' | 'point' | 'check' | 'column' | 'pane'; pane?: Pane; focus?: string; band?: number; zeros: number; cells: string[]; carry: string[]; pop?: string[]; press?: boolean; wrong?: boolean; drop?: boolean; carryUp?: number; marks: string[]; err?: boolean; signedDone?: boolean };
 const PLACES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions', 'trillions'];
 const DECIMALS = ['tenths', 'hundredths', 'thousandths', 'ten-thousandths'];
 const placeName = (q: Question, k: number): string => { const p = k - decOf(q); return p >= 0 ? (PLACES[p] ?? 'next column') : (DECIMALS[-p - 1] ?? 'next column'); };
@@ -1731,7 +1731,32 @@ function DemoPane({ q, s, pops, cols, dense }: { q: Question; s: DemoStep; pops:
     </div>
   );
 }
+// (it. 321, Lessons) an addition with a minus: the sign rule first, then the column work it needs (an addition when both
+// numbers have a minus, a subtraction — bigger minus smaller — when the signs differ), then the sign of the answer
+function demoStepsSigned(q: Question, ctx: DemoCtx): DemoStep[] {
+  const plain: Question = { ...q, sx: undefined, sr: undefined, sn: undefined };
+  const inner = demoSteps(plain, { ...ctx, mistake: false });
+  const first = inner[0], last = inner[inner.length - 1];
+  const A = showOperand(q, 'a'), B = showOperand(q, 'b');
+  const MINUS = '#ff6b9a';
+  const blank = (text: ReactNode, dur: number): DemoStep => ({ ...first, target: 'column', text, dur: Math.round(dur * 1.6) + 300, pop: undefined, press: false, carryUp: undefined, drop: false, band: undefined });
+  const steps: DemoStep[] = [];
+  if (q.sn === 'ab') {
+    steps.push(blank(<>Let&apos;s add <b>{q.sx}</b>. <b style={{ color: MINUS }}>Both</b> numbers have a <b style={{ color: MINUS }}>minus</b>.</>, 3400));
+    steps.push(blank(<>Same signs: <b>add</b> the numbers without their signs, <b>{A} + {B}</b>, and the answer <b style={{ color: MINUS }}>keeps the minus</b>.</>, 4200));
+  } else {
+    const negBig = !!q.sneg;
+    steps.push(blank(<>Let&apos;s add <b>{q.sx}</b>. One number has a <b style={{ color: MINUS }}>minus</b>, the other <b>doesn&apos;t</b>.</>, 3400));
+    steps.push(blank(<>Different signs: <b>subtract</b> the smaller number from the bigger one, without their signs: <b>{A} − {B}</b>.</>, 4400));
+    steps.push(blank(negBig ? <>The bigger one, <b>{A}</b>, has the <b style={{ color: MINUS }}>minus</b>, so the answer will have a <b style={{ color: MINUS }}>minus</b> too.</> : <>The bigger one, <b>{A}</b>, has <b>no minus</b>, so the answer will be <b>positive</b>.</>, 3800));
+  }
+  // (the column work, without its own last "well done" — the signed answer is said instead)
+  steps.push(...inner.slice(0, -1));
+  steps.push({ ...last, target: 'column', signedDone: true, dur: Math.round(3400 * 1.6) + 300, text: <>So <b>{q.sx} = <span style={{ color: q.sr?.startsWith('−') ? MINUS : RIGHT }}>{q.sr}</span></b> <b style={{ color: RIGHT }}>✓</b>{q.sr?.startsWith('−') ? <> — with the minus.</> : <> — positive.</>}</> });
+  return steps;
+}
 function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
+  if (q.sx) return demoStepsSigned(q, ctx);
   if (q.op === 'mul') return isMul2(q) ? demoStepsMul2(q, ctx) : demoStepsMul1(q, ctx);
   if (q.op === 'div') return demoStepsDiv(q, ctx);
   if (q.op === 'frac') return demoStepsFrac(q, ctx);
@@ -2441,6 +2466,12 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
               <span className={`absolute inset-0 rounded-[0.3em] border ${q.op === 'sub' ? 'border-[#ff8a8a] bg-linear-[180deg,#f05252_0%,#d42a2a_55%,#a3141f_100%] shadow-[0_0_14px_rgba(212,42,42,0.6),0_3px_8px_rgba(0,0,0,0.5)]' : 'border-[#3fae7a] bg-linear-[180deg,#1fb866_0%,#00994c_55%,#007a3d_100%] shadow-[0_0_14px_rgba(0,153,76,0.6),0_3px_8px_rgba(0,0,0,0.5)]'}`} />
               <span className="relative">{s.carryUp !== undefined ? s.carry[s.carryUp] || '1' : '1'}</span>
             </span>
+          )}
+          {q.sx && (
+            <div data-demo-signed className="flex items-baseline gap-2 text-[1.35rem] sm:text-[1.6rem] font-black leading-none">
+              <span className="text-white">{q.sx} =</span>
+              {s.signedDone ? <span key="r" className="animate-pop-in" style={{ color: q.sr?.startsWith('−') ? '#ff6b9a' : RIGHT }}>{q.sr}</span> : <span className="text-zinc-500">?</span>}
+            </div>
           )}
           <div className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2">
             <Fit dep={cur.n}>

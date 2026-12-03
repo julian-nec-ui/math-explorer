@@ -65,10 +65,21 @@ export function PageStyles(): ReactElement {
            slide down one after the other. Only \`from\` / \`backwards\`: each part ends on its own look. \`translate\`,
            \`scale\`, \`rotate\`: not \`transform\`, which the boards use for their own scale */
         @keyframes opBoardIn { from { opacity: 0; translate: 0 -1.5rem; } }
-        /* (it. 318) the operation's name, in step with the board: written in from left to right (its shadows kept by the
-           negative insets), coming down 0.5rem, fading in */
-        @keyframes titleIn { from { opacity: 0; translate: 0 -0.5rem; clip-path: inset(-30% 100% -60% -5%); } to { clip-path: inset(-30% -5% -60% -5%); } }
-        .animate-title-in { animation: titleIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        /* (it. 319) the operation's name, in step with the board: slides in from the side of the tab chosen, fading in */
+        /* (it. 321, Lessons) a number line's move: the arrow grows from where it starts */
+        /* (it. 322, Try it) a wrong digit: its box shakes */
+        @keyframes shakeX { 0%, 100% { translate: 0 0; } 20% { translate: -0.25rem 0; } 40% { translate: 0.25rem 0; } 60% { translate: -0.18rem 0; } 80% { translate: 0.12rem 0; } }
+        @keyframes growX { from { scale: 0 1; opacity: 0.3; } }
+        .animate-grow-x { animation: growX 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.25s backwards; }
+        @keyframes titleFromLeft { from { opacity: 0; translate: -4rem 0; } }
+        @keyframes titleFromRight { from { opacity: 0; translate: 4rem 0; } }
+        .animate-title-from-left { animation: titleFromLeft 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .animate-title-from-right { animation: titleFromRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        /* (it. 320) …while the old name leaves to the other side, fading out */
+        @keyframes titleToLeft { to { opacity: 0; translate: -4rem 0; } }
+        @keyframes titleToRight { to { opacity: 0; translate: 4rem 0; } }
+        .animate-title-to-left { animation: titleToLeft 0.6s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+        .animate-title-to-right { animation: titleToRight 0.6s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
         @keyframes opDigitIn { 0% { opacity: 0; translate: 0 -1.75rem; scale: 0.7; } 60% { opacity: 1; translate: 0 0.2rem; scale: 1.06; } 80% { translate: 0 -0.06rem; scale: 0.98; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
         /* (Julian, it. 282) each operation's sign comes in its own way, calmly (no overshoot), fading in all the way to its
            place: + a quarter turn; − from the left; × from above; ÷ from below; fractions' + grows out of its middle */

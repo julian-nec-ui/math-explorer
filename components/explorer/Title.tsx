@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { EDGE_5 } from './constants';
 
 // Each operation's title is tinted with its tab's colour, fading from left to right
@@ -31,23 +31,46 @@ const TITLE_3D: CSSProperties = {
 // `slotRef`: from lg up a slot as wide as the longest title (MULTIPLICATION), so the control band doesn't move between operations
 // `under`: what sits 20px under the name (on a phone 0.3125rem, Julian: everything below moves up), aligned with it on the left (the learning / testing switch, Julian): in the flow on
 // a phone; from desk up hanging under the title's row, so nothing else moves
-export function Title({ slotRef, titleRef, label, color, under }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode }): ReactElement {
-  // (Julian, it. 318) another operation: its name no longer jumps in — it comes in with the board (the same 0.8s and
-  // ease as opBoardIn): written in from left to right, coming down a little and fading in. Not when the page opens
-  const first = useRef(label);
-  const moved = first.current !== label;
+export function Title({ slotRef, titleRef, label, color, under, index = 0 }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode; index?: number }): ReactElement {
+  // (Julian, it. 320 — model B) another operation: the old name slides OUT to one side while the new one slides IN from
+  // the other, like a page turning, in the same 0.8s and ease as the board. A tab to the right: the new name comes from
+  // the right, the old one leaves to the left; a tab to the left: the other way round. Not when the page opens (only
+  // once the operation has changed — Addition chosen again animates too; it. 319 missed it: it compared with the first
+  // name)
+  const last = useRef({ label, color, index, dir: 'r', n: 0 });
+  const [out, setOut] = useState<{ label: string; color: string; dir: string; n: number } | null>(null);
+  if (last.current.label !== label) {
+    const prev = last.current;
+    last.current = { label, color, index, dir: index < prev.index ? 'l' : 'r', n: prev.n + 1 };
+  }
+  const { dir, n } = last.current;
+  const prevRef = useRef<{ label: string; color: string }>({ label, color });
+  useLayoutEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = { label, color };
+    if (prev.label !== label) setOut({ label: prev.label, color: prev.color, dir, n });
+  // (only when the name changes)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [label]);
+  const anim = n > 0 ? (dir === 'l' ? 'animate-title-from-left' : 'animate-title-from-right') : '';
+  const cls = `w-max -mt-1.25 ${EDGE_5} text-[32px] sm:text-[39px] md:text-[43px] 2xl:text-[50px] land:text-[34px]! font-black tracking-[calc(-0.05em+3px)]`;
+  // Light and shade from top to bottom (keeps the 3D look) over the operation's colours from left to right
+  const look = (c: string): CSSProperties => ({ ...TITLE_3D, backgroundImage: `linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.15) 40%, rgba(0, 0, 0, 0.3) 100%), linear-gradient(90deg, ${tint(c, 0.45)}, ${c})` });
   return (
     <div ref={slotRef} className="relative order-1 shrink-0 lg:w-[24rem] 2xl:w-[27.5rem]">
+    {/* the old name, leaving (to the left when the new one comes from the right) */}
+    {out && (
+      <div key={`out${out.n}`} aria-hidden="true" onAnimationEnd={() => setOut(o => (o && o.n === out.n ? null : o))}
+        className={`${out.dir === 'l' ? 'animate-title-to-right' : 'animate-title-to-left'} pointer-events-none absolute left-0 top-0 ${cls}`} style={look(out.color)}>
+        {out.label.toUpperCase()}
+      </div>
+    )}
     <h1
       ref={titleRef}
       key={label}
       // 10px from the panel's left edge (Julian; see EDGE_5)
-      className={`${moved ? 'animate-title-in' : ''} w-max -mt-1.25 ${EDGE_5} text-[32px] sm:text-[39px] md:text-[43px] 2xl:text-[50px] land:text-[34px]! font-black tracking-[calc(-0.05em+3px)]`}
-      style={{
-        ...TITLE_3D,
-        // Light and shade from top to bottom (keeps the 3D look) over the operation's colours from left to right
-        backgroundImage: `linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.15) 40%, rgba(0, 0, 0, 0.3) 100%), linear-gradient(90deg, ${tint(color, 0.45)}, ${color})`,
-      }}
+      className={`${anim} ${cls}`}
+      style={look(color)}
     >
       {label.toUpperCase()}
     </h1>
