@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, t
 import { useVoiceOn, useVoiceProg, voiceHush, voiceResume, voiceSay, VoiceControls } from '../explorer/ExplainBalloon';
 import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from './additionModel';
 import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
+import { lessonsTour } from './lessonsTour';
 
 const MINUS = '#ff6b9a';
 const CARRY = '#6be83f';
@@ -158,12 +159,12 @@ export function TryIt({ make, onFinish, next }: { make: () => Question[]; onFini
   const plain = nodeText(shown.text);
   // say what the balloon shows, each time it changes
   useEffect(() => {
-    if (!voiceOn) return;
+    if (!voiceOn || lessonsTour.on) return;
     voiceHush(); voiceResume(); voiceSay(plain, key);
   // (a new text: sayN changes with it)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sayN, voiceOn]);
-  useEffect(() => () => voiceHush(), []);
+  useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
   const bump = () => setSayN(x => x + 1);
   // new exercise: empty boxes
   useEffect(() => { setAnswer([]); setCarries([]); setStep(0); setMisses(0); setExMiss(0); setNote(null); bump(); }, [ex, round]);

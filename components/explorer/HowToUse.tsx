@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { explainClear, explainHold, explainRetarget, explainSpoken, explainTour, explainWhenShown, nav, pauseAll, readMs, resumeAll, STEP_DELAYS_MS, voiceCtl, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
 import { prepareTourVoice, savedVoiceOn } from './ExplainBalloon';
+import { lessonsTour } from '../testing/lessonsTour';
 
 // (the first of them that is on the screen)
 // (it. 297: really seen — a control may exist twice, e.g. Explain to Me in the header band, hidden on a phone, and in the
@@ -528,6 +529,92 @@ const TOURS: Record<MathOp, Stop[]> = {
   ],
 };
 
+// ---------------------------------------------------------------------------------------------------------------------
+// (Julian, it. 323) How to use for Lessons: the same hand, balloon, voice and green words. The list (Start here, the
+// ticks, Basic and Advanced), then a lesson opened for real: Learn (a picture, Next), the speaker, the three parts, Try it
+// (the hand presses the right key), and the way back. Each stop puts the lessons where it needs them first (its intro);
+// at the end the list is shown again
+const lessonWait = (a: Act, ms: number) => a.wait(ms);
+const toList = async (a: Act) => { if (lessonsTour.now?.open !== null && lessonsTour.now?.open !== undefined) { lessonsTour.close?.(); return lessonWait(a, 900); } return true; };
+const toLesson = async (a: Act, i: number, part: 'learn' | 'try') => {
+  if (lessonsTour.now?.open === i && lessonsTour.now.part === part) return true;
+  lessonsTour.open?.(i, part);
+  return lessonWait(a, 1300);
+};
+const startCard = () => one('[data-lesson-card] .bg-violet-500')?.closest('[data-lesson-card]') as HTMLElement | null ?? one('[data-lesson-card]');
+const LESSON_STOPS: Stop[] = [
+  { find: () => els(one('[role="switch"][aria-label*="mode"]')),
+    kid: 'These are the Lessons. Here you learn to add step by step, from the very beginning.',
+    intro: a => toList(a),
+    act: async a => a.point(one('[role="switch"][aria-label*="mode"]'), 0.5, 0.5) },
+  { find: () => els(one('[data-lesson-card="a1"]')?.closest('section') as HTMLElement | null),
+    kid: 'Each card is one lesson. Start with number one and go in order: each lesson is a little harder than the one before. The purple Start here shows where to go next.',
+    intro: a => toList(a),
+    act: async a => {
+      if (!(await a.point(one('[data-lesson-card="a1"]'), 0.2, 0.5))) return false;
+      if (!(await a.point(one('[data-lesson-card="a7"]') ?? one('[data-lesson-card="a4"]'), 0.2, 0.5))) return false;
+      return a.point(startCard(), 0.5, 0.75);
+    } },
+  { find: () => els(startCard()),
+    kid: 'These little labels are your ticks: Learn, Show me and Try it. They turn green when you finish each part.',
+    intro: a => toList(a),
+    act: async a => a.point(startCard(), 0.5, 0.78) },
+  { find: () => els(one('[data-lesson-card="a8"]')?.closest('section') as HTMLElement | null),
+    kid: 'When Basic is done, Advanced has decimal numbers, and numbers with a minus.',
+    intro: async a => { if (!(await toList(a))) return false; one('[data-lesson-card="a8"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return a.wait(700); },
+    act: async a => a.point(one('[data-lesson-card="a9"]'), 0.3, 0.5) },
+  { find: () => els(one('[data-lesson-card="a2"]')),
+    kid: 'Let us open a lesson. Every lesson starts with Learn: a picture, and a few words about it.',
+    intro: async a => { if (!(await toList(a))) return false; one('[data-lesson-card="a2"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return a.wait(700); },
+    act: async a => {
+      if (!(await a.point(one('[data-lesson-card="a2"]'), 0.3, 0.45))) return false;
+      if (!(await a.tap())) return false;
+      lessonsTour.open?.(1, 'learn');
+      return a.wait(1400);
+    } },
+  { find: () => els(one('[data-lesson-pic]'), one('[data-lesson-balloon]')),
+    kid: 'Look at the picture and read the words, or listen to them. Then press Next for the next picture. Back goes back.',
+    intro: a => toLesson(a, 1, 'learn'),
+    act: async a => {
+      if (!(await a.point(one('[data-lesson-next-page]')))) return false;
+      if (!(await a.tap())) return false;
+      one('[data-lesson-next-page]')?.click();
+      if (!(await a.wait(1200))) return false;
+      return a.point(one('[data-lesson-prev]'));
+    } },
+  { find: () => els(one('[data-lesson-balloon]')),
+    kid: 'This speaker reads the words aloud. The little arrow next to it picks the voice.',
+    intro: a => toLesson(a, 1, 'learn'),
+    act: async a => a.point(one('[data-lesson-balloon] button')) },
+  { find: () => els(one('[data-lesson-tab="Learn"]')?.parentElement as HTMLElement | null),
+    kid: 'A lesson has three parts. Learn. Then Show me: I solve some examples for you, step by step. Then Try it: you solve them yourself!',
+    intro: a => toLesson(a, 1, 'learn'),
+    act: async a => {
+      if (!(await a.point(one('[data-lesson-tab="Learn"]')))) return false;
+      if (!(await a.point(one('[data-lesson-tab="Show me"]')))) return false;
+      if (!(await a.point(one('[data-lesson-tab="Try it"]')))) return false;
+      if (!(await a.tap())) return false;
+      // (Try it shown on lesson 5 — two digits: after one key there is still more to do)
+      lessonsTour.open?.(4, 'try');
+      return a.wait(1400);
+    } },
+  { find: () => els(one('[data-try-board]'), one('[data-try-keypad]')),
+    kid: 'In Try it, the lit column is your turn. Press the right number on these keys. If it is wrong, I tell you why, and you try again.',
+    intro: a => toLesson(a, 4, 'try'),
+    act: async a => {
+      const kp = one('[data-try-keypad]');
+      const key = kp ? [...kp.querySelectorAll<HTMLElement>('button')].find(b => b.textContent === kp.dataset.expect) ?? null : null;
+      if (!(await a.point(key))) return false;
+      if (!(await a.tap())) return false;
+      key?.click();
+      return a.wait(900);
+    } },
+  { find: () => els(byText(/Back to Lessons/i)),
+    kid: 'When you are done, Back to Lessons takes you back to the list. Have fun learning!',
+    intro: a => toLesson(a, 4, 'try'),
+    act: async a => a.point(byText(/Back to Lessons/i)) },
+];
+
 interface Box { left: number; top: number; width: number; height: number }
 const PAD = 6;
 const MOVE_MS = 850;
@@ -555,10 +642,12 @@ function Both({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }): ReactE
   );
 }
 
-export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd }: {
+export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd, lessons = false }: {
   panelRef: RefObject<HTMLDivElement | null>; problemRef: RefObject<Problem>; stepDelay: number; setStepDelay: (i: number) => void;
-  explain: { start: () => void; stop: () => void }; onEnd: () => void;
+  explain: { start: () => void; stop: () => void }; onEnd: () => void; lessons?: boolean;
 }): ReactElement | null {
+  // (it. 323) the lessons keep quiet while the tour speaks
+  useEffect(() => { if (!lessons) return; lessonsTour.on = true; return () => { lessonsTour.on = false; }; }, [lessons]);
   // (it. 296) the step delay as it is now, and its setter
   const delayRef = useRef(stepDelay);
   delayRef.current = stepDelay;
@@ -568,7 +657,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   const explainRef = useRef(explain);
   explainRef.current = explain;
   // (it. 293) the tour of the operation it was started in
-  const stops = useRef(TOURS[problemRef.current.activeOp] ?? STOPS).current;
+  const stops = useRef(lessons ? LESSON_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).current;
   // (an explanation started by the tour is running: Pause holds it too)
   const explaining = useRef(false);
   const [step, setStep] = useState(0);

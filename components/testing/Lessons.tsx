@@ -13,6 +13,7 @@ import { makeExamples, makeQuestion, resultOf, showNum, showOperand, type Group,
 import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TestDialog, TIGHT } from './AdditionTest';
 import type { AdditionTest } from './useAdditionTest';
 import { TryIt } from './TryIt';
+import { lessonsTour } from './lessonsTour';
 
 // the places' colours (the same in every picture and every word that names them)
 const UNITS = '#38bdf8';
@@ -324,8 +325,9 @@ export function useLessons() {
       return next;
     });
   }, []);
-  const openLesson = useCallback((i: number, at: 'learn' | 'show' | 'try' = 'learn') => { voiceHush(); setOpen(i); setPart(at); setSeed(x => x + 1); }, []);
-  const close = useCallback(() => { voiceHush(); setOpen(null); }, []);
+  const openLesson = useCallback((i: number, at: 'learn' | 'show' | 'try' = 'learn') => { if (!lessonsTour.on) voiceHush(); setOpen(i); setPart(at); setSeed(x => x + 1); }, []);
+  const close = useCallback(() => { if (!lessonsTour.on) voiceHush(); setOpen(null); }, []);
+  useEffect(() => { lessonsTour.open = openLesson; lessonsTour.close = close; lessonsTour.now = { open, part }; });
   return { open, part, setPart, seed, setSeed, progress, mark, openLesson, close };
 }
 
@@ -344,7 +346,7 @@ function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: number; o
   const heard = heardAt === p;
   useEffect(() => {
     let live = true;
-    if (!voiceOn) { const id = window.setTimeout(() => { if (live) setHeardAt(p); }, 1500); return () => { live = false; window.clearTimeout(id); }; }
+    if (!voiceOn || lessonsTour.on) { const id = window.setTimeout(() => { if (live) setHeardAt(p); }, 1500); return () => { live = false; window.clearTimeout(id); }; }
     voiceResume();
     const { done } = voiceSay(plain, key);
     void done.then(() => { if (live) setHeardAt(p); });
@@ -352,7 +354,7 @@ function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: number; o
   // (a new page, the voice turned on)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p, voiceOn]);
-  useEffect(() => () => voiceHush(), []);
+  useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
   const last = p === pages.length - 1;
   const go = (to: number) => { voiceHush(); setP(to); };
   const bottomRef = useRef<HTMLDivElement>(null);

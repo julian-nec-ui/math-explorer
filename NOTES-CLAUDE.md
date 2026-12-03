@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 322) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 323) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796284421-718e)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796288521-bc37)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1648,7 +1648,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   more · 4 2 digits no carry · 5 2 digits with carry · 6 3 digits · 7 Big numbers (până la 12) ; Advanced 8 Decimal
   numbers · 9 Numbers with a minus (it. 321, gata) · 10 Decimals with plus and minus (it. 321, gata). Fiecare lecție: **Learn**
   (imagini + balon cu voce, cuvinte verzi) → **Show me** (3–4 exemple random = Demo din AdditionTest; More examples) →
-  **Try it** (copilul face pașii, cu corectare: it. 322, gata) ; **How to use** pentru Lessons: it. 323.
+  **Try it** (copilul face pașii, cu corectare: it. 322, gata) ; **How to use** pentru Lessons: it. 323, gata.
 - Cod: `components/testing/Lessons.tsx` (LESSONS, pagini cu numere random, PlaceNum / Blocks / Dots / MiniColumn,
   useLessons — progres în localStorage `math-explorer-lessons` {id: {learn, show}}, LessonsView, Learn, Lesson,
   LeaveLessonDialog). `additionModel.makeExamples`. `Demo` exportat, cu `lesson` (titlu, culoare, More examples, Next
@@ -1722,3 +1722,17 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   9, 10 pe 495×1100, 536×1160, 1160×536, 917×516, 1056×1408, 1456×828 — balonul, tastatura, Next / Finish în ecran,
   tabla nu acoperă balonul, nu iese din cutie, mesajul „Not quite” apare, finalul „All done”. Găsit și reparat: punctul
   zecimal era după zecimi (58. în loc de 5.8). NEVERIFICAT: vocea reală.
+
+### Iterația 323 — How to use pentru Lessons (Julian)
+- HowToUse `LESSON_STOPS` (10 opriri, aceeași mână / balon / voce / cuvinte verzi): comutatorul, cardurile (Start here),
+  bifele, Advanced, deschide lecția 2 (Learn: imaginea, Next apăsat de mână), difuzorul, cele 3 părți (Try it apăsat),
+  Try it pe lecția 5 (mâna apasă tasta corectă), Back to Lessons. Fiecare oprire își pune singură lecțiile cum îi
+  trebuie (`intro`: toList / toLesson) → Back / Next din bara turului merg din orice punct. La final: lista.
+- `components/testing/lessonsTour.ts`: `lessonsTour` {on, open, close, now} — umplut de useLessons; `on` cât merge turul:
+  Learn și Try it nu-și mai spun singure textul (vorbește turul). MathExplorer: butonul How to use și în Lessons (doar
+  Addition; închide lecția deschisă), ExplainBalloon randat și în Lessons cât merge turul, HowToUseTour `lessons`.
+  Chei distincte (frame-lessons / frame-test / tour-lessons): două `lessons` dădeau eroare de chei duplicate.
+- Verificat: turul cu Next pe 6 ecrane (balonul în ecran, nu sub bara turului; la final bara dispare, lista e acolo);
+  917×516 oprirea 5: balonul ieșea jos → cardul centrat (scrollIntoView center). Rulat natural pe 495×1100: opririle
+  vin la rând, lecția se deschide, Next schimbă imaginea, Try it: mâna apasă cifra corectă (5 scris). NEVERIFICAT:
+  vocea reală a turului în Lessons.
