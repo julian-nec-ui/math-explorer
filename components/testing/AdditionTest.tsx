@@ -1734,19 +1734,22 @@ function DemoPane({ q, s, pops, cols, dense }: { q: Question; s: DemoStep; pops:
 // (it. 321, Lessons) an addition with a minus: the sign rule first, then the column work it needs (an addition when both
 // numbers have a minus, a subtraction — bigger minus smaller — when the signs differ), then the sign of the answer
 function demoStepsSigned(q: Question, ctx: DemoCtx): DemoStep[] {
-  const plain: Question = { ...q, sx: undefined, sr: undefined, sn: undefined };
+  const plain: Question = { ...q, sx: undefined, sr: undefined, sn: undefined, sv: undefined };
+  // (a subtraction: first made an addition of the opposite, then added as such)
+  const S = q.sv ?? q.sx;
   const inner = demoSteps(plain, { ...ctx, mistake: false });
   const first = inner[0], last = inner[inner.length - 1];
   const A = showOperand(q, 'a'), B = showOperand(q, 'b');
   const MINUS = '#ff6b9a';
   const blank = (text: ReactNode, dur: number): DemoStep => ({ ...first, target: 'column', text, dur: Math.round(dur * 1.6) + 300, pop: undefined, press: false, carryUp: undefined, drop: false, band: undefined });
   const steps: DemoStep[] = [];
+  if (q.sv) steps.push(blank(<>Let&apos;s work out <b>{q.sx}</b>. A trick: <b>subtracting</b> a number is the same as <b>adding its opposite</b>. So <b>{q.sx}</b> is <b>{q.sv}</b>.</>, 5200));
   if (q.sn === 'ab') {
-    steps.push(blank(<>Let&apos;s add <b>{q.sx}</b>. <b style={{ color: MINUS }}>Both</b> numbers have a <b style={{ color: MINUS }}>minus</b>.</>, 3400));
+    steps.push(blank(<>Let&apos;s add <b>{S}</b>. <b style={{ color: MINUS }}>Both</b> numbers have a <b style={{ color: MINUS }}>minus</b>.</>, 3400));
     steps.push(blank(<>Same signs: <b>add</b> the numbers without their signs, <b>{A} + {B}</b>, and the answer <b style={{ color: MINUS }}>keeps the minus</b>.</>, 4200));
   } else {
     const negBig = !!q.sneg;
-    steps.push(blank(<>Let&apos;s add <b>{q.sx}</b>. One number has a <b style={{ color: MINUS }}>minus</b>, the other <b>doesn&apos;t</b>.</>, 3400));
+    steps.push(blank(<>Let&apos;s add <b>{S}</b>. One number has a <b style={{ color: MINUS }}>minus</b>, the other <b>doesn&apos;t</b>.</>, 3400));
     steps.push(blank(<>Different signs: <b>subtract</b> the smaller number from the bigger one, without their signs: <b>{A} − {B}</b>.</>, 4400));
     steps.push(blank(negBig ? <>The bigger one, <b>{A}</b>, has the <b style={{ color: MINUS }}>minus</b>, so the answer will have a <b style={{ color: MINUS }}>minus</b> too.</> : <>The bigger one, <b>{A}</b>, has <b>no minus</b>, so the answer will be <b>positive</b>.</>, 3800));
   }

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 323) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 324) <<<
 This section is the truth. If anything lower down in the file contradicts it, this section wins. The sections lower
 down are history, in chronological order. The newest one-line entries are at the very bottom of the file.
 
@@ -299,7 +299,7 @@ Each iteration (N = the next number):
   `math-explorer-test-unfinished` after testing.
 
 ### 7. Changes page and the last iteration
-- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796288521-bc37)
+- https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ (slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d; last version after iteration 314: 1796290290-e4b4)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs lower down in the file are no longer used.
 
@@ -1736,3 +1736,20 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
   917×516 oprirea 5: balonul ieșea jos → cardul centrat (scrollIntoView center). Rulat natural pe 495×1100: opririle
   vin la rând, lecția se deschide, Next schimbă imaginea, Try it: mâna apasă cifra corectă (5 scris). NEVERIFICAT:
   vocea reală a turului în Lessons.
+
+### Iterația 324 — Lessons pentru scădere (Julian: „la fel”)
+- Lessons.tsx `SUB_LESSONS` (op: 'sub'): Basic s1 Taking away (AwayDots: buline tăiate) · s2 2 digits no borrowing ·
+  s3 2 digits with borrowing (MiniColumn `fix`: cifra tăiată roșu + noua valoare deasupra) · s4 3 digits (împrumut
+  peste 0: 0 → 9) · s5 Big numbers ; Advanced s6 Decimals · s7 Numbers with a minus (dreapta numerelor; „scăderea =
+  adunarea opusului”) · s8 Decimals with + / −. `subExamples` (împrumut care contează), `signedSubExample` ('sb' mic −
+  mare, 'nn' negativ − pozitiv, 'mn' minus un negativ) cu `sv` = adunarea opusului. `lessonsOf(op)`; LessonsView `op`;
+  Lesson primește lista; TryIt `word` („subtractions”). Progres pe id-uri (s1…).
+- Demo `demoStepsSigned`: cu `sv` întâi pasul „A trick: subtracting… = adding its opposite”. TryIt: cu `sv` întâi
+  alegerea adunării corecte (sv vs. semnul neschimbat), apoi regulile ca la adunare.
+- MathExplorer: în Lessons tabul altei operații rămâne în Lessons (`fromLessons`; tabul propriu → Learning); lecția
+  deschisă se închide la schimbarea operației; How to use mutat în rândul cadrului (TestWindow `extra`) — sub titlu
+  acoperea „Back to Lessons” pe desktop (greșeală din it. 323). Turul: carduri după poziție (nu după id), Try it pe
+  `lessonsTour.tryAt` (adunare 4, scădere 2).
+- Verificat: Try it rezolvat automat (cu o greșeală) s3, s7 pe 6 ecrane, s1 / s6 / s8 pe 495×1100 și 1456×828; Learn +
+  Show me s1, s4, s7 pe 6 ecrane (+ s8 pe 1056×1408); turul pe 1456×828, 495×1100, 917×516. Dreapta numerelor prea lată
+  pe tabletă (577 > 559) → 17.5rem. NEVERIFICAT: s2, s5 separat; vocea reală.

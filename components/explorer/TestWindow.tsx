@@ -38,7 +38,7 @@ let phoneBox: { top: number; left: number; width: number; height: number } | nul
 // frame isn't mounted again and its entrance animation doesn't play again
 const WIDER = 1.25;
 // `backLabel` (Julian, it. 314): "Back to Testing" while a test, its result or Show me how is open — back to the test's set-up
-export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; children?: ReactNode }): ReactElement {
+export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', extra, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; extra?: ReactNode; children?: ReactNode }): ReactElement {
   const markRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
@@ -128,6 +128,8 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
             </button>
           )}
           <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · {kind}</div>
+          {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
+          {extra && !leaving && <div className="ml-auto">{extra}</div>}
         </div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>

@@ -37,8 +37,17 @@ function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: b
   const sub = q.op === 'sub';
   if (q.sx) {
     const same = q.sn === 'ab';
+    // (a subtraction: first made the addition of the opposite — the right one, or the second number's sign not changed)
+    if (q.sv) {
+      const wrong = q.sx.replace(/ − /, ' + ');
+      const right = Math.random() < 0.5;
+      asks.push({ kind: 'choice', options: right ? [q.sv, wrong] : [wrong, q.sv], expect: right ? 0 : 1,
+        say: <>Let&apos;s work out <b>{q.sx}</b>. <b>Subtracting</b> a number is the same as <b>adding its opposite</b>. Which addition is the same as {q.sx}?</>,
+        why: <>The number we subtract changes its sign: <b>{q.sx}</b> is <b>{q.sv}</b>.</> });
+    }
+    const S = q.sv ?? q.sx;
     asks.push({ kind: 'choice', options: ['Same signs', 'Different signs'], expect: same ? 0 : 1,
-      say: <>Let&apos;s add <b>{q.sx}</b>. Look at the two numbers: do they have the <b>same signs</b> or <b>different signs</b>?</>,
+      say: <>Let&apos;s add <b>{S}</b>. Look at the two numbers: do they have the <b>same signs</b> or <b>different signs</b>?</>,
       why: same ? <>Both numbers have a <b style={{ color: MINUS }}>minus</b>: the signs are the <b>same</b>.</> : <>One number has a <b style={{ color: MINUS }}>minus</b> and the other doesn&apos;t: the signs are <b>different</b>.</> });
     asks.push({ kind: 'choice', options: ['Add them', 'Subtract them'], expect: same ? 0 : 1,
       say: same ? <>Same signs! So, without their signs, do we <b>add</b> or <b>subtract</b> {A} and {B}?</> : <>Different signs! So, without their signs, do we <b>add</b> or <b>subtract</b> {A} and {B}?</>,
@@ -130,7 +139,7 @@ function Board({ q, cols, cells, boxes, answer, carries, at, flash }: { q: Quest
 
 const TRY_KEY = 800_000;
 type Score = { done: number; clean: number };
-export function TryIt({ make, onFinish, next }: { make: () => Question[]; onFinish: (s: Score) => void; next: { label: string; go: () => void } }): ReactElement {
+export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () => Question[]; onFinish: (s: Score) => void; next: { label: string; go: () => void }; word?: string }): ReactElement {
   const [round, setRound] = useState(0);
   const qs = useMemo(() => make(), [round]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ex, setEx] = useState(0);
@@ -155,7 +164,7 @@ export function TryIt({ make, onFinish, next }: { make: () => Question[]; onFini
   const key = TRY_KEY + (round % 50) * 1000 + ex * 200 + (sayN % 200);
   const shown: { text: ReactNode; tone: 'ask' | 'bad' | 'good' } = note ?? (ask ? { text: ask.say, tone: 'ask' } : exDone
     ? { text: <><b style={{ color: GOOD }}>✓ Correct!</b> <b>{q.sx ?? `${showOperand(q, 'a')} ${q.op === 'sub' ? '−' : '+'} ${showOperand(q, 'b')}`} = {q.sr ?? showNum(q, resultOf(q))}</b>. {exMiss === 0 ? 'Perfect, not a single mistake!' : 'Well done — you fixed every mistake.'}</>, tone: 'good' }
-    : { text: <>All done! You worked out <b>{score.done}</b> additions{score.clean ? <>, <b>{score.clean}</b> of them with no mistake at all</> : null}. <b>Great job!</b></>, tone: 'good' });
+    : { text: <>All done! You worked out <b>{score.done}</b> {word}{score.clean ? <>, <b>{score.clean}</b> of them with no mistake at all</> : null}. <b>Great job!</b></>, tone: 'good' });
   const plain = nodeText(shown.text);
   // say what the balloon shows, each time it changes
   useEffect(() => {
