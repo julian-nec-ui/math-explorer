@@ -74,7 +74,10 @@ export function Title({ slotRef, titleRef, label, color, under, index = 0 }: { s
     >
       {label.toUpperCase()}
     </h1>
-    {under && <div className={`${EDGE_5} mt-5 max-md:mt-[0.3125rem] desk:absolute desk:mt-0 desk:left-0 desk:top-[calc(100%+1.25rem)] desk:z-30`}>{under}</div>}
+    {/* (it. 326) hanging under the title only from lg up, where the tabs share the title's row; narrower (a tablet held
+        upright, a 1280px desktop) the tabs have a row of their own under the title, and the switch hanging there lay
+        over them — there it stays in the flow, between the title and the tabs */}
+    {under && <div className={`${EDGE_5} mt-5 max-md:mt-[0.3125rem] desk:lg:absolute desk:lg:mt-0 desk:lg:left-0 desk:lg:top-[calc(100%+1.25rem)] desk:lg:z-30`}>{under}</div>}
     </div>
   );
 }

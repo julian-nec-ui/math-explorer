@@ -1,0 +1,154 @@
+// math-explorer — layout / behaviour checks for Claude (it. 330). Not part of the app.
+// Load in Julian's Chrome tab (http://localhost:3000) with javascript_tool: paste this file's text and run it once per
+// page load (location.reload() forgets it). Every check opens the app in a test iframe #tf of a given size, so Julian's
+// own page is untouched. Long jobs: start with `.then(r => window.R = r)` and poll — a call over 45 s freezes CDP.
+// Before tests: save Julian's storage with T.save(); after: T.restore() (voice, test history, lessons progress).
+// SIZES: the 9 screens every change is checked on.
+(() => {
+  const T = (window.T = {});
+  T.SIZES = [[495, 1100], [536, 1160], [917, 516], [1160, 536], [1280, 800], [1280, 900], [1056, 1408], [1456, 828], [1920, 1080]];
+  T.PHONES = [[495, 1100], [536, 1160], [917, 516]];
+  const sleep = (T.sleep = ms => new Promise(r => setTimeout(r, ms)));
+  // ——— storage ———
+  const KEYS = ['math-explorer-voice', 'math-explorer-test-history', 'math-explorer-lessons', 'math-explorer-step-help-seen'];
+  T.save = () => { if (!sessionStorage.mxSaved) { sessionStorage.mxSaved = JSON.stringify(Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]))); } return 'saved'; };
+  T.restore = () => {
+    document.querySelector('#tf')?.remove();
+    const s = JSON.parse(sessionStorage.mxSaved || '{}');
+    for (const k of KEYS) { if (!(k in s)) continue; if (s[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, s[k]); }
+    localStorage.removeItem('math-explorer-test-unfinished');
+    delete sessionStorage.mxSaved;
+    return 'restored';
+  };
+  // ——— the iframe ———
+  T.open = async (w, h) => {
+    document.querySelector('#tf')?.remove();
+    const f = document.createElement('iframe'); f.id = 'tf'; f.src = '/?t=' + Date.now();
+    f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;border:0;z-index:99999;background:#000`;
+    document.body.appendChild(f);
+    await new Promise(r => (f.onload = r)); await sleep(2500);
+    T.D = f.contentDocument; T.W = f.contentWindow; return f;
+  };
+  const D = () => T.D, W = () => T.W;
+  const R = (T.R = e => e.getBoundingClientRect());
+  T.rect = e => { const r = R(e); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); };
+  T.ov = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  T.btn = re => [...D().querySelectorAll('button')].find(b => re.test(b.textContent.trim()) && R(b).width > 0);
+  // in view: inside the window and every scrolling box around it
+  T.inView = el => {
+    const r = R(el), vh = W().innerHeight, vw = W().innerWidth; let top = 0, bottom = vh;
+    for (let sc = el.parentElement; sc; sc = sc.parentElement) { const cs = getComputedStyle(sc); if (/auto|scroll|hidden/.test(cs.overflowY) && sc.scrollHeight > sc.clientHeight + 2) { const s = R(sc); top = Math.max(top, s.top); bottom = Math.min(bottom, s.bottom); } }
+    return r.top >= top - 1 && r.bottom <= bottom + 1 && r.left >= -1 && r.right <= vw + 1;
+  };
+  // ——— the mode switch (a real click on its third: .click() alone moves to the NEXT part) ———
+  T.mode = async (m, wait = 2100) => {
+    const fx = { learning: 0.16, lessons: 0.5, testing: 0.84 }[m];
+    const sw = D().querySelector('[role=switch][aria-label*="mode"]'); const r = R(sw);
+    sw.dispatchEvent(new (W().MouseEvent)('click', { bubbles: true, clientX: r.left + r.width * fx, clientY: r.top + r.height / 2, detail: 1 }));
+    await sleep(wait);
+  };
+  T.tab = async (op, wait = 1800) => { const b = D().querySelector(`nav[aria-label=Operations] button[data-op=${op}]`); if (b.getAttribute('aria-pressed') !== 'true') { b.click(); await sleep(wait); } };
+  // ——— snap: where the page's main boxes are (for the reference table in NOTES §L) ———
+  T.snap = () => {
+    const q = s => D().querySelector(s);
+    const out = {};
+    for (const [k, s] of [['frame', '[data-test-frame]'], ['switch', '[role=switch][aria-label*="mode"]'], ['tabs', 'nav[aria-label=Operations]'], ['title', 'h1']]) { const e = q(s); if (e) out[k] = T.rect(e); }
+    const fr = q('[data-test-frame]');
+    const bad = [];
+    if (fr) for (const k of ['switch', 'tabs', 'title']) { const e = q({ switch: '[role=switch][aria-label*="mode"]', tabs: 'nav[aria-label=Operations]', title: 'h1' }[k]); if (e && T.ov(R(fr), R(e))) bad.push('frame/' + k); }
+    if (T.ov(R(q('nav[aria-label=Operations]')), R(q('[role=switch][aria-label*="mode"]')))) bad.push('switch/tabs');
+    out.bad = bad.join(' ') || 'ok';
+    out.docH = D().documentElement.scrollHeight; out.docW = D().documentElement.scrollWidth;
+    return out;
+  };
+  // frames of Lessons and Testing for every operation (must be the SAME place and size)
+  T.frames = async (w, h, ops = ['addition', 'subtraction', 'multiplication', 'division', 'fractions']) => {
+    await T.open(w, h); const out = [];
+    for (const op of ops) {
+      await T.tab(op); await T.mode('testing'); const t = T.snap(); await T.mode('learning'); await T.mode('lessons'); const l = T.snap(); await T.mode('learning');
+      out.push(`${op.slice(0, 4)} T ${t.frame} ${t.bad} | L ${l.frame} ${l.bad}${t.frame === l.frame ? ' SAME' : ' DIFF'}`);
+    }
+    return `${w}x${h}\n` + out.join('\n');
+  };
+  // the frame's animation when the operation changes (translate px / opacity every 170ms)
+  T.anim = async (w, h) => {
+    await T.open(w, h); const out = []; const fr = () => D().querySelector('[data-test-frame]');
+    const sample = async label => { const rs = []; for (let k = 0; k < 4; k++) { await sleep(170); const f = fr(); if (!f) { rs.push('none'); continue; } const cs = getComputedStyle(f); rs.push(Math.round(parseFloat(cs.translate) || 0) + '/' + (+cs.opacity).toFixed(2)); } out.push(label + ': ' + rs.join(' ')); await sleep(900); };
+    await T.mode('lessons', 30); await sample('enter lessons');
+    await T.tab('subtraction', 0); await sample('→sub'); await T.tab('addition', 0); await sample('→add');
+    await T.mode('testing', 30); await sample('enter testing'); await T.tab('division', 0); await sample('→div');
+    return `${w}x${h}\n` + out.join('\n') + `\nscrollW ${D().documentElement.scrollWidth}`;
+  };
+  // ——— lessons ———
+  T.lessonsOf = async op => { await T.mode('lessons'); if (op && op !== 'addition') await T.tab(op); };
+  // Learn pages + Show me balloon of one lesson (id: a1…a10, s1…s8)
+  T.lesson = async (w, h, id) => {
+    await T.open(w, h); await T.lessonsOf(id[0] === 's' ? 'subtraction' : 'addition');
+    const card = D().querySelector(`[data-lesson-card=${id}]`); card.scrollIntoView({ block: 'nearest' }); card.click(); await sleep(1300);
+    const out = [];
+    for (let p = 0; p < 9; p++) {
+      await sleep(1100);
+      const bal = D().querySelector('[data-lesson-balloon]'), nx = D().querySelector('[data-lesson-next-page]'), pv = D().querySelector('[data-lesson-prev]'), pic = D().querySelector('[data-lesson-pic]');
+      if (!bal) break;
+      const bad = [];
+      if (!T.inView(bal)) bad.push('balloon out'); if (!T.inView(nx)) bad.push('next out');
+      if (T.ov(R(bal), R(nx)) || T.ov(R(bal), R(pv)) || T.ov(R(pic), R(bal))) bad.push('overlap');
+      if (pic.scrollWidth > pic.clientWidth + 2) bad.push(`pic too wide ${pic.scrollWidth}>${pic.clientWidth}`);
+      out.push('p' + p + (bad.length ? ' ' + bad.join(';') : ' ok'));
+      if (/Show me/i.test(nx.textContent)) { nx.click(); break; }
+      if (/lesson|All/i.test(nx.textContent)) break;
+      nx.click();
+    }
+    await sleep(2600);
+    const play = D().querySelector('[data-demo-play]');
+    if (play) {
+      play.click();
+      for (let k = 0; k < 7; k++) { await sleep(2600); const b = D().querySelector('[data-demo-balloon]'), sg = D().querySelector('[data-demo-signed]'); if (b && !T.inView(b)) out.push('demo balloon out s' + k); if (sg && b && T.ov(R(sg), R(b))) out.push('signed over balloon'); }
+    }
+    return `${w}x${h} ${id}: ` + out.join(' | ');
+  };
+  // Try it solved by itself, one wrong answer on purpose at the start; checks at every step
+  T.solve = async (w, h, id) => {
+    await T.open(w, h); await T.lessonsOf(id[0] === 's' ? 'subtraction' : 'addition');
+    const c = D().querySelector(`[data-lesson-card=${id}]`); c.scrollIntoView({ block: 'nearest' }); c.click(); await sleep(1000);
+    [...D().querySelectorAll('[data-lesson-tab]')].find(b => b.dataset.lessonTab === 'Try it').click(); await sleep(1200);
+    const bad = new Set(); let steps = 0, wrongDone = false;
+    for (let n = 0; n < 70; n++) {
+      await sleep(600);
+      const kp = D().querySelector('[data-try-keypad],[data-try-choices]'), bal = D().querySelector('[data-try-balloon]'), nxt = D().querySelector('[data-try-next]'), fin = D().querySelector('[data-try-on]'), board = D().querySelector('[data-try-board]');
+      if (bal && !T.inView(bal)) bad.add('balloon out'); if (board && bal && T.ov(R(board), R(bal))) bad.add('board over balloon');
+      if (board && board.parentElement.scrollWidth > board.parentElement.clientWidth + 2) bad.add('board too wide');
+      if (fin) { if (!T.inView(fin)) bad.add('finish out'); return `${w}x${h} ${id}: steps=${steps} ${[...bad].join(';') || 'ok'}`; }
+      if (nxt) { if (!T.inView(nxt)) bad.add('next out'); nxt.click(); continue; }
+      if (!kp) continue;
+      if (!T.inView(kp)) bad.add('keys out'); if (T.ov(R(kp), R(bal))) bad.add('keys over balloon');
+      const e = +kp.dataset.expect, bs = [...kp.querySelectorAll('button')], right = kp.hasAttribute('data-try-choices') ? bs[e] : bs.find(b => b.textContent === String(e));
+      if (!wrongDone) { wrongDone = true; bs.find(b => b !== right).click(); await sleep(700); if (!/Not quite/.test(D().querySelector('[data-try-balloon]').textContent)) bad.add('no wrong msg'); }
+      right.click(); steps++;
+    }
+    return `${w}x${h} ${id}: TIMEOUT steps=${steps} ${[...bad].join(';')}`;
+  };
+  // How to use in Lessons, stop by stop (Next pressed after each check)
+  T.tour = async (w, h, op = 'addition') => {
+    await T.open(w, h); await T.lessonsOf(op); T.btn(/How to use/i).click();
+    const out = []; let last = '', n = 0;
+    for (let k = 0; k < 120 && n < 10; k++) {
+      await sleep(400);
+      const t = D().querySelector('[data-say-text]'), txt = t ? t.textContent.slice(0, 22) : '';
+      if (!txt || txt === last) continue;
+      last = txt; n++; await sleep(2600);
+      const r = R(t.closest('[role=status]') || t), bar = D().querySelector('[role=group][aria-label="How to use"]'), br = bar && R(bar);
+      const bad = [];
+      if (r.top < 0 || r.bottom > W().innerHeight || r.left < 0 || r.right > W().innerWidth) bad.push('balloon off');
+      if (br && T.ov(r, br)) bad.push('under bar');
+      out.push(n + (bad.length ? ' !' + bad.join(';') : ' ok'));
+      if (n < 10) [...bar.querySelectorAll('button')].find(b => /Next/i.test(b.textContent))?.click();
+    }
+    await sleep(1500); [...(D().querySelector('[role=group][aria-label="How to use"]')?.querySelectorAll('button') ?? [])].find(b => /Next|Done|Finish/i.test(b.textContent))?.click(); await sleep(2500);
+    return `${w}x${h} tour: ${out.join(' ')} end: list=${!!D().querySelector('[data-lesson-card]')}`;
+  };
+  // run a list of jobs one after another in the background: T.run([() => T.frames(1456, 828), …]); poll T.out / T.done
+  T.run = jobs => { T.out = []; T.done = false; (async () => { for (const j of jobs) { try { T.out.push(await j()); } catch (e) { T.out.push('ERR ' + e.message); } } T.done = true; })(); return 'started ' + jobs.length; };
+  T.poll = async (ms = 40000, from = 0) => { await sleep(ms); return (T.done ? 'DONE\n' : '') + T.out.slice(from).join('\n'); };
+  return 'T loaded';
+})();

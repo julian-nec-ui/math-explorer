@@ -24,7 +24,8 @@ export const MAX_MINUTES = 60;
 
 // float (Julian): INTEGER / FLOAT of the controls — a new test is made with decimal numbers when FLOAT is on
 // op (it. 303, Julian): 'sub' — the same test for subtraction (borrows instead of carries)
-export function useAdditionTest(float = false, op: Op = 'add') {
+// (it. 328) `setFloat`: Whole / Decimal, chosen in the test's own set-up (it was in the controls column)
+export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: boolean) => void) {
   const markWord = op === 'sub' ? 'borrow' : 'carry';
   // (multiplication by 2 digits: the partial rows are kept where the carries are)
   const mw = (q: Question) => (isMul2(q) ? 'partials' : markWord);
@@ -206,7 +207,7 @@ export function useAdditionTest(float = false, op: Op = 'add') {
 
   return {
     pending, resume, discardPending,
-    op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
+    setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

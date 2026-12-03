@@ -41,8 +41,9 @@ for (const rel of SOURCES) {
     fileName: rel,
   });
   const deps = {};
-  for (const m of out.outputText.matchAll(/require\("([^"]+)"\)/g)) {
-    const req = m[1];
+  // (it. 333: also the lazy imports — TS writes them as require('…') in single quotes)
+  for (const m of out.outputText.matchAll(/require\((["'])([^"']+)\1\)/g)) {
+    const req = m[2];
     if (req.startsWith('.')) deps[req] = idOf(path.posix.join(path.posix.dirname(rel), req));
     else if (req.startsWith('@/')) deps[req] = idOf(req.slice(2));
     else deps[req] = req;

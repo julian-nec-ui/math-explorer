@@ -195,7 +195,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
     </div>
   );
   return (
-    <div ref={colRef} data-controls className={`${lessons ? 'hidden!' : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
+    <div ref={colRef} data-controls className={`${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
@@ -228,7 +228,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* Fractions are made of whole numbers: no INTEGER / FLOAT there (Julian). From desk up the rest moves up into their
           row; on a phone their room stays (empty), so the step delay keeps its place on that row, under the elapsed time */}
       {/* WHOLE | DECIMAL (Julian: a slide switch like Learning / Testing, a click picks the half it lands on) */}
-      <div key={`w${modeKey}`} className={`col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'fractions' ? 'invisible desk:hidden' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'fractions' ? 'invisible desk:hidden' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}
@@ -347,7 +347,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       </div>
       </div>
       {/* Division only: how the decimal points are moved before dividing (the grid's second row) */}
-      {activeOp === 'division' ? (
+      {/* (it. 327) not in Testing: the test has its own Remainder / Decimals choice — and held sideways this row ran under
+          the test frame */}
+      {activeOp === 'division' && !testing ? (
         <div className="contents land:grid! land:grid-cols-[repeat(4,max-content)] land:col-span-2 land:w-0 land:gap-1.5" role="group" aria-label="Decimal method">
           {/* (Julian, it. 306) held sideways the four on ONE row (CLASSIC · EQUAL DECIMALS · REMAINDER · DECIMALS), each as
               wide as its word: on two rows the second ran under the steps bar at the bottom (1160×536) */}

@@ -8,12 +8,15 @@
 // said aloud, the words turning green, as everywhere. Three exercises, new random ones each time.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { useVoiceOn, useVoiceProg, voiceHush, voiceResume, voiceSay, VoiceControls } from '../explorer/ExplainBalloon';
+import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
+import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from './additionModel';
 import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { lessonsTour } from './lessonsTour';
+import { DivBoard, divAnswer, fracAnswer, FracBoard, fracExpr, planDiv, planFrac, type NumAsk } from './tryDivFrac';
 
 const MINUS = '#ff6b9a';
+const TIMES = '#f472b6';
 const CARRY = '#6be83f';
 const GOOD = '#4ade80';
 const BAD = '#ff5c93';
@@ -23,12 +26,16 @@ const DECIMALS = ['tenths', 'hundredths', 'thousandths'];
 // one thing the child does: a digit of the answer in column k, a carry into column k (its box), or a choice
 type Ask =
   | { kind: 'digit'; k: number; expect: number; say: ReactNode; why: ReactNode; carryIn: boolean }
-  | { kind: 'carry'; k: number; expect: 1; say: ReactNode; why: ReactNode }
-  | { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode };
+  | { kind: 'carry'; k: number; expect: number; say: ReactNode; why: ReactNode }
+  | { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode; id?: string }
+  | NumAsk;
+// (it. 339: 'num' — a whole number in its own box, for division and fractions: tryDivFrac.tsx)
 
 const digitOf = (n: number, k: number): number | null => { const s = String(n); return k < s.length ? Number(s[s.length - 1 - k]) : null; };
 
 function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: boolean } {
+  if (q.op === 'div') return { asks: planDiv(q), cols: 0, cells: 0, boxes: false };
+  if (q.op === 'frac') return { asks: planFrac(q).asks, cols: 0, cells: 0, boxes: false };
   const dec = decOf(q);
   const cols = Math.max(columnsOf(q), dec + 1);
   const name = (k: number) => (k >= dec ? PLACES[k - dec] ?? 'next column' : DECIMALS[dec - 1 - k] ?? 'next column');
@@ -52,6 +59,29 @@ function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: b
     asks.push({ kind: 'choice', options: ['Add them', 'Subtract them'], expect: same ? 0 : 1,
       say: same ? <>Same signs! So, without their signs, do we <b>add</b> or <b>subtract</b> {A} and {B}?</> : <>Different signs! So, without their signs, do we <b>add</b> or <b>subtract</b> {A} and {B}?</>,
       why: same ? <>Same signs: we <b>add</b> them, {A} + {B}, and keep the minus.</> : <>Different signs: we <b>subtract</b> the smaller from the bigger, {A} − {B}.</> });
+  }
+  // (it. 337) multiplication by one digit: every digit of the top number × it, from the right; what is 10 or more
+  // carries its tens up to the next digit (any carry, 1 to 8), and at the last digit the whole product is written
+  if (q.op === 'mul') {
+    let c = 0;
+    const la = String(q.a).length;
+    for (let k = 0; k < la; k++) {
+      const t = digitOf(q.a, k) ?? 0, pr = t * q.b + c, nm = name(k), last = k === la - 1;
+      const expr = c ? <>{t} <b style={{ color: TIMES }}>×</b> {q.b} + <b style={{ color: CARRY }}>{c}</b></> : <>{t} <b style={{ color: TIMES }}>×</b> {q.b}</>;
+      const exprT = c ? `${t} × ${q.b} + ${c}` : `${t} × ${q.b}`;
+      asks.push({ kind: 'digit', k, expect: pr % 10, carryIn: !!c,
+        say: <>The <b>{nm}</b>: <b>{expr}</b>{c ? <> (the {c} is the <b style={{ color: CARRY }}>carry</b>)</> : null} = ? Write the {pr >= 10 ? 'last digit' : 'answer'}.</>,
+        why: pr >= 10 ? <>{exprT} = <b>{pr}</b>. That&apos;s 10 or more: write only <b>{pr % 10}</b>{last ? '' : <> — the {Math.floor(pr / 10)} is <b style={{ color: CARRY }}>carried</b></>}.</> : <>{exprT} = <b>{pr}</b>. Write <b>{pr}</b>.</> });
+      if (pr >= 10) {
+        const up = Math.floor(pr / 10);
+        asks.push(!last
+          ? { kind: 'carry', k: k + 1, expect: up, say: <><b>{pr}</b> is 10 or more! What do we <b style={{ color: CARRY }}>carry</b> up to the {name(k + 1)}? Write it in the green box.</>, why: <>The tens of <b>{pr}</b> go up: we carry <b style={{ color: CARRY }}>{up}</b>.</> }
+          : { kind: 'carry', k: la, expect: up, say: <>That was the last digit, so <b>{pr}</b> is written <b>whole</b>: write its <b>{up}</b> in front.</>, why: <>The last digit&apos;s answer is written whole: <b>{up}</b> goes in front.</> });
+      }
+      c = pr >= 10 ? Math.floor(pr / 10) : 0;
+    }
+    const resM = resultOf(q);
+    return { asks, cols: la, cells: String(resM).length, boxes: asks.some(a => a.kind === 'carry' && a.k < la) };
   }
   // the column work
   let c = 0;
@@ -130,7 +160,7 @@ function Board({ q, cols, cells, boxes, answer, carries, at, flash }: { q: Quest
     <div data-try-board className="inline-flex flex-col items-end px-1 select-none">
       {boxes ? row(k => (k >= 1 && k < cols ? box(at?.row === 'carry' && at.k === k, carries[k], true, k) : null), 'c') : <div className="h-[0.5rem]" />}
       {row(k => digitShown(q.a, q.da ?? 0, k), 'a')}
-      <div className="flex items-center"><span className="mr-1 text-[1.75rem] font-black text-zinc-300">{sub ? '−' : '+'}</span>{row(k => digitShown(q.b, q.db ?? 0, k), 'b')}</div>
+      <div className="flex items-center"><span className="mr-1 text-[1.75rem] font-black text-zinc-300" style={q.op === 'mul' ? { color: TIMES } : undefined}>{sub ? '−' : q.op === 'mul' ? '×' : '+'}</span>{row(k => digitShown(q.b, q.db ?? 0, k), 'b')}</div>
       <div className="h-[0.2rem] self-stretch rounded-full bg-zinc-300 my-1" />
       {row(k => (k < cells ? box(!!at && at.k === k && (at.row === 'ans' || (at.row === 'carry' && k === cols)), answer[k]) : null), 'r')}
     </div>
@@ -148,6 +178,9 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
   const [step, setStep] = useState(0);
   const [answer, setAnswer] = useState<(number | null)[]>([]);
   const [carries, setCarries] = useState<(number | null)[]>([]);
+  // (division / fractions: the numbers given, by the ask's id; the digits typed so far into the box asked about)
+  const [vals, setVals] = useState<Record<string, number>>({});
+  const [typed, setTyped] = useState('');
   const [misses, setMisses] = useState(0);
   const [exMiss, setExMiss] = useState(0);
   const [score, setScore] = useState<Score>({ done: 0, clean: 0 });
@@ -159,11 +192,12 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
   const exDone = !allDone && step >= p.asks.length;
   const ask = exDone || allDone ? null : p.asks[step];
   const voiceOn = useVoiceOn();
+  const only = useVoiceOnly() && voiceOn;
   const pg = useVoiceProg();
   const [sayN, setSayN] = useState(0);
   const key = TRY_KEY + (round % 50) * 1000 + ex * 200 + (sayN % 200);
   const shown: { text: ReactNode; tone: 'ask' | 'bad' | 'good' } = note ?? (ask ? { text: ask.say, tone: 'ask' } : exDone
-    ? { text: <><b style={{ color: GOOD }}>✓ Correct!</b> <b>{q.sx ?? `${showOperand(q, 'a')} ${q.op === 'sub' ? '−' : '+'} ${showOperand(q, 'b')}`} = {q.sr ?? showNum(q, resultOf(q))}</b>. {exMiss === 0 ? 'Perfect, not a single mistake!' : 'Well done — you fixed every mistake.'}</>, tone: 'good' }
+    ? { text: <><b style={{ color: GOOD }}>✓ Correct!</b> <b>{q.op === 'div' ? `${q.a} : ${q.b} = ${divAnswer(q)}` : q.op === 'frac' ? `${fracExpr(q)} = ${fracAnswer(q)}` : `${q.sx ?? `${showOperand(q, 'a')} ${q.op === 'sub' ? '−' : q.op === 'mul' ? '×' : '+'} ${showOperand(q, 'b')}`} = ${q.sr ?? showNum(q, resultOf(q))}`}</b>. {exMiss === 0 ? 'Perfect, not a single mistake!' : 'Well done — you fixed every mistake.'}</>, tone: 'good' }
     : { text: <>All done! You worked out <b>{score.done}</b> {word}{score.clean ? <>, <b>{score.clean}</b> of them with no mistake at all</> : null}. <b>Great job!</b></>, tone: 'good' });
   const plain = nodeText(shown.text);
   // say what the balloon shows, each time it changes
@@ -176,18 +210,26 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
   useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
   const bump = () => setSayN(x => x + 1);
   // new exercise: empty boxes
-  useEffect(() => { setAnswer([]); setCarries([]); setStep(0); setMisses(0); setExMiss(0); setNote(null); bump(); }, [ex, round]);
+  useEffect(() => { setAnswer([]); setCarries([]); setVals({}); setTyped(''); setStep(0); setMisses(0); setExMiss(0); setNote(null); bump(); }, [ex, round]);
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const id = window.setTimeout(() => bottomRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350);
     return () => window.clearTimeout(id);
   }, [step, ex, exDone, allDone]);
   const put = (a: Ask, v: number) => {
+    setTyped('');
+    if (a.kind === 'num' || (a.kind === 'choice' && a.id)) { const id = a.id as string; setVals(x => ({ ...x, [id]: v })); return; }
     if (a.kind === 'digit') setAnswer(x => { const y = [...x]; y[a.k] = v; return y; });
     else if (a.kind === 'carry') { if (a.k < p.cols) setCarries(x => { const y = [...x]; y[a.k] = v; return y; }); else setAnswer(x => { const y = [...x]; y[a.k] = v; return y; }); }
   };
   const give = useCallback((v: number) => {
     if (!ask || lock) return;
+    // (a whole number: digit by digit into its box, checked once it has all its digits)
+    if (ask.kind === 'num') {
+      const t = typed + String(v), len = String(ask.expect).length;
+      if (t.length < len) { setTyped(t); return; }
+      v = Number(t);
+    }
     if (v === ask.expect) {
       put(ask, v);
       setFlash(null); setMisses(0); setNote(null);
@@ -198,6 +240,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
     }
     // wrong: why, and try again; the second miss writes it in
     setFlash('bad'); setExMiss(m => m + 1);
+    if (ask.kind === 'num') { setTyped(String(v)); if (misses < 1) window.setTimeout(() => setTyped(''), 450); }
     if (misses >= 1) {
       setLock(true);
       setNote({ text: <><b style={{ color: BAD }}>Not quite.</b> {ask.why} I&apos;ll write it for you.</>, tone: 'bad' });
@@ -210,7 +253,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
     }
     window.setTimeout(() => setFlash(null), 450);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ask, lock, misses, step, p, exMiss]);
+  }, [ask, lock, misses, step, p, exMiss, typed]);
   // the keyboard too: 0–9
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (/^[0-9]$/.test(e.key) && ask?.kind !== 'choice') { e.preventDefault(); give(Number(e.key)); } };
@@ -218,7 +261,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
     return () => window.removeEventListener('keydown', onKey);
   }, [give, ask]);
   useEffect(() => { if (allDone) onFinish(score); }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
-  const at = ask && ask.kind !== 'choice' ? { row: ask.kind === 'carry' ? 'carry' as const : 'ans' as const, k: ask.k } : null;
+  const at = ask && ask.kind !== 'choice' && ask.kind !== 'num' ? { row: ask.kind === 'carry' ? 'carry' as const : 'ans' as const, k: ask.k } : null;
   const tone = shown.tone === 'bad' ? 'border-[#c80453]/70 bg-linear-[160deg,#3a1c28_0%,#24141b_100%]' : shown.tone === 'good' ? 'border-[#00994c]/70 bg-linear-[160deg,#173a26_0%,#11241a_100%]' : 'border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%]';
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
@@ -228,16 +271,23 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
           {qs.map((_, k) => <span key={k} className={`block rounded-full transition-all duration-300 ${k === ex ? 'w-4 h-2 bg-violet-400' : k < ex ? 'w-2 h-2 bg-[#4ade80]' : 'w-2 h-2 bg-zinc-600'}`} />)}
         </span>
       </div>
+      {/* (it. 337) on a phone held sideways the column stands beside the balloon and the keys, so it stays in view */}
+      <div className="flex flex-col gap-3 sm:gap-4 land:flex-row land:items-start land:gap-5">
       {!allDone && (
-        <div className="flex flex-col items-start gap-2">
+        <div className="flex flex-col items-start gap-2 land:shrink-0">
           {q.sx && <div data-try-signed className="text-[1.35rem] sm:text-[1.6rem] font-black leading-none text-white">{q.sx} = {exDone ? <span className="animate-pop-in" style={{ color: q.sr?.startsWith('−') ? MINUS : GOOD }}>{q.sr}</span> : <span className="text-zinc-500">?</span>}</div>}
-          <div className="max-w-full overflow-x-auto desk:[zoom:1.2]"><Board key={`${round}-${ex}`} q={q} cols={p.cols} cells={p.cells} boxes={p.boxes} answer={answer} carries={carries} at={at} flash={flash} /></div>
+          <div className="max-w-full overflow-x-auto desk:[zoom:1.2]">
+            {q.op === 'div' || q.op === 'frac' ? (() => {
+              const st = { vals, cur: ask?.kind === 'num' ? ask.id : null, typed, flash: flash === 'bad' };
+              return q.op === 'div' ? <DivBoard key={`${round}-${ex}`} q={q} st={st} /> : <FracBoard key={`${round}-${ex}`} q={q} st={st} />;
+            })() : <Board key={`${round}-${ex}`} q={q} cols={p.cols} cells={p.cells} boxes={p.boxes} answer={answer} carries={carries} at={at} flash={flash} />}
+          </div>
         </div>
       )}
-      <div ref={bottomRef} className="flex flex-col gap-3">
-        <div data-try-balloon className={`relative w-fit max-w-full sm:max-w-[36rem] rounded-xl border ${tone} px-[0.68rem] sm:pr-[4.6rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
-          <VoiceControls on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-          <span key={sayN} className="animate-text-in block [text-wrap:pretty]">{voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text}</span>
+      <div ref={bottomRef} className="flex flex-col gap-3 land:min-w-0">
+        <div data-try-balloon className={`relative w-fit max-w-full sm:max-w-[36rem] rounded-xl border ${tone} px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
+          <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
+          <span key={sayN} className="animate-text-in block [text-wrap:pretty]">{only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text}</span>
         </div>
         {ask?.kind === 'choice' ? (
           <div data-try-choices data-expect={ask.expect} className="flex flex-wrap gap-2">
@@ -258,6 +308,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
             <button type="button" data-try-on className={`${RESUME} ${TIGHT}`} onClick={next.go}>{next.label}</button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -37,11 +37,26 @@ export function PageStyles(): ReactElement {
         /* The test frame (Julian): the same pop as popIn, but slower and softer — it grows out gently, overshoots only a
            little and settles calmly */
         @keyframes testIn {
-          0% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-          70% { opacity: 1; transform: scale(1.025); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+          0% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1); }
+          72% { opacity: 1; transform: scale(1.025); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
           100% { opacity: 1; transform: scale(1); }
         }
-        .animate-test-in { animation: testIn 1.5s forwards; }
+        /* (it. 341, Julian: Lessons / Testing came in too suddenly) it starts slowly (ease-in-out, was ease-out: half of the
+           growth in the first ~150ms), 1.8s (was 1.5s); the small overshoot and the settling as before */
+        .animate-test-in { animation: testIn 1.8s forwards; }
+        /* (it. 344) Voice only: the speaker's waves while it speaks */
+        @keyframes voiceWave { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+        @keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
+        /* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step
+           with the title and the board (0.8s, the same curve) */
+        /* (it. 334) from a little visible (0.15), not from nothing: the old frame is gone at once, so the page doesn't
+           flash empty */
+        @keyframes frameFromLeft { from { opacity: 0.15; translate: -2.5rem 0; } }
+        @keyframes frameFromRight { from { opacity: 0.15; translate: 2.5rem 0; } }
+        /* (it. 336, Julian: it started too suddenly) eased in AND out: it starts slowly, glides, and settles; 1.5s */
+        .animate-frame-from-left { animation: frameFromLeft 1.5s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+        .animate-frame-from-right { animation: frameFromRight 1.5s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+        /* (it. 334, Julian: "a bit abrupt") slower — 1.2s — and a gentler start (ease-out cubic, not quint), the title with it */
         /* …and back to learning (Julian): it closes from the left towards the right (its left edge slides over to the
            right one; clipped, so the text isn't squeezed) while it fades out */
         @keyframes testOut {
@@ -75,6 +90,9 @@ export function PageStyles(): ReactElement {
         @keyframes titleFromRight { from { opacity: 0; translate: 4rem 0; } }
         .animate-title-from-left { animation: titleFromLeft 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         .animate-title-from-right { animation: titleFromRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        /* (it. 334) in Lessons / Testing the title goes as slowly as the frame */
+        [data-framed] .animate-title-from-left, [data-framed] .animate-title-from-right { animation-duration: 1.5s; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+        [data-framed] .animate-title-to-left, [data-framed] .animate-title-to-right { animation-duration: 0.9s; }
         /* (it. 320) …while the old name leaves to the other side, fading out */
         @keyframes titleToLeft { to { opacity: 0; translate: -4rem 0; } }
         @keyframes titleToRight { to { opacity: 0; translate: 4rem 0; } }

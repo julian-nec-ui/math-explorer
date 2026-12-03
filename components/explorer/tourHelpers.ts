@@ -1,0 +1,51 @@
+// How to use (moved out of HowToUse.tsx, it. 335 — unchanged): finding things on the page, and what a stop is
+
+import type { Problem } from './useProblem';
+
+// (the first of them that is on the screen)
+// (it. 297: really seen — a control may exist twice, e.g. Explain to Me in the header band, hidden on a phone, and in the
+// controls column: the hidden one has a size too, and the tour lit it, up by the title)
+export const seen = (e: Element) => {
+  const r = e.getBoundingClientRect();
+  if (!(r.width > 0 && r.height > 0)) return false;
+  if (e.closest('[aria-hidden="true"]')) return false;
+  for (let n: Element | null = e; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.visibility === 'hidden' || st.display === 'none' || +st.opacity === 0) return false; }
+  return true;
+};
+export const visible = (els: Element[]): HTMLElement | null => (els.find(seen) as HTMLElement | undefined) ?? null;
+export const all = (sel: string) => [...document.querySelectorAll(sel)];
+export const one = (sel: string) => visible(all(sel));
+export const byText = (re: RegExp) => visible(all('button').filter(b => re.test(b.textContent?.trim() ?? '')));
+export const els = (...e: (HTMLElement | null | undefined)[]) => e.filter((x): x is HTMLElement => !!x);
+
+// What a stop does on the page: the hand moves (screen points), taps, and the page really changes
+export interface Act {
+  point: (el: HTMLElement | null, fx?: number, fy?: number) => Promise<boolean>;
+  tap: () => Promise<boolean>;
+  wait: (ms: number) => Promise<boolean>;
+  // (`centre`, it. 287: the balloon not under all of it — a big area — but in the middle of that area's part on the screen)
+  light: (targets: HTMLElement[], centre?: HTMLElement | null) => void;
+  p: () => Problem;
+  // (it. 275) a real explanation: started, then stopped after a few steps; `until` waits (paused: standing still)
+  explain: { start: () => void; stop: () => void };
+  until: (ok: () => boolean, maxMs: number) => Promise<boolean>;
+  hide: () => void;
+  // (it. 296) the step delay, really turned (index into STEP_DELAYS_MS)
+  delay: { get: () => number; set: (i: number) => void };
+  // (it. 281) the finger held down (a swipe) or lifted; a short label beside the hand ("Voice off"…), null: none
+  press: (down: boolean) => void;
+  // (`side`: level with the hand, on its left — not above it, where a list opening upwards goes)
+  caption: (text: string | null, side?: boolean) => void;
+  // what the page must get back if the stop is left half-way (Back, Next, Skip): run then, or at the stop's end
+  onLeave: (undo: () => void) => void;
+}
+// (`said`: its act already took the time — no reading time after it)
+// (`intro`: what the hand shows before the words come — Julian, it. 276: over both drums first, then the words)
+export interface Stop { find: () => HTMLElement[]; kid: string; act?: (a: Act) => Promise<boolean>; intro?: (a: Act) => Promise<boolean>; self?: boolean; said?: boolean }
+
+// (a drum's arrows are on its right part: the upper half counts up, the lower half down)
+export const UP: [number, number] = [0.81, 0.3];
+export const DOWN: [number, number] = [0.81, 0.72];
+export const drum = (label: RegExp) => visible(all('[role="spinbutton"]').filter(e => label.test(e.getAttribute('aria-label') ?? '')));
+// (Julian, it. 292) the tour waits for its words to be said to the end before going on (it cut the wheels' words at 15 s)
+export const TOUR_SPOKEN_MS = 60000;

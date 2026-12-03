@@ -1,0 +1,103 @@
+"use client";
+
+// (it. 332) What MathExplorer did by itself for the modes, as small hooks: the five tests, the page's leave guards, the
+// frame's slide when the operation changes, and the entrance animations (back to Learning, another operation's board).
+// The behaviour is the one described in MathExplorer and NOTES (it. 226, 261, 280, 303–311, 328, 329).
+
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import type { MathOp } from '../math/shared';
+import { OPERATIONS } from '../operations/registry';
+import { useAdditionTest } from '../testing/useAdditionTest';
+import type { Mode } from './ModeToggle';
+import type { Problem } from './useProblem';
+
+// (it. 303–311) a test for every operation, each with its own state; (it. 328) Whole / Decimal chosen in its set-up
+export function useTests(problem: Problem) {
+  const setFloat = (f: boolean) => problem.chooseType(f ? 'float' : 'integer');
+  const addTest = useAdditionTest(problem.numberTypes.addition === 'float', 'add', setFloat);
+  const subTest = useAdditionTest(problem.numberTypes.subtraction === 'float', 'sub', setFloat);
+  const mulTest = useAdditionTest(problem.numberTypes.multiplication === 'float', 'mul');
+  const divTest = useAdditionTest(problem.numberTypes.division === 'float', 'div');
+  const fracTest = useAdditionTest(false, 'frac');
+  const op = problem.activeOp;
+  const test = op === 'subtraction' ? subTest : op === 'multiplication' ? mulTest : op === 'division' ? divTest : op === 'fractions' ? fracTest : addTest;
+  return { test, all: [[addTest, 'addition'], [subTest, 'subtraction'], [mulTest, 'multiplication'], [divTest, 'division'], [fracTest, 'fractions']] as const };
+}
+
+// (it. 227) the browser's "Leave site?" while `leave`; (it. 261) the phone's Back button while `back`: our own question
+// (`onBack`), every time — an extra history entry catches it, taken away again when it is no longer needed
+export function useLeaveGuards(leave: boolean, back: boolean, onBack: () => void): void {
+  useEffect(() => {
+    if (!leave) return;
+    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [leave]);
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+  useEffect(() => {
+    if (!back) return;
+    window.history.pushState({ mxGuard: true }, '');
+    let ours = false;
+    const onPop = () => {
+      if (ours) return;
+      window.history.pushState({ mxGuard: true }, '');
+      onBackRef.current();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if ((window.history.state as { mxGuard?: boolean } | null)?.mxGuard) { ours = true; window.history.back(); }
+    };
+  }, [back]);
+}
+
+// (it. 329) another operation while Lessons or Testing is open: the frame slides in from the side of the tab chosen;
+// entering the mode keeps the frame's own opening (null)
+export function useFrameEnter(activeOp: MathOp, mode: Mode): 'l' | 'r' | null {
+  const opMove = useRef<{ op: MathOp; mode: Mode; dir: 'l' | 'r' | null }>({ op: activeOp, mode, dir: null });
+  if (opMove.current.mode !== mode) opMove.current = { op: activeOp, mode, dir: null };
+  else if (opMove.current.op !== activeOp) {
+    const was = OPERATIONS.findIndex(o => o.id === opMove.current.op), now = OPERATIONS.findIndex(o => o.id === activeOp);
+    opMove.current = { op: activeOp, mode, dir: now < was ? 'l' : 'r' };
+  }
+  return opMove.current.dir;
+}
+
+// Back to Learning: each [data-enter] element slides in from its side (data-enter-dir: "l" / "r" / "f" given, or by
+// where its centre is in the panel), 1.5s like the frame's own entrance and exit; `done` after (layouts measure again).
+// (it. 280) another operation in Learning: the panel's data-op-enter for `opMs` (PageStyles: opBoardIn …) — not on the
+// way back from Testing / Lessons, nor at the start
+export function useEnterAnimations(panelRef: RefObject<HTMLDivElement | null>, entering: boolean, done: () => void, activeOp: MathOp, framed: boolean, opMs: number): void {
+  const doneRef = useRef(done);
+  doneRef.current = done;
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!entering || !panel) return;
+    const p = panel.getBoundingClientRect();
+    const mid = p.left + p.width / 2;
+    const els = [...panel.querySelectorAll<HTMLElement>('[data-enter]')];
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      el.dataset.enterDir = ['l', 'r', 'f'].includes(el.dataset.enter ?? '') ? el.dataset.enter : r.left + r.width / 2 < mid - 1 ? 'l' : 'r';
+    }
+    const id = window.setTimeout(() => { doneRef.current(); window.dispatchEvent(new Event('resize')); }, 1700);
+    return () => { window.clearTimeout(id); for (const el of els) delete el.dataset.enterDir; };
+  }, [entering, panelRef]);
+  const skip = useRef({ first: true, framed, entering });
+  skip.current.framed = framed;
+  skip.current.entering = entering;
+  useLayoutEffect(() => {
+    const s = skip.current;
+    const panel = panelRef.current;
+    if (s.first) { s.first = false; return; }
+    if (!panel || s.framed || s.entering) return;
+    panel.removeAttribute('data-op-enter');
+    void panel.offsetWidth;
+    panel.setAttribute('data-op-enter', '');
+    const id = window.setTimeout(() => panel.removeAttribute('data-op-enter'), opMs);
+    return () => { window.clearTimeout(id); panel.removeAttribute('data-op-enter'); };
+  // (only when the operation changes)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeOp]);
+}

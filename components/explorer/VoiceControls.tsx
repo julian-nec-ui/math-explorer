@@ -1,0 +1,162 @@
+"use client";
+
+// 🔊 and ▾ the voice menu (moved out of ExplainBalloon.tsx, it. 335 — unchanged), and the buttons' small name tip
+
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
+import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceOnly, useVoiceProg, VOICE_NAME_KEY } from './voice';
+
+// 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
+// (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
+export function VoiceControls({ on, onPicked, up = false, className = '', words = false }: { on: boolean; onPicked?: () => void; up?: boolean; className?: string; words?: boolean }): ReactElement {
+  const only = useVoiceOnly();
+  const [menu, setMenu] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [kState, setKState] = useState(kokoroState);
+  useEffect(() => { const f = () => setKState(kokoroState); kokoroListeners.add(f); return () => { kokoroListeners.delete(f); }; }, []);
+  const box = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [flip, setFlip] = useState(false);
+  // (the menu is drawn on top of the whole page — in a portal, placed by the buttons: nothing in the page can cover it)
+  const [at, setAt] = useState<{ r: number; t?: number; b?: number; maxH: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!menu) { setFlip(false); setAt(null); return; }
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    const roomUp = r.top - 12, roomDown = window.innerHeight - r.bottom - 12;
+    const upNow = up ? roomUp > 160 || roomUp >= roomDown : roomDown < 220 && roomUp > roomDown;
+    setFlip(upNow);
+    setAt({ r: Math.max(8, window.innerWidth - r.right), ...(upNow ? { b: window.innerHeight - r.top + 6 } : { t: r.bottom + 6 }), maxH: Math.min(256, upNow ? roomUp : roomDown) });
+  }, [menu, up]);
+  useEffect(() => {
+    if (!menu) return;
+    // (it. 345, Julian: the list closed as soon as he scrolled it) a scroll inside the menu itself doesn't close it
+    const close = (e: Event) => { if (e.type === 'scroll' && menuRef.current?.contains(e.target as Node)) return; setMenu(false); };
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  }, [menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [menu]);
+  // (it. 345, Julian: no voices that don't work) a device voice is tried first, silently: if it doesn't start (not
+  // installed, or the browser can't use it), it is struck from the list for good and the voice stays as it was
+  const [bad, setBad] = useState<string[]>([]);
+  const [note, setNote] = useState('');
+  useEffect(() => { setBad(badVoices()); }, [menu]);
+  const pick = async (name: string, kok: boolean, v?: SpeechSynthesisVoice) => {
+    if (!kok && v && !(await voiceWorks(v))) {
+      markBad(v.name); setBad(badVoices());
+      setNote(`${v.name} isn't available on this device`);
+      window.setTimeout(() => setNote(''), 3500);
+      return;
+    }
+    try { localStorage.setItem(VOICE_NAME_KEY, name); } catch { /* storage unavailable */ }
+    if (kok) void loadKokoro(); else pickVoice();
+    setMenu(false);
+    if (!on) setVoiceOn(true); else onPicked?.();
+  };
+  const upward = flip;
+  const hidden = only && on;
+  return (
+    <div ref={box} className={`${/\babsolute\b/.test(className) ? '' : 'relative'} flex items-center gap-1 ${className}`}>
+      {words && (
+        <button type="button" data-words-toggle onClick={() => { const next = !hidden; setVoiceOnly(next); if (next && !on) setVoiceOn(true); }} aria-pressed={!hidden} aria-label={hidden ? 'Show the words' : 'Voice only'}
+          className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${hidden ? 'text-zinc-300 bg-white/10' : 'text-zinc-400'}`}>
+          <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+            <text x="8" y="11.6" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" fontFamily="system-ui, sans-serif">Aa</text>
+            {/* (it. 346, Julian: "not allowed" in red, as on the speaker) */}
+            {hidden && <path d="M2.5 13.5 13.5 2.5" stroke="#ff4d4d" strokeWidth="1.8" strokeLinecap="round" />}
+          </svg>
+          <Tip>{hidden ? 'Show the words' : 'Voice only'}</Tip>
+        </button>
+      )}
+      <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'}
+        className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
+        <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+          <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
+          {on ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="#ff4d4d" strokeWidth="1.7" strokeLinecap="round" />}
+        </svg>
+        <Tip>{on ? 'Stop reading aloud' : 'Read aloud'}</Tip>
+      </button>
+      <button type="button" onClick={() => { setVoices(englishVoices()); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
+        className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
+        <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        {!menu && <Tip>Choose the voice</Tip>}
+      </button>
+      {menu && at && createPortal(
+        <div ref={menuRef} role="menu" style={{ position: 'fixed', right: at.r, top: at.t, bottom: at.b, maxHeight: at.maxH }} className={`${upward ? 'origin-bottom-right' : 'origin-top-right'} z-[300] w-max min-w-[11rem] max-w-[min(18rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium normal-case tracking-normal shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in [&_button]:truncate`}>
+          {note && <div role="status" className="mx-1 my-1 rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[0.72rem] text-amber-200 whitespace-normal">{note}</div>}
+          {/* (the natural voices only where they can load: none on a device that can't run them, or once loading failed) */}
+          {kokoroSupported() && kState !== 'failed' && <div className="px-2 pt-1 pb-0.5 text-[0.7rem] uppercase tracking-wider text-cyan-400/80">Natural voices{kState === 'loading' ? ' — loading…' : ''}</div>}
+          {kokoroSupported() && kState !== 'failed' && KOKORO_VOICES.map(v => {
+            const sel = kokoroVoice() === v.id;
+            return <button key={`kokoro:${v.id}`} type="button" role="menuitemradio" aria-checked={sel} onClick={() => void pick(`kokoro:${v.id}`, true)}
+              className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${sel ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>{v.label}</button>;
+          })}
+          <div className="px-2 pt-2 pb-0.5 text-[0.7rem] uppercase tracking-wider text-zinc-500">{"This device's voices"}</div>
+          {voices.filter(v => !bad.includes(v.name)).map(v => (
+            <button key={v.name} type="button" role="menuitemradio" aria-checked={!kokoroVoice() && bestVoice?.name === v.name} onClick={() => void pick(v.name, false, v)}
+              className={`block w-full text-left px-2 py-1 rounded cursor-pointer ${!kokoroVoice() && bestVoice?.name === v.name ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`}>{v.name}{v.localService ? '' : ' (online)'}</button>
+          ))}
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
+
+// (Julian) a button's name, shown 0.3 s after the pointer comes over it (the browser's own tooltip takes over a second)
+export const Tip = ({ children }: { children: string }) => (
+  <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+0.3rem)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-cyan-400/40 bg-[#0f1a21] px-2 py-0.5 text-[0.75rem] font-medium text-zinc-200 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-hover:delay-300 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+    {children}
+  </span>
+);
+
+// (it. 344) "Voice only": what the balloon shows instead of its words — a speaker that moves while the voice speaks,
+// and Say it again (the child missed it, or wants it once more). `say`: say the words again
+export function VoiceOnly({ k, say }: { k: number; say: () => void }): ReactElement {
+  const pg = useVoiceProg();
+  const speaking = !!pg && pg.key === k && pg.w !== Infinity;
+  return (
+    <span data-voice-only className="flex items-center gap-3 py-0.5">
+      <span aria-hidden="true" className="relative flex items-center justify-center w-9 h-9 rounded-full bg-cyan-400/15 text-cyan-200">
+        <svg viewBox="0 0 16 16" className="w-5 h-5">
+          <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
+          <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className={speaking ? 'animate-[voiceWave_1s_ease-in-out_infinite]' : 'opacity-40'} />
+          <path d="M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className={speaking ? 'animate-[voiceWave_1s_ease-in-out_0.25s_infinite]' : 'opacity-40'} />
+        </svg>
+        {speaking && <span className="absolute inset-0 rounded-full border-2 border-cyan-300/60 animate-[voiceRing_1.4s_ease-out_infinite]" />}
+      </span>
+      <button type="button" data-say-again onClick={say}
+        className="rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]">
+        Say it again
+      </button>
+    </span>
+  );
+}
+
+// (it. 345) voices that would not start on this device, remembered (they are left out of the menu)
+const BAD_KEY = 'math-explorer-voice-bad';
+const badVoices = (): string[] => { try { return JSON.parse(localStorage.getItem(BAD_KEY) ?? '[]') as string[]; } catch { return []; } };
+const markBad = (name: string) => { try { localStorage.setItem(BAD_KEY, JSON.stringify([...new Set([...badVoices(), name])])); } catch { /* storage unavailable */ } };
+// a voice tried with a silent "." — does it start within 3 s? (whatever was being said is stopped first)
+const voiceWorks = (v: SpeechSynthesisVoice): Promise<boolean> => new Promise(res => {
+  const ss = window.speechSynthesis;
+  ss.cancel();
+  const u = new SpeechSynthesisUtterance('.');
+  u.voice = v; u.lang = v.lang; u.volume = 0;
+  let done = false;
+  const end = (ok: boolean) => { if (done) return; done = true; window.clearTimeout(t); if (!ok) ss.cancel(); res(ok); };
+  const t = window.setTimeout(() => end(false), 3000);
+  let started = false;
+  u.onstart = () => { started = true; end(true); };
+  u.onend = () => end(started);
+  u.onerror = () => end(false);
+  ss.speak(u);
+});
+

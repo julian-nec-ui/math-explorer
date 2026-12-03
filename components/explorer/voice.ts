@@ -1,0 +1,358 @@
+// The voice (moved out of ExplainBalloon.tsx, it. 335 — unchanged): the browser's own voices and Kokoro, the queue of
+// sentences, the word being read (for the underline), on / off and the chosen voice (remembered)
+
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { pauseHooks, seekStartHooks } from '../math/timing';
+import { voiceCtl, explainSpeaking } from '../math/explain';
+
+export const VOICE_KEY = 'math-explorer-voice';
+// (Julian: less synthetic) the most natural English voice the browser has: the Premium / Enhanced / Natural / Neural
+// ones first (macOS: downloadable in System Settings → Accessibility → Spoken Content → Manage Voices; Edge: "… Online
+// (Natural)"), then Google's online voice in Chrome, then Samantha (Mac), then any other US one — never the novelty voices
+const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Junior|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Grandma|Grandpa|Rocko|Fred|Ralph|Kathy/;
+const voiceRank = (v: SpeechSynthesisVoice): number => {
+  if (!/^en[-_]/i.test(v.lang) || NOVELTY.test(v.name)) return -1;
+  const us = /en[-_]US/i.test(v.lang) ? 1 : 0;
+  if (/Premium|Natural|Neural/i.test(v.name)) return 50 + us;
+  if (/Enhanced/i.test(v.name)) return 40 + us;
+  if (/^Google US English/i.test(v.name)) return 30;
+  if (/^Google UK English Female/i.test(v.name)) return 25;
+  if (/^(Samantha|Ava|Allison|Susan|Zoe|Evan|Nathan)/i.test(v.name)) return 20 + us;
+  return 10 + us;
+};
+export let bestVoice: SpeechSynthesisVoice | null = null;
+// (Julian: a voice he likes) the one chosen in the balloon's voice menu, remembered; otherwise the best ranked
+export const VOICE_NAME_KEY = 'math-explorer-voice-name';
+export const englishVoices = (): SpeechSynthesisVoice[] => window.speechSynthesis.getVoices().filter(v => voiceRank(v) >= 0).sort((a, b) => voiceRank(b) - voiceRank(a));
+export const pickVoice = () => {
+  const vs = englishVoices();
+  let chosen: string | null = null;
+  try { chosen = localStorage.getItem(VOICE_NAME_KEY); } catch { /* storage unavailable */ }
+  bestVoice = vs.find(v => v.name === chosen) ?? vs[0] ?? null;
+};
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  pickVoice();
+  window.speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
+}
+// (Julian: the voice a little behind the picture — not "write 6, carry 1" before it is written) each sentence is said on
+// its own: the first SAY_START_MS after the balloon appears, the next ones SAY_GAP_MS after the one before ends
+const SAY_START_MS = 200;
+// (it. 255) Kokoro a little slower than its natural pace (1), for a 6-7 year old
+const KOKORO_SPEED = 0.85;
+const SAY_GAP_MS = 1100; // (it. 263: 1700 was too long, Julian; 1300 before it. 255)
+let sayGen = 0;
+// (a sentence ends at . ! ? followed by a space and a capital letter — never inside a number like 2.5)
+export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[A-Z])/).map(t => t.trim()).filter(Boolean);
+// A queue of sentences: speak() starts a new step (what was being said stops), speakMore() adds words that come during
+// the step (Julian: said when the board shows them, right after what is being said, ADD_GAP_MS after it)
+const ADD_GAP_MS = 200;
+// (read as words: "−" and "=" said, not skipped)
+const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d)\s*:\s*(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
+// a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".
+// Until it is ready (or if it fails), the browser's own voice says the sentence
+const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/+esm';
+const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+export const KOKORO_VOICES: { id: string; label: string }[] = [
+  { id: 'af_heart', label: 'Heart' }, { id: 'af_bella', label: 'Bella' }, { id: 'af_nicole', label: 'Nicole' },
+  { id: 'am_michael', label: 'Michael' }, { id: 'bf_emma', label: 'Emma (British)' },
+];
+type KAudio = { toBlob?: () => Blob; toWav?: () => ArrayBuffer };
+type KTts = { generate: (text: string, o: { voice: string; speed?: number }) => Promise<KAudio> };
+let kokoro: KTts | null = null;
+let kokoroLoading: Promise<KTts | null> | null = null;
+export let kokoroState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+export const kokoroListeners = new Set<() => void>();
+const setKokoroState = (st: typeof kokoroState) => { kokoroState = st; kokoroListeners.forEach(f => f()); };
+// (it. 333, slow phones) when the page opens, the natural voice (~24 MB the first time, then from the browser's cache)
+// starts loading only once the page is idle — not while it is still starting; until it is ready the browser's own voice
+// speaks (see speakText), as before
+let soon = false;
+export const loadKokoroSoon = (): void => {
+  if (soon || typeof window === 'undefined') return;
+  soon = true;
+  const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+  const go = () => { void loadKokoro(); };
+  if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 3000 }); else window.setTimeout(go, 2500);
+};
+export const kokoroSupported = (): boolean => typeof navigator !== 'undefined' && 'gpu' in navigator;
+// (Julian: no console noise) the voice engine (onnxruntime) prints harmless warnings when it starts — "Some nodes were
+// not assigned to the preferred execution providers…": they are left out of the console; everything else shows
+let quieted = false;
+const quietOnnx = () => {
+  if (quieted || typeof console === 'undefined') return;
+  quieted = true;
+  const noisy = (args: unknown[]) => args.some(a => typeof a === 'string' && /onnxruntime|VerifyEachNodeIsAssignedToAnEp|execution providers/.test(a));
+  for (const k of ['warn', 'log', 'error'] as const) {
+    const orig = console[k].bind(console);
+    console[k] = (...args: unknown[]) => { if (!noisy(args)) orig(...args); };
+  }
+};
+export const loadKokoro = (): Promise<KTts | null> => {
+  kokoroLoading ??= (async () => {
+    quietOnnx();
+    setKokoroState('loading');
+    try {
+      const m = (await import(/* webpackIgnore: true */ KOKORO_URL)) as { KokoroTTS: { from_pretrained: (id: string, o: { dtype: string; device: string }) => Promise<KTts> } };
+      // (only with WebGPU: measured on Julian's Mac, a sentence takes ~0.6 s there, 6–8 s without it — too slow to keep up)
+      if (!kokoroSupported()) throw new Error('no WebGPU');
+      const k = await m.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: 'fp32', device: 'webgpu' });
+      // (the first sentence takes a few seconds more: made once now, not during the explanation)
+      await k.generate('Hello.', { voice: 'af_heart' });
+      kokoro = k;
+      setKokoroState('ready');
+      return kokoro;
+    } catch {
+      kokoroLoading = null;
+      setKokoroState('failed');
+      return null;
+    }
+  })();
+  return kokoroLoading;
+};
+const chosenVoice = (): string | null => { try { return localStorage.getItem(VOICE_NAME_KEY); } catch { return null; } };
+// (no choice made yet: the natural voice by default where the device can make it — nothing for a child to set)
+export const kokoroVoice = (): string | null => { const c = chosenVoice(); return c?.startsWith('kokoro:') ? c.slice(7) : !c && kokoroSupported() ? 'af_heart' : null; };
+// (Julian, it. 257) every page load starts with Heart: a voice chosen in the menu lasts until the page is loaded again
+// (without WebGPU: the best browser voice, as before)
+if (typeof window !== 'undefined') {
+  try { if (kokoroSupported()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); else localStorage.removeItem(VOICE_NAME_KEY); } catch { /* storage unavailable */ }
+  if ('speechSynthesis' in window) pickVoice();
+}
+// (Julian, it. 283) How to use always speaks, and always with Heart: the voice turned on (not saved: the tour puts it
+// back as it was) and Heart chosen; the tour waits until Heart is ready (at most `maxMs`, the first download can be long),
+// so no sentence is said in another voice first. Without WebGPU: the best browser voice, at once
+export const prepareTourVoice = async (maxMs = 15000): Promise<void> => {
+  if (typeof window === 'undefined') return;
+  try { if (kokoroSupported()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); } catch { /* storage unavailable */ }
+  if ('speechSynthesis' in window) pickVoice();
+  window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on: true } }));
+  if (kokoroSupported()) await Promise.race([loadKokoro(), new Promise(r => { window.setTimeout(r, maxMs); })]);
+};
+// (the voice as the child left it, on / off: what 🔊 saved)
+export const savedVoiceOn = (): boolean => { try { return localStorage.getItem(VOICE_KEY) === '1'; } catch { return false; } };
+
+// (one sentence at a time: they are made in the order they will be said)
+let genChain: Promise<unknown> = Promise.resolve();
+const makeAudio = (text: string, voice: string): Promise<Blob | null> => {
+  if (!kokoro) { void loadKokoro(); return Promise.resolve(null); }
+  const k = kokoro;
+  const p = genChain.then(async () => {
+    const a = await k.generate(spokenText(text), { voice, speed: KOKORO_SPEED });
+    return a.toBlob ? a.toBlob() : a.toWav ? new Blob([a.toWav()], { type: 'audio/wav' }) : null;
+  }).catch(() => null);
+  genChain = p;
+  return p;
+};
+let audioEl: HTMLAudioElement | null = null;
+const stopAudio = () => { if (audioEl) { audioEl.onended = null; audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; } };
+
+type Item = { text: string; gap: number; audio: Promise<Blob | null> | null };
+// (Julian, it. 290) the words being said are underlined in metallic green, karaoke-like and cumulative: `s` the
+// sentence being said (counted in the step's order, as the balloon shows them), `w` its word now (Infinity: all said),
+// `key` the balloon (step) they belong to. Only while the voice speaks: nothing is underlined with it off
+type Prog = { key: number; s: number; w: number } | null;
+let prog: Prog = null;
+let progKey = -1;
+let progS = -1;
+const progSubs = new Set<() => void>();
+// (it. 331) read by components through useSyncExternalStore: they redraw only when the place in the words changes
+export const subscribeProg = (f: () => void) => { progSubs.add(f); return () => { progSubs.delete(f); }; };
+export const getProg = () => prog;
+const setProg = (p: Prog) => { if (p === prog || (p && prog && p.key === prog.key && p.s === prog.s && p.w === prog.w)) return; prog = p; progSubs.forEach(f => f()); };
+const wordsIn = (t: string) => t.split(/\s+/).filter(Boolean);
+let queue: Item[] = [];
+export let playing = false;
+// (it. 315, Show me how) who waits for the voice to finish what it was given (or to be hushed)
+const doneWaiters: (() => void)[] = [];
+const allowed = () => {
+  // (Julian heard old steps when only hovering a button: Chrome keeps what is asked before the page was ever clicked
+  // and plays it at the first interaction. So nothing is asked before a real click on the page)
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  return !(ua && !ua.hasBeenActive);
+};
+const utter = (text: string) => {
+  if (!bestVoice) pickVoice();
+  const u = new SpeechSynthesisUtterance(spokenText(text));
+  if (bestVoice) u.voice = bestVoice;
+  u.lang = bestVoice?.lang ?? 'en-US';
+  // (a little slower than normal, for a child; the natural voices sound odd much slower)
+  u.rate = bestVoice && /Google/.test(bestVoice.name) ? 0.82 : 0.8;
+  u.pitch = 1.05;
+  return u;
+};
+// (each sentence's audio is started as soon as it is queued, so it is ready when its turn comes)
+const item = (text: string, gap: number): Item => {
+  const v = kokoroVoice();
+  return { text, gap, audio: v ? makeAudio(text, v) : null };
+};
+// (How to use's Pause, it. 274) the voice held where it is: the sentence pauses, the next one waits
+let vPaused = false;
+const vWaiters: (() => void)[] = [];
+voiceCtl.pause = () => {
+  vPaused = true;
+  if (audioEl) audioEl.pause();
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.pause();
+};
+voiceCtl.resume = () => {
+  vPaused = false;
+  if (audioEl) void audioEl.play().catch(() => {});
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume();
+  vWaiters.splice(0).forEach(f => f());
+};
+const playNext = async (gen: number) => {
+  if (gen !== sayGen) return;
+  while (vPaused) await new Promise<void>(r => { vWaiters.push(r); });
+  if (gen !== sayGen) return;
+  const it = queue.shift();
+  if (!it) { playing = false; explainSpeaking(false); doneWaiters.splice(0).forEach(f => f()); return; }
+  playing = true;
+  const s = ++progS, key = progKey, words = wordsIn(it.text);
+  setProg({ key, s, w: 0 });
+  const done = () => { if (gen === sayGen) setProg({ key, s, w: Infinity }); };
+  const next = () => { done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
+  // (the browser's voice says where each word starts; its words are counted on the text as written — "×" is said
+  // "times": one word each, so the counts match, else in proportion)
+  const weights = words.map(w => w.length + 2), wTotal = weights.reduce((x, y) => x + y, 0) || 1;
+  const wordAt = (f: number) => { const at = f * wTotal; let k = 0, sum = weights[0] ?? 0; while (k < words.length - 1 && sum < at) { k++; sum += weights[k]; } return k; };
+  const bounds = (u: SpeechSynthesisUtterance) => {
+    const said = spokenText(it.text), total = wordsIn(said).length || 1;
+    // (it. 291) many phones' voices never say where a word starts (no boundary events): then the words follow an
+    // estimate of the time — about 11.5 letters a second at the rate used — until the real events come, if they do
+    let real = false, t0 = 0;
+    const est = (said.length / 11.5) * 1000;
+    const tick = () => {
+      if (gen !== sayGen || real || !t0) return;
+      if (!window.speechSynthesis.paused) setProg({ key, s, w: wordAt(Math.min(0.98, (performance.now() - t0) / est)) });
+      requestAnimationFrame(tick);
+    };
+    u.onstart = () => { t0 = performance.now(); requestAnimationFrame(tick); };
+    u.onboundary = e => {
+      if (gen !== sayGen || (e.name && e.name !== 'word')) return;
+      real = true;
+      const before = wordsIn(said.slice(0, e.charIndex)).length;
+      setProg({ key, s, w: Math.min(words.length - 1, Math.round((before * words.length) / total)) });
+    };
+  };
+  const blob = it.audio ? await it.audio : null;
+  if (gen !== sayGen) return;
+  if (blob) {
+    stopAudio();
+    const a = new Audio(URL.createObjectURL(blob));
+    // (a little slower, for a child; the pitch kept)
+    a.playbackRate = 0.95;
+    audioEl = a;
+    a.onended = () => { if (audioEl === a) { URL.revokeObjectURL(a.src); audioEl = null; } next(); };
+    // (the natural voice gives the whole sentence's sound only: each word's moment is estimated from how far the sound
+    // has played, the words weighed by their length — a sentence at a time, so it never drifts further than that)
+    // (a phone may not know the sound's length — duration Infinity / NaN: the time estimate then)
+    const started = performance.now(), est = (spokenText(it.text).length / 11.5) * 1000;
+    const follow = () => {
+      if (audioEl !== a || gen !== sayGen) return;
+      if (!a.paused) {
+        const f = Number.isFinite(a.duration) && a.duration > 0 ? a.currentTime / a.duration : Math.min(0.98, (performance.now() - started) / est);
+        setProg({ key, s, w: wordAt(f) });
+      }
+      requestAnimationFrame(follow);
+    };
+    a.play().then(() => requestAnimationFrame(follow)).catch(() => { audioEl = null; const u = utter(it.text); bounds(u); u.onend = next; window.speechSynthesis.speak(u); });
+    return;
+  }
+  const u = utter(it.text);
+  bounds(u);
+  u.onend = next;
+  window.speechSynthesis.speak(u);
+};
+// (Julian, it. 258) the balloon and the voice come together: speak() says when the first sentence's sound is ready (the
+// natural voice makes it first; at most READY_MAX_MS), the balloon shows then and the voice starts SAY_START_MS later
+const READY_MAX_MS = 3000;
+// (it. 259) how long a new balloon may still find its place; after that it stays (see measure)
+export const SETTLE_MS = 1300;
+export const speak = (text: string, key = -1): Promise<void> => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve();
+  window.speechSynthesis.cancel();
+  stopAudio();
+  const gen = ++sayGen;
+  progKey = key;
+  progS = -1;
+  setProg(null);
+  queue = [];
+  playing = false;
+  explainSpeaking(false);
+  if (!allowed()) return Promise.resolve();
+  queue = sentences(text).map((t, i) => item(t, i ? SAY_GAP_MS : 0));
+  playing = true;
+  explainSpeaking(true);
+  const first = queue[0]?.audio;
+  const ready = first ? Promise.race([first.then(() => undefined), new Promise<void>(r => { window.setTimeout(r, READY_MAX_MS); })]) : Promise.resolve();
+  void ready.then(() => { if (gen === sayGen) window.setTimeout(() => { void playNext(gen); }, SAY_START_MS); });
+  return ready;
+};
+export const speakMore = (text: string) => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  // (nothing can be said: nobody waits for it)
+  if (!allowed()) { if (!playing) explainSpeaking(false); return; }
+  for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
+  if (!playing) { explainSpeaking(true); void playNext(sayGen); }
+};
+export const hush = () => { setProg(null); sayGen++; queue = []; playing = false; doneWaiters.splice(0).forEach(f => f()); vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+seekStartHooks.add(hush);
+pauseHooks.add(hush);
+
+// ——— (it. 315, Julian) the same voice for Show me how in Testing ———
+// Its balloons say their words with this voice, the words turning green as they are said (the same `prog`), with the
+// same 🔊 (on / off, remembered — shared with Learning) and the same voice menu.
+const VOICE_EVT = 'mx-voice';
+export const voiceSay = (text: string, key: number): { ready: Promise<void>; done: Promise<void> } => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !allowed()) return { ready: Promise.resolve(), done: Promise.resolve() };
+  const done = new Promise<void>(r => { doneWaiters.push(r); });
+  const ready = speak(text, key);
+  if (!queue.length && !playing) doneWaiters.splice(0).forEach(f => f());
+  return { ready, done };
+};
+export const voiceHush = (): void => hush();
+export const voicePause = (): void => voiceCtl.pause();
+export const voiceResume = (): void => voiceCtl.resume();
+export const sayParts = (text: string): string[] => sentences(text);
+export const useVoiceProg = (): Prog => useSyncExternalStore(subscribeProg, getProg, getProg);
+// 🔊 on / off, as saved (shared with Learning's balloon: it listens to the same event)
+export const setVoiceOn = (on: boolean): void => {
+  try { localStorage.setItem(VOICE_KEY, on ? '1' : '0'); } catch { /* storage unavailable */ }
+  if (!on) hush();
+  else if (kokoroVoice()) void loadKokoro();
+  window.dispatchEvent(new CustomEvent(VOICE_EVT, { detail: { on } }));
+};
+export const useVoiceOn = (): boolean => {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setOn(savedVoiceOn());
+    if (savedVoiceOn() && kokoroVoice()) loadKokoroSoon();
+    const f = (e: Event) => setOn(!!(e as CustomEvent<{ on: boolean }>).detail?.on);
+    window.addEventListener(VOICE_EVT, f);
+    return () => window.removeEventListener(VOICE_EVT, f);
+  }, []);
+  return on;
+};
+
+// ——— (it. 344, Julian) "Voice only": the balloons' words hidden — for a child who can't read well yet the voice, the
+// lit parts and the pictures say it all; a parent chooses it (the default is voice + text). One setting for the whole
+// app, remembered. It counts only while the voice is on: with the voice off the words always come back
+export const VOICE_ONLY_KEY = 'math-explorer-voice-only';
+const VOICE_ONLY_EVT = 'mx-voice-only';
+const savedVoiceOnly = (): boolean => { try { return localStorage.getItem(VOICE_ONLY_KEY) === '1'; } catch { return false; } };
+export const setVoiceOnly = (only: boolean): void => {
+  try { localStorage.setItem(VOICE_ONLY_KEY, only ? '1' : '0'); } catch { /* storage unavailable */ }
+  window.dispatchEvent(new CustomEvent(VOICE_ONLY_EVT, { detail: { only } }));
+};
+export const useVoiceOnly = (): boolean => {
+  const [only, setOnly] = useState(false);
+  useEffect(() => {
+    setOnly(savedVoiceOnly());
+    const f = (e: Event) => setOnly(!!(e as CustomEvent<{ only: boolean }>).detail?.only);
+    window.addEventListener(VOICE_ONLY_EVT, f);
+    return () => window.removeEventListener(VOICE_ONLY_EVT, f);
+  }, []);
+  return only;
+};
+
