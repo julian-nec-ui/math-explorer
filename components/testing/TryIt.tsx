@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
-import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from './additionModel';
 import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { lessonsTour } from './lessonsTour';
@@ -193,6 +193,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
   const ask = exDone || allDone ? null : p.asks[step];
   const voiceOn = useVoiceOn();
   const only = useVoiceOnly() && voiceOn;
+  const morph = useOnlyMorph<HTMLDivElement>(only);
   const pg = useVoiceProg();
   const [sayN, setSayN] = useState(0);
   const key = TRY_KEY + (round % 50) * 1000 + ex * 200 + (sayN % 200);
@@ -278,16 +279,16 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
           {q.sx && <div data-try-signed className="text-[1.35rem] sm:text-[1.6rem] font-black leading-none text-white">{q.sx} = {exDone ? <span className="animate-pop-in" style={{ color: q.sr?.startsWith('−') ? MINUS : GOOD }}>{q.sr}</span> : <span className="text-zinc-500">?</span>}</div>}
           <div className="max-w-full overflow-x-auto desk:[zoom:1.2]">
             {q.op === 'div' || q.op === 'frac' ? (() => {
-              const st = { vals, cur: ask?.kind === 'num' ? ask.id : null, typed, flash: flash === 'bad' };
+              const st = { vals, cur: ask && (ask.kind === 'num' || ask.kind === 'choice') ? ask.id ?? null : null, typed, flash: flash === 'bad' };
               return q.op === 'div' ? <DivBoard key={`${round}-${ex}`} q={q} st={st} /> : <FracBoard key={`${round}-${ex}`} q={q} st={st} />;
             })() : <Board key={`${round}-${ex}`} q={q} cols={p.cols} cells={p.cells} boxes={p.boxes} answer={answer} carries={carries} at={at} flash={flash} />}
           </div>
         </div>
       )}
       <div ref={bottomRef} className="flex flex-col gap-3 land:min-w-0">
-        <div data-try-balloon className={`relative w-fit max-w-full sm:max-w-[36rem] rounded-xl border ${tone} px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
+        <div ref={morph} data-try-balloon className={`relative w-fit max-w-full sm:max-w-[36rem] rounded-xl border ${tone} px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
           <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-          <span key={sayN} className="animate-text-in block [text-wrap:pretty]">{only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text}</span>
+          <span key={`${sayN}${only ? "o" : "t"}`} className="animate-text-in block [text-wrap:pretty]">{only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text}</span>
         </div>
         {ask?.kind === 'choice' ? (
           <div data-try-choices data-expect={ask.expect} className="flex flex-wrap gap-2">

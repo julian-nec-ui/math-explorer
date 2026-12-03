@@ -1,26 +1,29 @@
 "use client";
 
 import { type LessonDef, carryRow, fmtS, g, neg, pad, rnd, sumNoCarry } from './lessonExamples';
+import { countWords } from './lessonCount';
+// ("1 ten", "3 tens")
+const pl = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 import { Blocks, C, Dots, H, MINUS, MiniColumn, NumberLine, PlaceNum, T, TENTHS, U } from './lessonPics';
 export const LESSONS: LessonDef[] = [
   { id: 'a1', part: 'basic', title: 'Units and tens', sub: 'What each digit is worth', pages: () => {
     const t = rnd(2, 8), u = rnd(1, 9), n = t * 10 + u;
-    const m = rnd(1, 9) * 100 + rnd(1, 9) * 10 + rnd(1, 9);
+    const m = rnd(1, 3) * 100 + rnd(1, 4) * 10 + rnd(1, 6);
     const [ca, cb] = sumNoCarry(2);
     return [
       { text: <>Every number is made of <b>digits</b>. Look at <b>{n}</b>: it has two digits, <b>{t}</b> and <b>{u}</b>.</>, pic: <PlaceNum n={String(n)} names={false} /> },
-      { text: <>The digit on the <b>right</b> counts the <U>units</U>: single ones. Here there are <U>{u}</U> units.</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(n)} hi={[0]} /><Blocks t={0} u={u} /></div> },
-      { text: <>The digit on its <b>left</b> counts the <T>tens</T>. One ten is <b>10 units</b> put together. Here there are <T>{t}</T> tens.</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(n)} hi={[1]} /><Blocks t={t} u={0} /></div> },
-      { text: <><b>{n}</b> is <T>{t} tens</T> and <U>{u} units</U>: {t * 10} + {u} = {n}.</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(n)} /><Blocks t={t} u={u} /></div> },
-      { text: <>With three digits, the <H>hundreds</H> come next, on the left: <b>10 tens</b> make <b>1 hundred</b>. <b>{m}</b> is <H>{Math.floor(m / 100)} hundreds</H>, <T>{Math.floor(m / 10) % 10} tens</T> and <U>{m % 10} units</U>.</>, pic: <PlaceNum n={String(m)} /> },
+      { text: <>The digit on the <b>right</b> counts the <U>units</U>: single ones. Here {u === 1 ? 'is' : 'are'} <U>{u}</U> {u === 1 ? 'unit' : 'units'}. Let&apos;s count: {countWords(u)}</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(n)} hi={[0]} /><Blocks t={0} u={u} cUnits={0} /></div> },
+      { text: <>The digit on its <b>left</b> counts the <T>tens</T>. One ten is <b>10 units</b> put together. Let&apos;s count: {countWords(10)} Here there are <T>{t}</T> tens. Let&apos;s count: {countWords(t)}</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(n)} hi={[1]} /><Blocks t={t} u={0} cTen={0} cTens={1} /></div> },
+      { text: <><b>{n}</b> is <T>{t} tens</T> and <U>{pl(u, 'unit')}</U>: {t * 10} + {u} = {n}.</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(n)} /><Blocks t={t} u={u} /></div> },
+      { text: <>With three digits, the <H>hundreds</H> come next, on the left: <b>10 tens</b> make <b>1 hundred</b>. <b>{m}</b> is <H>{pl(Math.floor(m / 100), 'hundred')}</H>, <T>{pl(Math.floor(m / 10) % 10, 'ten')}</T> and <U>{pl(m % 10, 'unit')}</U>. Let&apos;s count the hundreds: {countWords(Math.floor(m / 100))} Let&apos;s count the tens: {countWords(Math.floor(m / 10) % 10)} Let&apos;s count the units: {countWords(m % 10)}</>, pic: <div className="flex flex-col items-center gap-3"><PlaceNum n={String(m)} /><Blocks h={Math.floor(m / 100)} t={Math.floor(m / 10) % 10} u={m % 10} cH={0} cTens={1} cUnits={2} /></div> },
       { text: <>When we add, we add <U>units with units</U> and <T>tens with tens</T>. That&apos;s why the numbers stand one under the other, in <b>columns</b>.</>, pic: <MiniColumn a={String(ca)} b={String(cb)} s={String(ca + cb)} /> },
     ];
   } },
   { id: 'a2', part: 'basic', title: 'Adding 1 digit', sub: 'Answers smaller than 10', examples: [{ g: g(1, false) }, { g: g(1, false) }, { g: g(1, false) }], pages: () => {
     const a = rnd(2, 6), b = rnd(1, 9 - a), s = a + b;
     return [
-      { text: <><b>Adding</b> means putting things together. Here are <b>{a}</b> dots and <b>{b}</b> dots.</>, pic: <Dots a={a} b={b} /> },
-      { text: <>Put them together and count them all: <b>{a} + {b} = {s}</b>.</>, pic: <Dots a={a} b={b} joined /> },
+      { text: <><b>Adding</b> means putting things together. Here are <b>{a}</b> dots and <b>{b}</b> dots. Let&apos;s count the blue ones: {countWords(a)} Let&apos;s count the yellow ones: {countWords(b)}</>, pic: <Dots a={a} b={b} cA={0} cB={1} /> },
+      { text: <>Put them together. Let&apos;s count them all: {countWords(s)} So <b>{a} + {b} = {s}</b>.</>, pic: <Dots a={a} b={b} joined cAll={0} /> },
       { text: <>In a column, the numbers stand <b>one under the other</b>, with a line under them. The answer goes <b>under the line</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(s)} /> },
       { text: <>The answer, <b>{s}</b>, is smaller than 10: it has just <b>one digit</b>. Now let&apos;s watch some examples!</>, pic: <PlaceNum n={String(s)} /> },
     ];
@@ -29,7 +32,7 @@ export const LESSONS: LessonDef[] = [
     const a = rnd(5, 9), b = rnd(10 - a, 9), s = a + b;
     return [
       { text: <>Sometimes the answer is <b>10 or more</b>. Look: <b>{a} + {b}</b>.</>, pic: <Dots a={a} b={b} /> },
-      { text: <>Count them: <b>{s}</b>. Ten of them make <T>one ten</T>, and <U>{s - 10}</U> {s - 10 === 1 ? 'is' : 'are'} left over.</>, pic: <div className="flex flex-col items-center gap-3"><Dots a={a} b={b} joined /><Blocks t={1} u={s - 10} /></div> },
+      { text: <>Let&apos;s count them all: {countWords(s)} That&apos;s <b>{s}</b>. Ten of them make <T>one ten</T>, and <U>{s - 10}</U> {s - 10 === 1 ? 'is' : 'are'} left over.</>, pic: <div className="flex flex-col items-center gap-3"><Dots a={a} b={b} joined cAll={0} /><Blocks t={1} u={s - 10} /></div> },
       { text: <>So <b>{s}</b> has two digits: <T>1</T> in the <T>tens</T> place and <U>{s - 10}</U> in the <U>units</U> place.</>, pic: <PlaceNum n={String(s)} /> },
       { text: <>In a column: <b>{a} + {b} = {s}</b>. The <T>1</T> of the ten goes <b>in front</b> of the units.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(s)} /> },
     ];
@@ -69,7 +72,7 @@ export const LESSONS: LessonDef[] = [
     const big = String(rnd(100000, 999999));
     const a = rnd(10000, 59999), b = rnd(10000, 39999);
     return [
-      { text: <>Big numbers, like <b>{big}</b>, have more places: after the <H>hundreds</H> come the <b>thousands</b>, then ten thousands, then hundred thousands…</>, pic: <PlaceNum n={big} /> },
+      { text: <>Big numbers, like <b>{big}</b>, have more places: after the <H>hundreds</H> come the <b>thousands</b>, then ten thousands, then hundred thousands… Let&apos;s count the places, from the right: {countWords(big.length)}</>, pic: <PlaceNum n={big} cPlaces={0} /> },
       { text: <>They are added the same way: <b>column by column, from the right</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} colors={false} /> },
       { text: <>Go slowly, <b>one column at a time</b>, and remember <b>every carry</b>: {a} + {b} = <b>{a + b}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(a + b)} carry={carryRow(a, b, 5)} colors={false} /> },
     ];

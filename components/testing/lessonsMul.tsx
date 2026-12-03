@@ -7,6 +7,7 @@
 // minus)
 import { type ReactElement } from 'react';
 import { type LessonDef, gm, pad, rnd } from './lessonExamples';
+import { countWords } from './lessonCount';
 import { C, Groups, H, MINUS, MiniColumn, MulColumn, T, TableRow, TIMES, U } from './lessonPics';
 
 const X = () => <b style={{ color: TIMES }}>×</b>;
@@ -44,8 +45,8 @@ export const MUL_LESSONS: LessonDef[] = [
   { id: 'm1', part: 'basic', op: 'mul', title: 'Equal groups', sub: 'What multiplying means', examples: [{ g: gm(1, false) }, { g: gm(1, false) }, { g: gm(1, false) }], pages: () => {
     const n = rnd(3, 4), k = rnd(2, 3), t = n * k;
     return [
-      { text: <>Here are <b>{n} groups</b>. Every group has the <b>same</b> number of dots: <b>{k}</b>.</>, pic: <Groups n={n} k={k} /> },
-      { text: <>How many dots are there in all? We can add the groups: <b>{Array.from({ length: n }, () => k).join(' + ')} = {t}</b>.</>, pic: <Groups n={n} k={k} sum /> },
+      { text: <>Here are <b>{n} groups</b>. Let&apos;s count them: {countWords(n)} Every group has the <b>same</b> number of dots: <b>{k}</b>.</>, pic: <Groups n={n} k={k} cGroups={0} /> },
+      { text: <>How many dots are there in all? Let&apos;s count them all: {countWords(t)} We can also add the groups: <b>{Array.from({ length: n }, () => k).join(' + ')} = {t}</b>.</>, pic: <Groups n={n} k={k} sum cAll={0} /> },
       { text: <>Adding the <b>same number</b> again and again is <b>multiplying</b>: <b>{n} <X /> {k} = {t}</b>. We say: {n} <b>times</b> {k}.</>, pic: <Groups n={n} k={k} total /> },
       { text: <>Turn it round: <b>{k} groups of {n}</b> give the same: <b>{k} <X /> {n} = {t}</b>. The order doesn&apos;t change the answer.</>, pic: <Groups n={k} k={n} total /> },
       { text: <>In a column, the bigger number goes on top and the <b>times</b> sign <X /> in front of the one under it. Now let&apos;s watch some examples!</>, pic: <MiniColumn a={String(Math.max(n, k))} b={String(Math.min(n, k))} s={String(t)} sign="×" colors={false} /> },

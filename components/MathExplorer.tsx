@@ -22,6 +22,7 @@ import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton } from './explorer/HowToUseButton';
 import { TestWindow } from './explorer/TestWindow';
 import { LeaveLessonDialog, LeaveTestDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
+import { LessonsResetButton } from './testing/LessonsReset';
 import { useEnterAnimations, useFrameEnter, useLeaveGuards, useTests } from './explorer/usePageModes';
 import { useLessons } from './testing/useLessons';
 import { useExplanation } from './explorer/useExplanation';
@@ -432,7 +433,7 @@ export default function MathExplorer(): ReactElement {
                 // (Julian) no explanation window while testing — not on the right, not at the bottom: what is right or wrong
                 // is explained going through the answers at the end
                 lessonsOn ? <TestWindow key={`frame-lessons-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={lessonsContent} onBack={backFromFrame} backLabel={ls.open !== null ? 'Back to Lessons' : 'Back to Learning'} kind="Lessons"
-                  extra={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' ? <HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /> : undefined} />
+                  extra={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' ? <div className="flex items-center gap-2"><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></div> : undefined} />
                 : <TestWindow key={`frame-test-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
               ) : (
               <DigitDrums.Provider value={drums}>

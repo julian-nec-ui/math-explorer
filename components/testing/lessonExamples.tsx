@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from 'react';
-import { makeExamples, makeQuestion, resultOf, showNum, showOperand, smallFromBig, type Group, type Level, type Question } from './additionModel';
+import { fracCalc, makeExamples, makeQuestion, resultOf, showNum, showOperand, smallFromBig, type Group, type Level, type Question } from './additionModel';
 export const rnd = (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1));
 export const fmtS = (v: number): string => (v < 0 ? `−${Math.abs(v)}` : String(v));
 // (it. 321) the examples of the lessons with a minus: a and b without their signs, the column work they need, and the
@@ -54,7 +54,7 @@ export function signedSubExample(kind: 'sb' | 'nn' | 'mn', g: Group, fl: Level |
 
 // ——— the lessons ———
 export type Page = { text: ReactNode; pic?: ReactNode };
-export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean' }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; soon?: boolean; noTry?: boolean };
+export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; soon?: boolean; noTry?: boolean };
 // (`noTry`, it. 337: Learn and Show me only — Try it can't do this kind yet, e.g. multiplying by 2 digits)
 export const g = (digits: number, carry: boolean): Group => ({ digits, carry });
 export const pad = (x: string, n: number) => x.padStart(n, ' ');
@@ -97,10 +97,12 @@ export const gm = (digits: number, carry: boolean, bd = 1): Group => ({ digits, 
 // `sg`: fractions with a sign)
 // (`inner`, it. 339: a 2-digit division done in two steps — 'left' its tens leave something, "bring down the next
 // digit" really happens; 'clean' they leave nothing)
-export function opExamples(list: { g: Group; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean' }[], op: 'div' | 'frac'): Question[] {
+export function opExamples(list: { g: Group; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[], op: 'div' | 'frac'): Question[] {
   const used = new Set<string>();
-  return list.map(({ g, dm, sg, inner }) => {
+  return list.map(({ g, dm, sg, inner, improper }) => {
     let q = makeQuestion(g, used, undefined, op, !!dm, !!sg);
+    // (`improper`, it. 358: an answer of more than one whole)
+    for (let i = 0; improper && i < 300; i++) { const [rn, rd] = fracCalc(q.fr ?? [1, 2, 1, 4], q.fop ?? 'add', q.fs); if (Math.abs(rn) > rd) break; q = makeQuestion(g, used, undefined, op, !!dm, !!sg); }
     for (let i = 0; inner && i < 300; i++) { const t = Math.floor(q.a / 10); if (t >= q.b && (inner === 'left' ? t % q.b !== 0 : t % q.b === 0)) break; q = makeQuestion(g, used, undefined, op, !!dm, !!sg); }
     return q;
   });

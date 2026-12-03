@@ -46,6 +46,10 @@ export function PageStyles(): ReactElement {
         .animate-test-in { animation: testIn 1.8s forwards; }
         /* (it. 344) Voice only: the speaker's waves while it speaks */
         @keyframes voiceWave { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+        /* (it. 348) a thing just counted in a lesson's picture: a short pulse */
+        @keyframes countPulse { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 1; } }
+        /* (it. 350) the balloon's new content after Aa, while the balloon glides to its new size */
+        @keyframes fadeSlow { from { opacity: 0; } to { opacity: 1; } }
         @keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
         /* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step
            with the title and the board (0.8s, the same curve) */

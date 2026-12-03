@@ -1,13 +1,14 @@
 "use client";
 
 import { type LessonDef, borrowPair, fmtS, g, neg, pad, rnd } from './lessonExamples';
+import { countWords } from './lessonCount';
 import { AwayDots, H, MINUS, MiniColumn, NumberLine, T, U } from './lessonPics';
 export const SUB_LESSONS: LessonDef[] = [
   { id: 's1', part: 'basic', op: 'sub', title: 'Taking away', sub: 'Taking away, 1 digit', examples: [{ g: g(1, false) }, { g: g(1, false) }, { g: g(1, false) }], pages: () => {
     const a = rnd(6, 9), b = rnd(2, a - 2), r = a - b;
     return [
-      { text: <><b>Subtracting</b> means <b>taking away</b>. Here are <b>{a}</b> dots.</>, pic: <AwayDots a={a} b={0} /> },
-      { text: <>Take <b>{b}</b> of them away. How many are left? Count them: <b>{a} − {b} = {r}</b>.</>, pic: <AwayDots a={a} b={b} left /> },
+      { text: <><b>Subtracting</b> means <b>taking away</b>. Here are <b>{a}</b> dots. Let&apos;s count: {countWords(a)}</>, pic: <AwayDots a={a} b={0} cAll={0} /> },
+      { text: <>Take <b>{b}</b> of them away. How many are left? Let&apos;s count: {countWords(r)} So <b>{a} − {b} = {r}</b>.</>, pic: <AwayDots a={a} b={b} left cLeft={0} /> },
       { text: <>In a column, the <b>bigger</b> number goes <b>on top</b>, the one we take away under it, and the answer under the line.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} sign="−" /> },
       { text: <>The <b>minus</b> sign means take away. Now let&apos;s watch some examples!</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} sign="−" colors={false} /> },
     ];

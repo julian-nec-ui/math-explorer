@@ -2,7 +2,7 @@
 
 import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { sayParts, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
-import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
@@ -188,6 +188,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   // Autoplay goes on only once the step's words have all been said (and its time has passed)
   const voiceOn = useVoiceOn();
   const only = useVoiceOnly() && voiceOn;
+  const morph = useOnlyMorph<HTMLDivElement>(only);
   const pg = useVoiceProg();
   const voiceRef = useRef(voiceOn);
   voiceRef.current = voiceOn;
@@ -628,7 +629,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
           <div style={{ opacity: textOn || stepMode ? 1 : 0, visibility: textOn || stepMode ? 'visible' : 'hidden', transform: textOn || stepMode ? 'none' : 'scale(0.92)', transformOrigin: `${arrow ? arrow.left + (arrow.xs[0] + arrow.xs[arrow.xs.length - 1]) / 2 : 0}px 0px`,
             // (Julian, it. 209) a little slower, popping up: 1s, growing from 92% with a soft overshoot
             transition: 'opacity 1000ms ease-out, transform 1000ms cubic-bezier(0.34, 1.4, 0.5, 1), visibility 0ms' }}>
-          <div data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1400ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
+          <div ref={morph} data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1400ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
             style={{ ...(arrow ? { marginLeft: arrow.left, minWidth: arrow.minW } : {}), transitionDelay: moved ? `${BAND_WAIT}s` : '0s' }} role="status" aria-live="polite">
             {/* (Julian) its pointer: only the arrow up — no square turned on its corner (its lower half showed over the
                 balloon as a background), exactly centred on what it points at (14px wide, its middle at arrow.x) */}
@@ -645,7 +646,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
             })}
             {/* (it. 315) 🔊 and the voice menu, as on Learning's balloon: top right; on a phone in their own row at the bottom */}
             <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(nodeText(s.text), stepKey); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-            <span key={i} className="animate-text-in block [text-wrap:pretty]">
+            <span key={`${i}${only ? "o" : "t"}`} className="animate-text-in block [text-wrap:pretty]">
               {only ? <VoiceOnly k={stepKey} say={() => { voiceHush(); voiceResume(); voiceSay(nodeText(s.text), stepKey); }} /> : voiceOn ? markSaid(s.text, nodeText(s.text), saidMarker(nodeText(s.text), pg, stepKey, voiceOn)) : s.text}
               {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
               {stepMode && recap && !only && (

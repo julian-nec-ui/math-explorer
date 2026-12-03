@@ -24,8 +24,17 @@ export function useLessons() {
       return next;
     });
   }, []);
+  // (it. 354, Julian) Reset progress: these lessons' ticks wiped (one operation's — the others keep theirs)
+  const reset = useCallback((ids: string[]) => {
+    setProgress(p => {
+      const next = { ...p };
+      for (const id of ids) delete next[id];
+      try { localStorage.setItem(LESSONS_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+      return next;
+    });
+  }, []);
   const openLesson = useCallback((i: number, at: 'learn' | 'show' | 'try' = 'learn') => { if (!lessonsTour.on) voiceHush(); setOpen(i); setPart(at); setSeed(x => x + 1); }, []);
   const close = useCallback(() => { if (!lessonsTour.on) voiceHush(); setOpen(null); }, []);
   useEffect(() => { lessonsTour.open = openLesson; lessonsTour.close = close; lessonsTour.now = { open, part }; });
-  return { open, part, setPart, seed, setSeed, progress, mark, openLesson, close };
+  return { open, part, setPart, seed, setSeed, progress, mark, reset, openLesson, close };
 }

@@ -166,6 +166,7 @@ let queue: Item[] = [];
 export let playing = false;
 // (it. 315, Show me how) who waits for the voice to finish what it was given (or to be hushed)
 const doneWaiters: (() => void)[] = [];
+export const voiceAllowed = (): boolean => allowed();
 const allowed = () => {
   // (Julian heard old steps when only hovering a button: Chrome keeps what is asked before the page was ever clicked
   // and plays it at the first interaction. So nothing is asked before a real click on the page)

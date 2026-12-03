@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
-import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
+import { useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { makeExamples, type Question } from './additionModel';
 import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { type AdditionTest } from './useAdditionTest';
 import { TryIt } from './TryIt';
 import { lessonsTour } from './lessonsTour';
+import { CountCtx, countTotalMs } from './lessonCount';
+import { SlideToggle, FitScale } from '../explorer/ModeToggle';
 import { type LessonDef, mulExamples, opExamples, signedExample, signedSubExample, subExamples } from './lessonExamples';
 import { LESSON_COLOR } from './lessonPics';
 import { LESSONS } from './lessonsAdd';
@@ -31,6 +33,10 @@ export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' 
 
 // ——— Learn: the pictures one by one, each with its words ———
 export const LEARN_KEY = 700_000;
+const AUTO_KEY = 'math-explorer-lessons-autoplay';
+// (it. 353, Julian) « Back / Next » when they can be pressed: brighter, a little up, a glow in their colour (off: nothing —
+// PUSH turns pointer events off)
+const NAV_HOVER = 'hover:brightness-125 hover:-translate-y-0.5';
 export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: number; onEnd: () => void; endLabel: string }): ReactElement {
   const [pages] = useState(() => def.pages?.() ?? []);
   const [p, setP] = useState(0);
@@ -38,6 +44,7 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   const plain = nodeText(page?.text);
   const voiceOn = useVoiceOn();
   const only = useVoiceOnly() && voiceOn;
+  const morph = useOnlyMorph<HTMLDivElement>(only);
   const pg = useVoiceProg();
   const key = LEARN_KEY + (seed % 100) * 100 + p;
   // (the page's words all said — or, with the voice off, 1.5s for reading them: Next glows)
@@ -45,7 +52,8 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   const heard = heardAt === p;
   useEffect(() => {
     let live = true;
-    if (!voiceOn || lessonsTour.on) { const id = window.setTimeout(() => { if (live) setHeardAt(p); }, 1500); return () => { live = false; window.clearTimeout(id); }; }
+    // (it. 348: and for its counting, done on its own with the voice off)
+    if (!voiceOn || lessonsTour.on || !voiceAllowed()) { const id = window.setTimeout(() => { if (live) setHeardAt(p); }, Math.max(1500, countTotalMs(plain) + 400)); return () => { live = false; window.clearTimeout(id); }; }
     voiceResume();
     const { done } = voiceSay(plain, key);
     void done.then(() => { if (live) setHeardAt(p); });
@@ -56,6 +64,19 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
   const last = p === pages.length - 1;
   const go = (to: number) => { voiceHush(); setP(to); };
+  // (it. 348, Julian) Autoplay | Step by step: on Autoplay the next picture comes by itself once this one's words are
+  // all said (with the voice off: a time to read them, ~60ms a letter, and its counting); the last one waits for Show me.
+  // (Julian, it. 351) on Autoplay « Back and Next » are off — as in Show me; Step by step is the pause. The last page's
+  // button (Show me / Next lesson) stays on
+  const [auto, setAuto] = useState(() => { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch { return false; } });
+  const pickAuto = (a: boolean) => { setAuto(a); try { localStorage.setItem(AUTO_KEY, a ? '1' : '0'); } catch { /* storage unavailable */ } };
+  useEffect(() => {
+    if (!auto || last || lessonsTour.on) return;
+    if (voiceOn) { if (!heard) return; const id = window.setTimeout(() => go(p + 1), 1400); return () => window.clearTimeout(id); }
+    const id = window.setTimeout(() => go(p + 1), Math.max(3000, 1200 + plain.length * 60, countTotalMs(plain) + 1500));
+    return () => window.clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, heard, p, voiceOn]);
   const bottomRef = useRef<HTMLDivElement>(null);
   // (the balloon and « Back / Next » in view: on a phone held sideways they can be under the frame's edge — after the
   // picture has grown in)
@@ -68,19 +89,24 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
     <div className="flex flex-col gap-3 sm:gap-4">
       <div key={`pic${p}`} data-lesson-pic className="animate-dialog-in flex justify-center items-center min-h-[7rem] land:min-h-[5.5rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
         {/* (bigger where there is room: tablet / desktop) */}
-        <div className="desk:[zoom:1.35] land:[zoom:0.8]">{page.pic}</div>
+        <div className="desk:[zoom:1.35] land:[zoom:0.8]"><CountCtx.Provider value={{ key, plain, voice: voiceOn && !lessonsTour.on, heard }}>{page.pic}</CountCtx.Provider></div>
       </div>
       <div ref={bottomRef} className="flex flex-col gap-3 sm:gap-4">
-      <div data-lesson-balloon className="relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]" role="status" aria-live="polite">
+      <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
         <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-        <span key={p} className="animate-text-in block [text-wrap:pretty]">{only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(page.text, plain, saidMarker(plain, pg, key, voiceOn)) : page.text}</span>
+        <span key={`${p}${only ? "o" : "t"}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(page.text, plain, saidMarker(plain, pg, key, voiceOn)) : page.text}</span>
       </div>
+      {/* (on a phone held sideways the switch stands beside « Back / Next: one row, so the picture keeps more room) */}
+      <div className="flex flex-col items-center gap-3 sm:gap-4 land:flex-row land:flex-wrap land:justify-center land:gap-2.5">
+      <SlideToggle value={auto ? 'auto' : 'step'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={v => pickAuto(v === 'auto')} className="w-[14rem] land:w-[9.5rem]"
+        ariaLabel={auto ? 'Autoplay (switch to step by step)' : 'Step by step (switch to autoplay)'} />
       <div className="flex items-center justify-center gap-3">
-        <button type="button" data-lesson-prev className={`${SHOW_ME} ${TIGHT}`} disabled={p === 0} onClick={() => go(p - 1)}>« Back</button>
+        <button type="button" data-lesson-prev className={`${SHOW_ME} ${TIGHT} ${NAV_HOVER} hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35),0_0_14px_rgba(106,168,224,0.7)]`} disabled={p === 0 || (auto && !lessonsTour.on)} onClick={() => go(p - 1)}>« Back</button>
         <span className="flex items-center gap-1.5" aria-label={`Picture ${p + 1} of ${pages.length}`}>
           {pages.map((_, k) => <span key={k} className={`block rounded-full transition-all duration-300 ${k === p ? 'w-4 h-2 bg-violet-400' : k < p ? 'w-2 h-2 bg-violet-400/60' : 'w-2 h-2 bg-zinc-600'}`} />)}
         </span>
-        <button type="button" data-lesson-next-page className={`${RESUME} ${TIGHT} ${heard ? 'animate-[playHint_1.6s_ease-in-out_infinite]' : ''}`} onClick={() => (last ? onEnd() : go(p + 1))}>{last ? endLabel : 'Next »'}</button>
+        <button type="button" data-lesson-next-page className={`${RESUME} ${TIGHT} ${NAV_HOVER} hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35),0_0_14px_rgba(79,191,111,0.75)] ${heard && (!auto || last) ? 'animate-[playHint_1.6s_ease-in-out_infinite]' : ''}`} disabled={auto && !last && !lessonsTour.on} onClick={() => (last ? onEnd() : go(p + 1))}>{last ? endLabel : 'Next »'}</button>
+      </div>
       </div>
       </div>
     </div>
@@ -135,7 +161,7 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   const anyTry = list.some(d => d.examples && !d.noTry);
   // (it. 324) the tour's Try it: a lesson with two digits and a carry / borrow
   lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : 4;
-  lessonsTour.advanced = div ? 'bigger numbers, and going on after the point' : frac ? 'harder bottom numbers, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
+  lessonsTour.advanced = div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
   lessonsTour.tryWord = div || frac ? 'box' : 'column';
   const firstOpen = list.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || (ls.progress[d.id]?.show && (d.noTry || ls.progress[d.id]?.try)))));
   if (onAddition || !lessonsOf(op)) return (

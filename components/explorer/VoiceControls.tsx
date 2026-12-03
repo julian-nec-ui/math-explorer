@@ -2,7 +2,8 @@
 
 // 🔊 and ▾ the voice menu (moved out of ExplainBalloon.tsx, it. 335 — unchanged), and the buttons' small name tip
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+
 import { createPortal } from 'react-dom';
 import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceOnly, useVoiceProg, VOICE_NAME_KEY } from './voice';
 
@@ -123,7 +124,7 @@ export function VoiceOnly({ k, say }: { k: number; say: () => void }): ReactElem
   const pg = useVoiceProg();
   const speaking = !!pg && pg.key === k && pg.w !== Infinity;
   return (
-    <span data-voice-only className="flex items-center gap-3 py-0.5">
+    <span data-voice-only className="flex items-center gap-3 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]">
       <span aria-hidden="true" className="relative flex items-center justify-center w-9 h-9 rounded-full bg-cyan-400/15 text-cyan-200">
         <svg viewBox="0 0 16 16" className="w-5 h-5">
           <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
@@ -159,4 +160,37 @@ const voiceWorks = (v: SpeechSynthesisVoice): Promise<boolean> => new Promise(re
   u.onerror = () => end(false);
   ss.speak(u);
 });
+
+// (it. 347 → 350, Julian: "it disappears and comes back — no: it should shrink gradually and stop") when Voice only is
+// turned on or off, the balloon goes from the size it had to its new size smoothly (its width and height glide, 0.9s,
+// starting slowly), instead of being drawn anew; the new content fades in meanwhile. Not at the first drawing
+export function useOnlyMorph<T extends HTMLElement>(only: boolean): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  const size = useRef<{ w: number; h: number } | null>(null);
+  const prev = useRef(only);
+  const timer = useRef(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (prev.current !== only && size.current) {
+      prev.current = only;
+      window.clearTimeout(timer.current);
+      const st = el.style;
+      st.transition = ''; st.width = ''; st.height = '';
+      const from = size.current, to = { w: el.offsetWidth, h: el.offsetHeight };
+      size.current = to;
+      st.overflow = 'hidden'; st.width = `${from.w}px`; st.height = `${from.h}px`;
+      void el.offsetWidth;
+      st.transition = 'width 0.9s cubic-bezier(0.45, 0, 0.25, 1), height 0.9s cubic-bezier(0.45, 0, 0.25, 1)';
+      st.width = `${to.w}px`; st.height = `${to.h}px`;
+      timer.current = window.setTimeout(() => { st.transition = ''; st.width = ''; st.height = ''; st.overflow = ''; }, 950);
+      return;
+    }
+    prev.current = only;
+    // (the size it has now — what the next change starts from; not while it is gliding)
+    if (!el.style.height) size.current = { w: el.offsetWidth, h: el.offsetHeight };
+  });
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return ref;
+}
 

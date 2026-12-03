@@ -6,6 +6,7 @@
 // Try it (it. 339: tryDivFrac.tsx)
 import { type ReactElement } from 'react';
 import { type LessonDef, gd, rnd } from './lessonExamples';
+import { countWords } from './lessonCount';
 import { DIVIDE, DivLine, REM, Share, TableRow } from './lessonPics';
 
 const D = () => <b style={{ color: DIVIDE }}>:</b>;
@@ -54,8 +55,8 @@ export const DIV_LESSONS: LessonDef[] = [
   { id: 'd1', part: 'basic', op: 'div', title: 'Sharing equally', sub: 'What dividing means', examples: [{ g: gd(2, false, true) }, { g: gd(2, false, true) }, { g: gd(2, false, true) }], pages: () => {
     const k = rnd(2, 4), each = rnd(2, 4), n = k * each;
     return [
-      { text: <>Here are <b>{n} dots</b>. We want to <b>share</b> them between <b>{k} friends</b>, so that everyone gets the <b>same</b>.</>, pic: <Share n={n} k={k} shared={false} /> },
-      { text: <>Give them out <b>one by one</b>, to each friend in turn, until none are left. Every friend gets <b>{each}</b>.</>, pic: <Share n={n} k={k} /> },
+      { text: <>Here are <b>{n} dots</b>. Let&apos;s count them: {countWords(n)} We want to <b>share</b> them between <b>{k} friends</b>, so that everyone gets the <b>same</b>.</>, pic: <Share n={n} k={k} shared={false} cAll={0} /> },
+      { text: <>Give them out <b>one by one</b>, to each friend in turn, until none are left. Every friend gets <b>{each}</b>. Let&apos;s count one friend&apos;s dots: {countWords(each)}</>, pic: <Share n={n} k={k} cEach={0} /> },
       { text: <>Sharing equally is <b>dividing</b>: <b>{n} <D /> {k} = {each}</b>. We say: {n} <b>divided by</b> {k}.</>, pic: <Share n={n} k={k} /> },
       { text: <>Dividing <b>undoes</b> multiplying: {k} <b>×</b> {each} = {n}, so {n} <D /> {k} = <b>{each}</b>. Now let&apos;s watch some examples!</>, pic: <DivLine a={String(n)} b={String(k)} q={String(each)} /> },
     ];
@@ -72,7 +73,7 @@ export const DIV_LESSONS: LessonDef[] = [
   { id: 'd3', part: 'basic', op: 'div', title: 'What is left over', sub: 'The remainder', examples: [{ g: gd(2, true, true) }, { g: gd(2, true, true) }, { g: gd(2, true, true) }], pages: () => {
     const k = rnd(3, 4), each = rnd(2, 4), r = rnd(1, k - 1), n = k * each + r;
     return [
-      { text: <>Now share <b>{n} dots</b> between <b>{k} friends</b>. Everyone gets <b>{each}</b>, but some dots are <b>left over</b>.</>, pic: <Share n={n} k={k} /> },
+      { text: <>Now share <b>{n} dots</b> between <b>{k} friends</b>. Everyone gets <b>{each}</b>, but some dots are <b>left over</b>. Let&apos;s count them: {countWords(r)}</>, pic: <Share n={n} k={k} cRest={0} /> },
       { text: <>The <b style={{ color: REM }}>{r}</b> left over can&apos;t be shared equally: that is the <b style={{ color: REM }}>remainder</b>. It is always <b>smaller</b> than {k}.</>, pic: <Share n={n} k={k} /> },
       { text: <>We write it after an <b style={{ color: REM }}>r</b>: <b>{n} <D /> {k} = {each} <R r={r} /></b>. Check: {k} × {each} = {k * each}, and {k * each} + {r} = {n}.</>, pic: <DivLine a={String(n)} b={String(k)} q={String(each)} r={r} /> },
     ];

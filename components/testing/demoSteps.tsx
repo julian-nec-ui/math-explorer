@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { Multiples } from './lessonPics';
 import { carriesOf, carryBoxes, columnsOf, withoutCarry, decOf, answerText, fopOf, fracCalc, groupLabel, isMul2, mul2Widths, mulNoCarry, partialsOf, resultOf, smallFromBig, showNum, showOperand, type Question } from './additionModel';
 import { AnswerRow, BORROW, CARRY, Frac, FracLine, Mul2Column, NO_CARRY, RIGHT, Signed, WRONG, gapsOf } from './testUi';
 // ——— Show me how (Julian) ———
@@ -323,8 +324,8 @@ export function demoStepsDiv(q: Question, ctx: DemoCtx): DemoStep[] {
     : <><b>{a} : {b} = {ans}</b> <b style={{ color: RIGHT }}>✓</b> Check it: <b>{qt} × {b}{a % b ? <> + {a % b}</> : null} = {a}</b>.</> });
   return steps;
 }
-// Fractions: the same denominator — only the tops; else the common denominator (multiples), each fraction amplified,
-// the tops added / subtracted, then simplified when it can be
+// Fractions: the same denominator — only the numerators; else the common denominator (multiples), each fraction amplified,
+// the numerators added / subtracted, then simplified when it can be
 export function demoStepsFrac(q: Question, ctx: DemoCtx): DemoStep[] {
   const [n1, d1, n2, d2] = q.fr ?? [1, 2, 1, 4], fop = fopOf(q), fs = q.fs ?? [1, 1], sg = !!q.fs;
   const sym = { add: '+', sub: '−', mul: '×', div: ':' }[fop];
@@ -363,35 +364,37 @@ export function demoStepsFrac(q: Question, ctx: DemoCtx): DemoStep[] {
       add(<>{F(n1, d1)}{opS(':')}{F(n2, d2)}{eq}{F(n1, d1)}{opS('×')}{F(d2, n2, 'text-amber-300')}</>);
       push({ dur: 5600, focus: wk(), text: <>To <b>divide</b> by a fraction, turn it <b>upside down</b> and <b>multiply</b>: {n2}/{d2} becomes <b>{d2}/{n2}</b>. So {n1}/{d1} : {n2}/{d2} = {n1}/{d1} × {d2}/{n2}.</> });
     } else {
-      push({ dur: 4200, focus: '[data-demo-fracs]', text: <>To <b>multiply</b> fractions we <b>don&apos;t need</b> a common bottom number: <b>top × top</b> and <b>bottom × bottom</b>.</> });
+      push({ dur: 4200, focus: '[data-demo-fracs]', text: <>To <b>multiply</b> fractions we <b>don&apos;t need</b> a common denominator: <b>numerator × numerator</b> and <b>denominator × denominator</b>.</> });
     }
     N = n1 * tn; D = d1 * td;
     add(<>{F(`${n1} × ${tn}`, `${d1} × ${td}`, 'text-zinc-300')}{eq}{F(N, D)}</>);
-    push({ dur: 4200, focus: wk(), text: <>Tops: <b>{n1} × {tn} = {N}</b>. Bottoms: <b>{d1} × {td} = {D}</b>.</> });
+    push({ dur: 4200, focus: wk(), text: <>Numerators: <b>{n1} × {tn} = {N}</b>. Denominators: <b>{d1} × {td} = {D}</b>.</> });
     const sN = fs[0] * fs[1] * N;
-    write(sN, D, <>Write {sg ? <>the sign <b>{sgn(sN)}</b> and </> : null}<b>{N}</b> on top…</>, <>…and <b>{D}</b> at the bottom.</>);
+    write(sN, D, <>Write {sg ? <>the sign <b>{sgn(sN)}</b> and </> : null}<b>{N}</b> in the numerator…</>, <>…and <b>{D}</b> in the denominator.</>);
     N = sN;
   } else {
     const L = (d1 * d2) / g0(d1, d2), k1 = L / d1, k2 = L / d2;
     const a1 = fs[0] * n1 * k1, a2 = fs[1] * n2 * k2;
     N = fop === 'sub' ? a1 - a2 : a1 + a2; D = L;
     if (d1 === d2) {
-      push({ dur: 5200, focus: '[data-demo-fracs]', text: <>The bottom numbers are <b>the same</b> ({d1}): we {word} only the <b>top</b> numbers. The bottom number <b>stays {d1}</b> — it says what size the pieces are.</> });
+      push({ dur: 5200, focus: '[data-demo-fracs]', text: <>The denominators are <b>the same</b> ({d1}): we {word} only the <b>numerators</b>. The denominator <b>stays {d1}</b> — it says what size the pieces are.</> });
     } else {
       const big = Math.max(d1, d2), small = Math.min(d1, d2);
-      add(<span className="font-sans text-[0.7em] leading-snug">{big}s: {Array.from({ length: L / big }, (_, j) => (j + 1) * big).join(', ')} · {small}s: {Array.from({ length: L / small }, (_, j) => (j + 1) * small).join(', ')} → <b className="text-amber-300">{L}</b></span>);
-      push({ dur: 5600, focus: wk(), text: <>The bottom numbers are <b>different</b>: {d1} and {d2}. First we find a <b>common bottom number</b> — the smallest number both go into. Count in {big}s until {small} goes into it too: <b>{L}</b>.</> });
+      // (it. 357, Julian: explained better) the two rows of the times tables, the first number in both ringed
+      add(<span className="font-sans inline-block"><Multiples a={big} b={small} L={L} compact ca={big === d1 ? '#22d3ee' : '#f472b6'} cb={big === d1 ? '#f472b6' : '#22d3ee'} /></span>);
+      push({ dur: 4200, focus: '[data-demo-fracs]', text: <>The denominators are <b>different</b>: {d1} and {d2}. The slices are <b>not the same size</b>, so first both fractions need the <b>same denominator</b>.</> });
+      push({ dur: 6400, focus: wk(), text: <>We need the <b>smallest</b> number that both {d1} and {d2} go into <b>exactly</b>. The row of {big}: {Array.from({ length: L / big }, (_, j) => (j + 1) * big).join(', ')}. The row of {small}: {Array.from({ length: L / small }, (_, j) => (j + 1) * small).join(', ')}. <b>{L}</b> is the first number in both rows: {L} : {d1} = {L / d1} and {L} : {d2} = {L / d2}, exactly. Our <b>common denominator</b>.</> });
       add(<>{F(n1, d1)}{eq}{k1 > 1 ? <>{F(`${n1}×${k1}`, `${d1}×${k1}`, 'text-zinc-400 text-[0.8em]')}{eq}</> : null}{F(n1 * k1, L)}</>);
-      push({ dur: k1 > 1 ? 5000 : 3200, focus: wk(), text: k1 > 1 ? <>To get <b>{L}</b> at the bottom of <b>{n1}/{d1}</b>, multiply the top <b>and</b> the bottom by <b>{k1}</b>: {n1}/{d1} = <b>{n1 * k1}/{L}</b> — the same amount, in smaller pieces.</> : <><b>{n1}/{d1}</b> already has <b>{L}</b> at the bottom.</> });
+      push({ dur: k1 > 1 ? 5000 : 3200, focus: wk(), text: k1 > 1 ? <>To get <b>{L}</b> in the denominator of <b>{n1}/{d1}</b>, multiply the numerator <b>and</b> the denominator by <b>{k1}</b>: {n1}/{d1} = <b>{n1 * k1}/{L}</b> — the same amount, in smaller pieces.</> : <><b>{n1}/{d1}</b> already has <b>{L}</b> in the denominator.</> });
       add(<>{F(n2, d2)}{eq}{k2 > 1 ? <>{F(`${n2}×${k2}`, `${d2}×${k2}`, 'text-zinc-400 text-[0.8em]')}{eq}</> : null}{F(n2 * k2, L)}</>);
-      push({ dur: k2 > 1 ? 5000 : 3200, focus: wk(), text: k2 > 1 ? <><b>{n2}/{d2}</b>: top and bottom × <b>{k2}</b> — <b>{n2 * k2}/{L}</b>.</> : <><b>{n2}/{d2}</b> already has <b>{L}</b> at the bottom.</> });
+      push({ dur: k2 > 1 ? 5000 : 3200, focus: wk(), text: k2 > 1 ? <><b>{n2}/{d2}</b>: numerator and denominator × <b>{k2}</b> — <b>{n2 * k2}/{L}</b>.</> : <><b>{n2}/{d2}</b> already has <b>{L}</b> in the denominator.</> });
     }
     add(<>{S(fs[0], F(n1 * k1, L))}{opS(sym)}{S(fs[1], F(n2 * k2, L))}{eq}{sg && N < 0 ? <span>−</span> : null}{F(Math.abs(N), L)}</>);
     const signTip = !sg ? null : fop === 'sub'
       ? <> Taking away {txt(fs[1] * n2 * k2)} is the same as adding {txt(-fs[1] * n2 * k2)}.</>
       : fs[0] !== fs[1] ? <> A <b>+</b> and a <b>−</b>: take the smaller from the bigger, and keep the sign of the bigger.</> : <> Both have the same sign: add them and keep it.</>;
-    push({ dur: sg ? 6200 : 5000, focus: wk(), text: <>{d1 === d2 ? null : <>Now the bottoms are the same: </>}{word} the tops, <b>{txt(a1)} {sym} {txt(a2)} = {txt(N)}</b>; the bottom stays <b>{L}</b>.{signTip}{ctx.first && !sg ? <> (Never {word} the bottom numbers!)</> : null}</> });
-    write(N, L, <>Write {sg ? <>the sign <b>{sgn(N)}</b> and </> : null}<b>{Math.abs(N)}</b> on top…</>, <>…and <b>{L}</b> at the bottom.</>);
+    push({ dur: sg ? 6200 : 5000, focus: wk(), text: <>{d1 === d2 ? null : <>Now the denominators are the same: </>}{word} the numerators, <b>{txt(a1)} {sym} {txt(a2)} = {txt(N)}</b>; the denominator stays <b>{L}</b>.{signTip}{ctx.first && !sg ? <> (Never {word} the denominators!)</> : null}</> });
+    write(N, L, <>Write {sg ? <>the sign <b>{sgn(N)}</b> and </> : null}<b>{Math.abs(N)}</b> in the numerator…</>, <>…and <b>{L}</b> in the denominator.</>);
   }
   const g = g0(N, D);
   if (g > 1) {
@@ -400,6 +403,15 @@ export function demoStepsFrac(q: Question, ctx: DemoCtx): DemoStep[] {
     push({ dur: 5200, focus: wk(), pop: ['an', 'ad'], text: <><b>{Math.abs(N)}/{D}</b> can be made <b>simpler</b>: {Math.abs(N)} and {D} can both be divided by <b>{g}</b> — <b>{Math.abs(N) / g}/{D / g}</b>.</> });
   } else {
     push({ dur: 3400, focus: '[data-demo-answer]', text: <><b>{Math.abs(N)}/{D}</b> can&apos;t be made simpler: {Math.abs(N)} and {D} have nothing to divide them both.</> });
+  }
+  // (it. 358, Julian) more than one whole: the mixed number — how many wholes (a division), what is left, and the check
+  {
+    const n = Math.abs(N) / g, d = D / g;
+    if (n > d && d > 1) {
+      const w = Math.floor(n / d), r = n % d;
+      add(<>{F(n, d)}{eq}<span className="inline-flex items-center gap-[0.15em]">{N < 0 ? <span>−</span> : null}<span className="text-[1.25em] text-amber-300">{w}</span>{r ? F(r, d) : null}</span></>);
+      push({ dur: 6400, focus: wk(), text: <><b>{n}/{d}</b> is <b>more than one whole</b>. How many wholes? <b>{n} : {d} = {w}</b> ({w} × {d} = {w * d}){r ? <>, and <b>{n} − {w * d} = {r}</b> is left</> : null}. So {n}/{d} = <b>{w}{r ? <> and {r}/{d}</> : null}</b>: {w} {w === 1 ? 'whole' : 'wholes'}{r ? <> and {r}/{d} more</> : null}. Check: {w} × {d}{r ? <> + {r}</> : null} = {n}.</> });
+    }
   }
   push({ dur: 2200, press: true, text: <>Press <b>Check</b> to save the answer.</> });
   push({ dur: 3400, focus: '[data-demo-answer]', text: <><b>{one(0)} {sym} {one(1)} = {rn < 0 ? '−' : ''}{Math.abs(rn)}/{rd}</b> <b style={{ color: RIGHT }}>✓</b> Well done!</> });

@@ -5,10 +5,11 @@
 // Division: from the left, step by step — each step a number (what was left, the next digit brought down beside it):
 // how many times b goes into it (a digit of the answer) and what is left; at the end the remainder, or (decimals) a 0
 // brought down after the point, up to 3 digits. Fractions: the numbers are written whole (a box as wide as the number;
-// the keypad fills it, then it is checked): the common bottom, each top made bigger, the tops added / subtracted (or
-// top × top, bottom × bottom; for : the second turned round), the sign, and the answer made simpler.
+// the keypad fills it, then it is checked): the common denominator, each numerator made bigger, the numerators added / subtracted (or
+// numerator × numerator, denominator × denominator; for : the second turned round), the sign, and the answer made simpler.
 import { type ReactElement, type ReactNode } from 'react';
 import { fopOf, type Question } from './additionModel';
+import { Multiples } from './lessonPics';
 
 export type NumAsk = { kind: 'num'; id: string; expect: number; say: ReactNode; why: ReactNode };
 export type ChoiceAsk = { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode; id?: string };
@@ -126,9 +127,9 @@ export function planFrac(q: Question): FracPlan {
     if (sg) asks.push({ kind: 'choice', id: 'sign', options: ['+  no minus', '−  minus'], expect: neg ? 1 : 0,
       say: <>{fop === 'mul' ? <>Let&apos;s work out <b>{expr}</b>. </> : null}Signs first: {fs[0] < 0 ? 'minus' : 'plus'} and {fs[1] < 0 ? 'minus' : 'plus'}. Which sign does the answer get?</>,
       why: neg ? <><b>Different signs</b> give a <b style={{ color: MINUS }}>minus</b>.</> : <><b>The same signs</b> give a <b style={{ color: GOOD }}>plus</b>.</> });
-    const intro = fop === 'mul' && !sg ? <>Let&apos;s work out <b>{expr}</b>. To multiply, <b>top × top</b>. </> : fop === 'mul' ? <>Now <b>top × top</b>. </> : <>So it is {n1}/{d1} × {d2}/{n2}. <b>Top × top</b>: </>;
+    const intro = fop === 'mul' && !sg ? <>Let&apos;s work out <b>{expr}</b>. To multiply, <b>numerator × numerator</b>. </> : fop === 'mul' ? <>Now <b>numerator × numerator</b>. </> : <>So it is {n1}/{d1} × {d2}/{n2}. <b>Numerator × numerator</b>: </>;
     asks.push({ kind: 'num', id: 'T', expect: T, say: <>{intro}<b>{n1} × {tn}</b> = ?</>, why: <>{n1} × {tn} = <b>{T}</b>.</> });
-    asks.push({ kind: 'num', id: 'D', expect: Dn, say: <>And <b>bottom × bottom</b>: <b>{d1} × {td}</b> = ?</>, why: <>{d1} × {td} = <b>{Dn}</b>.</> });
+    asks.push({ kind: 'num', id: 'D', expect: Dn, say: <>And <b>denominator × denominator</b>: <b>{d1} × {td}</b> = ?</>, why: <>{d1} × {td} = <b>{Dn}</b>.</> });
     simplify(asks, T, Dn, g);
     return { asks, L: 0, m1: 0, m2: 0, T, Dn, neg, g, same: false, muls: true };
   }
@@ -136,19 +137,24 @@ export function planFrac(q: Question): FracPlan {
   const s1 = m1 * fs[0], s2 = (fop === 'sub' ? -1 : 1) * m2 * fs[1], tot = s1 + s2, T = Math.abs(tot), neg = tot < 0, g = gcd(T, L);
   const same = d1 === d2;
   if (same) {
-    // (same bottom: nothing to make the same)
+    // (same denominator: nothing to make the same)
   } else {
-    const how = L === Math.max(d1, d2) ? <>{Math.max(d1, d2)} is a multiple of {Math.min(d1, d2)}, so the common bottom is the bigger one.</> : L === d1 * d2 ? <>{d1} and {d2} have nothing in common: the common bottom is {d1} × {d2}.</> : <>Count in {Math.max(d1, d2)}s until {Math.min(d1, d2)} goes into it too: {Array.from({ length: L / Math.max(d1, d2) }, (_, i) => (i + 1) * Math.max(d1, d2)).join(', ')}.</>;
-    asks.push({ kind: 'num', id: 'L', expect: L, say: <>Let&apos;s work out <b>{expr}</b>. The bottoms are <b>different</b>: we need a <b>common bottom</b>. What is the smallest number both {d1} and {d2} go into?</>, why: <>{how} The common bottom is <b>{L}</b>.</> });
-    if (k1 > 1) asks.push({ kind: 'num', id: 'm1', expect: m1, say: <>{n1}/{d1}: {d1} × <b>{k1}</b> = {L}, so the top is multiplied by {k1} too. <b>{n1} × {k1}</b> = ?</>, why: <>{n1} × {k1} = <b>{m1}</b>: {n1}/{d1} = {m1}/{L}.</> });
-    if (k2 > 1) asks.push({ kind: 'num', id: 'm2', expect: m2, say: <>{n2}/{d2}: {d2} × <b>{k2}</b> = {L}, so the top is multiplied by {k2} too. <b>{n2} × {k2}</b> = ?</>, why: <>{n2} × {k2} = <b>{m2}</b>: {n2}/{d2} = {m2}/{L}.</> });
+    // (it. 357, Julian: explained better) the two rows of the times tables on the board; the child presses the first
+    // number that is in both (the buttons: the bigger denominator's row)
+    const big = Math.max(d1, d2), small = Math.min(d1, d2);
+    const how = L === big ? <>{big} is in the row of {small} too ({small} × {big / small}): it is the bigger denominator itself.</> : L === d1 * d2 ? <>{d1} and {d2} have nothing in common, so it is {d1} × {d2}.</> : <>{L} = {d1} × {L / d1} = {d2} × {L / d2}.</>;
+    asks.push({ kind: 'choice', id: 'L', options: Array.from({ length: L / big + 1 }, (_, i) => String((i + 1) * big)), expect: L / big - 1,
+      say: <>Let&apos;s work out <b>{expr}</b>. The denominators are <b>different</b>: we need a <b>common denominator</b> — the <b>smallest</b> number that both {d1} and {d2} go into <b>exactly</b>. Look at the two rows: which is the <b>first</b> number in <b>both</b>?</>,
+      why: <>{how} The first number in both rows is <b>{L}</b>: {L} : {d1} = {L / d1} and {L} : {d2} = {L / d2}, exactly.</> });
+    if (k1 > 1) asks.push({ kind: 'num', id: 'm1', expect: m1, say: <>{n1}/{d1}: {d1} × <b>{k1}</b> = {L}, so the numerator is multiplied by {k1} too. <b>{n1} × {k1}</b> = ?</>, why: <>{n1} × {k1} = <b>{m1}</b>: {n1}/{d1} = {m1}/{L}.</> });
+    if (k2 > 1) asks.push({ kind: 'num', id: 'm2', expect: m2, say: <>{n2}/{d2}: {d2} × <b>{k2}</b> = {L}, so the numerator is multiplied by {k2} too. <b>{n2} × {k2}</b> = ?</>, why: <>{n2} × {k2} = <b>{m2}</b>: {n2}/{d2} = {m2}/{L}.</> });
   }
-  const tops = same ? <>Let&apos;s work out <b>{expr}</b>. The bottoms are <b>the same</b>: the bottom stays {L}, and we work only with the tops. </> : <>Now the bottoms are the same, {L}. </>;
+  const lead = same ? <>Let&apos;s work out <b>{expr}</b>. The denominators are <b>the same</b>: the denominator stays {L}, and we work only with the numerators. </> : <>Now the denominators are the same, {L}. </>;
   if (sg) {
-    // (with signs: add the tops, or take the smaller from the bigger; then the sign of the bigger)
+    // (with signs: add the numerators, or take the smaller from the bigger; then the sign of the bigger)
     const addThem = Math.sign(s1) === Math.sign(s2);
-    asks.push({ kind: 'choice', id: 'how', options: ['Add the tops', 'Subtract the tops'], expect: addThem ? 0 : 1,
-      say: <>{tops}As tops with their signs: <b>{s1 < 0 ? '−' : ''}{m1}</b> and <b>{s2 < 0 ? '−' : ''}{m2}</b>{fop === 'sub' ? <> (subtracting is adding the opposite)</> : null}. Same signs or different: do we <b>add</b> or <b>subtract</b> {m1} and {m2}?</>,
+    asks.push({ kind: 'choice', id: 'how', options: ['Add the numerators', 'Subtract the numerators'], expect: addThem ? 0 : 1,
+      say: <>{lead}As numerators with their signs: <b>{s1 < 0 ? '−' : ''}{m1}</b> and <b>{s2 < 0 ? '−' : ''}{m2}</b>{fop === 'sub' ? <> (subtracting is adding the opposite)</> : null}. Same signs or different: do we <b>add</b> or <b>subtract</b> {m1} and {m2}?</>,
       why: addThem ? <>Same signs: we <b>add</b> them and keep the sign.</> : <>Different signs: we take the <b>smaller</b> from the <b>bigger</b>.</> });
     asks.push({ kind: 'num', id: 'T', expect: T, say: addThem ? <><b>{m1} + {m2}</b> = ?</> : <><b>{Math.max(m1, m2)} − {Math.min(m1, m2)}</b> = ?</>, why: addThem ? <>{m1} + {m2} = <b>{T}</b>.</> : <>{Math.max(m1, m2)} − {Math.min(m1, m2)} = <b>{T}</b>.</> });
     asks.push({ kind: 'choice', id: 'sign', options: ['+  no minus', '−  minus'], expect: neg ? 1 : 0,
@@ -156,22 +162,32 @@ export function planFrac(q: Question): FracPlan {
       why: neg ? <>The one with the <b style={{ color: MINUS }}>minus</b> was bigger: the answer gets a <b style={{ color: MINUS }}>minus</b>.</> : <>The bigger one has no minus: the answer is <b>positive</b>.</> });
   } else {
     const plus = fop === 'add';
-    asks.push({ kind: 'num', id: 'T', expect: T, say: <>{tops}<b>{m1} {plus ? '+' : '−'} {m2}</b> = ?</>, why: <>{m1} {plus ? '+' : '−'} {m2} = <b>{T}</b>. The bottom stays <b>{L}</b>.</> });
+    asks.push({ kind: 'num', id: 'T', expect: T, say: <>{lead}<b>{m1} {plus ? '+' : '−'} {m2}</b> = ?</>, why: <>{m1} {plus ? '+' : '−'} {m2} = <b>{T}</b>. The denominator stays <b>{L}</b>.</> });
   }
   simplify(asks, T, L, g);
   return { asks, L, m1, m2, T, Dn: L, neg, g, same, muls: false };
 }
 function simplify(asks: (NumAsk | ChoiceAsk)[], T: number, Dn: number, g: number) {
-  if (g <= 1) return;
-  asks.push({ kind: 'num', id: 'sT', expect: T / g, say: <>{T}/{Dn} can be made <b>simpler</b>: {T} and {Dn} can both be divided by <b>{g}</b>. The top: <b>{T} : {g}</b> = ?</>, why: <>{T} : {g} = <b>{T / g}</b>.</> });
-  asks.push({ kind: 'num', id: 'sD', expect: Dn / g, say: <>And the bottom: <b>{Dn} : {g}</b> = ?</>, why: <>{Dn} : {g} = <b>{Dn / g}</b>.</> });
+  if (g > 1) {
+  asks.push({ kind: 'num', id: 'sT', expect: T / g, say: <>{T}/{Dn} can be made <b>simpler</b>: {T} and {Dn} can both be divided by <b>{g}</b>. The numerator: <b>{T} : {g}</b> = ?</>, why: <>{T} : {g} = <b>{T / g}</b>.</> });
+  asks.push({ kind: 'num', id: 'sD', expect: Dn / g, say: <>And the denominator: <b>{Dn} : {g}</b> = ?</>, why: <>{Dn} : {g} = <b>{Dn / g}</b>.</> });
+  }
+  // (it. 358, Julian) more than one whole: written as a mixed number — how many wholes (a division), and what is left
+  const n = T / Math.max(g, 1), d = Dn / Math.max(g, 1);
+  if (n > d && d > 1) {
+    const w = Math.floor(n / d), r = n % d;
+    asks.push({ kind: 'num', id: 'W', expect: w, say: <><b>{n}/{d}</b> is <b>more than one whole</b>. How many wholes are in it? <b>{n} : {d}</b> = ?</>, why: <>{d} × {w} = {d * w}{r ? <>, and {d} × {w + 1} = {d * (w + 1)} is too much</> : null}: <b>{w}</b> {w === 1 ? 'whole' : 'wholes'}.</> });
+    if (r) asks.push({ kind: 'num', id: 'R', expect: r, say: <>{w} {w === 1 ? 'whole is' : 'wholes are'} {w} × {d} = {w * d} slices. What is <b>left</b>? <b>{n} − {w * d}</b> = ?</>, why: <>{n} − {w * d} = <b>{r}</b>: so {n}/{d} = <b>{w} and {r}/{d}</b>.</> });
+  }
 }
+// the mixed number of n/d ("3 5/7"), or "" when it is not more than a whole
+export const mixedOf = (n: number, d: number): string => (n > d && d > 1 ? `${Math.floor(n / d)}${n % d ? ` ${n % d}/${d}` : ''}` : '');
 export function fracAnswer(q: Question): string {
-  const p = planFrac(q), n = p.T / p.g, d = p.Dn / p.g;
-  return `${p.neg ? '−' : ''}${n}/${d}`;
+  const p = planFrac(q), n = p.T / p.g, d = p.Dn / p.g, m = mixedOf(n, d);
+  return `${p.neg ? '−' : ''}${n}/${d}${m ? ` = ${p.neg ? '−' : ''}${m}` : ''}`;
 }
 
-// a fraction of the board: top over bottom, either a number or a box
+// a fraction of the board: numerator over denominator, either a number or a box
 function F({ n, d, c = '#e4e4e7', sign }: { n: ReactNode; d: ReactNode; c?: string; sign?: string }): ReactElement {
   return (
     <span className="inline-flex items-center gap-[0.15rem]">
@@ -187,7 +203,7 @@ export function FracBoard({ q, st }: { q: Question; st: BoardState }): ReactElem
   const signVal = st.vals.sign;
   const resSign = signVal === 1 ? '−' : '';
   const row = 'flex flex-wrap items-center gap-x-[0.45rem] gap-y-2 text-[1.6rem] font-black text-zinc-300';
-  const hasL = p.asks.some(a => a.kind === 'num' && a.id === 'L');
+  const hasL = p.asks.some(a => a.id === 'L');
   const showD = p.muls ? box(st, 'D', p.Dn) : <span className="text-zinc-200">{p.L}</span>;
   const turned = fop === 'div' && st.vals.turn !== undefined;
   return (
@@ -201,13 +217,16 @@ export function FracBoard({ q, st }: { q: Question; st: BoardState }): ReactElem
           ? <F n={box(st, 'T', p.T)} d={box(st, 'D', p.Dn)} c="#33ffff" sign={resSign || undefined} />
           : seen(st, 'T') || !hasL ? <F n={box(st, 'T', p.T)} d={showD} sign={resSign || undefined} /> : <span className="text-zinc-500">?</span>}
         {(seen(st, 'sT')) && <><span>=</span><F n={box(st, 'sT', p.T / p.g, { color: GOOD })} d={box(st, 'sD', p.Dn / p.g, { color: GOOD })} sign={resSign || undefined} /></>}
+        {/* (it. 358) the mixed number: the wholes, then what is left over the same denominator */}
+        {seen(st, 'W') && (() => { const n = p.T / p.g, d = p.Dn / p.g, r = n % d; return <><span>=</span>{resSign && <span style={{ color: MINUS }}>{resSign}</span>}{box(st, 'W', Math.floor(n / d), { color: GOOD })}{r ? <F n={box(st, 'R', r, { color: GOOD, small: true })} d={<span className="text-[0.8em]">{d}</span>} /> : null}</>; })()}
       </div>
       {turned && (
         <div className={`${row} text-[1.3rem] animate-text-in`}><F n={n1} d={d1} c="#22d3ee" sign={fs[0] < 0 ? '−' : undefined} /><span style={{ color: TOP2 }}>×</span><F n={d2} d={n2} c={TOP2} sign={fs[1] < 0 ? '−' : undefined} /></div>
       )}
       {hasL && (
         <div className="flex flex-col gap-2 text-[1.2rem] font-black text-zinc-300">
-          <span className="flex items-center gap-2 animate-text-in"><span className="text-zinc-400 text-[1rem]">common bottom</span>{box(st, 'L', p.L, { small: true, color: GOOD })}</span>
+          <Multiples a={d1} b={d2} L={p.L} upA={p.L / d1 + 1} upB={p.L / d2 + 1} hit={st.vals.L !== undefined} compact />
+          <span className="flex items-center gap-2 animate-text-in"><span className="text-zinc-400 text-[1rem]">common denominator</span><NumBox id="L" v={st.vals.L !== undefined ? String(p.L) : null} len={String(p.L).length} on={st.cur === 'L'} flash={st.cur === 'L' && st.flash} small color={GOOD} /></span>
           {[{ id: 'm1', n: n1, d: d1, m: p.m1, c: '#22d3ee' }, { id: 'm2', n: n2, d: d2, m: p.m2, c: TOP2 }].map(x => (st.vals.L !== undefined) && (
             <span key={x.id} className="flex items-center gap-2 animate-text-in text-[1.3rem]">
               <F n={x.n} d={x.d} c={x.c} /> = <F n={p.asks.some(a => a.kind === 'num' && a.id === x.id) ? box(st, x.id, x.m, { small: true, color: x.c }) : x.m} d={p.L} c={x.c} />

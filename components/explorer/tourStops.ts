@@ -467,7 +467,7 @@ export const TOURS: Record<MathOp, Stop[]> = {
       } },
     short(STOPS[4], 'And this switch: plain fractions, or fractions with a minus.'),
     short(STOPS[5], DELAY),
-    explainStop('Now the big button. Look at 1/2 + 1/3: the pieces have different sizes, so first we find a common bottom number. Press Explain to Me and watch!',
+    explainStop('Now the big button. Look at 1/2 + 1/3: the pieces have different sizes, so first we find a common denominator. Press Explain to Me and watch!',
       p => p.setExample('fractions', [1], [1], { n1: n([1]), d1: n([2]), n2: n([1]), d2: n([3]) }), /is our common bottom number|is in both lists/),
     short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
   ],

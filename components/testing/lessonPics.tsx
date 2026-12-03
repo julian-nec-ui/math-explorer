@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactElement, type ReactNode } from 'react';
+import { useCount } from './lessonCount';
 // the places' colours (the same in every picture and every word that names them)
 export const UNITS = '#38bdf8';
 export const TENS = '#f59e0b';
@@ -18,19 +19,22 @@ export const C = ({ children }: { children: ReactNode }) => <b style={{ color: C
 
 // ——— the pictures ———
 // a number in boxes, each digit in its place's colour with the place's name under it (`hi`: only these places lit)
-export function PlaceNum({ n, hi, names = true }: { n: string; hi?: number[]; names?: boolean }): ReactElement {
+export function PlaceNum({ n, hi, names = true, cPlaces }: { n: string; hi?: number[]; names?: boolean; cPlaces?: number }): ReactElement {
+  // (it. 349) `cPlaces`: the places counted from the right — units 1, tens 2, hundreds 3… (whole numbers)
+  const places = useCount(cPlaces ?? -1, n.replace('.', '').length);
   const p = n.indexOf('.');
   const ds = n.split('');
   return (
-    <div className="flex items-end justify-center gap-[0.3rem]">
+    <div className={`flex items-end justify-center gap-[0.3rem] ${cPlaces !== undefined ? 'pt-5' : ''}`}>
       {ds.map((d, i) => {
         if (d === '.') return <span key={i} className="text-[2rem] font-black leading-none pb-[1.6rem] text-zinc-200">.</span>;
         const k = p < 0 ? ds.length - 1 - i : i < p ? p - 1 - i : -(i - p);
         const color = k >= 0 ? PLACE_COLORS[k] ?? '#e4e4e7' : TENTHS;
         const lit = !hi || hi.includes(k);
         return (
-          <span key={i} className="flex flex-col items-center gap-1 transition-opacity duration-500" style={{ opacity: lit ? 1 : 0.3 }}>
-            <span className="flex items-center justify-center w-[2.3rem] h-[2.9rem] rounded-lg border-2 bg-zinc-950 text-[1.9rem] font-black leading-none" style={{ color, borderColor: color, boxShadow: lit && hi ? `0 0 14px ${color}88` : undefined }}>{d}</span>
+          <span key={i} className="relative flex flex-col items-center gap-1 transition-opacity duration-500" style={{ opacity: lit ? 1 : 0.3 }}>
+            {cPlaces !== undefined && <CountMark n={k + 1} on={k < places} />}
+            <span className="flex items-center justify-center w-[2.3rem] h-[2.9rem] rounded-lg border-2 bg-zinc-950 text-[1.9rem] font-black leading-none transition-[border-color,box-shadow] duration-300" style={{ color, borderColor: cPlaces !== undefined && k < places ? COUNTED : color, boxShadow: cPlaces !== undefined && k < places ? `0 0 12px ${COUNTED}` : lit && hi ? `0 0 14px ${color}88` : undefined }}>{d}</span>
             {names && <span className="text-[0.62rem] font-bold uppercase tracking-wide leading-none max-w-[3.2rem] text-center" style={{ color }}>{k >= 0 ? PLACE_NAMES[k] : k === -1 ? 'tenths' : 'hundredths'}</span>}
           </span>
         );
@@ -39,30 +43,80 @@ export function PlaceNum({ n, hi, names = true }: { n: string; hi?: number[]; na
   );
 }
 // tens as rods of 10 little squares, units as single squares
-export function Blocks({ t, u }: { t: number; u: number }): ReactElement {
-  const cell = 'block w-[0.62rem] h-[0.62rem] rounded-[0.12rem] border';
+// (it. 348) counted as the voice counts (lessonCount.tsx): `cTen` the 10 squares of the first ten, top to bottom; `cTens`
+// the tens, left to right; `cUnits` the units — each the number of its "Let's count" sentence on the page. What is
+// counted is lit red, with its number over it. (Julian, same it.: more room between the squares, the tens, the units)
+export const COUNTED = '#ff4d6d';
+function CountMark({ n, on }: { n: number; on: boolean }): ReactElement {
+  return <span aria-hidden="true" className={`absolute left-1/2 -translate-x-1/2 -top-[1.25rem] text-[0.85rem] font-black leading-none transition-[opacity,scale] duration-300 ${on ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`} style={{ color: COUNTED, textShadow: `0 0 6px ${COUNTED}88` }}>{n}</span>;
+}
+// (it. 349) a dot counted: a red ring and its number inside
+const countRing = (on: boolean) => (on ? { outline: `2px solid ${COUNTED}`, outlineOffset: '1px', boxShadow: `0 0 10px ${COUNTED}` } : {});
+function DotNum({ n, on, big = true }: { n: number; on: boolean; big?: boolean }): ReactElement | null {
+  return on ? <span aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black leading-none text-white animate-pop-in ${big ? 'text-[0.62rem]' : 'text-[0.5rem]'}`} style={{ textShadow: '0 0 3px #000' }}>{n}</span> : null;
+}
+// (it. 349) `h`: hundreds too, as squares of 10 × 10 (`cH`: counted)
+export function Blocks({ h = 0, t, u, cH, cTen, cTens, cUnits }: { h?: number; t: number; u: number; cH?: number; cTen?: number; cTens?: number; cUnits?: number }): ReactElement {
+  const ten = useCount(cTen ?? -1, 10), tens = useCount(cTens ?? -1, t), units = useCount(cUnits ?? -1, u), hs = useCount(cH ?? -1, h);
+  const counting = cTen !== undefined || cTens !== undefined || cUnits !== undefined || cH !== undefined;
+  const cell = 'block w-[0.62rem] h-[0.62rem] rounded-[0.12rem] border transition-[background-color,border-color,box-shadow] duration-300';
+  const lit = { background: `${COUNTED}dd`, borderColor: COUNTED, boxShadow: `0 0 6px ${COUNTED}` };
   return (
-    <div className="flex flex-wrap items-end justify-center gap-x-[0.35rem] gap-y-2">
-      {Array.from({ length: t }, (_, r) => (
-        <span key={`t${r}`} className="animate-pop-in flex flex-col gap-[0.08rem] p-[0.1rem] rounded-[0.2rem] border" style={{ borderColor: `${TENS}aa`, animationDelay: `${r * 0.08}s` }}>
-          {Array.from({ length: 10 }, (_, c) => <span key={c} className={cell} style={{ background: `${TENS}cc`, borderColor: TENS }} />)}
-        </span>
-      ))}
-      {t > 0 && u > 0 && <span className="w-[0.6rem]" />}
-      {Array.from({ length: u }, (_, r) => <span key={`u${r}`} className={`${cell} animate-pop-in`} style={{ background: `${UNITS}cc`, borderColor: UNITS, animationDelay: `${(t + r) * 0.08}s` }} />)}
+    <div className={`flex flex-wrap items-end justify-center gap-x-[0.6rem] ${counting ? 'pt-5 gap-y-6' : 'gap-y-2'}`}>
+      {Array.from({ length: h }, (_, q) => {
+        const on = cH !== undefined && q < hs;
+        return (
+          <span key={`h${q}`} className="relative animate-pop-in grid grid-cols-10 gap-[0.12rem] p-[0.15rem] rounded-[0.2rem] border transition-[border-color,box-shadow] duration-300" style={{ borderColor: on ? COUNTED : `${HUNDREDS}aa`, boxShadow: on ? `0 0 10px ${COUNTED}aa` : undefined, animationDelay: `${q * 0.08}s` }}>
+            {cH !== undefined && <CountMark n={q + 1} on={on} />}
+            {Array.from({ length: 100 }, (_, c) => <span key={c} className="block w-[0.42rem] h-[0.42rem] rounded-[0.08rem] transition-colors duration-300" style={{ background: on ? `${COUNTED}dd` : `${HUNDREDS}cc` }} />)}
+          </span>
+        );
+      })}
+      {h > 0 && (t > 0 || u > 0) && <span className="w-[0.3rem]" />}
+      {Array.from({ length: t }, (_, r) => {
+        const barOn = cTens !== undefined && r < tens;
+        return (
+          <span key={`t${r}`} className={`relative animate-pop-in flex flex-col gap-[0.2rem] p-[0.15rem] rounded-[0.2rem] border transition-[border-color,box-shadow] duration-300 ${barOn ? 'animate-[countPulse_0.6s_ease-out]' : ''}`} style={{ borderColor: barOn ? COUNTED : `${TENS}aa`, boxShadow: barOn ? `0 0 10px ${COUNTED}aa` : undefined, animationDelay: barOn ? '0s' : `${r * 0.08}s` }}>
+            {cTens !== undefined && <CountMark n={r + 1} on={barOn} />}
+            {Array.from({ length: 10 }, (_, c) => {
+              const sq = (cTen !== undefined && r === 0 && c < ten) || barOn;
+              return (
+                <span key={c} className="relative">
+                  <span className={cell} style={sq ? lit : { background: `${TENS}cc`, borderColor: TENS }} />
+                  {/* (the first ten counted square by square: the number of the one just counted, beside it) */}
+                  {cTen !== undefined && r === 0 && c === ten - 1 && ten < 10 + 1 && !barOn && <span aria-hidden="true" className="absolute right-[calc(100%+0.3rem)] top-1/2 -translate-y-1/2 text-[0.8rem] font-black leading-none" style={{ color: COUNTED }}>{c + 1}</span>}
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
+      {t > 0 && u > 0 && <span className="w-[0.5rem]" />}
+      {Array.from({ length: u }, (_, r) => {
+        const on = cUnits !== undefined && r < units;
+        return (
+          <span key={`u${r}`} className="relative">
+            {cUnits !== undefined && <CountMark n={r + 1} on={on} />}
+            <span className={`${cell} animate-pop-in ${on ? 'animate-[countPulse_0.6s_ease-out]' : ''}`} style={{ ...(on ? lit : { background: `${UNITS}cc`, borderColor: UNITS }), animationDelay: on ? '0s' : `${(t + r) * 0.08}s` }} />
+          </span>
+        );
+      })}
     </div>
   );
 }
 // two groups of dots (`joined`: counted together, with the total)
 // (it. 324, subtraction) `away`: a dots, the last b of them crossed out — taken away (`left`: with the count of what is left)
-export function AwayDots({ a, b, left = false }: { a: number; b: number; left?: boolean }): ReactElement {
+export function AwayDots({ a, b, left = false, cAll, cLeft }: { a: number; b: number; left?: boolean; cAll?: number; cLeft?: number }): ReactElement {
+  // (it. 349) `cAll`: all of them counted; `cLeft`: the ones left counted
+  const all = useCount(cAll ?? -1, a), lefts = useCount(cLeft ?? -1, a - b);
   return (
     <div className="flex flex-col items-center gap-2">
       <span className="flex flex-wrap justify-center gap-[0.3rem] max-w-[13rem] p-2 rounded-xl border border-zinc-700 bg-zinc-950/60">
         {Array.from({ length: a }, (_, k) => {
           const gone = k >= a - b;
           return (
-            <span key={k} className="animate-pop-in relative block w-[1.15rem] h-[1.15rem] rounded-full transition-opacity duration-700" style={{ background: '#22d3ee', boxShadow: '0 0 6px #22d3ee99', animationDelay: `${k * 0.06}s`, opacity: gone ? 0.28 : 1 }}>
+            <span key={k} className="animate-pop-in relative block w-[1.15rem] h-[1.15rem] rounded-full transition-[opacity,box-shadow] duration-700" style={{ background: '#22d3ee', boxShadow: '0 0 6px #22d3ee99', animationDelay: `${k * 0.06}s`, opacity: gone ? 0.28 : 1, ...countRing((cAll !== undefined && k < all) || (cLeft !== undefined && !gone && k < lefts)) }}>
+              <DotNum n={k + 1} on={(cAll !== undefined && k < all) || (cLeft !== undefined && !gone && k < lefts)} />
               {gone && <span className="absolute inset-[-0.15rem] flex items-center justify-center text-[1.2rem] font-black leading-none text-[#ff5c93]">✕</span>}
             </span>
           );
@@ -72,8 +126,12 @@ export function AwayDots({ a, b, left = false }: { a: number; b: number; left?: 
     </div>
   );
 }
-export function Dots({ a, b, joined = false }: { a: number; b: number; joined?: boolean }): ReactElement {
-  const dot = (color: string, k: number) => <span key={k} className="animate-pop-in block w-[1.15rem] h-[1.15rem] rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}99`, animationDelay: `${k * 0.07}s` }} />;
+export function Dots({ a, b, joined = false, cA, cB, cAll }: { a: number; b: number; joined?: boolean; cA?: number; cB?: number; cAll?: number }): ReactElement {
+  // (it. 349) `cA` / `cB`: each group counted; `cAll`: all of them, one after the other
+  const na = useCount(cA ?? -1, a), nb = useCount(cB ?? -1, b), nall = useCount(cAll ?? -1, a + b);
+  const counted = (k: number) => (cAll !== undefined && k < nall) || (cA !== undefined && k < a && k < na) || (cB !== undefined && k >= a && k - a < nb);
+  const numOf = (k: number) => (cAll !== undefined ? k + 1 : k < a ? k + 1 : k - a + 1);
+  const dot = (color: string, k: number) => <span key={k} className="animate-pop-in relative block w-[1.15rem] h-[1.15rem] rounded-full transition-shadow duration-300" style={{ background: color, boxShadow: `0 0 6px ${color}99`, animationDelay: `${k * 0.07}s`, ...countRing(counted(k)) }}><DotNum n={numOf(k)} on={counted(k)} /></span>;
   const box = (n: number, color: string, from: number) => (
     <span className="flex flex-wrap justify-center content-center gap-[0.3rem] max-w-[7.4rem] p-2 rounded-xl border border-zinc-700 bg-zinc-950/60">
       {Array.from({ length: n }, (_, k) => dot(color, from + k))}
@@ -170,14 +228,17 @@ export function NumberLine({ lo = -10, hi = 10, at, move, step = 1 }: { lo?: num
 // ——— (it. 337, Julian) multiplication ———
 export const TIMES = '#f472b6';
 // `n` groups of `k` dots each, side by side (`sum`: the groups added under them — 4 + 4 + 4 = 12, `total`: × too)
-export function Groups({ n, k, sum = false, total = false }: { n: number; k: number; sum?: boolean; total?: boolean }): ReactElement {
+export function Groups({ n, k, sum = false, total = false, cGroups, cAll }: { n: number; k: number; sum?: boolean; total?: boolean; cGroups?: number; cAll?: number }): ReactElement {
+  // (it. 349) `cGroups`: the groups counted (their box lit, its number over it); `cAll`: every dot, group after group
+  const ng = useCount(cGroups ?? -1, n), nall = useCount(cAll ?? -1, n * k);
   const colors = ['#22d3ee', TENS, '#c084fc', '#4ade80', '#f472b6', '#38bdf8', '#facc15', '#fb7185', '#a3e635'];
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex flex-wrap justify-center gap-2 max-w-[19rem]">
+      <div className={`flex flex-wrap justify-center gap-2 max-w-[19rem] ${cGroups !== undefined ? 'pt-5 gap-y-6' : ''}`}>
         {Array.from({ length: n }, (_, g) => (
-          <span key={g} className="animate-pop-in flex flex-wrap justify-center content-center gap-[0.22rem] w-[3.6rem] min-h-[3.6rem] p-1.5 rounded-xl border border-zinc-700 bg-zinc-950/60" style={{ animationDelay: `${g * 0.12}s` }}>
-            {Array.from({ length: k }, (_, d) => <span key={d} className="block w-[0.85rem] h-[0.85rem] rounded-full" style={{ background: colors[g % colors.length], boxShadow: `0 0 5px ${colors[g % colors.length]}99` }} />)}
+          <span key={g} className="relative animate-pop-in flex flex-wrap justify-center content-center gap-[0.22rem] w-[3.6rem] min-h-[3.6rem] p-1.5 rounded-xl border bg-zinc-950/60 transition-[border-color,box-shadow] duration-300" style={{ animationDelay: `${g * 0.12}s`, borderColor: cGroups !== undefined && g < ng ? COUNTED : '#3f3f46', boxShadow: cGroups !== undefined && g < ng ? `0 0 10px ${COUNTED}aa` : undefined }}>
+            {cGroups !== undefined && <CountMark n={g + 1} on={g < ng} />}
+            {Array.from({ length: k }, (_, d) => { const on = cAll !== undefined && g * k + d < nall; return <span key={d} className="relative block w-[0.85rem] h-[0.85rem] rounded-full transition-shadow duration-300" style={{ background: colors[g % colors.length], boxShadow: `0 0 5px ${colors[g % colors.length]}99`, ...countRing(on) }}><DotNum n={g * k + d + 1} on={on} big={false} /></span>; })}
           </span>
         ))}
       </div>
@@ -229,9 +290,13 @@ export function MulColumn({ a, b, rows = [], s = '', hi, zero = false }: { a: st
 export const DIVIDE = '#fbbf24';
 export const REM = '#ffb84d';
 // `n` dots shared into `k` boxes, one by one (`left`: what can't be shared — the remainder — set apart)
-export function Share({ n, k, shared = true }: { n: number; k: number; shared?: boolean }): ReactElement {
+export function Share({ n, k, shared = true, cAll, cEach, cRest }: { n: number; k: number; shared?: boolean; cAll?: number; cEach?: number; cRest?: number }): ReactElement {
   const each = Math.floor(n / k), rest = n - each * k;
-  const dot = (c: string, i: number) => <span key={i} className="animate-pop-in block w-[0.85rem] h-[0.85rem] rounded-full" style={{ background: c, boxShadow: `0 0 5px ${c}99`, animationDelay: `${i * 0.05}s` }} />;
+  // (it. 349) `cAll`: all the dots counted (not shared yet); `cEach`: the first friend's; `cRest`: what is left over
+  const nall = useCount(cAll ?? -1, n), neach = useCount(cEach ?? -1, each), nrest = useCount(cRest ?? -1, rest);
+  const on = (i: number) => (cAll !== undefined && !shared && i < nall) || (cEach !== undefined && shared && i < each && i < neach) || (cRest !== undefined && i >= n && i - n < nrest);
+  const num = (i: number) => (i >= n ? i - n + 1 : !shared ? i + 1 : i + 1);
+  const dot = (c: string, i: number) => <span key={i} className="animate-pop-in relative block w-[0.85rem] h-[0.85rem] rounded-full transition-shadow duration-300" style={{ background: c, boxShadow: `0 0 5px ${c}99`, animationDelay: `${i * 0.05}s`, ...countRing(on(i)) }}><DotNum n={num(i)} on={on(i)} big={false} /></span>;
   if (!shared) return <span className="flex flex-wrap justify-center gap-[0.25rem] max-w-[14rem] p-2 rounded-xl border border-zinc-700 bg-zinc-950/60">{Array.from({ length: n }, (_, i) => dot('#22d3ee', i))}</span>;
   return (
     <div className="flex flex-col items-center gap-2">
@@ -275,10 +340,68 @@ export function Pie({ n, d, c = '#22d3ee', size = 5.2 }: { n: number; d: number;
   return <svg viewBox="0 0 100 100" className="animate-pop-in" style={{ width: `${size}rem`, height: `${size}rem` }} aria-hidden="true">{slices}<circle cx="50" cy="50" r="46" fill="none" stroke="#e4e4e7" strokeWidth="2" /></svg>;
 }
 // a bar cut into `d` equal parts, `n` coloured (to compare fractions with different bottoms, one bar under the other)
-export function Bar({ n, d, c = '#22d3ee', w = 15 }: { n: number; d: number; c?: string; w?: number }): ReactElement {
+// (it. 357) `k`: every part cut into k smaller ones (thin dashed lines) — the same amount, in smaller pieces
+export function Bar({ n, d, c = '#22d3ee', w = 15, k = 1 }: { n: number; d: number; c?: string; w?: number; k?: number }): ReactElement {
   return (
     <span className="flex rounded-md overflow-hidden border-2 border-zinc-300" style={{ width: `${w}rem`, height: '1.6rem' }}>
-      {Array.from({ length: d }, (_, i) => <span key={i} className="flex-1 border-r border-zinc-400 last:border-r-0 transition-colors duration-500" style={{ background: i < n ? c : '#18181b' }} />)}
+      {Array.from({ length: d }, (_, i) => (
+        <span key={i} className="relative flex-1 border-r border-zinc-400 last:border-r-0 transition-colors duration-500" style={{ background: i < n ? c : '#18181b' }}>
+          {k > 1 && Array.from({ length: k - 1 }, (_, j) => <span key={j} className="absolute top-0 bottom-0 border-l border-dashed border-zinc-900/70 animate-[fadeSlow_0.9s_ease-in-out_both]" style={{ left: `${((j + 1) / k) * 100}%`, animationDelay: `${0.3 + j * 0.15}s` }} />)}
+        </span>
+      ))}
     </span>
   );
 }
+// (it. 357, Julian: the common denominator, explained better) two rows of the times tables — a's multiples and b's —
+// one under the other. With counting (`cA` / `cB`: the page's "Let's count in steps of …" sentences) each number lights
+// as the voice says it; once both rows are there, the numbers in BOTH rows are ringed: the first one (`L`) in green —
+// the common denominator —, a later one in amber. `upA` / `upB`: how many of each (default: up to L); `hit` false: no ring
+// (Try it, before the child has found it); `compact`: smaller (Show me, Try it)
+export function Multiples({ a, b, L, upA, upB, cA, cB, hit = true, compact = false, ca = '#22d3ee', cb = '#f472b6' }: { a: number; b: number; L: number; upA?: number; upB?: number; cA?: number; cB?: number; hit?: boolean; compact?: boolean; ca?: string; cb?: string }): ReactElement {
+  const na = upA ?? L / a, nb = upB ?? L / b;
+  const sa = useCount(cA ?? -1, na), sb = useCount(cB ?? -1, nb);
+  const done = sa >= na && sb >= nb;
+  const cw = compact ? 1.75 : 1.9, ch = compact ? 1.6 : 2;
+  const top = Math.max(na * a, nb * b);
+  // (lined up by value — the same number one under the other — while it fits; else simply in a row)
+  const W = compact ? 15 : 15.5;
+  const align = (Math.min(a, b) / top) * (W - cw) >= cw + 0.15;
+  const x = (v: number) => ((v - Math.min(a, b)) / (top - Math.min(a, b) || 1)) * (W - cw);
+  const cellCls = `${compact ? 'text-[0.85rem]' : 'text-[1rem]'} flex items-center justify-center rounded-md border font-black leading-none transition-[opacity,border-color,box-shadow,background-color] duration-300`;
+  const cellOf = (m: number, i: number, seen: number, c: string, counting: boolean) => {
+    const v = (i + 1) * m, on = !counting || i < seen, both = v % a === 0 && v % b === 0;
+    const ring = hit && done && both ? (v === L ? '#4ade80' : '#fbbf24') : null;
+    return (
+      <span key={i} className={`${cellCls} ${align ? 'absolute top-0' : ''} ${on ? 'opacity-100' : 'opacity-0'}`}
+        style={{ width: `${cw}rem`, height: `${ch}rem`, left: align ? `${x(v)}rem` : undefined, color: ring ?? c, borderColor: ring ?? `${c}66`, background: ring ? `${ring}22` : '#09090b', boxShadow: ring ? `0 0 10px ${ring}aa` : counting && i === seen - 1 ? `0 0 8px ${COUNTED}` : undefined, borderWidth: ring ? 2 : 1 }}>{v}</span>
+    );
+  };
+  const label = (m: number, c: string) => <span className={`shrink-0 text-right font-black ${compact ? 'w-[2.4rem] text-[0.8rem]' : 'w-[2.9rem] text-[0.95rem]'}`} style={{ color: c }}>×{m}</span>;
+  const row = (m: number, n: number, seen: number, c: string, counting: boolean) => (
+    <div className={`flex items-center gap-[0.3rem] ${align ? '' : 'flex-wrap'}`}>
+      {label(m, c)}
+      {align ? <span className="relative block" style={{ width: `${W}rem`, height: `${ch}rem` }}>{Array.from({ length: n }, (_, i) => cellOf(m, i, seen, c, counting))}</span> : Array.from({ length: n }, (_, i) => cellOf(m, i, seen, c, counting))}
+    </div>
+  );
+  // (lined up: a green line joins the common denominator in the two rows once both are counted)
+  const gap = 0.35;
+  return (
+    <div className="relative flex flex-col items-start" style={{ gap: `${gap}rem` }}>
+      {row(a, na, sa, ca, cA !== undefined)}
+      {row(b, nb, sb, cb, cB !== undefined)}
+      {align && hit && done && <span aria-hidden="true" className="absolute animate-[fadeSlow_0.9s_ease-in-out_both] rounded-full" style={{ left: `calc(${compact ? 2.4 : 2.9}rem + 0.3rem + ${x(L) + cw / 2}rem - 1.5px)`, top: `${ch}rem`, width: 3, height: `${gap}rem`, background: '#4ade80', boxShadow: '0 0 6px #4ade80' }} />}
+    </div>
+  );
+}
+
+// (it. 358) a mixed number: the wholes, big, and the fraction left beside them (`neg`: a minus in front)
+export function Mixed({ w, n, d, c = '#4ade80', neg = false }: { w: number; n: number; d: number; c?: string; neg?: boolean }): ReactElement {
+  return (
+    <span className="inline-flex items-center gap-[0.2rem] font-black leading-none">
+      {neg && <span className="text-[1.9rem]" style={{ color: MINUS }}>−</span>}
+      <span className="text-[2.4rem]" style={{ color: c }}>{w}</span>
+      {n > 0 && <Frac n={n} d={d} c={c} />}
+    </span>
+  );
+}
+

@@ -61,7 +61,15 @@ const DIV_GROUPS: Record<Level, Group[]> = {
 // nothing in common (1/3 + 1/4), Pro a common factor (1/4 + 1/6) — 9 additions, then 9 subtractions
 const FK: Record<Level, Group['fk']> = { beginner: 'same', medium: 'multiple', advanced: 'coprime', pro: 'shared' };
 // (it. 313, Julian) and multiplication and division: 5 additions, 5 subtractions, 4 multiplications, 4 divisions
-const fracGroups = (level: Level): Group[] => ([['add', 5], ['sub', 5], ['mul', 4], ['div', 4]] as const).map(([fop, n]) => ({ digits: 1, carry: fop === 'sub', n, fk: FK[level], fop }));
+// (it. 360, Julian) the operations grow with the level: Beginner and Medium add and subtract (9 + 9), Advanced adds
+// multiplying (6 + 6 + 6), Pro has all four (5 + 5 + 4 + 4) — 18 questions each time
+const FOPS: Record<Level, readonly (readonly [FOp, number])[]> = {
+  beginner: [['add', 9], ['sub', 9]],
+  medium: [['add', 9], ['sub', 9]],
+  advanced: [['add', 6], ['sub', 6], ['mul', 6]],
+  pro: [['add', 5], ['sub', 5], ['mul', 4], ['div', 4]],
+};
+const fracGroups = (level: Level): Group[] => FOPS[level].map(([fop, n]) => ({ digits: 1, carry: fop === 'sub', n, fk: FK[level], fop }));
 export const groupsOf = (level: Level, float = false, op: Op = 'add'): Group[] => (op === 'frac' ? fracGroups(level) : op === 'div' ? DIV_GROUPS[level] : op === 'mul' ? MUL_GROUPS[level] : float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
 export const groupSize = (g: Group): number => g.n ?? PER_GROUP;
 export const decimalsLabel = (level: Level): string => {
