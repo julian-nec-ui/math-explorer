@@ -162,6 +162,14 @@ export const subscribeProg = (f: () => void) => { progSubs.add(f); return () => 
 export const getProg = () => prog;
 const setProg = (p: Prog) => { if (p === prog || (p && prog && p.key === prog.key && p.s === prog.s && p.w === prog.w)) return; prog = p; progSubs.forEach(f => f()); };
 const wordsIn = (t: string) => t.split(/\s+/).filter(Boolean);
+const NUM_W = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS_W = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const numLen = (n: number): number => (n < 20 ? NUM_W[n].length : n < 100 ? TENS_W[Math.floor(n / 10)].length + (n % 10 ? 1 + NUM_W[n % 10].length : 0) : String(n).length * 4);
+const wordWeight = (w: string): number => {
+  const m = w.match(/^\(?(\d+)\)?[,.;:!?]?$/);
+  const base = m ? numLen(Number(m[1])) : w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
+  return base + 2 + (/[,;:]$/.test(w) ? 5 : /[.!?]$/.test(w) ? 3 : 0);
+};
 let queue: Item[] = [];
 export let playing = false;
 // (it. 315, Show me how) who waits for the voice to finish what it was given (or to be hushed)
@@ -215,7 +223,9 @@ const playNext = async (gen: number) => {
   const next = () => { done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
   // (the browser's voice says where each word starts; its words are counted on the text as written — "×" is said
   // "times": one word each, so the counts match, else in proportion)
-  const weights = words.map(w => w.length + 2), wTotal = weights.reduce((x, y) => x + y, 0) || 1;
+  // (it. 361, Julian: the counting ran ahead of the voice — at "7" the squares were at 10) a word weighs what it takes to
+  // SAY: a number as its English name ("7," → "seven"), and a pause after a comma / colon / full stop
+  const weights = words.map(wordWeight), wTotal = weights.reduce((x, y) => x + y, 0) || 1;
   const wordAt = (f: number) => { const at = f * wTotal; let k = 0, sum = weights[0] ?? 0; while (k < words.length - 1 && sum < at) { k++; sum += weights[k]; } return k; };
   const bounds = (u: SpeechSynthesisUtterance) => {
     const said = spokenText(it.text), total = wordsIn(said).length || 1;

@@ -51,5 +51,27 @@ export function useCount(g: number, n: number): number {
   if (pg.w === Infinity) return n;
   return Math.min(n, c.nums.filter(i => i <= pg.w).length);
 }
+// (it. 366, Julian: "nici nu ajungi la 4 și deja colorezi 1") the g-th count is over — the voice has gone on to the
+// next sentence (or, with the voice off, the count's own time and a breath after it): what comes after the count (the
+// slice taken, lit) waits for it
+export function useCountPast(g: number): boolean {
+  const ctx = useContext(CountCtx);
+  const pg = useVoiceProg();
+  const [late, setLate] = useState(false);
+  const cs = ctx ? countSentences(ctx.plain) : [];
+  const c = cs[g];
+  const own = !!ctx && (!ctx.voice || !voiceAllowed());
+  useEffect(() => {
+    setLate(false);
+    if (!own || !c) return;
+    const id = window.setTimeout(() => setLate(true), startOf(cs, g) + c.nums.length * COUNT_MS + 700);
+    return () => window.clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [own, ctx?.key, g]);
+  if (!ctx || !c) return true;
+  if (own) return late;
+  if (ctx.heard) return true;
+  return !!pg && pg.key === ctx.key && pg.s > c.s;
+}
 // "1, 2, 3." — the numbers to say, as written in the words
 export const countWords = (n: number): string => Array.from({ length: n }, (_, i) => i + 1).join(', ') + '.';

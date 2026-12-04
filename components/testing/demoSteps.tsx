@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { Multiples } from './lessonPics';
+import { Multiples, PrimeRows, primeFactors, primesNeeded } from './lessonPics';
 import { carriesOf, carryBoxes, columnsOf, withoutCarry, decOf, answerText, fopOf, fracCalc, groupLabel, isMul2, mul2Widths, mulNoCarry, partialsOf, resultOf, smallFromBig, showNum, showOperand, type Question } from './additionModel';
 import { AnswerRow, BORROW, CARRY, Frac, FracLine, Mul2Column, NO_CARRY, RIGHT, Signed, WRONG, gapsOf } from './testUi';
 // ——— Show me how (Julian) ———
@@ -380,14 +380,24 @@ export function demoStepsFrac(q: Question, ctx: DemoCtx): DemoStep[] {
       push({ dur: 5200, focus: '[data-demo-fracs]', text: <>The denominators are <b>the same</b> ({d1}): we {word} only the <b>numerators</b>. The denominator <b>stays {d1}</b> — it says what size the pieces are.</> });
     } else {
       const big = Math.max(d1, d2), small = Math.min(d1, d2);
-      // (it. 357, Julian: explained better) the two rows of the times tables, the first number in both ringed
-      add(<span className="font-sans inline-block"><Multiples a={big} b={small} L={L} compact ca={big === d1 ? '#22d3ee' : '#f472b6'} cb={big === d1 ? '#f472b6' : '#22d3ee'} /></span>);
-      push({ dur: 4200, focus: '[data-demo-fracs]', text: <>The denominators are <b>different</b>: {d1} and {d2}. The slices are <b>not the same size</b>, so first both fractions need the <b>same denominator</b>.</> });
-      push({ dur: 6400, focus: wk(), text: <>We need the <b>smallest</b> number that both {d1} and {d2} go into <b>exactly</b>. The row of {big}: {Array.from({ length: L / big }, (_, j) => (j + 1) * big).join(', ')}. The row of {small}: {Array.from({ length: L / small }, (_, j) => (j + 1) * small).join(', ')}. <b>{L}</b> is the first number in both rows: {L} : {d1} = {L / d1} and {L} : {d2} = {L / d2}, exactly. Our <b>common denominator</b>.</> });
-      add(<>{F(n1, d1)}{eq}{k1 > 1 ? <>{F(`${n1}×${k1}`, `${d1}×${k1}`, 'text-zinc-400 text-[0.8em]')}{eq}</> : null}{F(n1 * k1, L)}</>);
-      push({ dur: k1 > 1 ? 5000 : 3200, focus: wk(), text: k1 > 1 ? <>To get <b>{L}</b> in the denominator of <b>{n1}/{d1}</b>, multiply the numerator <b>and</b> the denominator by <b>{k1}</b>: {n1}/{d1} = <b>{n1 * k1}/{L}</b> — the same amount, in smaller pieces.</> : <><b>{n1}/{d1}</b> already has <b>{L}</b> in the denominator.</> });
-      add(<>{F(n2, d2)}{eq}{k2 > 1 ? <>{F(`${n2}×${k2}`, `${d2}×${k2}`, 'text-zinc-400 text-[0.8em]')}{eq}</> : null}{F(n2 * k2, L)}</>);
-      push({ dur: k2 > 1 ? 5000 : 3200, focus: wk(), text: k2 > 1 ? <><b>{n2}/{d2}</b>: numerator and denominator × <b>{k2}</b> — <b>{n2 * k2}/{L}</b>.</> : <><b>{n2}/{d2}</b> already has <b>{L}</b> in the denominator.</> });
+      push({ dur: 4200, focus: '[data-demo-fracs]', text: <>The denominators are <b>different</b>: {d1} and {d2}. The slices are <b>not the same size</b>, so first both fractions need the <b>same denominator</b>: the <b>smallest</b> number that both go into <b>exactly</b>.</> });
+      if (primesNeeded(d1, d2)) {
+        // (it. 361, Julian) big numbers: from the prime factors — each prime as many times as it is in one of them the most
+        const f1 = primeFactors(d1), f2 = primeFactors(d2), ps = [...new Set([...f1, ...f2])].sort((x, y) => x - y);
+        const most = ps.map(p => Math.max(f1.filter(x => x === p).length, f2.filter(x => x === p).length));
+        add(<span className="font-sans inline-block"><PrimeRows ns={[d1, d2]} small /></span>);
+        push({ dur: 6000, focus: wk(), text: <>With big numbers we use <b>prime factors</b>: {d1} = {f1.join(' × ')} and {d2} = {f2.join(' × ')}. The same primes stand one under the other.</> });
+        add(<span className="font-sans inline-block"><PrimeRows ns={[d1, d2]} take small /></span>);
+        push({ dur: 6800, focus: wk(), text: <>We take every prime as many times as it is in one of them <b>the most</b>: {ps.map((p, i) => `${p} ${most[i] === 1 ? 'once' : most[i] === 2 ? 'twice' : `${most[i]} times`}`).join(', ')}. {ps.flatMap((p, i) => Array.from({ length: most[i] }, () => p)).join(' × ')} = <b>{L}</b>: our <b>common denominator</b> ({L} : {d1} = {L / d1}, {L} : {d2} = {L / d2}).</> });
+      } else {
+        // (it. 357, Julian: explained better) the two rows of the times tables, the first number in both ringed
+        add(<span className="font-sans inline-block"><Multiples a={big} b={small} L={L} compact ca={big === d1 ? '#22d3ee' : '#f472b6'} cb={big === d1 ? '#f472b6' : '#22d3ee'} /></span>);
+        push({ dur: 6400, focus: wk(), text: <>The row of {big}: {Array.from({ length: L / big }, (_, j) => (j + 1) * big).join(', ')}. The row of {small}: {Array.from({ length: L / small }, (_, j) => (j + 1) * small).join(', ')}. <b>{L}</b> is the first number in both rows: {L} : {d1} = {L / d1} and {L} : {d2} = {L / d2}, exactly. Our <b>common denominator</b>.</> });
+      }
+      add(<>{F(n1, d1)}{k1 > 1 ? <><span className="text-cyan-400">·</span>{F(k1, k1, 'text-amber-300')}</> : null}{eq}{F(n1 * k1, L)}</>);
+      push({ dur: k1 > 1 ? 5000 : 3200, focus: wk(), text: k1 > 1 ? <>{L} : {d1} = <b>{k1}</b>, so we multiply <b>{n1}/{d1}</b> by <b>{k1}/{k1}</b>: {n1}/{d1} · {k1}/{k1} = <b>{n1 * k1}/{L}</b>. {k1}/{k1} is <b>one whole</b>: the same amount, in smaller pieces.</> : <><b>{n1}/{d1}</b> already has <b>{L}</b> in the denominator.</> });
+      add(<>{F(n2, d2)}{k2 > 1 ? <><span className="text-cyan-400">·</span>{F(k2, k2, 'text-amber-300')}</> : null}{eq}{F(n2 * k2, L)}</>);
+      push({ dur: k2 > 1 ? 5000 : 3200, focus: wk(), text: k2 > 1 ? <>{L} : {d2} = <b>{k2}</b>, so <b>{n2}/{d2}</b> · <b>{k2}/{k2}</b> = <b>{n2 * k2}/{L}</b>.</> : <><b>{n2}/{d2}</b> already has <b>{L}</b> in the denominator.</> });
     }
     add(<>{S(fs[0], F(n1 * k1, L))}{opS(sym)}{S(fs[1], F(n2 * k2, L))}{eq}{sg && N < 0 ? <span>−</span> : null}{F(Math.abs(N), L)}</>);
     const signTip = !sg ? null : fop === 'sub'

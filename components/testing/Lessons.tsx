@@ -41,7 +41,10 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   const [pages] = useState(() => def.pages?.() ?? []);
   const [p, setP] = useState(0);
   const page = pages[p];
-  const plain = nodeText(page?.text);
+  // (it. 363, Julian: "pe ce apăsăm ca să vedem exemplele? Nu se spune") the last page says which button: Show me
+  const toShow = p === pages.length - 1 && !!def.examples && !!page;
+  const text = toShow ? <>{page.text} {/examples/i.test(nodeText(page.text)) ? <>Press <b>Show me</b> to see them.</> : <>Press <b>Show me</b> to watch some examples.</>}</> : page?.text;
+  const plain = nodeText(text);
   const voiceOn = useVoiceOn();
   const only = useVoiceOnly() && voiceOn;
   const morph = useOnlyMorph<HTMLDivElement>(only);
@@ -94,7 +97,7 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
       <div ref={bottomRef} className="flex flex-col gap-3 sm:gap-4">
       <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
         <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-        <span key={`${p}${only ? "o" : "t"}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(page.text, plain, saidMarker(plain, pg, key, voiceOn)) : page.text}</span>
+        <span key={`${p}${only ? "o" : "t"}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text}</span>
       </div>
       {/* (on a phone held sideways the switch stands beside « Back / Next: one row, so the picture keeps more room) */}
       <div className="flex flex-col items-center gap-3 sm:gap-4 land:flex-row land:flex-wrap land:justify-center land:gap-2.5">

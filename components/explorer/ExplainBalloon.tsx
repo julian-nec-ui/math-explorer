@@ -11,8 +11,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
-import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, VOICE_KEY, VOICE_NAME_KEY } from './voice';
-import { Tip } from './VoiceControls';
+import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
+import { Tip, VoiceOnly } from './VoiceControls';
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (`up`, it. 288: above what it speaks of, its pointer at the bottom, pointing down — the tour, when there is no room under)
@@ -407,6 +407,12 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
   };
 
+  // (it. 365, Julian) Voice only here too, as in the lessons: Aa hides the words while the voice reads them (the same
+  // setting for the whole app); Say it again reads the step once more
+  const only = useVoiceOnly();
+  const hideWords = only && voice;
+  const toggleWords = () => { const next = !hideWords; setVoiceOnly(next); if (next && !voice) toggleVoice(); };
+  const sayAgain = () => { if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text, say.key); };
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
   if (!say || !panel) return null;
   const w = 16, h = w * 4 / 7 + 1;
@@ -421,7 +427,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         transition: pos?.dock || wasDock.current ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
-        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[4.4rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[6.2rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock ? 'hidden' : ''}`} style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
@@ -435,6 +441,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         </svg>
         {/* (Julian) on a phone each sentence on its own line ("2 × 8 = 16." / "Write 6, carry 1."): narrow and tall; on a
             tablet or desktop they follow each other, on one line when they fit */}
+        {hideWords ? <span key={`o${say.key}`} className="block"><VoiceOnly k={say.key} say={sayAgain} /></span> : (
         <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
           {/* (the words added during the step fade in as they come) */}
           {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
@@ -449,11 +456,20 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
               );
             })}
         </span>
+        )}
         {/* 🔊 read aloud: on / off */}
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
             it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
             have their own row at the bottom (the balloon one line taller) */}
         <div ref={menuBox} className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : 'top-1.5 right-1.5'}`}>
+          <button type="button" data-words-toggle onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleWords(); }} aria-pressed={!hideWords} aria-label={hideWords ? 'Show the words' : 'Voice only'}
+            className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${hideWords ? 'text-zinc-300 bg-white/10' : 'text-zinc-400'}`}>
+            <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+              <text x="8" y="11.6" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" fontFamily="system-ui, sans-serif">Aa</text>
+              {hideWords && <path d="M2.5 13.5 13.5 2.5" stroke="#ff4d4d" strokeWidth="1.8" strokeLinecap="round" />}
+            </svg>
+            <Tip>{hideWords ? 'Show the words' : 'Voice only'}</Tip>
+          </button>
           <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleVoice(); }} aria-pressed={voice} aria-label={voice ? 'Stop reading aloud' : 'Read aloud'}
             className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">

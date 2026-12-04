@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 
 import { createPortal } from 'react-dom';
-import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceOnly, useVoiceProg, VOICE_NAME_KEY } from './voice';
+import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceOnly, useVoiceProg, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
 // (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
@@ -120,11 +120,30 @@ export const Tip = ({ children }: { children: string }) => (
 
 // (it. 344) "Voice only": what the balloon shows instead of its words — a speaker that moves while the voice speaks,
 // and Say it again (the child missed it, or wants it once more). `say`: say the words again
-export function VoiceOnly({ k, say }: { k: number; say: () => void }): ReactElement {
+// (it. 366, Julian) and Pause / Play beside them: the voice held where it is (Autoplay waits for it). `pause`: the
+// window's own Pause instead (Show me's demo: its Play / Pause button and this one are the same)
+export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void } }): ReactElement {
   const pg = useVoiceProg();
-  const speaking = !!pg && pg.key === k && pg.w !== Infinity;
+  const [held, setHeld] = useState(false);
+  const mine = !!pg && pg.key === k;
+  // (a new step, or the words said again: nothing held any more — the voice starts afresh)
+  useEffect(() => { if (!mine) setHeld(false); }, [mine]);
+  const paused = pause ? pause.paused : held;
+  const speaking = !paused && mine && pg.w !== Infinity;
+  // (the voice done — not just between two sentences: still for 0.9s — Pause has nothing to hold; it stays, dimmed)
+  const [idle, setIdle] = useState(true);
+  useEffect(() => {
+    if (speaking) { setIdle(false); return; }
+    const id = window.setTimeout(() => setIdle(true), 900);
+    return () => window.clearTimeout(id);
+  }, [speaking]);
+  const canPause = pause ? true : held || !idle;
+  const toggle = () => {
+    if (pause) { pause.toggle(); return; }
+    if (held) { setHeld(false); voiceResume(); } else { setHeld(true); voicePause(); }
+  };
   return (
-    <span data-voice-only className="flex items-center gap-3 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]">
+    <span data-voice-only className="flex flex-wrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]">
       <span aria-hidden="true" className="relative flex items-center justify-center w-9 h-9 rounded-full bg-cyan-400/15 text-cyan-200">
         <svg viewBox="0 0 16 16" className="w-5 h-5">
           <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
@@ -137,6 +156,13 @@ export function VoiceOnly({ k, say }: { k: number; say: () => void }): ReactElem
         className="rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]">
         Say it again
       </button>
+      {(
+        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Play' : 'Pause'}
+          className={`disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1.5 rounded-[0.3rem] border px-3 py-1.5 text-[0.95rem] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px] ${paused ? 'border-[#4ade80]/70 bg-linear-[180deg,#1f6b3a_0%,#14492a_100%] text-[#d9ffe6]' : 'border-amber-400/70 bg-linear-[180deg,#6b5418_0%,#4a3a10_100%] text-amber-100'}`}>
+          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
+          {paused ? 'Play' : 'Pause'}
+        </button>
+      )}
     </span>
   );
 }

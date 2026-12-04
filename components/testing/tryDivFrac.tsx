@@ -9,7 +9,7 @@
 // numerator × numerator, denominator × denominator; for : the second turned round), the sign, and the answer made simpler.
 import { type ReactElement, type ReactNode } from 'react';
 import { fopOf, type Question } from './additionModel';
-import { Multiples } from './lessonPics';
+import { Multiples, PrimeChip, PrimeRows, primeFactors, primesNeeded } from './lessonPics';
 
 export type NumAsk = { kind: 'num'; id: string; expect: number; say: ReactNode; why: ReactNode };
 export type ChoiceAsk = { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode; id?: string };
@@ -142,12 +142,32 @@ export function planFrac(q: Question): FracPlan {
     // (it. 357, Julian: explained better) the two rows of the times tables on the board; the child presses the first
     // number that is in both (the buttons: the bigger denominator's row)
     const big = Math.max(d1, d2), small = Math.min(d1, d2);
-    const how = L === big ? <>{big} is in the row of {small} too ({small} × {big / small}): it is the bigger denominator itself.</> : L === d1 * d2 ? <>{d1} and {d2} have nothing in common, so it is {d1} × {d2}.</> : <>{L} = {d1} × {L / d1} = {d2} × {L / d2}.</>;
-    asks.push({ kind: 'choice', id: 'L', options: Array.from({ length: L / big + 1 }, (_, i) => String((i + 1) * big)), expect: L / big - 1,
-      say: <>Let&apos;s work out <b>{expr}</b>. The denominators are <b>different</b>: we need a <b>common denominator</b> — the <b>smallest</b> number that both {d1} and {d2} go into <b>exactly</b>. Look at the two rows: which is the <b>first</b> number in <b>both</b>?</>,
-      why: <>{how} The first number in both rows is <b>{L}</b>: {L} : {d1} = {L / d1} and {L} : {d2} = {L / d2}, exactly.</> });
-    if (k1 > 1) asks.push({ kind: 'num', id: 'm1', expect: m1, say: <>{n1}/{d1}: {d1} × <b>{k1}</b> = {L}, so the numerator is multiplied by {k1} too. <b>{n1} × {k1}</b> = ?</>, why: <>{n1} × {k1} = <b>{m1}</b>: {n1}/{d1} = {m1}/{L}.</> });
-    if (k2 > 1) asks.push({ kind: 'num', id: 'm2', expect: m2, say: <>{n2}/{d2}: {d2} × <b>{k2}</b> = {L}, so the numerator is multiplied by {k2} too. <b>{n2} × {k2}</b> = ?</>, why: <>{n2} × {k2} = <b>{m2}</b>: {n2}/{d2} = {m2}/{L}.</> });
+    const intro = <>Let&apos;s work out <b>{expr}</b>. The denominators are <b>different</b>: we need a <b>common denominator</b> — the <b>smallest</b> number that both {d1} and {d2} go into <b>exactly</b>. </>;
+    if (primesNeeded(d1, d2)) {
+      // (it. 361, Julian) big numbers: from the prime factors (on the board, one under the other) — how many times each
+      // prime, then their product
+      const f1 = primeFactors(d1), f2 = primeFactors(d2), ps = [...new Set([...f1, ...f2])].sort((x, y) => x - y);
+      ps.forEach((pr, i) => {
+        const a1 = f1.filter(x => x === pr).length, a2 = f2.filter(x => x === pr).length, most = Math.max(a1, a2);
+        asks.push({ kind: 'num', id: `p${pr}`, expect: most,
+          say: <>{i === 0 ? <>{intro}With big numbers we use <b>prime factors</b>: {d1} = {f1.join(' × ')}, {d2} = {f2.join(' × ')}. </> : null}How many times does <b>{pr}</b> go into the common denominator? As many times as it is in one of them <b>the most</b>.</>,
+          why: <>{pr} is {a1 === 1 ? 'once' : `${a1} times`} in {d1} and {a2 === 1 ? 'once' : `${a2} times`} in {d2}: we take the most, <b>{most}</b>.</> });
+      });
+      const all = ps.flatMap(pr => Array.from({ length: Math.max(f1.filter(x => x === pr).length, f2.filter(x => x === pr).length) }, () => pr));
+      asks.push({ kind: 'num', id: 'L', expect: L, say: <>Multiply them: <b>{all.join(' × ')}</b> = ?</>, why: <>{all.join(' × ')} = <b>{L}</b>: {L} : {d1} = {k1} and {L} : {d2} = {k2}, exactly.</> });
+    } else {
+      // (it. 357) the two rows of the times tables on the board; the child presses the first number in both
+      const how = L === big ? <>{big} is in the row of {small} too ({small} × {big / small}): it is the bigger denominator itself.</> : L === d1 * d2 ? <>{d1} and {d2} have nothing in common, so it is {d1} × {d2}.</> : <>{L} = {d1} × {L / d1} = {d2} × {L / d2}.</>;
+      asks.push({ kind: 'choice', id: 'L', options: Array.from({ length: L / big + 1 }, (_, i) => String((i + 1) * big)), expect: L / big - 1,
+        say: <>{intro}Look at the two rows: which is the <b>first</b> number in <b>both</b>?</>,
+        why: <>{how} The first number in both rows is <b>{L}</b>: {L} : {d1} = {L / d1} and {L} : {d2} = {L / d2}, exactly.</> });
+    }
+    // (it. 361, Julian: the multiplying seen) each fraction × k/k: first k (L : d), then the new numerator
+    ([[n1, d1, k1, m1, '1'], [n2, d2, k2, m2, '2']] as const).forEach(([nn, dd, kk, mm, t]) => {
+      if (kk <= 1) return;
+      asks.push({ kind: 'num', id: `k${t}`, expect: kk, say: <>{nn}/{dd}: what do we multiply {dd} by to get {L}? <b>{L} : {dd}</b> = ?</>, why: <>{L} : {dd} = <b>{kk}</b>.</> });
+      asks.push({ kind: 'num', id: `m${t}`, expect: mm, say: <>So we multiply {nn}/{dd} by <b>{kk}/{kk}</b> — one whole, the amount stays the same. The numerator: <b>{nn} × {kk}</b> = ?</>, why: <>{nn} × {kk} = <b>{mm}</b>: {nn}/{dd} · {kk}/{kk} = {mm}/{L}.</> });
+    });
   }
   const lead = same ? <>Let&apos;s work out <b>{expr}</b>. The denominators are <b>the same</b>: the denominator stays {L}, and we work only with the numerators. </> : <>Now the denominators are the same, {L}. </>;
   if (sg) {
@@ -225,11 +245,22 @@ export function FracBoard({ q, st }: { q: Question; st: BoardState }): ReactElem
       )}
       {hasL && (
         <div className="flex flex-col gap-2 text-[1.2rem] font-black text-zinc-300">
-          <Multiples a={d1} b={d2} L={p.L} upA={p.L / d1 + 1} upB={p.L / d2 + 1} hit={st.vals.L !== undefined} compact />
-          <span className="flex items-center gap-2 animate-text-in"><span className="text-zinc-400 text-[1rem]">common denominator</span><NumBox id="L" v={st.vals.L !== undefined ? String(p.L) : null} len={String(p.L).length} on={st.cur === 'L'} flash={st.cur === 'L' && st.flash} small color={GOOD} /></span>
-          {[{ id: 'm1', n: n1, d: d1, m: p.m1, c: '#22d3ee' }, { id: 'm2', n: n2, d: d2, m: p.m2, c: TOP2 }].map(x => (st.vals.L !== undefined) && (
-            <span key={x.id} className="flex items-center gap-2 animate-text-in text-[1.3rem]">
-              <F n={x.n} d={x.d} c={x.c} /> = <F n={p.asks.some(a => a.kind === 'num' && a.id === x.id) ? box(st, x.id, x.m, { small: true, color: x.c }) : x.m} d={p.L} c={x.c} />
+          {primesNeeded(d1, d2) ? (
+            <>
+              <PrimeRows ns={[d1, d2]} take={st.vals.L !== undefined} small />
+              <span className="flex flex-wrap items-center gap-2 text-[1rem]">
+                {[...new Set([...primeFactors(d1), ...primeFactors(d2)])].sort((x, y) => x - y).map(pr => (seen(st, `p${pr}`) && (
+                  <span key={pr} className="flex items-center gap-1 animate-text-in"><PrimeChip p={pr} small /><span className="text-zinc-400">×</span>{box(st, `p${pr}`, 1, { small: true })}</span>
+                )))}
+              </span>
+            </>
+          ) : <Multiples a={d1} b={d2} L={p.L} upA={p.L / d1 + 1} upB={p.L / d2 + 1} hit={st.vals.L !== undefined} compact />}
+          <span className="flex items-center gap-2 animate-text-in"><span className="text-zinc-400 text-[1rem]">common denominator</span><NumBox id="L" v={st.cur === 'L' && primesNeeded(d1, d2) ? st.typed : st.vals.L !== undefined ? String(p.L) : null} len={String(p.L).length} on={st.cur === 'L'} flash={st.cur === 'L' && st.flash} small color={GOOD} /></span>
+          {[{ t: '1', n: n1, d: d1, k: p.L / d1, m: p.m1, c: '#22d3ee' }, { t: '2', n: n2, d: d2, k: p.L / d2, m: p.m2, c: TOP2 }].map(x => (st.vals.L !== undefined) && (
+            <span key={x.t} className="flex items-center gap-2 animate-text-in text-[1.3rem]">
+              <F n={x.n} d={x.d} c={x.c} />
+              {x.k > 1 && <><span>·</span><F n={box(st, `k${x.t}`, x.k, { small: true, color: '#fbbf24' })} d={<span style={{ color: '#fbbf24' }}>{st.vals[`k${x.t}`] !== undefined ? x.k : '?'}</span>} /></>}
+              <span>=</span><F n={x.k > 1 ? box(st, `m${x.t}`, x.m, { small: true, color: x.c }) : x.m} d={p.L} c={x.c} />
             </span>
           ))}
         </div>

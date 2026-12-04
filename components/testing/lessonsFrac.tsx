@@ -5,7 +5,8 @@
 // second turned upside down —, fractions with a sign). Learn → Show me (the Testing demo) → Try it (it. 339)
 import { type ReactElement, type ReactNode } from 'react';
 import { type LessonDef, gf, rnd } from './lessonExamples';
-import { Bar, Frac, MINUS, Mixed, Multiples, Pie } from './lessonPics';
+import { countWords as countTo } from './lessonCount';
+import { Amplify, Bar, FactorTree, Frac, MINUS, Mixed, Multiples, Pie, PrimeChip, PrimeRows, primeFactors } from './lessonPics';
 
 const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
 const pick = <T,>(xs: T[]): T => xs[rnd(0, xs.length - 1)];
@@ -21,8 +22,8 @@ function Row({ children }: { children: ReactNode }): ReactElement {
   return <span className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-[1.5rem] font-black text-zinc-300">{children}</span>;
 }
 // one fraction over its bar
-function FB({ n, d, c, w = 11, k = 1 }: { n: number; d: number; c: string; w?: number; k?: number }): ReactElement {
-  return <span className="flex items-center gap-3"><Frac n={n} d={d} c={c} /><Bar n={n} d={d} c={c} w={w} k={k} /></span>;
+function FB({ n, d, c, w = 11, k = 1, cCount }: { n: number; d: number; c: string; w?: number; k?: number; cCount?: number }): ReactElement {
+  return <span className="flex items-center gap-3"><Frac n={n} d={d} c={c} /><Bar n={n} d={d} c={c} w={w} k={k} cCount={cCount} /></span>;
 }
 // (it. 359) checks of a division: "12 : 4 = 3 ✓", "6 : 4 = 1 r 2 ✗"
 function Checks({ rows }: { rows: [number, number, boolean][] }): ReactElement {
@@ -54,8 +55,10 @@ function commonPages(n1: number, d1: number, n2: number, d2: number, L: number, 
     // of those, the smallest
     { text: <>We need a number that <b>both</b> {d1} and {d2} go into <b>exactly</b>: no remainder, no decimals. <b>{L}</b> works: {L} : {d1} = {k1} and {L} : {d2} = {k2}.{bad ? <> {bad} doesn&apos;t: {bad} : {small} = {Math.floor(bad / small)} <b style={{ color: MINUS }}>r {bad % small}</b>.</> : null} And of all the numbers that work, we take the <b>smallest</b>.</>, pic: <Checks rows={[[L, d1, true], [L, d2, true], ...(bad ? [[bad, small, false] as [number, number, boolean]] : [])]} /> },
     { text: <>How do we find it? The times tables give exactly these numbers. Let&apos;s count in steps of {d1}: {steps(d1, upto)} Let&apos;s count in steps of {d2}: {steps(d2, upto)} The numbers in <b>both</b> rows go into both exactly. The smallest is <b>{L}</b>: our <b>common denominator</b>.{why}</>, pic: <Multiples a={d1} b={d2} L={L} upA={upto / d1} upB={upto / d2} cA={0} cB={1} /> },
-    { text: <>{k1 > 1 ? <>{d1} × <b>{k1}</b> = {L}, so we multiply the numerator <b>and</b> the denominator of {f(n1, d1)} by {k1}: {f(n1, d1)} = <b>{f(m1, L)}</b>. </> : <>{f(n1, d1)} already has {L}. </>}{k2 > 1 ? <>{d2} × <b>{k2}</b> = {L}, so {f(n2, d2)} = <b>{f(m2, L)}</b>. </> : <>{f(n2, d2)} already has {L}. </>}Every slice is cut into smaller ones: the <b>same amount</b>, in smaller slices.</>,
-      pic: <div className="flex flex-col items-center gap-2"><span className="flex items-center gap-2"><FB n={n1} d={d1} c={TOP} w={10} k={k1} /><span className="text-zinc-400 font-black">=</span><Frac n={m1} d={L} c={TOP} /></span><span className="flex items-center gap-2"><FB n={n2} d={d2} c={TOP2} w={10} k={k2} /><span className="text-zinc-400 font-black">=</span><Frac n={m2} d={L} c={TOP2} /></span></div> },
+    // (it. 361, Julian: it was clearer when the multiplying could be seen) × k/k on each fraction — k/k is one whole, so the
+    // amount stays the same; the bars' slices cut into k
+    { text: <>{L} : {d1} = <b>{k1}</b>{k1 > 1 ? <>, so we multiply {f(n1, d1)} by <b>{f(k1, k1)}</b>: {f(n1, d1)} · {f(k1, k1)} = <b>{f(m1, L)}</b>. Every slice is cut into {k1}. Let&apos;s count the small slices: {countTo(m1)}</> : <>: {f(n1, d1)} stays.</>} {L} : {d2} = <b>{k2}</b>{k2 > 1 ? <>, so {f(n2, d2)} · <b>{f(k2, k2)}</b> = <b>{f(m2, L)}</b>. Let&apos;s count the small slices: {countTo(m2)}</> : <>: {f(n2, d2)} stays.</>} {k1 > 1 ? f(k1, k1) : f(k2, k2)} is <b>one whole</b>: the amount stays the same, only the slices get smaller.</>,
+      pic: <div className="flex flex-col items-center gap-3">{k1 > 1 && <span className="flex flex-wrap items-center justify-center gap-3"><Amplify n={n1} d={d1} k={k1} c={TOP} /><Bar n={n1} d={d1} c={TOP} w={12} k={k1} cCount={0} /></span>}{k2 > 1 && <span className="flex flex-wrap items-center justify-center gap-3"><Amplify n={n2} d={d2} k={k2} c={TOP2} /><Bar n={n2} d={d2} c={TOP2} w={12} k={k2} cCount={k1 > 1 ? 1 : 0} /></span>}</div> },
     { text: <>Now the slices are the same size: {f(m1, L)} + {f(m2, L)} = <b>{f(s, L)}</b>{simpler(s, L)}. We add only the <b>numerators</b>; the denominator stays {L}.</>, pic: <div className="flex flex-col items-center gap-3">{bars(true)}<Row><Frac n={m1} d={L} c={TOP} /> + <Frac n={m2} d={L} c={TOP2} /> = <Frac n={s} d={L} c={OK} /></Row></div> },
   ];
 }
@@ -64,17 +67,18 @@ export const FRAC_LESSONS: LessonDef[] = [
   { id: 'f1', part: 'basic', op: 'frac', title: 'What a fraction is', sub: 'A part of a whole', examples: [{ g: gf('same', 'add') }, { g: gf('same', 'add') }, { g: gf('same', 'sub') }], pages: () => {
     const d = rnd(3, 8), n = rnd(1, d - 1);
     return [
-      { text: <>Cut a pie into <b>{d} equal slices</b>. Each slice is <b>one part</b> of {d}: we write it <b>{f(1, d)}</b>.</>, pic: <Pie n={1} d={d} /> },
-      { text: <>Take <b>{n}</b> of the slices: that is <b>{f(n, d)}</b> of the pie.</>, pic: <span className="flex items-center gap-4"><Pie n={n} d={d} /><Frac n={n} d={d} c={TOP} big /></span> },
-      { text: <>The number at the <b>bottom</b> is the <b>denominator</b>: how many slices the whole was cut into ({d}). The number at the <b style={{ color: TOP }}>top</b> is the <b style={{ color: TOP }}>numerator</b>: how many we take ({n}).</>, pic: <FB n={n} d={d} c={TOP} w={13} /> },
-      { text: <>All {d} slices are the whole pie: <b>{f(d, d)} = 1</b>. Now let&apos;s watch some examples!</>, pic: <span className="flex items-center gap-4"><Pie n={d} d={d} /><span className="text-[1.9rem] font-black text-white">= 1</span></span> },
+      // (it. 364, Julian) the slices counted on the pie, then one taken (lit)
+      { text: <>Cut a pie into <b>{d} equal slices</b>. Let&apos;s count the slices: {countTo(d)} We take <b>one</b> of them: one part of {d}, we write it <b>{f(1, d)}</b>.</>, pic: <Pie n={1} d={d} cAll={0} size={6.4} /> },
+      { text: <>Take <b>{n}</b> of the {d} slices. Let&apos;s count them: {countTo(n)} That is <b>{f(n, d)}</b> of the pie.</>, pic: <span className="flex items-center gap-4"><Pie n={n} d={d} cTake={0} size={6.4} /><Frac n={n} d={d} c={TOP} big /></span> },
+      { text: <>The number under the line is the <b>denominator</b>: how many slices the whole was cut into ({d}). The number above the line is the <b style={{ color: TOP }}>numerator</b>: how many we take ({n}).</>, pic: <FB n={n} d={d} c={TOP} w={13} /> },
+      { text: <>Let&apos;s count all the slices: {countTo(d)} All {d} slices are the whole pie: <b>{f(d, d)} = 1</b>. Now let&apos;s watch some examples!</>, pic: <span className="flex items-center gap-4"><Pie n={d} d={d} cTake={0} size={6.4} /><span className="text-[1.9rem] font-black text-white">= 1</span></span> },
     ];
   } },
   { id: 'f2', part: 'basic', op: 'frac', title: 'The same denominator', sub: 'Add or subtract the numerators', examples: [{ g: gf('same', 'add') }, { g: gf('same', 'add') }, { g: gf('same', 'sub') }], pages: () => {
-    const d = rnd(5, 9), a = rnd(1, d - 3), b = rnd(1, d - 1 - a), s = a + b;
+    const d = rnd(5, 8), a = rnd(1, d - 3), b = rnd(1, d - 1 - a), s = a + b; // (it. 364: up to 8 — counted)
     return [
       { text: <>Now <b>{f(a, d)} + {f(b, d)}</b>. Both have the <b>same denominator</b>, {d}: the slices are the same size.</>, pic: <div className="flex flex-col items-center gap-2"><FB n={a} d={d} c={TOP} /><FB n={b} d={d} c={TOP2} /></div> },
-      { text: <>So we just add the <b>numerators</b>: {a} + {b} = <b>{s}</b>. The denominator <b>stays {d}</b>: {f(a, d)} + {f(b, d)} = <b>{f(s, d)}</b>{simpler(s, d)}.</>, pic: <FB n={s} d={d} c={OK} /> },
+      { text: <>So we just add the <b>numerators</b>: {a} + {b} = <b>{s}</b>. The denominator <b>stays {d}</b>: {f(a, d)} + {f(b, d)} = <b>{f(s, d)}</b>{simpler(s, d)}. Let&apos;s count the slices: {countTo(s)}</>, pic: <FB n={s} d={d} c={OK} cCount={0} /> },
       { text: <>Subtracting works the same: {f(s, d)} − {f(b, d)} = <b>{f(a, d)}</b>. Only the numerators change, <b>never the denominator</b>.</>, pic: <Row><Frac n={s} d={d} c={OK} /> − <Frac n={b} d={d} c={TOP2} /> = <Frac n={a} d={d} c={TOP} /></Row> },
       { text: <>At the end, make the answer <b>simpler</b> if you can: divide the numerator and the denominator by the <b>same number</b> (2/4 = 1/2).</>, pic: <Row><Frac n={2} d={4} /> = <Frac n={1} d={2} c={OK} /></Row> },
     ];
@@ -98,9 +102,30 @@ export const FRAC_LESSONS: LessonDef[] = [
       { text: <>Check it back: {w} wholes are {w} × {d} = {w * d} slices, and {w * d} + {r} = <b>{n}</b>. Now let&apos;s watch some examples!</>, pic: <Row><span className="text-white">{w} × {d} + {r} = </span><span style={{ color: OK }}>{n}</span></Row> },
     ];
   } },
-  { id: 'f5', part: 'advanced', op: 'frac', title: 'A common factor', sub: 'The smallest common denominator', examples: [{ g: gf('shared', 'add') }, { g: gf('shared', 'add') }, { g: gf('shared', 'sub') }], pages: () => {
-    const [d1, d2] = pick([[4, 6], [6, 9], [8, 12]]), L = (d1 * d2) / gcd(d1, d2), n1 = 1, n2 = simpleTop(d2);
-    return commonPages(n1, d1, n2, d2, L, <> {2 * L}{d1 * d2 === 2 * L ? <> (= {d1} × {d2})</> : null} is in both rows too, but we take the <b>smallest</b>: the numbers stay small.</>, true);
+  // (it. 361, Julian) prime factors — the way that works for big numbers too (Learn only: a tool for the next lesson)
+  { id: 'fp', part: 'advanced', op: 'frac', title: 'Prime factors', sub: 'Breaking a number into primes', pages: () => {
+    const n = pick([18, 20, 24, 30, 36, 40]);
+    return [
+      { text: <>A <b>prime</b> number can be divided exactly only by <b>1</b> and by <b>itself</b>: 2, 3, 5, 7, 11, 13… The others are made of primes: 4 = 2 × 2, 6 = 2 × 3, 9 = 3 × 3.</>, pic: <span className="flex flex-wrap items-center justify-center gap-2">{[2, 3, 5, 7, 11, 13].map((p, i) => <PrimeChip key={p} p={p} delay={i * 0.2} />)}</span> },
+      { text: <>Any number can be <b>broken into primes</b>. 12: find two numbers that multiply to it, 12 = 2 × 6. 2 is prime; 6 is not, so break it too: 6 = 2 × 3. So <b>12 = 2 × 2 × 3</b>.</>, pic: <FactorTree n={12} /> },
+      { text: <>Now {n}. Start with the smallest prime that goes into it, and go on until only primes are left: <b>{n} = {primeFactors(n).join(' × ')}</b>.</>, pic: <FactorTree n={n} /> },
+      { text: <>Check it: multiply the primes back, {primeFactors(n).join(' × ')} = <b>{n}</b>. In the next lesson, primes find the common denominator of big numbers.</>, pic: <PrimeRows ns={[n]} /> },
+    ];
+  } },
+  { id: 'f5', part: 'advanced', op: 'frac', title: 'A common factor', sub: 'The common denominator from prime factors', examples: [{ g: gf('shared', 'add') }, { g: gf('shared', 'add') }, { g: gf('shared', 'sub') }], pages: () => {
+    const [d1, d2] = pick([[12, 18], [18, 24], [12, 20], [16, 24], [10, 12]]), L = (d1 * d2) / gcd(d1, d2), n1 = simpleTop(d1), n2 = simpleTop(d2);
+    const k1 = L / d1, k2 = L / d2, m1 = n1 * k1, m2 = n2 * k2, s = m1 + m2;
+    const f1 = primeFactors(d1), f2 = primeFactors(d2), ps = [...new Set([...f1, ...f2])].sort((x, y) => x - y);
+    const most = ps.map(p => Math.max(f1.filter(x => x === p).length, f2.filter(x => x === p).length));
+    const takeTxt = ps.map((p, i) => `${p} ${most[i] === 1 ? 'once' : most[i] === 2 ? 'twice' : `${most[i]} times`}`).join(', ');
+    const allPs = ps.flatMap((p, i) => Array.from({ length: most[i] }, () => p));
+    return [
+      { text: <>Now <b>{f(n1, d1)} + {f(n2, d2)}</b>. We need the <b>smallest</b> number that both {d1} and {d2} go into <b>exactly</b>. With numbers this big, the rows of the times tables get long. There is a better way: <b>prime factors</b>.</>, pic: <Row><Frac n={n1} d={d1} c={TOP} /> + <Frac n={n2} d={d2} c={TOP2} /></Row> },
+      { text: <>Break both denominators into primes: <b>{d1} = {f1.join(' × ')}</b> and <b>{d2} = {f2.join(' × ')}</b>. We write the same primes one under the other.</>, pic: <PrimeRows ns={[d1, d2]} /> },
+      { text: <>The common denominator has <b>every prime</b>, as many times as it appears <b>the most</b> in one of them: {takeTxt}. {allPs.join(' × ')} = <b>{L}</b>. Check: {L} : {d1} = {k1} and {L} : {d2} = {k2}, exactly.</>, pic: <PrimeRows ns={[d1, d2]} take /> },
+      { text: <>{L} : {d1} = <b>{k1}</b>, so {f(n1, d1)} · <b>{f(k1, k1)}</b> = <b>{f(m1, L)}</b>. {L} : {d2} = <b>{k2}</b>, so {f(n2, d2)} · <b>{f(k2, k2)}</b> = <b>{f(m2, L)}</b>. Multiplying by {f(k1, k1)} or {f(k2, k2)} is multiplying by <b>one whole</b>: the amount stays the same.</>, pic: <div className="flex flex-col items-center gap-2"><Amplify n={n1} d={d1} k={k1} c={TOP} /><Amplify n={n2} d={d2} k={k2} c={TOP2} /></div> },
+      { text: <>Same denominators now: {f(m1, L)} + {f(m2, L)} = <b>{f(s, L)}</b>{simpler(s, L)}{(() => { const g = gcd(s, L), n = s / g, d = L / g; return n > d ? <>, more than one whole: {n} : {d} = {Math.floor(n / d)}{n % d ? <>, so it is <b>{Math.floor(n / d)} and {f(n % d, d)}</b></> : <>: <b>{n / d} wholes</b></>}</> : null; })()}.</>, pic: <Row><Frac n={m1} d={L} c={TOP} /> + <Frac n={m2} d={L} c={TOP2} /> = <Frac n={s} d={L} c={OK} /></Row> },
+    ];
   } },
   { id: 'f6', part: 'advanced', op: 'frac', title: 'Multiplying fractions', sub: 'Multiply straight across', examples: [{ g: gf('same', 'mul') }, { g: gf('multiple', 'mul') }, { g: gf('coprime', 'mul') }], pages: () => {
     const d1 = rnd(2, 5), d2 = rnd(2, 5), n1 = rnd(1, d1 - 1), n2 = rnd(1, d2 - 1), n = n1 * n2, d = d1 * d2;

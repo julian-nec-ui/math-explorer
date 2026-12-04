@@ -78,12 +78,14 @@ export const LESSON_STOPS: Stop[] = [
       lessonsTour.open?.(lessonsTour.tryAt ?? 4, 'try');
       return a.wait(1400);
     } },
-  { find: () => els(one('[data-try-board]'), one('[data-try-keypad]')),
+  { find: () => els(one('[data-try-board]'), one('[data-try-keypad]') ?? one('[data-try-choices]')),
     get kid() { return `In Try it, the lit ${lessonsTour.tryWord ?? 'column'} is your turn. Press the right number on these keys. If it is wrong, I tell you why, and you try again.`; },
     intro: a => toLesson(a, lessonsTour.tryAt ?? 4, 'try'),
     act: async a => {
-      const kp = one('[data-try-keypad]');
-      const key = kp ? [...kp.querySelectorAll<HTMLElement>('button')].find(b => b.textContent === (kp.dataset.expect ?? '')[0]) ?? null : null;
+      // (it. 361: or the right choice — fractions' common denominator is pressed among buttons)
+      const kp = one('[data-try-keypad]'), ch = one('[data-try-choices]');
+      const key = kp ? [...kp.querySelectorAll<HTMLElement>('button')].find(b => b.textContent === (kp.dataset.expect ?? '')[0]) ?? null
+        : ch ? ch.querySelectorAll<HTMLElement>('button')[Number(ch.dataset.expect ?? 0)] ?? null : null;
       if (!(await a.point(key))) return false;
       if (!(await a.tap())) return false;
       key?.click();

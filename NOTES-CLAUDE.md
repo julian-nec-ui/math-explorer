@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 360) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 366) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 360: 1796338588-4fe4)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 366: 1796361401-4d61)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -221,10 +221,13 @@ Each iteration (N = the next number):
 
 ## Decisions (still valid — don't change without being asked)
 
+- (it. 361, Julian) Small numbers → the rows of multiples; big ones (a denominator > 10 or the common denominator > 30,
+  `primesNeeded` in lessonPics) → prime factors (each prime as many times as it is in one of them the most). The
+  amplifying is always shown as × k/k ("k/k is one whole: the same amount, in smaller slices").
 - (it. 359, Julian) The common denominator = the **smallest number both denominators go into exactly** (no remainder, no
   decimals); the rows of the times tables are only the way to find it.
-- (it. 356, Julian) Fractions are taught with **numerator / denominator**, not top / bottom. „Bottom” / „top” appear only
-  once, in lesson f1 ("The number at the bottom is the denominator… at the top is the numerator").
+- (it. 356, 365, Julian) Fractions are taught with **numerator / denominator**, never top / bottom — anywhere (lessons,
+  Explain to Me's kid texts in operations/fractions/script.ts, the tour). Position, when needed: "above / under the line".
 
 - Tab colours: addition #00cccc, subtraction #ff0066, multiplication #009900, division #5feded, fractions #cc0052.
   The 3D title uses the active tab's colour (light tint → colour, left to right).
@@ -276,8 +279,8 @@ Each iteration (N = the next number):
 ## Open items
 - Numărarea (it. 348–349) e în desenele de bază (vezi it. 349). Unde mai poate intra: rândul tablei înmulțirii, linia
   numerelor, zecimalele (zecimi), fracțiile (felii de plăcintă).
-- Voice only (it. 344) is in Lessons (Learn, Show me, Try it) and Testing's Show me how; NOT yet in Learning's Explain to
-  Me balloon (ExplainBalloon) and the How to use tours — the next step (Julian agreed: Lessons first, then the rest).
+- Voice only (it. 344) is in Lessons (Learn, Show me, Try it), Testing's Show me how and (it. 365) Learning's Explain to
+  Me balloon (ExplainBalloon: its own Aa button); NOT yet in the How to use tours.
 
 - Learning la 1456×828 și 1280×900: banda Explain to Me / New Numbers / Stop nu încape în antet, coboară în coloană și
   iese puțin sub panou (pagina derulează ~100px). Exista dinainte; Julian n-a răspuns încă dacă s-o reparăm.
@@ -293,67 +296,42 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 356 — fracțiile cu „numerator / denominator” (Julian)
-- lessonsFrac.tsx, tryDivFrac.tsx (Try it), demoSteps.tsx (Show me, partea de fracții — deci și Show me how din Testing):
-  „bottom (number)” → denominator, „top (number)” → numerator, „common bottom” → common denominator, „top × top, bottom ×
-  bottom” → numerator × numerator, denominator × denominator, „on top / at the bottom” → in the numerator / denominator.
-- Singurul loc cu bottom / top: f1, pagina 3 — „The number at the bottom is the denominator… The number at the top is the
-  numerator”. Titluri: The same denominator · One denominator a multiple · Multiply the denominators · The smallest common
-  denominator · Multiplying fractions: „Multiply straight across”. Turul How to use (Lessons) și turul din Learning (fracții):
-  „harder denominators”, „common denominator”.
-- Verificat: tsc / eslint; f5 Try it pe 390×844 — „common denominator 60”, „so the numerator is multiplied by 6 too”, tabla
-  încape (221px).
+### Iterația 362 — feliile mici numerotate la amplificare (Julian: „1, 2, 3, 4, cu culori contrastante”)
+- `Bar` primește `cCount` (lessonPics.tsx): cu `k > 1`, feliile mici colorate primesc pe rând cifra 1, 2, 3…
+  (negru bold pe culoarea feliei, fundal alb discret; cea mai nouă luminată mai tare), legat de `useCount`.
+- commonPages (f3/f4), pagina de amplificare: „Every slice is cut into k. Let's count the small slices: 1, 2, 3.”
+  pentru fiecare fracție amplificată; prima bară numără cu cheia 0, a doua cu cheia 1. Barele au w=12.
+- Verificat: desktop (f3: 1/3 → 3/9, 1-2-3 în pas cu vocea), telefon 390×844 (f4: 1-4 și 1-3), landscape fără overflow.
 
-### Iterația 357 — numitorul comun explicat pas cu pas: rândurile de multipli (Julian: „nu e clar ce se întâmplă”)
-- lessonPics: Multiples (două rânduri din tabla înmulțirii, „×a” și „×b”; aliniate după valoare — același număr unul sub
-  altul — cât încap, altfel pe rând cu wrap; numărate cu vocea prin „Let's count in steps of …”; la final numerele din
-  ambele rânduri încercuite: primul verde = numitorul comun, legat cu o linie verde între rânduri, cele de după galben;
-  `compact` pentru Show me / Try it; `hit` false până îl găsește copilul). Bar `k`: fiecare felie tăiată în k (linii
-  punctate care apar treptat).
-- Learn (lessonsFrac commonPages, pentru f3 / f4 / f5, 4 pagini): 1. de ce — feliile nu au aceeași mărime (barele); 2. „Which
-  number is in both times tables?” + cele două numărători, primul număr comun = common denominator (+ de ce: f3 „it is the
-  bigger denominator itself”, f4 „nothing in common, so always d1 × d2”, f5 rândurile până la 2L — „24 is in both rows too,
-  but we take the smallest”); 3. × k sus și jos pentru fiecare fracție, barele tăiate în felii mai mici, „the same amount”;
-  4. adunarea doar a numărătorilor. Exemple: f3 d1 2–3 × 2–3 (1/2 + …/4…), f4 [2,3] [3,4] [2,5] [3,5], f5 [4,6] [6,9] [8,12]
-  (aliniabile); numărătorii în forma cea mai simplă (simpleTop).
-- Show me (demoSteps): un pas în plus „not the same size…”, apoi pasul cu cele două rânduri (Multiples compact în pane) și
-  textul „The row of 12: 12, 24. The row of 8: 8, 16, 24. 24 is the first number in both rows”.
-- Try it (tryDivFrac): numitorul comun nu se mai tastează — tabla arată cele două rânduri (până la L + un pas), copilul apasă
-  numărul din butoane (rândul numitorului mai mare); după răspuns, numărul e încercuit verde în ambele rânduri. TryIt dă
-  tablei și id-ul alegerii curente (st.cur).
-- Verificat: f5 Learn pe 1456×828 (rândurile ×4 / ×6 aliniate, 12 verde legat, 24 galben; pagina × k cu barele tăiate);
-  Show me f5 (rândurile ×12 / ×8, 24); Try it f4 pe 390×844 (greșit → „Not quite… so it is 7 × 9…”, corect → 63 încercuit),
-  f3 / f5 rezolvate automat corect; fără depășire orizontală pe 390×844 la toate paginile f3–f5. Progresul de test șters.
+### Iterația 363 — ultima pagină din Learn spune ce să apeși: „Press Show me…” (Julian: „pe ce apăsăm? Nu se spune”)
+- `Learn` (Lessons.tsx): pe ultima pagină a unei lecții cu exemple, textul (și vocea) primește la final
+  „Press **Show me** to see them.” (dacă pagina pomenește deja „examples”) sau „Press **Show me** to watch some examples.”
+  Generic, pentru toate operațiile; lecțiile fără exemple (fp) rămân neschimbate.
+- Verificat: desktop (f1), telefon 390×844 (f3), fără overflow.
 
-### Iterația 358 — rezultatul mai mare decât un întreg, ca număr mixt (Julian: „26/7 = 3 și ceva”)
-- Lecție nouă f9 „More than a whole” (Basic, după f4 — numerotarea lui f5… crește cu 1): plăcinte (o plăcintă întreagă + ce
-  mai rămâne = 8/5), „8 : 5 = 1, and 3 are left → 1 and 3/5, a mixed number” (Mixed din lessonPics), unul mai mare (n : d =
-  w, w × d, n − w × d = r), verificarea w × d + r = n. Exemple cu răspuns mai mare decât 1 (opExamples `improper`).
-- Show me (demoSteps): după simplificare, dacă răspunsul e > 1 — un rând „9/7 = 1 2/7” și pasul „more than one whole: 9 : 7
-  = 1 (1 × 7 = 7), and 9 − 7 = 2 is left… Check: 1 × 7 + 2 = 9”. Deci și în Show me how din Testing (răspunsul de bifat
-  rămâne fracția).
-- Try it (tryDivFrac simplify): încă două întrebări — „How many wholes? n : d = ?” (W) și „What is left? n − w × d = ?”
-  (R); tabla arată „= [w] [r]/d”; mesajul final „7/5 = 1 2/5”. mixedOf(n, d). „1 whole / 2 wholes” la singular.
-- Verificat: f9 Learn (4 pagini), Try it f9 rezolvat automat (3/5 + 4/5 = 7/5 = 1 2/5, 5/9 + 2/3 = 11/9 = 1 2/9, 3/5 + 1/2 =
-  11/10 = 1 1/10), Show me f9 pas cu pas până la pasul mixt (9/7 = 1 2/7); 390×844 Try it — tabla 212px, încape.
+### Iterația 364 — fracțiile mici numărate pe desen: feliile plăcintei 1, 2, 3… (Julian: „1 pe 5: 1, 2, 3, 4, 5, luăm una, highlight”)
+- `Pie` (lessonPics.tsx) primește `cAll` (numără toate cele d felii; cele luate se colorează abia după numărare, cu
+  bulina luminată pe ele: „we take one”) și `cTake` (numără feliile luate, colorându-le pe rând). Numai până la 8 felii:
+  peste 8 nu se numără (regula lui Julian: nu numărăm 100).
+- `Bar` numără și cu k = 1 (părțile colorate), dacă sunt ≤ 12; `FB` transmite `cCount`.
+- f1: pagina 1 „Let's count the slices: 1…d. We take one…”, pagina 2 „Let's count them: 1…n”, pagina 4 „Let's count all
+  the slices: 1…d”; plăcinta 6.4rem pe aceste pagini. f2: d între 5 și 8 (era 9); pagina 2 numără feliile sumei pe bară.
+- Verificat: desktop (f1 p1: 1-2-3 apoi felia 1 colorată), telefon 390×844 (f1 p2 4/7, p4 7/7, f2 5/8), landscape fără overflow.
 
-### Iterația 359 — numitorul comun: „cel mai mic număr în care încap exact amândoi” (Julian)
-- Learn (commonPages, f3 / f4 / f5 — acum 5 pagini): pagină nouă după „de ce”: „We need a number that both 6 and 9 go into
-  exactly: no remainder, no decimals. 18 works: 18 : 6 = 3 and 18 : 9 = 2. 9 doesn't: 9 : 6 = 1 r 3. And of all the
-  numbers that work, we take the smallest.” — desen Checks (✓ verde / ✗ roșu, cu „r 3” roșu); contra-exemplul e
-  numitorul mai mare când cel mic nu încape în el (la f3 nu există, doar ✓). Pagina rândurilor: „How do we find it? The
-  times tables give exactly these numbers… The numbers in both rows go into both exactly. The smallest is 18”.
-- Show me: „We need the smallest number that both 12 and 8 go into exactly. The row of 12… 24 is the first number in both
-  rows: 24 : 12 = 2 and 24 : 8 = 3, exactly.” Try it: aceeași formulare în întrebare și în explicația la greșeală.
-- Verificat: f5 pagina regulii pe 390×844 (încape, 331px), Try it f5 — textul nou.
+### Iterația 365 — fără „bottom/top” la fracții; Voice only și în Explain to Me (Julian)
+- operations/fractions/script.ts: textele simple (kid) din Explain to Me spun numerator / denominator („Same denominators!
+  Just add the numerators.”, „Numerator: 9 × 6 = 54. Denominator: …”). tourStops: „the one above / under the line”;
+  regex-ul turului actualizat. f1: „The number under the line is the denominator… above the line is the numerator”.
+- ExplainBalloon: buton Aa (Voice only) înaintea difuzorului, aceeași setare ca în lecții; cu el, balonul arată VoiceOnly
+  (difuzor + Say it again). Pornirea lui Aa pornește și vocea. Pe desktop pr 6.2rem.
+- Verificat: desktop (Aa → Say it again, înapoi la text), telefon 390×844 (încape, textele noi).
 
-### Iterația 360 — testul de fracții: operațiile cresc cu nivelul (Julian)
-- additionModel FOPS (fracGroups): Beginner 9 adunări + 9 scăderi (același numitor), Medium 9 + 9 (un numitor multiplu),
-  Advanced 6 + 6 + 6 înmulțiri (numitori fără nimic comun), Pro 5 + 5 + 4 înmulțiri + 4 împărțiri (factor comun) — 18 de
-  fiecare dată. Înainte toate nivelurile aveau 5 + 5 + 4 + 4 (și Beginner înmulțiri / împărțiri).
-- Răspunsul în test rămâne fracția (cele două căsuțe); numărul mixt apare în Show me how și în Try it (it. 358).
-- Verificat (Testing → Fractions, set-up-ul celor 4 niveluri): Beginner „9 × same denominator · addition / subtraction”,
-  Medium „9 × one denominator a multiple…”, Advanced „6 × different denominators · addition / subtraction, 6 ×
-  multiplication”, Pro „5 × a common factor · addition / subtraction, 4 × multiplication, 4 × division”. Nivelul pus
-  înapoi pe Beginner.
-
+### Iterația 366 — Pause în Voice only; felia luată colorată abia după numărare (Julian)
+- `VoiceOnly` (VoiceControls.tsx): lângă Say it again, buton Pause / Play (chihlimbar / verde) — oprește vocea pe loc
+  (voicePause/voiceResume; Autoplay din Learn așteaptă vocea). Mereu vizibil, estompat când vocea a terminat (0.9s fără
+  vorbire). Prop `pause` = Pause-ul ferestrei: în Show me (Autoplay) e același cu Play/Pause-ul demo-ului.
+  Rândul se rupe pe două linii unde nu încape (balonul Explain to Me pe telefon). Peste tot unde e Voice only.
+- lessonCount: `useCountPast(g)` — numărătoarea s-a terminat (vocea a trecut la propoziția următoare / timpul ei + 0.7s).
+  `Pie cAll`: felia luată se colorează abia atunci („We take one”), nu la ultimul număr. Măsurat: 1, 2, 3 apar pe cuvintele
+  „1, 2, 3.”, felia la „We”.
+- Verificat: desktop (f1 p1 sincron; fp: Pause → Play → Pause, estompat la final), telefon 390×844 (Learn, Explain to Me).

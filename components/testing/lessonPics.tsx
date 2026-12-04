@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactElement, type ReactNode } from 'react';
-import { useCount } from './lessonCount';
+import { useCount, useCountPast } from './lessonCount';
 // the places' colours (the same in every picture and every word that names them)
 export const UNITS = '#38bdf8';
 export const TENS = '#f59e0b';
@@ -331,22 +331,56 @@ export function Frac({ n, d, c = '#e4e4e7', big = false }: { n: number | string;
   );
 }
 // a circle cut into `d` equal slices, `n` of them coloured
-export function Pie({ n, d, c = '#22d3ee', size = 5.2 }: { n: number; d: number; c?: string; size?: number }): ReactElement {
+// (it. 364, Julian: "1 pe 5: ăsta e pie-ul, 1, 2, 3, 4, 5, luăm una, highlight") the slices counted in step with the
+// voice, each with its number, the newest lit: `cAll` counts all d slices (the coloured ones fill only once the count
+// is done: "we take one"); `cTake` counts the n taken ones, filling one by one. Only up to 8 slices — more are not counted
+export function Pie({ n, d, c = '#22d3ee', size = 5.2, cAll, cTake }: { n: number; d: number; c?: string; size?: number; cAll?: number; cTake?: number }): ReactElement {
+  const small = d <= 8;
+  const all = useCount(small && cAll !== undefined ? cAll : -1, d);
+  const take = useCount(small && cTake !== undefined ? cTake : -1, n);
+  const countAll = small && cAll !== undefined, countTake = small && cTake !== undefined;
+  // (it. 366) the slice taken only once the count is over — when the voice goes on to "We take one"
+  const allPast = useCountPast(countAll ? cAll : -1);
+  const filled = (i: number) => (countTake ? i < take : countAll ? allPast && i < n : i < n);
+  const numbered = (i: number) => (countAll ? i < all : countTake ? i < take : false);
+  const newest = (i: number) => (countAll ? (allPast ? i < n : i === all - 1) : countTake ? i === take - 1 : false); // (the count done: the light on the taken ones)
   const slices = Array.from({ length: d }, (_, i) => {
     const a0 = (i / d) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / d) * Math.PI * 2 - Math.PI / 2;
     const p = (a: number) => `${50 + 46 * Math.cos(a)} ${50 + 46 * Math.sin(a)}`;
-    return d === 1 ? <circle key={i} cx="50" cy="50" r="46" fill={i < n ? c : 'transparent'} /> : <path key={i} d={`M50 50 L${p(a0)} A46 46 0 ${1 / d > 0.5 ? 1 : 0} 1 ${p(a1)} Z`} fill={i < n ? c : '#18181b'} stroke="#e4e4e7" strokeWidth="1.6" />;
+    return d === 1 ? <circle key={i} cx="50" cy="50" r="46" fill={filled(i) ? c : 'transparent'} /> : <path key={i} d={`M50 50 L${p(a0)} A46 46 0 ${1 / d > 0.5 ? 1 : 0} 1 ${p(a1)} Z`} fill={filled(i) ? c : '#18181b'} stroke="#e4e4e7" strokeWidth="1.6" style={{ transition: 'fill 0.4s ease' }} />;
   });
-  return <svg viewBox="0 0 100 100" className="animate-pop-in" style={{ width: `${size}rem`, height: `${size}rem` }} aria-hidden="true">{slices}<circle cx="50" cy="50" r="46" fill="none" stroke="#e4e4e7" strokeWidth="2" /></svg>;
+  const labels = (countAll || countTake) && d > 1 ? Array.from({ length: d }, (_, i) => {
+    if (!numbered(i)) return null;
+    const m = ((i + 0.5) / d) * Math.PI * 2 - Math.PI / 2, r = d <= 4 ? 26 : 30;
+    const x = 50 + r * Math.cos(m), y = 50 + r * Math.sin(m), on = filled(i), lit = newest(i);
+    return (
+      <g key={`n${i}`} className="animate-pop-in" style={{ transformOrigin: `${x}px ${y}px` }}>
+        <circle cx={x} cy={y} r="9" fill={lit ? 'rgba(255,255,255,0.85)' : on ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.12)'} style={{ transition: 'fill 0.3s ease' }} />
+        <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="900" fill={lit || on ? '#0b0f19' : '#ffffff'}>{i + 1}</text>
+      </g>
+    );
+  }) : null;
+  return <svg viewBox="0 0 100 100" className="animate-pop-in" style={{ width: `${size}rem`, height: `${size}rem` }} aria-hidden="true">{slices}<circle cx="50" cy="50" r="46" fill="none" stroke="#e4e4e7" strokeWidth="2" />{labels}</svg>;
 }
 // a bar cut into `d` equal parts, `n` coloured (to compare fractions with different bottoms, one bar under the other)
 // (it. 357) `k`: every part cut into k smaller ones (thin dashed lines) — the same amount, in smaller pieces
-export function Bar({ n, d, c = '#22d3ee', w = 15, k = 1 }: { n: number; d: number; c?: string; w?: number; k?: number }): ReactElement {
+// (it. 362, Julian) `cCount`: the small coloured slices numbered one by one as the voice counts them ("Let's count the
+// small slices: 1, 2, 3.") — dark bold numbers on the slice's colour, the slice lit as it is counted
+export function Bar({ n, d, c = '#22d3ee', w = 15, k = 1, cCount }: { n: number; d: number; c?: string; w?: number; k?: number; cCount?: number }): ReactElement {
+  const counted = useCount(cCount ?? -1, n * k);
+  const counting = cCount !== undefined && n * k <= 12; // (it. 364: with k = 1 too — the parts themselves)
   return (
-    <span className="flex rounded-md overflow-hidden border-2 border-zinc-300" style={{ width: `${w}rem`, height: '1.6rem' }}>
+    <span className="flex rounded-md overflow-hidden border-2 border-zinc-300" style={{ width: `${w}rem`, height: counting && k > 1 ? '2rem' : '1.6rem' }}>
       {Array.from({ length: d }, (_, i) => (
         <span key={i} className="relative flex-1 border-r border-zinc-400 last:border-r-0 transition-colors duration-500" style={{ background: i < n ? c : '#18181b' }}>
           {k > 1 && Array.from({ length: k - 1 }, (_, j) => <span key={j} className="absolute top-0 bottom-0 border-l border-dashed border-zinc-900/70 animate-[fadeSlow_0.9s_ease-in-out_both]" style={{ left: `${((j + 1) / k) * 100}%`, animationDelay: `${0.3 + j * 0.15}s` }} />)}
+          {counting && i < n && Array.from({ length: k }, (_, j) => {
+            const idx = i * k + j, on = idx < counted;
+            return (
+              <span key={`n${j}`} aria-hidden="true" className={`absolute top-0 bottom-0 flex items-center justify-center text-[0.7rem] font-black leading-none transition-[opacity,background-color] duration-300 ${on ? 'opacity-100' : 'opacity-0'}`}
+                style={{ left: `${(j / k) * 100}%`, width: `${100 / k}%`, color: '#0b0f19', background: on && idx === counted - 1 ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.18)', textShadow: '0 0 2px rgba(255,255,255,0.8)' }}>{idx + 1}</span>
+            );
+          })}
         </span>
       ))}
     </span>
@@ -405,3 +439,74 @@ export function Mixed({ w, n, d, c = '#4ade80', neg = false }: { w: number; n: n
   );
 }
 
+
+// ——— (it. 361, Julian) prime factors: for big denominators the common denominator comes from them ———
+export const primeFactors = (n: number): number[] => { const out: number[] = []; let m = n; for (let p = 2; p * p <= m; p++) while (m % p === 0) { out.push(p); m /= p; } if (m > 1) out.push(m); return out; };
+// (it. 361) the common denominator from prime factors when the numbers are big — else from the rows of multiples
+const gcdN = (x: number, y: number): number => (y ? gcdN(y, x % y) : x);
+export const primesNeeded = (d1: number, d2: number): boolean => Math.max(d1, d2) > 10 || (d1 * d2) / gcdN(d1, d2) > 30;
+export const PRIME_C: Record<number, string> = { 2: '#38bdf8', 3: '#f59e0b', 5: '#c084fc', 7: '#4ade80', 11: '#f472b6', 13: '#fb7185', 17: '#a3e635', 19: '#facc15' };
+export const primeColor = (p: number): string => PRIME_C[p] ?? '#e4e4e7';
+// a prime in a ring, in its colour (`lit`: ringed green — taken)
+export function PrimeChip({ p, lit = false, delay = 0, small = false }: { p: number; lit?: boolean; delay?: number; small?: boolean }): ReactElement {
+  const c = primeColor(p);
+  return <span className={`animate-pop-in inline-flex items-center justify-center rounded-full border-2 font-black leading-none ${small ? 'w-[1.45rem] h-[1.45rem] text-[0.8rem]' : 'w-[1.9rem] h-[1.9rem] text-[1rem]'}`} style={{ color: c, borderColor: lit ? '#4ade80' : c, boxShadow: lit ? '0 0 10px #4ade80aa' : undefined, background: '#09090b', animationDelay: `${delay}s` }}>{p}</span>;
+}
+// a number broken into primes, one split at a time, each line coming after the one before:
+// 12 → 2 × 6 → 2 × 2 × 3 (the primes ringed, what is still to break plain)
+export function FactorTree({ n }: { n: number }): ReactElement {
+  const ps = primeFactors(n);
+  const lines: number[][] = [[n]];
+  for (let i = 0; i < ps.length - 1; i++) { const rest = ps.slice(i + 1).reduce((a, b) => a * b, 1); lines.push([...ps.slice(0, i + 1), rest]); }
+  if (ps.length > 1) lines[lines.length - 1] = ps;
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {lines.map((ln, li) => (
+        <span key={li} className="animate-pop-in flex items-center gap-1.5 text-[1.4rem] font-black text-white" style={{ animationDelay: `${li * 0.9}s` }}>
+          {li > 0 && <span className="text-zinc-400 mr-1">=</span>}
+          {ln.map((x, i) => (
+            <span key={i} className="flex items-center gap-1.5">
+              {i > 0 && <span className="text-zinc-400">×</span>}
+              {li > 0 && (i < ln.length - 1 || ps.includes(x) && primeFactors(x).length === 1) ? <PrimeChip p={x} delay={li * 0.9} /> : <span>{x}</span>}
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+// the denominators' primes in columns (the 2s under the 2s, the 3s under the 3s…); `take`: a last row with each prime as
+// many times as it is in the row that has it most — their product is the common denominator (`L`)
+export function PrimeRows({ ns, take = false, small = false }: { ns: number[]; take?: boolean; small?: boolean }): ReactElement {
+  const fs = ns.map(primeFactors);
+  const primes = [...new Set(fs.flat())].sort((a, b) => a - b);
+  const most = primes.map(p => Math.max(...fs.map(f => f.filter(x => x === p).length)));
+  const L = primes.reduce((acc, p, i) => acc * p ** most[i], 1);
+  const slot = small ? 'w-[1.45rem]' : 'w-[1.9rem]';
+  const row = (label: ReactNode, counts: number[], lit: boolean, key: string, delay: number) => (
+    <div key={key} className="flex items-center gap-1">
+      <span className={`shrink-0 text-right font-black ${small ? 'w-[2.6rem] text-[0.95rem]' : 'w-[3.4rem] text-[1.25rem]'} ${lit ? 'text-[#4ade80]' : 'text-white'}`}>{label}</span>
+      <span className="text-zinc-400 font-black mx-0.5">=</span>
+      {primes.map((p, pi) => (
+        <span key={p} className="flex gap-1 mr-1.5">
+          {Array.from({ length: most[pi] }, (_, j) => <span key={j} className={`${slot} flex justify-center`}>{j < counts[pi] ? <PrimeChip p={p} lit={lit} delay={delay} small={small} /> : null}</span>)}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      {ns.map((n, i) => row(n, primes.map(p => fs[i].filter(x => x === p).length), false, `n${i}`, i * 0.5))}
+      {take && <div className="self-stretch h-[2px] rounded-full bg-zinc-600 my-0.5" />}
+      {take && row(L, most, true, 'L', 0.9)}
+    </div>
+  );
+}
+// a fraction made bigger by k/k — one whole, so the same amount: 1/4 · 3/3 = 3/12
+export function Amplify({ n, d, k, c = '#22d3ee' }: { n: number; d: number; k: number; c?: string }): ReactElement {
+  return (
+    <span className="flex items-center gap-2 text-[1.5rem] font-black text-zinc-300">
+      <Frac n={n} d={d} c={c} /><span>·</span><Frac n={k} d={k} c="#fbbf24" /><span>=</span><Frac n={n * k} d={d * k} c={c} />
+    </span>
+  );
+}

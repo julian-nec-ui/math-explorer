@@ -77,7 +77,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
 
     if (!alive) return;
     if (!valid) {
-      await say('We can\'t divide by zero: a denominator can\'t be 0. Choose a different number for the red denominator, then try again.', 'A bottom number can not be 0. Pick another one!', true);
+      await say('We can\'t divide by zero: a denominator can\'t be 0. Choose a different number for the red denominator, then try again.', 'A denominator can not be 0. Pick another one!', true);
       onDone();
       return;
     }
@@ -87,15 +87,15 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
     if (!(await wait(2080))) return;
 
     if (f1.d === f2.d) {
-      await say(`Both fractions have the denominator ${D}: their pieces are the same size, so we can add the numerators straight away.`, 'Same bottom numbers! Just add the tops.', false, () => setHl('d'));
+      await say(`Both fractions have the denominator ${D}: their pieces are the same size, so we can add the numerators straight away.`, 'Same denominators! Just add the numerators.', false, () => setHl('d'));
       if (!(await wait(1800))) return;
     } else {
       const byFactors = listLength(f1.d, k1) > MAX_MULTIPLES || listLength(f2.d, k2) > MAX_MULTIPLES;
-      await say(`The denominators ${f1.d} and ${f2.d} are different: the pieces have different sizes. We need a common denominator: the least common multiple (LCM) of ${f1.d} and ${f2.d}.`, 'Different bottoms: the pieces are not the same size. Find one bottom for both.', false, () => setHl('d'));
+      await say(`The denominators ${f1.d} and ${f2.d} are different: the pieces have different sizes. We need a common denominator: the least common multiple (LCM) of ${f1.d} and ${f2.d}.`, 'Different denominators: the pieces are not the same size. Find one denominator for both.', false, () => setHl('d'));
       if (!(await wait(1800))) return;
       if (byFactors) {
         // Prime factorization, row by row: the multiplication first, then the same written with powers
-        await say(`The lists of multiples would be too long, so we break each denominator into prime factors: numbers that can't be split any more.`, 'Split each bottom number into small pieces.');
+        await say(`The lists of multiples would be too long, so we break each denominator into prime factors: numbers that can't be split any more.`, 'Break each denominator into prime factors.');
         if (!(await wait(2200))) return;
         const st = { rows: 0, shown: [0, 0], power: [false, false], pick: false, lcmRow: false, lcm: 0, values: false, result: false };
         const put = () => setFact({ ...st, shown: [...st.shown], power: [...st.power] });
@@ -140,7 +140,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
         }
         st.result = true;
         put();
-        await say(`${D} is the least common multiple (LCM) of ${f1.d} and ${f2.d}: our common denominator.`, `${D} is our common bottom number.`);
+        await say(`${D} is the least common multiple (LCM) of ${f1.d} and ${f2.d}: our common denominator.`, `${D} is our common denominator.`);
         if (!(await wait(2000))) return;
       } else {
       // The multiples of each denominator, one by one (see listOf)
@@ -158,7 +158,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
         if (!(await wait(380))) return;
       }
       setMultiples({ a: A, b: B, common: D });
-      await say(`${D} is the first number in both lists: the least common multiple. It is our common denominator.`, `${D} is in both lists. It is our common bottom.`);
+      await say(`${D} is the first number in both lists: the least common multiple. It is our common denominator.`, `${D} is in both lists. It is our common denominator.`);
       if (!(await wait(1800))) return;
       }
 
@@ -174,15 +174,15 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
         // screen, and the amplifying happened out of sight)
         if (st.k === 1) {
           showFractions(st.id);
-          await say(`${showFrac(st.f)} already has the denominator ${D}: it stays as it is.`, `${showFrac(st.f)} already has ${D} at the bottom.`, false, light);
+          await say(`${showFrac(st.f)} already has the denominator ${D}: it stays as it is.`, `${showFrac(st.f)} already has the denominator ${D}.`, false, light);
           if (!(await wait(1500))) return;
           continue;
         }
-        await say(`${st.f.d} × ${st.k} = ${D}, so we multiply the numerator AND the denominator of ${showFrac(st.f)} by ${st.k}. The fraction keeps its value: the pieces just get smaller.`, `${st.f.d} × ${st.k} = ${D}. Multiply the top and the bottom by ${st.k}.`, false, light);
+        await say(`${st.f.d} × ${st.k} = ${D}, so we multiply the numerator AND the denominator of ${showFrac(st.f)} by ${st.k}. The fraction keeps its value: the pieces just get smaller.`, `${st.f.d} × ${st.k} = ${D}. Multiply the numerator and the denominator by ${st.k}.`, false, light);
         st.set({ k: st.k, crossed: false, n: st.f.n * st.k, d: D });
         showFractions(st.id);
         if (!(await wait(2000))) return;
-        await say(`${st.f.n} × ${st.k} = ${st.f.n * st.k}  and  ${st.f.d} × ${st.k} = ${D}.`, `Top: ${st.f.n} × ${st.k} = ${st.f.n * st.k}. Bottom: ${st.f.d} × ${st.k} = ${D}.`);
+        await say(`${st.f.n} × ${st.k} = ${st.f.n * st.k}  and  ${st.f.d} × ${st.k} = ${D}.`, `Numerator: ${st.f.n} × ${st.k} = ${st.f.n * st.k}. Denominator: ${st.f.d} × ${st.k} = ${D}.`);
         st.set({ k: st.k, crossed: true, n: st.f.n * st.k, d: D });
         showFractions(st.id);
         if (!(await wait(1800))) return;
@@ -194,7 +194,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
 
     // One fraction with a long line: the numerators with their signs on top, the common denominator below
     setLine2({ t1: false, t2: false, den: false });
-    await say(`Now both fractions have the denominator ${D}. We write them as ONE fraction: a long line, the numerators with their signs on top, ${D} below.`, `Now both have ${D} at the bottom. Write them as one fraction.`);
+    await say(`Now both fractions have the denominator ${D}. We write them as ONE fraction: a long line, the numerators with their signs above it, the denominator ${D} under it.`, `Now both have the denominator ${D}. Write them as one fraction.`);
     if (!(await wait(700))) return;
     if (!(await jump(k1 > 1 ? 'n1x' : 'n1', 't1', Math.abs(a1), () => setLine2({ t1: true, t2: false, den: false })))) return;
     if (!(await jump(k2 > 1 ? 'n2x' : 'n2', 't2', Math.abs(a2), () => setLine2({ t1: true, t2: true, den: false })))) return;
@@ -204,27 +204,27 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
     // The sum of the numerators; the denominator stays
     setLine3({ num: false, den: false, simp: null });
     await say(`${a1 < 0 ? '−' : ''}${Math.abs(a1)} ${a2 < 0 ? '−' : '+'} ${Math.abs(a2)} = ${N < 0 ? '−' : ''}${Math.abs(N)}. The denominator stays ${D}: we counted pieces of the same size.`,
-      `Tops: ${a1 < 0 ? '−' : ''}${Math.abs(a1)} ${a2 < 0 ? '−' : '+'} ${Math.abs(a2)} = ${N < 0 ? '−' : ''}${Math.abs(N)}. The bottom stays ${D}.`);
+      `Numerators: ${a1 < 0 ? '−' : ''}${Math.abs(a1)} ${a2 < 0 ? '−' : '+'} ${Math.abs(a2)} = ${N < 0 ? '−' : ''}${Math.abs(N)}. The denominator stays ${D}.`);
     if (!(await wait(700))) return;
     if (!(await jump('top2', 'rn', Math.abs(N), () => setLine3({ num: true, den: false, simp: null })))) return;
     if (!(await jump('den', 'rd', D, () => setLine3({ num: true, den: true, simp: null })))) return;
     if (!(await wait(1500))) return;
 
     if (N === 0) {
-      await say('The numerator is 0: no pieces at all, so the result is 0.', 'The top is 0: no pieces. The answer is 0.');
+      await say('The numerator is 0: no pieces at all, so the result is 0.', 'The numerator is 0: no pieces. The answer is 0.');
       setExtra('whole');
       if (!(await wait(1500))) return;
     } else {
       if (g > 1) {
-        await say(`${Math.abs(N)} and ${D} can both be divided by ${g}, so we simplify the fraction: top and bottom ÷ ${g}.`, `Top and bottom both split by ${g}. Make it smaller!`);
+        await say(`${Math.abs(N)} and ${D} can both be divided by ${g}, so we simplify the fraction: the numerator and the denominator ÷ ${g}.`, `The numerator and the denominator can both be divided by ${g}. Make it simpler!`);
         setLine3({ num: true, den: true, simp: { k: g, crossed: false, n: rn, d: rd } });
         if (!(await wait(2000))) return;
-        await say(`${Math.abs(N)} ÷ ${g} = ${rn}  and  ${D} ÷ ${g} = ${rd}.`, `Top: ${Math.abs(N)} ÷ ${g} = ${rn}. Bottom: ${D} ÷ ${g} = ${rd}.`);
+        await say(`${Math.abs(N)} ÷ ${g} = ${rn}  and  ${D} ÷ ${g} = ${rd}.`, `Numerator: ${Math.abs(N)} ÷ ${g} = ${rn}. Denominator: ${D} ÷ ${g} = ${rd}.`);
         setLine3({ num: true, den: true, simp: { k: g, crossed: true, n: rn, d: rd } });
         if (!(await wait(1800))) return;
       }
       if (rd === 1) {
-        await say(`The denominator is 1, so the result is the whole number ${sN < 0 ? '−' : ''}${rn}.`, `The bottom is 1. So the answer is ${sN < 0 ? '−' : ''}${rn}.`);
+        await say(`The denominator is 1, so the result is the whole number ${sN < 0 ? '−' : ''}${rn}.`, `The denominator is 1. So the answer is ${sN < 0 ? '−' : ''}${rn}.`);
         setExtra('whole');
         if (!(await wait(1500))) return;
       } else if (rn > rd) {

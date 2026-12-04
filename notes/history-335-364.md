@@ -232,3 +232,92 @@ Entries rotated out of the Journal in NOTES-CLAUDE.md (the oldest first).
 - Verificat (cu o bifă pusă de test la a1): 390×844 — Reset + How to use pe același rând (sub titlu, ca How to use și
   înainte); 844×390, 820×1180 — pe rândul al doilea, aliniate dreapta; 1180×820, 1456×828 — pe rândul titlului. Click →
   dialog → Yes: bifa ștearsă, butonul dispare. Bifa de test ștearsă.
+
+### Iterația 356 — fracțiile cu „numerator / denominator” (Julian)
+- lessonsFrac.tsx, tryDivFrac.tsx (Try it), demoSteps.tsx (Show me, partea de fracții — deci și Show me how din Testing):
+  „bottom (number)” → denominator, „top (number)” → numerator, „common bottom” → common denominator, „top × top, bottom ×
+  bottom” → numerator × numerator, denominator × denominator, „on top / at the bottom” → in the numerator / denominator.
+- Singurul loc cu bottom / top: f1, pagina 3 — „The number at the bottom is the denominator… The number at the top is the
+  numerator”. Titluri: The same denominator · One denominator a multiple · Multiply the denominators · The smallest common
+  denominator · Multiplying fractions: „Multiply straight across”. Turul How to use (Lessons) și turul din Learning (fracții):
+  „harder denominators”, „common denominator”.
+- Verificat: tsc / eslint; f5 Try it pe 390×844 — „common denominator 60”, „so the numerator is multiplied by 6 too”, tabla
+  încape (221px).
+
+### Iterația 357 — numitorul comun explicat pas cu pas: rândurile de multipli (Julian: „nu e clar ce se întâmplă”)
+- lessonPics: Multiples (două rânduri din tabla înmulțirii, „×a” și „×b”; aliniate după valoare — același număr unul sub
+  altul — cât încap, altfel pe rând cu wrap; numărate cu vocea prin „Let's count in steps of …”; la final numerele din
+  ambele rânduri încercuite: primul verde = numitorul comun, legat cu o linie verde între rânduri, cele de după galben;
+  `compact` pentru Show me / Try it; `hit` false până îl găsește copilul). Bar `k`: fiecare felie tăiată în k (linii
+  punctate care apar treptat).
+- Learn (lessonsFrac commonPages, pentru f3 / f4 / f5, 4 pagini): 1. de ce — feliile nu au aceeași mărime (barele); 2. „Which
+  number is in both times tables?” + cele două numărători, primul număr comun = common denominator (+ de ce: f3 „it is the
+  bigger denominator itself”, f4 „nothing in common, so always d1 × d2”, f5 rândurile până la 2L — „24 is in both rows too,
+  but we take the smallest”); 3. × k sus și jos pentru fiecare fracție, barele tăiate în felii mai mici, „the same amount”;
+  4. adunarea doar a numărătorilor. Exemple: f3 d1 2–3 × 2–3 (1/2 + …/4…), f4 [2,3] [3,4] [2,5] [3,5], f5 [4,6] [6,9] [8,12]
+  (aliniabile); numărătorii în forma cea mai simplă (simpleTop).
+- Show me (demoSteps): un pas în plus „not the same size…”, apoi pasul cu cele două rânduri (Multiples compact în pane) și
+  textul „The row of 12: 12, 24. The row of 8: 8, 16, 24. 24 is the first number in both rows”.
+- Try it (tryDivFrac): numitorul comun nu se mai tastează — tabla arată cele două rânduri (până la L + un pas), copilul apasă
+  numărul din butoane (rândul numitorului mai mare); după răspuns, numărul e încercuit verde în ambele rânduri. TryIt dă
+  tablei și id-ul alegerii curente (st.cur).
+- Verificat: f5 Learn pe 1456×828 (rândurile ×4 / ×6 aliniate, 12 verde legat, 24 galben; pagina × k cu barele tăiate);
+  Show me f5 (rândurile ×12 / ×8, 24); Try it f4 pe 390×844 (greșit → „Not quite… so it is 7 × 9…”, corect → 63 încercuit),
+  f3 / f5 rezolvate automat corect; fără depășire orizontală pe 390×844 la toate paginile f3–f5. Progresul de test șters.
+
+### Iterația 358 — rezultatul mai mare decât un întreg, ca număr mixt (Julian: „26/7 = 3 și ceva”)
+- Lecție nouă f9 „More than a whole” (Basic, după f4 — numerotarea lui f5… crește cu 1): plăcinte (o plăcintă întreagă + ce
+  mai rămâne = 8/5), „8 : 5 = 1, and 3 are left → 1 and 3/5, a mixed number” (Mixed din lessonPics), unul mai mare (n : d =
+  w, w × d, n − w × d = r), verificarea w × d + r = n. Exemple cu răspuns mai mare decât 1 (opExamples `improper`).
+- Show me (demoSteps): după simplificare, dacă răspunsul e > 1 — un rând „9/7 = 1 2/7” și pasul „more than one whole: 9 : 7
+  = 1 (1 × 7 = 7), and 9 − 7 = 2 is left… Check: 1 × 7 + 2 = 9”. Deci și în Show me how din Testing (răspunsul de bifat
+  rămâne fracția).
+- Try it (tryDivFrac simplify): încă două întrebări — „How many wholes? n : d = ?” (W) și „What is left? n − w × d = ?”
+  (R); tabla arată „= [w] [r]/d”; mesajul final „7/5 = 1 2/5”. mixedOf(n, d). „1 whole / 2 wholes” la singular.
+- Verificat: f9 Learn (4 pagini), Try it f9 rezolvat automat (3/5 + 4/5 = 7/5 = 1 2/5, 5/9 + 2/3 = 11/9 = 1 2/9, 3/5 + 1/2 =
+  11/10 = 1 1/10), Show me f9 pas cu pas până la pasul mixt (9/7 = 1 2/7); 390×844 Try it — tabla 212px, încape.
+
+### Iterația 359 — numitorul comun: „cel mai mic număr în care încap exact amândoi” (Julian)
+- Learn (commonPages, f3 / f4 / f5 — acum 5 pagini): pagină nouă după „de ce”: „We need a number that both 6 and 9 go into
+  exactly: no remainder, no decimals. 18 works: 18 : 6 = 3 and 18 : 9 = 2. 9 doesn't: 9 : 6 = 1 r 3. And of all the
+  numbers that work, we take the smallest.” — desen Checks (✓ verde / ✗ roșu, cu „r 3” roșu); contra-exemplul e
+  numitorul mai mare când cel mic nu încape în el (la f3 nu există, doar ✓). Pagina rândurilor: „How do we find it? The
+  times tables give exactly these numbers… The numbers in both rows go into both exactly. The smallest is 18”.
+- Show me: „We need the smallest number that both 12 and 8 go into exactly. The row of 12… 24 is the first number in both
+  rows: 24 : 12 = 2 and 24 : 8 = 3, exactly.” Try it: aceeași formulare în întrebare și în explicația la greșeală.
+- Verificat: f5 pagina regulii pe 390×844 (încape, 331px), Try it f5 — textul nou.
+
+### Iterația 360 — testul de fracții: operațiile cresc cu nivelul (Julian)
+- additionModel FOPS (fracGroups): Beginner 9 adunări + 9 scăderi (același numitor), Medium 9 + 9 (un numitor multiplu),
+  Advanced 6 + 6 + 6 înmulțiri (numitori fără nimic comun), Pro 5 + 5 + 4 înmulțiri + 4 împărțiri (factor comun) — 18 de
+  fiecare dată. Înainte toate nivelurile aveau 5 + 5 + 4 + 4 (și Beginner înmulțiri / împărțiri).
+- Răspunsul în test rămâne fracția (cele două căsuțe); numărul mixt apare în Show me how și în Try it (it. 358).
+- Verificat (Testing → Fractions, set-up-ul celor 4 niveluri): Beginner „9 × same denominator · addition / subtraction”,
+  Medium „9 × one denominator a multiple…”, Advanced „6 × different denominators · addition / subtraction, 6 ×
+  multiplication”, Pro „5 × a common factor · addition / subtraction, 4 × multiplication, 4 × division”. Nivelul pus
+  înapoi pe Beginner.
+
+### Iterația 361 — numitorul comun prin factori primi pentru numere mari; amplificarea × k/k; numărarea în pas cu vocea
+- lessonPics: primeFactors, primesNeeded(d1, d2) (> 10 sau L > 30), PrimeChip (prim în cerc, culoarea lui), FactorTree
+  (12 → 2 × 6 → 2 × 2 × 3, rând cu rând), PrimeRows (factorii pe coloane — 2 sub 2, 3 sub 3 —; `take`: rândul numitorului
+  comun, verde), Amplify (1/4 · 3/3 = 3/12, k/k galben).
+- Lecție nouă „Prime factors” (fp, Advanced, înainte de „A common factor”; doar Learn): prime 2, 3, 5, 7, 11, 13; arborele
+  lui 12; încă un număr (18 / 20 / 24 / 30 / 36 / 40); verificarea prin înmulțire.
+- „A common factor” (f5) refăcută cu factori primi: perechi 12/18, 18/24, 12/20, 16/24, 10/12 — 5 pagini: de ce primii,
+  descompunerea pe coloane, „fiecare prim de câte ori apare cel mai des” (2 twice, 3 twice → 36, cu verificarea), × k/k la
+  fiecare fracție, suma (+ număr mixt dacă e > 1).
+- f3 / f4 (rândurile rămân): pagina de amplificare arată Amplify + bara tăiată: „36 : 12 = 3, so 5/12 · 3/3… 3/3 is one
+  whole: the amount stays the same, only the slices get smaller”.
+- Show me: alege metoda (primesNeeded): factorii primi (două rânduri PrimeRows: întâi descompunerea, apoi cu numitorul comun)
+  sau rândurile; amplificarea „· k/k” (galben) în loc de „n×k / d×k”, textul „L : d = k, so we multiply by k/k… one whole”.
+- Try it: cu factori primi — „How many times does 2 go into the common denominator? (as many times as it is in one of them
+  the most)” pentru fiecare prim, apoi „Multiply them: 2 × 2 × 2 × 3 = ?”; pe tablă PrimeRows + „2 × [3] 3 × [1]”. Cu
+  rânduri — alegerea, ca înainte. Amplificarea: întâi „L : d = ?” (k), apoi „n × k = ?”, pe tablă „n/d · [k]/k = [m]/L”.
+- Turul How to use: la Try it apasă și o alegere (fracțiile încep cu un buton, nu cu tastatura) — era stricat din it. 357.
+- Numărarea (voice.ts wordWeight): locul cuvântului estimat după cum se ROSTEȘTE — un număr după numele lui („7,” =
+  „seven”) și o pauză după virgulă / două puncte / punct. Măsurat (a1, zecile, vocea naturală): „3” → 3 aprinse, „7” → 7,
+  „9” → 7–9; nu mai o ia înainte.
+- Verificat: fp și f5 Learn pe 390×844 (toate paginile încap, 331px; PrimeRows 12 / 18 → 36), Try it f5 (7/8 + 5/12 = 31/24
+  = 1 7/24, 3/8 + 7/12 = 23/24, 9/10 − 3/4 = 3/20) și f3 (1/8 + 1/4 = 3/8, 3/4 + 1/2 = 5/4 = 1 1/4, 5/6 − 1/3 = 1/2) rezolvate
+  automat corect; tabla cu factori primi 221px; Show me f5 pe rânduri (9 și 6 → 18, „1/9 · 2/2 = 2/18”). Show me pe factori
+  primi nu l-am văzut rulând (codul e același cu al tablei din Try it).
