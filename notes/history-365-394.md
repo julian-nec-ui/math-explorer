@@ -68,3 +68,9 @@
 - Altă problemă (alt tip sau New Numbers): întrebarea și desenul intră lin (keyframe probIn: opacitate + 0.6rem de jos).
 - Verificat: desktop 1456×828 (taste 5 + 4 la x = How to use, stabile la „A die”, balonul lângă desen), tabletă 820×1180,
   landscape 844×390 (centrat, fără suprapunere peste comenzi), telefon 390×844 — fără overflow.
+
+### Iterația 373 — tabla Probabilities: intrare mai lentă; rândul de 4 la jumătate sub cel de 5 (Julian)
+- probIn: întrebarea 1.2s (era 0.7s), desenul 1.4s după 0.15s (era 0.8s după 0.08s).
+- Tastele rând cu rând; un rând mai scurt (4 sub 5, pe desktop) mutat cu (5 − 4) / 2 taste — jumătate de tastă — ca un
+  zid de cărămizi, lățimea tastelor aceeași. Pe telefon / tabletă / landscape rândurile sunt pline (3 × 3), nimic mutat.
+- Verificat: desktop 1456×828 (rândul 2 la +44px = jumătate din 89), telefon, landscape, tabletă — fără overflow.

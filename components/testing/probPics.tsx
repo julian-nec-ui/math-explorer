@@ -41,12 +41,14 @@ export function Ball({ c, num, lit, dim, up, shake, i = 0, size = 2.2 }: { c: Cn
 // (it. 377, Julian: "le grupăm … una sub alta, nu spread random") counting the balls of a colour, the bag first shows
 // them mixed, then they glide into rows — each colour its own row, the colours asked for first — and are counted along
 // their row; with `hl` (the next steps) they are already in rows. `group={false}`: always mixed
-export function Bag({ balls, cAll, cOf, hl, pick: picked, group = true }: { balls: Cn[]; cAll?: number; cOf?: { c: Cn[]; g: number }; hl?: Cn[]; pick?: number; group?: boolean }): ReactElement {
+// (it. 378) `order`: the rows' colours, fixed (the same rows from one step to the next); `settled`: already in rows when
+// counting (the next colours of the same bag)
+export function Bag({ balls, cAll, cOf, hl, pick: picked, group = true, order: rowOrder, settled = false }: { balls: Cn[]; cAll?: number; cOf?: { c: Cn[]; g: number }; hl?: Cn[]; pick?: number; group?: boolean; order?: Cn[]; settled?: boolean }): ReactElement {
   const n = balls.length;
   const want = cOf?.c ?? hl ?? null;
-  const mode: 'animate' | 'static' | null = !group || !want || new Set(balls).size < 2 || cAll !== undefined || picked !== undefined ? null : cOf ? 'animate' : 'static';
+  const mode: 'animate' | 'static' | null = !group || !want || new Set(balls).size < 2 || cAll !== undefined || picked !== undefined ? null : cOf && !settled ? 'animate' : 'static';
   // the rows: the colours asked for first, then the others; each colour's balls in their order
-  const order = [...new Set<Cn>([...(want ?? []).filter(c => balls.includes(c)), ...balls])];
+  const order = rowOrder ?? [...new Set<Cn>([...(want ?? []).filter(c => balls.includes(c)), ...balls])];
   const rows = order.map(c => balls.map((b, i) => (b === c ? i : -1)).filter(i => i >= 0));
   const [grouped, setGrouped] = useState(mode === 'static');
   const boxRef = useRef<HTMLSpanElement>(null);

@@ -118,13 +118,14 @@ function Answer({ ans, done, mark, onCheck }: { ans: Ans; done: boolean; mark?: 
 // ——— one question: picture, words, answer; then right / not quite, with the reason ———
 export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean) => void; nextLabel: string }): ReactElement {
   const [res, setRes] = useState<{ ok: boolean; given: string } | null>(null);
-  const why = q.steps[q.steps.length - 1].text;
+  const at = q.answerStep ?? q.steps.length - 1;
+  const why = q.steps[at].text;
   const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {res.given}. {why}</>;
   return (
     <div className="animate-demo-in flex flex-col gap-3 sm:gap-4">
       <span className="text-sm text-zinc-400">{head}</span>
       <div data-prob-pic className="flex justify-center items-center min-h-[7rem] land:min-h-[5rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
-        <div className="desk:[zoom:1.2] land:[zoom:0.8]">{res ? q.steps[q.steps.length - 1].pic : q.pic}</div>
+        <div className="desk:[zoom:1.2] land:[zoom:0.8]">{res ? q.steps[at].pic : q.pic}</div>
       </div>
       <Balloon text={text} k={k + (res ? 1 : 0)} />
       <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })} />

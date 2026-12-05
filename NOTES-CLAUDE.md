@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 377) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 378) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 377: 1796504533-a48b)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 378: 1796504826-9425)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,12 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 373 — tabla Probabilities: intrare mai lentă; rândul de 4 la jumătate sub cel de 5 (Julian)
-- probIn: întrebarea 1.2s (era 0.7s), desenul 1.4s după 0.15s (era 0.8s după 0.08s).
-- Tastele rând cu rând; un rând mai scurt (4 sub 5, pe desktop) mutat cu (5 − 4) / 2 taste — jumătate de tastă — ca un
-  zid de cărămizi, lățimea tastelor aceeași. Pe telefon / tabletă / landscape rândurile sunt pline (3 × 3), nimic mutat.
-- Verificat: desktop 1456×828 (rândul 2 la +44px = jumătate din 89), telefon, landscape, tabletă — fără overflow.
-
 ### Iterația 374 — „P (…)” cu spațiu după P (Julian: „P este foarte aproape de paranteză”)
 - probModel, lessonsProb, probPics (P din desene): „P(green)” → „P (green)” peste tot (întrebări, pași, răspunsuri,
   rezultatele testului, lecții). Doar textul; codul neatins (perl \bP\( pe liniile care nu sunt comentarii).
@@ -334,3 +328,10 @@ Each iteration (N = the next number):
   sunt deja pe rânduri. Nu la cAll / pick / o singură culoare; `group={false}` le lasă amestecate (lecția 1, 2 bile).
   Peste tot: tabla din Learning, Show me, Try it (explicația), lecțiile p2 / p3 / p4 / p6.
 - Verificat: telefon 390×844, tabla One colour pas 3 (verzile 1, 2, 3… pe primul rând, apoi portocaliu, galben).
+
+### Iterația 378 — One colour: toate culorile, apoi suma = 1 (Julian)
+- probModel 'one': după P (culoarea cerută), un pas pentru fiecare altă culoare („And the red ones? Let's count them:
+  1, 2, 3. P (red) = 3/4.”, rândul ei numărat, celelalte estompate) și un pas final: „All the colours together:
+  1/4 + 3/4 = 4/4 = 1 … together the probabilities always make 1”. ProbQ.answerStep = 3 (motivul din Try it).
+- Bag: `order` (rândurile fixe de la un pas la altul) și `settled` (numărat direct pe rânduri, fără regrupare).
+- Verificat: telefon 390×844, tabla One colour până la „Done!” (pasul cu roșiile, suma = 1).

@@ -18,7 +18,8 @@ export const PROB_KINDS: { k: ProbKind; label: string }[] = [
 export const LIKELY = ['impossible', 'unlikely', 'even', 'likely', 'certain'] as const;
 export type Ans = { t: 'frac'; n: number; d: number } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number };
 export type Step = { text: ReactNode; pic: ReactNode };
-export interface ProbQ { kind: ProbKind; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[] }
+// (`answerStep`: the step that gives the answer — Try it's reason — when more steps follow it; else the last one)
+export interface ProbQ { kind: ProbKind; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[]; answerStep?: number }
 
 // a small seeded random source (the board's problem from its numbers)
 export type Rng = { int: (lo: number, hi: number) => number; shuffle: <T>(xs: T[]) => T[]; pick: <T>(xs: readonly T[]) => T };
@@ -59,11 +60,18 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const { counts, balls, n } = makeBag(r, lv === 0 ? 2 : lv === 1 ? r.int(2, 3) : r.int(2, 4), lv === 0 ? 2 : lv === 1 ? 4 : r.int(3, 6), lv === 0 ? 2 : 4);
       const [c, g] = r.pick(counts);
       const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of picking {an(c)} <K c={c}>{c}</K> ball? We write it <b>P ({c})</b>.</>;
-      return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: g, d: n }, answer: `P (${c}) = ${g}/${n}${simpler(g, n)}`, steps: [
+      // (it. 378, Julian) then every other colour of the bag, and all of them together make 1
+      const others = counts.filter(([x]) => x !== c);
+      const order: Cn[] = [c, ...others.map(([x]) => x)];
+      const all = [[c, g] as [Cn, number], ...others];
+      return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: g, d: n }, answer: `P (${c}) = ${g}/${n}${simpler(g, n)}`, answerStep: 3, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
         { text: <>Let&apos;s count all the balls: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
-        { text: <>Now the <K c={c}>{c}</K> ones. Let&apos;s count them: {countTo(g)}</>, pic: <Bag balls={balls} cOf={{ c: [c], g: 0 }} /> },
-        { text: <>P ({c}) = the {c} balls out of all the balls = <b>{f(g, n)}</b>{simpler(g, n)}.</>, pic: withPic(<Bag balls={balls} hl={[c]} />, <PFrac what={c} c={c} n={g} d={n} />) },
+        { text: <>Now the <K c={c}>{c}</K> ones. Let&apos;s count them: {countTo(g)}</>, pic: <Bag balls={balls} cOf={{ c: [c], g: 0 }} order={order} /> },
+        { text: <>P ({c}) = the {c} balls out of all the balls = <b>{f(g, n)}</b>{simpler(g, n)}.</>, pic: withPic(<Bag balls={balls} hl={[c]} order={order} />, <PFrac what={c} c={c} n={g} d={n} />) },
+        ...others.map(([x, k]) => ({ text: <>And the <K c={x}>{x}</K> ones? Let&apos;s count them: {countTo(k)} P ({x}) = <b>{f(k, n)}</b>{simpler(k, n)}.</>, pic: withPic(<Bag balls={balls} cOf={{ c: [x], g: 0 }} order={order} settled />, <PFrac what={x} c={x} n={k} d={n} />) })),
+        { text: <>All the colours together: {all.map(([, k]) => f(k, n)).join(' + ')} = {f(n, n)} = <b>1</b>. Every ball has one of these colours, so one of them is sure to come out: together the probabilities always make <b>1</b>.</>,
+          pic: withPic(<Bag balls={balls} hl={order} order={order} />, <Row>{all.map(([x, k], i) => <span key={x} className="flex items-center gap-2.5">{i ? <span>+</span> : null}<Frac n={k} d={n} c={TXT[x]} /></span>)} = <Frac n={n} d={n} /> = <span className="text-white">1</span></Row>) },
       ] };
     }
     case 'scale': {
