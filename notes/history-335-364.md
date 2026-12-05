@@ -321,3 +321,25 @@ Entries rotated out of the Journal in NOTES-CLAUDE.md (the oldest first).
   = 1 7/24, 3/8 + 7/12 = 23/24, 9/10 − 3/4 = 3/20) și f3 (1/8 + 1/4 = 3/8, 3/4 + 1/2 = 5/4 = 1 1/4, 5/6 − 1/3 = 1/2) rezolvate
   automat corect; tabla cu factori primi 221px; Show me f5 pe rânduri (9 și 6 → 18, „1/9 · 2/2 = 2/18”). Show me pe factori
   primi nu l-am văzut rulând (codul e același cu al tablei din Try it).
+
+### Iterația 362 — feliile mici numerotate la amplificare (Julian: „1, 2, 3, 4, cu culori contrastante”)
+- `Bar` primește `cCount` (lessonPics.tsx): cu `k > 1`, feliile mici colorate primesc pe rând cifra 1, 2, 3…
+  (negru bold pe culoarea feliei, fundal alb discret; cea mai nouă luminată mai tare), legat de `useCount`.
+- commonPages (f3/f4), pagina de amplificare: „Every slice is cut into k. Let's count the small slices: 1, 2, 3.”
+  pentru fiecare fracție amplificată; prima bară numără cu cheia 0, a doua cu cheia 1. Barele au w=12.
+- Verificat: desktop (f3: 1/3 → 3/9, 1-2-3 în pas cu vocea), telefon 390×844 (f4: 1-4 și 1-3), landscape fără overflow.
+
+### Iterația 363 — ultima pagină din Learn spune ce să apeși: „Press Show me…” (Julian: „pe ce apăsăm? Nu se spune”)
+- `Learn` (Lessons.tsx): pe ultima pagină a unei lecții cu exemple, textul (și vocea) primește la final
+  „Press **Show me** to see them.” (dacă pagina pomenește deja „examples”) sau „Press **Show me** to watch some examples.”
+  Generic, pentru toate operațiile; lecțiile fără exemple (fp) rămân neschimbate.
+- Verificat: desktop (f1), telefon 390×844 (f3), fără overflow.
+
+### Iterația 364 — fracțiile mici numărate pe desen: feliile plăcintei 1, 2, 3… (Julian: „1 pe 5: 1, 2, 3, 4, 5, luăm una, highlight”)
+- `Pie` (lessonPics.tsx) primește `cAll` (numără toate cele d felii; cele luate se colorează abia după numărare, cu
+  bulina luminată pe ele: „we take one”) și `cTake` (numără feliile luate, colorându-le pe rând). Numai până la 8 felii:
+  peste 8 nu se numără (regula lui Julian: nu numărăm 100).
+- `Bar` numără și cu k = 1 (părțile colorate), dacă sunt ≤ 12; `FB` transmite `cCount`.
+- f1: pagina 1 „Let's count the slices: 1…d. We take one…”, pagina 2 „Let's count them: 1…n”, pagina 4 „Let's count all
+  the slices: 1…d”; plăcinta 6.4rem pe aceste pagini. f2: d între 5 și 8 (era 9); pagina 2 numără feliile sumei pe bară.
+- Verificat: desktop (f1 p1: 1-2-3 apoi felia 1 colorată), telefon 390×844 (f1 p2 4/7, p4 7/7, f2 5/8), landscape fără overflow.

@@ -8,12 +8,14 @@ import AddSubBoard from './basic/AddSubBoard';
 import MultiplicationBoard from './basic/MultiplicationBoard';
 import DivisionBoard, { type DivisionMethod, type DivisionResult } from './basic/DivisionBoard';
 import FractionBoard, { hasZeroDenominator } from './fractions/FractionBoard';
+import ProbabilityBoard from './probability/ProbabilityBoard';
 
-export type CategoryId = 'basic' | 'fractions';
+export type CategoryId = 'basic' | 'fractions' | 'probability';
 
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
   { id: 'basic', label: 'Basic math' },
   { id: 'fractions', label: 'Fractions' },
+  { id: 'probability', label: 'Probabilities' },
 ];
 
 // What the page gives every board: the common board props, plus the key that clears it (a new key remounts it) and
@@ -77,4 +79,8 @@ export const OPERATIONS: OperationConfig[] = [
   { id: 'fractions', label: 'Fractions', icon: '/', color: '#ff3300', category: 'fractions', framed: true,
     board: c => <FractionBoard key={`fractions-${c.boardKey}`} {...props(c)} fraction={c.fraction} onCycleFractionDigit={c.onCycleFractionDigit} />,
     blocked: c => (hasZeroDenominator(c.fraction) ? 'We can’t divide by zero: change the denominator 0 first.' : null) },
+  // (it. 367–369, Julian: "un tab temporar" — grade 7 probability, US curriculum) its board: a problem worked out step
+  // by step (its numbers from the page's N1 / N2)
+  { id: 'probability', label: 'Probabilities', icon: 'P', color: '#efef8f', category: 'probability', framed: true,
+    board: c => <ProbabilityBoard key={`probability-${c.boardKey}`} {...props(c)} /> },
 ];

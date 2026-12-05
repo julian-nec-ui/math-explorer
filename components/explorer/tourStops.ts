@@ -261,7 +261,7 @@ export const STOPS: Stop[] = [
 // Its Explain to Me runs on a chosen example that shows what is special (a borrow, two rows, a remainder, a common
 // denominator) until that moment has been explained, then the tour goes on. The last stop: New Numbers (Testing is
 // addition's only)
-const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions' };
+const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions', probability: 'Probabilities' };
 const balloonText = () => document.querySelector('[data-say-text]')?.textContent ?? '';
 const tabsStop = (op: MathOp, kid: string): Stop => ({
   find: STOPS[0].find, kid,
@@ -368,7 +368,7 @@ const DELAY = 'Next, the step delay: a little more time after each step. The tim
 const NAV = 'Next, Pause, Prev and Next: Pause holds everything for a moment, Prev and Next go one step back, or one step on.';
 const n = (d: number[]): NumberData => ({ digits: d, decimalCount: 0, sign: 1 });
 const div = (cls: string) => visible(all('button').filter(b => b.textContent?.trim() === cls));
-export const TOURS: Record<MathOp, Stop[]> = {
+export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   addition: [...STOPS.slice(0, 6),
     fullExplainStop('Now the big button. Let us try 23 + 14. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('addition', [2, 3], [1, 4])),
     STOPS[7], stopStop, ...STOPS.slice(8)],

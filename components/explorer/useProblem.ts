@@ -14,14 +14,14 @@ const magnitude = (n: NumberData): number => Number(n.digits.join('') || '0') / 
 export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean; resetResult: (keepBoard?: boolean) => void }) {
   const [digitCounts, setDigitCounts] = useState<Record<MathOp, DigitCounts>>({
     // Every number starts with 1 digit (Julian); the drums go up to 12
-    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 },
+    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 },
   });
   // Decimal places chosen for each number when it's a float (0 to 4)
   const [decimalCounts, setDecimalCounts] = useState<Record<MathOp, DigitCounts>>({
-    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 },
+    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 },
   });
   const [numberTypes, setNumberTypes] = useState<Record<MathOp, NumberType>>({
-    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer',
+    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer',
   });
   const [activeOp, setActiveOp] = useState<MathOp>('addition');
   // (Julian, it. 229) NATURAL | + / − — natural numbers (0, 1, 2…: both numbers always positive, and a subtraction's

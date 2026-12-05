@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProbKind } from './probModel';
 import { type ReactNode } from 'react';
 import { fracCalc, makeExamples, makeQuestion, resultOf, showNum, showOperand, smallFromBig, type Group, type Level, type Question } from './additionModel';
 export const rnd = (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -54,7 +55,8 @@ export function signedSubExample(kind: 'sb' | 'nn' | 'mn', g: Group, fl: Level |
 
 // ——— the lessons ———
 export type Page = { text: ReactNode; pic?: ReactNode };
-export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; soon?: boolean; noTry?: boolean };
+export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; soon?: boolean; noTry?: boolean; prob?: ProbKind[]; plv?: number };
+// (`prob`, it. 368: a Probability lesson's Show me / Try it — worked examples and exercises of these kinds, see probModel)
 // (`noTry`, it. 337: Learn and Show me only — Try it can't do this kind yet, e.g. multiplying by 2 digits)
 export const g = (digits: number, carry: boolean): Group => ({ digits, carry });
 export const pad = (x: string, n: number) => x.padStart(n, ' ');

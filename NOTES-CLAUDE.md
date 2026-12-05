@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 3 Dec 2026, after iteration 366) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 377) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 366: 1796361401-4d61)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 377: 1796504533-a48b)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -212,7 +212,7 @@ Each iteration (N = the next number):
   journal of the LAST 5 iterations only.
 - `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
   steps window, Prev/Next, phone layouts, …). Grep it when you work on one of these parts.
-- `notes/history-to-301.md`, `notes/history-302-334.md`, then `notes/history-335-364.md` (filling up) — the old journal, unchanged.
+- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, then `notes/history-365-394.md` (filling up) — the old journal, unchanged.
   Open only to find why something was decided.
 - **Rotation, at every iteration:** add the new entry at the bottom of the Journal (5–8 lines); when the Journal has
   more than 5 entries, move the oldest to the current `notes/history-*.md` (start a new file every ~30 iterations).
@@ -277,6 +277,12 @@ Each iteration (N = the next number):
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **Probability** (it. 367, Julian: a temporary tab, grade 7 US, 7.SP.5–8; colour #efef8f; to be moved elsewhere later).
+  Done: the tab (no board: Learning shows "Explain to Me … coming soon" + Open the Lessons; Testing says coming soon)
+  and 9 Learn-only lessons (testing/lessonsProb.tsx, own pictures: Bag/Ball, Scale, Dice, Coin/Flips/Bars, Table, Tree).
+  It. 368: Show me + Try it (probModel: problems of 9 kinds, probTry: ProbAsk / ProbTry / ProbTest) and the test.
+  It. 369: the Learning board (operations/probability/ProbabilityBoard.tsx). All 4 stages done. Not yet: a How to use
+  tour of its own (TOURS has no 'probability': the default stops are used), the shared test's history / resume.
 - Numărarea (it. 348–349) e în desenele de bază (vezi it. 349). Unde mai poate intra: rândul tablei înmulțirii, linia
   numerelor, zecimalele (zecimi), fracțiile (felii de plăcintă).
 - Voice only (it. 344) is in Lessons (Learn, Show me, Try it), Testing's Show me how and (it. 365) Learning's Explain to
@@ -296,42 +302,35 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 362 — feliile mici numerotate la amplificare (Julian: „1, 2, 3, 4, cu culori contrastante”)
-- `Bar` primește `cCount` (lessonPics.tsx): cu `k > 1`, feliile mici colorate primesc pe rând cifra 1, 2, 3…
-  (negru bold pe culoarea feliei, fundal alb discret; cea mai nouă luminată mai tare), legat de `useCount`.
-- commonPages (f3/f4), pagina de amplificare: „Every slice is cut into k. Let's count the small slices: 1, 2, 3.”
-  pentru fiecare fracție amplificată; prima bară numără cu cheia 0, a doua cu cheia 1. Barele au w=12.
-- Verificat: desktop (f3: 1/3 → 3/9, 1-2-3 în pas cu vocea), telefon 390×844 (f4: 1-4 și 1-3), landscape fără overflow.
+### Iterația 373 — tabla Probabilities: intrare mai lentă; rândul de 4 la jumătate sub cel de 5 (Julian)
+- probIn: întrebarea 1.2s (era 0.7s), desenul 1.4s după 0.15s (era 0.8s după 0.08s).
+- Tastele rând cu rând; un rând mai scurt (4 sub 5, pe desktop) mutat cu (5 − 4) / 2 taste — jumătate de tastă — ca un
+  zid de cărămizi, lățimea tastelor aceeași. Pe telefon / tabletă / landscape rândurile sunt pline (3 × 3), nimic mutat.
+- Verificat: desktop 1456×828 (rândul 2 la +44px = jumătate din 89), telefon, landscape, tabletă — fără overflow.
 
-### Iterația 363 — ultima pagină din Learn spune ce să apeși: „Press Show me…” (Julian: „pe ce apăsăm? Nu se spune”)
-- `Learn` (Lessons.tsx): pe ultima pagină a unei lecții cu exemple, textul (și vocea) primește la final
-  „Press **Show me** to see them.” (dacă pagina pomenește deja „examples”) sau „Press **Show me** to watch some examples.”
-  Generic, pentru toate operațiile; lecțiile fără exemple (fp) rămân neschimbate.
-- Verificat: desktop (f1), telefon 390×844 (f3), fără overflow.
+### Iterația 374 — „P (…)” cu spațiu după P (Julian: „P este foarte aproape de paranteză”)
+- probModel, lessonsProb, probPics (P din desene): „P(green)” → „P (green)” peste tot (întrebări, pași, răspunsuri,
+  rezultatele testului, lecții). Doar textul; codul neatins (perl \bP\( pe liniile care nu sunt comentarii).
+- Verificat: tabla din Learning („What is P (a number smaller than 3)?”), tsc, eslint.
 
-### Iterația 364 — fracțiile mici numărate pe desen: feliile plăcintei 1, 2, 3… (Julian: „1 pe 5: 1, 2, 3, 4, 5, luăm una, highlight”)
-- `Pie` (lessonPics.tsx) primește `cAll` (numără toate cele d felii; cele luate se colorează abia după numărare, cu
-  bulina luminată pe ele: „we take one”) și `cTake` (numără feliile luate, colorându-le pe rând). Numai până la 8 felii:
-  peste 8 nu se numără (regula lui Julian: nu numărăm 100).
-- `Bar` numără și cu k = 1 (părțile colorate), dacă sunt ≤ 12; `FB` transmite `cCount`.
-- f1: pagina 1 „Let's count the slices: 1…d. We take one…”, pagina 2 „Let's count them: 1…n”, pagina 4 „Let's count all
-  the slices: 1…d”; plăcinta 6.4rem pe aceste pagini. f2: d între 5 și 8 (era 9); pagina 2 numără feliile sumei pe bară.
-- Verificat: desktop (f1 p1: 1-2-3 apoi felia 1 colorată), telefon 390×844 (f1 p2 4/7, p4 7/7, f2 5/8), landscape fără overflow.
+### Iterația 375 — întrebările spun acțiunea, apoi notația (Julian: „What is P (blue)? … de ce nu mai explicit?”)
+- probModel: „What is the probability of picking a blue ball? We write it P (blue).” — la fel pentru not („that it is
+  not red”), die („of rolling …”), or („a red or a yellow ball”), and („getting heads and rolling …”), tree (`say` nou:
+  „tails and a ball that is not red”), predict („The probability of rolling a 6 is 1/6: P (6) = 1/6.”).
+- Verificat: telefon 390×844, toate tipurile de pe tablă (textul se rupe bine).
 
-### Iterația 365 — fără „bottom/top” la fracții; Voice only și în Explain to Me (Julian)
-- operations/fractions/script.ts: textele simple (kid) din Explain to Me spun numerator / denominator („Same denominators!
-  Just add the numerators.”, „Numerator: 9 × 6 = 54. Denominator: …”). tourStops: „the one above / under the line”;
-  regex-ul turului actualizat. f1: „The number under the line is the denominator… above the line is the numerator”.
-- ExplainBalloon: buton Aa (Voice only) înaintea difuzorului, aceeași setare ca în lecții; cu el, balonul arată VoiceOnly
-  (difuzor + Say it again). Pornirea lui Aa pornește și vocea. Pe desktop pr 6.2rem.
-- Verificat: desktop (Aa → Say it again, înapoi la text), telefon 390×844 (încape, textele noi).
+### Iterația 376 — problemele de probabilitate mai variate (Julian: „mai randomizat, să nu se repete”)
+- ProbabilityBoard: sămânța nu mai vine din N1 / N2 (1 cifră → doar 100 de probleme): la fiecare pereche nouă de numere
+  (New Numbers) o sămânță aleatoare nouă (seedFor), păstrată cât rămân aceleași numere (remontarea la fiecare run).
+- probModel: 6 culori (plus mov, portocaliu — COL / TXT în probPics); pungi cu 2–4 culori și până la 6 bile de o culoare
+  (lv 2); niciodată toate culorile egale; „a” / „an” (an orange); zarul cu 6 evenimente noi (multiplu de 3, prim, cel
+  puțin 5, orice în afară de 6, de la 2 la 5, un 1); arborele cu 3 sau 4 bile de culori diferite (6 sau 8 capete).
+  Bag: peste 14 bile pe 3 rânduri (încape pe telefon).
+- Verificat: 8 × New Numbers pe One colour / Or / Tree — toate diferite; telefon cu 14 și 18 bile, fără overflow.
 
-### Iterația 366 — Pause în Voice only; felia luată colorată abia după numărare (Julian)
-- `VoiceOnly` (VoiceControls.tsx): lângă Say it again, buton Pause / Play (chihlimbar / verde) — oprește vocea pe loc
-  (voicePause/voiceResume; Autoplay din Learn așteaptă vocea). Mereu vizibil, estompat când vocea a terminat (0.9s fără
-  vorbire). Prop `pause` = Pause-ul ferestrei: în Show me (Autoplay) e același cu Play/Pause-ul demo-ului.
-  Rândul se rupe pe două linii unde nu încape (balonul Explain to Me pe telefon). Peste tot unde e Voice only.
-- lessonCount: `useCountPast(g)` — numărătoarea s-a terminat (vocea a trecut la propoziția următoare / timpul ei + 0.7s).
-  `Pie cAll`: felia luată se colorează abia atunci („We take one”), nu la ultimul număr. Măsurat: 1, 2, 3 apar pe cuvintele
-  „1, 2, 3.”, felia la „We”.
-- Verificat: desktop (f1 p1 sincron; fp: Pause → Play → Pause, estompat la final), telefon 390×844 (Learn, Explain to Me).
+### Iterația 377 — bilele se grupează pe rânduri când se numără o culoare (Julian: „una sub alta, nu spread random”)
+- probPics Bag: cu `cOf` bilele apar amestecate, după 0.9s alunecă (FLIP, 1s) în rânduri — fiecare culoare pe rândul ei,
+  culorile cerute primele — și se numără de-a lungul rândului (ofIdx în ordinea rândurilor). Cu `hl` (pașii următori)
+  sunt deja pe rânduri. Nu la cAll / pick / o singură culoare; `group={false}` le lasă amestecate (lecția 1, 2 bile).
+  Peste tot: tabla din Learning, Show me, Try it (explicația), lecțiile p2 / p3 / p4 / p6.
+- Verificat: telefon 390×844, tabla One colour pas 3 (verzile 1, 2, 3… pe primul rând, apoi portocaliu, galben).

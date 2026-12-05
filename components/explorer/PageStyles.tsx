@@ -50,6 +50,10 @@ export function PageStyles(): ReactElement {
         @keyframes countPulse { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 1; } }
         /* (it. 350) the balloon's new content after Aa, while the balloon glides to its new size */
         @keyframes fadeSlow { from { opacity: 0; } to { opacity: 1; } }
+        /* (it. 367) Probability: the balls shaken in the bag before one is picked */
+        /* (it. 372) Probabilities' board: another problem comes in gently */
+        @keyframes probIn { from { opacity: 0; translate: 0 0.6rem; } to { opacity: 1; translate: 0 0; } }
+        @keyframes ballShake { 0%, 100% { translate: 0 0; } 25% { translate: -2px -3px; } 50% { translate: 1px -1px; } 75% { translate: 2px 1px; } }
         @keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
         /* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step
            with the title and the board (0.8s, the same curve) */

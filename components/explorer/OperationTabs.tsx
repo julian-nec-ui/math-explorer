@@ -20,7 +20,7 @@ const roundedPath = (pts: [number, number][], r: number | ((corner: [number, num
   return `${d} L${lx} ${ly}`;
 };
 
-// Operation tabs: five equal columns below lg (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
+// Operation tabs: six equal columns below lg (it. 367: Probability, the sixth) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
 // `hidden`: testing mode (Julian): not shown, but its room (and its width, which the steps window's lines up with) stays
 export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean }): ReactElement {
@@ -113,7 +113,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
   }, [activeOp, navRef]);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-5 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-6 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
       {/* the tint that slides between two neighbouring tabs (shown only while it slides) */}
       <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />
       {snake && (

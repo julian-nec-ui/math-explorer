@@ -17,6 +17,9 @@ import { SUB_LESSONS } from './lessonsSub';
 import { MUL_LESSONS } from './lessonsMul';
 import { DIV_LESSONS } from './lessonsDiv';
 import { FRAC_LESSONS } from './lessonsFrac';
+import { PROB_LESSONS } from './lessonsProb';
+import { ProbTest, ProbTry, probShowPages } from './probTry';
+import type { ProbKind } from './probModel';
 import { type LessonsState } from './useLessons';
 export { useLessons, type LessonsState } from './useLessons';
 // (it. 331) split: lessonPics (the pictures), lessonExamples (random numbers, examples, the lesson type), lessonsAdd /
@@ -29,7 +32,7 @@ export { useLessons, type LessonsState } from './useLessons';
 // What is done is remembered (LESSONS_KEY): ✓ Learn, ✓ Show me.
 
 // the lessons of an operation (multiplication since it. 337, division and fractions since it. 338)
-export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : null);
+export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : null);
 
 // ——— Learn: the pictures one by one, each with its words ———
 export const LEARN_KEY = 700_000;
@@ -160,11 +163,11 @@ export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number
 // the lessons inside the frame: the list, or one lesson (Learn / Show me)
 export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState; op: string; opLabel: string; onAddition?: () => void }): ReactElement {
   const list = lessonsOf(op) ?? LESSONS;
-  const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions';
+  const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability';
   const anyTry = list.some(d => d.examples && !d.noTry);
   // (it. 324) the tour's Try it: a lesson with two digits and a carry / borrow
   lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : 4;
-  lessonsTour.advanced = div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
+  lessonsTour.advanced = prob ? 'two things at once: or, and, trees, and trying it many times' : div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
   lessonsTour.tryWord = div || frac ? 'box' : 'column';
   const firstOpen = list.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || (ls.progress[d.id]?.show && (d.noTry || ls.progress[d.id]?.try)))));
   if (onAddition || !lessonsOf(op)) return (
@@ -175,7 +178,7 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   );
   if (ls.open === null) return (
     <div className="animate-demo-in flex flex-col gap-4">
-      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn {frac ? <>about fractions</> : <>to {sub ? 'subtract' : mul ? 'multiply' : div ? 'divide' : 'add'}</>} <b className="text-white">step by step</b>, from the very beginning. Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples{anyTry ? <>, then <b className="text-violet-300">Try it</b> yourself</> : null}.</p>
+      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn {prob ? <>about probability</> : frac ? <>about fractions</> : <>to {sub ? 'subtract' : mul ? 'multiply' : div ? 'divide' : 'add'}</>} <b className="text-white">step by step</b>, from the very beginning. {list.some(d => d.examples) ? <>Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples{anyTry ? <>, then <b className="text-violet-300">Try it</b> yourself</> : null}.</> : <>Each lesson: <b className="text-violet-300">Learn</b>, with pictures, read aloud. Show me and Try it are coming next.</>}</p>
       {(['basic', 'advanced'] as const).map(part => (
         <section key={part} className="flex flex-col gap-2">
           <h3 className="text-[0.8rem] font-black uppercase tracking-[0.18em]" style={{ color: part === 'basic' ? LESSON_COLOR : '#f0abfc' }}>{part === 'basic' ? 'Basic' : 'Advanced'}{part === 'advanced' && <span className="ml-2 normal-case tracking-normal font-semibold text-zinc-500">when Basic is done</span>}</h3>
@@ -228,6 +231,14 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
       {ls.part === 'learn' ? (
         <Learn key={`l${ls.seed}`} def={def} seed={ls.seed} endLabel={def.examples ? 'Show me »' : nextLabel}
           onEnd={() => { mark(def.id, 'learn'); if (def.examples) { voiceHush(); setPart('show'); setSeed(x => x + 1); } else toNext(); }} />
+      ) : def.prob ? (
+        // (it. 368) Probability: Show me = worked examples as Learn pages (the same voice, counting, Autoplay); Try it its own
+        ls.part === 'show' ? (
+          <Learn key={`s${ls.seed}`} def={{ ...def, examples: undefined, pages: () => probShowPages(def.prob ?? [], def.plv ?? 1) }} seed={ls.seed + 50} endLabel="Try it »"
+            onEnd={() => { mark(def.id, 'show'); voiceHush(); setPart('try'); setSeed(x => x + 1); }} />
+        ) : (
+          <ProbTry key={`t${ls.seed}`} kinds={def.prob} lv={def.plv ?? 1} onFinish={() => mark(def.id, 'try')} next={{ label: nextLabel, go: toNext }} />
+        )
       ) : (
         ls.part === 'show' ? (
         <Demo key={`d${ls.seed}`} t={t} lesson={{ title: 'Show me: examples', color: LESSON_COLOR, onMore: () => { voiceHush(); setSeed(x => x + 1); }, next: def.noTry ? { label: nextLabel, go: toNext } : { label: 'Try it »', go: () => { voiceHush(); setPart('try'); setSeed(x => x + 1); } }, onDone: onShowDone }} />
@@ -240,3 +251,17 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
 }
 
 export { LeaveLessonDialog } from './testUi';
+
+// (it. 369) Probability's test in the Testing frame; its Show me how: worked examples of the level's kinds, as Learn pages
+export function ProbTestFrame(): ReactElement {
+  const [n, setN] = useState(0);
+  return <ProbTest showMe={(kinds: ProbKind[], lv: number, back: () => void) => (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.1em]" style={{ color: LESSON_COLOR }}>Show me how</span>
+        <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { voiceHush(); setN(x => x + 1); back(); }}>« Back to the test</button>
+      </div>
+      <Learn key={`ps${n}`} def={{ id: 'prob-show', part: 'basic', title: '', sub: '', pages: () => probShowPages(kinds, lv) }} seed={90 + n} endLabel="Back to the test" onEnd={() => { setN(x => x + 1); back(); }} />
+    </div>
+  )} />;
+}

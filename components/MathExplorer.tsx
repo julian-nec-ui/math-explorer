@@ -40,6 +40,7 @@ const loadLessons = () => import('./testing/Lessons');
 const loadTour = () => import('./explorer/HowToUse');
 const AdditionTestView = lazy(() => loadTests().then(m => ({ default: m.AdditionTestView })));
 const LessonsView = lazy(() => loadLessons().then(m => ({ default: m.LessonsView })));
+const ProbTestFrame = lazy(() => loadLessons().then(m => ({ default: m.ProbTestFrame })));
 const HowToUseTour = lazy(() => loadTour().then(m => ({ default: m.HowToUseTour })));
 const preload = () => { void loadTests(); void loadLessons(); void loadTour(); };
 
@@ -80,7 +81,8 @@ export default function MathExplorer(): ReactElement {
   // (it. 303, Julian) and the subtraction test: the same test, its own state
   // (it. 303–311, 328) a test for every operation (see usePageModes)
   const { test, all: tests } = useTests(problem);
-  const testOp = true;
+  // (it. 367, 369) Probability has its own test (ProbTestFrame), not the shared one
+  const testOp = activeOp !== 'probability';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -98,9 +100,10 @@ export default function MathExplorer(): ReactElement {
     const id = window.setTimeout(preload, 2000);
     return () => window.clearTimeout(id);
   }, []);
-  const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense> : undefined;
+  const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
+    : <Suspense fallback={null}><ProbTestFrame /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   const lsCloseOp = ls.close;
   useEffect(() => { lsCloseOp(); }, [activeOp, lsCloseOp]);
@@ -318,7 +321,13 @@ export default function MathExplorer(): ReactElement {
     divisionResult: problem.effectiveDivisionResult,
     fraction: fracParts,
     onCycleFractionDigit: problem.cycleFractionDigit,
-  });
+  }) ?? (
+    // (it. 367) an operation without its board yet (Probability): what it has instead — its Lessons
+    <div className="flex flex-col items-center gap-3 py-16 px-4 text-center">
+      <p className="text-[1.05rem] text-zinc-300">Explain to Me for <b style={{ color: activeConfig.color }}>{activeConfig.label}</b> is coming soon.</p>
+      <button type="button" className="rounded-md border border-violet-400 bg-violet-500/20 px-4 py-2 text-[0.95rem] font-black uppercase tracking-wide text-violet-100 cursor-pointer hover:brightness-125" onClick={() => changeMode('lessons')}>Open the Lessons</button>
+    </div>
+  );
 
   // The digit-count drums, drawn on the board next to each number (see OperandDrum)
   const drums: DigitDrumsValue = activeOp === 'fractions'
@@ -349,7 +358,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{!framed && <HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} />}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
