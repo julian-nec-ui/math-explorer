@@ -92,3 +92,13 @@
 ### Iterația 415 — banda Explain/New Numbers/Stop coboară pe rândul Learning·Lessons·Testing + How to use (Julian)
 - MathExplorer.tsx: pe desktop, când banda e în antet (bandInline), îi pun margin-top măsurat ca mijlocul ei să fie pe mijlocul lui How to use (același rând cu comutatorul Learning/Lessons/Testing). Sus rămân doar ale aplicației: titlul, Take a Tour, tab-urile. Când banda e în coloana de control (<~1300px, tabletă, telefon) — nimic schimbat (margin-top șters).
 - tsc 0, eslint 0/22; măsurat la 1456: mijloacele bandă / How to use / comutator = 116 / 116 / 116; Take a Tour și tab-urile sus (35); la 1024 banda în coloană, fără margin.
+
+### Iterația 416 — Take a Tour pe telefon: cu 25% mai mare, eticheta în stânga busolei (Julian)
+- HowToUseButton.tsx (compact, varianta `phone:` = telefon portrait și landscape): înălțime 1.875 → 2.35rem, discul 1.375 → 1.72rem, busola 1.05 → 1.31rem, textul 11 → 13.5px; eticheta în STÂNGA busolei (flex-row-reverse) — pe două rânduri „TAKE A / TOUR” în portrait, pe un rând în landscape. Tableta (desk) neschimbată.
+- MathExplorer.tsx: eticheta se ascunde când n-ar lăsa 10px după titlu (Multiplication, Probabilities, Fractions? — măsurat: ascunsă la Multiplication 298 și Probabilities 272, arătată la Addition, Subtraction, Division, Fractions); se remăsoară după ce titlul a intrat (animationend + 1.1s).
+- tsc 0, eslint 0/22; măsurat pe telefon (butonul 269–377 cu eticheta, 331–377 fără) și landscape (679–833, mijloc 34 = titlul).
+
+### Iterația 417 — Take a Tour pe telefon: eticheta cu 20% mai mică, pe un rând (Julian)
+- HowToUseButton.tsx: eticheta pe telefon 13.5 → 10.8px, mereu pe un rând („TAKE A TOUR”, în stânga busolei), și în portrait.
+- Pe un rând e mai lată: în portrait se vede la Addition, Division, Fractions; la Subtraction (titlul până la 259, butonul ar începe la 241), Multiplication, Probabilities se ascunde automat (doar busola). Landscape: se vede peste tot (697–833).
+- tsc 0, eslint 0/22; măsurat pe telefon și landscape.

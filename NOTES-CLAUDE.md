@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 420) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 422) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 420: 1796553656-85d6)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 422: 1796554278-4d65)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,16 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 416 — Take a Tour pe telefon: cu 25% mai mare, eticheta în stânga busolei (Julian)
-- HowToUseButton.tsx (compact, varianta `phone:` = telefon portrait și landscape): înălțime 1.875 → 2.35rem, discul 1.375 → 1.72rem, busola 1.05 → 1.31rem, textul 11 → 13.5px; eticheta în STÂNGA busolei (flex-row-reverse) — pe două rânduri „TAKE A / TOUR” în portrait, pe un rând în landscape. Tableta (desk) neschimbată.
-- MathExplorer.tsx: eticheta se ascunde când n-ar lăsa 10px după titlu (Multiplication, Probabilities, Fractions? — măsurat: ascunsă la Multiplication 298 și Probabilities 272, arătată la Addition, Subtraction, Division, Fractions); se remăsoară după ce titlul a intrat (animationend + 1.1s).
-- tsc 0, eslint 0/22; măsurat pe telefon (butonul 269–377 cu eticheta, 331–377 fără) și landscape (679–833, mijloc 34 = titlul).
-
-### Iterația 417 — Take a Tour pe telefon: eticheta cu 20% mai mică, pe un rând (Julian)
-- HowToUseButton.tsx: eticheta pe telefon 13.5 → 10.8px, mereu pe un rând („TAKE A TOUR”, în stânga busolei), și în portrait.
-- Pe un rând e mai lată: în portrait se vede la Addition, Division, Fractions; la Subtraction (titlul până la 259, butonul ar începe la 241), Multiplication, Probabilities se ascunde automat (doar busola). Landscape: se vede peste tot (697–833).
-- tsc 0, eslint 0/22; măsurat pe telefon și landscape.
-
 ### Iterația 418 — Take a Tour nu mai acoperă Probabilities la ferestrele late și joase (Julian)
 - Bug: la o fereastră lată dar joasă (land cu lățime ≥1024, ex. 1024×560) tab-urile urcă pe rândul titlului, iar varianta din dreapta-sus a lui Take a Tour stătea peste Probabilities (877–1013 vs 916–1011).
 - MathExplorer.tsx / OperationTabs.tsx: alegerea variantei e acum măsurată, nu pe clase: dacă tab-urile sunt pe rândul titlului (≥768px și nav.top < titlu.bottom) → butonul înaintea tab-urilor (data-tour-lead, absolut în stânga lor, baza pe baza lor); altfel → cheia din dreapta-sus. ResizeObserver și pe tab-uri.
@@ -325,3 +315,11 @@ Each iteration (N = the next number):
 ### Iterația 420 — în tururi, pe telefon, balonul stă lângă ce explică, cu săgeată (Julian: „jos de tot nu e intuitiv”)
 - ExplainBalloon.tsx: scos andocarea de pe telefon (it. 289: balonul sus/jos pe toată lățimea, fără săgeată); acum și pe telefon se alege locul ca pe desktop (sub / lângă / deasupra, unde acoperă cel mai puțin), cu săgeata spre țintă. În plus, peste tot: un loc se acceptă doar dacă săgeata poate sta chiar în dreptul țintei (sub/deasupra: centrul țintei în lățimea balonului, minus 16px; lateral: în înălțimea lui).
 - tsc 0, eslint 0/22; văzut pe telefon: Explain to Me (balonul în dreapta, săgeata spre buton), New Numbers (dedesubt, săgeata în sus), tab-urile (dedesubt); landscape: Pause/Prev/Next (în dreapta, săgeata spre ele).
+
+### Iterația 421 — degetul de la How to use apasă mai repede și mai jucăuș (Julian)
+- HowToUseButton.tsx / PageStyles.tsx: handTap 1.2s → 0.8s cu revenire elastică (cubic-bezier 0.34,1.5,…), mâna se înclină puțin (−6° → 0 la apăsare → +7° la revenire → −3°) și sare puțin (scale 0.86 → 1.06); inelul din vârf 0.8s, puțin mai mare (2.1×). Pivot jos, la încheietură.
+- tsc 0, eslint 0/22; verificat la hover: 0.8s, rotația −6…+7°, scale 0.85…1.07.
+
+### Iterația 422 — discul busolei cu 15% mai mare, umbre mai bogate (Julian)
+- HowToUseButton.tsx: discul 1.375 → 1.58rem (telefon 1.72 → 1.98rem), busola 1.05 → 1.21rem (telefon 1.31 → 1.51rem); umbră: lumină sus, umbră interioară mai adâncă, două umbre dedesubt (aproape + difuză) și o strălucire teal fină, mai puternică la hover; inelul teal 60%.
+- tsc 0, eslint 0/22; desktop: discul 25px, butonul tot pe baza tab-urilor (50/50); telefon: discul 32px, butonul 237–377 în cadru.

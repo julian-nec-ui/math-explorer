@@ -54,9 +54,9 @@ export function PageStyles(): ReactElement {
         /* (it. 372) Probabilities' board: another problem comes in gently */
         /* (it. 392) One colour: the fraction's place opening beside the bag, and a fraction sliding in from the bag */
         @keyframes slotOpen { from { grid-template-columns: 0fr; } to { grid-template-columns: 1fr; } }
-        /* (it. 411) How to use's finger tapping, and the ring from its tip */
-        @keyframes handTap { 0%, 100% { translate: 0 -1.2px; scale: 1; } 30% { translate: 0 1.4px; scale: 0.9; } 45% { translate: 0 1.4px; scale: 0.9; } 70% { translate: 0 -1.2px; scale: 1; } }
-        @keyframes tapRing { 0%, 30% { opacity: 0; scale: 0.3; } 38% { opacity: 0.9; scale: 0.5; } 100% { opacity: 0; scale: 1.9; } }
+        /* (it. 411) How to use's finger tapping, and the ring from its tip; it. 421: quicker, with a little wiggle */
+        @keyframes handTap { 0%, 100% { translate: 0 -1.6px; scale: 1; rotate: -6deg; } 28% { translate: 0 1.6px; scale: 0.86; rotate: 0deg; } 40% { translate: 0 1.6px; scale: 0.86; rotate: 0deg; } 65% { translate: 0 -2px; scale: 1.06; rotate: 7deg; } 82% { translate: 0 -1.2px; scale: 1; rotate: -3deg; } }
+        @keyframes tapRing { 0%, 26% { opacity: 0; scale: 0.3; } 32% { opacity: 0.95; scale: 0.5; } 100% { opacity: 0; scale: 2.1; } }
         /* (it. 405) …spinning round, overshooting, settling on north; its pin pulsing */
         @keyframes needleSpin { 0% { rotate: 0deg; } 38% { rotate: 600deg; } 55% { rotate: 750deg; } 68% { rotate: 705deg; } 80% { rotate: 730deg; } 90% { rotate: 716deg; } 100% { rotate: 720deg; } }
         @keyframes pinPulse { 0%, 100% { scale: 1; } 50% { scale: 1.6; } }
