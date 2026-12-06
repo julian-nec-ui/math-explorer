@@ -16,7 +16,7 @@ export const PROB_LESSONS: LessonDef[] = [
     const balls: Cn[] = ['green', 'white'];
     const out = rnd(0, 1);
     return [
-      { text: <>A bag has <b>2 balls</b>: one <K c="green">green</K> and one <K c="white">white</K>. Let&apos;s count them: {countTo(2)}</>, pic: <Bag balls={balls} cAll={0} /> },
+      { text: <>A jar has <b>2 balls</b>: one <K c="green">green</K> and one <K c="white">white</K>. Let&apos;s count them: {countTo(2)}</>, pic: <Bag balls={balls} cAll={0} /> },
       { text: <>We close our eyes and pick one. Each ball has the <b>same chance</b> to come out: the green one or the white one. This time, it is the {out ? 'white' : 'green'} one.</>, pic: <Bag balls={balls} pick={out} /> },
       { text: <>The <b>probability</b> of picking <K c="green">green</K> is the green balls out of all the balls: <b>1/2</b>. We say <b>1 out of 2</b>, and we write it P (green) = 1/2.</>, pic: <span className="flex items-center gap-5"><Bag balls={balls} hl={['green']} group={false} /><Row><P what="green" c="green" /> = <Frac n={1} d={2} c={TXT.green} big /></Row></span> },
       { text: <>A probability is a number from <b>0</b> to <b>1</b>. 1/2 = 0.5 = 50%: green comes out about <b>half the time</b>.</>, pic: <Row><Frac n={1} d={2} c={TXT.green} /> = <span>0.5</span> = <span style={{ color: GOLD }}>50%</span></Row> },
@@ -27,7 +27,7 @@ export const PROB_LESSONS: LessonDef[] = [
     const balls = shuffle(bagOf([['green', g], ['red', r]]));
     const more = g > r ? <><K c="green">green</K> is more likely</> : g < r ? <><K c="red">red</K> is more likely</> : <>they are just as likely</>;
     return [
-      { text: <>This bag has more balls. Let&apos;s count all of them: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
+      { text: <>This jar has more balls. Let&apos;s count all of them: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
       { text: <>Now only the <K c="green">green</K> ones. Let&apos;s count them: {countTo(g)}</>, pic: <Bag balls={balls} cOf={{ c: ['green'], g: 0 }} /> },
       { text: <>P (green) = the green balls out of all the balls: <b>{f(g, n)}</b>{simpler(g, n)}.</>, pic: <span className="flex flex-wrap items-center justify-center gap-5"><Bag balls={balls} hl={['green']} /><Row><P what="green" c="green" /> = <Frac n={g} d={n} c={TXT.green} big /></Row></span> },
       { text: <>And <K c="red">red</K>? There {r === 1 ? 'is 1 red ball' : `are ${r} red balls`}: P (red) = <b>{f(r, n)}</b>{simpler(r, n)}.</>, pic: <span className="flex flex-wrap items-center justify-center gap-5"><Bag balls={balls} hl={['red']} /><Row><P what="red" c="red" /> = <Frac n={r} d={n} c={TXT.red} big /></Row></span> },
@@ -35,7 +35,7 @@ export const PROB_LESSONS: LessonDef[] = [
     ];
   } },
   { id: 'p3', examples: [], prob: ['scale'], plv: 1, part: 'basic', title: 'Impossible to certain', sub: 'The probability line from 0 to 1', pages: () => [
-    { text: <>A bag with only <K c="green">green</K> balls: green is sure to come out. P (green) = 4/4 = <b>1</b>: <b>certain</b>.</>, pic: <span className="flex flex-col items-center gap-2"><Bag balls={bagOf([['green', 4]])} /><Scale marks={[{ v: 1, t: 'green', c: TXT.green }]} /></span> },
+    { text: <>A jar with only <K c="green">green</K> balls: green is sure to come out. P (green) = 4/4 = <b>1</b>: <b>certain</b>.</>, pic: <span className="flex flex-col items-center gap-2"><Bag balls={bagOf([['green', 4]])} /><Scale marks={[{ v: 1, t: 'green', c: TXT.green }]} /></span> },
     { text: <>Can we pick a <K c="red">red</K> one from it? No, there are none: P (red) = 0/4 = <b>0</b>: <b>impossible</b>.</>, pic: <span className="flex flex-col items-center gap-2"><Bag balls={bagOf([['green', 4]])} /><Scale marks={[{ v: 1, t: 'green', c: TXT.green }, { v: 0, t: 'red', c: TXT.red }]} /></span> },
     { text: <>Half <K c="green">green</K>, half <K c="white">white</K>: P (green) = 2/4 = <b>1/2</b>, right in the middle. Green is just as likely as not.</>, pic: <span className="flex flex-col items-center gap-2"><Bag balls={['green', 'white', 'white', 'green']} hl={['green']} /><Scale marks={[{ v: 0.5, t: '1/2', c: TXT.green }]} /></span> },
     { text: <>Every probability is somewhere on this line. Near 0 it is <b>unlikely</b>: 1/10 of the time. Near 1 it is <b>likely</b>: 9/10 of the time.</>, pic: <Scale marks={[{ v: 0.1, t: '1/10', c: '#fb923c' }, { v: 0.9, t: '9/10', c: OK }]} /> },
@@ -61,7 +61,7 @@ export const PROB_LESSONS: LessonDef[] = [
     const g = rnd(1, 3), r = rnd(2, 3), b = rnd(2, 3), n = g + r + b;
     const balls = shuffle(bagOf([['green', g], ['red', r], ['blue', b]]));
     return [
-      { text: <>This bag: {g} <K c="green">green</K>, {r} <K c="red">red</K> and {b} <K c="blue">blue</K>. Let&apos;s count all of them: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
+      { text: <>This jar: {g} <K c="green">green</K>, {r} <K c="red">red</K> and {b} <K c="blue">blue</K>. Let&apos;s count all of them: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
       { text: <>P (green <b>or</b> red): a green ball is good for us, and a red one too. Let&apos;s count them: {countTo(g + r)}</>, pic: <Bag balls={balls} cOf={{ c: ['green', 'red'], g: 0 }} /> },
       { text: <>So P (green or red) = <b>{f(g + r, n)}</b>. A ball can&apos;t be green and red at once, so we just add: {f(g, n)} + {f(r, n)} = {f(g + r, n)}.</>, pic: <Row><Frac n={g} d={n} c={TXT.green} /> + <Frac n={r} d={n} c={TXT.red} /> = <Frac n={g + r} d={n} c={GOLD} /></Row> },
       { text: <>Or with <b>not</b>: green or red means not blue! 1 − {f(b, n)} = <b>{f(g + r, n)}</b>. The same answer.</>, pic: <span className="flex flex-wrap items-center justify-center gap-5"><Bag balls={balls} hl={['green', 'red']} /><Row><span className="text-white">1</span> − <Frac n={b} d={n} c={TXT.blue} /> = <Frac n={g + r} d={n} c={GOLD} /></Row></span> },
@@ -78,7 +78,7 @@ export const PROB_LESSONS: LessonDef[] = [
     const A: Br[] = [{ t: 'H', c: '#f5c542', p: '1/2' }, { t: 'T', c: '#cbd5e1', p: '1/2' }];
     const B: Br[] = [{ t: 'G', c: COL.green, p: '1/3' }, { t: 'R', c: COL.red, p: '1/3' }, { t: 'B', c: COL.blue, p: '1/3' }];
     return [
-      { text: <>We toss a coin, then pick a ball from a bag with one <K c="green">green</K>, one <K c="red">red</K> and one <K c="blue">blue</K> ball.</>, pic: <span className="flex items-center gap-5"><span className="flex gap-2"><Coin s="H" /><Coin s="T" delay={0.3} /></span><Bag balls={['green', 'red', 'blue']} /></span> },
+      { text: <>We toss a coin, then pick a ball from a jar with one <K c="green">green</K>, one <K c="red">red</K> and one <K c="blue">blue</K> ball.</>, pic: <span className="flex items-center gap-5"><span className="flex gap-2"><Coin s="H" /><Coin s="T" delay={0.3} /></span><Bag balls={['green', 'red', 'blue']} /></span> },
       { text: <>A <b>tree</b> shows every result: first the coin, then the ball. Let&apos;s count the ends: {countTo(6)}</>, pic: <Tree a={A} b={B} cAll={0} /> },
       { text: <>P (heads and green): one end out of 6, <b>1/6</b>. Along its branches: 1/2 × 1/3 = 1/6, the same.</>, pic: <Tree a={A} b={B} hit={(i, j) => i === 0 && j === 0} /> },
       { text: <>P (tails and not blue)? Tails and green, tails and red. Let&apos;s count them: {countTo(2)} So it is <b>2/6 = 1/3</b>.</>, pic: <Tree a={A} b={B} hit={(i, j) => i === 1 && j < 2} cHit={0} /> },

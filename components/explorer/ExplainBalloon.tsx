@@ -443,7 +443,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   useEffect(() => () => window.clearTimeout(glide.current), []);
   // (the size it has when Aa is pressed: where the glide starts from)
   const toggleWords = () => { const b = boxRef.current; sizeRef.current = b ? { w: b.offsetWidth, h: b.offsetHeight } : null; const next = !hideWords; setVoiceOnly(next); if (next && !voice) toggleVoice(); };
-  const sayAgain = () => { if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text, say.key); };
+  // (it. 393, Julian: "nu vreau să auzim it's done") said again without the "Done!" in front of the last step's result
+  const sayAgain = () => { if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text.replace(/^Done!\s*/, ''), say.key); };
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
   if (!say || !panel) return null;
   const w = 16, h = w * 4 / 7 + 1;

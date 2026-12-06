@@ -31,8 +31,12 @@ export const LESSON_STOPS: Stop[] = [
     kid: 'Each card is one lesson. Start with number one and go in order: each lesson is a little harder than the one before. The purple Start here shows where to go next.',
     intro: a => toList(a),
     act: async a => {
+      // (it. 394) each shown as it is said
+      if (!(await a.at(/number one/i))) return false;
       if (!(await a.point(card(0), 0.2, 0.5))) return false;
+      if (!(await a.at(/harder/i))) return false;
       if (!(await a.point(lastBasic(), 0.2, 0.5))) return false;
+      if (!(await a.at(/Start here/))) return false;
       return a.point(startCard(), 0.5, 0.75);
     } },
   { find: () => els(startCard()),
@@ -56,10 +60,12 @@ export const LESSON_STOPS: Stop[] = [
     kid: 'Look at the picture and read the words, or listen to them. Then press Next for the next picture. Back goes back.',
     intro: a => toLesson(a, 1, 'learn'),
     act: async a => {
+      if (!(await a.at(/press Next/i))) return false;
       if (!(await a.point(one('[data-lesson-next-page]')))) return false;
       if (!(await a.tap())) return false;
       one('[data-lesson-next-page]')?.click();
       if (!(await a.wait(1200))) return false;
+      if (!(await a.at(/Back goes/))) return false;
       return a.point(one('[data-lesson-prev]'));
     } },
   { find: () => els(one('[data-lesson-balloon]')),
@@ -70,8 +76,11 @@ export const LESSON_STOPS: Stop[] = [
     kid: 'A lesson has three parts. Learn. Then Show me: I solve some examples for you, step by step. Then Try it: you solve them yourself!',
     intro: a => toLesson(a, 1, 'learn'),
     act: async a => {
+      if (!(await a.at(/Learn\./))) return false;
       if (!(await a.point(one('[data-lesson-tab="Learn"]')))) return false;
+      if (!(await a.at(/Show me/))) return false;
       if (!(await a.point(one('[data-lesson-tab="Show me"]')))) return false;
+      if (!(await a.at(/Try it/))) return false;
       if (!(await a.point(one('[data-lesson-tab="Try it"]')))) return false;
       if (!(await a.tap())) return false;
       // (Try it shown on lesson 5 — two digits: after one key there is still more to do)
@@ -87,6 +96,7 @@ export const LESSON_STOPS: Stop[] = [
       const key = kp ? [...kp.querySelectorAll<HTMLElement>('button')].find(b => b.textContent === (kp.dataset.expect ?? '')[0]) ?? null
         : ch ? ch.querySelectorAll<HTMLElement>('button')[Number(ch.dataset.expect ?? 0)] ?? null : null;
       if (!(await a.point(key))) return false;
+      if (!(await a.at(/Press the right/i))) return false;
       if (!(await a.tap())) return false;
       key?.click();
       return a.wait(900);

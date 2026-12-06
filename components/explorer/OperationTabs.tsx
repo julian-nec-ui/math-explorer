@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
 
@@ -23,7 +23,7 @@ const roundedPath = (pts: [number, number][], r: number | ((corner: [number, num
 // Operation tabs: six equal columns below lg (it. 367: Probability, the sixth) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
 // `hidden`: testing mode (Julian): not shown, but its room (and its width, which the steps window's lines up with) stays
-export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean }): ReactElement {
+export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false, none = false, lead }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean; none?: boolean; lead?: ReactNode }): ReactElement {
   // Operation tabs as a "snake": one line that runs down the left edge of the first tab, along its bottom, up between
   // the first two tabs, along the top of the second, down again, along the bottom of the third, and so on, ending with
   // the right edge of the last tab. The active tab's stretch of the line (a U around it) is drawn in its colour.
@@ -55,7 +55,8 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
       // The active tab's stretch: its two sides and its edge, plus the start of each turn onto the neighbouring tabs,
       // as far as the end of each curve (one radius), so its coloured ends follow the grey line and are the same on
       // both sides (the line's two ends stay straight)
-      const a = OPERATIONS.findIndex(o => o.id === activeOp);
+      // (it. 400, Take a Tour: no tab chosen — every tab framed alike)
+      const a = none ? -1 : OPERATIONS.findIndex(o => o.id === activeOp);
       let active = '';
       if (a >= 0) {
         const last = tabs.length - 1;
@@ -76,7 +77,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
     nav.querySelectorAll('button[data-op]').forEach(b => ro.observe(b));
     measure();
     return () => ro.disconnect();
-  }, [activeOp, navRef]);
+  }, [activeOp, navRef, none]);
 
   // (Julian, it. 317) another tab chosen: the lit look moves there. To a tab next to it it SLIDES over (its tint going
   // from the old operation's colour to the new one's), then the tab settles; further away it rises out of the
@@ -113,7 +114,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
   }, [activeOp, navRef]);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-6 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative ${lead && bandInline ? 'lg:ml-[9.25rem] land:ml-0!' : ''} order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-6 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
       {/* the tint that slides between two neighbouring tabs (shown only while it slides) */}
       <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />
       {snake && (
@@ -124,8 +125,11 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
           <path ref={uRef} d={snake.active} fill="none" stroke={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
         </svg>
       )}
+      {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
+          their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
+      {lead && <span className="hidden lg:flex land:hidden! absolute right-full bottom-0 mr-3">{lead}</span>}
       {OPERATIONS.map(op => {
-        const active = activeOp === op.id;
+        const active = !none && activeOp === op.id;
         return (
           <button
             key={op.id}

@@ -32,7 +32,8 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
     if (!run) return;
     let alive = true;
     const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
-    const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, 'aside', last, onShow); await explainWhenShown(); };
+    // (it. 393, Julian: no "Done" heard) `kid`: what the balloon shows and the voice says, when not the steps window's line
+    const say = async (text: string, last = false, onShow?: () => void, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last, onShow); await explainWhenShown(); };
     (async () => {
       // (strict mode's throwaway run ends here, before its first step)
       await Promise.resolve();
@@ -44,7 +45,7 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
         // (a step with counting: time for its count, one every 0.65s)
         if (!(await wait(Math.max(2600, countTotalMs(nodeText(q.steps[i].text)) + 1200)))) return;
       }
-      await say(`Done! ${q.answer}`, true);
+      await say(`Done! ${q.answer}`, true, undefined, q.answer);
       setBusy(false);
       onDone();
     })();
@@ -144,7 +145,7 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
       </div>
       {/* the problem */}
       {/* (another kind or other numbers: the words and the picture come in gently) */}
-      <p key={`q-${kind}-${seed}`} className={`max-w-[36rem] ${left ? 'text-left' : 'text-center'} text-[1.05rem] sm:text-[1.25rem] font-semibold leading-snug text-zinc-100 [&_b]:font-black animate-[probIn_1.2s_cubic-bezier(0.22,1,0.36,1)_both]`}>{q.ask}</p>
+      <p key={`q-${kind}-${seed}`} data-prob-ask className={`max-w-[36rem] ${left ? 'text-left' : 'text-center'} text-[1.05rem] sm:text-[1.25rem] font-semibold leading-snug text-zinc-100 [&_b]:font-black animate-[probIn_1.2s_cubic-bezier(0.22,1,0.36,1)_both]`}>{q.ask}</p>
       </div></div>
       {/* its picture: the problem's, then each step's (counted as on the lessons' pages, at their own pace) */}
       {/* (it. 392) One colour: the same picture from step to step once the run starts (the bag stays, its balls regroup, the

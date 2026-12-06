@@ -1,0 +1,71 @@
+# History — iterations 395–424 (rotated out of NOTES-CLAUDE.md)
+
+### Iterația 395 — How to use, oprirea „my voice” spusă pe bucăți, fiecare arătată imediat (Julian: „nu e sincronizat”)
+- tourHelpers.ts / HowToUse.tsx: `Act.say(text)` (cuvinte noi în balonul turului, citite) și `Act.heard()` (până sunt spuse; fără voce — timpul de citire); `at()` caută acum în cuvintele curente.
+- tourStops.ts, oprirea vocii: „Next, my voice. Tap the speaker, and you see a red cross: my voice is off.” → tap: vocea oprită (crucea roșie, „Voice off”) → tap: pornită („Voice on”) → „Tap it again, and my voice is back on.” → mâna la săgeată, „Next, the little arrow. It opens a list of voices…” — lista se deschide la „opens” („Pick a voice”), se închide după cuvinte → pe calculator (dacă lista nu s-a deschis deja în sus): „On a phone, the list opens upwards.” — deschisă în sus la „upwards”. Fără voce de la început: doar tap-urile și etichetele.
+- tsc 0, eslint 0/22; urmărit în browser: cuvinte → Voice off 8.5s → Voice on 10.7s → „Tap it again…” → listă 21.6s → închisă 25.9s.
+
+### Iterația 396 — How to use, oprirea vocii: balonul nu mai fuge jos (Julian: „absolut interzis”)
+- HowToUse.tsx: `Act.say()` ancora balonul pe ținte (la oprirea vocii — butoanele balonului însuși), așa că pe desktop balonul cobora jos la „Tap it again…” / săgeată. Acum `sayAt` = ancorele cu care au venit cuvintele opririi (la opririle `self`: cele de dinainte), deci balonul rămâne pe loc pe toată oprirea.
+- tsc 0, eslint 0/22; urmărit pe desktop: balonul la (187, 601–607) de la primele cuvinte până la închiderea listei (doar ±6px din schimbarea înălțimii).
+
+### Iterația 397 — How to use, Stop: spus, apoi arătat — explicația pornește fără voce (Julian: „numai animație, fără voce, după care zici acum apăsăm stop”)
+- tourStops.ts, stopStop: „And the red Stop button stops everything at once.” → „Look: I press Explain to Me.” → tap → vocea oprită (mx-voice), explicația merge 2 pași în tăcere (al doilea 2.5s pe ecran) → următorul pas ținut (explainHold) → vocea pornită → „Now I press Stop, and everything stops at once.” → tap Stop la „Stop” → explicația oprită. Vocea pusă înapoi ca înainte la ieșire.
+- tsc 0, eslint 0/22; urmărit în browser (cu 3 pași): cuvintele 0.7s → „Look…” 6s → explicația fără voce 9.5s → „Now I press Stop…” → oprită (idle) 36.5s; acum cu 2 pași, mai scurt.
+
+### Iterația 398 — How to use, Stop: exemplul fără voce de ~2 ori mai repede (Julian: „pierdem timp și nu se spune nimic”)
+- timing.ts: `pace.read` (implicit 1) — cât din timpul de citire primește un pas; explain.ts: explainSay adaugă readMs·pace.read. tourStops.ts, stopStop: pace.read = 0.4 cât merge exemplul în tăcere, înapoi la 1 la Stop și la ieșire (onLeave).
+- tsc 0, eslint 0/22; urmărit: partea fără voce 9.6s → 20.0s (înainte ~23s și mai mult).
+
+### Iterația 399 — How to use pentru Probabilities (Julian: „folosești adunarea … să facem how to use pentru probabilități”)
+- tourStops.ts: TOURS.probability (nu exista — se lua turul de la Addition): tab-urile („Now we are in Probabilities…”), tastele de tip (mâna trece pe ONE COLOUR / A DIE / TREE după cuvinte, apasă A DIE, „Now a die problem is on the board. And back to One colour.”, înapoi), întrebarea (partea evidențiată luminată), step delay, Explain to Me pe One colour până la prima fracție („out of all the balls”), Pause/Prev/Next, Stop, vocea, New Numbers. 9 opriri.
+- `balloonText()` din tururi citește și ultimul rând „Step N: …” (cu Voice only balonul n-are cuvinte — explainStop aștepta degeaba 90s).
+- ProbabilityBoard.tsx: data-prob-ask pe întrebare. ControlsColumn.tsx: N1/N2 DECIMALS ascunse la Probabilities.
+- tsc 0, eslint 0/22; tot turul urmărit pe desktop (213s, 9/9); telefon portrait (opririle 2–3) și landscape (oprirea 2): balonul nu acoperă tastele.
+
+### Iterația 400 — Take a Tour (părțile comune, o dată) + How to use scurt pe fiecare parte (Julian: „să nu ne repetăm”)
+- HowToUseButton.tsx: `TakeTourButton` — cheie realistă #24a8a8 (gradient, lumină sus, umbră, ridicare la hover, apăsare), iconiță busolă; pe telefon portrait doar iconița. How to use: iconiță nouă (mâna care arată, într-un disc cyan); pe telefon portrait eticheta pe 2 rânduri, ca să încapă amândouă lângă Learning/Lessons/Testing.
+- MathExplorer.tsx: Take a Tour trece pe tabla Addition (are toate controalele), tab-urile apar neselectate (OperationTabs `none`), la final revine pe partea de dinainte. HowToUse.tsx: prop `general` → GENERAL_STOPS.
+- tourStops.ts: GENERAL_STOPS (14): tab-urile (câte o frază pentru fiecare, mâna pe fiecare), roțile (+ numărător/numitor la Fractions), cifrele, zecimale, semn, step delay, Explain to Me (doar arătat), Pause/Prev/Next, Stop (exemplul rapid), New Numbers, „ce au în plus” Fractions / Division / Probabilities, vocea, Learning/Lessons/Testing, How to use. How to use pe fiecare parte: fraze de acțiune („Let's press the green arrow…”, „Now let's tap the three dots…”, „Let's switch to numbers with a decimal point…”, „Let's give each step a little more time.”), fără Pause/Prev/Next, Stop, voce, moduri (sunt în Take a Tour); Addition are acum și ea tab-urile + fraze scurte.
+- Istoria nouă: notes/history-395-424.md (aici a intrat 395).
+- tsc 0, eslint 0/22; Take a Tour urmărit tot pe desktop (14/14, ~5 min, pornit de pe Fractions — revine pe Fractions); telefon: butoanele încap (Take a Tour 341–373 din 390), oprirea 1 ok.
+
+### Iterația 401 — roțile: cuvintele încep când mâna ajunge, trecerea peste roți în timpul lor (Julian)
+- tourStops.ts: oprirea roților (STOPS[1], folosită de Take a Tour și de How to use) și cea a roților de la Fractions nu mai au `intro` (mâna trecea N1 → N2 → N1 înainte de cuvinte, apoi tăcere, apoi vorbea); acum cuvintele pornesc imediat, iar mâna trece peste cele două roți la începutul `act`, cât se spun primele cuvinte, apoi verde / roșu / slide ca înainte.
+- tsc 0, eslint 0/22; urmărit pe Addition: primul cuvânt la 2.0s după Next (înainte ~4.5s), „green” 3.1s.
+
+### Iterația 402 — Take a Tour în ton cu How to use: fără fundal colorat (Julian)
+- HowToUseButton.tsx, TakeTourButton: fundalul gradient scos — întunecat ca How to use (bg-zinc-900/80); #24a8a8 rămâne în margine, umbră (cu strălucire teal), text (#5fdcdc) și discul iconiței (gradient teal, busola închisă la culoare, acul roșu). Hover (ridicare, strălucire) și apăsare la fel.
+- tsc 0, eslint 0/22; văzut pe desktop lângă How to use.
+
+### Iterația 403 — busola din Take a Tour se mișcă la hover (Julian: „să dăm impresia de a merge”)
+- HowToUseButton.tsx: butonul e `group`; sub cursor apar 12 striații pe marginea cercului (cele de la 12/3/6/9 mai lungi) care se rotesc (spin 2.4s), iar acul oscilează ca și cum ar căuta drumul (keyframe needleSwing 1.8s, în PageStyles). La ieșire: striațiile dispar (0.3s), acul revine drept.
+- tsc 0, eslint 0/22; verificat pe desktop: la hover striațiile au opacitate 1 și se rotesc, acul oscilează (needleSwing); la ieșire opacitate 0 și acul drept.
+
+### Iterația 404 — marginea busolei ca un profil de anvelopă (Julian: „ca un fel de tire grooves”)
+- HowToUseButton.tsx: striațiile de pe margine (vizibile și rotindu-se la hover) sunt acum 18 blocuri groase cu colțuri rotunjite, înclinate alternativ ±30° (profil în V, ca la anvelopă), în loc de 12 linii subțiri.
+- tsc 0, eslint 0/22; văzut mărit pe pagină (o copie de 180px, apoi scoasă): blocurile alternante se văd ca un profil.
+
+### Iterația 405 — acul busolei se învârte la hover (Julian: „să animăm și busola din centru”)
+- HowToUseButton.tsx / PageStyles.tsx: la hover acul face două ture, trece de nord, revine și se oprește pe nord, apoi iar (needleSpin 2.6s, în locul oscilației needleSwing, scoasă); punctul din centru pulsează (pinPulse 1.3s, ×1.6). Profilul de anvelopă rămâne, rotindu-se.
+- tsc 0, eslint 0/22; verificat la hover: acul 240° → 518° → 716° → 739° → 706° → 717° (se așază pe 720°), punctul 1 → 1.58 → 1.
+
+### Iterația 406 — profilul de anvelopă mai accentuat (Julian)
+- HowToUseButton.tsx: 16 blocuri mai mari (2.2×3.9, intră mai adânc spre centru), mai închise (#021c1b), înclinate ±36°; la hover și cercul busolei se îngroașă (1.8 → 2.6).
+- tsc 0, eslint 0/22; văzut mărit pe pagină (copie temporară, scoasă).
+
+### Iterația 407 — busola: cercul închis mai mare, acul de ~2 ori (Julian)
+- HowToUseButton.tsx: cercul închis la culoare r 9.2 → 10.6, grosime 1.8 → 2.4 (3 la hover); profilul de anvelopă mutat în afara lui (blocurile la r ≈ 9.5–13.6); acul ×1.85 (aproape până la cerc), punctul din centru r 1.1 → 1.7. Animațiile la fel.
+- tsc 0, eslint 0/22; văzut mărit pe pagină (în repaus și cu profilul arătat; copii temporare, scoase).
+
+### Iterația 408 — busola: punctul alb de 2 ori, acul cu baza lată, roșu și albastru clare (Julian)
+- HowToUseButton.tsx: cercul alb din centru r 1.7 → 3.4 (diametru ×2, cu contur închis); acul păstrează lungimea, baza lărgită cât cercul alb (colțurile laterale la ±1.35 în loc de ±1.2, ×1.85); jumătățile: roșu #ef2b2b și albastru #1d4ed8 (în loc de roșu închis / verde-închis), cu contur fin închis, ca să se vadă pe discul teal.
+- tsc 0, eslint 0/22; văzut mărit pe pagină (copie temporară, scoasă).
+
+### Iterația 409 — busola: baza acului mai lată, inelul #ffffeb (Julian)
+- HowToUseButton.tsx: colțurile laterale ale acului la ±1.9 (înainte ±1.35) — triunghiurile roșu și albastru ies bine în afara punctului alb; inelul din jurul discului (cel închis) are acum culoarea #ffffeb.
+- tsc 0, eslint 0/22; văzut mărit pe pagină, în repaus și cu profilul (copii temporare, scoase).
+
+### Iterația 410 — busola în negru metalic (Julian: „un negru frumos, metalic”)
+- HowToUseButton.tsx: discul — negru metalic (gradient radial luminat din stânga-sus, umbră interioară, contur fin teal); inelul — metalic (gradient #b9c0c6 → #1b1d20), mutat spre margine (r 11.1), cu loc între el și vârfurile acului; acul — roșu deschis #ff5757 și negru #121417, cu contur fin deschis; punctul din centru mai mare (r 4.2), #ffffeb; profilul de anvelopă (la hover) gri metalic, în afara inelului.
+- tsc 0, eslint 0/22; văzut mărit pe pagină (copii temporare, scoase).

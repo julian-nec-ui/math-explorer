@@ -58,7 +58,7 @@ export const explainSay = (text: string, anchors: (Element | null | undefined)[]
   const show = onShow ? once(onShow) : undefined;
   if (show && (balloons <= 0 || seek.active)) show();
   current = { text, parts: [text], anchors: typeof anchors === 'string' ? null : anchors.filter((a): a is Element => !!a), aside: anchors === 'aside', beside: anchors === 'beside', key: ++n, onShow: show };
-  if (!last && !voiceOn) pace.owed += readMs(text);
+  if (!last && !voiceOn) pace.owed += readMs(text) * pace.read;
   emit();
 };
 

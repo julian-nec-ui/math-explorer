@@ -89,7 +89,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'one': {
       const { counts, balls, n } = makeBag(r, lv === 0 ? 2 : lv === 1 ? r.int(2, 3) : r.int(2, 4), lv === 0 ? 2 : lv === 1 ? 4 : r.int(3, 6), lv === 0 ? 2 : 4);
       const [c, g] = r.pick(counts);
-      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of <Hl>picking {an(c)} <K c={c}>{c}</K> ball</Hl>? We write it <b>P ({c})</b>.</>;
+      const ask = <>A jar has {bagWords(counts)}. We pick one without looking. What is the probability of <Hl>picking {an(c)} <K c={c}>{c}</K> ball</Hl>? We write it <b>P ({c})</b>.</>;
       // (it. 378, Julian) then every other colour of the bag, and all of them together make 1; (it. 391, Julian) no
       // simplifying here: the fractions stay over all the balls, as they are added at the end
       const others = counts.filter(([x]) => x !== c);
@@ -103,6 +103,10 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
         ...others.map(([x, k]) => ({ text: <>And the <K c={x}>{x}</K> ones? Let&apos;s count them: {countTo(k)} P ({x}) = <b>{f(k, n)}</b>.</>, pic: besideBag(<Bag balls={balls} cOf={{ c: [x], g: 0 }} order={order} settled />, <Slide k={x} wait={k * 650 + 700}><PFrac what={x} c={x} n={k} d={n} /></Slide>) })),
         { text: <>All the colours together: {all.map(([, k]) => f(k, n)).join(' + ')} = {f(n, n)} = <b>1</b>. Every ball has one of these colours, so one of them is sure to come out: together the probabilities always make <b>1</b>.</>,
           pic: besideBag(<Bag balls={balls} hl={order} order={order} />, <Slide k="all" wait={250}><Row>{all.map(([x, k], i) => <span key={x} className="flex items-center gap-2.5">{i ? <span>+</span> : null}<Frac n={k} d={n} c={TXT[x]} /></span>)} = <Frac n={n} d={n} /> = <span className="text-white">1</span></Row></Slide>) },
+        // (it. 393, Julian: "adunate toate fac 1, but P de blue = 1/4 — să animezi aia și să arăți") back to the question: the
+        // colour asked about, its balls lit in the bag, its fraction sliding in and glowing
+        { text: <>So, back to our question: <b>P ({c}) = {f(g, n)}</b>. {g} of the {n} balls are <K c={c}>{c}</K>.</>,
+          pic: besideBag(<Bag balls={balls} hl={[c]} order={order} />, <Slide k="ans" wait={300}><span className="rounded-xl px-3 py-1 animate-[ansGlow_1.5s_ease-in-out_1.2s_2_both]"><PFrac what={c} c={c} n={g} d={n} /></span></Slide>) },
       ] };
     }
     case 'scale': {
@@ -113,7 +117,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const o: Cn = 'yellow';
       const counts: [Cn, number][] = ([[c, g], [o, n - g]] as [Cn, number][]).filter(([, k]) => k > 0);
       const balls = r.shuffle(counts.flatMap(([cc, k]) => Array.from({ length: k }, () => cc)));
-      const ask = <>A bag has {bagWords(counts)}. How likely is it <Hl>to pick {an(c)} <K c={c}>{c}</K> one</Hl>: impossible, unlikely, even, likely or certain?</>;
+      const ask = <>A jar has {bagWords(counts)}. How likely is it <Hl>to pick {an(c)} <K c={c}>{c}</K> one</Hl>: impossible, unlikely, even, likely or certain?</>;
       const v = g / n;
       return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'choice', v: want, opts: LIKELY }, answer: `P (${c}) = ${g}/${n}: ${want}`, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
@@ -124,7 +128,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'not': {
       const { counts, balls, n } = makeBag(r, lv >= 2 ? r.int(2, 4) : r.int(2, 3), lv >= 2 ? r.int(3, 6) : 4, 4);
       const [c, g] = r.pick(counts);
-      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability <Hl>that it is <b>not</b> <K c={c}>{c}</K></Hl>? We write it <b>P (not {c})</b>.</>;
+      const ask = <>A jar has {bagWords(counts)}. We pick one without looking. What is the probability <Hl>that it is <b>not</b> <K c={c}>{c}</K></Hl>? We write it <b>P (not {c})</b>.</>;
       const others = counts.filter(([x]) => x !== c).map(([x]) => x);
       return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: n - g, d: n }, answer: `P (not ${c}) = ${n - g}/${n}${simpler(n - g, n)}`, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
@@ -156,7 +160,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'or': {
       const { counts, balls, n } = makeBag(r, lv >= 2 ? r.int(3, 4) : 3, lv >= 2 ? r.int(3, 5) : 3, 5);
       const [a, b] = r.shuffle(counts).slice(0, 2);
-      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of <Hl>picking {an(a[0])} <K c={a[0]}>{a[0]}</K> <b>or</b> {an(b[0])} <K c={b[0]}>{b[0]}</K> ball</Hl>? We write it <b>P ({a[0]} or {b[0]})</b>.</>;
+      const ask = <>A jar has {bagWords(counts)}. We pick one without looking. What is the probability of <Hl>picking {an(a[0])} <K c={a[0]}>{a[0]}</K> <b>or</b> {an(b[0])} <K c={b[0]}>{b[0]}</K> ball</Hl>? We write it <b>P ({a[0]} or {b[0]})</b>.</>;
       return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: a[1] + b[1], d: n }, answer: `P (${a[0]} or ${b[0]}) = ${a[1] + b[1]}/${n}${simpler(a[1] + b[1], n)}`, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
         { text: <>Let&apos;s count all the balls: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
@@ -207,7 +211,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const e = r.pick(evs);
       let m = 0; for (let x = 0; x < 2; x++) for (let y = 0; y < kb; y++) if (e.hit(x, y)) m++;
       const ballWords = <>{names.map((c, i) => <span key={c}>{i ? (i === names.length - 1 ? ' and ' : ', ') : ''}one <K c={c}>{c}</K></span>)} ball</>;
-      const ask = <>We toss a coin, then pick a ball from a bag with {ballWords}. What is the probability of <Hl>getting {e.say}</Hl>? We write it <b>P ({e.w})</b>.</>;
+      const ask = <>We toss a coin, then pick a ball from a jar with {ballWords}. What is the probability of <Hl>getting {e.say}</Hl>? We write it <b>P ({e.w})</b>.</>;
       const pic = <span className="flex items-center gap-4"><span className="flex gap-2"><Coin s="H" /><Coin s="T" /></span><Bag balls={names} /></span>;
       return { kind, ask, pic, ans: { t: 'frac', n: m, d: L }, answer: `P (${e.w}) = ${m}/${L}${simpler(m, L)}`, steps: [
         { text: ask, pic },

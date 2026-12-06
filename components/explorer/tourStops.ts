@@ -1,7 +1,7 @@
 // How to use in Learning (moved out of HowToUse.tsx, it. 335 — unchanged): addition's stops (STOPS) and every
 // operation's tour (TOURS)
 
-import { explainHold, explainSpoken, nav, readMs, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
+import { explainHold, explainSpoken, nav, pace, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
 import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS } from './tourHelpers';
 
@@ -15,6 +15,7 @@ export const STOPS: Stop[] = [
       if (!(await a.point(byText(/^Fractions$/)))) return false;
       if (!(await a.point(byText(/^Addition$/)))) return false;
       if (!(await a.point(byText(/^Subtraction$/)))) return false;
+      if (!(await a.at(/take away/i))) return false;
       if (!(await a.tap())) return false;
       a.p().selectOp('subtraction');
       if (!(await a.wait(1600))) return false;
@@ -25,14 +26,15 @@ export const STOPS: Stop[] = [
     } },
   { find: () => els(...all('[data-drumbox]').filter(seen).slice(0, 2) as HTMLElement[], drum(/^N1/), drum(/^N2/)),
     kid: 'Next, the wheels. The green arrow gives a number one more digit. The red arrow takes one away. On a phone or a tablet, you can also slide your finger up or down on a wheel. With a mouse, you can scroll on it.',
-    intro: async a => {
-      if (!(await a.point(drum(/^N1/)))) return false;
-      if (!(await a.point(drum(/^N2/)))) return false;
-      return a.point(drum(/^N1/));
-    },
+    // (it. 401, Julian: the words start as the hand gets there) over both wheels while the first words are said — not
+    // before them
     act: async a => {
+      if (!(await a.point(drum(/^N2/)))) return false;
+      if (!(await a.point(drum(/^N1/)))) return false;
       const n1 = () => drum(/^N1/);
       if (!(await a.point(n1(), ...UP))) return false;
+      // (it. 394) each thing shown as it is said: green, then red, then the slide
+      if (!(await a.at(/green/i))) return false;
       for (let i = 0; i < 2; i++) {
         if (!(await a.tap())) return false;
         const p = a.p();
@@ -40,12 +42,14 @@ export const STOPS: Stop[] = [
         if (!(await a.wait(900))) return false;
       }
       if (!(await a.point(n1(), ...DOWN))) return false;
+      if (!(await a.at(/\bred\b/i))) return false;
       if (!(await a.tap())) return false;
       { const p = a.p(); p.handleDigitCountChange('n1', Math.max(1, p.digitCounts[p.activeOp].n1 - 1)); }
       if (!(await a.wait(900))) return false;
       // (Julian, it. 281) a swipe: the finger down on the wheel, up — one more digit — then down — one less
       const count = (d: 1 | -1) => { const p = a.p(); p.handleDigitCountChange('n1', Math.max(1, Math.min(12, p.digitCounts[p.activeOp].n1 + d))); };
       if (!(await a.point(n1(), 0.4, 0.82))) return false;
+      if (!(await a.at(/slide/i))) return false;
       a.caption('Slide up');
       a.press(true);
       const up = a.point(n1(), 0.4, 0.18);
@@ -79,6 +83,7 @@ export const STOPS: Stop[] = [
       // half twice, and a swipe up
       const dots = last.querySelector<HTMLElement>('[data-digit-dots]');
       if (!(await a.point(dots ?? last))) return false;
+      if (!(await a.at(/dots/i))) return false;
       a.caption('Tap the dots');
       if (!(await a.tap())) return false;
       dots?.click();
@@ -88,6 +93,7 @@ export const STOPS: Stop[] = [
       // (the cell the wheel is in: it may have grown, on a phone)
       const cell = () => (last.isConnected ? last : one('.steps-scroll [data-op-digit="1"]'));
       if (!(await a.point(cell(), 0.5, 0.27))) return false;
+      if (!(await a.at(/\bturns?\b/i))) return false;
       for (let i = 0; i < 2; i++) {
         if (!(await a.tap())) return false;
         const p = a.p();
@@ -112,12 +118,14 @@ export const STOPS: Stop[] = [
     act: async a => {
       const sw = () => one('[aria-label="Whole numbers or numbers with decimals"]');
       if (!(await a.point(sw(), 0.75, 0.5))) return false;
+      if (!(await a.at(/decimal point/i))) return false;
       if (!(await a.tap())) return false;
       a.p().chooseType('float');
       if (!(await a.wait(900))) return false;
       const plus = one('[aria-label="More decimal places in N1"]');
       a.light(els(sw(), plus, one('[aria-label="More decimal places in N2"]')));
       if (!(await a.point(plus))) return false;
+      if (!(await a.at(/how many digits|after the point/i))) return false;
       if (!(await a.tap())) return false;
       a.p().changeDecimals('n1', 1);
       if (!(await a.wait(1400))) return false;
@@ -132,6 +140,7 @@ export const STOPS: Stop[] = [
     act: async a => {
       const sw = () => one('[aria-label="Natural numbers or numbers with signs"]');
       if (!(await a.point(sw(), 0.75, 0.5))) return false;
+      if (!(await a.at(/minus/i))) return false;
       if (!(await a.tap())) return false;
       a.p().chooseSignMode('integer');
       if (!(await a.wait(1000))) return false;
@@ -155,6 +164,7 @@ export const STOPS: Stop[] = [
       const was = a.delay.get();
       a.onLeave(() => a.delay.set(was));
       if (!(await a.point(drum(/^Step delay/), ...UP))) return false;
+      if (!(await a.at(/longer|more time/i))) return false;
       for (let i = 0; i < 2; i++) {
         if (!(await a.tap())) return false;
         const v = Math.min(STEP_DELAYS_MS.length - 1, a.delay.get() + 1);
@@ -202,57 +212,73 @@ export const STOPS: Stop[] = [
   { find: () => els(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]'), one('button[aria-label="One step back"]'), one('button[aria-label="One step on"]')),
     kid: 'Next, Pause, Prev and Next. Pause holds everything for a moment. Prev and Next go one step back, or one step on.',
     act: async a => {
+      if (!(await a.at(/Pause holds/i))) return false;
       if (!(await a.point(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]')))) return false;
+      if (!(await a.at(/\bback\b/i))) return false;
       if (!(await a.point(one('button[aria-label="One step back"]')))) return false;
+      if (!(await a.at(/step on/i))) return false;
       return a.point(one('button[aria-label="One step on"]'));
     } },
   { find: () => els(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]'), one('[aria-label="Choose the voice"]')),
-    kid: 'Next, my voice. Tap the speaker to turn my voice off, and tap it again to turn it back on. The little arrow opens a list of voices. On a phone, the list opens upwards.', self: true, said: true,
+    kid: 'Next, my voice. Tap the speaker, and you see a red cross: my voice is off.', self: true, said: true,
     act: async a => {
-      // (Julian, it. 281) really done: the words first, then the speaker off and on again, then the list opened and
-      // closed — downwards, and (not on a phone, where it always does) upwards, as on a phone
+      // (it. 395, Julian: "nu e sincronizat") told bit by bit, and each bit shown right after its words: the speaker off
+      // (a red cross) and on again, then the arrow — the list of voices opened and closed — and (not on a phone, where it
+      // always does) the list opening upwards, as on a phone
       const speaker = () => one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]');
       if (!(await a.point(speaker()))) return false;
-      const heard = await explainSpoken(TOUR_SPOKEN_MS);
-      // (voice off: a few seconds to start reading, the hand shows the rest while the words are read)
-      if (!heard && !(await a.wait(readMs('Next, my voice. Tap the speaker to turn my voice off.') * 0.5))) return false;
+      if (!(await a.heard())) return false;
       const was = speaker()?.getAttribute('aria-pressed') === 'true';
       const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
       a.onLeave(() => setVoice(was));
-      for (const on of [!was, was]) {
-        if (!(await a.tap())) return false;
-        setVoice(on);
-        a.caption(on ? 'Voice on' : 'Voice off');
-        if (!(await a.wait(1500))) return false;
-      }
+      // (the voice off: the red cross — with no voice to begin with, it only shows the taps)
+      if (!(await a.tap())) return false;
+      if (was) setVoice(false);
+      a.caption('Voice off');
+      if (!(await a.wait(1600))) return false;
+      if (!(await a.tap())) return false;
+      if (was) setVoice(true);
+      a.caption('Voice on');
+      if (!(await a.say('Tap it again, and my voice is back on.'))) return false;
+      if (!(await a.heard())) return false;
       a.caption(null);
       const menu = (open: boolean, up = false) => window.dispatchEvent(new CustomEvent('mx-voice-menu', { detail: { open, up } }));
       a.onLeave(() => menu(false));
       const phone = !window.matchMedia('(min-width: 48rem)').matches;
-      // (it. 288: where there is no room under it the list opens upwards on a computer too — then once is enough)
-      let flipped = false;
-      for (const up of phone ? [true] : [false, true]) {
-        if (up && flipped) break;
-        if (!(await a.point(one('[aria-label="Choose the voice"]')))) return false;
-        if (up && !phone) { a.caption('On a phone', true); if (!(await a.wait(900))) return false; }
-        if (!(await a.tap())) return false;
-        menu(true, up);
-        // (the label once the list is fully open — it pops in for 0.7s: it finds its place beside the list, not under it)
-        if (!(await a.wait(750))) return false;
-        // (on a phone the open list takes nearly the whole width: no room for a label — the balloon says it already)
-        if (!phone) a.caption(up ? 'On a phone: upwards' : 'Pick a voice', up);
-        if (!(await a.wait(2000))) return false;
-        if (!up) flipped = !!document.querySelector('[role="menu"]')?.className.includes('bottom-[');
-        if (!(await a.tap())) return false;
-        menu(false);
-        a.caption(null);
-        if (!(await a.wait(700))) return false;
-      }
-      return true;
+      const arrow = () => one('[aria-label="Choose the voice"]');
+      if (!(await a.point(arrow()))) return false;
+      if (!(await a.say(phone ? 'Next, the little arrow. It opens a list of voices: pick the one you like.' : 'Next, the little arrow. It opens a list of voices below it: pick the one you like.'))) return false;
+      if (!(await a.at(/opens/i))) return false;
+      if (!(await a.tap())) return false;
+      menu(true, phone);
+      // (the label once the list is fully open — it pops in for 0.7s; on a phone the list takes nearly the whole width)
+      if (!(await a.wait(750))) return false;
+      if (!phone) a.caption('Pick a voice');
+      if (!(await a.heard())) return false;
+      if (!(await a.wait(900))) return false;
+      // (it. 288: where there is no room under it the list opened upwards on a computer too — then once is enough)
+      const flipped = !!document.querySelector('[role="menu"]')?.className.includes('bottom-[');
+      if (!(await a.tap())) return false;
+      menu(false);
+      a.caption(null);
+      if (phone || flipped) return a.wait(700);
+      if (!(await a.wait(600))) return false;
+      if (!(await a.say('On a phone, the list opens upwards.'))) return false;
+      if (!(await a.at(/upwards/i))) return false;
+      if (!(await a.tap())) return false;
+      menu(true, true);
+      if (!(await a.wait(750))) return false;
+      a.caption('On a phone: upwards', true);
+      if (!(await a.heard())) return false;
+      if (!(await a.wait(1200))) return false;
+      if (!(await a.tap())) return false;
+      menu(false);
+      a.caption(null);
+      return a.wait(700);
     } },
   { find: () => els(one('[role="switch"][aria-label^="Learning mode"]')),
     kid: 'Last, Learning, Lessons and Testing. Lessons teach you step by step, from the very beginning. When you are ready, switch to Testing and try it yourself. Have fun!',
-    act: async a => { const m = one('[role="switch"][aria-label^="Learning mode"]'); if (!(await a.point(m, 0.84, 0.5))) return false; return a.tap(); } },
+    act: async a => { const m = one('[role="switch"][aria-label^="Learning mode"]'); if (!(await a.point(m, 0.84, 0.5))) return false; if (!(await a.at(/switch to Testing/i))) return false; return a.tap(); } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -262,7 +288,8 @@ export const STOPS: Stop[] = [
 // denominator) until that moment has been explained, then the tour goes on. The last stop: New Numbers (Testing is
 // addition's only)
 const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions', probability: 'Probabilities' };
-const balloonText = () => document.querySelector('[data-say-text]')?.textContent ?? '';
+// (with Voice only the balloon has no words: the steps window's last line too — it. 399)
+const balloonText = () => `${document.querySelector('[data-say-text]')?.textContent ?? ''} ${document.body.innerText.match(/Step \d+:[^\n]*/g)?.slice(-1)[0] ?? ''}`;
 const tabsStop = (op: MathOp, kid: string): Stop => ({
   find: STOPS[0].find, kid,
   act: async a => {
@@ -270,6 +297,7 @@ const tabsStop = (op: MathOp, kid: string): Stop => ({
     if (!(await a.point(byText(/^Addition$/)))) return false;
     if (!(await a.point(byText(/^Fractions$/)))) return false;
     if (!(await a.point(byText(new RegExp(`^${NAMES[other]}$`))))) return false;
+    if (!(await a.at(/Now we are/i))) return false;
     if (!(await a.tap())) return false;
     a.p().selectOp(other);
     if (!(await a.wait(1600))) return false;
@@ -330,21 +358,43 @@ const fullExplainStop = (kid: string, example: (p: Problem) => void): Stop => ({
 // (Julian, it. 294) the red Stop: an explanation is started, and a moment later Stop ends it, everything at once
 const stopStop: Stop = {
   find: () => els(byText(/^Explain to Me$/), byText(/^Stop$/)),
-  kid: 'And the red Stop button stops everything at once. Look: I start, and then I stop.', said: true,
+  kid: 'And the red Stop button stops everything at once.', said: true,
   act: async a => {
+    // (it. 397, Julian: "altfel e un pic confuz") said, then shown: Explain to Me pressed — the explanation goes two or
+    // three steps on its own, quietly (no voice) — then the words "now I press Stop", and Stop pressed as they are said
     if (!(await a.point(byText(/^Stop$/)))) return false;
-    const heard = await explainSpoken(TOUR_SPOKEN_MS);
-    if (!heard && !(await a.wait(2500))) return false;
+    if (!(await a.heard())) return false;
     if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+    if (!(await a.say('Look: I press Explain to Me.'))) return false;
+    if (!(await a.heard())) return false;
+    const was = one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]')?.getAttribute('aria-pressed') === 'true';
+    const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
+    a.onLeave(() => setVoice(was));
     if (!(await a.tap())) return false;
+    if (was) setVoice(false);
+    // (it. 398, Julian: "de 2 ori mai repede, să nu pierdem timp") the quiet steps get less than half their reading time
+    pace.read = 0.4;
+    a.onLeave(() => { pace.read = 1; });
     a.explain.start();
     if (!(await a.until(busy, 8000))) return false;
-    if (!(await a.wait(4500))) return false;
+    // (two steps, read quietly — the second one a moment on screen)
+    if (!(await a.until(() => nav.step >= 2, 30000))) return false;
+    if (!(await a.wait(2500))) return false;
+    // (the next step held while the words are said)
+    let release: (() => void) | null = explainHold();
+    const free = () => { release?.(); release = null; };
+    a.onLeave(free);
     if (!(await a.point(byText(/^Stop$/)))) return false;
+    if (was) setVoice(true);
+    if (!(await a.say('Now I press Stop, and everything stops at once.'))) return false;
+    if (!(await a.at(/\bStop\b/))) return false;
     a.caption('Stop!');
     if (!(await a.tap())) return false;
     a.explain.stop();
-    if (!(await a.wait(1800))) return false;
+    free();
+    pace.read = 1;
+    if (!(await a.heard())) return false;
+    if (!(await a.wait(1200))) return false;
     a.caption(null);
     return a.wait(500);
   },
@@ -354,6 +404,7 @@ const newNumbersStop: Stop = {
   kid: 'Last, New Numbers gives you a new problem. Change the numbers, press Explain to Me, and watch again. Have fun!',
   act: async a => {
     if (!(await a.point(byText(/^New Numbers$/)))) return false;
+    if (!(await a.at(/new problem/i))) return false;
     if (!(await a.tap())) return false;
     const p = a.p(), op = p.activeOp;
     p.regenerate(p.digitCounts[op].n1, p.digitCounts[op].n2, p.numberTypes[op]);
@@ -361,24 +412,115 @@ const newNumbersStop: Stop = {
   },
 };
 const short = (st: Stop, kid: string): Stop => ({ ...st, kid });
-const WHEELS = 'Next, the wheels. Green gives a number one more digit, red takes one away. On a phone or a tablet, you can also slide a wheel up or down.';
-const DIGITS = 'Next, the digits. Tap the three little dots on a digit: its wheel opens, and you can turn it. Make your own numbers!';
-const DECIMAL = 'Next, whole numbers or numbers with a decimal point. Here you also choose how many digits come after the point.';
-const DELAY = 'Next, the step delay: a little more time after each step. The time is in seconds.';
-const NAV = 'Next, Pause, Prev and Next: Pause holds everything for a moment, Prev and Next go one step back, or one step on.';
+// (it. 400, Julian: "să nu ne repetăm") Take a Tour explains these once; each part's How to use only does them, with a
+// word of what it does
+const WHEELS = "Let's press the green arrow to give a number one more digit, and the red one to take one away. Or slide the wheel up and down.";
+const DIGITS = "Now let's tap the three dots on a digit, and turn it.";
+const DECIMAL = "Let's switch to numbers with a decimal point, and add one digit after the point.";
+const DELAY = "Let's give each step a little more time.";
 const n = (d: number[]): NumberData => ({ digits: d, decimalCount: 0, sign: 1 });
 const div = (cls: string) => visible(all('button').filter(b => b.textContent?.trim() === cls));
+// (it. 399, Julian) Probabilities' own tour: its keys of the kinds of problem, its question, its Explain to Me (the balls
+// counted, the fractions sliding in beside the jar, all of them making 1)
+const probKey = (name: string) => visible(all('[data-prob-key]').filter(b => b.textContent?.trim().toUpperCase() === name));
+const probStops = (): Stop[] => [
+  tabsStop('probability', 'First, the tabs on top. Now we are in Probabilities: how likely something is to happen.'),
+  { find: () => els(one('[role="radiogroup"][aria-label="Kind of problem"]')),
+    kid: 'Next, these keys choose the kind of problem: one colour from a jar, how likely, not, a die, or, and, a tree, an experiment, or a prediction. Look, I press A die.',
+    act: async a => {
+      if (!(await a.point(probKey('ONE COLOUR')))) return false;
+      if (!(await a.at(/a die/))) return false;
+      if (!(await a.point(probKey('A DIE')))) return false;
+      if (!(await a.at(/a tree/))) return false;
+      if (!(await a.point(probKey('TREE')))) return false;
+      if (!(await a.at(/I press/))) return false;
+      if (!(await a.point(probKey('A DIE')))) return false;
+      if (!(await a.tap())) return false;
+      probKey('A DIE')?.click();
+      a.onLeave(() => probKey('ONE COLOUR')?.click());
+      if (!(await a.heard())) return false;
+      if (!(await a.wait(1500))) return false;
+      if (!(await a.point(probKey('ONE COLOUR')))) return false;
+      if (!(await a.say('Now a die problem is on the board. And back to One colour.'))) return false;
+      if (!(await a.at(/back/))) return false;
+      if (!(await a.tap())) return false;
+      probKey('ONE COLOUR')?.click();
+      if (!(await a.heard())) return false;
+      return a.wait(800);
+    } },
+  { find: () => els(one('[data-prob-ask]')),
+    kid: 'Here is the question. The highlighted part is what we want to find.',
+    act: async a => {
+      const hl = one('[data-prob-ask] [data-ask]');
+      if (!(await a.point(one('[data-prob-ask]'), 0.5, 0.3))) return false;
+      if (!(await a.at(/highlighted/))) return false;
+      a.light(els(hl ?? one('[data-prob-ask]')));
+      if (!(await a.point(hl, 0.5, 0.6))) return false;
+      a.caption('What we look for');
+      if (!(await a.heard())) return false;
+      if (!(await a.wait(1200))) return false;
+      a.caption(null);
+      return true;
+    } },
+  short(STOPS[5], DELAY),
+  explainStop('Now the big button. Press Explain to Me: we count the balls together, step by step, and find the probability. Watch!',
+    () => { probKey('ONE COLOUR')?.click(); }, /out of all the balls/),
+  short(newNumbersStop, 'Last, New Numbers gives you a new problem: another jar, with other balls. Pick a kind, press Explain to Me, and watch again. Have fun!'),
+];
+// (it. 400, Julian) Take a Tour: the common parts of the whole app, once — on Addition's board, no tab chosen — with a
+// word about what is special in some parts; each part's How to use then shows it with its example
+const tab = (name: string) => byText(new RegExp(`^${name}$`));
+export const GENERAL_STOPS: Stop[] = [
+  { find: STOPS[0].find,
+    kid: "Welcome! Let's take a tour of the app. First, the tabs on top: each one is a part of maths. Addition puts numbers together. Subtraction takes one number away from another. Multiplication adds the same number many times. Division shares a number into equal groups. Fractions work with parts of a whole. Probabilities tell how likely something is.",
+    act: async a => {
+      for (const [re, name] of [[/Addition puts/, 'Addition'], [/Subtraction takes/, 'Subtraction'], [/Multiplication adds/, 'Multiplication'], [/Division shares/, 'Division'], [/Fractions work/, 'Fractions'], [/Probabilities tell/, 'Probabilities']] as [RegExp, string][]) {
+        if (!(await a.at(re))) return false;
+        if (!(await a.point(tab(name)))) return false;
+      }
+      return a.heard();
+    } },
+  short(STOPS[1], `${STOPS[1].kid} In Fractions, each fraction has two wheels: the numerator above the line, and the denominator under it.`),
+  STOPS[2], STOPS[3], STOPS[4], STOPS[5],
+  { find: STOPS[6].find,
+    kid: 'Now the big button. Press Explain to Me, and I show you, step by step, how it is done. Each part shows its own example in How to use.',
+    act: async a => a.point(byText(/^Explain to Me$/)) },
+  STOPS[7], stopStop,
+  short(newNumbersStop, 'New Numbers gives you a new problem, to try again.'),
+  { find: STOPS[0].find,
+    kid: 'Some parts have something extra. Fractions find a common denominator first. Division can keep a remainder, or go on after the point. Probabilities have keys for the kind of problem: a jar of balls, a die, coins, and more.',
+    act: async a => {
+      if (!(await a.at(/Fractions find/))) return false;
+      if (!(await a.point(tab('Fractions')))) return false;
+      if (!(await a.at(/Division can/))) return false;
+      if (!(await a.point(tab('Division')))) return false;
+      if (!(await a.at(/Probabilities have/))) return false;
+      if (!(await a.point(tab('Probabilities')))) return false;
+      return a.heard();
+    } },
+  STOPS[8],
+  short(STOPS[9], 'Next, Learning, Lessons and Testing. Lessons teach you step by step, from the very beginning. When you are ready, switch to Testing and try it yourself.'),
+  { find: () => els(one('[data-howto]')),
+    kid: 'Last, How to use. Pick a part, press How to use, and I show you how that part works, with an example. Have fun!',
+    act: async a => { if (!(await a.point(one('[data-howto]')))) return false; return a.heard(); } },
+];
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
-  addition: [...STOPS.slice(0, 6),
+  probability: probStops(),
+  addition: [
+    tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
+    short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
+    short(STOPS[4], "Let's switch to numbers with a minus, and give the first number a minus."),
+    short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 23 + 14. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('addition', [2, 3], [1, 4])),
-    STOPS[7], stopStop, ...STOPS.slice(8)],
+    newNumbersStop,
+  ],
   subtraction: [
     tabsStop('subtraction', 'First, the tabs on top. Now we are in Subtraction: taking one number away from another.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
     short(STOPS[4], 'And this switch: plain numbers, where the top number is always the bigger one, or numbers with a minus. Then the answer can be below zero.'),
     short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 48 − 23. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('subtraction', [4, 8], [2, 3])),
-    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+    newNumbersStop,
   ],
   multiplication: [
     tabsStop('multiplication', 'First, the tabs on top. Now we are in Multiplication: adding the same number many times.'),
@@ -386,7 +528,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     short(STOPS[4], 'And this switch: plain numbers, or numbers with a minus. Minus times minus makes plus!'),
     short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 12 × 3. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('multiplication', [1, 2], [3])),
-    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+    newNumbersStop,
   ],
   division: [
     tabsStop('division', 'First, the tabs on top. Now we are in Division: sharing a number into equal groups.'),
@@ -394,7 +536,9 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     { find: () => els(div('CLASSIC'), div('EQUAL DECIMALS')),
       kid: 'Next, these two matter for numbers with a decimal point. CLASSIC moves the point of the number we divide by. EQUAL DECIMALS gives both numbers the same digits after the point.',
       act: async a => {
+        if (!(await a.at(/CLASSIC moves/))) return false;
         if (!(await a.point(div('CLASSIC')))) return false;
+        if (!(await a.at(/EQUAL DECIMALS gives/))) return false;
         if (!(await a.point(div('EQUAL DECIMALS')))) return false;
         if (!(await a.tap())) return false;
         a.p().chooseDivisionMethod('equalize');
@@ -408,6 +552,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
       kid: 'And these two: REMAINDER stops at whole numbers and keeps what is left over. DECIMALS goes on after the point.',
       act: async a => {
         if (!(await a.point(div('REMAINDER')))) return false;
+        if (!(await a.at(/DECIMALS goes/))) return false;
         if (!(await a.point(div('DECIMALS')))) return false;
         if (!(await a.tap())) return false;
         a.p().chooseDivisionResult('decimals');
@@ -420,19 +565,19 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     short(STOPS[4], 'And this switch: plain numbers, or numbers with a minus.'),
     short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 48 ÷ 2. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('division', [4, 8], [2])),
-    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+    newNumbersStop,
   ],
   fractions: [
     tabsStop('fractions', 'First, the tabs on top. Now we are in Fractions: adding parts of a whole.'),
     // (fractions have no drum boxes: the balloon goes under the first fraction's digits, next to its two wheels)
     { find: () => els(...(all('.steps-scroll [data-op-digit]').filter(seen).slice(0, 2) as HTMLElement[]), drum(/^Numerator 1/), drum(/^Denominator 1/)),
       kid: 'Next, the wheels. Each fraction has two. The one above the line is the numerator: how many pieces we take. The one under the line is the denominator: into how many equal pieces the whole is cut. It can never be 0.',
-      intro: async a => {
-        if (!(await a.point(drum(/^Numerator 1/)))) return false;
-        return a.point(drum(/^Denominator 1/));
-      },
       act: async a => {
+        // (it. 401) over both wheels while the first words are said
+        if (!(await a.point(drum(/^Denominator 1/)))) return false;
+        if (!(await a.point(drum(/^Numerator 1/)))) return false;
         if (!(await a.point(drum(/^Numerator 1/), ...UP))) return false;
+        if (!(await a.at(/is the numerator/i))) return false;
         if (!(await a.tap())) return false;
         { const p = a.p(); p.handleFracCountChange('n1', Math.min(6, p.fracCounts.n1 + 1)); }
         if (!(await a.wait(1000))) return false;
@@ -449,6 +594,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
         a.light(els(d));
         const dots = d.querySelector<HTMLElement>('[data-digit-dots]');
         if (!(await a.point(dots ?? d))) return false;
+        if (!(await a.at(/dots/i))) return false;
         a.caption('Tap the dots');
         if (!(await a.tap())) return false;
         dots?.click();
@@ -456,6 +602,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
         if (!(await a.wait(900))) return false;
         a.caption(null);
         if (!(await a.point(d.isConnected ? d : one('.steps-scroll [data-op-digit]'), 0.5, 0.27))) return false;
+        if (!(await a.at(/\bturns?\b/i))) return false;
         for (let i = 0; i < 2; i++) {
           if (!(await a.tap())) return false;
           const p = a.p();
@@ -469,6 +616,6 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     short(STOPS[5], DELAY),
     explainStop('Now the big button. Look at 1/2 + 1/3: the pieces have different sizes, so first we find a common denominator. Press Explain to Me and watch!',
       p => p.setExample('fractions', [1], [1], { n1: n([1]), d1: n([2]), n2: n([1]), d2: n([3]) }), /is our common denominator|is in both lists/),
-    short(STOPS[7], NAV), stopStop, STOPS[8], newNumbersStop,
+    newNumbersStop,
   ],
 };

@@ -12,12 +12,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainClear, explainRetarget, explainSpoken, explainTour, explainWhenShown, pauseAll, readMs, resumeAll, voiceCtl } from '../math/shared';
+import { explainClear, explainCurrentKey, explainRetarget, explainSpoken, explainTour, explainWhenShown, pauseAll, readMs, resumeAll, voiceCtl } from '../math/shared';
 import type { Problem } from './useProblem';
-import { prepareTourVoice, savedVoiceOn } from './voice';
+import { getProg, prepareTourVoice, savedVoiceOn, sentences } from './voice';
 import { lessonsTour } from '../testing/lessonsTour';
 import { type Act, type Stop, TOUR_SPOKEN_MS } from './tourHelpers';
-import { STOPS, TOURS } from './tourStops';
+import { GENERAL_STOPS, STOPS, TOURS } from './tourStops';
 import { LESSON_STOPS } from './lessonStops';
 
 interface Box { left: number; top: number; width: number; height: number }
@@ -38,9 +38,9 @@ function Both({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }): ReactE
   );
 }
 
-export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd, lessons = false }: {
+export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd, lessons = false, general = false }: {
   panelRef: RefObject<HTMLDivElement | null>; problemRef: RefObject<Problem>; stepDelay: number; setStepDelay: (i: number) => void;
-  explain: { start: () => void; stop: () => void }; onEnd: () => void; lessons?: boolean;
+  explain: { start: () => void; stop: () => void }; onEnd: () => void; lessons?: boolean; general?: boolean;
 }): ReactElement | null {
   // (it. 323) the lessons keep quiet while the tour speaks
   useEffect(() => { if (!lessons) return; lessonsTour.on = true; return () => { lessonsTour.on = false; }; }, [lessons]);
@@ -53,7 +53,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   const explainRef = useRef(explain);
   explainRef.current = explain;
   // (it. 293) the tour of the operation it was started in
-  const stops = useRef(lessons ? LESSON_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).current;
+  // (it. 400) Take a Tour: the common parts of the whole app
+  const stops = useRef(lessons ? LESSON_STOPS : general ? GENERAL_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).current;
   // (an explanation started by the tour is running: Pause holds it too)
   const explaining = useRef(false);
   const [step, setStep] = useState(0);
@@ -261,9 +262,46 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       return live;
     };
     const hide = () => { aim.current = null; setHand(null); };
+    // (it. 394) the words reaching a place in them: the voice's sentence and word, or — no voice — the time it takes to
+    // read up to there, counted from when the words came
+    let heardFrom = 0, seen = false, words = stop.kid, sayAt: Element[] = [];
+    const say = async (text: string) => {
+      words = text; seen = false;
+      // (it. 396, Julian: "absolut interzis" to move) the balloon stays where the stop's words put it — for the voice stop,
+      // not under its own buttons (that took it down to the bottom)
+      const ts = sayAt.filter(e => e.isConnected);
+      explainTour(text, ts.length ? ts : targets.current.filter(e => e.isConnected));
+      await explainWhenShown();
+      heardFrom = performance.now();
+      return live;
+    };
+    const heard = async () => {
+      const ok = await explainSpoken(TOUR_SPOKEN_MS);
+      if (!live) return false;
+      return ok ? live : wait(Math.max(0, readMs(words) * 0.7 - (performance.now() - heardFrom)));
+    };
+    const at = async (re: RegExp) => {
+      const ss = sentences(words);
+      let s = -1, w = 0;
+      for (let i = 0; i < ss.length && s < 0; i++) { const m = re.exec(ss[i]); if (m) { s = i; w = ss[i].slice(0, m.index).split(/\s+/).filter(Boolean).length; } }
+      if (s < 0) return live;
+      const before = ss.slice(0, s).join(' ') + ' ' + ss[s].split(/\s+/).slice(0, w).join(' ');
+      const readTo = before.trim() ? readMs(before) * 0.85 : 0;
+      let waited = 0;
+      return until(() => {
+        // (only this stop's words: the last stop's voice may still be the one known)
+        const pg0 = getProg(), pg = pg0 && pg0.key === explainCurrentKey() ? pg0 : null;
+        // (w: Infinity — that sentence said to its end, between two sentences)
+        if (pg) { seen = true; return pg.s > s || (pg.s === s && pg.w >= w); }
+        // (the voice done with these words — or none: the reading time)
+        if (seen) return true;
+        waited = performance.now() - heardFrom;
+        return waited >= readTo * (savedVoiceOn() ? 1.25 : 1);
+      }, 30000);
+    };
     const undos: (() => void)[] = [];
     const act: Act = {
-      point, tap, wait, light, until, hide, p: () => problemRef.current,
+      point, tap, wait, light, until, hide, at, say, heard, p: () => problemRef.current,
       delay: { get: () => delayRef.current, set: i => setStepDelayRef.current(i) },
       press: d => setDown(d),
       caption: (t, side = false) => setCaption(t ? { text: t, side } : null),
@@ -292,8 +330,10 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       if (!stop.self) { const fresh = stop.find(); if (fresh.length) targets.current = fresh; }
       const boxes = targets.current.filter(e => e.getAttribute('role') !== 'spinbutton');
       const anchor = boxes.length ? boxes : targets.current.slice(0, 1);
-      explainTour(stop.kid, stop.self ? targets.current : anchor);
+      sayAt = stop.self ? [...targets.current] : anchor;
+      explainTour(stop.kid, sayAt);
       await explainWhenShown();
+      heardFrom = performance.now();
       if (!live) return;
       if (stop.self) { targets.current = stop.find(); measure(); if (!(await wait(400))) return; }
       // the hand shows it while the words are said; then the words' end, then on

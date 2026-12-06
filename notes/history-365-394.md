@@ -163,3 +163,40 @@
 - VoiceControls.tsx: segmentele au toate aceeași înălțime (0.45rem ≈ 7px, puțin sub difuzor ≈ 10px), la 1.5px unul de altul și 1.5px de difuzor (svg-ul difuzorului tăiat pe glifă: viewBox 2.5 3 6 10); culori 4× verde #4ade80, galben #facc15, roșu #f87171. VoiceOnly e acum inline-grid: [metru | Say it again] / [ — | Pause] — aceeași mărime compactă peste tot (telefon, landscape, tabletă, desktop).
 - ExplainBalloon.tsx: fitWidth nu mai lasă lățimea de la textul anterior în Voice only (width ''), și nu o șterge cât timp cutia alunecă; la Aa cutia alunecă 0.9s de la mărimea de la apăsare (măsurată în toggleWords) la cea nouă, în ambele sensuri.
 - tsc 0, eslint 0/22; verificat: telefon 181×130, desktop/landscape 268×103; metrul la 1.5px de difuzor.
+
+### Iterația 388 — arce de sunet din difuzor; Voice only pe un rând pe tabletă/desktop (Julian: „cercuri din ce în ce mai mari … A, e mai natural”)
+- VoiceControls.tsx: în loc de liniuțe, un SVG 19×18 (h 1.15rem): difuzorul + 5 arce concentrice (r 3.2→13, ±40°, centru 8,9; stroke 1.5) — verde, verde, verde, galben, roșu — aprinse unul după altul după nivelul vocii (`lit`, 1–5; 0 în liniște). VoiceOnly: md:flex — pe ≥48rem (tabletă, desktop, landscape) totul pe un rând; pe telefon grila 2 coloane (Pause sub Say it again).
+- ExplainBalloon.tsx: cu Voice only, pe non-telefon, grupul Aa / 🔊 / ▾ e centrat vertical (top-1/2 -translate-y-1/2) — pe același rând cu Say it again și Pause.
+- tsc 0, eslint 0/22; măsurat: desktop, tabletă 820×1180, landscape 844×390 — toate centrele la aceeași înălțime; telefon 174×130.
+
+### Iterația 389 — Pause înaintea lui Say it again (Julian: „mi se pare mai logic”)
+- VoiceControls.tsx, VoiceOnly: ordinea e acum difuzor · Pause · Say it again (pe telefon Say it again sub Pause, col-start-2 mutat pe el). Peste tot unde e Voice only.
+- tsc 0, eslint 0/22; măsurat pe telefon (Pause sus, Say it again dedesubt, aceeași lățime) și desktop (un rând, centre la aceeași înălțime cu Aa).
+
+### Iterația 390 — simplificarea spusă: „3/6 → simplified by 3: 1/2” (Julian: „4/10 = 2/5 e confuzant, să arătăm simplificarea cu 2”)
+- `simpler(n, d)` din lessonsFrac.tsx și probPics.tsx dădea „ = 2/5”; acum dă „ → simplified by k: 2/5” (sau un număr întreg). Se aplică în toate cele 25 de locuri: lecțiile de fracții, toate problemele de probabilități (Learning, Lessons, Try it, test, Done). Vocea citește „→” ca pauză.
+- Show me (demoSteps) și Learning-ul de fracții (script.ts) arătau deja „:g” / „divided by g” — neatinse.
+- tsc 0, eslint 0/22; verificat: Probabilities › A die › „Step 4: P (a number smaller than 4) = 3/6 → simplified by 3: 1/2.”
+
+### Iterația 391 — One colour fără simplificare (Julian: „le lăsăm așa cum sunt, că tot acolo ajungem”)
+- probModel.tsx, kind 'one': scos `simpler()` din răspuns și din pașii fiecărei culori — fracțiile rămân peste toate bilele (4/6, 2/6), exact cum se adună la final (4/6 + 2/6 = 6/6 = 1). Celelalte probleme păstrează „→ simplified by k”.
+- Întrebat Julian ce înseamnă exact „Say it again să zică pasul acela din nou” (sayAgain citește deja say.text al pasului curent; după Stop balonul dispare).
+- tsc 0, eslint 0/22.
+
+### Iterația 392 — One colour animat: sacul rămâne, fracțiile alunecă lângă el (Julian: „slide către dreapta, pui fracția … smooth și nice”)
+- ProbabilityBoard.tsx: la kind 'one', imaginea nu se mai remontează la fiecare pas după start (key fără stage) — sacul rămâne, bilele se regrupează pe loc.
+- probModel.tsx: `besideBag(bag, slide?)` (aceeași structură la toți pașii) și `Slide` — locul fracției se deschide o dată lângă sac (grid 0fr→1fr, sacul alunecă spre stânga), fiecare fracție intră alunecând din partea sacului (fracSlide 0.9s), după numărarea bilelor (wait = k·650+700ms; prima 350ms, suma 250ms); o fracție mai lată/îngustă: locul își schimbă lățimea lin (0.8s) înainte. Keyframes slotOpen, fracSlide în PageStyles.
+- Pe telefon, suma finală trece sub sac (flex-wrap); nimic nu iese din cadru.
+- tsc 0, eslint 0/22; măsurat pe desktop (sacul 481→366 lin, opacitatea fracției 0→1) și telefon.
+
+### Iterația 393 — One colour: înapoi la întrebare; fără „Done” la Say it again; „a jar” în loc de „a bag” (Julian)
+- probModel.tsx, 'one': un pas nou la final, după „toate fac 1”: „So, back to our question: P (c) = g/n. g of the n balls are c.” — bilele culorii luminate în borcan, fracția intră alunecând (Slide k="ans") și strălucește de 2 ori (keyframe ansGlow în PageStyles).
+- ProbabilityBoard.tsx: ultimul mesaj — fereastra pașilor păstrează „Done! …”, balonul și vocea spun doar răspunsul. ExplainBalloon.tsx: Say it again citește textul fără „Done!” în față (toate tablele).
+- Textele de probabilități (probModel, lessonsProb): „A bag / a bag / This bag” → „A jar / a jar / This jar” (doar textele, nu numele din cod: Bag, makeBag, bagWords rămân).
+- tsc 0, eslint 0/22; verificat: „Step 9: So, back to our question: P (yellow) = 5/14. 5 of the 14 balls are yellow.”
+
+### Iterația 394 — How to use: mâna arată fiecare lucru când vocea îl spune (Julian: „animația nu corespunde cu vocea … peste tot la toate”)
+- tourHelpers.ts: `Act.at(re)` — așteaptă până vocea ajunge la locul din cuvintele opririi pe care îl prinde `re` (propoziția și cuvântul din getProg, doar pentru cheia balonului curent — explainCurrentKey; w: Infinity = propoziție terminată); fără voce: timpul de citire până acolo (readMs·0.85, ×1.25 dacă vocea e pornită dar n-a pornit încă). Implementat în HowToUse.tsx (heardFrom = când apar cuvintele).
+- tourStops.ts: a.at() înaintea fiecărei demonstrații — tab-uri (take away / Now we are), roți (green / red / slide), cifre (dots / turns), zecimale (decimal point / how many digits), semn (minus), step delay (longer / more time), Pause-Prev-Next (holds / back / step on), Learning→Testing, New Numbers (new problem), împărțire (CLASSIC / EQUAL DECIMALS / DECIMALS), fracții (numerator, dots, turns). lessonStops.ts: carduri (number one / harder / Start here), Next / Back, Learn / Show me / Try it, tasta din Try it.
+- Explain to Me / Stop / vocea au rămas cum erau (ele așteaptă deja vocea).
+- tsc 0, eslint 0/22; măsurat la roți: „green” 22.3s → tap 23.0s; „red” → 28.5s; „slide” → 35.3s (înainte tap-urile veneau înaintea cuvintelor).

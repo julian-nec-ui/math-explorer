@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 392) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 415) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 392: 1796523702-043b)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 415: 1796539280-618c)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -212,7 +212,7 @@ Each iteration (N = the next number):
   journal of the LAST 5 iterations only.
 - `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
   steps window, Prev/Next, phone layouts, …). Grep it when you work on one of these parts.
-- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, then `notes/history-365-394.md` (filling up) — the old journal, unchanged.
+- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md` (filling up) — the old journal, unchanged.
   Open only to find why something was decided.
 - **Rotation, at every iteration:** add the new entry at the bottom of the Journal (5–8 lines); when the Journal has
   more than 5 entries, move the oldest to the current `notes/history-*.md` (start a new file every ~30 iterations).
@@ -302,27 +302,25 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 388 — arce de sunet din difuzor; Voice only pe un rând pe tabletă/desktop (Julian: „cercuri din ce în ce mai mari … A, e mai natural”)
-- VoiceControls.tsx: în loc de liniuțe, un SVG 19×18 (h 1.15rem): difuzorul + 5 arce concentrice (r 3.2→13, ±40°, centru 8,9; stroke 1.5) — verde, verde, verde, galben, roșu — aprinse unul după altul după nivelul vocii (`lit`, 1–5; 0 în liniște). VoiceOnly: md:flex — pe ≥48rem (tabletă, desktop, landscape) totul pe un rând; pe telefon grila 2 coloane (Pause sub Say it again).
-- ExplainBalloon.tsx: cu Voice only, pe non-telefon, grupul Aa / 🔊 / ▾ e centrat vertical (top-1/2 -translate-y-1/2) — pe același rând cu Say it again și Pause.
-- tsc 0, eslint 0/22; măsurat: desktop, tabletă 820×1180, landscape 844×390 — toate centrele la aceeași înălțime; telefon 174×130.
+### Iterația 411 — How to use: degetul apasă la hover (Julian: „click în jos, o mică animație faină”)
+- HowToUseButton.tsx: butonul How to use e `group`; sub cursor mâna coboară și se micșorează puțin (apasă), stă o clipă, revine (handTap 1.2s), iar din vârful degetului pornește un inel care se lărgește și dispare (tapRing); repetat cât stă cursorul. Keyframes în PageStyles.
+- tsc 0, eslint 0/22; verificat la hover: mâna 0 → 1.4px jos → înapoi, inelul 0 → 0.7 opacitate, scale 0.46 → 0.97.
 
-### Iterația 389 — Pause înaintea lui Say it again (Julian: „mi se pare mai logic”)
-- VoiceControls.tsx, VoiceOnly: ordinea e acum difuzor · Pause · Say it again (pe telefon Say it again sub Pause, col-start-2 mutat pe el). Peste tot unde e Voice only.
-- tsc 0, eslint 0/22; măsurat pe telefon (Pause sus, Say it again dedesubt, aceeași lățime) și desktop (un rând, centre la aceeași înălțime cu Aa).
+### Iterația 412 — Take a Tour separat de How to use (Julian: „turul întregii aplicații versus How to use pe o parte”)
+- MathExplorer.tsx: Take a Tour nu mai stă lângă How to use. Desktop (lg+): pe rândul tab-urilor, imediat înaintea lor (ml-auto, aceeași ordine ca tab-urile) — rămâne lipit de ele oricare ar fi titlul. Telefon / tabletă (tab-urile pe rândul lor): în colțul din dreapta-sus, lângă titlu (absolute right-0) — pe telefon portrait doar iconița rotundă, pe tabletă cu eticheta. Landscape: tab-urile sunt pe rândul lor, deci tot în dreapta-sus, cu eticheta.
+- HowToUseButton.tsx: TakeTourButton `compact` (doar iconița sub md); How to use are iar eticheta întreagă pe un rând și pe telefon.
+- tsc 0, eslint 0/22; măsurat: desktop — butonul 828–958, tab-urile de la 970 (Probabilities); telefon — 345–377, titlul până la 298 (Multiplication); landscape și tabletă — 676/708–837/805 sus-dreapta.
 
-### Iterația 390 — simplificarea spusă: „3/6 → simplified by 3: 1/2” (Julian: „4/10 = 2/5 e confuzant, să arătăm simplificarea cu 2”)
-- `simpler(n, d)` din lessonsFrac.tsx și probPics.tsx dădea „ = 2/5”; acum dă „ → simplified by k: 2/5” (sau un număr întreg). Se aplică în toate cele 25 de locuri: lecțiile de fracții, toate problemele de probabilități (Learning, Lessons, Try it, test, Done). Vocea citește „→” ca pauză.
-- Show me (demoSteps) și Learning-ul de fracții (script.ts) arătau deja „:g” / „divided by g” — neatinse.
-- tsc 0, eslint 0/22; verificat: Probabilities › A die › „Step 4: P (a number smaller than 4) = 3/6 → simplified by 3: 1/2.”
+### Iterația 413 — Take a Tour la nivelul scrisului, fără margine (Julian)
+- MathExplorer.tsx: pe telefon, tabletă și landscape butonul (sus-dreapta) are mijlocul măsurat pe mijlocul titlului (ResizeObserver pe titlu și antet); în landscape tot varianta din dreapta-sus (land:flex!), nu cea de lângă tab-uri. Desktop: rămâne înaintea tab-urilor, la nivelul scrisului lor.
+- HowToUseButton.tsx: fără margine (border-transparent), fără umbră în repaus; la hover se ridică și îi apare umbra de dedesubt cu strălucire teal; la apăsare coboară.
+- tsc 0, eslint 0/22; mijloacele măsurate: telefon 32/32, tabletă 48/48, landscape 34/34 (buton/titlu); desktop 36/36 (buton/tab-ul Addition).
 
-### Iterația 391 — One colour fără simplificare (Julian: „le lăsăm așa cum sunt, că tot acolo ajungem”)
-- probModel.tsx, kind 'one': scos `simpler()` din răspuns și din pașii fiecărei culori — fracțiile rămân peste toate bilele (4/6, 2/6), exact cum se adună la final (4/6 + 2/6 = 6/6 = 1). Celelalte probleme păstrează „→ simplified by k”.
-- Întrebat Julian ce înseamnă exact „Say it again să zică pasul acela din nou” (sayAgain citește deja say.text al pasului curent; după Stop balonul dispare).
-- tsc 0, eslint 0/22.
+### Iterația 414 — Take a Tour pe baza tab-urilor, pe desktop (Julian: „aliniată către o bază”)
+- La 1024px (fereastra lui Julian) tab-urile coborau pe rândul 2 (butonul în flux le lua locul) și butonul plutea singur sus-dreapta. Acum: OperationTabs primește `lead` — Take a Tour, absolut în stânga tab-urilor (right-full, bottom-0, mr-3): baza lui pe marginea de jos a tab-urilor. Locul (9.25rem) se ține la stânga tab-urilor doar când banda Explain/New Numbers/Stop e pe același rând (bandInline), iar useHeaderBand îl adună mereu la măsurare (fără oscilație).
+- Cu baza celor trei butoane nu se poate alinia în același timp (altă înălțime / alt loc) — spus lui Julian.
+- tsc 0, eslint 0/22; măsurat: 1024 — buton 398–528, tab-urile de la 542, jos 50/50 (rândul 1); 1180 — 554–683 / 697, 50/50; 1456 — 828–958 / 972, banda 467–779 (fără suprapunere), 50/50; telefon neschimbat (iconița sus-dreapta).
 
-### Iterația 392 — One colour animat: sacul rămâne, fracțiile alunecă lângă el (Julian: „slide către dreapta, pui fracția … smooth și nice”)
-- ProbabilityBoard.tsx: la kind 'one', imaginea nu se mai remontează la fiecare pas după start (key fără stage) — sacul rămâne, bilele se regrupează pe loc.
-- probModel.tsx: `besideBag(bag, slide?)` (aceeași structură la toți pașii) și `Slide` — locul fracției se deschide o dată lângă sac (grid 0fr→1fr, sacul alunecă spre stânga), fiecare fracție intră alunecând din partea sacului (fracSlide 0.9s), după numărarea bilelor (wait = k·650+700ms; prima 350ms, suma 250ms); o fracție mai lată/îngustă: locul își schimbă lățimea lin (0.8s) înainte. Keyframes slotOpen, fracSlide în PageStyles.
-- Pe telefon, suma finală trece sub sac (flex-wrap); nimic nu iese din cadru.
-- tsc 0, eslint 0/22; măsurat pe desktop (sacul 481→366 lin, opacitatea fracției 0→1) și telefon.
+### Iterația 415 — banda Explain/New Numbers/Stop coboară pe rândul Learning·Lessons·Testing + How to use (Julian)
+- MathExplorer.tsx: pe desktop, când banda e în antet (bandInline), îi pun margin-top măsurat ca mijlocul ei să fie pe mijlocul lui How to use (același rând cu comutatorul Learning/Lessons/Testing). Sus rămân doar ale aplicației: titlul, Take a Tour, tab-urile. Când banda e în coloana de control (<~1300px, tabletă, telefon) — nimic schimbat (margin-top șters).
+- tsc 0, eslint 0/22; măsurat la 1456: mijloacele bandă / How to use / comutator = 116 / 116 / 116; Take a Tour și tab-urile sus (35); la 1024 banda în coloană, fără margin.

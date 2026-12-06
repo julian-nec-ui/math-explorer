@@ -54,6 +54,13 @@ export function PageStyles(): ReactElement {
         /* (it. 372) Probabilities' board: another problem comes in gently */
         /* (it. 392) One colour: the fraction's place opening beside the bag, and a fraction sliding in from the bag */
         @keyframes slotOpen { from { grid-template-columns: 0fr; } to { grid-template-columns: 1fr; } }
+        /* (it. 411) How to use's finger tapping, and the ring from its tip */
+        @keyframes handTap { 0%, 100% { translate: 0 -1.2px; scale: 1; } 30% { translate: 0 1.4px; scale: 0.9; } 45% { translate: 0 1.4px; scale: 0.9; } 70% { translate: 0 -1.2px; scale: 1; } }
+        @keyframes tapRing { 0%, 30% { opacity: 0; scale: 0.3; } 38% { opacity: 0.9; scale: 0.5; } 100% { opacity: 0; scale: 1.9; } }
+        /* (it. 405) …spinning round, overshooting, settling on north; its pin pulsing */
+        @keyframes needleSpin { 0% { rotate: 0deg; } 38% { rotate: 600deg; } 55% { rotate: 750deg; } 68% { rotate: 705deg; } 80% { rotate: 730deg; } 90% { rotate: 716deg; } 100% { rotate: 720deg; } }
+        @keyframes pinPulse { 0%, 100% { scale: 1; } 50% { scale: 1.6; } }
+        @keyframes ansGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,239,143,0); } 50% { box-shadow: 0 0 0 3px rgba(239,239,143,0.55), 0 0 18px rgba(239,239,143,0.35); } }
         @keyframes fracSlide { from { opacity: 0; translate: -1.8rem 0; } to { opacity: 1; translate: 0 0; } }
         @keyframes probIn { from { opacity: 0; translate: 0 0.6rem; } to { opacity: 1; translate: 0 0; } }
         @keyframes ballShake { 0%, 100% { translate: 0 0; } 25% { translate: -2px -3px; } 50% { translate: 1px -1px; } 75% { translate: 2px 1px; } }

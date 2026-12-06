@@ -17,7 +17,8 @@ export function useHeaderBand(headerRef: Ref<HTMLDivElement>, titleSlotRef: Ref<
       const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
       // The three widths don't depend on where the band sits (all are their natural widths from lg up), so this can't flicker
       // The title's slot is as wide as the longest title (MULTIPLICATION), so the decision is the same for every operation
-      const need = slot.offsetWidth + band.offsetWidth + tabs.offsetWidth + 2 * gap;
+      // (it. 414: and the room kept on the tabs' left for Take a Tour — 9.25rem, kept only on this row)
+      const need = slot.offsetWidth + band.offsetWidth + tabs.offsetWidth + 148 + 2 * gap;
       setBandInline(lg.matches && need <= header.clientWidth);
     };
     const ro = new ResizeObserver(measure);

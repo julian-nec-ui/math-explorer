@@ -38,6 +38,14 @@ export interface Act {
   caption: (text: string | null, side?: boolean) => void;
   // what the page must get back if the stop is left half-way (Back, Next, Skip): run then, or at the stop's end
   onLeave: (undo: () => void) => void;
+  // (it. 394, Julian: "animația nu corespunde cu vocea") waits until the words reach what the hand is about to show: the
+  // first place in the stop's words that `re` matches (the voice's word there; with no voice, as long as reading up to
+  // there takes). The hand then shows it as it is said
+  at: (re: RegExp) => Promise<boolean>;
+  // (it. 395, Julian: the voice stop told bit by bit, each bit then shown) new words in the balloon, read aloud; `heard`
+  // waits until they have been said to their end (no voice: their reading time)
+  say: (text: string) => Promise<boolean>;
+  heard: () => Promise<boolean>;
 }
 // (`said`: its act already took the time — no reading time after it)
 // (`intro`: what the hand shows before the words come — Julian, it. 276: over both drums first, then the words)

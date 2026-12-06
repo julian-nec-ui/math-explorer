@@ -5,7 +5,8 @@
 // the page (0, 0.5, 1, 1.5 or 2 s). The page adds it to `owed` when it shows a step; the board's next pause takes it
 // (`paced`), so the step stays on screen that much longer; the animations themselves keep their speed
 export const STEP_DELAYS_MS = [0, 500, 1000, 1500, 2000];
-export const pace = { stepMs: 0, owed: 0 };
+// (`read`: how much of a step's reading time it gets — How to use's Stop runs its quiet example faster: it. 398)
+export const pace = { stepMs: 0, owed: 0, read: 1 };
 export const paced = (ms: number): number => {
   const extra = pace.owed;
   pace.owed = 0;

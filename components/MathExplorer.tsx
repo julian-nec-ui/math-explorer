@@ -5,7 +5,7 @@
 // (useStepsWindow, StepsWindow), the header (Title, OperationTabs, ActionButtons), the controls (ControlsColumn), the
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FractionParts, type MathOp } from './math/shared';
 import { OPERATIONS } from './operations/registry';
 import { ActionButtons } from './explorer/ActionButtons';
@@ -19,7 +19,7 @@ import { SignButton } from './explorer/SignButton';
 import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
-import { HowToUseButton } from './explorer/HowToUseButton';
+import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { TestWindow } from './explorer/TestWindow';
 import { LeaveLessonDialog, LeaveTestDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
 import { LessonsResetButton } from './testing/LessonsReset';
@@ -142,7 +142,23 @@ export default function MathExplorer(): ReactElement {
   const [tour, setTour] = useState(false);
   // (it. 323) a Lessons tour ends on the list
   const lsClose = ls.close;
-  const endTour = useCallback(() => { setTour(false); lsClose(); }, [lsClose]);
+  // (it. 400, Julian) Take a Tour: the app's common parts, on Addition's board (it has every control), no tab shown as
+  // chosen; at its end the page goes back to the part it was on
+  const [general, setGeneral] = useState(false);
+  const tourFrom = useRef<MathOp | null>(null);
+  const endTour = useCallback(() => {
+    setTour(false); setGeneral(false); lsClose();
+    const from = tourFrom.current;
+    tourFrom.current = null;
+    if (from && from !== problemRef.current.activeOp) problemRef.current.selectOp(from);
+  }, [lsClose]);
+  const takeTour = () => {
+    tourFrom.current = activeOp;
+    if (activeOp !== 'addition') problem.selectOp('addition');
+    setGeneral(true);
+    // (the board of Addition in place first)
+    window.setTimeout(() => setTour(true), activeOp !== 'addition' ? 900 : 0);
+  };
   // (the tour really presses things: it reaches the latest problem through this)
   const problemRef = useRef(problem);
   problemRef.current = problem;
@@ -259,6 +275,31 @@ export default function MathExplorer(): ReactElement {
   const colRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const timerGap = useTimerGap(titleRef, colRef, activeOp, cell);
+  // (it. 413, Julian: "la același nivel ca scrisul") Take a Tour at the top right (phone, tablet, held sideways): level
+  // with the title's letters — its middle on theirs, measured
+  const tourKeyRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const k = tourKeyRef.current, h = titleRef.current, hd = headerRef.current, bd = bandRef.current;
+    if (!h || !hd) return;
+    const place = () => {
+      const hr = h.getBoundingClientRect(), dr = hd.getBoundingClientRect();
+      if (k) k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
+      // (it. 415, Julian: "parte din operațiunea în sine") on a desktop, Explain to Me / New Numbers / Stop go down to the
+      // row of Learning · Lessons · Testing and How to use, their middle on its middle; the top row keeps the app's own
+      // (the title, Take a Tour, the tabs)
+      if (bd) {
+        const how = document.querySelector<HTMLElement>('[data-howto]');
+        if (bandInline && how && how.offsetParent) {
+          const r = how.getBoundingClientRect();
+          bd.style.marginTop = `${Math.max(0, Math.round(r.top + r.height / 2 - dr.top - bd.offsetHeight / 2))}px`;
+        } else bd.style.marginTop = '';
+      }
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(h); ro.observe(hd);
+    return () => ro.disconnect();
+  });
   const { leftRoom, pageMidX } = usePageRoom(viewRef, colRef);
   const colBottom = useColBottom(colRef, cell);
 
@@ -358,7 +399,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
@@ -384,7 +425,11 @@ export default function MathExplorer(): ReactElement {
                 {actions(false)}
               </div>
             </div>
-            <OperationTabs navRef={tabsRef} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
+            {/* (it. 412, Julian) Take a Tour is the whole app's, not one part's: on the tabs' row, just before them (desktop,
+                and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
+                row, a round key at the top right, by the title */}
+            {!framed && <span ref={tourKeyRef} className="lg:hidden land:flex! absolute right-0 top-0.5 z-10 flex"><TakeTourButton compact onClick={takeTour} disabled={isAnimating || tour || general} /></span>}
+            <OperationTabs navRef={tabsRef} none={general && tour} lead={framed ? undefined : <TakeTourButton onClick={takeTour} disabled={isAnimating || tour || general} />} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}
@@ -435,7 +480,7 @@ export default function MathExplorer(): ReactElement {
             <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} />}
-              {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : 'tour-learning'} lessons={lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
+              {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}
               {framed ? (

@@ -4,12 +4,66 @@ import type { ReactElement } from 'react';
 
 // How to use (Julian, it. 269): the button that starts the tour (the tour itself — HowToUse.tsx — is loaded only when
 // it is needed, it. 333)
+// (it. 400, Julian: "o iconiță frumoasă") its icon: a pointing hand — the tour's own hand — in a cyan disc
 export function HowToUseButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }): ReactElement {
   return (
-    <button type="button" data-howto onClick={onClick} disabled={disabled} title="A short tour of this page"
-      className="shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1.5 pr-3 rounded-full border border-cyan-500/50 bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-cyan-300 whitespace-nowrap cursor-pointer transition-[filter,translate] hover:brightness-125 hover:-translate-y-px disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0">
-      <span aria-hidden="true" className="w-5 h-5 rounded-full bg-cyan-500 text-zinc-950 flex items-center justify-center text-[12px] leading-none">?</span>
+    <button type="button" data-howto onClick={onClick} disabled={disabled} title="How this part works, with an example"
+      className="group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 pr-3 rounded-full border border-cyan-500/50 bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-cyan-300 whitespace-nowrap cursor-pointer transition-[filter,translate] hover:brightness-125 hover:-translate-y-px active:translate-y-px disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0">
+      <span aria-hidden="true" className="w-[1.375rem] h-[1.375rem] rounded-full bg-linear-[180deg,#5eead4_0%,#06b6d4_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.5)] text-zinc-950 flex items-center justify-center">
+        {/* (it. 411, Julian: "click în jos, o mică animație faină") under the pointer the finger taps — down, a ring spreading
+            from its tip, back up — again and again */}
+        <svg viewBox="0 0 24 24" className="w-[0.9rem] h-[0.9rem] overflow-visible">
+          <circle cx="10.6" cy="3.6" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.4" className="opacity-0 origin-center [transform-box:fill-box] group-hover:animate-[tapRing_1.2s_ease-out_infinite] group-disabled:animate-none!" />
+          <g className="group-hover:animate-[handTap_1.2s_ease-in-out_infinite] group-disabled:animate-none!"><path d="M9 3.5a1.6 1.6 0 0 1 3.2 0V10l.1-.05a1.6 1.6 0 0 1 2.2.9 1.6 1.6 0 0 1 2.3 1 1.6 1.6 0 0 1 2.4 1.3v3.6c0 3-2.2 5.25-5.3 5.25h-1.2c-1.7 0-3-.7-4-2L4.6 15.5a1.55 1.55 0 0 1 2.3-2.1L9 15.2z" fill="currentColor" /></g></svg>
+      </span>
       How to use
+    </button>
+  );
+}
+
+// (it. 400, Julian) Take a Tour: the whole app's common parts, once (tabs, wheels, digits, switches, step delay, the
+// buttons, the voice, the modes) — How to use then shows each part with its example. A realistic key in #24a8a8: a
+// gradient, light along its top, a shade under it; it lifts under the pointer and sinks in when pressed. Its icon: a
+// compass
+// (`compact`: on an upright phone the round key alone, no words — by the title; a tablet has room for its words)
+export function TakeTourButton({ onClick, disabled, compact = false }: { onClick: () => void; disabled: boolean; compact?: boolean }): ReactElement {
+  return (
+    <button type="button" data-take-tour onClick={onClick} disabled={disabled} title="A tour of the whole app" aria-label="Take a tour"
+      className={`group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 ${compact ? 'pr-1 md:pr-3' : 'pr-3'} rounded-full border border-transparent bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap cursor-pointer transition-[filter,translate,box-shadow] duration-150 hover:brightness-125 hover:-translate-y-px hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] active:translate-y-[2px] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0`}>
+      {/* (it. 413, Julian) no edge line; its shade (under it, teal glow) comes as it lifts under the pointer */}
+      {/* (it. 402, Julian: "în ton cu How to use … fără background") dark like How to use, the #24a8a8 only in its edge,
+          its shade, its words and its disc */}
+      {/* (it. 410, Julian: "un negru frumos, metalic") the disc: metallic black, lit from above */}
+      <span aria-hidden="true" className="w-[1.375rem] h-[1.375rem] rounded-full bg-[radial-gradient(circle_at_35%_28%,#5d6268_0%,#2a2d31_45%,#0c0d0f_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.8),0_1px_2px_rgba(0,0,0,0.6)] ring-1 ring-[#24a8a8]/50 flex items-center justify-center">
+        {/* (it. 403, Julian: "să dăm impresia de a merge") under the pointer: tread marks round its rim, turning, and the needle
+            swinging as if it looked for the way; away from it: back to still (the marks fade out) */}
+        <svg viewBox="0 0 24 24" className="w-[1.05rem] h-[1.05rem] overflow-visible">
+          {/* (it. 407, Julian) the dark ring bigger and bolder, the needle twice as big */}
+          <defs>
+            <linearGradient id="ttRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9c0c6" /><stop offset="0.45" stopColor="#4b5056" /><stop offset="1" stopColor="#1b1d20" /></linearGradient>
+          </defs>
+          {/* (it. 410) the ring: metallic, out near the rim — room between it and the needle's tips */}
+          <circle cx="12" cy="12" r="11.1" fill="none" stroke="url(#ttRing)" strokeWidth="1.8" className="transition-[stroke-width] duration-300 group-hover:[stroke-width:2.3]" />
+          <g className="opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-disabled:opacity-0! origin-center [transform-box:view-box] group-hover:animate-[spin_2.4s_linear_infinite]">
+            {/* (it. 404, Julian: "ca un fel de tire grooves") the rim's marks like a tyre's tread: 18 chunky blocks, every other
+                one leaning the other way — a V tread, rolling */}
+            {/* (it. 406, Julian: "mai accentuate") bigger and deeper: 16 blocks reaching further in, darker, leaning ±36° */}
+            {Array.from({ length: 16 }, (_, i) => <rect key={i} x="10.9" y="-2.6" width="2.2" height="2.9" rx="0.5" fill="#8d959c" transform={`rotate(${i * 22.5} 12 12) translate(12 -1.15) skewX(${i % 2 ? 36 : -36}) translate(-12 1.15)`} />)}
+          </g>
+          <g className="origin-center [transform-box:view-box] group-hover:animate-[needleSpin_2.6s_cubic-bezier(0.3,0,0.2,1)_infinite] group-disabled:animate-none!">
+            <g transform="translate(12 12) scale(1.85) translate(-12 -12)">
+              {/* (it. 408, Julian) the same length, a wider base; a clear red and blue on the teal. (it. 409) the base wider still —
+                  reaching out past the white pin — and the ring round it #ffffeb */}
+              <path d="M15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1z" fill="#121417" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+              <path d="M15.6 8.4 13.9 13.9 10.1 10.1z" fill="#ff5757" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+            </g>
+          </g>
+          {/* (it. 405, Julian: "să animăm și busola din centru") the needle spins round, overshoots and settles on north, again
+              and again; its pin pulses */}
+          <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" className="origin-center [transform-box:fill-box] group-hover:animate-[pinPulse_1.3s_ease-in-out_infinite]" />
+        </svg>
+      </span>
+      <span className={compact ? 'hidden md:inline' : ''}>Take a tour</span>
     </button>
   );
 }

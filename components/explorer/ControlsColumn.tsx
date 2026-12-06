@@ -171,7 +171,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // shares with NATURAL | + / −). DECIMAL chosen: what is under it slides down to make room and the rows slide in from
   // above; WHOLE: back up. Held sideways (land): where they were, at the bottom, their room kept (the column is full)
   const isFloat = numberTypes[activeOp] === 'float';
-  const showDec = activeOp !== 'fractions' && !testing;
+  // (it. 399, Julian: they do nothing in Probabilities — not there either)
+  const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && !testing;
   const decSlot = (only: string) => showDec && !land && (
     <div className={`${only} col-span-2 grid transition-[grid-template-rows,margin-top] duration-500 ease-in-out ${isFloat ? 'grid-rows-[1fr] mt-0.5' : 'grid-rows-[0fr] -mt-2'}`} role="group" aria-label="Decimal places" aria-hidden={isFloat ? undefined : true} inert={!isFloat}>
       <div className="min-h-0 overflow-hidden">
