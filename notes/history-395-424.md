@@ -69,3 +69,7 @@
 ### Iterația 410 — busola în negru metalic (Julian: „un negru frumos, metalic”)
 - HowToUseButton.tsx: discul — negru metalic (gradient radial luminat din stânga-sus, umbră interioară, contur fin teal); inelul — metalic (gradient #b9c0c6 → #1b1d20), mutat spre margine (r 11.1), cu loc între el și vârfurile acului; acul — roșu deschis #ff5757 și negru #121417, cu contur fin deschis; punctul din centru mai mare (r 4.2), #ffffeb; profilul de anvelopă (la hover) gri metalic, în afara inelului.
 - tsc 0, eslint 0/22; văzut mărit pe pagină (copii temporare, scoase).
+
+### Iterația 411 — How to use: degetul apasă la hover (Julian: „click în jos, o mică animație faină”)
+- HowToUseButton.tsx: butonul How to use e `group`; sub cursor mâna coboară și se micșorează puțin (apasă), stă o clipă, revine (handTap 1.2s), iar din vârful degetului pornește un inel care se lărgește și dispare (tapRing); repetat cât stă cursorul. Keyframes în PageStyles.
+- tsc 0, eslint 0/22; verificat la hover: mâna 0 → 1.4px jos → înapoi, inelul 0 → 0.7 opacitate, scale 0.46 → 0.97.

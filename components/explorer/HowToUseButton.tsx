@@ -25,19 +25,21 @@ export function HowToUseButton({ onClick, disabled }: { onClick: () => void; dis
 // buttons, the voice, the modes) — How to use then shows each part with its example. A realistic key in #24a8a8: a
 // gradient, light along its top, a shade under it; it lifts under the pointer and sinks in when pressed. Its icon: a
 // compass
-// (`compact`: on an upright phone the round key alone, no words — by the title; a tablet has room for its words)
+// (`compact`: by the title, where the tabs fill their own row — phone, tablet, held sideways. it. 416, Julian: on a phone
+// (upright or sideways) a quarter bigger, its words on the LEFT of the compass — on two short lines when upright; the page
+// hides the words when a long title leaves no room)
 export function TakeTourButton({ onClick, disabled, compact = false }: { onClick: () => void; disabled: boolean; compact?: boolean }): ReactElement {
   return (
     <button type="button" data-take-tour onClick={onClick} disabled={disabled} title="A tour of the whole app" aria-label="Take a tour"
-      className={`group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 ${compact ? 'pr-1 md:pr-3' : 'pr-3'} rounded-full border border-transparent bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap cursor-pointer transition-[filter,translate,box-shadow] duration-150 hover:brightness-125 hover:-translate-y-px hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] active:translate-y-[2px] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0`}>
+      className={`group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 ${compact ? 'pr-3 phone:flex-row-reverse phone:h-[2.35rem] phone:pl-3 phone:pr-1 phone:text-[13.5px] phone:gap-2' : 'pr-3'} rounded-full border border-transparent bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap cursor-pointer transition-[filter,translate,box-shadow] duration-150 hover:brightness-125 hover:-translate-y-px hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] active:translate-y-[2px] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0`}>
       {/* (it. 413, Julian) no edge line; its shade (under it, teal glow) comes as it lifts under the pointer */}
       {/* (it. 402, Julian: "în ton cu How to use … fără background") dark like How to use, the #24a8a8 only in its edge,
           its shade, its words and its disc */}
       {/* (it. 410, Julian: "un negru frumos, metalic") the disc: metallic black, lit from above */}
-      <span aria-hidden="true" className="w-[1.375rem] h-[1.375rem] rounded-full bg-[radial-gradient(circle_at_35%_28%,#5d6268_0%,#2a2d31_45%,#0c0d0f_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.8),0_1px_2px_rgba(0,0,0,0.6)] ring-1 ring-[#24a8a8]/50 flex items-center justify-center">
+      <span aria-hidden="true" className={`${compact ? 'phone:w-[1.72rem] phone:h-[1.72rem]' : ''} w-[1.375rem] h-[1.375rem] shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#5d6268_0%,#2a2d31_45%,#0c0d0f_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.8),0_1px_2px_rgba(0,0,0,0.6)] ring-1 ring-[#24a8a8]/50 flex items-center justify-center`}>
         {/* (it. 403, Julian: "să dăm impresia de a merge") under the pointer: tread marks round its rim, turning, and the needle
             swinging as if it looked for the way; away from it: back to still (the marks fade out) */}
-        <svg viewBox="0 0 24 24" className="w-[1.05rem] h-[1.05rem] overflow-visible">
+        <svg viewBox="0 0 24 24" className={`w-[1.05rem] h-[1.05rem] ${compact ? 'phone:w-[1.31rem] phone:h-[1.31rem]' : ''} overflow-visible`}>
           {/* (it. 407, Julian) the dark ring bigger and bolder, the needle twice as big */}
           <defs>
             <linearGradient id="ttRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9c0c6" /><stop offset="0.45" stopColor="#4b5056" /><stop offset="1" stopColor="#1b1d20" /></linearGradient>
@@ -63,7 +65,7 @@ export function TakeTourButton({ onClick, disabled, compact = false }: { onClick
           <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" className="origin-center [transform-box:fill-box] group-hover:animate-[pinPulse_1.3s_ease-in-out_infinite]" />
         </svg>
       </span>
-      <span className={compact ? 'hidden md:inline' : ''}>Take a tour</span>
+      <span data-tour-label className={compact ? 'flex flex-col md:flex-row md:gap-[0.3em] leading-[1.05] text-right' : ''}>{compact ? <><span>Take a</span><span>tour</span></> : 'Take a tour'}</span>
     </button>
   );
 }

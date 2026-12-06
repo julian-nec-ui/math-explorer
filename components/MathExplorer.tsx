@@ -283,7 +283,12 @@ export default function MathExplorer(): ReactElement {
     if (!h || !hd) return;
     const place = () => {
       const hr = h.getBoundingClientRect(), dr = hd.getBoundingClientRect();
-      if (k) k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
+      if (k) {
+        // (it. 416) its words only while they leave room after the title (a long title: the compass alone)
+        const lb = k.querySelector<HTMLElement>('[data-tour-label]');
+        if (lb) { lb.style.display = ''; if (k.getBoundingClientRect().left < hr.right + 10) lb.style.display = 'none'; }
+        k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
+      }
       // (it. 415, Julian: "parte din operațiunea în sine") on a desktop, Explain to Me / New Numbers / Stop go down to the
       // row of Learning · Lessons · Testing and How to use, their middle on its middle; the top row keeps the app's own
       // (the title, Take a Tour, the tabs)
@@ -298,7 +303,10 @@ export default function MathExplorer(): ReactElement {
     place();
     const ro = new ResizeObserver(place);
     ro.observe(h); ro.observe(hd);
-    return () => ro.disconnect();
+    // (and once the title has come in — it slides in: measured while moving, it is not where it ends)
+    const tm = window.setTimeout(place, 1100);
+    hd.addEventListener('animationend', place);
+    return () => { ro.disconnect(); window.clearTimeout(tm); hd.removeEventListener('animationend', place); };
   });
   const { leftRoom, pageMidX } = usePageRoom(viewRef, colRef);
   const colBottom = useColBottom(colRef, cell);
