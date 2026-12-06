@@ -20,7 +20,9 @@ export function useHeaderBand(headerRef: Ref<HTMLDivElement>, titleSlotRef: Ref<
       // The title's slot is as wide as the longest title (MULTIPLICATION), so the decision is the same for every operation
       // (it. 414/419: and the room for Take a Tour on the tabs' left — its real width, whatever the browser's font size)
       const lead = tabs.querySelector<HTMLElement>('[data-tour-lead]');
-      const reserve = lead && lead.offsetWidth ? lead.offsetWidth + 12 : 0;
+      // (its widest — its words fold away during the tour: the room stays)
+      if (lead && lead.offsetWidth) lead.dataset.w = String(Math.max(Number(lead.dataset.w ?? 0), lead.offsetWidth));
+      const reserve = lead && lead.dataset.w ? Number(lead.dataset.w) + 12 : 0;
       const need = slot.offsetWidth + band.offsetWidth + tabs.offsetWidth + reserve + 2 * gap + extra;
       const inline = lg.matches && need <= header.clientWidth;
       setBandInline(inline);

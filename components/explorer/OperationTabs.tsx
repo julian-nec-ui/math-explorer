@@ -127,7 +127,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
       )}
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
-      {lead && <span data-tour-lead className="hidden lg:flex land:flex invisible absolute right-full bottom-0 mr-3">{lead}</span>}
+      {lead && <span data-tour-lead className="hidden lg:flex land:flex invisible absolute right-full bottom-0 mr-3 w-max">{lead}</span>}
       {OPERATIONS.map(op => {
         const active = !none && activeOp === op.id;
         return (

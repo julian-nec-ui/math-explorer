@@ -28,16 +28,19 @@ export function HowToUseButton({ onClick, disabled }: { onClick: () => void; dis
 // (`compact`: by the title, where the tabs fill their own row — phone, tablet, held sideways. it. 416, Julian: on a phone
 // (upright or sideways) a quarter bigger, its words on the LEFT of the compass; it. 417: the words a fifth smaller, on one
 // line; the page hides them when a long title leaves no room)
-export function TakeTourButton({ onClick, disabled, compact = false }: { onClick: () => void; disabled: boolean; compact?: boolean }): ReactElement {
+// (it. 423, Julian: "să se vadă luminat și animat cât rulează turul") `touring`: during Take a Tour it stays lit above the
+// dimmed page, its compass turning all the time — the treads rolling, the needle spinning, its glow on
+export function TakeTourButton({ onClick, disabled, compact = false, touring = false }: { onClick: () => void; disabled: boolean; compact?: boolean; touring?: boolean }): ReactElement {
+  const on = (hover: string, always: string) => (touring ? always : hover);
   return (
     <button type="button" data-take-tour onClick={onClick} disabled={disabled} title="A tour of the whole app" aria-label="Take a tour"
-      className={`group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 ${compact ? 'pr-3 phone:flex-row-reverse phone:h-[2.35rem] phone:pl-3 phone:pr-1 phone:text-[10.8px] phone:gap-2' : 'pr-3'} rounded-full border border-transparent bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap cursor-pointer transition-[filter,translate,box-shadow] duration-150 hover:brightness-125 hover:-translate-y-px hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] active:translate-y-[2px] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0`}>
-      {/* (it. 413, Julian) no edge line; its shade (under it, teal glow) comes as it lifts under the pointer */}
+      className={`group shrink-0 flex items-center h-[1.875rem] gap-1.5 pl-1 ${compact ? 'pr-3 phone:pl-3 phone:pr-1 phone:gap-2 phone:flex-row-reverse phone:h-[2.35rem] phone:text-[10.8px]' : 'pr-3'} ${touring ? 'bg-transparent brightness-110 relative z-[36] disabled:opacity-100! disabled:cursor-default [transition:filter_150ms,box-shadow_150ms,background-color_150ms]' : 'bg-zinc-900/80 cursor-pointer hover:brightness-125 hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:shadow-none disabled:hover:brightness-100 [transition:filter_150ms,box-shadow_150ms,background-color_700ms_ease-in-out]'} rounded-full border border-transparent text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap`}>
+      {/* (it. 427, Julian) once pressed for the tour it stays put: no lift, no press-down, no hover shade or pill edge — only lit a little. (it. 413) no edge line; its shade (under it, teal glow) comes as it lifts under the pointer */}
       {/* (it. 402, Julian: "în ton cu How to use … fără background") dark like How to use, the #24a8a8 only in its edge,
           its shade, its words and its disc */}
       {/* (it. 410, Julian: "un negru frumos, metalic") the disc: metallic black, lit from above; it. 422: 15% bigger, a
           deeper shade under it and a teal glow (stronger under the pointer) */}
-      <span aria-hidden="true" className={`${compact ? 'phone:w-[1.98rem] phone:h-[1.98rem]' : ''} w-[1.58rem] h-[1.58rem] -my-0.5 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#6a7077_0%,#2c2f34_45%,#0b0c0e_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_3px_rgba(0,0,0,0.85),0_2px_3px_rgba(0,0,0,0.7),0_4px_10px_rgba(0,0,0,0.45),0_0_8px_rgba(36,168,168,0.35)] ring-1 ring-[#24a8a8]/60 transition-[box-shadow] duration-200 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_3px_rgba(0,0,0,0.85),0_3px_4px_rgba(0,0,0,0.7),0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(36,168,168,0.6)] flex items-center justify-center`}>
+      <span aria-hidden="true" className={`${compact ? 'phone:w-[1.98rem] phone:h-[1.98rem]' : ''} w-[1.58rem] h-[1.58rem] -my-0.5 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#6a7077_0%,#2c2f34_45%,#0b0c0e_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_3px_rgba(0,0,0,0.85),0_2px_3px_rgba(0,0,0,0.7),0_4px_10px_rgba(0,0,0,0.45),0_0_8px_rgba(36,168,168,0.35)] ring-1 ring-[#24a8a8]/60 transition-[box-shadow] duration-200 ${touring ? 'shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_3px_rgba(0,0,0,0.85),0_3px_4px_rgba(0,0,0,0.7),0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(36,168,168,0.6)]!' : 'group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_3px_rgba(0,0,0,0.85),0_3px_4px_rgba(0,0,0,0.7),0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(36,168,168,0.6)]'} flex items-center justify-center`}>
         {/* (it. 403, Julian: "să dăm impresia de a merge") under the pointer: tread marks round its rim, turning, and the needle
             swinging as if it looked for the way; away from it: back to still (the marks fade out) */}
         <svg viewBox="0 0 24 24" className={`w-[1.21rem] h-[1.21rem] ${compact ? 'phone:w-[1.51rem] phone:h-[1.51rem]' : ''} overflow-visible`}>
@@ -46,14 +49,14 @@ export function TakeTourButton({ onClick, disabled, compact = false }: { onClick
             <linearGradient id="ttRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9c0c6" /><stop offset="0.45" stopColor="#4b5056" /><stop offset="1" stopColor="#1b1d20" /></linearGradient>
           </defs>
           {/* (it. 410) the ring: metallic, out near the rim — room between it and the needle's tips */}
-          <circle cx="12" cy="12" r="11.1" fill="none" stroke="url(#ttRing)" strokeWidth="1.8" className="transition-[stroke-width] duration-300 group-hover:[stroke-width:2.3]" />
-          <g className="opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-disabled:opacity-0! origin-center [transform-box:view-box] group-hover:animate-[spin_2.4s_linear_infinite]">
+          <circle cx="12" cy="12" r="11.1" fill="none" stroke="url(#ttRing)" strokeWidth="1.8" className={`transition-[stroke-width] duration-300 ${touring ? '[stroke-width:2.3]' : 'group-hover:[stroke-width:2.3]'}`} />
+          <g className={`transition-opacity duration-300 origin-center [transform-box:view-box] ${on('opacity-0 group-hover:opacity-100 group-disabled:opacity-0! group-hover:animate-[spin_2.4s_linear_infinite]', 'opacity-100 animate-[spin_2.4s_linear_infinite]')}`}>
             {/* (it. 404, Julian: "ca un fel de tire grooves") the rim's marks like a tyre's tread: 18 chunky blocks, every other
                 one leaning the other way — a V tread, rolling */}
             {/* (it. 406, Julian: "mai accentuate") bigger and deeper: 16 blocks reaching further in, darker, leaning ±36° */}
             {Array.from({ length: 16 }, (_, i) => <rect key={i} x="10.9" y="-2.6" width="2.2" height="2.9" rx="0.5" fill="#8d959c" transform={`rotate(${i * 22.5} 12 12) translate(12 -1.15) skewX(${i % 2 ? 36 : -36}) translate(-12 1.15)`} />)}
           </g>
-          <g className="origin-center [transform-box:view-box] group-hover:animate-[needleSpin_2.6s_cubic-bezier(0.3,0,0.2,1)_infinite] group-disabled:animate-none!">
+          <g className={`origin-center [transform-box:view-box] ${on('group-hover:animate-[needleSpin_2.6s_cubic-bezier(0.3,0,0.2,1)_infinite] group-disabled:animate-none!', 'animate-[needleSpin_2.6s_cubic-bezier(0.3,0,0.2,1)_infinite]')}`}>
             <g transform="translate(12 12) scale(1.85) translate(-12 -12)">
               {/* (it. 408, Julian) the same length, a wider base; a clear red and blue on the teal. (it. 409) the base wider still —
                   reaching out past the white pin — and the ring round it #ffffeb */}
@@ -63,10 +66,17 @@ export function TakeTourButton({ onClick, disabled, compact = false }: { onClick
           </g>
           {/* (it. 405, Julian: "să animăm și busola din centru") the needle spins round, overshoots and settles on north, again
               and again; its pin pulses */}
-          <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" className="origin-center [transform-box:fill-box] group-hover:animate-[pinPulse_1.3s_ease-in-out_infinite]" />
+          <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" className={`origin-center [transform-box:fill-box] ${on('group-hover:animate-[pinPulse_1.3s_ease-in-out_infinite]', 'animate-[pinPulse_1.3s_ease-in-out_infinite]')}`} />
         </svg>
       </span>
-      <span data-tour-label className={compact ? 'flex gap-[0.3em] leading-none' : ''}>{compact ? <><span>Take a</span><span>tour</span></> : 'Take a tour'}</span>
+      {/* (it. 424, Julian) during the tour its words slide into the compass — towards it, narrowing to nothing — and only
+          the turning compass is left; afterwards they slide back out. (it. 426) The button keeps its width, so the compass never
+          moves: the words slide into it (right→left; on phone, where they sit left of it, left→right) and back out */}
+      <span className="grid transition-opacity duration-700 ease-in-out" style={{ opacity: touring ? 0 : 1 }}>
+        <span className="min-w-0 overflow-hidden">
+          <span data-tour-label className={`${compact ? 'flex gap-[0.3em] leading-none' : 'block'} w-max transition-transform duration-700 ease-in-out ${touring ? `-translate-x-full ${compact ? 'phone:translate-x-full' : ''}` : ''}`}>{compact ? <><span>Take a</span><span>tour</span></> : 'Take a tour'}</span>
+        </span>
+      </span>
     </button>
   );
 }

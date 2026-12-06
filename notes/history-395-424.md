@@ -102,3 +102,25 @@
 - HowToUseButton.tsx: eticheta pe telefon 13.5 → 10.8px, mereu pe un rând („TAKE A TOUR”, în stânga busolei), și în portrait.
 - Pe un rând e mai lată: în portrait se vede la Addition, Division, Fractions; la Subtraction (titlul până la 259, butonul ar începe la 241), Multiplication, Probabilities se ascunde automat (doar busola). Landscape: se vede peste tot (697–833).
 - tsc 0, eslint 0/22; măsurat pe telefon și landscape.
+
+### Iterația 418 — Take a Tour nu mai acoperă Probabilities la ferestrele late și joase (Julian)
+- Bug: la o fereastră lată dar joasă (land cu lățime ≥1024, ex. 1024×560) tab-urile urcă pe rândul titlului, iar varianta din dreapta-sus a lui Take a Tour stătea peste Probabilities (877–1013 vs 916–1011).
+- MathExplorer.tsx / OperationTabs.tsx: alegerea variantei e acum măsurată, nu pe clase: dacă tab-urile sunt pe rândul titlului (≥768px și nav.top < titlu.bottom) → butonul înaintea tab-urilor (data-tour-lead, absolut în stânga lor, baza pe baza lor); altfel → cheia din dreapta-sus. ResizeObserver și pe tab-uri.
+- tsc 0, eslint 0/22; verificat (fără suprapuneri cu titlul, tab-urile, How to use, comutatorul, banda; fără scroll orizontal) la 1024×560, 1180×540, 1456×580, 1456×828, 1024×768, 900×480, 844×390, 820×1180, 390×844, 700×360.
+
+### Iterația 419 — tab-urile nu mai ies din panou în Chrome-ul lui Julian (font mai mare)
+- Văzut în Chrome-ul lui Julian (computer use, doar citire): panoul 1964px, banda Explain în antet, tab-urile ieșeau în dreapta. Chrome-ul lui are textul butoanelor ~1.6× mai mare (zoom ~70% + font minim / mărime font), deci butonul și tab-urile mai late decât spațiul fix rezervat (148px).
+- useLayoutMeasures.ts: locul pentru Take a Tour = lățimea reală a butonului (data-tour-lead) + 12; plus o siguranță: dacă pe un rând tab-urile tot trec de marginea antetului, se ține minte lipsa și banda coboară în coloană. OperationTabs: lead-ul e mereu așezat (invisible când nu e arătat) ca să poată fi măsurat; MathExplorer pune margin-left-ul tab-urilor = lățimea reală + 12 când banda e în antet.
+- tsc 0, eslint 0/22; simulat cu textul butoanelor la 17px la 2014×776: tab-urile se termină la marginea antetului (1993), fără suprapuneri; verificat și 1456×828, 1330×750, 1024×768, 1024×560, 844×390, 820×1180, 390×844.
+
+### Iterația 420 — în tururi, pe telefon, balonul stă lângă ce explică, cu săgeată (Julian: „jos de tot nu e intuitiv”)
+- ExplainBalloon.tsx: scos andocarea de pe telefon (it. 289: balonul sus/jos pe toată lățimea, fără săgeată); acum și pe telefon se alege locul ca pe desktop (sub / lângă / deasupra, unde acoperă cel mai puțin), cu săgeata spre țintă. În plus, peste tot: un loc se acceptă doar dacă săgeata poate sta chiar în dreptul țintei (sub/deasupra: centrul țintei în lățimea balonului, minus 16px; lateral: în înălțimea lui).
+- tsc 0, eslint 0/22; văzut pe telefon: Explain to Me (balonul în dreapta, săgeata spre buton), New Numbers (dedesubt, săgeata în sus), tab-urile (dedesubt); landscape: Pause/Prev/Next (în dreapta, săgeata spre ele).
+
+### Iterația 421 — degetul de la How to use apasă mai repede și mai jucăuș (Julian)
+- HowToUseButton.tsx / PageStyles.tsx: handTap 1.2s → 0.8s cu revenire elastică (cubic-bezier 0.34,1.5,…), mâna se înclină puțin (−6° → 0 la apăsare → +7° la revenire → −3°) și sare puțin (scale 0.86 → 1.06); inelul din vârf 0.8s, puțin mai mare (2.1×). Pivot jos, la încheietură.
+- tsc 0, eslint 0/22; verificat la hover: 0.8s, rotația −6…+7°, scale 0.85…1.07.
+
+### Iterația 422 — discul busolei cu 15% mai mare, umbre mai bogate (Julian)
+- HowToUseButton.tsx: discul 1.375 → 1.58rem (telefon 1.72 → 1.98rem), busola 1.05 → 1.21rem (telefon 1.31 → 1.51rem); umbră: lumină sus, umbră interioară mai adâncă, două umbre dedesubt (aproape + difuză) și o strălucire teal fină, mai puternică la hover; inelul teal 60%.
+- tsc 0, eslint 0/22; desktop: discul 25px, butonul tot pe baza tab-urilor (50/50); telefon: discul 32px, butonul 237–377 în cadru.

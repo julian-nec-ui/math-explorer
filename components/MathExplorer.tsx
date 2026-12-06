@@ -291,7 +291,8 @@ export default function MathExplorer(): ReactElement {
         // (kept laid out when not shown — invisible — so its width can always be measured)
         if (lead) { lead.style.visibility = same ? 'visible' : 'hidden'; lead.style.pointerEvents = same ? '' : 'none'; }
         // (with Explain to Me / New Numbers / Stop on the same row: room kept for it on the tabs' left, its real width)
-        nv.style.marginLeft = bandInline && lead && lead.offsetWidth ? `${lead.offsetWidth + 12}px` : '';
+        if (lead && lead.offsetWidth) lead.dataset.w = String(Math.max(Number(lead.dataset.w ?? 0), lead.offsetWidth));
+        nv.style.marginLeft = bandInline && lead?.dataset.w ? `${Number(lead.dataset.w) + 12}px` : '';
         k.style.display = same ? 'none' : 'flex';
       }
       if (k && k.style.display !== 'none') {
@@ -448,8 +449,8 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 412, Julian) Take a Tour is the whole app's, not one part's: on the tabs' row, just before them (desktop,
                 and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
                 row, a round key at the top right, by the title */}
-            {!framed && <span ref={tourKeyRef} className="absolute right-0 top-0.5 z-10 flex"><TakeTourButton compact onClick={takeTour} disabled={isAnimating || tour || general} /></span>}
-            <OperationTabs navRef={tabsRef} none={general && tour} lead={framed ? undefined : <TakeTourButton onClick={takeTour} disabled={isAnimating || tour || general} />} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
+            {!framed && <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex`}><TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} /></span>}
+            <OperationTabs navRef={tabsRef} none={general && tour} lead={framed ? undefined : <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}
