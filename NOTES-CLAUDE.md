@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 416) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 419) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 416: 1796539700-a764)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 419: 1796546392-62f5)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,21 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 412 — Take a Tour separat de How to use (Julian: „turul întregii aplicații versus How to use pe o parte”)
-- MathExplorer.tsx: Take a Tour nu mai stă lângă How to use. Desktop (lg+): pe rândul tab-urilor, imediat înaintea lor (ml-auto, aceeași ordine ca tab-urile) — rămâne lipit de ele oricare ar fi titlul. Telefon / tabletă (tab-urile pe rândul lor): în colțul din dreapta-sus, lângă titlu (absolute right-0) — pe telefon portrait doar iconița rotundă, pe tabletă cu eticheta. Landscape: tab-urile sunt pe rândul lor, deci tot în dreapta-sus, cu eticheta.
-- HowToUseButton.tsx: TakeTourButton `compact` (doar iconița sub md); How to use are iar eticheta întreagă pe un rând și pe telefon.
-- tsc 0, eslint 0/22; măsurat: desktop — butonul 828–958, tab-urile de la 970 (Probabilities); telefon — 345–377, titlul până la 298 (Multiplication); landscape și tabletă — 676/708–837/805 sus-dreapta.
-
-### Iterația 413 — Take a Tour la nivelul scrisului, fără margine (Julian)
-- MathExplorer.tsx: pe telefon, tabletă și landscape butonul (sus-dreapta) are mijlocul măsurat pe mijlocul titlului (ResizeObserver pe titlu și antet); în landscape tot varianta din dreapta-sus (land:flex!), nu cea de lângă tab-uri. Desktop: rămâne înaintea tab-urilor, la nivelul scrisului lor.
-- HowToUseButton.tsx: fără margine (border-transparent), fără umbră în repaus; la hover se ridică și îi apare umbra de dedesubt cu strălucire teal; la apăsare coboară.
-- tsc 0, eslint 0/22; mijloacele măsurate: telefon 32/32, tabletă 48/48, landscape 34/34 (buton/titlu); desktop 36/36 (buton/tab-ul Addition).
-
-### Iterația 414 — Take a Tour pe baza tab-urilor, pe desktop (Julian: „aliniată către o bază”)
-- La 1024px (fereastra lui Julian) tab-urile coborau pe rândul 2 (butonul în flux le lua locul) și butonul plutea singur sus-dreapta. Acum: OperationTabs primește `lead` — Take a Tour, absolut în stânga tab-urilor (right-full, bottom-0, mr-3): baza lui pe marginea de jos a tab-urilor. Locul (9.25rem) se ține la stânga tab-urilor doar când banda Explain/New Numbers/Stop e pe același rând (bandInline), iar useHeaderBand îl adună mereu la măsurare (fără oscilație).
-- Cu baza celor trei butoane nu se poate alinia în același timp (altă înălțime / alt loc) — spus lui Julian.
-- tsc 0, eslint 0/22; măsurat: 1024 — buton 398–528, tab-urile de la 542, jos 50/50 (rândul 1); 1180 — 554–683 / 697, 50/50; 1456 — 828–958 / 972, banda 467–779 (fără suprapunere), 50/50; telefon neschimbat (iconița sus-dreapta).
-
 ### Iterația 415 — banda Explain/New Numbers/Stop coboară pe rândul Learning·Lessons·Testing + How to use (Julian)
 - MathExplorer.tsx: pe desktop, când banda e în antet (bandInline), îi pun margin-top măsurat ca mijlocul ei să fie pe mijlocul lui How to use (același rând cu comutatorul Learning/Lessons/Testing). Sus rămân doar ale aplicației: titlul, Take a Tour, tab-urile. Când banda e în coloana de control (<~1300px, tabletă, telefon) — nimic schimbat (margin-top șters).
 - tsc 0, eslint 0/22; măsurat la 1456: mijloacele bandă / How to use / comutator = 116 / 116 / 116; Take a Tour și tab-urile sus (35); la 1024 banda în coloană, fără margin.
@@ -325,3 +310,18 @@ Each iteration (N = the next number):
 - HowToUseButton.tsx (compact, varianta `phone:` = telefon portrait și landscape): înălțime 1.875 → 2.35rem, discul 1.375 → 1.72rem, busola 1.05 → 1.31rem, textul 11 → 13.5px; eticheta în STÂNGA busolei (flex-row-reverse) — pe două rânduri „TAKE A / TOUR” în portrait, pe un rând în landscape. Tableta (desk) neschimbată.
 - MathExplorer.tsx: eticheta se ascunde când n-ar lăsa 10px după titlu (Multiplication, Probabilities, Fractions? — măsurat: ascunsă la Multiplication 298 și Probabilities 272, arătată la Addition, Subtraction, Division, Fractions); se remăsoară după ce titlul a intrat (animationend + 1.1s).
 - tsc 0, eslint 0/22; măsurat pe telefon (butonul 269–377 cu eticheta, 331–377 fără) și landscape (679–833, mijloc 34 = titlul).
+
+### Iterația 417 — Take a Tour pe telefon: eticheta cu 20% mai mică, pe un rând (Julian)
+- HowToUseButton.tsx: eticheta pe telefon 13.5 → 10.8px, mereu pe un rând („TAKE A TOUR”, în stânga busolei), și în portrait.
+- Pe un rând e mai lată: în portrait se vede la Addition, Division, Fractions; la Subtraction (titlul până la 259, butonul ar începe la 241), Multiplication, Probabilities se ascunde automat (doar busola). Landscape: se vede peste tot (697–833).
+- tsc 0, eslint 0/22; măsurat pe telefon și landscape.
+
+### Iterația 418 — Take a Tour nu mai acoperă Probabilities la ferestrele late și joase (Julian)
+- Bug: la o fereastră lată dar joasă (land cu lățime ≥1024, ex. 1024×560) tab-urile urcă pe rândul titlului, iar varianta din dreapta-sus a lui Take a Tour stătea peste Probabilities (877–1013 vs 916–1011).
+- MathExplorer.tsx / OperationTabs.tsx: alegerea variantei e acum măsurată, nu pe clase: dacă tab-urile sunt pe rândul titlului (≥768px și nav.top < titlu.bottom) → butonul înaintea tab-urilor (data-tour-lead, absolut în stânga lor, baza pe baza lor); altfel → cheia din dreapta-sus. ResizeObserver și pe tab-uri.
+- tsc 0, eslint 0/22; verificat (fără suprapuneri cu titlul, tab-urile, How to use, comutatorul, banda; fără scroll orizontal) la 1024×560, 1180×540, 1456×580, 1456×828, 1024×768, 900×480, 844×390, 820×1180, 390×844, 700×360.
+
+### Iterația 419 — tab-urile nu mai ies din panou în Chrome-ul lui Julian (font mai mare)
+- Văzut în Chrome-ul lui Julian (computer use, doar citire): panoul 1964px, banda Explain în antet, tab-urile ieșeau în dreapta. Chrome-ul lui are textul butoanelor ~1.6× mai mare (zoom ~70% + font minim / mărime font), deci butonul și tab-urile mai late decât spațiul fix rezervat (148px).
+- useLayoutMeasures.ts: locul pentru Take a Tour = lățimea reală a butonului (data-tour-lead) + 12; plus o siguranță: dacă pe un rând tab-urile tot trec de marginea antetului, se ține minte lipsa și banda coboară în coloană. OperationTabs: lead-ul e mereu așezat (invisible când nu e arătat) ca să poată fi măsurat; MathExplorer pune margin-left-ul tab-urilor = lățimea reală + 12 când banda e în antet.
+- tsc 0, eslint 0/22; simulat cu textul butoanelor la 17px la 2014×776: tab-urile se termină la marginea antetului (1993), fără suprapuneri; verificat și 1456×828, 1330×750, 1024×768, 1024×560, 844×390, 820×1180, 390×844.

@@ -114,7 +114,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
   }, [activeOp, navRef]);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative ${lead && bandInline ? 'lg:ml-[9.25rem] land:ml-0!' : ''} order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-6 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-6 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
       {/* the tint that slides between two neighbouring tabs (shown only while it slides) */}
       <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />
       {snake && (
@@ -127,7 +127,7 @@ export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline
       )}
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
-      {lead && <span className="hidden lg:flex land:hidden! absolute right-full bottom-0 mr-3">{lead}</span>}
+      {lead && <span data-tour-lead className="hidden lg:flex land:flex invisible absolute right-full bottom-0 mr-3">{lead}</span>}
       {OPERATIONS.map(op => {
         const active = !none && activeOp === op.id;
         return (

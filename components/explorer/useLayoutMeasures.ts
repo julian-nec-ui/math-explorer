@@ -13,13 +13,22 @@ export function useHeaderBand(headerRef: Ref<HTMLDivElement>, titleSlotRef: Ref<
     const header = headerRef.current, slot = titleSlotRef.current, band = bandRef.current, tabs = tabsRef.current;
     if (!header || !slot || !band || !tabs) return;
     const lg = window.matchMedia('(min-width: 64rem)');
+    let extra = 0;
     const measure = () => {
       const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
       // The three widths don't depend on where the band sits (all are their natural widths from lg up), so this can't flicker
       // The title's slot is as wide as the longest title (MULTIPLICATION), so the decision is the same for every operation
-      // (it. 414: and the room kept on the tabs' left for Take a Tour — 9.25rem, kept only on this row)
-      const need = slot.offsetWidth + band.offsetWidth + tabs.offsetWidth + 148 + 2 * gap;
-      setBandInline(lg.matches && need <= header.clientWidth);
+      // (it. 414/419: and the room for Take a Tour on the tabs' left — its real width, whatever the browser's font size)
+      const lead = tabs.querySelector<HTMLElement>('[data-tour-lead]');
+      const reserve = lead && lead.offsetWidth ? lead.offsetWidth + 12 : 0;
+      const need = slot.offsetWidth + band.offsetWidth + tabs.offsetWidth + reserve + 2 * gap + extra;
+      const inline = lg.matches && need <= header.clientWidth;
+      setBandInline(inline);
+      // (still running over the panel's edge on one row — the tabs past the header's right: remember the shortfall)
+      if (inline) requestAnimationFrame(() => {
+        const over = tabs.getBoundingClientRect().right - header.getBoundingClientRect().right;
+        if (over > 1 && header.style.flexWrap !== 'wrap') { extra += Math.ceil(over) + 4; measure(); }
+      });
     };
     const ro = new ResizeObserver(measure);
     [header, slot, band, tabs].forEach(el => ro.observe(el));

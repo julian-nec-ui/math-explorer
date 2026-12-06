@@ -73,3 +73,18 @@
 ### Iterația 411 — How to use: degetul apasă la hover (Julian: „click în jos, o mică animație faină”)
 - HowToUseButton.tsx: butonul How to use e `group`; sub cursor mâna coboară și se micșorează puțin (apasă), stă o clipă, revine (handTap 1.2s), iar din vârful degetului pornește un inel care se lărgește și dispare (tapRing); repetat cât stă cursorul. Keyframes în PageStyles.
 - tsc 0, eslint 0/22; verificat la hover: mâna 0 → 1.4px jos → înapoi, inelul 0 → 0.7 opacitate, scale 0.46 → 0.97.
+
+### Iterația 412 — Take a Tour separat de How to use (Julian: „turul întregii aplicații versus How to use pe o parte”)
+- MathExplorer.tsx: Take a Tour nu mai stă lângă How to use. Desktop (lg+): pe rândul tab-urilor, imediat înaintea lor (ml-auto, aceeași ordine ca tab-urile) — rămâne lipit de ele oricare ar fi titlul. Telefon / tabletă (tab-urile pe rândul lor): în colțul din dreapta-sus, lângă titlu (absolute right-0) — pe telefon portrait doar iconița rotundă, pe tabletă cu eticheta. Landscape: tab-urile sunt pe rândul lor, deci tot în dreapta-sus, cu eticheta.
+- HowToUseButton.tsx: TakeTourButton `compact` (doar iconița sub md); How to use are iar eticheta întreagă pe un rând și pe telefon.
+- tsc 0, eslint 0/22; măsurat: desktop — butonul 828–958, tab-urile de la 970 (Probabilities); telefon — 345–377, titlul până la 298 (Multiplication); landscape și tabletă — 676/708–837/805 sus-dreapta.
+
+### Iterația 413 — Take a Tour la nivelul scrisului, fără margine (Julian)
+- MathExplorer.tsx: pe telefon, tabletă și landscape butonul (sus-dreapta) are mijlocul măsurat pe mijlocul titlului (ResizeObserver pe titlu și antet); în landscape tot varianta din dreapta-sus (land:flex!), nu cea de lângă tab-uri. Desktop: rămâne înaintea tab-urilor, la nivelul scrisului lor.
+- HowToUseButton.tsx: fără margine (border-transparent), fără umbră în repaus; la hover se ridică și îi apare umbra de dedesubt cu strălucire teal; la apăsare coboară.
+- tsc 0, eslint 0/22; mijloacele măsurate: telefon 32/32, tabletă 48/48, landscape 34/34 (buton/titlu); desktop 36/36 (buton/tab-ul Addition).
+
+### Iterația 414 — Take a Tour pe baza tab-urilor, pe desktop (Julian: „aliniată către o bază”)
+- La 1024px (fereastra lui Julian) tab-urile coborau pe rândul 2 (butonul în flux le lua locul) și butonul plutea singur sus-dreapta. Acum: OperationTabs primește `lead` — Take a Tour, absolut în stânga tab-urilor (right-full, bottom-0, mr-3): baza lui pe marginea de jos a tab-urilor. Locul (9.25rem) se ține la stânga tab-urilor doar când banda Explain/New Numbers/Stop e pe același rând (bandInline), iar useHeaderBand îl adună mereu la măsurare (fără oscilație).
+- Cu baza celor trei butoane nu se poate alinia în același timp (altă înălțime / alt loc) — spus lui Julian.
+- tsc 0, eslint 0/22; măsurat: 1024 — buton 398–528, tab-urile de la 542, jos 50/50 (rândul 1); 1180 — 554–683 / 697, 50/50; 1456 — 828–958 / 972, banda 467–779 (fără suprapunere), 50/50; telefon neschimbat (iconița sus-dreapta).

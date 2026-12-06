@@ -283,7 +283,18 @@ export default function MathExplorer(): ReactElement {
     if (!h || !hd) return;
     const place = () => {
       const hr = h.getBoundingClientRect(), dr = hd.getBoundingClientRect();
-      if (k) {
+      // (it. 418, Julian: Probabilities hidden under it) the tabs on the title's row (a wide window, or a low one held
+      // sideways): Take a Tour stands before them; the tabs on a row of their own: at the top right, by the title
+      const nv = tabsRef.current, lead = nv?.querySelector<HTMLElement>('[data-tour-lead]');
+      if (k && nv) {
+        const nr = nv.getBoundingClientRect(), same = window.innerWidth >= 768 && nr.top < hr.bottom - 4;
+        // (kept laid out when not shown — invisible — so its width can always be measured)
+        if (lead) { lead.style.visibility = same ? 'visible' : 'hidden'; lead.style.pointerEvents = same ? '' : 'none'; }
+        // (with Explain to Me / New Numbers / Stop on the same row: room kept for it on the tabs' left, its real width)
+        nv.style.marginLeft = bandInline && lead && lead.offsetWidth ? `${lead.offsetWidth + 12}px` : '';
+        k.style.display = same ? 'none' : 'flex';
+      }
+      if (k && k.style.display !== 'none') {
         // (it. 416) its words only while they leave room after the title (a long title: the compass alone)
         const lb = k.querySelector<HTMLElement>('[data-tour-label]');
         if (lb) { lb.style.display = ''; if (k.getBoundingClientRect().left < hr.right + 10) lb.style.display = 'none'; }
@@ -303,6 +314,7 @@ export default function MathExplorer(): ReactElement {
     place();
     const ro = new ResizeObserver(place);
     ro.observe(h); ro.observe(hd);
+    if (tabsRef.current) ro.observe(tabsRef.current);
     // (and once the title has come in — it slides in: measured while moving, it is not where it ends)
     const tm = window.setTimeout(place, 1100);
     hd.addEventListener('animationend', place);
@@ -436,7 +448,7 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 412, Julian) Take a Tour is the whole app's, not one part's: on the tabs' row, just before them (desktop,
                 and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
                 row, a round key at the top right, by the title */}
-            {!framed && <span ref={tourKeyRef} className="lg:hidden land:flex! absolute right-0 top-0.5 z-10 flex"><TakeTourButton compact onClick={takeTour} disabled={isAnimating || tour || general} /></span>}
+            {!framed && <span ref={tourKeyRef} className="absolute right-0 top-0.5 z-10 flex"><TakeTourButton compact onClick={takeTour} disabled={isAnimating || tour || general} /></span>}
             <OperationTabs navRef={tabsRef} none={general && tour} lead={framed ? undefined : <TakeTourButton onClick={takeTour} disabled={isAnimating || tour || general} />} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
