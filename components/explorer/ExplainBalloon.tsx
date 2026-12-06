@@ -239,26 +239,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         up = best.up;
         if (side) { px = 0; py = Math.round(Math.max(14, Math.min(bh - 14, cy - best.t))); }
         else { px = Math.round(Math.max(18, Math.min(w - 18, cx - best.l))); py = 0; }
-        // (Julian, it. 289) on a phone the screen is too full for the balloon to stand beside what it speaks of without
-        // covering something: it stays right above the tour bar, as wide as the screen (the hand and the lit outline
-        // show what it speaks of); at the top of the screen instead when what it speaks of is down there
-        if (window.matchMedia('(max-width: 47.99rem)').matches) {
-          // (from the left edge: its width changes when it docks — as wide as the screen less 2rem — so it never runs off)
-          const l = xMin;
-          // (what it speaks of, not counting its own 🔊 / ▾ — the voice stop speaks of those, and they go with it)
-          const own = say.anchors ? shown(say.anchors.filter(a => !box.contains(a))) : rs;
-          // (at the top only when what it speaks of is in the lower half of the screen — decided by where that is, not
-          // by the balloon's height, which settles a moment later as its text is fitted: no jumping from top to bottom)
-          const low = own.length ? Math.max(...own.map(r => r.bottom)) : -Infinity;
-          const t = low > (yMin + (barR ? barR.top : window.innerHeight)) / 2 ? yMin : yMax;
-          left = Math.round(l - pr.left);
-          tp = t - pr.top;
-          side = false;
-          up = false;
-          dock = true;
-          px = -100;
-          py = 0;
-        }
+        // (Julian, it. 289 → it. 420) on a phone too it stands by what it speaks of, its arrow pointing at it — under,
+        // beside or above, wherever it covers least — no longer docked at the top or bottom of the screen
       }
       let next: Pos = { left, top: Math.round(tp), px, side, py, up, dock };
       // (Julian, it. 259) a step's balloon stays where it was put while its words are said: it settles in the first
