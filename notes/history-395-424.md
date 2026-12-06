@@ -88,3 +88,7 @@
 - La 1024px (fereastra lui Julian) tab-urile coborau pe rândul 2 (butonul în flux le lua locul) și butonul plutea singur sus-dreapta. Acum: OperationTabs primește `lead` — Take a Tour, absolut în stânga tab-urilor (right-full, bottom-0, mr-3): baza lui pe marginea de jos a tab-urilor. Locul (9.25rem) se ține la stânga tab-urilor doar când banda Explain/New Numbers/Stop e pe același rând (bandInline), iar useHeaderBand îl adună mereu la măsurare (fără oscilație).
 - Cu baza celor trei butoane nu se poate alinia în același timp (altă înălțime / alt loc) — spus lui Julian.
 - tsc 0, eslint 0/22; măsurat: 1024 — buton 398–528, tab-urile de la 542, jos 50/50 (rândul 1); 1180 — 554–683 / 697, 50/50; 1456 — 828–958 / 972, banda 467–779 (fără suprapunere), 50/50; telefon neschimbat (iconița sus-dreapta).
+
+### Iterația 415 — banda Explain/New Numbers/Stop coboară pe rândul Learning·Lessons·Testing + How to use (Julian)
+- MathExplorer.tsx: pe desktop, când banda e în antet (bandInline), îi pun margin-top măsurat ca mijlocul ei să fie pe mijlocul lui How to use (același rând cu comutatorul Learning/Lessons/Testing). Sus rămân doar ale aplicației: titlul, Take a Tour, tab-urile. Când banda e în coloana de control (<~1300px, tabletă, telefon) — nimic schimbat (margin-top șters).
+- tsc 0, eslint 0/22; măsurat la 1456: mijloacele bandă / How to use / comutator = 116 / 116 / 116; Take a Tour și tab-urile sus (35); la 1024 banda în coloană, fără margin.

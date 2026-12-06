@@ -171,7 +171,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const lo = free ? 8 : Math.max(vr.left - pr.left + 4, colClear), hi = free ? pr.width - w - 8 : vr.right - pr.left - w - 8;
       let left = Math.round(Math.max(lo, Math.min(hi, x - w / 2)));
       let px = Math.round(Math.max(18, Math.min(w - 18, x - left)));
-      let tp = top, side = false, py = 0, up = false, dock = false;
+      let tp = top, side = false, py = 0, up = false;
+      const dock = false;
       // (Julian: it covered the + between the rows) nothing drawn on the board under it: lower, past what it would cover
       // — a digit, an operation sign, a line
       const obstacles = shown([...view.querySelectorAll('[data-fit], .rounded-md.border-2, [data-opline]')]).filter(o => !rs.some(r => r.left === o.left && r.top === o.top));
@@ -227,6 +228,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
           if (c0.side && l < ar.r + 6) continue;
           if (!c0.side && !c0.up && t < ar.b + 4) continue;
           if (c0.up && t + bh > ar.t - 4) continue;
+          // (it. 420, Julian: its arrow must point at it — under or above, the arrow's place has to be over what it speaks of)
+          if (!c0.side && (cx < l + 16 || cx > l + w - 16)) continue;
+          if (c0.side && (cy < t + 12 || cy > t + bh - 12)) continue;
           const c = cost(l, t);
           if (!best || c < best.c) best = { l, t, side: c0.side, up: c0.up, c };
           if (c === 0) break;

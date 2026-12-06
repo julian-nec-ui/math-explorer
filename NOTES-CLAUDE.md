@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 419) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 420) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 419: 1796546392-62f5)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 420: 1796553656-85d6)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,10 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 415 — banda Explain/New Numbers/Stop coboară pe rândul Learning·Lessons·Testing + How to use (Julian)
-- MathExplorer.tsx: pe desktop, când banda e în antet (bandInline), îi pun margin-top măsurat ca mijlocul ei să fie pe mijlocul lui How to use (același rând cu comutatorul Learning/Lessons/Testing). Sus rămân doar ale aplicației: titlul, Take a Tour, tab-urile. Când banda e în coloana de control (<~1300px, tabletă, telefon) — nimic schimbat (margin-top șters).
-- tsc 0, eslint 0/22; măsurat la 1456: mijloacele bandă / How to use / comutator = 116 / 116 / 116; Take a Tour și tab-urile sus (35); la 1024 banda în coloană, fără margin.
-
 ### Iterația 416 — Take a Tour pe telefon: cu 25% mai mare, eticheta în stânga busolei (Julian)
 - HowToUseButton.tsx (compact, varianta `phone:` = telefon portrait și landscape): înălțime 1.875 → 2.35rem, discul 1.375 → 1.72rem, busola 1.05 → 1.31rem, textul 11 → 13.5px; eticheta în STÂNGA busolei (flex-row-reverse) — pe două rânduri „TAKE A / TOUR” în portrait, pe un rând în landscape. Tableta (desk) neschimbată.
 - MathExplorer.tsx: eticheta se ascunde când n-ar lăsa 10px după titlu (Multiplication, Probabilities, Fractions? — măsurat: ascunsă la Multiplication 298 și Probabilities 272, arătată la Addition, Subtraction, Division, Fractions); se remăsoară după ce titlul a intrat (animationend + 1.1s).
@@ -325,3 +321,7 @@ Each iteration (N = the next number):
 - Văzut în Chrome-ul lui Julian (computer use, doar citire): panoul 1964px, banda Explain în antet, tab-urile ieșeau în dreapta. Chrome-ul lui are textul butoanelor ~1.6× mai mare (zoom ~70% + font minim / mărime font), deci butonul și tab-urile mai late decât spațiul fix rezervat (148px).
 - useLayoutMeasures.ts: locul pentru Take a Tour = lățimea reală a butonului (data-tour-lead) + 12; plus o siguranță: dacă pe un rând tab-urile tot trec de marginea antetului, se ține minte lipsa și banda coboară în coloană. OperationTabs: lead-ul e mereu așezat (invisible când nu e arătat) ca să poată fi măsurat; MathExplorer pune margin-left-ul tab-urilor = lățimea reală + 12 când banda e în antet.
 - tsc 0, eslint 0/22; simulat cu textul butoanelor la 17px la 2014×776: tab-urile se termină la marginea antetului (1993), fără suprapuneri; verificat și 1456×828, 1330×750, 1024×768, 1024×560, 844×390, 820×1180, 390×844.
+
+### Iterația 420 — în tururi, pe telefon, balonul stă lângă ce explică, cu săgeată (Julian: „jos de tot nu e intuitiv”)
+- ExplainBalloon.tsx: scos andocarea de pe telefon (it. 289: balonul sus/jos pe toată lățimea, fără săgeată); acum și pe telefon se alege locul ca pe desktop (sub / lângă / deasupra, unde acoperă cel mai puțin), cu săgeata spre țintă. În plus, peste tot: un loc se acceptă doar dacă săgeata poate sta chiar în dreptul țintei (sub/deasupra: centrul țintei în lățimea balonului, minus 16px; lateral: în înălțimea lui).
+- tsc 0, eslint 0/22; văzut pe telefon: Explain to Me (balonul în dreapta, săgeata spre buton), New Numbers (dedesubt, săgeata în sus), tab-urile (dedesubt); landscape: Pause/Prev/Next (în dreapta, săgeata spre ele).
