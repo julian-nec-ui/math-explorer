@@ -90,7 +90,10 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     const txt = box.querySelector<HTMLElement>('[data-say-text]');
     const k = `${key}|${box.textContent?.length ?? 0}|${window.innerWidth}|${window.innerHeight}|${getComputedStyle(box).maxWidth}|${getComputedStyle(box).fontSize}`;
     // (and once per element: the first balloon after none is made anew — its `round` key — right after its first fit)
-    if (!txt || (fitKey.current === k && fitEl.current === box)) return;
+    // (it. 387, Julian) Voice only: no width of its own left from the last words — its own compact size
+    // (not while it glides to that size: the glide sets it when done)
+    if (!txt) { if (!box.style.height) box.style.width = ''; fitKey.current = ''; return; }
+    if (fitKey.current === k && fitEl.current === box) return;
     fitKey.current = k;
     fitEl.current = box;
     // (from its widest — its max-width, or what the board area leaves — with the width set: left to itself, fit-content
@@ -273,7 +276,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // (it. 294) whatever placed it — the held place included —: never under the How-to-use bar
       if (tourBar && pr.top + next.top + bh > tourBar.top - 8) next = { ...next, top: Math.round(tourBar.top - 8 - bh - pr.top) };
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && !!p.up === !!next.up && !!p.dock === !!next.dock && Math.abs(p.py - next.py) < 1 ? p : next));
-      setPhone(!window.matchMedia('(min-width: 48rem)').matches);
+      // (it. 379) narrow on a phone — and on a phone held sideways when the board asks for it (data-say-narrow: Probabilities,
+      // its picture on the left, the balloon beside it — the screen is too low for one under the other)
+      setPhone(!window.matchMedia('(min-width: 48rem)').matches || (window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches && !!view.querySelector('[data-say-narrow]')));
     };
     measure();
     // (again once the board has settled: a row coming in, the board rescaling)
@@ -410,8 +415,34 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   // (it. 365, Julian) Voice only here too, as in the lessons: Aa hides the words while the voice reads them (the same
   // setting for the whole app); Say it again reads the step once more
   const only = useVoiceOnly();
+  const sizeRef = useRef<{ w: number; h: number } | null>(null);
   const hideWords = only && voice;
-  const toggleWords = () => { const next = !hideWords; setVoiceOnly(next); if (next && !voice) toggleVoice(); };
+  // (it. 387, Julian: "să o animăm") the words going or coming back: the balloon glides from the size it had to its new
+  // one (the words hidden — its own compact size; back — fitted to them again)
+  const glide = useRef(0);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box || !say) return;
+    const from = sizeRef.current;
+    sizeRef.current = null;
+    window.clearTimeout(glide.current);
+    const st = box.style;
+    st.transition = ''; st.height = '';
+    fitKey.current = '';
+    fitWidth(box, say.key);
+    const w = st.width;
+    const to = { w: box.offsetWidth, h: box.offsetHeight };
+    if (!from || (from.w === to.w && from.h === to.h)) return;
+    st.overflow = 'hidden'; st.width = `${from.w}px`; st.height = `${from.h}px`;
+    void box.offsetWidth;
+    st.transition = 'width 0.9s cubic-bezier(0.45, 0, 0.25, 1), height 0.9s cubic-bezier(0.45, 0, 0.25, 1)';
+    st.width = `${to.w}px`; st.height = `${to.h}px`;
+    glide.current = window.setTimeout(() => { st.transition = ''; st.height = ''; st.overflow = ''; st.width = w; }, 950);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hideWords]);
+  useEffect(() => () => window.clearTimeout(glide.current), []);
+  // (the size it has when Aa is pressed: where the glide starts from)
+  const toggleWords = () => { const b = boxRef.current; sizeRef.current = b ? { w: b.offsetWidth, h: b.offsetHeight } : null; const next = !hideWords; setVoiceOnly(next); if (next && !voice) toggleVoice(); };
   const sayAgain = () => { if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text, say.key); };
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
   if (!say || !panel) return null;
@@ -461,7 +492,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
             it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
             have their own row at the bottom (the balloon one line taller) */}
-        <div ref={menuBox} className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : 'top-1.5 right-1.5'}`}>
+        {/* (it. 388, Julian: "toate butoanele aliniate") with Voice only on a tablet or desktop: in the row of Say it again and Pause */}
+        <div ref={menuBox} className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : hideWords ? 'top-1/2 -translate-y-1/2 right-1.5' : 'top-1.5 right-1.5'}`}>
           <button type="button" data-words-toggle onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleWords(); }} aria-pressed={!hideWords} aria-label={hideWords ? 'Show the words' : 'Voice only'}
             className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${hideWords ? 'text-zinc-300 bg-white/10' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">

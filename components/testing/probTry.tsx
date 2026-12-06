@@ -13,6 +13,15 @@ import { type Ans, type ProbKind, type ProbQ, fracRight, freshRng, makeProb } fr
 import { GOLD } from './probPics';
 
 const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
+// (it. 380, Julian) Next / Finish / See results after an answer: blue #236bb3 — not the green of Check — in the same gradient
+// as the green buttons (darker edges, a light band in the middle)
+// (it. 381, Julian) Check and Next the same: as wide as the keypad, under it, the same height, light band and shadows —
+// Check green, Next blue #236bb3
+const WIDE_KEY = 'col-span-4 flex items-center justify-center gap-2 h-10 land:h-[1.85rem] rounded-md border text-[0.95rem] font-black uppercase tracking-wide text-white cursor-pointer [text-shadow:0_1px_1px_rgba(0,0,0,0.4)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-2px_0_rgba(0,0,0,0.2),0_2px_0_rgba(0,0,0,0.6),0_4px_8px_rgba(0,0,0,0.35)] transition-[filter,translate] duration-150 hover:brightness-115 active:translate-y-[2px] disabled:opacity-40 disabled:pointer-events-none';
+const CHECK_BTN = `${WIDE_KEY} border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]`;
+const NEXT_BTN = `${WIDE_KEY} border-[#123d68] bg-linear-[90deg,#1b5a99_0%,#236bb3_35%,#5b97d6_55%,#1f63a8_80%,#164b80_100%]`;
+// "Next »": the chevrons twice as big
+const nextWords = (label: string): ReactNode => (label.endsWith('»') ? <>{label.slice(0, -1).trim()}<span aria-hidden="true" className="text-[2em] leading-[0] -mt-[0.12em]">»</span></> : label);
 // (every kind before any comes back: shuffled rounds of them)
 const pickKinds = (kinds: ProbKind[], k: number): ProbKind[] => { const r = freshRng(); const out: ProbKind[] = []; while (out.length < k) out.push(...r.shuffle(kinds)); return out.slice(0, k); };
 export const makeRound = (kinds: ProbKind[], k: number, lv: number): ProbQ[] => pickKinds(kinds, k).map(kind => makeProb(kind, freshRng(), lv));
@@ -45,16 +54,16 @@ function Balloon({ text, k }: { text: ReactNode; k: number }): ReactElement {
 }
 
 // ——— the answer: a fraction (two boxes and a keypad), a choice, or a number ———
-const KEY = 'flex items-center justify-center h-10 rounded-md border border-zinc-600 bg-linear-[180deg,#2a2e38_0%,#1a1c22_100%] text-[1.15rem] font-black text-zinc-100 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)] active:translate-y-[2px] hover:brightness-125 disabled:opacity-40 disabled:pointer-events-none';
+const KEY = 'flex items-center justify-center h-10 land:h-[1.85rem] rounded-md border border-zinc-600 bg-linear-[180deg,#2a2e38_0%,#1a1c22_100%] text-[1.15rem] font-black text-zinc-100 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)] active:translate-y-[2px] hover:brightness-125 disabled:opacity-40 disabled:pointer-events-none';
 function NumBox({ v, on, mark, onPick, label }: { v: string; on: boolean; mark?: 'ok' | 'bad'; onPick?: () => void; label: string }): ReactElement {
   return (
     <button type="button" aria-label={label} onClick={onPick}
-      className={`flex items-center justify-center min-w-[3.6rem] h-[2.9rem] px-2 rounded-md border-2 text-[1.6rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
+      className={`flex items-center justify-center min-w-[3.6rem] h-[2.9rem] land:h-[2.3rem] px-2 rounded-md border-2 text-[1.6rem] land:text-[1.3rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
       {v || <span className={on ? 'animate-pulse text-amber-300' : 'text-zinc-600'}>?</span>}
     </button>
   );
 }
-function Answer({ ans, done, mark, onCheck }: { ans: Ans; done: boolean; mark?: 'ok' | 'bad'; onCheck: (ok: boolean, given: string) => void }): ReactElement {
+function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; mark?: 'ok' | 'bad'; onCheck: (ok: boolean, given: string) => void; next?: ReactNode }): ReactElement {
   const [n, setN] = useState('');
   const [d, setD] = useState('');
   const [box, setBox] = useState<'n' | 'd'>('n');
@@ -88,7 +97,7 @@ function Answer({ ans, done, mark, onCheck }: { ans: Ans; done: boolean; mark?: 
     return () => window.removeEventListener('keydown', onKey);
   }, [ans.t]);
   if (ans.t === 'choice') return (
-    <div className="flex flex-wrap justify-center gap-1.5">
+    <div className="flex flex-wrap justify-center gap-1.5 land:max-w-[14rem]">
       {ans.opts.map(o => {
         const picked = chosen === o, right = done && o === ans.v;
         return (
@@ -96,10 +105,11 @@ function Answer({ ans, done, mark, onCheck }: { ans: Ans; done: boolean; mark?: 
             className={`px-3 py-2 rounded-md border-2 text-[0.85rem] font-black uppercase tracking-wide cursor-pointer transition-colors duration-200 disabled:cursor-default ${right ? 'border-[#4ade80] text-[#4ade80] bg-[#4ade80]/10' : picked && done ? 'border-[#ff6b9a] text-[#ff6b9a]' : 'border-zinc-600 text-zinc-200 bg-zinc-950 hover:border-amber-400'}`}>{o}</button>
         );
       })}
+      {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}
     </div>
   );
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 land:gap-x-3 land:flex-nowrap">
       {frac ? (
         <span className="flex flex-col items-center gap-1">
           <NumBox v={n} on={!done && box === 'n'} mark={mark} onPick={() => setBox('n')} label="Numerator" />
@@ -107,9 +117,10 @@ function Answer({ ans, done, mark, onCheck }: { ans: Ans; done: boolean; mark?: 
           <NumBox v={d} on={!done && box === 'd'} mark={mark} onPick={() => setBox('d')} label="Denominator" />
         </span>
       ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">about <NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
-      <div className="grid grid-cols-4 gap-1.5 w-[13.5rem]">
+      <div className="grid grid-cols-4 gap-1.5 land:gap-1 w-[13.5rem] land:w-[11.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
-        <button type="button" disabled={done || !ready} onClick={check} className={`${KEY} col-span-4 border-[#145c2a] text-[#d9ffe6] bg-linear-[180deg,#2a9a4e_0%,#1d7a3c_100%] text-[0.95rem] uppercase tracking-wide`}>Check</button>
+        <button type="button" disabled={done || !ready} onClick={check} className={CHECK_BTN}>Check</button>
+        {next}
       </div>
     </div>
   );
@@ -124,12 +135,19 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
   return (
     <div className="animate-demo-in flex flex-col gap-3 sm:gap-4">
       <span className="text-sm text-zinc-400">{head}</span>
-      <div data-prob-pic className="flex justify-center items-center min-h-[7rem] land:min-h-[5rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
-        <div className="desk:[zoom:1.2] land:[zoom:0.8]">{res ? q.steps[at].pic : q.pic}</div>
+      {/* (it. 379) a phone held sideways is low: everything a little smaller there (the frame is too narrow for two columns) */}
+      <div className="flex flex-col gap-3 sm:gap-4 land:gap-2">
+        <div className="flex flex-col gap-3 sm:gap-4 land:gap-2 min-w-0">
+          <div data-prob-pic className="flex justify-center items-center min-h-[7rem] land:min-h-[4rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
+            <div className="desk:[zoom:1.2] land:[zoom:0.65]">{res ? q.steps[at].pic : q.pic}</div>
+          </div>
+          <Balloon text={text} k={k + (res ? 1 : 0)} />
+        </div>
+        <div className="flex flex-col items-center gap-3 land:gap-2">
+          <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })}
+            next={res ? <button type="button" className={`${NEXT_BTN} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok); }}>{nextWords(nextLabel)}</button> : undefined} />
+        </div>
       </div>
-      <Balloon text={text} k={k + (res ? 1 : 0)} />
-      <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })} />
-      {res && <div className="flex justify-center"><button type="button" className={`${RESUME} ${TIGHT} animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok); }}>{nextLabel}</button></div>}
     </div>
   );
 }

@@ -122,6 +122,14 @@ export const Tip = ({ children }: { children: string }) => (
 // and Say it again (the child missed it, or wants it once more). `say`: say the words again
 // (it. 366, Julian) and Pause / Play beside them: the voice held where it is (Autoplay waits for it). `pause`: the
 // window's own Pause instead (Show me's demo: its Play / Pause button and this one are the same)
+// (it. 386, Julian: "ca un V-metru digital") lit one after another as far as the voice's level reaches; (it. 388, Julian:
+// "cercuri din ce în ce mai mari … e mai natural") the sound coming out of the speaker: five arcs, each wider than the
+// one before — green, green, green, yellow, red
+const VU: string[] = ['#4ade80', '#4ade80', '#4ade80', '#facc15', '#f87171'];
+const ARC = (r: number): string => {
+  const a = 40 * Math.PI / 180, x = (8 + r * Math.cos(a)).toFixed(2), y1 = (9 - r * Math.sin(a)).toFixed(2), y2 = (9 + r * Math.sin(a)).toFixed(2);
+  return `M${x} ${y1}A${r} ${r} 0 0 1 ${x} ${y2}`;
+};
 export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void } }): ReactElement {
   const pg = useVoiceProg();
   const [held, setHeld] = useState(false);
@@ -138,31 +146,56 @@ export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause
     return () => window.clearTimeout(id);
   }, [speaking]);
   const canPause = pause ? true : held || !idle;
+  // (it. 383, Julian: "semnalele după voce") the bars follow the words being said: a new word — they jump, higher at its
+  // start; while it lasts they flicker a little (a beat every 150ms); between sentences and when quiet, low
+  const wordId = mine ? `${pg.s}.${pg.w}` : '';
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    if (!speaking) return;
+    const id = window.setInterval(() => setBeat(b => b + 1), 150);
+    return () => window.clearInterval(id);
+  }, [speaking]);
+  const wordBeat = useRef({ id: '', at: 0 });
+  if (wordBeat.current.id !== wordId) wordBeat.current = { id: wordId, at: beat };
+  const since = beat - wordBeat.current.at;
+  // how many segments are lit (0 when quiet): a new word — high (4 to 6), then it settles and flickers (2 to 4)
+  const lit = ((): number => {
+    if (!speaking) return 0;
+    const h = Math.sin((pg ? pg.s * 131 + pg.w * 17 : 0) + beat * 1.9) * 0.5 + 0.5;
+    const env = since < 1 ? 1 : since < 2 ? 0.85 : 0.55;
+    return Math.max(1, Math.min(VU.length, Math.round(env * (0.62 + 0.38 * h) * VU.length)));
+  })();
   const toggle = () => {
     if (pause) { pause.toggle(); return; }
     if (held) { setHeld(false); voiceResume(); } else { setHeld(true); voicePause(); }
   };
   return (
-    <span data-voice-only className="flex flex-wrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]">
-      <span aria-hidden="true" className="relative flex items-center justify-center w-9 h-9 rounded-full bg-cyan-400/15 text-cyan-200">
-        <svg viewBox="0 0 16 16" className="w-5 h-5">
-          <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
-          <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className={speaking ? 'animate-[voiceWave_1s_ease-in-out_infinite]' : 'opacity-40'} />
-          <path d="M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className={speaking ? 'animate-[voiceWave_1s_ease-in-out_0.25s_infinite]' : 'opacity-40'} />
+    <span data-voice-only className="inline-grid grid-cols-[auto_auto] md:flex md:flex-nowrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]">
+      {/* (it. 382, Julian: "un graphic equalizer, un volumetru"; it. 385: no frame round it) a small speaker, and coming out of it the bars of an
+          equalizer that dance while the voice speaks; it. 386: a digital VU meter, its segments lit one after another; none when quiet */}
+      {/* (it. 387, Julian: "compactată") one size wherever it is; (it. 388) on a tablet or desktop all in one row — the
+          meter, Pause, Say it again; on a phone Say it again under Pause */}
+      <span aria-hidden="true" data-voice-eq className="flex items-center h-6">
+        <svg viewBox="0 0 19 18" className="h-[1.15rem] w-[1.214rem] shrink-0 overflow-visible">
+          <path d="M1 6.5h3l4-3.5v12l-4-3.5h-3z" fill="#a5f3fc" />
+          {VU.map((c, j) => (
+            <path key={j} d={ARC(3.2 + j * 2.45)} fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" className="transition-opacity duration-75"
+              style={{ opacity: j < lit ? 1 : 0, transitionDelay: j < lit ? `${j * 22}ms` : '0ms' }} />
+          ))}
         </svg>
-        {speaking && <span className="absolute inset-0 rounded-full border-2 border-cyan-300/60 animate-[voiceRing_1.4s_ease-out_infinite]" />}
       </span>
-      <button type="button" data-say-again onClick={say}
-        className="rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]">
-        Say it again
-      </button>
+      {/* (it. 389, Julian: "mai logic") Pause first, by the speaker; Say it again after it */}
       {(
         <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Play' : 'Pause'}
-          className={`disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1.5 rounded-[0.3rem] border px-3 py-1.5 text-[0.95rem] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px] ${paused ? 'border-[#4ade80]/70 bg-linear-[180deg,#1f6b3a_0%,#14492a_100%] text-[#d9ffe6]' : 'border-amber-400/70 bg-linear-[180deg,#6b5418_0%,#4a3a10_100%] text-amber-100'}`}>
+          className={`disabled:opacity-40 disabled:pointer-events-none inline-flex items-center justify-center gap-1.5 rounded-[0.3rem] border px-3 py-1.5 text-[0.95rem] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px] ${paused ? 'border-[#4ade80]/70 bg-linear-[180deg,#1f6b3a_0%,#14492a_100%] text-[#d9ffe6]' : 'border-amber-400/70 bg-linear-[180deg,#6b5418_0%,#4a3a10_100%] text-amber-100'}`}>
           <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
           {paused ? 'Play' : 'Pause'}
         </button>
       )}
+      <button type="button" data-say-again onClick={say}
+        className="col-start-2 md:col-auto rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]">
+        Say it again
+      </button>
     </span>
   );
 }

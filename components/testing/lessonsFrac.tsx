@@ -16,7 +16,8 @@ const TOP = '#22d3ee', TOP2 = '#f472b6', OK = '#4ade80';
 // a fraction in the words ("3/4" — said "3 over 4")
 const f = (n: number, d: number) => `${n}/${d}`;
 // a fraction made simpler, as words: " = 1/2" (nothing if it can't be; a whole number if the denominator becomes 1)
-const simpler = (n: number, d: number): string => { const k = gcd(n, d); if (k <= 1) return ''; return d / k === 1 ? ` = ${n / k}` : ` = ${f(n / k, d / k)}`; };
+// (it. 390, Julian: "4/10 = 2/5 e confuzant — să arătăm simplificarea cu 2") the number it is simplified by, said
+const simpler = (n: number, d: number): string => { const k = gcd(n, d); if (k <= 1) return ''; return ` → simplified by ${k}: ${d / k === 1 ? n / k : f(n / k, d / k)}`; };
 // a row of fractions and signs, as the board writes them
 function Row({ children }: { children: ReactNode }): ReactElement {
   return <span className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-[1.5rem] font-black text-zinc-300">{children}</span>;

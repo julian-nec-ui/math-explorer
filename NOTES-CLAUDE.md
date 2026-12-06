@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 378) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 5 Dec 2026, after iteration 392) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 378: 1796504826-9425)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 392: 1796523702-043b)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,36 +302,27 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 374 — „P (…)” cu spațiu după P (Julian: „P este foarte aproape de paranteză”)
-- probModel, lessonsProb, probPics (P din desene): „P(green)” → „P (green)” peste tot (întrebări, pași, răspunsuri,
-  rezultatele testului, lecții). Doar textul; codul neatins (perl \bP\( pe liniile care nu sunt comentarii).
-- Verificat: tabla din Learning („What is P (a number smaller than 3)?”), tsc, eslint.
+### Iterația 388 — arce de sunet din difuzor; Voice only pe un rând pe tabletă/desktop (Julian: „cercuri din ce în ce mai mari … A, e mai natural”)
+- VoiceControls.tsx: în loc de liniuțe, un SVG 19×18 (h 1.15rem): difuzorul + 5 arce concentrice (r 3.2→13, ±40°, centru 8,9; stroke 1.5) — verde, verde, verde, galben, roșu — aprinse unul după altul după nivelul vocii (`lit`, 1–5; 0 în liniște). VoiceOnly: md:flex — pe ≥48rem (tabletă, desktop, landscape) totul pe un rând; pe telefon grila 2 coloane (Pause sub Say it again).
+- ExplainBalloon.tsx: cu Voice only, pe non-telefon, grupul Aa / 🔊 / ▾ e centrat vertical (top-1/2 -translate-y-1/2) — pe același rând cu Say it again și Pause.
+- tsc 0, eslint 0/22; măsurat: desktop, tabletă 820×1180, landscape 844×390 — toate centrele la aceeași înălțime; telefon 174×130.
 
-### Iterația 375 — întrebările spun acțiunea, apoi notația (Julian: „What is P (blue)? … de ce nu mai explicit?”)
-- probModel: „What is the probability of picking a blue ball? We write it P (blue).” — la fel pentru not („that it is
-  not red”), die („of rolling …”), or („a red or a yellow ball”), and („getting heads and rolling …”), tree (`say` nou:
-  „tails and a ball that is not red”), predict („The probability of rolling a 6 is 1/6: P (6) = 1/6.”).
-- Verificat: telefon 390×844, toate tipurile de pe tablă (textul se rupe bine).
+### Iterația 389 — Pause înaintea lui Say it again (Julian: „mi se pare mai logic”)
+- VoiceControls.tsx, VoiceOnly: ordinea e acum difuzor · Pause · Say it again (pe telefon Say it again sub Pause, col-start-2 mutat pe el). Peste tot unde e Voice only.
+- tsc 0, eslint 0/22; măsurat pe telefon (Pause sus, Say it again dedesubt, aceeași lățime) și desktop (un rând, centre la aceeași înălțime cu Aa).
 
-### Iterația 376 — problemele de probabilitate mai variate (Julian: „mai randomizat, să nu se repete”)
-- ProbabilityBoard: sămânța nu mai vine din N1 / N2 (1 cifră → doar 100 de probleme): la fiecare pereche nouă de numere
-  (New Numbers) o sămânță aleatoare nouă (seedFor), păstrată cât rămân aceleași numere (remontarea la fiecare run).
-- probModel: 6 culori (plus mov, portocaliu — COL / TXT în probPics); pungi cu 2–4 culori și până la 6 bile de o culoare
-  (lv 2); niciodată toate culorile egale; „a” / „an” (an orange); zarul cu 6 evenimente noi (multiplu de 3, prim, cel
-  puțin 5, orice în afară de 6, de la 2 la 5, un 1); arborele cu 3 sau 4 bile de culori diferite (6 sau 8 capete).
-  Bag: peste 14 bile pe 3 rânduri (încape pe telefon).
-- Verificat: 8 × New Numbers pe One colour / Or / Tree — toate diferite; telefon cu 14 și 18 bile, fără overflow.
+### Iterația 390 — simplificarea spusă: „3/6 → simplified by 3: 1/2” (Julian: „4/10 = 2/5 e confuzant, să arătăm simplificarea cu 2”)
+- `simpler(n, d)` din lessonsFrac.tsx și probPics.tsx dădea „ = 2/5”; acum dă „ → simplified by k: 2/5” (sau un număr întreg). Se aplică în toate cele 25 de locuri: lecțiile de fracții, toate problemele de probabilități (Learning, Lessons, Try it, test, Done). Vocea citește „→” ca pauză.
+- Show me (demoSteps) și Learning-ul de fracții (script.ts) arătau deja „:g” / „divided by g” — neatinse.
+- tsc 0, eslint 0/22; verificat: Probabilities › A die › „Step 4: P (a number smaller than 4) = 3/6 → simplified by 3: 1/2.”
 
-### Iterația 377 — bilele se grupează pe rânduri când se numără o culoare (Julian: „una sub alta, nu spread random”)
-- probPics Bag: cu `cOf` bilele apar amestecate, după 0.9s alunecă (FLIP, 1s) în rânduri — fiecare culoare pe rândul ei,
-  culorile cerute primele — și se numără de-a lungul rândului (ofIdx în ordinea rândurilor). Cu `hl` (pașii următori)
-  sunt deja pe rânduri. Nu la cAll / pick / o singură culoare; `group={false}` le lasă amestecate (lecția 1, 2 bile).
-  Peste tot: tabla din Learning, Show me, Try it (explicația), lecțiile p2 / p3 / p4 / p6.
-- Verificat: telefon 390×844, tabla One colour pas 3 (verzile 1, 2, 3… pe primul rând, apoi portocaliu, galben).
+### Iterația 391 — One colour fără simplificare (Julian: „le lăsăm așa cum sunt, că tot acolo ajungem”)
+- probModel.tsx, kind 'one': scos `simpler()` din răspuns și din pașii fiecărei culori — fracțiile rămân peste toate bilele (4/6, 2/6), exact cum se adună la final (4/6 + 2/6 = 6/6 = 1). Celelalte probleme păstrează „→ simplified by k”.
+- Întrebat Julian ce înseamnă exact „Say it again să zică pasul acela din nou” (sayAgain citește deja say.text al pasului curent; după Stop balonul dispare).
+- tsc 0, eslint 0/22.
 
-### Iterația 378 — One colour: toate culorile, apoi suma = 1 (Julian)
-- probModel 'one': după P (culoarea cerută), un pas pentru fiecare altă culoare („And the red ones? Let's count them:
-  1, 2, 3. P (red) = 3/4.”, rândul ei numărat, celelalte estompate) și un pas final: „All the colours together:
-  1/4 + 3/4 = 4/4 = 1 … together the probabilities always make 1”. ProbQ.answerStep = 3 (motivul din Try it).
-- Bag: `order` (rândurile fixe de la un pas la altul) și `settled` (numărat direct pe rânduri, fără regrupare).
-- Verificat: telefon 390×844, tabla One colour până la „Done!” (pasul cu roșiile, suma = 1).
+### Iterația 392 — One colour animat: sacul rămâne, fracțiile alunecă lângă el (Julian: „slide către dreapta, pui fracția … smooth și nice”)
+- ProbabilityBoard.tsx: la kind 'one', imaginea nu se mai remontează la fiecare pas după start (key fără stage) — sacul rămâne, bilele se regrupează pe loc.
+- probModel.tsx: `besideBag(bag, slide?)` (aceeași structură la toți pașii) și `Slide` — locul fracției se deschide o dată lângă sac (grid 0fr→1fr, sacul alunecă spre stânga), fiecare fracție intră alunecând din partea sacului (fracSlide 0.9s), după numărarea bilelor (wait = k·650+700ms; prima 350ms, suma 250ms); o fracție mai lată/îngustă: locul își schimbă lățimea lin (0.8s) înainte. Keyframes slotOpen, fracSlide în PageStyles.
+- Pe telefon, suma finală trece sub sac (flex-wrap); nimic nu iese din cadru.
+- tsc 0, eslint 0/22; măsurat pe desktop (sacul 481→366 lin, opacitatea fracției 0→1) și telefon.

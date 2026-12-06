@@ -74,3 +74,92 @@
 - Tastele rând cu rând; un rând mai scurt (4 sub 5, pe desktop) mutat cu (5 − 4) / 2 taste — jumătate de tastă — ca un
   zid de cărămizi, lățimea tastelor aceeași. Pe telefon / tabletă / landscape rândurile sunt pline (3 × 3), nimic mutat.
 - Verificat: desktop 1456×828 (rândul 2 la +44px = jumătate din 89), telefon, landscape, tabletă — fără overflow.
+
+### Iterația 374 — „P (…)” cu spațiu după P (Julian: „P este foarte aproape de paranteză”)
+- probModel, lessonsProb, probPics (P din desene): „P(green)” → „P (green)” peste tot (întrebări, pași, răspunsuri,
+  rezultatele testului, lecții). Doar textul; codul neatins (perl \bP\( pe liniile care nu sunt comentarii).
+- Verificat: tabla din Learning („What is P (a number smaller than 3)?”), tsc, eslint.
+
+### Iterația 375 — întrebările spun acțiunea, apoi notația (Julian: „What is P (blue)? … de ce nu mai explicit?”)
+- probModel: „What is the probability of picking a blue ball? We write it P (blue).” — la fel pentru not („that it is
+  not red”), die („of rolling …”), or („a red or a yellow ball”), and („getting heads and rolling …”), tree (`say` nou:
+  „tails and a ball that is not red”), predict („The probability of rolling a 6 is 1/6: P (6) = 1/6.”).
+- Verificat: telefon 390×844, toate tipurile de pe tablă (textul se rupe bine).
+
+### Iterația 376 — problemele de probabilitate mai variate (Julian: „mai randomizat, să nu se repete”)
+- ProbabilityBoard: sămânța nu mai vine din N1 / N2 (1 cifră → doar 100 de probleme): la fiecare pereche nouă de numere
+  (New Numbers) o sămânță aleatoare nouă (seedFor), păstrată cât rămân aceleași numere (remontarea la fiecare run).
+- probModel: 6 culori (plus mov, portocaliu — COL / TXT în probPics); pungi cu 2–4 culori și până la 6 bile de o culoare
+  (lv 2); niciodată toate culorile egale; „a” / „an” (an orange); zarul cu 6 evenimente noi (multiplu de 3, prim, cel
+  puțin 5, orice în afară de 6, de la 2 la 5, un 1); arborele cu 3 sau 4 bile de culori diferite (6 sau 8 capete).
+  Bag: peste 14 bile pe 3 rânduri (încape pe telefon).
+- Verificat: 8 × New Numbers pe One colour / Or / Tree — toate diferite; telefon cu 14 și 18 bile, fără overflow.
+
+### Iterația 377 — bilele se grupează pe rânduri când se numără o culoare (Julian: „una sub alta, nu spread random”)
+- probPics Bag: cu `cOf` bilele apar amestecate, după 0.9s alunecă (FLIP, 1s) în rânduri — fiecare culoare pe rândul ei,
+  culorile cerute primele — și se numără de-a lungul rândului (ofIdx în ordinea rândurilor). Cu `hl` (pașii următori)
+  sunt deja pe rânduri. Nu la cAll / pick / o singură culoare; `group={false}` le lasă amestecate (lecția 1, 2 bile).
+  Peste tot: tabla din Learning, Show me, Try it (explicația), lecțiile p2 / p3 / p4 / p6.
+- Verificat: telefon 390×844, tabla One colour pas 3 (verzile 1, 2, 3… pe primul rând, apoi portocaliu, galben).
+
+### Iterația 378 — One colour: toate culorile, apoi suma = 1 (Julian)
+- probModel 'one': după P (culoarea cerută), un pas pentru fiecare altă culoare („And the red ones? Let's count them:
+  1, 2, 3. P (red) = 3/4.”, rândul ei numărat, celelalte estompate) și un pas final: „All the colours together:
+  1/4 + 3/4 = 4/4 = 1 … together the probabilities always make 1”. ProbQ.answerStep = 3 (motivul din Try it).
+- Bag: `order` (rândurile fixe de la un pas la altul) și `settled` (numărat direct pe rânduri, fără regrupare).
+- Verificat: telefon 390×844, tabla One colour până la „Done!” (pasul cu roșiile, suma = 1).
+
+### Iterația 379 — Probabilities pe telefon: nimic suprapus (Julian: „portrait și landscape, să nu se suprapună”)
+- Verificare cu un script (suprapuneri între desen / balon / butoane, overflow orizontal) pe 390×844 și 844×390: tabla
+  (9 tipuri), toate cele 38 de pagini Learn, Try it (înainte și după răspuns), testul până la rezultate — curat.
+- Problema găsită: în timpul Explain to Me balonul acoperea desenul. Acum, pe telefon (portrait / landscape), cât explică,
+  tastele și întrebarea se strâng lin (grid-rows 0fr, 0.7s) și revin la final; în landscape desenul se micșorează (zoom
+  0.55), stă în stânga, iar balonul — îngust datorită `data-say-narrow` (ExplainBalloon: phone și pe landscape când tabla
+  o cere) — stă lângă el. Try it în landscape: tastatura și căsuțele mai mici (două coloane încercate: fereastra lecției e
+  prea îngustă, balonul devenea o coloană subțire — renunțat).
+- Rămas: în Testing la Probabilities ceasul din stânga („Time elapsed”) rămâne 0 — testul își are ceasul lui în fereastră.
+
+### Iterația 380 — Check și Next la fel, Next albastru #236bb3, chevroane duble (Julian)
+- probTry: WIDE_KEY comun — cât tastatura (col-span-4, 13.5rem / 11.5rem în landscape), aceeași înălțime, umbre și dungă
+  luminoasă (gradientul butoanelor verzi); CHECK_BTN verde, NEXT_BTN albastru #236bb3. Next stă chiar sub Check, în
+  coloana tastaturii (prop `next` pe Answer); la alegeri, sub ele, aceeași lățime. „»” de 2 ori mai mare (nextWords).
+  Peste tot unde e ProbAsk: testul și Try it.
+- Verificat: telefon 390×844 (fracție: Check și Next la x 131, 216 × 40; alegere: Next lat), landscape fără overflow.
+
+### Iterația 381 — cerința evidențiată în întrebare (Julian: „highlight un pic cerința”)
+- probModel: `Hl` — ce se cere („rolling a multiple of 3”, „picking a red or a blue ball”, „that it is not green”,
+  „how many heads”…) ca un marker discret în culoarea tabului (fundal #efef8f 22%, o linie sub el, data-ask), la toate
+  cele 9 tipuri. Apare în test, Try it, pe tablă și în Show me; vocea și markSaid neschimbate (cloneElement păstrează).
+- Verificat: telefon 390×844, testul (zarul).
+
+### Iterația 382 — Voice only: un egalizator în locul difuzorului cu unde (Julian: „graphic equalizer, volumetru”)
+- VoiceControls VoiceOnly: dreptunghi (data-voice-eq) cu un difuzor mic în stânga și 7 bare (EQ: ritm, întârziere,
+  înălțime în liniște) care urcă și coboară cât vorbește vocea (keyframe eqBar în PageStyles, fiecare bară în ritmul ei,
+  alternate); în liniște / pe Pause stau jos, estompate. Peste tot unde e Voice only (lecții, Show me, Try it, Explain to Me).
+- Verificat: telefon 390×844, Learn lecția 2 — liniște (bare jos), Say it again (bare în mișcare).
+
+### Iterația 383 — egalizatorul mai mic, barele după voce (Julian: „semnalele după voce … mai mic, peste tot”)
+- VoiceOnly: barele nu mai dansează singure — urmează cuvântul rostit (useVoiceProg: s, w): la un cuvânt nou sar (mai
+  sus în primele 2 bătăi), cât ține cuvântul tremură puțin (o bătaie la 150ms), între propoziții / în liniște / pe Pause
+  stau jos. Barele din mijloc urcă mai sus (EQ[j][3]), ca frecvențele unei voci. Vocea browserului nu dă acces la sunet —
+  de aceea după cuvinte, nu după amplitudine.
+- Mai mic: 28px înălțime (era 36), bare 2.5px, difuzorul 0.85rem. Peste tot unde e Voice only (o singură componentă).
+- Verificat: telefon 390×844, Learn lecția 2 — Say it again: liniște ~1s, apoi barele se schimbă la fiecare cuvânt.
+
+### Iterația 384 — egalizatorul: 5 bare, mai mic, dispare în liniște (Julian)
+- VoiceOnly: 5 bare (erau 7), 2px late, 0.75rem înalte, cutia 24px; când nu e voce barele dispar (scaleY 0, opacitate 0),
+  rămâne doar difuzorul. Verificat: telefon 390×844 — liniște: invizibile; Say it again: în mișcare după cuvinte.
+
+### Iterația 385 — fără chenar în jurul egalizatorului (Julian: „granița … I don't think we need it, s-o eliminăm de peste tot”)
+- VoiceControls.tsx, VoiceOnly: span-ul [data-voice-eq] a pierdut rounded-md, border cyan, fundalul gradient, umbra inset și padding-ul — rămân doar difuzorul și cele 5 bare, direct pe fundalul balonului. VoiceOnly e singurul loc, deci e „peste tot”.
+- tsc 0, eslint 0 erori / 22 avertismente; verificat pe telefon (border 0, bg none, shadow none).
+
+### Iterația 386 — egalizatorul devine VU-metru digital (Julian: „ca un V-metru digital, liniile să apară una după alta, 5 sau 6”)
+- VoiceControls.tsx, VoiceOnly: în loc de 5 bare care se scalează, 6 segmente fixe cu înălțimi crescătoare (30%→100%), aprinse de la stânga până la nivelul vocii (primele 4 cyan, al 5-lea chihlimbar, al 6-lea roșu; 18ms întârziere între ele când urcă). Nivelul `lit`: la un cuvânt nou 4–6, apoi 2–4 cu pâlpâire (beat 150ms); 0 în liniște/pauză. Tabelul EQ a fost înlocuit cu VU.
+- Vocea browserului nu dă amplitudinea reală — nivelul urmează cuvintele (useVoiceProg).
+- tsc 0, eslint 0/22; verificat pe telefon: nivelurile variază 2–6 în vorbire, 0 între propoziții.
+
+### Iterația 387 — VU-metrul lipit de difuzor, cutia Voice only compactă și animată (Julian)
+- VoiceControls.tsx: segmentele au toate aceeași înălțime (0.45rem ≈ 7px, puțin sub difuzor ≈ 10px), la 1.5px unul de altul și 1.5px de difuzor (svg-ul difuzorului tăiat pe glifă: viewBox 2.5 3 6 10); culori 4× verde #4ade80, galben #facc15, roșu #f87171. VoiceOnly e acum inline-grid: [metru | Say it again] / [ — | Pause] — aceeași mărime compactă peste tot (telefon, landscape, tabletă, desktop).
+- ExplainBalloon.tsx: fitWidth nu mai lasă lățimea de la textul anterior în Voice only (width ''), și nu o șterge cât timp cutia alunecă; la Aa cutia alunecă 0.9s de la mărimea de la apăsare (măsurată în toggleWords) la cea nouă, în ambele sensuri.
+- tsc 0, eslint 0/22; verificat: telefon 181×130, desktop/landscape 268×103; metrul la 1.5px de difuzor.

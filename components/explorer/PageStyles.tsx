@@ -52,8 +52,13 @@ export function PageStyles(): ReactElement {
         @keyframes fadeSlow { from { opacity: 0; } to { opacity: 1; } }
         /* (it. 367) Probability: the balls shaken in the bag before one is picked */
         /* (it. 372) Probabilities' board: another problem comes in gently */
+        /* (it. 392) One colour: the fraction's place opening beside the bag, and a fraction sliding in from the bag */
+        @keyframes slotOpen { from { grid-template-columns: 0fr; } to { grid-template-columns: 1fr; } }
+        @keyframes fracSlide { from { opacity: 0; translate: -1.8rem 0; } to { opacity: 1; translate: 0 0; } }
         @keyframes probIn { from { opacity: 0; translate: 0 0.6rem; } to { opacity: 1; translate: 0 0; } }
         @keyframes ballShake { 0%, 100% { translate: 0 0; } 25% { translate: -2px -3px; } 50% { translate: 1px -1px; } 75% { translate: 2px 1px; } }
+        /* (it. 382) Voice only's equalizer: a bar going up and down */
+        @keyframes eqBar { 0% { transform: scaleY(0.18); } 35% { transform: scaleY(0.75); } 60% { transform: scaleY(0.4); } 100% { transform: scaleY(1); } }
         @keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
         /* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step
            with the title and the board (0.8s, the same curve) */

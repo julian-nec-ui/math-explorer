@@ -56,7 +56,7 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
   // (it. 372, Julian) the board keeps one width — it never shrinks to its picture (a die is narrower than a bag: the keys
   // jumped from 5 a row to 3) — and from md up everything starts where How to use starts (its left edge), under it
   const rootRef = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState<{ w: number; tx: number; md: boolean } | null>(null);
+  const [box, setBox] = useState<{ w: number; tx: number; md: boolean; land: boolean } | null>(null);
   const txRef = useRef(0);
   // (a phone: the room the page gives the board, as before)
   const availRef = useRef(availableWidth ?? 0);
@@ -75,7 +75,8 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
       const natural = root.getBoundingClientRect().left - txRef.current;
       const tx = md && btn ? Math.round(btn.left - natural) : 0;
       txRef.current = tx;
-      setBox(b => (b && b.w === w && b.tx === tx && b.md === md ? b : { w, tx, md }));
+      const land = window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches;
+      setBox(b => (b && b.w === w && b.tx === tx && b.md === md && b.land === land ? b : { w, tx, md, land }));
     };
     place();
     const ro = new ResizeObserver(place);
@@ -85,6 +86,7 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
     return () => { ro.disconnect(); window.removeEventListener('resize', place); };
   }, []);
   const left = !!box?.md;
+  const fold = busy && !!box && !box.md;
   // the keys' width: the widest name's (measured once, with its 4px on each side), and how many a row (5 where they fit)
   const wrapRef = useRef<HTMLDivElement>(null);
   const [keyW, setKeyW] = useState(0);
@@ -112,6 +114,11 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
     // (one width, see box; on a phone centred, the words and the keys wrapping)
     <div ref={rootRef} className={`flex flex-col ${left ? 'items-start' : 'items-center'} gap-4 py-3`} style={{ width: box ? box.w : availableWidth ? Math.max(280, availableWidth - 16) : undefined, transform: box?.tx ? `translateX(${box.tx}px)` : undefined }}>
       {/* the kinds of problem */}
+      {/* (it. 379, Julian: on a phone nothing may cover the picture) while it explains on a phone (portrait or sideways) the
+          keys and the question fold away, gently — the keys are off then, the question is said in the first step — so the
+          picture stays up and the balloon has room under it; they come back when it is done */}
+      <div className="grid w-full transition-[grid-template-rows,opacity,margin] duration-700 ease-in-out" style={{ gridTemplateRows: fold ? '0fr' : '1fr', opacity: fold ? 0 : 1, marginBottom: fold ? '-1rem' : 0 }} aria-hidden={fold || undefined}>
+      <div className={`min-h-0 overflow-hidden flex flex-col ${left ? 'items-start' : 'items-center'} gap-4`}>
       {/* (it. 370–371, Julian: "ca la butoanele radio") the keys side by side, touching like a radio's band keys, all as
           wide as the widest name (+4px each side, measured): 3 a row on a phone (3 rows), 5 where the board has room
           (2 rows), the rows from How to use's edge (centred on a phone). They stand out; the chosen one stays pushed in (1px lower, shadow inside, the tab's tint) */}
@@ -138,9 +145,12 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
       {/* the problem */}
       {/* (another kind or other numbers: the words and the picture come in gently) */}
       <p key={`q-${kind}-${seed}`} className={`max-w-[36rem] ${left ? 'text-left' : 'text-center'} text-[1.05rem] sm:text-[1.25rem] font-semibold leading-snug text-zinc-100 [&_b]:font-black animate-[probIn_1.2s_cubic-bezier(0.22,1,0.36,1)_both]`}>{q.ask}</p>
+      </div></div>
       {/* its picture: the problem's, then each step's (counted as on the lessons' pages, at their own pace) */}
-      <div key={`p-${kind}-${seed}-${stage}`} data-prob-board-pic data-say className={`${stage < 0 ? 'animate-[probIn_1.4s_cubic-bezier(0.22,1,0.36,1)_0.15s_both]' : 'animate-dialog-in'} flex justify-center items-center min-h-[8rem] w-full max-w-[40rem] py-3 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto`}>
-        <div className="desk:[zoom:1.3] max-md:[zoom:0.85]">
+      {/* (it. 392) One colour: the same picture from step to step once the run starts (the bag stays, its balls regroup, the
+          fractions slide in beside it); the other kinds: each step's picture comes in anew */}
+      <div key={kind === 'one' && stage >= 0 ? `p-${kind}-${seed}-run` : `p-${kind}-${seed}-${stage}`} data-prob-board-pic data-say data-say-narrow={fold && box?.land ? '' : undefined} style={fold && box?.land ? { width: 'fit-content', alignSelf: 'flex-start', paddingInline: '0.75rem' } : undefined} className={`${stage < 0 ? 'animate-[probIn_1.4s_cubic-bezier(0.22,1,0.36,1)_0.15s_both]' : 'animate-dialog-in'} flex justify-center items-center min-h-[8rem] w-full max-w-[40rem] py-3 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto`}>
+        <div className="desk:[zoom:1.3] max-md:[zoom:0.85] land:[zoom:0.7]" style={fold && box?.land ? { zoom: 0.55 } : undefined}>
           <CountCtx.Provider value={{ key: 900_000 + stage, plain, voice: false, heard: false }}>{step ? step.pic : q.pic}</CountCtx.Provider>
         </div>
       </div>

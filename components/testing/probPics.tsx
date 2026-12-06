@@ -9,7 +9,8 @@ import { useCount, useCountPast } from './lessonCount';
 export const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
 export const f = (n: number, d: number) => `${n}/${d}`;
 // " = 1/2" when it can be made simpler (nothing otherwise)
-export const simpler = (n: number, d: number): string => { const k = gcd(n, d); if (k <= 1 || n === 0) return ''; return d / k === 1 ? ` = ${n / k}` : ` = ${f(n / k, d / k)}`; };
+// (it. 390, Julian: "4/10 = 2/5 e confuzant — să arătăm simplificarea cu 2") the number it is simplified by, said
+export const simpler = (n: number, d: number): string => { const k = gcd(n, d); if (k <= 1 || n === 0) return ''; return ` → simplified by ${k}: ${d / k === 1 ? n / k : f(n / k, d / k)}`; };
 export const shuffle = <T,>(xs: T[]): T[] => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ——— the colours of the balls (and of their names in the words) ———

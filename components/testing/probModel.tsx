@@ -5,7 +5,7 @@
 // a prediction (about how many times in N tries). Each problem: its question, its picture, its answer, and its worked
 // steps (Show me's pages, the Learning board's steps — the "Let's count" sentences count in the pictures).
 // The same problem comes back from the same seed (the Learning board is remade for every run: it keeps its problem)
-import { type ReactElement, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { countWords as countTo } from './lessonCount';
 import { Frac } from './lessonPics';
 import { Bag, Bars, type Br, COL, Coin, Dice, GOLD, K, P, Row, Scale, Table, Tree, TXT, gcd, f, simpler, type Cn } from './probPics';
@@ -50,8 +50,38 @@ function makeBag(r: Rng, types: number, maxEach: number, minTotal = 2): { counts
   return { counts, balls, n: balls.length };
 }
 const bagWords = (counts: [Cn, number][]) => <>{counts.map(([c, k], i) => <span key={c}>{i ? (i === counts.length - 1 ? ' and ' : ', ') : ''}{k} <K c={c}>{c}</K></span>)} {counts.reduce((s, [, k]) => s + k, 0) === 1 ? 'ball' : 'balls'}</>;
+// (it. 381, Julian: "highlight un pic cerința") what is asked, marked as with a soft highlighter in the tab's colour
+const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#efef8f]/[0.22] shadow-[inset_0_-0.14em_0_rgba(239,239,143,0.8)] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">{children}</span>;
 const PFrac = ({ what, c, n, d }: { what: string; c?: Cn; n: number; d: number }): ReactElement => <Row><P what={what} c={c} /> = <Frac n={n} d={d} c={c ? TXT[c] : GOLD} big /></Row>;
 const withPic = (a: ReactNode, b: ReactNode) => <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">{a}{b}</span>;
+// (it. 392, Julian: "arăți într-un loc, după care slide către dreapta, pui fracția … smooth și nice") One colour: the bag
+// stays where it is from step to step (its balls regroup in place); the fraction's place opens beside it once — the
+// bag gliding left to make room — and each fraction slides into it from the bag, after its balls are counted
+// (`wait`, ms). `k`: which fraction (a new one slides in, the place stays open)
+function Slide({ k, wait = 0, children }: { k: string; wait?: number; children: ReactNode }): ReactElement {
+  // (a wider or narrower fraction next: its place glides to its width first — the bag with it — then it slides in)
+  const box = useRef<HTMLSpanElement>(null);
+  const last = useRef(0);
+  useLayoutEffect(() => {
+    const el = box.current, inner = el?.firstElementChild as HTMLElement | null;
+    if (!el || !inner) return;
+    const w = inner.offsetWidth;
+    if (last.current && last.current !== w) {
+      el.style.transition = 'none'; el.style.width = `${last.current}px`;
+      void el.offsetWidth;
+      el.style.transition = 'width 0.8s cubic-bezier(0.45, 0, 0.25, 1)'; el.style.width = `${w}px`;
+    }
+    last.current = w;
+  }, [k]);
+  return (
+    <span className="grid animate-[slotOpen_0.9s_cubic-bezier(0.45,0,0.25,1)_both] max-w-full">
+      <span ref={box} className="min-w-0 overflow-hidden">
+        <span key={k} className="flex pl-4 py-1 w-max animate-[fracSlide_0.9s_cubic-bezier(0.22,1,0.36,1)_both]" style={{ animationDelay: `${wait}ms` }}>{children}</span>
+      </span>
+    </span>
+  );
+}
+const besideBag = (a: ReactNode, b?: ReactNode) => <span className="flex flex-wrap items-center justify-center gap-y-2">{a}{b ?? null}</span>;
 
 // one problem of a kind; `lv` 0–3: the size of the numbers (the lessons: 0–1, the test's levels: 0–3)
 export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
@@ -59,19 +89,20 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'one': {
       const { counts, balls, n } = makeBag(r, lv === 0 ? 2 : lv === 1 ? r.int(2, 3) : r.int(2, 4), lv === 0 ? 2 : lv === 1 ? 4 : r.int(3, 6), lv === 0 ? 2 : 4);
       const [c, g] = r.pick(counts);
-      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of picking {an(c)} <K c={c}>{c}</K> ball? We write it <b>P ({c})</b>.</>;
-      // (it. 378, Julian) then every other colour of the bag, and all of them together make 1
+      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of <Hl>picking {an(c)} <K c={c}>{c}</K> ball</Hl>? We write it <b>P ({c})</b>.</>;
+      // (it. 378, Julian) then every other colour of the bag, and all of them together make 1; (it. 391, Julian) no
+      // simplifying here: the fractions stay over all the balls, as they are added at the end
       const others = counts.filter(([x]) => x !== c);
       const order: Cn[] = [c, ...others.map(([x]) => x)];
       const all = [[c, g] as [Cn, number], ...others];
-      return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: g, d: n }, answer: `P (${c}) = ${g}/${n}${simpler(g, n)}`, answerStep: 3, steps: [
-        { text: ask, pic: <Bag balls={balls} /> },
-        { text: <>Let&apos;s count all the balls: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
-        { text: <>Now the <K c={c}>{c}</K> ones. Let&apos;s count them: {countTo(g)}</>, pic: <Bag balls={balls} cOf={{ c: [c], g: 0 }} order={order} /> },
-        { text: <>P ({c}) = the {c} balls out of all the balls = <b>{f(g, n)}</b>{simpler(g, n)}.</>, pic: withPic(<Bag balls={balls} hl={[c]} order={order} />, <PFrac what={c} c={c} n={g} d={n} />) },
-        ...others.map(([x, k]) => ({ text: <>And the <K c={x}>{x}</K> ones? Let&apos;s count them: {countTo(k)} P ({x}) = <b>{f(k, n)}</b>{simpler(k, n)}.</>, pic: withPic(<Bag balls={balls} cOf={{ c: [x], g: 0 }} order={order} settled />, <PFrac what={x} c={x} n={k} d={n} />) })),
+      return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: g, d: n }, answer: `P (${c}) = ${g}/${n}`, answerStep: 3, steps: [
+        { text: ask, pic: besideBag(<Bag balls={balls} />) },
+        { text: <>Let&apos;s count all the balls: {countTo(n)}</>, pic: besideBag(<Bag balls={balls} cAll={0} />) },
+        { text: <>Now the <K c={c}>{c}</K> ones. Let&apos;s count them: {countTo(g)}</>, pic: besideBag(<Bag balls={balls} cOf={{ c: [c], g: 0 }} order={order} />) },
+        { text: <>P ({c}) = the {c} balls out of all the balls = <b>{f(g, n)}</b>.</>, pic: besideBag(<Bag balls={balls} hl={[c]} order={order} />, <Slide k={c} wait={350}><PFrac what={c} c={c} n={g} d={n} /></Slide>) },
+        ...others.map(([x, k]) => ({ text: <>And the <K c={x}>{x}</K> ones? Let&apos;s count them: {countTo(k)} P ({x}) = <b>{f(k, n)}</b>.</>, pic: besideBag(<Bag balls={balls} cOf={{ c: [x], g: 0 }} order={order} settled />, <Slide k={x} wait={k * 650 + 700}><PFrac what={x} c={x} n={k} d={n} /></Slide>) })),
         { text: <>All the colours together: {all.map(([, k]) => f(k, n)).join(' + ')} = {f(n, n)} = <b>1</b>. Every ball has one of these colours, so one of them is sure to come out: together the probabilities always make <b>1</b>.</>,
-          pic: withPic(<Bag balls={balls} hl={order} order={order} />, <Row>{all.map(([x, k], i) => <span key={x} className="flex items-center gap-2.5">{i ? <span>+</span> : null}<Frac n={k} d={n} c={TXT[x]} /></span>)} = <Frac n={n} d={n} /> = <span className="text-white">1</span></Row>) },
+          pic: besideBag(<Bag balls={balls} hl={order} order={order} />, <Slide k="all" wait={250}><Row>{all.map(([x, k], i) => <span key={x} className="flex items-center gap-2.5">{i ? <span>+</span> : null}<Frac n={k} d={n} c={TXT[x]} /></span>)} = <Frac n={n} d={n} /> = <span className="text-white">1</span></Row></Slide>) },
       ] };
     }
     case 'scale': {
@@ -82,7 +113,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const o: Cn = 'yellow';
       const counts: [Cn, number][] = ([[c, g], [o, n - g]] as [Cn, number][]).filter(([, k]) => k > 0);
       const balls = r.shuffle(counts.flatMap(([cc, k]) => Array.from({ length: k }, () => cc)));
-      const ask = <>A bag has {bagWords(counts)}. How likely is it to pick {an(c)} <K c={c}>{c}</K> one: impossible, unlikely, even, likely or certain?</>;
+      const ask = <>A bag has {bagWords(counts)}. How likely is it <Hl>to pick {an(c)} <K c={c}>{c}</K> one</Hl>: impossible, unlikely, even, likely or certain?</>;
       const v = g / n;
       return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'choice', v: want, opts: LIKELY }, answer: `P (${c}) = ${g}/${n}: ${want}`, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
@@ -93,7 +124,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'not': {
       const { counts, balls, n } = makeBag(r, lv >= 2 ? r.int(2, 4) : r.int(2, 3), lv >= 2 ? r.int(3, 6) : 4, 4);
       const [c, g] = r.pick(counts);
-      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability that it is <b>not</b> <K c={c}>{c}</K>? We write it <b>P (not {c})</b>.</>;
+      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability <Hl>that it is <b>not</b> <K c={c}>{c}</K></Hl>? We write it <b>P (not {c})</b>.</>;
       const others = counts.filter(([x]) => x !== c).map(([x]) => x);
       return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: n - g, d: n }, answer: `P (not ${c}) = ${n - g}/${n}${simpler(n - g, n)}`, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
@@ -114,7 +145,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       ];
       const e = r.pick(evs);
       const faces = [1, 2, 3, 4, 5, 6].filter(e.hit), m = faces.length;
-      const ask = <>We roll a die. What is the probability of rolling {e.w}? We write it <b>P ({e.w})</b>.</>;
+      const ask = <>We roll a die. What is the probability of <Hl>rolling {e.w}</Hl>? We write it <b>P ({e.w})</b>.</>;
       return { kind, ask, pic: <Dice />, ans: { t: 'frac', n: m, d: 6 }, answer: `P (${e.w}) = ${m}/6${simpler(m, 6)}`, steps: [
         { text: ask, pic: <Dice /> },
         { text: <>A die has 6 faces. Let&apos;s count them: {countTo(6)}</>, pic: <Dice cAll={0} /> },
@@ -125,7 +156,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'or': {
       const { counts, balls, n } = makeBag(r, lv >= 2 ? r.int(3, 4) : 3, lv >= 2 ? r.int(3, 5) : 3, 5);
       const [a, b] = r.shuffle(counts).slice(0, 2);
-      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of picking {an(a[0])} <K c={a[0]}>{a[0]}</K> <b>or</b> {an(b[0])} <K c={b[0]}>{b[0]}</K> ball? We write it <b>P ({a[0]} or {b[0]})</b>.</>;
+      const ask = <>A bag has {bagWords(counts)}. We pick one without looking. What is the probability of <Hl>picking {an(a[0])} <K c={a[0]}>{a[0]}</K> <b>or</b> {an(b[0])} <K c={b[0]}>{b[0]}</K> ball</Hl>? We write it <b>P ({a[0]} or {b[0]})</b>.</>;
       return { kind, ask, pic: <Bag balls={balls} />, ans: { t: 'frac', n: a[1] + b[1], d: n }, answer: `P (${a[0]} or ${b[0]}) = ${a[1] + b[1]}/${n}${simpler(a[1] + b[1], n)}`, steps: [
         { text: ask, pic: <Bag balls={balls} /> },
         { text: <>Let&apos;s count all the balls: {countTo(n)}</>, pic: <Bag balls={balls} cAll={0} /> },
@@ -141,7 +172,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
         ];
         const e = r.pick(evs);
         const m = [0, 1].flatMap(x => [0, 1].map(y => (e.hit(x, y) ? 1 : 0))).reduce((s: number, k: number) => s + k, 0);
-        const ask = <>We toss two coins. What is the probability of getting {e.w}? We write it <b>P ({e.w})</b>.</>;
+        const ask = <>We toss two coins. What is the probability of <Hl>getting {e.w}</Hl>? We write it <b>P ({e.w})</b>.</>;
         const coins = <span className="flex gap-2"><Coin s="H" /><Coin s="T" /></span>;
         return { kind, ask, pic: <span className="flex gap-5">{coins}{coins}</span>, ans: { t: 'frac', n: m, d: 4 }, answer: `P (${e.w}) = ${m}/4${simpler(m, 4)}`, steps: [
           { text: ask, pic: <span className="flex gap-5">{coins}{coins}</span> },
@@ -153,7 +184,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const side = r.pick(['heads', 'tails'] as const);
       const evs = [{ w: 'an even number', k: 3 }, { w: 'a 6', k: 1 }, { w: 'a number bigger than 4', k: 2 }, { w: 'a number smaller than 4', k: 3 }];
       const e = r.pick(evs);
-      const ask = <>We toss a coin and roll a die. What is the probability of getting {side} <b>and</b> rolling {e.w}? We write it <b>P ({side} and {e.w})</b>.</>;
+      const ask = <>We toss a coin and roll a die. What is the probability of <Hl>getting {side} <b>and</b> rolling {e.w}</Hl>? We write it <b>P ({side} and {e.w})</b>.</>;
       const pic = <span className="flex items-center gap-4"><Coin s={side === 'heads' ? 'H' : 'T'} /><Dice /></span>;
       return { kind, ask, pic, ans: { t: 'frac', n: e.k, d: 12 }, answer: `P (${side} and ${e.w}) = 1/2 × ${e.k}/6 = ${e.k}/12${simpler(e.k, 12)}`, steps: [
         { text: ask, pic },
@@ -176,7 +207,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const e = r.pick(evs);
       let m = 0; for (let x = 0; x < 2; x++) for (let y = 0; y < kb; y++) if (e.hit(x, y)) m++;
       const ballWords = <>{names.map((c, i) => <span key={c}>{i ? (i === names.length - 1 ? ' and ' : ', ') : ''}one <K c={c}>{c}</K></span>)} ball</>;
-      const ask = <>We toss a coin, then pick a ball from a bag with {ballWords}. What is the probability of getting {e.say}? We write it <b>P ({e.w})</b>.</>;
+      const ask = <>We toss a coin, then pick a ball from a bag with {ballWords}. What is the probability of <Hl>getting {e.say}</Hl>? We write it <b>P ({e.w})</b>.</>;
       const pic = <span className="flex items-center gap-4"><span className="flex gap-2"><Coin s="H" /><Coin s="T" /></span><Bag balls={names} /></span>;
       return { kind, ask, pic, ans: { t: 'frac', n: m, d: L }, answer: `P (${e.w}) = ${m}/${L}${simpler(m, L)}`, steps: [
         { text: ask, pic },
@@ -191,7 +222,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const mean = die ? N / 6 : N / 2;
       const k = Math.max(1, Math.min(N - 1, Math.round(mean + r.int(-3, 3) * (die ? 0.7 : 1))));
       const what = die ? 'a 6' : 'heads', theo = die ? '1/6' : '1/2';
-      const ask = die ? <>A die was rolled {N} times and landed on 6 exactly {k} times. What is the experimental probability of rolling a 6?</> : <>A coin was tossed {N} times and landed on heads {k} times. What is the experimental probability of heads?</>;
+      const ask = die ? <>A die was rolled {N} times and landed on 6 exactly {k} times. What is the experimental probability of <Hl>rolling a 6</Hl>?</> : <>A coin was tossed {N} times and landed on heads {k} times. What is the experimental probability of <Hl>heads</Hl>?</>;
       const pic = <span className="flex items-center gap-4">{die ? <Dice hit={v => v === 6} /> : <Coin s="H" size={3} />}<Bars rows={[{ n: N, h: k }]} /></span>;
       const g = gcd(k, N);
       return { kind, ask, pic, ans: { t: 'frac', n: k, d: N }, answer: `${k}/${N}${simpler(k, N)}`, steps: [
@@ -204,7 +235,7 @@ export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const die = r.int(0, 1) === 1;
       const N = die ? r.pick([30, 60, 120, 300]) : r.pick([20, 40, 60, 100, 200]);
       const v = die ? N / 6 : N / 2;
-      const ask = die ? <>The probability of rolling a 6 is 1/6: P (6) = 1/6. If we roll a die {N} times, about how many 6s should we get?</> : <>The probability of heads is 1/2: P (heads) = 1/2. If we toss a coin {N} times, about how many heads should we get?</>;
+      const ask = die ? <>The probability of rolling a 6 is 1/6: P (6) = 1/6. If we roll a die {N} times, about <Hl>how many 6s</Hl> should we get?</> : <>The probability of heads is 1/2: P (heads) = 1/2. If we toss a coin {N} times, about <Hl>how many heads</Hl> should we get?</>;
       const pic = die ? <Dice hit={x => x === 6} /> : <Coin s="H" size={3} />;
       return { kind, ask, pic, ans: { t: 'num', v }, answer: `about ${v}`, steps: [
         { text: ask, pic },
