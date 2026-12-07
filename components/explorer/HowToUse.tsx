@@ -461,7 +461,13 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
             {/* (the widest the counter gets: its place kept from the start) */}
             <span className="block h-0 overflow-hidden invisible" aria-hidden="true">{stops.length} / {stops.length}</span>
           </span>
-          <button type="button" {...push} className={`${label} ${press3d} h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border border-zinc-700 text-zinc-400! hover:text-zinc-200!`} onClick={end}>Skip</button>
+          {/* (it. 454, Julian: Skip looked faded, as if off) Exit: made like the others — metallic, 3D, pressed in — in a
+              deep cherry red (leaving the tour), its arrow going up out of a line, as tall and bold as Back / Next's */}
+          <button type="button" {...push} aria-label="Exit the tour" onClick={end}
+            className={`${label} ${press3d} ${raised} flex items-center justify-center gap-1 h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border border-[#4a0b16] bg-linear-[90deg,#5e0f1d_0%,#86192c_30%,#c24a5e_55%,#8a1a2e_78%,#55101c_100%]`}>
+            <svg viewBox="0 0 16 16" className={chev} aria-hidden="true"><path d="M8 10.5V2.8M4.3 6.3 8 2.6l3.7 3.7M3.2 13.4h9.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            Exit
+          </button>
         </div>,
         document.body,
       )}

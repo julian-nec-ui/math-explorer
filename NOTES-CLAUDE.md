@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 453) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 454) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 453: 1796680592-cbb0)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 454: 1796683233-d1dd)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,12 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 449 — vocea și scrisul independente în balonul explicației; amândouă oprite = pauză (Julian)
-- Difuzorul doar oprește/pornește vocea, Aa doar ascunde/arată scrisul (nu se mai trag unul pe altul; `hideWords = only`).
-- Amândouă oprite (`silent`): balonul arată „Paused. To resume, click the speaker or Aa.” (sau, fără explicație în curs, „My voice and the words are off…”) și trimite 'mx-silent'; useExplanation pune pauză (togglePause) și răspunde cu 'mx-silent-paused'. Oricare pornit la loc: Resume — „Resuming the current step from the beginning.”, pasul de la început (vocea sincronă).
-- Trecerea lină și la difuzor (`keepSize()` înainte de schimbare, glide pe [hideWords, silent]). `pauseAll` nu mai îngheață animațiile din `[data-no-pause]` (glide-ul balonului și textul „Paused”), altfel balonul sărea la final.
-- Lecțiile (VoiceControls) au rămas cu legătura veche Aa → pornește vocea.
-
 ### Iterația 450 — difuzorul și Aa în cerculețe; în mesajul de pauză apar desenate și merg apăsate; peste tot (Julian)
 - VoiceControls: `ROUND` (margine cyan subțire + fundal) pe difuzor și Aa, mereu; `WordsToggle` (Aa comun pentru balon și lecții); `SilentNote` — „Paused. To resume, click [🔊] or [Aa].” / „My voice and the words are off. Click [🔊] or [Aa].”, desenele (difuzor activ, Aa fără tăietură) sunt butoane („Turn on the voice” / „Turn on the words”).
 - Cât sunt ambele oprite, butoanele reale pulsează (`voiceBtnRing` — atenție: `voiceRing` exista deja în PageStyles, cu opacitate → butoanele dispăreau).
@@ -330,3 +324,7 @@ Each iteration (N = the next number):
 - Stop `prep` (tourHelpers/HowToUse): pregătit înainte de find, cu undo. Oprirea „Pause, Prev and Next” trimite 'mx-tour-player' → MathExplorer `tourPlayer` → PauseNav (activ, fără efect) în banda lui Explain to me, doar pe oprirea aceea.
 - Bara turului: margine/umbră teal (#24a8a8), în stânga busola (Take a tour) + „TOUR” sau mâna + „GUIDE” (How to use); numele ascuns sub sm.
 - Verificat la oprirea 8/14 pe 390×844, 844×390, 820×1180, 1456×828 și desktop: butoanele în bandă, balonul nu atinge bara, Step controls ascuns.
+
+### Iterația 454 — bara turului: Skip → Exit, buton metalic vișiniu cu săgeată în sus (Julian: Skip părea dezactivat)
+- HowToUse: Exit (`aria-label="Exit the tour"`) ca celelalte — `label press3d raised`, gradient 90° #5e0f1d → #c24a5e → #55101c, margine #4a0b16; săgeată în sus dintr-o linie (svg 16, stroke 2.2, mărimea `chev` a lui Back/Next).
+- Verificat: desktop, 390×844 (bara 8–382, încape), 844×390, 820×1180; Exit închide turul.

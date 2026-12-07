@@ -264,3 +264,9 @@
 - Meniul vocilor pe ecran scund (844×390): nici sub, nici deasupra nu încăpea (ieșea pe sus) → se deschide pe partea cu mai mult loc, cu `maxHeight` cât locul (scroll).
 - Telefon culcat: STEP DELAY stătea peste Explain / New Numbers (marginTop din aliniere aplicat și când grupul e absolut lângă comutatoare) → `d = 0` când step delay e `position: absolute`.
 - Verificat: tabletă 820×1180 și 844×390 — ✕ roșu, meniul lângă săgeată în ecran, Aa ascunde/arată (vo 1 → 0), balonul nu mai sare.
+
+### Iterația 449 — vocea și scrisul independente în balonul explicației; amândouă oprite = pauză (Julian)
+- Difuzorul doar oprește/pornește vocea, Aa doar ascunde/arată scrisul (nu se mai trag unul pe altul; `hideWords = only`).
+- Amândouă oprite (`silent`): balonul arată „Paused. To resume, click the speaker or Aa.” (sau, fără explicație în curs, „My voice and the words are off…”) și trimite 'mx-silent'; useExplanation pune pauză (togglePause) și răspunde cu 'mx-silent-paused'. Oricare pornit la loc: Resume — „Resuming the current step from the beginning.”, pasul de la început (vocea sincronă).
+- Trecerea lină și la difuzor (`keepSize()` înainte de schimbare, glide pe [hideWords, silent]). `pauseAll` nu mai îngheață animațiile din `[data-no-pause]` (glide-ul balonului și textul „Paused”), altfel balonul sărea la final.
+- Lecțiile (VoiceControls) au rămas cu legătura veche Aa → pornește vocea.
