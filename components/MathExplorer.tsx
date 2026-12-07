@@ -11,7 +11,7 @@ import { OPERATIONS } from './operations/registry';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
-import { ControlsColumn } from './explorer/ControlsColumn';
+import { ControlsColumn, PauseNav } from './explorer/ControlsColumn';
 import { PlayerBar } from './explorer/PlayerBar';
 import { ExplainBalloon } from './explorer/ExplainBalloon';
 import { OperationTabs } from './explorer/OperationTabs';
@@ -362,6 +362,7 @@ export default function MathExplorer(): ReactElement {
       onStop={x.stopComputation}
       locked={grownLock}
       newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
+      player={isAnimating && !framed ? <PauseNav header compact isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} /> : undefined}
     />
   );
 
@@ -542,9 +543,10 @@ export default function MathExplorer(): ReactElement {
             </div>
 
             </div>
-            {/* (it. 433, Julian) Pause / Back / Next: a player bar at the bottom, like How to use's, while an explanation runs or
-                can be stepped through (and during a tour, which shows it) */}
-            {!framed && <PlayerBar show={isAnimating || x.canPrev || x.canNext || tour} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
+            {/* (it. 433, Julian) Pause / Back / Next: a player bar at the bottom, like How to use's. (it. 445) While the explanation
+                runs they sit in Explain to Me's band instead (the balloon fell under this bar); this bar only once it
+                has finished (to go back through it) and in a tour while nothing runs (its stop shows the three) */}
+            {!framed && <PlayerBar show={(!isAnimating && (x.canPrev || x.canNext)) || (tour && !isAnimating)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {!framed && <StepsWindow sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
             </div>
 

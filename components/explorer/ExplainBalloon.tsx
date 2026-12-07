@@ -19,6 +19,9 @@ import { Tip, VoiceOnly } from './VoiceControls';
 // (`dock`, it. 289: the tour on a phone — right above the tour bar, as wide as the screen, no pointer)
 interface Pos { left: number; top: number; px: number; side: boolean; py: number; up?: boolean; dock?: boolean }
 
+// (it. 445, Julian: the balloon fell under the bars at the bottom) the top of the lowest bars it must stay above: How to
+// use's bar and the Pause / Prev / Next player bar (when shown); Infinity when neither is there
+const barsTop = (): number => Math.min(Infinity, ...[...document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top));
 export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement | null> }): ReactElement | null {
   // (it. 258) what the board says (`incoming`) and what the balloon shows (`say`): a new step is shown when its voice is
   // ready, so they come together
@@ -157,8 +160,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
       // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
       // (it. 294: nor under the How-to-use bar, for the explanation's own balloons during the tour too)
-      const tourBar = document.querySelector('[role="group"][aria-label="How to use"]')?.getBoundingClientRect();
-      const floor = Math.min(pr.height, window.innerHeight - pr.top, tourBar ? tourBar.top - pr.top : Infinity) - box.offsetHeight - 8;
+      const floor = Math.min(pr.height, window.innerHeight - pr.top, barsTop() - pr.top) - box.offsetHeight - 8;
       // (How to use, it. 269 — `free`: right under the control spoken of, anywhere on the panel, nothing pushed)
       const free = !!say.free;
       const top = free ? Math.min(want, floor) : Math.max(vr.top - pr.top + 4, Math.min(want, floor));
@@ -198,8 +200,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // (centred, then moved right, then left), then to its right (centred on it, then moved down / up); the first that
       // covers nothing wins, else the one that covers least
       if (free) {
-        const barR = document.querySelector('[role="group"][aria-label="How to use"]')?.getBoundingClientRect();
-        const yMax = Math.min(window.innerHeight, pr.bottom, barR ? barR.top : Infinity) - 8 - bh;
+        const yMax = Math.min(window.innerHeight, pr.bottom, barsTop()) - 8 - bh;
         const yMin = Math.max(4, pr.top + 4);
         const xMin = pr.left + 8, xMax = pr.right - 8 - w;
         const ar = { l: Math.min(...rs.map(r => r.left)), r: Math.max(...rs.map(r => r.right)), t: Math.min(...rs.map(r => r.top)), b: Math.max(...rs.map(r => r.bottom)) };
@@ -207,7 +208,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         // then it covers a dimmed control rather than the thing explained)
         const avoid: { r: DOMRect | { left: number; right: number; top: number; bottom: number }; k: number }[] = shown([...panel.querySelectorAll('button, [role="switch"], [role="spinbutton"], [data-variant], [data-op-icon], [data-opline], [data-drumbox], nav[aria-label="Operations"]')].filter(e => !box.contains(e))).map(r => ({ r, k: 1 }));
         avoid.push(...rs.map(r => ({ r, k: 30 })));
-        if (barR) avoid.push({ r: barR, k: 60 });
+        document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) avoid.push({ r, k: 60 }); });
         const cost = (l: number, t: number) => avoid.reduce((s, { r: o, k }) => s + k * Math.max(0, Math.min(l + w, o.right) - Math.max(l, o.left)) * Math.max(0, Math.min(t + bh, o.bottom) - Math.max(t, o.top)), 0);
         const cx = (ar.l + ar.r) / 2;
         const tries: { l: number; t: number; side: boolean; up: boolean }[] = [];
@@ -260,7 +261,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         next = held;
       }
       // (it. 294) whatever placed it — the held place included —: never under the How-to-use bar
-      if (tourBar && pr.top + next.top + bh > tourBar.top - 8) next = { ...next, top: Math.round(tourBar.top - 8 - bh - pr.top) };
+      // (it. 445: nor under the player bar)
+      const bt = barsTop();
+      if (Number.isFinite(bt) && pr.top + next.top + bh > bt - 8) next = { ...next, top: Math.round(bt - 8 - bh - pr.top) };
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && !!p.up === !!next.up && !!p.dock === !!next.dock && Math.abs(p.py - next.py) < 1 ? p : next));
       // (it. 379) narrow on a phone — and on a phone held sideways when the board asks for it (data-say-narrow: Probabilities,
       // its picture on the left, the balloon beside it — the screen is too low for one under the other)
@@ -308,6 +311,20 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   // (it. 262) the board's say waits until its balloon is on the screen (explainWhenShown): told here
   useEffect(() => { explainBalloonMounted(true); return () => explainBalloonMounted(false); }, []);
   useEffect(() => { if (say) explainShown(say.key); }, [say]);
+  // (it. 445, Julian: nothing hidden — on a phone held sideways the page scrolls and a new balloon could sit below the
+  // screen's bottom) once it has found its place, the page scrolls just enough to show it whole, above the bars
+  const sayKey = say?.key;
+  useEffect(() => {
+    if (sayKey === undefined) return;
+    const t = window.setTimeout(() => {
+      const b = boxRef.current?.getBoundingClientRect();
+      if (!b || !b.height || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
+      const floor = Math.min(window.innerHeight, barsTop()) - 8;
+      if (b.bottom > floor) window.scrollBy({ top: Math.min(b.bottom - floor, Math.max(0, b.top - 8)), behavior: 'smooth' });
+      else if (b.top < 0) window.scrollBy({ top: b.top - 8, behavior: 'smooth' });
+    }, SETTLE_MS);
+    return () => window.clearTimeout(t);
+  }, [sayKey]);
   const pending = useRef<number | null>(null);
   useEffect(() => {
     const it = incoming;
@@ -354,8 +371,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     const from = menuBox.current?.getBoundingClientRect().bottom ?? el.getBoundingClientRect().top;
     // (+12%: it pops in a little bigger than it ends)
     const bottom = from + 0.4 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) + el.offsetHeight * 1.12;
-    const bar = document.querySelector('[role="group"][aria-label="How to use"]')?.getBoundingClientRect();
-    if (bottom > Math.min(window.innerHeight, bar ? bar.top : Infinity) - 6) setMenuFlip(true);
+    if (bottom > Math.min(window.innerHeight, barsTop()) - 6) setMenuFlip(true);
   }, [menu, menuFlip, menuUp]);
   useEffect(() => {
     if (!menu) return;

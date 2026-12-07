@@ -463,7 +463,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
 
 // (it. 431, Julian: the two groups swapped) Pause / Prev / Next as one piece: in the controls column (stacked layouts), or
 // on the title's row in the header (`header`: the three side by side), where Explain to Me / New Numbers / Stop were
-export function PauseNav({ testing = false, isAnimating, seeking, paused, onTogglePause, canPrev, canNext, onPrev, onNext, navRef, header = false }: { testing?: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; navRef?: RefObject<HTMLDivElement | null>; header?: boolean }): ReactElement {
+export function PauseNav({ testing = false, isAnimating, seeking, paused, onTogglePause, canPrev, canNext, onPrev, onNext, navRef, header = false, compact = false }: { compact?: boolean; testing?: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; navRef?: RefObject<HTMLDivElement | null>; header?: boolean }): ReactElement {
   return (
     <>
       {/* Pause / Resume (Julian): freezes the explanation exactly where it is, and goes on from there. Amber
@@ -501,7 +501,7 @@ export function PauseNav({ testing = false, isAnimating, seeking, paused, onTogg
             {k === 'prev' && (
               <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             )}
-            {label}
+            {compact ? null : label}
             {k === 'next' && (
               <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             )}

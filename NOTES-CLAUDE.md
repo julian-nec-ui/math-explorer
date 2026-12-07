@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 6 Dec 2026, after iteration 444) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 6 Dec 2026, after iteration 445) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 444: 1796654066-1d81)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 445: 1796658261-7ee8)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,10 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 440 — tamburii nu mai ating N1 / N2: 10px între tambur și etichetă (Julian)
-- OperandDrum DRUM_GAP = 10 (436 îl făcuse 5: „aproape se intersectează”); AddSub/Multiplication/Division gap-[0.625rem]; usePageRoom −66 (10 + 56); FractionBoard leftRoom + 86 — tamburii rămân la How to use − 5px peste tot (1456×828: 250 vs 255), cifrele vin 5px mai la dreapta decât în 439.
-- tsc 0, eslint 0/22; gap măsurat 10px pe desktop și telefon (390×844); fără suprapuneri la 820×1180.
-
 ### Iterația 441 — STEP DELAY: topul rotiței pe topul liniei orizontale de sub numere (Julian)
 - ControlsColumn measure: rowGaps.d așază marginea de sus a rotiței step delay (.rounded-md din grupul Step delay) pe marginea de sus a [data-opline] (Addition, Subtraction, Multiplication); Division (opline = semnul ÷, „center”) — mijloacele ca înainte; Fractions — topul celui de-al doilea tambur (439).
 - tsc 0, eslint 0/22; 1456×828: rotița 315 = linia 315 la Addition/Subtraction/Multiplication; în Chrome-ul lui Julian (computer use, doar citire) la fel.
@@ -324,4 +320,11 @@ Each iteration (N = the next number):
 - voice.ts speakMore: cuvintele care vin cât explicația e pe pauză nu mai pornesc vocea (Resume spune pasul din nou).
 - How to use (Addition, primii 3 pași): vocea pe balonul afișat la fiecare oprire.
 - Cadre > 50 ms: ~4% (dev mode). Nu e testat pe telefon real.
+- tsc 0, eslint 0/22.
+
+### Iterația 445 — balonul nu mai stă sub barele de jos; Pause/«/» în banda lui Explain cât rulează; adunarea cu semne nu mai iese din ecran pe telefon (Julian)
+- ActionButtons `player`: cât rulează explicația, Explain to Me și New Numbers (oricum oprite) sunt înlocuite de PauseNav header compact (Pause, «, » — săgețile fără text, aria-label păstrat) — Stop rămâne; banda din antet își păstrează locul. PlayerBar (jos) doar când explicația s-a terminat (Back prin ea) și în tururi când nu rulează nimic.
+- ExplainBalloon barsTop(): bara turului ȘI bara de player (când e arătată) — locul balonului (floor, yMax, cost, clamp final, meniul vocii) le evită pe amândouă; HowToUse la fel (barTop, avoid). După ce își găsește locul, dacă pagina se derulează (telefon culcat) și balonul e sub ecran / sub bare, pagina se derulează cât să-l arate.
+- addsub/useFit: pe telefon, în forma rescrisă a unei sume cu semne („9 − 5”, fără tamburi), dl = cel mai din stânga lucru desenat (semnul operației, linia, svg/span), nu prima cifră — înainte minusul și liniile ieșeau din ecran la stânga (tabla la −208px).
+- Verificare automată (Next pas cu pas, la fiecare pas: ceva din tablă tăiat stânga/dreapta, balon sub bara de player, balon în afara ecranului) — Addition ±, Subtraction ±, Addition, Multiplication, Division, Fractions, Probabilities la 390×844, 844×390, 820×1180, 1456×828: OK; rămase doar treceri scurte (Fractions la sfârșit depășește dreapta cât se micșorează animat; în landscape balonul la primul pas, înainte de derulare).
 - tsc 0, eslint 0/22.

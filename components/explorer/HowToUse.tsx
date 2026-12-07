@@ -84,7 +84,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       '1.8rem -50%', 'calc(-100% - 1.8rem) -50%', 'calc(-100% - 0.75rem) -150%', '1.6rem 10%', 'calc(-100% - 1.6rem) 10%',
       '-50% 2.8rem', '-50% calc(-100% - 0.8rem)', '-50% calc(-100% - 3rem)', '1.8rem calc(-100% - 2rem)', 'calc(-100% - 1.8rem) calc(-100% - 2rem)',
     ];
-    const avoid = [...document.querySelectorAll('[data-panel] > div.absolute.z-40 > [role="status"], [role="menu"], [role="group"][aria-label="How to use"], button, [role="switch"], [role="spinbutton"], [data-variant], [data-drum-real], [data-drumbox]')]
+    const avoid = [...document.querySelectorAll('[data-panel] > div.absolute.z-40 > [role="status"], [role="menu"], [role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden]), button, [role="switch"], [role="spinbutton"], [data-variant], [data-drum-real], [data-drumbox]')]
       .filter(e => !(e as HTMLElement).closest('[aria-hidden="true"]')).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
     // (and just above / under the balloon, when the hand is on it — on a phone its 🔊 / ▾ are at its bottom)
     const prev = el.style.translate;
@@ -241,7 +241,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       const p = panelRef.current;
       if (!p) return;
       const ar = area.getBoundingClientRect(), pr = p.getBoundingClientRect();
-      const barTop = document.querySelector('[role="group"][aria-label="How to use"]')?.getBoundingClientRect().top ?? window.innerHeight;
+      // (it. 445: the player bar too, when shown — it sits just above this tour's bar)
+      const barTop = Math.min(window.innerHeight, ...[...document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top));
       const top = Math.max(ar.top, 0), bottom = Math.min(ar.bottom, barTop - 8, window.innerHeight);
       const balloon = [...p.querySelectorAll<HTMLElement>(':scope > div.absolute.z-40')].find(e => e.style.visibility !== 'hidden' && e.getAttribute('aria-hidden') !== 'true');
       const bh = balloon?.firstElementChild?.getBoundingClientRect().height ?? 100;

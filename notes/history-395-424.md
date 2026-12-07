@@ -217,3 +217,7 @@
 - HowToUseButton: svg 1.05rem (era 0.9), degetul scurtat în desen (top 4.45 în loc de 3.5) ca să rămână la fel de lung; cercul de tap mutat la vârf. PageStyles pinPulse scale 1.1 (era 1.6).
 - Tabla, tamburii și semnele aveau deja animația opBoardIn/opFadeIn (măsurat în pane: tamburii de la Fractions apar în 0.8 s).
 - tsc 0, eslint 0/22; 1456×828: Fractions natural 175 = tambur 175, step delay 227 = tambur 227; coloana sare o singură dată (ascunsă de fade); fără suprapuneri la 1456×828, 1024×768, 820×1180.
+
+### Iterația 440 — tamburii nu mai ating N1 / N2: 10px între tambur și etichetă (Julian)
+- OperandDrum DRUM_GAP = 10 (436 îl făcuse 5: „aproape se intersectează”); AddSub/Multiplication/Division gap-[0.625rem]; usePageRoom −66 (10 + 56); FractionBoard leftRoom + 86 — tamburii rămân la How to use − 5px peste tot (1456×828: 250 vs 255), cifrele vin 5px mai la dreapta decât în 439.
+- tsc 0, eslint 0/22; gap măsurat 10px pe desktop și telefon (390×844); fără suprapuneri la 820×1180.

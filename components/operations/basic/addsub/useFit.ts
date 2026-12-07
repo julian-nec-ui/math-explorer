@@ -26,7 +26,13 @@ export function useAddSubFit({ num1, num2, availableWidth, availableHeight, left
       const notDrum = (c: Element) => !c.closest('[data-drum]');
       const cells = [...el.querySelectorAll('.rounded-md.border-2')].filter(notDrum).map(c => c.getBoundingClientRect());
       const boxes = [...el.querySelectorAll('[data-drumbox]')].map(c => c.getBoundingClientRect());
-      const dl = cells.length || boxes.length ? ((Math.min(...cells.map(c => c.left), ...boxes.map(c => c.left)) - r.left) / scale) * k : 0;
+      // (it. 445, Julian: on a phone a signed sum's rewritten form — "0 − 6", its outer minus and brackets left of the
+      // digits — was pushed off the screen's left edge: with no drums shown, the leftmost thing drawn counts, not the
+      // leftmost digit)
+      const lead = !boxes.length && cells.length
+        ? [...el.querySelectorAll('[data-op-icon], [data-opline], svg, span')].filter(notDrum).map(c => c.getBoundingClientRect()).filter(c => c.width > 0 && c.height > 0 && c.right > r.left - 400).map(c => c.left)
+        : [];
+      const dl = cells.length || boxes.length ? ((Math.min(...cells.map(c => c.left), ...boxes.map(c => c.left), ...lead) - r.left) / scale) * k : 0;
       const drum = el.querySelector<HTMLElement>('[data-drum]');
       const dw = drum ? drum.offsetWidth * k : 0;
       // tl: where the N1 / N2 tags start (the board is held by them, see `anchored`)
