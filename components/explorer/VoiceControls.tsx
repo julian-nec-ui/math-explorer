@@ -130,7 +130,48 @@ const ARC = (r: number): string => {
   const a = 40 * Math.PI / 180, x = (8 + r * Math.cos(a)).toFixed(2), y1 = (9 - r * Math.sin(a)).toFixed(2), y2 = (9 + r * Math.sin(a)).toFixed(2);
   return `M${x} ${y1}A${r} ${r} 0 0 1 ${x} ${y2}`;
 };
-export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void } }): ReactElement {
+// (it. 446) how many of the speaker's arcs are lit for the words of balloon `k` (0 when its voice is quiet / held)
+export function useVoiceLit(k: number, paused = false): number {
+  const pg = useVoiceProg();
+  const mine = !!pg && pg.key === k;
+  const speaking = !paused && mine && pg.w !== Infinity;
+  const wordId = mine ? `${pg.s}.${pg.w}` : '';
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    if (!speaking) return;
+    const id = window.setInterval(() => setBeat(b => b + 1), 150);
+    return () => window.clearInterval(id);
+  }, [speaking]);
+  const wordBeat = useRef({ id: '', at: 0 });
+  if (wordBeat.current.id !== wordId) wordBeat.current = { id: wordId, at: beat };
+  const since = beat - wordBeat.current.at;
+  if (!speaking) return 0;
+  const h = Math.sin((pg ? pg.s * 131 + pg.w * 17 : 0) + beat * 1.9) * 0.5 + 0.5;
+  const env = since < 1 ? 1 : since < 2 ? 0.85 : 0.55;
+  return Math.max(1, Math.min(VU.length, Math.round(env * (0.62 + 0.38 * h) * VU.length)));
+}
+// (it. 446, Julian) the speaker that shows the voice coming out is also the voice's on / off: pressed, the voice stops
+// and a small red ✕ in a circle sits on top of it; pressed again, the voice is back
+export function SpeakerToggle({ k, on, onToggle, onEnter }: { k: number; on: boolean; onToggle: () => void; onEnter?: () => void }): ReactElement {
+  const lit = useVoiceLit(k, !on);
+  return (
+    <button type="button" onMouseEnter={onEnter} onClick={onToggle} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'}
+      className="group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[background-color,scale] duration-200 hover:scale-115 hover:bg-white/10">
+      <svg viewBox="0 0 19 18" className="h-[1.15rem] w-[1.214rem] shrink-0 overflow-visible" aria-hidden="true">
+        <path d="M1 6.5h3l4-3.5v12l-4-3.5h-3z" fill={on ? '#a5f3fc' : '#71717a'} className="transition-[fill] duration-200" />
+        {VU.map((c, j) => (
+          <path key={j} d={ARC(3.2 + j * 2.45)} fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" className="transition-opacity duration-75"
+            style={{ opacity: j < lit ? 1 : 0, transitionDelay: j < lit ? `${j * 22}ms` : '0ms' }} />
+        ))}
+      </svg>
+      <span aria-hidden="true" className={`absolute -top-0.5 right-0 w-[0.8rem] h-[0.8rem] rounded-full bg-[#ef4444] shadow-[0_0_0_1.5px_#14232c] flex items-center justify-center transition-[opacity,scale] duration-200 ${on ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}>
+        <svg viewBox="0 0 8 8" className="w-[0.45rem] h-[0.45rem]"><path d="M1.5 1.5 6.5 6.5M6.5 1.5 1.5 6.5" stroke="white" strokeWidth="1.6" strokeLinecap="round" /></svg>
+      </span>
+      <Tip>{on ? 'Stop reading aloud' : 'Read aloud'}</Tip>
+    </button>
+  );
+}
+export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void }; noSpeaker?: boolean }): ReactElement {
   const pg = useVoiceProg();
   const [held, setHeld] = useState(false);
   const mine = !!pg && pg.key === k;
@@ -170,12 +211,13 @@ export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause
     if (held) { setHeld(false); voiceResume(); } else { setHeld(true); voicePause(); }
   };
   return (
-    <span data-voice-only className="inline-grid grid-cols-[auto_auto] md:flex md:flex-nowrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]">
+    <span data-voice-only className={`inline-grid ${noSpeaker ? 'grid-cols-[auto]' : 'grid-cols-[auto_auto]'} md:flex md:flex-nowrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]`}>
       {/* (it. 382, Julian: "un graphic equalizer, un volumetru"; it. 385: no frame round it) a small speaker, and coming out of it the bars of an
           equalizer that dance while the voice speaks; it. 386: a digital VU meter, its segments lit one after another; none when quiet */}
       {/* (it. 387, Julian: "compactată") one size wherever it is; (it. 388) on a tablet or desktop all in one row — the
           meter, Pause, Say it again; on a phone Say it again under Pause */}
-      <span aria-hidden="true" data-voice-eq className="flex items-center h-6">
+      {/* (it. 446: in the explanation balloon the speaker is its own button, beside — noSpeaker) */}
+      {!noSpeaker && <span aria-hidden="true" data-voice-eq className="flex items-center h-6">
         <svg viewBox="0 0 19 18" className="h-[1.15rem] w-[1.214rem] shrink-0 overflow-visible">
           <path d="M1 6.5h3l4-3.5v12l-4-3.5h-3z" fill="#a5f3fc" />
           {VU.map((c, j) => (
@@ -183,7 +225,7 @@ export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause
               style={{ opacity: j < lit ? 1 : 0, transitionDelay: j < lit ? `${j * 22}ms` : '0ms' }} />
           ))}
         </svg>
-      </span>
+      </span>}
       {/* (it. 389, Julian: "mai logic") Pause first, by the speaker; Say it again after it */}
       {(
         <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Play' : 'Pause'}
@@ -193,7 +235,7 @@ export function VoiceOnly({ k, say, pause }: { k: number; say: () => void; pause
         </button>
       )}
       <button type="button" data-say-again onClick={say}
-        className="col-start-2 md:col-auto rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]">
+        className={`${noSpeaker ? '' : 'col-start-2'} md:col-auto rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]`}>
         Say it again
       </button>
     </span>

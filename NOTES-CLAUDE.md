@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 6 Dec 2026, after iteration 445) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 6 Dec 2026, after iteration 447) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 445: 1796658261-7ee8)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 447: 1796675696-8975)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,14 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 441 — STEP DELAY: topul rotiței pe topul liniei orizontale de sub numere (Julian)
-- ControlsColumn measure: rowGaps.d așază marginea de sus a rotiței step delay (.rounded-md din grupul Step delay) pe marginea de sus a [data-opline] (Addition, Subtraction, Multiplication); Division (opline = semnul ÷, „center”) — mijloacele ca înainte; Fractions — topul celui de-al doilea tambur (439).
-- tsc 0, eslint 0/22; 1456×828: rotița 315 = linia 315 la Addition/Subtraction/Multiplication; în Chrome-ul lui Julian (computer use, doar citire) la fel.
-
-### Iterația 442 — la schimbarea tab-ului setările intră din stânga, mai încet, rând cu rând, odată cu cifrele (Julian)
-- ControlsColumn: fiecare rând vizibil al grilei (WHOLE | DECIMAL, NATURAL, STEP DELAY, Explain to Me / New Numbers / Stop când e în coloană; display: contents → copiii lui; rândurile mai mici de 12px — slotul DECIMALS închis — sărite) intră cu opacity 0 → 1 și translate −2.5rem → 0, 950 ms, cubic-bezier(0.33,0,0.2,1) ca opDigitIn, întârziere 200 + i·180 ms (N1 cade la 200, N2 la 380).
-- tsc 0, eslint 0/22; verificat în pane (820×1180) întârzierile: Subtraction 200/380/560/740, Fractions 200/380/560, Probabilities 200/380.
-
 ### Iterația 443 — setările intră toate odată din stânga, în același ritm cu cifrele (Julian: nu în cascadă)
 - ControlsColumn: în loc de rând cu rând (442), toată grila (WHOLE, NATURAL, STEP DELAY, Explain… când e în coloană) alunecă odată: opacity 0 → 1, translate −2.5rem → 0, 750 ms după 200 ms, cubic-bezier(0.33,0,0.2,1) — exact ca opDigitIn (N1).
 - tsc 0, eslint 0/22; o singură animație pe grilă (d200 dur750) verificată în pane.
@@ -328,3 +320,13 @@ Each iteration (N = the next number):
 - addsub/useFit: pe telefon, în forma rescrisă a unei sume cu semne („9 − 5”, fără tamburi), dl = cel mai din stânga lucru desenat (semnul operației, linia, svg/span), nu prima cifră — înainte minusul și liniile ieșeau din ecran la stânga (tabla la −208px).
 - Verificare automată (Next pas cu pas, la fiecare pas: ceva din tablă tăiat stânga/dreapta, balon sub bara de player, balon în afara ecranului) — Addition ±, Subtraction ±, Addition, Multiplication, Division, Fractions, Probabilities la 390×844, 844×390, 820×1180, 1456×828: OK; rămase doar treceri scurte (Fractions la sfârșit depășește dreapta cât se micșorează animat; în landscape balonul la primul pas, înainte de derulare).
 - tsc 0, eslint 0/22.
+
+### Iterația 446 — balonul explicației: difuzorul animat e butonul de voce (✕ roșu când e oprit); butoanele unul sub altul (Julian)
+- VoiceControls: useVoiceLit(k, paused) (arcele aprinse după cuvintele rostite) și SpeakerToggle — difuzorul cu cele 5 arce, apăsat oprește vocea și arată un cerculeț roșu cu ✕ deasupra (dreapta-sus), apăsat din nou o pornește; aria-label / Tip ca înainte („Read aloud” / „Stop reading aloud”, turul îl găsește la fel). VoiceOnly `noSpeaker`.
+- ExplainBalloon: scos difuzorul vechi de lângă ▾; în dreapta balonului, de sus în jos: SpeakerToggle, ▾ (vocile), Aa (doar voce / text) — pe toate mărimile (pe telefon nu mai e rândul de jos). Balonul: pr 2.7rem (telefon 2.4rem), min-h 5.6rem; în modul doar-voce Pause / Say it again centrate pe verticală.
+- tsc 0, eslint 0/22; văzut 1456×828 (text, doar voce, ✕ roșu, meniul vocilor se deschide sub ▾) și 390×844.
+
+### Iterația 447 — Take a Tour, oprirea „vocea mea” potrivită cu noile butoane din balon (Julian)
+- tourStops (oprirea vocii, GENERAL_STOPS): „This speaker moves when I talk. Tap it, and a red cross comes on it: my voice is off.”; „Under it, the little arrow. It opens a list of voices beside it…”; scos „On a phone, the list opens upwards”; nou la final: Aa — „Tap it, and the words hide: you only hear me. Tap it again, and the words come back.” — chiar ascunde cuvintele (setVoiceOnly) și le aduce înapoi (onLeave pune setarea la loc), mâna și luminarea urmează butonul după ce balonul își schimbă mărimea (wait 1 s + a.light).
+- ExplainBalloon: lista vocilor se deschide în stânga coloanei, de la săgeată în jos (în sus când nu e loc) — pe toate mărimile; lățimea ei pe telefon = până la marginea din stânga a coloanei. Balonul nu mai iese din ecran în lateral (clamp final, săgeata rămâne peste țintă) — pe telefon un text mai lung îl împingea afară cu tot cu butoane.
+- tsc 0, eslint 0/22; Take a Tour rulat până la oprirea vocii la 1456×828 și 390×844: difuzorul cu ✕ roșu, lista lângă săgeată, Aa ascunde / aduce cuvintele; setarea doar-voce pusă la loc.

@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom';
 import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
-import { Tip, VoiceOnly } from './VoiceControls';
+import { SpeakerToggle, Tip, VoiceOnly } from './VoiceControls';
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (`up`, it. 288: above what it speaks of, its pointer at the bottom, pointing down — the tour, when there is no room under)
@@ -263,6 +263,13 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // (it. 294) whatever placed it — the held place included —: never under the How-to-use bar
       // (it. 445: nor under the player bar)
       const bt = barsTop();
+      // (it. 447: and never past the screen's sides — a longer text made it wider after it had found its place)
+      const bw = box.offsetWidth;
+      const l0 = next.left;
+      if (pr.left + next.left + bw > window.innerWidth - 6) next = { ...next, left: Math.round(window.innerWidth - 6 - bw - pr.left) };
+      if (pr.left + next.left < 6) next = { ...next, left: Math.round(6 - pr.left) };
+      // (the arrow stays over what it points at)
+      if (next.left !== l0 && !next.side) next = { ...next, px: Math.max(14, Math.min(bw - 14, next.px + (l0 - next.left))) };
       if (Number.isFinite(bt) && pr.top + next.top + bh > bt - 8) next = { ...next, top: Math.round(bt - 8 - bh - pr.top) };
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && !!p.up === !!next.up && !!p.dock === !!next.dock && Math.abs(p.py - next.py) < 1 ? p : next));
       // (it. 379) narrow on a phone — and on a phone held sideways when the board asks for it (data-say-narrow: Probabilities,
@@ -398,7 +405,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     const onVoice = (e: Event) => { const on = !!(e as CustomEvent<{ on: boolean }>).detail?.on; setVoice(on); if (!on) hush(); };
     const onMenu = (e: Event) => {
       const d = (e as CustomEvent<{ open: boolean; up?: boolean }>).detail;
-      if (d?.open) { setVoices(englishVoices()); setMenuMaxW(Math.max(180, (menuBox.current?.getBoundingClientRect().right ?? 300) - 20)); }
+      if (d?.open) { setVoices(englishVoices()); setMenuMaxW(Math.max(160, (menuBox.current?.getBoundingClientRect().left ?? 300) - 12)); }
       setMenuUp(!!d?.up);
       setMenu(!!d?.open);
     };
@@ -461,7 +468,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         transition: pos?.dock || wasDock.current ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
-        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[0.8rem] pt-[0.6rem] pb-[2.3rem]' : 'pr-[6.2rem] py-[0.6rem]'} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock ? 'hidden' : ''}`} style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
@@ -475,7 +482,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         </svg>
         {/* (Julian) on a phone each sentence on its own line ("2 × 8 = 16." / "Write 6, carry 1."): narrow and tall; on a
             tablet or desktop they follow each other, on one line when they fit */}
-        {hideWords ? <span key={`o${say.key}`} className="block"><VoiceOnly k={say.key} say={sayAgain} /></span> : (
+        {hideWords ? <span key={`o${say.key}`} className="flex items-center min-h-[4.4rem]"><VoiceOnly noSpeaker k={say.key} say={sayAgain} /></span> : (
         <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
           {/* (the words added during the step fade in as they come) */}
           {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
@@ -495,8 +502,15 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
             it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
             have their own row at the bottom (the balloon one line taller) */}
-        {/* (it. 388, Julian: "toate butoanele aliniate") with Voice only on a tablet or desktop: in the row of Say it again and Pause */}
-        <div ref={menuBox} className={`absolute flex items-center gap-1 ${phone ? 'bottom-1 right-1.5' : hideWords ? 'top-1/2 -translate-y-1/2 right-1.5' : 'top-1.5 right-1.5'}`}>
+        {/* (it. 446, Julian) one under the other on the right: the speaker (on / off), ▾ the voices, Aa the words */}
+        <div ref={menuBox} className="absolute flex flex-col items-center gap-0 top-1 right-1">
+          {/* (it. 446, Julian) the speaker that shows the voice coming out is the on / off too (a red ✕ on it when off) */}
+          <SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
+          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenuMaxW(Math.max(160, (menuBox.current?.getBoundingClientRect().left ?? 300) - 12)); setMenuUp(false); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
+            className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
+            <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {!menu && <Tip>Choose the voice</Tip>}
+          </button>
           <button type="button" data-words-toggle onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleWords(); }} aria-pressed={!hideWords} aria-label={hideWords ? 'Show the words' : 'Voice only'}
             className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${hideWords ? 'text-zinc-300 bg-white/10' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
@@ -505,23 +519,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
             </svg>
             <Tip>{hideWords ? 'Show the words' : 'Voice only'}</Tip>
           </button>
-          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleVoice(); }} aria-pressed={voice} aria-label={voice ? 'Stop reading aloud' : 'Read aloud'}
-            className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
-            <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
-              <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
-              {voice ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="#ff4d4d" strokeWidth="1.7" strokeLinecap="round" />}
-            </svg>
-            <Tip>{voice ? 'Stop reading aloud' : 'Read aloud'}</Tip>
-          </button>
-          <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenuMaxW(Math.max(180, (menuBox.current?.getBoundingClientRect().right ?? 300) - 20)); setMenuUp(false); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
-            className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
-            <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            {!menu && <Tip>Choose the voice</Tip>}
-          </button>
-          {/* the menu opens to the right, from the arrow */}
+          {/* (it. 447) the list opens beside the column, on its left, from the arrow down (up when there is no room below) */}
           {menu && (
-            <div ref={menuRef} role="menu" style={phone ? { maxWidth: menuMaxW } : undefined} className={`absolute ${phone ? 'right-0 bottom-[calc(100%+0.4rem)] origin-bottom-right [&_button]:truncate' : menuUp || menuFlip ? 'left-[calc(100%-1.5rem)] bottom-[calc(100%+0.4rem)] origin-bottom-left' : 'left-[calc(100%-1.5rem)] top-[calc(100%+0.4rem)] origin-top-left'} z-50 max-h-[16rem] w-max min-w-[11rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in`}>
+            <div ref={menuRef} role="menu" style={phone ? { maxWidth: menuMaxW } : undefined} className={`absolute ${phone ? '[&_button]:truncate' : ''} ${menuUp || menuFlip ? 'right-[calc(100%+0.3rem)] bottom-[calc(100%-3.4rem)] origin-bottom-right' : 'right-[calc(100%+0.3rem)] top-[1.6rem] origin-top-right'} z-50 max-h-[16rem] w-max min-w-[11rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in`}>
               {kokoroSupported() && <div className="px-2 pt-1 pb-0.5 text-[0.7rem] uppercase tracking-wider text-cyan-400/80">Natural voices{kState === 'loading' ? ' — loading…' : kState === 'failed' ? ' — could not load' : ''}</div>}
               {kokoroSupported() && KOKORO_VOICES.map(v => {
                 const on = kokoroVoice() === v.id;

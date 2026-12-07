@@ -3,6 +3,7 @@
 
 import { explainHold, explainSpoken, nav, pace, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
+import { setVoiceOnly } from './voice';
 import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS } from './tourHelpers';
 
 // (Julian, it. 276) each stop's words start by saying what comes now: "First…", "Next…", "Last…"
@@ -219,8 +220,10 @@ export const STOPS: Stop[] = [
       if (!(await a.at(/step on/i))) return false;
       return a.point(one('button[aria-label="One step on"]'));
     } },
+  // (it. 447, Julian: the balloon's buttons now stand one under the other — the speaker that shows the voice is its on /
+  // off, a red ✕ on it when off; ▾ the voices under it; Aa the words at the bottom) the stop shows all three
   { find: () => els(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]'), one('[aria-label="Choose the voice"]')),
-    kid: 'Next, my voice. Tap the speaker, and you see a red cross: my voice is off.', self: true, said: true,
+    kid: 'Next, my voice. This speaker moves when I talk. Tap it, and a red cross comes on it: my voice is off.', self: true, said: true,
     act: async a => {
       // (it. 395, Julian: "nu e sincronizat") told bit by bit, and each bit shown right after its words: the speaker off
       // (a red cross) and on again, then the arrow — the list of voices opened and closed — and (not on a phone, where it
@@ -243,14 +246,41 @@ export const STOPS: Stop[] = [
       if (!(await a.heard())) return false;
       a.caption(null);
       const menu = (open: boolean, up = false) => window.dispatchEvent(new CustomEvent('mx-voice-menu', { detail: { open, up } }));
+      // (it. 447) last, Aa at the bottom: the words hidden — only the voice — and back (the setting as it was after the stop)
+      const wordsDemo = async () => {
+        if (!(await a.wait(600))) return false;
+        const aa = () => one('[data-words-toggle]');
+        if (!aa()) return a.wait(400);
+        const wasOnly = aa()?.getAttribute('aria-pressed') === 'false';
+        a.onLeave(() => setVoiceOnly(wasOnly));
+        if (!(await a.point(aa()))) return false;
+        if (!(await a.say('At the bottom, Aa. Tap it, and the words hide: you only hear me. Tap it again, and the words come back.'))) return false;
+        if (!(await a.at(/words hide/i))) return false;
+        if (!(await a.tap())) return false;
+        setVoiceOnly(!wasOnly);
+        a.caption(wasOnly ? 'Words' : 'Only my voice');
+        // (the balloon changes its size meanwhile — 0.9 s —: the hand goes after the button)
+        const relight = () => a.light(els(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]'), one('[aria-label="Choose the voice"]'), aa()));
+        if (!(await a.wait(1000))) return false;
+        relight();
+        if (!(await a.point(aa()))) return false;
+        if (!(await a.at(/again/i))) return false;
+        if (!(await a.tap())) return false;
+        setVoiceOnly(wasOnly);
+        a.caption(null);
+        if (!(await a.wait(1000))) return false;
+        relight();
+        if (!(await a.heard())) return false;
+        return a.wait(700);
+      };
       a.onLeave(() => menu(false));
       const phone = !window.matchMedia('(min-width: 48rem)').matches;
       const arrow = () => one('[aria-label="Choose the voice"]');
       if (!(await a.point(arrow()))) return false;
-      if (!(await a.say(phone ? 'Next, the little arrow. It opens a list of voices: pick the one you like.' : 'Next, the little arrow. It opens a list of voices below it: pick the one you like.'))) return false;
+      if (!(await a.say('Under it, the little arrow. It opens a list of voices beside it: pick the one you like.'))) return false;
       if (!(await a.at(/opens/i))) return false;
       if (!(await a.tap())) return false;
-      menu(true, phone);
+      menu(true, false);
       // (the label once the list is fully open — it pops in for 0.7s; on a phone the list takes nearly the whole width)
       if (!(await a.wait(750))) return false;
       if (!phone) a.caption('Pick a voice');
@@ -261,20 +291,9 @@ export const STOPS: Stop[] = [
       if (!(await a.tap())) return false;
       menu(false);
       a.caption(null);
-      if (phone || flipped) return a.wait(700);
-      if (!(await a.wait(600))) return false;
-      if (!(await a.say('On a phone, the list opens upwards.'))) return false;
-      if (!(await a.at(/upwards/i))) return false;
-      if (!(await a.tap())) return false;
-      menu(true, true);
-      if (!(await a.wait(750))) return false;
-      a.caption('On a phone: upwards', true);
-      if (!(await a.heard())) return false;
-      if (!(await a.wait(1200))) return false;
-      if (!(await a.tap())) return false;
-      menu(false);
-      a.caption(null);
-      return a.wait(700);
+      // (it. 447: the list opens beside the column on a phone too — no "upwards on a phone" any more)
+      void flipped; void phone;
+      return wordsDemo();
     } },
   { find: () => els(one('[role="switch"][aria-label^="Learning mode"]')),
     kid: 'Last, Learning, Lessons and Testing. Lessons teach you step by step, from the very beginning. When you are ready, switch to Testing and try it yourself. Have fun!',

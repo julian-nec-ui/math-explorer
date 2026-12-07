@@ -221,3 +221,11 @@
 ### Iterația 440 — tamburii nu mai ating N1 / N2: 10px între tambur și etichetă (Julian)
 - OperandDrum DRUM_GAP = 10 (436 îl făcuse 5: „aproape se intersectează”); AddSub/Multiplication/Division gap-[0.625rem]; usePageRoom −66 (10 + 56); FractionBoard leftRoom + 86 — tamburii rămân la How to use − 5px peste tot (1456×828: 250 vs 255), cifrele vin 5px mai la dreapta decât în 439.
 - tsc 0, eslint 0/22; gap măsurat 10px pe desktop și telefon (390×844); fără suprapuneri la 820×1180.
+
+### Iterația 441 — STEP DELAY: topul rotiței pe topul liniei orizontale de sub numere (Julian)
+- ControlsColumn measure: rowGaps.d așază marginea de sus a rotiței step delay (.rounded-md din grupul Step delay) pe marginea de sus a [data-opline] (Addition, Subtraction, Multiplication); Division (opline = semnul ÷, „center”) — mijloacele ca înainte; Fractions — topul celui de-al doilea tambur (439).
+- tsc 0, eslint 0/22; 1456×828: rotița 315 = linia 315 la Addition/Subtraction/Multiplication; în Chrome-ul lui Julian (computer use, doar citire) la fel.
+
+### Iterația 442 — la schimbarea tab-ului setările intră din stânga, mai încet, rând cu rând, odată cu cifrele (Julian)
+- ControlsColumn: fiecare rând vizibil al grilei (WHOLE | DECIMAL, NATURAL, STEP DELAY, Explain to Me / New Numbers / Stop când e în coloană; display: contents → copiii lui; rândurile mai mici de 12px — slotul DECIMALS închis — sărite) intră cu opacity 0 → 1 și translate −2.5rem → 0, 950 ms, cubic-bezier(0.33,0,0.2,1) ca opDigitIn, întârziere 200 + i·180 ms (N1 cade la 200, N2 la 380).
+- tsc 0, eslint 0/22; verificat în pane (820×1180) întârzierile: Subtraction 200/380/560/740, Fractions 200/380/560, Probabilities 200/380.
