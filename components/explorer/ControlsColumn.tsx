@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { CountDrum, REM_PX, STEP_DELAYS_MS, toRem, type NumberType } from '../math/shared';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
@@ -49,7 +49,7 @@ function PlusMinus(): ReactElement {
   );
 }
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, paused, stepDelay, setStepDelay, onTogglePause, canPrev, canNext, onPrev, onNext, seeking, band, testing = false, lessons = false, timeLabel = 'Time elapsed' }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, testing = false, lessons = false, timeLabel = 'Time elapsed' }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
   // (Julian) 'Time left' in a test with a timer (then `elapsed` is the time left)
@@ -68,18 +68,79 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // operands (division: on its =), so they keep clear of the digit-count drums on the board. Measured on the page (the board's `data-opline`), again after every render, resize and transition
   const defaultTop = 60 - BOARD_LIFT + COL_DROP + (2 * cell + 34 - DRUM_BOX_H) / 2;
   const [lineTop, setLineTop] = useState<number | null>(null);
-  const followLine = problem.activeOp !== 'fractions';
+  // (it. 434, Julian: the space left of the board and above it was unused) Pause / Prev / Next left the column, so it
+  // holds only the settings now: it stands at the top, beside the board, in every operation (as fractions did)
+  // (it. 436) fractions keep that top: centred on its four drums the column ran into the lower ones on a tablet
+  // (probability: no drums, its own default place)
+  // (it. 439, Julian) fractions too: NATURAL's top on the first drum's top, the step delay's top on the second's
+  const followLine = problem.activeOp !== 'probability';
+  // (it. 438) extra room (nominal px) above NATURAL | + / − and above the step delay, so each lines up with its own
+  // part of the board (null: none)
+  const [rowGaps, setRowGaps] = useState<{ s: number; d: number } | null>(null);
+  const sdEl = useRef<HTMLDivElement | null>(null);
+  // (it. 439, Julian: the buttons appeared all at once when another operation was chosen) the settings fade in and
+  // slide in from the left, in step with the board (not at the first showing)
+  const prevOp = useRef(problem.activeOp);
+  useEffect(() => {
+    if (prevOp.current === problem.activeOp) return;
+    prevOp.current = problem.activeOp;
+    // (it. 443, Julian: not one row after another) the whole group slides in from the left at once, in step with the
+    // numbers dropping in (opDigitIn: 0.75 s after 0.2 s, the same easing)
+    gridRef.current?.animate([{ opacity: 0, translate: '-2.5rem 0' }, { opacity: 1, translate: '0 0' }], { duration: 750, delay: 200, easing: 'cubic-bezier(0.33, 0, 0.2, 1)', fill: 'backwards' });
+  }, [problem.activeOp]);
   useLayoutEffect(() => {
     const measure = () => {
+      // (it. 438, Julian) WHOLE | DECIMAL on the middle of the first drum, NATURAL | + / − on the middle of the last one,
+      // the step delay on the line under the numbers (if it is lower). Positions are taken in the layout, apart from
+      // any slide the board area or the column is making as it comes in (it. 438, Julian: the column went up and came
+      // back down when a tab was chosen — it had been measured on the board while the board was still sliding in)
       const col = colRef.current, parent = col?.offsetParent as HTMLElement | null;
-      const line = document.querySelector('[data-opline]'), anchor = col?.querySelector('[data-colanchor]');
-      if (!col || !parent || !line || !anchor || !followLine || getComputedStyle(col).position !== 'absolute') { setLineTop(null); return; }
+      const off = () => { setLineTop(null); setRowGaps(null); };
+      if (!col || !parent || !followLine || getComputedStyle(col).position !== 'absolute') { off(); return; }
+      const view = document.querySelector<HTMLElement>('.steps-scroll');
+      if (!view || view.offsetParent !== parent) { off(); return; }
+      const seen = (e: Element | null | undefined) => { const r = e?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
+      // (a board still sliding in — opBoardIn moves [data-op-board] with `translate`: measured where it will arrive, so
+      // the column takes its place at once, while it fades in, it. 439)
+      const drumEl = view.querySelector('[data-drum]');
+      const slider = drumEl?.closest<HTMLElement>('[data-op-board]');
+      const ty = slider ? parseFloat(getComputedStyle(slider).translate.split(' ')[1] ?? '0') || 0 : 0;
+      const drums = [...view.querySelectorAll('[data-drum]')].map(seen).filter((r): r is DOMRect => !!r).sort((a, b) => a.top - b.top);
+      const whole = seen([...col.querySelectorAll('[aria-label="Whole numbers or numbers with decimals"]')].find(seen));
+      const nat = seen([...col.querySelectorAll('[aria-label="Natural numbers or numbers with signs"]')].find(seen));
+      // (no drums yet — a new operation's board not drawn yet —: stay where it is, not back to the default place first)
+      if (!drums.length || !nat) return;
       const k = REM_PX / (parseFloat(getComputedStyle(document.documentElement).fontSize) || REM_PX);
-      const l = line.getBoundingClientRect(), a = anchor.getBoundingClientRect(), c = col.getBoundingClientRect();
-      // INTEGER / FLOAT's top edge 32px under the line's top edge (Julian); division's = is a glyph: on its middle
-      const ly = line.getAttribute('data-opline') === 'center' ? l.top + l.height / 2 : l.top;
-      const top = Math.round(((ly - parent.getBoundingClientRect().top - (a.top - c.top)) * k + 32) * 2) / 2; // 32px under it (Julian: 25, then 7px lower)
-      setLineTop(prev => (prev !== null && Math.abs(prev - top) < 0.5 ? prev : top));
+      const vr0 = view.getBoundingClientRect(), cr = col.getBoundingClientRect();
+      const vr = new DOMRect(vr0.x, vr0.y + ty, vr0.width, vr0.height);
+      const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
+      const onBoard = (r: DOMRect) => mid(r) - vr.top + view.offsetTop;
+      const inCol = (r: DOMRect) => mid(r) - cr.top;
+      const g = rowGaps ?? { s: 0, d: 0 };
+      const first = whole ?? nat;
+      const sd = seen(sdEl.current);
+      let top: number, s = 0, d = 0;
+      if (problem.activeOp === 'fractions') {
+        const topOnBoard = (r: DOMRect) => r.top - vr.top + view.offsetTop;
+        top = topOnBoard(drums[0]) - (nat.top - cr.top);
+        if (sd && drums.length > 1) d = Math.max(0, topOnBoard(drums[1]) - top - (sd.top - cr.top - g.d / k));
+      } else {
+        top = onBoard(drums[0]) - inCol(first);
+        const natBase = inCol(nat) - g.s / k;
+        s = whole && drums.length > 1 ? Math.max(0, onBoard(drums[drums.length - 1]) - top - natBase) : 0;
+        // (it. 441, Julian) the step delay's wheel: its top on the top of the line under the numbers (division, whose
+        // "line" is its ÷ sign: the middles, as before)
+        const lineEl = view.querySelector('[data-opline]'), line = seen(lineEl);
+        const sdDrum = seen(sdEl.current?.querySelector('.rounded-md'));
+        if (line && sd && sdDrum && lineEl?.getAttribute('data-opline') !== 'center') {
+          const topOnBoard = (r: DOMRect) => r.top - vr.top + view.offsetTop;
+          d = Math.max(0, topOnBoard(line) - top - (sdDrum.top - cr.top - (g.s + g.d) / k) - s);
+        } else d = line && sd ? Math.max(0, onBoard(line) - top - (inCol(sd) - (g.s + g.d) / k) - s) : 0;
+      }
+      const r2 = (x: number) => Math.round(x * k * 2) / 2;
+      const t = Math.max(0, r2(top));
+      setLineTop(prev => (prev !== null && Math.abs(prev - t) < 0.5 ? prev : t));
+      setRowGaps(prev => (prev && Math.abs(prev.s - r2(s)) < 0.5 && Math.abs(prev.d - r2(d)) < 0.5 ? prev : { s: r2(s), d: r2(d) }));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -222,7 +283,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
           {/* (fractions: the column stands beside the fractions' drums, so the digits are 15% smaller there, to end before
               them) */}
-          <div className={followLine ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
+          <div className={problem.activeOp !== 'fractions' ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
         </div>}
       </div>
       {/* How many digits each number has: now on the board, next to each number (see OperandDrum) */}
@@ -246,7 +307,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {decSlot('max-md:hidden!')}
       {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
           signs that can be changed. Not in a test: tests are natural numbers */}
-      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'probability' ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={cascade(activeOp === 'fractions' ? 1 : 2).style}>
+      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'probability' ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
         <SlideToggle<SignMode>
           value={problem.signMode}
           options={['natural', 'integer']}
@@ -268,7 +329,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
           (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
           sits on the first one's row, 1rem after it */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={sdShift ? { translate: `${sdShift}px 0` } : undefined} ref={sdRef} role="group" aria-label="Step delay">
+      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={{ ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
         {/* (Julian, it. 266) phone, upright or sideways: bigger, its drum 10px after it (not at the far end) */}
         <span className="text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
         <div className="relative desk:left-[6px]">
@@ -298,55 +359,16 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian, it. 305) phone, upright and sideways: this row and the Explain to Me band swap places — the band here,
           above it, as wide as the column (--col-w, as before: a 0-wide cell, so it never widens the grid), where Pause was
           (the same margins, swapped: the band −0.5px, this row mt-1); the rows land exactly where the other one was. From md up (tablet, desktop) the band stays at the end */}
+      {/* (it. 431, Julian) Explain to Me / New Numbers / Stop first from md up (tablet, desktop), above Pause / Prev / Next */}
+      {band && <div className="contents phone:hidden">{band}</div>}
+      {/* (it. 433, Julian) Pause / Prev / Next are no longer here: a player bar at the bottom (PlayerBar) */}
+      {/* (it. 435, Julian) on a phone Explain to Me / New Numbers / Stop come first, right under the tabs (order-first), the
+          settings under them */}
       {band && (
-        <div className="hidden phone:block col-span-2 w-0 -mt-[0.5px]">
+        <div className="hidden phone:block col-span-2 w-0 phone:portrait:order-first phone:portrait:mb-1 phone:landscape:mt-1">
           <div className="w-[var(--col-w)]">{band}</div>
         </div>
       )}
-      <div className={`col-span-2 ${EDGE_3} mt-1 flex flex-col gap-2 desk:gap-3 phone:flex-row phone:w-0 phone:gap-[1.3125rem] phone:landscape:gap-[1rem] phone:portrait:gap-[0.9375rem] phone:portrait:-translate-x-[0.1875rem] phone:mr-0!`}>
-      {/* Pause / Resume (Julian): freezes the explanation exactly where it is, and goes on from there. Amber
-          (Pause) / green (Resume), darker, a metallic gradient from left to right, slightly 3D, with a shadow; pressed, it sinks in and springs
-          back. Only while an explanation runs */}
-      <button data-enter
-        type="button"
-        onClick={onTogglePause}
-        disabled={!isAnimating || seeking}
-        aria-pressed={paused}
-        title={paused ? 'Go on from here' : 'Stop for a moment, exactly here'}
-        className={`${testing ? 'hidden!' : ''} shrink-0 phone:w-[calc((var(--col-w)-2.625rem)/3)] phone:landscape:w-[calc((min(var(--col-w),60vw)-2.625rem)/3+0.3125rem)] phone:landscape:px-[0.375rem] phone:portrait:w-[calc((var(--col-w)-2.625rem)/3+0.375rem)] phone:h-[1.9rem] phone:px-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-black uppercase tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100 ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}
-      >
-        {paused ? (
-          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
-        ) : (
-          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>
-        )}
-        {paused ? 'Resume' : 'Pause'}
-      </button>
-      {/* (testing mode: not here — the test has its own «» beside "Question N / 18", Julian) */}
-      {/* Prev / Next (Julian): under Pause, made exactly like it (the same 3D look, shadows, push), #104070 with a #40668c metallic gradient, white text and double chevrons.
-          While paused, or once the explanation is finished: one step back / on (see prevStep / nextStep) */}
-      <div ref={navRef} className={`${testing ? 'hidden!' : ''} shrink-0 grid grid-cols-2 gap-2 phone:contents`}>
-        {([['prev', 'Prev', canPrev, onPrev, 'One step back'], ['next', 'Next', canNext, onNext, 'One step on']] as const).map(([k, label, can, go, hint]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={go}
-            disabled={!can}
-            title={hint}
-            aria-label={hint}
-            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 phone:shrink-0 phone:w-[calc((var(--col-w)-2.625rem)/3)] phone:landscape:w-[calc((min(var(--col-w),60vw)-2.625rem)/3+0.3125rem)] phone:landscape:px-[0.375rem] phone:portrait:w-[calc((var(--col-w)-2.625rem)/3+0.375rem)] phone:h-[1.9rem] phone:px-1 rounded-lg border border-[#0a2a4a] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] text-white text-xs font-black uppercase tracking-[1.5px] text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100`}
-          >
-            {k === 'prev' && (
-              <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            )}
-            {label}
-            {k === 'next' && (
-              <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            )}
-          </button>
-        ))}
-      </div>
-      </div>
       {/* Division only: how the decimal points are moved before dividing (the grid's second row) */}
       {/* (it. 327) not in Testing: the test has its own Remainder / Decimals choice — and held sideways this row ran under
           the test frame */}
@@ -435,7 +457,57 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* The control band, when it doesn't fit on the title's row: under the controls, 20px apart (the 8px gap
           plus mt-3), exactly as wide as they are (w-0 min-w-full: it takes the column's width, never widens it). Phone: one row of three. From md up: Explain to Me on its own row,
           New Numbers and Stop under it */}
-      {band && <div className="contents phone:hidden">{band}</div>}
     </div>
+  );
+}
+
+// (it. 431, Julian: the two groups swapped) Pause / Prev / Next as one piece: in the controls column (stacked layouts), or
+// on the title's row in the header (`header`: the three side by side), where Explain to Me / New Numbers / Stop were
+export function PauseNav({ testing = false, isAnimating, seeking, paused, onTogglePause, canPrev, canNext, onPrev, onNext, navRef, header = false }: { testing?: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; navRef?: RefObject<HTMLDivElement | null>; header?: boolean }): ReactElement {
+  return (
+    <>
+      {/* Pause / Resume (Julian): freezes the explanation exactly where it is, and goes on from there. Amber
+          (Pause) / green (Resume), darker, a metallic gradient from left to right, slightly 3D, with a shadow; pressed, it sinks in and springs
+          back. Only while an explanation runs */}
+      <button data-enter
+        type="button"
+        onClick={onTogglePause}
+        disabled={!isAnimating || seeking}
+        aria-pressed={paused}
+        title={paused ? 'Go on from here' : 'Stop for a moment, exactly here'}
+        className={`${testing ? 'hidden!' : ''} shrink-0 phone:flex-1 phone:min-w-0 phone:landscape:px-[0.375rem] phone:h-[1.9rem] phone:px-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-black uppercase tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100 ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}
+      >
+        {paused ? (
+          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
+        ) : (
+          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>
+        )}
+        {paused ? 'Resume' : 'Pause'}
+      </button>
+      {/* (testing mode: not here — the test has its own «» beside "Question N / 18", Julian) */}
+      {/* Prev / Next (Julian): under Pause, made exactly like it (the same 3D look, shadows, push), #104070 with a #40668c metallic gradient, white text and double chevrons.
+          While paused, or once the explanation is finished: one step back / on (see prevStep / nextStep) */}
+      <div ref={navRef} className={`${testing ? 'hidden!' : ''} ${header ? 'contents' : 'shrink-0 grid grid-cols-2 gap-2 phone:contents'}`}>
+        {([['prev', 'Prev', canPrev, onPrev, 'One step back'], ['next', 'Next', canNext, onNext, 'One step on']] as const).map(([k, label, can, go, hint]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={go}
+            disabled={!can}
+            title={hint}
+            aria-label={hint}
+            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 phone:shrink-0 phone:flex-1 phone:min-w-0 phone:landscape:px-[0.375rem] phone:h-[1.9rem] phone:px-1 rounded-lg border border-[#0a2a4a] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] text-white text-xs font-black uppercase tracking-[1.5px] text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100`}
+          >
+            {k === 'prev' && (
+              <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            )}
+            {label}
+            {k === 'next' && (
+              <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            )}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }

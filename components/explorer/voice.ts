@@ -2,7 +2,7 @@
 // sentences, the word being read (for the underline), on / off and the chosen voice (remembered)
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { pauseHooks, seekStartHooks } from '../math/timing';
+import { pauseHooks, pauseState, seekStartHooks } from '../math/timing';
 import { voiceCtl, explainSpeaking } from '../math/explain';
 
 export const VOICE_KEY = 'math-explorer-voice';
@@ -89,11 +89,66 @@ const quietOnnx = () => {
     console[k] = (...args: unknown[]) => { if (!noisy(args)) orig(...args); };
   }
 };
+// (it. 432, Julian: on a phone the animation stuttered while the voice was being made) the voice is made in a Worker,
+// off the page's own thread, so drawing the steps never waits for it; the same KTts shape for the rest of this file.
+// If the Worker can't start or load it (no WebGPU there, blocked), it is made on the page as before
+const WORKER_SRC = `
+const noisy = a => a.some(x => typeof x === 'string' && /onnxruntime|VerifyEachNodeIsAssignedToAnEp|execution providers/.test(x));
+for (const k of ['warn', 'log', 'error']) { const o = console[k].bind(console); console[k] = (...a) => { if (!noisy(a)) o(...a); }; }
+let tts = null;
+self.onmessage = async e => {
+  const m = e.data;
+  if (m.type === 'load') {
+    try {
+      if (!('gpu' in navigator)) throw new Error('no WebGPU');
+      const { KokoroTTS } = await import(m.url);
+      tts = await KokoroTTS.from_pretrained(m.model, { dtype: 'fp32', device: 'webgpu' });
+      await tts.generate('Hello.', { voice: 'af_heart' });
+      self.postMessage({ type: 'ready' });
+    } catch (err) { self.postMessage({ type: 'fail', msg: String(err) }); }
+  } else if (m.type === 'gen') {
+    try {
+      const a = await tts.generate(m.text, { voice: m.voice, speed: m.speed });
+      const blob = a.toBlob ? a.toBlob() : new Blob([a.toWav()], { type: 'audio/wav' });
+      self.postMessage({ type: 'audio', id: m.id, blob });
+    } catch { self.postMessage({ type: 'audio', id: m.id, blob: null }); }
+  }
+};`;
+const workerTts = (): Promise<KTts> => new Promise((resolve, reject) => {
+  let w: Worker;
+  try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })), { type: 'module' }); } catch (err) { reject(err); return; }
+  let seq = 0, ready = false;
+  const jobs = new Map<number, (b: Blob | null) => void>();
+  w.onmessage = (e: MessageEvent<{ type: string; id?: number; blob?: Blob | null }>) => {
+    const m = e.data;
+    if (m.type === 'ready') {
+      ready = true;
+      resolve({
+        generate: (text, o) => new Promise<KAudio>(res => {
+          const id = ++seq;
+          // (a sentence that never comes back — the Worker lost its GPU — is said by the browser's voice after 15 s)
+          const t = window.setTimeout(() => { jobs.delete(id); res({}); }, 15000);
+          jobs.set(id, b => { window.clearTimeout(t); res(b ? { toBlob: () => b } : {}); });
+          w.postMessage({ type: 'gen', id, text, voice: o.voice, speed: o.speed });
+        }),
+      });
+    } else if (m.type === 'fail') { w.terminate(); reject(new Error('worker failed')); }
+    else if (m.type === 'audio' && m.id !== undefined) { const f = jobs.get(m.id); jobs.delete(m.id); f?.(m.blob ?? null); }
+  };
+  w.onerror = () => { if (!ready) { w.terminate(); reject(new Error('worker error')); } };
+  w.postMessage({ type: 'load', url: KOKORO_URL, model: KOKORO_MODEL });
+});
 export const loadKokoro = (): Promise<KTts | null> => {
   kokoroLoading ??= (async () => {
     quietOnnx();
     setKokoroState('loading');
     try {
+      if (!kokoroSupported()) throw new Error('no WebGPU');
+      try {
+        kokoro = await workerTts();
+        setKokoroState('ready');
+        return kokoro;
+      } catch { /* made on the page instead (below) */ }
       const m = (await import(/* webpackIgnore: true */ KOKORO_URL)) as { KokoroTTS: { from_pretrained: (id: string, o: { dtype: string; device: string }) => Promise<KTts> } };
       // (only with WebGPU: measured on Julian's Mac, a sentence takes ~0.6 s there, 6–8 s without it — too slow to keep up)
       if (!kokoroSupported()) throw new Error('no WebGPU');
@@ -135,14 +190,26 @@ export const savedVoiceOn = (): boolean => { try { return localStorage.getItem(V
 
 // (one sentence at a time: they are made in the order they will be said)
 let genChain: Promise<unknown> = Promise.resolve();
+// (it. 432, Julian: after Back on a phone the voice took long and ran behind the animation) a sentence made before is
+// kept (the last 80), so going back says it at once; and a sentence whose turn comes after the voice was hushed or
+// a new step began (sayGen moved on) is skipped — before, the old step's sentences were all still made first
+const audioCache = new Map<string, Promise<Blob | null>>();
 const makeAudio = (text: string, voice: string): Promise<Blob | null> => {
   if (!kokoro) { void loadKokoro(); return Promise.resolve(null); }
   const k = kokoro;
+  const key = `${voice}|${spokenText(text)}`;
+  const hit = audioCache.get(key);
+  if (hit) { audioCache.delete(key); audioCache.set(key, hit); return hit; }
+  const mine = sayGen;
   const p = genChain.then(async () => {
+    if (mine !== sayGen) return null;
     const a = await k.generate(spokenText(text), { voice, speed: KOKORO_SPEED });
     return a.toBlob ? a.toBlob() : a.toWav ? new Blob([a.toWav()], { type: 'audio/wav' }) : null;
   }).catch(() => null);
   genChain = p;
+  audioCache.set(key, p);
+  void p.then(b => { if (!b && audioCache.get(key) === p) audioCache.delete(key); });
+  while (audioCache.size > 80) { const old = audioCache.keys().next().value; if (old === undefined) break; audioCache.delete(old); }
   return p;
 };
 let audioEl: HTMLAudioElement | null = null;
@@ -304,6 +371,9 @@ export const speakMore = (text: string) => {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   // (nothing can be said: nobody waits for it)
   if (!allowed()) { if (!playing) explainSpeaking(false); return; }
+  // (it. 444) words that come while the explanation is paused are not said then — Resume says the step again from its
+  // beginning (once, in testing, the voice went on after Pause)
+  if (pauseState.paused) return;
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };

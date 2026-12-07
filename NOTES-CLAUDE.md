@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 6 Dec 2026, after iteration 427) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 6 Dec 2026, after iteration 444) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 427: 1796555806-b5dc)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 444: 1796654066-1d81)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,24 +302,26 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 423 — în Take a Tour, butonul cu busola rămâne luminat și se învârte tot timpul (Julian: „pentru efect”)
-- HowToUseButton.tsx: TakeTourButton `touring` — z-[36] (peste umbra turului, z-35), opacitate întreagă deși e dezactivat, strălucire teal; profilul se rotește, acul se învârte, punctul pulsează continuu (aceleași animații ca la hover). MathExplorer.tsx: `touring={general && tour}` pe ambele variante; cheia din dreapta-sus urcă la z-[36] cât ține turul.
-- tsc 0, eslint 0/22; verificat: desktop și telefon — elementFromPoint pe buton = butonul (deasupra umbrei), animațiile spin + needleSpin pornite.
+### Iterația 440 — tamburii nu mai ating N1 / N2: 10px între tambur și etichetă (Julian)
+- OperandDrum DRUM_GAP = 10 (436 îl făcuse 5: „aproape se intersectează”); AddSub/Multiplication/Division gap-[0.625rem]; usePageRoom −66 (10 + 56); FractionBoard leftRoom + 86 — tamburii rămân la How to use − 5px peste tot (1456×828: 250 vs 255), cifrele vin 5px mai la dreapta decât în 439.
+- tsc 0, eslint 0/22; gap măsurat 10px pe desktop și telefon (390×844); fără suprapuneri la 820×1180.
 
-### Iterația 424 — în Take a Tour textul „Take a tour” intră în cerc (rămâne doar rotița), la ieșire iese invers (Julian)
-- HowToUseButton.tsx (TakeTourButton touring): eticheta într-un grid 1fr→0fr + opacitate + translate spre cerc (−75%, pe telefon +75% fiindcă e inversat), padding/fundal se strâng în 700ms; la final totul revine invers și animațiile se opresc. Butonul nu arată „activ”.
-- Stabilitate: lățimea maximă a lead-ului ținută în data-w (MathExplorer margin-left + useHeaderBand reserve), ca tab-urile să nu sară când butonul se strânge.
-- tsc 0, eslint 0/22; verificat 1456×828 (133px → 34px disc, tab-urile pe loc, revine la 133) și 390×844 (140 → 40, revine).
+### Iterația 441 — STEP DELAY: topul rotiței pe topul liniei orizontale de sub numere (Julian)
+- ControlsColumn measure: rowGaps.d așază marginea de sus a rotiței step delay (.rounded-md din grupul Step delay) pe marginea de sus a [data-opline] (Addition, Subtraction, Multiplication); Division (opline = semnul ÷, „center”) — mijloacele ca înainte; Fractions — topul celui de-al doilea tambur (439).
+- tsc 0, eslint 0/22; 1456×828: rotița 315 = linia 315 la Addition/Subtraction/Multiplication; în Chrome-ul lui Julian (computer use, doar citire) la fel.
 
-### Iterația 425 — Take a Tour nu mai intră peste Addition (bug din 424, Julian)
-- Cauză: în 424 eticheta devenise micșorabilă (grid 1fr + min-w-0), iar lead-ul e `absolute right-full` → lățimea lui „shrink-to-fit” a căzut la min-content (doar discul), deci butonul ieșea spre dreapta peste Addition (908–1041 vs tab-uri de la 970), iar data-w măsura greșit.
-- OperationTabs.tsx: lead-ul primește `w-max`. Acum butonul stă la 825–958, 12px înainte de tab-uri; în tur se strânge spre dreapta (924–958) și revine.
-- tsc 0, eslint 0/22; verificat fără suprapuneri (tab-uri/titlu) și fără scroll orizontal la 1456×828, 1024×560, 844×390.
+### Iterația 442 — la schimbarea tab-ului setările intră din stânga, mai încet, rând cu rând, odată cu cifrele (Julian)
+- ControlsColumn: fiecare rând vizibil al grilei (WHOLE | DECIMAL, NATURAL, STEP DELAY, Explain to Me / New Numbers / Stop când e în coloană; display: contents → copiii lui; rândurile mai mici de 12px — slotul DECIMALS închis — sărite) intră cu opacity 0 → 1 și translate −2.5rem → 0, 950 ms, cubic-bezier(0.33,0,0.2,1) ca opDigitIn, întârziere 200 + i·180 ms (N1 cade la 200, N2 la 380).
+- tsc 0, eslint 0/22; verificat în pane (820×1180) întârzierile: Subtraction 200/380/560/740, Fractions 200/380/560, Probabilities 200/380.
 
-### Iterația 426 — în tur busola nu se mai mișcă deloc; doar textul intră în ea și iese înapoi (Julian)
-- HowToUseButton.tsx: butonul își păstrează lățimea și padding-ul (nu mai se strânge grid-ul/padding-ul); doar fundalul se stinge (700ms), iar eticheta alunecă -100% spre busolă (desktop/tabletă: dreapta→stânga; telefon portret/landscape, unde e în stânga busolei: stânga→dreapta), tăiată de wrapper-ul overflow-hidden la marginea busolei, cu fade; la ieșire invers. Transition-urile combinate într-unul singur (înainte cel de 150ms îl anula pe cel de fundal).
-- tsc 0, eslint 0/22; măsurat poziția busolei înainte/în timpul/după tur: neschimbată la 1456×828 (833), 820×1180 (680), 844×390 (800), 390×844 (344).
+### Iterația 443 — setările intră toate odată din stânga, în același ritm cu cifrele (Julian: nu în cascadă)
+- ControlsColumn: în loc de rând cu rând (442), toată grila (WHOLE, NATURAL, STEP DELAY, Explain… când e în coloană) alunecă odată: opacity 0 → 1, translate −2.5rem → 0, 750 ms după 200 ms, cubic-bezier(0.33,0,0.2,1) — exact ca opDigitIn (N1).
+- tsc 0, eslint 0/22; o singură animație pe grilă (d200 dur750) verificată în pane.
 
-### Iterația 427 — după apăsare, Take a Tour stă fix: fără hover, fără mișcare, fără marginea butonului; doar puțin luminat (Julian)
-- HowToUseButton.tsx: scoase ridicarea la hover (-translate-y-px) și apăsarea în jos (active:translate-y/inset shadow) — butonul nu mai sare nici înainte, nici după click. Hover-ul (umbră + brightness) doar în starea normală, activă. În tur: fundalul dispare în 150ms (nu se mai vede pastila), brightness 1.1 fix, discul are mereu umbra „luminată” (cu !), inelul mereu 2.3.
-- tsc 0, eslint 0/22; verificat cu click real și mouse-ul rămas deasupra: translate none, shadow none, fundal transparent, poziție neschimbată.
+### Iterația 444 — verificare completă voce + Pause / Back / Next (Julian), o protecție în plus la Pause
+- Test automat în pane (vocea naturală pornită, voice-only oprit pe durata testului, apoi pus la loc): pentru fiecare operație Explain → 2 baloane → Pause (2 s) → Back → Back → Next → (Resume separat). Urmărit: textul balonului, cuvântul rostit în balonul curent (.say-w.saying — vocea pe același pas), sunetul, cadrele > 50 ms.
+- Rezultate 1456×828, toate 6 operațiile: Pause oprește sunetul și ține balonul și pasul; după Back / Next balonul se schimbă în ~50 ms, vocea pornește în ~205 ms și e pe balonul afișat. Resume: „Resuming the current step from the beginning.” apoi pasul de la început, cu voce. Back apăsat de 4 ori rapid: vocea pe pasul afișat. După Back/Next explicația merge mai departe singură (așa e regula din it. 263). 390×844 (Multiplication, Fractions): la fel; o dată la Multiplication sunetul a continuat după Pause — nereprodus în 14 încercări.
+- voice.ts speakMore: cuvintele care vin cât explicația e pe pauză nu mai pornesc vocea (Resume spune pasul din nou).
+- How to use (Addition, primii 3 pași): vocea pe balonul afișat la fiecare oprire.
+- Cadre > 50 ms: ~4% (dev mode). Nu e testat pe telefon real.
+- tsc 0, eslint 0/22.

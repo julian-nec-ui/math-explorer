@@ -396,7 +396,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
         {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2" style={{ ...toRem({ left: operandSignLeft }), ...signShift(!signs) }}>{renderSign('n1', num1.sign)}</div>}
         {/* N1 ▶ / N2 ▶: on the left of its sign button, 8px from it (no column on the right any more, so the digits can
             use the whole width); the board keeps room for it on the left (pl-14) */}
-        {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.9375rem]" data-drumbox style={{ ...toRem({ left: operandSignLeft - 8 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
+        {!view && num1.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.625rem]" data-drumbox style={{ ...toRem({ left: operandSignLeft - 8 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
         {renderNumberRow(view ? view.top : num1, true)}
         {renderZero('top')}
       </div>
@@ -414,7 +414,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
             <OpIcon op={view ? view.op : op} />
             <span className="sr-only">{view ? (view.op === 'addition' ? 'Addition' : 'Subtraction') : (op === 'addition' ? 'Addition' : 'Subtraction')}</span>
           </div>
-        {!view && num2.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.9375rem]" data-drumbox style={{ ...toRem({ left: operandSignLeft - 8 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
+        {!view && num2.digits.length > 0 && <div className="absolute z-20 top-1/2 -translate-y-1/2 -translate-x-full flex items-center gap-[0.625rem]" data-drumbox style={{ ...toRem({ left: operandSignLeft - 8 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
         {renderNumberRow(view ? view.bottom : num2, false)}
         {renderZero('bottom')}
         {renderOpMark()}

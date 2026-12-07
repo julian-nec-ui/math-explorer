@@ -131,7 +131,13 @@ export function usePageRoom(viewRef: Ref<HTMLDivElement>, colRef: Ref<HTMLDivEle
       // tags 71 board px after that (15px gap + the 56px drum)
       const buttonsRight = col.getBoundingClientRect().right + 6;
       // (may be negative: a wide column on a narrow screen; 0 means "no column beside the board", so never exactly 0)
-      const room = Math.round((contentLeft - buttonsRight - 10) * (REM_PX / rootPx) - 71);
+      // (it. 436, Julian: the drums were too close to the settings) 20px after them (was 10); the tags 61 board px after
+      // the drums' start (5px gap + the 56px drum, was 15 + 56)
+      // (it. 437, Julian: a clear distinction) and never left of the How to use button: the drums start under its left edge
+      const how = [...document.querySelectorAll('[data-howto]')].find(e => e.getBoundingClientRect().width > 0);
+      // (it. 438, Julian: 5px left of it)
+      const drumsLeft = Math.max(buttonsRight + 20, how ? how.getBoundingClientRect().left - 5 : 0);
+      const room = Math.round((contentLeft - drumsLeft) * (REM_PX / rootPx) - 66); // (it. 440: 10px gap + the 56px drum)
       setLeftRoom(room === 0 ? 0.01 : room);
     };
     measure();

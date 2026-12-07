@@ -400,10 +400,10 @@ const stopStop: Stop = {
   },
 };
 const newNumbersStop: Stop = {
-  find: () => els(byText(/^New Numbers$/)),
+  find: () => els(byText(/^New (Numbers|Question)$/)),
   kid: 'Last, New Numbers gives you a new problem. Change the numbers, press Explain to Me, and watch again. Have fun!',
   act: async a => {
-    if (!(await a.point(byText(/^New Numbers$/)))) return false;
+    if (!(await a.point(byText(/^New (Numbers|Question)$/)))) return false;
     if (!(await a.at(/new problem/i))) return false;
     if (!(await a.tap())) return false;
     const p = a.p(), op = p.activeOp;
@@ -465,7 +465,7 @@ const probStops = (): Stop[] => [
   short(STOPS[5], DELAY),
   explainStop('Now the big button. Press Explain to Me: we count the balls together, step by step, and find the probability. Watch!',
     () => { probKey('ONE COLOUR')?.click(); }, /out of all the balls/),
-  short(newNumbersStop, 'Last, New Numbers gives you a new problem: another jar, with other balls. Pick a kind, press Explain to Me, and watch again. Have fun!'),
+  short(newNumbersStop, 'Last, New Question gives you a new problem: another jar, with other balls. Pick a kind, press Explain to Me, and watch again. Have fun!'),
 ];
 // (it. 400, Julian) Take a Tour: the common parts of the whole app, once — on Addition's board, no tab chosen — with a
 // word about what is special in some parts; each part's How to use then shows it with its example

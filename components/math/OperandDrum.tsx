@@ -96,7 +96,10 @@ export const DrumZoom = createContext(1);
 // From a board's sign buttons (their left edge) to the drums' left edge: the tag (8px before the buttons, 32px wide),
 // 15px, a drum (56px, w-14) — board px, at the drums' normal size
 export const DRUM_W = 56;
-export const DRUM_REACH = 8 + 32 + 15 + DRUM_W;
+// (it. 436, Julian: the numbers nearer their drums) 10px between a drum and its N1 / N2 tag (was 15; it. 436: 5 —
+// it. 440, Julian: almost touching)
+export const DRUM_GAP = 10;
+export const DRUM_REACH = 8 + 32 + DRUM_GAP + DRUM_W;
 // The drums' extra width to the left when drawn `drumScaleFor(fit)` while the board is drawn `fit` (board px)
 export const drumExtra = (drumW: number, fit: number, phone = false): number => drumW * (drumScaleFor(fit, phone) / fit - 1);
 // The board's scale, found by trying: the room the drums need depends on the scale itself. `fitFor(extra)` is the

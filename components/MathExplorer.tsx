@@ -8,10 +8,11 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FractionParts, type MathOp } from './math/shared';
 import { OPERATIONS } from './operations/registry';
-import { ActionButtons } from './explorer/ActionButtons';
+import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
 import { ControlsColumn } from './explorer/ControlsColumn';
+import { PlayerBar } from './explorer/PlayerBar';
 import { ExplainBalloon } from './explorer/ExplainBalloon';
 import { OperationTabs } from './explorer/OperationTabs';
 import { PageStyles } from './explorer/PageStyles';
@@ -105,8 +106,12 @@ export default function MathExplorer(): ReactElement {
   // (it. 316) the lessons: addition's for now
   const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
+  // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
+  // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them
   const lsCloseOp = ls.close;
-  useEffect(() => { lsCloseOp(); }, [activeOp, lsCloseOp]);
+  const lsOpenRef = useRef(ls.open);
+  lsOpenRef.current = ls.open;
+  useEffect(() => { if (lsOpenRef.current !== null) lsCloseOp(); }, [activeOp, lsCloseOp]);
   // (which frame closes on the way back to Learning)
   const [leftFrom, setLeftFrom] = useState<Mode>('testing');
   // A test under way (Julian, phone): the frame covers the panel, which is then exactly the visible height whichever way
@@ -356,6 +361,7 @@ export default function MathExplorer(): ReactElement {
       onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])}
       onStop={x.stopComputation}
       locked={grownLock}
+      newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
     />
   );
 
@@ -441,7 +447,7 @@ export default function MathExplorer(): ReactElement {
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,
               under INTEGER / FLOAT (see below); this copy then stays invisible and out of the way,
               only so its width can still be measured */}
-            <div ref={bandRef} data-enter aria-hidden={!bandInline || framed || undefined} inert={!bandInline || framed} className={`${bandInline ? `lg:order-2 ${framed ? 'invisible' : ''}` : 'invisible absolute top-0 left-0 pointer-events-none'} shrink-0 flex items-center bg-zinc-800/50 px-3 py-2 rounded-2xl border border-zinc-700`}>
+            <div ref={bandRef} data-enter aria-hidden={!bandInline || framed || undefined} inert={!bandInline || framed} className={`${bandInline ? `lg:order-2 ${framed ? 'invisible' : ''}` : 'invisible absolute top-0 left-0 pointer-events-none'} shrink-0 flex items-center ${GROUP_BOX} px-3 py-2 rounded-2xl`}>
               <div className="flex items-center gap-2.5">
                 {actions(false)}
               </div>
@@ -455,8 +461,9 @@ export default function MathExplorer(): ReactElement {
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}
             {/* (desk: room for the learning / testing switch hanging under the title, 20px under it, and as much again under
-                the switch: everything below moves down by that much, Julian) */}
-            <div className={`flex flex-col gap-3 flex-1 desk:min-h-0 desk:lg:mt-[2.875rem] desk:lg:flex-row desk:lg:gap-0.5 ${PHONE_TEST_FIT(framed, 'max-md:portrait:min-h-0')}`}>
+                the switch: everything below moves down by that much, Julian) (it. 434, Julian: no unused space above the board)
+                only when the band isn't on the title's row: with it there the header is already as tall as the switch */}
+            <div className={`flex flex-col gap-3 flex-1 desk:min-h-0 ${bandInline ? '' : 'desk:lg:mt-[2.875rem]'} desk:lg:flex-row desk:lg:gap-0.5 ${PHONE_TEST_FIT(framed, 'max-md:portrait:min-h-0')}`}>
             <div className="relative flex flex-col md:flex-row flex-1 min-w-0 min-h-0" style={colBottom && !framed ? { minHeight: colBottom } : undefined}>
               <ControlsColumn
                 colRef={colRef}
@@ -479,10 +486,10 @@ export default function MathExplorer(): ReactElement {
                 testing={framed}
                 lessons={lessonsOn}
                 band={bandInline || framed ? null : (
-                  <div data-enter className="desk:mt-3 w-0 min-w-full phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] bg-zinc-800/50 px-3 py-2.5 desk:py-2 rounded-2xl border border-zinc-700 phone:bg-transparent phone:border-0 phone:p-0 phone:rounded-none">
-                    {/* (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
+                  <div data-enter className={`col-span-2 desk:mt-3 w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
+                    {/* (it. 430, Julian: now in a frame on a phone too, like Pause / Prev / Next above) (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
                         Me under Pause's left edge, Stop ending under the Fractions tab, equal gaps between them; the board under it follows */}
-                    <div className="grid grid-cols-3 desk:grid-cols-2 gap-2 phone:flex phone:justify-between">
+                    <div className="grid grid-cols-3 desk:grid-cols-[1fr_auto] gap-2 phone:flex phone:justify-between">
                       {actions(true)}
                     </div>
                   </div>
@@ -498,7 +505,7 @@ export default function MathExplorer(): ReactElement {
                 in testing: the test frame keeps 3px to the bottom, Julian; and in testing under md it reaches over the panel's
                 right padding (p-3 / sm:p-5), so the frame ends 3px from the panel's edge, like on desktop) and
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
-            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 md:-mt-[0.5625rem] land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
+            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} />}
               {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
@@ -535,6 +542,9 @@ export default function MathExplorer(): ReactElement {
             </div>
 
             </div>
+            {/* (it. 433, Julian) Pause / Back / Next: a player bar at the bottom, like How to use's, while an explanation runs or
+                can be stepped through (and during a tour, which shows it) */}
+            {!framed && <PlayerBar show={isAnimating || x.canPrev || x.canNext || tour} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {!framed && <StepsWindow sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
             </div>
 

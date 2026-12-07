@@ -12,9 +12,10 @@ export function HowToUseButton({ onClick, disabled }: { onClick: () => void; dis
       <span aria-hidden="true" className="w-[1.375rem] h-[1.375rem] rounded-full bg-linear-[180deg,#5eead4_0%,#06b6d4_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.5)] text-zinc-950 flex items-center justify-center">
         {/* (it. 411, Julian: "click în jos, o mică animație faină") under the pointer the finger taps — down, a ring spreading
             from its tip, back up — again and again */}
-        <svg viewBox="0 0 24 24" className="w-[0.9rem] h-[0.9rem] overflow-visible">
-          <circle cx="10.6" cy="3.6" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.4" className="opacity-0 origin-center [transform-box:fill-box] group-hover:animate-[tapRing_0.8s_ease-out_infinite] group-disabled:animate-none!" />
-          <g className="origin-[50%_90%] [transform-box:fill-box] group-hover:animate-[handTap_0.8s_cubic-bezier(0.34,1.5,0.5,1)_infinite] group-disabled:animate-none!"><path d="M9 3.5a1.6 1.6 0 0 1 3.2 0V10l.1-.05a1.6 1.6 0 0 1 2.2.9 1.6 1.6 0 0 1 2.3 1 1.6 1.6 0 0 1 2.4 1.3v3.6c0 3-2.2 5.25-5.3 5.25h-1.2c-1.7 0-3-.7-4-2L4.6 15.5a1.55 1.55 0 0 1 2.3-2.1L9 15.2z" fill="currentColor" /></g></svg>
+        {/* (it. 439, Julian: the hand bigger, the long finger as long as before) drawn 1.17× bigger, the finger 1.17× shorter in the drawing */}
+        <svg viewBox="0 0 24 24" className="w-[1.05rem] h-[1.05rem] overflow-visible">
+          <circle cx="10.6" cy="4.5" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.4" className="opacity-0 origin-center [transform-box:fill-box] group-hover:animate-[tapRing_0.8s_ease-out_infinite] group-disabled:animate-none!" />
+          <g className="origin-[50%_90%] [transform-box:fill-box] group-hover:animate-[handTap_0.8s_cubic-bezier(0.34,1.5,0.5,1)_infinite] group-disabled:animate-none!"><path d="M9 4.45a1.6 1.6 0 0 1 3.2 0V10l.1-.05a1.6 1.6 0 0 1 2.2.9 1.6 1.6 0 0 1 2.3 1 1.6 1.6 0 0 1 2.4 1.3v3.6c0 3-2.2 5.25-5.3 5.25h-1.2c-1.7 0-3-.7-4-2L4.6 15.5a1.55 1.55 0 0 1 2.3-2.1L9 15.2z" fill="currentColor" /></g></svg>
       </span>
       How to use
     </button>

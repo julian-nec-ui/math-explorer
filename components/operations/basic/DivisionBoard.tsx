@@ -160,7 +160,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
         );
       })}
       {cols > 0 && <div data-fit className="absolute" style={{ ...toRem(signPos(yD)), ...signShift(!signs) }}>{renderSign('n1', num1.sign)}</div>}
-      {cols > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: S0 - 53, top: yD + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
+      {cols > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.625rem]" style={{ ...toRem({ left: S0 - 53, top: yD + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
       {Array.from({ length: plan.intLen }, (_, k) => commaAfter(k, plan.intLen) && <ThousandsComma key={`kd${k}`} left={x(k) + cell + GAP - COMMA_NUDGE} top={yD + cell - 28} />)}
       {cols > plan.intLen && !wholeInputs && decimalPoint(x(plan.intLen - 1), yD, 'pd', slide1.n ? slide1.cls : '')}
       {V.map((_, t) => t < vInt && commaAfter(t, vInt) && <ThousandsComma key={`kv${t}`} left={xDiv(t) + cell + GAP - COMMA_NUDGE} top={yV + cell - 28} />)}
@@ -176,7 +176,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
 
       {/* N2 (the divisor) */}
       {n > 0 && <div data-fit className="absolute" style={{ ...toRem(signPos(yV)), ...signShift(!signs) }}>{renderSign('n2', num2.sign)}</div>}
-      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: S0 - 53, top: yV + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
+      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.625rem]" style={{ ...toRem({ left: S0 - 53, top: yV + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
       {V.map((v: number, t: number) => {
         // Zeros added when the decimal points move (equalize) are ghost cells; only N2's own digits can be turned
         const own = t + plan.vOffset < num2.digits.length;

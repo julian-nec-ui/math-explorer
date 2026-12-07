@@ -169,7 +169,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
         );
       })}
       {m > 0 && <div data-fit className="absolute" style={{ ...toRem({ left: signLeft, top: yN1 + (cell - 32) / 2 }), ...signShift(!signs) }}>{renderSign('n1', num1.sign)}</div>}
-      {m > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: signLeft - 8, top: yN1 + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
+      {m > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.625rem]" style={{ ...toRem({ left: signLeft - 8, top: yN1 + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n1" dy={-2} /><OperandTag label="N1" color="text-cyan-400" fixed /></div>}
       {dot(yN1, num1.decimalCount, 'd1', slide1.n ? slide1.cls : '')}
       {rowCommas(num1.digits.map((_, idx) => m - 1 - idx), yN1, 'k1-', num1.decimalCount)}
 
@@ -191,7 +191,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
         );
       })}
       {n > 0 && <div data-fit className="absolute" style={{ ...toRem({ left: signLeft, top: yN2 + (cell - 32) / 2 }), ...signShift(!signs) }}>{renderSign('n2', num2.sign)}</div>}
-      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.9375rem]" style={{ ...toRem({ left: signLeft - 8, top: yN2 + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
+      {n > 0 && <div data-fit className="absolute -translate-x-full -translate-y-1/2 flex items-center gap-[0.625rem]" style={{ ...toRem({ left: signLeft - 8, top: yN2 + cell / 2 }), ...signShift(!signs) }}><OperandDrum part="n2" dy={2} /><OperandTag label="N2" color="text-pink-400" fixed /></div>}
       {dot(yN2, num2.decimalCount, 'd2', slide2.n ? slide2.cls : '')}
       {rowCommas(num2.digits.map((_, idx) => n - 1 - idx), yN2, 'k2-', num2.decimalCount)}
 

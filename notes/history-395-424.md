@@ -124,3 +124,96 @@
 ### Iterația 422 — discul busolei cu 15% mai mare, umbre mai bogate (Julian)
 - HowToUseButton.tsx: discul 1.375 → 1.58rem (telefon 1.72 → 1.98rem), busola 1.05 → 1.21rem (telefon 1.31 → 1.51rem); umbră: lumină sus, umbră interioară mai adâncă, două umbre dedesubt (aproape + difuză) și o strălucire teal fină, mai puternică la hover; inelul teal 60%.
 - tsc 0, eslint 0/22; desktop: discul 25px, butonul tot pe baza tab-urilor (50/50); telefon: discul 32px, butonul 237–377 în cadru.
+
+### Iterația 423 — în Take a Tour, butonul cu busola rămâne luminat și se învârte tot timpul (Julian: „pentru efect”)
+- HowToUseButton.tsx: TakeTourButton `touring` — z-[36] (peste umbra turului, z-35), opacitate întreagă deși e dezactivat, strălucire teal; profilul se rotește, acul se învârte, punctul pulsează continuu (aceleași animații ca la hover). MathExplorer.tsx: `touring={general && tour}` pe ambele variante; cheia din dreapta-sus urcă la z-[36] cât ține turul.
+- tsc 0, eslint 0/22; verificat: desktop și telefon — elementFromPoint pe buton = butonul (deasupra umbrei), animațiile spin + needleSpin pornite.
+
+### Iterația 424 — în Take a Tour textul „Take a tour” intră în cerc (rămâne doar rotița), la ieșire iese invers (Julian)
+- HowToUseButton.tsx (TakeTourButton touring): eticheta într-un grid 1fr→0fr + opacitate + translate spre cerc (−75%, pe telefon +75% fiindcă e inversat), padding/fundal se strâng în 700ms; la final totul revine invers și animațiile se opresc. Butonul nu arată „activ”.
+- Stabilitate: lățimea maximă a lead-ului ținută în data-w (MathExplorer margin-left + useHeaderBand reserve), ca tab-urile să nu sară când butonul se strânge.
+- tsc 0, eslint 0/22; verificat 1456×828 (133px → 34px disc, tab-urile pe loc, revine la 133) și 390×844 (140 → 40, revine).
+
+### Iterația 425 — Take a Tour nu mai intră peste Addition (bug din 424, Julian)
+- Cauză: în 424 eticheta devenise micșorabilă (grid 1fr + min-w-0), iar lead-ul e `absolute right-full` → lățimea lui „shrink-to-fit” a căzut la min-content (doar discul), deci butonul ieșea spre dreapta peste Addition (908–1041 vs tab-uri de la 970), iar data-w măsura greșit.
+- OperationTabs.tsx: lead-ul primește `w-max`. Acum butonul stă la 825–958, 12px înainte de tab-uri; în tur se strânge spre dreapta (924–958) și revine.
+- tsc 0, eslint 0/22; verificat fără suprapuneri (tab-uri/titlu) și fără scroll orizontal la 1456×828, 1024×560, 844×390.
+
+### Iterația 426 — în tur busola nu se mai mișcă deloc; doar textul intră în ea și iese înapoi (Julian)
+- HowToUseButton.tsx: butonul își păstrează lățimea și padding-ul (nu mai se strânge grid-ul/padding-ul); doar fundalul se stinge (700ms), iar eticheta alunecă -100% spre busolă (desktop/tabletă: dreapta→stânga; telefon portret/landscape, unde e în stânga busolei: stânga→dreapta), tăiată de wrapper-ul overflow-hidden la marginea busolei, cu fade; la ieșire invers. Transition-urile combinate într-unul singur (înainte cel de 150ms îl anula pe cel de fundal).
+- tsc 0, eslint 0/22; măsurat poziția busolei înainte/în timpul/după tur: neschimbată la 1456×828 (833), 820×1180 (680), 844×390 (800), 390×844 (344).
+
+### Iterația 427 — după apăsare, Take a Tour stă fix: fără hover, fără mișcare, fără marginea butonului; doar puțin luminat (Julian)
+- HowToUseButton.tsx: scoase ridicarea la hover (-translate-y-px) și apăsarea în jos (active:translate-y/inset shadow) — butonul nu mai sare nici înainte, nici după click. Hover-ul (umbră + brightness) doar în starea normală, activă. În tur: fundalul dispare în 150ms (nu se mai vede pastila), brightness 1.1 fix, discul are mereu umbra „luminată” (cu !), inelul mereu 2.3.
+- tsc 0, eslint 0/22; verificat cu click real și mouse-ul rămas deasupra: translate none, shadow none, fundal transparent, poziție neschimbată.
+
+### Iterația 428 — How to use: vocea nu mai e tăiată la schimbarea tab-ului, animația rămâne sincronizată (Julian)
+- Cauză: la „Now we are in Addition…” turul apasă alt tab (selectOp); efectul din MathExplorer care închide lecția la schimbarea operației chema ls.close() → voiceHush() → vocea se oprea la jumătatea propoziției, iar a.at()/heard() mergeau pe timp, deci mâna o lua înainte.
+- MathExplorer.tsx: închide lecția (și oprește vocea) doar dacă e chiar o lecție deschisă (lsOpenRef).
+- tsc 0, eslint 0/22; în pane, cu speechSynthesis.cancel interceptat: în primul pas nu mai e niciun cancel la schimbarea tab-urilor (înainte 2, din useLessons.close), doar la trecerea între pași.
+
+### Iterația 429 — pe telefon NEW NUMBERS și EXPLAIN TO ME la mărime întreagă (12px); STOP mai îngust (Julian)
+- ActionButtons.tsx: pe telefon (portret și landscape) cele trei nu mai sunt câte o treime: Stop = 3.5rem, iar Explain to Me / New Numbers împart restul (Explain +0.25rem, are cuvinte mai lungi). Înainte FitScale le micșora (Explain 85%, New Numbers 88%; landscape Explain 96%). Desktop/tabletă neschimbate (toate 10px).
+- Diagnostic (de reparat în iterația următoare, după acordul lui Julian): pe telefon, după Back, vocea naturală (Kokoro) generează propozițiile într-un singur lanț (genChain) care NU e anulat la hush — se termină întâi propozițiile vechi, abia apoi cele noi (de unde întârzierea și desincronizarea); și nu se păstrează sunetul deja făcut (Back îl generează din nou). Generarea rulează pe firul principal (WebGPU + fonemizare JS), deci pe telefon încetinește animația (sacadat).
+- tsc 0, eslint 0/22; măsurat fără micșorare la 390×844 și 844×390.
+
+### Iterația 430 — ramă de grup pentru Explain/New Numbers/Stop și Pause/Prev/Next, peste tot; scris 12px și pe desktop (Julian)
+- ActionButtons.tsx: GROUP_BOX (bg-zinc-800/50, margine teal închis #2f6574/80, lumină fină sus, umbră) — folosit de banda din antet, banda din coloană și rândul Pause/Prev/Next. Scrisul celor trei 12px și de la sm în sus (era 10px); Stop cu px-3 ca banda să nu se lărgească; în coloana de tabletă New Numbers | Stop = grid 1fr | auto. Pe telefon spațiile dintre butoane 0.5rem (formula 100%-1rem-3.5rem).
+- MathExplorer.tsx: banda pe telefon nu mai e fără ramă (phone:px-2 py-1.5 rounded-xl).
+- ControlsColumn.tsx: rândul Pause/Prev/Next în ramă (nu în Testing); pe telefon aceeași lățime/deplasare ca rama benzii, cele trei flex-1 cu gap 0.5rem; învelit într-o celulă phone:w-0 ca să nu lărgească grila (altfel STEP DELAY sărea peste tablă în landscape).
+- tsc 0, eslint 0/22; verificat 390×844, 844×390, 820×1180, 1456×828 (fără micșorare FitScale, fără scroll orizontal).
+
+### Iterația 431 — grupurile inversate: Pause/Prev/Next ↔ Explain to Me/New Numbers/Stop (Julian, desktop și mobil)
+- Desktop lat (bandInline): în antet stă acum Pause/Prev/Next (PauseNav header, în GROUP_BOX), iar Explain/New Numbers/Stop coboară în coloană (band se dă mereu, nu doar când nu încape; ControlsColumn pauseInHeader ascunde rândul Pause de acolo). Copia invizibilă din antet (pentru măsurare) e acum grupul Pause.
+- Tabletă (coloană, md+): Explain/New Numbers/Stop deasupra, Pause/Prev/Next dedesubt. Telefon (portret, landscape și land, ex. 1024×560): Pause/Prev/Next sus, Explain/New Numbers/Stop dedesubt.
+- ControlsColumn.tsx: butoanele Pause/Prev/Next mutate în componenta exportată PauseNav (header: cele trei pe un rând). MathExplorer.tsx: banda din coloană col-span-2 și md:min-w-[calc(100%+6px)] (cât rândul Pause, care iese 6px — EDGE_3).
+- tsc 0, eslint 0/22; verificat 1456×828, 820×1180, 390×844, 844×390, 1024×560. De urmărit: la 1024×560 tamburii N1/N2 încep la 359px, sub marginea coloanei (363) — ramele ating tamburii; probabil existent și înainte (butoanele ajungeau tot la 368).
+
+### Iterația 432 — vocea naturală pe telefon: Back răspunde imediat, animația nu mai e sacadată (Julian)
+- voice.ts makeAudio: cache de propoziții deja făcute (ultimele 80, cheie voce|text rostit) → Back le spune imediat; o propoziție a cărei rând vine după hush / pas nou (sayGen schimbat) e sărită — înainte lanțul genChain făcea întâi toate propozițiile vechi.
+- voice.ts loadKokoro: Kokoro rulează într-un Worker (cod inline, blob, type module, import din CDN, WebGPU), prin aceeași formă KTts (generate → toBlob); fiecare propoziție are 15 s, altfel vocea browserului. Dacă Worker-ul nu pornește / nu încarcă → ca înainte, pe pagină.
+- tsc 0, eslint 0/22; în pane: Worker-ul încarcă modelul (1.1 s din cache) și face o propoziție în 0.54 s; pagina nu mai descarcă nimic de la HF (deci calea Worker); cu click real, Explain cântă blob-uri; Pause + Prev: sunetul pornește în ~270 ms (din cache).
+
+### Iterația 433 — restructurare, etapa 1: Pause/Back/Next devin bară de player jos; Explain înapoi în antet; New Question la Probabilities (Julian)
+- Plan aprobat (în 3 etape): 1) reparația + bara de player; 2) desktop/tabletă: tabla urcă imediat sub antet și se apropie de margine, coloana doar setări; 3) telefon: Explain sub tab-uri, setările pe un rând.
+- PlayerBar.tsx (nou): Pause / Prev / Next (PauseNav header) fix jos, la mijloc, în GROUP_BOX; apare cât rulează explicația sau se poate parcurge (isAnimating || canPrev || canNext) și în tururi (lift: deasupra barei turului, bottom 4.75rem; pe telefon deasupra barei de pași, 2.75rem / 6.5rem).
+- ControlsColumn: rândul Pause/Prev/Next scos (props-urile nefolosite scoase din destructurare). MathExplorer: antetul are din nou Explain/New Numbers/Stop (actions(false)), banda din coloană doar când nu încape în antet (ca înainte de 431) — repară Stop ieșit din ramă la Probabilities și grupul peste tamburi la Fractions.
+- ActionButtons newLabel; la Probabilities „New Question”; tourStops găsește /^New (Numbers|Question)$/.
+- tsc 0, eslint 0/22; verificat 1456×828 (Addition/Fractions/Probabilities, bara apare la Explain, în How to use stă deasupra barei turului 697–741 vs 768–816), 820×1180 (Stop în ramă, fără atingere de tamburi la toate trei), 390×844, 844×390.
+
+### Iterația 434 — restructurare, etapa 2 (desktop/tabletă): tabla urcă sub antet, setările stau sus lângă ea (Julian)
+- ControlsColumn: followLine = false peste tot — coloana (acum doar setări) stă sus, lângă tablă, în toate operațiile (cum era la fractions), nu sub linia operanzilor; tamburii rămân la 10px după coloană (leftRoom).
+- MathExplorer: desk:lg:mt-[2.875rem] (loc pentru comutatorul de sub titlu) doar când banda NU e în antet; cu banda în antet antetul e deja destul de înalt.
+- La 1456×828: tamburii N1 de la 236 → 190px, coloana de la 407 → 199px (How to use se termină la 131).
+- tsc 0, eslint 0/22; fără suprapuneri coloană/tablă la toate operațiile la 1456×828, 1024×768, 820×1180, 1024×560; tastele de la Probabilities nu mai intră sub How to use (1024×768: 143 vs 131).
+
+### Iterația 435 — restructurare, etapa 3 (telefon): Explain/New Numbers/Stop imediat sub tab-uri (Julian)
+- ControlsColumn: pe telefon în portret banda e prima în grilă (phone:portrait:order-first, mb-1), setările dedesubt; în landscape rămâne după comutatoare (STEP DELAY e așezat lângă primul rând acolo — cu banda prima intra peste ea).
+- tsc 0, eslint 0/22; verificat 390×844 (Addition, Division, Probabilities), 844×390. De urmărit: la Probabilities pe telefon rămâne un gol deasupra STEP DELAY (rândul comutatoarelor ascuns) — probabil existent dinainte.
+
+### Iterația 436 — tamburii mai departe de setări, cifrele mai aproape de tamburi, setările centrate pe tamburi, totul mai sus (Julian)
+- OperandDrum.tsx: DRUM_GAP = 5 (între tambur și eticheta N1/N2, era 15) în DRUM_REACH; AddSub/Multiplication/Division: gap-[0.3125rem] în cutia tambur+etichetă (cifrele vin 10px mai aproape de tamburi, și pe telefon).
+- useLayoutMeasures usePageRoom: tamburii încep la 20px după butoanele coloanei (era 10), etichetele la 61 după începutul tamburilor (5 + 56) — cifrele rămân pe loc, tamburii +10px spre dreapta.
+- ControlsColumn: coloana se așază cu mijlocul perechii WHOLE|DECIMAL + NATURAL|± pe mijlocul tamburilor (primul top – ultimul bottom, [data-drum]); fractions și probability: locul implicit. SevenSeg zoom 0.85 legat direct de fractions.
+- MathExplorer: zona tablei urcă încă 24px (md:-mt-[2.0625rem], era 0.5625rem), nu la Probabilities. Banda din coloană md:w-max (cu scrisul de 12px era mai lată decât coloana și intra peste tamburii de la Fractions pe tabletă).
+- La 1456×828: tamburii N1 de la 190 → 164px, la 25px de coloană (era 15); mijlocul setărilor = mijlocul tamburilor (223).
+- tsc 0, eslint 0/22; fără suprapuneri la toate operațiile la 1456×828, 1024×768, 820×1180, 844×390; 390×844 văzut.
+
+### Iterația 437 — tamburii încep sub marginea stângă a lui How to use (Julian: „o distincție clară”)
+- useLayoutMeasures usePageRoom: începutul tamburilor = max(butoanele coloanei + 20, marginea stângă a [data-howto]).
+- FractionBoard: marginLeft cu leftRoom + 81 (era 71: compensează cei 10px mutați din gap-ul celorlalte table), deci și fracțiile încep la How to use.
+- tsc 0, eslint 0/22; tamburii = How to use la Addition/Multiplication/Division/Fractions: 1456×828 (255), 1024×768 (253), 820×1180 (252). În landscape / 1024×560 coloana (22rem) e mai lată decât până la How to use: tamburii rămân după ea (366–398), fără suprapuneri.
+
+### Iterația 438 — coloana nu mai sare la schimbarea tab-ului; WHOLE/NATURAL/STEP DELAY aliniate fiecare; tablă 10px mai jos, tamburii 5px la stânga de How to use (Julian)
+- Bug: la schimbarea tab-ului coloana urca și cobora (top 2.875rem → 0 → 0.97rem): era măsurată pe tablă cât tabla încă intra animat; apoi revenea la locul implicit cât tamburii lipseau. Acum: dacă un strămoș al tamburului are o animație în curs → re-măsurare după 120 ms; fără tamburi → rămâne pe loc; poziții luate relativ la zona tablei + offsetTop (fără alunecarea ei).
+- ControlsColumn: WHOLE pe mijlocul primului tambur (top-ul coloanei), NATURAL pe mijlocul ultimului (marginTop în plus, rowGaps.s), STEP DELAY pe linia de sub numere ([data-opline], rowGaps.d), doar în jos (max 0). Probabilities scoasă din followLine (locul implicit).
+- useLayoutMeasures: tamburii încep la How to use − 5px. MathExplorer: zona tablei md:-mt-[1.4375rem] (10px mai jos decât în 436).
+- La 1456×828: whole 194 = d1 194, natural 272 = d2 272, step delay 319 ≈ linia 317; coloana fixă (171) între Addition/Subtraction/Multiplication/Division; la Fractions/Probabilities sare direct la locul lor (199), fără sus-jos. Cu DECIMAL, rândurile N1/N2 DECIMALS împing NATURAL mai jos (fără spațiu în plus).
+- tsc 0, eslint 0/22; fără suprapuneri la 1456×828, 1024×768, 820×1180.
+
+### Iterația 439 — trecerea între operații lină (setările intră animat), Fractions mai jos și aliniat, mâna din How to use mai mare, pinul busolei pulsează 10% (Julian)
+- ControlsColumn: la schimbarea operației grila setărilor apare cu fade + 0.75rem din stânga (650 ms, după 120 ms; nu la prima afișare) — mutarea coloanei la noul loc se face cât e invizibilă. Măsurarea nu mai așteaptă tabla: scade translate-ul animației opBoardIn ([data-op-board]) și ia locul final imediat.
+- Fractions: în followLine — NATURAL cu marginea de sus pe marginea de sus a primului tambur, STEP DELAY pe a celui de-al doilea; zona tablei 10px mai jos (md:-mt-[0.8125rem]).
+- HowToUseButton: svg 1.05rem (era 0.9), degetul scurtat în desen (top 4.45 în loc de 3.5) ca să rămână la fel de lung; cercul de tap mutat la vârf. PageStyles pinPulse scale 1.1 (era 1.6).
+- Tabla, tamburii și semnele aveau deja animația opBoardIn/opFadeIn (măsurat în pane: tamburii de la Fractions apar în 0.8 s).
+- tsc 0, eslint 0/22; 1456×828: Fractions natural 175 = tambur 175, step delay 227 = tambur 227; coloana sare o singură dată (ascunsă de fade); fără suprapuneri la 1456×828, 1024×768, 820×1180.
