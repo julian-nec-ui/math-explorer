@@ -319,6 +319,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       // (Julian, it. 286) the last stop's words dissolve where they are as the hand leaves for this one; this stop's
       // balloon grows in under what it speaks of when its words come (it doesn't slide across the page)
       explainClear(true);
+      if (stop.prep) { undos.push(stop.prep()); if (!(await wait(120))) return; }
       if (!stop.self) {
         targets.current = stop.find();
         const t0 = targets.current[0];
@@ -424,7 +425,13 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
         panel,
       )}
       {createPortal(
-        <div role="group" aria-label="How to use" className="fixed z-[200] left-1/2 -translate-x-1/2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 sm:gap-2 rounded-2xl border border-cyan-500/40 bg-[#0f1a21]/95 px-1.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6)] w-max max-w-[calc(100vw-1rem)]">
+        <div role="group" aria-label="How to use" className="fixed z-[200] left-1/2 -translate-x-1/2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 sm:gap-2 rounded-2xl border border-[#24a8a8]/70 bg-[#0c1c1f]/95 px-1.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),0_0_14px_rgba(36,168,168,0.25)] w-max max-w-[calc(100vw-1rem)]">
+          {/* (it. 453, Julian: two rows of Pause / Prev / Next alike — "complet confuz") the bar says whose it is: the tour's
+              compass (How to use: its hand) and its name, in Take a tour's teal */}
+          <span className="flex items-center gap-1.5 pr-1.5 sm:pr-2 border-r border-[#24a8a8]/40 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap">
+            {general ? <TourBadge /> : <HandBadge />}
+            <span className="max-sm:hidden">{general ? 'Tour' : 'Guide'}</span>
+          </span>
           {/* (Julian, it. 276) Pause / Resume first; Back and Next side by side */}
           <button type="button" {...push} onClick={togglePause} aria-label={paused ? 'Resume' : 'Pause'}
             className={`${label} ${press3d} ${raised} flex items-center justify-center h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}>
@@ -459,5 +466,29 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
         document.body,
       )}
     </>
+  );
+}
+
+// (it. 453) the tour bar's badge: Take a tour's compass, still (its metallic disc, teal ring, the needle on north)
+function TourBadge(): ReactElement {
+  return (
+    <span aria-hidden="true" className="w-[1.5rem] h-[1.5rem] shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#6a7077_0%,#2c2f34_45%,#0b0c0e_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_3px_rgba(0,0,0,0.85),0_0_8px_rgba(36,168,168,0.35)] ring-1 ring-[#24a8a8]/60 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-[1.15rem] h-[1.15rem] overflow-visible">
+        <circle cx="12" cy="12" r="11.1" fill="none" stroke="#8d959c" strokeWidth="1.8" />
+        <g transform="translate(12 12) scale(1.85) translate(-12 -12)">
+          <path d="M15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1z" fill="#121417" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M15.6 8.4 13.9 13.9 10.1 10.1z" fill="#ff5757" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+        </g>
+        <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" />
+      </svg>
+    </span>
+  );
+}
+// (How to use's own: its hand)
+function HandBadge(): ReactElement {
+  return (
+    <span aria-hidden="true" className="w-[1.5rem] h-[1.5rem] shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#6a7077_0%,#2c2f34_45%,#0b0c0e_100%)] ring-1 ring-[#24a8a8]/60 flex items-center justify-center text-[#5fdcdc]">
+      <svg viewBox="0 0 24 24" className="w-[0.95rem] h-[0.95rem]"><path d="M9 4.45a1.6 1.6 0 0 1 3.2 0V10l.1-.05a1.6 1.6 0 0 1 2.2.9 1.6 1.6 0 0 1 2.3 1 1.6 1.6 0 0 1 2.4 1.3v3.6c0 3-2.2 5.25-5.3 5.25h-1.2c-1.7 0-3-.7-4-2L4.6 15.5a1.55 1.55 0 0 1 2.3-2.1L9 15.2z" fill="currentColor" /></svg>
+    </span>
   );
 }

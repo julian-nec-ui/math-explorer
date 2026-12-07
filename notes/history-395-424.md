@@ -248,3 +248,19 @@
 - addsub/useFit: pe telefon, în forma rescrisă a unei sume cu semne („9 − 5”, fără tamburi), dl = cel mai din stânga lucru desenat (semnul operației, linia, svg/span), nu prima cifră — înainte minusul și liniile ieșeau din ecran la stânga (tabla la −208px).
 - Verificare automată (Next pas cu pas, la fiecare pas: ceva din tablă tăiat stânga/dreapta, balon sub bara de player, balon în afara ecranului) — Addition ±, Subtraction ±, Addition, Multiplication, Division, Fractions, Probabilities la 390×844, 844×390, 820×1180, 1456×828: OK; rămase doar treceri scurte (Fractions la sfârșit depășește dreapta cât se micșorează animat; în landscape balonul la primul pas, înainte de derulare).
 - tsc 0, eslint 0/22.
+
+### Iterația 446 — balonul explicației: difuzorul animat e butonul de voce (✕ roșu când e oprit); butoanele unul sub altul (Julian)
+- VoiceControls: useVoiceLit(k, paused) (arcele aprinse după cuvintele rostite) și SpeakerToggle — difuzorul cu cele 5 arce, apăsat oprește vocea și arată un cerculeț roșu cu ✕ deasupra (dreapta-sus), apăsat din nou o pornește; aria-label / Tip ca înainte („Read aloud” / „Stop reading aloud”, turul îl găsește la fel). VoiceOnly `noSpeaker`.
+- ExplainBalloon: scos difuzorul vechi de lângă ▾; în dreapta balonului, de sus în jos: SpeakerToggle, ▾ (vocile), Aa (doar voce / text) — pe toate mărimile (pe telefon nu mai e rândul de jos). Balonul: pr 2.7rem (telefon 2.4rem), min-h 5.6rem; în modul doar-voce Pause / Say it again centrate pe verticală.
+- tsc 0, eslint 0/22; văzut 1456×828 (text, doar voce, ✕ roșu, meniul vocilor se deschide sub ▾) și 390×844.
+
+### Iterația 447 — Take a Tour, oprirea „vocea mea” potrivită cu noile butoane din balon (Julian)
+- tourStops (oprirea vocii, GENERAL_STOPS): „This speaker moves when I talk. Tap it, and a red cross comes on it: my voice is off.”; „Under it, the little arrow. It opens a list of voices beside it…”; scos „On a phone, the list opens upwards”; nou la final: Aa — „Tap it, and the words hide: you only hear me. Tap it again, and the words come back.” — chiar ascunde cuvintele (setVoiceOnly) și le aduce înapoi (onLeave pune setarea la loc), mâna și luminarea urmează butonul după ce balonul își schimbă mărimea (wait 1 s + a.light).
+- ExplainBalloon: lista vocilor se deschide în stânga coloanei, de la săgeată în jos (în sus când nu e loc) — pe toate mărimile; lățimea ei pe telefon = până la marginea din stânga a coloanei. Balonul nu mai iese din ecran în lateral (clamp final, săgeata rămâne peste țintă) — pe telefon un text mai lung îl împingea afară cu tot cu butoane.
+- tsc 0, eslint 0/22; Take a Tour rulat până la oprirea vocii la 1456×828 și 390×844: difuzorul cu ✕ roșu, lista lângă săgeată, Aa ascunde / aduce cuvintele; setarea doar-voce pusă la loc.
+
+### Iterația 448 — Take a Tour, oprirea „vocea mea” rulată și pe tabletă și pe telefon culcat (Julian)
+- Balonul ținut pe loc cât Aa ascunde/arată cuvintele: `balloonHold(on)` în ExplainBalloon (lock-ul ține și balonul liber al turului, fără mutare în jos); eliberat abia când vin cuvintele opririi următoare (HowToUse, înainte de `explainTour` și în cleanup) — altfel sărea jos-sus în pauza AFTER_MS.
+- Meniul vocilor pe ecran scund (844×390): nici sub, nici deasupra nu încăpea (ieșea pe sus) → se deschide pe partea cu mai mult loc, cu `maxHeight` cât locul (scroll).
+- Telefon culcat: STEP DELAY stătea peste Explain / New Numbers (marginTop din aliniere aplicat și când grupul e absolut lângă comutatoare) → `d = 0` când step delay e `position: absolute`.
+- Verificat: tabletă 820×1180 și 844×390 — ✕ roșu, meniul lângă săgeată în ecran, Aa ascunde/arată (vo 1 → 0), balonul nu mai sare.

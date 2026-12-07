@@ -8,7 +8,7 @@
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { countWords as countTo } from './lessonCount';
 import { Frac } from './lessonPics';
-import { Bag, Bars, type Br, COL, Coin, Dice, GOLD, K, P, Row, Scale, Table, Tree, TXT, gcd, f, simpler, type Cn } from './probPics';
+import { Bag, Bars, type Br, COL, Coin, Dice, GOLD, K, P, Row, Scale, Table, Tree, TXT, gcd, f, simpler, tint, type Cn } from './probPics';
 
 export type ProbKind = 'one' | 'scale' | 'not' | 'die' | 'or' | 'and' | 'tree' | 'exp' | 'predict';
 export const PROB_KINDS: { k: ProbKind; label: string }[] = [
@@ -84,7 +84,12 @@ function Slide({ k, wait = 0, children }: { k: string; wait?: number; children: 
 const besideBag = (a: ReactNode, b?: ReactNode) => <span className="flex flex-wrap items-center justify-center gap-y-2">{a}{b ?? null}</span>;
 
 // one problem of a kind; `lv` 0–3: the size of the numbers (the lessons: 0–1, the test's levels: 0–3)
+// (it. 451) the colours' names in the question and the steps written in their colours
 export function makeProb(kind: ProbKind, r: Rng = freshRng(), lv = 1): ProbQ {
+  const q = makeProbRaw(kind, r, lv);
+  return { ...q, ask: tint(q.ask), steps: q.steps.map(s => ({ ...s, text: tint(s.text) })) };
+}
+function makeProbRaw(kind: ProbKind, r: Rng, lv: number): ProbQ {
   switch (kind) {
     case 'one': {
       const { counts, balls, n } = makeBag(r, lv === 0 ? 2 : lv === 1 ? r.int(2, 3) : r.int(2, 4), lv === 0 ? 2 : lv === 1 ? 4 : r.int(3, 6), lv === 0 ? 2 : 4);

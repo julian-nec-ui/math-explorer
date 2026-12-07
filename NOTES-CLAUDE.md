@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 450) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 453) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 450: 1796679127-c5de)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 453: 1796680592-cbb0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,22 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 446 — balonul explicației: difuzorul animat e butonul de voce (✕ roșu când e oprit); butoanele unul sub altul (Julian)
-- VoiceControls: useVoiceLit(k, paused) (arcele aprinse după cuvintele rostite) și SpeakerToggle — difuzorul cu cele 5 arce, apăsat oprește vocea și arată un cerculeț roșu cu ✕ deasupra (dreapta-sus), apăsat din nou o pornește; aria-label / Tip ca înainte („Read aloud” / „Stop reading aloud”, turul îl găsește la fel). VoiceOnly `noSpeaker`.
-- ExplainBalloon: scos difuzorul vechi de lângă ▾; în dreapta balonului, de sus în jos: SpeakerToggle, ▾ (vocile), Aa (doar voce / text) — pe toate mărimile (pe telefon nu mai e rândul de jos). Balonul: pr 2.7rem (telefon 2.4rem), min-h 5.6rem; în modul doar-voce Pause / Say it again centrate pe verticală.
-- tsc 0, eslint 0/22; văzut 1456×828 (text, doar voce, ✕ roșu, meniul vocilor se deschide sub ▾) și 390×844.
-
-### Iterația 447 — Take a Tour, oprirea „vocea mea” potrivită cu noile butoane din balon (Julian)
-- tourStops (oprirea vocii, GENERAL_STOPS): „This speaker moves when I talk. Tap it, and a red cross comes on it: my voice is off.”; „Under it, the little arrow. It opens a list of voices beside it…”; scos „On a phone, the list opens upwards”; nou la final: Aa — „Tap it, and the words hide: you only hear me. Tap it again, and the words come back.” — chiar ascunde cuvintele (setVoiceOnly) și le aduce înapoi (onLeave pune setarea la loc), mâna și luminarea urmează butonul după ce balonul își schimbă mărimea (wait 1 s + a.light).
-- ExplainBalloon: lista vocilor se deschide în stânga coloanei, de la săgeată în jos (în sus când nu e loc) — pe toate mărimile; lățimea ei pe telefon = până la marginea din stânga a coloanei. Balonul nu mai iese din ecran în lateral (clamp final, săgeata rămâne peste țintă) — pe telefon un text mai lung îl împingea afară cu tot cu butoane.
-- tsc 0, eslint 0/22; Take a Tour rulat până la oprirea vocii la 1456×828 și 390×844: difuzorul cu ✕ roșu, lista lângă săgeată, Aa ascunde / aduce cuvintele; setarea doar-voce pusă la loc.
-
-### Iterația 448 — Take a Tour, oprirea „vocea mea” rulată și pe tabletă și pe telefon culcat (Julian)
-- Balonul ținut pe loc cât Aa ascunde/arată cuvintele: `balloonHold(on)` în ExplainBalloon (lock-ul ține și balonul liber al turului, fără mutare în jos); eliberat abia când vin cuvintele opririi următoare (HowToUse, înainte de `explainTour` și în cleanup) — altfel sărea jos-sus în pauza AFTER_MS.
-- Meniul vocilor pe ecran scund (844×390): nici sub, nici deasupra nu încăpea (ieșea pe sus) → se deschide pe partea cu mai mult loc, cu `maxHeight` cât locul (scroll).
-- Telefon culcat: STEP DELAY stătea peste Explain / New Numbers (marginTop din aliniere aplicat și când grupul e absolut lângă comutatoare) → `d = 0` când step delay e `position: absolute`.
-- Verificat: tabletă 820×1180 și 844×390 — ✕ roșu, meniul lângă săgeată în ecran, Aa ascunde/arată (vo 1 → 0), balonul nu mai sare.
-
 ### Iterația 449 — vocea și scrisul independente în balonul explicației; amândouă oprite = pauză (Julian)
 - Difuzorul doar oprește/pornește vocea, Aa doar ascunde/arată scrisul (nu se mai trag unul pe altul; `hideWords = only`).
 - Amândouă oprite (`silent`): balonul arată „Paused. To resume, click the speaker or Aa.” (sau, fără explicație în curs, „My voice and the words are off…”) și trimite 'mx-silent'; useExplanation pune pauză (togglePause) și răspunde cu 'mx-silent-paused'. Oricare pornit la loc: Resume — „Resuming the current step from the beginning.”, pasul de la început (vocea sincronă).
@@ -330,3 +314,19 @@ Each iteration (N = the next number):
 - Lessons / Try it / Show me (TestDemo): vocea și scrisul independente și acolo (Aa nu mai pornește vocea). Ambele oprite: Lessons nu mai trece singur la pagina următoare (Autoplay așteaptă; reluat — pagina de la început); Show me pe Autoplay pune pauză și la reluare repetă pasul (nonce).
 - Turul, oprirea vocii: o propoziție nouă la final — „Turn both off, and I wait for you: tap one of them to go on.”
 - Verificat: desktop (explicație — pauză, desenul difuzorului apăsat reia), lecția 1 Learn (mesaj, Aa din mesaj), telefon drept.
+
+### Iterația 451 — numele culorilor scrise în culoarea lor, peste tot (Julian: „P (blue)” era alb)
+- probPics: `tint(node)` — orice nume de culoare (green, white, red, blue, yellow, purple, orange) din cuvinte devine `<K>` (lasă K-urile deja puse). `colorOf(word)`.
+- probModel: `makeProb` = `makeProbRaw` + tint pe întrebare și pe pași (tabla Learning, Show me, Try it, testul). lessonsProb: `PROB_LESSONS` = paginile cu tint.
+- ExplainBalloon: un cuvânt care e nume de culoare — în culoarea lui, bold (explicațiile probabilităților; și turul: „the green arrow”, „the red Stop button”, „a red cross”).
+- Verificat: Probabilities → One colour: întrebarea „P (purple)” și balonul pasului 1 colorate.
+
+### Iterația 452 — „P (purple)” nu se mai rupe pe două rânduri (Julian)
+- probPics `keepP(s)`: „P (” cu spațiu nedespărțitor; un P (…) scurt (≤ 24 litere) cu spații nedespărțitoare înăuntru. Aplicat în `tint` (întrebare, pași, lecții) și în balonul explicației înainte de împărțirea în cuvinte (vocea și sublinierea împart tot după \s, deci rămân sincrone).
+- Verificat pe telefon 390×844, One colour: „P” și „(purple).” pe același rând în toți pașii.
+
+### Iterația 453 — turul: o singură bară jos; Pause/Prev/Next arătate unde stau de fapt; bara turului cu numele ei (Julian: „complet confuz”)
+- MathExplorer: PlayerBar nu mai apare cât merge turul (`show={!tour && !isAnimating && (canPrev || canNext)}`).
+- Stop `prep` (tourHelpers/HowToUse): pregătit înainte de find, cu undo. Oprirea „Pause, Prev and Next” trimite 'mx-tour-player' → MathExplorer `tourPlayer` → PauseNav (activ, fără efect) în banda lui Explain to me, doar pe oprirea aceea.
+- Bara turului: margine/umbră teal (#24a8a8), în stânga busola (Take a tour) + „TOUR” sau mâna + „GUIDE” (How to use); numele ascuns sub sm.
+- Verificat la oprirea 8/14 pe 390×844, 844×390, 820×1180, 1456×828 și desktop: butoanele în bandă, balonul nu atinge bara, Step controls ascuns.

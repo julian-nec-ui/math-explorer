@@ -49,7 +49,8 @@ export interface Act {
 }
 // (`said`: its act already took the time — no reading time after it)
 // (`intro`: what the hand shows before the words come — Julian, it. 276: over both drums first, then the words)
-export interface Stop { find: () => HTMLElement[]; kid: string; act?: (a: Act) => Promise<boolean>; intro?: (a: Act) => Promise<boolean>; self?: boolean; said?: boolean }
+// (`prep`, it. 453: made ready before the stop is looked for — what it shows put on the page; its return undoes it)
+export interface Stop { find: () => HTMLElement[]; kid: string; act?: (a: Act) => Promise<boolean>; intro?: (a: Act) => Promise<boolean>; self?: boolean; said?: boolean; prep?: () => () => void }
 
 // (a drum's arrows are on its right part: the upper half counts up, the lower half down)
 export const UP: [number, number] = [0.81, 0.3];

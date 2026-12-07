@@ -145,6 +145,14 @@ export default function MathExplorer(): ReactElement {
   };
   // (Julian, it. 269) How to use: a guided tour of the page (addition first)
   const [tour, setTour] = useState(false);
+  // (it. 453, Julian) a tour's stop showing the explanation's Pause / Prev / Next in Explain to me's place
+  const [tourPlayer, setTourPlayer] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setTourPlayer(!!(e as CustomEvent<{ on: boolean }>).detail?.on);
+    window.addEventListener('mx-tour-player', on);
+    return () => window.removeEventListener('mx-tour-player', on);
+  }, []);
+  useEffect(() => { if (!tour) setTourPlayer(false); }, [tour]);
   // (it. 323) a Lessons tour ends on the list
   const lsClose = ls.close;
   // (it. 400, Julian) Take a Tour: the app's common parts, on Addition's board (it has every control), no tab shown as
@@ -362,7 +370,9 @@ export default function MathExplorer(): ReactElement {
       onStop={x.stopComputation}
       locked={grownLock}
       newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
-      player={isAnimating && !framed ? <PauseNav header compact isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} /> : undefined}
+      player={isAnimating && !framed ? <PauseNav header compact isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />
+        // (it. 453) the tour shows them here, as they are while it runs (they do nothing then)
+        : tourPlayer && !framed ? <PauseNav header compact isAnimating seeking={false} paused={false} onTogglePause={() => {}} canPrev canNext onPrev={() => {}} onNext={() => {}} /> : undefined}
     />
   );
 
@@ -546,7 +556,7 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 433, Julian) Pause / Back / Next: a player bar at the bottom, like How to use's. (it. 445) While the explanation
                 runs they sit in Explain to Me's band instead (the balloon fell under this bar); this bar only once it
                 has finished (to go back through it) and in a tour while nothing runs (its stop shows the three) */}
-            {!framed && <PlayerBar show={(!isAnimating && (x.canPrev || x.canNext)) || (tour && !isAnimating)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
+            {!framed && <PlayerBar show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {!framed && <StepsWindow sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
             </div>
 

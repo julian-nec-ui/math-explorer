@@ -13,6 +13,8 @@ import { createPortal } from 'react-dom';
 import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
 import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
+// (it. 451, Julian) a colour's name in the words written in its colour ("P (blue)", "the green arrow")
+import { colorOf, keepP } from '../testing/probPics';
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (`up`, it. 288: above what it speaks of, its pointer at the bottom, pointing down — the tour, when there is no room under)
@@ -525,7 +527,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
               const mark = (i: number) => (!voice || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
               return (
                 <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}
-                  {t.split(/(\s+)/).map((piece, j) => (!piece || /^\s+$/.test(piece) ? piece : <span key={j} className={`say-w ${mark(wi++)}`}>{piece}</span>))}
+                  {keepP(t).split(/(\s+)/).map((piece, j) => { if (!piece || /^\s+$/.test(piece)) return piece; const col = colorOf(piece.replace(/[^a-z]/gi, '')); return <span key={j} className={`say-w ${mark(wi++)} ${col ? 'font-black' : ''}`} style={col ? { color: col } : undefined}>{piece}</span>; })}
                 </span>
               );
             })}

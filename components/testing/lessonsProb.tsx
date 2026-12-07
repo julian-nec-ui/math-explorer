@@ -8,10 +8,10 @@
 import { type LessonDef, rnd } from './lessonExamples';
 import { countWords as countTo } from './lessonCount';
 import { Frac } from './lessonPics';
-import { Bag, Bars, type Br, COL, Coin, Dice, Flips, GOLD, K, OK, P, Row, Scale, Table, Tree, TXT, bagOf, f, shuffle, simpler, type Cn } from './probPics';
+import { Bag, Bars, type Br, COL, Coin, Dice, Flips, GOLD, K, OK, P, Row, Scale, Table, Tree, TXT, bagOf, f, shuffle, simpler, tint, type Cn } from './probPics';
 
 
-export const PROB_LESSONS: LessonDef[] = [
+const RAW_LESSONS: LessonDef[] = [
   { id: 'p1', examples: [], prob: ['one'], plv: 0, part: 'basic', title: 'What probability is', sub: 'One ball out of two', pages: () => {
     const balls: Cn[] = ['green', 'white'];
     const out = rnd(0, 1);
@@ -99,3 +99,5 @@ export const PROB_LESSONS: LessonDef[] = [
     ];
   } },
 ];
+// (it. 451, Julian) the colours' names in the pages' words written in their colours
+export const PROB_LESSONS: LessonDef[] = RAW_LESSONS.map(l => { const pg = l.pages; return pg ? { ...l, pages: () => pg().map(p => ({ ...p, text: tint(p.text) })) } : l; });

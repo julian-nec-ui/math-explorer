@@ -213,6 +213,9 @@ export const STOPS: Stop[] = [
   // (it. 297: the three buttons themselves — on a phone Prev / Next's box has no size of its own, display: contents)
   { find: () => els(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]'), one('button[aria-label="One step back"]'), one('button[aria-label="One step on"]')),
     kid: 'Next, Pause, Prev and Next. Pause holds everything for a moment. Prev and Next go one step back, or one step on.',
+    // (it. 453, Julian: the explanation's buttons stood above the tour's own bar the whole tour — two rows alike) shown
+    // where they really are while an explanation runs: in Explain to me's place, for this stop only
+    prep: () => { const show = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-tour-player', { detail: { on } })); show(true); return () => show(false); },
     act: async a => {
       if (!(await a.at(/Pause holds/i))) return false;
       if (!(await a.point(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]')))) return false;

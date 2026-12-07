@@ -2,7 +2,7 @@
 
 // (it. 367–368) Probability's pictures: balls in a bag, the 0–1 line, a die, coins, a table of results, a tree — used by
 // the lessons (counting in step with the voice), Show me, Try it, the test and the Learning board
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { rnd } from './lessonExamples';
 import { useCount, useCountPast } from './lessonCount';
 
@@ -18,6 +18,29 @@ export const COL = { green: '#22c55e', white: '#f4f4f5', red: '#ef4444', blue: '
 export type Cn = keyof typeof COL;
 export const TXT: Record<Cn, string> = { green: '#4ade80', white: '#ffffff', red: '#f87171', blue: '#60a5fa', yellow: '#fde047', purple: '#c084fc', orange: '#fb923c' };
 export const K = ({ c, children }: { c: Cn; children: ReactNode }) => <b style={{ color: TXT[c] }}>{children}</b>;
+// (it. 451, Julian: "oriunde avem text și specificăm o culoare, textul trebuie să aibă culoarea") every colour's name in
+// the words written in its colour — "P (blue)", "the green balls", "heads and red" too — not only where K was put by hand
+const COLOR_WORD = new RegExp(`\\b(${Object.keys(TXT).join('|')})\\b`, 'i');
+export const colorOf = (word: string): string | undefined => TXT[word.toLowerCase() as Cn];
+// (it. 452, Julian: "P" at a line's end and "(purple)" on the next one) "P (" never split, and a short P (…) kept whole
+export const keepP = (s: string): string => s
+  .replace(/\bP \(([^()]{1,24})\)/g, (_m, x: string) => `P\u00a0(${x.replace(/ /g, '\u00a0')})`)
+  .replace(/\bP \(/g, 'P\u00a0(');
+export function tint(n: ReactNode): ReactNode {
+  if (typeof n === 'string') {
+    const str = keepP(n);
+    if (!COLOR_WORD.test(str)) return str;
+    return str.split(new RegExp(COLOR_WORD.source, 'gi')).map((p, i) => (i % 2 ? <K key={`t${i}`} c={p.toLowerCase() as Cn}>{p}</K> : p));
+  }
+  if (Array.isArray(n)) return Children.map(n, tint);
+  if (isValidElement(n)) {
+    if (n.type === K) return n;
+    const kids = (n.props as { children?: ReactNode }).children;
+    if (kids === undefined || typeof kids === 'function') return n;
+    return cloneElement(n, undefined, ...(Children.map(kids, tint) ?? []));
+  }
+  return n;
+}
 export const OK = '#4ade80', GOLD = '#efef8f';
 
 export function Row({ children }: { children: ReactNode }): ReactElement {
