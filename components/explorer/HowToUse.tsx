@@ -18,6 +18,7 @@ import { getProg, prepareTourVoice, savedVoiceOn, sentences } from './voice';
 import { lessonsTour } from '../testing/lessonsTour';
 import { type Act, type Stop, TOUR_SPOKEN_MS } from './tourHelpers';
 import { GENERAL_STOPS, STOPS, TOURS } from './tourStops';
+import { balloonHold } from './ExplainBalloon';
 import { LESSON_STOPS } from './lessonStops';
 
 interface Box { left: number; top: number; width: number; height: number }
@@ -332,6 +333,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       const boxes = targets.current.filter(e => e.getAttribute('role') !== 'spinbutton');
       const anchor = boxes.length ? boxes : targets.current.slice(0, 1);
       sayAt = stop.self ? [...targets.current] : anchor;
+      balloonHold(false); // (it. 448: a stop's held balloon is let go when the next stop's words come)
       explainTour(stop.kid, sayAt);
       await explainWhenShown();
       heardFrom = performance.now();
@@ -349,6 +351,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     return () => {
       live = false;
       undos.splice(0).forEach(u => u());
+      balloonHold(false);
       setCaption(null);
       setDown(false);
       if (explaining.current) { explaining.current = false; if (pausedRef.current) resumeAll(); explainRef.current.stop(); }

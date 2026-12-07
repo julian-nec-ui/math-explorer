@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom';
 import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
-import { SpeakerToggle, Tip, VoiceOnly } from './VoiceControls';
+import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
 
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (`up`, it. 288: above what it speaks of, its pointer at the bottom, pointing down — the tour, when there is no room under)
@@ -21,6 +21,9 @@ interface Pos { left: number; top: number; px: number; side: boolean; py: number
 
 // (it. 445, Julian: the balloon fell under the bars at the bottom) the top of the lowest bars it must stay above: How to
 // use's bar and the Pause / Prev / Next player bar (when shown); Infinity when neither is there
+// (it. 447) the tour's Aa demonstration: the balloon keeps its place while it changes size
+const placeHold = { on: false };
+export const balloonHold = (on: boolean): void => { placeHold.on = on; };
 const barsTop = (): number => Math.min(Infinity, ...[...document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top));
 export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement | null> }): ReactElement | null {
   // (it. 258) what the board says (`incoming`) and what the balloon shows (`say`): a new step is shown when its voice is
@@ -253,11 +256,12 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // never along the row after the next digit. The next step's balloon moves, together with its words
       // (the board area scrolling under it — following a new row — carries it along)
       const p0 = posRef.current, lk = lockRef.current;
-      if (p0 && lk.key === say.key && !say.free && performance.now() - lk.t > SETTLE_MS) {
+      // (it. 447: a tour can hold its balloon too — balloonHold — : it wandered when Aa changed its size)
+      if (p0 && lk.key === say.key && (!say.free || placeHold.on) && performance.now() - lk.t > SETTLE_MS) {
         if (!lk.base) lk.base = { pos: p0, sx: view.scrollLeft, sy: view.scrollTop };
         const b = lk.base;
         const held: Pos = { ...b.pos, left: b.pos.left - (view.scrollLeft - b.sx), top: b.pos.top - (view.scrollTop - b.sy) };
-        if (next.top > held.top + 2) { b.pos = { ...b.pos, top: b.pos.top + (next.top - held.top) }; held.top = next.top; }
+        if (!placeHold.on && next.top > held.top + 2) { b.pos = { ...b.pos, top: b.pos.top + (next.top - held.top) }; held.top = next.top; }
         next = held;
       }
       // (it. 294) whatever placed it — the held place included —: never under the How-to-use bar
@@ -370,15 +374,24 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   // (it. 288) no room under it — off the screen or under the tour bar: the menu opens upwards, on any screen
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuFlip, setMenuFlip] = useState(false);
+  const [menuMaxH, setMenuMaxH] = useState<number | null>(null);
   useLayoutEffect(() => {
-    if (!menu) { setMenuFlip(false); return; }
+    if (!menu) { setMenuFlip(false); setMenuMaxH(null); return; }
     const el = menuRef.current;
     if (!el || menuFlip || menuUp) return;
     // (its full height, not as drawn now: it pops in, scaled down at first)
     const from = menuBox.current?.getBoundingClientRect().bottom ?? el.getBoundingClientRect().top;
     // (+12%: it pops in a little bigger than it ends)
     const bottom = from + 0.4 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) + el.offsetHeight * 1.12;
-    if (bottom > Math.min(window.innerHeight, barsTop()) - 6) setMenuFlip(true);
+    const floor = Math.min(window.innerHeight, barsTop()) - 6;
+    if (bottom <= floor) { setMenuMaxH(null); return; }
+    // (it. 448) a short screen (phone landscape): no room above either — it opens on the side with more room,
+    // as tall as that room (it scrolls)
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const top0 = menuBox.current?.getBoundingClientRect().top ?? 0;
+    const roomUp = top0 + 3.4 * rem - 6, roomDown = floor - from - 0.4 * rem;
+    if (el.offsetHeight * 1.12 <= roomUp || roomUp >= roomDown) { setMenuFlip(true); setMenuMaxH(el.offsetHeight * 1.12 <= roomUp ? null : Math.floor(roomUp / 1.12)); }
+    else setMenuMaxH(Math.floor(roomDown / 1.12));
   }, [menu, menuFlip, menuUp]);
   useEffect(() => {
     if (!menu) return;
@@ -402,7 +415,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   // (How to use, it. 281) the tour really turns the voice off and on (the balloon's words aren't read again when it
   // comes back on) and opens / closes the voice menu; nothing is saved, the tour puts the voice back as it was
   useEffect(() => {
-    const onVoice = (e: Event) => { const on = !!(e as CustomEvent<{ on: boolean }>).detail?.on; setVoice(on); if (!on) hush(); };
+    const onVoice = (e: Event) => { const on = !!(e as CustomEvent<{ on: boolean }>).detail?.on; keepSize(); setVoice(on); if (!on) hush(); };
     const onMenu = (e: Event) => {
       const d = (e as CustomEvent<{ open: boolean; up?: boolean }>).detail;
       if (d?.open) { setVoices(englishVoices()); setMenuMaxW(Math.max(160, (menuBox.current?.getBoundingClientRect().left ?? 300) - 12)); }
@@ -413,19 +426,28 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     window.addEventListener('mx-voice-menu', onMenu);
     return () => { window.removeEventListener('mx-voice', onVoice); window.removeEventListener('mx-voice-menu', onMenu); };
   });
+  const only = useVoiceOnly();
+  const sizeRef = useRef<{ w: number; h: number } | null>(null);
+  // (the size it has when the speaker or Aa changes what it shows: where the glide starts from)
+  const keepSize = () => { const b = boxRef.current; sizeRef.current = b ? { w: b.offsetWidth, h: b.offsetHeight } : null; };
   const toggleVoice = () => {
+    keepSize();
     const v = !voice;
     setVoice(v);
     try { localStorage.setItem(VOICE_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
     if (!v) hush();
-    else if (say) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
+    // (it. 449: paused because the voice and the words were both off — the step starts again and is said from there)
+    else if (say && !mutePaused) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
   };
 
   // (it. 365, Julian) Voice only here too, as in the lessons: Aa hides the words while the voice reads them (the same
   // setting for the whole app); Say it again reads the step once more
-  const only = useVoiceOnly();
-  const sizeRef = useRef<{ w: number; h: number } | null>(null);
-  const hideWords = only && voice;
+  // (it. 449, Julian) the voice and the words are separate: the speaker only turns the voice off / on, Aa only hides /
+  // shows the words. Both off — nothing left to follow —: the explanation pauses (useExplanation, 'mx-silent') and the
+  // balloon says how to go on; either one back on: the current step again from its beginning
+  const hideWords = only;
+  const silent = only && !voice;
+  const [mutePaused, setMutePaused] = useState(false);
   // (it. 387, Julian: "să o animăm") the words going or coming back: the balloon glides from the size it had to its new
   // one (the words hidden — its own compact size; back — fitted to them again)
   const glide = useRef(0);
@@ -444,14 +466,21 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     if (!from || (from.w === to.w && from.h === to.h)) return;
     st.overflow = 'hidden'; st.width = `${from.w}px`; st.height = `${from.h}px`;
     void box.offsetWidth;
+    box.dataset.noPause = '';
     st.transition = 'width 0.9s cubic-bezier(0.45, 0, 0.25, 1), height 0.9s cubic-bezier(0.45, 0, 0.25, 1)';
     st.width = `${to.w}px`; st.height = `${to.h}px`;
-    glide.current = window.setTimeout(() => { st.transition = ''; st.height = ''; st.overflow = ''; st.width = w; }, 950);
+    glide.current = window.setTimeout(() => { st.transition = ''; st.height = ''; st.overflow = ''; st.width = w; delete box.dataset.noPause; }, 950);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hideWords]);
+  }, [hideWords, silent]);
   useEffect(() => () => window.clearTimeout(glide.current), []);
   // (the size it has when Aa is pressed: where the glide starts from)
-  const toggleWords = () => { const b = boxRef.current; sizeRef.current = b ? { w: b.offsetWidth, h: b.offsetHeight } : null; const next = !hideWords; setVoiceOnly(next); if (next && !voice) toggleVoice(); };
+  const toggleWords = () => { keepSize(); setVoiceOnly(!hideWords); };
+  useEffect(() => { window.dispatchEvent(new CustomEvent('mx-silent', { detail: { silent } })); }, [silent, say?.key]);
+  useEffect(() => {
+    const onPaused = (e: Event) => setMutePaused(!!(e as CustomEvent<{ paused: boolean }>).detail?.paused);
+    window.addEventListener('mx-silent-paused', onPaused);
+    return () => window.removeEventListener('mx-silent-paused', onPaused);
+  }, []);
   // (it. 393, Julian: "nu vreau să auzim it's done") said again without the "Done!" in front of the last step's result
   const sayAgain = () => { if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text.replace(/^Done!\s*/, ''), say.key); };
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
@@ -482,7 +511,11 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         </svg>
         {/* (Julian) on a phone each sentence on its own line ("2 × 8 = 16." / "Write 6, carry 1."): narrow and tall; on a
             tablet or desktop they follow each other, on one line when they fit */}
-        {hideWords ? <span key={`o${say.key}`} className="flex items-center min-h-[4.4rem]"><VoiceOnly noSpeaker k={say.key} say={sayAgain} /></span> : (
+        {silent ? (
+          <span key="silent" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.92em] leading-[1.9] text-zinc-200">
+            <span><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
+          </span>
+        ) : hideWords ? <span key={`o${say.key}`} className="flex items-center min-h-[4.4rem]"><VoiceOnly noSpeaker k={say.key} say={sayAgain} /></span> : (
         <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
           {/* (the words added during the step fade in as they come) */}
           {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
@@ -505,23 +538,16 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         {/* (it. 446, Julian) one under the other on the right: the speaker (on / off), ▾ the voices, Aa the words */}
         <div ref={menuBox} className="absolute flex flex-col items-center gap-0 top-1 right-1">
           {/* (it. 446, Julian) the speaker that shows the voice coming out is the on / off too (a red ✕ on it when off) */}
-          <SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
+          <SpeakerToggle k={say.key} on={voice} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
           <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenuMaxW(Math.max(160, (menuBox.current?.getBoundingClientRect().left ?? 300) - 12)); setMenuUp(false); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
             className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
             {!menu && <Tip>Choose the voice</Tip>}
           </button>
-          <button type="button" data-words-toggle onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleWords(); }} aria-pressed={!hideWords} aria-label={hideWords ? 'Show the words' : 'Voice only'}
-            className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${hideWords ? 'text-zinc-300 bg-white/10' : 'text-zinc-400'}`}>
-            <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
-              <text x="8" y="11.6" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" fontFamily="system-ui, sans-serif">Aa</text>
-              {hideWords && <path d="M2.5 13.5 13.5 2.5" stroke="#ff4d4d" strokeWidth="1.8" strokeLinecap="round" />}
-            </svg>
-            <Tip>{hideWords ? 'Show the words' : 'Voice only'}</Tip>
-          </button>
+          <WordsToggle hidden={hideWords} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />
           {/* (it. 447) the list opens beside the column, on its left, from the arrow down (up when there is no room below) */}
           {menu && (
-            <div ref={menuRef} role="menu" style={phone ? { maxWidth: menuMaxW } : undefined} className={`absolute ${phone ? '[&_button]:truncate' : ''} ${menuUp || menuFlip ? 'right-[calc(100%+0.3rem)] bottom-[calc(100%-3.4rem)] origin-bottom-right' : 'right-[calc(100%+0.3rem)] top-[1.6rem] origin-top-right'} z-50 max-h-[16rem] w-max min-w-[11rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in`}>
+            <div ref={menuRef} role="menu" style={{ ...(phone ? { maxWidth: menuMaxW } : {}), ...(menuMaxH ? { maxHeight: menuMaxH } : {}) }} className={`absolute ${phone ? '[&_button]:truncate' : ''} ${menuUp || menuFlip ? 'right-[calc(100%+0.3rem)] bottom-[calc(100%-3.4rem)] origin-bottom-right' : 'right-[calc(100%+0.3rem)] top-[1.6rem] origin-top-right'} z-50 max-h-[16rem] w-max min-w-[11rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in`}>
               {kokoroSupported() && <div className="px-2 pt-1 pb-0.5 text-[0.7rem] uppercase tracking-wider text-cyan-400/80">Natural voices{kState === 'loading' ? ' — loading…' : kState === 'failed' ? ' — could not load' : ''}</div>}
               {kokoroSupported() && KOKORO_VOICES.map(v => {
                 const on = kokoroVoice() === v.id;

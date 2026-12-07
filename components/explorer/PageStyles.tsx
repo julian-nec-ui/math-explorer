@@ -65,6 +65,7 @@ export function PageStyles(): ReactElement {
         @keyframes probIn { from { opacity: 0; translate: 0 0.6rem; } to { opacity: 1; translate: 0 0; } }
         @keyframes ballShake { 0%, 100% { translate: 0 0; } 25% { translate: -2px -3px; } 50% { translate: 1px -1px; } 75% { translate: 2px 1px; } }
         /* (it. 382) Voice only's equalizer: a bar going up and down */
+        @keyframes voiceBtnRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: 0 0 0 4px rgba(34,211,238,0.4), 0 0 12px rgba(34,211,238,0.35); } }
         @keyframes eqBar { 0% { transform: scaleY(0.18); } 35% { transform: scaleY(0.75); } 60% { transform: scaleY(0.4); } 100% { transform: scaleY(1); } }
         @keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
         /* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step

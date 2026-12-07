@@ -229,3 +229,22 @@
 ### Iterația 442 — la schimbarea tab-ului setările intră din stânga, mai încet, rând cu rând, odată cu cifrele (Julian)
 - ControlsColumn: fiecare rând vizibil al grilei (WHOLE | DECIMAL, NATURAL, STEP DELAY, Explain to Me / New Numbers / Stop când e în coloană; display: contents → copiii lui; rândurile mai mici de 12px — slotul DECIMALS închis — sărite) intră cu opacity 0 → 1 și translate −2.5rem → 0, 950 ms, cubic-bezier(0.33,0,0.2,1) ca opDigitIn, întârziere 200 + i·180 ms (N1 cade la 200, N2 la 380).
 - tsc 0, eslint 0/22; verificat în pane (820×1180) întârzierile: Subtraction 200/380/560/740, Fractions 200/380/560, Probabilities 200/380.
+
+### Iterația 443 — setările intră toate odată din stânga, în același ritm cu cifrele (Julian: nu în cascadă)
+- ControlsColumn: în loc de rând cu rând (442), toată grila (WHOLE, NATURAL, STEP DELAY, Explain… când e în coloană) alunecă odată: opacity 0 → 1, translate −2.5rem → 0, 750 ms după 200 ms, cubic-bezier(0.33,0,0.2,1) — exact ca opDigitIn (N1).
+- tsc 0, eslint 0/22; o singură animație pe grilă (d200 dur750) verificată în pane.
+
+### Iterația 444 — verificare completă voce + Pause / Back / Next (Julian), o protecție în plus la Pause
+- Test automat în pane (vocea naturală pornită, voice-only oprit pe durata testului, apoi pus la loc): pentru fiecare operație Explain → 2 baloane → Pause (2 s) → Back → Back → Next → (Resume separat). Urmărit: textul balonului, cuvântul rostit în balonul curent (.say-w.saying — vocea pe același pas), sunetul, cadrele > 50 ms.
+- Rezultate 1456×828, toate 6 operațiile: Pause oprește sunetul și ține balonul și pasul; după Back / Next balonul se schimbă în ~50 ms, vocea pornește în ~205 ms și e pe balonul afișat. Resume: „Resuming the current step from the beginning.” apoi pasul de la început, cu voce. Back apăsat de 4 ori rapid: vocea pe pasul afișat. După Back/Next explicația merge mai departe singură (așa e regula din it. 263). 390×844 (Multiplication, Fractions): la fel; o dată la Multiplication sunetul a continuat după Pause — nereprodus în 14 încercări.
+- voice.ts speakMore: cuvintele care vin cât explicația e pe pauză nu mai pornesc vocea (Resume spune pasul din nou).
+- How to use (Addition, primii 3 pași): vocea pe balonul afișat la fiecare oprire.
+- Cadre > 50 ms: ~4% (dev mode). Nu e testat pe telefon real.
+- tsc 0, eslint 0/22.
+
+### Iterația 445 — balonul nu mai stă sub barele de jos; Pause/«/» în banda lui Explain cât rulează; adunarea cu semne nu mai iese din ecran pe telefon (Julian)
+- ActionButtons `player`: cât rulează explicația, Explain to Me și New Numbers (oricum oprite) sunt înlocuite de PauseNav header compact (Pause, «, » — săgețile fără text, aria-label păstrat) — Stop rămâne; banda din antet își păstrează locul. PlayerBar (jos) doar când explicația s-a terminat (Back prin ea) și în tururi când nu rulează nimic.
+- ExplainBalloon barsTop(): bara turului ȘI bara de player (când e arătată) — locul balonului (floor, yMax, cost, clamp final, meniul vocii) le evită pe amândouă; HowToUse la fel (barTop, avoid). După ce își găsește locul, dacă pagina se derulează (telefon culcat) și balonul e sub ecran / sub bare, pagina se derulează cât să-l arate.
+- addsub/useFit: pe telefon, în forma rescrisă a unei sume cu semne („9 − 5”, fără tamburi), dl = cel mai din stânga lucru desenat (semnul operației, linia, svg/span), nu prima cifră — înainte minusul și liniile ieșeau din ecran la stânga (tabla la −208px).
+- Verificare automată (Next pas cu pas, la fiecare pas: ceva din tablă tăiat stânga/dreapta, balon sub bara de player, balon în afara ecranului) — Addition ±, Subtraction ±, Addition, Multiplication, Division, Fractions, Probabilities la 390×844, 844×390, 820×1180, 1456×828: OK; rămase doar treceri scurte (Fractions la sfârșit depășește dreapta cât se micșorează animat; în landscape balonul la primul pas, înainte de derulare).
+- tsc 0, eslint 0/22.

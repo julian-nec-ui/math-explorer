@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
 
@@ -226,6 +226,28 @@ export function useExplanation() {
     seekStart();
   };
   void liveTime; void navEnd; void navHere; void atStart;
+  // (it. 449, Julian) the voice and the words both off in the balloon: nothing left to follow, so it pauses (as Pause);
+  // either one back on: Resume — the current step again from its beginning, so the voice keeps with the board
+  const muteRef = useRef(false);
+  const latest = useRef({ isAnimating, paused, busy, togglePause });
+  latest.current = { isAnimating, paused, busy, togglePause };
+  useEffect(() => {
+    const tell = (p: boolean) => window.dispatchEvent(new CustomEvent('mx-silent-paused', { detail: { paused: p } }));
+    const onSilent = (e: Event) => {
+      const silent = !!(e as CustomEvent<{ silent: boolean }>).detail?.silent;
+      const L = latest.current;
+      if (silent) {
+        if (L.isAnimating && !L.paused && !L.busy) { L.togglePause(); muteRef.current = true; tell(true); }
+      } else if (muteRef.current) {
+        muteRef.current = false; tell(false);
+        if (L.isAnimating && L.paused && !L.busy) L.togglePause();
+      }
+    };
+    window.addEventListener('mx-silent', onSilent);
+    return () => window.removeEventListener('mx-silent', onSilent);
+  }, []);
+  // (Pause / Resume pressed, or the explanation over: no longer the silent pause)
+  useEffect(() => { if (muteRef.current && (!paused || !isAnimating)) { muteRef.current = false; window.dispatchEvent(new CustomEvent('mx-silent-paused', { detail: { paused: false } })); } }, [paused, isAnimating]);
 
   return { status, setStatus, steps, isAnimating, boardKey, boardRun, paused, elapsed, togglePause, announce, resetResult, stopComputation, begin, finish, canPrev, canNext, prevStep, nextStep, seeking };
 }

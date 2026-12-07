@@ -1,8 +1,8 @@
 "use client";
 
 import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { sayParts, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
-import { useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { sayParts, setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
+import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
@@ -188,7 +188,16 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   // Autoplay goes on only once the step's words have all been said (and its time has passed)
   const voiceOn = useVoiceOn();
   const only = useVoiceOnly() && voiceOn;
-  const morph = useOnlyMorph<HTMLDivElement>(only);
+  // (it. 450, Julian) the voice and the words both off: Autoplay pauses; either one back on — the step again from its
+  // beginning, playing on
+  const silent = useVoiceOnly() && !voiceOn;
+  const morph = useOnlyMorph<HTMLDivElement>(only ? 1 : silent ? 2 : 0);
+  const silentPaused = useRef(false);
+  useEffect(() => {
+    if (silent) { if (!stepMode && started && !paused && !done) { silentPaused.current = true; setPaused(true); } }
+    else if (silentPaused.current) { silentPaused.current = false; setNonce(x => x + 1); setPaused(false); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [silent]);
   const pg = useVoiceProg();
   const voiceRef = useRef(voiceOn);
   voiceRef.current = voiceOn;
@@ -646,10 +655,10 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
             })}
             {/* (it. 315) 🔊 and the voice menu, as on Learning's balloon: top right; on a phone in their own row at the bottom */}
             <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(nodeText(s.text), stepKey); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-            <span key={`${i}${only ? "o" : "t"}`} className="animate-text-in block [text-wrap:pretty]">
-              {only ? <VoiceOnly k={stepKey} say={() => { voiceHush(); voiceResume(); voiceSay(nodeText(s.text), stepKey); }} pause={stepMode ? undefined : { paused, toggle: () => { if (paused) voiceResume(); else voicePause(); setPaused(p => !p); } }} /> : voiceOn ? markSaid(s.text, nodeText(s.text), saidMarker(nodeText(s.text), pg, stepKey, voiceOn)) : s.text}
+            <span key={`${i}${only ? "o" : silent ? "s" : "t"}`} className={`animate-text-in block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>
+              {silent ? <SilentNote paused={silentPaused.current} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={stepKey} say={() => { voiceHush(); voiceResume(); voiceSay(nodeText(s.text), stepKey); }} pause={stepMode ? undefined : { paused, toggle: () => { if (paused) voiceResume(); else voicePause(); setPaused(p => !p); } }} /> : voiceOn ? markSaid(s.text, nodeText(s.text), saidMarker(nodeText(s.text), pg, stepKey, voiceOn)) : s.text}
               {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
-              {stepMode && recap && !only && (
+              {stepMode && recap && !only && !silent && (
                 <span className="mt-1.5 block border-t border-cyan-400/25 pt-1.5 text-[0.85em] text-zinc-300">{recap.sub ? <>↳ This column lent <b style={{ color: BORROW }}>1</b> to the {recap.from}: {recap.expr} = {recap.sum}.</> : <>↳ The <b style={{ color: CARRY }}>{recap.carry}</b> came from the {recap.from}: {recap.expr} = {recap.sum}.</>}</span>
               )}
             </span>

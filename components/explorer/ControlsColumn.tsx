@@ -137,6 +137,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           d = Math.max(0, topOnBoard(line) - top - (sdDrum.top - cr.top - (g.s + g.d) / k) - s);
         } else d = line && sd ? Math.max(0, onBoard(line) - top - (inCol(sd) - (g.s + g.d) / k) - s) : 0;
       }
+      // (it. 448: phone held sideways — the step delay sits beside the toggles (absolute), not under them: no gap for it)
+      if (sdEl.current && getComputedStyle(sdEl.current).position === 'absolute') d = 0;
       const r2 = (x: number) => Math.round(x * k * 2) / 2;
       const t = Math.max(0, r2(top));
       setLineTop(prev => (prev !== null && Math.abs(prev - t) < 0.5 ? prev : t));

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
-import { useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
+import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { makeExamples, type Question } from './additionModel';
 import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { type AdditionTest } from './useAdditionTest';
@@ -50,7 +50,10 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   const plain = nodeText(text);
   const voiceOn = useVoiceOn();
   const only = useVoiceOnly() && voiceOn;
-  const morph = useOnlyMorph<HTMLDivElement>(only);
+  // (it. 450, Julian) the voice and the words both off: nothing to follow — the page waits (Autoplay doesn't go on);
+  // either one back on: the page from its beginning (said again, or its time to read it again)
+  const silent = useVoiceOnly() && !voiceOn;
+  const morph = useOnlyMorph<HTMLDivElement>(only ? 1 : silent ? 2 : 0);
   const pg = useVoiceProg();
   const key = LEARN_KEY + (seed % 100) * 100 + p;
   // (the page's words all said — or, with the voice off, 1.5s for reading them: Next glows)
@@ -58,6 +61,7 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   const heard = heardAt === p;
   useEffect(() => {
     let live = true;
+    if (silent) return;
     // (it. 348: and for its counting, done on its own with the voice off)
     if (!voiceOn || lessonsTour.on || !voiceAllowed()) { const id = window.setTimeout(() => { if (live) setHeardAt(p); }, Math.max(1500, countTotalMs(plain) + 400)); return () => { live = false; window.clearTimeout(id); }; }
     voiceResume();
@@ -66,7 +70,7 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
     return () => { live = false; };
   // (a new page, the voice turned on)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, voiceOn]);
+  }, [p, voiceOn, silent]);
   useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
   const last = p === pages.length - 1;
   const go = (to: number) => { voiceHush(); setP(to); };
@@ -77,12 +81,12 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   const [auto, setAuto] = useState(() => { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch { return false; } });
   const pickAuto = (a: boolean) => { setAuto(a); try { localStorage.setItem(AUTO_KEY, a ? '1' : '0'); } catch { /* storage unavailable */ } };
   useEffect(() => {
-    if (!auto || last || lessonsTour.on) return;
+    if (!auto || last || lessonsTour.on || silent) return;
     if (voiceOn) { if (!heard) return; const id = window.setTimeout(() => go(p + 1), 1400); return () => window.clearTimeout(id); }
     const id = window.setTimeout(() => go(p + 1), Math.max(3000, 1200 + plain.length * 60, countTotalMs(plain) + 1500));
     return () => window.clearTimeout(id);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, heard, p, voiceOn]);
+  }, [auto, heard, p, voiceOn, silent]);
   const bottomRef = useRef<HTMLDivElement>(null);
   // (the balloon and « Back / Next » in view: on a phone held sideways they can be under the frame's edge — after the
   // picture has grown in)
@@ -100,7 +104,7 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
       <div ref={bottomRef} className="flex flex-col gap-3 sm:gap-4">
       <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
         <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-        <span key={`${p}${only ? "o" : "t"}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text}</span>
+        <span key={`${p}${only ? "o" : silent ? "s" : "t"}`} className={`animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={auto && !last} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text}</span>
       </div>
       {/* (on a phone held sideways the switch stands beside « Back / Next: one row, so the picture keeps more room) */}
       <div className="flex flex-col items-center gap-3 sm:gap-4 land:flex-row land:flex-wrap land:justify-center land:gap-2.5">

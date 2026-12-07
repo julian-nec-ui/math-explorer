@@ -9,6 +9,47 @@ import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, 
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
 // (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
+// (it. 450, Julian) the speaker and Aa each in a little round box of its own — always shown, not only under the pointer —
+// so the drawings in "Paused. To resume, click 🔊 or Aa" look just like them; while both are off the two pulse gently
+export const ROUND = 'border border-cyan-400/35 bg-white/[0.06]';
+const RING = 'animate-[voiceBtnRing_1.6s_ease-in-out_infinite]';
+const AaGlyph = ({ crossed = false }: { crossed?: boolean }) => (
+  <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+    <text x="8" y="11.6" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" fontFamily="system-ui, sans-serif">Aa</text>
+    {/* (it. 346, Julian: "not allowed" in red, as on the speaker) */}
+    {crossed && <path d="M2.5 13.5 13.5 2.5" stroke="#ff4d4d" strokeWidth="1.8" strokeLinecap="round" />}
+  </svg>
+);
+// Aa: the words shown, or voice only (the same button in the explanation's balloon, the lessons, Try it, Show me)
+export function WordsToggle({ hidden, onToggle, onEnter, pulse = false }: { hidden: boolean; onToggle: () => void; onEnter?: () => void; pulse?: boolean }): ReactElement {
+  return (
+    <button type="button" data-words-toggle {...(pulse ? { 'data-no-pause': '' } : {})} onMouseEnter={onEnter} onClick={onToggle} aria-pressed={!hidden} aria-label={hidden ? 'Show the words' : 'Voice only'}
+      className={`group relative w-7 h-7 flex items-center justify-center rounded-full ${ROUND} ${pulse ? RING : ''} cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 text-zinc-300`}>
+      <AaGlyph crossed={hidden} />
+      <Tip>{hidden ? 'Show the words' : 'Voice only'}</Tip>
+    </button>
+  );
+}
+// (it. 450) the voice and the words both off: what the balloon says instead, with the two buttons drawn in it as they
+// look on — and they work, pressed there too. `paused`: something was going on and now waits
+export function SilentNote({ paused, onSpeaker, onWords }: { paused: boolean; onSpeaker: () => void; onWords: () => void }): ReactElement {
+  const btn = `inline-flex align-middle w-7 h-7 -my-1 mx-0.5 items-center justify-center rounded-full ${ROUND} text-zinc-300 cursor-pointer transition-[background-color,scale] duration-200 hover:scale-115 hover:bg-white/10`;
+  return (
+    <span data-silent data-no-pause className="inline">
+      {paused ? 'Paused. To resume, ' : 'My voice and the words are off. '}
+      {/* (the two drawings and their words kept on one line) */}
+      <span className="whitespace-nowrap">{paused ? 'click ' : 'Click '}<button type="button" className={btn} onClick={onSpeaker} aria-label="Turn on the voice">
+        <svg viewBox="0 0 19 18" className="h-[1.15rem] w-[1.214rem] shrink-0 overflow-visible" aria-hidden="true">
+          <path d="M1 6.5h3l4-3.5v12l-4-3.5h-3z" fill="#a5f3fc" />
+          {VU.slice(0, 3).map((c, j) => <path key={j} d={ARC(3.2 + j * 2.45)} fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" />)}
+        </svg>
+      </button>
+      {' or '}
+      <button type="button" className={btn} onClick={onWords} aria-label="Turn on the words"><AaGlyph /></button>.</span>
+    </span>
+  );
+}
+
 export function VoiceControls({ on, onPicked, up = false, className = '', words = false }: { on: boolean; onPicked?: () => void; up?: boolean; className?: string; words?: boolean }): ReactElement {
   const only = useVoiceOnly();
   const [menu, setMenu] = useState(false);
@@ -61,22 +102,14 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
     if (!on) setVoiceOn(true); else onPicked?.();
   };
   const upward = flip;
-  const hidden = only && on;
+  // (it. 450, Julian) Aa only hides / shows the words, the speaker only turns the voice off / on; both off: they pulse
+  const hidden = only;
+  const silent = words && only && !on;
   return (
     <div ref={box} className={`${/\babsolute\b/.test(className) ? '' : 'relative'} flex items-center gap-1 ${className}`}>
-      {words && (
-        <button type="button" data-words-toggle onClick={() => { const next = !hidden; setVoiceOnly(next); if (next && !on) setVoiceOn(true); }} aria-pressed={!hidden} aria-label={hidden ? 'Show the words' : 'Voice only'}
-          className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${hidden ? 'text-zinc-300 bg-white/10' : 'text-zinc-400'}`}>
-          <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
-            <text x="8" y="11.6" textAnchor="middle" fontSize="10" fontWeight="800" fill="currentColor" fontFamily="system-ui, sans-serif">Aa</text>
-            {/* (it. 346, Julian: "not allowed" in red, as on the speaker) */}
-            {hidden && <path d="M2.5 13.5 13.5 2.5" stroke="#ff4d4d" strokeWidth="1.8" strokeLinecap="round" />}
-          </svg>
-          <Tip>{hidden ? 'Show the words' : 'Voice only'}</Tip>
-        </button>
-      )}
-      <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'}
-        className={`group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3] bg-white/10' : 'text-zinc-400'}`}>
+      {words && <WordsToggle hidden={hidden} pulse={silent} onToggle={() => setVoiceOnly(!hidden)} />}
+      <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'} {...(silent ? { 'data-no-pause': '' } : {})}
+        className={`group relative w-7 h-7 flex items-center justify-center rounded-full ${ROUND} ${silent ? RING : ''} cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
         <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
           <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
           {on ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -152,11 +185,11 @@ export function useVoiceLit(k: number, paused = false): number {
 }
 // (it. 446, Julian) the speaker that shows the voice coming out is also the voice's on / off: pressed, the voice stops
 // and a small red ✕ in a circle sits on top of it; pressed again, the voice is back
-export function SpeakerToggle({ k, on, onToggle, onEnter }: { k: number; on: boolean; onToggle: () => void; onEnter?: () => void }): ReactElement {
+export function SpeakerToggle({ k, on, onToggle, onEnter, pulse = false }: { k: number; on: boolean; onToggle: () => void; onEnter?: () => void; pulse?: boolean }): ReactElement {
   const lit = useVoiceLit(k, !on);
   return (
-    <button type="button" onMouseEnter={onEnter} onClick={onToggle} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'}
-      className="group relative w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[background-color,scale] duration-200 hover:scale-115 hover:bg-white/10">
+    <button type="button" onMouseEnter={onEnter} onClick={onToggle} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'} {...(pulse ? { 'data-no-pause': '' } : {})}
+      className={`group relative w-7 h-7 flex items-center justify-center rounded-full ${ROUND} ${pulse ? RING : ''} cursor-pointer transition-[background-color,scale] duration-200 hover:scale-115 hover:bg-white/10`}>
       <svg viewBox="0 0 19 18" className="h-[1.15rem] w-[1.214rem] shrink-0 overflow-visible" aria-hidden="true">
         <path d="M1 6.5h3l4-3.5v12l-4-3.5h-3z" fill={on ? '#a5f3fc' : '#71717a'} className="transition-[fill] duration-200" />
         {VU.map((c, j) => (
@@ -265,7 +298,7 @@ const voiceWorks = (v: SpeechSynthesisVoice): Promise<boolean> => new Promise(re
 // (it. 347 → 350, Julian: "it disappears and comes back — no: it should shrink gradually and stop") when Voice only is
 // turned on or off, the balloon goes from the size it had to its new size smoothly (its width and height glide, 0.9s,
 // starting slowly), instead of being drawn anew; the new content fades in meanwhile. Not at the first drawing
-export function useOnlyMorph<T extends HTMLElement>(only: boolean): RefObject<T | null> {
+export function useOnlyMorph<T extends HTMLElement>(only: boolean | number): RefObject<T | null> {
   const ref = useRef<T>(null);
   const size = useRef<{ w: number; h: number } | null>(null);
   const prev = useRef(only);

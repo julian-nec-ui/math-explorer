@@ -4,6 +4,7 @@
 import { explainHold, explainSpoken, nav, pace, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
 import { setVoiceOnly } from './voice';
+import { balloonHold } from './ExplainBalloon';
 import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS } from './tourHelpers';
 
 // (Julian, it. 276) each stop's words start by saying what comes now: "First…", "Next…", "Last…"
@@ -253,6 +254,7 @@ export const STOPS: Stop[] = [
         if (!aa()) return a.wait(400);
         const wasOnly = aa()?.getAttribute('aria-pressed') === 'false';
         a.onLeave(() => setVoiceOnly(wasOnly));
+        balloonHold(true);
         if (!(await a.point(aa()))) return false;
         if (!(await a.say('At the bottom, Aa. Tap it, and the words hide: you only hear me. Tap it again, and the words come back.'))) return false;
         if (!(await a.at(/words hide/i))) return false;
@@ -270,6 +272,11 @@ export const STOPS: Stop[] = [
         a.caption(null);
         if (!(await a.wait(1000))) return false;
         relight();
+        // (still held: released when the stop is left, so it doesn't bounce before the next stop)
+        if (!(await a.heard())) return false;
+        // (it. 450, Julian) the speaker and Aa are separate: both off, the explanation waits for one of them
+        relight();
+        if (!(await a.say('Turn both off, and I wait for you: tap one of them to go on.'))) return false;
         if (!(await a.heard())) return false;
         return a.wait(700);
       };

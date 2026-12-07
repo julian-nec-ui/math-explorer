@@ -106,7 +106,12 @@ export const pauseAll = (): void => {
   pauseHooks.forEach(f => f());
   const now = performance.now();
   timers.forEach(t => { window.clearTimeout(t.id); t.gen++; t.remaining = Math.max(0, t.due - now); });
-  document.getAnimations().forEach(a => { if (a.playState === 'running') { a.pause(); frozen.add(a); } });
+  // (it. 449: not what is marked to go on — the balloon gliding to its size, its "Paused" words fading in)
+  document.getAnimations().forEach(a => {
+    const el = (a.effect as KeyframeEffect | null)?.target;
+    if (el instanceof Element && el.closest('[data-no-pause]')) return;
+    if (a.playState === 'running') { a.pause(); frozen.add(a); }
+  });
 };
 export const resumeAll = (): void => {
   if (!pauseState.paused) return;
