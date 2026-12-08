@@ -91,7 +91,7 @@ export const MUL_LESSONS: LessonDef[] = [
       { text: <>At the last digit, write the whole answer: {a} <X /> {b} = <b>{r}</b>. Go slowly, one digit at a time!</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} carry={mulCarryRow(a, b)} sign="×" /> },
     ];
   } },
-  { id: 'm6', part: 'advanced', op: 'mul', title: '2 digits × 2 digits', sub: 'Two rows, then add them', noTry: true, examples: [{ g: gm(2, false, 2) }, { g: gm(2, true, 2) }, { g: gm(2, true, 2) }], pages: () => {
+  { id: 'm6', part: 'advanced', op: 'mul', title: '2 digits × 2 digits', sub: 'Two rows, then add them', examples: [{ g: gm(2, false, 2) }, { g: gm(2, true, 2) }, { g: gm(2, true, 2) }], pages: () => {
     const a = rnd(12, 49), bu = rnd(2, 9), bt = rnd(1, 4), b = bt * 10 + bu, p1 = a * bu, p2 = a * bt * 10, r = a * b;
     return [
       { text: <>Now <b>{a} <X /> {b}</b>: {b} has <b>two digits</b>. We make <b>two rows</b>, one for each digit of {b}, then add them.</>, pic: <MulColumn a={String(a)} b={String(b)} /> },
@@ -100,7 +100,7 @@ export const MUL_LESSONS: LessonDef[] = [
       { text: <>Now <b>add the two rows</b>: {p1} + {p2} = <b>{r}</b>. So {a} <X /> {b} = <b>{r}</b>.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1), String(p2)]} s={String(r)} /> },
     ];
   } },
-  { id: 'm7', part: 'advanced', op: 'mul', title: 'Big numbers × 2 digits', sub: '3 digits × 2 digits', noTry: true, examples: [{ g: gm(3, false, 2) }, { g: gm(3, true, 2) }, { g: gm(3, true, 2) }], pages: () => {
+  { id: 'm7', part: 'advanced', op: 'mul', title: 'Big numbers × 2 digits', sub: '3 digits × 2 digits', examples: [{ g: gm(3, false, 2) }, { g: gm(3, true, 2) }, { g: gm(3, true, 2) }], pages: () => {
     const a = rnd(112, 489), bu = rnd(2, 9), bt = rnd(1, 4), b = bt * 10 + bu, p1 = a * bu, p2 = a * bt * 10, r = a * b;
     return [
       { text: <>A bigger number, the <b>same two rows</b>: {a} <X /> <U>{bu}</U> = {p1}, then {a} <X /> <T>{bt}</T> with a <b>0</b> at the end: {p2}.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1), String(p2)]} zero /> },

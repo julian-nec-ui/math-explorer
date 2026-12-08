@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 485) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 486) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -245,7 +245,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 485: 1796758520-f793. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 486: 1796758790-beec. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -336,8 +336,8 @@ Each iteration (N = the next number):
 - Learning la 1456×828 și 1280×900: banda Explain to Me / New Numbers / Stop nu încape în antet, coboară în coloană și
   iese puțin sub panou (pagina derulează ~100px). Exista dinainte; Julian n-a răspuns încă dacă s-o reparăm.
 - Lecțiile au Learn + Show me + Try it la toate cele 5 operații (Try it pentru împărțire / fracții în it. 339), și How to
-  use. Rămase: Try it pentru × 2 cifre (m6, m7) și Show me / Try it pentru zecimale și minus la înmulțire (m8, m9: doar
-  Learn) — testul nu le are încă. În landscape pe telefon, la fracții rândurile de lucru (numitorul comun, amplificările)
+  use. Try it pentru × 2 cifre (m6, m7) făcut în it. 486 (testing/tryMul2.tsx). Rămase: Show me / Try it
+  pentru zecimale și minus la înmulțire (m8, m9: doar Learn) — testul nu le are încă. În landscape pe telefon, la fracții rândurile de lucru (numitorul comun, amplificările)
   stau sub ecuație și se derulează în cadru (căsuța de răspuns și tastatura rămân la vedere).
 - Tabelul de referință cu dimensiunile pe cele 9 ecrane (T.snap) — început în it. 330, nefinalizat (Julian a cerut
   viteză); azi T.frames / T.anim acoperă același lucru.
@@ -346,10 +346,6 @@ Each iteration (N = the next number):
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
-
-### Iterația 481 — liniile tablei cu marginile #ff0066 (Julian)
-- TimesTable .tt-v / .tt-h: marginile #ff0066 (capetele #a3003f, trecerea #7a2f4a), miezul #222b2b păstrat, strălucirea roz; verdele rezultatului neschimbat.
-- Verificat 2056×1169: 4 × 6 = 24. tsc 0.
 
 ### Iterația 482 — primul balon al explicației vine odată cu alunecarea benzii (Julian: „coboară prea repede”)
 - MathExplorer: cât pornește o explicație (isAnimating devine true, nu în Lessons / Testing), `html[data-explain-start]` 1,6 s; la sfârșit animația balonului de atunci e oprită (style.animation = none), ca să nu pornească din nou pop-in-ul obișnuit.
@@ -371,3 +367,8 @@ Each iteration (N = the next number):
 ### Iterația 485 — lecția „The times table” (m2): pagina cu tabla înmulțirii (Julian, etapa 3)
 - lessonsMul m2: pagină nouă (a 3-a din 5) — „All the rows together make the multiplication table. Press m on top … r on the left … r × m = p.” cu `TablePic` (TimesTable.tsx): tabla apasă singură numerele la 1,6 s după ce apare pagina (desktop: 11 × 11, taste 1.1rem; altfel 3 × 3, 1.4rem).
 - Verificat: 1456×826 Lessons → lecția 2 → pagina 3: 3 sus, 5 în stânga, 15; 390×844: tabla mică în desen, fără depășire (scrollWidth). Neverificat: vocea reală (tabla pornește după 1,6 s, nu după un anumit cuvânt).
+
+### Iterația 486 — Try it pentru înmulțirea cu 2 cifre (lecțiile m6, m7) (Julian)
+- testing/tryMul2.tsx (nou, ca tryDivFrac): `planMul2` — primul rând (× unitățile, de la dreapta; ce se ține minte doar spus, ultimul transport scris în față), al doilea rând (întâi 0 sub unități, apoi × zecile), apoi suma pe coloane; `Mul2Board` — cele două numere (cifrele înmulțite luminate), cele două rânduri, linia, suma; căsuțe NumBox.
+- TryIt: `isMul2Try(q)` → planMul2 / Mul2Board (prin calea „num”, ca împărțirea); lessonsMul m6, m7 fără `noTry`.
+- Verificat: 1456×826 m6 — 3 exerciții rezolvate (o greșeală la primul), tabla arată 21 × 22: 42, 420, suma; 390×844 m7 — 301 × 13 încape (262px din 390), fără depășire. tsc 0, eslint 0.

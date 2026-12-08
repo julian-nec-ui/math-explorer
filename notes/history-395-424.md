@@ -431,3 +431,7 @@
 - Telefon (și tabletele la fontul lui Julian, adică tot ce nu e `desk`): pe telefon nu există un colț liber cât rulează explicația (tabla acoperea rândul de rezultat, balonul urca peste cifre) — Julian a ales pop-up: tabla apare jos-dreapta, peste bara de pași și peste balon, doar la „Let's look in the multiplication table” și se închide singură; cât nu rulează nimic, butonul „× Table” o deschide / închide. Portal în <body> (altfel, la telefon culcat, ieșea sub ecran).
 - Liniile: marginile #f1fefe (cerut de Julian), miezul #222b2b, verdele rezultatului neschimbat.
 - Verificat: 844×390 — „× Table”, 5 × 6 = 30 vizibil (139–266 din 390); 390×844 — la pasul 6 se deschide, 6 × 6 = 36; 2056×1169 — liniile noi, 4 × 6 = 24. Verificat apoi și închiderea: 390×844, 39 × 46 — se deschide la pasul 6, 54 la 12 s, se închide la 15,5 s (în pasul 7), nu se mai deschide la celelalte produse; „× Table” ascuns cât rulează, înapoi după Stop. Rămâne: pe telefon culcat, deschisă de mână, tabla acoperă tab-ul Probabilities cât e deschisă.
+
+### Iterația 481 — liniile tablei cu marginile #ff0066 (Julian)
+- TimesTable .tt-v / .tt-h: marginile #ff0066 (capetele #a3003f, trecerea #7a2f4a), miezul #222b2b păstrat, strălucirea roz; verdele rezultatului neschimbat.
+- Verificat 2056×1169: 4 × 6 = 24. tsc 0.

@@ -14,6 +14,7 @@ import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from 
 import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { lessonsTour } from './lessonsTour';
 import { DivBoard, divAnswer, fracAnswer, FracBoard, fracExpr, planDiv, planFrac, type NumAsk } from './tryDivFrac';
+import { isMul2Try, Mul2Board, planMul2 } from './tryMul2';
 
 const MINUS = '#ff6b9a';
 const TIMES = '#f472b6';
@@ -36,6 +37,8 @@ const digitOf = (n: number, k: number): number | null => { const s = String(n); 
 function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: boolean } {
   if (q.op === 'div') return { asks: planDiv(q), cols: 0, cells: 0, boxes: false };
   if (q.op === 'frac') return { asks: planFrac(q).asks, cols: 0, cells: 0, boxes: false };
+  // (it. 486) × 2 digits: two rows and their sum (tryMul2.tsx)
+  if (isMul2Try(q)) return { asks: planMul2(q), cols: 0, cells: 0, boxes: false };
   const dec = decOf(q);
   const cols = Math.max(columnsOf(q), dec + 1);
   const name = (k: number) => (k >= dec ? PLACES[k - dec] ?? 'next column' : DECIMALS[dec - 1 - k] ?? 'next column');
@@ -280,9 +283,9 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
         <div className="flex flex-col items-start gap-2 land:shrink-0">
           {q.sx && <div data-try-signed className="text-[1.35rem] sm:text-[1.6rem] font-black leading-none text-white">{q.sx} = {exDone ? <span className="animate-pop-in" style={{ color: q.sr?.startsWith('−') ? MINUS : GOOD }}>{q.sr}</span> : <span className="text-zinc-500">?</span>}</div>}
           <div className="max-w-full overflow-x-auto desk:[zoom:1.2]">
-            {q.op === 'div' || q.op === 'frac' ? (() => {
+            {q.op === 'div' || q.op === 'frac' || isMul2Try(q) ? (() => {
               const st = { vals, cur: ask && (ask.kind === 'num' || ask.kind === 'choice') ? ask.id ?? null : null, typed, flash: flash === 'bad' };
-              return q.op === 'div' ? <DivBoard key={`${round}-${ex}`} q={q} st={st} /> : <FracBoard key={`${round}-${ex}`} q={q} st={st} />;
+              return q.op === 'div' ? <DivBoard key={`${round}-${ex}`} q={q} st={st} /> : q.op === 'mul' ? <Mul2Board key={`${round}-${ex}`} q={q} st={st} /> : <FracBoard key={`${round}-${ex}`} q={q} st={st} />;
             })() : <Board key={`${round}-${ex}`} q={q} cols={p.cols} cells={p.cells} boxes={p.boxes} answer={answer} carries={carries} at={at} flash={flash} />}
           </div>
         </div>
