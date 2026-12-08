@@ -3,7 +3,7 @@
 
 import { explainHold, explainSpoken, nav, pace, seekEnd, seekStart, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
-import { setVoiceOnly } from './voice';
+import { savedVoiceOn, savedVoiceOnly, setVoiceOnly } from './voice';
 import { balloonHold } from './ExplainBalloon';
 import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS } from './tourHelpers';
 
@@ -399,10 +399,12 @@ const stopStop: Stop = {
     // (it. 458, Julian: "maximum 2 pași, mai rapizi, fără voce", then said what it was) told first: two quick steps, quiet
     if (!(await a.say('Look: I press Explain to Me. Two quick steps, without my voice.'))) return false;
     if (!(await a.heard())) return false;
-    const was = one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]')?.getAttribute('aria-pressed') === 'true';
+    // (it. 464: the saved setting — and with Aa on, the words shown meanwhile: voice off and words hidden would pause it)
+    const was = savedVoiceOn(), wasOnly = savedVoiceOnly();
     const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
-    a.onLeave(() => setVoice(was));
+    a.onLeave(() => { setVoice(was); if (wasOnly) setVoiceOnly(true); });
     if (!(await a.tap())) return false;
+    if (wasOnly) setVoiceOnly(false);
     if (was) setVoice(false);
     // (it. 398, Julian: "de 2 ori mai repede, să nu pierdem timp") the quiet steps get less than half their reading time
     pace.read = 0.2;
@@ -418,6 +420,7 @@ const stopStop: Stop = {
     if (!(await a.wait(1600))) return false;
     if (!(await a.point(byText(/^Stop$/)))) return false;
     if (was) setVoice(true);
+    if (wasOnly) setVoiceOnly(true);
     if (!(await a.say('That was Explain to Me. Now I press Stop, and everything stops at once.'))) return false;
     if (!(await a.at(/\bStop\b/))) return false;
     a.caption('Stop!');
@@ -530,7 +533,9 @@ export const GENERAL_STOPS: Stop[] = [
       // then back to the part we were in. (it. 463, Julian: "foarte rapid … maxim 6 secunde") Fractions: 1/2 + 1/3
       // explained quickly and quietly, up to its common denominator, then on
       const from = a.p().activeOp;
-      const speakerOn = one('[aria-label="Stop reading aloud"]') !== null;
+      // (it. 464, Julian: after it the voice stayed off — and with Aa on, the words hidden too: nothing at all) the
+      // settings as saved, not read off the balloon's buttons (not found there at that moment)
+      const speakerOn = savedVoiceOn();
       const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
       let wasOnly = false;
       let release: (() => void) | null = null;
@@ -551,7 +556,7 @@ export const GENERAL_STOPS: Stop[] = [
       if (!(await a.point(byText(/^Explain to Me$/)))) return false;
       if (!(await a.tap())) return false;
       a.hide();
-      wasOnly = one('[data-words-toggle]')?.getAttribute('aria-pressed') === 'false';
+      wasOnly = savedVoiceOnly();
       if (wasOnly) setVoiceOnly(false);
       setVoice(false);
       pace.read = 0;

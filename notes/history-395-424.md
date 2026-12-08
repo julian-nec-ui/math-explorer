@@ -315,3 +315,8 @@
 - stopStop: „Look: I press Explain to Me. Two quick steps, without my voice.”; `pace.read = 0.2` (era 0.4); hold imediat ce începe pasul 2, 1.6 s, apoi „That was Explain to Me. Now I press Stop, and everything stops at once.”
 - Bug găsit: `busy()` căuta butonul „Processing…”, care nu mai există din it. 445 (în bandă sunt Pause/«/») → `until(busy, 8000)` aștepta 8 s degeaba și explicația ajungea la pasul 3; în fullExplainStop (How to use) explicația s-ar fi oprit prea devreme. Acum `busy` = Pause/Resume din bandă vizibil.
 - Verificat: pașii 1 și 2, hold la 0.1 s după pasul 2, apoi cuvintele turului.
+
+### Iterația 459 — busola: nemișcată după tur, nord–sud, roșu intens + turcoaz; „Some parts have something extra” deschide tabul (Julian)
+- HowToUseButton: acul și pinul se mișcă doar cât merge turul (fără animație la hover); acul rotit −45° → arată nord–sud; roșu #ff2e2e sus, cealaltă jumătate #22b8d6 (turcoazul din dreapta lui Explain to Me). La fel TourBadge din bara turului.
+- tourStops (GENERAL „Some parts…”): `open(name, op)` — mâna pe tab, apăsat, `selectOp`, `peekTab`; Fractions → tabla, Division → REMAINDER / DECIMALS, Probabilities → tastele „Kind of problem”; la ieșire înapoi la operațiunea de dinainte.
+- Verificat desktop: Fractions → Division (REMAINDER vizibil) → Probabilities (tastele) → înapoi Addition; după Exit busola fără nicio animație.

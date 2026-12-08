@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 463) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 464) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 463: 1796704447-7d55)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 464: 1796705245-3d55)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,11 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 459 — busola: nemișcată după tur, nord–sud, roșu intens + turcoaz; „Some parts have something extra” deschide tabul (Julian)
-- HowToUseButton: acul și pinul se mișcă doar cât merge turul (fără animație la hover); acul rotit −45° → arată nord–sud; roșu #ff2e2e sus, cealaltă jumătate #22b8d6 (turcoazul din dreapta lui Explain to Me). La fel TourBadge din bara turului.
-- tourStops (GENERAL „Some parts…”): `open(name, op)` — mâna pe tab, apăsat, `selectOp`, `peekTab`; Fractions → tabla, Division → REMAINDER / DECIMALS, Probabilities → tastele „Kind of problem”; la ieșire înapoi la operațiunea de dinainte.
-- Verificat desktop: Fractions → Division (REMAINDER vizibil) → Probabilities (tastele) → înapoi Addition; după Exit busola fără nicio animație.
-
 ### Iterația 460 — busola: jumătatea de jos alb argintiu (varianta A aleasă de Julian)
 - HowToUseButton și TourBadge (HowToUse): #22b8d6 → #f4f6f8 (turcoazul se pierdea lângă inelul teal); roșul #ff2e2e rămâne sus.
 
@@ -322,3 +317,8 @@ Each iteration (N = the next number):
 ### Iterația 463 — turul, „Some parts…”: Fractions arată numitorul comun în ~3 s (Julian: „foarte rapid, maxim 6 secunde”)
 - Oprirea împărțită: „… Fractions find a common denominator first. Look:” → 1/2 + 1/3, Explain to Me, fără voce (voice only pus deoparte), `seekStart` cu `nav.target = { step: 3, fired: -1 }` — pașii sar instant până la „6 is in both lists. It is our common denominator.”, acolo hold 2.6 s, stop, hold eliberat după 0.5 s (altfel apărea o clipă pasul următor). Apoi `say` Division (REMAINDER/DECIMALS) și `say` Probabilities (tastele).
 - Verificat desktop: de la primul pas până la oprire ~3 s, listele de multipli cu 6 verde pe tablă; apoi Division, Probabilities, înapoi Addition.
+
+### Iterația 464 — turul: după exemplele fără voce, vocea și scrisul revin (Julian: „nu mai aud nimic, textul nu se vede”)
+- Cauza: în „Some parts…” setarea vocii era citită de pe butonul din balon (`one('[aria-label="Stop reading aloud"]')`) — negăsit în acel moment → vocea rămânea oprită după demo; cu Aa activ, și scrisul ascuns → „silent” → explicația/turul fără nimic. În oprirea Stop, voice only nu era pus deoparte deloc.
+- voice.ts: `savedVoiceOnly` exportat. tourStops: ambele demo-uri citesc `savedVoiceOn()` / `savedVoiceOnly()`; voice only oprit pe durata pașilor fără voce și pus la loc după (și în onLeave).
+- Verificat cu voce reală și Aa activ: Stop — pașii cu scris, apoi difuzor pornit și voice only la loc; Fractions — la fel, apoi Division/Probabilities cu vocea.

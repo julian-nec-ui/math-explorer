@@ -421,7 +421,7 @@ export const useVoiceOn = (): boolean => {
 // app, remembered. It counts only while the voice is on: with the voice off the words always come back
 export const VOICE_ONLY_KEY = 'math-explorer-voice-only';
 const VOICE_ONLY_EVT = 'mx-voice-only';
-const savedVoiceOnly = (): boolean => { try { return localStorage.getItem(VOICE_ONLY_KEY) === '1'; } catch { return false; } };
+export const savedVoiceOnly = (): boolean => { try { return localStorage.getItem(VOICE_ONLY_KEY) === '1'; } catch { return false; } };
 export const setVoiceOnly = (only: boolean): void => {
   try { localStorage.setItem(VOICE_ONLY_KEY, only ? '1' : '0'); } catch { /* storage unavailable */ }
   window.dispatchEvent(new CustomEvent(VOICE_ONLY_EVT, { detail: { only } }));
