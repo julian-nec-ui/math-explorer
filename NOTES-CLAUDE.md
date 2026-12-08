@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 474) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 482) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -52,6 +52,24 @@ where). The newest entries are in the Journal at the very bottom.
 - "revert" = restore exactly the previous version. `prev/` in the cloud pipeline is the previous iteration. Copies of
   changed files are also kept in /tmp/bk170/ on the device before risky edits (temporary).
 - Ask at most one question, and only when the request is truly ambiguous.
+
+### 1b. How we build new things now (Julian, 8 Dec 2026 — keep this way of working)
+1. **Mock-up first, in the chat** (Visualizer widget, inline HTML): look, colours, animation and logic are tuned there in
+   1–2 min per change, until Julian says it's right. No files, no checks, no publish in this phase.
+   - Rebuild the WHOLE mock-up each time (same structure, one change), so what he sees is always complete.
+   - The chat's widget styles `<button>` its own way (they came out black): in mock-ups use `<div role="button">`.
+   - Say plainly what was interpreted when his words allow two readings, and ask one short question at the end.
+2. **Then one iteration in the app**: find the real place on the page (measure it in Chrome on his window first —
+   ~2056×1169 CSS px, root 22px), write the component, wire it, tsc + eslint, check sizes, NOTES, changes page.
+   Things that only show in the app (rem, his big font, desk / land / phone layouts) are tuned there.
+3. **Big features in stages**, each its own iteration, published and reported: e.g. the times table — 1) desktop place +
+   band glide (it. 477–478), 2) the explanation uses it (voice / words / mute like everywhere), 3) phone (3 × 3 table,
+   portrait and landscape). Give the plan with estimates first; choose sensible defaults for open questions, say them.
+4. Measuring before an animation (FLIP): take the element's own running transform off (DOMMatrix of its computed
+   transform), and when a layout switch may settle over two frames, hold the old place for one frame and start the
+   glide in requestAnimationFrame — otherwise the glide jumps or feeds back on itself.
+5. A component that draws on its first measurement: make its imperative setup (refs, lines) depend on that measurement
+   (it. 477: the table's lines were never made at the default size → clicks did nothing).
 
 ### 2. Where things are
 - Project: `/Users/julian/react/nextjs/math-explorer`. In device_bash: `$HOME/mnt/math-explorer`. Stack: Next.js 15
@@ -107,6 +125,24 @@ where). The newest entries are in the Journal at the very bottom.
     6. Check: list, every Learn page (pic fits: scrollWidth = clientWidth), Show me plays, Try it solved with one wrong
        answer (data-try-keypad data-expect), the Lessons tour — on 1456×828, 390×844, 844×390, 820×1180, 1180×820.
        Lessons are lazy-loaded: after editing them, RELOAD the page (HMR keeps the old chunk).
+  - Times table (it. 477): explorer/TimesTable.tsx — Multiplication / Learning, under Explain to Me's band in the controls
+    column (ControlsColumn `under`, not on a phone yet). 11 × 11 (1–10 keys, radio), or 3 × 3 (the number ± 1, re-centres)
+    when the column has no room (key < 20px). (it. 478) Exactly as wide as the band's frame ([data-band-col]), keys a
+    fraction of a pixel if needed. Lines (#ccffff / #222b2b) on the chosen column's / row's edges; the answer
+    green. `timesApi`: pick / reset / look(c, r) (animated, returns ms until the answer shows) / jump(c, r) (at once,
+    for Prev / Next). (it. 479) multiplication/script.ts uses it for every digit product (stage 2 done).
+    (it. 480) Phone (not desk): `compact` — a pop-up in <body> (portal: the panel's backdrop blur breaks `fixed`), bottom
+    right over the steps strip, z-42: opens only at the explanation's first product (look) for ms + 1.5 s, or by its
+    "× Table" key when nothing runs (`popup: true` → the script doesn't use it for the other products). The small table
+    has dot strips (⋯ / ⋮) where numbers are left out. Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
+    explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
+    [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
+    Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
+    the first time; 0 without the table; old answers vanish), voice modes as everywhere; 3) phone: the 3 × 3 table in a
+    free corner, portrait and landscape.
+    Julian's way of working (8 Dec): look and behaviour are tuned first in an inline mock-up in the chat (fast), then put
+    in the app in one iteration. Note: Julian's real Chrome window is ~2056×1169 CSS px (root 22px); 1180×820, 1280×800
+    and 820×1180 count as `phone` there (not desk).
   - `components/math/` — the Learning boards, SevenSeg, shared.tsx, …
 
 ### 3. Mandatory checks before reporting
@@ -201,8 +237,9 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 482: 1796756966-35fd. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 474: 1796722405-9b52)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,28 +339,28 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 470 — ecranul ținut aprins cât rulează ceva (Screen Wake Lock) (Julian)
-- explorer/wakeLock.ts: `wakeHold(name, on)` — set de deținători; cât există unul și pagina e vizibilă, `navigator.wakeLock.request('screen')`; altfel eliberat; cerut din nou la `visibilitychange`. Refuz (baterie, politici) → nimic.
-- Deținători: 'explain' (isAnimating && !paused), 'tour' (!paused), 'demo' (Show me pe Autoplay, pornit, nepus pe pauză), 'lessons' (Autoplay, nu pe ultima pagină).
-- Verificat: cererea pleacă la pornirea explicației; panoul aplicației o refuză (NotAllowedError) fără efecte. Atenție: în artifact (iframe pe claude.ai) poate fi blocată de politica iframe-ului; pe site-ul propriu (https) ar trebui să meargă.
+### Iterația 478 — tabla înmulțirii exact cât rama benzii Explain to Me (Julian)
+- TimesTable: lățimea măsurată din [data-band-col] (rama cu cele 3 butoane), tastele cu fracțiuni de pixel: s = (lățime − 12·2px) / 11 (3 × 3: (lățime − 5·2px) / 4); MIN_FULL 20px; cifrele 58% din tastă.
+- Verificat la 2056×1169 (fereastra lui Julian): rama 25.03 → 309.38, tabla 25.03 → 309.34, taste 23.7px; 6 × 7 = 42.
 
-### Iterația 471 — turul, „Some parts…”: Division își luminează butoanele, Probabilities tastele (Julian)
-- Lumina tablei de la Fractions rămânea peste Division (dreptunghiul peste CLASSIC / REMAINDER). Acum: REMAINDER + DECIMALS luminate (după `until` — butoanele apar cu animație), apoi o propoziție nouă „And CLASSIC or EQUAL DECIMALS: two ways to move the decimal point before we divide.” cu CLASSIC + EQUAL DECIMALS luminate; Probabilities: tastele luminate.
-- Testare: panoul browserului ascuns trimite `visibilitychange` → pauza „away” pornea în teste; în teste: `visibilityState` forțat 'visible' și evenimentul oprit în captură.
-- Fracții × / ÷: pagina Learning de la Fractions face doar + și − (cu semne); înmulțirea și împărțirea există doar în lecții (f6, f7). Întrebat pe Julian dacă le adăugăm pe tablă.
+### Iterația 479 — explicația înmulțirii folosește tabla (etapa 2, Julian)
+- multiplication/script.ts: la fiecare produs de cifre tabla apasă cifra lui N2 sus (rămâne apăsată cât se schimbă cifrele lui N1) și cifra lui N1 în stânga. Primul produs e un pas al lui: „Let's look in the multiplication table: a × d.” — se așteaptă rezultatul (look() dă ms); următoarele merg odată cu cuvintele lor (onShow). Cu 0: fără tablă, „Anything times 0 is 0.”
+- Prev / Next (seek.active): jump() — tabla în starea pasului, fără animație; pasul „Let's look…” există și la seek, ca pașii să-și păstreze numerele.
+- TimesTable: look / jump (timere proprii, neșterse de pickIndex), SHOW_MS 1850; o diferență de mărime sub 0,5px nu mai golește tabla (la sfârșitul explicației rezultatul rămâne).
+- Vocea / scrisul / mut: prin say → explainSay, ca toți pașii (neverificat cu vocea reală — fără click real).
+- Verificat 2056×1169: 26 × 55 — 6 × 5 = 30, 2 × 5 = 10, rândul al doilea la fel; « → tabla 5 × 2 = 10 corect. tsc 0, eslint 0/22.
 
-### Iterația 472 — Fractions în Learning: înmulțire și împărțire (Julian)
-- model.tsx `FracOp = 'add' | 'mul' | 'div'`; useProblem `fracOp` / `chooseFracOp` (și în snapshot/restore); registry: `fracOp` în BoardContext, cheia tablei îl include, `blocked` pentru ÷ cu a doua fracție 0.
-- ControlsColumn: la Fractions, în locul lui WHOLE | DECIMAL, comutatorul cu 3 poziții „+ / − · × · ÷” (SlideToggle, iconițe svg).
-- FractionBoard: semnul dintre fracții după operație; pentru × / ÷ rândurile: (÷) prima × a doua întoarsă (încercuită verde), numărătorii × peste numitorii ×, produsul cu ÷g și tăiat, apoi întreg / număr mixt. scriptMulDiv.ts: pașii cu voce (semnele, simplificarea, numărul mixt, „All done!”).
-- Verificat desktop: 5/5 × 9/3 → 45/15 → 3; 5/5 ÷ 9/3 → 5/5 × 3/9 → 15/45 → 1/3; telefon 390×844: tabla încape (rândurile se împart).
+### Iterația 480 — tabla pe telefon (pop-up) + puncte în tabla restrânsă + liniile #f1fefe (Julian)
+- Tabla restrânsă: o fâșie îngustă de puncte înainte și după cele 3 numere (⋯ sus, ⋮ în stânga), doar unde mai sunt numere ascunse; geometria liniilor ține cont de fâșii (L(i), full).
+- Telefon (și tabletele la fontul lui Julian, adică tot ce nu e `desk`): pe telefon nu există un colț liber cât rulează explicația (tabla acoperea rândul de rezultat, balonul urca peste cifre) — Julian a ales pop-up: tabla apare jos-dreapta, peste bara de pași și peste balon, doar la „Let's look in the multiplication table” și se închide singură; cât nu rulează nimic, butonul „× Table” o deschide / închide. Portal în <body> (altfel, la telefon culcat, ieșea sub ecran).
+- Liniile: marginile #f1fefe (cerut de Julian), miezul #222b2b, verdele rezultatului neschimbat.
+- Verificat: 844×390 — „× Table”, 5 × 6 = 30 vizibil (139–266 din 390); 390×844 — la pasul 6 se deschide, 6 × 6 = 36; 2056×1169 — liniile noi, 4 × 6 = 24. Verificat apoi și închiderea: 390×844, 39 × 46 — se deschide la pasul 6, 54 la 12 s, se închide la 15,5 s (în pasul 7), nu se mai deschide la celelalte produse; „× Table” ascuns cât rulează, înapoi după Stop. Rămâne: pe telefon culcat, deschisă de mână, tabla acoperă tab-ul Probabilities cât e deschisă.
 
-### Iterația 473 — balonul nu mai acoperă cifrele lucrate; „= rezultatul simplificat” la fracții (Julian)
-- ExplainBalloon: obstacolele includ `[data-keep-clear]`; poziția „alături” (aside) trece și de ele la înălțimea balonului și e refuzată dacă tot ar acoperi ceva (rămâne dedesubt).
-- Marcate `data-keep-clear`: OpChip (÷6 / ×2), valoarea nouă mică din Crossable, cifrele noi ale tăieturilor din AddSub și Division, chip-urile de împrumut/transport din AddSub, Multiplication, Division.
-- Fracții (+/− și × / ÷): după simplificare (dacă numitorul nu devine 1) un rând nou „= 5/4” curat, cu pas „So the simplified fraction is …”; numărul mixt (la +/−) sare acum din rândul curat (refs cn / cd).
-- Verificat: desktop 5/6 + 6/4 → 28/12 ÷4 → = 7/3 → mixt; 5/6 × 6/4 → 30/24 ÷6 → = 5/4 = 1 1/4, balonul nu acoperă ÷6 și nici 5/4; telefon 390×844 la fel.
+### Iterația 481 — liniile tablei cu marginile #ff0066 (Julian)
+- TimesTable .tt-v / .tt-h: marginile #ff0066 (capetele #a3003f, trecerea #7a2f4a), miezul #222b2b păstrat, strălucirea roz; verdele rezultatului neschimbat.
+- Verificat 2056×1169: 4 × 6 = 24. tsc 0.
 
-### Iterația 474 — turul: rama cyan peste butoanele balonului, nu sub el (Julian)
-- HowToUse: rama „hole” (z-35, cu umbrirea paginii) rămâne; în plus aceeași ramă fără umbrire la z-41, deasupra balonului (z-40), sub mână (z-45). La oprirea vocii (🔊, ▾, Aa luminate) rama era sub balon, în spatele butoanelor; acum se vede în față.
-- Verificat desktop: rama în jurul difuzorului, apoi a celor trei butoane la Aa.
+### Iterația 482 — primul balon al explicației vine odată cu alunecarea benzii (Julian: „coboară prea repede”)
+- MathExplorer: cât pornește o explicație (isAnimating devine true, nu în Lessons / Testing), `html[data-explain-start]` 1,6 s; la sfârșit animația balonului de atunci e oprită (style.animation = none), ca să nu pornească din nou pop-in-ul obișnuit.
+- PageStyles: `sayGlide` — 0,9 s, cubic-bezier(0.65, 0, 0.35, 1) (ca banda și tabla), întârziere 0,3 s, coboară 1,5rem cu fade și 85% → 100%.
+- Verificat 2056×1169: balonul apare de la ~0,4 s, coboară până la ~1,3 s (tabla urcă 0,3–0,9 s), apoi rămâne pe loc, fără al doilea pop-in. tsc 0, eslint 0.

@@ -5,8 +5,9 @@
 // (useStepsWindow, StepsWindow), the header (Title, OperationTabs, ActionButtons), the controls (ControlsColumn), the
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FractionParts, type MathOp } from './math/shared';
+import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
@@ -22,6 +23,7 @@ import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { TestWindow } from './explorer/TestWindow';
+import { TimesTable } from './explorer/TimesTable';
 import { LeaveLessonDialog, LeaveTestDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
 import { LessonsResetButton } from './testing/LessonsReset';
 import { useEnterAnimations, useFrameEnter, useLeaveGuards, useTests } from './explorer/usePageModes';
@@ -52,6 +54,11 @@ const SLIDE_MS = 1600; // (it. 258: was 1000 — Julian: still too fast)
 // is left under the controls, so nothing scrolls and its closed "Ready to test..." strip stays on the screen
 const PHONE_TEST_FIT = (testing: boolean, cls: string): string => (testing ? cls : '');
 
+// (it. 480) the `desk` layout (globals.css): the times table sits under the band there; otherwise (phone, and tablets at
+// Julian's big font) the small one in the screen's bottom-right corner, over the steps strip
+const DESK_MQ = '(min-width: 48rem) and (min-height: 37.5rem)';
+const subscribeDesk = (f: () => void) => { const m = window.matchMedia(DESK_MQ); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
+
 // Every operation's name (the test frame keeps clear of the widest title)
 const OP_LABELS = OPERATIONS.map(o => o.label);
 
@@ -74,6 +81,7 @@ export default function MathExplorer(): ReactElement {
   const framed = mode !== 'learning';
   const testing = mode === 'testing';
   const ls = useLessons();
+  const desk = useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_MQ).matches, () => true);
   // (switching clears what the last explanation left: its steps, the counter, the board)
   // Back to learning (Julian): the test frame doesn't vanish at once, it closes towards the right and fades (TestWindow
   // `leaving`), over the board that is already back; then it is gone
@@ -242,6 +250,41 @@ export default function MathExplorer(): ReactElement {
   const bandRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLElement>(null);
   const bandInline = useHeaderBand(headerRef, titleSlotRef, bandRef, tabsRef);
+  // (it. 477, Julian) when an explanation starts or ends, Explain to Me's band moves between the controls column and the
+  // title's row (Pause / « / » / Stop fit there): it glides over instead of jumping, and its buttons come in one by one
+  const bandWas = useRef<{ inline: boolean; r: { left: number; top: number } | null; at: number }>({ inline: bandInline, r: null, at: 0 });
+  useEffect(() => { bandWas.current.at = performance.now(); }, [isAnimating]);
+  // (it. 482, Julian) while the band glides at the start of an explanation, its first balloon comes the same way (PageStyles:
+  // html[data-explain-start])
+  useLayoutEffect(() => {
+    if (!isAnimating || framed) return;
+    const h = document.documentElement;
+    h.dataset.explainStart = '';
+    // (when the flag goes, the balloon already there must not start its usual pop-in again: its animation is ended)
+    const end = () => { document.querySelectorAll<HTMLElement>('.animate-say-in').forEach(e => { e.style.animation = 'none'; }); delete h.dataset.explainStart; };
+    const t = window.setTimeout(end, 1600);
+    return () => { window.clearTimeout(t); if ('explainStart' in h.dataset) end(); };
+  }, [isAnimating, framed]);
+  useLayoutEffect(() => {
+    const el = document.querySelector<HTMLElement>(bandInline ? '[data-band-head]' : '[data-band-col]');
+    // (its place in the layout: the transform of a glide still running taken off)
+    let r: { left: number; top: number } | null = null;
+    if (el) { const b = el.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform); r = { left: b.left - m.e, top: b.top - m.f }; }
+    const w = bandWas.current, from = w.r, moved = w.inline !== bandInline;
+    w.inline = bandInline;
+    w.r = r;
+    if (!el || !r || !from || !moved || framed || performance.now() - w.at > 1500) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // (held where it was for a frame, then glides from there: the header's row may still settle in the next frame)
+    el.style.transform = `translate(${from.left - r.left}px, ${from.top - r.top}px)`;
+    window.requestAnimationFrame(() => {
+      el.style.transform = '';
+      const b = el.getBoundingClientRect();
+      w.r = { left: b.left, top: b.top };
+      el.animate([{ transform: `translate(${from.left - b.left}px, ${from.top - b.top}px)` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+    });
+    el.querySelectorAll('button').forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(-0.4rem) scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 550 + i * 140, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' }));
+  });
 
   const viewRef = useRef<HTMLDivElement>(null);
   // (Julian, it. 254) the board never runs into the controls column: when an explanation starts (and while it runs),
@@ -467,7 +510,7 @@ export default function MathExplorer(): ReactElement {
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,
               under INTEGER / FLOAT (see below); this copy then stays invisible and out of the way,
               only so its width can still be measured */}
-            <div ref={bandRef} data-enter aria-hidden={!bandInline || framed || undefined} inert={!bandInline || framed} className={`${bandInline ? `lg:order-2 ${framed ? 'invisible' : ''}` : 'invisible absolute top-0 left-0 pointer-events-none'} shrink-0 flex items-center ${GROUP_BOX} px-3 py-2 rounded-2xl`}>
+            <div ref={bandRef} data-enter data-band-head aria-hidden={!bandInline || framed || undefined} inert={!bandInline || framed} className={`${bandInline ? `lg:order-2 ${framed ? 'invisible' : ''}` : 'invisible absolute top-0 left-0 pointer-events-none'} shrink-0 flex items-center ${GROUP_BOX} px-3 py-2 rounded-2xl`}>
               <div className="flex items-center gap-2.5">
                 {actions(false)}
               </div>
@@ -505,8 +548,9 @@ export default function MathExplorer(): ReactElement {
                 seeking={x.seeking}
                 testing={framed}
                 lessons={lessonsOn}
+                under={!framed && activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
                 band={bandInline || framed ? null : (
-                  <div data-enter className={`col-span-2 desk:mt-3 w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
+                  <div data-enter data-band-col className={`col-span-2 desk:mt-3 w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
                     {/* (it. 430, Julian: now in a frame on a phone too, like Pause / Prev / Next above) (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
                         Me under Pause's left edge, Stop ending under the Fractions tab, equal gaps between them; the board under it follows */}
                     <div className="grid grid-cols-3 desk:grid-cols-[1fr_auto] gap-2 phone:flex phone:justify-between">
@@ -565,6 +609,13 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 433, Julian) Pause / Back / Next: a player bar at the bottom, like How to use's. (it. 445) While the explanation
                 runs they sit in Explain to Me's band instead (the balloon fell under this bar); this bar only once it
                 has finished (to go back through it) and in a tour while nothing runs (its stop shows the three) */}
+            {/* (it. 480, Julian) phone: no free corner while an explanation runs, so the small times table pops up
+                (bottom right, over the steps strip, above the balloon) only for the explanation's first product, or when
+                its "× Table" key opens it; fixed, so a phone held sideways — the page scrolls there — still shows it */}
+            {!framed && activeOp === 'multiplication' && !desk && (
+              // (in <body>: the panel's backdrop blur would make `fixed` mean "in the panel", which runs past a low screen)
+              createPortal(<div className="fixed right-3 bottom-[3.25rem] z-[42]"><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
+            )}
             {!framed && <PlayerBar show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 465, Julian) Take a tour: the window hidden until the tour's stop about it */}
             {!framed && <StepsWindow veiled={general && tour && !tourSteps} sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}

@@ -146,6 +146,10 @@ export function PageStyles(): ReactElement {
         /* (Julian) the explanation balloon in Learning: it grows slowly out of its pointer (see ExplainBalloon) */
         @keyframes sayIn { from { opacity: 0; scale: 0.35; } 60% { opacity: 1; } to { opacity: 1; scale: 1; } }
         .animate-say-in { animation: sayIn 1.1s cubic-bezier(0.34, 1.25, 0.5, 1) both; }
+        /* (it. 482, Julian: "it comes down too fast") the first balloon of an explanation comes with the band's glide and the
+           times table's rise: the same 0.9s and easing, a little later, sliding down into its place */
+        @keyframes sayGlide { from { opacity: 0; translate: 0 -1.5rem; scale: 0.85; } to { opacity: 1; translate: 0 0; scale: 1; } }
+        html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }
         .animate-cascade-in { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
         /* the test's answer boxes: their own blinking cursor (Julian: 90% of the box's height) */
         @keyframes caretBlink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }

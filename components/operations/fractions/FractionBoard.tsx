@@ -258,8 +258,8 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
       <FracView
         roomForChip={!!amp}
         chip={amp ? { text: `×${amp.k}`, kind: 'times' } : undefined}
-        top={<Crossable crossed={!!amp?.crossed} value={amp?.n ?? 0} refFn={reg(`n${id}x`)}>{operand(which, 'n', f.n)}</Crossable>}
-        bottom={<Crossable crossed={!!amp?.crossed} value={amp?.d ?? 0} below refFn={reg(`d${id}x`)}>{operand(which, 'd', f.d)}</Crossable>}
+        top={<Crossable crossed={!!amp?.crossed} value={amp?.n ?? 0} refFn={reg(`n${id}x`)}><div data-frac-part={`n${id}`} className="flex">{operand(which, 'n', f.n)}</div></Crossable>}
+        bottom={<Crossable crossed={!!amp?.crossed} value={amp?.d ?? 0} below refFn={reg(`d${id}x`)}><div data-frac-part={`d${id}`} className="flex">{operand(which, 'd', f.d)}</div></Crossable>}
       />
     );
   };

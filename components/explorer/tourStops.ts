@@ -3,9 +3,10 @@
 
 import { explainHold, explainSpoken, nav, pace, seekEnd, seekStart, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
+import type { FracOp } from '../operations/fractions/model';
 import { savedVoiceOn, savedVoiceOnly, setVoiceOnly } from './voice';
 import { balloonHold } from './ExplainBalloon';
-import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS } from './tourHelpers';
+import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS, tourCtx } from './tourHelpers';
 
 // (Julian, it. 276) each stop's words start by saying what comes now: "First…", "Next…", "Last…"
 export const STOPS: Stop[] = [
@@ -360,6 +361,22 @@ const explainStop = (kid: string, example: (p: Problem) => void, done: RegExp): 
     return ok && a.wait(700);
   },
 });
+// (it. 475, Julian: with × chosen it said "1/2 + 1/3" and then explained 1/2 × 1/3) Fractions' big button: the example and
+// its words for what the switch says the fractions do now
+const FRAC_EX: Record<FracOp, { kid: string; f: [number, number, number, number]; done: RegExp }> = {
+  add: { kid: 'Now the big button. Look at 1/2 + 1/3: the pieces have different sizes, so first we find a common denominator. Press Explain to Me and watch!', f: [1, 2, 1, 3], done: /is our common denominator|is in both lists/ },
+  mul: { kid: 'Now the big button. Look at 2/3 × 3/4: we multiply the numerators, then the denominators. Press Explain to Me and watch!', f: [2, 3, 3, 4], done: /^That gives/ },
+  div: { kid: 'Now the big button. Look at 1/2 ÷ 1/4: we turn the second fraction upside down and multiply. Press Explain to Me and watch!', f: [1, 2, 1, 4], done: /^That gives/ },
+};
+const fracNow = (): FracOp => tourCtx.p?.().fracOp ?? 'add';
+const fracExplainStop: Stop = {
+  find: () => STOPS[6].find(), said: true,
+  get kid() { return FRAC_EX[fracNow()].kid; },
+  act: async a => {
+    const ex = FRAC_EX[a.p().fracOp];
+    return explainStop(ex.kid, p => { const [a1, b1, a2, b2] = ex.f; p.setExample('fractions', [1], [1], { n1: n([a1]), d1: n([b1]), n2: n([a2]), d2: n([b2]) }); }, ex.done).act!(a);
+  },
+};
 // (Julian, it. 294) a simple two-digit example explained from start to end (no carry, no borrow, no remainder)
 // (it. 458: since it. 445 the band shows Pause / Prev / Next while it runs — no "Processing…" any more: that was
 // waited for 8 s in vain, and the steps went on meanwhile)
@@ -456,6 +473,8 @@ const DIGITS = "Now let's tap the three dots on a digit, and turn it.";
 const DECIMAL = "Let's switch to numbers with a decimal point, and add one digit after the point.";
 const DELAY = "Let's give each step a little more time.";
 const n = (d: number[]): NumberData => ({ digits: d, decimalCount: 0, sign: 1 });
+// (it. 476) a fraction's numerator / denominator on the board (the number itself, not its wheel)
+const fracPart = (k: 'n1' | 'd1' | 'n2' | 'd2') => visible(all(`[data-frac-part="${k}"]`));
 const div = (cls: string) => visible(all('button').filter(b => b.textContent?.trim() === cls));
 // (it. 399, Julian) Probabilities' own tour: its keys of the kinds of problem, its question, its Explain to Me (the balls
 // counted, the fractions sliding in beside the jar, all of them making 1)
@@ -628,15 +647,23 @@ export const GENERAL_STOPS: Stop[] = [
       if (!(await a.wait(1100))) return false;
       { const c = a.p().fracCounts; was = { n1: c.n1, d1: c.d1 }; }
       const more = (k: 'n1' | 'd1') => { const p = a.p(); p.handleFracCountChange(k, Math.min(6, p.fracCounts[k] + 1)); };
-      if (!(await a.point(drum(/^Numerator 1/), ...UP))) return false;
+      // (it. 476, Julian) the finger first on the number itself as it is named, then on its wheel (both lit)
+      a.light(els(drum(/^Numerator 1/), drum(/^Denominator 1/), fracPart('n1'), fracPart('d1')));
       if (!(await a.at(/the numerator/i))) return false;
+      if (!(await a.point(fracPart('n1')))) return false;
       a.caption('Numerator');
+      if (!(await a.wait(700))) return false;
+      a.caption(null);
+      if (!(await a.point(drum(/^Numerator 1/), ...UP))) return false;
       if (!(await a.tap())) return false;
       more('n1');
       if (!(await a.wait(800))) return false;
-      if (!(await a.point(drum(/^Denominator 1/), ...UP))) return false;
       if (!(await a.at(/the denominator/i))) return false;
+      if (!(await a.point(fracPart('d1')))) return false;
       a.caption('Denominator');
+      if (!(await a.wait(700))) return false;
+      a.caption(null);
+      if (!(await a.point(drum(/^Denominator 1/), ...UP))) return false;
       if (!(await a.tap())) return false;
       more('d1');
       if (!(await a.wait(900))) return false;
@@ -674,6 +701,8 @@ export const GENERAL_STOPS: Stop[] = [
       };
       if (!(await a.at(/Fractions find/))) return false;
       if (!(await open('Fractions', 'fractions'))) return false;
+      // (it. 475: adding — × or ÷ chosen before would explain something else than the common denominator)
+      a.p().chooseFracOp('add');
       a.p().setExample('fractions', [1], [1], { n1: n([1]), d1: n([2]), n2: n([1]), d2: n([3]) });
       if (!(await a.heard())) return false;
       const area = one('.steps-scroll');
@@ -796,7 +825,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     newNumbersStop,
   ],
   fractions: [
-    tabsStop('fractions', 'First, the tabs on top. Now we are in Fractions: adding parts of a whole.'),
+    tabsStop('fractions', 'First, the tabs on top. Now we are in Fractions: parts of a whole.'),
     // (fractions have no drum boxes: the balloon goes under the first fraction's digits, next to its two wheels)
     { find: () => els(...(all('.steps-scroll [data-op-digit]').filter(seen).slice(0, 2) as HTMLElement[]), drum(/^Numerator 1/), drum(/^Denominator 1/)),
       kid: 'Next, the wheels. Each fraction has two. The one above the line is the numerator: how many pieces we take. The one under the line is the denominator: into how many equal pieces the whole is cut. It can never be 0.',
@@ -804,15 +833,20 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
         // (it. 401) over both wheels while the first words are said
         if (!(await a.point(drum(/^Denominator 1/)))) return false;
         if (!(await a.point(drum(/^Numerator 1/)))) return false;
-        if (!(await a.point(drum(/^Numerator 1/), ...UP))) return false;
-        if (!(await a.at(/is the numerator/i))) return false;
-        if (!(await a.tap())) return false;
-        { const p = a.p(); p.handleFracCountChange('n1', Math.min(6, p.fracCounts.n1 + 1)); }
-        if (!(await a.wait(1000))) return false;
-        if (!(await a.point(drum(/^Numerator 1/), ...DOWN))) return false;
-        if (!(await a.tap())) return false;
-        { const p = a.p(); p.handleFracCountChange('n1', Math.max(1, p.fracCounts.n1 - 1)); }
-        return a.wait(900);
+        // (it. 476, Julian: "stai cu mâna pe o rotiță") the finger on the numerator itself — the number above the line —
+        // as it is named, then on the denominator under the line, each with its name beside the finger
+        a.onLeave(() => a.caption(null));
+        if (!(await a.at(/above the line/i))) return false;
+        if (!(await a.point(fracPart('n1')))) return false;
+        a.caption('Numerator');
+        if (!(await a.at(/under the line/i))) return false;
+        a.caption(null);
+        if (!(await a.point(fracPart('d1')))) return false;
+        a.caption('Denominator');
+        if (!(await a.at(/never be 0/i))) return false;
+        if (!(await a.heard())) return false;
+        a.caption(null);
+        return a.wait(500);
       } },
     { find: () => els(one('.steps-scroll [data-op-digit]')),
       kid: DIGITS,
@@ -840,10 +874,31 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
         (d.isConnected ? d : one('.steps-scroll [data-op-digit]'))?.dispatchEvent(new Event('mx-digit-close'));
         return a.wait(600);
       } },
+    // (it. 475, Julian) what the fractions do: + / −, × or ÷ — each shown, then back to the one chosen
+    { find: () => els(one('[role="switch"][aria-label^="What the fractions do"]')),
+      kid: 'Next, this switch: what the fractions do. Add or take away, multiply, or divide.',
+      act: async a => {
+        const sw = () => one('[role="switch"][aria-label^="What the fractions do"]');
+        const from = a.p().fracOp;
+        const xs: Record<FracOp, number> = { add: 0.17, mul: 0.5, div: 0.83 };
+        for (const [re, op] of [[/Add or take away/, 'add'], [/multiply/, 'mul'], [/divide/, 'div']] as [RegExp, FracOp][]) {
+          if (!(await a.point(sw(), xs[op], 0.5))) return false;
+          if (!(await a.at(re))) return false;
+          if (!(await a.tap())) return false;
+          a.p().chooseFracOp(op);
+          if (!(await a.wait(700))) return false;
+        }
+        if (!(await a.heard())) return false;
+        if (from !== 'div') {
+          if (!(await a.point(sw(), xs[from], 0.5))) return false;
+          if (!(await a.tap())) return false;
+          a.p().chooseFracOp(from);
+        }
+        return a.wait(700);
+      } },
     short(STOPS[4], 'And this switch: plain fractions, or fractions with a minus.'),
     short(STOPS[5], DELAY),
-    explainStop('Now the big button. Look at 1/2 + 1/3: the pieces have different sizes, so first we find a common denominator. Press Explain to Me and watch!',
-      p => p.setExample('fractions', [1], [1], { n1: n([1]), d1: n([2]), n2: n([1]), d2: n([3]) }), /is our common denominator|is in both lists/),
+    fracExplainStop,
     newNumbersStop,
   ],
 };

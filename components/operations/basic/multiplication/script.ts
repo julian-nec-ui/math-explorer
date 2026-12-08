@@ -1,4 +1,6 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { timesApi } from '../../../explorer/TimesTable';
+import { seek } from '../../../math/timing';
 import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, pace, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
@@ -38,6 +40,9 @@ export interface MultiplicationScript {
 export function runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }: MultiplicationScript) {
   if (!run) return;
   let alive = true;
+  // (it. 479, Julian) the multiplication table under the band shows each product too; it starts clean
+  timesApi.current?.reset(false);
+  let looked = false;
   const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
   // (a pause that leaves the step delay and the reading time to the next `wait`)
   const rawWait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
@@ -197,9 +202,25 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         const p = pr + carry;
         const digit = p % 10;
         const next = Math.floor(p / 10);
+        // (it. 479, Julian) the product in the multiplication table too: N2's digit on top (it stays pressed while N1's
+        // digits change), N1's digit on the left. The first time it is said and the answer awaited; after that the table
+        // works along with the words. A 0: no table — anything times 0 is 0
+        const tab = timesApi.current;
+        let along = false;
+        // (the first one is a step of its own, also when Prev / Next go through — so the steps keep their numbers)
+        if (tab && !zero) {
+          if (!looked) {
+            looked = true;
+            let ms = 0;
+            await say(`Let's look in the multiplication table: ${a(j)} × ${d}.`, `Let's look in the multiplication table: ${a(j)} × ${d}.`, () => { setHl1(j); if (seek.active) tab.jump(d, a(j)); else ms = tab.look(d, a(j)); });
+            if (!seek.active && !(await rawWait(ms))) return;
+          } else if (seek.active) tab.jump(d, a(j));
+          // (on a phone the table only pops up for the first product: there is no free place to keep it open)
+          else along = !tab.popup;
+        }
         await say(`${a(j)} × ${d}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          j > 0 ? `Now the next top digit, ${a(j)}. ${a(j)} × ${d} = ${pr}.` : `${a(j)} × ${d} = ${pr}.`,
-          () => { setHl1(j); moveIncoming('top', i + j); });
+          (j > 0 ? `Now the next top digit, ${a(j)}. ${a(j)} × ${d} = ${pr}.` : `${a(j)} × ${d} = ${pr}.`) + (zero && looked && !seek.active ? ' Anything times 0 is 0.' : ''),
+          () => { setHl1(j); moveIncoming('top', i + j); if (along) tab?.look(d, a(j)); });
         if (!(await quick(1000))) return;
         // (Julian: words, picture and voice together) what is done next is said when it is shown
         const writeWords = () => explainAdd(next ? `Write ${digit}. Keep ${next} for the next digit.` : `Write ${digit}.`);

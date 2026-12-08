@@ -16,7 +16,7 @@ import { explainClear, explainCurrentKey, explainRetarget, explainSpoken, explai
 import type { Problem } from './useProblem';
 import { getProg, prepareTourVoice, savedVoiceOn, sentences } from './voice';
 import { lessonsTour } from '../testing/lessonsTour';
-import { type Act, type Stop, TOUR_SPOKEN_MS } from './tourHelpers';
+import { type Act, type Stop, TOUR_SPOKEN_MS, tourCtx } from './tourHelpers';
 import { GENERAL_STOPS, STOPS, TOURS } from './tourStops';
 import { balloonHold } from './ExplainBalloon';
 import { wakeHold } from './wakeLock';
@@ -64,6 +64,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   explainRef.current = explain;
   // (it. 293) the tour of the operation it was started in
   // (it. 400) Take a Tour: the common parts of the whole app
+  tourCtx.p = () => problemRef.current;
   const stops = useRef(lessons ? LESSON_STOPS : general ? GENERAL_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).current;
   // (an explanation started by the tour is running: Pause holds it too)
   const explaining = useRef(false);

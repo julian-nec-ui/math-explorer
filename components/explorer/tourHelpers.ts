@@ -50,6 +50,8 @@ export interface Act {
 // (`said`: its act already took the time — no reading time after it)
 // (`intro`: what the hand shows before the words come — Julian, it. 276: over both drums first, then the words)
 // (`prep`, it. 453: made ready before the stop is looked for — what it shows put on the page; its return undoes it)
+// (it. 475) the problem as it is now, for a stop whose words depend on it (fractions: what they do)
+export const tourCtx: { p: (() => Problem) | null } = { p: null };
 export interface Stop { find: () => HTMLElement[]; kid: string; act?: (a: Act) => Promise<boolean>; intro?: (a: Act) => Promise<boolean>; self?: boolean; said?: boolean; prep?: () => () => void }
 
 // (a drum's arrows are on its right part: the upper half counts up, the lower half down)

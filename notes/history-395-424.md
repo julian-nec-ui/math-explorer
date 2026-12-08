@@ -369,3 +369,48 @@
 - Cauza „mute + text” (9/15 Stop, 12/15 Fractions): pașii fără voce opreau vocea prin difuzor ('mx-voice') → ✕ roșu. Acum 'mx-voice-quiet': ExplainBalloon `quiet` → `talk = voice && !quiet` (explainVoice, voiceRef, sublinierea), difuzorul rămâne neatins. Setările salvate nu se stricau (verificat tot turul: ls 1/0 de la început la sfârșit).
 - Away: `AWAY_TEXT` „Welcome back! Press Resume, and we go on from where we stopped.” afișat și, la întoarcere, spus (voiceResume + speak cu cheia balonului); TestDemo: „… Press Play …” cu voiceSay.
 - Verificat: paginile ADDITION→…→PROBABILITIES în pas cu cuvintele; 9/15 și 12/15 difuzorul „on” tot timpul; away în tur — nota, vocea vorbește (arcele se aprind), Resume reia oprirea.
+
+### Iterația 470 — ecranul ținut aprins cât rulează ceva (Screen Wake Lock) (Julian)
+- explorer/wakeLock.ts: `wakeHold(name, on)` — set de deținători; cât există unul și pagina e vizibilă, `navigator.wakeLock.request('screen')`; altfel eliberat; cerut din nou la `visibilitychange`. Refuz (baterie, politici) → nimic.
+- Deținători: 'explain' (isAnimating && !paused), 'tour' (!paused), 'demo' (Show me pe Autoplay, pornit, nepus pe pauză), 'lessons' (Autoplay, nu pe ultima pagină).
+- Verificat: cererea pleacă la pornirea explicației; panoul aplicației o refuză (NotAllowedError) fără efecte. Atenție: în artifact (iframe pe claude.ai) poate fi blocată de politica iframe-ului; pe site-ul propriu (https) ar trebui să meargă.
+
+### Iterația 471 — turul, „Some parts…”: Division își luminează butoanele, Probabilities tastele (Julian)
+- Lumina tablei de la Fractions rămânea peste Division (dreptunghiul peste CLASSIC / REMAINDER). Acum: REMAINDER + DECIMALS luminate (după `until` — butoanele apar cu animație), apoi o propoziție nouă „And CLASSIC or EQUAL DECIMALS: two ways to move the decimal point before we divide.” cu CLASSIC + EQUAL DECIMALS luminate; Probabilities: tastele luminate.
+- Testare: panoul browserului ascuns trimite `visibilitychange` → pauza „away” pornea în teste; în teste: `visibilityState` forțat 'visible' și evenimentul oprit în captură.
+- Fracții × / ÷: pagina Learning de la Fractions face doar + și − (cu semne); înmulțirea și împărțirea există doar în lecții (f6, f7). Întrebat pe Julian dacă le adăugăm pe tablă.
+
+### Iterația 472 — Fractions în Learning: înmulțire și împărțire (Julian)
+- model.tsx `FracOp = 'add' | 'mul' | 'div'`; useProblem `fracOp` / `chooseFracOp` (și în snapshot/restore); registry: `fracOp` în BoardContext, cheia tablei îl include, `blocked` pentru ÷ cu a doua fracție 0.
+- ControlsColumn: la Fractions, în locul lui WHOLE | DECIMAL, comutatorul cu 3 poziții „+ / − · × · ÷” (SlideToggle, iconițe svg).
+- FractionBoard: semnul dintre fracții după operație; pentru × / ÷ rândurile: (÷) prima × a doua întoarsă (încercuită verde), numărătorii × peste numitorii ×, produsul cu ÷g și tăiat, apoi întreg / număr mixt. scriptMulDiv.ts: pașii cu voce (semnele, simplificarea, numărul mixt, „All done!”).
+- Verificat desktop: 5/5 × 9/3 → 45/15 → 3; 5/5 ÷ 9/3 → 5/5 × 3/9 → 15/45 → 1/3; telefon 390×844: tabla încape (rândurile se împart).
+
+### Iterația 473 — balonul nu mai acoperă cifrele lucrate; „= rezultatul simplificat” la fracții (Julian)
+- ExplainBalloon: obstacolele includ `[data-keep-clear]`; poziția „alături” (aside) trece și de ele la înălțimea balonului și e refuzată dacă tot ar acoperi ceva (rămâne dedesubt).
+- Marcate `data-keep-clear`: OpChip (÷6 / ×2), valoarea nouă mică din Crossable, cifrele noi ale tăieturilor din AddSub și Division, chip-urile de împrumut/transport din AddSub, Multiplication, Division.
+- Fracții (+/− și × / ÷): după simplificare (dacă numitorul nu devine 1) un rând nou „= 5/4” curat, cu pas „So the simplified fraction is …”; numărul mixt (la +/−) sare acum din rândul curat (refs cn / cd).
+- Verificat: desktop 5/6 + 6/4 → 28/12 ÷4 → = 7/3 → mixt; 5/6 × 6/4 → 30/24 ÷6 → = 5/4 = 1 1/4, balonul nu acoperă ÷6 și nici 5/4; telefon 390×844 la fel.
+
+### Iterația 474 — turul: rama cyan peste butoanele balonului, nu sub el (Julian)
+- HowToUse: rama „hole” (z-35, cu umbrirea paginii) rămâne; în plus aceeași ramă fără umbrire la z-41, deasupra balonului (z-40), sub mână (z-45). La oprirea vocii (🔊, ▾, Aa luminate) rama era sub balon, în spatele butoanelor; acum se vede în față.
+- Verificat desktop: rama în jurul difuzorului, apoi a celor trei butoane la Aa.
+
+### Iterația 475 — How to use la Fractions: + / −, × și ÷ explicate corect (Julian)
+- Problema: cu × ales, oprirea „big button” zicea „1/2 + 1/3” și apoi explica 1/2 × 1/3 (și aștepta degeaba „common denominator”).
+- tourHelpers: `tourCtx.p` (problema curentă, setată de HowToUse). tourStops: `FRAC_EX` pe operație (add 1/2 + 1/3 până la numitorul comun; mul 2/3 × 3/4 și div 1/2 ÷ 1/4 până la „That gives …”); `fracExplainStop` cu `get kid()` după `fracOp`.
+- Oprire nouă după cifre: comutatorul „what the fractions do” — mâna apasă + / −, ×, ÷ pe rând, apoi revine la ce era ales. Prima oprire: „Fractions: parts of a whole” (nu „adding”).
+- Turul general, „Some parts…”: `chooseFracOp('add')` înainte de exemplul 1/2 + 1/3 (la final restore pune înapoi operația).
+- Verificat desktop: ghidul cu × (2/3 × 3/4 → 6/12) și cu ÷ (1/2 × 4/1 → 4/2); turul general cu ÷ ales → „We add the fractions 1/2 + 1/3”, iar după ieșire ÷ e la loc.
+
+### Iterația 476 — Fractions: degetul pe numărător și pe numitor când sunt numite (Julian)
+- FractionBoard: numărătorul / numitorul fiecărei fracții au `data-frac-part` (n1, d1, n2, d2). tourStops: `fracPart(k)`.
+- Ghidul How to use la Fractions, oprirea „the wheels”: la „above the line” degetul pe numărătorul de pe tablă + eticheta „Numerator”; la „under the line” pe numitor + „Denominator”; nu mai stă pe rotiță și nu mai adaugă o cifră. Oprirea e aceeași pentru + / −, × și ÷.
+- Take a Tour, oprirea rotițelor cu „In Fractions”: fracția luminată cu rotițele; degetul întâi pe număr (cu eticheta), apoi pe rotița lui (o cifră în plus, ca înainte).
+- Verificat desktop: ghidul — Numerator pe numărător, Denominator pe numitor; turul — Fractions deschis, Numerator apoi rotița.
+
+### Iterația 477 — tabla înmulțirii sub Explain to Me; banda alunecă la Explain (Julian)
+- Aspectul și comportamentul alese în macheta din chat (taste galbene, intrări albastre / #ff0066 apăsate, linii #ccffff+#222b2b pe marginile coloanei / rândului, partea de după rezultat se stinge difuz, rezultat verde lent, reset roșu, celălalt număr rămâne apăsat la o schimbare).
+- explorer/TimesTable.tsx (nou); ControlsColumn `under`; MathExplorer: tabla la Multiplication / Learning; alunecarea benzii între coloană și rândul titlului (FLIP, butoanele intră pe rând), tabla urcă / coboare odată cu ea.
+- 3 × 3 restrâns unde nu e loc (1456×828: taste 41px); 11 × 11 la 1920×1080 / 2056×1169 (taste 22px). Pe telefon (inclusiv 1180×820, 820×1180 la font 22px) ascunsă — etapa 3.
+- Verificat: 7 × 8 = 56 și 5 × 6 = 30 (3 × 3, re-centrare); banda 25,471 → 649,101 lin la Explain și înapoi la Stop; tabla 622 → 490 → 622; fără suprapuneri la 1920×1080, 1456×828. tsc 0, eslint 0/22.
