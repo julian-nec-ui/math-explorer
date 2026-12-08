@@ -270,3 +270,16 @@
 - Amândouă oprite (`silent`): balonul arată „Paused. To resume, click the speaker or Aa.” (sau, fără explicație în curs, „My voice and the words are off…”) și trimite 'mx-silent'; useExplanation pune pauză (togglePause) și răspunde cu 'mx-silent-paused'. Oricare pornit la loc: Resume — „Resuming the current step from the beginning.”, pasul de la început (vocea sincronă).
 - Trecerea lină și la difuzor (`keepSize()` înainte de schimbare, glide pe [hideWords, silent]). `pauseAll` nu mai îngheață animațiile din `[data-no-pause]` (glide-ul balonului și textul „Paused”), altfel balonul sărea la final.
 - Lecțiile (VoiceControls) au rămas cu legătura veche Aa → pornește vocea.
+
+### Iterația 450 — difuzorul și Aa în cerculețe; în mesajul de pauză apar desenate și merg apăsate; peste tot (Julian)
+- VoiceControls: `ROUND` (margine cyan subțire + fundal) pe difuzor și Aa, mereu; `WordsToggle` (Aa comun pentru balon și lecții); `SilentNote` — „Paused. To resume, click [🔊] or [Aa].” / „My voice and the words are off. Click [🔊] or [Aa].”, desenele (difuzor activ, Aa fără tăietură) sunt butoane („Turn on the voice” / „Turn on the words”).
+- Cât sunt ambele oprite, butoanele reale pulsează (`voiceBtnRing` — atenție: `voiceRing` exista deja în PageStyles, cu opacitate → butoanele dispăreau).
+- Lessons / Try it / Show me (TestDemo): vocea și scrisul independente și acolo (Aa nu mai pornește vocea). Ambele oprite: Lessons nu mai trece singur la pagina următoare (Autoplay așteaptă; reluat — pagina de la început); Show me pe Autoplay pune pauză și la reluare repetă pasul (nonce).
+- Turul, oprirea vocii: o propoziție nouă la final — „Turn both off, and I wait for you: tap one of them to go on.”
+- Verificat: desktop (explicație — pauză, desenul difuzorului apăsat reia), lecția 1 Learn (mesaj, Aa din mesaj), telefon drept.
+
+### Iterația 451 — numele culorilor scrise în culoarea lor, peste tot (Julian: „P (blue)” era alb)
+- probPics: `tint(node)` — orice nume de culoare (green, white, red, blue, yellow, purple, orange) din cuvinte devine `<K>` (lasă K-urile deja puse). `colorOf(word)`.
+- probModel: `makeProb` = `makeProbRaw` + tint pe întrebare și pe pași (tabla Learning, Show me, Try it, testul). lessonsProb: `PROB_LESSONS` = paginile cu tint.
+- ExplainBalloon: un cuvânt care e nume de culoare — în culoarea lui, bold (explicațiile probabilităților; și turul: „the green arrow”, „the red Stop button”, „a red cross”).
+- Verificat: Probabilities → One colour: întrebarea „P (purple)” și balonul pasului 1 colorate.

@@ -499,13 +499,17 @@ const probStops = (): Stop[] => [
 // (it. 400, Julian) Take a Tour: the common parts of the whole app, once — on Addition's board, no tab chosen — with a
 // word about what is special in some parts; each part's How to use then shows it with its example
 const tab = (name: string) => byText(new RegExp(`^${name}$`));
+// (it. 456, Julian) the tab the hand is on lit as if chosen (OperationTabs); null: back to the one really chosen
+const peekTab = (name: string | null) => window.dispatchEvent(new CustomEvent('mx-tour-tab', { detail: { op: name ? (tab(name)?.closest('button')?.getAttribute('data-op') ?? null) : null } }));
 export const GENERAL_STOPS: Stop[] = [
   { find: STOPS[0].find,
     kid: "Welcome! Let's take a tour of the app. First, the tabs on top: each one is a part of maths. Addition puts numbers together. Subtraction takes one number away from another. Multiplication adds the same number many times. Division shares a number into equal groups. Fractions work with parts of a whole. Probabilities tell how likely something is.",
     act: async a => {
+      a.onLeave(() => peekTab(null));
       for (const [re, name] of [[/Addition puts/, 'Addition'], [/Subtraction takes/, 'Subtraction'], [/Multiplication adds/, 'Multiplication'], [/Division shares/, 'Division'], [/Fractions work/, 'Fractions'], [/Probabilities tell/, 'Probabilities']] as [RegExp, string][]) {
         if (!(await a.at(re))) return false;
         if (!(await a.point(tab(name)))) return false;
+        peekTab(name);
       }
       return a.heard();
     } },
@@ -519,12 +523,16 @@ export const GENERAL_STOPS: Stop[] = [
   { find: STOPS[0].find,
     kid: 'Some parts have something extra. Fractions find a common denominator first. Division can keep a remainder, or go on after the point. Probabilities have keys for the kind of problem: a jar of balls, a die, coins, and more.',
     act: async a => {
+      a.onLeave(() => peekTab(null));
       if (!(await a.at(/Fractions find/))) return false;
       if (!(await a.point(tab('Fractions')))) return false;
+      peekTab('Fractions');
       if (!(await a.at(/Division can/))) return false;
       if (!(await a.point(tab('Division')))) return false;
+      peekTab('Division');
       if (!(await a.at(/Probabilities have/))) return false;
       if (!(await a.point(tab('Probabilities')))) return false;
+      peekTab('Probabilities');
       return a.heard();
     } },
   STOPS[8],

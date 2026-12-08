@@ -464,8 +464,9 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
           {/* (it. 454, Julian: Skip looked faded, as if off) Exit: made like the others — metallic, 3D, pressed in — in a
               deep cherry red (leaving the tour), its arrow going up out of a line, as tall and bold as Back / Next's */}
           <button type="button" {...push} aria-label="Exit the tour" onClick={end}
-            className={`${label} ${press3d} ${raised} flex items-center justify-center gap-1 h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border border-[#4a0b16] bg-linear-[90deg,#5e0f1d_0%,#86192c_30%,#c24a5e_55%,#8a1a2e_78%,#55101c_100%]`}>
-            <svg viewBox="0 0 16 16" className={chev} aria-hidden="true"><path d="M8 10.5V2.8M4.3 6.3 8 2.6l3.7 3.7M3.2 13.4h9.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            className={`${label} ${press3d} ${raised} flex items-center justify-center gap-0.5 sm:gap-1 h-7 sm:h-[1.875rem] px-1.5 sm:px-3 rounded-lg border border-[#4a0b16] bg-linear-[90deg,#5e0f1d_0%,#86192c_30%,#c24a5e_55%,#8a1a2e_78%,#55101c_100%]`}>
+            {/* (it. 455, Julian: variant B) bigger and bolder: the arrow going up out of an open box */}
+            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 sm:w-[1.125rem] sm:h-[1.125rem] shrink-0" aria-hidden="true"><path d="M8 9.6V1.8M4.4 5.2 8 1.6l3.6 3.6M2.6 8.6v4.6c0 .6.4 1 1 1h8.8c.6 0 1-.4 1-1V8.6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Exit
           </button>
         </div>,

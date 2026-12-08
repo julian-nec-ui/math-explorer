@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 454) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 456) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 454: 1796683233-d1dd)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 456: 1796700802-f1fe)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,19 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 450 — difuzorul și Aa în cerculețe; în mesajul de pauză apar desenate și merg apăsate; peste tot (Julian)
-- VoiceControls: `ROUND` (margine cyan subțire + fundal) pe difuzor și Aa, mereu; `WordsToggle` (Aa comun pentru balon și lecții); `SilentNote` — „Paused. To resume, click [🔊] or [Aa].” / „My voice and the words are off. Click [🔊] or [Aa].”, desenele (difuzor activ, Aa fără tăietură) sunt butoane („Turn on the voice” / „Turn on the words”).
-- Cât sunt ambele oprite, butoanele reale pulsează (`voiceBtnRing` — atenție: `voiceRing` exista deja în PageStyles, cu opacitate → butoanele dispăreau).
-- Lessons / Try it / Show me (TestDemo): vocea și scrisul independente și acolo (Aa nu mai pornește vocea). Ambele oprite: Lessons nu mai trece singur la pagina următoare (Autoplay așteaptă; reluat — pagina de la început); Show me pe Autoplay pune pauză și la reluare repetă pasul (nonce).
-- Turul, oprirea vocii: o propoziție nouă la final — „Turn both off, and I wait for you: tap one of them to go on.”
-- Verificat: desktop (explicație — pauză, desenul difuzorului apăsat reia), lecția 1 Learn (mesaj, Aa din mesaj), telefon drept.
-
-### Iterația 451 — numele culorilor scrise în culoarea lor, peste tot (Julian: „P (blue)” era alb)
-- probPics: `tint(node)` — orice nume de culoare (green, white, red, blue, yellow, purple, orange) din cuvinte devine `<K>` (lasă K-urile deja puse). `colorOf(word)`.
-- probModel: `makeProb` = `makeProbRaw` + tint pe întrebare și pe pași (tabla Learning, Show me, Try it, testul). lessonsProb: `PROB_LESSONS` = paginile cu tint.
-- ExplainBalloon: un cuvânt care e nume de culoare — în culoarea lui, bold (explicațiile probabilităților; și turul: „the green arrow”, „the red Stop button”, „a red cross”).
-- Verificat: Probabilities → One colour: întrebarea „P (purple)” și balonul pasului 1 colorate.
-
 ### Iterația 452 — „P (purple)” nu se mai rupe pe două rânduri (Julian)
 - probPics `keepP(s)`: „P (” cu spațiu nedespărțitor; un P (…) scurt (≤ 24 litere) cu spații nedespărțitoare înăuntru. Aplicat în `tint` (întrebare, pași, lecții) și în balonul explicației înainte de împărțirea în cuvinte (vocea și sublinierea împart tot după \s, deci rămân sincrone).
 - Verificat pe telefon 390×844, One colour: „P” și „(purple).” pe același rând în toți pașii.
@@ -328,3 +315,12 @@ Each iteration (N = the next number):
 ### Iterația 454 — bara turului: Skip → Exit, buton metalic vișiniu cu săgeată în sus (Julian: Skip părea dezactivat)
 - HowToUse: Exit (`aria-label="Exit the tour"`) ca celelalte — `label press3d raised`, gradient 90° #5e0f1d → #c24a5e → #55101c, margine #4a0b16; săgeată în sus dintr-o linie (svg 16, stroke 2.2, mărimea `chev` a lui Back/Next).
 - Verificat: desktop, 390×844 (bara 8–382, încape), 844×390, 820×1180; Exit închide turul.
+
+### Iterația 455 — Exit: săgeata în sus din cutie (varianta B aleasă de Julian), mai mare și mai groasă
+- HowToUse Exit: svg 16 — săgeată + cutie deschisă, stroke 2.6, w-3.5 / sm:1.125rem; pe telefon px-1.5 și gap-0.5 (bara de 374px încăpea cu 2px prea puțin).
+- Verificat: desktop, 390×844 (scrollWidth = clientWidth), 844×390; Exit închide turul.
+
+### Iterația 456 — Take a tour: tabul pe care e mâna se aprinde ca selectat (Julian)
+- OperationTabs: `peek` din evenimentul 'mx-tour-tab' {op}; `activeOp = peek ?? realOp`, `none = noneProp && !peek` (turul general nu arată niciun tab ales) — linia-șarpe, nuanța, numele colorat și alunecarea dintre taburi, fără să schimbe pagina.
+- tourStops: `peekTab(name)` după fiecare `point(tab(...))` în prima oprire și în „Some parts have something extra”; `onLeave` → null.
+- Verificat desktop și 390×844: addition → … → probability în pas cu vocea; la ieșire niciun tab rămas aprins.

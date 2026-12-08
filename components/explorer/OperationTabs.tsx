@@ -23,7 +23,18 @@ const roundedPath = (pts: [number, number][], r: number | ((corner: [number, num
 // Operation tabs: six equal columns below lg (it. 367: Probability, the sixth) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
 // `hidden`: testing mode (Julian): not shown, but its room (and its width, which the steps window's lines up with) stays
-export function OperationTabs({ navRef, activeOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false, none = false, lead }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean; none?: boolean; lead?: ReactNode }): ReactElement {
+export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false, none: noneProp = false, lead }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean; none?: boolean; lead?: ReactNode }): ReactElement {
+  // (it. 456, Julian) the tour, telling about the tabs: the one the hand is on lit as if chosen — its stretch of the
+  // line, its tint, its name in its colour, sliding from tab to tab — the page itself stays as it is ('mx-tour-tab')
+  const [peek, setPeek] = useState<MathOp | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setPeek((e as CustomEvent<{ op: MathOp | null }>).detail?.op ?? null);
+    window.addEventListener('mx-tour-tab', on);
+    return () => window.removeEventListener('mx-tour-tab', on);
+  }, []);
+  const activeOp = peek ?? realOp;
+  // (the general tour shows no tab chosen — but the one it tells about)
+  const none = noneProp && !peek;
   // Operation tabs as a "snake": one line that runs down the left edge of the first tab, along its bottom, up between
   // the first two tabs, along the top of the second, down again, along the bottom of the third, and so on, ending with
   // the right edge of the last tab. The active tab's stretch of the line (a U around it) is drawn in its colour.
