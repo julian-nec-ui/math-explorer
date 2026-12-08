@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 473) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 474) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 473: 1796721227-63c9)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 474: 1796722405-9b52)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,12 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 469 — turul: paginile operațiilor chiar se deschid; pașii rapizi fără ✕ pe difuzor; „Welcome back” spus (Julian)
-- Prima oprire: la fiecare nume, `selectOp(op)` + `peekTab` — pagina operației se vede în pas cu vocea; la ieșire înapoi la operațiunea de dinainte.
-- Cauza „mute + text” (9/15 Stop, 12/15 Fractions): pașii fără voce opreau vocea prin difuzor ('mx-voice') → ✕ roșu. Acum 'mx-voice-quiet': ExplainBalloon `quiet` → `talk = voice && !quiet` (explainVoice, voiceRef, sublinierea), difuzorul rămâne neatins. Setările salvate nu se stricau (verificat tot turul: ls 1/0 de la început la sfârșit).
-- Away: `AWAY_TEXT` „Welcome back! Press Resume, and we go on from where we stopped.” afișat și, la întoarcere, spus (voiceResume + speak cu cheia balonului); TestDemo: „… Press Play …” cu voiceSay.
-- Verificat: paginile ADDITION→…→PROBABILITIES în pas cu cuvintele; 9/15 și 12/15 difuzorul „on” tot timpul; away în tur — nota, vocea vorbește (arcele se aprind), Resume reia oprirea.
-
 ### Iterația 470 — ecranul ținut aprins cât rulează ceva (Screen Wake Lock) (Julian)
 - explorer/wakeLock.ts: `wakeHold(name, on)` — set de deținători; cât există unul și pagina e vizibilă, `navigator.wakeLock.request('screen')`; altfel eliberat; cerut din nou la `visibilitychange`. Refuz (baterie, politici) → nimic.
 - Deținători: 'explain' (isAnimating && !paused), 'tour' (!paused), 'demo' (Show me pe Autoplay, pornit, nepus pe pauză), 'lessons' (Autoplay, nu pe ultima pagină).
@@ -329,3 +323,7 @@ Each iteration (N = the next number):
 - Marcate `data-keep-clear`: OpChip (÷6 / ×2), valoarea nouă mică din Crossable, cifrele noi ale tăieturilor din AddSub și Division, chip-urile de împrumut/transport din AddSub, Multiplication, Division.
 - Fracții (+/− și × / ÷): după simplificare (dacă numitorul nu devine 1) un rând nou „= 5/4” curat, cu pas „So the simplified fraction is …”; numărul mixt (la +/−) sare acum din rândul curat (refs cn / cd).
 - Verificat: desktop 5/6 + 6/4 → 28/12 ÷4 → = 7/3 → mixt; 5/6 × 6/4 → 30/24 ÷6 → = 5/4 = 1 1/4, balonul nu acoperă ÷6 și nici 5/4; telefon 390×844 la fel.
+
+### Iterația 474 — turul: rama cyan peste butoanele balonului, nu sub el (Julian)
+- HowToUse: rama „hole” (z-35, cu umbrirea paginii) rămâne; în plus aceeași ramă fără umbrire la z-41, deasupra balonului (z-40), sub mână (z-45). La oprirea vocii (🔊, ▾, Aa luminate) rama era sub balon, în spatele butoanelor; acum se vede în față.
+- Verificat desktop: rama în jurul difuzorului, apoi a celor trei butoane la Aa.

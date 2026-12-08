@@ -363,3 +363,9 @@
 ### Iterația 468 — pe pauză, difuzorul nu mai pulsează (Julian)
 - voice.ts: `useVoiceHeld()` (vPaused, anunțat la voiceCtl.pause/resume). VoiceControls: `useVoiceLit` și VoiceOnly nu mai aprind arcele cât vocea e ținută sau `pauseState.paused`.
 - Verificat: turul — vorbind arcele 2–3, pe pauză 0, la Resume din nou; explicația pe Pause — 0.
+
+### Iterația 469 — turul: paginile operațiilor chiar se deschid; pașii rapizi fără ✕ pe difuzor; „Welcome back” spus (Julian)
+- Prima oprire: la fiecare nume, `selectOp(op)` + `peekTab` — pagina operației se vede în pas cu vocea; la ieșire înapoi la operațiunea de dinainte.
+- Cauza „mute + text” (9/15 Stop, 12/15 Fractions): pașii fără voce opreau vocea prin difuzor ('mx-voice') → ✕ roșu. Acum 'mx-voice-quiet': ExplainBalloon `quiet` → `talk = voice && !quiet` (explainVoice, voiceRef, sublinierea), difuzorul rămâne neatins. Setările salvate nu se stricau (verificat tot turul: ls 1/0 de la început la sfârșit).
+- Away: `AWAY_TEXT` „Welcome back! Press Resume, and we go on from where we stopped.” afișat și, la întoarcere, spus (voiceResume + speak cu cheia balonului); TestDemo: „… Press Play …” cu voiceSay.
+- Verificat: paginile ADDITION→…→PROBABILITIES în pas cu cuvintele; 9/15 și 12/15 difuzorul „on” tot timpul; away în tur — nota, vocea vorbește (arcele se aprind), Resume reia oprirea.

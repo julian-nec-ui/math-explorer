@@ -443,6 +443,12 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
             <div aria-hidden="true" className="absolute z-[35] pointer-events-none rounded-xl border-2 border-cyan-300/80 transition-[left,top,width,height] duration-700 ease-in-out"
               style={{ left: hole.left, top: hole.top, width: hole.width, height: hole.height, boxShadow: '0 0 0 200vmax rgba(0,0,0,0.6), 0 0 18px rgba(103,232,249,0.6)' }} />
           )}
+          {/* (it. 474, Julian: lit on the balloon's own buttons — 🔊, ▾, Aa — the cyan frame was under the balloon, behind
+              them) the frame once more above the balloon (z-40), without the dimming, so it is always in front */}
+          {hole && (
+            <div aria-hidden="true" className="absolute z-[41] pointer-events-none rounded-xl border-2 border-cyan-300/80 transition-[left,top,width,height] duration-700 ease-in-out"
+              style={{ left: hole.left, top: hole.top, width: hole.width, height: hole.height, boxShadow: '0 0 18px rgba(103,232,249,0.6)' }} />
+          )}
           {hand && (
             <div ref={handRef} aria-hidden="true" className="absolute z-[45] pointer-events-none text-[2.25rem] leading-none drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)] transition-[left,top,scale] ease-in-out"
               style={{ left: hand.x, top: hand.y, translate: '-35% -8%', scale: down ? '0.84' : '1', transitionDuration: `${MOVE_MS - 50}ms, ${MOVE_MS - 50}ms, 180ms`, transitionProperty: paused ? 'none' : 'left, top, scale' }}>👆</div>
