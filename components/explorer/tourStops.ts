@@ -599,7 +599,43 @@ export const GENERAL_STOPS: Stop[] = [
       }
       return a.heard();
     } },
-  short(STOPS[1], `${STOPS[1].kid} In Fractions, each fraction has two wheels: the numerator above the line, and the denominator under it.`),
+  // (it. 466, Julian) the fractions' two wheels shown on a fraction: Fractions opened, the numerator's wheel (above the
+  // line) and the denominator's (under it) each given one more digit, then all put back
+  { ...STOPS[1],
+    kid: `${STOPS[1].kid} In Fractions, each fraction has two wheels: the numerator above the line, and the denominator under it.`,
+    act: async a => {
+      if (STOPS[1].act && !(await STOPS[1].act(a))) return false;
+      const from = a.p().activeOp;
+      let was: { n1: number; d1: number } | null = null;
+      a.onLeave(() => {
+        const p = a.p();
+        if (was && p.activeOp === 'fractions') { p.handleFracCountChange('n1', was.n1); p.handleFracCountChange('d1', was.d1); }
+        peekTab(null);
+        if (p.activeOp !== from) p.selectOp(from);
+      });
+      if (!(await a.at(/In Fractions/))) return false;
+      if (!(await a.point(tab('Fractions')))) return false;
+      if (!(await a.tap())) return false;
+      a.p().selectOp('fractions');
+      peekTab('Fractions');
+      if (!(await a.wait(1100))) return false;
+      { const c = a.p().fracCounts; was = { n1: c.n1, d1: c.d1 }; }
+      const more = (k: 'n1' | 'd1') => { const p = a.p(); p.handleFracCountChange(k, Math.min(6, p.fracCounts[k] + 1)); };
+      if (!(await a.point(drum(/^Numerator 1/), ...UP))) return false;
+      if (!(await a.at(/the numerator/i))) return false;
+      a.caption('Numerator');
+      if (!(await a.tap())) return false;
+      more('n1');
+      if (!(await a.wait(800))) return false;
+      if (!(await a.point(drum(/^Denominator 1/), ...UP))) return false;
+      if (!(await a.at(/the denominator/i))) return false;
+      a.caption('Denominator');
+      if (!(await a.tap())) return false;
+      more('d1');
+      if (!(await a.wait(900))) return false;
+      a.caption(null);
+      return a.heard();
+    } },
   STOPS[2], STOPS[3], STOPS[4], STOPS[5],
   { find: STOPS[6].find,
     kid: 'Now the big button. Press Explain to Me, and I show you, step by step, how it is done. Each part shows its own example in How to use.',

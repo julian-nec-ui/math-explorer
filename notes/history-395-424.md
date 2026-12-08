@@ -323,3 +323,12 @@
 
 ### Iterația 460 — busola: jumătatea de jos alb argintiu (varianta A aleasă de Julian)
 - HowToUseButton și TourBadge (HowToUse): #22b8d6 → #f4f6f8 (turcoazul se pierdea lângă inelul teal); roșul #ff2e2e rămâne sus.
+
+### Iterația 461 — busola: pivotul din mijloc auriu (varianta 1 aleasă de Julian)
+- HowToUseButton (`#ttPivot`) și TourBadge (`#tbPivot`): radialGradient #ffe9a3 → #d4a017 → #7a5600 în locul lui #ffffeb, ca să se vadă pe lângă roșu și alb.
+- Verificat pe 390×844: pivot auriu, roșu sus, alb jos.
+
+### Iterația 462 — pivotul auriu chiar se vede (Julian: „e roșu cu alb”)
+- Cauza: butonul Take a tour e desenat de două ori (copia `data-tour-lead` e `display:none` pe unele lățimi); `url(#ttPivot)` / `url(#ttRing)` arătau spre gradientul din copia ascunsă → pivotul transparent (se vedea acul prin el), inelul la fel.
+- Pivot: culori simple (#d4a017 + un cerc de lumină #ffe9a3), fără id; inelul: id unic cu `useId()`. La fel în TourBadge.
+- Regulă: în componente desenate de mai multe ori, gradiente SVG doar cu id unic (useId).

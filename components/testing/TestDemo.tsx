@@ -3,6 +3,7 @@
 import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { sayParts, setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { setAway } from '../math/timing';
 import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
@@ -193,6 +194,20 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   const silent = useVoiceOnly() && !voiceOn;
   const morph = useOnlyMorph<HTMLDivElement>(only ? 1 : silent ? 2 : 0);
   const silentPaused = useRef(false);
+  // (it. 467, Julian) the page hidden — the screen off, another app — while it plays: it pauses; back, Play takes the
+  // step again from its beginning (Play pulses meanwhile)
+  const awayRef = useRef(false);
+  const playRef = useRef({ stepMode, started, paused, done });
+  playRef.current = { stepMode, started, paused, done };
+  useEffect(() => {
+    const onVis = () => {
+      const P = playRef.current;
+      if (document.visibilityState !== 'hidden' || P.stepMode || !P.started || P.paused || P.done) return;
+      voicePause(); setPaused(true); awayRef.current = true; setAway(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { document.removeEventListener('visibilitychange', onVis); if (awayRef.current) setAway(false); };
+  }, []);
   useEffect(() => {
     if (silent) { if (!stepMode && started && !paused && !done) { silentPaused.current = true; setPaused(true); } }
     else if (silentPaused.current) { silentPaused.current = false; setNonce(x => x + 1); setPaused(false); }
@@ -491,7 +506,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
           Autoplay the other way round. It keeps its look while it goes) */}
       <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
         <span className="relative min-w-0">
-          <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? `animate-play-hint ${hintMark(1) ? 'scale-100 brightness-125' : 'scale-[0.9]'} relative z-20` : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } if (paused) voiceResume(); else voicePause(); setPaused(p => !p); }} disabled={done || hint === 'leaving'}
+          <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? `animate-play-hint ${hintMark(1) ? 'scale-100 brightness-125' : 'scale-[0.9]'} relative z-20` : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } if (paused && awayRef.current) { awayRef.current = false; setAway(false); voiceHush(); voiceResume(); setNonce(x => x + 1); setPaused(false); return; } if (paused) voiceResume(); else voicePause(); setPaused(p => !p); }} disabled={done || hint === 'leaving'}
             style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
             {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
             <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>]}>

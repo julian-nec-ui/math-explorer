@@ -67,6 +67,8 @@ export function PageStyles(): ReactElement {
         @keyframes ballShake { 0%, 100% { translate: 0 0; } 25% { translate: -2px -3px; } 50% { translate: 1px -1px; } 75% { translate: 2px 1px; } }
         /* (it. 382) Voice only's equalizer: a bar going up and down */
         @keyframes voiceBtnRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: 0 0 0 4px rgba(34,211,238,0.4), 0 0 12px rgba(34,211,238,0.35); } }
+        @keyframes awayPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } 50% { box-shadow: 0 0 0 5px rgba(74,222,128,0.45), 0 0 14px rgba(74,222,128,0.4); } }
+        html[data-away] button[title="Go on from here"], html[data-away] [role="group"][aria-label="How to use"] button[aria-label="Resume"], html[data-away] [data-demo-play] { animation: awayPulse 1.4s ease-in-out infinite; }
         @keyframes eqBar { 0% { transform: scaleY(0.18); } 35% { transform: scaleY(0.75); } 60% { transform: scaleY(0.4); } 100% { transform: scaleY(1); } }
         @keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
         /* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step

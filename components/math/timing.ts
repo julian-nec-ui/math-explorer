@@ -20,6 +20,14 @@ interface PausableTimer { fire: () => void; due: number; remaining: number; id: 
 const timers = new Set<PausableTimer>();
 const frozen = new Set<Animation>();
 export const pauseState = { paused: false };
+// (it. 467, Julian: the screen off, another app — then voice and pictures out of step) "away": what was running was
+// paused when the page was hidden; Resume takes it up again from the step's beginning. The page shows it (html[data-away]
+// makes Resume pulse, the balloon says so — 'mx-away')
+export const setAway = (on: boolean): void => {
+  if (typeof document === 'undefined') return;
+  if (on) document.documentElement.dataset.away = ''; else delete document.documentElement.dataset.away;
+  window.dispatchEvent(new CustomEvent('mx-away', { detail: { on } }));
+};
 
 // Prev / Next (Julian): going to another step runs the explanation again (or on, for Next) without waiting — every
 // pause is skipped and every CSS transition / animation takes no time (html.mx-seek, see globals.css) — until the

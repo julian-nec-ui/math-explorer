@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 465) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 467) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 465: 1796712082-9096)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 467: 1796713179-e83f)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,15 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 461 — busola: pivotul din mijloc auriu (varianta 1 aleasă de Julian)
-- HowToUseButton (`#ttPivot`) și TourBadge (`#tbPivot`): radialGradient #ffe9a3 → #d4a017 → #7a5600 în locul lui #ffffeb, ca să se vadă pe lângă roșu și alb.
-- Verificat pe 390×844: pivot auriu, roșu sus, alb jos.
-
-### Iterația 462 — pivotul auriu chiar se vede (Julian: „e roșu cu alb”)
-- Cauza: butonul Take a tour e desenat de două ori (copia `data-tour-lead` e `display:none` pe unele lățimi); `url(#ttPivot)` / `url(#ttRing)` arătau spre gradientul din copia ascunsă → pivotul transparent (se vedea acul prin el), inelul la fel.
-- Pivot: culori simple (#d4a017 + un cerc de lumină #ffe9a3), fără id; inelul: id unic cu `useId()`. La fel în TourBadge.
-- Regulă: în componente desenate de mai multe ori, gradiente SVG doar cu id unic (useId).
-
 ### Iterația 463 — turul, „Some parts…”: Fractions arată numitorul comun în ~3 s (Julian: „foarte rapid, maxim 6 secunde”)
 - Oprirea împărțită: „… Fractions find a common denominator first. Look:” → 1/2 + 1/3, Explain to Me, fără voce (voice only pus deoparte), `seekStart` cu `nav.target = { step: 3, fired: -1 }` — pașii sar instant până la „6 is in both lists. It is our common denominator.”, acolo hold 2.6 s, stop, hold eliberat după 0.5 s (altfel apărea o clipă pasul următor). Apoi `say` Division (REMAINDER/DECIMALS) și `say` Probabilities (tastele).
 - Verificat desktop: de la primul pas până la oprire ~3 s, listele de multipli cu 6 verde pe tablă; apoi Division, Probabilities, înapoi Addition.
@@ -325,3 +316,15 @@ Each iteration (N = the next number):
 - tourStops `stepsStop` (după stopStop, turul are acum 15 opriri): unde e (dreapta pe computer; jos pe telefon / tabletă, bara turului urcă deasupra ei), săgeata o deschide (click real pe buton), marginea o mărește și o micșorează (animat pe stilul ferestrei, 1.1 s, apoi stilul pus la loc), săgeata o închide; lumina și bara urmăresc fereastra (`track`); la ieșire fereastra rămâne cum era.
 - `stepsBox` cu document.querySelector (jurnalul e `hidden` cât e închisă — `one()` nu-l găsea).
 - Verificat: desktop (lățire spre stânga, lumina după fereastră), 390×844, 844×390, 820×1180 (bara turului urcă/coboară cu fereastra).
+
+### Iterația 466 — Take a tour, oprirea „wheels”: rotițele fracțiilor arătate pe o fracție (Julian)
+- GENERAL_STOPS[1]: după demo-ul rotițelor N1, la „In Fractions” mâna apasă tabul Fractions (`selectOp`, `peekTab`), apoi săgeata verde a rotiței Numerator 1 („Numerator”, +1 cifră) și a rotiței Denominator 1 („Denominator”, +1 cifră); la ieșire numerele fracției puse la loc și înapoi la operațiunea de dinainte.
+- Verificat desktop: Numerator 1: 1→2, Denominator 1: 1→2, apoi Addition.
+
+### Iterația 467 — ecranul stins / altă aplicație: pauză automată, Resume reia pasul (Julian)
+- Înainte: la `visibilitychange` doar vocea era oprită (hush); animația mergea mai departe → desincronizare.
+- timing.ts `setAway(on)`: `html[data-away]` (PageStyles: Resume pulsează — `awayPulse`) + 'mx-away' (ExplainBalloon: „Paused while you were away. Press Resume.”).
+- useExplanation: pagina ascunsă cât rulează (fără tur) → togglePause; Resume (cel obișnuit) reia pasul de la început; nota dispare la apăsare.
+- HowToUse: pagina ascunsă → pauza turului; Resume după „away” → oprirea curentă de la început (`rerun` în dependențele efectului; resumeAll dacă rula o explicație).
+- TestDemo (Show me, Autoplay): pauză; Play după „away” → pasul din nou (`setNonce`). Lessons: vocea oprită; la întoarcere pagina spusă din nou (`backN`).
+- Verificat desktop cu `visibilityState` simulat: explicația — pauză, notă, Resume pulsează, „Resuming…” apoi pasul; turul — pauză, notă, Resume → oprirea 1 de la început.

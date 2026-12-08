@@ -53,6 +53,14 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   // (it. 450, Julian) the voice and the words both off: nothing to follow — the page waits (Autoplay doesn't go on);
   // either one back on: the page from its beginning (said again, or its time to read it again)
   const silent = useVoiceOnly() && !voiceOn;
+  // (it. 467, Julian) the page hidden — the screen off, another app —: the voice stops; back, the page is said again from
+  // its beginning (Autoplay waits for its words, as always)
+  const [backN, setBackN] = useState(0);
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === 'hidden') voiceHush(); else setBackN(n => n + 1); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
   const morph = useOnlyMorph<HTMLDivElement>(only ? 1 : silent ? 2 : 0);
   const pg = useVoiceProg();
   const key = LEARN_KEY + (seed % 100) * 100 + p;
@@ -70,7 +78,7 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
     return () => { live = false; };
   // (a new page, the voice turned on)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, voiceOn, silent]);
+  }, [p, voiceOn, silent, backN]);
   useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
   const last = p === pages.length - 1;
   const go = (to: number) => { voiceHush(); setP(to); };

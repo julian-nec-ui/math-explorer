@@ -450,6 +450,13 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   const hideWords = only;
   const silent = only && !voice;
   const [mutePaused, setMutePaused] = useState(false);
+  // (it. 467) paused because the page was hidden: the balloon says so until Resume
+  const [away, setAwayNote] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => { keepSize(); setAwayNote(!!(e as CustomEvent<{ on: boolean }>).detail?.on); };
+    window.addEventListener('mx-away', on);
+    return () => window.removeEventListener('mx-away', on);
+  });
   // (it. 387, Julian: "să o animăm") the words going or coming back: the balloon glides from the size it had to its new
   // one (the words hidden — its own compact size; back — fitted to them again)
   const glide = useRef(0);
@@ -473,7 +480,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     st.width = `${to.w}px`; st.height = `${to.h}px`;
     glide.current = window.setTimeout(() => { st.transition = ''; st.height = ''; st.overflow = ''; st.width = w; delete box.dataset.noPause; }, 950);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hideWords, silent]);
+  }, [hideWords, silent, away]);
   useEffect(() => () => window.clearTimeout(glide.current), []);
   // (the size it has when Aa is pressed: where the glide starts from)
   const toggleWords = () => { keepSize(); setVoiceOnly(!hideWords); };
@@ -513,7 +520,11 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         </svg>
         {/* (Julian) on a phone each sentence on its own line ("2 × 8 = 16." / "Write 6, carry 1."): narrow and tall; on a
             tablet or desktop they follow each other, on one line when they fit */}
-        {silent ? (
+        {away ? (
+          <span key="away" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.95em] text-zinc-100">
+            Paused while you were away. Press Resume.
+          </span>
+        ) : silent ? (
           <span key="silent" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.92em] leading-[1.9] text-zinc-200">
             <span><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
           </span>

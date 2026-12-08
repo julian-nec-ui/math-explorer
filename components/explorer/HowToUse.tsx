@@ -12,7 +12,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainClear, explainCurrentKey, explainRetarget, explainSpoken, explainTour, explainWhenShown, pauseAll, readMs, resumeAll, voiceCtl } from '../math/shared';
+import { explainClear, explainCurrentKey, explainRetarget, explainSpoken, explainTour, explainWhenShown, pauseAll, readMs, resumeAll, setAway, voiceCtl } from '../math/shared';
 import type { Problem } from './useProblem';
 import { getProg, prepareTourVoice, savedVoiceOn, sentences } from './voice';
 import { lessonsTour } from '../testing/lessonsTour';
@@ -203,8 +203,28 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     pausedRef.current = p;
     setPaused(p);
     if (p) { voiceCtl.pause(); handRef.current?.getAnimations().forEach(x => x.pause()); if (explaining.current) pauseAll(); }
-    else { voiceCtl.resume(); handRef.current?.getAnimations().forEach(x => x.play()); if (explaining.current) resumeAll(); }
+    else if (awayRef.current) {
+      // (it. 467) back after the page was hidden: this stop again from its beginning (its words and the hand together)
+      awayRef.current = false;
+      setAway(false);
+      handRef.current?.getAnimations().forEach(x => x.play());
+      if (explaining.current) resumeAll();
+      setRerun(r => r + 1);
+    } else { voiceCtl.resume(); handRef.current?.getAnimations().forEach(x => x.play()); if (explaining.current) resumeAll(); }
   };
+  // (it. 467, Julian: the screen off, another app) the tour pauses when the page is hidden, and waits for Resume
+  const awayRef = useRef(false);
+  const [rerun, setRerun] = useState(0);
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState !== 'hidden' || pausedRef.current) return;
+      togglePause();
+      awayRef.current = true;
+      setAway(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { document.removeEventListener('visibilitychange', onVis); if (awayRef.current) setAway(false); };
+  });
   useEffect(() => () => { if (pausedRef.current) voiceCtl.resume(); }, []);
 
   useEffect(() => {
@@ -366,7 +386,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
       if (explaining.current) { explaining.current = false; if (pausedRef.current) resumeAll(); explainRef.current.stop(); }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, voiceReady]);
+  }, [step, voiceReady, rerun]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') end(); };
     window.addEventListener('keydown', k);

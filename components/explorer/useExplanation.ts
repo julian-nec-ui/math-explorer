@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
+import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, setAway, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -197,6 +197,8 @@ export function useExplanation() {
     if (!paused) { pauseAll(); setPaused(true); timerHold(); return; }
     // Resume: said first, then the current step again from its beginning
     const step = Math.max(1, numbered);
+    // (it. 467: back from away — the note gives way to "Resuming…" at once)
+    if (awayRef.current) { awayRef.current = false; setAway(false); }
     setResuming(true);
     explainSay('Resuming the current step from the beginning.', 'auto', true);
     void (async () => {
@@ -246,6 +248,20 @@ export function useExplanation() {
     window.addEventListener('mx-silent', onSilent);
     return () => window.removeEventListener('mx-silent', onSilent);
   }, []);
+  // (it. 467) the page hidden — the screen off, another app — while it runs: it pauses (not during a tour: the tour
+  // pauses itself, and the explanation with it); back on the page it waits for Resume — the step again from its beginning
+  const awayRef = useRef(false);
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState !== 'hidden') return;
+      const L = latest.current;
+      if (document.querySelector('[role="group"][aria-label="How to use"]')) return;
+      if (L.isAnimating && !L.paused && !L.busy) { L.togglePause(); awayRef.current = true; setAway(true); }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+  useEffect(() => { if (awayRef.current && (!paused || !isAnimating)) { awayRef.current = false; setAway(false); } }, [paused, isAnimating]);
   // (Pause / Resume pressed, or the explanation over: no longer the silent pause)
   useEffect(() => { if (muteRef.current && (!paused || !isAnimating)) { muteRef.current = false; window.dispatchEvent(new CustomEvent('mx-silent-paused', { detail: { paused: false } })); } }, [paused, isAnimating]);
 
