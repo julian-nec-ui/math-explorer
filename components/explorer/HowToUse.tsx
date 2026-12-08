@@ -45,6 +45,14 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
 }): ReactElement | null {
   // (it. 323) the lessons keep quiet while the tour speaks
   useEffect(() => { if (!lessons) return; lessonsTour.on = true; return () => { lessonsTour.on = false; }; }, [lessons]);
+  // (it. 465, Julian) on a phone the explanation window sits at the bottom, under this bar: its stop lifts the bar
+  // (smoothly) to show it ('mx-tour-lift', px)
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    const on = (e: Event) => setLift(Math.max(0, Math.round((e as CustomEvent<{ px: number }>).detail?.px ?? 0)));
+    window.addEventListener('mx-tour-lift', on);
+    return () => window.removeEventListener('mx-tour-lift', on);
+  }, []);
   // (it. 296) the step delay as it is now, and its setter
   const delayRef = useRef(stepDelay);
   delayRef.current = stepDelay;
@@ -425,7 +433,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
         panel,
       )}
       {createPortal(
-        <div role="group" aria-label="How to use" className="fixed z-[200] left-1/2 -translate-x-1/2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 sm:gap-2 rounded-2xl border border-[#24a8a8]/70 bg-[#0c1c1f]/95 px-1.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),0_0_14px_rgba(36,168,168,0.25)] w-max max-w-[calc(100vw-1rem)]">
+        <div role="group" aria-label="How to use" style={{ bottom: `calc(max(0.75rem, env(safe-area-inset-bottom)) + ${lift}px)`, transition: 'bottom 700ms cubic-bezier(0.45, 0, 0.25, 1)' }} className="fixed z-[200] left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-2 rounded-2xl border border-[#24a8a8]/70 bg-[#0c1c1f]/95 px-1.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),0_0_14px_rgba(36,168,168,0.25)] w-max max-w-[calc(100vw-1rem)]">
           {/* (it. 453, Julian: two rows of Pause / Prev / Next alike — "complet confuz") the bar says whose it is: the tour's
               compass (How to use: its hand) and its name, in Take a tour's teal */}
           <span className="flex items-center gap-1.5 pr-1.5 sm:pr-2 border-r border-[#24a8a8]/40 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap">

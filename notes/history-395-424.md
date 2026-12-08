@@ -320,3 +320,6 @@
 - HowToUseButton: acul și pinul se mișcă doar cât merge turul (fără animație la hover); acul rotit −45° → arată nord–sud; roșu #ff2e2e sus, cealaltă jumătate #22b8d6 (turcoazul din dreapta lui Explain to Me). La fel TourBadge din bara turului.
 - tourStops (GENERAL „Some parts…”): `open(name, op)` — mâna pe tab, apăsat, `selectOp`, `peekTab`; Fractions → tabla, Division → REMAINDER / DECIMALS, Probabilities → tastele „Kind of problem”; la ieșire înapoi la operațiunea de dinainte.
 - Verificat desktop: Fractions → Division (REMAINDER vizibil) → Probabilities (tastele) → înapoi Addition; după Exit busola fără nicio animație.
+
+### Iterația 460 — busola: jumătatea de jos alb argintiu (varianta A aleasă de Julian)
+- HowToUseButton și TourBadge (HowToUse): #22b8d6 → #f4f6f8 (turcoazul se pierdea lângă inelul teal); roșul #ff2e2e rămâne sus.

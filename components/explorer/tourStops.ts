@@ -507,6 +507,86 @@ const probStops = (): Stop[] => [
 const tab = (name: string) => byText(new RegExp(`^${name}$`));
 // (it. 456, Julian) the tab the hand is on lit as if chosen (OperationTabs); null: back to the one really chosen
 const peekTab = (name: string | null) => window.dispatchEvent(new CustomEvent('mx-tour-tab', { detail: { op: name ? (tab(name)?.closest('button')?.getAttribute('data-op') ?? null) : null } }));
+// (it. 465, Julian) the explanation window: where it is (beside the board on a computer, at the bottom on a phone), the
+// arrow that opens and closes it, and its edge that makes it bigger or smaller. Hidden until this stop (MathExplorer);
+// on a phone the tour's bar first rises, smoothly, off the window
+const stepsBox = () => document.querySelector<HTMLElement>('[role="log"]')?.parentElement ?? null;
+const stepsToggle = () => one('[aria-label="Open the explanation window"], [aria-label="Close the explanation window"]');
+const stepsEdge = () => one('[role="separator"][aria-label="Resize the explanation window"]');
+let liftBase = 0;
+const liftFor = (h: number) => window.dispatchEvent(new CustomEvent('mx-tour-lift', { detail: { px: h + 8 - liftBase } }));
+const stepsStop: Stop = {
+  find: () => els(stepsBox()),
+  kid: 'Next, the explanation window. Every step of the explanation is written here, one under the other.', said: true,
+  prep: () => {
+    window.dispatchEvent(new CustomEvent('mx-tour-steps', { detail: { on: true } }));
+    const bar = one('[role="group"][aria-label="How to use"]'), box = stepsBox();
+    if (bar && box) {
+      const r = box.getBoundingClientRect();
+      // (under the board — a phone —: the bar goes up just above the window)
+      if (r.width > r.height) { liftBase = window.innerHeight - bar.getBoundingClientRect().bottom; liftFor(window.innerHeight - r.top); }
+    }
+    return () => {
+      window.dispatchEvent(new CustomEvent('mx-tour-lift', { detail: { px: 0 } }));
+      window.dispatchEvent(new CustomEvent('mx-tour-steps', { detail: { on: false } }));
+    };
+  },
+  act: async a => {
+    const box = stepsBox();
+    if (!box) return a.heard();
+    const side = (() => { const r = box.getBoundingClientRect(); return r.height > r.width; })();
+    const wasOpen = stepsToggle()?.getAttribute('aria-expanded') === 'true';
+    const lifting = !side;
+    const follow = () => { if (lifting) liftFor(box.getBoundingClientRect().height); };
+    // (the light follows the window while it opens, grows, shrinks or closes)
+    const track = async (ms: number) => { for (let t = 0; t <= ms; t += 100) { a.light(els(box)); follow(); if (!(await a.wait(100))) return false; } return true; };
+    a.onLeave(() => { if ((stepsToggle()?.getAttribute('aria-expanded') === 'true') !== wasOpen) stepsToggle()?.click(); });
+    if (!(await a.heard())) return false;
+    if (!(await a.say(side ? 'On a computer, it is here, on the right of the board.' : Math.min(window.innerWidth, window.innerHeight) < 500 ? 'On a phone, it is here, at the bottom.' : 'On a tablet, it is here, at the bottom.'))) return false;
+    if (!(await a.heard())) return false;
+    // open it (its own slide), then make it bigger and smaller by its edge, then close it
+    if (!(await a.say('Tap the arrow, and it opens.'))) return false;
+    if (!(await a.point(stepsToggle()))) return false;
+    if (!(await a.tap())) return false;
+    if (stepsToggle()?.getAttribute('aria-expanded') !== 'true') stepsToggle()?.click();
+    if (!(await track(900))) return false;
+    if (lifting) liftFor(box.getBoundingClientRect().height);
+    if (!(await a.heard())) return false;
+    if (!(await a.say(side ? 'Drag its left edge, and it gets wider, or narrower.' : 'Drag its top edge, and it gets taller, or shorter.'))) return false;
+    const edge = stepsEdge();
+    if (edge) {
+      if (!(await a.point(edge))) return false;
+      a.press(true);
+      const st = box.style, was = { w: st.width, h: st.height, t: st.transition, minW: st.minWidth, maxW: st.maxWidth };
+      const r0 = box.getBoundingClientRect();
+      const grow = side ? Math.min(window.innerWidth * 0.6, r0.width + 160) : Math.min(window.innerHeight * 0.45, r0.height + 120);
+      st.transition = side ? 'width 1100ms cubic-bezier(0.45, 0, 0.25, 1)' : 'height 1100ms cubic-bezier(0.45, 0, 0.25, 1)';
+      if (side) { st.maxWidth = '70vw'; st.width = `${grow}px`; } else { st.height = `${grow}px`; if (lifting) liftFor(grow); }
+      void track(1200);
+      if (!(await a.wait(200))) return false;
+      if (!(await a.point(edge))) return false;
+      if (!(await a.wait(900))) return false;
+      if (side) st.width = `${r0.width}px`; else { st.height = `${r0.height}px`; if (lifting) liftFor(r0.height); }
+      void track(1200);
+      if (!(await a.wait(200))) return false;
+      if (!(await a.point(edge))) return false;
+      if (!(await a.wait(900))) return false;
+      a.press(false);
+      st.width = was.w; st.height = was.h; st.minWidth = was.minW; st.maxWidth = was.maxW;
+      requestAnimationFrame(() => { st.transition = was.t; });
+      follow();
+    }
+    if (!(await a.heard())) return false;
+    if (!(await a.say('Tap the arrow again, and it closes.'))) return false;
+    if (!(await a.point(stepsToggle()))) return false;
+    if (!(await a.tap())) return false;
+    if (stepsToggle()?.getAttribute('aria-expanded') === 'true') stepsToggle()?.click();
+    if (!(await track(900))) return false;
+    follow();
+    if (!(await a.heard())) return false;
+    return a.wait(500);
+  },
+};
 export const GENERAL_STOPS: Stop[] = [
   { find: STOPS[0].find,
     kid: "Welcome! Let's take a tour of the app. First, the tabs on top: each one is a part of maths. Addition puts numbers together. Subtraction takes one number away from another. Multiplication adds the same number many times. Division shares a number into equal groups. Fractions work with parts of a whole. Probabilities tell how likely something is.",
@@ -524,7 +604,7 @@ export const GENERAL_STOPS: Stop[] = [
   { find: STOPS[6].find,
     kid: 'Now the big button. Press Explain to Me, and I show you, step by step, how it is done. Each part shows its own example in How to use.',
     act: async a => a.point(byText(/^Explain to Me$/)) },
-  STOPS[7], stopStop,
+  STOPS[7], stopStop, stepsStop,
   short(newNumbersStop, 'New Numbers gives you a new problem, to try again.'),
   { find: STOPS[0].find,
     kid: 'Some parts have something extra. Fractions find a common denominator first. Look:',

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 464) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 465) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 464: 1796705245-3d55)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 465: 1796712082-9096)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,9 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 460 — busola: jumătatea de jos alb argintiu (varianta A aleasă de Julian)
-- HowToUseButton și TourBadge (HowToUse): #22b8d6 → #f4f6f8 (turcoazul se pierdea lângă inelul teal); roșul #ff2e2e rămâne sus.
-
 ### Iterația 461 — busola: pivotul din mijloc auriu (varianta 1 aleasă de Julian)
 - HowToUseButton (`#ttPivot`) și TourBadge (`#tbPivot`): radialGradient #ffe9a3 → #d4a017 → #7a5600 în locul lui #ffffeb, ca să se vadă pe lângă roșu și alb.
 - Verificat pe 390×844: pivot auriu, roșu sus, alb jos.
@@ -322,3 +319,9 @@ Each iteration (N = the next number):
 - Cauza: în „Some parts…” setarea vocii era citită de pe butonul din balon (`one('[aria-label="Stop reading aloud"]')`) — negăsit în acel moment → vocea rămânea oprită după demo; cu Aa activ, și scrisul ascuns → „silent” → explicația/turul fără nimic. În oprirea Stop, voice only nu era pus deoparte deloc.
 - voice.ts: `savedVoiceOnly` exportat. tourStops: ambele demo-uri citesc `savedVoiceOn()` / `savedVoiceOnly()`; voice only oprit pe durata pașilor fără voce și pus la loc după (și în onLeave).
 - Verificat cu voce reală și Aa activ: Stop — pașii cu scris, apoi difuzor pornit și voice only la loc; Fractions — la fel, apoi Division/Probabilities cu vocea.
+
+### Iterația 465 — Take a tour: oprirea nouă despre fereastra explicației (Julian)
+- MathExplorer: `tourSteps` ('mx-tour-steps'); `StepsWindow veiled` (opacity 0, fără click) cât merge turul general până la oprirea ei. HowToUse: bara turului urcă lin ('mx-tour-lift' px → `bottom`, 700 ms).
+- tourStops `stepsStop` (după stopStop, turul are acum 15 opriri): unde e (dreapta pe computer; jos pe telefon / tabletă, bara turului urcă deasupra ei), săgeata o deschide (click real pe buton), marginea o mărește și o micșorează (animat pe stilul ferestrei, 1.1 s, apoi stilul pus la loc), săgeata o închide; lumina și bara urmăresc fereastra (`track`); la ieșire fereastra rămâne cum era.
+- `stepsBox` cu document.querySelector (jurnalul e `hidden` cât e închisă — `one()` nu-l găsea).
+- Verificat: desktop (lățire spre stânga, lumina după fereastră), 390×844, 844×390, 820×1180 (bara turului urcă/coboară cu fereastra).

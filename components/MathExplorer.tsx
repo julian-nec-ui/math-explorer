@@ -145,6 +145,14 @@ export default function MathExplorer(): ReactElement {
   };
   // (Julian, it. 269) How to use: a guided tour of the page (addition first)
   const [tour, setTour] = useState(false);
+  // (it. 465) Take a tour: the explanation window shown only from its own stop on ('mx-tour-steps')
+  const [tourSteps, setTourSteps] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setTourSteps(!!(e as CustomEvent<{ on: boolean }>).detail?.on);
+    window.addEventListener('mx-tour-steps', on);
+    return () => window.removeEventListener('mx-tour-steps', on);
+  }, []);
+  useEffect(() => { if (!tour) setTourSteps(false); }, [tour]);
   // (it. 453, Julian) a tour's stop showing the explanation's Pause / Prev / Next in Explain to me's place
   const [tourPlayer, setTourPlayer] = useState(false);
   useEffect(() => {
@@ -557,7 +565,8 @@ export default function MathExplorer(): ReactElement {
                 runs they sit in Explain to Me's band instead (the balloon fell under this bar); this bar only once it
                 has finished (to go back through it) and in a tour while nothing runs (its stop shows the three) */}
             {!framed && <PlayerBar show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
-            {!framed && <StepsWindow sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
+            {/* (it. 465, Julian) Take a tour: the window hidden until the tour's stop about it */}
+            {!framed && <StepsWindow veiled={general && tour && !tourSteps} sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
             </div>
 
           </div>
