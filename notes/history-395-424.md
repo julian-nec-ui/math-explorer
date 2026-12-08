@@ -414,3 +414,7 @@
 - explorer/TimesTable.tsx (nou); ControlsColumn `under`; MathExplorer: tabla la Multiplication / Learning; alunecarea benzii între coloană și rândul titlului (FLIP, butoanele intră pe rând), tabla urcă / coboare odată cu ea.
 - 3 × 3 restrâns unde nu e loc (1456×828: taste 41px); 11 × 11 la 1920×1080 / 2056×1169 (taste 22px). Pe telefon (inclusiv 1180×820, 820×1180 la font 22px) ascunsă — etapa 3.
 - Verificat: 7 × 8 = 56 și 5 × 6 = 30 (3 × 3, re-centrare); banda 25,471 → 649,101 lin la Explain și înapoi la Stop; tabla 622 → 490 → 622; fără suprapuneri la 1920×1080, 1456×828. tsc 0, eslint 0/22.
+
+### Iterația 478 — tabla înmulțirii exact cât rama benzii Explain to Me (Julian)
+- TimesTable: lățimea măsurată din [data-band-col] (rama cu cele 3 butoane), tastele cu fracțiuni de pixel: s = (lățime − 12·2px) / 11 (3 × 3: (lățime − 5·2px) / 4); MIN_FULL 20px; cifrele 58% din tastă.
+- Verificat la 2056×1169 (fereastra lui Julian): rama 25.03 → 309.38, tabla 25.03 → 309.34, taste 23.7px; 6 × 7 = 42.

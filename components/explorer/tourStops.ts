@@ -6,7 +6,8 @@ import type { Problem } from './useProblem';
 import type { FracOp } from '../operations/fractions/model';
 import { savedVoiceOn, savedVoiceOnly, setVoiceOnly } from './voice';
 import { balloonHold } from './ExplainBalloon';
-import { seen, visible, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS, tourCtx } from './tourHelpers';
+import { seen, visible, all, one, byText, els, type Act, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS, tourCtx } from './tourHelpers';
+import { timesApi } from './TimesTable';
 
 // (Julian, it. 276) each stop's words start by saying what comes now: "First…", "Next…", "Last…"
 export const STOPS: Stop[] = [
@@ -466,6 +467,45 @@ const newNumbersStop: Stop = {
   },
 };
 const short = (st: Stop, kid: string): Stop => ({ ...st, kid });
+
+// (it. 483, Julian) the multiplication table (under Explain to Me's band; on a phone it pops up): the hand presses a number
+// on top, then one on the left, each as the words say it; the lines run, and the answer lights up where they meet.
+// 4 and 6: on the small table (4 5 6 to start with) both are there at once
+const TT_GRID = '[aria-label="Multiplication table"]';
+const ttKey = (label: string) => one(`[aria-label="${label}"]`);
+const showTimesTable = async (a: Act, top: RegExp, left: RegExp): Promise<boolean> => {
+  const t = timesApi.current;
+  if (!t) return true;
+  t.reset(true);
+  t.open(true);
+  // (the phone's table grows in first)
+  if (!(await a.wait(500))) return false;
+  const grid = one(TT_GRID);
+  // (lit, with the balloon beside it, not over its middle: it would cover the keys the hand presses)
+  if (grid) a.light(els(grid));
+  if (!(await a.at(top))) return false;
+  if (!(await a.point(ttKey('Column 4')))) return false;
+  if (!(await a.tap())) return false;
+  t.pick('c', 4);
+  if (!(await a.at(left))) return false;
+  if (!(await a.point(ttKey('Row 6')))) return false;
+  if (!(await a.tap())) return false;
+  t.pick('r', 6);
+  // (the lines run, the answer comes in slowly — see TimesTable's SHOW_MS)
+  if (!(await a.wait(2900))) return false;
+  if (grid && !(await a.point(grid.querySelector<HTMLElement>('.tt-x') ?? grid))) return false;
+  return a.heard();
+};
+// …and put away again: lines back, the phone's table closed
+const hideTimesTable = () => { timesApi.current?.reset(true); timesApi.current?.open(false); };
+const timesStop: Stop = {
+  // (the table's own box: on a phone the table itself is still opening when the stop looks for it)
+  find: () => els(one('[data-times]')),
+  kid: 'Next, the multiplication table. Press a number on top, 4: two lines run down its column. Then a number on the left, 6: the lines meet, and there is the answer. 4 × 6 = 24!',
+  // (on a phone it is closed: opened before the stop looks for it, put away at its end)
+  prep: () => { timesApi.current?.open(true); return hideTimesTable; },
+  act: a => showTimesTable(a, /on top/, /on the left/),
+};
 // (it. 400, Julian: "să nu ne repetăm") Take a Tour explains these once; each part's How to use only does them, with a
 // word of what it does
 const WHEELS = "Let's press the green arrow to give a number one more digit, and the red one to take one away. Or slide the wheel up and down.";
@@ -730,6 +770,13 @@ export const GENERAL_STOPS: Stop[] = [
       a.explain.stop();
       if (!(await a.wait(500))) return false;
       quietOff();
+      // (it. 483, Julian) Multiplication: its times table, the hand pressing 4 and 6
+      if (!(await a.say('Multiplication has a times table. A number on top, a number on the left: the answer is where the lines meet.'))) return false;
+      if (!(await open('Multiplication', 'multiplication'))) return false;
+      if (!(await a.until(() => !!timesApi.current && !!one('[data-times]'), 3000))) return false;
+      if (!(await showTimesTable(a, /on top/, /on the left/))) { hideTimesTable(); return false; }
+      hideTimesTable();
+      if (!(await a.wait(700))) return false;
       if (!(await a.say('Division can keep a remainder, or go on after the point.'))) return false;
       if (!(await open('Division', 'division'))) return false;
       // (it. 471, Julian: the light stayed on the whole board, over these buttons) its own buttons lit: how the point
@@ -784,6 +831,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
     short(STOPS[4], 'And this switch: plain numbers, or numbers with a minus. Minus times minus makes plus!'),
     short(STOPS[5], DELAY),
+    timesStop,
     fullExplainStop('Now the big button. Let us try 12 × 3. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('multiplication', [1, 2], [3])),
     newNumbersStop,
   ],

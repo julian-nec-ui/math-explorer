@@ -611,10 +611,11 @@ export default function MathExplorer(): ReactElement {
                 has finished (to go back through it) and in a tour while nothing runs (its stop shows the three) */}
             {/* (it. 480, Julian) phone: no free corner while an explanation runs, so the small times table pops up
                 (bottom right, over the steps strip, above the balloon) only for the explanation's first product, or when
-                its "× Table" key opens it; fixed, so a phone held sideways — the page scrolls there — still shows it */}
+                its "× Table" key opens it; fixed, so a phone held sideways — the page scrolls there — still shows it; in a tour
+                over the tour's bar (it. 483) */}
             {!framed && activeOp === 'multiplication' && !desk && (
               // (in <body>: the panel's backdrop blur would make `fixed` mean "in the panel", which runs past a low screen)
-              createPortal(<div className="fixed right-3 bottom-[3.25rem] z-[42]"><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
+              createPortal(<div className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
             )}
             {!framed && <PlayerBar show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 465, Julian) Take a tour: the window hidden until the tour's stop about it */}

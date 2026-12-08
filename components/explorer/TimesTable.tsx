@@ -17,7 +17,7 @@ type Kind = 'c' | 'r';
 // already pressed — returns about how long until the answer is fully shown (ms); jump(c, r): at once, no animation
 // (Prev / Next going through the explanation)
 // popup: the phone's table, which only opens for a moment (the explanation uses it at its first product only)
-export type TimesApi = { pick: (k: Kind, v: number) => void; reset: (anim?: boolean) => void; look: (c: number, r: number) => number; jump: (c: number, r: number) => void; popup: boolean };
+export type TimesApi = { pick: (k: Kind, v: number) => void; reset: (anim?: boolean) => void; look: (c: number, r: number) => number; jump: (c: number, r: number) => void; popup: boolean; open: (on: boolean) => void };
 // (the answer's own fade-in: the green 1.2s, the number from 0.45s for 1.4s)
 const SHOW_MS = 1850;
 export const timesApi: { current: TimesApi | null } = { current: null };
@@ -91,13 +91,15 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
   const st = useRef({ c: 0, r: 0, first: null as Kind | null, cols: ALL, rows: ALL, timers: [] as number[], busy: false });
   const lines = useRef<{ v: HTMLDivElement[]; h: HTMLDivElement[]; tails: HTMLDivElement[] } | null>(null);
 
+  // (it. 483: made while an explanation or a tour runs — How to use opens Multiplication — it is measured once anyway)
+  const measured = useRef(false);
   useLayoutEffect(() => {
-    if (disabled) return;
+    if (disabled && measured.current) return;
     const wrap = wrapRef.current, panel = panelRef.current;
     if (!wrap || !panel) return;
     const measure = () => {
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      if (compact) { const k = (window.innerHeight < 30 * root ? 1.05 : 1.3) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); return; }
+      if (compact) { measured.current = true; const k = (window.innerHeight < 30 * root ? 1.05 : 1.3) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); return; }
       // (it. 478, Julian) exactly as wide as Explain to Me's band above it (its frame), when the band is there
       const band = document.querySelector<HTMLElement>('[data-band-col]');
       const w = band && band.offsetWidth ? band.getBoundingClientRect().width : wrap.clientWidth;
@@ -107,6 +109,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
       const full = (side - 12 * GAP) / 11;
       const next = full >= MIN_FULL ? { s: Math.min(full, MAX_KEY), mini: false } : { s: Math.min((side - 7 * GAP) / (4 + 2 * DOTS), MAX_KEY), mini: true };
       // (a change under half a pixel is not a new size: the answer shown stays)
+      measured.current = true;
       setFit(p => (p && Math.abs(p.s - next.s) < 0.5 && p.mini === next.mini ? p : next));
     };
     measure();
@@ -300,7 +303,9 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
   const impl = useRef({ look, jump });
   impl.current = { look, jump };
   useEffect(() => {
-    timesApi.current = { pick: (k, v) => pickRef.current(k, v), reset: anim => { clearLook(); reset(anim); }, look: (c, r) => impl.current.look(c, r), jump: (c, r) => impl.current.jump(c, r), popup: compact };
+    timesApi.current = { pick: (k, v) => pickRef.current(k, v), reset: anim => { clearLook(); reset(anim); }, look: (c, r) => impl.current.look(c, r), jump: (c, r) => impl.current.jump(c, r), popup: compact,
+      // (it. 483: the tours open the phone's table to show it; on a desk it is always open)
+      open: on => { if (!compact) return; window.clearTimeout(closeT.current); setOpen(on); } };
     return () => { timesApi.current = null; clearTimers(); clearLook(); window.clearTimeout(closeT.current); };
   }, [reset, compact]);
 
@@ -318,7 +323,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
   const dotRow = (k: string, on: boolean) => [dots(k, on, '⋮'), ...[0, 1, 2, 3, 4].map(i => <div key={`${k}${i}`} />)];
 
   return (
-    <div ref={wrapRef} data-keep-clear className={compact ? 'flex flex-col items-end gap-2' : 'w-full'}>
+    <div ref={wrapRef} data-keep-clear data-times className={compact ? 'flex flex-col items-end gap-2' : 'w-full'}>
       <style>{CSS}</style>
       {fit && (<div className={compact ? `tt-pop ${open ? 'tt-open' : ''}` : ''} aria-hidden={compact && !open ? true : undefined}>
         <div className="tt-grid" style={{ gridTemplateColumns: tracks, gridTemplateRows: tracks, fontSize: Math.round(s * 0.58) }} role="group" aria-label="Multiplication table">

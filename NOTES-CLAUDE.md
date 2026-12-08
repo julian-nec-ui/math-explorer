@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 482) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 483) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -134,7 +134,11 @@ where). The newest entries are in the Journal at the very bottom.
     (it. 480) Phone (not desk): `compact` — a pop-up in <body> (portal: the panel's backdrop blur breaks `fixed`), bottom
     right over the steps strip, z-42: opens only at the explanation's first product (look) for ms + 1.5 s, or by its
     "× Table" key when nothing runs (`popup: true` → the script doesn't use it for the other products). The small table
-    has dot strips (⋯ / ⋮) where numbers are left out. Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
+    has dot strips (⋯ / ⋮) where numbers are left out. (it. 483) Tours: tourStops `timesStop` (How to use, Multiplication)
+    and in Take a Tour's "Some parts…" stop (after Fractions): showTimesTable — the hand presses 4 on top, 6 on the left,
+    each when the words say it (a.at), 24. `timesApi.open(on)` opens the phone's table for them; `[data-times]` is the
+    table's box (find). Plan left: 2) Show me (Lessons + Testing, one demo) — first a small refactor (size from outside,
+    an API per table, not one global); 3) lesson m2 "Times tables" page; then the old open items. Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
     explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
     [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
     Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
@@ -237,7 +241,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 482: 1796756966-35fd. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 483: 1796757653-e1b9. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -339,10 +343,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 478 — tabla înmulțirii exact cât rama benzii Explain to Me (Julian)
-- TimesTable: lățimea măsurată din [data-band-col] (rama cu cele 3 butoane), tastele cu fracțiuni de pixel: s = (lățime − 12·2px) / 11 (3 × 3: (lățime − 5·2px) / 4); MIN_FULL 20px; cifrele 58% din tastă.
-- Verificat la 2056×1169 (fereastra lui Julian): rama 25.03 → 309.38, tabla 25.03 → 309.34, taste 23.7px; 6 × 7 = 42.
-
 ### Iterația 479 — explicația înmulțirii folosește tabla (etapa 2, Julian)
 - multiplication/script.ts: la fiecare produs de cifre tabla apasă cifra lui N2 sus (rămâne apăsată cât se schimbă cifrele lui N1) și cifra lui N1 în stânga. Primul produs e un pas al lui: „Let's look in the multiplication table: a × d.” — se așteaptă rezultatul (look() dă ms); următoarele merg odată cu cuvintele lor (onShow). Cu 0: fără tablă, „Anything times 0 is 0.”
 - Prev / Next (seek.active): jump() — tabla în starea pasului, fără animație; pasul „Let's look…” există și la seek, ca pașii să-și păstreze numerele.
@@ -364,3 +364,9 @@ Each iteration (N = the next number):
 - MathExplorer: cât pornește o explicație (isAnimating devine true, nu în Lessons / Testing), `html[data-explain-start]` 1,6 s; la sfârșit animația balonului de atunci e oprită (style.animation = none), ca să nu pornească din nou pop-in-ul obișnuit.
 - PageStyles: `sayGlide` — 0,9 s, cubic-bezier(0.65, 0, 0.35, 1) (ca banda și tabla), întârziere 0,3 s, coboară 1,5rem cu fade și 85% → 100%.
 - Verificat 2056×1169: balonul apare de la ~0,4 s, coboară până la ~1,3 s (tabla urcă 0,3–0,9 s), apoi rămâne pe loc, fără al doilea pop-in. tsc 0, eslint 0.
+
+### Iterația 483 — tabla înmulțirii în How to use (Multiplication) și în Take a Tour (Julian)
+- tourStops: `timesStop` după STEP DELAY în turul Multiplication — „Next, the multiplication table. Press a number on top, 4 … on the left, 6 … 4 × 6 = 24!”; mâna apasă Column 4 la „on top”, Row 6 la „on the left”, tabla luminată (balonul lângă ea, nu peste), apoi rezultatul arătat; la sfârșit liniile se retrag animat (reset(true)) și pe telefon tabla se închide (prep → undo).
+- Take a Tour, „Some parts have something extra”: după Fractions — „Multiplication has a times table…”, se deschide Multiplication, aceeași demonstrație, apoi Division.
+- TimesTable: `open(on)` în API (tabla de pe telefon); se măsoară o dată și când apare în timpul unui tur / al unei explicații (altfel nu se desena deloc); `[data-times]`. Pe telefon, în tur, tabla stă deasupra barei turului (bottom 4.5rem, lin).
+- Verificat: 2056×1169 How to use — 7/9, Column 4 la 8 s, Row 6 la 19 s, 24 la 20 s, balonul sub tablă; Take a Tour — Fractions → Multiplication (4 × 6 = 24) → Division; 390×844 How to use — tabla se deschide, 24, 26px deasupra barei turului. tsc 0, eslint 0. Neverificat cu vocea reală (fără click real).
