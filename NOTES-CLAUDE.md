@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 484) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 485) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -140,7 +140,9 @@ where). The newest entries are in the Journal at the very bottom.
     table's box (find). (it. 484) Show me (TestDemo — Lessons and Testing): `sizeRem` (size from outside) and
     `apiRef` (its own remote); DemoStep `tt` (c on top, r on the left; `look`: the step that says so) in demoStepsMul1 /
     Mul2; TestDemo follows the steps (going on: look, else jump). `useDeskLayout()` exported from TimesTable.
-    Plan left: 3) lesson m2 "Times tables" page; then the old open items. Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
+    (it. 485) Lesson m2, a new 3rd Learn page: `TablePic` (TimesTable.tsx) presses c on top and r on the left
+    by itself 1.6 s after the page shows. The times-table plan is done; next: the old open items (Try it m6–m9, Voice only
+    in the tours, Learning's band at 1456×828). Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
     explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
     [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
     Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
@@ -243,7 +245,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 484: 1796758142-d82a. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 485: 1796758520-f793. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -345,12 +347,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 480 — tabla pe telefon (pop-up) + puncte în tabla restrânsă + liniile #f1fefe (Julian)
-- Tabla restrânsă: o fâșie îngustă de puncte înainte și după cele 3 numere (⋯ sus, ⋮ în stânga), doar unde mai sunt numere ascunse; geometria liniilor ține cont de fâșii (L(i), full).
-- Telefon (și tabletele la fontul lui Julian, adică tot ce nu e `desk`): pe telefon nu există un colț liber cât rulează explicația (tabla acoperea rândul de rezultat, balonul urca peste cifre) — Julian a ales pop-up: tabla apare jos-dreapta, peste bara de pași și peste balon, doar la „Let's look in the multiplication table” și se închide singură; cât nu rulează nimic, butonul „× Table” o deschide / închide. Portal în <body> (altfel, la telefon culcat, ieșea sub ecran).
-- Liniile: marginile #f1fefe (cerut de Julian), miezul #222b2b, verdele rezultatului neschimbat.
-- Verificat: 844×390 — „× Table”, 5 × 6 = 30 vizibil (139–266 din 390); 390×844 — la pasul 6 se deschide, 6 × 6 = 36; 2056×1169 — liniile noi, 4 × 6 = 24. Verificat apoi și închiderea: 390×844, 39 × 46 — se deschide la pasul 6, 54 la 12 s, se închide la 15,5 s (în pasul 7), nu se mai deschide la celelalte produse; „× Table” ascuns cât rulează, înapoi după Stop. Rămâne: pe telefon culcat, deschisă de mână, tabla acoperă tab-ul Probabilities cât e deschisă.
-
 ### Iterația 481 — liniile tablei cu marginile #ff0066 (Julian)
 - TimesTable .tt-v / .tt-h: marginile #ff0066 (capetele #a3003f, trecerea #7a2f4a), miezul #222b2b păstrat, strălucirea roz; verdele rezultatului neschimbat.
 - Verificat 2056×1169: 4 × 6 = 24. tsc 0.
@@ -371,3 +367,7 @@ Each iteration (N = the next number):
 - demoSteps: DemoStep `tt`; × 1 cifră (normal, nu la exemplul cu greșeala) și × 2 cifre: la primul produs un pas „Let's look in the multiplication table: x × y. The y on top, the x on the left — where the lines meet: …”, apoi la fiecare produs tabla merge odată cu pasul lui; 0: fără tablă.
 - TestDemo: tabla în dreapta lui Check (desktop: 11 × 11, taste 1.15rem; telefon: 3 × 3, 1.25rem, sub coloană); urmează pașii — înainte (Play / ») apasă tastele animat, altfel (« , sărituri, alt exemplu) direct în starea pasului; la un exemplu fără produs încă se golește animat.
 - Verificat: 1512×794 Testing → Show me how — 2 × 4: 4 sus, 2 în stânga, 8; 390×844 Lessons → Show me — 7 × 7 = 49 în tabla mică, balonul dedesubt. tsc 0, eslint 0. Neverificat: vocea reală; « / » în Show me cu tabla (logica: jump).
+
+### Iterația 485 — lecția „The times table” (m2): pagina cu tabla înmulțirii (Julian, etapa 3)
+- lessonsMul m2: pagină nouă (a 3-a din 5) — „All the rows together make the multiplication table. Press m on top … r on the left … r × m = p.” cu `TablePic` (TimesTable.tsx): tabla apasă singură numerele la 1,6 s după ce apare pagina (desktop: 11 × 11, taste 1.1rem; altfel 3 × 3, 1.4rem).
+- Verificat: 1456×826 Lessons → lecția 2 → pagina 3: 3 sus, 5 în stânga, 15; 390×844: tabla mică în desen, fără depășire (scrollWidth). Neverificat: vocea reală (tabla pornește după 1,6 s, nu după un anumit cuvânt).

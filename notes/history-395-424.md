@@ -425,3 +425,9 @@
 - TimesTable: look / jump (timere proprii, neșterse de pickIndex), SHOW_MS 1850; o diferență de mărime sub 0,5px nu mai golește tabla (la sfârșitul explicației rezultatul rămâne).
 - Vocea / scrisul / mut: prin say → explainSay, ca toți pașii (neverificat cu vocea reală — fără click real).
 - Verificat 2056×1169: 26 × 55 — 6 × 5 = 30, 2 × 5 = 10, rândul al doilea la fel; « → tabla 5 × 2 = 10 corect. tsc 0, eslint 0/22.
+
+### Iterația 480 — tabla pe telefon (pop-up) + puncte în tabla restrânsă + liniile #f1fefe (Julian)
+- Tabla restrânsă: o fâșie îngustă de puncte înainte și după cele 3 numere (⋯ sus, ⋮ în stânga), doar unde mai sunt numere ascunse; geometria liniilor ține cont de fâșii (L(i), full).
+- Telefon (și tabletele la fontul lui Julian, adică tot ce nu e `desk`): pe telefon nu există un colț liber cât rulează explicația (tabla acoperea rândul de rezultat, balonul urca peste cifre) — Julian a ales pop-up: tabla apare jos-dreapta, peste bara de pași și peste balon, doar la „Let's look in the multiplication table” și se închide singură; cât nu rulează nimic, butonul „× Table” o deschide / închide. Portal în <body> (altfel, la telefon culcat, ieșea sub ecran).
+- Liniile: marginile #f1fefe (cerut de Julian), miezul #222b2b, verdele rezultatului neschimbat.
+- Verificat: 844×390 — „× Table”, 5 × 6 = 30 vizibil (139–266 din 390); 390×844 — la pasul 6 se deschide, 6 × 6 = 36; 2056×1169 — liniile noi, 4 × 6 = 24. Verificat apoi și închiderea: 390×844, 39 × 46 — se deschide la pasul 6, 54 la 12 s, se închide la 15,5 s (în pasul 7), nu se mai deschide la celelalte produse; „× Table” ascuns cât rulează, înapoi după Stop. Rămâne: pe telefon culcat, deschisă de mână, tabla acoperă tab-ul Probabilities cât e deschisă.
