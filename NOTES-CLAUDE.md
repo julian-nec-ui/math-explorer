@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 472) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 473) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 472: 1796717210-6afe)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 473: 1796721227-63c9)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,10 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 468 — pe pauză, difuzorul nu mai pulsează (Julian)
-- voice.ts: `useVoiceHeld()` (vPaused, anunțat la voiceCtl.pause/resume). VoiceControls: `useVoiceLit` și VoiceOnly nu mai aprind arcele cât vocea e ținută sau `pauseState.paused`.
-- Verificat: turul — vorbind arcele 2–3, pe pauză 0, la Resume din nou; explicația pe Pause — 0.
-
 ### Iterația 469 — turul: paginile operațiilor chiar se deschid; pașii rapizi fără ✕ pe difuzor; „Welcome back” spus (Julian)
 - Prima oprire: la fiecare nume, `selectOp(op)` + `peekTab` — pagina operației se vede în pas cu vocea; la ieșire înapoi la operațiunea de dinainte.
 - Cauza „mute + text” (9/15 Stop, 12/15 Fractions): pașii fără voce opreau vocea prin difuzor ('mx-voice') → ✕ roșu. Acum 'mx-voice-quiet': ExplainBalloon `quiet` → `talk = voice && !quiet` (explainVoice, voiceRef, sublinierea), difuzorul rămâne neatins. Setările salvate nu se stricau (verificat tot turul: ls 1/0 de la început la sfârșit).
@@ -327,3 +323,9 @@ Each iteration (N = the next number):
 - ControlsColumn: la Fractions, în locul lui WHOLE | DECIMAL, comutatorul cu 3 poziții „+ / − · × · ÷” (SlideToggle, iconițe svg).
 - FractionBoard: semnul dintre fracții după operație; pentru × / ÷ rândurile: (÷) prima × a doua întoarsă (încercuită verde), numărătorii × peste numitorii ×, produsul cu ÷g și tăiat, apoi întreg / număr mixt. scriptMulDiv.ts: pașii cu voce (semnele, simplificarea, numărul mixt, „All done!”).
 - Verificat desktop: 5/5 × 9/3 → 45/15 → 3; 5/5 ÷ 9/3 → 5/5 × 3/9 → 15/45 → 1/3; telefon 390×844: tabla încape (rândurile se împart).
+
+### Iterația 473 — balonul nu mai acoperă cifrele lucrate; „= rezultatul simplificat” la fracții (Julian)
+- ExplainBalloon: obstacolele includ `[data-keep-clear]`; poziția „alături” (aside) trece și de ele la înălțimea balonului și e refuzată dacă tot ar acoperi ceva (rămâne dedesubt).
+- Marcate `data-keep-clear`: OpChip (÷6 / ×2), valoarea nouă mică din Crossable, cifrele noi ale tăieturilor din AddSub și Division, chip-urile de împrumut/transport din AddSub, Multiplication, Division.
+- Fracții (+/− și × / ÷): după simplificare (dacă numitorul nu devine 1) un rând nou „= 5/4” curat, cu pas „So the simplified fraction is …”; numărul mixt (la +/−) sare acum din rândul curat (refs cn / cd).
+- Verificat: desktop 5/6 + 6/4 → 28/12 ÷4 → = 7/3 → mixt; 5/6 × 6/4 → 30/24 ÷6 → = 5/4 = 1 1/4, balonul nu acoperă ÷6 și nici 5/4; telefon 390×844 la fel.

@@ -123,7 +123,7 @@ export const Eq = (): ReactElement => <span className="text-[34px] font-black le
 // The "×4" / "÷2" chip beside a numerator or a denominator: 28px tall, 9px padding at the sides, the sign and the
 // digit 18.4px (20% bigger than 15.3px; the chip itself keeps its height and padding, so there is room all round)
 export const OpChip = ({ text, kind }: { text: string; kind: 'times' | 'divide' }): ReactElement => (
-  <div className={`absolute left-full ml-2 top-1/2 -translate-y-1/2 h-7 px-[9px] flex items-center rounded-md border text-[18.4px] leading-none font-black text-white whitespace-nowrap animate-pop-in ${kind === 'times' ? 'bg-green-600 border-green-400 shadow-[0_0_10px_rgba(74,222,128,0.5)]' : 'bg-red-600 border-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]'}`}>
+  <div data-keep-clear className={`absolute left-full ml-2 top-1/2 -translate-y-1/2 h-7 px-[9px] flex items-center rounded-md border text-[18.4px] leading-none font-black text-white whitespace-nowrap animate-pop-in ${kind === 'times' ? 'bg-green-600 border-green-400 shadow-[0_0_10px_rgba(74,222,128,0.5)]' : 'bg-red-600 border-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]'}`}>
     {text}
   </div>
 );
@@ -142,7 +142,7 @@ export function Crossable({ children, crossed, value, below = false, refFn }: { 
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute -left-1 top-1 w-[calc(100%+0.5rem)] h-[calc(100%-0.5rem)] z-40 pointer-events-none overflow-visible drop-shadow-[0_0_4px_rgba(239,68,68,0.8)]">
             <line x1="0" y1="82" x2="100" y2="18" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
-          <div ref={refFn} className={`absolute left-1/2 -translate-x-1/2 ${below ? 'top-full mt-1.5' : 'bottom-full mb-1.5'} text-xl font-black leading-none text-red-300 drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] animate-pop-in whitespace-nowrap`}>
+          <div ref={refFn} data-keep-clear className={`absolute left-1/2 -translate-x-1/2 ${below ? 'top-full mt-1.5' : 'bottom-full mb-1.5'} text-xl font-black leading-none text-red-300 drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] animate-pop-in whitespace-nowrap`}>
             {value}
           </div>
         </>

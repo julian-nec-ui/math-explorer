@@ -11,6 +11,8 @@ export interface MulDivState {
   bot: boolean;
   res: boolean;
   simp: Mark | null;
+  // (it. 473, Julian) after a simplification: "= 5/4" written clean on its own line
+  clean: boolean;
   final: boolean;
 }
 export interface MulDivScript {
@@ -25,7 +27,7 @@ export function runFracMulDiv({ run, ready, op, f1, f2, second, s, pn, pd, g, mn
   let alive = true;
   const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
   const say = async (text: string, kid?: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last || text.startsWith('Done'), onShow); await explainWhenShown(); };
-  const st: MulDivState = { flip: false, top: false, bot: false, res: false, simp: null, final: false };
+  const st: MulDivState = { flip: false, top: false, bot: false, res: false, simp: null, clean: false, final: false };
   const show = () => setMd({ ...st });
   const sym = op === 'mul' ? '×' : '÷';
   const a = showFrac(f1), b = showFrac(f2);
@@ -57,6 +59,10 @@ export function runFracMulDiv({ run, ready, op, f1, f2, second, s, pn, pd, g, mn
       if (!(await wait(1200))) return;
       await say(`${pn} ÷ ${g} = ${mn}  and  ${pd} ÷ ${g} = ${md}.`, `Numerator: ${pn} ÷ ${g} = ${mn}. Denominator: ${pd} ÷ ${g} = ${md}.`, false, () => { st.simp = { k: g, crossed: true, n: mn, d: md }; show(); });
       if (!(await wait(1600))) return;
+      if (md !== 1) {
+        await say(`So the simplified fraction is ${neg ? '−' : ''}${mn}/${md}.`, `So it is ${neg ? '−' : ''}${mn}/${md}.`, false, () => { st.clean = true; show(); });
+        if (!(await wait(1400))) return;
+      }
     }
     if (pn !== 0 && md === 1) {
       await say(`${mn}/1 is just ${mn}: a whole number.`, `Over 1, it is just ${mn}.`, false, () => { st.final = true; show(); });

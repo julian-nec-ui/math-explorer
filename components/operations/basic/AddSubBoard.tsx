@@ -148,7 +148,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
               </svg>
               {/* Moved a little right while a borrow mark (a 0 one too) sits in this column's top-left corner, so it isn't
                   covered */}
-              <span className={`absolute ${badges.some(x => x.col === col && x.side === 'left' && !x.fading) ? 'left-[66%]' : 'left-1/2'} -translate-x-1/2 -top-5 text-[15px] font-black leading-none text-red-400 drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] transition-[left] duration-300 animate-pop-in`}>{crossed[col]}</span>
+              <span data-keep-clear className={`absolute ${badges.some(x => x.col === col && x.side === 'left' && !x.fading) ? 'left-[66%]' : 'left-1/2'} -translate-x-1/2 -top-5 text-[15px] font-black leading-none text-red-400 drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] transition-[left] duration-300 animate-pop-in`}>{crossed[col]}</span>
             </div>
           )}
         </div>
@@ -230,7 +230,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
       className={`absolute -bottom-2.25 z-40 origin-bottom-right transition-[left,opacity,scale] duration-800 ease-in-out ${x.fading ? 'opacity-0' : 'opacity-100'} ${x.side === 'right' ? 'scale-80' : 'scale-100'}`}
       style={toRem({ left: badgeLeft(x) })}
     >
-      <div className={`${chipSize(x.kind)} flex items-center justify-center font-black shadow-[0_0_10px_rgba(0,0,0,0.35)] border animate-pop-in ${x.kind === 'borrow' ? 'bg-red-600 border-red-400 text-white' : 'bg-green-600 border-green-400 text-white'}`}>
+      <div data-keep-clear className={`${chipSize(x.kind)} flex items-center justify-center font-black shadow-[0_0_10px_rgba(0,0,0,0.35)] border animate-pop-in ${x.kind === 'borrow' ? 'bg-red-600 border-red-400 text-white' : 'bg-green-600 border-green-400 text-white'}`}>
         {x.value}
       </div>
     </div>

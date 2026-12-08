@@ -123,6 +123,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
       {chips.filter(c => (c.rowY >= yWork) === low).map(c => (
         <div
           key={c.id}
+          data-keep-clear
           className={`absolute z-40 origin-bottom-right transition-[left,opacity,scale] duration-650 ease-in-out ${c.fading ? 'opacity-0' : 'opacity-100'} ${c.side === 'right' ? 'scale-80' : 'scale-100'}`}
           style={toRem({ left: chipLeft(c), top: c.rowY - 12 })}
         >
@@ -239,7 +240,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
                     <svg className="absolute inset-0 w-full h-full animate-pop-in" viewBox="0 0 100 100" preserveAspectRatio="none">
                       <line x1="22" y1="80" x2="78" y2="20" stroke="#f87171" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                     </svg>
-                    <span className="absolute left-1/2 -translate-x-1/2 -top-5 text-[15px] font-black leading-none text-red-400 drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] animate-pop-in">{r.crossed[col]}</span>
+                    <span data-keep-clear className="absolute left-1/2 -translate-x-1/2 -top-5 text-[15px] font-black leading-none text-red-400 drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] animate-pop-in">{r.crossed[col]}</span>
                   </div>
                 )}
               </div>

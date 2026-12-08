@@ -359,3 +359,7 @@
 - HowToUse: pagina ascunsă → pauza turului; Resume după „away” → oprirea curentă de la început (`rerun` în dependențele efectului; resumeAll dacă rula o explicație).
 - TestDemo (Show me, Autoplay): pauză; Play după „away” → pasul din nou (`setNonce`). Lessons: vocea oprită; la întoarcere pagina spusă din nou (`backN`).
 - Verificat desktop cu `visibilityState` simulat: explicația — pauză, notă, Resume pulsează, „Resuming…” apoi pasul; turul — pauză, notă, Resume → oprirea 1 de la început.
+
+### Iterația 468 — pe pauză, difuzorul nu mai pulsează (Julian)
+- voice.ts: `useVoiceHeld()` (vPaused, anunțat la voiceCtl.pause/resume). VoiceControls: `useVoiceLit` și VoiceOnly nu mai aprind arcele cât vocea e ținută sau `pauseState.paused`.
+- Verificat: turul — vorbind arcele 2–3, pe pauză 0, la Resume din nou; explicația pe Pause — 0.

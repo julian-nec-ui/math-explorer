@@ -88,6 +88,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
   const [line2, setLine2] = useState<{ t1: boolean; t2: boolean; den: boolean } | null>(null);
   const [line3, setLine3] = useState<{ num: boolean; den: boolean; simp: Mark | null } | null>(null);
   const [extra, setExtra] = useState<'whole' | 'mixed' | null>(null);
+  const [clean, setClean] = useState(false);
   // The mixed number explained, e.g. 15/8: 1 = (8 + 7)/8, 2 = 8/8 + 7/8, 3 = 1 + 7/8, then the mixed number 1 7/8.
   // parts / den / wholes / fw: what has already appeared (the jumps land on hidden places that then show up)
   // (adding: the wholes' 1s flash while they are added; sum: the line with their sum, see the script)
@@ -138,7 +139,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
 
   useEffect(() => (mulDiv
     ? runFracMulDiv({ run, ready: ready && valid && (fracOp !== 'div' || f2.n > 0), op: fracOp, f1, f2, second, s: ms, pn, pd, g: g2, mn, md: mdn, whole: whole2, rem: rem2, onStatus, onDone, setHl, setMd })
-    : runFractions({ run, ready, refs, setHop, valid, onStatus, onDone, f2, f1, setHl, D, k1, k2, setFact, fRows, lcmPicks, setMultiples, setAmp1, setAmp2, setLine2, a1, a2, setLine3, N, setExtra, g, rn, rd, sN, whole, setMix, rem, showFractions })), [run]);
+    : runFractions({ run, ready, refs, setHop, valid, onStatus, onDone, f2, f1, setHl, D, k1, k2, setFact, fRows, lcmPicks, setMultiples, setAmp1, setAmp2, setLine2, a1, a2, setLine3, N, setExtra, setClean, g, rn, rd, sN, whole, setMix, rem, showFractions })), [run]);
 
   // Fit: when the row of the calculations is wider than the board area, everything shrinks evenly (CSS zoom: digits,
   // signs, lines, chips, brackets) until it fits, down to 40%. Measured
@@ -340,6 +341,14 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
             />
           </div>
         )}
+        {/* (it. 473) the simplified fraction, clean */}
+        {mulDiv && md?.clean && (
+          <div className="flex items-center gap-4 animate-pop-in">
+            <Eq />
+            {ms < 0 && pn !== 0 && <SignMark s={-1} />}
+            <FracView top={<Num value={mn} variant="result" />} bottom={<Num value={mdn} variant="result" />} />
+          </div>
+        )}
         {/* a whole number, or a mixed number */}
         {mulDiv && md?.final && (
           <div className="flex items-center gap-4 animate-pop-in">
@@ -393,6 +402,14 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
           </div>
         )}
 
+        {/* (it. 473) the simplified fraction, clean */}
+        {clean && (
+          <div className="flex items-center gap-4 animate-pop-in">
+            <Eq />
+            {sign < 0 && <SignMark s={-1} />}
+            <FracView top={<Num value={rn} variant="result" refFn={reg('cn')} />} bottom={<Num value={rd} variant="result" refFn={reg('cd')} />} />
+          </div>
+        )}
         {/* A whole number, or a mixed number */}
         {extra === 'whole' && (
           <div className="flex items-center gap-4">

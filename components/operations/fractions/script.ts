@@ -29,6 +29,7 @@ export interface FractionScript {
   setLine3: Dispatch<SetStateAction<{ num: boolean; den: boolean; simp: Mark | null; } | null>>;
   N: number;
   setExtra: Dispatch<SetStateAction<"whole" | "mixed" | null>>;
+  setClean: Dispatch<SetStateAction<boolean>>;
   g: number;
   rn: number;
   rd: number;
@@ -40,7 +41,7 @@ export interface FractionScript {
 }
 
 // The explanation, started when `run` turns true
-export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone, f2, f1, setHl, D, k1, k2, setFact, fRows, lcmPicks, setMultiples, setAmp1, setAmp2, setLine2, a1, a2, setLine3, N, setExtra, g, rn, rd, sN, whole, setMix, rem, showFractions }: FractionScript) {
+export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone, f2, f1, setHl, D, k1, k2, setFact, fRows, lcmPicks, setMultiples, setAmp1, setAmp2, setLine2, a1, a2, setLine3, N, setExtra, setClean, g, rn, rd, sN, whole, setMix, rem, showFractions }: FractionScript) {
   if (!run || !ready) return;
   let alive = true;
   let seq = 0;
@@ -222,6 +223,11 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
         await say(`${Math.abs(N)} ÷ ${g} = ${rn}  and  ${D} ÷ ${g} = ${rd}.`, `Numerator: ${Math.abs(N)} ÷ ${g} = ${rn}. Denominator: ${D} ÷ ${g} = ${rd}.`);
         setLine3({ num: true, den: true, simp: { k: g, crossed: true, n: rn, d: rd } });
         if (!(await wait(1800))) return;
+        // (it. 473, Julian) the simplified fraction written clean on its own line: "= 5/4"
+        if (rd !== 1) {
+          await say(`So the simplified fraction is ${sN < 0 ? '−' : ''}${rn}/${rd}.`, `So it is ${sN < 0 ? '−' : ''}${rn}/${rd}.`, false, () => setClean(true));
+          if (!(await wait(1400))) return;
+        }
       }
       if (rd === 1) {
         await say(`The denominator is 1, so the result is the whole number ${sN < 0 ? '−' : ''}${rn}.`, `The denominator is 1. So the answer is ${sN < 0 ? '−' : ''}${rn}.`);
@@ -239,14 +245,14 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
           `${rn}/${rd} is more than one whole. Let's find the wholes.`);
         if (!(await wait(900))) return;
         // The first piece appears as the number lands; the others follow
-        if (!(await jump(g > 1 ? 'rnx' : 'rn', 'm1top', rn, () => { st.parts = 1; setMix({ ...st }); }))) return;
+        if (!(await jump(g > 1 ? 'cn' : 'rn', 'm1top', rn, () => { st.parts = 1; setMix({ ...st }); }))) return;
         if (!(await wait(650))) return;
         for (let i = 2; i <= pieces; i++) {
           st.parts = i;
           setMix({ ...st });
           if (!(await wait(650))) return;
         }
-        if (!(await jump(g > 1 ? 'rdx' : 'rd', 'm1den', rd, () => { st.den = true; setMix({ ...st }); }))) return;
+        if (!(await jump(g > 1 ? 'cd' : 'rd', 'm1den', rd, () => { st.den = true; setMix({ ...st }); }))) return;
         if (!(await wait(1600))) return;
 
         st.stage = 2;

@@ -183,7 +183,10 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const dock = false;
       // (Julian: it covered the + between the rows) nothing drawn on the board under it: lower, past what it would cover
       // — a digit, an operation sign, a line
-      const obstacles = shown([...view.querySelectorAll('[data-fit], .rounded-md.border-2, [data-opline]')]).filter(o => !rs.some(r => r.left === o.left && r.top === o.top));
+      // (it. 473, Julian: never over the digits worked with — the small new values of a simplification, the ÷6 chip, a
+      // crossed digit's new value — marked data-keep-clear by the boards)
+      const keep = shown([...view.querySelectorAll('[data-keep-clear]')]);
+      const obstacles = [...shown([...view.querySelectorAll('[data-fit], .rounded-md.border-2, [data-opline]')]), ...keep].filter(o => !rs.some(r => r.left === o.left && r.top === o.top));
       for (let pass = 0; pass < (free ? 0 : 4); pass++) {
         const t0 = pr.top + tp, l0 = pr.left + left;
         const hit = obstacles.filter(o => o.left < l0 + w - 2 && o.right > l0 + 2 && o.top < t0 + bh - 2 && o.bottom > t0 + 2);
@@ -192,12 +195,16 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       }
       tp = Math.min(tp, floor);
       // (no room under them on a wide screen — it would cover digits: to their right instead, if it fits there)
-      const sideLeft = Math.max(...(say.aside ? [...rs, ...drawn] : rs).map(r => r.right)) - pr.left + 18;
-      if (!free && (want > top + 2 || say.aside || say.beside) && sideLeft <= hi && !window.matchMedia('(max-width: 47.99rem)').matches) {
-        const cy = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2 - pr.top;
+      const cy = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2 - pr.top;
+      const sTop = Math.max(vr.top - pr.top + 4, Math.min(cy - bh / 2, floor));
+      // (and right of what must stay clear at that height too — the ÷6 chip beside the result)
+      const nearKeep = keep.filter(o => o.top < pr.top + sTop + bh && o.bottom > pr.top + sTop);
+      const sideLeft = Math.max(...(say.aside ? [...rs, ...drawn, ...nearKeep] : [...rs, ...nearKeep]).map(r => r.right)) - pr.left + 18;
+      const sideHits = obstacles.some(o => o.left < pr.left + sideLeft + w - 2 && o.right > pr.left + sideLeft + 2 && o.top < pr.top + sTop + bh - 2 && o.bottom > pr.top + sTop + 2);
+      if (!free && (want > top + 2 || say.aside || say.beside) && sideLeft <= hi && !sideHits && !window.matchMedia('(max-width: 47.99rem)').matches) {
         side = true;
         left = Math.round(sideLeft);
-        tp = Math.max(vr.top - pr.top + 4, Math.min(cy - bh / 2, floor));
+        tp = sTop;
         py = Math.round(Math.max(14, Math.min(bh - 14, cy - tp)));
         px = 0;
       }

@@ -331,6 +331,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       {chips.map(c => (
         <div
           key={c.id}
+          data-keep-clear
           className={`absolute z-40 origin-bottom-right transition-[left,top,opacity,scale] duration-650 ease-in-out ${c.fading ? 'opacity-0' : 'opacity-100'} ${c.side === 'right' && c.area !== 'free' ? 'scale-80' : 'scale-100'}`}
           style={toRem({ left: c.x, top: c.y })}
         >
