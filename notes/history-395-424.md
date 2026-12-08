@@ -341,3 +341,9 @@
 - Cauza: în „Some parts…” setarea vocii era citită de pe butonul din balon (`one('[aria-label="Stop reading aloud"]')`) — negăsit în acel moment → vocea rămânea oprită după demo; cu Aa activ, și scrisul ascuns → „silent” → explicația/turul fără nimic. În oprirea Stop, voice only nu era pus deoparte deloc.
 - voice.ts: `savedVoiceOnly` exportat. tourStops: ambele demo-uri citesc `savedVoiceOn()` / `savedVoiceOnly()`; voice only oprit pe durata pașilor fără voce și pus la loc după (și în onLeave).
 - Verificat cu voce reală și Aa activ: Stop — pașii cu scris, apoi difuzor pornit și voice only la loc; Fractions — la fel, apoi Division/Probabilities cu vocea.
+
+### Iterația 465 — Take a tour: oprirea nouă despre fereastra explicației (Julian)
+- MathExplorer: `tourSteps` ('mx-tour-steps'); `StepsWindow veiled` (opacity 0, fără click) cât merge turul general până la oprirea ei. HowToUse: bara turului urcă lin ('mx-tour-lift' px → `bottom`, 700 ms).
+- tourStops `stepsStop` (după stopStop, turul are acum 15 opriri): unde e (dreapta pe computer; jos pe telefon / tabletă, bara turului urcă deasupra ei), săgeata o deschide (click real pe buton), marginea o mărește și o micșorează (animat pe stilul ferestrei, 1.1 s, apoi stilul pus la loc), săgeata o închide; lumina și bara urmăresc fereastra (`track`); la ieșire fereastra rămâne cum era.
+- `stepsBox` cu document.querySelector (jurnalul e `hidden` cât e închisă — `one()` nu-l găsea).
+- Verificat: desktop (lățire spre stânga, lumina după fereastră), 390×844, 844×390, 820×1180 (bara turului urcă/coboară cu fereastra).

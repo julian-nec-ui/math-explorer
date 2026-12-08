@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 469) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 470) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 469: 1796714823-4d04)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 470: 1796715131-5057)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,12 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 465 — Take a tour: oprirea nouă despre fereastra explicației (Julian)
-- MathExplorer: `tourSteps` ('mx-tour-steps'); `StepsWindow veiled` (opacity 0, fără click) cât merge turul general până la oprirea ei. HowToUse: bara turului urcă lin ('mx-tour-lift' px → `bottom`, 700 ms).
-- tourStops `stepsStop` (după stopStop, turul are acum 15 opriri): unde e (dreapta pe computer; jos pe telefon / tabletă, bara turului urcă deasupra ei), săgeata o deschide (click real pe buton), marginea o mărește și o micșorează (animat pe stilul ferestrei, 1.1 s, apoi stilul pus la loc), săgeata o închide; lumina și bara urmăresc fereastra (`track`); la ieșire fereastra rămâne cum era.
-- `stepsBox` cu document.querySelector (jurnalul e `hidden` cât e închisă — `one()` nu-l găsea).
-- Verificat: desktop (lățire spre stânga, lumina după fereastră), 390×844, 844×390, 820×1180 (bara turului urcă/coboară cu fereastra).
-
 ### Iterația 466 — Take a tour, oprirea „wheels”: rotițele fracțiilor arătate pe o fracție (Julian)
 - GENERAL_STOPS[1]: după demo-ul rotițelor N1, la „In Fractions” mâna apasă tabul Fractions (`selectOp`, `peekTab`), apoi săgeata verde a rotiței Numerator 1 („Numerator”, +1 cifră) și a rotiței Denominator 1 („Denominator”, +1 cifră); la ieșire numerele fracției puse la loc și înapoi la operațiunea de dinainte.
 - Verificat desktop: Numerator 1: 1→2, Denominator 1: 1→2, apoi Addition.
@@ -329,3 +323,8 @@ Each iteration (N = the next number):
 - Cauza „mute + text” (9/15 Stop, 12/15 Fractions): pașii fără voce opreau vocea prin difuzor ('mx-voice') → ✕ roșu. Acum 'mx-voice-quiet': ExplainBalloon `quiet` → `talk = voice && !quiet` (explainVoice, voiceRef, sublinierea), difuzorul rămâne neatins. Setările salvate nu se stricau (verificat tot turul: ls 1/0 de la început la sfârșit).
 - Away: `AWAY_TEXT` „Welcome back! Press Resume, and we go on from where we stopped.” afișat și, la întoarcere, spus (voiceResume + speak cu cheia balonului); TestDemo: „… Press Play …” cu voiceSay.
 - Verificat: paginile ADDITION→…→PROBABILITIES în pas cu cuvintele; 9/15 și 12/15 difuzorul „on” tot timpul; away în tur — nota, vocea vorbește (arcele se aprind), Resume reia oprirea.
+
+### Iterația 470 — ecranul ținut aprins cât rulează ceva (Screen Wake Lock) (Julian)
+- explorer/wakeLock.ts: `wakeHold(name, on)` — set de deținători; cât există unul și pagina e vizibilă, `navigator.wakeLock.request('screen')`; altfel eliberat; cerut din nou la `visibilitychange`. Refuz (baterie, politici) → nimic.
+- Deținători: 'explain' (isAnimating && !paused), 'tour' (!paused), 'demo' (Show me pe Autoplay, pornit, nepus pe pauză), 'lessons' (Autoplay, nu pe ultima pagină).
+- Verificat: cererea pleacă la pornirea explicației; panoul aplicației o refuză (NotAllowedError) fără efecte. Atenție: în artifact (iframe pe claude.ai) poate fi blocată de politica iframe-ului; pe site-ul propriu (https) ar trebui să meargă.

@@ -4,6 +4,7 @@ import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useSt
 import { sayParts, setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { setAway } from '../math/timing';
+import { wakeHold } from '../explorer/wakeLock';
 import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
@@ -197,6 +198,8 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   // (it. 467, Julian) the page hidden — the screen off, another app — while it plays: it pauses; back, Play takes the
   // step again from its beginning (Play pulses meanwhile)
   const awayRef = useRef(false);
+  // (it. 470) the screen kept on while Show me plays by itself
+  useEffect(() => { wakeHold('demo', !stepMode && started && !paused && !done); return () => wakeHold('demo', false); }, [stepMode, started, paused, done]);
   const playRef = useRef({ stepMode, started, paused, done });
   playRef.current = { stepMode, started, paused, done };
   useEffect(() => {

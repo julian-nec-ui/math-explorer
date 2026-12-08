@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, setAway, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
+import { wakeHold } from './wakeLock';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
 // (a reset remounts it) and run flag, and the elapsed-time counter
@@ -262,6 +263,8 @@ export function useExplanation() {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
   useEffect(() => { if (awayRef.current && (!paused || !isAnimating)) { awayRef.current = false; setAway(false); } }, [paused, isAnimating]);
+  // (it. 470) the screen kept on while it runs (not while paused)
+  useEffect(() => { wakeHold('explain', isAnimating && !paused); return () => wakeHold('explain', false); }, [isAnimating, paused]);
   // (Pause / Resume pressed, or the explanation over: no longer the silent pause)
   useEffect(() => { if (muteRef.current && (!paused || !isAnimating)) { muteRef.current = false; window.dispatchEvent(new CustomEvent('mx-silent-paused', { detail: { paused: false } })); } }, [paused, isAnimating]);
 

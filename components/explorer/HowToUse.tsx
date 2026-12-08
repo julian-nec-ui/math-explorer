@@ -19,6 +19,7 @@ import { lessonsTour } from '../testing/lessonsTour';
 import { type Act, type Stop, TOUR_SPOKEN_MS } from './tourHelpers';
 import { GENERAL_STOPS, STOPS, TOURS } from './tourStops';
 import { balloonHold } from './ExplainBalloon';
+import { wakeHold } from './wakeLock';
 import { LESSON_STOPS } from './lessonStops';
 
 interface Box { left: number; top: number; width: number; height: number }
@@ -215,6 +216,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   // (it. 467, Julian: the screen off, another app) the tour pauses when the page is hidden, and waits for Resume
   const awayRef = useRef(false);
   const [rerun, setRerun] = useState(0);
+  // (it. 470) the screen kept on while the tour runs (not while paused)
+  useEffect(() => { wakeHold('tour', !paused); return () => wakeHold('tour', false); }, [paused]);
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState !== 'hidden' || pausedRef.current) return;

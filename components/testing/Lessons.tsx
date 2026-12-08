@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { wakeHold } from '../explorer/wakeLock';
 import { makeExamples, type Question } from './additionModel';
 import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { type AdditionTest } from './useAdditionTest';
@@ -87,6 +88,8 @@ export function Learn({ def, seed, onEnd, endLabel }: { def: LessonDef; seed: nu
   // (Julian, it. 351) on Autoplay « Back and Next » are off — as in Show me; Step by step is the pause. The last page's
   // button (Show me / Next lesson) stays on
   const [auto, setAuto] = useState(() => { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch { return false; } });
+  // (it. 470) the screen kept on while Autoplay turns the pages by itself
+  useEffect(() => { wakeHold('lessons', auto && !last); return () => wakeHold('lessons', false); }, [auto, last]);
   const pickAuto = (a: boolean) => { setAuto(a); try { localStorage.setItem(AUTO_KEY, a ? '1' : '0'); } catch { /* storage unavailable */ } };
   useEffect(() => {
     if (!auto || last || lessonsTour.on || silent) return;
