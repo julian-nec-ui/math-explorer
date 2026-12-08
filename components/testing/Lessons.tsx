@@ -11,7 +11,7 @@ import { TryIt } from './TryIt';
 import { lessonsTour } from './lessonsTour';
 import { CountCtx, countTotalMs } from './lessonCount';
 import { SlideToggle, FitScale } from '../explorer/ModeToggle';
-import { type LessonDef, mulExamples, opExamples, signedExample, signedSubExample, subExamples } from './lessonExamples';
+import { type LessonDef, mulExamples, mulSpecialExamples, opExamples, signedExample, signedSubExample, subExamples } from './lessonExamples';
 import { LESSON_COLOR } from './lessonPics';
 import { LESSONS } from './lessonsAdd';
 import { SUB_LESSONS } from './lessonsSub';
@@ -181,9 +181,9 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability';
   const anyTry = list.some(d => d.examples && !d.noTry);
   // (it. 324) the tour's Try it: a lesson with two digits and a carry / borrow
-  lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : 4;
+  lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : prob ? 1 : 4;
   lessonsTour.advanced = prob ? 'two things at once: or, and, trees, and trying it many times' : div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
-  lessonsTour.tryWord = div || frac ? 'box' : 'column';
+  lessonsTour.tryWord = div || frac || prob ? 'box' : 'column';
   const firstOpen = list.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || (ls.progress[d.id]?.show && (d.noTry || ls.progress[d.id]?.try)))));
   if (onAddition || !lessonsOf(op)) return (
     <div className="flex flex-col items-start gap-3 py-2">
@@ -216,6 +216,7 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
     if (def.signed) { const used = new Set<string>(); return def.signed.map(x => signedExample(x.kind, x.g, x.fl, used)); }
     if (def.subSigned) { const used = new Set<string>(); return def.subSigned.map(x => signedSubExample(x.kind, x.g, x.fl, used)); }
     if (def.op === 'sub') return def.examples ? subExamples(def.examples) : [];
+    if (def.mulX) return mulSpecialExamples(def.mulX);
     if (def.op === 'mul') return def.examples ? mulExamples(def.examples) : [];
     if (def.op === 'div' || def.op === 'frac') return def.examples ? opExamples(def.examples, def.op) : [];
     return def.examples ? makeExamples(def.examples) : [];
@@ -268,9 +269,9 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
 export { LeaveLessonDialog } from './testUi';
 
 // (it. 369) Probability's test in the Testing frame; its Show me how: worked examples of the level's kinds, as Learn pages
-export function ProbTestFrame(): ReactElement {
+export function ProbTestFrame({ onRun }: { onRun?: (r: { on: boolean; answered: number }) => void }): ReactElement {
   const [n, setN] = useState(0);
-  return <ProbTest showMe={(kinds: ProbKind[], lv: number, back: () => void) => (
+  return <ProbTest onRun={onRun} showMe={(kinds: ProbKind[], lv: number, back: () => void) => (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.1em]" style={{ color: LESSON_COLOR }}>Show me how</span>

@@ -66,6 +66,7 @@ export function StepsWindow({ sw, steps, status, isAnimating, ready, label, idle
   return (
     <div
       ref={stepsBoxRef}
+      data-steps-box
       data-enter={inFrame ? undefined : 'r'}
       onTransitionEnd={onStepsSlideEnd}
       className={`${inFrame ? 'relative z-10 mx-[0.1875rem] mb-[0.1875rem] w-[calc(100%-0.375rem)] desk:lg:ml-0 desk:lg:mt-[0.1875rem]' : 'sticky bottom-0 z-30 desk:relative desk:z-auto w-full'} shrink-0 h-40 [@media(max-height:30rem)]:h-24 desk:h-52 desk:lg:h-auto desk:lg:w-[30%] desk:lg:min-w-64 desk:lg:max-w-md rounded-r-2xl bg-[#15161e]/95 backdrop-blur-md desk:bg-transparent desk:backdrop-blur-none transition-[width,height,opacity] ${veiled ? 'opacity-0 pointer-events-none' : ''} duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]`}

@@ -55,7 +55,7 @@ export function signedSubExample(kind: 'sb' | 'nn' | 'mn', g: Group, fl: Level |
 
 // ——— the lessons ———
 export type Page = { text: ReactNode; pic?: ReactNode };
-export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; soon?: boolean; noTry?: boolean; prob?: ProbKind[]; plv?: number };
+export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; mulX?: MulKind[]; soon?: boolean; noTry?: boolean; prob?: ProbKind[]; plv?: number };
 // (`prob`, it. 368: a Probability lesson's Show me / Try it — worked examples and exercises of these kinds, see probModel)
 // (`noTry`, it. 337: Learn and Show me only — Try it can't do this kind yet, e.g. multiplying by 2 digits)
 export const g = (digits: number, carry: boolean): Group => ({ digits, carry });
@@ -94,6 +94,25 @@ export function mulExamples(list: { g: Group }[]): Question[] {
   });
 }
 export const gm = (digits: number, carry: boolean, bd = 1): Group => ({ digits, carry, bd });
+// (it. 487) m8 / m9: × 1 digit, worked without the point / the signs (the board shows the plain numbers); the question
+// as written in `sx`, its answer in `sr`. 'd1' one decimal × a digit, no carry; 'd1c' with carry; 'd2' 0.u × 0.v;
+// 'na' −a × b; 'nb' a × (−b); 'nn' −a × (−b)
+export type MulKind = 'd1' | 'd1c' | 'd2' | 'na' | 'nb' | 'nn';
+export function mulSpecialExamples(kinds: MulKind[]): Question[] {
+  const used = new Set<string>();
+  return kinds.map((k, i) => {
+    if (k === 'd2') {
+      let u = rnd(2, 9), v = rnd(2, 9);
+      for (let t = 0; t < 50 && used.has(`0.${u}x0.${v}`); t++) { u = rnd(2, 9); v = rnd(2, 9); }
+      used.add(`0.${u}x0.${v}`);
+      return { ...gm(1, u * v >= 10), a: u, b: v, op: 'mul', sx: `0.${u} × 0.${v}`, sr: showNum({ da: 2 }, u * v), pt: [1, 1] };
+    }
+    const q = mulExamples([{ g: gm(2, k === 'd1c' || (k !== 'd1' && i % 2 === 1)) }])[0];
+    const P = String(q.a * q.b);
+    if (k === 'd1' || k === 'd1c') return { ...q, sx: `${showNum({ da: 1 }, q.a)} × ${q.b}`, sr: showNum({ da: 1 }, q.a * q.b), pt: [1, 0] };
+    return { ...q, sx: k === 'na' ? `−${q.a} × ${q.b}` : k === 'nb' ? `${q.a} × (−${q.b})` : `−${q.a} × (−${q.b})`, sr: k === 'nn' ? P : `−${P}`, sn: k === 'na' ? 'a' : k === 'nb' ? 'b' : 'ab' };
+  });
+}
 
 // ——— (it. 338, Julian) division and fractions: the examples as the test makes them (`dm`: going on after the point;
 // `sg`: fractions with a sign)

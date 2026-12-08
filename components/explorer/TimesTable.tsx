@@ -116,8 +116,14 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
       // (it. 478, Julian) exactly as wide as Explain to Me's band above it (its frame), when the band is there
       const band = document.querySelector<HTMLElement>('[data-band-col]');
       const w = band && band.offsetWidth ? band.getBoundingClientRect().width : wrap.clientWidth;
-      const room = panel.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top - 0.75 * root;
-      const side = Math.min(w, room);
+      const pr = panel.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      const room = pr.bottom - wr.top - 0.75 * root;
+      // (it. 490, Julian: the page scrolled at 1280×900) nor past the screen's bottom, with the steps window under the
+      // board kept in view: the panel grows with the table, so its own bottom is no limit then
+      const steps = document.querySelector<HTMLElement>('[data-steps-box]')?.getBoundingClientRect();
+      const below = steps && steps.height && steps.top > wr.top ? Math.max(0, pr.bottom - steps.top) : 0;
+      const screenRoom = window.innerHeight - 0.75 * root - below - (window.scrollY + wr.top) - 0.75 * root;
+      const side = Math.min(w, room, screenRoom);
       // (the keys may be a fraction of a pixel: the table then ends exactly where the band ends)
       const full = (side - 12 * GAP) / 11;
       const next = full >= MIN_FULL ? { s: Math.min(full, MAX_KEY), mini: false } : { s: Math.min((side - 7 * GAP) / (4 + 2 * DOTS), MAX_KEY), mini: true };

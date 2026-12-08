@@ -45,7 +45,7 @@ function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: b
   const asks: Ask[] = [];
   const A = showOperand(q, 'a'), B = showOperand(q, 'b');
   const sub = q.op === 'sub';
-  if (q.sx) {
+  if (q.sx && q.op !== 'mul') {
     const same = q.sn === 'ab';
     // (a subtraction: first made the addition of the opposite — the right one, or the second number's sign not changed)
     if (q.sv) {
@@ -68,6 +68,11 @@ function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: b
   if (q.op === 'mul') {
     let c = 0;
     const la = String(q.a).length;
+    // (it. 487, m9) a minus: the signs first, then the work without them
+    if (q.sn) asks.push({ kind: 'choice', options: ['Same signs', 'Different signs'], expect: q.sn === 'ab' ? 0 : 1,
+      say: <>Let&apos;s work out <b>{q.sx}</b>. Look at the two numbers: do they have the <b>same signs</b> or <b>different signs</b>?</>,
+      why: q.sn === 'ab' ? <>Both numbers have a <b style={{ color: MINUS }}>minus</b>: the signs are the <b>same</b>.</> : <>One number has a <b style={{ color: MINUS }}>minus</b> and the other doesn&apos;t: the signs are <b>different</b>.</> });
+    const firstDigit = asks.length;
     for (let k = 0; k < la; k++) {
       const t = digitOf(q.a, k) ?? 0, pr = t * q.b + c, nm = name(k), last = k === la - 1;
       const expr = c ? <>{t} <b style={{ color: TIMES }}>×</b> {q.b} + <b style={{ color: CARRY }}>{c}</b></> : <>{t} <b style={{ color: TIMES }}>×</b> {q.b}</>;
@@ -83,7 +88,23 @@ function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: b
       }
       c = pr >= 10 ? Math.floor(pr / 10) : 0;
     }
-    const resM = resultOf(q);
+    const resM = resultOf(q), R = String(resM);
+    const lead = asks[firstDigit];
+    if (lead && (q.pt || q.sn)) lead.say = <>{q.pt ? <>Let&apos;s work out <b>{q.sx}</b>, first <b>as if there were no point</b>: </> : <>Now <b>without the signs</b>: </>}<b>{q.a} × {q.b}</b>. {lead.say}</>;
+    // (it. 487, m8) the point: count the digits after it, then put it in
+    if (q.pt) {
+      const [pa, pb] = q.pt, n = pa + pb, [sa, sb] = (q.sx ?? '').split(' × ');
+      asks.push({ kind: 'choice', options: ['1', '2', '3'], expect: n - 1,
+        say: <>{q.a} × {q.b} = <b>{R}</b>. Now count the digits <b>after the point</b> in {sa} and in {sb}: how many in all?</>,
+        why: <>{sa} has {pa}, {sb} has {pb}: <b>{n}</b> in all.</> });
+      const opts = [showNum({ da: n }, resM), showNum({ da: n === 1 ? 2 : 1 }, resM), R].sort(() => Math.random() - 0.5);
+      asks.push({ kind: 'choice', options: opts, expect: opts.indexOf(q.sr ?? ''),
+        say: <>So the answer has <b>{n}</b> digit{n > 1 ? 's' : ''} after the point. Where does the point go in {R}?</>,
+        why: <>{n} digit{n > 1 ? 's' : ''} after the point: <b>{q.sr}</b>{R.length <= n ? <> — a 0 in front fills the empty place</> : null}.</> });
+    }
+    if (q.sn) asks.push({ kind: 'choice', options: ['+  no minus', '−  minus'], expect: q.sr?.startsWith('−') ? 1 : 0,
+      say: <>{q.a} × {q.b} = <b>{R}</b>. {q.sn === 'ab' ? 'Both numbers had a minus' : 'One number had a minus'}. Which sign does the answer get?</>,
+      why: q.sn === 'ab' ? <>Same signs — minus times minus — give a <b>plus</b>.</> : <>Different signs give a <b style={{ color: MINUS }}>minus</b>.</> });
     return { asks, cols: la, cells: String(resM).length, boxes: asks.some(a => a.kind === 'carry' && a.k < la) };
   }
   // the column work

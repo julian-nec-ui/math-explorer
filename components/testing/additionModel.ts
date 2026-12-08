@@ -104,7 +104,9 @@ export const groupLabel = (g: Group & { op?: Op; dm?: boolean }, op: Op = 'add',
 // (it. 321, Lessons: numbers with a minus) `sx`: the addition as written, with its signs (−27 + 15); `sr`: its answer
 // (−12); `sn`: which number has the minus ('a' first, 'b' second, 'ab' both) — a and b are then the numbers WITHOUT
 // their signs, and `op` the column work they need: both with a minus → add; different signs → subtract (bigger − smaller)
-export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number]; sx?: string; sr?: string; sn?: 'a' | 'b' | 'ab'; sneg?: boolean; sv?: string };
+export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number]; sx?: string; sr?: string; sn?: 'a' | 'b' | 'ab'; sneg?: boolean; sv?: string; pt?: [number, number] };
+// (it. 487) `pt`: × with decimals (lesson m8) — a and b are worked without their points, `pt` the digits after the point of
+// each as written (in `sx`, the answer in `sr`); a × with a minus (m9) is the same, with `sn` instead
 // (it. 324, subtraction with a minus) `sv`: the subtraction written as the addition of the opposite (−27 − 15 → −27 + (−15))
 export const fopOf = (q: { fop?: FOp; carry?: boolean }): FOp => q.fop ?? (q.carry ? 'sub' : 'add');
 // the right result: a + b, or (subtraction) a − b — never negative, a ≥ b

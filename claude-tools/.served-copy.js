@@ -83,7 +83,7 @@
   T.lessonsOf = async op => { await T.mode('lessons'); if (op && op !== 'addition') await T.tab(op); };
   // Learn pages + Show me balloon of one lesson (id: a1…a10, s1…s8)
   T.lesson = async (w, h, id) => {
-    await T.open(w, h); await T.lessonsOf(id[0] === 's' ? 'subtraction' : 'addition');
+    await T.open(w, h); await T.lessonsOf({ s: 'subtraction', m: 'multiplication', d: 'division', f: 'fractions' }[id[0]] ?? 'addition');
     const card = D().querySelector(`[data-lesson-card=${id}]`); card.scrollIntoView({ block: 'nearest' }); card.click(); await sleep(1300);
     const out = [];
     for (let p = 0; p < 9; p++) {
@@ -109,7 +109,7 @@
   };
   // Try it solved by itself, one wrong answer on purpose at the start; checks at every step
   T.solve = async (w, h, id) => {
-    await T.open(w, h); await T.lessonsOf(id[0] === 's' ? 'subtraction' : 'addition');
+    await T.open(w, h); await T.lessonsOf({ s: 'subtraction', m: 'multiplication', d: 'division', f: 'fractions' }[id[0]] ?? 'addition');
     const c = D().querySelector(`[data-lesson-card=${id}]`); c.scrollIntoView({ block: 'nearest' }); c.click(); await sleep(1000);
     [...D().querySelectorAll('[data-lesson-tab]')].find(b => b.dataset.lessonTab === 'Try it').click(); await sleep(1200);
     const bad = new Set(); let steps = 0, wrongDone = false;

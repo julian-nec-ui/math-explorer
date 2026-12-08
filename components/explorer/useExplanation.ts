@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, setAway, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
+import { explainFadeAway, explainGate } from '../math/explain';
+import { pausableTimeout } from '../math/timing';
 import { wakeHold } from './wakeLock';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -102,6 +104,7 @@ export function useExplanation() {
   const startRef = useRef(0);
   const resetResult = (keepBoard = false) => {
     window.clearTimeout(startRef.current);
+    endGen.current++;
     if (!keepBoard) uncover(false);
     if (seekingRef.current) stopSeek();
     navReset();
@@ -148,11 +151,24 @@ export function useExplanation() {
   };
   // The board finished its explanation
   // (a Next that ran past the last step: the explanation is simply finished)
+  // (it. 488, Julian) the last words read (or, without the voice, time to read them), then the buttons go back to their
+  // place and the balloon dissolves with them; a reset meanwhile cancels it (`endGen`)
+  const endGen = useRef(0);
   const finish = () => {
-    if (seekingRef.current) { stopSeek(); setPaused(false); uncover(true); }
+    const sought = seekingRef.current;
+    if (sought) { stopSeek(); setPaused(false); uncover(true); }
     navFinish();
     setFrontier({ step: frontierRef.current.step, done: true, live: null });
-    timerHold(); setIsAnimating(false);
+    timerHold();
+    const g = ++endGen.current;
+    const end = () => { if (g !== endGen.current) return; setIsAnimating(false); explainFadeAway(); };
+    if (sought) { end(); return; }
+    void (async () => {
+      const heard = await explainSpoken();
+      await explainGate();
+      await new Promise<void>(res => pausableTimeout(() => res(), heard ? 500 : 2600));
+      end();
+    })();
   };
 
   // Prev / Next (Julian): while paused, or when the explanation is finished, one step back (run again from the start,

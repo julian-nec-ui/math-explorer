@@ -23,8 +23,9 @@ import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { TestWindow } from './explorer/TestWindow';
-import { TimesTable } from './explorer/TimesTable';
-import { LeaveLessonDialog, LeaveTestDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
+import { TimesTable, timesApi } from './explorer/TimesTable';
+import { LeaveLessonDialog, LeaveTestDialog, ProbResumeDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
+import { discardProbUnfinished, probResume } from '../lib/testStore';
 import { LessonsResetButton } from './testing/LessonsReset';
 import { useEnterAnimations, useFrameEnter, useLeaveGuards, useTests } from './explorer/usePageModes';
 import { useLessons } from './testing/useLessons';
@@ -97,10 +98,15 @@ export default function MathExplorer(): ReactElement {
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
   // Learning (the test itself: in useAdditionTest). Its words are the browser's; Chrome shows it only after a real
   // click or key in the page
-  const guardLeave = !!test.demo || isAnimating;
+  // (it. 493, Julian) Probabilities' own test under way: asked before leaving it too (ProbTest tells it)
+  const [probRun, setProbRun] = useState({ on: false, answered: 0 });
+  const probLive = testing && !testOp && probRun.on;
+  const guardLeave = !!test.demo || isAnimating || probLive;
   // (Julian, it. 226) an unfinished test offered back on opening: Continue goes to Addition / Testing, then (after the
   // reset just above has run) picks the test up again
   const [resumeNow, setResumeNow] = useState(false);
+  // (it. 492) Probabilities' test picked up again: made anew, so it reads what was kept
+  const [probKey, setProbKey] = useState(0);
   useEffect(() => { if (resumeNow && testing && testOp) { setResumeNow(false); test.resume(); } }, [resumeNow, testing, testOp, test]);
   // (it. 333) fetched while the page is idle, after it has started
   useEffect(() => {
@@ -110,7 +116,7 @@ export default function MathExplorer(): ReactElement {
     return () => window.clearTimeout(id);
   }, []);
   const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
-    : <Suspense fallback={null}><ProbTestFrame /></Suspense>;
+    : <Suspense fallback={null}><ProbTestFrame key={probKey} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
   const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
@@ -147,6 +153,7 @@ export default function MathExplorer(): ReactElement {
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
     if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }
+    if (probLive) { setLeaveAsk(true); return; }
     if (!inTest) { changeMode('learning'); return; }
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     test.newTest();
@@ -195,7 +202,7 @@ export default function MathExplorer(): ReactElement {
   const [leaveMode, setLeaveMode] = useState<Mode>('learning');
   const [lessonAsk, setLessonAsk] = useState(false);
   const changeMode = (m: Mode) => {
-    if (mode === 'testing' && m !== 'testing' && testOp && (test.phase === 'running' || test.demo)) { setLeaveMode(m); setLeaveAsk(true); return; }
+    if (mode === 'testing' && m !== 'testing' && ((testOp && (test.phase === 'running' || test.demo)) || probLive)) { setLeaveMode(m); setLeaveAsk(true); return; }
     goMode(m);
   };
   // (Julian, it. 304) another tab while an explanation runs (or is paused): asked first — "Leave the Addition learning
@@ -223,13 +230,13 @@ export default function MathExplorer(): ReactElement {
   // under way); its own tab goes back to Learning
   const fromTest = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
-    if (testOp && (test.phase === 'running' || test.demo)) { setLeaveTo(op); setLeaveAsk(true); return; }
+    if ((testOp && (test.phase === 'running' || test.demo)) || probLive) { setLeaveTo(op); setLeaveAsk(true); return; }
     problem.selectOp(op);
   };
   // (Julian, it. 261) the phone's Back button during a test or Show me how: our own question (LeaveTestDialog), every
   // time — the browser's own "Leave site?" has a box that stops it for good, which no page can take away. An extra
   // history entry catches Back; it is taken away again when the test ends
-  const guardBack = testing && testOp && (test.phase === 'running' || !!test.demo);
+  const guardBack = (testing && testOp && (test.phase === 'running' || !!test.demo)) || probLive;
   useLeaveGuards(guardLeave, guardBack, () => setLeaveAsk(true));
   const goMode = (m: Mode) => {
     x.resetResult();
@@ -250,6 +257,8 @@ export default function MathExplorer(): ReactElement {
   const bandRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLElement>(null);
   const bandInline = useHeaderBand(headerRef, titleSlotRef, bandRef, tabsRef);
+  // (it. 488, Julian) the explanation over: the phone's table, if open, closes with the balloon
+  useEffect(() => { if (!isAnimating) timesApi.current?.open(false); }, [isAnimating]);
   // (it. 477, Julian) when an explanation starts or ends, Explain to Me's band moves between the controls column and the
   // title's row (Pause / « / » / Stop fit there): it glides over instead of jumping, and its buttons come in one by one
   const bandWas = useRef<{ inline: boolean; r: { left: number; top: number } | null; at: number }>({ inline: bandInline, r: null, at: 0 });
@@ -495,16 +504,18 @@ export default function MathExplorer(): ReactElement {
               const [pt, pop] = tests.find(([h]) => h.pending)!;
               return <ResumeTestDialog key={pop} t={pt} onContinue={() => { if (activeOp !== pop) problem.selectOp(pop); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />;
             })()}
+            {/* (it. 492) Probabilities' own test, when no other one is offered */}
+            {!tests.some(([h]) => h.pending) && <ProbResumeDialog onContinue={() => { probResume.want = true; setProbKey(k => k + 1); if (activeOp !== 'probability') problem.selectOp('probability'); if (mode !== 'testing') goMode('testing'); }} />}
             {learnLeaveTo && isAnimating && (
               <TestDialog id="leave-learning" title={`Leave the ${activeConfig.label} learning session?`} oneLine onClose={() => setLearnLeaveTo(null)}
                 ok={() => { const to = learnLeaveTo; setLearnLeaveTo(null); setGoAfterStop(to); x.stopComputation(); }} okLabel="Yes" closeLabel="No">
                 <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300">The <b className="text-[#66ffff]">{activeConfig.label}</b> explanation will stop and you go to <b className="text-white">{OPERATIONS.find(o => o.id === learnLeaveTo)?.label}</b>. You can explain it again anytime.</p>
               </TestDialog>
             )}
-            {leaveAsk && <LeaveTestDialog t={test} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
+            {leaveAsk && <LeaveTestDialog t={test} count={probLive ? { answered: probRun.answered, total: 10 } : undefined} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
               onStay={() => { setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); }}
               toTesting={leaveToTesting}
-              onLeave={() => { const to = leaveTo, back = leaveToTesting, where = leaveMode; setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); if (test.demo) test.endDemo(); else test.cancel(); if (back) return; if (to) { problem.selectOp(to); return; } goMode(where); }} />}
+              onLeave={() => { const to = leaveTo, back = leaveToTesting, where = leaveMode; setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); if (probLive) discardProbUnfinished(); else if (test.demo) test.endDemo(); else test.cancel(); if (back) return; if (to) { problem.selectOp(to); return; } goMode(where); }} />}
             {lessonAsk && <LeaveLessonDialog onStay={() => setLessonAsk(false)} onLeave={() => { setLessonAsk(false); ls.close(); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,
@@ -579,7 +590,7 @@ export default function MathExplorer(): ReactElement {
                 // (Julian) no explanation window while testing — not on the right, not at the bottom: what is right or wrong
                 // is explained going through the answers at the end
                 lessonsOn ? <TestWindow key={`frame-lessons-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={lessonsContent} onBack={backFromFrame} backLabel={ls.open !== null ? 'Back to Lessons' : 'Back to Learning'} kind="Lessons"
-                  extra={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' ? <div className="flex items-center gap-2"><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></div> : undefined} />
+                  extra={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? <div className="flex items-center gap-2"><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></div> : undefined} />
                 : <TestWindow key={`frame-test-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
               ) : (
               <DigitDrums.Provider value={drums}>

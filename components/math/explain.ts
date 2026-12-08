@@ -25,7 +25,16 @@ export interface Say {
   onShow?: () => void;
   // (How to use) placed right under its anchors, anywhere on the page (not kept to the board area)
   free?: boolean;
+  // (it. 489, Julian) beside the words, outside the balloon: the repeated addition (term + term + … = result), each term
+  // with its number under it, one after the other
+  strip?: Strip;
 }
+export type Strip = { term: string; count: number; result: string };
+// (shown with its step: called from the step's onShow)
+export const explainStrip = (strip: Strip): void => { if (!current) return; current = { ...current, strip }; emit(); };
+// how long its animation takes (the board waits for it)
+export const STRIP_STEP_MS = 650;
+export const stripMs = (s: Strip): number => (Math.min(s.count, 6) + 1) * STRIP_STEP_MS + 600;
 const once = (f: () => void): (() => void) => { let done = false; return () => { if (!done) { done = true; f(); } }; };
 
 type Listener = (s: Say | null) => void;
@@ -99,6 +108,12 @@ export const explainClear = (force = false): void => {
   current = null;
   emit();
 };
+
+// (it. 488, Julian) the explanation is over: its balloon dissolves where it is, as the band's buttons go back to their
+// place (ExplainBalloon takes the flag once)
+let fadeOnce = false;
+export const explainFadeAway = (): void => { if (current === null) return; fadeOnce = true; current = null; emit(); };
+export const explainTakeFade = (): boolean => { const f = fadeOnce; fadeOnce = false; return f; };
 
 // (the step shown now, if any: a balloon made later doesn't read it aloud again)
 export const explainCurrentKey = (): number | null => current?.key ?? null;

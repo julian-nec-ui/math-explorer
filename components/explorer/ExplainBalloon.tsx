@@ -10,7 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
+import { explainTakeFade, STRIP_STEP_MS, type Strip, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
 import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
 // (it. 451, Julian) a colour's name in the words written in its colour ("P (blue)", "the green arrow")
@@ -65,7 +65,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   const lastFree = useRef(false);
   useLayoutEffect(() => {
     if (say && !had.current) setRound(r => r + 1);
-    if (!say && had.current && lastFree.current) {
+    const fadeEnd = !say && had.current && explainTakeFade();
+    if (!say && had.current && (lastFree.current || fadeEnd)) {
       const el = lastEl.current, host = viewRef.current?.closest<HTMLElement>('[data-panel]');
       if (el && host && !el.isConnected) {
         el.setAttribute('aria-hidden', 'true');
@@ -74,7 +75,8 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         el.style.transition = 'none';
         el.classList.remove('animate-say-in');
         host.appendChild(el);
-        const a = el.animate([{ opacity: 1, translate: '0 0', filter: 'blur(0)' }, { opacity: 0, translate: '0 -0.4rem', filter: 'blur(2px)' }], { duration: 550, easing: 'ease-in', fill: 'forwards' });
+        // (the end of an explanation, it. 488: slower, with the band's glide — 0.9 s, the same curve)
+        const a = el.animate([{ opacity: 1, translate: '0 0', filter: 'blur(0)' }, { opacity: 0, translate: '0 -0.4rem', filter: 'blur(3px)' }], fadeEnd ? { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' } : { duration: 550, easing: 'ease-in', fill: 'forwards' });
         a.finished.then(() => el.remove()).catch(() => el.remove());
       }
     }
@@ -166,7 +168,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
       // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
       // (it. 294: nor under the How-to-use bar, for the explanation's own balloons during the tour too)
-      const floor = Math.min(pr.height, window.innerHeight - pr.top, barsTop() - pr.top) - box.offsetHeight - 8;
+      // (it. 489: the repeated addition under it needs its room too)
+      const stripH = box.parentElement?.querySelector<HTMLElement>('[data-add-strip]')?.offsetHeight;
+      const floor = Math.min(pr.height, window.innerHeight - pr.top, barsTop() - pr.top) - box.offsetHeight - 8 - (stripH ? stripH + 8 : 0);
       // (How to use, it. 269 — `free`: right under the control spoken of, anywhere on the panel, nothing pushed)
       const free = !!say.free;
       const top = free ? Math.min(want, floor) : Math.max(vr.top - pr.top + 4, Math.min(want, floor));
@@ -610,7 +614,30 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
           )}
         </div>
       </div>
+      {say.strip && <AddStrip key={`s${say.key}`} s={say.strip} phone={phone} />}
     </div>,
     panel,
+  );
+}
+
+// (it. 489, Julian) "multiplying is adding the same number a certain number of times", with our numbers: the terms come
+// one by one, each with its count under it (yellow), then "= result" (blue). Many terms: the first three, "…", the last
+function AddStrip({ s, phone }: { s: Strip; phone: boolean }): ReactElement {
+  const many = s.count > 6;
+  const ks = many ? [1, 2, 3, 0, s.count] : Array.from({ length: s.count }, (_, i) => i + 1);
+  const at = (i: number) => ({ animationDelay: `${i * STRIP_STEP_MS}ms` });
+  return (
+    <div data-add-strip aria-hidden="true" className={`mt-2 w-fit max-w-[calc(100vw-2rem)] flex flex-wrap items-start gap-x-1.5 gap-y-1 rounded-xl border border-white/10 bg-[#101820]/90 px-3 py-2 font-black leading-none ${phone ? 'text-[1.25rem]' : 'text-[1.6rem]'}`}>
+      {ks.map((k, i) => (
+        <span key={i} className="flex items-start gap-1.5">
+          {i > 0 && <span className="animate-strip-in text-zinc-400" style={at(i)}>+</span>}
+          <span className="animate-strip-in flex flex-col items-center gap-1" style={at(i)}>
+            <span className="text-zinc-100">{k ? s.term : '…'}</span>
+            <span className={`flex items-center justify-center min-w-[1.3rem] h-[1.3rem] px-1 rounded-full text-[0.65rem] ${k ? 'bg-[#ffcc00] text-[#2a1f00]' : 'text-[#ffcc00]'}`}>{k || '…'}</span>
+          </span>
+        </span>
+      ))}
+      <span className="animate-strip-in text-[#4aa8ff]" style={at(ks.length)}>= {s.result}</span>
+    </div>
   );
 }

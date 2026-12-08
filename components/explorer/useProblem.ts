@@ -8,6 +8,12 @@ import { EMPTY, newFraction, type DigitCounts } from './problem';
 // The problem being explained: the operation, its numbers (and the fractions' parts), how many digits and decimals
 // each has, integer / float, the division's options, and everything that changes them. Every change clears the
 // explanation (`resetResult`); nothing changes while one runs (`isAnimating`)
+// a random number of `count` digits that is not 0 (it. 488)
+const noZero = (count: number, type: NumberType, decimals?: number): NumberData => {
+  let x = computeNumber(count, type, { decimals });
+  for (let i = 0; i < 50 && x.digits.every(d => d === 0); i++) x = computeNumber(count, type, { decimals });
+  return x;
+};
 export type SignMode = 'natural' | 'integer';
 // a number's size, its decimals counted (for comparing two numbers)
 const magnitude = (n: NumberData): number => Number(n.digits.join('') || '0') / 10 ** (n.decimalCount || 0);
@@ -43,8 +49,9 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      setNum1(computeNumber(1, 'integer'));
-      setNum2(computeNumber(1, 'integer'));
+      // (it. 488, Julian) a number of one digit is never 0 (× 0 teaches nothing)
+      setNum1(noZero(1, 'integer'));
+      setNum2(noZero(1, 'integer'));
     }, 0);
     return () => window.clearTimeout(id);
   }, []);
@@ -63,6 +70,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       b = computeNumber(n2, type, { decimals: decs.n2 });
       // In division, the divisor can't be 0
       while (op === 'division' && b.digits.every(d => d === 0)) b = computeNumber(n2, type, { decimals: decs.n2 });
+      // (it. 488, Julian) multiplication: a number of one digit, on top or below, is never 0
+      if (op === 'multiplication') { if (n1 === 1) a = noZero(1, type, decs.n1); if (n2 === 1) b = noZero(1, type, decs.n2); }
       // Fractions: new numerators and denominators too (N1 and N2 only give them their signs)
       fraction = op === 'fractions' ? newFraction(fracCounts) : fracParts;
     } while (blockedFor?.({ num1: a, num2: b, fraction }) && ++tries < 100);

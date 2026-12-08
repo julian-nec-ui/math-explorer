@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 486) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 493) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -141,7 +141,7 @@ where). The newest entries are in the Journal at the very bottom.
     `apiRef` (its own remote); DemoStep `tt` (c on top, r on the left; `look`: the step that says so) in demoStepsMul1 /
     Mul2; TestDemo follows the steps (going on: look, else jump). `useDeskLayout()` exported from TimesTable.
     (it. 485) Lesson m2, a new 3rd Learn page: `TablePic` (TimesTable.tsx) presses c on top and r on the left
-    by itself 1.6 s after the page shows. The times-table plan is done; next: the old open items (Try it m6–m9, Voice only
+    by itself 1.6 s after the page shows. The times-table plan is done; next: the old open items (Try it m6–m9 done it. 486–487; Voice only
     in the tours, Learning's band at 1456×828). Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
     explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
     [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
@@ -245,7 +245,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 486: 1796758790-beec. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 493: 1796771810-cd98. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -326,18 +326,21 @@ Each iteration (N = the next number):
   Done: the tab (no board: Learning shows "Explain to Me … coming soon" + Open the Lessons; Testing says coming soon)
   and 9 Learn-only lessons (testing/lessonsProb.tsx, own pictures: Bag/Ball, Scale, Dice, Coin/Flips/Bars, Table, Tree).
   It. 368: Show me + Try it (probModel: problems of 9 kinds, probTry: ProbAsk / ProbTry / ProbTest) and the test.
-  It. 369: the Learning board (operations/probability/ProbabilityBoard.tsx). All 4 stages done. Not yet: a How to use
-  tour of its own (TOURS has no 'probability': the default stops are used), the shared test's history / resume.
+  It. 369: the Learning board (operations/probability/ProbabilityBoard.tsx). All 4 stages done. How to use: Learning's
+  own tour since it. 399 (TOURS.probability); Lessons' How to use since it. 491. Test history + resume since it. 492 (own keys, see journal).
 - Numărarea (it. 348–349) e în desenele de bază (vezi it. 349). Unde mai poate intra: rândul tablei înmulțirii, linia
   numerelor, zecimalele (zecimi), fracțiile (felii de plăcintă).
 - Voice only (it. 344) is in Lessons (Learn, Show me, Try it), Testing's Show me how and (it. 365) Learning's Explain to
-  Me balloon (ExplainBalloon: its own Aa button); NOT yet in the How to use tours.
+  Me balloon (ExplainBalloon: its own Aa button). The tours use the same ExplainBalloon (explainTour), so they have it
+  too — checked 8 Dec 2026 (after it. 489): Learning How to use, Lessons How to use, Take a Tour all show Say it again +
+  Aa with the words hidden. (Phone: « after the end brings back the step; at "Let's look in the multiplication table" the
+  pop-up opens again — checked 390×844, no change needed.)
 
-- Learning la 1456×828 și 1280×900: banda Explain to Me / New Numbers / Stop nu încape în antet, coboară în coloană și
-  iese puțin sub panou (pagina derulează ~100px). Exista dinainte; Julian n-a răspuns încă dacă s-o reparăm.
+- (rezolvat it. 490) Learning la 1456×828 / 1280×900: pagina nu mai derulează — la 1456×828 nu mai derula deja; la
+  1280×900 (Multiplication) tabla înmulțirii împingea fereastra pașilor sub ecran (36px): acum tabla ține cont de ecran.
 - Lecțiile au Learn + Show me + Try it la toate cele 5 operații (Try it pentru împărțire / fracții în it. 339), și How to
-  use. Try it pentru × 2 cifre (m6, m7) făcut în it. 486 (testing/tryMul2.tsx). Rămase: Show me / Try it
-  pentru zecimale și minus la înmulțire (m8, m9: doar Learn) — testul nu le are încă. În landscape pe telefon, la fracții rândurile de lucru (numitorul comun, amplificările)
+  use. Try it pentru × 2 cifre (m6, m7) făcut în it. 486 (testing/tryMul2.tsx). Show me + Try it pentru m8 (zecimale) și m9 (minus) făcute în it. 487 — toate lecțiile
+  de înmulțire au acum Learn + Show me + Try it. În landscape pe telefon, la fracții rândurile de lucru (numitorul comun, amplificările)
   stau sub ecuație și se derulează în cadru (căsuța de răspuns și tastatura rămân la vedere).
 - Tabelul de referință cu dimensiunile pe cele 9 ecrane (T.snap) — început în it. 330, nefinalizat (Julian a cerut
   viteză); azi T.frames / T.anim acoperă același lucru.
@@ -347,28 +350,31 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 482 — primul balon al explicației vine odată cu alunecarea benzii (Julian: „coboară prea repede”)
-- MathExplorer: cât pornește o explicație (isAnimating devine true, nu în Lessons / Testing), `html[data-explain-start]` 1,6 s; la sfârșit animația balonului de atunci e oprită (style.animation = none), ca să nu pornească din nou pop-in-ul obișnuit.
-- PageStyles: `sayGlide` — 0,9 s, cubic-bezier(0.65, 0, 0.35, 1) (ca banda și tabla), întârziere 0,3 s, coboară 1,5rem cu fade și 85% → 100%.
-- Verificat 2056×1169: balonul apare de la ~0,4 s, coboară până la ~1,3 s (tabla urcă 0,3–0,9 s), apoi rămâne pe loc, fără al doilea pop-in. tsc 0, eslint 0.
+### Iterația 489 — începutul explicației la înmulțire: adunarea repetată cu numerele noastre, sus / jos luminate, regula arătată (Julian)
+- multiplication/script.ts, începutul nou: „Multiplying means adding the same number a certain number of times.” (fără exemplul 3 × 4) → „Let's take our example: tA × tB means tA added tB times.” cu banda `AddStrip` → „We have a top number” (N1 aprins tot, setSweep1) + explainAdd „and a bottom number / digit.” (N2 aprins tot, `setSweep2` nou în MultiplicationBoard) → „We multiply each digit on the bottom by all the digits above it, one after the other.” (cifra de jos aprinsă, apoi cele de sus de la dreapta la stânga, pornite odată cu cuvintele) → (2+ cifre jos) „We do the same with every digit on the bottom. Then we add the rows.” (la fel pentru fiecare cifră de jos) → apoi pașii ca înainte („Start with the d…”).
+- explain.ts: `Say.strip`, `explainStrip(strip)` (din onShow-ul pasului), `stripMs`, `STRIP_STEP_MS` 650. ExplainBalloon `AddStrip`: sub balon, în afara lui (în același înveliș — se mișcă și dispare cu el): termenii unul câte unul cu bulina galbenă #ffcc00 (1, 2, 3…), apoi „= rezultat” albastru #4aa8ff; peste 6 termeni: primii 3, „…”, ultimul (bulina = numărul). Animația `animate-strip-in` (PageStyles). Poziția balonului ține cont de înălțimea benzii (floor), ca să nu iasă din ecran pe telefon. Banda doar când N2 e întreg ≥ 1 (la N2 zecimal: doar fraza generală).
+- Verificat: 1456×828 — 1 × 3: „1 + 1 + 1 = 3” sub balon; 60 × 45: ordinea pașilor, sus aprins (2), apoi și jos (4), măturarea pornește la 0,8 s după cuvinte, apoi pentru a doua cifră de jos; 390×844 — banda 20,721 346×119, în ecran (844); sfârșitul se dizolvă (fantoma) și cu vocea pornită + Voice only. tsc 0, eslint 0. Neverificat: vocea reală (sincronizarea „and a bottom number” cu vocea), tabletă.
+- Notă: o pagină cu explain.ts schimbat prin HMR (fără reload) poate păstra balonul la sfârșit — artefact de dev; după reload e bine.
 
-### Iterația 483 — tabla înmulțirii în How to use (Multiplication) și în Take a Tour (Julian)
-- tourStops: `timesStop` după STEP DELAY în turul Multiplication — „Next, the multiplication table. Press a number on top, 4 … on the left, 6 … 4 × 6 = 24!”; mâna apasă Column 4 la „on top”, Row 6 la „on the left”, tabla luminată (balonul lângă ea, nu peste), apoi rezultatul arătat; la sfârșit liniile se retrag animat (reset(true)) și pe telefon tabla se închide (prep → undo).
-- Take a Tour, „Some parts have something extra”: după Fractions — „Multiplication has a times table…”, se deschide Multiplication, aceeași demonstrație, apoi Division.
-- TimesTable: `open(on)` în API (tabla de pe telefon); se măsoară o dată și când apare în timpul unui tur / al unei explicații (altfel nu se desena deloc); `[data-times]`. Pe telefon, în tur, tabla stă deasupra barei turului (bottom 4.5rem, lin).
-- Verificat: 2056×1169 How to use — 7/9, Column 4 la 8 s, Row 6 la 19 s, 24 la 20 s, balonul sub tablă; Take a Tour — Fractions → Multiplication (4 × 6 = 24) → Division; 390×844 How to use — tabla se deschide, 24, 26px deasupra barei turului. tsc 0, eslint 0. Neverificat cu vocea reală (fără click real).
+### Iterația 490 — Learning: pagina nu mai derulează la 1280×900 din cauza tablei înmulțirii (Julian, punctul vechi 3)
+- Măsurat (fără / cu explicație): 1456×828 — scroll 0 deja (banda în coloană, tabla până la 796 din 814); 1280×900 Multiplication — scroll 36: tabla de sub bandă împingea fereastra pașilor (sub tablă, sub lg) sub ecran; Addition 0.
+- TimesTable `measure`: pe lângă lățimea benzii și fundul panoului, și locul până la fundul ecranului, păstrând fereastra pașilor când stă sub tablă (`[data-steps-box]` nou în StepsWindow; `below` = panou.bottom − pași.top, constant cât crește panoul). Fără loc pentru 11 × 11 → tabla mică 3 × 3 (ca înainte, MIN_FULL).
+- Verificat (Multiplication, în repaus și în explicație): 1280×900 scroll 0 (tabla mică, pașii la vedere), 1456×828 0, 1366×1024 0, 1920×1080 0 (11 × 11), 2056×1169 0 (tabla urcă la 490 în explicație). tsc 0, eslint 0.
+- Verificat și (fără schimbare de cod): Voice only merge deja în tururi (How to use Learning / Lessons, Take a Tour); pe telefon « după sfârșit redeschide tabla la pasul „Let's look in the multiplication table”.
 
-### Iterația 484 — tabla înmulțirii în Show me how (Lessons și Testing) (Julian, etapa 2)
-- Refactorizare mică în TimesTable: `sizeRem` (mărimea dată din afară, nimic măsurat) și `apiRef` (telecomanda proprie, nu `timesApi` al paginii); `useDeskLayout()`.
-- demoSteps: DemoStep `tt`; × 1 cifră (normal, nu la exemplul cu greșeala) și × 2 cifre: la primul produs un pas „Let's look in the multiplication table: x × y. The y on top, the x on the left — where the lines meet: …”, apoi la fiecare produs tabla merge odată cu pasul lui; 0: fără tablă.
-- TestDemo: tabla în dreapta lui Check (desktop: 11 × 11, taste 1.15rem; telefon: 3 × 3, 1.25rem, sub coloană); urmează pașii — înainte (Play / ») apasă tastele animat, altfel (« , sărituri, alt exemplu) direct în starea pasului; la un exemplu fără produs încă se golește animat.
-- Verificat: 1512×794 Testing → Show me how — 2 × 4: 4 sus, 2 în stânga, 8; 390×844 Lessons → Show me — 7 × 7 = 49 în tabla mică, balonul dedesubt. tsc 0, eslint 0. Neverificat: vocea reală; « / » în Show me cu tabla (logica: jump).
+### Iterația 491 — How to use în Lessons pentru Probabilities (Julian, punctul 4)
+- Learning avea deja turul lui (it. 399); în Lessons → Probabilities lipseau butoanele How to use și Reset progress. MathExplorer: `extra` (LessonsResetButton + HowToUseButton) și pentru 'probability'.
+- Turul Lessons (LESSON_STOPS) merge și aici: Lessons.tsx `tryAt` 1 (lecția 2, „More balls”), `tryWord` 'box'. probTry.tsx: `data-try-board` pe desenul întrebării, `data-try-keypad` / `data-try-choices` cu `data-expect` (numărătorul / numărul / indexul alegerii corecte) — ca oprirea Try it să găsească tasta bună.
+- Verificat 1456×828: turul întreg, 10 opriri (Lessons → cardurile → Learn / Show me / Try it → Advanced „two things at once…” → Learn cu Next / Back → difuzorul → cele trei părți → Try it, tasta apăsată → Back to Lessons), apoi se închide. tsc 0, eslint 0. Neverificat: telefonul, vocea reală.
 
-### Iterația 485 — lecția „The times table” (m2): pagina cu tabla înmulțirii (Julian, etapa 3)
-- lessonsMul m2: pagină nouă (a 3-a din 5) — „All the rows together make the multiplication table. Press m on top … r on the left … r × m = p.” cu `TablePic` (TimesTable.tsx): tabla apasă singură numerele la 1,6 s după ce apare pagina (desktop: 11 × 11, taste 1.1rem; altfel 3 × 3, 1.4rem).
-- Verificat: 1456×826 Lessons → lecția 2 → pagina 3: 3 sus, 5 în stânga, 15; 390×844: tabla mică în desen, fără depășire (scrollWidth). Neverificat: vocea reală (tabla pornește după 1,6 s, nu după un anumit cuvânt).
+### Iterația 492 — testul de la Probabilities: ultimele rezultate și reluarea unui test neterminat (Julian)
+- lib/testStore.ts (singurul loc cu localStorage): chei separate `math-explorer-prob-history` (ultimele 10: at, level, score, total, ms) și `math-explorer-prob-unfinished` (level, label, color, seed, index, marks, total, elapsedMs); `probResume.want`.
+- probTry.tsx: `makeRound(kinds, k, lv, seed?)` — cu seed aceleași întrebări (rngOf(seed) pentru ordine, rngOf(seed + 7919·(j+1)) pentru fiecare); ProbTest ține `seed` (nou la Start test), salvează testul la fiecare răspuns, la 3 s și la pagehide / visibilitychange; la sfârșit șterge testul neterminat și scrie rezultatul; New test îl șterge; setup arată „Last results” (5, ca la celelalte, `data-prob-history`). Reluarea: efectul de la montare citește `probResume.want` (steagul luat în timer — strict mode montează de două ori în dev).
+- testUi `ProbResumeDialog` (ca ResumeTestDialog: nivelul colorat, „x of 10 answered”, timpul, Continue / Discard); MathExplorer îl arată la deschidere când nu e oferit alt test; Continue → Probabilities / Testing, `probKey` remontează ProbTestFrame.
+- claude-tools/layout-tests.js: KEYS cu voice-only și cheile prob (T.save / T.restore).
+- Verificat 1456×828: 3 răspunsuri, pagina deschisă din nou → dialogul („3 of 10 answered”, 10 s), Continue → „Question 4 of 10”, aceeași întrebare, ceasul continuă (0:14); terminat → 1 / 10, testul neterminat șters, „Last results: Dec 8 · Beginner · 1 / 10 · 0:26”; 390×844: dialogul în ecran, Discard îl șterge. tsc 0, eslint 0. (Întrebarea „Leave?” adăugată în it. 493.)
 
-### Iterația 486 — Try it pentru înmulțirea cu 2 cifre (lecțiile m6, m7) (Julian)
-- testing/tryMul2.tsx (nou, ca tryDivFrac): `planMul2` — primul rând (× unitățile, de la dreapta; ce se ține minte doar spus, ultimul transport scris în față), al doilea rând (întâi 0 sub unități, apoi × zecile), apoi suma pe coloane; `Mul2Board` — cele două numere (cifrele înmulțite luminate), cele două rânduri, linia, suma; căsuțe NumBox.
-- TryIt: `isMul2Try(q)` → planMul2 / Mul2Board (prin calea „num”, ca împărțirea); lessonsMul m6, m7 fără `noTry`.
-- Verificat: 1456×826 m6 — 3 exerciții rezolvate (o greșeală la primul), tabla arată 21 × 22: 42, 420, suma; 390×844 m7 — 301 × 13 încape (262px din 390), fără depășire. tsc 0, eslint 0.
+### Iterația 493 — Probabilities: întrebarea „Leave?” când părăsești un test început (Julian)
+- ProbTest `onRun({ on, answered })` (prin ProbTestFrame) → MathExplorer `probRun` / `probLive` (Testing, Probabilities, test în desfășurare). Aceleași căi ca la celelalte teste: alt tab (fromTest), Learning / Lessons (changeMode), ← Back (backFromFrame), Back pe telefon (guardBack) și „Leave site?” al browserului (guardLeave).
+- LeaveTestDialog: `count` opțional (răspunsurile / totalul testului de Probabilities); Yes → `discardProbUnfinished()` (nu test.cancel, care ar șterge testul altei operații), apoi pleacă.
+- Verificat 1456×828: un răspuns, tabul Addition → „Leave the Probabilities test and go to Addition? … answered 1 of 10” → No: rămâne la Question 2; Learning → „Do you really want to leave this test?” → Yes: testul neterminat șters, Learning. tsc 0, eslint 0. Neverificat: Back pe telefon, „Leave site?” (cer click real).

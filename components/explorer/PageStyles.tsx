@@ -231,6 +231,8 @@ export function PageStyles(): ReactElement {
         /* Show me how's balloon: its new words fade in while it slides over (Julian) */
         @keyframes textIn { from { opacity: 0; } to { opacity: 1; } }
         .animate-text-in { animation: textIn 0.45s ease-out both; }
+        @keyframes stripIn { from { opacity: 0; transform: translateY(0.5rem) scale(0.8); } to { opacity: 1; transform: none; } }
+        .animate-strip-in { animation: stripIn 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
         /* the test's last carry, landed in the answer (Julian): it keeps the carry's green a moment, then turns to the
            answer's amber — no vanishing, no jump */
         @keyframes carryLanded { 0%, 25% { color: #6be83f; } 100% { color: #fde68a; } }

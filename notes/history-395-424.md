@@ -435,3 +435,44 @@
 ### Iterația 481 — liniile tablei cu marginile #ff0066 (Julian)
 - TimesTable .tt-v / .tt-h: marginile #ff0066 (capetele #a3003f, trecerea #7a2f4a), miezul #222b2b păstrat, strălucirea roz; verdele rezultatului neschimbat.
 - Verificat 2056×1169: 4 × 6 = 24. tsc 0.
+
+### Iterația 482 — primul balon al explicației vine odată cu alunecarea benzii (Julian: „coboară prea repede”)
+- MathExplorer: cât pornește o explicație (isAnimating devine true, nu în Lessons / Testing), `html[data-explain-start]` 1,6 s; la sfârșit animația balonului de atunci e oprită (style.animation = none), ca să nu pornească din nou pop-in-ul obișnuit.
+- PageStyles: `sayGlide` — 0,9 s, cubic-bezier(0.65, 0, 0.35, 1) (ca banda și tabla), întârziere 0,3 s, coboară 1,5rem cu fade și 85% → 100%.
+- Verificat 2056×1169: balonul apare de la ~0,4 s, coboară până la ~1,3 s (tabla urcă 0,3–0,9 s), apoi rămâne pe loc, fără al doilea pop-in. tsc 0, eslint 0.
+
+### Iterația 483 — tabla înmulțirii în How to use (Multiplication) și în Take a Tour (Julian)
+- tourStops: `timesStop` după STEP DELAY în turul Multiplication — „Next, the multiplication table. Press a number on top, 4 … on the left, 6 … 4 × 6 = 24!”; mâna apasă Column 4 la „on top”, Row 6 la „on the left”, tabla luminată (balonul lângă ea, nu peste), apoi rezultatul arătat; la sfârșit liniile se retrag animat (reset(true)) și pe telefon tabla se închide (prep → undo).
+- Take a Tour, „Some parts have something extra”: după Fractions — „Multiplication has a times table…”, se deschide Multiplication, aceeași demonstrație, apoi Division.
+- TimesTable: `open(on)` în API (tabla de pe telefon); se măsoară o dată și când apare în timpul unui tur / al unei explicații (altfel nu se desena deloc); `[data-times]`. Pe telefon, în tur, tabla stă deasupra barei turului (bottom 4.5rem, lin).
+- Verificat: 2056×1169 How to use — 7/9, Column 4 la 8 s, Row 6 la 19 s, 24 la 20 s, balonul sub tablă; Take a Tour — Fractions → Multiplication (4 × 6 = 24) → Division; 390×844 How to use — tabla se deschide, 24, 26px deasupra barei turului. tsc 0, eslint 0. Neverificat cu vocea reală (fără click real).
+
+### Iterația 484 — tabla înmulțirii în Show me how (Lessons și Testing) (Julian, etapa 2)
+- Refactorizare mică în TimesTable: `sizeRem` (mărimea dată din afară, nimic măsurat) și `apiRef` (telecomanda proprie, nu `timesApi` al paginii); `useDeskLayout()`.
+- demoSteps: DemoStep `tt`; × 1 cifră (normal, nu la exemplul cu greșeala) și × 2 cifre: la primul produs un pas „Let's look in the multiplication table: x × y. The y on top, the x on the left — where the lines meet: …”, apoi la fiecare produs tabla merge odată cu pasul lui; 0: fără tablă.
+- TestDemo: tabla în dreapta lui Check (desktop: 11 × 11, taste 1.15rem; telefon: 3 × 3, 1.25rem, sub coloană); urmează pașii — înainte (Play / ») apasă tastele animat, altfel (« , sărituri, alt exemplu) direct în starea pasului; la un exemplu fără produs încă se golește animat.
+- Verificat: 1512×794 Testing → Show me how — 2 × 4: 4 sus, 2 în stânga, 8; 390×844 Lessons → Show me — 7 × 7 = 49 în tabla mică, balonul dedesubt. tsc 0, eslint 0. Neverificat: vocea reală; « / » în Show me cu tabla (logica: jump).
+
+### Iterația 485 — lecția „The times table” (m2): pagina cu tabla înmulțirii (Julian, etapa 3)
+- lessonsMul m2: pagină nouă (a 3-a din 5) — „All the rows together make the multiplication table. Press m on top … r on the left … r × m = p.” cu `TablePic` (TimesTable.tsx): tabla apasă singură numerele la 1,6 s după ce apare pagina (desktop: 11 × 11, taste 1.1rem; altfel 3 × 3, 1.4rem).
+- Verificat: 1456×826 Lessons → lecția 2 → pagina 3: 3 sus, 5 în stânga, 15; 390×844: tabla mică în desen, fără depășire (scrollWidth). Neverificat: vocea reală (tabla pornește după 1,6 s, nu după un anumit cuvânt).
+
+### Iterația 486 — Try it pentru înmulțirea cu 2 cifre (lecțiile m6, m7) (Julian)
+- testing/tryMul2.tsx (nou, ca tryDivFrac): `planMul2` — primul rând (× unitățile, de la dreapta; ce se ține minte doar spus, ultimul transport scris în față), al doilea rând (întâi 0 sub unități, apoi × zecile), apoi suma pe coloane; `Mul2Board` — cele două numere (cifrele înmulțite luminate), cele două rânduri, linia, suma; căsuțe NumBox.
+- TryIt: `isMul2Try(q)` → planMul2 / Mul2Board (prin calea „num”, ca împărțirea); lessonsMul m6, m7 fără `noTry`.
+- Verificat: 1456×826 m6 — 3 exerciții rezolvate (o greșeală la primul), tabla arată 21 × 22: 42, 420, suma; 390×844 m7 — 301 × 13 încape (262px din 390), fără depășire. tsc 0, eslint 0.
+
+### Iterația 487 — Show me și Try it pentru lecțiile m8 (zecimale) și m9 (minus) (Julian)
+- Question `pt?: [da, db]` (cifrele după virgulă ale fiecărui număr scris). lessonExamples `mulSpecialExamples(kinds)` / `MulKind`: 'd1' 1,2 × 3 fără transport, 'd1c' cu transport, 'd2' 0,u × 0,v; 'na' −a × b, 'nb' a × (−b), 'nn' −a × (−b). Coloana arată numerele simple (fără virgulă / semne); întrebarea scrisă stă în `sx`, răspunsul în `sr` (antetul „sx = ?” deja existent în TestDemo / TryIt). LessonDef `mulX`; m8 `examples: [], mulX: ['d1','d1c','d2']`, m9 `mulX: ['na','nn','nb']`; Lessons makeQs → mulSpecialExamples.
+- demoSteps `demoStepsMulX` (din demoStepsSigned când op = 'mul'): m8 — „înmulțim ca și cum n-ar fi virgulă”, pașii obișnuiți × 1 cifră (cu tabla înmulțirii), apoi numărăm cifrele după virgulă, apoi unde vine virgula (0 în față când lipsesc cifre); m9 — semnele (aceleași / diferite), înmulțim fără semne, regula semnului, răspunsul cu semn.
+- TryIt (ramura mul): m9 — alegere „Same / Different signs” la început, la sfârșit „+ / −”; m8 — la sfârșit „câte cifre după virgulă în total?” (1/2/3) și „unde vine virgula?” (ex. 3.6 / 0.36 / 36); primul pas de cifră spune „first as if there were no point: 12 × 3” / „Now without the signs”.
+- claude-tools/layout-tests.js: T.lesson / T.solve aleg tab-ul după litera lecției (m → Multiplication, d, f).
+- Verificat: T.solve 1456×828 și 390×844 pentru m8 și m9 — câte 3 exerciții, 14 pași, terminate; T.lesson m8 desktop, m9 telefon — paginile ok; Show me m9 pe 390×844: −42 × 2 → 42 × 2 = 84 → „different signs give a minus” → −84, apoi −95 × (−6) cu tabla 3 × 3. tsc 0, eslint 0. Neverificat: vocea reală; „no wrong msg” din T.solve apare și la m3 (era pe Voice only — cuvintele ascunse), nu e de la schimbare.
+
+### Iterația 488 — sfârșitul explicației: balonul dispare difuzat; la înmulțire numerele de o cifră nu mai sunt 0 (Julian)
+- useExplanation `finish`: după ultimul balon („… Well done!”) așteaptă vocea (explainSpoken + explainGate), apoi 0,5 s (fără voce 2,6 s, timp de citit); abia apoi isAnimating = false (butoanele se întorc, FLIP) și `explainFadeAway()` — balonul (difuzor, text, Say it again, Pause) se dizolvă pe loc în 0,9 s, aceeași curbă ca banda. Un reset între timp anulează (`endGen`). Next trecut de capăt: imediat.
+- explain.ts `explainFadeAway` / `explainTakeFade` (steag luat o dată); ExplainBalloon: dizolvarea de la tur (free) folosită și aici, 900 ms, cubic-bezier(0.65,0,0.35,1), blur 3px.
+- MathExplorer: când isAnimating devine false, tabla de pe telefon (pop-up) se închide dacă e deschisă (timesApi.open(false)).
+- useProblem `noZero`: la înmulțire un număr de o cifră (sus sau jos) nu e 0; și la pornirea paginii primele două numere nu sunt 0.
+- Macheta pentru noul început al explicației la înmulțire (3 + 3 + 3 + 3 cu bulinele galbene 1–4, = 12 albastru, în afara balonului; sus / jos luminate odată cu vorbirea; „each digit on the bottom by all the digits above it”, cifrele de sus aprinse de la dreapta la stânga; „the same with every digit on the bottom”) — trimisă lui Julian; răspuns: fără exemplu fix, numerele curente; banda lângă balon (făcut în it. 489).
+- Verificat: 20 × New Numbers la 1 × 1 cifre — niciun 0; 1456×828: explicația 9 × 5 se termină, balonul dispare la ~3,5 s după „Well done!” (fantoma 900 ms), Prev după sfârșit readuce pasul cu balonul, apoi iar dispare; 390×844: 6 × 7, fantoma 900 ms la locul balonului (40,712), pop-up-ul tablei închis. tsc 0, eslint 0. Neverificat: cu vocea reală (așteptarea după voce).

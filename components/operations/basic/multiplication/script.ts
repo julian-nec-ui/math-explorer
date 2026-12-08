@@ -1,6 +1,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { timesApi } from '../../../explorer/TimesTable';
 import { seek } from '../../../math/timing';
+import { explainStrip, stripMs } from '../../../math/explain';
 import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, pace, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
@@ -20,6 +21,7 @@ export interface MultiplicationScript {
   onStatus: (text: string) => void;
   multi: boolean;
   setHl2: Dispatch<SetStateAction<number>>;
+  setSweep2: Dispatch<SetStateAction<Set<number>>>;
   setDone1: Dispatch<SetStateAction<Set<number>>>;
   setHl1: Dispatch<SetStateAction<number>>;
   setSweep1: Dispatch<SetStateAction<Set<number>>>;
@@ -37,7 +39,7 @@ export interface MultiplicationScript {
 }
 
 // The explanation, started when `run` turns true
-export function runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }: MultiplicationScript) {
+export function runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setSweep2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }: MultiplicationScript) {
   if (!run) return;
   let alive = true;
   // (it. 479, Julian) the multiplication table under the band shows each product too; it starts clean
@@ -127,19 +129,53 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     const parts: Record<number, Cell>[] = [];
     const pushParts = () => setPartials(parts.map(r => ({ ...r })));
 
-    // (Julian, it. 259) first what multiplying means, in a child's words
-    await say(`Multiplication: ${tA} × ${tB}.`, 'Multiplying means adding the same number many times. 3 × 4 is 4 + 4 + 4.');
-    if (!(await wait(1500))) return;
-    // (Julian: not so abrupt) first a gentle start, then the rule
-    await say(`We multiply ${tA} by ${tB}.`, multi ? "Let's multiply! We have a top number and a bottom number." : "Let's multiply! We have a top number and one bottom digit.");
+    // (Julian, it. 259 / 489) first what multiplying means, in a child's words — no example of its own: our numbers. Beside
+    // the balloon, the repeated addition with them: tA + tA + … (each with its count under it, yellow) = the result (blue)
+    await say(`Multiplication: ${tA} × ${tB}.`, 'Multiplying means adding the same number a certain number of times.');
     if (!(await wait(1200))) return;
-    await say(multi ? 'We multiply N1 by each digit of N2, from right to left, then add the results.' : `We multiply each digit of N1 by ${b(0)}, from right to left.`,
-      // (Julian: a general message first, no big numbers)
-      multi
-        ? 'We multiply each bottom digit by every top digit. Then we add the rows.'
-        : `We multiply the bottom digit by every top digit, from right to left.`);
-    // Start: 30% longer (1600 → 2080 ms, and the first row 1000 → 1300 ms)
-    if (!(await wait(2080))) return;
+    const count = Number(num2.digits.join('')) / 10 ** num2.decimalCount;
+    const whole = Number.isInteger(count) && count >= 1;
+    if (whole) {
+      const prod = (BigInt(num1.digits.join('') || '0') * BigInt(num2.digits.join('') || '0')).toString();
+      const strip = { term: tA, count, result: formatNumber(prod, num1.decimalCount + num2.decimalCount) };
+      await say(`${tA} × ${tB} = ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, `Let's take our example: ${tA} × ${tB} means ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, () => explainStrip(strip));
+      if (!(await rawWait(stripMs(strip)))) return;
+      if (!(await settle())) return;
+      if (!(await wait(1400))) return;
+    }
+    // (it. 489, Julian) the top number lit with its words, then the bottom one with its own
+    const allTop = new Set(Array.from({ length: m }, (_, j) => j)), allBottom = new Set(Array.from({ length: n }, (_, j) => j));
+    await say('N1 is on top, N2 below.', 'We have a top number', () => setSweep1(allTop));
+    if (!(await settle())) return;
+    explainAdd(multi ? 'and a bottom number.' : 'and a bottom digit.');
+    setSweep2(allBottom);
+    if (!(await settle())) return;
+    if (!(await wait(900))) return;
+    setSweep1(new Set()); setSweep2(new Set());
+    if (!(await wait(500))) return;
+    // (it. 489, Julian) the rule, shown at once: a bottom digit lit, then the top digits one by one, right to left
+    const sweepTop = async (i: number): Promise<boolean> => {
+      setHl2(i);
+      if (!(await rawWait(500))) return false;
+      const lit = new Set<number>();
+      for (let j = 0; j < m; j++) { lit.add(j); setSweep1(new Set(lit)); if (!(await rawWait(450))) return false; }
+      if (!(await rawWait(800))) return false;
+      setSweep1(new Set()); setHl2(-1);
+      return rawWait(400);
+    };
+    // (the lights start with the words, not after them)
+    let sweep: Promise<boolean> = Promise.resolve(true);
+    await say(multi ? 'We multiply each digit of N2 by all the digits of N1, one after the other, then add the rows.' : 'We multiply the digit of N2 by all the digits of N1, one after the other.',
+      multi ? 'We multiply each digit on the bottom by all the digits above it, one after the other.' : 'We multiply the digit on the bottom by all the digits above it, one after the other.',
+      () => { sweep = rawWait(700).then(ok => ok && sweepTop(0)); });
+    if (!(await sweep) || !(await settle())) return;
+    if (multi) {
+      await say('The same with every digit of N2.', 'We do the same with every digit on the bottom. Then we add the rows.', () => {
+        sweep = (async () => { if (!(await rawWait(700))) return false; for (let i = 1; i < n; i++) if (!(await sweepTop(i))) return false; return true; })();
+      });
+      if (!(await sweep) || !(await settle())) return;
+    }
+    if (!(await wait(1200))) return;
 
     for (let i = 0; i < n; i++) {
       // (Julian, it. 259) the next row only once the voice has finished with the last one

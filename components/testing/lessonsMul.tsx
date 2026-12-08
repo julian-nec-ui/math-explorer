@@ -107,7 +107,7 @@ export const MUL_LESSONS: LessonDef[] = [
       { text: <>Add the rows <b>column by column</b>, with carries as in addition: {p1} + {p2} = <b>{r}</b>.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1), String(p2)]} s={String(r)} /> },
     ];
   } },
-  { id: 'm8', part: 'advanced', op: 'mul', title: 'Decimal numbers', sub: 'Count the digits after the point', pages: () => {
+  { id: 'm8', part: 'advanced', op: 'mul', examples: [], mulX: ['d1', 'd1c', 'd2'], title: 'Decimal numbers', sub: 'Count the digits after the point', pages: () => {
     let x = rnd(11, 29); while (x % 10 === 0) x = rnd(11, 29);
     const b = rnd(2, 4), y = x * b, a = (x / 10).toFixed(1), r = (y / 10).toFixed(1);
     const u = rnd(2, 4), v = rnd(2, 3);
@@ -117,7 +117,7 @@ export const MUL_LESSONS: LessonDef[] = [
       { text: <>Two decimals in all? Then two in the answer: 0.{u} <X /> 0.{v} → {u} <X /> {v} = {u * v}, so 0.{u} <X /> 0.{v} = <b>{(u * v / 100).toFixed(2)}</b>.</>, pic: <span className="text-[1.6rem] font-black text-white">0.{u} <span style={{ color: TIMES }}>×</span> 0.{v} = <span style={{ color: '#4ade80' }}>{(u * v / 100).toFixed(2)}</span></span> },
     ];
   } },
-  { id: 'm9', part: 'advanced', op: 'mul', title: 'Numbers with a minus', sub: 'The sign rule', pages: () => {
+  { id: 'm9', part: 'advanced', op: 'mul', examples: [], mulX: ['na', 'nn', 'nb'], title: 'Numbers with a minus', sub: 'The sign rule', pages: () => {
     const a = rnd(2, 9), b = rnd(2, 9), p = a * b;
     return [
       { text: <>Multiply the numbers <b>without their signs</b> first: {a} <X /> {b} = <b>{p}</b>. Then the sign.</>, pic: <SignRule l="+" r="+" ans="+" ex={`${a} × ${b} = ${p}`} /> },

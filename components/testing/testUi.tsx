@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from 'react-dom';
 import { decOf, fopOf, fracOf, isMul2, LEVELS, mul2Widths, resultOf, type Question } from './additionModel';
 import { type AdditionTest } from './useAdditionTest';
+import { discardProbUnfinished, loadProbUnfinished, type ProbUnfinished } from '../../lib/testStore';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.
@@ -437,18 +438,20 @@ export const BAND_WAIT = 1.4; // s: the old digits back (1.2) + 0.2
 // Back to Learning while a test or a Show me how is under way (Julian): asked first, in the same dialog as Cancel test —
 // the title on one line; Yes (green) leaves (the test is cancelled, nothing saved / the demo stops), No (red) stays
 // `toTesting` (Julian, it. 314): ← Back to Testing — back to the test's set-up, not to Learning
-export function LeaveTestDialog({ t, onStay, onLeave, toLabel, fromLabel = 'Addition', toTesting = false }: { t: AdditionTest; onStay: () => void; onLeave: () => void; toLabel?: string; fromLabel?: string; toTesting?: boolean }): ReactElement {
+export function LeaveTestDialog({ t, onStay, onLeave, toLabel, fromLabel = 'Addition', toTesting = false, count }: { t: AdditionTest; onStay: () => void; onLeave: () => void; toLabel?: string; fromLabel?: string; toTesting?: boolean; count?: { answered: number; total: number } }): ReactElement {
+  // (it. 493) Probabilities' own test: its count, not the shared test's
+  const answered = count ? count.answered : t.answered, total = count ? count.total : t.questions.length;
   // (Julian, it. 277) the question says where to: back to Learning here, or on to another operation (`toLabel`)
   const where = toLabel ? <>go to <b className="text-white">{toLabel}</b></> : toTesting ? <>go back to <b className="text-white">Testing</b></> : <>go to Learning</>;
-  return t.demo ? (
+  return t.demo && !count ? (
     <TestDialog id="leave-demo" title={toLabel ? `Stop Show me how and go to ${toLabel}?` : 'Do you want to exit this window?'} oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
       <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300"><b className="text-[#66ffff]">Show me how</b> window will stop{toLabel ? <> and you {where}</> : null}. You can watch it again anytime.</p>
     </TestDialog>
   ) : (
     <TestDialog id="leave-test" title={toLabel ? `Leave the ${fromLabel} test and go to ${toLabel}?` : 'Do you really want to leave this test?'} oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
       <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300">
-        {t.answered > 0
-          ? <>You have answered <b className="text-white">{t.answered}</b> of <b className="text-white">{t.questions.length}</b> questions. If you {where} now, the current test stops here and nothing gets saved.</>
+        {answered > 0
+          ? <>You have answered <b className="text-white">{answered}</b> of <b className="text-white">{total}</b> questions. If you {where} now, the current test stops here and nothing gets saved.</>
           : <>If you {where} now, the current test stops here and nothing gets saved.</>}
       </p>
     </TestDialog>
@@ -473,6 +476,27 @@ export function ResumeTestDialog({ t, onContinue }: { t: AdditionTest; onContinu
         <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
           <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5"><b className="text-white">{done}</b> of <b className="text-white">{u.questions.length}</b> answered</span>
           <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5">time <b className="text-white">{(() => { const sec = Math.round(u.elapsedMs / 1000), m = Math.floor(sec / 60); return m ? `${m} min ${sec % 60} s` : `${sec} s`; })()}</b></span>
+        </p>
+        <p><span className="whitespace-nowrap"><b className="text-[#66ffff]">Continue</b> goes on</span> <span className="whitespace-nowrap">where you stopped.</span></p>
+        <p><span className="whitespace-nowrap"><b className="text-[#ff5c93]">Discard</b> drops it —</span> <span className="whitespace-nowrap">nothing is saved.</span></p>
+      </div>
+    </TestDialog>
+  );
+}
+
+// (it. 492, Julian) Probabilities' test left unfinished: offered back on opening, as the others' (ResumeTestDialog)
+export function ProbResumeDialog({ onContinue }: { onContinue: () => void }): ReactElement | null {
+  const [u, setU] = useState<ProbUnfinished | null>(null);
+  useEffect(() => { const id = window.setTimeout(() => setU(loadProbUnfinished()), 0); return () => window.clearTimeout(id); }, []);
+  if (!u) return null;
+  const sec = Math.round(u.elapsedMs / 1000), m = Math.floor(sec / 60);
+  return (
+    <TestDialog id="resume-prob-test" title="Continue your unfinished test?" oneLine onClose={() => setU(null)} ok={() => { setU(null); onContinue(); }} okLabel="Continue" closeLabel="Discard" close={() => { discardProbUnfinished(); setU(null); }} focusOk>
+      <div className="mt-3 flex flex-col items-center gap-2 text-center text-[0.95rem] leading-relaxed text-zinc-300 [text-wrap:balance]">
+        <p>You left a <b style={{ color: u.color }}>{u.label}</b> Probabilities test before finishing it.</p>
+        <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+          <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5"><b className="text-white">{u.index}</b> of <b className="text-white">{u.total}</b> answered</span>
+          <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5">time <b className="text-white">{m ? `${m} min ${sec % 60} s` : `${sec} s`}</b></span>
         </p>
         <p><span className="whitespace-nowrap"><b className="text-[#66ffff]">Continue</b> goes on</span> <span className="whitespace-nowrap">where you stopped.</span></p>
         <p><span className="whitespace-nowrap"><b className="text-[#ff5c93]">Discard</b> drops it —</span> <span className="whitespace-nowrap">nothing is saved.</span></p>

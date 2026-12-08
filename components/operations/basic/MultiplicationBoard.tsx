@@ -62,6 +62,8 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // (Julian) at the start of each row: N1's digits lit one after the other, right to left, then all together for a moment
   const [sweep1, setSweep1] = useState<Set<number>>(new Set());
   const [hl2, setHl2] = useState(-1);
+  // (it. 489) the whole bottom number lit (its first words: "…and a bottom number")
+  const [sweep2, setSweep2] = useState<Set<number>>(new Set());
   const [done1, setDone1] = useState<Set<number>>(new Set());
   const [done2, setDone2] = useState<Set<number>>(new Set());
   const [partials, setPartials] = useState<Record<number, Cell>[]>([]);
@@ -87,7 +89,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   const [resultSign, setResultSign] = useState<1 | -1 | null>(null);
   const [resultDec, setResultDec] = useState(0);
 
-  useEffect(() => runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }), []);
+  useEffect(() => runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setSweep2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }), []);
 
   const finalRow = multi ? sum : partials[0] ?? {};
   const finalCols = Object.keys(finalRow).map(Number).filter(c => !fading.has(c));
@@ -180,7 +182,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
           <div key={`b${idx}`} className={`absolute ${col < slide2.n ? slide2.cls : ''}`} style={toRem({ left: x(col), top: yN2 })}>
             <Digit
               digit={v}
-              variant={pickVariant({ highlighted: hl2 === col, computed: done2.has(col), ghost: false })}
+              variant={pickVariant({ highlighted: hl2 === col || sweep2.has(col), computed: done2.has(col), ghost: false })}
               isNum1={false}
               onIncrement={() => onCycleDigit('n2', idx, 1)}
               onDecrement={() => onCycleDigit('n2', idx, -1)}

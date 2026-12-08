@@ -49,3 +49,34 @@ export function loadUnfinished(): UnfinishedTest | null {
 export function discardUnfinished(): void {
   try { localStorage.removeItem(UNFINISHED_KEY); } catch { /* storage off */ }
 }
+
+// (it. 492, Julian) Probabilities' own test (probTry.tsx ProbTest): its results and the test under way, kept apart from
+// the other operations' (its questions are pictures: what is kept is the seed they are made from again)
+const PROB_HISTORY_KEY = 'math-explorer-prob-history';
+const PROB_UNFINISHED_KEY = 'math-explorer-prob-unfinished';
+export type ProbResult = { at: number; level: string; score: number; total: number; ms: number };
+export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; total: number; elapsedMs: number };
+export function loadProbHistory(): ProbResult[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(PROB_HISTORY_KEY) ?? '[]');
+    return Array.isArray(v) ? v.slice(0, 10) : [];
+  } catch { return []; }
+}
+export function saveProbResult(r: ProbResult): void {
+  try { localStorage.setItem(PROB_HISTORY_KEY, JSON.stringify([r, ...loadProbHistory()].slice(0, 10))); } catch { /* storage off */ }
+}
+export function saveProbProgress(t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void {
+  try { localStorage.setItem(PROB_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ }
+}
+export function loadProbUnfinished(): ProbUnfinished | null {
+  try {
+    const t = JSON.parse(localStorage.getItem(PROB_UNFINISHED_KEY) ?? 'null');
+    if (!t || t.v !== 1 || typeof t.seed !== 'number' || !Array.isArray(t.marks)) return null;
+    return t as ProbUnfinished;
+  } catch { return null; }
+}
+export function discardProbUnfinished(): void {
+  try { localStorage.removeItem(PROB_UNFINISHED_KEY); } catch { /* storage off */ }
+}
+// (Continue in the dialog on opening: ProbTest picks the test up when it mounts)
+export const probResume = { want: false };
