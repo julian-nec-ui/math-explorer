@@ -4,6 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternal
 import { CarryHop, Digit, LAND_FIT, OpIcon, OperandDrum, REM_PX, SIGN_MS, SIGN_EASE, commaAfter, drumScaleFor, numberValue, revealBand, usePhoneEdge, usePhoneSide, type DigitVariant, type FracPart } from '../../math/shared';
 import { Bracket, Crossable, FracComma, EXPR_GAP, Eq, FR_HOP_END, FR_HOP_MS, FR_LAND_MS, FactorChip, type Frac, FracView, type FractionBoardProps, type Hop, MAX_WHOLE_PIECES, type Mark, Mul, Num, Paren, SignMark, SmallEq, Times, WarningIcon, gcd, lcm, primeFactors } from './model';
 import { runFractions } from './script';
+import { runFracMulDiv, type MulDivState } from './scriptMulDiv';
 export { hasZeroDenominator } from './model';
 
 const MD_QUERY = '(min-width: 48rem)';
@@ -22,7 +23,7 @@ const subscribeMd = (cb: () => void) => {
 let lastFit = 1;
 const FIT_MS = 600;
 
-export default function FractionBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, hoverEdit = false, availableWidth, availableHeight, leftRoom = 0, fraction, onCycleFractionDigit }: FractionBoardProps): ReactElement {
+export default function FractionBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, hoverEdit = false, availableWidth, availableHeight, leftRoom = 0, fraction, fracOp = 'add', onCycleFractionDigit }: FractionBoardProps): ReactElement {
   const f1: Frac = { n: numberValue(fraction.n1), d: numberValue(fraction.d1), s: num1.sign };
   const f2: Frac = { n: numberValue(fraction.n2), d: numberValue(fraction.d2), s: num2.sign };
   const ready = (['n1', 'd1', 'n2', 'd2'] as const).every(k => fraction[k].digits.length > 0);
@@ -43,6 +44,15 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
   const rem = rn % rd;
 
   const [hl, setHl] = useState('');
+  // (it. 472) × and ÷: ÷ turns the second fraction upside down; then straight across, simplified, maybe a mixed number
+  const mulDiv = fracOp !== 'add';
+  const second: Frac = fracOp === 'div' ? { n: f2.d, d: f2.n, s: f2.s } : f2;
+  const ms: 1 | -1 = (f1.s * f2.s) as 1 | -1;
+  const pn = f1.n * second.n, pd = f1.d * second.d;
+  const g2 = gcd(pn, pd) || 1;
+  const mn = pn / g2, mdn = pd / g2;
+  const whole2 = mdn ? Math.floor(mn / mdn) : 0, rem2 = mdn ? mn % mdn : 0;
+  const [md, setMd] = useState<MulDivState | null>(null);
   // The lists of multiples; null = "…" (the multiples of 1 are shortened: 1 … 5)
   // The LCM is found (Julian): the page (or the board's frame) goes back up to the fractions, which are amplified next,
   // and the lists / factors under them no longer pull the view down (data-follow-done, see useScrollFollow)
@@ -126,7 +136,9 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const reg = (k: string) => (el: HTMLElement | null) => { refs.current[k] = el; };
 
-  useEffect(() => runFractions({ run, ready, refs, setHop, valid, onStatus, onDone, f2, f1, setHl, D, k1, k2, setFact, fRows, lcmPicks, setMultiples, setAmp1, setAmp2, setLine2, a1, a2, setLine3, N, setExtra, g, rn, rd, sN, whole, setMix, rem, showFractions }), [run]);
+  useEffect(() => (mulDiv
+    ? runFracMulDiv({ run, ready: ready && valid && (fracOp !== 'div' || f2.n > 0), op: fracOp, f1, f2, second, s: ms, pn, pd, g: g2, mn, md: mdn, whole: whole2, rem: rem2, onStatus, onDone, setHl, setMd })
+    : runFractions({ run, ready, refs, setHop, valid, onStatus, onDone, f2, f1, setHl, D, k1, k2, setFact, fRows, lcmPicks, setMultiples, setAmp1, setAmp2, setLine2, a1, a2, setLine3, N, setExtra, g, rn, rd, sN, whole, setMix, rem, showFractions })), [run]);
 
   // Fit: when the row of the calculations is wider than the board area, everything shrinks evenly (CSS zoom: digits,
   // signs, lines, chips, brackets) until it fits, down to 40%. Measured
@@ -280,7 +292,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
           </div>
           <span />
           <span />
-          <span className="text-cyan-500 -ml-[1.1875rem]"><OpIcon op="addition" enter="fractions" /></span>
+          <span className="text-cyan-500 -ml-[1.1875rem]"><OpIcon op={fracOp === 'mul' ? 'multiplication' : fracOp === 'div' ? 'division' : 'addition'} enter="fractions" /></span>
           <div className="flex items-stretch gap-2">
             {/* How many digits its numerator and denominator have (see OperandDrum) */}
             <div data-fracdrums className="relative right-[0.28125rem] desk:translate-x-(--fd) flex flex-col justify-center gap-3 mr-1" style={{ zoom: drumZoom, ...drumShift }}><OperandDrum part="n2" /><OperandDrum part="d2" /></div>
@@ -290,6 +302,59 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
           </div>
           <span />
         </div>
+
+        {/* (it. 472) ÷: the first fraction times the second one upside down */}
+        {mulDiv && md?.flip && (
+          <div className="flex items-center gap-4 animate-pop-in">
+            <Eq />
+            {f1.s < 0 && <SignMark s={-1} />}
+            <FracView top={<Num value={f1.n} variant="computed" />} bottom={<Num value={f1.d} variant="computed" />} />
+            <Times />
+            {f2.s < 0 && <SignMark s={-1} />}
+            <div className="rounded-md ring-2 ring-green-400/80 shadow-[0_0_10px_rgba(74,222,128,0.45)] px-1 [&_.frac-col]:py-1">
+              <FracView top={<Num value={second.n} variant="highlight" />} bottom={<Num value={second.d} variant="highlight" />} />
+            </div>
+          </div>
+        )}
+        {/* × straight across: the numerators multiplied over the denominators multiplied */}
+        {mulDiv && md && (md.top || md.bot) && (
+          <div className="flex items-center gap-4 animate-pop-in">
+            <Eq />
+            {ms < 0 && pn !== 0 && <SignMark s={-1} />}
+            <FracView
+              top={<div className={`flex items-center gap-1.5 transition-opacity duration-500 ${md.top ? 'opacity-100' : 'opacity-0'}`}><Num value={f1.n} variant="computed" /><Times /><Num value={second.n} variant="computed" /></div>}
+              bottom={<div className={`flex items-center gap-1.5 transition-opacity duration-500 ${md.bot ? 'opacity-100' : 'opacity-0'}`}><Num value={f1.d} variant="computed" /><Times /><Num value={second.d} variant="computed" /></div>}
+            />
+          </div>
+        )}
+        {/* the product (then simplified) */}
+        {mulDiv && md?.res && (
+          <div className="flex items-center gap-4 animate-pop-in">
+            <Eq />
+            {ms < 0 && pn !== 0 && <SignMark s={-1} />}
+            <FracView
+              roomForChip={!!md.simp}
+              chip={md.simp ? { text: `÷${md.simp.k}`, kind: 'divide' } : undefined}
+              top={<Crossable crossed={!!md.simp?.crossed} value={md.simp?.n ?? 0}><Num value={pn} variant="result" /></Crossable>}
+              bottom={<Crossable crossed={!!md.simp?.crossed} value={md.simp?.d ?? 0} below><Num value={pd} variant="result" /></Crossable>}
+            />
+          </div>
+        )}
+        {/* a whole number, or a mixed number */}
+        {mulDiv && md?.final && (
+          <div className="flex items-center gap-4 animate-pop-in">
+            <Eq />
+            <div className="flex items-center gap-2">
+              {ms < 0 && pn !== 0 && <SignMark s={-1} />}
+              {mdn === 1 ? <Num value={mn} variant="result" /> : (
+                <>
+                  <Num value={whole2} variant="result" />
+                  <FracView top={<Num value={rem2} variant="result" />} bottom={<Num value={mdn} variant="result" />} />
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* One fraction, one long line under the numerators and their signs */}
         {line2 && (

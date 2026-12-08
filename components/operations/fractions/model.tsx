@@ -216,7 +216,10 @@ export function FracView({ top, bottom, chip, roomForChip = false, topRef }: { t
   );
 }
 
+// (it. 472, Julian) what the two fractions do: added (with their signs: + or −), multiplied, or divided
+export type FracOp = 'add' | 'mul' | 'div';
 export interface FractionBoardProps extends BoardProps {
   fraction: FractionParts;
+  fracOp?: FracOp;
   onCycleFractionDigit: (part: FracPart, index: number, direction: 1 | -1) => void;
 }

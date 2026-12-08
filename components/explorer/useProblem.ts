@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cleanNumber, computeNumber, type FracPart, type FractionParts, type MathOp, type NumberData, type NumberType } from '../math/shared';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
+import type { FracOp } from '../operations/fractions/model';
 import { OPERATIONS } from '../operations/registry';
 import { EMPTY, newFraction, type DigitCounts } from './problem';
 
@@ -36,6 +37,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   const [divisionMethod, setDivisionMethod] = useState<DivisionMethod>('classic');
   // Division: a result with a remainder or with decimals (at most 3); numbers with decimals always get decimals
   const [divisionResult, setDivisionResult] = useState<DivisionResult>('remainder');
+  // (it. 472) Fractions: + / − (the signs), × or ÷
+  const [fracOp, setFracOp] = useState<FracOp>('add');
   const effectiveDivisionResult: DivisionResult = numberTypes.division === 'float' ? 'decimals' : divisionResult;
 
   useEffect(() => {
@@ -190,14 +193,19 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     setDivisionResult(r);
     resetResult();
   };
+  const chooseFracOp = (o: FracOp) => {
+    if (o === fracOp) return;
+    setFracOp(o);
+    resetResult();
+  };
 
   // (How to use, it. 274) the tour really presses things: what was there before it, put back after it
   // (it. 293: the fractions and division's choices too — every operation has its tour)
-  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult });
+  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult, fracOp });
   const restore = (st: ReturnType<typeof snapshot>) => {
     setDigitCounts(st.digitCounts); setDecimalCounts(st.decimalCounts); setNumberTypes(st.numberTypes);
     setActiveOp(st.activeOp); setSignMode(st.signMode); setNum1(st.num1); setNum2(st.num2);
-    setFracCounts(st.fracCounts); setFracParts(st.fracParts); setDivisionMethod(st.divisionMethod); setDivisionResult(st.divisionResult);
+    setFracCounts(st.fracCounts); setFracParts(st.fracParts); setDivisionMethod(st.divisionMethod); setDivisionResult(st.divisionResult); setFracOp(st.fracOp);
     resetResult(true);
   };
   // (How to use, it. 293) a chosen example, so the explanation shows what is special in each operation (52 − 17 borrows,
@@ -219,7 +227,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   return {
     signMode, chooseSignMode, snapshot, restore, setExample,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
-    divisionMethod, divisionResult, effectiveDivisionResult,
+    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp,
     regenerate, selectOp, handleDigitCountChange, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,
     cycleDigit, cycleFractionDigit, toggleSign, chooseType, chooseDivisionMethod, chooseDivisionResult,
   };

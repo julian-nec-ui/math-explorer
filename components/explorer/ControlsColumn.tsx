@@ -1,5 +1,6 @@
 "use client";
 
+import type { FracOp } from '../operations/fractions/model';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { CountDrum, REM_PX, STEP_DELAYS_MS, toRem, type NumberType } from '../math/shared';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
@@ -292,7 +293,26 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* Fractions are made of whole numbers: no INTEGER / FLOAT there (Julian). From desk up the rest moves up into their
           row; on a phone their room stays (empty), so the step delay keeps its place on that row, under the elapsed time */}
       {/* WHOLE | DECIMAL (Julian: a slide switch like Learning / Testing, a click picks the half it lands on) */}
-      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'fractions' || activeOp === 'probability' ? 'invisible desk:hidden' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      {/* (it. 472, Julian) Fractions: in its place, what the two fractions do — + / − (with their signs), × or ÷ */}
+      {activeOp === 'fractions' && !testing && (
+        <div key={`fo${modeKey}`} className={`col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${cascade(1).className}`} style={cascade(1).style}>
+          <SlideToggle<FracOp>
+            value={problem.fracOp}
+            options={['add', 'mul', 'div']}
+            labels={[<FitScale key="a"><PlusMinus /></FitScale>,
+              <svg key="m" viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-label="times"><path d="M4 4l16 16M20 4 4 20" /></svg>,
+              <svg key="d" viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-label="divided by"><path d="M3 12h18" /><circle cx="12" cy="4.6" r="2.3" fill="currentColor" stroke="none" /><circle cx="12" cy="19.4" r="2.3" fill="currentColor" stroke="none" /></svg>]}
+            onChange={problem.chooseFracOp}
+            disabled={isAnimating}
+            ms={TOGGLE_MS}
+            ease={TOGGLE_EASE}
+            ariaLabel="What the fractions do: add, multiply or divide"
+            className="w-full min-w-[7.5rem] max-md:min-w-0 land:min-w-0 land:w-[6.5rem]"
+            labelClass="text-[10px] tracking-wider"
+          />
+        </div>
+      )}
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'fractions' || activeOp === 'probability' ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}

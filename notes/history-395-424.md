@@ -351,3 +351,11 @@
 ### Iterația 466 — Take a tour, oprirea „wheels”: rotițele fracțiilor arătate pe o fracție (Julian)
 - GENERAL_STOPS[1]: după demo-ul rotițelor N1, la „In Fractions” mâna apasă tabul Fractions (`selectOp`, `peekTab`), apoi săgeata verde a rotiței Numerator 1 („Numerator”, +1 cifră) și a rotiței Denominator 1 („Denominator”, +1 cifră); la ieșire numerele fracției puse la loc și înapoi la operațiunea de dinainte.
 - Verificat desktop: Numerator 1: 1→2, Denominator 1: 1→2, apoi Addition.
+
+### Iterația 467 — ecranul stins / altă aplicație: pauză automată, Resume reia pasul (Julian)
+- Înainte: la `visibilitychange` doar vocea era oprită (hush); animația mergea mai departe → desincronizare.
+- timing.ts `setAway(on)`: `html[data-away]` (PageStyles: Resume pulsează — `awayPulse`) + 'mx-away' (ExplainBalloon: „Paused while you were away. Press Resume.”).
+- useExplanation: pagina ascunsă cât rulează (fără tur) → togglePause; Resume (cel obișnuit) reia pasul de la început; nota dispare la apăsare.
+- HowToUse: pagina ascunsă → pauza turului; Resume după „away” → oprirea curentă de la început (`rerun` în dependențele efectului; resumeAll dacă rula o explicație).
+- TestDemo (Show me, Autoplay): pauză; Play după „away” → pasul din nou (`setNonce`). Lessons: vocea oprită; la întoarcere pagina spusă din nou (`backN`).
+- Verificat desktop cu `visibilityState` simulat: explicația — pauză, notă, Resume pulsează, „Resuming…” apoi pasul; turul — pauză, notă, Resume → oprirea 1 de la început.

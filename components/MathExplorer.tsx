@@ -288,7 +288,7 @@ export default function MathExplorer(): ReactElement {
   const ready = !!activeConfig.board;
   // Numbers that can't be explained (a fraction with the denominator 0): Explain to Me stays disabled, with
   // the reason as their tooltip, until the numbers change
-  const blocked = activeConfig.blocked?.({ num1, num2, fraction: fracParts }) ?? null;
+  const blocked = activeConfig.blocked?.({ num1, num2, fraction: fracParts, fracOp: problem.fracOp }) ?? null;
 
   // Digit cell size (px), for placing the controls column next to the first operand
   const cell = useCellSize();
@@ -407,6 +407,7 @@ export default function MathExplorer(): ReactElement {
     divisionMethod: problem.divisionMethod,
     divisionResult: problem.effectiveDivisionResult,
     fraction: fracParts,
+    fracOp: problem.fracOp,
     onCycleFractionDigit: problem.cycleFractionDigit,
   }) ?? (
     // (it. 367) an operation without its board yet (Probability): what it has instead — its Lessons

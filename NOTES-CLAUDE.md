@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 471) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 472) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 471: 1796716657-8091)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 472: 1796717210-6afe)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,14 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 467 — ecranul stins / altă aplicație: pauză automată, Resume reia pasul (Julian)
-- Înainte: la `visibilitychange` doar vocea era oprită (hush); animația mergea mai departe → desincronizare.
-- timing.ts `setAway(on)`: `html[data-away]` (PageStyles: Resume pulsează — `awayPulse`) + 'mx-away' (ExplainBalloon: „Paused while you were away. Press Resume.”).
-- useExplanation: pagina ascunsă cât rulează (fără tur) → togglePause; Resume (cel obișnuit) reia pasul de la început; nota dispare la apăsare.
-- HowToUse: pagina ascunsă → pauza turului; Resume după „away” → oprirea curentă de la început (`rerun` în dependențele efectului; resumeAll dacă rula o explicație).
-- TestDemo (Show me, Autoplay): pauză; Play după „away” → pasul din nou (`setNonce`). Lessons: vocea oprită; la întoarcere pagina spusă din nou (`backN`).
-- Verificat desktop cu `visibilityState` simulat: explicația — pauză, notă, Resume pulsează, „Resuming…” apoi pasul; turul — pauză, notă, Resume → oprirea 1 de la început.
-
 ### Iterația 468 — pe pauză, difuzorul nu mai pulsează (Julian)
 - voice.ts: `useVoiceHeld()` (vPaused, anunțat la voiceCtl.pause/resume). VoiceControls: `useVoiceLit` și VoiceOnly nu mai aprind arcele cât vocea e ținută sau `pauseState.paused`.
 - Verificat: turul — vorbind arcele 2–3, pe pauză 0, la Resume din nou; explicația pe Pause — 0.
@@ -329,3 +321,9 @@ Each iteration (N = the next number):
 - Lumina tablei de la Fractions rămânea peste Division (dreptunghiul peste CLASSIC / REMAINDER). Acum: REMAINDER + DECIMALS luminate (după `until` — butoanele apar cu animație), apoi o propoziție nouă „And CLASSIC or EQUAL DECIMALS: two ways to move the decimal point before we divide.” cu CLASSIC + EQUAL DECIMALS luminate; Probabilities: tastele luminate.
 - Testare: panoul browserului ascuns trimite `visibilitychange` → pauza „away” pornea în teste; în teste: `visibilityState` forțat 'visible' și evenimentul oprit în captură.
 - Fracții × / ÷: pagina Learning de la Fractions face doar + și − (cu semne); înmulțirea și împărțirea există doar în lecții (f6, f7). Întrebat pe Julian dacă le adăugăm pe tablă.
+
+### Iterația 472 — Fractions în Learning: înmulțire și împărțire (Julian)
+- model.tsx `FracOp = 'add' | 'mul' | 'div'`; useProblem `fracOp` / `chooseFracOp` (și în snapshot/restore); registry: `fracOp` în BoardContext, cheia tablei îl include, `blocked` pentru ÷ cu a doua fracție 0.
+- ControlsColumn: la Fractions, în locul lui WHOLE | DECIMAL, comutatorul cu 3 poziții „+ / − · × · ÷” (SlideToggle, iconițe svg).
+- FractionBoard: semnul dintre fracții după operație; pentru × / ÷ rândurile: (÷) prima × a doua întoarsă (încercuită verde), numărătorii × peste numitorii ×, produsul cu ÷g și tăiat, apoi întreg / număr mixt. scriptMulDiv.ts: pașii cu voce (semnele, simplificarea, numărul mixt, „All done!”).
+- Verificat desktop: 5/5 × 9/3 → 45/15 → 3; 5/5 ÷ 9/3 → 5/5 × 3/9 → 15/45 → 1/3; telefon 390×844: tabla încape (rândurile se împart).

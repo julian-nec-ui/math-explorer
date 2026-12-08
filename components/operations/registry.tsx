@@ -8,6 +8,8 @@ import AddSubBoard from './basic/AddSubBoard';
 import MultiplicationBoard from './basic/MultiplicationBoard';
 import DivisionBoard, { type DivisionMethod, type DivisionResult } from './basic/DivisionBoard';
 import FractionBoard, { hasZeroDenominator } from './fractions/FractionBoard';
+import type { FracOp } from './fractions/model';
+import { numberValue } from '../math/shared';
 import ProbabilityBoard from './probability/ProbabilityBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability';
@@ -26,6 +28,7 @@ export interface BoardContext extends BoardProps {
   divisionResult: DivisionResult;
   // Fractions: the two numerators and denominators, and turning one of their digits
   fraction: FractionParts;
+  fracOp: FracOp;
   onCycleFractionDigit: (part: FracPart, index: number, direction: 1 | -1) => void;
 }
 
@@ -43,7 +46,7 @@ export interface OperationConfig {
   framed?: boolean;
   // When the numbers can't be explained (e.g. a fraction with the denominator 0): the reason, and the page disables
   // Explain to Me and Redo until the numbers change. Everything that can fix it (digits, signs, New Numbers) stays on
-  blocked?: (c: { num1: NumberData; num2: NumberData; fraction: FractionParts }) => string | null;
+  blocked?: (c: { num1: NumberData; num2: NumberData; fraction: FractionParts; fracOp?: FracOp }) => string | null;
 }
 
 const props = (c: BoardContext): BoardProps => ({
@@ -77,8 +80,9 @@ export const OPERATIONS: OperationConfig[] = [
   { id: 'division', label: 'Division', icon: '÷', color: '#5feded', category: 'basic', framed: true,
     board: c => <DivisionBoard key={`division-${c.divisionMethod}-${c.divisionResult}-${c.boardKey}`} {...props(c)} method={c.divisionMethod} result={c.divisionResult} /> },
   { id: 'fractions', label: 'Fractions', icon: '/', color: '#ff3300', category: 'fractions', framed: true,
-    board: c => <FractionBoard key={`fractions-${c.boardKey}`} {...props(c)} fraction={c.fraction} onCycleFractionDigit={c.onCycleFractionDigit} />,
-    blocked: c => (hasZeroDenominator(c.fraction) ? 'We can’t divide by zero: change the denominator 0 first.' : null) },
+    board: c => <FractionBoard key={`fractions-${c.fracOp}-${c.boardKey}`} {...props(c)} fraction={c.fraction} fracOp={c.fracOp} onCycleFractionDigit={c.onCycleFractionDigit} />,
+    // (it. 472: ÷ by a fraction whose numerator is 0 — dividing by zero too)
+    blocked: c => (hasZeroDenominator(c.fraction) ? 'We can’t divide by zero: change the denominator 0 first.' : c.fracOp === 'div' && c.fraction.n2.digits.length > 0 && numberValue(c.fraction.n2) === 0 ? 'We can’t divide by zero: the second fraction is 0. Change its numerator first.' : null) },
   // (it. 367–369, Julian: "un tab temporar" — grade 7 probability, US curriculum) its board: a problem worked out step
   // by step (its numbers from the page's N1 / N2)
   { id: 'probability', label: 'Probabilities', icon: 'P', color: '#efef8f', category: 'probability', framed: true,
