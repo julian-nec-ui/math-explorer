@@ -10,9 +10,13 @@
 // the one after on each side (3 × 3) — it re-centres on the number pressed.
 // `timesApi`: the explanation presses the keys itself (it. 478+).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactElement, type RefObject } from 'react';
 
 type Kind = 'c' | 'r';
+// (it. 484) the `desk` layout (globals.css): the whole table there, the small one elsewhere (phone, tablets at a big font)
+const DESK_MQ = '(min-width: 48rem) and (min-height: 37.5rem)';
+const subscribeDesk = (f: () => void) => { const m = window.matchMedia(DESK_MQ); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
+export const useDeskLayout = (): boolean => useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_MQ).matches, () => true);
 // pick: one key, as a child presses it; look(c, r): the column c and the row r, animated, the other kept when it is
 // already pressed — returns about how long until the answer is fully shown (ms); jump(c, r): at once, no animation
 // (Prev / Next going through the explanation)
@@ -73,7 +77,9 @@ const CSS = `
 
 // (it. 480) `compact`: the phone's table — always the small one, keys 1.3rem (1.05rem on a low screen: held sideways),
 // in a corner of the screen
-export function TimesTable({ disabled = false, panelRef, compact = false }: { disabled?: boolean; panelRef: RefObject<HTMLDivElement | null>; compact?: boolean }): ReactElement {
+// (it. 484) `sizeRem`: the size given from outside (a key, in rem, and which table) — nothing measured; `apiRef`: this
+// table's own remote (Show me's), instead of the page's `timesApi`
+export function TimesTable({ disabled = false, panelRef, compact = false, sizeRem, apiRef }: { disabled?: boolean; panelRef?: RefObject<HTMLDivElement | null>; compact?: boolean; sizeRem?: { s: number; mini: boolean }; apiRef?: MutableRefObject<TimesApi | null> }): ReactElement {
   const wrapRef = useRef<HTMLDivElement>(null);
   const linesRef = useRef<HTMLDivElement>(null);
   // the key size (px) and which table: measured from the room under the band (not while an explanation runs: the band
@@ -93,9 +99,16 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
 
   // (it. 483: made while an explanation or a tour runs — How to use opens Multiplication — it is measured once anyway)
   const measured = useRef(false);
+  const givenS = sizeRem?.s, givenMini = sizeRem?.mini;
   useLayoutEffect(() => {
+    if (givenS !== undefined) {
+      const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const next = { s: givenS * root, mini: !!givenMini };
+      setFit(p => (p && Math.abs(p.s - next.s) < 0.5 && p.mini === next.mini ? p : next));
+      return;
+    }
     if (disabled && measured.current) return;
-    const wrap = wrapRef.current, panel = panelRef.current;
+    const wrap = wrapRef.current, panel = panelRef?.current;
     if (!wrap || !panel) return;
     const measure = () => {
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -117,7 +130,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
     ro.observe(wrap);
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, [disabled, panelRef, compact]);
+  }, [disabled, panelRef, compact, givenS, givenMini]);
 
   // (Julian) when Explain to Me's band leaves the column (an explanation starts) the table rises smoothly into its place,
   // and comes down again at the end
@@ -303,11 +316,13 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
   const impl = useRef({ look, jump });
   impl.current = { look, jump };
   useEffect(() => {
-    timesApi.current = { pick: (k, v) => pickRef.current(k, v), reset: anim => { clearLook(); reset(anim); }, look: (c, r) => impl.current.look(c, r), jump: (c, r) => impl.current.jump(c, r), popup: compact,
+    const api: TimesApi = { pick: (k, v) => pickRef.current(k, v), reset: anim => { clearLook(); reset(anim); }, look: (c, r) => impl.current.look(c, r), jump: (c, r) => impl.current.jump(c, r), popup: compact,
       // (it. 483: the tours open the phone's table to show it; on a desk it is always open)
       open: on => { if (!compact) return; window.clearTimeout(closeT.current); setOpen(on); } };
-    return () => { timesApi.current = null; clearTimers(); clearLook(); window.clearTimeout(closeT.current); };
-  }, [reset, compact]);
+    const holder = apiRef ?? timesApi;
+    holder.current = api;
+    return () => { if (holder.current === api) holder.current = null; clearTimers(); clearLook(); window.clearTimeout(closeT.current); };
+  }, [reset, compact, apiRef]);
 
   const key = (kind: Kind, idx: number, v: number) => (
     <button key={`${kind}${idx}`} type="button" disabled={disabled} aria-pressed={(kind === 'c' ? sel.c : sel.r) === idx + 1}
@@ -354,4 +369,16 @@ export function TimesTable({ disabled = false, panelRef, compact = false }: { di
       )}
     </div>
   );
+}
+
+// (it. 485, Julian) a lesson's picture: the times table pressing c on top and r on the left by itself, a moment after the
+// page shows (its words have begun); the whole table on a desk, the small one elsewhere
+export function TablePic({ c, r, delay = 1600 }: { c: number; r: number; delay?: number }): ReactElement {
+  const api = useRef<TimesApi | null>(null);
+  const desk = useDeskLayout();
+  useEffect(() => {
+    const t = window.setTimeout(() => api.current?.look(c, r), delay);
+    return () => window.clearTimeout(t);
+  }, [c, r, delay, desk]);
+  return <TimesTable disabled sizeRem={desk ? { s: 1.1, mini: false } : { s: 1.4, mini: true }} apiRef={api} />;
 }

@@ -5,6 +5,7 @@ import { sayParts, setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceP
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { setAway } from '../math/timing';
 import { wakeHold } from '../explorer/wakeLock';
+import { TimesTable, useDeskLayout, type TimesApi } from '../explorer/TimesTable';
 import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
@@ -92,6 +93,12 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
     return qs.flatMap((q, n) => demoSteps(q, { first: n === 0, firstCarry: n === firstCarry, firstFloat: n === firstFloat, firstGaps: n === firstGaps, mistake: n === mistakeInt || n === mistakeFloat }).map(s => ({ q, n, s })));
   });
   const [i, setI] = useState(0);
+  // (it. 484, Julian) multiplication: the times table beside the column — what it shows is the last `tt` of this example up
+  // to this step; a step that brings one, reached by going on (Play or »), presses the keys; any other way it is set at once
+  const ttApi = useRef<TimesApi | null>(null);
+  const hasTT = items.some(x => x.s.tt);
+  const deskTT = useDeskLayout();
+  const ttWas = useRef(-1);
   // (Julian) it waits for Play when it opens — so a child knows it was they who started it (Play glows meanwhile)
   const [paused, setPaused] = useState(true);
   const [started, setStarted] = useState(false);
@@ -186,6 +193,18 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   const lessonDone = lesson?.onDone;
   useEffect(() => { if (done) lessonDone?.(); }, [done, lessonDone]);
   const cur = items[Math.min(i, items.length - 1)];
+  // (it. 484) the times table follows the steps (see ttApi)
+  useEffect(() => {
+    const was = ttWas.current;
+    ttWas.current = i;
+    const t = ttApi.current;
+    if (!t || !hasTT) return;
+    const at = Math.min(i, items.length - 1), n = items[at]?.n;
+    let tt: DemoStep['tt'];
+    for (let j = at; j >= 0 && items[j].n === n; j--) if (items[j].s.tt) { tt = items[j].s.tt; break; }
+    if (!tt) { t.reset(true); return; }
+    if (i === was + 1 && items[at].s.tt) t.look(tt.c, tt.r); else t.jump(tt.c, tt.r);
+  }, [i, nonce, items, hasTT]);
   // (it. 315, Julian) the voice: 🔊 as in Learning (on / off shared); each step said when it is shown; with the voice on,
   // Autoplay goes on only once the step's words have all been said (and its time has passed)
   const voiceOn = useVoiceOn();
@@ -648,6 +667,8 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
             </Fit>
             <span data-demo-target="check" className={`${PRIMARY} ${TIGHT} pointer-events-none ${s.press ? 'translate-y-0.5 brightness-110 ring-2 ring-amber-300' : 'opacity-60'}`}>Check</span>
             {s.wrong && <span className="animate-pop-in self-center text-[1.6rem] font-black leading-none" style={{ color: WRONG }} aria-label="Wrong">✗</span>}
+            {/* (it. 484) the times table: right of Check, near the column (a phone: the small one, under it when no room) */}
+            {hasTT && <div className="self-start ml-2 sm:ml-8"><TimesTable disabled sizeRem={deskTT ? { s: 1.15, mini: false } : { s: 1.25, mini: true }} apiRef={ttApi} /></div>}
           </div>
           {/* the balloon: rounded, a little glow, its pointer up under what it speaks of; it comes in at each step */}
           {/* (Julian) only as wide as its text, ~15px on each side of it; a long text wraps — up to the frame's width on a

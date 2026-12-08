@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 483) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 484) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -137,8 +137,10 @@ where). The newest entries are in the Journal at the very bottom.
     has dot strips (⋯ / ⋮) where numbers are left out. (it. 483) Tours: tourStops `timesStop` (How to use, Multiplication)
     and in Take a Tour's "Some parts…" stop (after Fractions): showTimesTable — the hand presses 4 on top, 6 on the left,
     each when the words say it (a.at), 24. `timesApi.open(on)` opens the phone's table for them; `[data-times]` is the
-    table's box (find). Plan left: 2) Show me (Lessons + Testing, one demo) — first a small refactor (size from outside,
-    an API per table, not one global); 3) lesson m2 "Times tables" page; then the old open items. Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
+    table's box (find). (it. 484) Show me (TestDemo — Lessons and Testing): `sizeRem` (size from outside) and
+    `apiRef` (its own remote); DemoStep `tt` (c on top, r on the left; `look`: the step that says so) in demoStepsMul1 /
+    Mul2; TestDemo follows the steps (going on: look, else jump). `useDeskLayout()` exported from TimesTable.
+    Plan left: 3) lesson m2 "Times tables" page; then the old open items. Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
     explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
     [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
     Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
@@ -241,7 +243,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 483: 1796757653-e1b9. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 484: 1796758142-d82a. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -343,13 +345,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 479 — explicația înmulțirii folosește tabla (etapa 2, Julian)
-- multiplication/script.ts: la fiecare produs de cifre tabla apasă cifra lui N2 sus (rămâne apăsată cât se schimbă cifrele lui N1) și cifra lui N1 în stânga. Primul produs e un pas al lui: „Let's look in the multiplication table: a × d.” — se așteaptă rezultatul (look() dă ms); următoarele merg odată cu cuvintele lor (onShow). Cu 0: fără tablă, „Anything times 0 is 0.”
-- Prev / Next (seek.active): jump() — tabla în starea pasului, fără animație; pasul „Let's look…” există și la seek, ca pașii să-și păstreze numerele.
-- TimesTable: look / jump (timere proprii, neșterse de pickIndex), SHOW_MS 1850; o diferență de mărime sub 0,5px nu mai golește tabla (la sfârșitul explicației rezultatul rămâne).
-- Vocea / scrisul / mut: prin say → explainSay, ca toți pașii (neverificat cu vocea reală — fără click real).
-- Verificat 2056×1169: 26 × 55 — 6 × 5 = 30, 2 × 5 = 10, rândul al doilea la fel; « → tabla 5 × 2 = 10 corect. tsc 0, eslint 0/22.
-
 ### Iterația 480 — tabla pe telefon (pop-up) + puncte în tabla restrânsă + liniile #f1fefe (Julian)
 - Tabla restrânsă: o fâșie îngustă de puncte înainte și după cele 3 numere (⋯ sus, ⋮ în stânga), doar unde mai sunt numere ascunse; geometria liniilor ține cont de fâșii (L(i), full).
 - Telefon (și tabletele la fontul lui Julian, adică tot ce nu e `desk`): pe telefon nu există un colț liber cât rulează explicația (tabla acoperea rândul de rezultat, balonul urca peste cifre) — Julian a ales pop-up: tabla apare jos-dreapta, peste bara de pași și peste balon, doar la „Let's look in the multiplication table” și se închide singură; cât nu rulează nimic, butonul „× Table” o deschide / închide. Portal în <body> (altfel, la telefon culcat, ieșea sub ecran).
@@ -370,3 +365,9 @@ Each iteration (N = the next number):
 - Take a Tour, „Some parts have something extra”: după Fractions — „Multiplication has a times table…”, se deschide Multiplication, aceeași demonstrație, apoi Division.
 - TimesTable: `open(on)` în API (tabla de pe telefon); se măsoară o dată și când apare în timpul unui tur / al unei explicații (altfel nu se desena deloc); `[data-times]`. Pe telefon, în tur, tabla stă deasupra barei turului (bottom 4.5rem, lin).
 - Verificat: 2056×1169 How to use — 7/9, Column 4 la 8 s, Row 6 la 19 s, 24 la 20 s, balonul sub tablă; Take a Tour — Fractions → Multiplication (4 × 6 = 24) → Division; 390×844 How to use — tabla se deschide, 24, 26px deasupra barei turului. tsc 0, eslint 0. Neverificat cu vocea reală (fără click real).
+
+### Iterația 484 — tabla înmulțirii în Show me how (Lessons și Testing) (Julian, etapa 2)
+- Refactorizare mică în TimesTable: `sizeRem` (mărimea dată din afară, nimic măsurat) și `apiRef` (telecomanda proprie, nu `timesApi` al paginii); `useDeskLayout()`.
+- demoSteps: DemoStep `tt`; × 1 cifră (normal, nu la exemplul cu greșeala) și × 2 cifre: la primul produs un pas „Let's look in the multiplication table: x × y. The y on top, the x on the left — where the lines meet: …”, apoi la fiecare produs tabla merge odată cu pasul lui; 0: fără tablă.
+- TestDemo: tabla în dreapta lui Check (desktop: 11 × 11, taste 1.15rem; telefon: 3 × 3, 1.25rem, sub coloană); urmează pașii — înainte (Play / ») apasă tastele animat, altfel (« , sărituri, alt exemplu) direct în starea pasului; la un exemplu fără produs încă se golește animat.
+- Verificat: 1512×794 Testing → Show me how — 2 × 4: 4 sus, 2 în stânga, 8; 390×844 Lessons → Show me — 7 × 7 = 49 în tabla mică, balonul dedesubt. tsc 0, eslint 0. Neverificat: vocea reală; « / » în Show me cu tabla (logica: jump).

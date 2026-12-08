@@ -9,7 +9,10 @@ import { AnswerRow, BORROW, CARRY, Frac, FracLine, Mul2Column, NO_CARRY, RIGHT, 
 // the column being added lit, each digit written into its box, the carries into theirs, with decimals the 0s and the
 // point — each step explained in a balloon under the operation, pointing at what it speaks of. It plays by itself;
 // Pause / Play, Next (one step on), Close. At the end: Start test, Watch again, Close
-export type DemoStep = { text: ReactNode; dur: number; target: 'band' | 'zero' | 'point' | 'check' | 'column' | 'pane'; pane?: Pane; focus?: string; band?: number; zeros: number; cells: string[]; carry: string[]; pop?: string[]; press?: boolean; wrong?: boolean; drop?: boolean; carryUp?: number; marks: string[]; err?: boolean; signedDone?: boolean };
+export type DemoStep = { text: ReactNode; dur: number; target: 'band' | 'zero' | 'point' | 'check' | 'column' | 'pane'; pane?: Pane; focus?: string; band?: number; zeros: number; cells: string[]; carry: string[]; pop?: string[]; press?: boolean; wrong?: boolean; drop?: boolean; carryUp?: number; marks: string[]; err?: boolean; signedDone?: boolean;
+  // (it. 484, Julian) multiplication: the times table beside the column shows c (top) × r (left) from this step on; `look`:
+  // the step that says so ("Let's look in the multiplication table") — the answer is awaited there
+  tt?: { c: number; r: number; look?: boolean } };
 export const PLACES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions', 'trillions'];
 export const DECIMALS = ['tenths', 'hundredths', 'thousandths', 'ten-thousandths'];
 export const placeName = (q: Question, k: number): string => { const p = k - decOf(q); return p >= 0 ? (PLACES[p] ?? 'next column') : (DECIMALS[-p - 1] ?? 'next column'); };
@@ -188,14 +191,21 @@ export function demoStepsMul1(q: Question, ctx: DemoCtx): DemoStep[] {
     push({ target: 'column', dur: 2600, text: <><b style={{ color: CARRY }}>{A} × {y} = {R}</b> <b style={{ color: CARRY }}>✓</b> Remember: <b>add the carry after you multiply!</b></> });
     return steps;
   }
+  let looked = false;
   for (let k = 0; k < cols; k++) {
     const { x, p, c } = mulCol(q, k), name = placeName(q, k), d = p % 10, out = Math.floor(p / 10);
     const expr = `${x} × ${y}${c ? ` + ${c}` : ''}`;
     const up = out > 0 && k < boxes;
-    if (k < 3) push({ target: 'band', band: k, dur: 3200, text: <>The <b>{name}</b>: <b>{expr} = {p}</b>{c ? <> (first {x} × {y} = {x * y}, then + the carry <b style={{ color: CARRY }}>{c}</b>)</> : null}.</> });
+    // (it. 484) the product in the times table too: the first time a step of its own, then along with the words (a 0: none)
+    const tt = x && y ? { c: y, r: x } : undefined;
+    if (tt && !looked) {
+      looked = true;
+      push({ target: 'band', band: k, dur: 3400, tt: { ...tt, look: true }, text: <>Let&apos;s look in the <b>multiplication table</b>: {x} × {y}. The {y} on top, the {x} on the left — where the lines meet: <b>{x * y}</b>.</> });
+    }
+    if (k < 3) push({ target: 'band', band: k, dur: 3200, ...(tt ? { tt } : {}), text: <>The <b>{name}</b>: <b>{expr} = {p}</b>{c ? <> (first {x} × {y} = {x * y}, then + the carry <b style={{ color: CARRY }}>{c}</b>)</> : null}.</> });
     cells[k] = String(d);
     if (up) carry[k] = String(out);
-    push({ target: 'band', band: k, dur: k < 3 ? 3200 : 1800, pop: [`c${k}`], ...(up ? { carryUp: k } : {}), text: k < 3
+    push({ target: 'band', band: k, dur: k < 3 ? 3200 : 1800, pop: [`c${k}`], ...(up ? { carryUp: k } : {}), ...(k >= 3 && tt ? { tt } : {}), text: k < 3
       ? (up ? <>Write <b>{d}</b> under the {name}, and carry <b style={{ color: CARRY }}>{out}</b> up to {k < cols - 1 ? <>the {placeName(q, k + 1)}</> : <>the box in front</>}.</> : <>Write <b>{d}</b> under the {name}, and there is <b style={{ color: NO_CARRY }}>no carry</b>.</>)
       : <><b>{expr} = {p}</b>: write <b>{d}</b>{up ? <>, carry <b style={{ color: CARRY }}>{out}</b></> : <>, <b style={{ color: NO_CARRY }}>no carry</b></>}.</> });
   }
@@ -210,8 +220,8 @@ export function demoStepsMul1(q: Question, ctx: DemoCtx): DemoStep[] {
   return steps;
 }
 // the steps of a board (pane) — the step's own copy of the board
-export const paneStep = (x: { text: ReactNode; dur: number; focus?: string; pop?: string[]; press?: boolean }, pane: Pane): DemoStep => ({
-  target: x.press ? 'check' : 'pane', text: x.text, dur: Math.round(x.dur * 1.6) + 300, focus: x.focus, pop: x.pop, press: x.press,
+export const paneStep = (x: { text: ReactNode; dur: number; focus?: string; pop?: string[]; press?: boolean; tt?: DemoStep['tt'] }, pane: Pane): DemoStep => ({
+  target: x.press ? 'check' : 'pane', text: x.text, dur: Math.round(x.dur * 1.6) + 300, focus: x.focus, pop: x.pop, press: x.press, ...(x.tt ? { tt: x.tt } : {}),
   zeros: 0, cells: [], carry: [], marks: [],
   pane: { ...pane, wr: pane.wr && [...pane.wr], p1: pane.p1 && [...pane.p1], p2: pane.p2 && [...pane.p2], sum: pane.sum && [...pane.sum], qd: pane.qd && [...pane.qd], dd: pane.dd && [...pane.dd], rows: pane.rows && pane.rows.map(r => ({ ...r })) },
 });
@@ -226,14 +236,21 @@ export function demoStepsMul2(q: Question, ctx: DemoCtx): DemoStep[] {
   push({ dur: ctx.first ? 4600 : 2800, focus: '[data-demo-row="p1"]', text: ctx.first
     ? <>Let&apos;s multiply <b>{A} × {B}</b>. With a 2-digit number we write <b>two rows</b>: first {A} × <b>{u}</b> (the units of {B}), then {A} × <b>{z}</b> tens — and then we <b>add</b> the two rows.</>
     : <>{groupLabel(q)}: let&apos;s multiply <b>{A} × {B}</b> — two rows, then add them.</> });
+  let looked = false;
   const row = (key: 'p1' | 'p2', m: number, shift: number) => {
     let c = 0;
     for (let k = 0; k < la; k++) {
       const x = digitAt(q.a, k) ?? 0, p = x * m + c, d = p % 10;
       const expr = `${x} × ${m}${c ? ` + ${c}` : ''}`;
       c = Math.floor(p / 10);
+      // (it. 484) the times table: the first product a step of its own, the others along with their words (a 0: none)
+      const tt = x && m ? { c: m, r: x } : undefined;
+      if (tt && !looked) {
+        looked = true;
+        push({ dur: 3400, focus: cell(key, k + shift), tt: { ...tt, look: true }, text: <>Let&apos;s look in the <b>multiplication table</b>: {x} × {m}. The {m} on top, the {x} on the left — where the lines meet: <b>{x * m}</b>.</> });
+      }
       pane[key]![k + shift] = String(d);
-      push({ dur: k < 2 ? 3400 : 2000, focus: cell(key, k + shift), pop: [`${key}-${k + shift}`], text: <><b>{expr} = {p}</b>: write <b>{d}</b>{c ? <>, and keep <b style={{ color: CARRY }}>{c}</b> in mind for the next digit</> : null}.</> });
+      push({ dur: k < 2 ? 3400 : 2000, focus: cell(key, k + shift), pop: [`${key}-${k + shift}`], ...(tt ? { tt } : {}), text: <><b>{expr} = {p}</b>: write <b>{d}</b>{c ? <>, and keep <b style={{ color: CARRY }}>{c}</b> in mind for the next digit</> : null}.</> });
     }
     if (c) { pane[key]![la + shift] = String(c); push({ dur: 2600, focus: cell(key, la + shift), pop: [`${key}-${la + shift}`], text: <>Nothing more to multiply: the <b style={{ color: CARRY }}>{c}</b> kept in mind goes in front.</> }); }
   };

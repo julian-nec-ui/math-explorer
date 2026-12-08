@@ -418,3 +418,10 @@
 ### Iterația 478 — tabla înmulțirii exact cât rama benzii Explain to Me (Julian)
 - TimesTable: lățimea măsurată din [data-band-col] (rama cu cele 3 butoane), tastele cu fracțiuni de pixel: s = (lățime − 12·2px) / 11 (3 × 3: (lățime − 5·2px) / 4); MIN_FULL 20px; cifrele 58% din tastă.
 - Verificat la 2056×1169 (fereastra lui Julian): rama 25.03 → 309.38, tabla 25.03 → 309.34, taste 23.7px; 6 × 7 = 42.
+
+### Iterația 479 — explicația înmulțirii folosește tabla (etapa 2, Julian)
+- multiplication/script.ts: la fiecare produs de cifre tabla apasă cifra lui N2 sus (rămâne apăsată cât se schimbă cifrele lui N1) și cifra lui N1 în stânga. Primul produs e un pas al lui: „Let's look in the multiplication table: a × d.” — se așteaptă rezultatul (look() dă ms); următoarele merg odată cu cuvintele lor (onShow). Cu 0: fără tablă, „Anything times 0 is 0.”
+- Prev / Next (seek.active): jump() — tabla în starea pasului, fără animație; pasul „Let's look…” există și la seek, ca pașii să-și păstreze numerele.
+- TimesTable: look / jump (timere proprii, neșterse de pickIndex), SHOW_MS 1850; o diferență de mărime sub 0,5px nu mai golește tabla (la sfârșitul explicației rezultatul rămâne).
+- Vocea / scrisul / mut: prin say → explainSay, ca toți pașii (neverificat cu vocea reală — fără click real).
+- Verificat 2056×1169: 26 × 55 — 6 × 5 = 30, 2 × 5 = 10, rândul al doilea la fel; « → tabla 5 × 2 = 10 corect. tsc 0, eslint 0/22.

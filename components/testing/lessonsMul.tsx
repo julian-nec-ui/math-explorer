@@ -9,6 +9,7 @@ import { type ReactElement } from 'react';
 import { type LessonDef, gm, pad, rnd } from './lessonExamples';
 import { countWords } from './lessonCount';
 import { C, Groups, H, MINUS, MiniColumn, MulColumn, T, TableRow, TIMES, U } from './lessonPics';
+import { TablePic } from '../explorer/TimesTable';
 
 const X = () => <b style={{ color: TIMES }}>×</b>;
 // the carries of a × b (b one digit), as a row over the columns: the carry out of column k written over column k + 1
@@ -57,6 +58,8 @@ export const MUL_LESSONS: LessonDef[] = [
     return [
       { text: <>The <b>times table</b> is a list of answers to learn by heart. Here is the row of <b>{r}</b>: {r} <X /> 1, {r} <X /> 2, and so on.</>, pic: <TableRow r={r} /> },
       { text: <>Every step in the row is <b>{r} more</b>: {r}, {2 * r}, {3 * r}… So {r} <X /> {m} is <b>{p}</b>.</>, pic: <TableRow r={r} hi={m} /> },
+      // (it. 485, Julian) the whole times table: every row together; the answer where a column and a row meet
+      { text: <>All the rows together make the <b>multiplication table</b>. Press <b>{m}</b> on top: two lines run down its column. Then <b>{r}</b> on the left: the lines meet, and there is the answer. {r} <X /> {m} = <b>{p}</b>.</>, pic: <TablePic c={m} r={r} /> },
       { text: <><b>Two</b> handy rules: a number <X /> <b>1</b> stays the same ({r} <X /> 1 = {r}), and a number <X /> <b>10</b> gets a <b>0</b> at the end ({r} <X /> 10 = {r * 10}).</>, pic: <TableRow r={r} hi={10} /> },
       { text: <>When the answer is <b>10 or more</b>, it has <b>two digits</b>: write them both. {r} <X /> {m} = <b>{p}</b>.</>, pic: <MiniColumn a={String(r)} b={String(m)} s={String(p)} sign="×" /> },
     ];
