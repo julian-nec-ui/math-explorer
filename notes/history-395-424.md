@@ -347,3 +347,7 @@
 - tourStops `stepsStop` (după stopStop, turul are acum 15 opriri): unde e (dreapta pe computer; jos pe telefon / tabletă, bara turului urcă deasupra ei), săgeata o deschide (click real pe buton), marginea o mărește și o micșorează (animat pe stilul ferestrei, 1.1 s, apoi stilul pus la loc), săgeata o închide; lumina și bara urmăresc fereastra (`track`); la ieșire fereastra rămâne cum era.
 - `stepsBox` cu document.querySelector (jurnalul e `hidden` cât e închisă — `one()` nu-l găsea).
 - Verificat: desktop (lățire spre stânga, lumina după fereastră), 390×844, 844×390, 820×1180 (bara turului urcă/coboară cu fereastra).
+
+### Iterația 466 — Take a tour, oprirea „wheels”: rotițele fracțiilor arătate pe o fracție (Julian)
+- GENERAL_STOPS[1]: după demo-ul rotițelor N1, la „In Fractions” mâna apasă tabul Fractions (`selectOp`, `peekTab`), apoi săgeata verde a rotiței Numerator 1 („Numerator”, +1 cifră) și a rotiței Denominator 1 („Denominator”, +1 cifră); la ieșire numerele fracției puse la loc și înapoi la operațiunea de dinainte.
+- Verificat desktop: Numerator 1: 1→2, Denominator 1: 1→2, apoi Addition.

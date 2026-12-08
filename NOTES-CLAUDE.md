@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 470) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 471) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 470: 1796715131-5057)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 471: 1796716657-8091)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,10 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 466 — Take a tour, oprirea „wheels”: rotițele fracțiilor arătate pe o fracție (Julian)
-- GENERAL_STOPS[1]: după demo-ul rotițelor N1, la „In Fractions” mâna apasă tabul Fractions (`selectOp`, `peekTab`), apoi săgeata verde a rotiței Numerator 1 („Numerator”, +1 cifră) și a rotiței Denominator 1 („Denominator”, +1 cifră); la ieșire numerele fracției puse la loc și înapoi la operațiunea de dinainte.
-- Verificat desktop: Numerator 1: 1→2, Denominator 1: 1→2, apoi Addition.
-
 ### Iterația 467 — ecranul stins / altă aplicație: pauză automată, Resume reia pasul (Julian)
 - Înainte: la `visibilitychange` doar vocea era oprită (hush); animația mergea mai departe → desincronizare.
 - timing.ts `setAway(on)`: `html[data-away]` (PageStyles: Resume pulsează — `awayPulse`) + 'mx-away' (ExplainBalloon: „Paused while you were away. Press Resume.”).
@@ -328,3 +324,8 @@ Each iteration (N = the next number):
 - explorer/wakeLock.ts: `wakeHold(name, on)` — set de deținători; cât există unul și pagina e vizibilă, `navigator.wakeLock.request('screen')`; altfel eliberat; cerut din nou la `visibilitychange`. Refuz (baterie, politici) → nimic.
 - Deținători: 'explain' (isAnimating && !paused), 'tour' (!paused), 'demo' (Show me pe Autoplay, pornit, nepus pe pauză), 'lessons' (Autoplay, nu pe ultima pagină).
 - Verificat: cererea pleacă la pornirea explicației; panoul aplicației o refuză (NotAllowedError) fără efecte. Atenție: în artifact (iframe pe claude.ai) poate fi blocată de politica iframe-ului; pe site-ul propriu (https) ar trebui să meargă.
+
+### Iterația 471 — turul, „Some parts…”: Division își luminează butoanele, Probabilities tastele (Julian)
+- Lumina tablei de la Fractions rămânea peste Division (dreptunghiul peste CLASSIC / REMAINDER). Acum: REMAINDER + DECIMALS luminate (după `until` — butoanele apar cu animație), apoi o propoziție nouă „And CLASSIC or EQUAL DECIMALS: two ways to move the decimal point before we divide.” cu CLASSIC + EQUAL DECIMALS luminate; Probabilities: tastele luminate.
+- Testare: panoul browserului ascuns trimite `visibilitychange` → pauza „away” pornea în teste; în teste: `visibilityState` forțat 'visible' și evenimentul oprit în captură.
+- Fracții × / ÷: pagina Learning de la Fractions face doar + și − (cu semne); înmulțirea și împărțirea există doar în lecții (f6, f7). Întrebat pe Julian dacă le adăugăm pe tablă.

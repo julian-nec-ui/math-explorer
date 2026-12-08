@@ -703,13 +703,26 @@ export const GENERAL_STOPS: Stop[] = [
       quietOff();
       if (!(await a.say('Division can keep a remainder, or go on after the point.'))) return false;
       if (!(await open('Division', 'division'))) return false;
+      // (it. 471, Julian: the light stayed on the whole board, over these buttons) its own buttons lit: how the point
+      // is moved (CLASSIC, EQUAL DECIMALS) and the result (REMAINDER, DECIMALS)
+      if (!(await a.until(() => !!div('REMAINDER') && !!div('DECIMALS'), 3000))) return false;
+      a.light(els(div('REMAINDER'), div('DECIMALS')));
       if (!(await a.point(div('REMAINDER')))) return false;
       if (!(await a.at(/after the point/))) return false;
       if (!(await a.point(div('DECIMALS')))) return false;
       if (!(await a.heard())) return false;
+      a.light(els(div('CLASSIC'), div('EQUAL DECIMALS')));
+      if (!(await a.point(div('CLASSIC')))) return false;
+      if (!(await a.say('And CLASSIC or EQUAL DECIMALS: two ways to move the decimal point before we divide.'))) return false;
+      if (!(await a.at(/EQUAL DECIMALS/))) return false;
+      if (!(await a.point(div('EQUAL DECIMALS')))) return false;
+      if (!(await a.heard())) return false;
       if (!(await a.say('Probabilities have keys for the kind of problem: a jar of balls, a die, coins, and more.'))) return false;
       if (!(await open('Probabilities', 'probability'))) return false;
-      if (!(await a.point(one('[role="radiogroup"][aria-label="Kind of problem"]')))) return false;
+      if (!(await a.until(() => !!one('[role="radiogroup"][aria-label="Kind of problem"]'), 3000))) return false;
+      const keys = one('[role="radiogroup"][aria-label="Kind of problem"]');
+      a.light(els(keys));
+      if (!(await a.point(keys))) return false;
       if (!(await a.heard())) return false;
       return a.wait(600);
     } },
