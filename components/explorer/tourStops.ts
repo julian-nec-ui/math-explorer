@@ -1,7 +1,7 @@
 // How to use in Learning (moved out of HowToUse.tsx, it. 335 — unchanged): addition's stops (STOPS) and every
 // operation's tour (TOURS)
 
-import { explainHold, explainSpoken, nav, pace, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
+import { explainHold, explainSpoken, nav, pace, seekEnd, seekStart, STEP_DELAYS_MS, type MathOp, type NumberData } from '../math/shared';
 import type { Problem } from './useProblem';
 import { setVoiceOnly } from './voice';
 import { balloonHold } from './ExplainBalloon';
@@ -361,7 +361,9 @@ const explainStop = (kid: string, example: (p: Problem) => void, done: RegExp): 
   },
 });
 // (Julian, it. 294) a simple two-digit example explained from start to end (no carry, no borrow, no remainder)
-const busy = () => all('button').some(b => /^Processing/.test(b.textContent?.trim() ?? ''));
+// (it. 458: since it. 445 the band shows Pause / Prev / Next while it runs — no "Processing…" any more: that was
+// waited for 8 s in vain, and the steps went on meanwhile)
+const busy = () => all('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]').some(b => !b.closest('[aria-hidden="true"]') && b.getBoundingClientRect().width > 0);
 const fullExplainStop = (kid: string, example: (p: Problem) => void): Stop => ({
   find: STOPS[6].find, kid, said: true,
   act: async a => {
@@ -394,7 +396,8 @@ const stopStop: Stop = {
     if (!(await a.point(byText(/^Stop$/)))) return false;
     if (!(await a.heard())) return false;
     if (!(await a.point(byText(/^Explain to Me$/)))) return false;
-    if (!(await a.say('Look: I press Explain to Me.'))) return false;
+    // (it. 458, Julian: "maximum 2 pași, mai rapizi, fără voce", then said what it was) told first: two quick steps, quiet
+    if (!(await a.say('Look: I press Explain to Me. Two quick steps, without my voice.'))) return false;
     if (!(await a.heard())) return false;
     const was = one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]')?.getAttribute('aria-pressed') === 'true';
     const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
@@ -402,20 +405,20 @@ const stopStop: Stop = {
     if (!(await a.tap())) return false;
     if (was) setVoice(false);
     // (it. 398, Julian: "de 2 ori mai repede, să nu pierdem timp") the quiet steps get less than half their reading time
-    pace.read = 0.4;
+    pace.read = 0.2;
     a.onLeave(() => { pace.read = 1; });
     a.explain.start();
     if (!(await a.until(busy, 8000))) return false;
     // (two steps, read quietly — the second one a moment on screen)
     if (!(await a.until(() => nav.step >= 2, 30000))) return false;
-    if (!(await a.wait(2500))) return false;
-    // (the next step held while the words are said)
+    // (the next step held at once — two steps, no more — while the second one stays a moment and the words are said)
     let release: (() => void) | null = explainHold();
     const free = () => { release?.(); release = null; };
     a.onLeave(free);
+    if (!(await a.wait(1600))) return false;
     if (!(await a.point(byText(/^Stop$/)))) return false;
     if (was) setVoice(true);
-    if (!(await a.say('Now I press Stop, and everything stops at once.'))) return false;
+    if (!(await a.say('That was Explain to Me. Now I press Stop, and everything stops at once.'))) return false;
     if (!(await a.at(/\bStop\b/))) return false;
     a.caption('Stop!');
     if (!(await a.tap())) return false;
@@ -521,19 +524,65 @@ export const GENERAL_STOPS: Stop[] = [
   STOPS[7], stopStop,
   short(newNumbersStop, 'New Numbers gives you a new problem, to try again.'),
   { find: STOPS[0].find,
-    kid: 'Some parts have something extra. Fractions find a common denominator first. Division can keep a remainder, or go on after the point. Probabilities have keys for the kind of problem: a jar of balls, a die, coins, and more.',
+    kid: 'Some parts have something extra. Fractions find a common denominator first. Look:',
     act: async a => {
-      a.onLeave(() => peekTab(null));
+      // (it. 459, Julian: "nu se întâmplă nimic") each part really opened — its tab pressed — and what it has extra shown,
+      // then back to the part we were in. (it. 463, Julian: "foarte rapid … maxim 6 secunde") Fractions: 1/2 + 1/3
+      // explained quickly and quietly, up to its common denominator, then on
+      const from = a.p().activeOp;
+      const speakerOn = one('[aria-label="Stop reading aloud"]') !== null;
+      const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
+      let wasOnly = false;
+      let release: (() => void) | null = null;
+      const quietOff = () => { release?.(); release = null; pace.read = 1; if (wasOnly) { setVoiceOnly(true); wasOnly = false; } if (speakerOn) setVoice(true); };
+      a.onLeave(() => { seekEnd(); a.explain.stop(); quietOff(); peekTab(null); if (a.p().activeOp !== from) a.p().selectOp(from); });
+      const open = async (name: string, op: MathOp) => {
+        if (!(await a.point(tab(name)))) return false;
+        if (!(await a.tap())) return false;
+        a.p().selectOp(op);
+        peekTab(name);
+        return a.wait(1100);
+      };
       if (!(await a.at(/Fractions find/))) return false;
-      if (!(await a.point(tab('Fractions')))) return false;
-      peekTab('Fractions');
-      if (!(await a.at(/Division can/))) return false;
-      if (!(await a.point(tab('Division')))) return false;
-      peekTab('Division');
-      if (!(await a.at(/Probabilities have/))) return false;
-      if (!(await a.point(tab('Probabilities')))) return false;
-      peekTab('Probabilities');
-      return a.heard();
+      if (!(await open('Fractions', 'fractions'))) return false;
+      a.p().setExample('fractions', [1], [1], { n1: n([1]), d1: n([2]), n2: n([1]), d2: n([3]) });
+      if (!(await a.heard())) return false;
+      const area = one('.steps-scroll');
+      if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+      if (!(await a.tap())) return false;
+      a.hide();
+      wasOnly = one('[data-words-toggle]')?.getAttribute('aria-pressed') === 'false';
+      if (wasOnly) setVoiceOnly(false);
+      setVoice(false);
+      pace.read = 0;
+      a.explain.start();
+      if (area) a.light(els(area), area);
+      // (run on without waiting — every pause skipped, every animation instant, as Next does — to the common
+      // denominator; there it is shown a moment)
+      if (!(await a.until(busy, 6000))) return false;
+      // (where the common denominator has been found: the next step about to begin — there everything stops, as Next does)
+      let there = false;
+      nav.target = { step: 3, fired: -1 };
+      nav.onStop = () => { nav.onStop = null; release = explainHold(); seekEnd(); there = true; };
+      seekStart();
+      const found = await a.until(() => there, 8000);
+      if (!found) { nav.target = null; nav.onStop = null; seekEnd(); return false; }
+      if (!(await a.wait(2600))) return false;
+      // (stopped first, still held — let go only once it is gone, so no next words flash in)
+      a.explain.stop();
+      if (!(await a.wait(500))) return false;
+      quietOff();
+      if (!(await a.say('Division can keep a remainder, or go on after the point.'))) return false;
+      if (!(await open('Division', 'division'))) return false;
+      if (!(await a.point(div('REMAINDER')))) return false;
+      if (!(await a.at(/after the point/))) return false;
+      if (!(await a.point(div('DECIMALS')))) return false;
+      if (!(await a.heard())) return false;
+      if (!(await a.say('Probabilities have keys for the kind of problem: a jar of balls, a die, coins, and more.'))) return false;
+      if (!(await open('Probabilities', 'probability'))) return false;
+      if (!(await a.point(one('[role="radiogroup"][aria-label="Kind of problem"]')))) return false;
+      if (!(await a.heard())) return false;
+      return a.wait(600);
     } },
   STOPS[8],
   short(STOPS[9], 'Next, Learning, Lessons and Testing. Lessons teach you step by step, from the very beginning. When you are ready, switch to Testing and try it yourself.'),

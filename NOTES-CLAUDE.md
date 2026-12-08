@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 456) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 463) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 456: 1796700802-f1fe)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 463: 1796704447-7d55)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,25 +302,23 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 452 — „P (purple)” nu se mai rupe pe două rânduri (Julian)
-- probPics `keepP(s)`: „P (” cu spațiu nedespărțitor; un P (…) scurt (≤ 24 litere) cu spații nedespărțitoare înăuntru. Aplicat în `tint` (întrebare, pași, lecții) și în balonul explicației înainte de împărțirea în cuvinte (vocea și sublinierea împart tot după \s, deci rămân sincrone).
-- Verificat pe telefon 390×844, One colour: „P” și „(purple).” pe același rând în toți pașii.
+### Iterația 459 — busola: nemișcată după tur, nord–sud, roșu intens + turcoaz; „Some parts have something extra” deschide tabul (Julian)
+- HowToUseButton: acul și pinul se mișcă doar cât merge turul (fără animație la hover); acul rotit −45° → arată nord–sud; roșu #ff2e2e sus, cealaltă jumătate #22b8d6 (turcoazul din dreapta lui Explain to Me). La fel TourBadge din bara turului.
+- tourStops (GENERAL „Some parts…”): `open(name, op)` — mâna pe tab, apăsat, `selectOp`, `peekTab`; Fractions → tabla, Division → REMAINDER / DECIMALS, Probabilities → tastele „Kind of problem”; la ieșire înapoi la operațiunea de dinainte.
+- Verificat desktop: Fractions → Division (REMAINDER vizibil) → Probabilities (tastele) → înapoi Addition; după Exit busola fără nicio animație.
 
-### Iterația 453 — turul: o singură bară jos; Pause/Prev/Next arătate unde stau de fapt; bara turului cu numele ei (Julian: „complet confuz”)
-- MathExplorer: PlayerBar nu mai apare cât merge turul (`show={!tour && !isAnimating && (canPrev || canNext)}`).
-- Stop `prep` (tourHelpers/HowToUse): pregătit înainte de find, cu undo. Oprirea „Pause, Prev and Next” trimite 'mx-tour-player' → MathExplorer `tourPlayer` → PauseNav (activ, fără efect) în banda lui Explain to me, doar pe oprirea aceea.
-- Bara turului: margine/umbră teal (#24a8a8), în stânga busola (Take a tour) + „TOUR” sau mâna + „GUIDE” (How to use); numele ascuns sub sm.
-- Verificat la oprirea 8/14 pe 390×844, 844×390, 820×1180, 1456×828 și desktop: butoanele în bandă, balonul nu atinge bara, Step controls ascuns.
+### Iterația 460 — busola: jumătatea de jos alb argintiu (varianta A aleasă de Julian)
+- HowToUseButton și TourBadge (HowToUse): #22b8d6 → #f4f6f8 (turcoazul se pierdea lângă inelul teal); roșul #ff2e2e rămâne sus.
 
-### Iterația 454 — bara turului: Skip → Exit, buton metalic vișiniu cu săgeată în sus (Julian: Skip părea dezactivat)
-- HowToUse: Exit (`aria-label="Exit the tour"`) ca celelalte — `label press3d raised`, gradient 90° #5e0f1d → #c24a5e → #55101c, margine #4a0b16; săgeată în sus dintr-o linie (svg 16, stroke 2.2, mărimea `chev` a lui Back/Next).
-- Verificat: desktop, 390×844 (bara 8–382, încape), 844×390, 820×1180; Exit închide turul.
+### Iterația 461 — busola: pivotul din mijloc auriu (varianta 1 aleasă de Julian)
+- HowToUseButton (`#ttPivot`) și TourBadge (`#tbPivot`): radialGradient #ffe9a3 → #d4a017 → #7a5600 în locul lui #ffffeb, ca să se vadă pe lângă roșu și alb.
+- Verificat pe 390×844: pivot auriu, roșu sus, alb jos.
 
-### Iterația 455 — Exit: săgeata în sus din cutie (varianta B aleasă de Julian), mai mare și mai groasă
-- HowToUse Exit: svg 16 — săgeată + cutie deschisă, stroke 2.6, w-3.5 / sm:1.125rem; pe telefon px-1.5 și gap-0.5 (bara de 374px încăpea cu 2px prea puțin).
-- Verificat: desktop, 390×844 (scrollWidth = clientWidth), 844×390; Exit închide turul.
+### Iterația 462 — pivotul auriu chiar se vede (Julian: „e roșu cu alb”)
+- Cauza: butonul Take a tour e desenat de două ori (copia `data-tour-lead` e `display:none` pe unele lățimi); `url(#ttPivot)` / `url(#ttRing)` arătau spre gradientul din copia ascunsă → pivotul transparent (se vedea acul prin el), inelul la fel.
+- Pivot: culori simple (#d4a017 + un cerc de lumină #ffe9a3), fără id; inelul: id unic cu `useId()`. La fel în TourBadge.
+- Regulă: în componente desenate de mai multe ori, gradiente SVG doar cu id unic (useId).
 
-### Iterația 456 — Take a tour: tabul pe care e mâna se aprinde ca selectat (Julian)
-- OperationTabs: `peek` din evenimentul 'mx-tour-tab' {op}; `activeOp = peek ?? realOp`, `none = noneProp && !peek` (turul general nu arată niciun tab ales) — linia-șarpe, nuanța, numele colorat și alunecarea dintre taburi, fără să schimbe pagina.
-- tourStops: `peekTab(name)` după fiecare `point(tab(...))` în prima oprire și în „Some parts have something extra”; `onLeave` → null.
-- Verificat desktop și 390×844: addition → … → probability în pas cu vocea; la ieșire niciun tab rămas aprins.
+### Iterația 463 — turul, „Some parts…”: Fractions arată numitorul comun în ~3 s (Julian: „foarte rapid, maxim 6 secunde”)
+- Oprirea împărțită: „… Fractions find a common denominator first. Look:” → 1/2 + 1/3, Explain to Me, fără voce (voice only pus deoparte), `seekStart` cu `nav.target = { step: 3, fired: -1 }` — pașii sar instant până la „6 is in both lists. It is our common denominator.”, acolo hold 2.6 s, stop, hold eliberat după 0.5 s (altfel apărea o clipă pasul următor). Apoi `say` Division (REMAINDER/DECIMALS) și `say` Probabilities (tastele).
+- Verificat desktop: de la primul pas până la oprire ~3 s, listele de multipli cu 6 verde pe tablă; apoi Division, Probabilities, înapoi Addition.

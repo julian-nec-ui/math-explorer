@@ -283,3 +283,35 @@
 - probModel: `makeProb` = `makeProbRaw` + tint pe întrebare și pe pași (tabla Learning, Show me, Try it, testul). lessonsProb: `PROB_LESSONS` = paginile cu tint.
 - ExplainBalloon: un cuvânt care e nume de culoare — în culoarea lui, bold (explicațiile probabilităților; și turul: „the green arrow”, „the red Stop button”, „a red cross”).
 - Verificat: Probabilities → One colour: întrebarea „P (purple)” și balonul pasului 1 colorate.
+
+### Iterația 452 — „P (purple)” nu se mai rupe pe două rânduri (Julian)
+- probPics `keepP(s)`: „P (” cu spațiu nedespărțitor; un P (…) scurt (≤ 24 litere) cu spații nedespărțitoare înăuntru. Aplicat în `tint` (întrebare, pași, lecții) și în balonul explicației înainte de împărțirea în cuvinte (vocea și sublinierea împart tot după \s, deci rămân sincrone).
+- Verificat pe telefon 390×844, One colour: „P” și „(purple).” pe același rând în toți pașii.
+
+### Iterația 453 — turul: o singură bară jos; Pause/Prev/Next arătate unde stau de fapt; bara turului cu numele ei (Julian: „complet confuz”)
+- MathExplorer: PlayerBar nu mai apare cât merge turul (`show={!tour && !isAnimating && (canPrev || canNext)}`).
+- Stop `prep` (tourHelpers/HowToUse): pregătit înainte de find, cu undo. Oprirea „Pause, Prev and Next” trimite 'mx-tour-player' → MathExplorer `tourPlayer` → PauseNav (activ, fără efect) în banda lui Explain to me, doar pe oprirea aceea.
+- Bara turului: margine/umbră teal (#24a8a8), în stânga busola (Take a tour) + „TOUR” sau mâna + „GUIDE” (How to use); numele ascuns sub sm.
+- Verificat la oprirea 8/14 pe 390×844, 844×390, 820×1180, 1456×828 și desktop: butoanele în bandă, balonul nu atinge bara, Step controls ascuns.
+
+### Iterația 454 — bara turului: Skip → Exit, buton metalic vișiniu cu săgeată în sus (Julian: Skip părea dezactivat)
+- HowToUse: Exit (`aria-label="Exit the tour"`) ca celelalte — `label press3d raised`, gradient 90° #5e0f1d → #c24a5e → #55101c, margine #4a0b16; săgeată în sus dintr-o linie (svg 16, stroke 2.2, mărimea `chev` a lui Back/Next).
+- Verificat: desktop, 390×844 (bara 8–382, încape), 844×390, 820×1180; Exit închide turul.
+
+### Iterația 455 — Exit: săgeata în sus din cutie (varianta B aleasă de Julian), mai mare și mai groasă
+- HowToUse Exit: svg 16 — săgeată + cutie deschisă, stroke 2.6, w-3.5 / sm:1.125rem; pe telefon px-1.5 și gap-0.5 (bara de 374px încăpea cu 2px prea puțin).
+- Verificat: desktop, 390×844 (scrollWidth = clientWidth), 844×390; Exit închide turul.
+
+### Iterația 456 — Take a tour: tabul pe care e mâna se aprinde ca selectat (Julian)
+- OperationTabs: `peek` din evenimentul 'mx-tour-tab' {op}; `activeOp = peek ?? realOp`, `none = noneProp && !peek` (turul general nu arată niciun tab ales) — linia-șarpe, nuanța, numele colorat și alunecarea dintre taburi, fără să schimbe pagina.
+- tourStops: `peekTab(name)` după fiecare `point(tab(...))` în prima oprire și în „Some parts have something extra”; `onLeave` → null.
+- Verificat desktop și 390×844: addition → … → probability în pas cu vocea; la ieșire niciun tab rămas aprins.
+
+### Iterația 457 — butonul Take a tour: rotița și busola mai încet, fără rotiri bruște (Julian: „să nu atragem atenția prea mult”)
+- HowToUseButton: banda rotiței `spin 8s` (era 2.4s); acul `needleDrift 9s ease-in-out` (PageStyles: stă pe nord, se rotește lin o tură, stă — fără depășire; needleSpin a rămas definit, nefolosit); pinul `pinPulse 3s` (era 1.3s). Și la hover, și cât merge turul.
+- Verificat: acul ~100°/s cel mult, apoi stă ~4 s pe nord.
+
+### Iterația 458 — turul, oprirea Stop: doar 2 pași, repede, fără voce, apoi spus ce a fost (Julian)
+- stopStop: „Look: I press Explain to Me. Two quick steps, without my voice.”; `pace.read = 0.2` (era 0.4); hold imediat ce începe pasul 2, 1.6 s, apoi „That was Explain to Me. Now I press Stop, and everything stops at once.”
+- Bug găsit: `busy()` căuta butonul „Processing…”, care nu mai există din it. 445 (în bandă sunt Pause/«/») → `until(busy, 8000)` aștepta 8 s degeaba și explicația ajungea la pasul 3; în fullExplainStop (How to use) explicația s-ar fi oprit prea devreme. Acum `busy` = Pause/Resume din bandă vizibil.
+- Verificat: pașii 1 și 2, hold la 0.1 s după pasul 2, apoi cuvintele turului.

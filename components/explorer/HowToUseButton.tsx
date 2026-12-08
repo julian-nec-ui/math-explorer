@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 
 // How to use (Julian, it. 269): the button that starts the tour (the tour itself — HowToUse.tsx — is loaded only when
 // it is needed, it. 333)
@@ -33,6 +33,8 @@ export function HowToUseButton({ onClick, disabled }: { onClick: () => void; dis
 // dimmed page, its compass turning all the time — the treads rolling, the needle spinning, its glow on
 export function TakeTourButton({ onClick, disabled, compact = false, touring = false }: { onClick: () => void; disabled: boolean; compact?: boolean; touring?: boolean }): ReactElement {
   const on = (hover: string, always: string) => (touring ? always : hover);
+  // (it. 462) its own gradient id: the button is drawn twice (one copy hidden) — a shared id pointed at the hidden one
+  const ringId = `ttRing${useId().replace(/:/g, '')}`;
   return (
     <button type="button" data-take-tour onClick={onClick} disabled={disabled} title="A tour of the whole app" aria-label="Take a tour"
       className={`group shrink-0 flex items-center h-[1.875rem] gap-1.5 pl-1 ${compact ? 'pr-3 phone:pl-3 phone:pr-1 phone:gap-2 phone:flex-row-reverse phone:h-[2.35rem] phone:text-[10.8px]' : 'pr-3'} ${touring ? 'bg-transparent brightness-110 relative z-[36] disabled:opacity-100! disabled:cursor-default [transition:filter_150ms,box-shadow_150ms,background-color_150ms]' : 'bg-zinc-900/80 cursor-pointer hover:brightness-125 hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:shadow-none disabled:hover:brightness-100 [transition:filter_150ms,box-shadow_150ms,background-color_700ms_ease-in-out]'} rounded-full border border-transparent text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap`}>
@@ -47,27 +49,32 @@ export function TakeTourButton({ onClick, disabled, compact = false, touring = f
         <svg viewBox="0 0 24 24" className={`w-[1.21rem] h-[1.21rem] ${compact ? 'phone:w-[1.51rem] phone:h-[1.51rem]' : ''} overflow-visible`}>
           {/* (it. 407, Julian) the dark ring bigger and bolder, the needle twice as big */}
           <defs>
-            <linearGradient id="ttRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9c0c6" /><stop offset="0.45" stopColor="#4b5056" /><stop offset="1" stopColor="#1b1d20" /></linearGradient>
+            <linearGradient id={ringId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9c0c6" /><stop offset="0.45" stopColor="#4b5056" /><stop offset="1" stopColor="#1b1d20" /></linearGradient>
           </defs>
           {/* (it. 410) the ring: metallic, out near the rim — room between it and the needle's tips */}
-          <circle cx="12" cy="12" r="11.1" fill="none" stroke="url(#ttRing)" strokeWidth="1.8" className={`transition-[stroke-width] duration-300 ${touring ? '[stroke-width:2.3]' : 'group-hover:[stroke-width:2.3]'}`} />
-          <g className={`transition-opacity duration-300 origin-center [transform-box:view-box] ${on('opacity-0 group-hover:opacity-100 group-disabled:opacity-0! group-hover:animate-[spin_2.4s_linear_infinite]', 'opacity-100 animate-[spin_2.4s_linear_infinite]')}`}>
+          <circle cx="12" cy="12" r="11.1" fill="none" stroke={`url(#${ringId})`} strokeWidth="1.8" className={`transition-[stroke-width] duration-300 ${touring ? '[stroke-width:2.3]' : 'group-hover:[stroke-width:2.3]'}`} />
+          <g className={`transition-opacity duration-300 origin-center [transform-box:view-box] ${on('opacity-0 group-hover:opacity-100 group-disabled:opacity-0! group-hover:animate-[spin_8s_linear_infinite]', 'opacity-100 animate-[spin_8s_linear_infinite]')}`}>
             {/* (it. 404, Julian: "ca un fel de tire grooves") the rim's marks like a tyre's tread: 18 chunky blocks, every other
                 one leaning the other way — a V tread, rolling */}
             {/* (it. 406, Julian: "mai accentuate") bigger and deeper: 16 blocks reaching further in, darker, leaning ±36° */}
             {Array.from({ length: 16 }, (_, i) => <rect key={i} x="10.9" y="-2.6" width="2.2" height="2.9" rx="0.5" fill="#8d959c" transform={`rotate(${i * 22.5} 12 12) translate(12 -1.15) skewX(${i % 2 ? 36 : -36}) translate(-12 1.15)`} />)}
           </g>
-          <g className={`origin-center [transform-box:view-box] ${on('group-hover:animate-[needleSpin_2.6s_cubic-bezier(0.3,0,0.2,1)_infinite] group-disabled:animate-none!', 'animate-[needleSpin_2.6s_cubic-bezier(0.3,0,0.2,1)_infinite]')}`}>
-            <g transform="translate(12 12) scale(1.85) translate(-12 -12)">
+          <g className={`origin-center [transform-box:view-box] ${touring ? 'animate-[needleDrift_9s_ease-in-out_infinite]' : ''}`}>
+            {/* (it. 459, Julian) still, it points north–south: red up, the other half silver white (it. 460: the turquoise was lost by the teal ring); the needle
+                and the pin move only while the tour runs (after it, nothing moves) */}
+            <g transform="translate(12 12) scale(1.85) rotate(-45) translate(-12 -12)">
               {/* (it. 408, Julian) the same length, a wider base; a clear red and blue on the teal. (it. 409) the base wider still —
                   reaching out past the white pin — and the ring round it #ffffeb */}
-              <path d="M15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1z" fill="#121417" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
-              <path d="M15.6 8.4 13.9 13.9 10.1 10.1z" fill="#ff5757" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+              <path d="M15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1z" fill="#f4f6f8" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+              <path d="M15.6 8.4 13.9 13.9 10.1 10.1z" fill="#ff2e2e" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
             </g>
           </g>
+          {/* (it. 457, Julian: "să nu atragem atenția prea mult") all of it slower and calm: the tread turns once in 8 s, the
+              needle turns slowly round and settles on north, no sudden spins (needleDrift, 9 s), the pin breathes every 3 s */}
           {/* (it. 405, Julian: "să animăm și busola din centru") the needle spins round, overshoots and settles on north, again
               and again; its pin pulses */}
-          <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" className={`origin-center [transform-box:fill-box] ${on('group-hover:animate-[pinPulse_1.3s_ease-in-out_infinite]', 'animate-[pinPulse_1.3s_ease-in-out_infinite]')}`} />
+          <circle cx="12" cy="12" r="4.2" fill="#d4a017" stroke="#1b1d20" strokeWidth="0.6" className={`origin-center [transform-box:fill-box] ${touring ? 'animate-[pinPulse_3s_ease-in-out_infinite]' : ''}`} /> {/* (it. 462: plain colours, no gradient id — a gradient referenced by id failed where the other copy of the button is hidden, and the pivot showed see-through) */}
+          <circle cx="10.9" cy="10.8" r="1.6" fill="#ffe9a3" opacity="0.85" pointerEvents="none" />
         </svg>
       </span>
       {/* (it. 424, Julian) during the tour its words slide into the compass — towards it, narrowing to nothing — and only

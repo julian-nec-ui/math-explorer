@@ -482,11 +482,12 @@ function TourBadge(): ReactElement {
     <span aria-hidden="true" className="w-[1.5rem] h-[1.5rem] shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#6a7077_0%,#2c2f34_45%,#0b0c0e_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-2px_3px_rgba(0,0,0,0.85),0_0_8px_rgba(36,168,168,0.35)] ring-1 ring-[#24a8a8]/60 flex items-center justify-center">
       <svg viewBox="0 0 24 24" className="w-[1.15rem] h-[1.15rem] overflow-visible">
         <circle cx="12" cy="12" r="11.1" fill="none" stroke="#8d959c" strokeWidth="1.8" />
-        <g transform="translate(12 12) scale(1.85) translate(-12 -12)">
-          <path d="M15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1z" fill="#121417" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
-          <path d="M15.6 8.4 13.9 13.9 10.1 10.1z" fill="#ff5757" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+        <g transform="translate(12 12) scale(1.85) rotate(-45) translate(-12 -12)">
+          <path d="M15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1z" fill="#f4f6f8" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M15.6 8.4 13.9 13.9 10.1 10.1z" fill="#ff2e2e" stroke="#c9ced3" strokeWidth="0.3" strokeLinejoin="round" />
         </g>
-        <circle cx="12" cy="12" r="4.2" fill="#ffffeb" stroke="#1b1d20" strokeWidth="0.6" />
+        <circle cx="12" cy="12" r="4.2" fill="#d4a017" stroke="#1b1d20" strokeWidth="0.6" />
+          <circle cx="10.9" cy="10.8" r="1.6" fill="#ffe9a3" opacity="0.85" pointerEvents="none" />
       </svg>
     </span>
   );
