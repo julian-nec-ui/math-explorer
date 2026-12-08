@@ -332,3 +332,12 @@
 - Cauza: butonul Take a tour e desenat de două ori (copia `data-tour-lead` e `display:none` pe unele lățimi); `url(#ttPivot)` / `url(#ttRing)` arătau spre gradientul din copia ascunsă → pivotul transparent (se vedea acul prin el), inelul la fel.
 - Pivot: culori simple (#d4a017 + un cerc de lumină #ffe9a3), fără id; inelul: id unic cu `useId()`. La fel în TourBadge.
 - Regulă: în componente desenate de mai multe ori, gradiente SVG doar cu id unic (useId).
+
+### Iterația 463 — turul, „Some parts…”: Fractions arată numitorul comun în ~3 s (Julian: „foarte rapid, maxim 6 secunde”)
+- Oprirea împărțită: „… Fractions find a common denominator first. Look:” → 1/2 + 1/3, Explain to Me, fără voce (voice only pus deoparte), `seekStart` cu `nav.target = { step: 3, fired: -1 }` — pașii sar instant până la „6 is in both lists. It is our common denominator.”, acolo hold 2.6 s, stop, hold eliberat după 0.5 s (altfel apărea o clipă pasul următor). Apoi `say` Division (REMAINDER/DECIMALS) și `say` Probabilities (tastele).
+- Verificat desktop: de la primul pas până la oprire ~3 s, listele de multipli cu 6 verde pe tablă; apoi Division, Probabilities, înapoi Addition.
+
+### Iterația 464 — turul: după exemplele fără voce, vocea și scrisul revin (Julian: „nu mai aud nimic, textul nu se vede”)
+- Cauza: în „Some parts…” setarea vocii era citită de pe butonul din balon (`one('[aria-label="Stop reading aloud"]')`) — negăsit în acel moment → vocea rămânea oprită după demo; cu Aa activ, și scrisul ascuns → „silent” → explicația/turul fără nimic. În oprirea Stop, voice only nu era pus deoparte deloc.
+- voice.ts: `savedVoiceOnly` exportat. tourStops: ambele demo-uri citesc `savedVoiceOn()` / `savedVoiceOnly()`; voice only oprit pe durata pașilor fără voce și pus la loc după (și în onLeave).
+- Verificat cu voce reală și Aa activ: Stop — pașii cu scris, apoi difuzor pornit și voice only la loc; Fractions — la fel, apoi Division/Probabilities cu vocea.

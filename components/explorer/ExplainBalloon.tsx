@@ -11,7 +11,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
-import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
+import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
 import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
 // (it. 451, Julian) a colour's name in the words written in its colour ("P (blue)", "the green arrow")
 import { colorOf, keepP } from '../testing/probPics';
@@ -24,6 +24,7 @@ interface Pos { left: number; top: number; px: number; side: boolean; py: number
 // (it. 445, Julian: the balloon fell under the bars at the bottom) the top of the lowest bars it must stay above: How to
 // use's bar and the Pause / Prev / Next player bar (when shown); Infinity when neither is there
 // (it. 447) the tour's Aa demonstration: the balloon keeps its place while it changes size
+export const AWAY_TEXT = 'Welcome back! Press Resume, and we go on from where we stopped.';
 const placeHold = { on: false };
 export const balloonHold = (on: boolean): void => { placeHold.on = on; };
 const barsTop = (): number => Math.min(Infinity, ...[...document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top));
@@ -312,15 +313,24 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   }, []);
   useEffect(() => { try { setVoice(localStorage.getItem(VOICE_KEY) === '1'); } catch { /* storage unavailable */ } }, []);
   // (the boards' pace follows the voice while it is on: explainGate)
-  useEffect(() => { explainVoice(voice); return () => explainVoice(false); }, [voice]);
+  // (it. 469, Julian: in the tour's quick steps the speaker showed a red ✕ — "mute") the tour can keep the voice quiet a
+  // moment without touching the speaker: it stays as it is, only nothing is said ('mx-voice-quiet')
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => { const q = !!(e as CustomEvent<{ on: boolean }>).detail?.on; setQuiet(q); if (q) hush(); };
+    window.addEventListener('mx-voice-quiet', on);
+    return () => window.removeEventListener('mx-voice-quiet', on);
+  }, []);
+  const talk = voice && !quiet;
+  useEffect(() => { explainVoice(talk); return () => explainVoice(false); }, [talk]);
   // (the natural voice is fetched only once 🔊 is on)
   useEffect(() => { if (voice && kokoroVoice()) loadKokoroSoon(); }, [voice]);
   // Only a NEW step is read (Julian: nothing when coming back to the page, hovering or clicking elsewhere): what was
   // already shown when this balloon was made is not, nor is a step read twice. Turning 🔊 on reads the one shown now
   const spoken = useRef<number | null>(explainCurrentKey());
   const spokenParts = useRef(0);
-  const voiceRef = useRef(voice);
-  voiceRef.current = voice;
+  const voiceRef = useRef(talk);
+  voiceRef.current = talk;
   // (it. 262) the board's say waits until its balloon is on the screen (explainWhenShown): told here
   useEffect(() => { explainBalloonMounted(true); return () => explainBalloonMounted(false); }, []);
   useEffect(() => { if (say) explainShown(say.key); }, [say]);
@@ -457,6 +467,15 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     window.addEventListener('mx-away', on);
     return () => window.removeEventListener('mx-away', on);
   });
+  const sayKeyRef = useRef<number | null>(null);
+  sayKeyRef.current = say?.key ?? null;
+  // (it. 469, Julian: "să-l avertizăm verbal") back on the page while paused away: said too, with the voice on
+  useEffect(() => {
+    if (!away) return;
+    const back = () => { if (document.visibilityState === 'visible' && voiceRef.current) { voiceResume(); void speak(AWAY_TEXT, sayKeyRef.current ?? -469); } };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [away]);
   // (it. 387, Julian: "să o animăm") the words going or coming back: the balloon glides from the size it had to its new
   // one (the words hidden — its own compact size; back — fitted to them again)
   const glide = useRef(0);
@@ -522,7 +541,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
             tablet or desktop they follow each other, on one line when they fit */}
         {away ? (
           <span key="away" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.95em] text-zinc-100">
-            Paused while you were away. Press Resume.
+            {AWAY_TEXT}
           </span>
         ) : silent ? (
           <span key="silent" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.92em] leading-[1.9] text-zinc-200">
@@ -535,7 +554,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
             .map(({ t, k, fresh }, n) => {
               // (it. 290) each word underlined once said (the one being said brighter), sentence by sentence
               let wi = 0;
-              const mark = (i: number) => (!voice || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
+              const mark = (i: number) => (!talk || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
               return (
                 <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}
                   {keepP(t).split(/(\s+)/).map((piece, j) => { if (!piece || /^\s+$/.test(piece)) return piece; const col = colorOf(piece.replace(/[^a-z]/gi, '')); return <span key={j} className={`say-w ${mark(wi++)} ${col ? 'font-black' : ''}`} style={col ? { color: col } : undefined}>{piece}</span>; })}

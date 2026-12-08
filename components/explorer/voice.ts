@@ -266,13 +266,19 @@ const item = (text: string, gap: number): Item => {
 // (How to use's Pause, it. 274) the voice held where it is: the sentence pauses, the next one waits
 let vPaused = false;
 const vWaiters: (() => void)[] = [];
+// (it. 468, Julian: paused, the speaker must not go on as if someone spoke) who shows the voice can know it is held
+const heldSubs = new Set<() => void>();
+const tellHeld = () => heldSubs.forEach(f => f());
+export const useVoiceHeld = (): boolean => useSyncExternalStore(f => { heldSubs.add(f); return () => { heldSubs.delete(f); }; }, () => vPaused, () => false);
 voiceCtl.pause = () => {
   vPaused = true;
+  tellHeld();
   if (audioEl) audioEl.pause();
   else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.pause();
 };
 voiceCtl.resume = () => {
   vPaused = false;
+  tellHeld();
   if (audioEl) void audioEl.play().catch(() => {});
   else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume();
   vWaiters.splice(0).forEach(f => f());

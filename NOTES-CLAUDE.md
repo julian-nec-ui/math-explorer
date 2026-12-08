@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 467) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 7 Dec 2026, after iteration 469) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -202,7 +202,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 467: 1796713179-e83f)
+  sessions; publish with the Artifact tool to this URL; last version after iteration 469: 1796714823-4d04)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
   and the real app below. The older slugs in notes/history-*.md are no longer used.
 
@@ -302,15 +302,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 463 — turul, „Some parts…”: Fractions arată numitorul comun în ~3 s (Julian: „foarte rapid, maxim 6 secunde”)
-- Oprirea împărțită: „… Fractions find a common denominator first. Look:” → 1/2 + 1/3, Explain to Me, fără voce (voice only pus deoparte), `seekStart` cu `nav.target = { step: 3, fired: -1 }` — pașii sar instant până la „6 is in both lists. It is our common denominator.”, acolo hold 2.6 s, stop, hold eliberat după 0.5 s (altfel apărea o clipă pasul următor). Apoi `say` Division (REMAINDER/DECIMALS) și `say` Probabilities (tastele).
-- Verificat desktop: de la primul pas până la oprire ~3 s, listele de multipli cu 6 verde pe tablă; apoi Division, Probabilities, înapoi Addition.
-
-### Iterația 464 — turul: după exemplele fără voce, vocea și scrisul revin (Julian: „nu mai aud nimic, textul nu se vede”)
-- Cauza: în „Some parts…” setarea vocii era citită de pe butonul din balon (`one('[aria-label="Stop reading aloud"]')`) — negăsit în acel moment → vocea rămânea oprită după demo; cu Aa activ, și scrisul ascuns → „silent” → explicația/turul fără nimic. În oprirea Stop, voice only nu era pus deoparte deloc.
-- voice.ts: `savedVoiceOnly` exportat. tourStops: ambele demo-uri citesc `savedVoiceOn()` / `savedVoiceOnly()`; voice only oprit pe durata pașilor fără voce și pus la loc după (și în onLeave).
-- Verificat cu voce reală și Aa activ: Stop — pașii cu scris, apoi difuzor pornit și voice only la loc; Fractions — la fel, apoi Division/Probabilities cu vocea.
-
 ### Iterația 465 — Take a tour: oprirea nouă despre fereastra explicației (Julian)
 - MathExplorer: `tourSteps` ('mx-tour-steps'); `StepsWindow veiled` (opacity 0, fără click) cât merge turul general până la oprirea ei. HowToUse: bara turului urcă lin ('mx-tour-lift' px → `bottom`, 700 ms).
 - tourStops `stepsStop` (după stopStop, turul are acum 15 opriri): unde e (dreapta pe computer; jos pe telefon / tabletă, bara turului urcă deasupra ei), săgeata o deschide (click real pe buton), marginea o mărește și o micșorează (animat pe stilul ferestrei, 1.1 s, apoi stilul pus la loc), săgeata o închide; lumina și bara urmăresc fereastra (`track`); la ieșire fereastra rămâne cum era.
@@ -328,3 +319,13 @@ Each iteration (N = the next number):
 - HowToUse: pagina ascunsă → pauza turului; Resume după „away” → oprirea curentă de la început (`rerun` în dependențele efectului; resumeAll dacă rula o explicație).
 - TestDemo (Show me, Autoplay): pauză; Play după „away” → pasul din nou (`setNonce`). Lessons: vocea oprită; la întoarcere pagina spusă din nou (`backN`).
 - Verificat desktop cu `visibilityState` simulat: explicația — pauză, notă, Resume pulsează, „Resuming…” apoi pasul; turul — pauză, notă, Resume → oprirea 1 de la început.
+
+### Iterația 468 — pe pauză, difuzorul nu mai pulsează (Julian)
+- voice.ts: `useVoiceHeld()` (vPaused, anunțat la voiceCtl.pause/resume). VoiceControls: `useVoiceLit` și VoiceOnly nu mai aprind arcele cât vocea e ținută sau `pauseState.paused`.
+- Verificat: turul — vorbind arcele 2–3, pe pauză 0, la Resume din nou; explicația pe Pause — 0.
+
+### Iterația 469 — turul: paginile operațiilor chiar se deschid; pașii rapizi fără ✕ pe difuzor; „Welcome back” spus (Julian)
+- Prima oprire: la fiecare nume, `selectOp(op)` + `peekTab` — pagina operației se vede în pas cu vocea; la ieșire înapoi la operațiunea de dinainte.
+- Cauza „mute + text” (9/15 Stop, 12/15 Fractions): pașii fără voce opreau vocea prin difuzor ('mx-voice') → ✕ roșu. Acum 'mx-voice-quiet': ExplainBalloon `quiet` → `talk = voice && !quiet` (explainVoice, voiceRef, sublinierea), difuzorul rămâne neatins. Setările salvate nu se stricau (verificat tot turul: ls 1/0 de la început la sfârșit).
+- Away: `AWAY_TEXT` „Welcome back! Press Resume, and we go on from where we stopped.” afișat și, la întoarcere, spus (voiceResume + speak cu cheia balonului); TestDemo: „… Press Play …” cu voiceSay.
+- Verificat: paginile ADDITION→…→PROBABILITIES în pas cu cuvintele; 9/15 și 12/15 difuzorul „on” tot timpul; away în tur — nota, vocea vorbește (arcele se aprind), Resume reia oprirea.

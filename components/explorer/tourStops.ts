@@ -401,11 +401,13 @@ const stopStop: Stop = {
     if (!(await a.heard())) return false;
     // (it. 464: the saved setting — and with Aa on, the words shown meanwhile: voice off and words hidden would pause it)
     const was = savedVoiceOn(), wasOnly = savedVoiceOnly();
-    const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
-    a.onLeave(() => { setVoice(was); if (wasOnly) setVoiceOnly(true); });
+    // (it. 469) quiet without the speaker's red ✕: the speaker stays as it is, only nothing is said
+    const quiet = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice-quiet', { detail: { on } }));
+    void was;
+    a.onLeave(() => { quiet(false); if (wasOnly) setVoiceOnly(true); });
     if (!(await a.tap())) return false;
     if (wasOnly) setVoiceOnly(false);
-    if (was) setVoice(false);
+    quiet(true);
     // (it. 398, Julian: "de 2 ori mai repede, să nu pierdem timp") the quiet steps get less than half their reading time
     pace.read = 0.2;
     a.onLeave(() => { pace.read = 1; });
@@ -419,7 +421,7 @@ const stopStop: Stop = {
     a.onLeave(free);
     if (!(await a.wait(1600))) return false;
     if (!(await a.point(byText(/^Stop$/)))) return false;
-    if (was) setVoice(true);
+    quiet(false);
     if (wasOnly) setVoiceOnly(true);
     if (!(await a.say('That was Explain to Me. Now I press Stop, and everything stops at once.'))) return false;
     if (!(await a.at(/\bStop\b/))) return false;
@@ -591,13 +593,18 @@ export const GENERAL_STOPS: Stop[] = [
   { find: STOPS[0].find,
     kid: "Welcome! Let's take a tour of the app. First, the tabs on top: each one is a part of maths. Addition puts numbers together. Subtraction takes one number away from another. Multiplication adds the same number many times. Division shares a number into equal groups. Fractions work with parts of a whole. Probabilities tell how likely something is.",
     act: async a => {
-      a.onLeave(() => peekTab(null));
-      for (const [re, name] of [[/Addition puts/, 'Addition'], [/Subtraction takes/, 'Subtraction'], [/Multiplication adds/, 'Multiplication'], [/Division shares/, 'Division'], [/Fractions work/, 'Fractions'], [/Probabilities tell/, 'Probabilities']] as [RegExp, string][]) {
+      // (it. 469, Julian: "să arăți ecranul de addition … subtraction … suntem în sync") each part's page really shown as
+      // its name is said (nothing pressed on it), then back to the page we started from
+      const from = a.p().activeOp;
+      a.onLeave(() => { peekTab(null); if (a.p().activeOp !== from) a.p().selectOp(from); });
+      for (const [re, name, op] of [[/Addition puts/, 'Addition', 'addition'], [/Subtraction takes/, 'Subtraction', 'subtraction'], [/Multiplication adds/, 'Multiplication', 'multiplication'], [/Division shares/, 'Division', 'division'], [/Fractions work/, 'Fractions', 'fractions'], [/Probabilities tell/, 'Probabilities', 'probability']] as [RegExp, string, MathOp][]) {
         if (!(await a.at(re))) return false;
         if (!(await a.point(tab(name)))) return false;
         peekTab(name);
+        if (a.p().activeOp !== op) a.p().selectOp(op);
       }
-      return a.heard();
+      if (!(await a.heard())) return false;
+      return a.wait(600);
     } },
   // (it. 466, Julian) the fractions' two wheels shown on a fraction: Fractions opened, the numerator's wheel (above the
   // line) and the denominator's (under it) each given one more digit, then all put back
@@ -652,10 +659,11 @@ export const GENERAL_STOPS: Stop[] = [
       // (it. 464, Julian: after it the voice stayed off — and with Aa on, the words hidden too: nothing at all) the
       // settings as saved, not read off the balloon's buttons (not found there at that moment)
       const speakerOn = savedVoiceOn();
-      const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
+      const quiet = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice-quiet', { detail: { on } }));
+      void speakerOn;
       let wasOnly = false;
       let release: (() => void) | null = null;
-      const quietOff = () => { release?.(); release = null; pace.read = 1; if (wasOnly) { setVoiceOnly(true); wasOnly = false; } if (speakerOn) setVoice(true); };
+      const quietOff = () => { release?.(); release = null; pace.read = 1; if (wasOnly) { setVoiceOnly(true); wasOnly = false; } quiet(false); };
       a.onLeave(() => { seekEnd(); a.explain.stop(); quietOff(); peekTab(null); if (a.p().activeOp !== from) a.p().selectOp(from); });
       const open = async (name: string, op: MathOp) => {
         if (!(await a.point(tab(name)))) return false;
@@ -674,7 +682,7 @@ export const GENERAL_STOPS: Stop[] = [
       a.hide();
       wasOnly = savedVoiceOnly();
       if (wasOnly) setVoiceOnly(false);
-      setVoice(false);
+      quiet(true);
       pace.read = 0;
       a.explain.start();
       if (area) a.light(els(area), area);

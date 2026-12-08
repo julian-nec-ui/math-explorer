@@ -5,7 +5,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 
 import { createPortal } from 'react-dom';
-import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceOnly, useVoiceProg, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
+import { pauseState } from '../math/timing';
+import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
 // (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
@@ -166,8 +167,10 @@ const ARC = (r: number): string => {
 // (it. 446) how many of the speaker's arcs are lit for the words of balloon `k` (0 when its voice is quiet / held)
 export function useVoiceLit(k: number, paused = false): number {
   const pg = useVoiceProg();
+  const held = useVoiceHeld();
   const mine = !!pg && pg.key === k;
-  const speaking = !paused && mine && pg.w !== Infinity;
+  // (it. 468) not while the voice is held — Pause, the tour's Pause, the page away —: still, as when nobody speaks
+  const speaking = !paused && !held && !pauseState.paused && mine && pg.w !== Infinity;
   const wordId = mine ? `${pg.s}.${pg.w}` : '';
   const [beat, setBeat] = useState(0);
   useEffect(() => {
@@ -211,7 +214,8 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say
   // (a new step, or the words said again: nothing held any more — the voice starts afresh)
   useEffect(() => { if (!mine) setHeld(false); }, [mine]);
   const paused = pause ? pause.paused : held;
-  const speaking = !paused && mine && pg.w !== Infinity;
+  const voiceHeld = useVoiceHeld();
+  const speaking = !paused && !voiceHeld && !pauseState.paused && mine && pg.w !== Infinity;
   // (the voice done — not just between two sentences: still for 0.9s — Pause has nothing to hold; it stays, dimmed)
   const [idle, setIdle] = useState(true);
   useEffect(() => {

@@ -205,8 +205,11 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
       if (document.visibilityState !== 'hidden' || P.stepMode || !P.started || P.paused || P.done) return;
       voicePause(); setPaused(true); awayRef.current = true; setAway(true);
     };
+    // (it. 469) back on the page: said too, with the voice on
+    const onBack = () => { if (document.visibilityState === 'visible' && awayRef.current && voiceRef.current) { voiceResume(); voiceSay('Welcome back! Press Play, and we go on from where we stopped.', 99_469); } };
     document.addEventListener('visibilitychange', onVis);
-    return () => { document.removeEventListener('visibilitychange', onVis); if (awayRef.current) setAway(false); };
+    document.addEventListener('visibilitychange', onBack);
+    return () => { document.removeEventListener('visibilitychange', onVis); document.removeEventListener('visibilitychange', onBack); if (awayRef.current) setAway(false); };
   }, []);
   useEffect(() => {
     if (silent) { if (!stepMode && started && !paused && !done) { silentPaused.current = true; setPaused(true); } }
