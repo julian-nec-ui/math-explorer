@@ -71,6 +71,9 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   const [partials, setPartials] = useState<Record<number, Cell>[]>([]);
   const [sumCol, setSumCol] = useState(-1);
   const [sum, setSum] = useState<Record<number, Cell>>({});
+  // (it. 506, Julian) the + between the rows and the line under them: only once the rows are added (before that they
+  // only confuse); kept in place, invisible, so the board's measurements (nudge, fit, the balloon) stay the same
+  const [addRows, setAddRows] = useState(false);
   const [chips, setChips] = useState<Chip[]>([]);
   // A product (or a column sum) of 10 or more is shown for a moment where its digit goes (`pop`); then the units stay
   // and the tens (the carry) jump in an arc to their corner (`hop`). Board px
@@ -92,7 +95,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   const [resultSign, setResultSign] = useState<1 | -1 | null>(null);
   const [resultDec, setResultDec] = useState(0);
 
-  useEffect(() => runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setSweep2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }), []);
+  useEffect(() => runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setSweep2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone, setAddRows }), []);
 
   const finalRow = multi ? sum : partials[0] ?? {};
   const finalCols = Object.keys(finalRow).map(Number).filter(c => !fading.has(c));
@@ -234,10 +237,10 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       {multi && (
         <>
           {rowCommas(Object.keys(sum).map(Number).filter(col => !fading.has(col)), ySum, 'ks-', resultDec)}
-          <div data-fit className="absolute -translate-y-1/2 text-cyan-500 transition-[left] duration-500" style={toRem({ left: lineLeft, top: (yP(0) + yP(n - 1) + cell) / 2 })}>
+          <div data-fit className={`absolute -translate-y-1/2 text-cyan-500 transition-[left,opacity] duration-500 ${addRows ? 'opacity-100' : 'opacity-0'}`} style={toRem({ left: lineLeft, top: (yP(0) + yP(n - 1) + cell) / 2 })}>
             <OpIcon op="addition" />
           </div>
-          <div className="absolute h-1 bg-zinc-700 rounded-full transition-[left,width] duration-500" style={toRem({ left: lineLeft, top: yLine2, width: width - lineLeft })} />
+          <div className={`absolute h-1 bg-zinc-700 rounded-full transition-[left,width,opacity] duration-500 ${addRows ? 'opacity-100' : 'opacity-0'}`} style={toRem({ left: lineLeft, top: yLine2, width: width - lineLeft })} />
           {Object.entries(sum).map(([k, c]) => {
             const col = Number(k);
             return (

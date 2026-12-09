@@ -36,10 +36,11 @@ export interface MultiplicationScript {
   setResultDec: Dispatch<SetStateAction<number>>;
   setResultSign: Dispatch<SetStateAction<1 | -1 | null>>;
   onDone: () => void;
+  setAddRows: Dispatch<SetStateAction<boolean>>;
 }
 
 // The explanation, started when `run` turns true
-export function runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setSweep2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone }: MultiplicationScript) {
+export function runMultiplication({ run, layout, setChips, setPop, setHop, num1, num2, m, n, setPartials, onStatus, multi, setHl2, setSweep2, setDone1, setHl1, setSweep1, setMulExpr, slotRef, setDone2, setSumCol, setColAdd, setZeroFlash, setSum, setFading, setResultDec, setResultSign, onDone, setAddRows }: MultiplicationScript) {
   if (!run) return;
   let alive = true;
   // (it. 479, Julian) the multiplication table under the band shows each product too; it starts clean
@@ -230,27 +231,39 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         await say(`${a(j)} × ${d}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
           `Now ${a(j)} × ${d}.`, () => { setHl1(j); moveIncoming('top', i + j); });
         if (!(await settle())) return;
+        // (it. 506, Julian: words first, then what they show — never the other way round) the table: its words said
+        // first; only then it comes in (a phone's pops up from behind) and finds the product; it stays while the product
+        // is said and written, and goes (a phone's) only then — the explanation closes it, not a timer
         const tab = timesApi.current;
-        if (tab && !zero) {
+        const useTab = !!tab && !zero;
+        if (useTab) {
           explainAdd(looks < 2 ? "Let's look in the multiplication table." : "Let's look in the table.");
           looks++;
-          let ms = 0;
-          if (seek.active) tab.jump(d, a(j)); else ms = tab.look(d, a(j));
-          if (!seek.active && !(await rawWait(ms))) return;
-          await explainSpoken();
-          if (!alive) return;
+          if (!(await settle())) return;
+          if (seek.active) tab.jump(d, a(j));
+          else {
+            if (tab.popup) { tab.open(true); if (!(await rawWait(400))) return; }
+            const ms = tab.look(d, a(j));
+            // (look() on a phone sets its own closing timer: taken back, the table stays open)
+            if (tab.popup) tab.open(true);
+            if (!(await rawWait(ms))) return;
+          }
         }
         explainAdd(`${a(j)} × ${d} = ${pr}.` + (zero ? ' Anything times 0 is 0.' : ''));
+        if (!(await settle())) return;
+        // said: now it is written on its cell, the table still showing it
         const prText = String(pr);
         setPop({ x: cx, y: cy, text: prText, lead: carry ? 0 : prText.length - 1, splitting: false, key: `pt${seq++}` });
-        if (!(await settle())) return;
+        if (!(await quick(900))) return;
+        if (useTab && tab.popup && !seek.active) { tab.open(false); if (!(await rawWait(450))) return; }
         // (Julian: words, picture and voice together) what is done next is said when it is shown
         const writeWords = () => explainAdd(next ? `Write ${digit}. Keep ${next} for the next digit.` : `Write ${digit}.`);
         const writeDigit = () => { row[i + j] = { value: digit, id: `p${i}-${i + j}` }; pushParts(); };
         if (carry) {
-          // The product moves to the left of its cell — "35 +" — and the green carry chip itself moves from its corner
-          // into the line; then "= 38" with the total in the cell; the chip goes (used up)
+          // said first; then the product moves to the left of its cell — "35 +" — and the green carry chip itself moves
+          // from its corner into the line; "35 + 3 = 38." said, then the total in the cell; the chip goes (used up)
           explainAdd(`Plus the ${carry} we kept.`);
+          if (!(await settle())) return;
           setPop(null);
           const mk = `mx${seq++}`;
           setMulExpr({ row: i, col: i + j, text: `${pr} +`, result: '', key: mk, slot: true });
@@ -266,10 +279,11 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
             setChips(prev => prev.map(c => (c.area === 'top' && c.side === 'right' && !c.fading
               ? { ...c, area: 'free', side: 'left', x: sx - CARRY_CHIP / 2, y: sy - CARRY_CHIP / 2 } : c)));
           }
-          if (!(await quick(900)) || !(await settle())) return;
+          if (!(await quick(1000))) return;
           explainAdd(`${pr} + ${carry} = ${p}.`);
+          if (!(await settle())) return;
           setMulExpr({ row: i, col: i + j, text: `${pr} +`, result: String(p), key: mk, slot: true, tail: true });
-          if (!(await quick(1300)) || !(await settle())) return;
+          if (!(await quick(1300))) return;
           setChips(prev => prev.map(c => (c.area === 'free' && !c.fading ? { ...c, fading: true } : c)));
           dropFaded();
           setMulExpr(null);
@@ -286,9 +300,10 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
           addChip('top', i + j, carry, i);
           if (!(await quick(600))) return;
         } else {
-          if (!(await quick(500))) return;
-          setPop(prev => (prev ? { ...prev, splitting: true } : prev));
+          // "Write 5." said, then written
           writeWords();
+          if (!(await settle())) return;
+          setPop(prev => (prev ? { ...prev, splitting: true } : prev));
           writeDigit();
           if (!(await quick(500))) return;
           setPop(null);
@@ -306,6 +321,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         const L = lay();
         const target = i + m;
         await say(`The last carry, ${carry}, is written in front.`, `No more digits on top. The ${carry} we kept goes in front.`);
+        // (it. 506) said first, then it moves
+        if (!(await settle())) return;
         setChips(prev => prev.map(c => {
           if (c.area === 'top' && c.side === 'right') return { ...c, fading: true };
           if (c.area === 'top' && c.side === 'left' && !c.fading) return { ...c, area: 'free', x: L.x(target) + (L.cell - CARRY_CHIP) / 2 };
@@ -332,7 +349,10 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       final = parts[0];
     } else {
       await say('Now we add the partial products, column by column.', `${n === 2 ? 'Both rows are' : 'All the rows are'} ready. Now we add them, column by column.`);
-      if (!(await wait(1500))) return;
+      // (it. 506, Julian) said first: then the + between the rows and the line under them come in
+      if (!(await settle())) return;
+      setAddRows(true);
+      if (!(await wait(1000))) return;
       const maxCol = Math.max(...parts.flatMap(r => Object.keys(r).map(Number)));
       const s: Record<number, Cell> = {};
       let carry = 0;
@@ -385,21 +405,24 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
             p = q + 1;
           }
           // on the sum row, left of its cell: the whole column's sum, then its result in the cell
+          // (it. 506) the sum written out with "=" as it is said; its result only once said
           explainAdd(`= ${acc}.`);
           const mk = `sx${seq++}`;
           setMulExpr({ row: -1, col, text: `${said.join(' + ')} =`, result: '', key: mk });
-          if (!(await wait(900))) return;
-          setMulExpr({ row: -1, col, text: `${said.join(' + ')} =`, result: String(acc), key: mk });
           if (!(await settle())) return;
+          setMulExpr({ row: -1, col, text: `${said.join(' + ')} =`, result: String(acc), key: mk });
+          if (!(await wait(900))) return;
         } else if (real.length === 1 && carry) {
           // one digit and the carry: the digit comes down to the sum row first
           explainAdd(`${acc} comes down.`);
-          setMulExpr({ row: -1, col, text: '', result: String(acc), key: `sx${seq++}` });
           if (!(await settle())) return;
+          setMulExpr({ row: -1, col, text: '', result: String(acc), key: `sx${seq++}` });
+          if (!(await wait(900))) return;
         }
         if (carry) {
           // the sum moves left of the cell — "13 +" — and the green carry chip itself comes into the line; then "= 14"
           explainAdd(acc || real.length ? `Plus the ${carry} we kept.` : `The ${carry} we kept comes down.`);
+          if (!(await settle())) return;
           const mk = `sx${seq++}`;
           if (acc || real.length) {
             setMulExpr({ row: -1, col, text: `${acc} +`, result: '', key: mk, slot: true });
@@ -412,15 +435,16 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
               setChips(prev => prev.map(c => (c.area === 'sum' && c.side === 'right' && !c.fading
                 ? { ...c, area: 'free', side: 'left', x: sx - CARRY_CHIP / 2, y: cy - CARRY_CHIP / 2 } : c)));
             }
-            if (!(await wait(900)) || !(await settle())) return;
+            if (!(await wait(1000))) return;
             explainAdd(`${acc} + ${carry} = ${total}.`);
+            if (!(await settle())) return;
             setMulExpr({ row: -1, col, text: `${acc} +`, result: String(total), key: mk, slot: true, tail: true });
-            if (!(await wait(1300)) || !(await settle())) return;
+            if (!(await wait(1300))) return;
           } else {
             // past the last digits: only the carry, it goes down to the sum's cell
             setChips(prev => prev.map(c => (c.area === 'sum' && c.side === 'right' && !c.fading
               ? { ...c, area: 'free', side: 'left', x: cx - CARRY_CHIP / 2, y: cy - CARRY_CHIP / 2 } : c)));
-            if (!(await wait(900)) || !(await settle())) return;
+            if (!(await wait(900))) return;
           }
           setChips(prev => prev.map(c => (c.area === 'free' && !c.fading ? { ...c, fading: true } : c)));
           dropFaded();
@@ -441,7 +465,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
           addChip('sum', col, carry, topRow(col));
           if (!(await wait(600))) return;
         } else {
-          if (!(await wait(500))) return;
+          // "Write 4." said, then written
+          if (!(await settle())) return;
           setPop(prev => (prev ? { ...prev, splitting: true } : prev));
           writeDigit();
           if (!(await wait(500))) return;
@@ -458,16 +483,9 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
 
     const writeFinal = () => (multi ? setSum({ ...final }) : pushParts());
 
-    // Decimal point: the product has as many decimal places as both factors together
+    // (it. 506, Julian: words first, then what they show) each change to the result comes after its words
     const dec = num1.decimalCount + num2.decimalCount;
-    let topCol = Math.max(...Object.keys(final).map(Number));
-    if (topCol < dec) {
-      for (let c = topCol + 1; c <= dec; c++) final[c] = { value: 0, id: `z${c}` };
-      writeFinal();
-      topCol = dec;
-      if (!(await wait(700))) return;
-    }
-
+    const topCol = Math.max(...Object.keys(final).map(Number));
     // Leading zeros disappear (the integer part keeps at least one digit)
     const fadeCols = new Set<number>();
     for (let c = topCol; c > dec; c--) {
@@ -475,30 +493,38 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     }
     if (fadeCols.size > 0) {
       await say('Leading zeros are removed.', 'Zeros in front mean nothing. We take them away.');
+      if (!(await settle())) return;
       setFading(fadeCols);
       if (!(await wait(1000))) return;
       fadeCols.forEach(c => { delete final[c]; });
       writeFinal();
       setFading(new Set());
     }
-
     const allZero = Object.values(final).every(c => c.value === 0);
-    setResultDec(dec);
-    setResultSign(allZero ? 1 : ((num1.sign * num2.sign) as 1 | -1));
-    const productDigits = Object.keys(final).map(Number).sort((p, q) => q - p).map(c => final[c].value).join('');
     const productSign = (allZero ? 1 : num1.sign * num2.sign) as 1 | -1;
     // (Julian) the decimal places, and the sign rule, each its own step for a child
     if (dec) {
       await say(`The factors have ${dec} decimal place${dec > 1 ? 's' : ''} together, so the result has ${dec} too.`,
         `Count the digits after the point: ${num1.decimalCount} + ${num2.decimalCount} = ${dec}. The answer has ${dec} digit${dec > 1 ? 's' : ''} after the point.`);
+      if (!(await settle())) return;
+      // (the product shorter than its decimal places: 0s in front first — 0.2 × 0.3 = 0.06)
+      if (topCol < dec) {
+        for (let c = topCol + 1; c <= dec; c++) final[c] = { value: 0, id: `z${c}` };
+        writeFinal();
+        if (!(await wait(700))) return;
+      }
+      setResultDec(dec);
       if (!(await wait(1200))) return;
-    }
+    } else setResultDec(0);
+    const productDigits = Object.keys(final).map(Number).sort((p, q) => q - p).map(c => final[c].value).join('');
     if (!allZero && (num1.sign < 0 || num2.sign < 0)) {
       const same = num1.sign === num2.sign;
       await say(`Signs: ${num1.sign < 0 ? '−' : '+'} × ${num2.sign < 0 ? '−' : '+'} gives ${same ? '+' : '−'} (${same ? 'the same signs give a plus' : 'different signs give a minus'}).`,
         same ? 'Same signs make a plus. The answer is positive.' : 'Different signs make a minus. The answer gets a minus.');
+      if (!(await settle())) return;
+      setResultSign(productSign);
       if (!(await wait(1200))) return;
-    }
+    } else setResultSign(productSign);
     const answer = formatNumber(productDigits, dec, productSign);
     await say(doneMessage(
       answer,
