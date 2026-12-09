@@ -1,17 +1,20 @@
 "use client";
 
-import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { sayParts, setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { setAway } from '../math/timing';
 import { wakeHold } from '../explorer/wakeLock';
 import { TimesTable, useDeskLayout, type TimesApi } from '../explorer/TimesTable';
-import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
+import { carryBoxes, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
 import { type AdditionTest } from './useAdditionTest';
+import { markSaid, nodeText, saidMarker } from './demo/said';
+import { useDemoArrow } from './demo/useDemoArrow';
+import { useDemoMotion } from './demo/useDemoMotion';
 import { DemoPane, DemoStep, demoCell, demoSteps, digitAt, mulCol, placeName, subCols, subExpr } from './demoSteps';
-import { AnswerRow, BAND_WAIT, BORROW, CARRY, CLOSE, CarryRow, Chevrons, Column, DIALOG_HOVER, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, PRIMARY, PlayPauseIcon, RESUME, RIGHT, SHOW_ME, START_TEST, Steady, TIGHT, TestDialog, WRONG, gapsOf, markColor, widestOperand, zeroDelay } from './testUi';
+import { AnswerRow, BAND_WAIT, BORROW, CARRY, CLOSE, CarryRow, Chevrons, Column, DIALOG_HOVER, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, PRIMARY, PlayPauseIcon, RESUME, RIGHT, SHOW_ME, START_TEST, Steady, TIGHT, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
 export const MOVE_EXTRA = 1500;
 export const movesBand = (items: { n: number; s: DemoStep }[], i: number): boolean => {
   const a = items[i - 1], b = items[i];
@@ -24,54 +27,8 @@ export const SWITCH_MS = 850;
 // (the badge's coming in: 22% of its 1.7s — PageStyles runBadge)
 export const BADGE_IN_MS = 375;
 export const SWITCH_MOTION: CSSProperties = { transitionDuration: `${SWITCH_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)' };
-// ——— (it. 315, Julian) Show me how speaks: each step's words read aloud, turning green as they are said (as Learning) ———
-// the words of a balloon as text (what is said)
-export const nodeText = (n: ReactNode): string => {
-  if (n === null || n === undefined || typeof n === 'boolean') return '';
-  if (typeof n === 'string' || typeof n === 'number') return String(n);
-  if (Array.isArray(n)) return n.map(nodeText).join('');
-  if (isValidElement(n)) return nodeText((n.props as { children?: ReactNode }).children);
-  return '';
-};
-// the balloon's words, each in a span that turns green once said (`mark`: by the word's place in the whole text — a word
-// split over two elements, "<b>3</b>.", is one word: both parts turn together)
-export function markSaid(node: ReactNode, plain: string, mark: (w: number) => string): ReactNode {
-  const wordAt: number[] = [];
-  let w = -1;
-  for (let c = 0; c < plain.length; c++) { if (!/\s/.test(plain[c]) && (c === 0 || /\s/.test(plain[c - 1]))) w++; wordAt.push(w); }
-  let at = 0, key = 0;
-  const walk = (n: ReactNode): ReactNode => {
-    if (n === null || n === undefined || typeof n === 'boolean') return n;
-    if (typeof n === 'string' || typeof n === 'number') {
-      const str = String(n);
-      const out = str.split(/(\s+)/).map(piece => {
-        const start = at;
-        at += piece.length;
-        if (!piece || /^\s+$/.test(piece)) return piece;
-        return <span key={`w${key++}`} className={`say-w ${mark(wordAt[start] ?? -1)}`}>{piece}</span>;
-      });
-      return out;
-    }
-    if (Array.isArray(n)) return n.map(walk);
-    if (isValidElement(n)) {
-      const kids = (n.props as { children?: ReactNode }).children;
-      if (kids === undefined) return n;
-      const walked = walk(kids);
-      return cloneElement(n, { key: n.key ?? `e${key++}` } as never, ...(Array.isArray(walked) ? walked : [walked]));
-    }
-    return n;
-  };
-  return walk(node);
-}
-// which words of a text are said (the voice's place: sentence s, its word w), counted on the whole text
-export const saidMarker = (plain: string, pg: { key: number; s: number; w: number } | null, key: number, on: boolean): ((w: number) => string) => {
-  if (!on || !pg || pg.key !== key) return () => '';
-  const offs: number[] = [];
-  let sum = 0;
-  for (const t of sayParts(plain)) { offs.push(sum); sum += t.split(/\s+/).filter(Boolean).length; }
-  const base = offs[pg.s] ?? sum;
-  return (w: number) => (w < 0 ? '' : w < base || (pg.w === Infinity && w < (offs[pg.s + 1] ?? sum)) || w < base + pg.w ? 'said' : w === base + pg.w ? 'saying' : '');
-};
+// (it. 494, refactor) nodeText / markSaid / saidMarker: ./demo/said.tsx
+export { markSaid, nodeText, saidMarker } from './demo/said';
 export const HINT_TEXT = 'Press Play to start the demo.';
 export const HINT_KEY = 999_999;
 // (it. 316, Lessons) the same demo inside a lesson: its own title and colour, and at the end More examples (new random
@@ -277,159 +234,10 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   }, [i, paused, done, cur, help]);
   // the balloon's pointer: under what the step speaks of
   const wrap = useRef<HTMLDivElement>(null);
-  // (xs: where its pointers stand, from the balloon's left; big: several, twice the size — see place)
-  const [arrow, setArrow] = useState<{ xs: number[]; left: number; size: number; minW?: number } | null>(null);
-  useLayoutEffect(() => {
-    const w = wrap.current;
-    if (!w || done) return;
-    const place = () => {
-      // (Julian) where it points: a lit column → the middle of that column's answer box (where the band is GOING —
-      // the band itself is still sliding over then); the whole addition → the middle of all its digits (not the whole
-      // block with the +); a 0, the point, Check → that thing
-      const balloon = w.querySelector<HTMLElement>('[data-demo-balloon]');
-      const wr = w.getBoundingClientRect();
-      let span: { l: number; r: number } | null = null;
-      if (cur.s.target === 'band' && cur.s.band !== undefined) {
-        const c = w.querySelector(`[data-demo-cell="${cur.s.band}"]`)?.getBoundingClientRect();
-        if (c) span = { l: c.left, r: c.right };
-      } else if (cur.s.target === 'pane') {
-        // (it. 312: a board — under what the step speaks of, else the whole of it)
-        const r = (cur.s.focus ? w.querySelector(cur.s.focus) : null)?.getBoundingClientRect() ?? w.querySelector('[data-demo-target="column"]')?.getBoundingClientRect();
-        if (r) span = { l: r.left, r: r.right };
-      } else if (cur.s.target === 'column') {
-        const cs = [...w.querySelectorAll('[data-demo-cell]')].filter(e => Number((e as HTMLElement).dataset.demoCell) < columnsOf(cur.q)).map(e => e.getBoundingClientRect());
-        if (cs.length) span = { l: Math.min(...cs.map(c => c.left)), r: Math.max(...cs.map(c => c.right)) };
-      }
-      if (!span) {
-        const el = w.querySelector(`[data-demo-target="${cur.s.target}"]`) ?? w.querySelector('[data-demo-target="column"]');
-        const r = el?.getBoundingClientRect();
-        if (r) span = { l: r.left, r: r.right };
-      }
-      if (!span || !balloon) return;
-      // (Julian) a step about the whole addition, with more than one answer box: a pointer under EACH answer box (the
-      // last carry's box too), twice as big; the balloon at least as wide as they need
-      const boxes = cur.s.target === 'column' ? [...w.querySelectorAll('[data-demo-cell]')].map(e => e.getBoundingClientRect()) : [];
-      const big = boxes.length > 1;
-      const mids = big ? boxes.map(c => (c.left + c.right) / 2 - wr.left).sort((a, b) => a - b) : [(span.l + span.r) / 2 - wr.left];
-      const minW = big ? Math.min(wr.width, mids[mids.length - 1] - mids[0] + 64) : undefined;
-      const bw = Math.max(minW ?? 0, big ? balloon.scrollWidth : balloon.offsetWidth);
-      const mid = (mids[0] + mids[mids.length - 1]) / 2;
-      const left = Math.max(0, Math.min(wr.width - bw, mid - bw / 2));
-      // (twice as big — 28px — where there is room; boxes close together (many digits on a phone): as big as fits between
-      // two of them, never under the normal 14px... unless even that doesn't fit)
-      const gap = big ? Math.min(...mids.slice(1).map((x, n) => x - mids[n])) : Infinity;
-      const size = big ? Math.max(8, Math.min(28, gap - 4)) : 14;
-      const edge = size / 2 + 10;
-      setArrow({ xs: mids.map(x => Math.max(edge, Math.min(bw - edge, x - left))), left, size, minW });
-    };
-    place();
-    // (on a phone the balloon can fall under the frame's edge: brought into view, as little as needed)
-    // (while it waits for Play the explanation is hidden: Play is what must be in view — on a phone held sideways the
-    // page had scrolled to the hidden balloon, Play out of sight above)
-    const bring = () => {
-      if (textOn || stepMode) w.querySelector('[data-demo-balloon]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      else w.closest('[data-test-frame]')?.querySelector('[data-demo-play]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    };
-    bring();
-    // (the balloon grows in — and its speaker row adds height — so measured at once it was still small: in landscape
-    // its bottom stayed under the frame's edge; once more after the entrance settles)
-    const later = window.setTimeout(bring, 520);
-    const ro = new ResizeObserver(place);
-    ro.observe(w);
-    const bal = w.querySelector('[data-demo-balloon]');
-    if (bal) ro.observe(bal);
-    return () => { ro.disconnect(); window.clearTimeout(later); };
-  // (nonce too: a step played again from the start rebuilds the frame — measured on the old one, the pointer went astray)
-  }, [i, done, cur, textOn, stepMode, nonce]);
-  // the last carry coming down (as in the test): it grows a little in its box, then flies down into its place,
-  // growing to the answer's size (the box's digit is 0.66 of it)
-  const dropRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const el = dropRef.current, w = wrap.current;
-    if (!el || !w || done || !cur.s.drop) return;
-    const to = w.querySelector(`[data-demo-cell="${cur.s.cells.length - 1}"]`);
-    if (!to) return;
-    const a = el.getBoundingClientRect(), b = to.getBoundingClientRect();
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    // (in the column's own units: a zoomed column (Fit) moves its contents in unzoomed pixels)
-    const z = parseFloat((el.closest('[style*="zoom"]') as HTMLElement | null)?.style.zoom || '1') || 1;
-    const anim = el.animate([
-      { transform: 'translate(0, 0) scale(1)' },
-      { transform: 'translate(0, 0) scale(1.4)', offset: 0.3 },
-      { transform: `translate(${dx / z}px, ${dy / z}px) scale(${1 / 0.66})` },
-    ], { duration: 2100, delay: 600, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
-    return () => anim.cancel();
-  }, [i, done, cur, nonce]);
-  // (Julian) a carry going up: a green bubble with a white 1 appears over the digit just written, grows a little,
-  // settles, then flies up into the carry box over the next column and becomes its 1 (shown there once it has landed)
-  const bubbleRef = useRef<HTMLSpanElement>(null);
-  const [landed, setLanded] = useState(-1);
-  useLayoutEffect(() => {
-    const el = bubbleRef.current, w = wrap.current;
-    const k = cur.s.carryUp;
-    if (!el || !w || done || k === undefined) return;
-    const from = w.querySelector(`[data-demo-cell="${k}"]`), to = w.querySelector(`[data-demo-carry="${k}"]`);
-    if (!from || !to) { setLanded(i); return; }
-    const wr = w.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    const size = b.height * 1.15;
-    el.style.width = el.style.height = `${size}px`;
-    el.style.fontSize = `${b.height * 0.7}px`;
-    el.style.left = `${a.left + a.width / 2 - wr.left - size / 2}px`;
-    el.style.top = `${a.top - wr.top - size * 0.9}px`;
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top - size * 0.4);
-    const end = b.height / size;
-    const total = Math.min(2700, cur.s.dur - 400);
-    // (Julian) it doesn't vanish and come back: in its box it sheds its green tile, its 1 turns the carry's green and
-    // shrinks a little — then the box's own 1 takes over from that size and pops up to its real size (animate-carry-settle)
-    const anim = el.animate([
-      { opacity: 0, transform: 'translate(0, 0) scale(0.3)' },
-      { opacity: 1, transform: 'translate(0, 0) scale(1.25)', offset: 0.2 },
-      { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: 0.36 },
-      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end})`, offset: 0.84, color: '#ffffff' },
-      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(${end * 0.72})`, color: markColor(cur.q) },
-    ], { duration: total, delay: 250, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
-    const tile = el.firstElementChild as HTMLElement | null;
-    const fade = tile?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], { duration: total, delay: 250, fill: 'forwards' });
-    const step = i;
-    anim.onfinish = () => setLanded(step);
-    return () => { anim.onfinish = null; anim.cancel(); fade?.cancel(); };
-  }, [i, done, cur, nonce]);
-  // (Julian) the lit column: when it gets to a new column (it slides there in 1.1s), it flashes a little — rises, glows —
-  // and settles back
-  const lastBand = useRef<string>('');
-  useLayoutEffect(() => {
-    const w = wrap.current;
-    const key = cur.s.target === 'band' && cur.s.band !== undefined ? `${cur.n}:${cur.s.band}` : '';
-    const prev = lastBand.current;
-    lastBand.current = key;
-    if (!w || done || !key || key === prev) return;
-    const el = w.querySelector<HTMLElement>('[data-demo-target="band"]');
-    if (!el) return;
-    const anim = el.animate([
-      { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 2px rgba(34,211,238,0.6), 0 0 16px rgba(34,211,238,0.35)' },
-      { transform: 'translateY(-0.12em) scale(1.04)', boxShadow: '0 0 0 3px rgba(165,243,252,0.95), 0 0 26px rgba(34,211,238,0.8)', offset: 0.4 },
-      { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 2px rgba(34,211,238,0.6), 0 0 16px rgba(34,211,238,0.35)' },
-    ], { duration: 1200, delay: prev ? (BAND_WAIT + 1.4) * 1000 : 200, easing: 'ease-in-out' });
-    return () => anim.cancel();
-  }, [i, done, cur, nonce]);
-  // (the answer's digits: zoomed to their box less ~2px above and below — see demoCell)
-  useLayoutEffect(() => {
-    const w = wrap.current;
-    if (!w || done) return;
-    const fit = () => w.querySelectorAll<HTMLElement>('[data-digit]').forEach(el => {
-      const cell = el.closest<HTMLElement>('[data-demo-cell]'), tile = el.parentElement;
-      if (!cell || !tile) return;
-      const fs = parseFloat(getComputedStyle(tile).fontSize);
-      // (~2px above and below, then 1.5px more in all — it. 214, Julian: ~0.75px more on each side)
-      // (on a green tile — corrected / found right — 0.5px more above and below, it. 221)
-      const gap = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.09 + 1.5 + (el.dataset.digit === 'ok' ? 1 : 0);
-      el.style.zoom = String(Math.max(0.3, (cell.clientHeight - gap) / (0.753 * fs)));
-    });
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(w);
-    return () => ro.disconnect();
-  });
+  // (it. 494, refactor) the pointer(s) under what a step speaks of: ./demo/useDemoArrow.ts
+  const arrow = useDemoArrow(wrap, i, done, cur, textOn, stepMode, nonce);
+  // (it. 494, refactor) the carries moving, the band's flash, the digits fitted: ./demo/useDemoMotion.ts
+  const { dropRef, bubbleRef, landed, setLanded } = useDemoMotion(wrap, i, done, cur, nonce);
   const level = LEVELS.find(l => l.id === t.level);
   const dense = widestOperand(qs) >= 4;
   const q = cur.q, s = cur.s;

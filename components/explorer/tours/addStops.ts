@@ -1,0 +1,309 @@
+// (it. 494, refactor) part of the How to use tours, moved out of tourStops.ts unchanged
+import { explainHold, explainSpoken, nav, STEP_DELAYS_MS } from '../../math/shared';
+import { setVoiceOnly } from '../voice';
+import { balloonHold } from '../ExplainBalloon';
+import { seen, all, one, byText, els, type Stop, UP, DOWN, drum, TOUR_SPOKEN_MS } from '../tourHelpers';
+
+// (Julian, it. 276) each stop's words start by saying what comes now: "First…", "Next…", "Last…"
+export const STOPS: Stop[] = [
+  { find: () => { const nav = byText(/^Addition$/)?.closest('nav') as HTMLElement | null; return els(nav); },
+    kid: 'First, the tabs on top. Here you pick what to do: add, take away, multiply, divide, or fractions.',
+    act: async a => {
+      // along the tabs to Fractions and back, then one is opened and closed again
+      if (!(await a.point(byText(/^Addition$/)))) return false;
+      if (!(await a.point(byText(/^Fractions$/)))) return false;
+      if (!(await a.point(byText(/^Addition$/)))) return false;
+      if (!(await a.point(byText(/^Subtraction$/)))) return false;
+      if (!(await a.at(/take away/i))) return false;
+      if (!(await a.tap())) return false;
+      a.p().selectOp('subtraction');
+      if (!(await a.wait(1600))) return false;
+      if (!(await a.point(byText(/^Addition$/)))) return false;
+      if (!(await a.tap())) return false;
+      a.p().selectOp('addition');
+      return a.wait(600);
+    } },
+  { find: () => els(...all('[data-drumbox]').filter(seen).slice(0, 2) as HTMLElement[], drum(/^N1/), drum(/^N2/)),
+    kid: 'Next, the wheels. The green arrow gives a number one more digit. The red arrow takes one away. On a phone or a tablet, you can also slide your finger up or down on a wheel. With a mouse, you can scroll on it.',
+    // (it. 401, Julian: the words start as the hand gets there) over both wheels while the first words are said — not
+    // before them
+    act: async a => {
+      if (!(await a.point(drum(/^N2/)))) return false;
+      if (!(await a.point(drum(/^N1/)))) return false;
+      const n1 = () => drum(/^N1/);
+      if (!(await a.point(n1(), ...UP))) return false;
+      // (it. 394) each thing shown as it is said: green, then red, then the slide
+      if (!(await a.at(/green/i))) return false;
+      for (let i = 0; i < 2; i++) {
+        if (!(await a.tap())) return false;
+        const p = a.p();
+        p.handleDigitCountChange('n1', Math.min(12, p.digitCounts[p.activeOp].n1 + 1));
+        if (!(await a.wait(900))) return false;
+      }
+      if (!(await a.point(n1(), ...DOWN))) return false;
+      if (!(await a.at(/\bred\b/i))) return false;
+      if (!(await a.tap())) return false;
+      { const p = a.p(); p.handleDigitCountChange('n1', Math.max(1, p.digitCounts[p.activeOp].n1 - 1)); }
+      if (!(await a.wait(900))) return false;
+      // (Julian, it. 281) a swipe: the finger down on the wheel, up — one more digit — then down — one less
+      const count = (d: 1 | -1) => { const p = a.p(); p.handleDigitCountChange('n1', Math.max(1, Math.min(12, p.digitCounts[p.activeOp].n1 + d))); };
+      if (!(await a.point(n1(), 0.4, 0.82))) return false;
+      if (!(await a.at(/slide/i))) return false;
+      a.caption('Slide up');
+      a.press(true);
+      const up = a.point(n1(), 0.4, 0.18);
+      if (!(await a.wait(450))) return false;
+      count(1);
+      if (!(await up)) return false;
+      a.press(false);
+      if (!(await a.wait(700))) return false;
+      a.caption('Slide down');
+      a.press(true);
+      const down = a.point(n1(), 0.4, 0.82);
+      if (!(await a.wait(450))) return false;
+      count(-1);
+      if (!(await down)) return false;
+      a.press(false);
+      if (!(await a.wait(700))) return false;
+      a.caption(null);
+      return true;
+    } },
+  { find: () => { const d = one('.steps-scroll [data-variant]'); return els(d); },
+    kid: 'Next, the digits. Tap the three little dots on a digit: a wheel opens, and it turns just like the wheels before. Make your own numbers!',
+    act: async a => {
+      const first = one('.steps-scroll [data-variant]');
+      if (!first) return true;
+      // the last digit of the top number (its row: the cells level with the first one)
+      const t = first.getBoundingClientRect().top;
+      const row = all('.steps-scroll [data-variant]').filter(e => Math.abs(e.getBoundingClientRect().top - t) < 3) as HTMLElement[];
+      const last = row.sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left)[row.length - 1];
+      a.light(els(last));
+      // (Julian, it. 281) as a child does it: the three dots first (top right) — the digit's wheel opens — then its green
+      // half twice, and a swipe up
+      const dots = last.querySelector<HTMLElement>('[data-digit-dots]');
+      if (!(await a.point(dots ?? last))) return false;
+      if (!(await a.at(/dots/i))) return false;
+      a.caption('Tap the dots');
+      if (!(await a.tap())) return false;
+      dots?.click();
+      a.onLeave(() => last.dispatchEvent(new Event('mx-digit-close')));
+      if (!(await a.wait(900))) return false;
+      a.caption(null);
+      // (the cell the wheel is in: it may have grown, on a phone)
+      const cell = () => (last.isConnected ? last : one('.steps-scroll [data-op-digit="1"]'));
+      if (!(await a.point(cell(), 0.5, 0.27))) return false;
+      if (!(await a.at(/\bturns?\b/i))) return false;
+      for (let i = 0; i < 2; i++) {
+        if (!(await a.tap())) return false;
+        const p = a.p();
+        p.cycleDigit('n1', p.num1.digits.length - 1, 1);
+        if (!(await a.wait(800))) return false;
+      }
+      if (!(await a.point(cell(), 0.5, 0.8))) return false;
+      a.caption('Slide up');
+      a.press(true);
+      const up = a.point(cell(), 0.5, 0.2);
+      if (!(await a.wait(450))) return false;
+      { const p = a.p(); p.cycleDigit('n1', p.num1.digits.length - 1, 1); }
+      if (!(await up)) return false;
+      a.press(false);
+      if (!(await a.wait(900))) return false;
+      a.caption(null);
+      cell()?.dispatchEvent(new Event('mx-digit-close'));
+      return a.wait(600);
+    } },
+  { find: () => els(one('[aria-label="Whole numbers or numbers with decimals"]')),
+    kid: 'Next, this switch: whole numbers, or numbers with a decimal point. Here you choose how many digits come after the point.',
+    act: async a => {
+      const sw = () => one('[aria-label="Whole numbers or numbers with decimals"]');
+      if (!(await a.point(sw(), 0.75, 0.5))) return false;
+      if (!(await a.at(/decimal point/i))) return false;
+      if (!(await a.tap())) return false;
+      a.p().chooseType('float');
+      if (!(await a.wait(900))) return false;
+      const plus = one('[aria-label="More decimal places in N1"]');
+      a.light(els(sw(), plus, one('[aria-label="More decimal places in N2"]')));
+      if (!(await a.point(plus))) return false;
+      if (!(await a.at(/how many digits|after the point/i))) return false;
+      if (!(await a.tap())) return false;
+      a.p().changeDecimals('n1', 1);
+      if (!(await a.wait(1400))) return false;
+      a.light(els(sw()));
+      if (!(await a.point(sw(), 0.25, 0.5))) return false;
+      if (!(await a.tap())) return false;
+      a.p().chooseType('integer');
+      return a.wait(800);
+    } },
+  { find: () => els(one('[aria-label="Natural numbers or numbers with signs"]')),
+    kid: 'And this one: plain numbers, or numbers that can have a minus in front.',
+    act: async a => {
+      const sw = () => one('[aria-label="Natural numbers or numbers with signs"]');
+      if (!(await a.point(sw(), 0.75, 0.5))) return false;
+      if (!(await a.at(/minus/i))) return false;
+      if (!(await a.tap())) return false;
+      a.p().chooseSignMode('integer');
+      if (!(await a.wait(1000))) return false;
+      const sign = one('[aria-label="Toggle sign of N1"]');
+      a.light(els(sw(), sign));
+      if (!(await a.point(sign))) return false;
+      if (!(await a.tap())) return false;
+      a.p().toggleSign('n1');
+      if (!(await a.wait(1400))) return false;
+      a.light(els(sw()));
+      if (!(await a.point(sw(), 0.25, 0.5))) return false;
+      if (!(await a.tap())) return false;
+      a.p().chooseSignMode('natural');
+      return a.wait(800);
+    } },
+  { find: () => els(one('[aria-label="Step delay"]')),
+    kid: 'Next, the step delay. It makes me wait a little longer after each step. The time is in seconds.',
+    act: async a => {
+      // (Julian, it. 296) really turned: up twice (0 → 0.5 → 1 second), the seconds shown beside the hand, then back
+      // down to where it was (the explanation later in the tour keeps its pace)
+      const was = a.delay.get();
+      a.onLeave(() => a.delay.set(was));
+      if (!(await a.point(drum(/^Step delay/), ...UP))) return false;
+      if (!(await a.at(/longer|more time/i))) return false;
+      for (let i = 0; i < 2; i++) {
+        if (!(await a.tap())) return false;
+        const v = Math.min(STEP_DELAYS_MS.length - 1, a.delay.get() + 1);
+        a.delay.set(v);
+        a.caption(`${STEP_DELAYS_MS[v] / 1000} ${STEP_DELAYS_MS[v] === 1000 ? 'second' : 'seconds'}`);
+        if (!(await a.wait(1300))) return false;
+      }
+      if (!(await a.point(drum(/^Step delay/), ...DOWN))) return false;
+      while (a.delay.get() > was) {
+        if (!(await a.tap())) return false;
+        const v = a.delay.get() - 1;
+        a.delay.set(v);
+        a.caption(`${STEP_DELAYS_MS[v] / 1000} ${STEP_DELAYS_MS[v] === 1000 ? 'second' : 'seconds'}`);
+        if (!(await a.wait(1000))) return false;
+      }
+      a.caption(null);
+      return true;
+    } },
+  { find: () => els(byText(/^Explain to Me$/)),
+    kid: 'Now the big button. Press Explain to Me, and I show you, step by step, how it is done! Look:', said: true,
+    act: async a => {
+      // (Julian, it. 275) it really starts: the first steps of the explanation, with their words and voice, then it
+      // stops and the tour goes on
+      if (!(await a.point(byText(/^Explain to Me$/)))) return false;
+      // (Julian, it. 287) first the board's window is lit and the balloon goes to its middle (not down under the tour
+      // bar), then the button is pressed and the explanation's own balloons go on from there
+      const area = one('.steps-scroll');
+      a.light(els(byText(/^Explain to Me$/), area), area);
+      if (!(await a.wait(1300))) return false;
+      if (!(await a.tap())) return false;
+      a.hide();
+      a.explain.start();
+      // (only the window lit now; the balloon stays in its middle until the explanation's first words take it)
+      a.light(els(area), area);
+      if (!(await a.until(() => nav.step >= 3, 45000))) return false;
+      // the third step's words to their end (the fourth held back meanwhile)
+      const release = explainHold();
+      const heard = await explainSpoken(TOUR_SPOKEN_MS);
+      const ok = await a.wait(heard ? 700 : 2500);
+      a.explain.stop();
+      release();
+      return ok && a.wait(700);
+    } },
+  // (it. 297: the three buttons themselves — on a phone Prev / Next's box has no size of its own, display: contents)
+  { find: () => els(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]'), one('button[aria-label="One step back"]'), one('button[aria-label="One step on"]')),
+    kid: 'Next, Pause, Prev and Next. Pause holds everything for a moment. Prev and Next go one step back, or one step on.',
+    // (it. 453, Julian: the explanation's buttons stood above the tour's own bar the whole tour — two rows alike) shown
+    // where they really are while an explanation runs: in Explain to me's place, for this stop only
+    prep: () => { const show = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-tour-player', { detail: { on } })); show(true); return () => show(false); },
+    act: async a => {
+      if (!(await a.at(/Pause holds/i))) return false;
+      if (!(await a.point(one('button[title="Stop for a moment, exactly here"], button[title="Go on from here"]')))) return false;
+      if (!(await a.at(/\bback\b/i))) return false;
+      if (!(await a.point(one('button[aria-label="One step back"]')))) return false;
+      if (!(await a.at(/step on/i))) return false;
+      return a.point(one('button[aria-label="One step on"]'));
+    } },
+  // (it. 447, Julian: the balloon's buttons now stand one under the other — the speaker that shows the voice is its on /
+  // off, a red ✕ on it when off; ▾ the voices under it; Aa the words at the bottom) the stop shows all three
+  { find: () => els(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]'), one('[aria-label="Choose the voice"]')),
+    kid: 'Next, my voice. This speaker moves when I talk. Tap it, and a red cross comes on it: my voice is off.', self: true, said: true,
+    act: async a => {
+      // (it. 395, Julian: "nu e sincronizat") told bit by bit, and each bit shown right after its words: the speaker off
+      // (a red cross) and on again, then the arrow — the list of voices opened and closed — and (not on a phone, where it
+      // always does) the list opening upwards, as on a phone
+      const speaker = () => one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]');
+      if (!(await a.point(speaker()))) return false;
+      if (!(await a.heard())) return false;
+      const was = speaker()?.getAttribute('aria-pressed') === 'true';
+      const setVoice = (on: boolean) => window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on } }));
+      a.onLeave(() => setVoice(was));
+      // (the voice off: the red cross — with no voice to begin with, it only shows the taps)
+      if (!(await a.tap())) return false;
+      if (was) setVoice(false);
+      a.caption('Voice off');
+      if (!(await a.wait(1600))) return false;
+      if (!(await a.tap())) return false;
+      if (was) setVoice(true);
+      a.caption('Voice on');
+      if (!(await a.say('Tap it again, and my voice is back on.'))) return false;
+      if (!(await a.heard())) return false;
+      a.caption(null);
+      const menu = (open: boolean, up = false) => window.dispatchEvent(new CustomEvent('mx-voice-menu', { detail: { open, up } }));
+      // (it. 447) last, Aa at the bottom: the words hidden — only the voice — and back (the setting as it was after the stop)
+      const wordsDemo = async () => {
+        if (!(await a.wait(600))) return false;
+        const aa = () => one('[data-words-toggle]');
+        if (!aa()) return a.wait(400);
+        const wasOnly = aa()?.getAttribute('aria-pressed') === 'false';
+        a.onLeave(() => setVoiceOnly(wasOnly));
+        balloonHold(true);
+        if (!(await a.point(aa()))) return false;
+        if (!(await a.say('At the bottom, Aa. Tap it, and the words hide: you only hear me. Tap it again, and the words come back.'))) return false;
+        if (!(await a.at(/words hide/i))) return false;
+        if (!(await a.tap())) return false;
+        setVoiceOnly(!wasOnly);
+        a.caption(wasOnly ? 'Words' : 'Only my voice');
+        // (the balloon changes its size meanwhile — 0.9 s —: the hand goes after the button)
+        const relight = () => a.light(els(one('[aria-label="Read aloud"], [aria-label="Stop reading aloud"]'), one('[aria-label="Choose the voice"]'), aa()));
+        if (!(await a.wait(1000))) return false;
+        relight();
+        if (!(await a.point(aa()))) return false;
+        if (!(await a.at(/again/i))) return false;
+        if (!(await a.tap())) return false;
+        setVoiceOnly(wasOnly);
+        a.caption(null);
+        if (!(await a.wait(1000))) return false;
+        relight();
+        // (still held: released when the stop is left, so it doesn't bounce before the next stop)
+        if (!(await a.heard())) return false;
+        // (it. 450, Julian) the speaker and Aa are separate: both off, the explanation waits for one of them
+        relight();
+        if (!(await a.say('Turn both off, and I wait for you: tap one of them to go on.'))) return false;
+        if (!(await a.heard())) return false;
+        return a.wait(700);
+      };
+      a.onLeave(() => menu(false));
+      const phone = !window.matchMedia('(min-width: 48rem)').matches;
+      const arrow = () => one('[aria-label="Choose the voice"]');
+      if (!(await a.point(arrow()))) return false;
+      if (!(await a.say('Under it, the little arrow. It opens a list of voices beside it: pick the one you like.'))) return false;
+      if (!(await a.at(/opens/i))) return false;
+      if (!(await a.tap())) return false;
+      menu(true, false);
+      // (the label once the list is fully open — it pops in for 0.7s; on a phone the list takes nearly the whole width)
+      if (!(await a.wait(750))) return false;
+      if (!phone) a.caption('Pick a voice');
+      if (!(await a.heard())) return false;
+      if (!(await a.wait(900))) return false;
+      // (it. 288: where there is no room under it the list opened upwards on a computer too — then once is enough)
+      const flipped = !!document.querySelector('[role="menu"]')?.className.includes('bottom-[');
+      if (!(await a.tap())) return false;
+      menu(false);
+      a.caption(null);
+      // (it. 447: the list opens beside the column on a phone too — no "upwards on a phone" any more)
+      void flipped; void phone;
+      return wordsDemo();
+    } },
+  { find: () => els(one('[role="switch"][aria-label^="Learning mode"]')),
+    kid: 'Last, Learning, Lessons and Testing. Lessons teach you step by step, from the very beginning. When you are ready, switch to Testing and try it yourself. Have fun!',
+    act: async a => { const m = one('[role="switch"][aria-label^="Learning mode"]'); if (!(await a.point(m, 0.84, 0.5))) return false; if (!(await a.at(/switch to Testing/i))) return false; return a.tap(); } },
+];
+

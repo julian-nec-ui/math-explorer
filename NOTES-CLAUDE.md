@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 493) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 498) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -153,6 +153,28 @@ where). The newest entries are in the Journal at the very bottom.
     and 820×1180 count as `phone` there (not desk).
   - `components/math/` — the Learning boards, SevenSeg, shared.tsx, …
 
+- (it. 494, refactor — split files, nothing changed in behaviour; the old files re-export, so imports elsewhere stay):
+  testing/demoSteps.tsx → testing/demo/{core,sub,mul,div,frac,signed,pane,said}.tsx (demoSteps.tsx keeps the dispatcher
+  and the addition steps); explorer/tourStops.ts → explorer/tours/{addStops,shared,probStops,generalStops}.ts
+  (tourStops.ts keeps TOURS); testing/testUi.tsx → testing/ui/dialogs.tsx (TestDialog, Leave / Resume / ProbResume /
+  LeaveLesson dialogs); testing/additionModel.ts → testing/model/{make,choices,tests}.ts; explorer/ControlsColumn.tsx →
+  explorer/PauseNav.tsx; explorer/ExplainBalloon.tsx → explorer/AddStrip.tsx.
+  (it. 497, part 2 — hooks taken out of the big components, unchanged inside): ExplainBalloon → explorer/balloonPlace.ts
+  (`placeBalloon(say, view, box, panel)`, `Pos`, `barsTop`); ControlsColumn → explorer/columnLayout.ts (`useColumnLine`,
+  `usePhoneFit`); TestDemo → testing/demo/useDemoArrow.ts (the pointers, Play / balloon into view) and
+  testing/demo/useDemoMotion.ts (carry down / up, band flash, digits fitted); MathExplorer → explorer/pageMotion.ts
+  (`useFrameScroll`, `useBandGlide`, `useBoardNudge`); TestRunning → its two dialogs in testing/ui/dialogs.tsx. Biggest
+  files now ~44 KB (MathExplorer, TestDemo), the Running / Demo components themselves still one piece each.
+
+- **(Julian, 8 Dec 2026 — the sizes to check from now on; this replaces the older lists of 9 / 17 sizes below)**
+  Tablets of 10–13 inch (iPad, Galaxy Tab) get the desktop layout at a real tablet's 16px font, so they are not checked
+  one by one. Check only:
+  1. phone, at a real phone's font (`T.root16 = true`): portrait 390×844 and 360×800, landscape 844×390 and 667×375;
+  2. desktop: 2056×1169 (Julian's) and 1456×828;
+  3. one tablet: iPad held upright, 820×1180 (16px) — the narrow desktop (steps window under the board); covers the
+     Galaxy tabs too.
+  Hover (balloon hold, button names) can't be seen on a tablet: say so when it matters.
+
 ### 3. Mandatory checks before reporting
 1. `npx tsc --noEmit -p .` → no output.
 2. `NODE_PATH=$(cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd) npx eslint components app` → **0 errors**
@@ -245,7 +267,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 493: 1796771810-cd98. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 498: 1796782356-9ce8. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -350,31 +372,29 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 489 — începutul explicației la înmulțire: adunarea repetată cu numerele noastre, sus / jos luminate, regula arătată (Julian)
-- multiplication/script.ts, începutul nou: „Multiplying means adding the same number a certain number of times.” (fără exemplul 3 × 4) → „Let's take our example: tA × tB means tA added tB times.” cu banda `AddStrip` → „We have a top number” (N1 aprins tot, setSweep1) + explainAdd „and a bottom number / digit.” (N2 aprins tot, `setSweep2` nou în MultiplicationBoard) → „We multiply each digit on the bottom by all the digits above it, one after the other.” (cifra de jos aprinsă, apoi cele de sus de la dreapta la stânga, pornite odată cu cuvintele) → (2+ cifre jos) „We do the same with every digit on the bottom. Then we add the rows.” (la fel pentru fiecare cifră de jos) → apoi pașii ca înainte („Start with the d…”).
-- explain.ts: `Say.strip`, `explainStrip(strip)` (din onShow-ul pasului), `stripMs`, `STRIP_STEP_MS` 650. ExplainBalloon `AddStrip`: sub balon, în afara lui (în același înveliș — se mișcă și dispare cu el): termenii unul câte unul cu bulina galbenă #ffcc00 (1, 2, 3…), apoi „= rezultat” albastru #4aa8ff; peste 6 termeni: primii 3, „…”, ultimul (bulina = numărul). Animația `animate-strip-in` (PageStyles). Poziția balonului ține cont de înălțimea benzii (floor), ca să nu iasă din ecran pe telefon. Banda doar când N2 e întreg ≥ 1 (la N2 zecimal: doar fraza generală).
-- Verificat: 1456×828 — 1 × 3: „1 + 1 + 1 = 3” sub balon; 60 × 45: ordinea pașilor, sus aprins (2), apoi și jos (4), măturarea pornește la 0,8 s după cuvinte, apoi pentru a doua cifră de jos; 390×844 — banda 20,721 346×119, în ecran (844); sfârșitul se dizolvă (fantoma) și cu vocea pornită + Voice only. tsc 0, eslint 0. Neverificat: vocea reală (sincronizarea „and a bottom number” cu vocea), tabletă.
-- Notă: o pagină cu explain.ts schimbat prin HMR (fără reload) poate păstra balonul la sfârșit — artefact de dev; după reload e bine.
+### Iterația 494 — refactorizare, partea 1: fișierele mari împărțite, fără schimbare de comportament (Julian)
+- Mutate neschimbate (vezi §2): demoSteps → demo/* (8 fișiere), tourStops → tours/* (4), testUi → ui/dialogs, additionModel → model/{make,choices,tests}, PauseNav, AddStrip; fișierele vechi re-exportă. Cel mai mare fișier: 54 KB (era 61 KB); demoSteps 61 → 9 KB, tourStops 56 → 10 KB, additionModel 45 → 16 KB, testUi 48 → 37 KB.
+- Verificat (rapid, cum a cerut Julian — testele mari la final): tsc 0, eslint 0; Show me a5 s4 m4 m6 m8 m9 d3 (primul pas al fiecăruia); turul How to use × / fracții / probabilități și Take a Tour (primele 6–7 opriri); 1456×828 și 390×844: test cu alegeri pornit (10 alegeri), banda 3 + 3 la ×, Pause, „Leave?” la probabilități.
 
-### Iterația 490 — Learning: pagina nu mai derulează la 1280×900 din cauza tablei înmulțirii (Julian, punctul vechi 3)
-- Măsurat (fără / cu explicație): 1456×828 — scroll 0 deja (banda în coloană, tabla până la 796 din 814); 1280×900 Multiplication — scroll 36: tabla de sub bandă împingea fereastra pașilor (sub tablă, sub lg) sub ecran; Addition 0.
-- TimesTable `measure`: pe lângă lățimea benzii și fundul panoului, și locul până la fundul ecranului, păstrând fereastra pașilor când stă sub tablă (`[data-steps-box]` nou în StepsWindow; `below` = panou.bottom − pași.top, constant cât crește panoul). Fără loc pentru 11 × 11 → tabla mică 3 × 3 (ca înainte, MIN_FULL).
-- Verificat (Multiplication, în repaus și în explicație): 1280×900 scroll 0 (tabla mică, pașii la vedere), 1456×828 0, 1366×1024 0, 1920×1080 0 (11 × 11), 2056×1169 0 (tabla urcă la 490 în explicație). tsc 0, eslint 0.
-- Verificat și (fără schimbare de cod): Voice only merge deja în tururi (How to use Learning / Lessons, Take a Tour); pe telefon « după sfârșit redeschide tabla la pasul „Let's look in the multiplication table”.
+### Iterația 495 — reparații din verificare: balonul pe telefon (Julian)
+- **Important:** Chrome-ul lui Julian are fontul de bază 22px; un telefon real are 16px. La 22px, un ecran de 390px are doar ~18rem și totul e mai mare decât pe telefon — multe „suprapuneri pe telefon” din verificare erau de aici. `T.root16 = true` (layout-tests.js) pune 16px pe telefoane și pe iPad vertical (lățime < 1000 sau înălțime < 500); la 16px portrait (390×844) toate operațiile sunt OK, iar landscape aproape tot.
+- ExplainBalloon: așezarea în dreapta a ce luminează e permisă și pe ecranele joase (max-height 37.49rem: telefonul în landscape), și când, împins de jos înapoi, ar acoperi ceva (`stillHits`) — nu doar când n-are loc dedesubt. Cu banda 2 + 2 + …: balonul stă și deasupra ferestrei pașilor de jos (`[data-steps-box]`).
+- useProblem: la împărțire numărul de împărțit de o cifră nu mai e 0.
+- Verificat: T.learn la 16px — 390×844 ×, fracții OK; 667×375 / 844×390 adunare, scădere, împărțire, probabilități OK (× și fracții câte o atingere mică la un pas); 1456×828 și 1180×820 toate operațiile OK (1180×820 × : o atingere la un pas — tabla mică închisă numărată, de verificat); banda la 390×844 / 360×800 nu mai cade peste bara pașilor (16px și 22px). tsc 0, eslint 0.
+- Rămase: la 22px pe ecrane de telefon (emulare în Chrome-ul lui Julian) balonul tot acoperă N2 la unii pași — n-are loc; landscape: cadrul Lessons mai înalt decât Testing — Julian a ales (it. 496): crește cu conținutul, pagina coboară la cadru.
 
-### Iterația 491 — How to use în Lessons pentru Probabilities (Julian, punctul 4)
-- Learning avea deja turul lui (it. 399); în Lessons → Probabilities lipseau butoanele How to use și Reset progress. MathExplorer: `extra` (LessonsResetButton + HowToUseButton) și pentru 'probability'.
-- Turul Lessons (LESSON_STOPS) merge și aici: Lessons.tsx `tryAt` 1 (lecția 2, „More balls”), `tryWord` 'box'. probTry.tsx: `data-try-board` pe desenul întrebării, `data-try-keypad` / `data-try-choices` cu `data-expect` (numărătorul / numărul / indexul alegerii corecte) — ca oprirea Try it să găsească tasta bună.
-- Verificat 1456×828: turul întreg, 10 opriri (Lessons → cardurile → Learn / Show me / Try it → Advanced „two things at once…” → Learn cu Next / Back → difuzorul → cele trei părți → Try it, tasta apăsată → Back to Lessons), apoi se închide. tsc 0, eslint 0. Neverificat: telefonul, vocea reală.
+### Iterația 496 — telefonul în landscape: pagina coboară singură la cadru când se deschide o lecție / un test (Julian)
+- Decizie (Julian, propunerea mea): în landscape cadrul Lessons crește cu conținutul (nu aceeași înălțime cu Testing — n-ar rămâne decât ~190px); când se deschide o lecție, o parte (Learn / Show me / Try it) sau pornește un test, pagina alunecă (smooth) până la marginea de sus a cadrului; titlul și taburile ies din ecran, înapoi cu derularea.
+- MathExplorer: efect pe [lessonsOn, ls.open, ls.part, testing, frameRun] doar la max-height 37.49rem, după 450 ms (`[data-test-frame]`). Learn își are deja scrollIntoView pe balon / Next (Lessons.tsx) — acolo câștigă acela când conținutul e mai înalt decât ecranul (e corect: balonul și Next la vedere).
+- Verificat: 844×390 (22px) și 667×375 (16px): Try it — cadrul la 6px de sus; Learn / Show me — balonul și butoanele la vedere (cadrul mai înalt decât ecranul); testul (cover pe telefon) neschimbat; 1456×828 neatins. tsc 0, eslint 0.
 
-### Iterația 492 — testul de la Probabilities: ultimele rezultate și reluarea unui test neterminat (Julian)
-- lib/testStore.ts (singurul loc cu localStorage): chei separate `math-explorer-prob-history` (ultimele 10: at, level, score, total, ms) și `math-explorer-prob-unfinished` (level, label, color, seed, index, marks, total, elapsedMs); `probResume.want`.
-- probTry.tsx: `makeRound(kinds, k, lv, seed?)` — cu seed aceleași întrebări (rngOf(seed) pentru ordine, rngOf(seed + 7919·(j+1)) pentru fiecare); ProbTest ține `seed` (nou la Start test), salvează testul la fiecare răspuns, la 3 s și la pagehide / visibilitychange; la sfârșit șterge testul neterminat și scrie rezultatul; New test îl șterge; setup arată „Last results” (5, ca la celelalte, `data-prob-history`). Reluarea: efectul de la montare citește `probResume.want` (steagul luat în timer — strict mode montează de două ori în dev).
-- testUi `ProbResumeDialog` (ca ResumeTestDialog: nivelul colorat, „x of 10 answered”, timpul, Continue / Discard); MathExplorer îl arată la deschidere când nu e oferit alt test; Continue → Probabilities / Testing, `probKey` remontează ProbTestFrame.
-- claude-tools/layout-tests.js: KEYS cu voice-only și cheile prob (T.save / T.restore).
-- Verificat 1456×828: 3 răspunsuri, pagina deschisă din nou → dialogul („3 of 10 answered”, 10 s), Continue → „Question 4 of 10”, aceeași întrebare, ceasul continuă (0:14); terminat → 1 / 10, testul neterminat șters, „Last results: Dec 8 · Beginner · 1 / 10 · 0:26”; 390×844: dialogul în ecran, Discard îl șterge. tsc 0, eslint 0. (Întrebarea „Leave?” adăugată în it. 493.)
+### Iterația 497 — regula nouă a mărimilor de verificat; refactorizare, partea 2 (Julian)
+- §3: de acum se verifică doar telefonul (390×844, 360×800, 844×390, 667×375, la 16px — `T.root16`), desktop 2056×1169 și 1456×828, și iPad vertical 820×1180 (16px); tabletele de 10–13" au aranjarea de desktop. `T.root16` pune 16px când lățimea < 1000 sau înălțimea < 500.
+- Refactor, partea 2 (vezi §2): balloonPlace.ts, columnLayout.ts, demo/useDemoArrow.ts, demo/useDemoMotion.ts, pageMotion.ts, dialogurile din TestRunning în ui/dialogs.tsx; nimic schimbat înăuntru (doar `wrap` / `viewRef` adăugate în dependențe — refs, aceleași).
+- Testele mari (o dată, la final): T.learn 6 operații × 7 mărimi — toate OK la adunare, scădere, împărțire, probabilități, tabletă și desktop; câte o atingere mică la × pe telefon portrait (pasul „We multiply the digit on the bottom…”, 1–2 elemente) și la fracții în landscape (un pas). Try it a5 / m4 (390×844), d3 (1456×828) OK; Show me m4 (390×844), a5 (1456×828), s4 (844×390): balonul în ecran, săgeata la fiecare pas; turul Lessons 390×844 10/10. tsc 0, eslint 0.
 
-### Iterația 493 — Probabilities: întrebarea „Leave?” când părăsești un test început (Julian)
-- ProbTest `onRun({ on, answered })` (prin ProbTestFrame) → MathExplorer `probRun` / `probLive` (Testing, Probabilities, test în desfășurare). Aceleași căi ca la celelalte teste: alt tab (fromTest), Learning / Lessons (changeMode), ← Back (backFromFrame), Back pe telefon (guardBack) și „Leave site?” al browserului (guardLeave).
-- LeaveTestDialog: `count` opțional (răspunsurile / totalul testului de Probabilities); Yes → `discardProbUnfinished()` (nu test.cancel, care ar șterge testul altei operații), apoi pleacă.
-- Verificat 1456×828: un răspuns, tabul Addition → „Leave the Probabilities test and go to Addition? … answered 1 of 10” → No: rămâne la Question 2; Learning → „Do you really want to leave this test?” → Yes: testul neterminat șters, Learning. tsc 0, eslint 0. Neverificat: Back pe telefon, „Leave site?” (cer click real).
+### Iterația 498 — cele două atingeri de pe telefon lămurite (Julian)
+- × pe telefon portrait („We multiply the digit on the bottom…”): balonul atingea doar tabla mică ÎNCHISĂ (invizibilă) din colț — nu e o greșeală; T.learn nu mai numără tabla închisă (`.tt-pop` fără `.tt-open`).
+- Fracții în landscape: reală — balonul acoperea cipul „×4” / un numitor. balloonPlace: când, pus jos, tot acoperă ceva și nici în dreapta nu încape, caută pe același rând, cel mai aproape, un loc care nu acoperă nimic, cu săgeata tot deasupra a ce arată (pași de 8px).
+- Verificat (16px): 844×390 fracții de 3 ori OK; 390×844 × de 2 ori OK; 1456×828 și 820×1180 fracții OK. Rămâne: 667×375 (cel mai mic landscape, iPhone SE), fracții, pasul „Now both have the denominator…” — tabla umple tot ecranul, nu există niciun loc liber nici jos, nici în dreapta (semnele + = acolo): balonul acoperă numitorul celei de-a doua fracții. tsc 0, eslint 0.
+- Decizie (Julian, 8 Dec 2026): limită cunoscută, NU se repară acum — caz rar (iPhone SE landscape, un pas de câteva secunde, numitorul e și în textul balonului); un balon mai mic ar micșora scrisul pe toate telefoanele în landscape. De reluat doar dacă Julian îl vede deranjant pe un telefon real.

@@ -72,6 +72,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       while (op === 'division' && b.digits.every(d => d === 0)) b = computeNumber(n2, type, { decimals: decs.n2 });
       // (it. 488, Julian) multiplication: a number of one digit, on top or below, is never 0
       if (op === 'multiplication') { if (n1 === 1) a = noZero(1, type, decs.n1); if (n2 === 1) b = noZero(1, type, decs.n2); }
+      // (it. 495) division: a number of one digit to divide is never 0 either (0 ÷ 4 teaches nothing)
+      if (op === 'division' && n1 === 1) a = noZero(1, type, decs.n1);
       // Fractions: new numerators and denominators too (N1 and N2 only give them their signs)
       fraction = op === 'fractions' ? newFraction(fracCounts) : fracParts;
     } while (blockedFor?.({ num1: a, num2: b, fraction }) && ++tries < 100);

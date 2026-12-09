@@ -10,7 +10,7 @@
   T.PHONES = [[495, 1100], [536, 1160], [917, 516]];
   const sleep = (T.sleep = ms => new Promise(r => setTimeout(r, ms)));
   // ——— storage ———
-  const KEYS = ['math-explorer-voice', 'math-explorer-test-history', 'math-explorer-lessons', 'math-explorer-step-help-seen'];
+  const KEYS = ['math-explorer-voice', 'math-explorer-voice-only', 'math-explorer-test-history', 'math-explorer-prob-history', 'math-explorer-prob-unfinished', 'math-explorer-lessons', 'math-explorer-step-help-seen'];
   T.save = () => { if (!sessionStorage.mxSaved) { sessionStorage.mxSaved = JSON.stringify(Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]))); } return 'saved'; };
   T.restore = () => {
     document.querySelector('#tf')?.remove();
@@ -27,7 +27,10 @@
     f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;border:0;z-index:99999;background:#000`;
     document.body.appendChild(f);
     await new Promise(r => (f.onload = r)); await sleep(2500);
-    T.D = f.contentDocument; T.W = f.contentWindow; return f;
+    T.D = f.contentDocument; T.W = f.contentWindow;
+    // (it. 495) a real phone's root font is 16px; Julian's Chrome uses 22px — T.root16 = true: the phone sizes at 16px
+    if (T.root16 && (w < 1000 || h < 500)) { T.D.documentElement.style.fontSize = '16px'; await sleep(600); }
+    return f;
   };
   const D = () => T.D, W = () => T.W;
   const R = (T.R = e => e.getBoundingClientRect());
@@ -146,6 +149,33 @@
     }
     await sleep(1500); [...(D().querySelector('[role=group][aria-label="How to use"]')?.querySelectorAll('button') ?? [])].find(b => /Next|Done|Finish/i.test(b.textContent))?.click(); await sleep(2500);
     return `${w}x${h} tour: ${out.join(' ')} end: list=${!!D().querySelector('[data-lesson-card]')}`;
+  };
+  // (it. 494, audit) Learning's explanation of one operation, step by step with Next (after a short live start): at each
+  // step the balloon in view, not over the board's digits / cells / the times table, not under the player bar; no
+  // sideways scroll. Returns the problems found, with the step's words
+  T.learn = async (w, h, op, steps = 30) => {
+    await T.open(w, h); await T.tab(op); await sleep(800);
+    const ex = [...D().querySelectorAll('button')].find(b => /Explain to Me/.test(b.textContent) && R(b).width > 0); if (!ex) return `${w}x${h} ${op}: no Explain`;
+    ex.click(); await sleep(4500);
+    const bad = new Map(); let n = 0, lastTxt = '';
+    for (let k = 0; k < steps; k++) {
+      const bal = D().querySelector('[role=status]'); const txt = (D().querySelector('[data-say-text]')?.textContent || '').slice(0, 50);
+      if (bal && txt !== lastTxt) {
+        lastTxt = txt; n++;
+        const r = R(bal), probs = [];
+        if (!T.inView(bal)) probs.push('balloon out');
+        const bar = D().querySelector('[role="group"][aria-label="Step controls"]:not([aria-hidden])'); if (bar && R(bar).height && T.ov(r, R(bar))) probs.push('under bar');
+        const hits = [...D().querySelectorAll('[data-op-digit], .rounded-md.border-2, [data-opline], [data-times] .tt-k, [data-keep-clear]')].filter(e => { const q = R(e); const pop = e.closest('.tt-pop'); return q.width && q.height && !bal.contains(e) && !(pop && !pop.classList.contains('tt-open')) && T.ov(r, q); });
+        if (hits.length) probs.push('covers ' + hits.length);
+        const st = D().querySelector('[data-add-strip]'); if (st && !T.inView(st)) probs.push('strip out');
+        if (D().documentElement.scrollWidth > W().innerWidth + 1) probs.push('sideways ' + (D().documentElement.scrollWidth - W().innerWidth));
+        for (const p of probs) if (!bad.has(p)) bad.set(p, txt);
+      }
+      const nx = [...D().querySelectorAll('button')].find(b => /^(Next|»|NEXT)/i.test(b.textContent.trim().replace(/\s+/g, ' ')) && !b.disabled && R(b).width > 0);
+      if (!nx) { if ([...D().querySelectorAll('button')].some(b => /Explain to Me/.test(b.textContent) && R(b).width > 0) && k > 2) break; await sleep(1200); continue; }
+      nx.click(); await sleep(1700);
+    }
+    return `${w}x${h} ${op}: ${n} steps ` + (bad.size ? [...bad].map(([p, t]) => `!${p} @"${t}"`).join(' ') : 'ok');
   };
   // run a list of jobs one after another in the background: T.run([() => T.frames(1456, 828), …]); poll T.out / T.done
   T.run = jobs => { T.out = []; T.done = false; (async () => { for (const j of jobs) { try { T.out.push(await j()); } catch (e) { T.out.push('ERR ' + e.message); } } T.done = true; })(); return 'started ' + jobs.length; };

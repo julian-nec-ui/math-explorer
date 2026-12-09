@@ -4,38 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './additionModel';
 import { type AdditionTest } from './useAdditionTest';
-import { AnswerRow, CANCEL, CARRY, CarryRow, ChoicePill, Column, DIV_BOX, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NavButton, Num, PRIMARY, SFrac, START_TEST, Steady, TIGHT, TestDialog, colsFor, gapsOf, markColor, numFont, oneFont, opWord, signOf, widestOperand, zeroDelay, zeroShown } from './testUi';
-// Finish test with questions not answered yet (Julian): says so and lists them — a number opens that question; Finish
-// anyway ends the test as it is (the unanswered ones count as wrong)
-export function UnansweredDialog({ missing, total, onClose, onGo, onFinish }: { missing: number[]; total: number; onClose: () => void; onGo: (i: number) => void; onFinish: () => void }): ReactElement {
-  const n = missing.length;
-  return (
-    <TestDialog id="unanswered" title="You have unanswered questions" onClose={onClose} ok={onFinish} okLabel="Finish anyway" closeLabel="Close">
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-300">
-        You answered <b className="text-white">{total - n}</b> of <b className="text-white">{total}</b>. {n === 1 ? 'This question is' : `These ${n} questions are`} still waiting for you — tap one to go back to it:
-      </p>
-      <div className="mt-3 flex flex-wrap gap-1.5" role="list" aria-label="Unanswered questions">
-        {missing.map(i => (
-          <button key={i} type="button" role="listitem" onClick={() => onGo(i)} aria-label={`Question ${i + 1}`}
-            className="w-9 h-9 rounded-md border border-amber-600 bg-amber-500/15 text-amber-300 text-[0.95rem] font-black cursor-pointer hover:bg-amber-500/30 active:scale-95 transition-[background-color,transform]">{i + 1}</button>
-        ))}
-      </div>
-      <p className="mt-3 text-[0.85rem] text-zinc-400">If you finish now, they count as wrong.</p>
-    </TestDialog>
-  );
-}
-// Cancel test (Julian): asked first — Yes (green) cancels it, No (red) goes back to it
-export function CancelDialog({ answered, total, onClose, onCancel }: { answered: number; total: number; onClose: () => void; onCancel: () => void }): ReactElement {
-  return (
-    <TestDialog id="cancel-test" title="Do you really want to cancel this test?" oneLine onClose={onClose} ok={onCancel} okLabel="Yes" closeLabel="No">
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-300">
-        {answered > 0
-          ? <>You have answered <b className="text-white">{answered}</b> of <b className="text-white">{total}</b> questions. If you cancel, the test stops here and nothing is saved.</>
-          : <>If you cancel, the test stops here and nothing is saved.</>}
-      </p>
-    </TestDialog>
-  );
-}
+import { AnswerRow, CANCEL, CARRY, CarryRow, ChoicePill, Column, DIV_BOX, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NavButton, Num, PRIMARY, SFrac, START_TEST, Steady, TIGHT, colsFor, gapsOf, markColor, numFont, oneFont, opWord, signOf, widestOperand, zeroDelay, zeroShown } from './testUi';
+// (it. 494, refactor) UnansweredDialog / CancelDialog: ./ui/dialogs.tsx
+import { CancelDialog, UnansweredDialog } from './ui/dialogs';
+export { CancelDialog, UnansweredDialog };
 
 export function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];

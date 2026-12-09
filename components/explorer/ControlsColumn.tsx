@@ -2,12 +2,13 @@
 
 import type { FracOp } from '../operations/fractions/model';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { CountDrum, REM_PX, STEP_DELAYS_MS, toRem, type NumberType } from '../math/shared';
+import { CountDrum, STEP_DELAYS_MS, toRem, type NumberType } from '../math/shared';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
 import { BOARD_LIFT, COL_DROP, DRUM_BOX_H, EDGE_5 } from './constants';
 import type { Problem, SignMode } from './useProblem';
 import { FitScale, SlideToggle } from './ModeToggle';
+import { useColumnLine, usePhoneFit } from './columnLayout';
 
 // The two switches' slide: the ease of Learning / Testing, shorter (a small switch)
 const TOGGLE_MS = 900;
@@ -70,7 +71,6 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // From md up, except in fractions (Julian): the buttons come down, INTEGER / FLOAT's top on the line under the
   // operands (division: on its =), so they keep clear of the digit-count drums on the board. Measured on the page (the board's `data-opline`), again after every render, resize and transition
   const defaultTop = 60 - BOARD_LIFT + COL_DROP + (2 * cell + 34 - DRUM_BOX_H) / 2;
-  const [lineTop, setLineTop] = useState<number | null>(null);
   // (it. 434, Julian: the space left of the board and above it was unused) Pause / Prev / Next left the column, so it
   // holds only the settings now: it stands at the top, beside the board, in every operation (as fractions did)
   // (it. 436) fractions keep that top: centred on its four drums the column ran into the lower ones on a tablet
@@ -79,7 +79,6 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   const followLine = problem.activeOp !== 'probability';
   // (it. 438) extra room (nominal px) above NATURAL | + / − and above the step delay, so each lines up with its own
   // part of the board (null: none)
-  const [rowGaps, setRowGaps] = useState<{ s: number; d: number } | null>(null);
   const sdEl = useRef<HTMLDivElement | null>(null);
   // (it. 439, Julian: the buttons appeared all at once when another operation was chosen) the settings fade in and
   // slide in from the left, in step with the board (not at the first showing)
@@ -91,129 +90,18 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
     // numbers dropping in (opDigitIn: 0.75 s after 0.2 s, the same easing)
     gridRef.current?.animate([{ opacity: 0, translate: '-2.5rem 0' }, { opacity: 1, translate: '0 0' }], { duration: 750, delay: 200, easing: 'cubic-bezier(0.33, 0, 0.2, 1)', fill: 'backwards' });
   }, [problem.activeOp]);
-  useLayoutEffect(() => {
-    const measure = () => {
-      // (it. 438, Julian) WHOLE | DECIMAL on the middle of the first drum, NATURAL | + / − on the middle of the last one,
-      // the step delay on the line under the numbers (if it is lower). Positions are taken in the layout, apart from
-      // any slide the board area or the column is making as it comes in (it. 438, Julian: the column went up and came
-      // back down when a tab was chosen — it had been measured on the board while the board was still sliding in)
-      const col = colRef.current, parent = col?.offsetParent as HTMLElement | null;
-      const off = () => { setLineTop(null); setRowGaps(null); };
-      if (!col || !parent || !followLine || getComputedStyle(col).position !== 'absolute') { off(); return; }
-      const view = document.querySelector<HTMLElement>('.steps-scroll');
-      if (!view || view.offsetParent !== parent) { off(); return; }
-      const seen = (e: Element | null | undefined) => { const r = e?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
-      // (a board still sliding in — opBoardIn moves [data-op-board] with `translate`: measured where it will arrive, so
-      // the column takes its place at once, while it fades in, it. 439)
-      const drumEl = view.querySelector('[data-drum]');
-      const slider = drumEl?.closest<HTMLElement>('[data-op-board]');
-      const ty = slider ? parseFloat(getComputedStyle(slider).translate.split(' ')[1] ?? '0') || 0 : 0;
-      const drums = [...view.querySelectorAll('[data-drum]')].map(seen).filter((r): r is DOMRect => !!r).sort((a, b) => a.top - b.top);
-      const whole = seen([...col.querySelectorAll('[aria-label="Whole numbers or numbers with decimals"]')].find(seen));
-      const nat = seen([...col.querySelectorAll('[aria-label="Natural numbers or numbers with signs"]')].find(seen));
-      // (no drums yet — a new operation's board not drawn yet —: stay where it is, not back to the default place first)
-      if (!drums.length || !nat) return;
-      const k = REM_PX / (parseFloat(getComputedStyle(document.documentElement).fontSize) || REM_PX);
-      const vr0 = view.getBoundingClientRect(), cr = col.getBoundingClientRect();
-      const vr = new DOMRect(vr0.x, vr0.y + ty, vr0.width, vr0.height);
-      const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
-      const onBoard = (r: DOMRect) => mid(r) - vr.top + view.offsetTop;
-      const inCol = (r: DOMRect) => mid(r) - cr.top;
-      const g = rowGaps ?? { s: 0, d: 0 };
-      const first = whole ?? nat;
-      const sd = seen(sdEl.current);
-      let top: number, s = 0, d = 0;
-      if (problem.activeOp === 'fractions') {
-        const topOnBoard = (r: DOMRect) => r.top - vr.top + view.offsetTop;
-        top = topOnBoard(drums[0]) - (nat.top - cr.top);
-        if (sd && drums.length > 1) d = Math.max(0, topOnBoard(drums[1]) - top - (sd.top - cr.top - g.d / k));
-      } else {
-        top = onBoard(drums[0]) - inCol(first);
-        const natBase = inCol(nat) - g.s / k;
-        s = whole && drums.length > 1 ? Math.max(0, onBoard(drums[drums.length - 1]) - top - natBase) : 0;
-        // (it. 441, Julian) the step delay's wheel: its top on the top of the line under the numbers (division, whose
-        // "line" is its ÷ sign: the middles, as before)
-        const lineEl = view.querySelector('[data-opline]'), line = seen(lineEl);
-        const sdDrum = seen(sdEl.current?.querySelector('.rounded-md'));
-        if (line && sd && sdDrum && lineEl?.getAttribute('data-opline') !== 'center') {
-          const topOnBoard = (r: DOMRect) => r.top - vr.top + view.offsetTop;
-          d = Math.max(0, topOnBoard(line) - top - (sdDrum.top - cr.top - (g.s + g.d) / k) - s);
-        } else d = line && sd ? Math.max(0, onBoard(line) - top - (inCol(sd) - (g.s + g.d) / k) - s) : 0;
-      }
-      // (it. 448: phone held sideways — the step delay sits beside the toggles (absolute), not under them: no gap for it)
-      if (sdEl.current && getComputedStyle(sdEl.current).position === 'absolute') d = 0;
-      const r2 = (x: number) => Math.round(x * k * 2) / 2;
-      const t = Math.max(0, r2(top));
-      setLineTop(prev => (prev !== null && Math.abs(prev - t) < 0.5 ? prev : t));
-      setRowGaps(prev => (prev && Math.abs(prev.s - r2(s)) < 0.5 && Math.abs(prev.d - r2(d)) < 0.5 ? prev : { s: r2(s), d: r2(d) }));
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    document.addEventListener('transitionend', measure, true);
-    return () => { window.removeEventListener('resize', measure); document.removeEventListener('transitionend', measure, true); };
-  });
+  // (it. 494, refactor) measured in ./columnLayout.ts
+  const { lineTop, rowGaps } = useColumnLine(colRef, sdEl, followLine, problem.activeOp);
   // Phone (Julian): the step delay's drum ends exactly under the elapsed time's last digit (the tenths); the whole
   // step delay group (label, 15px, drum) moves with it. Measured on the page (screen px; tolerance, not ===)
   const sdRef = useRef<HTMLDivElement>(null);
-  const [sdShift, setSdShift] = useState(0);
   // (and Prev / Next, Julian: Next ends there too, the pair moved right; Pause stays at the left)
   const navRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const g = sdRef.current, drum = g?.querySelector('.rounded-md'), nav = navRef.current;
-      const timer = [...document.querySelectorAll('[role="timer"]')].find(t => t.getBoundingClientRect().width > 0);
-      // (not on a phone held sideways: there the timer sits at the column's left, the group just after FLOAT)
-      // (and not while the group isn't shown — testing mode: nothing to measure, and measuring it looped)
-      // (it. 261: no timer in Learning — then the switches' right end, the grid's)
-      const ref = timer ?? gridRef.current;
-      if (!nav || !nav.offsetParent || !ref || window.matchMedia('(min-width: 48rem)').matches) {
-        setSdShift(prev => (prev === 0 ? prev : 0)); return;
-      }
-      const right = ref.getBoundingClientRect().right;
-      // (it. 266: Prev / Next have their own row under Pause on a phone now — no shift)
-      // (the step delay now has its own row on an upright phone, ending there by itself: nothing to shift)
-      if (!g || !drum || !g.offsetParent || getComputedStyle(g).position !== 'absolute') { setSdShift(prev => (prev === 0 ? prev : 0)); return; }
-      // (without the slide it may be in — learning coming back, Julian: it slides in from the left; `translate`, used
-      // here, is apart from that `transform`)
-      const t = getComputedStyle(g).transform;
-      const slide = t && t !== 'none' ? new DOMMatrix(t).m41 : 0;
-      const d = right - (drum.getBoundingClientRect().right - slide);
-      setSdShift(prev => (Math.abs(d) < 0.5 ? prev : Math.round((prev + d) * 2) / 2));
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  });
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { sdShift, colW, gridW } = usePhoneFit(colRef, sdRef, navRef, gridRef);
   // Phone held upright (Julian): WHOLE | DECIMAL and NATURAL | + / − share the first row and end exactly under the
   // elapsed time's last digit, like the step delay's drum and Next: the grid gets that width, measured on the page
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [gridW, setGridW] = useState<number | null>(null);
   // (it. 297) the column's width (rem): on a phone the Pause / Prev / Next row is exactly as wide as the band under it
-  const [colW, setColW] = useState(0);
-  useLayoutEffect(() => {
-    const el = colRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || REM_PX;
-      const w = Math.round((el.clientWidth / root) * 100) / 100;
-      setColW(prev => (Math.abs(prev - w) < 0.01 ? prev : w));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [colRef]);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const g = gridRef.current;
-      const timer = [...document.querySelectorAll('[role="timer"]')].find(t => t.getBoundingClientRect().width > 0);
-      if (!g || !timer || window.matchMedia('(min-width: 48rem)').matches) { setGridW(prev => (prev === null ? prev : null)); return; }
-      const k = REM_PX / (parseFloat(getComputedStyle(document.documentElement).fontSize) || REM_PX);
-      const w = Math.round((timer.getBoundingClientRect().right - g.getBoundingClientRect().left) * k * 2) / 2;
-      setGridW(prev => (prev !== null && Math.abs(prev - w) < 0.5 ? prev : w));
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  });
   // (fractions: where it always was, 7px lower like the others — Julian)
   // (a phone held sideways, Julian: at the top, beside the board, all of it on the screen)
   const land = useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
@@ -487,53 +375,5 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   );
 }
 
-// (it. 431, Julian: the two groups swapped) Pause / Prev / Next as one piece: in the controls column (stacked layouts), or
-// on the title's row in the header (`header`: the three side by side), where Explain to Me / New Numbers / Stop were
-export function PauseNav({ testing = false, isAnimating, seeking, paused, onTogglePause, canPrev, canNext, onPrev, onNext, navRef, header = false, compact = false }: { compact?: boolean; testing?: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; navRef?: RefObject<HTMLDivElement | null>; header?: boolean }): ReactElement {
-  return (
-    <>
-      {/* Pause / Resume (Julian): freezes the explanation exactly where it is, and goes on from there. Amber
-          (Pause) / green (Resume), darker, a metallic gradient from left to right, slightly 3D, with a shadow; pressed, it sinks in and springs
-          back. Only while an explanation runs */}
-      <button data-enter
-        type="button"
-        onClick={onTogglePause}
-        disabled={!isAnimating || seeking}
-        aria-pressed={paused}
-        title={paused ? 'Go on from here' : 'Stop for a moment, exactly here'}
-        className={`${testing ? 'hidden!' : ''} shrink-0 phone:flex-1 phone:min-w-0 phone:landscape:px-[0.375rem] phone:h-[1.9rem] phone:px-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-black uppercase tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100 ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}
-      >
-        {paused ? (
-          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
-        ) : (
-          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>
-        )}
-        {paused ? 'Resume' : 'Pause'}
-      </button>
-      {/* (testing mode: not here — the test has its own «» beside "Question N / 18", Julian) */}
-      {/* Prev / Next (Julian): under Pause, made exactly like it (the same 3D look, shadows, push), #104070 with a #40668c metallic gradient, white text and double chevrons.
-          While paused, or once the explanation is finished: one step back / on (see prevStep / nextStep) */}
-      <div ref={navRef} className={`${testing ? 'hidden!' : ''} ${header ? 'contents' : 'shrink-0 grid grid-cols-2 gap-2 phone:contents'}`}>
-        {([['prev', 'Prev', canPrev, onPrev, 'One step back'], ['next', 'Next', canNext, onNext, 'One step on']] as const).map(([k, label, can, go, hint]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={go}
-            disabled={!can}
-            title={hint}
-            aria-label={hint}
-            className={`flex items-center justify-center gap-1.5 px-2 py-1.5 phone:shrink-0 phone:flex-1 phone:min-w-0 phone:landscape:px-[0.375rem] phone:h-[1.9rem] phone:px-1 rounded-lg border border-[#0a2a4a] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] text-white text-xs font-black uppercase tracking-[1.5px] text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100`}
-          >
-            {k === 'prev' && (
-              <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            )}
-            {compact ? null : label}
-            {k === 'next' && (
-              <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            )}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
+// (it. 494, refactor) Pause / Prev / Next: ./PauseNav.tsx
+export { PauseNav } from './PauseNav';

@@ -10,24 +10,19 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainTakeFade, STRIP_STEP_MS, type Strip, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
+import { explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
 import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
+import { AddStrip } from './AddStrip';
 // (it. 451, Julian) a colour's name in the words written in its colour ("P (blue)", "the green arrow")
 import { colorOf, keepP } from '../testing/probPics';
 
-// `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
-// (`up`, it. 288: above what it speaks of, its pointer at the bottom, pointing down — the tour, when there is no room under)
-// (`dock`, it. 289: the tour on a phone — right above the tour bar, as wide as the screen, no pointer)
-interface Pos { left: number; top: number; px: number; side: boolean; py: number; up?: boolean; dock?: boolean }
-
-// (it. 445, Julian: the balloon fell under the bars at the bottom) the top of the lowest bars it must stay above: How to
-// use's bar and the Pause / Prev / Next player bar (when shown); Infinity when neither is there
+// (it. 494, refactor) where it goes — Pos, barsTop, placeBalloon — is in ./balloonPlace.ts
+import { barsTop, placeBalloon, type Pos } from './balloonPlace';
 // (it. 447) the tour's Aa demonstration: the balloon keeps its place while it changes size
 export const AWAY_TEXT = 'Welcome back! Press Resume, and we go on from where we stopped.';
 const placeHold = { on: false };
 export const balloonHold = (on: boolean): void => { placeHold.on = on; };
-const barsTop = (): number => Math.min(Infinity, ...[...document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top));
 export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement | null> }): ReactElement | null {
   // (it. 258) what the board says (`incoming`) and what the balloon shows (`say`): a new step is shown when its voice is
   // ready, so they come together
@@ -143,128 +138,10 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const view = viewRef.current, box = boxRef.current, panel = view?.closest<HTMLElement>('[data-panel]');
       if (!view || !box || !panel) return;
       fitWidth(box, say.key);
-      const shown = (els: Element[]) => els.filter(a => a.isConnected && !a.closest('[data-drum]')).map(a => a.getBoundingClientRect()).filter(r => r.width && r.height);
-      // 'auto' (multiplication, division, fractions): the lit digits, under everything drawn
-      // (a board that keeps the room for its rows still to come marks it data-say-room: the balloon goes under that room,
-      // so it never covers a row about to be written)
-      // (a board that marks the cell being written, data-say — multiplication, Julian: the balloon right under that cell,
-      // close to what is computed, not under the whole board)
-      const marked = say.anchors ? [] : shown([...view.querySelectorAll('[data-say]')]);
-      // (Julian: next to what is computed, never down at the bottom of the board: nothing lit → under the lowest digits
-      // actually written, e.g. the operands at the start, the result at the end)
-      const cells = say.anchors || marked.length ? [] : shown([...view.querySelectorAll('.rounded-md.border-2, [data-opline]')]);
-      const drawn = say.aside ? cells : [];
-      let rs = say.anchors ? shown(say.anchors) : marked.length ? marked : shown([...view.querySelectorAll('[data-variant="highlight"], [data-variant="ghostHighlight"]')]);
-      if (!rs.length) rs = cells;
-      if (!rs.length) return;
-      // (lit digits far apart — the quotient at the top and the work under it: the lowest ones, where the work is)
-      if (!say.anchors) {
-        const low = Math.max(...rs.map(r => r.bottom)), cellH = Math.max(...rs.map(r => r.height));
-        rs = rs.filter(r => r.bottom >= low - 2.2 * cellH);
-      }
-      const pr = panel.getBoundingClientRect(), vr = view.getBoundingClientRect();
-      const x = (Math.min(...rs.map(r => r.left)) + Math.max(...rs.map(r => r.right))) / 2 - pr.left;
-      // (under them; but never past the panel's bottom — then it covers what is under it)
-      const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
-      // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
-      // (it. 294: nor under the How-to-use bar, for the explanation's own balloons during the tour too)
-      // (it. 489: the repeated addition under it needs its room too)
-      const stripH = box.parentElement?.querySelector<HTMLElement>('[data-add-strip]')?.offsetHeight;
-      const floor = Math.min(pr.height, window.innerHeight - pr.top, barsTop() - pr.top) - box.offsetHeight - 8 - (stripH ? stripH + 8 : 0);
-      // (How to use, it. 269 — `free`: right under the control spoken of, anywhere on the panel, nothing pushed)
-      const free = !!say.free;
-      const top = free ? Math.min(want, floor) : Math.max(vr.top - pr.top + 4, Math.min(want, floor));
-      const w = box.offsetWidth;
-      // (from the board area's left edge — the board may reach into its padding — but clear of the controls column when
-      // that stands beside the balloon's height)
-      const bh = box.offsetHeight;
-      const col = document.querySelector('[data-controls]')?.getBoundingClientRect();
-      const colClear = col && col.width && col.top < pr.top + top + bh && col.bottom > pr.top + top ? col.right - pr.left + 12 : -Infinity;
-      const lo = free ? 8 : Math.max(vr.left - pr.left + 4, colClear), hi = free ? pr.width - w - 8 : vr.right - pr.left - w - 8;
-      let left = Math.round(Math.max(lo, Math.min(hi, x - w / 2)));
-      let px = Math.round(Math.max(18, Math.min(w - 18, x - left)));
-      let tp = top, side = false, py = 0, up = false;
-      const dock = false;
-      // (Julian: it covered the + between the rows) nothing drawn on the board under it: lower, past what it would cover
-      // — a digit, an operation sign, a line
-      // (it. 473, Julian: never over the digits worked with — the small new values of a simplification, the ÷6 chip, a
-      // crossed digit's new value — marked data-keep-clear by the boards)
-      const keep = shown([...view.querySelectorAll('[data-keep-clear]')]);
-      const obstacles = [...shown([...view.querySelectorAll('[data-fit], .rounded-md.border-2, [data-opline]')]), ...keep].filter(o => !rs.some(r => r.left === o.left && r.top === o.top));
-      for (let pass = 0; pass < (free ? 0 : 4); pass++) {
-        const t0 = pr.top + tp, l0 = pr.left + left;
-        const hit = obstacles.filter(o => o.left < l0 + w - 2 && o.right > l0 + 2 && o.top < t0 + bh - 2 && o.bottom > t0 + 2);
-        if (!hit.length) break;
-        tp = Math.max(...hit.map(o => o.bottom)) - pr.top + 10;
-      }
-      tp = Math.min(tp, floor);
-      // (no room under them on a wide screen — it would cover digits: to their right instead, if it fits there)
-      const cy = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2 - pr.top;
-      const sTop = Math.max(vr.top - pr.top + 4, Math.min(cy - bh / 2, floor));
-      // (and right of what must stay clear at that height too — the ÷6 chip beside the result)
-      const nearKeep = keep.filter(o => o.top < pr.top + sTop + bh && o.bottom > pr.top + sTop);
-      const sideLeft = Math.max(...(say.aside ? [...rs, ...drawn, ...nearKeep] : [...rs, ...nearKeep]).map(r => r.right)) - pr.left + 18;
-      const sideHits = obstacles.some(o => o.left < pr.left + sideLeft + w - 2 && o.right > pr.left + sideLeft + 2 && o.top < pr.top + sTop + bh - 2 && o.bottom > pr.top + sTop + 2);
-      if (!free && (want > top + 2 || say.aside || say.beside) && sideLeft <= hi && !sideHits && !window.matchMedia('(max-width: 47.99rem)').matches) {
-        side = true;
-        left = Math.round(sideLeft);
-        tp = sTop;
-        py = Math.round(Math.max(14, Math.min(bh - 14, cy - tp)));
-        px = 0;
-      }
-      // (Julian, it. 288) How to use: the balloon must never cover anything — not what it speaks of, not the controls
-      // around it, not the tour bar — and must stay on the screen. Places are tried in order: under what it speaks of
-      // (centred, then moved right, then left), then to its right (centred on it, then moved down / up); the first that
-      // covers nothing wins, else the one that covers least
-      if (free) {
-        const yMax = Math.min(window.innerHeight, pr.bottom, barsTop()) - 8 - bh;
-        const yMin = Math.max(4, pr.top + 4);
-        const xMin = pr.left + 8, xMax = pr.right - 8 - w;
-        const ar = { l: Math.min(...rs.map(r => r.left)), r: Math.max(...rs.map(r => r.right)), t: Math.min(...rs.map(r => r.top)), b: Math.max(...rs.map(r => r.bottom)) };
-        // (what it speaks of and the tour bar weigh most: on a phone there may be no place that covers nothing at all —
-        // then it covers a dimmed control rather than the thing explained)
-        const avoid: { r: DOMRect | { left: number; right: number; top: number; bottom: number }; k: number }[] = shown([...panel.querySelectorAll('button, [role="switch"], [role="spinbutton"], [data-variant], [data-op-icon], [data-opline], [data-drumbox], nav[aria-label="Operations"]')].filter(e => !box.contains(e))).map(r => ({ r, k: 1 }));
-        avoid.push(...rs.map(r => ({ r, k: 30 })));
-        document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) avoid.push({ r, k: 60 }); });
-        const cost = (l: number, t: number) => avoid.reduce((s, { r: o, k }) => s + k * Math.max(0, Math.min(l + w, o.right) - Math.max(l, o.left)) * Math.max(0, Math.min(t + bh, o.bottom) - Math.max(t, o.top)), 0);
-        const cx = (ar.l + ar.r) / 2;
-        const tries: { l: number; t: number; side: boolean; up: boolean }[] = [];
-        const shifts = [0, 1, 2, 3, 4, 6, 8, 10, 14, 18, -1, -2, -3, -4, -6];
-        // (under what lies right under it too — the board's line under the numbers: it grows when digits are added, and
-        // must not run in under the balloon then)
-        const under = avoid.filter(a => a.k === 1 && a.r.top >= ar.b - 2 && a.r.top < ar.b + 40 && a.r.left < ar.r && a.r.right > ar.l).map(a => a.r.bottom);
-        const below = Math.max(ar.b, ...under) + 16, above = ar.t - 16 - bh;
-        // (a little lower too: a line or a sign just under what it speaks of)
-        for (const dy of [0, 14, 28]) for (const d of shifts) tries.push({ l: cx - w / 2 + d * 40, t: below + dy, side: false, up: false });
-        const rightL = ar.r + 18, cy = (ar.t + ar.b) / 2;
-        for (const d of [0, 1, 2, 3, 4, -1, -2, -3, -4]) tries.push({ l: rightL, t: cy - bh / 2 + d * 40, side: true, up: false });
-        for (const d of shifts) tries.push({ l: cx - w / 2 + d * 40, t: above, side: false, up: true });
-        let best: { l: number; t: number; side: boolean; up: boolean; c: number } | null = null;
-        for (const c0 of tries) {
-          const l = Math.max(xMin, Math.min(xMax, c0.l)), t = Math.max(yMin, Math.min(yMax, c0.t));
-          // (each kind only where it really is: to the right of it, under it, above it — clamping must not move it over)
-          if (c0.side && l < ar.r + 6) continue;
-          if (!c0.side && !c0.up && t < ar.b + 4) continue;
-          if (c0.up && t + bh > ar.t - 4) continue;
-          // (it. 420, Julian: its arrow must point at it — under or above, the arrow's place has to be over what it speaks of)
-          if (!c0.side && (cx < l + 16 || cx > l + w - 16)) continue;
-          if (c0.side && (cy < t + 12 || cy > t + bh - 12)) continue;
-          const c = cost(l, t);
-          if (!best || c < best.c) best = { l, t, side: c0.side, up: c0.up, c };
-          if (c === 0) break;
-        }
-        // (nowhere clean or not: under it, clamped, as before — better than nothing)
-        best ??= { l: Math.max(xMin, Math.min(xMax, cx - w / 2)), t: Math.max(yMin, Math.min(yMax, below)), side: false, up: false, c: 0 };
-        left = Math.round(best.l - pr.left);
-        tp = best.t - pr.top;
-        side = best.side;
-        up = best.up;
-        if (side) { px = 0; py = Math.round(Math.max(14, Math.min(bh - 14, cy - best.t))); }
-        else { px = Math.round(Math.max(18, Math.min(w - 18, cx - best.l))); py = 0; }
-        // (Julian, it. 289 → it. 420) on a phone too it stands by what it speaks of, its arrow pointing at it — under,
-        // beside or above, wherever it covers least — no longer docked at the top or bottom of the screen
-      }
-      let next: Pos = { left, top: Math.round(tp), px, side, py, up, dock };
+      const placed = placeBalloon(say, view, box, panel);
+      if (!placed) return;
+      const { pr, bh } = placed;
+      let next: Pos = placed.pos;
       // (Julian, it. 259) a step's balloon stays where it was put while its words are said: it settles in the first
       // SETTLE_MS (the board making room), then only moves down if a row written during the step would be under it —
       // never along the row after the next digit. The next step's balloon moves, together with its words
@@ -536,7 +413,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
         transition: pos?.dock || wasDock.current ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
-        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]' : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]'  : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock ? 'hidden' : ''}`} style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
@@ -617,27 +494,5 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       {say.strip && <AddStrip key={`s${say.key}`} s={say.strip} phone={phone} />}
     </div>,
     panel,
-  );
-}
-
-// (it. 489, Julian) "multiplying is adding the same number a certain number of times", with our numbers: the terms come
-// one by one, each with its count under it (yellow), then "= result" (blue). Many terms: the first three, "…", the last
-function AddStrip({ s, phone }: { s: Strip; phone: boolean }): ReactElement {
-  const many = s.count > 6;
-  const ks = many ? [1, 2, 3, 0, s.count] : Array.from({ length: s.count }, (_, i) => i + 1);
-  const at = (i: number) => ({ animationDelay: `${i * STRIP_STEP_MS}ms` });
-  return (
-    <div data-add-strip aria-hidden="true" className={`mt-2 w-fit max-w-[calc(100vw-2rem)] flex flex-wrap items-start gap-x-1.5 gap-y-1 rounded-xl border border-white/10 bg-[#101820]/90 px-3 py-2 font-black leading-none ${phone ? 'text-[1.25rem]' : 'text-[1.6rem]'}`}>
-      {ks.map((k, i) => (
-        <span key={i} className="flex items-start gap-1.5">
-          {i > 0 && <span className="animate-strip-in text-zinc-400" style={at(i)}>+</span>}
-          <span className="animate-strip-in flex flex-col items-center gap-1" style={at(i)}>
-            <span className="text-zinc-100">{k ? s.term : '…'}</span>
-            <span className={`flex items-center justify-center min-w-[1.3rem] h-[1.3rem] px-1 rounded-full text-[0.65rem] ${k ? 'bg-[#ffcc00] text-[#2a1f00]' : 'text-[#ffcc00]'}`}>{k || '…'}</span>
-          </span>
-        </span>
-      ))}
-      <span className="animate-strip-in text-[#4aa8ff]" style={at(ks.length)}>= {s.result}</span>
-    </div>
   );
 }

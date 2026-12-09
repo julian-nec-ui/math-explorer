@@ -34,7 +34,7 @@ import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap,
 import { useProblem } from './explorer/useProblem';
 import { useStepDelay } from './explorer/useStepDelay';
 import { useStepsWindow } from './explorer/useStepsWindow';
-import { explainHold } from './math/explain';
+import { useBandGlide, useBoardNudge, useFrameScroll } from './explorer/pageMotion';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
 // first needed (the page starts with less to read); once the page is idle they are fetched anyway (`preload`), so
@@ -123,6 +123,9 @@ export default function MathExplorer(): ReactElement {
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them
   const lsCloseOp = ls.close;
+  const frameRun = (testOp && (test.phase === 'running' || !!test.demo)) || probRun.on;
+  // (it. 494, refactor) the page's own motions: ./explorer/pageMotion.ts
+  useFrameScroll(lessonsOn, ls.open, ls.part, testing, frameRun);
   const lsOpenRef = useRef(ls.open);
   lsOpenRef.current = ls.open;
   useEffect(() => { if (lsOpenRef.current !== null) lsCloseOp(); }, [activeOp, lsCloseOp]);
@@ -259,75 +262,10 @@ export default function MathExplorer(): ReactElement {
   const bandInline = useHeaderBand(headerRef, titleSlotRef, bandRef, tabsRef);
   // (it. 488, Julian) the explanation over: the phone's table, if open, closes with the balloon
   useEffect(() => { if (!isAnimating) timesApi.current?.open(false); }, [isAnimating]);
-  // (it. 477, Julian) when an explanation starts or ends, Explain to Me's band moves between the controls column and the
-  // title's row (Pause / « / » / Stop fit there): it glides over instead of jumping, and its buttons come in one by one
-  const bandWas = useRef<{ inline: boolean; r: { left: number; top: number } | null; at: number }>({ inline: bandInline, r: null, at: 0 });
-  useEffect(() => { bandWas.current.at = performance.now(); }, [isAnimating]);
-  // (it. 482, Julian) while the band glides at the start of an explanation, its first balloon comes the same way (PageStyles:
-  // html[data-explain-start])
-  useLayoutEffect(() => {
-    if (!isAnimating || framed) return;
-    const h = document.documentElement;
-    h.dataset.explainStart = '';
-    // (when the flag goes, the balloon already there must not start its usual pop-in again: its animation is ended)
-    const end = () => { document.querySelectorAll<HTMLElement>('.animate-say-in').forEach(e => { e.style.animation = 'none'; }); delete h.dataset.explainStart; };
-    const t = window.setTimeout(end, 1600);
-    return () => { window.clearTimeout(t); if ('explainStart' in h.dataset) end(); };
-  }, [isAnimating, framed]);
-  useLayoutEffect(() => {
-    const el = document.querySelector<HTMLElement>(bandInline ? '[data-band-head]' : '[data-band-col]');
-    // (its place in the layout: the transform of a glide still running taken off)
-    let r: { left: number; top: number } | null = null;
-    if (el) { const b = el.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform); r = { left: b.left - m.e, top: b.top - m.f }; }
-    const w = bandWas.current, from = w.r, moved = w.inline !== bandInline;
-    w.inline = bandInline;
-    w.r = r;
-    if (!el || !r || !from || !moved || framed || performance.now() - w.at > 1500) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // (held where it was for a frame, then glides from there: the header's row may still settle in the next frame)
-    el.style.transform = `translate(${from.left - r.left}px, ${from.top - r.top}px)`;
-    window.requestAnimationFrame(() => {
-      el.style.transform = '';
-      const b = el.getBoundingClientRect();
-      w.r = { left: b.left, top: b.top };
-      el.animate([{ transform: `translate(${from.left - b.left}px, ${from.top - b.top}px)` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-    });
-    el.querySelectorAll('button').forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(-0.4rem) scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 550 + i * 140, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' }));
-  });
+  useBandGlide(isAnimating, framed, bandInline);
 
   const viewRef = useRef<HTMLDivElement>(null);
-  // (Julian, it. 254) the board never runs into the controls column: when an explanation starts (and while it runs),
-  // if anything it draws — or will draw (data-will) — would reach over the column at the same height, the board area
-  // slides right just enough (+6px), animated. Nothing moves while digits are added or the drums are turned; back
-  // to its place when the board is cleared
-  const [nudge, setNudge] = useState(0);
-  const nudgeRef = useRef(0);
-  nudgeRef.current = nudge;
-  useEffect(() => {
-    if (!x.boardRun || framed) { setNudge(0); return; }
-    const check = (first = false) => {
-      const view = viewRef.current, colEl = document.querySelector('[data-controls]');
-      if (!view || !colEl || !window.matchMedia('(min-width: 48rem)').matches) return;
-      const c = colEl.getBoundingClientRect();
-      // (where the slide is now — mid-transition too — so a move under way isn't counted twice)
-      const now = parseFloat(getComputedStyle(view).translate) || 0;
-      let need = 0;
-      view.querySelectorAll('[data-opline], [data-fit], [data-will], .h-1.rounded-full').forEach(e => {
-        if (e.closest('[data-drum]') || e.closest('[data-drumbox]') || e.closest('[data-tag]') || e.querySelector('[data-tag]')) return;
-        const r = e.getBoundingClientRect();
-        if (!r.width && !r.height) return;
-        if (r.top < c.bottom && r.bottom > c.top) need = Math.max(need, c.right + 6 - (r.left - now));
-      });
-      if (need > nudgeRef.current + 0.5) {
-        setNudge(Math.ceil(need));
-        // (it. 255) at the start: the first balloon and the first step wait until the board has slid into place
-        if (first) explainHold(SLIDE_MS + 500);
-      }
-    };
-    check(true);
-    const t = window.setInterval(() => check(), 200);
-    return () => window.clearInterval(t);
-  }, [x.boardRun, framed]);
+  const nudge = useBoardNudge(viewRef, x.boardRun, framed, SLIDE_MS);
   const { viewWidth, viewHeight } = useViewSize(viewRef);
   const sw = useStepsWindow(tabsRef, viewWidth, framed);
   const { stepsUi, stepsExtra, frozenViewW, onNaturalWidth, closedCentred, smoothFit } = sw;
