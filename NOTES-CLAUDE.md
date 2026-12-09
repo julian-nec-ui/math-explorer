@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 507) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 509) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 507: 1796825803-b607. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 509: 1796826651-7f5c. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,20 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 503 — înmulțirea 2 × 2 cifre: pagina nu mai derulează lateral pe desktop / iPad (Julian: „hai să facem asta”)
-- Cauza (găsită în it. 502): useBoardNudge mută `.steps-scroll` cu `translate` (aici 94–187px) ca tabla să nu atingă coloana de controale; partea lui dreaptă, goală, ieșea din pagină → derulare laterală 39–132px.
-- Încercat și scos: `marginRight = nudge` (cutia mai îngustă) — tabla se muta în cutie, useBoardNudge cerea tot mai mult (buclă: translate 1150px).
-- Reparat: `<main>` are `md:overflow-x-clip` — de la md în sus nimic nu mai derulează lateral (clip, nu hidden: nu face cutie de derulare, sticky merge). Pe telefon portret neschimbat.
-- **Atenție la teste:** de la md în sus, `scrollWidth` nu mai arată ce iese din pagină — „sideways” din T.learn / T.frames nu mai prinde nimic acolo; ce contează rămâne prins de `balloon out` (T.inView) și de capturi.
-- Verificat (16px, T.learn × cu 2 cifre): 1456×828 fără derulare (rămân atingerile balonului la adunarea rândurilor, de dinainte), 820×1180 OK, 2056×1169 OK; captura 1456×828: tabla și fereastra pașilor întregi. Fracții 844×390 și 820×1180, adunare 844×390 OK. tsc 0, eslint 0 erori (22 avertismente).
-
-### Iterația 504 — balonul la adunarea rândurilor (×); regula „cel mult ~5 s fără ceva nou” verificată la toate operațiile (Julian: „le facem pe amândouă”)
-- balloonPlace: când nu e loc sub ce arată și chiar în dreapta stau cifre deja scrise, încearcă în dreapta TUTUROR celor desenate la acea înălțime (săgeata tot spre rând). La × 2 cifre, 1456×828: balonul stă în dreapta rândului sumei, nu mai acoperă cifrele. Comparat vechi / nou la fracții 844×390 (2 + 2 rulări): fără regres.
-- Unealtă nouă **T.pace(w, h, op, { digits, limit = 5000, maxMs })** (layout-tests.js): rulează explicația cu vocea oprită (aplicația așteaptă ~420 ms / cuvânt, cam ritmul vocii) și raportează bucățile de text după care nu se schimbă nimic pe ecran mai mult de `limit` ms. Schimbare = mutație DOM în afara balonului / ferestrei pașilor / barei de pași, sau o animație finită care rulează (getAnimations). Ignoră `data-w` (un span ascuns rescris ~40 / s în timpul explicației — efectul fără dependențe din MathExplorer care așază Take a Tour; de reținut, nu e o greșeală vizibilă).
-- Găsit (1456×828): adunare și scădere „We add / take away column by column, from right to left.” ~10–11 s; împărțire „72 ÷ 34. How many times does 34 fit? We start from the left.” 13 s; fracții „Break each denominator into prime factors.” 7,3 s, „Take each small piece once…” 5,3 s; înmulțirea (după it. 502) fără nimic.
-- Reparat: addsub — coloanele se aprind una câte una, de la dreapta, în timp ce se spune (balonul rămâne la linie); division — trei bucăți: „72 ÷ 34.” (ambele numere aprinse) → „How many times does 34 fit?” (34) → „We start from the left.” (prima cifră); fracții — primul rând de factori vine după 700 ms (era 2200), alegerea LCM ține 1500 ms (era 2200).
-- Verificat: T.pace din nou — adunare, scădere, împărțire, fracții OK (problemele sunt aleatoare: la fracții nu a ieșit din nou ramura cu factori primi); T.learn 390×844 adunare / împărțire, 844×390 scădere OK. tsc 0, eslint 0 erori (22 avertismente).
-
 ### Iterația 505 — înmulțirea, adunarea rândurilor: cuvintele întâi, calculul pe rândul sumei; carry deasupra cadrului; 0-ul alb (Julian)
 - Regulă (Julian, 9 Dec 2026, pentru toate explicațiile): întâi cuvintele, apoi ce arată ele — ce privim (aprins, cadrul) odată cu începutul frazei; răspunsul (= 9, cipul care se mișcă) abia după ce a fost spus; nicio animație înaintea frazei ei. Plus regula de 5 s (it. 502).
 - Machetă în chat (2698 + 1350 + 4400, coloana a treia; Julian: „îmi place”, cu două observații: + la mijloc între cifre — în aplicație era deja așa, doar macheta greșea; carry-ul complet deasupra cadrului roșu).
@@ -413,3 +399,16 @@ Each iteration (N = the next number):
 - MultiplicationBoard: rândurile de sub linie ×1.1 (`LOWER_BOOST`; `lowerStyle` acceptă și s > 1), mai puțin unde înălțimea nu ajunge. Măsurat: 1456×828 rânduri 65px vs operanzi 59 (+10%); 390×844 54 vs 50 (+8%); 844×390 39 vs 50 (limitat de înălțime).
 - T.learn: ignoră și învelișul `[data-times]` al pop-up-ului închis (dădea „covers” fals).
 - Verificat (16px): 390×844 — adunarea repetată sub linie, balonul sub ea; „9 × 8” rândul 9 apoi coloana 8, 72, balonul la stânga tablei fără suprapunere; Resume: tabla golită și închisă, reluată cu vorbele. T.learn × 2 cifre: 667×375, 820×1180, 1456×828, 2056×1169 OK; 390×844 „covers” la „Now the 8” = pop-up-ul închis (fals, unealta corectată după); 360×800 / 844×390 atingerea știută la intro. Fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente). NEverificat: ritmul complet cu T.pace după aceste schimbări; vocea reală.
+
+### Iterația 508 — vocea pe telefon, verificată; tastele tablei pe cuvântul spus (Julian: „poți să verifici vocea pe telefon?”)
+- Cum se verifică vocea (de reținut): un click REAL (computer left_click) pe Explain to Me în fereastra de test dă voie vocii; apoi se urmărește `.say-w.saying` (cuvântul subliniat ca spus — estimat de voice.ts după timp / audio, nu sunetul însuși) împreună cu ce apare pe ecran.
+- 390×844 cu vocea: intro OK — luminile vin la ~0,3 s după ultimul cuvânt („number” 24,9 s → sus aprins 25,2; „other.” 39,0 → baleiaj 39,3), adunarea repetată după „times.”. Găsit: la tablă, tasta coloanei se apăsa după 1,2 s fix — înainte ca vocea să spună cifra („6” 97,3 s, coloana 7 la 98,9, „7” abia la 99,9; 42 apărea înainte de „= 42”).
+- voice.ts `whenSaying(text, n, fallbackMs)`: așteaptă până se spune cuvântul n al propoziției `text` (`progT` = propoziția spusă acum); explain.ts `explainVoiceOn()`. Scriptul: rândul la cuvântul 0, coloana la cuvântul 2 („8 × 9”: 8, ×, 9); fără voce: 0 / 1200 ms ca înainte; un `rawWait(0)` după fiecare, ca o pauză să oprească apăsarea.
+- Reverificat cu vocea: „1” 17,2 s → rândul 1 17,7; „3” 18,9 → coloana 3 19,3; răspunsul 20,2; „= 3.” 22,1; tabla închisă după „Write”. tsc 0, eslint 0 erori (22 avertismente). Neverificat cu vocea: adunarea rândurilor, telefon în landscape, desktop.
+
+### Iterația 509 — vocea verificată la adunarea rândurilor, telefon în landscape și desktop (Julian)
+- 390×844, adunarea rândurilor cu vocea: „= 11.” scrie „8 + 3 =”, 11 după ce s-a spus; „Plus the 1 we kept.” → apoi „9 +” și cipul; „Write 1. Keep 1…” → apoi scris. Găsit: cadrul cobora la a doua cifră când vocea zicea „8” (cu ~1 s înainte de „+ 3”); tabla rămânea cu ultimul produs pe tot parcursul adunării.
+- Reparat: cadrul coboară pe „+” (`whenSaying(part, 1 / 0)`); la „Now we add them…” tabla se golește și se închide.
+- 844×390 cu vocea: „1” → rândul 1 (0,5 s), „7” → coloana 7, răspunsul, „= 7.”, scris, tabla închisă; balonul stă lângă tablă (dreapta 990 / tabla de la 997), fără suprapunere.
+- 1456×828 cu vocea: „6” → rândul 6 (0,4 s), „5” → coloana 5, răspunsul la 0,7 s; adunarea: tabla goală după „column by column.”, cadrul coboară la „+” (24,7 s).
+- (Unealta: mai multe T.run de logare rămân pornite în paralel și scriu în același VL — de filtrat după timp.) tsc 0, eslint 0 erori (22 avertismente).

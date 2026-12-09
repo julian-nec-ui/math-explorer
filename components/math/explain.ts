@@ -150,6 +150,8 @@ export const explainSpoken = (maxMs = SPOKEN_MAX_MS): Promise<boolean> => (speak
 // so the child doesn't lose the thread; the reading time is not added then. The boards' `say` awaits this first
 let voiceOn = false;
 export const explainVoice = (on: boolean): void => { voiceOn = on; if (!on) explainSpeaking(false); };
+// (it. 508) whether the voice is on — a wait tied to a spoken word needs a long fallback then
+export const explainVoiceOn = (): boolean => voiceOn;
 export const GATE_MS = 250;
 // (Julian, it. 255/258) the page can hold the explanation a moment: no new balloon and no new step until every hold is
 // over — the board sliding into place at the start, the pointer over the balloon (1.5 s), over 🔊 / ▾ (2 s, or until

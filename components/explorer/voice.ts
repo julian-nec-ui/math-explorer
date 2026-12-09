@@ -227,6 +227,20 @@ const progSubs = new Set<() => void>();
 // (it. 331) read by components through useSyncExternalStore: they redraw only when the place in the words changes
 export const subscribeProg = (f: () => void) => { progSubs.add(f); return () => { progSubs.delete(f); }; };
 export const getProg = () => prog;
+// (it. 508) the sentence being said now, and a wait for one of its words — the board acts on the word as it is said
+// (the multiplication table: the row's key with "8", the column's with "9"). Without the voice, or if it never gets
+// there: after `fallbackMs`
+let progT = '';
+export const whenSaying = (text: string, n: number, fallbackMs: number): Promise<void> => new Promise(res => {
+  const norm = (x: string) => x.replace(/\s+/g, ' ').trim();
+  const want = norm(text);
+  let over = false;
+  const finish = () => { if (over) return; over = true; unsub(); window.clearTimeout(t); res(); };
+  const check = () => { if (prog && norm(progT) === want && prog.w >= n) finish(); };
+  const unsub = subscribeProg(check);
+  const t = window.setTimeout(finish, fallbackMs);
+  check();
+});
 const setProg = (p: Prog) => { if (p === prog || (p && prog && p.key === prog.key && p.s === prog.s && p.w === prog.w)) return; prog = p; progSubs.forEach(f => f()); };
 const wordsIn = (t: string) => t.split(/\s+/).filter(Boolean);
 const NUM_W = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
@@ -291,6 +305,7 @@ const playNext = async (gen: number) => {
   if (!it) { playing = false; explainSpeaking(false); doneWaiters.splice(0).forEach(f => f()); return; }
   playing = true;
   const s = ++progS, key = progKey, words = wordsIn(it.text);
+  progT = it.text;
   setProg({ key, s, w: 0 });
   const done = () => { if (gen === sayGen) setProg({ key, s, w: Infinity }); };
   const next = () => { done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };

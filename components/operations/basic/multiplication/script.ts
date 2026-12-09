@@ -1,7 +1,8 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { timesApi } from '../../../explorer/TimesTable';
 import { seek } from '../../../math/timing';
-import { explainStrip, stripMs } from '../../../math/explain';
+import { explainStrip, explainVoiceOn, stripMs } from '../../../math/explain';
+import { whenSaying } from '../../../explorer/voice';
 import { nav, columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
@@ -274,9 +275,15 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         if (useTab && !seek.active) {
           // (it. 507, Julian) the table works with the words: "8 × 9" — the 8 pressed, its row's line runs out; then
           // the 9, its column's line comes down to it, 72 where they meet — then "= 72."
-          explainAdd(`${d} × ${a(j)}`);
+          // (it. 508, Julian: with the voice, the 7 was pressed before "7" was said) each key on its own word
+          const words = `${d} × ${a(j)}`;
+          explainAdd(words);
+          await whenSaying(words, 0, explainVoiceOn() ? 6000 : 0);
+          // (a pausable moment: paused meanwhile, nothing is pressed until it runs again)
+          if (!(await rawWait(0))) return;
           tab.pick('r', d);
-          if (!(await rawWait(1200))) return;
+          await whenSaying(words, 2, explainVoiceOn() ? 6000 : 1200);
+          if (!(await rawWait(0))) return;
           tab.pick('c', a(j));
           // (pick() on a phone may set no timer, but the table stays open either way: the explanation closes it)
           if (!(await rawWait(1900))) return;
@@ -384,6 +391,9 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       await say('Now we add the partial products, column by column.', `${n === 2 ? 'Both rows are' : 'All the rows are'} ready. Now we add them, column by column.`);
       // (it. 506, Julian) said first: then the + between the rows and the line under them come in
       if (!(await settle())) return;
+      // (it. 509) the table's last product goes: adding has nothing to look up
+      tab0()?.reset(true);
+      tab0()?.open(false);
       setAddRows(true);
       if (!(await wait(1000))) return;
       const maxCol = Math.max(...parts.flatMap(r => Object.keys(r).map(Number)));
@@ -429,7 +439,11 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
             frame.bottom = real[q];
             frame.plus.push(...group);
             if (group.length > 1) setZeroFlash({ col, rows: group, key: `zf${seq++}` });
-            explainAdd(said.length === 1 ? `${said[0]} + ${add}` : `+ ${add}`);
+            // (it. 509, Julian: the frame went down while "8" was still being said) the frame goes down on the "+"
+            const part = said.length === 1 ? `${said[0]} + ${add}` : `+ ${add}`;
+            explainAdd(part);
+            await whenSaying(part, said.length === 1 ? 1 : 0, explainVoiceOn() ? 6000 : 0);
+            if (!(await rawWait(0))) return;
             said.push(String(add));
             setColAdd({ ...frame, plus: [...frame.plus] });
             if (!(await wait(group.length > 1 ? 1300 : 700)) || !(await settle())) return;
