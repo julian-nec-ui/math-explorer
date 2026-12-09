@@ -164,7 +164,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
           </div>
         </div>
         <div className={`absolute inset-0 rounded-sm overflow-hidden transition-opacity ease-in-out ${visible ? '' : 'pointer-events-none'}`} style={{ opacity: visible ? 1 : 0, ...fade }} inert={!visible}>
-          <DigitDrum value={digit} onStep={step} open={visible} />
+          <DigitDrum value={digit} onStep={step} open={visible} swipe />
         </div>
       </div>
     );

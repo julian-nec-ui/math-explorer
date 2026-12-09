@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 514) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 515) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 514: 1796832419-7ca9. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 515: 1796832879-1049. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,11 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 510 — înmulțirea: cifrele rândurilor intermediare cu 10% mai mari (Julian)
-- Julian: rândurile construite la fiecare cifră de jos (nu suma finală — aceea e varianta `result`, 28/32px, deja mare) aveau scrisul mic (text-lg / md:text-xl). Digit: prop `big` → 1.2375rem / md:1.375rem (+10%), în aceeași căsuță (nu se schimbă aranjarea). MultiplicationBoard: `big` pe cifrele rândurilor. Cipurile de carry neschimbate (Julian: „lași căsuța carry-ului la fel”).
-- Peste asta rămâne `LOWER_BOOST` 1.1 (it. 507) pe tot ce e sub linie.
-- Verificat (la fontul de 22px al Chrome-ului lui Julian, ferestre ×22/16): 1456×828 — cifrele rândurilor 30,25px în căsuțe de 65px (operanzii 25px / 59px); 390×844 și 844×390 fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente).
-
 ### Iterația 511 — cele 3 puncte de pe cifrele operanzilor: mai groase, mai ușor de nimerit (Julian)
 - Digit.tsx `[data-digit-dots]`: punctele 4px (erau 3, +33%). Mouse: zona care răspunde 22×10px (era 15×5), punctele la 4px de sus și ~4px de dreapta în interiorul chenarului (coborâte / mutate la stânga cât să încapă). Touch (`pointer-coarse`): zona 28×24px, `pt-[3px] pr-[3.5px]` (1px mai sus, 0,5px mai la dreapta decât înainte — mai departe de cifră, fără să atingă chenarul); cifra `pointer-coarse:translate-y-[0.45rem]` (~0,2px mai jos).
 - Verificat 1456×828: puncte 4px, sus 6px / dreapta 6,3px de marginea exterioară (chenarul 2px inclus), click pe zona punctelor deschide tamburul. NEverificat: telefonul (stilurile `pointer-coarse` nu se pot vedea în Chrome-ul de desktop). tsc 0, eslint 0 erori (22 avertismente).
@@ -396,3 +391,7 @@ Each iteration (N = the next number):
 - Până acum: „telefon” = lățime sub md (usePhone) — doar telefonul portret deschidea tamburul la atingerea cifrei (și o mărea de 2 ori); landscape și tableta aveau doar cele 3 puncte.
 - Digit.tsx: `useTouch()` (`(pointer: coarse)`); pe cifră `onClick`: telefon portret → `openPhone` (ca înainte, mărită ×2); alt ecran tactil → `show` (tamburul, fără mărire); mouse → nimic (doar punctele). Închiderea la atingerea în afară — ca înainte (pointerType ≠ mouse).
 - Verificat desktop (mouse): click pe cifră nu deschide nimic, click pe puncte deschide tamburul — neschimbat. NEverificat: telefon landscape / tabletă (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 515 — pe telefon / tabletă, glisarea degetului pe cifră (tamburul deschis) o crește / scade (Julian)
+- Drum.tsx `DigitDrum` prop `swipe` (doar operanzii — Digit; tamburii de numărare a cifrelor nu, ca pagina să se poată derula sub deget): peste fața cifrei (stânga 62%) un strat `touch-none` care, la un deget (`pointerType !== 'mouse'`), numără un pas la fiecare 24px de glisare (sus +, jos −), fiecare cu rotirea mică a tamburului (`nudge`). Găurile din dreapta merg ca înainte. Mouse: nimic nou. `setPointerCapture` în try (un pointer deja dispărut).
+- Verificat (evenimente de atingere simulate, 1456×828): 3 → în jos 30px → 2 → în jos 54px → 0 → în sus 54px → 2; aceeași glisare cu mouse-ul: neschimbat. NEverificat pe un telefon / o tabletă reale. tsc 0, eslint 0 erori (22 avertismente).

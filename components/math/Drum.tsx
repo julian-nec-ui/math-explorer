@@ -170,7 +170,7 @@ const wheelDirection = (deltaSign: 1 | -1, notch: boolean, e: WheelEvent): 1 | -
 // `ends`: a count drum (it stops at min / max, and the arrow that can't go further is pale); `text`: what it shows
 // `textSize`: one size for every value of a count drum (decided by its longest text), so 0, 0.5 and 1 look alike
 // `textStyle`: an extra style for one value's text (the step delay's 2 is 7% bigger: alone it looks smaller)
-export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label, ends = false, text, textSize = '', textStyle }: { value: number; onStep: (dir: 1 | -1) => void; open?: boolean; min?: number; max?: number; label?: string; ends?: boolean; text?: string; textSize?: string; textStyle?: CSSProperties }): ReactElement {
+export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label, ends = false, text, textSize = '', textStyle, swipe = false }: { value: number; onStep: (dir: 1 | -1) => void; open?: boolean; min?: number; max?: number; label?: string; ends?: boolean; text?: string; textSize?: string; textStyle?: CSSProperties; swipe?: boolean }): ReactElement {
   const [angle, setAngleState] = useState(0);
   const angleRef = useRef(0);
   // The direction being counted (1 up, -1 down, 0 none): only that arrow is shown, and the cursor points that way
@@ -197,6 +197,26 @@ export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label
   };
   const nudgeRef = useRef(nudge);
   useEffect(() => { nudgeRef.current = nudge; });
+  // (it. 515, Julian) a finger (phone, tablet) sliding up or down over the digit itself counts up / down: a step every
+  // SWIPE_STEP_PX, each with the drum's little turn; the holes keep working as before. A mouse: nothing here
+  const swipeRef = useRef<{ id: number; y: number } | null>(null);
+  const SWIPE_STEP_PX = 24;
+  const onSwipeDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') return;
+    e.stopPropagation();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* (a pointer already gone) */ }
+    swipeRef.current = { id: e.pointerId, y: e.clientY };
+  };
+  const onSwipeMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const sw = swipeRef.current;
+    if (!sw || sw.id !== e.pointerId) return;
+    const d = sw.y - e.clientY;
+    if (Math.abs(d) < SWIPE_STEP_PX) return;
+    const dir: 1 | -1 = d > 0 ? 1 : -1;
+    sw.y -= dir * SWIPE_STEP_PX;
+    nudge(dir);
+  };
+  const onSwipeUp = () => { swipeRef.current = null; };
 
   // The wheel: only while the drum is open, and only for a gesture that began after it opened (see WHEEL_ARM_MS)
   const rootRef = useRef<HTMLDivElement>(null);
@@ -309,7 +329,9 @@ export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label
       <div className="absolute -left-1 top-0 bottom-0 w-2 rounded-[50%] bg-linear-to-r from-zinc-900 to-zinc-500 shadow-[inset_-1px_0_1px_rgba(255,255,255,0.6)]" />
       <div className="absolute inset-y-0 left-1 w-[62%] bg-linear-to-r from-zinc-300/0 via-zinc-300/20 to-zinc-300/0" />
       <div className="absolute inset-y-[18%] left-1 w-[62%] bg-linear-to-b from-transparent via-white/14 to-transparent blur-[1px]" />
-      <div className="absolute inset-y-0 left-1 w-[58%] flex items-center justify-center text-2xl font-black text-zinc-950 text-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
+      {/* (only the operands' digits — `swipe`; the count drums keep the page scrolling under a finger) */}
+      {swipe && <div onPointerDown={onSwipeDown} onPointerMove={onSwipeMove} onPointerUp={onSwipeUp} onPointerCancel={onSwipeUp} className="absolute inset-y-0 left-0 w-[62%] touch-none" />}
+      <div className="pointer-events-none absolute inset-y-0 left-1 w-[58%] flex items-center justify-center text-2xl font-black text-zinc-950 text-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
         {/* A count drum's number in the middle of the grey part (Julian): a 1em box, no line box around it (the text's
             line height pushed it up) */}
         <span className={`${textSize} ${ends ? 'flex items-center leading-none' : ''}`} style={textStyle}><RollingDigit value={value} text={text} /></span>

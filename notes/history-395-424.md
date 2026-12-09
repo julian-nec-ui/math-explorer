@@ -625,3 +625,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - 844×390 cu vocea: „1” → rândul 1 (0,5 s), „7” → coloana 7, răspunsul, „= 7.”, scris, tabla închisă; balonul stă lângă tablă (dreapta 990 / tabla de la 997), fără suprapunere.
 - 1456×828 cu vocea: „6” → rândul 6 (0,4 s), „5” → coloana 5, răspunsul la 0,7 s; adunarea: tabla goală după „column by column.”, cadrul coboară la „+” (24,7 s).
 - (Unealta: mai multe T.run de logare rămân pornite în paralel și scriu în același VL — de filtrat după timp.) tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 510 — înmulțirea: cifrele rândurilor intermediare cu 10% mai mari (Julian)
+- Julian: rândurile construite la fiecare cifră de jos (nu suma finală — aceea e varianta `result`, 28/32px, deja mare) aveau scrisul mic (text-lg / md:text-xl). Digit: prop `big` → 1.2375rem / md:1.375rem (+10%), în aceeași căsuță (nu se schimbă aranjarea). MultiplicationBoard: `big` pe cifrele rândurilor. Cipurile de carry neschimbate (Julian: „lași căsuța carry-ului la fel”).
+- Peste asta rămâne `LOWER_BOOST` 1.1 (it. 507) pe tot ce e sub linie.
+- Verificat (la fontul de 22px al Chrome-ului lui Julian, ferestre ×22/16): 1456×828 — cifrele rândurilor 30,25px în căsuțe de 65px (operanzii 25px / 59px); 390×844 și 844×390 fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente).
