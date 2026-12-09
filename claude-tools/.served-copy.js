@@ -22,14 +22,18 @@
   };
   // ——— the iframe ———
   T.open = async (w, h) => {
+    // (it. 500) a real phone / tablet has a 16px root font, Julian's Chrome 22px. Media queries use the BROWSER's font
+    // (setting the page's own font doesn't change them), so a 16px device of w×h CSS px is the same layout as a
+    // w·22/16 × h·22/16 window here: T.root16 = true opens that (phones and the upright iPad: w < 1000 or h < 500)
+    const k = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+    if (T.root16 && (w < 1000 || h < 500)) { w = Math.round(w * k); h = Math.round(h * k); }
     document.querySelector('#tf')?.remove();
     const f = document.createElement('iframe'); f.id = 'tf'; f.src = '/?t=' + Date.now();
     f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;border:0;z-index:99999;background:#000`;
     document.body.appendChild(f);
     await new Promise(r => (f.onload = r)); await sleep(2500);
     T.D = f.contentDocument; T.W = f.contentWindow;
-    // (it. 495) a real phone's root font is 16px; Julian's Chrome uses 22px — T.root16 = true: the phone sizes at 16px
-    if (T.root16 && (w < 1000 || h < 500)) { T.D.documentElement.style.fontSize = '16px'; await sleep(600); }
+    // (it. 500) T.root16: see T.open's start — the viewport is scaled, not the font
     return f;
   };
   const D = () => T.D, W = () => T.W;

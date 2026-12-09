@@ -174,6 +174,10 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
   // (read at once, not after the first paint: the board is made anew for every new problem, and one frame without the
   // margin made the fractions jump left and back)
   const mdUp = useSyncExternalStore(subscribeMd, () => window.matchMedia(MD_QUERY).matches, () => false);
+  // (it. 501) from md up: the room on screen for the row — it wraps there (see [data-chain])
+  const [deskRoom, setDeskRoom] = useState<number | null>(null);
+  // (kept only when it moves by 1px or more: the measuring effect below runs after every render)
+  const noteRoom = (r: number) => setDeskRoom(p => (p !== null && Math.abs(p - r) < 1 ? p : r));
   // Tablet / desktop (Julian): the whole fractions board (drums, brackets, digits) 15px further right (px to the left)
   const deskNudge = useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_QUERY).matches, () => false) ? -15 : 0;
   // a phone: the drums in line with the Explain to Me box's left edge (the frame's 8px and the drums' own 4.5px taken
@@ -184,7 +188,9 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
   useLayoutEffect(() => {
     const el = contentRef.current, row = el?.querySelector<HTMLElement>('[data-expr]');
     if (!el || !row || !availableWidth) return;
-    const items = [...row.children] as HTMLElement[];
+    // (it. 501: the calculations sit in their own box [data-chain] — counted one by one, as on one row)
+    const chain = row.querySelector<HTMLElement>(':scope > [data-chain]');
+    const items = [...row.children].flatMap(c => (c === chain ? [...c.children] : [c])) as HTMLElement[];
     // the drums' column: the same size on screen at any zoom
     const dW = el.querySelector<HTMLElement>('[data-fracdrums]')?.getBoundingClientRect().width ?? 0;
     const S = items.reduce((w, c) => w + c.getBoundingClientRect().width, 0);
@@ -196,12 +202,16 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
     const room = mdUp && area ? area.right - 3 - start - margin : (availableWidth - 16);
     // (down to 40%, not MIN_FIT: on a phone 12 digits must still fit, drums included, or the drums went off the screen —
     // Julian; the drums themselves shrink much less, see drumZoom)
-    const next = Math.max(0.4, Math.min(side ? LAND_FIT : 1, (room - dW) / Math.max(1, rest * 1.01)));
+    // (it. 501, Julian) from md up not below 60%: past that the calculations wrap onto a second row instead — but not
+    // on a short screen (a phone held sideways): there a second row has no room under it, so it shrinks as before
+    const low = window.matchMedia('(max-height: 37.49rem)').matches;
+    const next = Math.max(mdUp && !low ? 0.6 : 0.4, Math.min(side ? LAND_FIT : 1, (room - dW) / Math.max(1, rest * 1.01)));
+    if (mdUp) noteRoom(room);
     // A phone: also as tall as the room above the open steps window (Julian: nothing runs under it), down to 40%
     // (less the frame's 16px under it, pb-4 in FramedBoard)
     const hNat = el.getBoundingClientRect().height / fit;
     // (and a phone held sideways, Julian: short, so the fractions must fit its height too)
-    const sideways = mdUp && window.matchMedia('(max-height: 37.49rem)').matches;
+    const sideways = mdUp && low;
     // (held sideways but narrower than md, Julian: bigger than upright there, at least 115% of their normal size — the
     // page scrolls to show them)
     const hFit = availableHeight && hNat ? Math.max(side ? 1.15 : 0.4, (availableHeight - 20) / hNat) : 0;
@@ -278,7 +288,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
     <div className="flex flex-col items-start">
     {/* Zoomed to fit (see `fit`), and at most as wide as the board area, so the rows wrap (the second fraction under
         the first) instead of scrolling */}
-    <div ref={contentRef} data-follow-hold={followHold || undefined} className="flex flex-col items-start" style={{ zoom: fit, marginLeft: mdUp ? `${((leftRoom !== 0 ? -(leftRoom + 86) - 3.5 : 97) - deskNudge) / 16 / fit}rem` : `${-(edge + 4) / 16 / fit}rem`, maxWidth: mdUp ? undefined : availableWidth ? Math.max(320, availableWidth - 16) / fit : undefined }}>
+    <div ref={contentRef} data-follow-hold={followHold || undefined} className="flex flex-col items-start" style={{ zoom: fit, marginLeft: mdUp ? `${((leftRoom !== 0 ? -(leftRoom + 86) - 3.5 : 97) - deskNudge) / 16 / fit}rem` : `${-(edge + 4) / 16 / fit}rem`, maxWidth: mdUp ? (deskRoom ? deskRoom / fit : undefined) : availableWidth ? Math.max(320, availableWidth - 16) / fit : undefined }}>
       <div data-expr className="flex flex-wrap items-center justify-start gap-x-5 gap-y-4">
         {/* The problem (Julian): the second fraction under the first, both starting at the same place, each with its
             sign in round brackets and its digit-count drums on its left (half as far from the bracket as before); the
@@ -303,6 +313,10 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
           </div>
           <span />
         </div>
+        {/* (it. 501, Julian: on an iPad the long row ran off the screen) the calculations after the problem, in a box of
+            their own: from md up it takes the rest of the row and wraps onto a second row under the first "=" (a phone:
+            `contents` — as before, they wrap in the row itself) */}
+        <div data-chain className="max-md:contents md:flex md:flex-1 md:min-w-0 md:flex-wrap md:items-center md:gap-x-5 md:gap-y-4">
 
         {/* (it. 472) ÷: the first fraction times the second one upside down */}
         {mulDiv && md?.flip && (
@@ -513,6 +527,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Division by zero: the warning stays until the red denominator is changed. Red plate (#e73131), light text

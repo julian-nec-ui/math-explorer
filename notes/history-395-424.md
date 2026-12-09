@@ -516,3 +516,19 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 5. (lămurit după it. 496 — nu e o greșeală) f3 Try it: tastatura e sub marginea cadrului doar cât derulează cadrul (smooth, după 350 ms), după ~0,7 s e la vedere; „ERR … click” din T.solve: unealta caută o tastă cu tot numărul (de ex. 12), nu prima cifră.
 6. Landscape: cadrul Lessons e mult mai înalt decât cel Testing (pagina derulează) — poate e voit; de întrebat.
 7. Împărțirea: N1 de o cifră poate fi 0 („0 ÷ 4”) — regula „fără 0” e doar la înmulțire.
+
+### Iterația 494 — refactorizare, partea 1: fișierele mari împărțite, fără schimbare de comportament (Julian)
+- Mutate neschimbate (vezi §2): demoSteps → demo/* (8 fișiere), tourStops → tours/* (4), testUi → ui/dialogs, additionModel → model/{make,choices,tests}, PauseNav, AddStrip; fișierele vechi re-exportă. Cel mai mare fișier: 54 KB (era 61 KB); demoSteps 61 → 9 KB, tourStops 56 → 10 KB, additionModel 45 → 16 KB, testUi 48 → 37 KB.
+- Verificat (rapid, cum a cerut Julian — testele mari la final): tsc 0, eslint 0; Show me a5 s4 m4 m6 m8 m9 d3 (primul pas al fiecăruia); turul How to use × / fracții / probabilități și Take a Tour (primele 6–7 opriri); 1456×828 și 390×844: test cu alegeri pornit (10 alegeri), banda 3 + 3 la ×, Pause, „Leave?” la probabilități.
+
+### Iterația 495 — reparații din verificare: balonul pe telefon (Julian)
+- **Important:** Chrome-ul lui Julian are fontul de bază 22px; un telefon real are 16px. La 22px, un ecran de 390px are doar ~18rem și totul e mai mare decât pe telefon — multe „suprapuneri pe telefon” din verificare erau de aici. `T.root16 = true` (layout-tests.js) pune 16px pe telefoane și pe iPad vertical (lățime < 1000 sau înălțime < 500); la 16px portrait (390×844) toate operațiile sunt OK, iar landscape aproape tot.
+- ExplainBalloon: așezarea în dreapta a ce luminează e permisă și pe ecranele joase (max-height 37.49rem: telefonul în landscape), și când, împins de jos înapoi, ar acoperi ceva (`stillHits`) — nu doar când n-are loc dedesubt. Cu banda 2 + 2 + …: balonul stă și deasupra ferestrei pașilor de jos (`[data-steps-box]`).
+- useProblem: la împărțire numărul de împărțit de o cifră nu mai e 0.
+- Verificat: T.learn la 16px — 390×844 ×, fracții OK; 667×375 / 844×390 adunare, scădere, împărțire, probabilități OK (× și fracții câte o atingere mică la un pas); 1456×828 și 1180×820 toate operațiile OK (1180×820 × : o atingere la un pas — tabla mică închisă numărată, de verificat); banda la 390×844 / 360×800 nu mai cade peste bara pașilor (16px și 22px). tsc 0, eslint 0.
+- Rămase: la 22px pe ecrane de telefon (emulare în Chrome-ul lui Julian) balonul tot acoperă N2 la unii pași — n-are loc; landscape: cadrul Lessons mai înalt decât Testing — Julian a ales (it. 496): crește cu conținutul, pagina coboară la cadru.
+
+### Iterația 496 — telefonul în landscape: pagina coboară singură la cadru când se deschide o lecție / un test (Julian)
+- Decizie (Julian, propunerea mea): în landscape cadrul Lessons crește cu conținutul (nu aceeași înălțime cu Testing — n-ar rămâne decât ~190px); când se deschide o lecție, o parte (Learn / Show me / Try it) sau pornește un test, pagina alunecă (smooth) până la marginea de sus a cadrului; titlul și taburile ies din ecran, înapoi cu derularea.
+- MathExplorer: efect pe [lessonsOn, ls.open, ls.part, testing, frameRun] doar la max-height 37.49rem, după 450 ms (`[data-test-frame]`). Learn își are deja scrollIntoView pe balon / Next (Lessons.tsx) — acolo câștigă acela când conținutul e mai înalt decât ecranul (e corect: balonul și Next la vedere).
+- Verificat: 844×390 (22px) și 667×375 (16px): Try it — cadrul la 6px de sus; Learn / Show me — balonul și butoanele la vedere (cadrul mai înalt decât ecranul); testul (cover pe telefon) neschimbat; 1456×828 neatins. tsc 0, eslint 0.

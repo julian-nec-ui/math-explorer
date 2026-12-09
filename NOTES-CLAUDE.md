@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 498) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 501) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -142,7 +142,7 @@ where). The newest entries are in the Journal at the very bottom.
     Mul2; TestDemo follows the steps (going on: look, else jump). `useDeskLayout()` exported from TimesTable.
     (it. 485) Lesson m2, a new 3rd Learn page: `TablePic` (TimesTable.tsx) presses c on top and r on the left
     by itself 1.6 s after the page shows. The times-table plan is done; next: the old open items (Try it m6–m9 done it. 486–487; Voice only
-    in the tours, Learning's band at 1456×828). Lines: edges #ff0066 (it. 481; were #f1fefe), core #222b2b. Its CSS is in the file (`.tt-*`). Disabled while an
+    in the tours, Learning's band at 1456×828). Lines: edges #ff0066 (it. 481; were #f1fefe), core white (it. 499; was #222b2b). Second number (it. 499): its line runs out while the first one's part past the answer slides back, together (`syncMs`); no fading tail any more. Its CSS is in the file (`.tt-*`). Disabled while an
     explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
     [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
     Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
@@ -169,7 +169,9 @@ where). The newest entries are in the Journal at the very bottom.
 - **(Julian, 8 Dec 2026 — the sizes to check from now on; this replaces the older lists of 9 / 17 sizes below)**
   Tablets of 10–13 inch (iPad, Galaxy Tab) get the desktop layout at a real tablet's 16px font, so they are not checked
   one by one. Check only:
-  1. phone, at a real phone's font (`T.root16 = true`): portrait 390×844 and 360×800, landscape 844×390 and 667×375;
+  1. phone, at a real phone's font (`T.root16 = true` — it. 500: opens a w·22/16 × h·22/16 window, because media queries
+     use the BROWSER's font, not the page's; setting the page's font to 16px — as before it. 500 — was wrong): portrait
+     390×844 and 360×800, landscape 844×390 and 667×375;
   2. desktop: 2056×1169 (Julian's) and 1456×828;
   3. one tablet: iPad held upright, 820×1180 (16px) — the narrow desktop (steps window under the board); covers the
      Galaxy tabs too.
@@ -267,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 498: 1796782356-9ce8. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 501: 1796790183-ed3b. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -372,22 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 494 — refactorizare, partea 1: fișierele mari împărțite, fără schimbare de comportament (Julian)
-- Mutate neschimbate (vezi §2): demoSteps → demo/* (8 fișiere), tourStops → tours/* (4), testUi → ui/dialogs, additionModel → model/{make,choices,tests}, PauseNav, AddStrip; fișierele vechi re-exportă. Cel mai mare fișier: 54 KB (era 61 KB); demoSteps 61 → 9 KB, tourStops 56 → 10 KB, additionModel 45 → 16 KB, testUi 48 → 37 KB.
-- Verificat (rapid, cum a cerut Julian — testele mari la final): tsc 0, eslint 0; Show me a5 s4 m4 m6 m8 m9 d3 (primul pas al fiecăruia); turul How to use × / fracții / probabilități și Take a Tour (primele 6–7 opriri); 1456×828 și 390×844: test cu alegeri pornit (10 alegeri), banda 3 + 3 la ×, Pause, „Leave?” la probabilități.
-
-### Iterația 495 — reparații din verificare: balonul pe telefon (Julian)
-- **Important:** Chrome-ul lui Julian are fontul de bază 22px; un telefon real are 16px. La 22px, un ecran de 390px are doar ~18rem și totul e mai mare decât pe telefon — multe „suprapuneri pe telefon” din verificare erau de aici. `T.root16 = true` (layout-tests.js) pune 16px pe telefoane și pe iPad vertical (lățime < 1000 sau înălțime < 500); la 16px portrait (390×844) toate operațiile sunt OK, iar landscape aproape tot.
-- ExplainBalloon: așezarea în dreapta a ce luminează e permisă și pe ecranele joase (max-height 37.49rem: telefonul în landscape), și când, împins de jos înapoi, ar acoperi ceva (`stillHits`) — nu doar când n-are loc dedesubt. Cu banda 2 + 2 + …: balonul stă și deasupra ferestrei pașilor de jos (`[data-steps-box]`).
-- useProblem: la împărțire numărul de împărțit de o cifră nu mai e 0.
-- Verificat: T.learn la 16px — 390×844 ×, fracții OK; 667×375 / 844×390 adunare, scădere, împărțire, probabilități OK (× și fracții câte o atingere mică la un pas); 1456×828 și 1180×820 toate operațiile OK (1180×820 × : o atingere la un pas — tabla mică închisă numărată, de verificat); banda la 390×844 / 360×800 nu mai cade peste bara pașilor (16px și 22px). tsc 0, eslint 0.
-- Rămase: la 22px pe ecrane de telefon (emulare în Chrome-ul lui Julian) balonul tot acoperă N2 la unii pași — n-are loc; landscape: cadrul Lessons mai înalt decât Testing — Julian a ales (it. 496): crește cu conținutul, pagina coboară la cadru.
-
-### Iterația 496 — telefonul în landscape: pagina coboară singură la cadru când se deschide o lecție / un test (Julian)
-- Decizie (Julian, propunerea mea): în landscape cadrul Lessons crește cu conținutul (nu aceeași înălțime cu Testing — n-ar rămâne decât ~190px); când se deschide o lecție, o parte (Learn / Show me / Try it) sau pornește un test, pagina alunecă (smooth) până la marginea de sus a cadrului; titlul și taburile ies din ecran, înapoi cu derularea.
-- MathExplorer: efect pe [lessonsOn, ls.open, ls.part, testing, frameRun] doar la max-height 37.49rem, după 450 ms (`[data-test-frame]`). Learn își are deja scrollIntoView pe balon / Next (Lessons.tsx) — acolo câștigă acela când conținutul e mai înalt decât ecranul (e corect: balonul și Next la vedere).
-- Verificat: 844×390 (22px) și 667×375 (16px): Try it — cadrul la 6px de sus; Learn / Show me — balonul și butoanele la vedere (cadrul mai înalt decât ecranul); testul (cover pe telefon) neschimbat; 1456×828 neatins. tsc 0, eslint 0.
-
 ### Iterația 497 — regula nouă a mărimilor de verificat; refactorizare, partea 2 (Julian)
 - §3: de acum se verifică doar telefonul (390×844, 360×800, 844×390, 667×375, la 16px — `T.root16`), desktop 2056×1169 și 1456×828, și iPad vertical 820×1180 (16px); tabletele de 10–13" au aranjarea de desktop. `T.root16` pune 16px când lățimea < 1000 sau înălțimea < 500.
 - Refactor, partea 2 (vezi §2): balloonPlace.ts, columnLayout.ts, demo/useDemoArrow.ts, demo/useDemoMotion.ts, pageMotion.ts, dialogurile din TestRunning în ui/dialogs.tsx; nimic schimbat înăuntru (doar `wrap` / `viewRef` adăugate în dependențe — refs, aceleași).
@@ -398,3 +384,22 @@ Each iteration (N = the next number):
 - Fracții în landscape: reală — balonul acoperea cipul „×4” / un numitor. balloonPlace: când, pus jos, tot acoperă ceva și nici în dreapta nu încape, caută pe același rând, cel mai aproape, un loc care nu acoperă nimic, cu săgeata tot deasupra a ce arată (pași de 8px).
 - Verificat (16px): 844×390 fracții de 3 ori OK; 390×844 × de 2 ori OK; 1456×828 și 820×1180 fracții OK. Rămâne: 667×375 (cel mai mic landscape, iPhone SE), fracții, pasul „Now both have the denominator…” — tabla umple tot ecranul, nu există niciun loc liber nici jos, nici în dreapta (semnele + = acolo): balonul acoperă numitorul celei de-a doua fracții. tsc 0, eslint 0.
 - Decizie (Julian, 8 Dec 2026): limită cunoscută, NU se repară acum — caz rar (iPhone SE landscape, un pas de câteva secunde, numitorul e și în textul balonului); un balon mai mic ar micșora scrisul pe toate telefoanele în landscape. De reluat doar dacă Julian îl vede deranjant pe un telefon real.
+
+### Iterația 499 — tabla înmulțirii: a doua linie și retragerea primei, în același timp; dunga din mijloc albă (Julian)
+- Machetă în chat (două variante: retragere / difuzare; Julian: „Bingo!” pe retragere, cu 6 rămas pe loc la 6 × 3, 6 × 4, 6 × 5 — cum era deja în aplicație).
+- TimesTable `syncMs(bn, an)`: întinderea liniei a doua = max(500, bn·170) × 1,2 ms; retragerea surplusului primei linii (până la răspuns) pornește odată cu ea, durata = max(600, întinderea) — ajung împreună; fără surplus (rândul / coloana 10): nimic de retras. Rezultatul la max(...) + 150 ms. `fadeBeyond` scos (coada care se difuza). `lookAnim` (explicația) folosește aceeași durată.
+- CSS `.tt-v` / `.tt-h`: miezul alb (#ffffff, trecerile #ffb3cc), marginile #ff0066 neschimbate.
+- După un răspuns, alt număr pe aceeași latură doar mută linia (neschimbat).
+- Verificat: 1920×1080 — Column 3, Row 2: verticala 284 → 81 și orizontala 0 → 107 în același timp (~0,7 s), 6 apare; Row 4: doar rândul se mută (12); explicația 7 × 4 — răspunsul în tablă la 2,6 s; 390×844 (16px) — tabla mică se deschide, 4 × 4 la 3,4 s. tsc 0, eslint 0.
+
+### Iterația 500 — „100” încape în pătratul lui; tabla mică de pe telefon ~20% mai mare (Julian)
+- TimesTable: rezultatul de trei cifre (10 × 10) `span.tt-3` cu `zoom:.66` și litere mai strânse — NU font-size (Chrome-ul lui Julian are un minim de font: 18px, font-size mai mic nu se aplica). Nimic altceva nu se mută (tabla, banda, coloana).
+- Tabla mică (pop-up, telefon): taste 1.55rem (erau 1.3), pe ecrane joase 1.25rem (erau 1.05).
+- **Unealta de test corectată:** T.root16 punea fontul paginii la 16px, dar media queries (desk / land / phone) se iau după fontul BROWSERULUI (22px la Julian) — deci aranjarea rămânea cea de la 22px (iPad 820×1180 ieșea „telefon”). Acum T.open deschide fereastra mărită cu 22/16 (390×844 → 536×1160), ca înainte de it. 495 (vechile T.SIZES erau tocmai așa). Rezultatele „la 16px” din it. 495–499 erau aproximative.
+- Verificat „100”: 2056×1169 (24 / 21px), 1456×828, iPad 820×1180 (tabla mare acum, corect), 390×844, 844×390, 667×375 — încape peste tot. T.learn 6 operații × 7 mărimi, cu emularea corectă: desktop și iPad OK în afară de: **iPad 820×1180 fracții — pagina derulează lateral 16–30px la unii pași (nou găsit)**; telefon: × 360×800 (1–2 atingeri), × 844×390 (pașii de început, banda), ÷ 844×390 (1–2), fracții 667×375 (limita cunoscută). De lămurit în iterațiile următoare. tsc 0, eslint 0.
+
+### Iterația 501 — iPad: șirul fracțiilor trece pe al doilea rând; tooltip-ul invizibil nu mai derulează pagina (Julian)
+- Machetă în chat (varianta 1 din 3; Julian: „da”, apoi „hai să facem”).
+- FractionBoard: calculele de după grila problemei stau în `[data-chain]` (`max-md:contents` — pe telefon ca înainte; de la md: flex-wrap, gap-x-5 / gap-y-4). Zoom-ul de la md nu mai scade sub 0.6 (telefonul: 0.4); când nu mai încape, șirul continuă dedesubt. `deskRoom` (locul pe ecran până la fereastra pașilor, `noteRoom` — doar la ≥1px diferență) dă maxWidth = deskRoom / fit. Pe ecranele joase (max-height 37.49rem: telefonul în landscape) podeaua rămâne 0.4 — acolo nu e loc pentru un al doilea rând.
+- VoiceControls `Tip`: `hidden group-hover:block` + `starting:opacity-0` (era doar opacity-0 — „Choose the voice”, invizibil, ieșea 15px peste marginea dreaptă și pagina derula lateral pe iPad).
+- Verificat (16px, T.learn fracții): 820×1180 de 3 ori OK (fără derulare laterală), 390×844 OK, 1456×828 OK, 2056×1169 OK; 844×390: o dată OK, o dată o atingere mică la un pas („7 × 4 = 28…”) — de același fel ca cele cunoscute din landscape. Captura cu rândul al doilea pe iPad NU a fost făcută (doar măsurători). tsc 0, eslint 0 erori (22 avertismente, ca înainte).

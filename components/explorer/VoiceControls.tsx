@@ -146,8 +146,9 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
 }
 
 // (Julian) a button's name, shown 0.3 s after the pointer comes over it (the browser's own tooltip takes over a second)
+// (it. 501: hidden it is not drawn at all — invisible, near the screen's right edge it still made the page scroll sideways)
 export const Tip = ({ children }: { children: string }) => (
-  <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+0.3rem)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-cyan-400/40 bg-[#0f1a21] px-2 py-0.5 text-[0.75rem] font-medium text-zinc-200 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-hover:delay-300 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+  <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+0.3rem)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-cyan-400/40 bg-[#0f1a21] px-2 py-0.5 text-[0.75rem] font-medium text-zinc-200 hidden group-hover:block opacity-100 starting:opacity-0 transition-opacity duration-150 delay-300 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
     {children}
   </span>
 );

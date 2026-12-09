@@ -56,6 +56,7 @@ const CSS = `
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 2px rgba(0,0,0,.45);transition:opacity .5s}
 .tt-out.tt-x::after{opacity:1;transition:opacity 1.2s cubic-bezier(.4,0,.2,1)}
 .tt-out span{position:relative;z-index:1;opacity:0}
+.tt-out span.tt-3{zoom:.66;letter-spacing:-.06em}
 .tt-out.tt-x span{color:#ecece6;text-shadow:0 1px 0 rgba(0,0,0,.95),0 -1px 0 rgba(0,0,0,.45);animation:ttRise 1.4s .45s cubic-bezier(.22,.61,.36,1) both}
 @keyframes ttRise{0%{opacity:0;transform:scale(.7);filter:blur(3px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
 .tt-dots{display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-weight:900;line-height:1;overflow:hidden}
@@ -68,8 +69,8 @@ const CSS = `
 .tt-lines{position:absolute;inset:0;pointer-events:none;z-index:5}
 .tt-ln{position:absolute;width:0;height:0;border-radius:3px;box-shadow:0 0 0 .5px rgba(20,30,30,.9),0 0 5px rgba(255,0,102,.4)}
 /* (it. 481, Julian) the lines' edges #ff0066 (were #f1fefe), the dark core kept */
-.tt-v{background:linear-gradient(90deg,#a3003f 0%,#ff0066 16%,#ff0066 26%,#7a2f4a 38%,#222b2b 50%,#7a2f4a 62%,#ff0066 74%,#ff0066 84%,#a3003f 100%)}
-.tt-h{background:linear-gradient(180deg,#a3003f 0%,#ff0066 16%,#ff0066 26%,#7a2f4a 38%,#222b2b 50%,#7a2f4a 62%,#ff0066 74%,#ff0066 84%,#a3003f 100%)}
+.tt-v{background:linear-gradient(90deg,#a3003f 0%,#ff0066 16%,#ff0066 26%,#ffb3cc 40%,#ffffff 50%,#ffb3cc 60%,#ff0066 74%,#ff0066 84%,#a3003f 100%)}
+.tt-h{background:linear-gradient(180deg,#a3003f 0%,#ff0066 16%,#ff0066 26%,#ffb3cc 40%,#ffffff 50%,#ffb3cc 60%,#ff0066 74%,#ff0066 84%,#a3003f 100%)}
 .tt-tail{transition:opacity 1.1s ease-out,filter 1.1s ease-out}
 .tt-tail.tt-fade{opacity:0;filter:blur(4px)}
 @media (prefers-reduced-motion: reduce){.tt-out.tt-x span{animation-duration:1ms}}
@@ -112,7 +113,8 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
     if (!wrap || !panel) return;
     const measure = () => {
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      if (compact) { measured.current = true; const k = (window.innerHeight < 30 * root ? 1.05 : 1.3) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); return; }
+      if (compact) { measured.current = true; // (it. 500, Julian: the keys were small on a phone) ~20% bigger: it pops up over the page, nothing else moves
+      const k = (window.innerHeight < 30 * root ? 1.25 : 1.55) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); return; }
       // (it. 478, Julian) exactly as wide as Explain to Me's band above it (its frame), when the band is there
       const band = document.querySelector<HTMLElement>('[data-band-col]');
       const w = band && band.offsetWidth ? band.getBoundingClientRect().width : wrap.clientWidth;
@@ -181,6 +183,12 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
     lines.current = { v: [mk('v'), mk('v')], h: [mk('h'), mk('h')], tails: [] };
   }, [W, s, mini, fit]);
 
+  // (it. 499) how long the second line runs out (`ext`) and the first one slides back (`ret`, 0: nothing past the answer)
+  const syncMs = (bn: number, an: number): { ext: number; ret: number; tot: number } => {
+    const ext = Math.max(500, bn * 170) * 1.2;
+    const ret = full - end(an) > 2 ? Math.max(600, ext) : 0;
+    return { ext, ret, tot: Math.max(ext, ret) };
+  };
   const later = (f: () => void, ms: number) => { st.current.timers.push(window.setTimeout(f, ms)); };
   const clearTimers = () => { st.current.timers.forEach(t => window.clearTimeout(t)); st.current.timers = []; };
   const set = (els: HTMLDivElement[], prop: 'width' | 'height' | 'left' | 'top', v: string, ms = 0) => els.forEach(e => { e.style.transition = ms ? `${prop} ${ms}ms ${EASE}` : 'none'; e.style[prop] = v; });
@@ -206,23 +214,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
 
   const show = () => { setShown(false); window.requestAnimationFrame(() => setShown(true)); };
 
-  // the part of the first lines past the answer fades away (it doesn't slide back)
-  const fadeBeyond = (els: HTMLDivElement[], vert: boolean, at: number) => {
-    const l = lines.current, host = linesRef.current;
-    if (!l || !host) return;
-    els.forEach(a => {
-      const t = a.cloneNode() as HTMLDivElement;
-      t.classList.add('tt-tail');
-      t.style.transition = 'none';
-      if (vert) { t.style.top = `${at}px`; t.style.height = `${full - at}px`; } else { t.style.left = `${at}px`; t.style.width = `${full - at}px`; }
-      host.appendChild(t);
-      l.tails.push(t);
-      set([a], vert ? 'height' : 'width', `${at}px`);
-      void t.offsetWidth;
-      t.style.transition = '';
-      t.classList.add('tt-fade');
-    });
-  };
+  // (it. 499: the part past the answer no longer fades — it slides back with the second line, see pickIndex)
 
   const pickIndex = (kind: Kind, i: number) => {
     const l = lines.current;
@@ -249,10 +241,13 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
     void linesRef.current?.offsetWidth;
     if (!(S.c && S.r)) { if (S.c) set(l.v, 'height', `${full}px`, 1100); else set(l.h, 'width', `${full}px`, 1100); return; }
     const fc = S.first === 'c', A = fc ? l.v : l.h, B = fc ? l.h : l.v;
-    const bn = fc ? S.c : S.r, an = fc ? S.r : S.c, ms = Math.max(500, bn * 170);
-    set(B, fc ? 'width' : 'height', `${end(bn)}px`, ms);
-    later(() => fadeBeyond(A, fc, end(an)), ms + 80);
-    later(show, ms + 250);
+    const bn = fc ? S.c : S.r, an = fc ? S.r : S.c;
+    // (it. 499, Julian) at the same time: the second line runs out to the first one while the first one's part past the
+    // answer slides back, both arriving together (the shorter way a little slower; a long way back at least 0.6 s)
+    const { ext, ret, tot } = syncMs(bn, an);
+    set(B, fc ? 'width' : 'height', `${end(bn)}px`, ext);
+    if (ret) set(A, fc ? 'height' : 'width', `${end(an)}px`, ret);
+    later(show, tot + 150);
   };
 
   // a number 1–10 on one side (the small table first turns its labels to the three around it)
@@ -291,7 +286,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
       pick('c', cv);
       const at = 1300 + rc;
       lookTimers.current.push(window.setTimeout(() => pickRef.current('r', rv), at));
-      return at + relabelMs('r', rv) + Math.max(500, ci * 170) + 250 + SHOW_MS;
+      return at + relabelMs('r', rv) + syncMs(ci, ri).tot + 150 + SHOW_MS;
     }
     const dc = cv !== S.cols[S.c - 1], dr = rv !== S.rows[S.r - 1];
     let t = 0;
@@ -360,7 +355,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
             ...(mini ? [<div key={`b${r}`} />] : []),
             ...cols.map((cv, c) => {
               const on = shown && sel.r === r + 1 && sel.c === c + 1;
-              return <div key={`x${r}_${c}`} className={`tt-c tt-out ${on ? 'tt-x' : ''}`} style={{ width: s, height: s }} aria-live={on ? 'polite' : undefined}><span>{on ? rv * cv : ''}</span></div>;
+              return <div key={`x${r}_${c}`} className={`tt-c tt-out ${on ? 'tt-x' : ''}`} style={{ width: s, height: s }} aria-live={on ? 'polite' : undefined}><span className={on && rv * cv >= 100 ? 'tt-3' : undefined}>{on ? rv * cv : ''}</span></div>;
             }),
             ...(mini ? [<div key={`a${r}`} />] : []),
           ])}
