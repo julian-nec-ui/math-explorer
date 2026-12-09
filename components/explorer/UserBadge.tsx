@@ -14,7 +14,7 @@ export function UserBadge(): ReactElement | null {
   return (
     <span data-user className="mx-user" title={`Signed in as ${user}`}>
       <span data-user-ring className="mx-user-ring"><span className="mx-user-ini">{user.slice(0, 1).toUpperCase()}</span></span>
-      <span data-user-name className="mx-user-name phone:hidden">{user}</span>
+      <span data-user-name className="mx-user-name mx-word-wide">{user}</span>
     </span>
   );
 }

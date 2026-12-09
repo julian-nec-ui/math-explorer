@@ -24,6 +24,7 @@ import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { LogoutButton } from './explorer/LogoutButton';
 import { UserBadge } from './explorer/UserBadge';
+import { evenSpacing } from './explorer/evenSpacing';
 import { WelcomeGlide } from './explorer/WelcomeGlide';
 import { TestWindow } from './explorer/TestWindow';
 import { TimesTable, timesApi } from './explorer/TimesTable';
@@ -313,17 +314,21 @@ export default function MathExplorer(): ReactElement {
         if (lead && same) {
           const words = [lead.querySelector<HTMLElement>('[data-logout-label]'), lead.querySelector<HTMLElement>('[data-user-name]'), lead.querySelector<HTMLElement>('[data-tour-label]')];
           words.forEach(el => { if (el) el.style.display = ''; });
-          for (const el of words) if (el && lead.getBoundingClientRect().left < hr.right + 10) el.style.display = 'none';
+          evenSpacing(lead);
+          for (const el of words) if (el && lead.getBoundingClientRect().left < hr.right + 10) { el.style.display = 'none'; evenSpacing(lead); }
         }
       }
       if (k && k.style.display !== 'none') {
         // (it. 416) its words only while they leave room after the title (a long title: the compass alone)
         const lb = k.querySelector<HTMLElement>('[data-tour-label]');
-        if (lb) { lb.style.display = ''; if (k.getBoundingClientRect().left < hr.right + 10) lb.style.display = 'none'; }
+        if (lb) lb.style.display = '';
+        k.querySelectorAll<HTMLElement>('[data-logout-label], [data-user-name]').forEach(el => { el.style.display = ''; });
+        evenSpacing(k);
+        if (lb && k.getBoundingClientRect().left < hr.right + 10) { lb.style.display = 'none'; evenSpacing(k); }
         // (it. 536) then Log out's word too, if still short of room
         for (const sel of ['[data-logout-label]', '[data-user-name]']) {
           const ll = k.querySelector<HTMLElement>(sel);
-          if (ll) { ll.style.display = ''; if (k.getBoundingClientRect().left < hr.right + 10) ll.style.display = 'none'; }
+          if (ll && k.getBoundingClientRect().left < hr.right + 10) { ll.style.display = 'none'; evenSpacing(k); }
         }
         k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
       }

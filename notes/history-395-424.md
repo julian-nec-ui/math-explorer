@@ -779,3 +779,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 542 — tab-urile de operații: placa vine din altă parte la fiecare operație (Julian: monoton)
 - PageStyles: `[data-op-enter][data-op-now=…] [data-op-board]` → Addition `opBoardL` (−6rem), Subtraction `opBoardT` (de sus), Multiplication `opBoardR` (+6rem), Division `opBoardTL` (diagonală stânga-sus), Fractions `opBoardTR`, Probabilities `opBoardB` (de jos); 0.8s, curba lină `(0.5, 0, 0.25, 1)`. Panoul are `data-op-now={activeOp}` (MathExplorer). Restul (cifrele, semnul, titlul) neschimbat.
 - Verificat 1456×828 și 390×844: animația potrivită pentru fiecare operație, fără derulare laterală nici în timpul ei. tsc + eslint 0 erori.
+
+### Iterația 543 — reparat: înmulțirea / împărțirea își măsurau cifrele în timpul alunecării laterale (Julian)
+- Problema (de la 542): la Multiplication cifrele peste WHOLE / NATURAL și linia sub rotița de delay; Division puțin la dreapta. FitBoard își măsoară copiii (tag-uri, celule, ce e desenat) cu getBoundingClientRect, iar `[data-op-board]` e ÎNĂUNTRUL lui — cu noua alunecare de ±6rem măsurătoarea ieșea mutată și rămânea așa.
+- `components/math/FitBoard.tsx`: măsoară „unde va ajunge”: scade `translate`-ul lui `[data-op-board]` (× scala) din fiecare dreptunghi (`at(c)`). (columnLayout scădea deja doar `ty`.)
+- Lecție: orice animație nouă pe `[data-op-board]` — măsurătorile (FitBoard, columnLayout) trebuie să o scadă.
+- Verificat: 1456×828, 2056×1169, 820×1180, 390×844, 844×390 — după schimbarea operației, pozițiile = cele după un resize (recalcul de la zero); pe desktop/tabletă tamburii la 5px stânga de How to use pentru Multiplication, Division, Fractions, Subtraction, Addition; pe ecran la 1456 Multiplication și Division. tsc + eslint 0 erori.

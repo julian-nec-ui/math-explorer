@@ -58,17 +58,19 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 #7f1d1d, 0 3px 8px rgba(220, 38, 38, 0.35);
   transition: box-shadow 0.1s;
 }
-/* (it. 541, Julian) the words back in the middle (it. 540's bottom line didn't look right); bigger on a desktop or a
-   tablet, smaller on a phone */
+/* (it. 541, Julian) the words back in the middle. (it. 548, Julian) the plate as big as the avatar's disc: 28px on a
+   desktop or a tablet, 22px on a phone */
 @media (width >= 48rem) and (height >= 37.5rem) {
   .mx-logout { font-size: 0.9rem; gap: 8px; }
-  .mx-logout-plate { width: 26px; height: 26px; border-radius: 7px; }
-  .mx-logout-plate svg { width: 16px; height: 16px; }
+  .mx-logout-plate { width: 28px; height: 28px; border-radius: 7px; }
+  .mx-logout-plate svg { width: 17px; height: 17px; }
 }
 @media not ((width >= 48rem) and (height >= 37.5rem)) {
-  .mx-logout-plate { width: 19px; height: 19px; border-radius: 5px; }
-  .mx-logout-plate svg { width: 12px; height: 12px; }
+  .mx-logout-plate { width: 22px; height: 22px; border-radius: 6px; }
+  .mx-logout-plate svg { width: 13px; height: 13px; }
 }
+/* (it. 548) a phone held upright: the plate and the disc alone, no words */
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-word-wide { display: none !important; } }
 .mx-logout:hover { filter: brightness(0.8); }
 .mx-logout:active { translate: 0 2px; }
 .mx-logout:active .mx-logout-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
@@ -94,11 +96,12 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
   filter: drop-shadow(0 1px 0 #0a4a44) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
 @media (width >= 48rem) and (height >= 37.5rem) {
-  .mx-user-ring { width: 32px; height: 32px; }
-  .mx-user-ini { font-size: 0.95rem; }
+  .mx-user-ring { width: 28px; height: 28px; }
+  .mx-user-ini { font-size: 0.9rem; }
   .mx-user-name { font-size: 0.9rem; }
 }
-@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-user-ring { width: 24px; height: 24px; } }
+/* (it. 548) the disc as big as Log out's plate */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-user-ring { width: 22px; height: 22px; } .mx-user-ini { font-size: 0.75rem; } }
 /* (WelcomeGlide) while the greeting glides into it */
 html[data-welcome] [data-user] { opacity: 0; }
 .mx-welcome { position: fixed; inset: 0; z-index: 200; pointer-events: none; }

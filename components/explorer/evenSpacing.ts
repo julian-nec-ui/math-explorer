@@ -1,0 +1,21 @@
+// (it. 548, Julian) The avatar, Log out and Take a Tour side by side, as far from each other as can be seen: from the
+// end of the avatar (its name, or its disc) to Log out's plate, and from the end of Log out (its word, or its plate)
+// to the first thing drawn of Take a Tour (its words or its compass) — the same. The buttons' own paddings differ,
+// so it is measured and Log out's right margin makes up the difference
+const shown = (e: Element | null): e is HTMLElement => !!e && (e as HTMLElement).offsetParent !== null && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+
+export function evenSpacing(box: HTMLElement | null | undefined): void {
+  if (!box) return;
+  const lo = box.querySelector<HTMLElement>('.mx-logout'), user = box.querySelector<HTMLElement>('[data-user]'), tour = box.querySelector<HTMLElement>('[data-take-tour]');
+  if (!lo) return;
+  lo.style.marginRight = '';
+  if (!user || !tour) return;
+  const right = (els: (Element | null)[]) => Math.max(...els.filter(shown).map(e => e.getBoundingClientRect().right));
+  const left = (els: (Element | null)[]) => Math.min(...els.filter(shown).map(e => e.getBoundingClientRect().left));
+  const plate = lo.querySelector('.mx-logout-plate');
+  const g1 = left([plate]) - right([user.querySelector('[data-user-ring]'), user.querySelector('[data-user-name]')]);
+  const g2 = left([tour.querySelector('[data-tour-label]'), tour.querySelector('span[aria-hidden="true"]')]) - right([plate, lo.querySelector('[data-logout-label]')]);
+  if (!Number.isFinite(g1) || !Number.isFinite(g2)) return;
+  const d = Math.round((g1 - g2) * 2) / 2;
+  if (Math.abs(d) >= 0.5) lo.style.marginRight = `${d}px`;
+}

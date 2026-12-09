@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 547: 1796854761-f184. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 548: 1796855652-8bc6. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,12 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 543 — reparat: înmulțirea / împărțirea își măsurau cifrele în timpul alunecării laterale (Julian)
-- Problema (de la 542): la Multiplication cifrele peste WHOLE / NATURAL și linia sub rotița de delay; Division puțin la dreapta. FitBoard își măsoară copiii (tag-uri, celule, ce e desenat) cu getBoundingClientRect, iar `[data-op-board]` e ÎNĂUNTRUL lui — cu noua alunecare de ±6rem măsurătoarea ieșea mutată și rămânea așa.
-- `components/math/FitBoard.tsx`: măsoară „unde va ajunge”: scade `translate`-ul lui `[data-op-board]` (× scala) din fiecare dreptunghi (`at(c)`). (columnLayout scădea deja doar `ty`.)
-- Lecție: orice animație nouă pe `[data-op-board]` — măsurătorile (FitBoard, columnLayout) trebuie să o scadă.
-- Verificat: 1456×828, 2056×1169, 820×1180, 390×844, 844×390 — după schimbarea operației, pozițiile = cele după un resize (recalcul de la zero); pe desktop/tabletă tamburii la 5px stânga de How to use pentru Multiplication, Division, Fractions, Subtraction, Addition; pe ecran la 1456 Multiplication și Division. tsc + eslint 0 erori.
-
 ### Iterația 544 — după Sign in: „Welcome, …!” în aplicație, alunecă și devine avatarul de lângă Log out (Julian)
 - Sign in (`app/(site)/page.tsx`): fără „Welcome” și fără pauză; pune `sessionStorage['mx-welcome'] = user`, pagina dispare, /explorer.
 - `components/explorer/UserBadge.tsx` (+ `.mx-user…` în globals.css): disc metalic închis cu inițiala în verde-metalic, inel turcoaz, numele (verde metalic 3D mic); doar hover (mai luminos, inelul strălucește), fără click; telefon: doar discul. Mărimi: desk inel 32px, nume 0.9rem; telefon inel 24px; altfel 28px. Pus înaintea lui Log out în ambele copii (lead și cheie).
@@ -411,4 +405,10 @@ Each iteration (N = the next number):
 - Audit XSS: React escapează tot textul; singurele HTML brute: Mermaid (diagrame scrise de noi, acum strict) și mâna din guideHand.ts (SVG constant; bula cu `textContent`). Nu există eval / new Function / document.write în codul nostru.
 - Limite (spuse lui Julian): site static — login-ul și sesiunea sunt în browser, cine știe programare le poate ocoli (localStorage); protecție reală = server. CSRF / SQL injection nu se aplică (nu există server cu date; API-ul local are doar CORS pe localhost:3000).
 - Verificat (dev, CSP activ): /explorer fără login → `/`; cu login → aplicația; importul Kokoro din jsdelivr, config + model + voce de pe Hugging Face (redirect us.aws.cdn.hf.co), Worker din blob — permise, zero încălcări; fetch spre alt site → blocat (connect-src); /flow desenează diagrama; 5 parole greșite → buton blocat + mesaj 30 s. tsc + eslint 0 erori.
+
+### Iterația 548 — avatar / Log out / Take a Tour: aceeași mărime, distanțe egale; pe telefon vertical doar iconițele (Julian)
+- Mărimi (globals.css): discul avatarului = plăcuța Log out — desk 28px (iconița 17px), telefon 22px (iconița 13px).
+- `.mx-word-wide` (numele din insignă, cuvântul Log out): ascuns doar pe telefon ținut vertical (`orientation: portrait` și nu desk); pe orizontal și pe desk se văd.
+- `components/explorer/evenSpacing.ts` `evenSpacing(box)`: măsoară distanța avatar→plăcuța Log out și Log out→primul lucru desenat din Take a Tour și pune diferența ca margin-right pe Log out; chemat în place() (lead și cheie) înainte și după ascunderea cuvintelor.
+- Verificat (Addition și Multiplication): 844×390 / 667×375 15 / 15px; 390×844 / 360×800 15 / 15px (doar iconițe); 820×1180 20.5 / 20.5; 1456×828 și 2056×1169 26 / 26; niciodată peste titlu, fără derulare laterală; pe ecran la 844×390 și 390×844. (La 1456 pe MULTIPLICATION, loc puțin: numele și cuvintele se ascund ca înainte.)
 
