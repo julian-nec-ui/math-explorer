@@ -5,7 +5,7 @@
 // "Enter your username and password" under it; a wrong pair: a quiet line under the button
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { signIn } from '@/lib/accounts';
+import { lockedFor, noteSignIn, signIn } from '@/lib/accounts';
 import { Btn, Field, PasswordField, SiteLink, Title, Working } from '@/components/site/fields';
 
 export default function SignInPage() {
@@ -14,16 +14,24 @@ export default function SignInPage() {
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
+  // (it. 547) after 5 wrong tries in a row: 30 s to wait, counted down under the button
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    setWait(lockedFor());
+    const t = window.setInterval(() => setWait(lockedFor()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
   const ready = id.trim().length > 0 && pw.length > 0;
   // (it. 522) the app is fetched beforehand, so the way into it is smooth
   useEffect(() => { router.prefetch('/explorer'); }, [router]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!ready || busy) return;
+    if (!ready || busy || lockedFor() > 0) return;
     setWrong(false);
     setBusy('Signing you in…');
     const [user] = await Promise.all([signIn(id, pw), new Promise(r => setTimeout(r, 1400))]);
-    if (!user) { setBusy(null); setWrong(true); return; }
+    noteSignIn(!!user);
+    if (!user) { setBusy(null); setWrong(true); setWait(lockedFor()); return; }
     // (it. 544, Julian) no "Welcome" and no wait here any more: the start page fades out at once and the app greets
     // instead (components/explorer/WelcomeGlide.tsx — the flag below)
     try { sessionStorage.setItem('mx-welcome', user); } catch { /* (storage off: no greeting) */ }
@@ -37,10 +45,10 @@ export default function SignInPage() {
       <Title>Sign in</Title>
       <Field label="Username or email" value={id} onChange={v => { setId(v); setWrong(false); }} autoComplete="username" state="blue" />
       <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setWrong(false); }} state="blue" />
-      <Btn type="submit" disabled={!ready || !!busy}>Sign in</Btn>
+      <Btn type="submit" disabled={!ready || !!busy || wait > 0}>Sign in</Btn>
       {/* (it. 521, Julian) a wrong pair: in the Contact us tab's red-orange (#ff3300) */}
-      <p aria-live="polite" className={`mt-2 min-h-5 text-[0.8rem] text-center transition-colors ${wrong ? 'text-[#ff3300]' : 'text-zinc-500'}`}>
-        {wrong ? 'That username and password don’t match an account. Try again.' : ready ? '' : 'Enter your username and password'}
+      <p aria-live="polite" className={`mt-2 min-h-5 text-[0.8rem] text-center transition-colors ${wrong || wait > 0 ? 'text-[#ff3300]' : 'text-zinc-500'}`}>
+        {wait > 0 ? `Too many tries. Please wait ${wait} s and try again.` : wrong ? 'That username and password don’t match an account. Try again.' : ready ? '' : 'Enter your username and password'}
       </p>
       <div className="mt-3 flex flex-col gap-2">
         <p className="text-[0.8rem] text-zinc-400">Don’t have an account? <SiteLink href="/signup">Click here</SiteLink></p>

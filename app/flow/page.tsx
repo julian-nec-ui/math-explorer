@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import AlgorithmFlow from "@/components/AlgorithmFlow";
 import Mermaid from "@/components/Mermaid";
+import { RequireSignIn } from "@/components/RequireSignIn";
 
 const subtractionChart = `flowchart TD
   A[Take the next pair] --> B{top - borrow < bottom?}
@@ -15,7 +16,7 @@ const subtractionChart = `flowchart TD
   G -- yes --> A
   G -- no --> H[Remove leading zeros]`;
 
-export default function FlowPage() {
+function FlowContent() {
   return (
     <main className="min-h-screen bg-zinc-950 p-6 text-zinc-100 md:p-12">
       <motion.h1
@@ -41,4 +42,9 @@ export default function FlowPage() {
       </div>
     </main>
   );
+}
+
+// (it. 547) only signed in
+export default function FlowPage() {
+  return <RequireSignIn><FlowContent /></RequireSignIn>;
 }

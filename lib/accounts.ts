@@ -45,8 +45,11 @@ export async function signIn(id: string, password: string): Promise<string | nul
   return acc.username;
 }
 
-export const signedIn = (): string | null => { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } };
-export const signOut = (): void => { try { localStorage.removeItem(SESSION_KEY); } catch { /* (storage off) */ } };
+// (it. 547) only a name that is one of the accounts counts (whatever else was put in storage is ignored — and never shown)
+export const signedIn = (): string | null => {
+  try { const u = localStorage.getItem(SESSION_KEY); return u && ACCOUNTS.some(a => a.username === u) ? u : null; } catch { return null; }
+};
+export const signOut = (): void => { try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem('mx-welcome'); } catch { /* (storage off) */ } };
 
 // For now: nothing is stored (Julian: "fake it") — only checked, then a moment of work
 export async function signUp(username: string, email: string, password: string): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -77,3 +80,17 @@ export function checkEmail(v: string): { ok: boolean; message: string | null } {
   const ok = EMAIL.test(t) && !/\.\./.test(t) && !t.startsWith('.') && !t.split('@')[0].endsWith('.');
   return ok ? { ok: true, message: null } : { ok: false, message: 'Please fill in a valid email address.' };
 }
+
+// (it. 547, Julian: protection against attacks) Guessing passwords: after 5 wrong tries in a row, Sign in waits 30 s
+// (kept in this browser; a static site can't count on a server)
+const LOCK_KEY = 'math-explorer-lock';
+type Lock = { fails: number; until: number };
+const readLock = (): Lock => { try { const v = JSON.parse(localStorage.getItem(LOCK_KEY) ?? 'null') as Lock | null; return v && typeof v.fails === 'number' && typeof v.until === 'number' ? v : { fails: 0, until: 0 }; } catch { return { fails: 0, until: 0 }; } };
+const writeLock = (l: Lock) => { try { localStorage.setItem(LOCK_KEY, JSON.stringify(l)); } catch { /* (storage off) */ } };
+/** seconds left before another try is allowed (0: now) */
+export const lockedFor = (): number => Math.max(0, Math.ceil((readLock().until - Date.now()) / 1000));
+export const noteSignIn = (ok: boolean): void => {
+  if (ok) { writeLock({ fails: 0, until: 0 }); return; }
+  const l = readLock(), fails = l.fails + 1;
+  writeLock(fails >= 5 ? { fails: 0, until: Date.now() + 30_000 } : { fails, until: l.until });
+};

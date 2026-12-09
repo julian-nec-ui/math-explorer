@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Btn, PageHead } from '@/components/site/fields';
+import { PageHead } from '@/components/site/fields';
 
 // (it. 518, Julian) Explore math — a page of its own, in the tab's green (Multiplication's); each operation in its own
 // colour from the app's tabs
@@ -42,7 +42,7 @@ export default function ExploreMathPage() {
           </section>
         ))}
       </div>
-      <div className="mt-8 max-w-xs"><Btn href="/explorer">Open Math Explorer</Btn></div>
+      {/* (it. 545, Julian) no "Open Math Explorer" here: the app is reached by signing in */}
     </div>
   );
 }

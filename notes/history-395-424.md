@@ -768,3 +768,14 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 
 ### Iterația 539 — iconița de Log out întoarsă 90° (săgeata în sus) și mai groasă (Julian)
 - LogoutButton: svg `rotate-90`, `strokeWidth` 2.9 (era 2.2).
+
+### Iterația 540 — Log out: iconița și mai groasă, cuvintele pe marginea de jos a plăcuței (Julian)
+- LogoutButton: `strokeWidth` 3.5. `.mx-logout` `align-items: flex-end` + padding jos 4px; `.mx-logout-word` `line-height: 1; translate: 0 0.15em` → linia de bază a literelor la 0.1px de marginea de jos a plăcuței (măsurat la 1456×828).
+- „Log out” rămâne în două cuvinte (verbul; „logout” e substantivul) — Julian a fost de acord.
+
+### Iterația 541 — Log out: cuvintele iar la mijloc; mai mare pe desktop/tabletă, mai mic pe telefon (Julian)
+- globals.css: `.mx-logout` iar `align-items: center` (alinierea jos de la 540 nu arăta bine), `.mx-logout-word` scos. Desk (≥48rem × ≥37.5rem): font 0.9rem, plăcuța 26px (rază 7), iconița 16px. Telefon: plăcuța 19px (rază 5), iconița 12px. (Era 22px / 14px peste tot.) Iconița rămâne 3.5 grosime, întoarsă.
+
+### Iterația 542 — tab-urile de operații: placa vine din altă parte la fiecare operație (Julian: monoton)
+- PageStyles: `[data-op-enter][data-op-now=…] [data-op-board]` → Addition `opBoardL` (−6rem), Subtraction `opBoardT` (de sus), Multiplication `opBoardR` (+6rem), Division `opBoardTL` (diagonală stânga-sus), Fractions `opBoardTR`, Probabilities `opBoardB` (de jos); 0.8s, curba lină `(0.5, 0, 0.25, 1)`. Panoul are `data-op-now={activeOp}` (MathExplorer). Restul (cifrele, semnul, titlul) neschimbat.
+- Verificat 1456×828 și 390×844: animația potrivită pentru fiecare operație, fără derulare laterală nici în timpul ei. tsc + eslint 0 erori.

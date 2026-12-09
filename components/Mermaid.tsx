@@ -11,7 +11,8 @@ export default function Mermaid({ chart }: { chart: string }) {
   useEffect(() => {
     let cancelled = false;
     import("mermaid").then(async ({ default: mermaid }) => {
-      mermaid.initialize({ startOnLoad: false, theme: "dark" });
+      // (it. 547) "strict": the diagram's text can't carry scripts or clickable links into the page
+      mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict" });
       try {
         const { svg } = await mermaid.render(`m${id}`, chart);
         if (!cancelled) { setSvg(svg); setError(""); }

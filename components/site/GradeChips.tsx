@@ -6,9 +6,10 @@
 // is ready, what we learn, the operations in the app's colours, an example, Start); the chosen chip stays fuller.
 // A click outside or on the red ✕ closes it with a fade. On a phone the panel scrolls
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
+import { guideToField } from './guideHand';
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f' } as const;
@@ -61,12 +62,19 @@ export function GradeChips(): ReactElement {
     return () => { document.removeEventListener('pointerdown', out); window.removeEventListener('keydown', key); };
   }, [open]);
 
-  const start = () => {
-    hide();
-    if (signedIn()) { router.push('/explorer'); return; }
-    // not signed in yet: to the sign in card, its first field
-    if (location.pathname === '/' || location.pathname === '') document.querySelector<HTMLInputElement>('.site-card input')?.focus();
-    else router.push('/');
+  const [leaving, setLeaving] = useState(false);
+  const start = (e: MouseEvent<HTMLButtonElement>) => {
+    if (signedIn()) { hide(); router.push('/explorer'); return; }
+    // not signed in yet: elsewhere, to the sign in page
+    const field = document.querySelector<HTMLInputElement>('.site-card input');
+    if (!(location.pathname === '/' || location.pathname === '') || !field) { hide(); router.push('/'); return; }
+    // (it. 546, Julian) on the sign in page: the panel fades away (a little smaller, blurred), and a hand shows the way
+    // to the first field — "You have to log in first" — then the caret stays there
+    const from = e.currentTarget.getBoundingClientRect();
+    setLeaving(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { setOpen(null); setShown(false); setLeaving(false); }, 650);
+    void guideToField(from, field, 'You have to log in first');
   };
 
   const sel = shown ? open : null;
@@ -110,7 +118,7 @@ export function GradeChips(): ReactElement {
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} role="region" aria-label={g.title} className={`site-gpanel site-gpanel-${open} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
-          style={{ opacity: shown ? 1 : 0 }}>
+          style={leaving ? { animation: 'gradeOut 0.65s cubic-bezier(0.5, 0, 0.25, 1) forwards' } : { opacity: shown ? 1 : 0 }}>
           <CloseX onClick={hide} />
           <div className="grid">
             {GRADES.map((gr, i) => (

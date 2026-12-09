@@ -28,9 +28,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
             <div key={path} className={`site-in-${tab}`}>{children}</div>
           </main>
         ) : (
-        <main className="mt-8 md:mt-16 grid gap-8 md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
+        <main className="mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)] grid gap-8 md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
+          {/* (it. 546, Julian) 20px higher (more room, phones above all); the title's letters start level with the card's top */}
           <section className="site-from-left">
-            <h1 className="site-title font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
+            <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
             <p className="site-from-right mt-5 max-w-md text-[1rem] leading-relaxed text-zinc-400">
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.
