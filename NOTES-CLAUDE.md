@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 509) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 510) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 509: 1796826651-7f5c. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 510: 1796828318-edec. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,14 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 505 — înmulțirea, adunarea rândurilor: cuvintele întâi, calculul pe rândul sumei; carry deasupra cadrului; 0-ul alb (Julian)
-- Regulă (Julian, 9 Dec 2026, pentru toate explicațiile): întâi cuvintele, apoi ce arată ele — ce privim (aprins, cadrul) odată cu începutul frazei; răspunsul (= 9, cipul care se mișcă) abia după ce a fost spus; nicio animație înaintea frazei ei. Plus regula de 5 s (it. 502).
-- Machetă în chat (2698 + 1350 + 4400, coloana a treia; Julian: „îmi place”, cu două observații: + la mijloc între cifre — în aplicație era deja așa, doar macheta greșea; carry-ul complet deasupra cadrului roșu).
-- multiplication/script.ts, fiecare coloană (un singur pas în fereastra pașilor): „Now we move to the third column.” (coloana aprinsă, cadrul pe prima cifră) → „6 + 3” / „+ 4” (cadrul coboară, + între cifre) → „= 13.” + pe rândul sumei, în stânga căsuței, „6 + 3 + 4 =”, apoi 13 în căsuță (`mulExpr` cu `row: -1` = rândul sumei) → cu carry: „Plus the 1 we kept.” („13 +”, cipul intră în linie) → „13 + 1 = 14.” → „Write 4. Keep 1…”. O cifră cu carry: „5 comes down.” întâi; o cifră singură: „5 comes down.”; doar carry: „The 1 we kept comes down.” Scos: cipul care cobora înainte de „Add the 1 we kept”, eticheta de sub cadru (`colAdd.label` nu se mai folosește).
-- MultiplicationBoard: `CARRY_BAND` 16 (era 12); `chipY.above(row)` — cipurile din adunare stau cu 2px deasupra cadrului (bordura 5px). Digit `placeholder`: 0-ul alb.
-- Verificat (16px): 1456×828 — 41 × 83: cadrul cu + la mijloc, „10” în căsuță, carry 1 deasupra cadrului coloanei următoare; 66 × 95: „5 + [1]” pe rândul sumei; 390×844 — 28 × 27: „9 + 6 = 15” în stânga căsuței, fără suprapuneri. T.learn × 2 cifre: 820×1180 și 1456×828 OK; 390×844 / 360×800 / 844×390 doar atingerea știută la intro (la 844×390 atingerile de la adunarea rândurilor au dispărut). Notă: T.learn vede doar începutul fiecărui pas; pe telefon, textul balonului e lipit (parts fără spațiu în textContent).
-- tsc 0, eslint 0 erori (22 avertismente).
-
 ### Iterația 506 — înmulțirea: tabla înmulțirii DUPĂ cuvintele ei și deschisă până se scrie produsul; „+” și linia a doua doar la adunarea rândurilor; tot scriptul: cuvintele întâi (Julian)
 - Găsit în cod (Julian avea dreptate): `tab.look()` pornea odată cu „Let's look in the multiplication table.”; pe telefon pop-up-ul se închidea singur la ms + 1500 (TimesTable `closeT`) — înainte ca vocea să spună „6 × 3 = 18”. „+” dintre rânduri și linia a doua se desenau mereu când N2 are 2+ cifre.
 - Acum, la fiecare produs: „Let's look in the multiplication table.” → după voce (settle) pop-up-ul se deschide (telefon, 400 ms) și tabla caută (`tab.open(true)` după `look` anulează închiderea automată) → „6 × 3 = 18.” spus cu tabla deschisă → 18 scris pe căsuță → abia apoi `tab.open(false)` (telefon). Desktop: tabla e mereu deschisă, aceeași ordine.
@@ -412,3 +404,8 @@ Each iteration (N = the next number):
 - 844×390 cu vocea: „1” → rândul 1 (0,5 s), „7” → coloana 7, răspunsul, „= 7.”, scris, tabla închisă; balonul stă lângă tablă (dreapta 990 / tabla de la 997), fără suprapunere.
 - 1456×828 cu vocea: „6” → rândul 6 (0,4 s), „5” → coloana 5, răspunsul la 0,7 s; adunarea: tabla goală după „column by column.”, cadrul coboară la „+” (24,7 s).
 - (Unealta: mai multe T.run de logare rămân pornite în paralel și scriu în același VL — de filtrat după timp.) tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 510 — înmulțirea: cifrele rândurilor intermediare cu 10% mai mari (Julian)
+- Julian: rândurile construite la fiecare cifră de jos (nu suma finală — aceea e varianta `result`, 28/32px, deja mare) aveau scrisul mic (text-lg / md:text-xl). Digit: prop `big` → 1.2375rem / md:1.375rem (+10%), în aceeași căsuță (nu se schimbă aranjarea). MultiplicationBoard: `big` pe cifrele rândurilor. Cipurile de carry neschimbate (Julian: „lași căsuța carry-ului la fel”).
+- Peste asta rămâne `LOWER_BOOST` 1.1 (it. 507) pe tot ce e sub linie.
+- Verificat (la fontul de 22px al Chrome-ului lui Julian, ferestre ×22/16): 1456×828 — cifrele rândurilor 30,25px în căsuțe de 65px (operanzii 25px / 59px); 390×844 și 844×390 fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente).

@@ -41,11 +41,13 @@ interface DigitProps {
   // A smaller cell (36px everywhere) with a bigger digit (24px; 26px for a result), so the digit fills its square
   // better (fractions' calculations)
   compact?: boolean;
+  // (it. 510, Julian) multiplication's partial rows: their digits 10% bigger in the same cell (18 → 19.8px, 20 → 22px)
+  big?: boolean;
 }
 
 // A digit cell. An editable operand digit turns into a steel drum: with a mouse when the pointer is over it,
 // on a phone or tablet when it is tapped (another tap outside it closes the drum)
-export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement, hoverEditable = false, operand = false, compact = false }: DigitProps): ReactElement {
+export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement, hoverEditable = false, operand = false, compact = false, big = false }: DigitProps): ReactElement {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const closeTimer = useRef(0);
@@ -160,7 +162,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
 
   return (
     <div {...handlers} className="shrink-0">
-      <div data-variant={variant} className={`${compact ? 'w-9 h-9' : CELL} shrink-0 flex items-center justify-center rounded-md border-2 font-extrabold ${compact ? (variant === 'result' ? 'text-[26px]' : 'text-[24px]') : variant === 'result' ? 'text-[28px] md:text-[32px]' : operand ? 'text-[22px] md:text-[25px]' : 'text-lg md:text-xl'} transition-all duration-700 relative ${VARIANT[variant]}`}>
+      <div data-variant={variant} className={`${compact ? 'w-9 h-9' : CELL} shrink-0 flex items-center justify-center rounded-md border-2 font-extrabold ${compact ? (variant === 'result' ? 'text-[26px]' : 'text-[24px]') : variant === 'result' ? 'text-[28px] md:text-[32px]' : operand ? 'text-[22px] md:text-[25px]' : big ? 'text-[1.2375rem] md:text-[1.375rem]' : 'text-lg md:text-xl'} transition-all duration-700 relative ${VARIANT[variant]}`}>
         <RollingDigit value={digit} />
       </div>
     </div>

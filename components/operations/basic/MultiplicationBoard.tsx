@@ -229,7 +229,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
         return (
           <div key={c.id} className="absolute" style={toRem({ left: x(col), top: yP(i) })}>
             <div className={isFinal && fading.has(col) ? 'animate-fade-out' : 'animate-pop-in'}>
-              <Digit digit={c.value} variant={variant} />
+              <Digit digit={c.value} variant={variant} big />
             </div>
           </div>
         );
