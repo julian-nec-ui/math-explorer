@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 512) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 513) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 512: 1796831395-397e. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 513: 1796831850-996d. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,12 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 508 — vocea pe telefon, verificată; tastele tablei pe cuvântul spus (Julian: „poți să verifici vocea pe telefon?”)
-- Cum se verifică vocea (de reținut): un click REAL (computer left_click) pe Explain to Me în fereastra de test dă voie vocii; apoi se urmărește `.say-w.saying` (cuvântul subliniat ca spus — estimat de voice.ts după timp / audio, nu sunetul însuși) împreună cu ce apare pe ecran.
-- 390×844 cu vocea: intro OK — luminile vin la ~0,3 s după ultimul cuvânt („number” 24,9 s → sus aprins 25,2; „other.” 39,0 → baleiaj 39,3), adunarea repetată după „times.”. Găsit: la tablă, tasta coloanei se apăsa după 1,2 s fix — înainte ca vocea să spună cifra („6” 97,3 s, coloana 7 la 98,9, „7” abia la 99,9; 42 apărea înainte de „= 42”).
-- voice.ts `whenSaying(text, n, fallbackMs)`: așteaptă până se spune cuvântul n al propoziției `text` (`progT` = propoziția spusă acum); explain.ts `explainVoiceOn()`. Scriptul: rândul la cuvântul 0, coloana la cuvântul 2 („8 × 9”: 8, ×, 9); fără voce: 0 / 1200 ms ca înainte; un `rawWait(0)` după fiecare, ca o pauză să oprească apăsarea.
-- Reverificat cu vocea: „1” 17,2 s → rândul 1 17,7; „3” 18,9 → coloana 3 19,3; răspunsul 20,2; „= 3.” 22,1; tabla închisă după „Write”. tsc 0, eslint 0 erori (22 avertismente). Neverificat cu vocea: adunarea rândurilor, telefon în landscape, desktop.
-
 ### Iterația 509 — vocea verificată la adunarea rândurilor, telefon în landscape și desktop (Julian)
 - 390×844, adunarea rândurilor cu vocea: „= 11.” scrie „8 + 3 =”, 11 după ce s-a spus; „Plus the 1 we kept.” → apoi „9 +” și cipul; „Write 1. Keep 1…” → apoi scris. Găsit: cadrul cobora la a doua cifră când vocea zicea „8” (cu ~1 s înainte de „+ 3”); tabla rămânea cu ultimul produs pe tot parcursul adunării.
 - Reparat: cadrul coboară pe „+” (`whenSaying(part, 1 / 0)`); la „Now we add them…” tabla se golește și se închide.
@@ -400,3 +394,7 @@ Each iteration (N = the next number):
 - Julian: pe desktop operanzii păreau mai mici (it. 511 nu le-a schimbat mărimea — 30px editabil, 25px în timpul explicației — dar rândurile au acum 30px, deci operanzii păreau mici).
 - Digit.tsx, doar `desk:` (≥48rem lățime și ≥37.5rem înălțime — desktop, iPad): editabil `desk:text-[39px]` (30 → 39) cu `desk:translate-y-[calc(0.4375rem-3.7px)]` — linia de bază rămâne la 50,2px de sus (măsurată înainte / după), cifra crește în sus; în explicație (`operand`) `desk:text-[32.5px]` (25 → 32,5) cu `desk:[&>span]:-translate-y-[3.1px]`. Telefonul neschimbat. Căsuța aceeași (59px).
 - Verificat 1456×828: font 39px, linia de bază 50,2 (ca înainte), captură; T.learn: adunare, ×, ÷ 1456×828, scădere 820×1180, × 2056×1169 OK. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 513 — pe telefon, punctele de pe cifre cu 20% mai mici (Julian)
+- Digit.tsx: punctele `pointer-coarse:size-[3.2px]` (4 → 3,2px) doar pe ecranele tactile (telefon portret / landscape); poziția și zona de atins (28×24) neschimbate; desktopul rămâne 4px.
+- Verificat: regula `@media (pointer: coarse) { .pointer-coarse\:size-[3.2px] }` există în CSS-ul paginii; vizual NEverificat (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).

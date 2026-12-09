@@ -150,10 +150,10 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
           {/* Three small steel dots: click them to change this digit. (it. 511, Julian) 4px each (were 3): with a mouse they
               sit 4px from the top, 5px from the right, and react in 22×10 px around them (were 15×5: hard to hit); on a touch
               screen 3px from the top, 3.5px from the right (1px higher, 0.5px further right — clear of the digit, not on the
-              border), in 28×24 px; the digit itself 0.2px lower there */}
+              border), in 28×24 px; the digit itself 0.2px lower there; it. 513: there the dots 20% smaller, 3.2px */}
           <div aria-hidden="true" data-digit-dots {...dotHandlers} className="absolute top-[1px] right-[2px] w-[22px] h-[10px] flex justify-center items-center gap-0.5 cursor-pointer pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:w-7 pointer-coarse:h-6 pointer-coarse:pt-[3px] pointer-coarse:pr-[3.5px] pointer-coarse:justify-end pointer-coarse:items-start">
             {[0, 1, 2].map(i => (
-              <span key={i} className="block size-[4px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f4f7fa,#cfdae3_45%,#9aa9b5_85%,#6b7b88)] shadow-[0_0_1px_rgba(0,0,0,0.6)]" />
+              <span key={i} className="block size-[4px] pointer-coarse:size-[3.2px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f4f7fa,#cfdae3_45%,#9aa9b5_85%,#6b7b88)] shadow-[0_0_1px_rgba(0,0,0,0.6)]" />
             ))}
           </div>
         </div>
