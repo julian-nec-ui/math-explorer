@@ -62,21 +62,28 @@ export default function FitBoard({ children, availableWidth, leftRoom = 0, steps
       const w = el.offsetWidth * k, h = el.offsetHeight * k;
       const r = el.getBoundingClientRect();
       const scale = el.offsetWidth ? r.width / el.offsetWidth : 1;
+      // (it. 543) the board may still be sliding in (PageStyles: opBoardL / R / T / B / TL / TR move [data-op-board],
+      // inside this box, with `translate`): measured where it will arrive, else the numbers stay off by the slide
+      const slide = el.querySelector<HTMLElement>('[data-op-board]');
+      const tr = slide ? getComputedStyle(slide).translate : 'none';
+      const tp = tr && tr !== 'none' ? tr.split(' ').map(parseFloat) : [];
+      const tx = (tp[0] || 0) * scale, ty = (tp[1] || 0) * scale;
+      const at = (c: Element) => { const b = c.getBoundingClientRect(); return new DOMRect(b.x - tx, b.y - ty, b.width, b.height); };
       // (the digit-count drums by their place in the layout, i.e. their tags' box: drawn bigger, see DrumZoom, they are
       // allowed for below)
       const notDrum = (c: Element) => !c.closest('[data-drum]');
-      const lefts = [...el.querySelectorAll('.rounded-md.border-2, [data-fit]')].filter(notDrum).map(c => c.getBoundingClientRect().left);
+      const lefts = [...el.querySelectorAll('.rounded-md.border-2, [data-fit]')].filter(notDrum).map(c => at(c).left);
       const drum = el.querySelector<HTMLElement>('[data-drum]');
       const dw = drum ? drum.offsetWidth * k : 0;
       // tl: where the N1 / N2 tags start (the board is held by them, see `anchored`)
-      const tags = [...el.querySelectorAll('[data-tag]')].map(c => c.getBoundingClientRect().left);
+      const tags = [...el.querySelectorAll('[data-tag]')].map(c => at(c).left);
       const tl = tags.length ? ((Math.min(...tags) - r.left) / scale) * k : null;
       // (negative when something drawn sticks out on the left, like the digit-count drums next to N1 / N2: it counts too)
       const cl = lefts.length ? ((Math.min(...lefts) - r.left) / scale) * k : 0;
       // yc: the middle of the first operand's row (the topmost cells), from the board's top, unscaled
-      const cells = [...el.querySelectorAll('.rounded-md.border-2')].filter(notDrum).map(c => c.getBoundingClientRect());
+      const cells = [...el.querySelectorAll('.rounded-md.border-2')].filter(notDrum).map(at);
       // hd: how far down something is drawn now (digits, signs, lines; not the room kept for rows still to come)
-      const drawn = [...el.querySelectorAll('.rounded-md.border-2, [data-fit], [data-opline], [data-drum]')].map(c => c.getBoundingClientRect().bottom);
+      const drawn = [...el.querySelectorAll('.rounded-md.border-2, [data-fit], [data-opline], [data-drum]')].map(c => at(c).bottom);
       const hd = drawn.length ? ((Math.max(...drawn) - r.top) / scale) * k : h;
       const top = cells.length ? cells.reduce((a, c) => (c.top < a.top ? c : a)) : null;
       const yc = top ? ((top.top + top.height / 2 - r.top) / scale) * k : 0;

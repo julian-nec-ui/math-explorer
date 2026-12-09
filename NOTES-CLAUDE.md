@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 534: 1796848656-a9bd. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 544: 1796852634-0f57. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,19 +379,27 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 530 — schimbările de pagină de la tab-uri cu 125ms mai lente (Julian)
-- site.css: +125ms la `.site-from-left` (1.025s), `.site-from-right` (1.125s), `.site-grow` (0.925s), `.site-swap` (0.575s), `.site-in-1/2` (0.975s), `.site-in-3` (1.025s). Întârzierile rămân aceleași.
-- Verificat: duratele animațiilor în Chrome. eslint 0 erori (doar CSS).
+### Iterația 540 — Log out: iconița și mai groasă, cuvintele pe marginea de jos a plăcuței (Julian)
+- LogoutButton: `strokeWidth` 3.5. `.mx-logout` `align-items: flex-end` + padding jos 4px; `.mx-logout-word` `line-height: 1; translate: 0 0.15em` → linia de bază a literelor la 0.1px de marginea de jos a plăcuței (măsurat la 1456×828).
+- „Log out” rămâne în două cuvinte (verbul; „logout” e substantivul) — Julian a fost de acord.
 
-### Iterația 531 — schimbările de pagină încă 100ms mai lente (Julian)
-- site.css: from-left 1.125s, from-right 1.225s, grow 1.025s, swap 0.675s, site-in-1/2 1.075s, site-in-3 1.125s (întârzierile neschimbate). Am luat „întârziere” ca durată mai lungă, ca la 530.
+### Iterația 541 — Log out: cuvintele iar la mijloc; mai mare pe desktop/tabletă, mai mic pe telefon (Julian)
+- globals.css: `.mx-logout` iar `align-items: center` (alinierea jos de la 540 nu arăta bine), `.mx-logout-word` scos. Desk (≥48rem × ≥37.5rem): font 0.9rem, plăcuța 26px (rază 7), iconița 16px. Telefon: plăcuța 19px (rază 5), iconița 12px. (Era 22px / 14px peste tot.) Iconița rămâne 3.5 grosime, întoarsă.
 
-### Iterația 532 — panoul de grade intră cu 150ms mai încet (Julian)
-- site.css: `gradeIn0/1/2` 1s (era 0.85s). Închiderea (fade 0.3s) neschimbată.
+### Iterația 542 — tab-urile de operații: placa vine din altă parte la fiecare operație (Julian: monoton)
+- PageStyles: `[data-op-enter][data-op-now=…] [data-op-board]` → Addition `opBoardL` (−6rem), Subtraction `opBoardT` (de sus), Multiplication `opBoardR` (+6rem), Division `opBoardTL` (diagonală stânga-sus), Fractions `opBoardTR`, Probabilities `opBoardB` (de jos); 0.8s, curba lină `(0.5, 0, 0.25, 1)`. Panoul are `data-op-now={activeOp}` (MathExplorer). Restul (cifrele, semnul, titlul) neschimbat.
+- Verificat 1456×828 și 390×844: animația potrivită pentru fiecare operație, fără derulare laterală nici în timpul ei. tsc + eslint 0 erori.
 
-### Iterația 533 — panoul de grade pornește lin (Julian: prea brusc la început)
-- site.css: `gradeIn0/1/2` curba `cubic-bezier(0.5, 0, 0.25, 1)` (pornește încet, accelerează, se așază) în loc de `(0.22, 1, 0.36, 1)` (foarte rapidă la început). Durata rămâne 1s.
+### Iterația 543 — reparat: înmulțirea / împărțirea își măsurau cifrele în timpul alunecării laterale (Julian)
+- Problema (de la 542): la Multiplication cifrele peste WHOLE / NATURAL și linia sub rotița de delay; Division puțin la dreapta. FitBoard își măsoară copiii (tag-uri, celule, ce e desenat) cu getBoundingClientRect, iar `[data-op-board]` e ÎNĂUNTRUL lui — cu noua alunecare de ±6rem măsurătoarea ieșea mutată și rămânea așa.
+- `components/math/FitBoard.tsx`: măsoară „unde va ajunge”: scade `translate`-ul lui `[data-op-board]` (× scala) din fiecare dreptunghi (`at(c)`). (columnLayout scădea deja doar `ty`.)
+- Lecție: orice animație nouă pe `[data-op-board]` — măsurătorile (FitBoard, columnLayout) trebuie să o scadă.
+- Verificat: 1456×828, 2056×1169, 820×1180, 390×844, 844×390 — după schimbarea operației, pozițiile = cele după un resize (recalcul de la zero); pe desktop/tabletă tamburii la 5px stânga de How to use pentru Multiplication, Division, Fractions, Subtraction, Addition; pe ecran la 1456 Multiplication și Division. tsc + eslint 0 erori.
 
-### Iterația 534 — toate intrările de pagină pornesc lin, ca panoul de grade (Julian)
-- site.css: from-left, from-right, grow, swap, tile → `cubic-bezier(0.5, 0, 0.25, 1)`; site-in-1 `(0.5, 0, 0.25, 1.15)`, site-in-2/3 `(…, 1.12)` (păstrează un mic recul la final). Duratele neschimbate.
+### Iterația 544 — după Sign in: „Welcome, …!” în aplicație, alunecă și devine avatarul de lângă Log out (Julian)
+- Sign in (`app/(site)/page.tsx`): fără „Welcome” și fără pauză; pune `sessionStorage['mx-welcome'] = user`, pagina dispare, /explorer.
+- `components/explorer/UserBadge.tsx` (+ `.mx-user…` în globals.css): disc metalic închis cu inițiala în verde-metalic, inel turcoaz, numele (verde metalic 3D mic); doar hover (mai luminos, inelul strălucește), fără click; telefon: doar discul. Mărimi: desk inel 32px, nume 0.9rem; telefon inel 24px; altfel 28px. Pus înaintea lui Log out în ambele copii (lead și cheie).
+- `components/explorer/WelcomeGlide.tsx` (în MathExplorer, portal): citește flag-ul o dată; după 350ms „Welcome,” „<nume>” „!” (`.mx-metal-3d`, `clamp(1.6rem, 6.5vw, 3rem)`, mai mic la înălțime ≤30rem) urcă în centru (42% din înălțime) cu o umbră difuză în spate (`.mx-welcome-shade`), stă 300ms, apoi 1.1s o singură mișcare: numele ajunge exact pe numele din insignă (sau se topește în disc pe telefon), „Welcome,” și „!” se topesc, discul crește; `html[data-welcome]` ascunde insigna cât timp zboară. Fără animație la `prefers-reduced-motion`.
+- Titluri lungi / loc puțin: întâi dispare cuvântul Log out, apoi numele din insignă, apoi „Take a tour” (place()).
+- Verificat: 1456×828, 2056×1169, 820×1180, 390×844, 360×800, 844×390, 667×375 — textul încape în lățime, la final overlay-ul dispare și insigna e vizibilă, fără derulare laterală; aterizarea măsurată la capătul animației: Δ 0px (1456, 820); telefon: centrul pe disc (±1.6px). tsc + eslint 0 erori.
 

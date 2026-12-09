@@ -76,6 +76,14 @@
   box-shadow: 0 0 10px rgba(34, 211, 238, 0.65), inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 -1.5px 2px rgba(8, 51, 68, 0.5);
   animation: sitePop 0.25s ease-out both;
 }
+.site-dots { gap: 5px; }
+/* (it. 535, Julian) on a phone (portrait and landscape) the squares 15% smaller: 15.3px, 4.25px apart, 19.55px per
+   character — the letters' spacing follows, so the caret still falls between two squares */
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .site-pw-hidden { letter-spacing: calc(19.55px - 1ch); }
+  .site-dot { width: 15.3px; height: 15.3px; border-radius: 4.25px; }
+  .site-dots { gap: 4.25px; }
+}
 
 /* Buttons: a gradient, light on top, a shadow under, pressed in a little */
 .site-btn {

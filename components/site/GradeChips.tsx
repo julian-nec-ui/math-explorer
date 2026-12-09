@@ -72,7 +72,7 @@ export function GradeChips(): ReactElement {
   const sel = shown ? open : null;
   const g = open === null ? null : GRADES[open];
   return (
-    <div ref={box} className="site-from-right mt-5">
+    <div ref={box} data-site-keep className="site-from-right mt-5">
       <div className="relative w-full max-w-[20rem] aspect-[352/40]">
         <svg viewBox="0 0 352 40" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
           <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="0.7" /></filter></defs>

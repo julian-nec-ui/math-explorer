@@ -133,6 +133,22 @@ export function PageStyles(): ReactElement {
         @keyframes opFadeIn { from { opacity: 0; } }
         @keyframes opDropIn { from { opacity: 0; translate: 0 -1.25rem; clip-path: inset(0 0 100% 0 round 0.5rem); } to { opacity: 1; translate: 0 0; clip-path: inset(0 0 0 0 round 0.5rem); } }
         [data-op-enter] [data-op-board] { animation: opBoardIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        /* (it. 542, Julian: always the same way was monotonous) each operation's board comes its own way, same 0.8s, eased
+           in: Addition from the left, Subtraction from above, Multiplication from the right, Division down the diagonal
+           from the top-left, Fractions from the top-right, Probabilities from below */
+        @keyframes opBoardL { from { opacity: 0; translate: -6rem 0; } }
+        @keyframes opBoardT { from { opacity: 0; translate: 0 -3.5rem; } }
+        @keyframes opBoardR { from { opacity: 0; translate: 6rem 0; } }
+        @keyframes opBoardTL { from { opacity: 0; translate: -4.5rem -3rem; } }
+        @keyframes opBoardTR { from { opacity: 0; translate: 4.5rem -3rem; } }
+        @keyframes opBoardB { from { opacity: 0; translate: 0 3.5rem; } }
+        [data-op-enter] [data-op-board] { animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+        [data-op-enter][data-op-now="addition"] [data-op-board] { animation-name: opBoardL; }
+        [data-op-enter][data-op-now="subtraction"] [data-op-board] { animation-name: opBoardT; }
+        [data-op-enter][data-op-now="multiplication"] [data-op-board] { animation-name: opBoardR; }
+        [data-op-enter][data-op-now="division"] [data-op-board] { animation-name: opBoardTL; }
+        [data-op-enter][data-op-now="fractions"] [data-op-board] { animation-name: opBoardTR; }
+        [data-op-enter][data-op-now="probability"] [data-op-board] { animation-name: opBoardB; }
         [data-op-enter] [data-op-digit] { animation: opDigitIn 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.2s backwards; }
         [data-op-enter] [data-op-digit="2"] { animation-delay: 0.38s; }
         [data-op-enter] [data-op-icon] { animation: opSignTurn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s backwards; }

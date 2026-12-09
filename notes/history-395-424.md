@@ -730,3 +730,41 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - GradeChips: clasa `site-gpanel-${open}`: Grade 1 `gradeIn0` (diagonală din stânga-sus), Grade 2 `gradeIn1` (drept în jos), Grade 3 `gradeIn2` (diagonală din dreapta-sus, spre stânga); 0.85s (era 0.55s).
 - Tab-uri (Julian: arătau la fel): What we do `siteInLeft` (−45vw, se așază cu un mic recul), Explore math `siteInTop` (cade de sus, −55vh), Contact us `siteInRight` (din dreapta, puțin de sus, rotit −2°); 0.85–0.9s, curbă cu mic overshoot. Home neschimbat.
 - Verificat (1456×828): la 120–200ms pozițiile intermediare sunt cele așteptate pentru fiecare. tsc + eslint 0 erori.
+
+### Iterația 530 — schimbările de pagină de la tab-uri cu 125ms mai lente (Julian)
+- site.css: +125ms la `.site-from-left` (1.025s), `.site-from-right` (1.125s), `.site-grow` (0.925s), `.site-swap` (0.575s), `.site-in-1/2` (0.975s), `.site-in-3` (1.025s). Întârzierile rămân aceleași.
+- Verificat: duratele animațiilor în Chrome. eslint 0 erori (doar CSS).
+
+### Iterația 531 — schimbările de pagină încă 100ms mai lente (Julian)
+- site.css: from-left 1.125s, from-right 1.225s, grow 1.025s, swap 0.675s, site-in-1/2 1.075s, site-in-3 1.125s (întârzierile neschimbate). Am luat „întârziere” ca durată mai lungă, ca la 530.
+
+### Iterația 532 — panoul de grade intră cu 150ms mai încet (Julian)
+- site.css: `gradeIn0/1/2` 1s (era 0.85s). Închiderea (fade 0.3s) neschimbată.
+
+### Iterația 533 — panoul de grade pornește lin (Julian: prea brusc la început)
+- site.css: `gradeIn0/1/2` curba `cubic-bezier(0.5, 0, 0.25, 1)` (pornește încet, accelerează, se așază) în loc de `(0.22, 1, 0.36, 1)` (foarte rapidă la început). Durata rămâne 1s.
+
+### Iterația 534 — toate intrările de pagină pornesc lin, ca panoul de grade (Julian)
+- site.css: from-left, from-right, grow, swap, tile → `cubic-bezier(0.5, 0, 0.25, 1)`; site-in-1 `(0.5, 0, 0.25, 1.15)`, site-in-2/3 `(…, 1.12)` (păstrează un mic recul la final). Duratele neschimbate.
+
+### Iterația 535 — pătrățelele parolei cu 15% mai mici pe telefon (Julian)
+- site.css: pe telefon (media = varianta `phone`, portrait și landscape) `.site-dot` 15.3px (rază 4.25px), distanța `.site-dots` 4.25px, pasul literelor `calc(19.55px - 1ch)` ca să rămână cursorul între pătrățele. Desktop și iPad vertical: neschimbate (18px, 5px). `gap-[5px]` din fields.tsx → clasa `.site-dots`.
+
+### Iterația 536 — Log out în aplicație, pe toate operațiile (Julian)
+- `components/explorer/LogoutButton.tsx` + `.mx-logout` / `.mx-logout-plate` în app/globals.css: fără fundal — plăcuța roșie metalică 22px cu iconița „ieșire” + „Log out”; hover brightness .8, apăsat −2px (umbra plăcuței se strânge). Pe telefon (`phone:`) doar plăcuța. Click: `signOut()`, `.explorer-in` dispare (0.5s, blur), apoi `/`. Tooltip: „Log out (signed in as …)”.
+- Locul: în MathExplorer, înaintea lui Take a Tour, în ambele copii: lead-ul tab-urilor (desktop, tab-urile pe rândul titlului) și cheia din dreapta-sus (telefon, tabletă, landscape). Acum ambele există și în teste/lecții (`framed`), cu Log out singur.
+- Titluri lungi: în `place()`, dacă lead-ul ar intra în titlu, întâi dispare cuvântul „Log out” (`data-logout-label`), apoi „Take a tour”; în cheie, după eticheta turului, și cuvântul Log out.
+- build.js (cloud + claude-tools): stand-ins pentru `next/navigation` și `lib/accounts` (previzualizarea nu are sign in).
+- Verificat: 1456×828, 2056×1169, 1280×800, 1100×800, 820×1180, 390×844, 360×800, 844×390, 667×375 × toate operațiile (și learning / testing / lessons la 1456, 1280, 667): niciodată peste titlu, fără derulare laterală; pe ecran la 1456 și 390; click → deconectat și `/`. tsc + eslint 0 erori.
+
+### Iterația 537 — clic în afara ferestrei → înapoi la Sign in, pe toate ferestrele deschise din Sign in (Julian)
+- `components/site/useOutsideBack.ts` (`useOutsideBack(paused)`): pointerdown pe document în afara `.site-card` (și nu pe header, nav, link, buton sau `[data-site-keep]`) → `router.push('/')`; oprit cât se trimite ceva (`busy`).
+- Folosit în: Forgot username / password (ForgotForm), Sign up, Privacy (înlocuiește codul lui de la it. 523). GradeChips are `data-site-keep` (chip-urile și panoul lor nu închid fereastra).
+- Verificat (1200×800): pe toate patru, clic în card și pe chip-uri → rămâne; clic afară → `/`; pe `/` nimic. tsc + eslint 0 erori.
+
+### Iterația 538 — ✕-ul roșu și pe Sign up, Forgot username / password (Julian)
+- `components/site/CardClose.tsx`: CloseX la colțul cardului (offsets `calc(7px-1.25rem)` / sm `1.5rem`, `!`) → `/`. Folosit în Privacy (înlocuiește codul de acolo), Sign up (formular + „Your account is ready”), ForgotForm (formular + „Check your email”).
+- Verificat 1456×828, 390×844, 360×800, 844×390: pe toate patru ✕ la 7px / 7px, titlul nu ajunge la ✕. tsc + eslint 0 erori.
+
+### Iterația 539 — iconița de Log out întoarsă 90° (săgeata în sus) și mai groasă (Julian)
+- LogoutButton: svg `rotate-90`, `strokeWidth` 2.9 (era 2.2).

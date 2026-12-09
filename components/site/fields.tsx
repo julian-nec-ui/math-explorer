@@ -39,7 +39,7 @@ export function PasswordField({ label, value, onChange, autoComplete = 'current-
         <input id={id} type={show ? 'text' : 'password'} value={value} autoComplete={autoComplete} spellCheck={false} autoCapitalize="none"
           onChange={e => onChange(e.target.value)} className={`site-input ${show ? '' : 'site-pw-hidden'}`} />
         {!show && (
-          <div aria-hidden="true" className="pointer-events-none absolute left-[calc(0.75rem+1.5px)] right-10 top-0 bottom-0 flex items-center gap-[5px] overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute left-[calc(0.75rem+1.5px)] right-10 top-0 bottom-0 site-dots flex items-center overflow-hidden">
             {Array.from(value, (_, i) => <span key={i} className="site-dot" />)}
           </div>
         )}

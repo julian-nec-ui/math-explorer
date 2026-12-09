@@ -24,10 +24,9 @@ export default function SignInPage() {
     setBusy('Signing you in…');
     const [user] = await Promise.all([signIn(id, pw), new Promise(r => setTimeout(r, 1400))]);
     if (!user) { setBusy(null); setWrong(true); return; }
-    // (it. 522, Julian) "Welcome, …!" stays a moment longer (1 s, was 0.7 s), then the start page fades out and the
-    // app fades in (app/explorer/page.tsx, .explorer-in)
-    setBusy(`Welcome, ${user}!`);
-    await new Promise(r => setTimeout(r, 1000));
+    // (it. 544, Julian) no "Welcome" and no wait here any more: the start page fades out at once and the app greets
+    // instead (components/explorer/WelcomeGlide.tsx — the flag below)
+    try { sessionStorage.setItem('mx-welcome', user); } catch { /* (storage off: no greeting) */ }
     const page = document.querySelector<HTMLElement>('.site-bg');
     if (page) { page.style.transition = 'opacity 0.6s ease, filter 0.6s ease'; page.style.opacity = '0'; page.style.filter = 'blur(3px)'; }
     await new Promise(r => setTimeout(r, 600));

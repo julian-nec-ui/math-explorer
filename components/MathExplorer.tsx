@@ -22,6 +22,9 @@ import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
+import { LogoutButton } from './explorer/LogoutButton';
+import { UserBadge } from './explorer/UserBadge';
+import { WelcomeGlide } from './explorer/WelcomeGlide';
 import { TestWindow } from './explorer/TestWindow';
 import { TimesTable, timesApi } from './explorer/TimesTable';
 import { LeaveLessonDialog, LeaveTestDialog, ProbResumeDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
@@ -305,11 +308,23 @@ export default function MathExplorer(): ReactElement {
         if (lead && lead.offsetWidth) lead.dataset.w = String(Math.max(Number(lead.dataset.w ?? 0), lead.offsetWidth));
         nv.style.marginLeft = bandInline && lead?.dataset.w ? `${Number(lead.dataset.w) + 12}px` : '';
         k.style.display = same ? 'none' : 'flex';
+        // (it. 536) a long title (MULTIPLICATION, PROBABILITIES) and Log out + Take a Tour before the tabs: Log out's word
+        // goes first, then Take a Tour's, so they never run into the title
+        if (lead && same) {
+          const words = [lead.querySelector<HTMLElement>('[data-logout-label]'), lead.querySelector<HTMLElement>('[data-user-name]'), lead.querySelector<HTMLElement>('[data-tour-label]')];
+          words.forEach(el => { if (el) el.style.display = ''; });
+          for (const el of words) if (el && lead.getBoundingClientRect().left < hr.right + 10) el.style.display = 'none';
+        }
       }
       if (k && k.style.display !== 'none') {
         // (it. 416) its words only while they leave room after the title (a long title: the compass alone)
         const lb = k.querySelector<HTMLElement>('[data-tour-label]');
         if (lb) { lb.style.display = ''; if (k.getBoundingClientRect().left < hr.right + 10) lb.style.display = 'none'; }
+        // (it. 536) then Log out's word too, if still short of room
+        for (const sel of ['[data-logout-label]', '[data-user-name]']) {
+          const ll = k.querySelector<HTMLElement>(sel);
+          if (ll) { ll.style.display = ''; if (k.getBoundingClientRect().left < hr.right + 10) ll.style.display = 'none'; }
+        }
         k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
       }
       // (it. 415, Julian: "parte din operațiunea în sine") on a desktop, Explain to Me / New Numbers / Stop go down to the
@@ -423,6 +438,8 @@ export default function MathExplorer(): ReactElement {
           a translate) pushed its empty right part past the page with 2-digit × 2-digit products — cut there (clip, not
           hidden: no scroll box, sticky still works) */}
       <main className="md:overflow-x-clip flex-1 min-w-0 desk:py-[0.625rem] flex flex-col items-center justify-start desk:justify-center">
+        {/* (it. 544, Julian) right after signing in: "Welcome, …!" glides into the avatar */}
+        <WelcomeGlide />
         <div className="w-full desk:w-[99vw]">
           {/* Panel, background #15161e with a discreet gradient of close shades.
               Phone (also held sideways): fills the screen edge to edge and the page scrolls (header, board, then the steps);
@@ -431,7 +448,7 @@ export default function MathExplorer(): ReactElement {
               bottom (min-h-dvh, border included): the page only scrolls when the content is taller (Julian).
               Tablet and desktop (`desk`: at least 48rem wide and 37.5rem tall, see globals.css): 99% of the screen width
               and the full height less 0.625rem above and below (Julian, it. 278: was 97%; its content 0.625rem under its top edge); the board scrolls inside the middle area */}
-          <div ref={panelRef} data-panel data-framed={framed || undefined} data-entering={entering || undefined} className={`${PHONE_TEST_FIT(framed, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 bg-linear-to-br from-[#191a23] via-[#15161e] to-[#111219] border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
+          <div ref={panelRef} data-panel data-op-now={activeOp} data-framed={framed || undefined} data-entering={entering || undefined} className={`${PHONE_TEST_FIT(framed, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 bg-linear-to-br from-[#191a23] via-[#15161e] to-[#111219] border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
             {/* 3D title (same for every operation): metallic light-to-shade gradient on the letters, an extruded
                 edge built from stacked 1px shadows that get darker downwards, and a soft cast shadow. Raised 5px */}
             {/* Header. The operation tabs always keep the same look (one row, full names) at the top right.
@@ -470,8 +487,9 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 412, Julian) Take a Tour is the whole app's, not one part's: on the tabs' row, just before them (desktop,
                 and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
                 row, a round key at the top right, by the title */}
-            {!framed && <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex`}><TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} /></span>}
-            <OperationTabs navRef={tabsRef} none={general && tour} lead={framed ? undefined : <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
+            {/* (it. 536, Julian) Log out on every operation, before Take a Tour (in a test or a lesson: alone) */}
+            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><UserBadge /><LogoutButton />{!framed && <TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>
+            <OperationTabs navRef={tabsRef} none={general && tour} lead={<span className="flex items-center gap-4"><UserBadge /><LogoutButton />{!framed && <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}

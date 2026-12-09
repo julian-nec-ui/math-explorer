@@ -3,8 +3,10 @@
 // (it. 516, Julian) Create an account: username, email, password twice — the two framed in metallic green when they
 // match, in red with "Passwords don't match" under them when they don't. For now nothing is stored (see lib/accounts)
 import { useState, type FormEvent } from 'react';
+import { useOutsideBack } from '@/components/site/useOutsideBack';
 import { checkEmail, signUp } from '@/lib/accounts';
 import { Btn, Field, PasswordField, SiteLink, Title, Working } from '@/components/site/fields';
+import { CardClose } from '@/components/site/CardClose';
 
 export default function SignUpPage() {
   const [user, setUser] = useState('');
@@ -14,6 +16,7 @@ export default function SignUpPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  useOutsideBack(!!busy); // (it. 537) a click outside: back to Sign in
   const match = pw.length > 0 && pw === pw2;
   const mismatch = pw2.length > 0 && !match;
   const pwState = match ? 'ok' : mismatch ? 'bad' : undefined;
@@ -34,6 +37,7 @@ export default function SignUpPage() {
   if (done) return (
     <div className="text-center py-4">
       <div className="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-400/50 shadow-[0_0_18px_rgba(52,211,153,0.4)] text-emerald-300 text-2xl">✓</div>
+      <CardClose />
       <Title>Your account is ready</Title>
       <p className="text-[0.9rem] text-zinc-400 mb-5">Welcome, {user.trim()}! (For now this is a preview: the account isn’t saved yet.)</p>
       <Btn href="/">Back to sign in</Btn>
@@ -41,6 +45,7 @@ export default function SignUpPage() {
   );
   return (
     <form onSubmit={submit} noValidate>
+      <CardClose />
       <Title>Create an account</Title>
       <Field label="Username" value={user} onChange={v => { setUser(v); setError(''); }} autoComplete="username" />
       <Field label="Email" type="email" value={email} onChange={v => { setEmail(v); setError(''); }} autoComplete="email" placeholder="Please enter your email here" note={mail.message} />

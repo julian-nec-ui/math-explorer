@@ -45,3 +45,71 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-close:hover { filter: brightness(0.86) saturate(1.1); }
 .mx-close:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
 .mx-close:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }
+
+/* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
+.mx-logout {
+  display: inline-flex; align-items: center; gap: 7px; height: 1.875rem; padding: 0 4px; border: 0; background: none;
+  cursor: pointer; color: #e6ebef; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); transition: filter 0.2s, translate 0.1s;
+}
+.mx-logout-plate {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; flex: none;
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 58%, #991b1b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 #7f1d1d, 0 3px 8px rgba(220, 38, 38, 0.35);
+  transition: box-shadow 0.1s;
+}
+/* (it. 541, Julian) the words back in the middle (it. 540's bottom line didn't look right); bigger on a desktop or a
+   tablet, smaller on a phone */
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .mx-logout { font-size: 0.9rem; gap: 8px; }
+  .mx-logout-plate { width: 26px; height: 26px; border-radius: 7px; }
+  .mx-logout-plate svg { width: 16px; height: 16px; }
+}
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-logout-plate { width: 19px; height: 19px; border-radius: 5px; }
+  .mx-logout-plate svg { width: 12px; height: 12px; }
+}
+.mx-logout:hover { filter: brightness(0.8); }
+.mx-logout:active { translate: 0 2px; }
+.mx-logout:active .mx-logout-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
+.mx-logout:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; border-radius: 6px; }
+
+/* (it. 544, Julian) Who is signed in (components/explorer/UserBadge.tsx): a metallic disc with the initial, a teal ring,
+   the name; only a hover */
+.mx-user { display: inline-flex; align-items: center; gap: 8px; cursor: default; white-space: nowrap; transition: filter 0.2s; }
+.mx-user:hover { filter: brightness(1.18); }
+.mx-user-ring {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; transition: box-shadow 0.2s;
+  background: radial-gradient(circle at 35% 28%, #7b828a 0%, #3a3f46 42%, #15171a 100%);
+  box-shadow: 0 0 0 1.5px #5eead4, 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.mx-user:hover .mx-user-ring { box-shadow: 0 0 0 2px #5eead4, 0 0 14px rgba(94, 234, 212, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.mx-user-ini {
+  font-weight: 700; font-size: 0.85rem; line-height: 1;
+  background: linear-gradient(180deg, #e6fffb 0%, #5eead4 55%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.mx-user-name {
+  font-size: 0.8rem; font-weight: 700;
+  background: linear-gradient(180deg, #ffffff 0%, #a7f3e4 45%, #2dd4bf 70%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 #0a4a44) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .mx-user-ring { width: 32px; height: 32px; }
+  .mx-user-ini { font-size: 0.95rem; }
+  .mx-user-name { font-size: 0.9rem; }
+}
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-user-ring { width: 24px; height: 24px; } }
+/* (WelcomeGlide) while the greeting glides into it */
+html[data-welcome] [data-user] { opacity: 0; }
+.mx-welcome { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.mx-welcome-w { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; opacity: 0; font-weight: 700; line-height: 1.15;
+  font-size: clamp(1.6rem, 6.5vw, 3rem); }
+@media (max-height: 30rem) { .mx-welcome-w { font-size: clamp(1.4rem, 5vw, 2.2rem); } }
+.mx-welcome-ring { position: fixed; opacity: 0; }
+.mx-welcome-shade { position: absolute; width: min(46rem, 96vw); height: 9rem; translate: -50% -50%; opacity: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 10, 14, 0.82) 0%, rgba(8, 10, 14, 0.6) 45%, rgba(8, 10, 14, 0) 100%); }
+/* the greeting's 3D green metal: a gradient fill, a raised edge under it, a soft shadow */
+.mx-metal-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #a7f3e4 45%, #2dd4bf 70%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 #0d5c55) drop-shadow(0 1px 0 #0a4a44) drop-shadow(0 1px 0 #073833) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+}
