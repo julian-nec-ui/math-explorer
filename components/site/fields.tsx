@@ -6,14 +6,17 @@
 import Link from 'next/link';
 import { useId, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
-export function Field({ label, value, onChange, type = 'text', autoComplete, state, multiline = false }: { label: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; multiline?: boolean }): ReactElement {
+export function Field({ label, value, onChange, type = 'text', autoComplete, state, multiline = false, placeholder, note }: { label: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; multiline?: boolean; placeholder?: string; note?: string | null }): ReactElement {
   const id = useId();
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
       <label htmlFor={id} className="block text-[0.75rem] text-zinc-400 mb-1">{label}</label>
       {multiline
-        ? <textarea id={id} value={value} onChange={e => onChange(e.target.value)} className="site-input site-textarea block" />
-        : <input id={id} type={type} value={value} autoComplete={autoComplete} onChange={e => onChange(e.target.value)} className="site-input" />}
+        ? <textarea id={id} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} className="site-input site-textarea block" />
+        // (it. 523) type="email" would strip the spaces before React sees them, so "only spaces" could not be told
+        : <input id={id} type={type === 'email' ? 'text' : type} inputMode={type === 'email' ? 'email' : undefined} spellCheck={type === 'email' ? false : undefined} value={value} placeholder={placeholder} autoComplete={autoComplete} onChange={e => onChange(e.target.value)} className="site-input" />}
+      {/* (it. 523) what is wrong with it, in red, as it is typed (room kept, so nothing jumps) */}
+      {note !== undefined && <p aria-live="polite" className={`text-[0.75rem] text-[#ff3300] mt-1 min-h-4 transition-opacity duration-200 ${note ? 'opacity-100' : 'opacity-0'}`}>{note}</p>}
     </div>
   );
 }

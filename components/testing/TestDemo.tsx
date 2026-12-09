@@ -15,6 +15,7 @@ import { useDemoArrow } from './demo/useDemoArrow';
 import { useDemoMotion } from './demo/useDemoMotion';
 import { DemoPane, DemoStep, demoCell, demoSteps, digitAt, mulCol, placeName, subCols, subExpr } from './demoSteps';
 import { AnswerRow, BAND_WAIT, BORROW, CARRY, CLOSE, CarryRow, Chevrons, Column, DIALOG_HOVER, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, PRIMARY, PlayPauseIcon, RESUME, RIGHT, SHOW_ME, START_TEST, Steady, TIGHT, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
+import { CloseX } from '@/components/ui/CloseX';
 export const MOVE_EXTRA = 1500;
 export const movesBand = (items: { n: number; s: DemoStep }[], i: number): boolean => {
   const a = items[i - 1], b = items[i];
@@ -347,7 +348,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
             </Steady>
           </button>
           {hint !== 'off' && !stepMode && (
-            <span ref={hintRef} role="status" style={{ marginLeft: hintDx }} className={`${hint === 'leaving' ? 'animate-hint-out' : 'animate-hint-in'} absolute z-40 left-1/2 top-[calc(100%+0.97rem)] -translate-x-[calc(50%+1rem)] flex items-center gap-1.5 whitespace-nowrap max-sm:whitespace-normal max-sm:w-[12rem] max-sm:flex-wrap max-sm:justify-center max-sm:text-center max-sm:gap-y-1 max-sm:text-[0.8rem] rounded-xl border border-[#a7f3be] bg-linear-[160deg,#3b4048_0%,#272b32_45%,#1b1e23_100%] pl-3 pr-4 py-[calc(0.5rem+1px)] text-[0.9rem] font-black uppercase tracking-[0.08em] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5),0_0.6rem_1.4rem_rgba(0,0,0,0.6)]`}>
+            <span ref={hintRef} role="status" style={{ marginLeft: hintDx }} className={`${hint === 'leaving' ? 'animate-hint-out' : 'animate-hint-in'} absolute z-40 left-1/2 top-[calc(100%+0.97rem)] -translate-x-[calc(50%+1rem)] flex items-center gap-1.5 whitespace-nowrap max-sm:whitespace-normal max-sm:w-[12rem] max-sm:flex-wrap max-sm:justify-center max-sm:text-center max-sm:gap-y-1 max-sm:text-[0.8rem] rounded-xl border border-[#a7f3be] bg-linear-[160deg,#3b4048_0%,#272b32_45%,#1b1e23_100%] pl-3 pr-[calc(28px+0.5rem)] py-[calc(0.5rem+1px)] text-[0.9rem] font-black uppercase tracking-[0.08em] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5),0_0.6rem_1.4rem_rgba(0,0,0,0.6)]`}>
               {/* its pointer, up at Play */}
               {/* (Julian) a triangle only — big, no bar under it (it. 194) — in the green of Play's glowing ring — under Play's middle (the balloon itself is 1rem to the left) */}
               <span aria-hidden="true" ref={triRef} style={{ left: `calc(50% + 1rem - ${hintDx}px)` }} className="animate-tri-pulse absolute bottom-full -translate-x-1/2 w-0 h-0 border-x-[0.62rem] border-x-transparent border-b-[0.815rem] border-b-[#86efa3]" />
@@ -359,15 +360,8 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
               <span>{['to', 'start', 'the', 'demo'].map((w, n) => <span key={w}>{n ? ' ' : ''}{hintWord(w, n + 2)}</span>)}</span>
               {/* (it. 315) 🔊 and the voice menu here too, before the demo starts */}
               <VoiceControls on={voiceOn} onPicked={() => { voiceResume(); voiceSay(HINT_TEXT, HINT_KEY); }} className="-my-1 normal-case tracking-normal" />
-              <button type="button" aria-label="Close" title="Close" onClick={() => { setHint('off'); setHintClosed(true); voiceHush(); }}
-                className="absolute -top-2.5 -right-2.5 flex items-center justify-center w-6 h-6 rounded-full border border-[#d6fbe1] bg-linear-[180deg,#3a3f46,#23262c] text-[#d93a43] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.5)] hover:brightness-125">
-                {/* (Julian) the X in the red of Close's edge (not its light middle), bigger */}
-                {/* (Julian) a little lighter, glossy: a light top fading into the red, and a soft red glow */}
-                <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 drop-shadow-[0_0_2px_rgba(255,70,80,0.65)]" aria-hidden="true">
-                  <defs><linearGradient id="hint-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8a8f" /><stop offset="0.45" stopColor="#e8434c" /><stop offset="1" stopColor="#c4202a" /></linearGradient></defs>
-                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="url(#hint-x)" strokeWidth="2.6" strokeLinecap="round" />
-                </svg>
-              </button>
+              {/* (it. 524, Julian) the red ✕ of every window, inside the balloon's corner */}
+              <CloseX radius="0.75rem" onClick={() => { setHint('off'); setHintClosed(true); voiceHush(); }} />
             </span>
           )}
         </span>

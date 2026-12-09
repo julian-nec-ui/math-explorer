@@ -3,19 +3,19 @@
 // (it. 516, Julian) Forgot your username / password: an email, "Send email" → working → "check your email" (for now
 // nothing is sent: lib/accounts)
 import { useState, type FormEvent, type ReactElement } from 'react';
-import { sendReminder } from '@/lib/accounts';
+import { checkEmail, sendReminder } from '@/lib/accounts';
 import { Btn, Field, SiteLink, Title, Working } from './fields';
 
 export function ForgotForm({ what }: { what: 'username' | 'password' }): ReactElement {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState('');
+  // (it. 523, Julian) Send email only with a valid email; what is wrong shown in red as it is typed
+  const check = checkEmail(email);
   const thing = what === 'password' ? 'a link to choose a new password' : 'your username';
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError('Enter the email of your account.'); return; }
-    setError('');
+    if (!check.ok || busy) return;
     setBusy(true);
     await sendReminder(email, what);
     setBusy(false);
@@ -33,11 +33,10 @@ export function ForgotForm({ what }: { what: 'username' | 'password' }): ReactEl
     <form onSubmit={submit} noValidate>
       <Title>Forgot your {what}?</Title>
       <p className="text-[0.85rem] text-zinc-400 mb-4">Enter the email of your account and we’ll send you {thing}.</p>
-      <Field label="Email" type="email" value={email} onChange={v => { setEmail(v); setError(''); }} autoComplete="email" state={error ? 'bad' : undefined} />
-      <p className="text-[0.75rem] text-red-400 -mt-2 mb-3 min-h-4">{error}</p>
+      <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="Please enter your email here" note={check.message} />
       <div className="flex gap-3">
         <Btn second href="/">Cancel</Btn>
-        <Btn type="submit" disabled={busy}>Send email</Btn>
+        <Btn type="submit" disabled={!check.ok || busy}>Send email</Btn>
       </div>
       <p className="mt-5 text-[0.8rem] text-zinc-400">Remembered it? <SiteLink href="/">Sign in</SiteLink></p>
       {busy && <Working text="Sending the email…" />}

@@ -1,0 +1,138 @@
+"use client";
+
+// (it. 524, Julian) Grade 1 · Grade 2 · Grade 3 under the title: three chips side by side with one border between
+// each two — an arc, a little bulged, that fades from one grade's colour into the next one's (no gap). Grade 1 starts with
+// the same inward curve (it. 526), Grade 3 is round on the right. A click opens a panel below with what the grade is (ages, difficulty, when a child
+// is ready, what we learn, the operations in the app's colours, an example, Start); the chosen chip stays fuller.
+// A click outside or on the red ✕ closes it with a fade. On a phone the panel scrolls
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { signedIn } from '@/lib/accounts';
+import { CloseX } from '@/components/ui/CloseX';
+
+// the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
+const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f' } as const;
+type Op = keyof typeof OP;
+
+const GRADES: { color: string; dark: string; title: string; ages: string; difficulty: string; ready: string; learn: string; ops: Op[]; example: string }[] = [
+  { color: '#22d3ee', dark: '#0891b2', title: 'Grade 1', ages: '6–7 years', difficulty: 'Easy — one step at a time', ready: 'Knows the numbers to 20 and can count on.', learn: 'Adding and taking away within 100, and a first look at equal groups.', ops: ['Addition', 'Subtraction'], example: '27 + 15 = 42' },
+  { color: '#34d399', dark: '#059669', title: 'Grade 2', ages: '7–8 years', difficulty: 'Medium — carrying and borrowing', ready: 'Adds and subtracts within 100 without help.', learn: 'Numbers to 1000, carrying, the times table, sharing equally.', ops: ['Addition', 'Subtraction', 'Multiplication', 'Division'], example: '6 × 7 = 42' },
+  { color: '#fbbf24', dark: '#d97706', title: 'Grade 3', ages: '8–9 years', difficulty: 'Harder — several steps', ready: 'Knows the times table and long addition.', learn: 'Long multiplication and division, simple fractions, chance.', ops: ['Multiplication', 'Division', 'Fractions', 'Probabilities'], example: '3/4 of 12 = 9' },
+];
+
+// the chips in a 352 × 40 box: the borders between them at x = 112 and 222, arcs 8 high (radius 26.6), round ends r 19
+const R = 26.6;
+const PATHS = [
+  // (it. 526, Julian) Grade 1 starts curved inwards too, like the others (plain border): the row reads as progress
+  `M4,1 H112 A${R},${R} 0 0 1 112,39 H4 A${R},${R} 0 0 0 4,1 Z`,
+  `M112,1 H222 A${R},${R} 0 0 1 222,39 H112 A${R},${R} 0 0 0 112,1 Z`,
+  `M222,1 H312 A19,19 0 0 1 312,39 H222 A${R},${R} 0 0 0 222,1 Z`,
+];
+const SEAMS = [112, 222];
+const CUTS = ['0%', '31.8%', '63.1%', '100%']; // where each chip's click area starts and ends
+const LABEL_X = ['18.2%', '48.9%', '77.8%'];
+
+export function GradeChips(): ReactElement {
+  const router = useRouter();
+  const [open, setOpen] = useState<number | null>(null);
+  const [shown, setShown] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
+  const [down, setDown] = useState<number | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const show = (i: number) => {
+    clearTimeout(timer.current);
+    setOpen(i);
+    requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+  };
+  const hide = () => {
+    setShown(false);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(null), 300);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (open === null) return;
+    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) hide(); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
+    document.addEventListener('pointerdown', out);
+    window.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', out); window.removeEventListener('keydown', key); };
+  }, [open]);
+
+  const start = () => {
+    hide();
+    if (signedIn()) { router.push('/explorer'); return; }
+    // not signed in yet: to the sign in card, its first field
+    if (location.pathname === '/' || location.pathname === '') document.querySelector<HTMLInputElement>('.site-card input')?.focus();
+    else router.push('/');
+  };
+
+  const sel = shown ? open : null;
+  const g = open === null ? null : GRADES[open];
+  return (
+    <div ref={box} className="site-from-right mt-5">
+      <div className="relative w-full max-w-[20rem] aspect-[352/40]">
+        <svg viewBox="0 0 352 40" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
+          <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="0.7" /></filter></defs>
+          {PATHS.map((d, i) => (
+            // (it. 527, Julian) hover: the grade's colour clearly darker; pressed: darker still
+            <path key={i} d={d} className="site-grade-f" fill={hover === i ? GRADES[i].dark : GRADES[i].color} stroke={GRADES[i].color} strokeWidth="1.5"
+              fillOpacity={hover === i ? (down === i ? 0.75 : 0.55) : sel === i ? 0.38 : 0.14} strokeOpacity={sel === i || hover === i ? 0.9 : 0.5} />
+          ))}
+          {/* the shared borders: this grade's colour on the left melting into the next one's on the right */}
+          <g filter="url(#grade-seam)" fill="none" strokeWidth="2.6">
+            {SEAMS.map((x, i) => (
+              <g key={x}>
+                <path d={`M${x - 1.4},1 A${R},${R} 0 0 1 ${x - 1.4},39`} stroke={GRADES[i].color} />
+                <path d={`M${x + 1.4},1 A${R},${R} 0 0 1 ${x + 1.4},39`} stroke={GRADES[i + 1].color} />
+              </g>
+            ))}
+          </g>
+        </svg>
+        {GRADES.map((gr, i) => (
+          <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open === i && shown ? hide() : show(i))}
+            onPointerEnter={() => setHover(i)} onPointerLeave={() => { setHover(h => (h === i ? null : h)); setDown(null); }}
+            onPointerDown={() => { setHover(i); setDown(i); }} onPointerUp={() => setDown(null)}
+            className="absolute inset-y-0 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ left: CUTS[i], width: `calc(${CUTS[i + 1]} - ${CUTS[i]})`, outlineColor: gr.color }}>
+            <span className="sr-only">{gr.title}</span>
+          </button>
+        ))}
+        {GRADES.map((gr, i) => (
+          <span key={gr.title} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[0.8rem] font-semibold"
+            style={{ left: LABEL_X[i], color: `color-mix(in srgb, ${gr.color} 30%, white)` }}>{gr.title}</span>
+        ))}
+      </div>
+      {g && (
+        // (it. 527, Julian) the panel comes in from its top-left corner, down the diagonal; the three grades' texts are
+        // stacked in one grid cell, so it keeps one size whichever grade is open
+        // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
+        <div key={open} role="region" aria-label={g.title} className={`site-gpanel site-gpanel-${open} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
+          style={{ opacity: shown ? 1 : 0 }}>
+          <CloseX onClick={hide} />
+          <div className="grid">
+            {GRADES.map((gr, i) => (
+              <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] ${i === open ? '' : 'invisible'}`}>
+                <div className="text-[1.05rem] font-bold" style={{ color: gr.color }}>{gr.title}</div>
+                <dl className="mt-1">
+                  {([['Ages', gr.ages], ['Difficulty', gr.difficulty], ['Ready when', gr.ready], ['What we learn', gr.learn]] as const).map(([k, v]) => (
+                    <div key={k}><dt className="mt-2 text-[0.75rem] text-[#7d8a96]">{k}</dt><dd>{v}</dd></div>
+                  ))}
+                  <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">Operations</dt>
+                  <dd className="flex flex-wrap gap-1.5 mt-0.5">
+                    {gr.ops.map(o => <span key={o} className="rounded-md px-2 py-0.5 text-[0.75rem]" style={{ color: OP[o], border: `1px solid color-mix(in srgb, ${OP[o]} 45%, transparent)` }}>{o}</span>)}
+                  </dd>
+                  <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">Example</dt>
+                  <dd className="font-mono">{gr.example}</dd>
+                </dl>
+                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="site-start mt-3" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><span>Start {gr.title}</span></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

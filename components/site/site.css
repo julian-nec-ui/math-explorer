@@ -18,14 +18,26 @@
 @keyframes sitePop { from { opacity: 0; scale: 0.3; } }
 @keyframes siteSpin { to { rotate: 360deg; } }
 @keyframes sitePulse { 50% { opacity: 0.45; } }
-.site-from-left { animation: siteFromLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.site-from-right { animation: siteFromRight 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.site-grow { animation: siteGrow 0.8s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.site-swap { animation: siteSwap 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* (it. 530, Julian) the tabs' page changes all 125ms slower; (it. 531) another 100ms; (it. 533) all eased in — they
+   start slowly, speed up and settle (the tabs' pages keep a small overshoot) */
+.site-from-left { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.site-from-right { animation: siteFromRight 1.225s 0.2s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.site-grow { animation: siteGrow 1.025s 0.25s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.site-swap { animation: siteSwap 0.675s cubic-bezier(0.5, 0, 0.25, 1) both; }
+/* (it. 527, Julian) each top tab's page comes in its own way (Home keeps .site-swap). (it. 529, Julian: they looked
+   alike — now far apart) What we do slides in from the left and settles; Explore math falls in from above; Contact us
+   comes from the right, falling a little, slightly turned */
+@keyframes siteInLeft { from { opacity: 0; translate: -45vw 0; scale: 0.96; } 70% { opacity: 1; } }
+@keyframes siteInTop { from { opacity: 0; translate: 0 -55vh; } 60% { opacity: 1; } }
+@keyframes siteInRight { from { opacity: 0; translate: 45vw -12vh; rotate: -2deg; scale: 0.95; } 70% { opacity: 1; } }
+.site-in-1 { animation: siteInLeft 1.075s cubic-bezier(0.5, 0, 0.25, 1.15) both; }
+.site-in-2 { animation: siteInTop 1.075s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
+.site-in-3 { transform-origin: top right; animation: siteInRight 1.125s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
 
 /* The title: green metal, like the operations' titles */
 .site-title {
-  background: linear-gradient(180deg, #a7f3d0 0%, #22c55e 55%, #15803d 100%);
+  /* (it. 521, Julian: its top a touch darker and calmer — #a7f3d0 → #93d9b6) */
+  background: linear-gradient(180deg, #93d9b6 0%, #22c55e 55%, #15803d 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 6px rgba(34, 197, 94, 0.35));
 }
@@ -54,12 +66,14 @@
   border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
 }
 /* A password, hidden: its characters see-through and each 14px wide (a monospace font, letter spacing filling the rest),
-   the glowing rounded squares drawn under them, one per character — the caret falls between two squares */
-.site-pw-hidden { color: transparent; caret-color: #e4e4e7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: calc(14px - 1ch); }
+   the glowing rounded squares drawn under them, one per character — the caret falls between two squares
+   (it. 520: 18px squares, 5px apart: 23px per character) */
+/* (it. 520, Julian: the squares twice as big — 18px, 23px per character) */
+.site-pw-hidden { color: transparent; caret-color: #e4e4e7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: calc(23px - 1ch); }
 .site-dot {
-  width: 9px; height: 9px; flex: none; border-radius: 2.5px;
+  width: 18px; height: 18px; flex: none; border-radius: 5px;
   background: linear-gradient(135deg, #a5f3fc 0%, #22d3ee 60%, #0e7490 100%);
-  box-shadow: 0 0 6px rgba(34, 211, 238, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.65), inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 -1.5px 2px rgba(8, 51, 68, 0.5);
   animation: sitePop 0.25s ease-out both;
 }
 
@@ -70,10 +84,11 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 3px 0 #064e3b, 0 6px 14px rgba(20, 184, 166, 0.3);
   transition: translate 0.1s, box-shadow 0.1s, filter 0.2s;
 }
-.site-btn:hover { filter: brightness(1.1) saturate(1.1); }
+.site-btn:hover { filter: brightness(0.82) saturate(1.2); } /* (it. 527, Julian) more marked: clearly darker */
 .site-btn:active { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 2px rgba(0, 0, 0, 0.3), 0 0 0 #064e3b, 0 2px 6px rgba(20, 184, 166, 0.3); }
 .site-btn:disabled { filter: grayscale(0.6) brightness(0.8); cursor: default; translate: none; }
 .site-btn-2 { color: #e4e4e7; background: linear-gradient(180deg, #3f4a54 0%, #27313a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #11181e, 0 6px 12px rgba(0, 0, 0, 0.4); }
+.site-btn-2:hover { filter: brightness(0.78); }
 .site-btn-2:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 #11181e, 0 2px 6px rgba(0, 0, 0, 0.4); }
 
 /* Links: their underline grows from the left, a glow */
@@ -128,7 +143,7 @@
   border: 1px solid rgba(255, 255, 255, 0.09); background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s, background 0.3s;
-  animation: siteSwap 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: siteSwap 0.6s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
 .site-tile:hover {
   translate: 0 -4px; border-color: color-mix(in srgb, var(--c) 55%, transparent);
@@ -139,3 +154,35 @@
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 35%, transparent), color-mix(in srgb, var(--c) 8%, transparent));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 14px color-mix(in srgb, var(--c) 30%, transparent); }
 .site-textarea { height: auto; min-height: 7rem; padding-top: 0.6rem; padding-bottom: 0.6rem; resize: vertical; }
+
+/* (it. 523, Julian) a hint inside an empty field, in a soft metallic grey */
+.site-input::placeholder { color: #7d8a96; opacity: 1; font-style: italic; letter-spacing: 0.01em; }
+.site-input:focus::placeholder { color: #5d6873; }
+
+/* (it. 523, Julian) a close button: a red metallic ✕ that darkens a little under the pointer, pressed in on a click */
+
+/* (it. 524, Julian) Grade chips and their panel (GradeChips.tsx) */
+.site-grade-f { transition: fill-opacity 0.2s, stroke-opacity 0.2s; }
+.site-gpanel { background: #0f1d22; border: 1px solid #2a4a52; transition: opacity 0.3s ease; }
+/* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
+   the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.
+   (it. 533, Julian: it started too abruptly) eased in: starts slowly, speeds up, then settles */
+@keyframes gradeIn0 { from { opacity: 0; translate: -2.5rem -1.75rem; scale: 0.8; } }
+@keyframes gradeIn1 { from { opacity: 0; translate: 0 -2.25rem; scale: 0.85; } }
+@keyframes gradeIn2 { from { opacity: 0; translate: 2.5rem -1.75rem; scale: 0.8; } }
+.site-gpanel-0 { transform-origin: top left; animation: gradeIn0 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+.site-gpanel-1 { transform-origin: top center; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+.site-gpanel-2 { transform-origin: top right; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+.site-start {
+  display: inline-block; border: 0; border-radius: 0.5rem; padding: 0.3rem 0.85rem; font-size: 0.85rem; cursor: pointer; /* (it. 527) smaller */
+  background: linear-gradient(180deg, var(--g) 0%, var(--g) 55%, var(--gd) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 0 var(--gd), 0 4px 10px color-mix(in srgb, var(--g) 35%, transparent);
+  transition: filter 0.2s, translate 0.1s, box-shadow 0.1s;
+}
+.site-start:hover { filter: brightness(0.84) saturate(1.15); }
+.site-start:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--gd); }
+/* the text: dark metallic grey with a light rim under it */
+.site-start > span {
+  font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
+}

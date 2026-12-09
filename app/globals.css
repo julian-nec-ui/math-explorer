@@ -25,3 +25,23 @@ html.mx-seek *, html.mx-seek *::before, html.mx-seek *::after {
 html.mx-covered .steps-scroll, html.mx-covered [data-mx-overlays] { visibility: hidden; }
 html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-cover-clone, .mx-cover-clone * { animation: none !important; transition: none !important; pointer-events: none !important; }
+
+/* (it. 522, Julian) coming from Sign in: the app fades in slowly, from the dark (its own entrance animations run too) */
+@keyframes explorerIn { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+.explorer-in { animation: explorerIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* (it. 524, Julian) The close button of every window and balloon (components/ui/CloseX.tsx). (it. 525, Julian) the
+   red plate 3px bigger all round (28×26 around the same 13px X), 6px in from the top and right edges, its top-right
+   corner the window's radius − 6px, its bottom-left 9px. (it. 526) 7px in */
+.mx-close {
+  position: absolute; top: 7px; right: 7px; z-index: 10; width: 28px; height: 26px; padding: 0; border: 0;
+  display: grid; place-items: center; color: #fff; cursor: pointer;
+  border-radius: 0 max(6px, calc(var(--win-r, 1rem) - 7px)) 0 9px;
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 58%, #991b1b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 #7f1d1d, 0 3px 8px rgba(220, 38, 38, 0.35);
+  transition: filter 0.2s, translate 0.1s, box-shadow 0.1s;
+}
+.mx-close::before { content: ''; position: absolute; inset: -4px -6px -6px -6px; } /* a finger-sized target */
+.mx-close:hover { filter: brightness(0.86) saturate(1.1); }
+.mx-close:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
+.mx-close:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }

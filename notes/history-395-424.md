@@ -643,3 +643,90 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 513 — pe telefon, punctele de pe cifre cu 20% mai mici (Julian)
 - Digit.tsx: punctele `pointer-coarse:size-[3.2px]` (4 → 3,2px) doar pe ecranele tactile (telefon portret / landscape); poziția și zona de atins (28×24) neschimbate; desktopul rămâne 4px.
 - Verificat: regula `@media (pointer: coarse) { .pointer-coarse\:size-[3.2px] }` există în CSS-ul paginii; vizual NEverificat (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 514 — pe ecranele tactile (telefon în ambele poziții, tabletă) o atingere oriunde pe cifră deschide tamburul (Julian)
+- Până acum: „telefon” = lățime sub md (usePhone) — doar telefonul portret deschidea tamburul la atingerea cifrei (și o mărea de 2 ori); landscape și tableta aveau doar cele 3 puncte.
+- Digit.tsx: `useTouch()` (`(pointer: coarse)`); pe cifră `onClick`: telefon portret → `openPhone` (ca înainte, mărită ×2); alt ecran tactil → `show` (tamburul, fără mărire); mouse → nimic (doar punctele). Închiderea la atingerea în afară — ca înainte (pointerType ≠ mouse).
+- Verificat desktop (mouse): click pe cifră nu deschide nimic, click pe puncte deschide tamburul — neschimbat. NEverificat: telefon landscape / tabletă (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 515 — pe telefon / tabletă, glisarea degetului pe cifră (tamburul deschis) o crește / scade (Julian)
+- Drum.tsx `DigitDrum` prop `swipe` (doar operanzii — Digit; tamburii de numărare a cifrelor nu, ca pagina să se poată derula sub deget): peste fața cifrei (stânga 62%) un strat `touch-none` care, la un deget (`pointerType !== 'mouse'`), numără un pas la fiecare 24px de glisare (sus +, jos −), fiecare cu rotirea mică a tamburului (`nudge`). Găurile din dreapta merg ca înainte. Mouse: nimic nou. `setPointerCapture` în try (un pointer deja dispărut).
+- Verificat (evenimente de atingere simulate, 1456×828): 3 → în jos 30px → 2 → în jos 54px → 0 → în sus 54px → 2; aceeași glisare cu mouse-ul: neschimbat. NEverificat pe un telefon / o tabletă reale. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 516 — pagina de start (sign in, sign up, forgot, what we do, explore math, contact, privacy); aplicația la /explorer (Julian)
+- Machete în chat aprobate (pagina + Sign up roșu / verde; tab-urile ca la operații). Hotărâri (Julian, 9 Dec 2026): GitHub Pages (static, fără server); conturi deocamdată scrise în cod; sign up / forgot doar simulate; aplicația nu cere login deocamdată; la sign up username + email + parolă de 2 ori; login cu username sau email. Pasul următor: Supabase / Firebase — doar `lib/accounts.ts` se schimbă.
+- Adrese: `/` = sign in; `/signup`, `/forgot-username`, `/forgot-password`, `/privacy`, `/what-we-do`, `/explore-math`, `/contact` — în `app/(site)/` cu layout comun (`components/site/SiteShell.tsx`, păstrat între pagini). Aplicația: `app/explorer/page.tsx` (fostul `app/page.tsx`, mutat).
+- Tab-uri: `components/ui/snakeTabs.tsx` — șarpele și alunecarea scoase din OperationTabs neschimbate (`useSnake`, `useTabSlide`, `SnakeLines`, `tabTint`, `TAB_INSET`, `tabMask`); `SiteTabs.tsx`: Home (cyan), What we do (magenta), Explore math (verde), Contact us (portocaliu); pe telefon îngust: Home / About / Explore / Contact.
+- Câmpuri și butoane (`components/site/fields.tsx`, `site.css`): parola = câmp cu litere transparente (monospace, 14px pe caracter) și pătrățele rotunjite luminoase dedesubt (9px, pas 14px); ochi; parole egale → verde metalic, diferite → roșu + „Passwords don’t match”; butoane care se apasă; „Working”: inel conic rotitor.
+- Conturi (`lib/accounts.ts`): 3 conturi de test (julian, ana, teacher; emailuri <nume>@mathexplorer.com), parolele doar ca amprentă PBKDF2-SHA256 (150 000 runde, sare 16 B); parolele nu sunt scrise în proiect (le are Julian — date în chat, it. 516). Sesiunea: localStorage `math-explorer-user`.
+- GitHub Pages: publicarea e deja făcută de Julian (fișierul lui de deployment în GitHub). Configurația mea (`GITHUB_PAGES`, `.next-pages`) scoasă în it. 517 — `next.config.ts` și `.gitignore` ca înainte. Nu adăuga configurație de deployment.
+- Unealta de test: `T.open(w, h, page = '/explorer')`.
+- Verificat (1456×828, 390×844): pagina, tab-urile, fără derulare laterală; sign in greșit → mesaj, corect → /explorer; sign up: roșu + mesaj / verde fără mesaj; pătrățelele măsurate (capturile nu arată câmpurile de parolă — extensia Chrome le acoperă). Tab-urile de operații: U-ul și alunecarea neschimbate. eslint 0 erori (22 avertismente).
+
+### Iterația 518 — What we do, Explore math, Contact us: pagini întregi; Sign in fără roșu, câmpuri albastru metalizat, butonul estompat până e completat (Julian)
+- SiteShell: pe Home (sign in, sign up, forgot, privacy) titlul + cardul; pe What we do / Explore math / Contact us (`tab > 0`) pagina pe toată lățimea, fără titlul Math Explorer și fără card.
+- `PageHead` (fields.tsx): titlu mare în culoarea tab-ului (`.site-page-title`, `--c`). `.site-tile`: carduri care intră unul după altul (animation-delay) și se ridică 4px la hover cu strălucire în culoarea paginii; `.site-icon`.
+- What we do (magenta): 6 carduri (Step by step, With a voice, Learn / Show me / Try it, Tests and scores, A living board, Made for grades 1–3) cu iconițe SVG. Explore math (verde): Grade 1 / 2 / 3, operațiile ca jetoane în culorile lor din aplicație, buton „Open Math Explorer”. Contact us (portocaliu): 4 carduri de contact (inventate) + formular (nume, email, mesaj — `Field multiline`) simulat, buton estompat până e completat.
+- Sign in: câmpurile `state="blue"` (`.site-blue`: chenar #3d7fd1, luciu sus, umbră albastră; hover #60a5fa, focus #93c5fd); niciun roșu; butonul `disabled` până sunt completate ambele (`.site-btn:disabled`: gri estompat, plat, cursor normal, nimic la hover) cu „Enter your username and password” dedesubt; parolă greșită: un rând albastru deschis sub buton.
+- Verificat (1456×828 și 390×844): butonul gri + mesajul, apoi activ; parolă greșită → mesaj, chenare albastre (fără .site-bad); clic pe tab-uri → /what-we-do (U magenta), /explore-math (U verde), /contact (formular, buton dezactivat); fără derulare laterală. eslint 0 erori (22 avertismente).
+
+### Iterația 519 — contul `admin` în lib/accounts.ts (Julian)
+- Al patrulea cont de test: `admin` / admin@mathexplorer.com, parola aleasă de Julian (scurtă — doar pentru teste; parola NU e scrisă în proiect, doar amprenta PBKDF2, ca la celelalte). De schimbat înainte de conturi reale (Supabase / Firebase).
+- Verificat 1456×828: admin → „Welcome, admin!” → /explorer; sesiunea ștearsă apoi.
+
+### Iterația 520 — pătrățelele parolei de două ori mai mari (Julian)
+- site.css: `.site-dot` 18px (era 9), colțuri 5px, strălucire 10px, o umbră jos înăuntru; `.site-pw-hidden` `letter-spacing: calc(23px - 1ch)` (23px pe caracter: 18 + 5 distanță) — cursorul tot între pătrățele. Toate câmpurile de parolă (sign in, sign up × 2).
+- Notă: o parolă mai lungă decât încape (≈12 caractere pe un telefon, mai mult pe desktop) — pătrățelele de după margine nu se văd (câmpul se derulează, ele nu). Julian a cerut deja reguli de parolă pentru conturile reale (lungime, majuscule, cifre, caractere speciale) — de pus atunci.
+- Verificat 1456×828 și 390×844 (sign up, 12 caractere): 18px, pas 23px, centrate vertical, începutul aliniat cu textul, 12/12 vizibile; parole egale → verde. eslint 0 erori.
+
+### Iterația 521 — titlul Math Explorer: partea de sus puțin mai închisă; mesajul de sign in greșit în roșul de la Contact us (Julian)
+- site.css `.site-title`: culoarea de sus a gradientului #a7f3d0 → #93d9b6 (puțin mai închisă, mai puțin saturată); mijlocul și jos neschimbate.
+- Sign in: „That username and password don’t match an account. Try again.” în #ff3300 (culoarea tab-ului Contact us); câmpurile rămân albastre.
+- Verificat 1456×828: gradientul începe cu rgb(147, 217, 182); mesajul rgb(255, 51, 0); captură.
+
+### Iterația 522 — după login: „Welcome, …!” mai lung, apoi trecerea lină în aplicație (Julian)
+- Sign in (`app/(site)/page.tsx`): „Welcome, …!” 1 s (era 0,7), apoi `.site-bg` se stinge (opacitate + blur, 0,6 s), apoi `router.push('/explorer')`; `/explorer` e preîncărcat (`router.prefetch`) la intrarea pe pagină.
+- `app/explorer/page.tsx`: aplicația într-un `.explorer-in` (globals.css: opacitate 0 → 1 și blur 4px → 0, 0,9 s) — peste animațiile ei de intrare.
+- Verificat 1456×828 (admin): Welcome 1,4 → 2,4 s, stingerea 2,4 → 3,0 s, /explorer 3,3 s, aplicația ajunge la opacitate 1 la 4,2 s.
+
+### Iterația 523 — butoanele doar cu totul completat corect; email validat; Privacy cu ✕ roșu și clic afară (Julian)
+- Regulă (Julian): orice buton de trimitere stă estompat până toate câmpurile sunt completate corect (parolele egale).
+- `lib/accounts.ts` `checkEmail(v)` → `{ ok, message }`: gol → fără mesaj; doar spații → „You entered only spaces — that’s not a valid email.”; altfel regex (fără spații, ?, ! etc., fără `..`) → „Please fill in a valid email address.”.
+- `Field` (fields.tsx): `placeholder` (gri metalic `#7d8a96`, italic) și `note` (roșu `#ff3300`). `type="email"` se randează ca `text` + `inputMode="email"` — altfel browserul taie spațiile și „doar spații” nu se poate recunoaște.
+- Forgot username/password: „Send email” doar cu email valid; Cancel la fel. Sign up: Create doar cu username, email valid, parole egale. Contact: același validator.
+- Privacy: `.site-close` (✕ roșu metalic, hover `brightness(0.86)`) sus-dreapta în card → `/`; clic în afara `.site-card` (pointerdown pe document, fără header/nav/link/buton) → `/`; „Back to sign in” rămâne.
+- Verificat (390×844, 1456×828): stările butoanelor pentru gol / spații / 7 emailuri greșite / corect; sign up (email greșit, parole diferite, ok); privacy: ✕, clic afară → /, clic în card rămâne. tsc + eslint 0 erori.
+- Macheta chevronurilor (v2: plate, fără cilindri, semicercuri, 1,5px între chenare, îmbinări accentuate) arătată în chat — de implementat după aprobare.
+
+### Iterația 524 — chevronurile Grade 1·2·3 cu panoul lor; un singur ✕ roșu pentru toate ferestrele (Julian)
+- `components/site/GradeChips.tsx` (în SiteShell, sub text): 3 chip-uri într-un SVG 352×40 (aspect fix, max 20rem), graniță comună = arc puțin bombat (săgeată 8, r 26.6) desenat de două ori (culoarea din stânga −1.4px, a celui din dreapta +1.4px) cu blur 0.7 → trecere difuză; Grade 1 rotund în stânga, Grade 3 rotund în dreapta (r 19). Etichete HTML (nu text SVG: Chrome-ul lui Julian are font minim 18px), butoane transparente peste zone (31.8% / 63.1%).
+- Hover: fill .26; ales: fill .38 + chenar .9 (fără subliniere — Julian). Panou: vârste, dificultate, ready when, what we learn, operații în culorile din registry (copiate, nu importate), exemplu, „Start Grade N” (`.site-start`: 3D, text gri metalizat închis cu gradient + luciu). Start: logat → /explorer; altfel focus pe primul câmp din cardul de sign in (pe alte pagini → /).
+- Închidere: ✕, clic în afară (pointerdown), Escape; fade 0.3s. Pe telefon (`phone:`) panoul are max 60dvh și derulează.
+- `components/ui/CloseX.tsx` + `.mx-close` în `app/globals.css`: 22×20px, X 13px, la 6px de sus/dreapta (de la marginea interioară a chenarului), colțul dreapta-sus = raza ferestrei − 6px (`radius` prop, implicit 1rem), stânga-jos 6px, celelalte drepte; roșu metalic, hover brightness .86, apăsat −2px; zonă de atingere mărită (::before). Folosit în: Privacy, panoul cu grade, TestDialog (toate dialogurile de test), bula „Press Play” din TestDemo (acum înăuntru, padding dreapta mărit), avertismentul de împărțire la zero (fracții). `.site-close` scos.
+- Verificat: 1456×828, 820×1180, 390×844, 844×390 (root16): fără derulare laterală, ✕ la 6px (7 cu chenarul), deschide/schimbă/închide cu fade, Start → focus. Nevăzute pe ecran: dialogurile de test, bula Play, avertismentul de la fracții (același component). tsc + eslint 0 erori.
+
+### Iterația 525 — ✕-ul: plăcuța roșie +3px de jur împrejur, la 6px de margini; pe Privacy la colțul cardului (Julian)
+- `.mx-close` (app/globals.css): 28×26px (era 22×20), același X de 13px; top/right 6px (de la marginea interioară a chenarului); colțuri `0 (raza − 6px) 0 9px`. Julian a ales 6px din machetele cu 5 și 6px.
+- Privacy: `.site-swap` păstrează `translate: 0px` (animația `both`) și devine cadrul ✕-ului, așa că acesta stătea în padding-ul cardului; acum e tras înapoi cu `top/right-[calc(6px-1.25rem)]!` (sm: 1.5rem). `!` e necesar: `.mx-close` nu e într-un @layer și bate utilitarele Tailwind.
+- Verificat: 1456×828 și 390×844 — Privacy și panoul cu grade: 6px / 6px, 28×26, colț 16px (rădăcina de 22px) — identice. tsc + eslint 0 erori.
+
+### Iterația 526 — ✕-ul la 7px; Grade 1 începe cu curba spre interior (Julian)
+- `.mx-close`: top/right 7px, colțul dreapta-sus = raza ferestrei − 7px; Privacy: `calc(7px-1.25rem)` / sm `1.5rem`.
+- GradeChips: Grade 1 în stânga = același arc concav ca granițele (r 26.6, chenar obișnuit, neaccentuat) → toate trei încep concav și se termină convex = progres; Grade 3 rămâne rotund în dreapta.
+- Verificat 1456×828 și 390×844: Privacy și panoul cu grade 7px / 7px, colț 15px (rădăcina 22px); chip-urile pe ecran. tsc + eslint 0 erori.
+
+### Iterația 527 — hover mai pronunțat, panoul de grade de aceeași mărime și cu intrare pe diagonală, animații diferite pe tab-uri (Julian)
+- GradeChips: hover = culoarea închisă a grade-ului (`dark`) la .55, apăsat .75, chenar .9. Panoul: cele trei texte stivuite în aceeași celulă de grid (celelalte `invisible`) → aceeași mărime pentru toate; intră din colțul stânga-sus pe diagonală (`gradeIn`: −1.75rem −1.25rem, scale .82, 0.55s, `backwards` ca să meargă fade-ul de închidere).
+- `.site-start` mai mic (0.3rem 0.85rem, 0.85rem); hover brightness .84.
+- Butoane: `.site-btn:hover` acum mai închis (brightness .82, saturate 1.2; înainte 1.1 — Julian: mai pronunțat), `.site-btn-2:hover` .78.
+- Tab-uri (SiteShell, paginile întregi): What we do `siteInTL` (din stânga-sus), Explore math `siteInBR` (din dreapta-jos, rotit 1.5°), Contact us `siteInBlur` (din blur, crescând); Home păstrează animațiile lui.
+- Verificat: 1456×828, 390×844, 844×390, 820×1180 — panoul are aceeași mărime pentru toate trei grade-urile, Start 157×41 (rădăcina 22px), fără derulare laterală; hover-ul văzut pe ecran; animațiile pornesc (gradeIn, siteInTL/BR/Blur). tsc + eslint 0 erori.
+
+### Iterația 528 — panoul de grade intră animat la fiecare schimbare de grade (Julian)
+- GradeChips: panoul are `key={open}` → trecând de la un grade la altul se remontează și rulează din nou `gradeIn` (din colțul stânga-sus pe diagonală); închiderea rămâne fade.
+- Verificat (1456×828): 1 → 2 → 3 → 1 de fiecare dată `gradeIn`; clic afară → fade, apoi dispare. tsc + eslint 0 erori.
+
+### Iterația 529 — panoul de grade intră din partea grade-ului, mai încet; tab-urile cu intrări mult diferite (Julian)
+- GradeChips: clasa `site-gpanel-${open}`: Grade 1 `gradeIn0` (diagonală din stânga-sus), Grade 2 `gradeIn1` (drept în jos), Grade 3 `gradeIn2` (diagonală din dreapta-sus, spre stânga); 0.85s (era 0.55s).
+- Tab-uri (Julian: arătau la fel): What we do `siteInLeft` (−45vw, se așază cu un mic recul), Explore math `siteInTop` (cade de sus, −55vh), Contact us `siteInRight` (din dreapta, puțin de sus, rotit −2°); 0.85–0.9s, curbă cu mic overshoot. Home neschimbat.
+- Verificat (1456×828): la 120–200ms pozițiile intermediare sunt cele așteptate pentru fiecare. tsc + eslint 0 erori.

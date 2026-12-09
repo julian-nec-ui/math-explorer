@@ -3,7 +3,7 @@
 // (it. 516, Julian) Create an account: username, email, password twice — the two framed in metallic green when they
 // match, in red with "Passwords don't match" under them when they don't. For now nothing is stored (see lib/accounts)
 import { useState, type FormEvent } from 'react';
-import { signUp } from '@/lib/accounts';
+import { checkEmail, signUp } from '@/lib/accounts';
 import { Btn, Field, PasswordField, SiteLink, Title, Working } from '@/components/site/fields';
 
 export default function SignUpPage() {
@@ -17,9 +17,13 @@ export default function SignUpPage() {
   const match = pw.length > 0 && pw === pw2;
   const mismatch = pw2.length > 0 && !match;
   const pwState = match ? 'ok' : mismatch ? 'bad' : undefined;
+  // (it. 523, Julian) Create only when everything is filled in right: a username, a valid email, the two passwords
+  // the same; till then the button stays greyed
+  const mail = checkEmail(email);
+  const ready = user.trim().length > 0 && mail.ok && match;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!match) { setError(pw2 ? 'Passwords don’t match.' : 'Type the password again.'); return; }
+    if (!ready || busy) return;
     setError('');
     setBusy('Creating your account…');
     const r = await signUp(user, email, pw);
@@ -39,13 +43,13 @@ export default function SignUpPage() {
     <form onSubmit={submit} noValidate>
       <Title>Create an account</Title>
       <Field label="Username" value={user} onChange={v => { setUser(v); setError(''); }} autoComplete="username" />
-      <Field label="Email" type="email" value={email} onChange={v => { setEmail(v); setError(''); }} autoComplete="email" />
+      <Field label="Email" type="email" value={email} onChange={v => { setEmail(v); setError(''); }} autoComplete="email" placeholder="Please enter your email here" note={mail.message} />
       <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setError(''); }} autoComplete="new-password" state={pwState} />
       <PasswordField label="Retype password" value={pw2} onChange={v => { setPw2(v); setError(''); }} autoComplete="new-password" state={pwState}
         note={mismatch ? 'Passwords don’t match' : error} />
       <div className="flex gap-3">
         <Btn second href="/">Cancel</Btn>
-        <Btn type="submit" disabled={!!busy}>Create</Btn>
+        <Btn type="submit" disabled={!ready || !!busy}>Create</Btn>
       </div>
       <p className="mt-5 text-[0.8rem] text-zinc-400">Already have an account? <SiteLink href="/">Sign in</SiteLink></p>
       {busy && <Working text={busy} />}

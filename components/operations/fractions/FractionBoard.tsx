@@ -5,6 +5,7 @@ import { CarryHop, Digit, LAND_FIT, OpIcon, OperandDrum, REM_PX, SIGN_MS, SIGN_E
 import { Bracket, Crossable, FracComma, EXPR_GAP, Eq, FR_HOP_END, FR_HOP_MS, FR_LAND_MS, FactorChip, type Frac, FracView, type FractionBoardProps, type Hop, MAX_WHOLE_PIECES, type Mark, Mul, Num, Paren, SignMark, SmallEq, Times, WarningIcon, gcd, lcm, primeFactors } from './model';
 import { runFractions } from './script';
 import { runFracMulDiv, type MulDivState } from './scriptMulDiv';
+import { CloseX } from '@/components/ui/CloseX';
 export { hasZeroDenominator } from './model';
 
 const MD_QUERY = '(min-width: 48rem)';
@@ -536,10 +537,8 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
       {alertOpen && (
         <div ref={alertRef} role="alert" className="relative mt-2 max-w-md rounded-xl border border-[#ff7a7a]/50 bg-[#e73131] py-2.5 pl-12 pr-9 text-center text-[#f2f2f2] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(231,49,49,0.45)] animate-pop-in">
           <WarningIcon />
-          {/* Close: only the X, no circle or frame; on hover it gets bolder (2 → 3) so it stands out */}
-          <button type="button" onClick={() => setClosedFor(zeroKey)} aria-label="Close the warning" className="group absolute right-2 top-2 p-1 text-[#f2f2f2] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[#f2f2f2] rounded-sm cursor-pointer">
-            <svg viewBox="0 0 12 12" aria-hidden="true" className="block w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M2 2l8 8M10 2l-8 8" className="transition-[stroke-width] duration-150 group-hover:stroke-3" /></svg>
-          </button>
+          {/* (it. 524, Julian) the red ✕ of every window, 6px in from the corner */}
+          <CloseX label="Close the warning" radius="0.75rem" onClick={() => setClosedFor(zeroKey)} />
           <div className="text-sm font-black">We can&apos;t divide by zero!</div>
           <div className="text-[13px] font-semibold">The denominator (the bottom number) can&apos;t be 0. Choose a different number, from 1 to 9, for {zeroWhere}.</div>
         </div>

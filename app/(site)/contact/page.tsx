@@ -4,6 +4,7 @@
 // form that only pretends to send for now
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Btn, Field, PageHead, Working } from '@/components/site/fields';
+import { checkEmail } from '@/lib/accounts';
 
 const C = '#ff3300';
 const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -20,7 +21,8 @@ export default function ContactPage() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const ready = name.trim() && /^\S+@\S+\.\S+$/.test(email.trim()) && msg.trim();
+  const mail = checkEmail(email);
+  const ready = name.trim() && mail.ok && msg.trim();
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!ready || busy) return;
@@ -55,7 +57,7 @@ export default function ContactPage() {
             <>
               <p className="font-bold text-[1.1rem] mb-4">Send us a message</p>
               <Field label="Your name" value={name} onChange={setName} autoComplete="name" />
-              <Field label="Your email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+              <Field label="Your email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="Please enter your email here" note={mail.message} />
               <Field label="Message" value={msg} onChange={setMsg} multiline />
               <Btn type="submit" disabled={!ready || busy}>Send message</Btn>
             </>

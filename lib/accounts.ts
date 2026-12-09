@@ -65,3 +65,15 @@ export async function sendReminder(email: string, what: 'username' | 'password')
   void email; void what;
   await new Promise(r => setTimeout(r, 1600));
 }
+
+// (it. 523, Julian) An email checked as it is typed: no spaces, no ? ! or other odd signs; name@domain.ext (letters,
+// digits, . _ % + - before the @; a domain of letters, digits and - in parts joined by single dots; an ending of 2+
+// letters). `ok`: it can be sent; `message`: what is wrong, once something was typed (null while empty or fine)
+const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
+export function checkEmail(v: string): { ok: boolean; message: string | null } {
+  if (v === '') return { ok: false, message: null };
+  if (v.trim() === '') return { ok: false, message: 'You entered only spaces — that’s not a valid email.' };
+  const t = v.trim();
+  const ok = EMAIL.test(t) && !/\.\./.test(t) && !t.startsWith('.') && !t.split('@')[0].endsWith('.');
+  return ok ? { ok: true, message: null } : { ok: false, message: 'Please fill in a valid email address.' };
+}

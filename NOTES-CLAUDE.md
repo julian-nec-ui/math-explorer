@@ -177,6 +177,11 @@ where). The newest entries are in the Journal at the very bottom.
      Galaxy tabs too.
   Hover (balloon hold, button names) can't be seen on a tablet: say so when it matters.
 
+- (it. 516) Start page: `app/(site)/` (sign in `/`, signup, forgot-*, privacy, what-we-do, explore-math, contact) with
+  `components/site/` (SiteShell, SiteTabs, fields, ForgotForm, site.css); shared tabs `components/ui/snakeTabs.tsx`;
+  accounts `lib/accounts.ts` (hard-coded, PBKDF2 fingerprints; passwords never written in the project); the app at
+  `app/explorer/page.tsx`. Details: notes/history-395-424.md, it. 516–518.
+
 ### 3. Mandatory checks before reporting
 1. `npx tsc --noEmit -p .` → no output.
 2. `NODE_PATH=$(cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd) npx eslint components app` → **0 errors**
@@ -269,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 519: 1796843643-3fc1. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 534: 1796848656-a9bd. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,32 +379,19 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 514 — pe ecranele tactile (telefon în ambele poziții, tabletă) o atingere oriunde pe cifră deschide tamburul (Julian)
-- Până acum: „telefon” = lățime sub md (usePhone) — doar telefonul portret deschidea tamburul la atingerea cifrei (și o mărea de 2 ori); landscape și tableta aveau doar cele 3 puncte.
-- Digit.tsx: `useTouch()` (`(pointer: coarse)`); pe cifră `onClick`: telefon portret → `openPhone` (ca înainte, mărită ×2); alt ecran tactil → `show` (tamburul, fără mărire); mouse → nimic (doar punctele). Închiderea la atingerea în afară — ca înainte (pointerType ≠ mouse).
-- Verificat desktop (mouse): click pe cifră nu deschide nimic, click pe puncte deschide tamburul — neschimbat. NEverificat: telefon landscape / tabletă (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
+### Iterația 530 — schimbările de pagină de la tab-uri cu 125ms mai lente (Julian)
+- site.css: +125ms la `.site-from-left` (1.025s), `.site-from-right` (1.125s), `.site-grow` (0.925s), `.site-swap` (0.575s), `.site-in-1/2` (0.975s), `.site-in-3` (1.025s). Întârzierile rămân aceleași.
+- Verificat: duratele animațiilor în Chrome. eslint 0 erori (doar CSS).
 
-### Iterația 515 — pe telefon / tabletă, glisarea degetului pe cifră (tamburul deschis) o crește / scade (Julian)
-- Drum.tsx `DigitDrum` prop `swipe` (doar operanzii — Digit; tamburii de numărare a cifrelor nu, ca pagina să se poată derula sub deget): peste fața cifrei (stânga 62%) un strat `touch-none` care, la un deget (`pointerType !== 'mouse'`), numără un pas la fiecare 24px de glisare (sus +, jos −), fiecare cu rotirea mică a tamburului (`nudge`). Găurile din dreapta merg ca înainte. Mouse: nimic nou. `setPointerCapture` în try (un pointer deja dispărut).
-- Verificat (evenimente de atingere simulate, 1456×828): 3 → în jos 30px → 2 → în jos 54px → 0 → în sus 54px → 2; aceeași glisare cu mouse-ul: neschimbat. NEverificat pe un telefon / o tabletă reale. tsc 0, eslint 0 erori (22 avertismente).
+### Iterația 531 — schimbările de pagină încă 100ms mai lente (Julian)
+- site.css: from-left 1.125s, from-right 1.225s, grow 1.025s, swap 0.675s, site-in-1/2 1.075s, site-in-3 1.125s (întârzierile neschimbate). Am luat „întârziere” ca durată mai lungă, ca la 530.
 
-### Iterația 516 — pagina de start (sign in, sign up, forgot, what we do, explore math, contact, privacy); aplicația la /explorer (Julian)
-- Machete în chat aprobate (pagina + Sign up roșu / verde; tab-urile ca la operații). Hotărâri (Julian, 9 Dec 2026): GitHub Pages (static, fără server); conturi deocamdată scrise în cod; sign up / forgot doar simulate; aplicația nu cere login deocamdată; la sign up username + email + parolă de 2 ori; login cu username sau email. Pasul următor: Supabase / Firebase — doar `lib/accounts.ts` se schimbă.
-- Adrese: `/` = sign in; `/signup`, `/forgot-username`, `/forgot-password`, `/privacy`, `/what-we-do`, `/explore-math`, `/contact` — în `app/(site)/` cu layout comun (`components/site/SiteShell.tsx`, păstrat între pagini). Aplicația: `app/explorer/page.tsx` (fostul `app/page.tsx`, mutat).
-- Tab-uri: `components/ui/snakeTabs.tsx` — șarpele și alunecarea scoase din OperationTabs neschimbate (`useSnake`, `useTabSlide`, `SnakeLines`, `tabTint`, `TAB_INSET`, `tabMask`); `SiteTabs.tsx`: Home (cyan), What we do (magenta), Explore math (verde), Contact us (portocaliu); pe telefon îngust: Home / About / Explore / Contact.
-- Câmpuri și butoane (`components/site/fields.tsx`, `site.css`): parola = câmp cu litere transparente (monospace, 14px pe caracter) și pătrățele rotunjite luminoase dedesubt (9px, pas 14px); ochi; parole egale → verde metalic, diferite → roșu + „Passwords don’t match”; butoane care se apasă; „Working”: inel conic rotitor.
-- Conturi (`lib/accounts.ts`): 3 conturi de test (julian, ana, teacher; emailuri <nume>@mathexplorer.com), parolele doar ca amprentă PBKDF2-SHA256 (150 000 runde, sare 16 B); parolele nu sunt scrise în proiect (le are Julian — date în chat, it. 516). Sesiunea: localStorage `math-explorer-user`.
-- GitHub Pages: publicarea e deja făcută de Julian (fișierul lui de deployment în GitHub). Configurația mea (`GITHUB_PAGES`, `.next-pages`) scoasă în it. 517 — `next.config.ts` și `.gitignore` ca înainte. Nu adăuga configurație de deployment.
-- Unealta de test: `T.open(w, h, page = '/explorer')`.
-- Verificat (1456×828, 390×844): pagina, tab-urile, fără derulare laterală; sign in greșit → mesaj, corect → /explorer; sign up: roșu + mesaj / verde fără mesaj; pătrățelele măsurate (capturile nu arată câmpurile de parolă — extensia Chrome le acoperă). Tab-urile de operații: U-ul și alunecarea neschimbate. eslint 0 erori (22 avertismente).
+### Iterația 532 — panoul de grade intră cu 150ms mai încet (Julian)
+- site.css: `gradeIn0/1/2` 1s (era 0.85s). Închiderea (fade 0.3s) neschimbată.
 
-### Iterația 518 — What we do, Explore math, Contact us: pagini întregi; Sign in fără roșu, câmpuri albastru metalizat, butonul estompat până e completat (Julian)
-- SiteShell: pe Home (sign in, sign up, forgot, privacy) titlul + cardul; pe What we do / Explore math / Contact us (`tab > 0`) pagina pe toată lățimea, fără titlul Math Explorer și fără card.
-- `PageHead` (fields.tsx): titlu mare în culoarea tab-ului (`.site-page-title`, `--c`). `.site-tile`: carduri care intră unul după altul (animation-delay) și se ridică 4px la hover cu strălucire în culoarea paginii; `.site-icon`.
-- What we do (magenta): 6 carduri (Step by step, With a voice, Learn / Show me / Try it, Tests and scores, A living board, Made for grades 1–3) cu iconițe SVG. Explore math (verde): Grade 1 / 2 / 3, operațiile ca jetoane în culorile lor din aplicație, buton „Open Math Explorer”. Contact us (portocaliu): 4 carduri de contact (inventate) + formular (nume, email, mesaj — `Field multiline`) simulat, buton estompat până e completat.
-- Sign in: câmpurile `state="blue"` (`.site-blue`: chenar #3d7fd1, luciu sus, umbră albastră; hover #60a5fa, focus #93c5fd); niciun roșu; butonul `disabled` până sunt completate ambele (`.site-btn:disabled`: gri estompat, plat, cursor normal, nimic la hover) cu „Enter your username and password” dedesubt; parolă greșită: un rând albastru deschis sub buton.
-- Verificat (1456×828 și 390×844): butonul gri + mesajul, apoi activ; parolă greșită → mesaj, chenare albastre (fără .site-bad); clic pe tab-uri → /what-we-do (U magenta), /explore-math (U verde), /contact (formular, buton dezactivat); fără derulare laterală. eslint 0 erori (22 avertismente).
+### Iterația 533 — panoul de grade pornește lin (Julian: prea brusc la început)
+- site.css: `gradeIn0/1/2` curba `cubic-bezier(0.5, 0, 0.25, 1)` (pornește încet, accelerează, se așază) în loc de `(0.22, 1, 0.36, 1)` (foarte rapidă la început). Durata rămâne 1s.
 
-### Iterația 519 — contul `admin` în lib/accounts.ts (Julian)
-- Al patrulea cont de test: `admin` / admin@mathexplorer.com, parola aleasă de Julian (scurtă — doar pentru teste; parola NU e scrisă în proiect, doar amprenta PBKDF2, ca la celelalte). De schimbat înainte de conturi reale (Supabase / Firebase).
-- Verificat 1456×828: admin → „Welcome, admin!” → /explorer; sesiunea ștearsă apoi.
+### Iterația 534 — toate intrările de pagină pornesc lin, ca panoul de grade (Julian)
+- site.css: from-left, from-right, grow, swap, tile → `cubic-bezier(0.5, 0, 0.25, 1)`; site-in-1 `(0.5, 0, 0.25, 1.15)`, site-in-2/3 `(…, 1.12)` (păstrează un mic recul la final). Duratele neschimbate.
+

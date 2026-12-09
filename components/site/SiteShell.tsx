@@ -6,6 +6,7 @@
 // A phone: the tabs on top, the title, then the card
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { GradeChips } from './GradeChips';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import './site.css';
 
@@ -24,7 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
         {full ? (
           // (it. 518, Julian) What we do, Explore math, Contact us: pages of their own, the whole width
           <main className="mt-8 md:mt-12">
-            <div key={path} className="site-swap">{children}</div>
+            <div key={path} className={`site-in-${tab}`}>{children}</div>
           </main>
         ) : (
         <main className="mt-8 md:mt-16 grid gap-8 md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
@@ -34,11 +35,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.
             </p>
-            <div className="site-from-right mt-5 flex flex-wrap gap-2">
-              {['Grade 1', 'Grade 2', 'Grade 3'].map(g => (
-                <span key={g} className="text-[0.75rem] px-2.5 py-1 rounded-full border border-teal-300/30 text-teal-300 bg-teal-500/10 transition-colors hover:bg-teal-500/20">{g}</span>
-              ))}
-            </div>
+            <GradeChips />
           </section>
           <div className="site-grow site-card relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': accent } as CSSProperties}>
             <div key={path} className="site-swap">{children}</div>
