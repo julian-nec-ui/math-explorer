@@ -1,0 +1,68 @@
+"use client";
+
+// (it. 518, Julian) Contact us — a page of its own, in the tab's orange (Fractions'): made-up details, and a message
+// form that only pretends to send for now
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { Btn, Field, PageHead, Working } from '@/components/site/fields';
+
+const C = '#ff3300';
+const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const DETAILS: { k: string; v: string; i: ReactNode }[] = [
+  { k: 'Customer service', v: 'Math Explorer Support', i: icon(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>) },
+  { k: 'Email', v: 'help@mathexplorer.com', i: icon(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>) },
+  { k: 'Phone', v: '+1 (555) 014-2718', i: icon(<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />) },
+  { k: 'Hours', v: 'Monday to Friday, 9:00–17:00', i: icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>) },
+];
+
+export default function ContactPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const ready = name.trim() && /^\S+@\S+\.\S+$/.test(email.trim()) && msg.trim();
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    await new Promise(r => setTimeout(r, 1600));
+    setBusy(false);
+    setSent(true);
+  };
+  return (
+    <div style={{ '--c': C } as CSSProperties}>
+      <PageHead c={C} title="Contact us" lede="A question, an idea, something that didn’t work? Write to us — we read every message." />
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+        <ul className="grid gap-3 content-start">
+          {DETAILS.map((d, n) => (
+            <li key={d.k} className="site-tile rounded-2xl p-4 flex items-center gap-4" style={{ animationDelay: `${0.15 + n * 0.08}s` }}>
+              <span className="site-icon shrink-0">{d.i}</span>
+              <div>
+                <p className="text-[0.72rem] uppercase tracking-wider text-zinc-500">{d.k}</p>
+                <p className="font-semibold text-orange-300">{d.v}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={submit} noValidate className="site-card site-grow relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': C } as CSSProperties}>
+          {sent ? (
+            <div className="text-center py-8 site-swap">
+              <div className="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-full bg-orange-500/15 border border-orange-400/50 shadow-[0_0_18px_rgba(251,146,60,0.4)] text-orange-300 text-2xl">✓</div>
+              <p className="font-bold text-[1.1rem]">Thank you, {name.trim()}!</p>
+              <p className="mt-1 text-[0.9rem] text-zinc-400">We’ll answer at {email.trim()}. (For now this is a preview: nothing is sent yet.)</p>
+            </div>
+          ) : (
+            <>
+              <p className="font-bold text-[1.1rem] mb-4">Send us a message</p>
+              <Field label="Your name" value={name} onChange={setName} autoComplete="name" />
+              <Field label="Your email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+              <Field label="Message" value={msg} onChange={setMsg} multiline />
+              <Btn type="submit" disabled={!ready || busy}>Send message</Btn>
+            </>
+          )}
+          {busy && <Working text="Sending your message…" />}
+        </form>
+      </div>
+    </div>
+  );
+}

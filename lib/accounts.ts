@@ -1,0 +1,65 @@
+// (it. 516, Julian) Accounts — for now hard-coded, part of the app (GitHub Pages: no server, nothing is written).
+// Only this module knows where accounts live: the pages call signIn / signUp / sendReminder; a real service (Supabase,
+// Firebase…) later replaces the inside of this file, the pages stay as they are.
+//
+// The passwords are not stored — only a fingerprint of each: PBKDF2 with SHA-256, 150,000 rounds, a random 16-byte salt
+// per account, 32 bytes, in hex (made once with Node's crypto.pbkdf2Sync; checked here with the browser's Web Crypto,
+// which gives the same bytes). A fingerprint can't be turned back into the password.
+// The test accounts' passwords are not written anywhere in the project (Julian has them).
+
+export interface Account { username: string; email: string; salt: string; hash: string }
+
+const ITERATIONS = 150_000;
+
+export const ACCOUNTS: readonly Account[] = [
+  { username: 'julian', email: 'julian@mathexplorer.com', salt: '9e167435ccd4d201a873ccd9b12a46a4', hash: '6ee836c75f6c7362a320fa67c83b85e394b6f058f3520d8067b3b2a3710d866e' },
+  { username: 'ana', email: 'ana@mathexplorer.com', salt: '30a392587fe275993924ed32b95833e0', hash: 'aeb79cb0d46023c6c74ba74cea872ac5f75f28142a4bfaeca6dda776be9cbe4d' },
+  { username: 'teacher', email: 'teacher@mathexplorer.com', salt: 'e96c1b5c6152a939b287f95133a0e19c', hash: 'f2fcf9acac31da69c8b8c362c1cd3b886eb4b10779ea23f9489b9e3c8d4d6038' },
+];
+
+const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+const bytes = (h: string) => new Uint8Array(h.match(/../g)?.map(x => parseInt(x, 16)) ?? []);
+
+// The fingerprint of `password` with `salt` (hex)
+export async function fingerprint(password: string, salt: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations: ITERATIONS }, key, 256);
+  return hex(bits);
+}
+
+// Compared in constant time (all the characters, whatever the first difference)
+const same = (a: string, b: string) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+
+const SESSION_KEY = 'math-explorer-user';
+
+// Username or email (any case) and password → the account's username, or null
+export async function signIn(id: string, password: string): Promise<string | null> {
+  const k = id.trim().toLowerCase();
+  const acc = ACCOUNTS.find(a => a.username === k || a.email === k);
+  // (a wrong name takes as long as a wrong password: the fingerprint is made either way)
+  const fp = await fingerprint(password, acc?.salt ?? '00000000000000000000000000000000');
+  if (!acc || !same(fp, acc.hash)) return null;
+  try { localStorage.setItem(SESSION_KEY, acc.username); } catch { /* (storage off) */ }
+  return acc.username;
+}
+
+export const signedIn = (): string | null => { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } };
+export const signOut = (): void => { try { localStorage.removeItem(SESSION_KEY); } catch { /* (storage off) */ } };
+
+// For now: nothing is stored (Julian: "fake it") — only checked, then a moment of work
+export async function signUp(username: string, email: string, password: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const u = username.trim().toLowerCase();
+  if (u.length < 3) return { ok: false, error: 'The username needs at least 3 letters.' };
+  if (ACCOUNTS.some(a => a.username === u)) return { ok: false, error: 'That username is taken. Try another.' };
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) return { ok: false, error: 'Enter a valid email.' };
+  if (password.length < 6) return { ok: false, error: 'The password needs at least 6 characters.' };
+  await new Promise(r => setTimeout(r, 1800));
+  return { ok: true };
+}
+
+// "Forgot username / password": for now nothing is sent
+// (the email and what was forgotten are what a real service will need)
+export async function sendReminder(email: string, what: 'username' | 'password'): Promise<void> {
+  void email; void what;
+  await new Promise(r => setTimeout(r, 1600));
+}

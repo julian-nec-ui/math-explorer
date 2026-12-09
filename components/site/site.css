@@ -1,0 +1,141 @@
+/* (it. 516, Julian) The start page and its pages (sign in, sign up, forgot…, contact…): the app's dark metal, a soft
+   "scientific" gradient (teal, cyan, violet, a little green), nothing loud; things come in from the sides and out of
+   the background; fields and buttons that answer the pointer with light and shadow; buttons pressed in a little */
+
+.site-bg {
+  background:
+    radial-gradient(ellipse 55% 65% at 0% 25%, rgba(34, 211, 238, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 100% 75%, rgba(167, 139, 250, 0.13), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 60% 0%, rgba(52, 211, 153, 0.09), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 30% 100%, rgba(56, 189, 248, 0.07), transparent 70%),
+    linear-gradient(160deg, #0b1016 0%, #111a22 55%, #0a0f14 100%);
+}
+
+@keyframes siteFromLeft { from { opacity: 0; translate: -3rem 0; } }
+@keyframes siteFromRight { from { opacity: 0; translate: 2.5rem 0; } }
+@keyframes siteGrow { from { opacity: 0; scale: 0.88; } }
+@keyframes siteSwap { from { opacity: 0; translate: 0 0.6rem; } }
+@keyframes sitePop { from { opacity: 0; scale: 0.3; } }
+@keyframes siteSpin { to { rotate: 360deg; } }
+@keyframes sitePulse { 50% { opacity: 0.45; } }
+.site-from-left { animation: siteFromLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.site-from-right { animation: siteFromRight 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.site-grow { animation: siteGrow 0.8s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.site-swap { animation: siteSwap 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* The title: green metal, like the operations' titles */
+.site-title {
+  background: linear-gradient(180deg, #a7f3d0 0%, #22c55e 55%, #15803d 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(34, 197, 94, 0.35));
+}
+
+/* The card */
+.site-card {
+  border: 1px solid color-mix(in srgb, var(--site-accent, #22d3ee) 45%, transparent);
+  background: linear-gradient(160deg, rgba(28, 52, 64, 0.92), rgba(20, 35, 44, 0.95));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--site-accent, #22d3ee) 14%, transparent), 0 14px 30px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.5s, box-shadow 0.5s;
+}
+
+/* Fields */
+.site-input {
+  width: 100%; height: 2.6rem; border-radius: 0.55rem; border: 1.5px solid #3f4a54; background: #0d151b;
+  color: #e4e4e7; padding: 0 2.6rem 0 0.75rem; font-size: 1rem; outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+}
+.site-input:hover { border-color: #22d3ee; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1); }
+.site-input:focus { border-color: #22d3ee; background: #0f1a21; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18), 0 0 14px rgba(34, 211, 238, 0.25); }
+.site-ok .site-input, .site-ok .site-input:hover, .site-ok .site-input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 0 14px rgba(52, 211, 153, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.site-bad .site-input, .site-bad .site-input:hover, .site-bad .site-input:focus {
+  border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+/* A password, hidden: its characters see-through and each 14px wide (a monospace font, letter spacing filling the rest),
+   the glowing rounded squares drawn under them, one per character — the caret falls between two squares */
+.site-pw-hidden { color: transparent; caret-color: #e4e4e7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: calc(14px - 1ch); }
+.site-dot {
+  width: 9px; height: 9px; flex: none; border-radius: 2.5px;
+  background: linear-gradient(135deg, #a5f3fc 0%, #22d3ee 60%, #0e7490 100%);
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  animation: sitePop 0.25s ease-out both;
+}
+
+/* Buttons: a gradient, light on top, a shadow under, pressed in a little */
+.site-btn {
+  height: 2.75rem; border-radius: 0.6rem; font-weight: 700; font-size: 1rem; cursor: pointer; color: #042f2e;
+  background: linear-gradient(180deg, #5eead4 0%, #14b8a6 55%, #0f766e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 3px 0 #064e3b, 0 6px 14px rgba(20, 184, 166, 0.3);
+  transition: translate 0.1s, box-shadow 0.1s, filter 0.2s;
+}
+.site-btn:hover { filter: brightness(1.1) saturate(1.1); }
+.site-btn:active { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 2px rgba(0, 0, 0, 0.3), 0 0 0 #064e3b, 0 2px 6px rgba(20, 184, 166, 0.3); }
+.site-btn:disabled { filter: grayscale(0.6) brightness(0.8); cursor: default; translate: none; }
+.site-btn-2 { color: #e4e4e7; background: linear-gradient(180deg, #3f4a54 0%, #27313a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #11181e, 0 6px 12px rgba(0, 0, 0, 0.4); }
+.site-btn-2:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 #11181e, 0 2px 6px rgba(0, 0, 0, 0.4); }
+
+/* Links: their underline grows from the left, a glow */
+.site-link { position: relative; color: #67e8f9; cursor: pointer; transition: color 0.2s, text-shadow 0.2s; width: fit-content; }
+.site-link::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 1px; width: 0; background: #5eead4; transition: width 0.3s; }
+.site-link:hover { color: #a5f3fc; text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
+.site-link:hover::after { width: 100%; }
+
+/* The eye */
+.site-eye { color: #71717a; transition: color 0.2s, scale 0.15s; }
+.site-eye:hover { color: #5eead4; scale: 1.12; }
+
+/* Working: a ring of colours turning, its glow, the words pulsing */
+.site-ring {
+  width: 3.4rem; height: 3.4rem; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, #22d3ee 120deg, #a78bfa 220deg, #34d399 320deg, transparent 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%);
+  animation: siteSpin 1s linear infinite; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6));
+}
+.site-ring-in { animation: siteSpin 1.6s linear infinite reverse; }
+.site-pulse { animation: sitePulse 1.4s ease-in-out infinite; }
+
+/* The tabs (like the operation tabs) */
+.site-tab { transition: color 0.3s, filter 0.3s; }
+.site-tab:hover { filter: brightness(1.25); }
+
+/* (it. 518, Julian) Sign in: no red — the fields in a metallic blue, a light along their top, a soft blue shadow; brighter
+   under the pointer and while typing */
+.site-blue .site-input {
+  border-color: #3d7fd1;
+  background: linear-gradient(180deg, #0e1824 0%, #0b131c 100%);
+  box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.12), inset 0 -1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(96, 165, 250, 0.12), 0 2px 10px rgba(37, 99, 235, 0.18);
+}
+.site-blue .site-input:hover {
+  border-color: #60a5fa;
+  box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.16), 0 0 0 3px rgba(96, 165, 250, 0.14), 0 0 14px rgba(59, 130, 246, 0.32);
+}
+.site-blue .site-input:focus {
+  border-color: #93c5fd;
+  box-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.2), 0 0 0 3px rgba(96, 165, 250, 0.22), 0 0 18px rgba(59, 130, 246, 0.45);
+}
+/* A button that can't be pressed yet: greyed a little, flat, nothing on hover (no "not allowed" cursor) */
+.site-btn:disabled, .site-btn:disabled:hover, .site-btn:disabled:active {
+  filter: grayscale(0.75) brightness(0.72); opacity: 0.8; translate: none; cursor: default;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #1f2937;
+}
+
+/* (it. 518) The pages of their own (What we do, Explore math, Contact us): a big title in the tab's colour, cards that
+   come in one after the other and lift under the pointer with a glow of that colour */
+.site-page-title { background: linear-gradient(180deg, #fff 0%, var(--c) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--c) 40%, transparent)); }
+.site-tile {
+  border: 1px solid rgba(255, 255, 255, 0.09); background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  animation: siteSwap 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.site-tile:hover {
+  translate: 0 -4px; border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, transparent), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--c) 28%, transparent);
+}
+.site-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 0.75rem; color: var(--c);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 35%, transparent), color-mix(in srgb, var(--c) 8%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 14px color-mix(in srgb, var(--c) 30%, transparent); }
+.site-textarea { height: auto; min-height: 7rem; padding-top: 0.6rem; padding-bottom: 0.6rem; resize: vertical; }

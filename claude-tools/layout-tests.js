@@ -21,14 +21,14 @@
     return 'restored';
   };
   // ——— the iframe ———
-  T.open = async (w, h) => {
+  T.open = async (w, h, page = '/explorer') => {
     // (it. 500) a real phone / tablet has a 16px root font, Julian's Chrome 22px. Media queries use the BROWSER's font
     // (setting the page's own font doesn't change them), so a 16px device of w×h CSS px is the same layout as a
     // w·22/16 × h·22/16 window here: T.root16 = true opens that (phones and the upright iPad: w < 1000 or h < 500)
     const k = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
     if (T.root16 && (w < 1000 || h < 500)) { w = Math.round(w * k); h = Math.round(h * k); }
     document.querySelector('#tf')?.remove();
-    const f = document.createElement('iframe'); f.id = 'tf'; f.src = '/?t=' + Date.now();
+    const f = document.createElement('iframe'); f.id = 'tf'; f.src = page + '?t=' + Date.now(); // (it. 516: the app is at /explorer; '/' is the start page)
     f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;border:0;z-index:99999;background:#000`;
     document.body.appendChild(f);
     await new Promise(r => (f.onload = r)); await sleep(2500);

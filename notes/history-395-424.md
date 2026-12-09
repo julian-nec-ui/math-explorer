@@ -630,3 +630,12 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Julian: rândurile construite la fiecare cifră de jos (nu suma finală — aceea e varianta `result`, 28/32px, deja mare) aveau scrisul mic (text-lg / md:text-xl). Digit: prop `big` → 1.2375rem / md:1.375rem (+10%), în aceeași căsuță (nu se schimbă aranjarea). MultiplicationBoard: `big` pe cifrele rândurilor. Cipurile de carry neschimbate (Julian: „lași căsuța carry-ului la fel”).
 - Peste asta rămâne `LOWER_BOOST` 1.1 (it. 507) pe tot ce e sub linie.
 - Verificat (la fontul de 22px al Chrome-ului lui Julian, ferestre ×22/16): 1456×828 — cifrele rândurilor 30,25px în căsuțe de 65px (operanzii 25px / 59px); 390×844 și 844×390 fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 511 — cele 3 puncte de pe cifrele operanzilor: mai groase, mai ușor de nimerit (Julian)
+- Digit.tsx `[data-digit-dots]`: punctele 4px (erau 3, +33%). Mouse: zona care răspunde 22×10px (era 15×5), punctele la 4px de sus și ~4px de dreapta în interiorul chenarului (coborâte / mutate la stânga cât să încapă). Touch (`pointer-coarse`): zona 28×24px, `pt-[3px] pr-[3.5px]` (1px mai sus, 0,5px mai la dreapta decât înainte — mai departe de cifră, fără să atingă chenarul); cifra `pointer-coarse:translate-y-[0.45rem]` (~0,2px mai jos).
+- Verificat 1456×828: puncte 4px, sus 6px / dreapta 6,3px de marginea exterioară (chenarul 2px inclus), click pe zona punctelor deschide tamburul. NEverificat: telefonul (stilurile `pointer-coarse` nu se pot vedea în Chrome-ul de desktop). tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 512 — cifrele de intrare (operanzii) cu 30% mai mari pe desktop / tabletă, crescute în sus (Julian)
+- Julian: pe desktop operanzii păreau mai mici (it. 511 nu le-a schimbat mărimea — 30px editabil, 25px în timpul explicației — dar rândurile au acum 30px, deci operanzii păreau mici).
+- Digit.tsx, doar `desk:` (≥48rem lățime și ≥37.5rem înălțime — desktop, iPad): editabil `desk:text-[39px]` (30 → 39) cu `desk:translate-y-[calc(0.4375rem-3.7px)]` — linia de bază rămâne la 50,2px de sus (măsurată înainte / după), cifra crește în sus; în explicație (`operand`) `desk:text-[32.5px]` (25 → 32,5) cu `desk:[&>span]:-translate-y-[3.1px]`. Telefonul neschimbat. Căsuța aceeași (59px).
+- Verificat 1456×828: font 39px, linia de bază 50,2 (ca înainte), captură; T.learn: adunare, ×, ÷ 1456×828, scădere 820×1180, × 2056×1169 OK. tsc 0, eslint 0 erori (22 avertismente).

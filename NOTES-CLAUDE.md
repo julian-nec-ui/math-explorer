@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 515) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 516) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 515: 1796832879-1049. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 518: 1796836679-e833. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,15 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 511 — cele 3 puncte de pe cifrele operanzilor: mai groase, mai ușor de nimerit (Julian)
-- Digit.tsx `[data-digit-dots]`: punctele 4px (erau 3, +33%). Mouse: zona care răspunde 22×10px (era 15×5), punctele la 4px de sus și ~4px de dreapta în interiorul chenarului (coborâte / mutate la stânga cât să încapă). Touch (`pointer-coarse`): zona 28×24px, `pt-[3px] pr-[3.5px]` (1px mai sus, 0,5px mai la dreapta decât înainte — mai departe de cifră, fără să atingă chenarul); cifra `pointer-coarse:translate-y-[0.45rem]` (~0,2px mai jos).
-- Verificat 1456×828: puncte 4px, sus 6px / dreapta 6,3px de marginea exterioară (chenarul 2px inclus), click pe zona punctelor deschide tamburul. NEverificat: telefonul (stilurile `pointer-coarse` nu se pot vedea în Chrome-ul de desktop). tsc 0, eslint 0 erori (22 avertismente).
-
-### Iterația 512 — cifrele de intrare (operanzii) cu 30% mai mari pe desktop / tabletă, crescute în sus (Julian)
-- Julian: pe desktop operanzii păreau mai mici (it. 511 nu le-a schimbat mărimea — 30px editabil, 25px în timpul explicației — dar rândurile au acum 30px, deci operanzii păreau mici).
-- Digit.tsx, doar `desk:` (≥48rem lățime și ≥37.5rem înălțime — desktop, iPad): editabil `desk:text-[39px]` (30 → 39) cu `desk:translate-y-[calc(0.4375rem-3.7px)]` — linia de bază rămâne la 50,2px de sus (măsurată înainte / după), cifra crește în sus; în explicație (`operand`) `desk:text-[32.5px]` (25 → 32,5) cu `desk:[&>span]:-translate-y-[3.1px]`. Telefonul neschimbat. Căsuța aceeași (59px).
-- Verificat 1456×828: font 39px, linia de bază 50,2 (ca înainte), captură; T.learn: adunare, ×, ÷ 1456×828, scădere 820×1180, × 2056×1169 OK. tsc 0, eslint 0 erori (22 avertismente).
-
 ### Iterația 513 — pe telefon, punctele de pe cifre cu 20% mai mici (Julian)
 - Digit.tsx: punctele `pointer-coarse:size-[3.2px]` (4 → 3,2px) doar pe ecranele tactile (telefon portret / landscape); poziția și zona de atins (28×24) neschimbate; desktopul rămâne 4px.
 - Verificat: regula `@media (pointer: coarse) { .pointer-coarse\:size-[3.2px] }` există în CSS-ul paginii; vizual NEverificat (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
@@ -395,3 +386,20 @@ Each iteration (N = the next number):
 ### Iterația 515 — pe telefon / tabletă, glisarea degetului pe cifră (tamburul deschis) o crește / scade (Julian)
 - Drum.tsx `DigitDrum` prop `swipe` (doar operanzii — Digit; tamburii de numărare a cifrelor nu, ca pagina să se poată derula sub deget): peste fața cifrei (stânga 62%) un strat `touch-none` care, la un deget (`pointerType !== 'mouse'`), numără un pas la fiecare 24px de glisare (sus +, jos −), fiecare cu rotirea mică a tamburului (`nudge`). Găurile din dreapta merg ca înainte. Mouse: nimic nou. `setPointerCapture` în try (un pointer deja dispărut).
 - Verificat (evenimente de atingere simulate, 1456×828): 3 → în jos 30px → 2 → în jos 54px → 0 → în sus 54px → 2; aceeași glisare cu mouse-ul: neschimbat. NEverificat pe un telefon / o tabletă reale. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 516 — pagina de start (sign in, sign up, forgot, what we do, explore math, contact, privacy); aplicația la /explorer (Julian)
+- Machete în chat aprobate (pagina + Sign up roșu / verde; tab-urile ca la operații). Hotărâri (Julian, 9 Dec 2026): GitHub Pages (static, fără server); conturi deocamdată scrise în cod; sign up / forgot doar simulate; aplicația nu cere login deocamdată; la sign up username + email + parolă de 2 ori; login cu username sau email. Pasul următor: Supabase / Firebase — doar `lib/accounts.ts` se schimbă.
+- Adrese: `/` = sign in; `/signup`, `/forgot-username`, `/forgot-password`, `/privacy`, `/what-we-do`, `/explore-math`, `/contact` — în `app/(site)/` cu layout comun (`components/site/SiteShell.tsx`, păstrat între pagini). Aplicația: `app/explorer/page.tsx` (fostul `app/page.tsx`, mutat).
+- Tab-uri: `components/ui/snakeTabs.tsx` — șarpele și alunecarea scoase din OperationTabs neschimbate (`useSnake`, `useTabSlide`, `SnakeLines`, `tabTint`, `TAB_INSET`, `tabMask`); `SiteTabs.tsx`: Home (cyan), What we do (magenta), Explore math (verde), Contact us (portocaliu); pe telefon îngust: Home / About / Explore / Contact.
+- Câmpuri și butoane (`components/site/fields.tsx`, `site.css`): parola = câmp cu litere transparente (monospace, 14px pe caracter) și pătrățele rotunjite luminoase dedesubt (9px, pas 14px); ochi; parole egale → verde metalic, diferite → roșu + „Passwords don’t match”; butoane care se apasă; „Working”: inel conic rotitor.
+- Conturi (`lib/accounts.ts`): 3 conturi de test (julian, ana, teacher; emailuri <nume>@mathexplorer.com), parolele doar ca amprentă PBKDF2-SHA256 (150 000 runde, sare 16 B); parolele nu sunt scrise în proiect (le are Julian — date în chat, it. 516). Sesiunea: localStorage `math-explorer-user`.
+- GitHub Pages: publicarea e deja făcută de Julian (fișierul lui de deployment în GitHub). Configurația mea (`GITHUB_PAGES`, `.next-pages`) scoasă în it. 517 — `next.config.ts` și `.gitignore` ca înainte. Nu adăuga configurație de deployment.
+- Unealta de test: `T.open(w, h, page = '/explorer')`.
+- Verificat (1456×828, 390×844): pagina, tab-urile, fără derulare laterală; sign in greșit → mesaj, corect → /explorer; sign up: roșu + mesaj / verde fără mesaj; pătrățelele măsurate (capturile nu arată câmpurile de parolă — extensia Chrome le acoperă). Tab-urile de operații: U-ul și alunecarea neschimbate. eslint 0 erori (22 avertismente).
+
+### Iterația 518 — What we do, Explore math, Contact us: pagini întregi; Sign in fără roșu, câmpuri albastru metalizat, butonul estompat până e completat (Julian)
+- SiteShell: pe Home (sign in, sign up, forgot, privacy) titlul + cardul; pe What we do / Explore math / Contact us (`tab > 0`) pagina pe toată lățimea, fără titlul Math Explorer și fără card.
+- `PageHead` (fields.tsx): titlu mare în culoarea tab-ului (`.site-page-title`, `--c`). `.site-tile`: carduri care intră unul după altul (animation-delay) și se ridică 4px la hover cu strălucire în culoarea paginii; `.site-icon`.
+- What we do (magenta): 6 carduri (Step by step, With a voice, Learn / Show me / Try it, Tests and scores, A living board, Made for grades 1–3) cu iconițe SVG. Explore math (verde): Grade 1 / 2 / 3, operațiile ca jetoane în culorile lor din aplicație, buton „Open Math Explorer”. Contact us (portocaliu): 4 carduri de contact (inventate) + formular (nume, email, mesaj — `Field multiline`) simulat, buton estompat până e completat.
+- Sign in: câmpurile `state="blue"` (`.site-blue`: chenar #3d7fd1, luciu sus, umbră albastră; hover #60a5fa, focus #93c5fd); niciun roșu; butonul `disabled` până sunt completate ambele (`.site-btn:disabled`: gri estompat, plat, cursor normal, nimic la hover) cu „Enter your username and password” dedesubt; parolă greșită: un rând albastru deschis sub buton.
+- Verificat (1456×828 și 390×844): butonul gri + mesajul, apoi activ; parolă greșită → mesaj, chenare albastre (fără .site-bad); clic pe tab-uri → /what-we-do (U magenta), /explore-math (U verde), /contact (formular, buton dezactivat); fără derulare laterală. eslint 0 erori (22 avertismente).
