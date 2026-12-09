@@ -32,7 +32,8 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // While a partial product row is being written, its carry sits on that row: in the top corner of the
   // digit just written, overlapping it a little, and it slides horizontally along the row from digit to digit.
   // CARRY_BAND is the extra room above each row for the part of the chip that sticks out above the digit.
-  const CARRY_BAND = 12;
+  // (it. 505: 16, was 12 — while adding, the carry chip stands wholly above the red frame, see chipY.above)
+  const CARRY_BAND = 16;
   const yP0 = yLine1 + 4 + 8 + CARRY_BAND + 8;
   const yP = (i: number) => yP0 + i * (cell + 8 + CARRY_BAND + 8);
   const yLine2 = yP(n - 1) + cell + 24;
@@ -49,7 +50,8 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // Chip tops: on partial row `row` while it is being multiplied (12px above the digit's top edge, so
   // the 20px chip overlaps its corner by 8px); while adding, on the topmost row that has a digit in the column
   // (carry chips are CARRY_CHIP = 30px: still 8px over the digit's top, sticking 22px out above it)
-  const chipY = { top: (row: number) => yP(row) - (CARRY_CHIP - 8) };
+  // (it. 505, Julian) while adding the rows: wholly above the red frame (its 5px border), 2px clear of it
+  const chipY = { top: (row: number) => yP(row) - (CARRY_CHIP - 8), above: (row: number) => yP(row) - 5 - 2 - CARRY_CHIP };
   const chipX = (col: number, side: 'left' | 'right') => (side === 'left' ? x(col) + 1 : x(col) + cell - CARRY_CHIP - 1);
 
   // The animation reads the latest geometry through this ref; it is updated after every render
@@ -79,6 +81,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // result in the cell of row `row`, column `col`, and "a × d =" just left of it, over the row's cells still empty
   // `slot`: the carry being added — "pr + [slot] =" — the green carry chip itself moves into the slot; `tail`: the " ="
   // and the result show (the " =" is always there, hidden, so the slot doesn't move when it appears)
+  // (row -1: the sum's row, it. 505)
   const [mulExpr, setMulExpr] = useState<{ row: number; col: number; text: string; result: string; key: string; slot?: boolean; tail?: boolean } | null>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
   // Adding a column step by step (Julian): a frame around the digits added so far (rows `top`..`bottom`), a + above each
@@ -262,7 +265,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
           <div
             key={`${mulExpr.key}t`}
             className="absolute z-40 -translate-x-full -translate-y-1/2 whitespace-nowrap text-[22px] leading-none font-black text-[#58c7fe] animate-pop-in"
-            style={toRem({ left: x(mulExpr.col) - 6, top: yP(mulExpr.row) + cell / 2 })}
+            style={toRem({ left: x(mulExpr.col) - 6, top: (mulExpr.row < 0 ? ySum : yP(mulExpr.row)) + cell / 2 })}
           >
             {mulExpr.text}
             {mulExpr.slot && (
@@ -276,7 +279,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
             <div
               key={`${mulExpr.key}r`}
               className="absolute z-40 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[22px] leading-none font-black text-[#58c7fe] animate-pop-in"
-              style={toRem({ left: x(mulExpr.col) + cell / 2, top: yP(mulExpr.row) + cell / 2 })}
+              style={toRem({ left: x(mulExpr.col) + cell / 2, top: (mulExpr.row < 0 ? ySum : yP(mulExpr.row)) + cell / 2 })}
             >
               {mulExpr.result}
             </div>

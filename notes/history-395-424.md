@@ -550,3 +550,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - CSS `.tt-v` / `.tt-h`: miezul alb (#ffffff, trecerile #ffb3cc), marginile #ff0066 neschimbate.
 - După un răspuns, alt număr pe aceeași latură doar mută linia (neschimbat).
 - Verificat: 1920×1080 — Column 3, Row 2: verticala 284 → 81 și orizontala 0 → 107 în același timp (~0,7 s), 6 apare; Row 4: doar rândul se mută (12); explicația 7 × 4 — răspunsul în tablă la 2,6 s; 390×844 (16px) — tabla mică se deschide, 4 × 4 la 3,4 s. tsc 0, eslint 0.
+
+### Iterația 500 — „100” încape în pătratul lui; tabla mică de pe telefon ~20% mai mare (Julian)
+- TimesTable: rezultatul de trei cifre (10 × 10) `span.tt-3` cu `zoom:.66` și litere mai strânse — NU font-size (Chrome-ul lui Julian are un minim de font: 18px, font-size mai mic nu se aplica). Nimic altceva nu se mută (tabla, banda, coloana).
+- Tabla mică (pop-up, telefon): taste 1.55rem (erau 1.3), pe ecrane joase 1.25rem (erau 1.05).
+- **Unealta de test corectată:** T.root16 punea fontul paginii la 16px, dar media queries (desk / land / phone) se iau după fontul BROWSERULUI (22px la Julian) — deci aranjarea rămânea cea de la 22px (iPad 820×1180 ieșea „telefon”). Acum T.open deschide fereastra mărită cu 22/16 (390×844 → 536×1160), ca înainte de it. 495 (vechile T.SIZES erau tocmai așa). Rezultatele „la 16px” din it. 495–499 erau aproximative.
+- Verificat „100”: 2056×1169 (24 / 21px), 1456×828, iPad 820×1180 (tabla mare acum, corect), 390×844, 844×390, 667×375 — încape peste tot. T.learn 6 operații × 7 mărimi, cu emularea corectă: desktop și iPad OK în afară de: **iPad 820×1180 fracții — pagina derulează lateral 16–30px la unii pași (nou găsit)**; telefon: × 360×800 (1–2 atingeri), × 844×390 (pașii de început, banda), ÷ 844×390 (1–2), fracții 667×375 (limita cunoscută). De lămurit în iterațiile următoare. tsc 0, eslint 0.

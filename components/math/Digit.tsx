@@ -18,8 +18,8 @@ const VARIANT: Record<DigitVariant, string> = {
   // it stays a dashed placeholder, only its border takes the highlight's yellow
   ghostHighlight: 'bg-transparent text-zinc-600 border-dashed border-yellow-400 scale-110 z-30',
   // (it. 502, Julian) multiplication's placeholder 0s (a row that starts further left): a metallic red dashed border with
-  // a little glow, so they are seen — not the grey of the other placeholders
-  placeholder: 'bg-[linear-gradient(to_bottom_right,rgba(255,92,122,0.16),rgba(120,0,32,0.22))] text-[#ff8da1] border-dashed border-[#ff3b5c] shadow-[0_0_10px_rgba(255,59,92,0.5),inset_0_0_6px_rgba(255,59,92,0.3)]',
+  // a little glow and a white 0 (it. 505), so they are seen — not the grey of the other placeholders
+  placeholder: 'bg-[linear-gradient(to_bottom_right,rgba(255,92,122,0.16),rgba(120,0,32,0.22))] text-white border-dashed border-[#ff3b5c] shadow-[0_0_10px_rgba(255,59,92,0.5),inset_0_0_6px_rgba(255,59,92,0.3)]',
   idle: 'bg-zinc-800 text-zinc-400 border-zinc-700',
   // The operands' digits (N1, N2) before they are used: a blue gradient made like the result's (light at the top left,
   // darker at the bottom right), from #004d80 to #002e4d. Over it, so the whole button looks slightly domed (curved on

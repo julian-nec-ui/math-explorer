@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 504) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 505) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 504: 1796796405-74ee. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 505: 1796800180-d9e6. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,12 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 500 — „100” încape în pătratul lui; tabla mică de pe telefon ~20% mai mare (Julian)
-- TimesTable: rezultatul de trei cifre (10 × 10) `span.tt-3` cu `zoom:.66` și litere mai strânse — NU font-size (Chrome-ul lui Julian are un minim de font: 18px, font-size mai mic nu se aplica). Nimic altceva nu se mută (tabla, banda, coloana).
-- Tabla mică (pop-up, telefon): taste 1.55rem (erau 1.3), pe ecrane joase 1.25rem (erau 1.05).
-- **Unealta de test corectată:** T.root16 punea fontul paginii la 16px, dar media queries (desk / land / phone) se iau după fontul BROWSERULUI (22px la Julian) — deci aranjarea rămânea cea de la 22px (iPad 820×1180 ieșea „telefon”). Acum T.open deschide fereastra mărită cu 22/16 (390×844 → 536×1160), ca înainte de it. 495 (vechile T.SIZES erau tocmai așa). Rezultatele „la 16px” din it. 495–499 erau aproximative.
-- Verificat „100”: 2056×1169 (24 / 21px), 1456×828, iPad 820×1180 (tabla mare acum, corect), 390×844, 844×390, 667×375 — încape peste tot. T.learn 6 operații × 7 mărimi, cu emularea corectă: desktop și iPad OK în afară de: **iPad 820×1180 fracții — pagina derulează lateral 16–30px la unii pași (nou găsit)**; telefon: × 360×800 (1–2 atingeri), × 844×390 (pașii de început, banda), ÷ 844×390 (1–2), fracții 667×375 (limita cunoscută). De lămurit în iterațiile următoare. tsc 0, eslint 0.
-
 ### Iterația 501 — iPad: șirul fracțiilor trece pe al doilea rând; tooltip-ul invizibil nu mai derulează pagina (Julian)
 - Machetă în chat (varianta 1 din 3; Julian: „da”, apoi „hai să facem”).
 - FractionBoard: calculele de după grila problemei stau în `[data-chain]` (`max-md:contents` — pe telefon ca înainte; de la md: flex-wrap, gap-x-5 / gap-y-4). Zoom-ul de la md nu mai scade sub 0.6 (telefonul: 0.4); când nu mai încape, șirul continuă dedesubt. `deskRoom` (locul pe ecran până la fereastra pașilor, `noteRoom` — doar la ≥1px diferență) dă maxWidth = deskRoom / fit. Pe ecranele joase (max-height 37.49rem: telefonul în landscape) podeaua rămâne 0.4 — acolo nu e loc pentru un al doilea rând.
@@ -409,3 +403,11 @@ Each iteration (N = the next number):
 - Găsit (1456×828): adunare și scădere „We add / take away column by column, from right to left.” ~10–11 s; împărțire „72 ÷ 34. How many times does 34 fit? We start from the left.” 13 s; fracții „Break each denominator into prime factors.” 7,3 s, „Take each small piece once…” 5,3 s; înmulțirea (după it. 502) fără nimic.
 - Reparat: addsub — coloanele se aprind una câte una, de la dreapta, în timp ce se spune (balonul rămâne la linie); division — trei bucăți: „72 ÷ 34.” (ambele numere aprinse) → „How many times does 34 fit?” (34) → „We start from the left.” (prima cifră); fracții — primul rând de factori vine după 700 ms (era 2200), alegerea LCM ține 1500 ms (era 2200).
 - Verificat: T.pace din nou — adunare, scădere, împărțire, fracții OK (problemele sunt aleatoare: la fracții nu a ieșit din nou ramura cu factori primi); T.learn 390×844 adunare / împărțire, 844×390 scădere OK. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 505 — înmulțirea, adunarea rândurilor: cuvintele întâi, calculul pe rândul sumei; carry deasupra cadrului; 0-ul alb (Julian)
+- Regulă (Julian, 9 Dec 2026, pentru toate explicațiile): întâi cuvintele, apoi ce arată ele — ce privim (aprins, cadrul) odată cu începutul frazei; răspunsul (= 9, cipul care se mișcă) abia după ce a fost spus; nicio animație înaintea frazei ei. Plus regula de 5 s (it. 502).
+- Machetă în chat (2698 + 1350 + 4400, coloana a treia; Julian: „îmi place”, cu două observații: + la mijloc între cifre — în aplicație era deja așa, doar macheta greșea; carry-ul complet deasupra cadrului roșu).
+- multiplication/script.ts, fiecare coloană (un singur pas în fereastra pașilor): „Now we move to the third column.” (coloana aprinsă, cadrul pe prima cifră) → „6 + 3” / „+ 4” (cadrul coboară, + între cifre) → „= 13.” + pe rândul sumei, în stânga căsuței, „6 + 3 + 4 =”, apoi 13 în căsuță (`mulExpr` cu `row: -1` = rândul sumei) → cu carry: „Plus the 1 we kept.” („13 +”, cipul intră în linie) → „13 + 1 = 14.” → „Write 4. Keep 1…”. O cifră cu carry: „5 comes down.” întâi; o cifră singură: „5 comes down.”; doar carry: „The 1 we kept comes down.” Scos: cipul care cobora înainte de „Add the 1 we kept”, eticheta de sub cadru (`colAdd.label` nu se mai folosește).
+- MultiplicationBoard: `CARRY_BAND` 16 (era 12); `chipY.above(row)` — cipurile din adunare stau cu 2px deasupra cadrului (bordura 5px). Digit `placeholder`: 0-ul alb.
+- Verificat (16px): 1456×828 — 41 × 83: cadrul cu + la mijloc, „10” în căsuță, carry 1 deasupra cadrului coloanei următoare; 66 × 95: „5 + [1]” pe rândul sumei; 390×844 — 28 × 27: „9 + 6 = 15” în stânga căsuței, fără suprapuneri. T.learn × 2 cifre: 820×1180 și 1456×828 OK; 390×844 / 360×800 / 844×390 doar atingerea știută la intro (la 844×390 atingerile de la adunarea rândurilor au dispărut). Notă: T.learn vede doar începutul fiecărui pas; pe telefon, textul balonului e lipit (parts fără spațiu în textContent).
+- tsc 0, eslint 0 erori (22 avertismente).

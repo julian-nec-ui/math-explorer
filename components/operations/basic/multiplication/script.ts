@@ -9,7 +9,7 @@ import { type Cell, type Chip } from './model';
 // What the explanation works with: the board's props, state setters, refs and measurements
 export interface MultiplicationScript {
   run: boolean;
-  layout: RefObject<{ x: (col: number) => number; yP: (i: number) => number; ySum: number; cell: number; chipX: (col: number, side: "left" | "right") => number; chipY: { top: (row: number) => number; }; yLine2: number; }>;
+  layout: RefObject<{ x: (col: number) => number; yP: (i: number) => number; ySum: number; cell: number; chipX: (col: number, side: "left" | "right") => number; chipY: { top: (row: number) => number; above: (row: number) => number; }; yLine2: number; }>;
   setChips: Dispatch<SetStateAction<Chip[]>>;
   setPop: Dispatch<SetStateAction<{ x: number; y: number; text: string; lead: number; splitting: boolean; extra?: string; key?: string; } | null>>;
   setHop: Dispatch<SetStateAction<{ x0: number; y0: number; x1: number; y1: number; value: number; key: string; duration?: number; } | null>>;
@@ -64,7 +64,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     const id = `c${seq++}`;
     setChips(prev => [
       ...prev.map(c => (c.area === area && c.side === 'right' ? { ...c, fading: true } : c)),
-      { id, area, col, side: 'left', x: L.chipX(col, 'left'), y: L.chipY.top(row), value, kind: 'carry', fading: false },
+      { id, area, col, side: 'left', x: L.chipX(col, 'left'), y: area === 'sum' ? L.chipY.above(row) : L.chipY.top(row), value, kind: 'carry', fading: false },
     ]);
     dropFaded();
   };
@@ -75,7 +75,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     setChips(prev => prev.map(c => {
       if (c.fading || c.area !== area) return c;
       if (c.side === 'right') return { ...c, fading: true };
-      return { ...c, col, side: 'right', x: L.chipX(col, 'right'), ...(row !== undefined ? { y: L.chipY.top(row) } : {}) };
+      return { ...c, col, side: 'right', x: L.chipX(col, 'right'), ...(row !== undefined ? { y: area === 'sum' ? L.chipY.above(row) : L.chipY.top(row) } : {}) };
     }));
     dropFaded();
   };
@@ -342,10 +342,10 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       for (let col = 0; col <= maxCol || carry > 0; col++) {
         // (Julian, it. 259) the next column only once the voice has finished with this one
         if (col > 0) { await explainGate(); if (!alive) return; }
-        // (Julian) the column named by its place the first time it is spoken of: "Let's take the first column: …"
-        let named = false;
-        const colName = () => { if (named) return ''; named = true; return `${columnIntro(col)}: `; };
-        // (it. 265) the column lights with its first words (below); a column with nothing to add step by step: now
+        // (it. 505, Julian — the macheta) words first, then what they show, in short pieces: "Now we move to the third
+        // column." (the column lit, the red frame on its first digit) → "6 + 3" (the frame goes down, a + between the
+        // digits) → "+ 4" … → on the sum row, left of the sum's cell: "6 + 3 + 4 =", then 13 in the cell → with a carry:
+        // "Plus the 1 we kept." (13 moves left, "13 +", the chip comes into the line) → "13 + 1 = 14." → "Write 4. Keep 1…"
         let entered = false;
         const enterCol = () => { if (entered) return; entered = true; setSumCol(col); moveIncoming('sum', col, topRow(col)); };
         const terms = parts.filter(r => r[col]).map(r => r[col].value);
@@ -353,91 +353,102 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         const digit = total % 10;
         const next = Math.floor(total / 10);
         const expr = [...terms.map(String), ...(carry ? [String(carry)] : [])].join(' + ');
-        // Step by step (Julian): the column's own digits (not the placeholder zeros) from the top, two at a time, then
-        // the carry. A single digit with no carry goes straight down
+        // the column's own digits (not the placeholder zeros), from the top; two or more 0s in a row are taken in one go
+        // (Julian: the frame goes down to where the 0s end, and it is "+ 0" once)
         const real = parts.map((r, i) => (r[col] && !r[col].ghost ? i : -1)).filter(i => i >= 0);
-        const stepwise = real.length >= 2 || (real.length === 1 && carry > 0);
-        if (stepwise) {
-          const v = (i: number) => parts[i][col].value;
-          let acc = v(real[0]);
+        const v = (i: number) => parts[i][col].value;
+        const L0 = lay();
+        const cx = L0.x(col) + L0.cell / 2, cy = L0.ySum + L0.cell / 2;
+        await say(`${columnIntro(col)}: ${expr || '0'} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`, `${columnIntro(col)}.`, () => {
+          enterCol();
+          if (real.length) setColAdd({ col, top: real[0], bottom: real[0], plus: [], label: null });
+        });
+        if (!(await settle())) return;
+        let acc = real.length ? v(real[0]) : 0;
+        const said: string[] = real.length ? [String(acc)] : [];
+        if (real.length >= 2) {
           const frame = { col, top: real[0], bottom: real[0], plus: [] as number[], label: null as string | null };
-          const show = () => setColAdd({ ...frame, plus: [...frame.plus] });
-          if (real.length >= 2) {
-            // Down the column, a digit at a time; two or more 0s in a row are taken in one go (Julian: the frame goes down
-            // to where the 0s end, and it is "+ 0" once), then on as before
-            let first = true;
-            for (let p = 1; p < real.length;) {
-              let q = p;
-              if (v(real[p]) === 0) while (q + 1 < real.length && v(real[q + 1]) === 0) q++;
-              const group = real.slice(p, q + 1);
-              const zeros = group.length > 1;
-              const add = group.reduce((t, r) => t + v(r), 0);
-              const terms = group.map(r => String(v(r))).join(' + ');
-              frame.bottom = real[q];
-              frame.plus.push(...group);
-              if (zeros) setZeroFlash({ col, rows: group, key: `zf${seq++}` });
-              // (it. 265) the frame and its words come together, then the time to look at it
-              if (first) {
-                { const nm = colName(); await say(`${nm}${v(real[0])} + ${terms} = ${acc + add}`, `${nm}${v(real[0])} + ${terms} = ${acc + add}.`, () => { enterCol(); show(); }); }
-                if (!(await wait(zeros ? 1700 : 800))) return;
-              } else {
-                // the running sum moves under the frame and the digit (or the 0s, as one 0) is added to it
-                frame.label = `${acc} + ${zeros ? 0 : v(real[p])}`;
-                await say(`${acc} + ${terms} = ${acc + add}`, `${acc} + ${terms} = ${acc + add}.`, show);
-                if (!(await wait(zeros ? 1700 : 1000))) return;
-              }
-              setZeroFlash(null);
-              acc += add;
-              frame.label = `= ${acc}`;
-              show();
-              if (!(await wait(1200))) return;
-              first = false;
-              p = q + 1;
-            }
-          } else {
-            enterCol();
-            if (!(await wait(1000))) return;
-            show();
-            if (!(await wait(700))) return;
+          for (let p = 1; p < real.length;) {
+            let q = p;
+            if (v(real[p]) === 0) while (q + 1 < real.length && v(real[q + 1]) === 0) q++;
+            const group = real.slice(p, q + 1);
+            const add = group.reduce((t, r) => t + v(r), 0);
+            frame.bottom = real[q];
+            frame.plus.push(...group);
+            if (group.length > 1) setZeroFlash({ col, rows: group, key: `zf${seq++}` });
+            explainAdd(said.length === 1 ? `${said[0]} + ${add}` : `+ ${add}`);
+            said.push(String(add));
+            setColAdd({ ...frame, plus: [...frame.plus] });
+            if (!(await wait(group.length > 1 ? 1300 : 700)) || !(await settle())) return;
+            setZeroFlash(null);
+            acc += add;
+            p = q + 1;
           }
-          if (carry > 0) {
-            // The carry, last (Julian): it comes down from its corner to the sum under the frame, and is added to it
-            // there (so it is used up: no fading out later, and the new carry goes up from the column as before)
-            const L = lay();
-            const gap = frame.bottom < n - 1 ? L.yP(frame.bottom + 1) - L.yP(frame.bottom) - L.cell : L.yLine2 - L.yP(frame.bottom) - L.cell;
-            const ly = L.yP(frame.bottom) + L.cell + gap / 2;
-            setChips(prev => prev.map(c => (c.area === 'sum' && c.side === 'right' && !c.fading
-              ? { ...c, x: L.x(col) + L.cell / 2 - CARRY_CHIP / 2, y: ly - CARRY_CHIP / 2 } : c)));
-            if (!(await wait(750))) return;
-            setChips(prev => prev.filter(c => !(c.area === 'sum' && c.side === 'right' && !c.fading)));
-            frame.label = `${acc} + ${carry}`;
-            { const nm = colName(); await say(`${nm}${acc} + ${carry} (the carry) = ${acc + carry}`, `${nm}Add the ${carry} we kept: ${acc} + ${carry} = ${acc + carry}.`, () => { enterCol(); show(); }); }
-            if (!(await wait(1000))) return;
-            acc += carry;
-            frame.label = `= ${acc}`;
-            show();
-            if (!(await wait(1200))) return;
-          }
-          setColAdd(null);
-        }
-        { const nm = colName(); await say(stepwise
-          ? `${nm}The column gives ${total} → write ${digit}${next ? `, carry ${next}` : ''}`
-          : `${nm}${expr} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          `${nm}${stepwise ? `The column makes ${total}` : `${expr} = ${total}`}. Write ${digit}${next ? `. Keep ${next} for the next column` : ''}.`,
-          () => { enterCol(); if (next) { const L = lay(); setPop({ x: L.x(col) + L.cell / 2, y: L.ySum + L.cell / 2, text: String(total), lead: String(total).length - 1, splitting: false, key: `pt${seq++}` }); } }); }
-        const writeDigit = () => { s[col] = { value: digit, id: `s${col}` }; setSum({ ...s }); };
-        if (next) {
-          const L = lay();
-          // (it. 268) the column's total is on its cell already (with its words): split once they are over
+          // on the sum row, left of its cell: the whole column's sum, then its result in the cell
+          explainAdd(`= ${acc}.`);
+          const mk = `sx${seq++}`;
+          setMulExpr({ row: -1, col, text: `${said.join(' + ')} =`, result: '', key: mk });
+          if (!(await wait(900))) return;
+          setMulExpr({ row: -1, col, text: `${said.join(' + ')} =`, result: String(acc), key: mk });
           if (!(await settle())) return;
-          if (!(await showAndHop(L.x(col) + L.cell / 2, L.ySum + L.cell / 2, total, next, L.chipX(col, 'left'), L.chipY.top(topRow(col)), writeDigit, true))) return;
+        } else if (real.length === 1 && carry) {
+          // one digit and the carry: the digit comes down to the sum row first
+          explainAdd(`${acc} comes down.`);
+          setMulExpr({ row: -1, col, text: '', result: String(acc), key: `sx${seq++}` });
+          if (!(await settle())) return;
+        }
+        if (carry) {
+          // the sum moves left of the cell — "13 +" — and the green carry chip itself comes into the line; then "= 14"
+          explainAdd(acc || real.length ? `Plus the ${carry} we kept.` : `The ${carry} we kept comes down.`);
+          const mk = `sx${seq++}`;
+          if (acc || real.length) {
+            setMulExpr({ row: -1, col, text: `${acc} +`, result: '', key: mk, slot: true });
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const L = lay();
+            const slot = slotRef.current, label = slot?.parentElement;
+            if (slot && label) {
+              const k = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+              const sx = L.x(col) - 6 - label.offsetWidth / k + (slot.offsetLeft + slot.offsetWidth / 2) / k;
+              setChips(prev => prev.map(c => (c.area === 'sum' && c.side === 'right' && !c.fading
+                ? { ...c, area: 'free', side: 'left', x: sx - CARRY_CHIP / 2, y: cy - CARRY_CHIP / 2 } : c)));
+            }
+            if (!(await wait(900)) || !(await settle())) return;
+            explainAdd(`${acc} + ${carry} = ${total}.`);
+            setMulExpr({ row: -1, col, text: `${acc} +`, result: String(total), key: mk, slot: true, tail: true });
+            if (!(await wait(1300)) || !(await settle())) return;
+          } else {
+            // past the last digits: only the carry, it goes down to the sum's cell
+            setChips(prev => prev.map(c => (c.area === 'sum' && c.side === 'right' && !c.fading
+              ? { ...c, area: 'free', side: 'left', x: cx - CARRY_CHIP / 2, y: cy - CARRY_CHIP / 2 } : c)));
+            if (!(await wait(900)) || !(await settle())) return;
+          }
+          setChips(prev => prev.map(c => (c.area === 'free' && !c.fading ? { ...c, fading: true } : c)));
+          dropFaded();
+        } else if (real.length <= 1) {
+          // one digit, nothing to add to it: it comes straight down (shown once said)
+          explainAdd(terms.length > 1 ? `${expr} = ${total}.` : `${total} comes down.`);
+          if (!(await settle())) return;
+        }
+        setMulExpr(null);
+        setPop({ x: cx, y: cy, text: String(total), lead: next ? String(total).length - 1 : 0, splitting: false, key: `pt${seq++}` });
+        const writeDigit = () => { s[col] = { value: digit, id: `s${col}` }; setSum({ ...s }); };
+        explainAdd(next ? `Write ${digit}. Keep ${next} for the next column.` : `Write ${digit}.`);
+        if (next) {
+          if (!(await settle())) return;
+          if (!(await showAndHop(cx, cy, total, next, L0.chipX(col, 'left'), L0.chipY.above(topRow(col)), writeDigit, true))) return;
+          setColAdd(null);
           carry = next;
           addChip('sum', col, carry, topRow(col));
           if (!(await wait(600))) return;
         } else {
+          if (!(await wait(500))) return;
+          setPop(prev => (prev ? { ...prev, splitting: true } : prev));
           writeDigit();
-          if (!(await wait(900))) return;
-          carry = next;
+          if (!(await wait(500))) return;
+          setPop(null);
+          setColAdd(null);
+          carry = 0;
+          if (!(await wait(600))) return;
         }
       }
       setSumCol(-1);
