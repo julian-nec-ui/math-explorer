@@ -60,7 +60,7 @@ const CSS = `
 .tt-out.tt-x span{color:#ecece6;text-shadow:0 1px 0 rgba(0,0,0,.95),0 -1px 0 rgba(0,0,0,.45);animation:ttRise 1.4s .45s cubic-bezier(.22,.61,.36,1) both}
 @keyframes ttRise{0%{opacity:0;transform:scale(.7);filter:blur(3px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
 .tt-dots{display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-weight:900;line-height:1;overflow:hidden}
-.tt-pop{transform-origin:bottom right;opacity:0;transform:scale(.6) translateY(1rem);pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.34,1.4,.64,1)}
+.tt-pop{opacity:0;transform:translateY(1.5rem);pointer-events:none;transition:opacity .5s ease-out,transform .55s cubic-bezier(.22,1,.36,1)}
 .tt-pop.tt-open{opacity:1;transform:none;pointer-events:auto}
 .tt-toggle{display:flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border-radius:.5rem;font-weight:900;font-size:.8rem;color:#3a2a00;cursor:pointer;
   background:radial-gradient(ellipse at center,#dcb42e 0%,#e6c23c 50%,#f7dd62 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 2px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.6);transition:transform .15s}

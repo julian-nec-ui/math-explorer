@@ -169,7 +169,7 @@
         const r = R(bal), probs = [];
         if (!T.inView(bal)) probs.push('balloon out');
         const bar = D().querySelector('[role="group"][aria-label="Step controls"]:not([aria-hidden])'); if (bar && R(bar).height && T.ov(r, R(bar))) probs.push('under bar');
-        const hits = [...D().querySelectorAll('[data-op-digit], .rounded-md.border-2, [data-opline], [data-times] .tt-k, [data-keep-clear]')].filter(e => { const q = R(e); const pop = e.closest('.tt-pop'); return q.width && q.height && !bal.contains(e) && !(pop && !pop.classList.contains('tt-open')) && T.ov(r, q); });
+        const hits = [...D().querySelectorAll('[data-op-digit], .rounded-md.border-2, [data-opline], [data-times] .tt-k, [data-keep-clear]')].filter(e => { const q = R(e); const pop = e.closest('.tt-pop') || (e.matches('[data-times]') ? e.querySelector('.tt-pop') : null); return q.width && q.height && !bal.contains(e) && !(pop && !pop.classList.contains('tt-open')) && T.ov(r, q); });
         if (hits.length) probs.push('covers ' + hits.length);
         const st = D().querySelector('[data-add-strip]'); if (st && !T.inView(st)) probs.push('strip out');
         if (D().documentElement.scrollWidth > W().innerWidth + 1) probs.push('sideways ' + (D().documentElement.scrollWidth - W().innerWidth));

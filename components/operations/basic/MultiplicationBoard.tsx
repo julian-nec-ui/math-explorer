@@ -45,7 +45,10 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // Everything under the first line (partial products, sum, carries) shrinks when the board would not fit the area's
   // height (see lowerScale); the board's box takes the height it is drawn at, so the area doesn't scroll for nothing
   const lowTop = yLine1 + 4;
-  const ls = lowerScale(availableHeight, lowTop, fullHeight);
+  // (it. 507, Julian) the rows under the line drawn 10% bigger (they shrink with many rows; the units stay under the
+  // units: they grow to the left and down) — less where the area's height can't hold them
+  const LOWER_BOOST = 1.1;
+  const ls = Math.min(LOWER_BOOST, lowerScale(availableHeight, lowTop, lowTop + (fullHeight - lowTop) * LOWER_BOOST) * LOWER_BOOST);
   const height = lowTop + (fullHeight - lowTop) * ls;
   // Chip tops: on partial row `row` while it is being multiplied (12px above the digit's top edge, so
   // the 20px chip overlaps its corner by 8px); while adding, on the topmost row that has a digit in the column

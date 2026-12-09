@@ -4,6 +4,7 @@ import { useElapsedTimer } from './useElapsedTimer';
 import { explainFadeAway, explainGate } from '../math/explain';
 import { pausableTimeout } from '../math/timing';
 import { wakeHold } from './wakeLock';
+import { timesApi } from './TimesTable';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
 // (a reset remounts it) and run flag, and the elapsed-time counter
@@ -217,6 +218,11 @@ export function useExplanation() {
     // (it. 467: back from away — the note gives way to "Resuming…" at once)
     if (awayRef.current) { awayRef.current = false; setAway(false); }
     setResuming(true);
+    // (it. 507, Julian) the multiplication table goes at once — cleared, gently, and a phone's closed: the step shows it
+    // again with its words, from the start
+    timesApi.current?.reset(true);
+    timesApi.current?.open(false);
+    delete document.documentElement.dataset.ttDodge;
     explainSay('Resuming the current step from the beginning.', 'auto', true);
     void (async () => {
       await explainWhenShown();

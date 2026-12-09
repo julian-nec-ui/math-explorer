@@ -24,7 +24,8 @@ export const lowerScale = (available: number | undefined, top: number, bottom: n
   return Math.max(MIN_LOWER_SCALE, Math.min(1, Math.floor(s * 100) / 100));
 };
 // The transform that shrinks that part towards its top right corner (`right`, `top`): the units stay under the units
-export const lowerStyle = (s: number, right: number, top: number): CSSProperties => (s < 1
+// (it. 507: also bigger than 1 — multiplication's rows, 10% up)
+export const lowerStyle = (s: number, right: number, top: number): CSSProperties => (s !== 1
   ? { transform: `scale(${s})`, transformOrigin: `${right / REM_PX}rem ${top / REM_PX}rem` }
   : {});
 

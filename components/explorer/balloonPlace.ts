@@ -13,7 +13,8 @@ export interface Pos { left: number; top: number; px: number; side: boolean; py:
 export const barsTop = (): number => Math.min(Infinity, ...[...document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top));
 
 // the balloon's place on the panel (null: nothing to point at yet), with the panel's box and the balloon's height
-export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, panel: HTMLElement): { pos: Pos; pr: DOMRect; bh: number } | null {
+// (`minTop`, it. 507: the balloon's top not above this — a phone's repeated addition stands under the operands' line)
+export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, panel: HTMLElement, minTop?: number): { pos: Pos; pr: DOMRect; bh: number } | null {
   const shown = (els: Element[]) => els.filter(a => a.isConnected && !a.closest('[data-drum]')).map(a => a.getBoundingClientRect()).filter(r => r.width && r.height);
   // 'auto' (multiplication, division, fractions): the lit digits, under everything drawn
   // (a board that keeps the room for its rows still to come marks it data-say-room: the balloon goes under that room,
@@ -36,7 +37,7 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
   const pr = panel.getBoundingClientRect(), vr = view.getBoundingClientRect();
   const x = (Math.min(...rs.map(r => r.left)) + Math.max(...rs.map(r => r.right))) / 2 - pr.left;
   // (under them; but never past the panel's bottom — then it covers what is under it)
-  const want = Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16;
+  const want = Math.max(Math.max(...rs.map(r => r.bottom), ...drawn.map(r => r.bottom)) - pr.top + 16, minTop ?? -Infinity);
   // (nor past the bottom of the screen: on a phone the page itself is taller than the screen)
   // (it. 294: nor under the How-to-use bar, for the explanation's own balloons during the tour too)
   // (it. 489: the repeated addition under it needs its room too)

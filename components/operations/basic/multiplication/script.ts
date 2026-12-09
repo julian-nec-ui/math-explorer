@@ -2,7 +2,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { timesApi } from '../../../explorer/TimesTable';
 import { seek } from '../../../math/timing';
 import { explainStrip, stripMs } from '../../../math/explain';
-import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
+import { nav, columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
 
@@ -45,11 +45,25 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
   let alive = true;
   // (it. 479, Julian) the multiplication table under the band shows each product too; it starts clean
   timesApi.current?.reset(false);
+  // (it. 507: and a phone's closed — Prev / Next / Resume start the explanation again: nothing left open from before)
+  timesApi.current?.open(false);
+  delete document.documentElement.dataset.ttDodge;
   // (it. 502) how many products were looked up in the table: the first two say it in full
   let looks = 0;
-  const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+  const tab0 = () => timesApi.current;
+  // (it. 507) a phone: the balloon keeps clear of the times table while it is open (ExplainBalloon reads the flag)
+  const dodgeBalloon = (on: boolean) => {
+    const h = document.documentElement;
+    if (on) h.dataset.ttDodge = ''; else delete h.dataset.ttDodge;
+    window.dispatchEvent(new Event('mx-balloon-measure'));
+  };
+  // (it. 507) Prev / Next / Resume start the explanation again without a new board: this run then stops at its next
+  // wait — before, a wait already under way let it open the phone's table over the new run's
+  const myGen = nav.gen;
+  const live = () => { if (nav.gen !== myGen) alive = false; return alive; };
+  const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(live()), paced(ms)));
   // (a pause that leaves the step delay and the reading time to the next `wait`)
-  const rawWait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
+  const rawWait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(live()), ms));
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the
   // balloon under the board, pointing at the lit digits
   // (with the voice on, a step waits for the voice to finish first: explainGate)
@@ -139,19 +153,24 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     if (whole) {
       const prod = (BigInt(num1.digits.join('') || '0') * BigInt(num2.digits.join('') || '0')).toString();
       const strip = { term: tA, count, result: formatNumber(prod, num1.decimalCount + num2.decimalCount) };
-      await say(`${tA} × ${tB} = ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, `Let's take our example: ${tA} × ${tB} means ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, () => explainStrip(strip));
-      if (!(await rawWait(stripMs(strip)))) return;
+      // (it. 507, Julian: words first, then what they show) the repeated addition once its words are said
+      await say(`${tA} × ${tB} = ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, `Let's take our example: ${tA} × ${tB} means ${tA} added ${tB} time${count > 1 ? 's' : ''}.`);
       if (!(await settle())) return;
+      explainStrip(strip);
+      if (!(await rawWait(stripMs(strip)))) return;
       if (!(await wait(1400))) return;
     }
     // (it. 489, Julian) the top number lit with its words, then the bottom one with its own
     const allTop = new Set(Array.from({ length: m }, (_, j) => j)), allBottom = new Set(Array.from({ length: n }, (_, j) => j));
-    await say('N1 is on top, N2 below.', 'We have a top number', () => setSweep1(allTop));
+    // (it. 507) each lit once its words are said
+    await say('N1 is on top, N2 below.', 'We have a top number');
     if (!(await settle())) return;
+    setSweep1(allTop);
+    if (!(await wait(700))) return;
     explainAdd(multi ? 'and a bottom number.' : 'and a bottom digit.');
-    setSweep2(allBottom);
     if (!(await settle())) return;
-    if (!(await wait(900))) return;
+    setSweep2(allBottom);
+    if (!(await wait(1200))) return;
     setSweep1(new Set()); setSweep2(new Set());
     if (!(await wait(500))) return;
     // (it. 489, Julian) the rule, shown at once: a bottom digit lit, then the top digits one by one, right to left
@@ -164,17 +183,14 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       setSweep1(new Set()); setHl2(-1);
       return rawWait(400);
     };
-    // (the lights start with the words, not after them)
-    let sweep: Promise<boolean> = Promise.resolve(true);
+    // (it. 507, Julian: the lights started 0.7 s into the words — now only once they are said)
     await say(multi ? 'We multiply each digit of N2 by all the digits of N1, one after the other, then add the rows.' : 'We multiply the digit of N2 by all the digits of N1, one after the other.',
-      multi ? 'We multiply each digit on the bottom by all the digits above it, one after the other.' : 'We multiply the digit on the bottom by all the digits above it, one after the other.',
-      () => { sweep = rawWait(700).then(ok => ok && sweepTop(0)); });
-    if (!(await sweep) || !(await settle())) return;
+      multi ? 'We multiply each digit on the bottom by all the digits above it, one after the other.' : 'We multiply the digit on the bottom by all the digits above it, one after the other.');
+    if (!(await settle()) || !(await sweepTop(0))) return;
     if (multi) {
-      await say('The same with every digit of N2.', 'We do the same with every digit on the bottom. Then we add the rows.', () => {
-        sweep = (async () => { if (!(await rawWait(700))) return false; for (let i = 1; i < n; i++) if (!(await sweepTop(i))) return false; return true; })();
-      });
-      if (!(await sweep) || !(await settle())) return;
+      await say('The same with every digit of N2.', 'We do the same with every digit on the bottom. Then we add the rows.');
+      if (!(await settle())) return;
+      for (let i = 1; i < n; i++) if (!(await sweepTop(i))) return;
     }
     if (!(await wait(1200))) return;
 
@@ -209,7 +225,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         if (!(await settle())) return;
       }
       explainAdd('We multiply it by every top digit.');
-      if (!(await rawWait(300)) || !(await sweepRow()) || !(await settle())) return;
+      if (!(await settle()) || !(await sweepRow())) return;
 
       let carry = 0;
       for (let j = 0; j < m; j++) {
@@ -228,8 +244,13 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         // table." (the table finds it; on a phone it pops up each time) → "7 × 5 = 35." (35 on its cell) → with a carry:
         // "Plus the 3 we kept." (35 moves left, "35 +", the carry chip comes into the line) → "35 + 3 = 38." → write
         // the units, the tens jump up as the new carry. A 0: no table — anything times 0 is 0
-        await say(`${a(j)} × ${d}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          `Now ${a(j)} × ${d}.`, () => { setHl1(j); moveIncoming('top', i + j); });
+        // (it. 507, Julian) the bottom digit first, as it is worked: 8 × 9 (28 under 29), not 9 × 8
+        // (and the table cleared, gently, before each product — also when a paused step starts again: it is shown
+        // anew with its words, never already found)
+        tab0()?.reset(true);
+        tab0()?.open(false);
+        await say(`${d} × ${a(j)}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
+          `Now ${d} × ${a(j)}.`, () => { setHl1(j); moveIncoming('top', i + j); });
         if (!(await settle())) return;
         // (it. 506, Julian: words first, then what they show — never the other way round) the table: its words said
         // first; only then it comes in (a phone's pops up from behind) and finds the product; it stays while the product
@@ -240,22 +261,34 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
           explainAdd(looks < 2 ? "Let's look in the multiplication table." : "Let's look in the table.");
           looks++;
           if (!(await settle())) return;
-          if (seek.active) tab.jump(d, a(j));
-          else {
-            if (tab.popup) { tab.open(true); if (!(await rawWait(400))) return; }
-            const ms = tab.look(d, a(j));
-            // (look() on a phone sets its own closing timer: taken back, the table stays open)
-            if (tab.popup) tab.open(true);
-            if (!(await rawWait(ms))) return;
+          if (seek.active) tab.jump(a(j), d);
+          else if (tab.popup) {
+            // (it. 507, Julian) a phone: the balloon first slides left, out of the table's way; then the table comes in
+            // (gently, from below, see TimesTable .tt-pop)
+            dodgeBalloon(true);
+            if (!(await rawWait(700))) return;
+            tab.open(true);
+            if (!(await rawWait(500))) return;
           }
         }
-        explainAdd(`${a(j)} × ${d} = ${pr}.` + (zero ? ' Anything times 0 is 0.' : ''));
+        if (useTab && !seek.active) {
+          // (it. 507, Julian) the table works with the words: "8 × 9" — the 8 pressed, its row's line runs out; then
+          // the 9, its column's line comes down to it, 72 where they meet — then "= 72."
+          explainAdd(`${d} × ${a(j)}`);
+          tab.pick('r', d);
+          if (!(await rawWait(1200))) return;
+          tab.pick('c', a(j));
+          // (pick() on a phone may set no timer, but the table stays open either way: the explanation closes it)
+          if (!(await rawWait(1900))) return;
+          if (!(await settle())) return;
+          explainAdd(`= ${pr}.`);
+        } else explainAdd(`${d} × ${a(j)} = ${pr}.` + (zero ? ' Anything times 0 is 0.' : ''));
         if (!(await settle())) return;
         // said: now it is written on its cell, the table still showing it
         const prText = String(pr);
         setPop({ x: cx, y: cy, text: prText, lead: carry ? 0 : prText.length - 1, splitting: false, key: `pt${seq++}` });
         if (!(await quick(900))) return;
-        if (useTab && tab.popup && !seek.active) { tab.open(false); if (!(await rawWait(450))) return; }
+        if (useTab && tab.popup && !seek.active) { tab.open(false); if (!(await rawWait(500))) return; dodgeBalloon(false); }
         // (Julian: words, picture and voice together) what is done next is said when it is shown
         const writeWords = () => explainAdd(next ? `Write ${digit}. Keep ${next} for the next digit.` : `Write ${digit}.`);
         const writeDigit = () => { row[i + j] = { value: digit, id: `p${i}-${i + j}` }; pushParts(); };
@@ -533,7 +566,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     onDone();
   })();
 
-  return () => { alive = false; setPop(null); setHop(null); };
+  return () => { alive = false; setPop(null); setHop(null); delete document.documentElement.dataset.ttDodge; };
   // The board runs once, on mount; a reset remounts it (through `key`)
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }

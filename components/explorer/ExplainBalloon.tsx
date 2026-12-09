@@ -88,6 +88,12 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   const posRef = useRef<Pos | null>(null);
   posRef.current = pos;
   const [phone, setPhone] = useState(false);
+  // (it. 507, Julian) a phone: the repeated addition right under the line under the numbers (not at the bottom, under
+  // the balloon — the child looks up there), the balloon under it; where it stands on the panel
+  const [stripAt, setStripAt] = useState<{ left: number; top: number; maxW: number } | null>(null);
+  // (it. 507) a phone's times table popping up: the balloon slides out of its way quicker than its usual glide
+  const fastUntil = useRef(0);
+  const dodging = useRef(false);
   // (Julian: no single word left alone on the last line) the balloon is made as narrow as it can be without taking
   // more lines: its lines come out even (and the text is balanced too, text-wrap: balance). Once per text and width
   const fitKey = useRef('');
@@ -138,7 +144,20 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       const view = viewRef.current, box = boxRef.current, panel = view?.closest<HTMLElement>('[data-panel]');
       if (!view || !box || !panel) return;
       fitWidth(box, say.key);
-      const placed = placeBalloon(say, view, box, panel);
+      const ph = !window.matchMedia('(min-width: 48rem)').matches || (window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches && !!view.querySelector('[data-say-narrow]'));
+      const prr = panel.getBoundingClientRect();
+      // (it. 507) a phone: the repeated addition under the operands' line, and the balloon under it
+      let minTop: number | undefined;
+      if (ph && say.strip) {
+        const ln = view.querySelector('[data-opline]')?.getBoundingClientRect();
+        if (ln && ln.width) {
+          const left = Math.max(6, ln.left - prr.left - 4), top = ln.bottom - prr.top + 10;
+          setStripAt(p => (p && Math.abs(p.left - left) < 1 && Math.abs(p.top - top) < 1 ? p : { left, top, maxW: window.innerWidth - prr.left - left - 6 }));
+          const st = panel.querySelector<HTMLElement>('[data-add-strip][data-under]');
+          if (st) minTop = st.getBoundingClientRect().bottom - prr.top + 18;
+        }
+      } else setStripAt(null);
+      const placed = placeBalloon(say, view, box, panel, minTop);
       if (!placed) return;
       const { pr, bh } = placed;
       let next: Pos = placed.pos;
@@ -166,6 +185,23 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // (the arrow stays over what it points at)
       if (next.left !== l0 && !next.side) next = { ...next, px: Math.max(14, Math.min(bw - 14, next.px + (l0 - next.left))) };
       if (Number.isFinite(bt) && pr.top + next.top + bh > bt - 8) next = { ...next, top: Math.round(bt - 8 - bh - pr.top) };
+      // (it. 507, Julian) a phone's times table popping up (the multiplication sets the flag before it opens): the
+      // balloon slides left, out of its way, its arrow still over what it speaks of when it can
+      const dodge = document.documentElement.dataset.ttDodge !== undefined;
+      if (dodge !== dodging.current) { dodging.current = dodge; fastUntil.current = performance.now() + 1500; }
+      if (dodge) {
+        const tr = document.querySelector('.tt-pop')?.getBoundingClientRect();
+        if (tr && tr.width) {
+          // (closed, it stands 1.5rem lower than when open; and the balloon grows as its words come — 80px of room for that)
+          const open = !!document.querySelector('.tt-pop.tt-open');
+          const tTop = tr.top - (open ? 0 : 1.5 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
+          const bl = pr.left + next.left, btp = pr.top + next.top;
+          if (bl + bw > tr.left - 8 && btp < tr.bottom && btp + bh + 80 > tTop) {
+            const l1 = Math.max(Math.round(6 - pr.left), Math.round(tr.left - 8 - bw - pr.left));
+            next = next.side ? { ...next, left: l1 } : { ...next, left: l1, px: Math.max(14, Math.min(bw - 14, next.px + (next.left - l1))) };
+          }
+        }
+      }
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && !!p.up === !!next.up && !!p.dock === !!next.dock && Math.abs(p.py - next.py) < 1 ? p : next));
       // (it. 379) narrow on a phone — and on a phone held sideways when the board asks for it (data-say-narrow: Probabilities,
       // its picture on the left, the balloon beside it — the screen is too low for one under the other)
@@ -179,11 +215,13 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     // (a new window size: it finds its place again)
     const resized = () => { lockRef.current = { key: lockRef.current.key, t: performance.now() }; measure(); };
     window.addEventListener('resize', resized);
+    // (it. 507: the multiplication asks for a new look — the times table about to pop up)
+    window.addEventListener('mx-balloon-measure', measure);
     // (the board area scrolling, or the page: it follows)
     const view = viewRef.current;
     view?.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('scroll', measure, { passive: true, capture: true });
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearInterval(tick); window.removeEventListener('resize', resized); view?.removeEventListener('scroll', measure); window.removeEventListener('scroll', measure, { capture: true }); };
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearInterval(tick); window.removeEventListener('resize', resized); window.removeEventListener('mx-balloon-measure', measure); view?.removeEventListener('scroll', measure); window.removeEventListener('scroll', measure, { capture: true }); };
   }, [say, viewRef]);
 
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on
@@ -402,7 +440,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
   if (!say || !panel) return null;
   const w = 16, h = w * 4 / 7 + 1;
-  return createPortal(
+  const balloon = createPortal(
     <div
       key={round}
       ref={el => { if (el) lastEl.current = el; }}
@@ -410,7 +448,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       className="absolute z-40 animate-say-in"
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px`,
         // (docked above the tour bar on a phone: it keeps to the bar at once while the page scrolls, no gliding under it)
-        transition: pos?.dock || wasDock.current ? 'none' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
+        transition: pos?.dock || wasDock.current ? 'none' : performance.now() < fastUntil.current ? 'left 650ms cubic-bezier(0.45, 0, 0.25, 1), top 650ms cubic-bezier(0.45, 0, 0.25, 1)' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
         className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]'  : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
@@ -491,8 +529,13 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
           )}
         </div>
       </div>
-      {say.strip && <AddStrip key={`s${say.key}`} s={say.strip} phone={phone} />}
+      {say.strip && !phone && <AddStrip key={`s${say.key}`} s={say.strip} phone={phone} />}
     </div>,
     panel,
   );
+  // (it. 507, Julian) a phone: the repeated addition under the operands' line, on its own
+  const strip = say.strip && phone && stripAt
+    ? createPortal(<div className="absolute z-30" style={{ left: stripAt.left, top: stripAt.top, maxWidth: stripAt.maxW }}><AddStrip key={`s${say.key}`} s={say.strip} phone under /></div>, panel)
+    : null;
+  return <>{balloon}{strip}</>;
 }
