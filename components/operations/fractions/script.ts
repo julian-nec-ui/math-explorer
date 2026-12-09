@@ -97,7 +97,8 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
       if (byFactors) {
         // Prime factorization, row by row: the multiplication first, then the same written with powers
         await say(`The lists of multiples would be too long, so we break each denominator into prime factors: numbers that can't be split any more.`, 'Break each denominator into prime factors.');
-        if (!(await wait(2200))) return;
+        // (it. 504, Julian: nothing long without something new) the first row comes soon after the words
+        if (!(await wait(700))) return;
         const st = { rows: 0, shown: [0, 0], power: [false, false], pick: false, lcmRow: false, lcm: 0, values: false, result: false };
         const put = () => setFact({ ...st, shown: [...st.shown], power: [...st.power] });
         for (let r = 0; r < 2; r++) {
@@ -125,7 +126,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
         await say(`For the LCM we take every prime factor once, with its biggest power: ${lcmPicks.map(k => `${powerText(k.p, k.e)} from ${fRows[k.row].d}`).join(' and ')}.`, 'Take each small piece once, the biggest one.');
         st.pick = true;
         put();
-        if (!(await wait(2200))) return;
+        if (!(await wait(1500))) return;
         st.lcmRow = true;
         put();
         if (!(await wait(400))) return;

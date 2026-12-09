@@ -164,9 +164,15 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
       op === 'addition' ? 'Adding means putting numbers together. The answer is how much we have in all.'
         : 'Subtracting means taking away. The answer is how much is left.');
     if (!alive || !(await wait(1500))) return;
+    // (it. 504, Julian: nothing said for long with nothing new on the board) the columns light one by one, right to left,
+    // while it is said; the balloon stays by the line (its anchors), it doesn't follow them
+    const pause = (ms: number) => new Promise<boolean>(res => pausableTimeout(() => res(alive), ms));
+    let sweep: Promise<boolean> = Promise.resolve(true);
     await say('We work column by column, from right to left.',
-      op === 'addition' ? 'We add column by column, from right to left.' : 'We take away column by column, from right to left.');
-    if (!alive || !(await wait(1500))) return;
+      op === 'addition' ? 'We add column by column, from right to left.' : 'We take away column by column, from right to left.', undefined,
+      () => { sweep = (async () => { if (!(await pause(500))) return false; for (let c = 0; c < len; c++) { setCurrentColumn(c); if (!(await pause(650))) return false; } setCurrentColumn(-1); return true; })(); });
+    if (!(await sweep)) return;
+    if (!alive || !(await wait(1200))) return;
 
     // Start timing. When the problem is rewritten first (signs taken out of the numbers, rows swapped, the brackets
     // and the pink minus), those steps are 30% shorter; when it starts straight away, the start is 30% longer

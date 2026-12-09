@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 export type MathOp = 'addition' | 'subtraction' | 'multiplication' | 'division' | 'fractions' | 'probability';
 export type NumberType = 'integer' | 'float';
 export type BadgeKind = 'carry' | 'borrow';
-export type DigitVariant = 'highlight' | 'ghostHighlight' | 'result' | 'computed' | 'ghost' | 'idle' | 'input';
+export type DigitVariant = 'highlight' | 'ghostHighlight' | 'result' | 'computed' | 'ghost' | 'placeholder' | 'idle' | 'input';
 
 // A number as its digits (integer part first, then decimals), how many of them are decimals, and its sign
 export interface NumberData { digits: number[]; decimalCount: number; sign: 1 | -1; }

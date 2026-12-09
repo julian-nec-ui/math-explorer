@@ -79,8 +79,15 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
   const sTop = Math.max(vr.top - pr.top + 4, Math.min(cy - bh / 2, floor));
   // (and right of what must stay clear at that height too — the ÷6 chip beside the result)
   const nearKeep = keep.filter(o => o.top < pr.top + sTop + bh && o.bottom > pr.top + sTop);
-  const sideLeft = Math.max(...(say.aside ? [...rs, ...drawn, ...nearKeep] : [...rs, ...nearKeep]).map(r => r.right)) - pr.left + 18;
-  const sideHits = obstacles.some(o => o.left < pr.left + sideLeft + w - 2 && o.right > pr.left + sideLeft + 2 && o.top < pr.top + sTop + bh - 2 && o.bottom > pr.top + sTop + 2);
+  let sideLeft = Math.max(...(say.aside ? [...rs, ...drawn, ...nearKeep] : [...rs, ...nearKeep]).map(r => r.right)) - pr.left + 18;
+  const hitsSide = (l: number) => obstacles.some(o => o.left < pr.left + l + w - 2 && o.right > pr.left + l + 2 && o.top < pr.top + sTop + bh - 2 && o.bottom > pr.top + sTop + 2);
+  let sideHits = hitsSide(sideLeft);
+  // (it. 504: multiplication's sum row at 1456×828 — no room under it, and right beside the column being added stand the
+  // digits already written: past everything drawn at that height, the pointer still at the row)
+  if (sideHits) {
+    const past = Math.max(...obstacles.filter(o => o.top < pr.top + sTop + bh - 2 && o.bottom > pr.top + sTop + 2 && o.right > pr.left + sideLeft).map(o => o.right)) - pr.left + 18;
+    if (Number.isFinite(past) && !hitsSide(past)) { sideLeft = past; sideHits = false; }
+  }
   if (!free && (want > top + 2 || stillHits || say.aside || say.beside) && sideLeft <= hi && !sideHits && (!window.matchMedia('(max-width: 47.99rem)').matches || window.matchMedia('(max-height: 37.49rem)').matches)) {
     // (it. 495, Julian: on a phone held sideways it covered N1 / N2 — there is room to their right, not under them)
     side = true;

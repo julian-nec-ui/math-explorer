@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 501) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 504) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 501: 1796790183-ed3b. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 504: 1796796405-74ee. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,24 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 497 — regula nouă a mărimilor de verificat; refactorizare, partea 2 (Julian)
-- §3: de acum se verifică doar telefonul (390×844, 360×800, 844×390, 667×375, la 16px — `T.root16`), desktop 2056×1169 și 1456×828, și iPad vertical 820×1180 (16px); tabletele de 10–13" au aranjarea de desktop. `T.root16` pune 16px când lățimea < 1000 sau înălțimea < 500.
-- Refactor, partea 2 (vezi §2): balloonPlace.ts, columnLayout.ts, demo/useDemoArrow.ts, demo/useDemoMotion.ts, pageMotion.ts, dialogurile din TestRunning în ui/dialogs.tsx; nimic schimbat înăuntru (doar `wrap` / `viewRef` adăugate în dependențe — refs, aceleași).
-- Testele mari (o dată, la final): T.learn 6 operații × 7 mărimi — toate OK la adunare, scădere, împărțire, probabilități, tabletă și desktop; câte o atingere mică la × pe telefon portrait (pasul „We multiply the digit on the bottom…”, 1–2 elemente) și la fracții în landscape (un pas). Try it a5 / m4 (390×844), d3 (1456×828) OK; Show me m4 (390×844), a5 (1456×828), s4 (844×390): balonul în ecran, săgeata la fiecare pas; turul Lessons 390×844 10/10. tsc 0, eslint 0.
-
-### Iterația 498 — cele două atingeri de pe telefon lămurite (Julian)
-- × pe telefon portrait („We multiply the digit on the bottom…”): balonul atingea doar tabla mică ÎNCHISĂ (invizibilă) din colț — nu e o greșeală; T.learn nu mai numără tabla închisă (`.tt-pop` fără `.tt-open`).
-- Fracții în landscape: reală — balonul acoperea cipul „×4” / un numitor. balloonPlace: când, pus jos, tot acoperă ceva și nici în dreapta nu încape, caută pe același rând, cel mai aproape, un loc care nu acoperă nimic, cu săgeata tot deasupra a ce arată (pași de 8px).
-- Verificat (16px): 844×390 fracții de 3 ori OK; 390×844 × de 2 ori OK; 1456×828 și 820×1180 fracții OK. Rămâne: 667×375 (cel mai mic landscape, iPhone SE), fracții, pasul „Now both have the denominator…” — tabla umple tot ecranul, nu există niciun loc liber nici jos, nici în dreapta (semnele + = acolo): balonul acoperă numitorul celei de-a doua fracții. tsc 0, eslint 0.
-- Decizie (Julian, 8 Dec 2026): limită cunoscută, NU se repară acum — caz rar (iPhone SE landscape, un pas de câteva secunde, numitorul e și în textul balonului); un balon mai mic ar micșora scrisul pe toate telefoanele în landscape. De reluat doar dacă Julian îl vede deranjant pe un telefon real.
-
-### Iterația 499 — tabla înmulțirii: a doua linie și retragerea primei, în același timp; dunga din mijloc albă (Julian)
-- Machetă în chat (două variante: retragere / difuzare; Julian: „Bingo!” pe retragere, cu 6 rămas pe loc la 6 × 3, 6 × 4, 6 × 5 — cum era deja în aplicație).
-- TimesTable `syncMs(bn, an)`: întinderea liniei a doua = max(500, bn·170) × 1,2 ms; retragerea surplusului primei linii (până la răspuns) pornește odată cu ea, durata = max(600, întinderea) — ajung împreună; fără surplus (rândul / coloana 10): nimic de retras. Rezultatul la max(...) + 150 ms. `fadeBeyond` scos (coada care se difuza). `lookAnim` (explicația) folosește aceeași durată.
-- CSS `.tt-v` / `.tt-h`: miezul alb (#ffffff, trecerile #ffb3cc), marginile #ff0066 neschimbate.
-- După un răspuns, alt număr pe aceeași latură doar mută linia (neschimbat).
-- Verificat: 1920×1080 — Column 3, Row 2: verticala 284 → 81 și orizontala 0 → 107 în același timp (~0,7 s), 6 apare; Row 4: doar rândul se mută (12); explicația 7 × 4 — răspunsul în tablă la 2,6 s; 390×844 (16px) — tabla mică se deschide, 4 × 4 la 3,4 s. tsc 0, eslint 0.
-
 ### Iterația 500 — „100” încape în pătratul lui; tabla mică de pe telefon ~20% mai mare (Julian)
 - TimesTable: rezultatul de trei cifre (10 × 10) `span.tt-3` cu `zoom:.66` și litere mai strânse — NU font-size (Chrome-ul lui Julian are un minim de font: 18px, font-size mai mic nu se aplica). Nimic altceva nu se mută (tabla, banda, coloana).
 - Tabla mică (pop-up, telefon): taste 1.55rem (erau 1.3), pe ecrane joase 1.25rem (erau 1.05).
@@ -403,3 +385,27 @@ Each iteration (N = the next number):
 - FractionBoard: calculele de după grila problemei stau în `[data-chain]` (`max-md:contents` — pe telefon ca înainte; de la md: flex-wrap, gap-x-5 / gap-y-4). Zoom-ul de la md nu mai scade sub 0.6 (telefonul: 0.4); când nu mai încape, șirul continuă dedesubt. `deskRoom` (locul pe ecran până la fereastra pașilor, `noteRoom` — doar la ≥1px diferență) dă maxWidth = deskRoom / fit. Pe ecranele joase (max-height 37.49rem: telefonul în landscape) podeaua rămâne 0.4 — acolo nu e loc pentru un al doilea rând.
 - VoiceControls `Tip`: `hidden group-hover:block` + `starting:opacity-0` (era doar opacity-0 — „Choose the voice”, invizibil, ieșea 15px peste marginea dreaptă și pagina derula lateral pe iPad).
 - Verificat (16px, T.learn fracții): 820×1180 de 3 ori OK (fără derulare laterală), 390×844 OK, 1456×828 OK, 2056×1169 OK; 844×390: o dată OK, o dată o atingere mică la un pas („7 × 4 = 28…”) — de același fel ca cele cunoscute din landscape. Captura cu rândul al doilea pe iPad NU a fost făcută (doar măsurători). tsc 0, eslint 0 erori (22 avertismente, ca înainte).
+
+### Iterația 502 — înmulțirea, Explain to Me: bucăți scurte cu ce arată; tabla la fiecare produs; 0-urile roșii (Julian)
+- Regulă nouă (Julian, 8 Dec 2026, pentru toate explicațiile): cel mult ~4–5 s de vorbire fără ceva nou pe ecran; frazele lungi se împart în bucăți scurte (explainAdd), fiecare cu ce aprinde / arată chiar când începe. De verificat și la celelalte operații (următorul pas propus: o unealtă care listează frazele și secundele până la primul highlight).
+- Machetă în chat (27 × 45, animată; Julian: „e bine așa, îmi place”).
+- multiplication/script.ts, rândul: „Start with the 5.” / „Now the 4. It means 40.” aprind cifra de jos odată cu fraza; „So we write a 0 first.” aduce 0-urile; „We multiply it by every top digit.” aprinde cifrele de sus una câte una. Scos pasul „Let's start with the first top digit”.
+- Fiecare produs, pe toate ecranele: „Now 7 × 5.” (aprins) → „Let's look in the multiplication table.” (tabla caută; pe telefon pop-up-ul se deschide de fiecare dată — `along` / `looked` scoase; după primele 2: „Let's look in the table.”) → „7 × 5 = 35.” (35 pe locul lui) → cu carry: „Plus the 3 we kept.” (35 se mută la stânga, „35 +”, cipul intră în linie) → „35 + 3 = 38.” → „Write 8. Keep 3…” (unitățile rămân, zecile sar sus). Fiecare bucată așteaptă vocea (settle). Un 0: fără tablă.
+- Digit.tsx: varianta nouă `placeholder` (roșu metalic, chenar punctat #ff3b5c, strălucire) pentru 0-urile de umplere ale înmulțirii (MultiplicationBoard); celelalte operații păstrează `ghost` gri.
+- Verificat: 1456×828 cu vocea, 99 × 57 — ritmul: bucăți de 3–5 s, „63 + [6] = 69” în linie, 0-ul roșu; 390×844 (16px) 72 × 40 — tabla se deschide la fiecare produs; T.learn 1 cifră: 390×844, 820×1180, 1456×828 OK; 360×800 / 844×390 atingerile mici cunoscute; 2 cifre (20 pași, Next): 390×844 / 360×800 o atingere la intro, 844×390 atingeri la adunarea rândurilor (cunoscute).
+- **Găsit, NEreparat (nu vine din schimbarea asta):** la 2 cifre × 2 cifre, pe 1456×828 și iPad 820×1180, de la primul pas pagina derulează lateral 39–73px (până la 132): useBoardNudge (pageMotion.ts) mută tot `.steps-scroll` cu `translate` (187px) ca tabla să nu atingă coloana de controale, iar marginea lui dreaptă iese din pagină. Tot acolo, la 1456×828, balonul atinge cifre la adunarea rândurilor. De discutat cu Julian.
+- tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 503 — înmulțirea 2 × 2 cifre: pagina nu mai derulează lateral pe desktop / iPad (Julian: „hai să facem asta”)
+- Cauza (găsită în it. 502): useBoardNudge mută `.steps-scroll` cu `translate` (aici 94–187px) ca tabla să nu atingă coloana de controale; partea lui dreaptă, goală, ieșea din pagină → derulare laterală 39–132px.
+- Încercat și scos: `marginRight = nudge` (cutia mai îngustă) — tabla se muta în cutie, useBoardNudge cerea tot mai mult (buclă: translate 1150px).
+- Reparat: `<main>` are `md:overflow-x-clip` — de la md în sus nimic nu mai derulează lateral (clip, nu hidden: nu face cutie de derulare, sticky merge). Pe telefon portret neschimbat.
+- **Atenție la teste:** de la md în sus, `scrollWidth` nu mai arată ce iese din pagină — „sideways” din T.learn / T.frames nu mai prinde nimic acolo; ce contează rămâne prins de `balloon out` (T.inView) și de capturi.
+- Verificat (16px, T.learn × cu 2 cifre): 1456×828 fără derulare (rămân atingerile balonului la adunarea rândurilor, de dinainte), 820×1180 OK, 2056×1169 OK; captura 1456×828: tabla și fereastra pașilor întregi. Fracții 844×390 și 820×1180, adunare 844×390 OK. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 504 — balonul la adunarea rândurilor (×); regula „cel mult ~5 s fără ceva nou” verificată la toate operațiile (Julian: „le facem pe amândouă”)
+- balloonPlace: când nu e loc sub ce arată și chiar în dreapta stau cifre deja scrise, încearcă în dreapta TUTUROR celor desenate la acea înălțime (săgeata tot spre rând). La × 2 cifre, 1456×828: balonul stă în dreapta rândului sumei, nu mai acoperă cifrele. Comparat vechi / nou la fracții 844×390 (2 + 2 rulări): fără regres.
+- Unealtă nouă **T.pace(w, h, op, { digits, limit = 5000, maxMs })** (layout-tests.js): rulează explicația cu vocea oprită (aplicația așteaptă ~420 ms / cuvânt, cam ritmul vocii) și raportează bucățile de text după care nu se schimbă nimic pe ecran mai mult de `limit` ms. Schimbare = mutație DOM în afara balonului / ferestrei pașilor / barei de pași, sau o animație finită care rulează (getAnimations). Ignoră `data-w` (un span ascuns rescris ~40 / s în timpul explicației — efectul fără dependențe din MathExplorer care așază Take a Tour; de reținut, nu e o greșeală vizibilă).
+- Găsit (1456×828): adunare și scădere „We add / take away column by column, from right to left.” ~10–11 s; împărțire „72 ÷ 34. How many times does 34 fit? We start from the left.” 13 s; fracții „Break each denominator into prime factors.” 7,3 s, „Take each small piece once…” 5,3 s; înmulțirea (după it. 502) fără nimic.
+- Reparat: addsub — coloanele se aprind una câte una, de la dreapta, în timp ce se spune (balonul rămâne la linie); division — trei bucăți: „72 ÷ 34.” (ambele numere aprinse) → „How many times does 34 fit?” (34) → „We start from the left.” (prima cifră); fracții — primul rând de factori vine după 700 ms (era 2200), alegerea LCM ține 1500 ms (era 2200).
+- Verificat: T.pace din nou — adunare, scădere, împărțire, fracții OK (problemele sunt aleatoare: la fracții nu a ieșit din nou ramura cu factori primi); T.learn 390×844 adunare / împărțire, 844×390 scădere OK. tsc 0, eslint 0 erori (22 avertismente).

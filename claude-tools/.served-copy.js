@@ -181,6 +181,43 @@
     }
     return `${w}x${h} ${op}: ${n} steps ` + (bad.size ? [...bad].map(([p, t]) => `!${p} @"${t}"`).join(' ') : 'ok');
   };
+  // (it. 504, Julian's rule: at most ~4–5 s of speech with nothing new on the screen) one operation's explanation, run
+  // live with the voice off (the app then waits ~420 ms a word — about the voice's pace): the times at which the balloon's
+  // words change and at which anything else on the page changes (board, times table, strip — not the balloon, not the
+  // steps window). Returns the stretches longer than `limit` ms with words but no change on screen, with those words.
+  // `digits`: the operands' digit count first (multiplication / division: 2)
+  T.pace = async (w, h, op, { limit = 5000, digits = 1, maxMs = 240000 } = {}) => {
+    await T.open(w, h); await T.tab(op); await sleep(800);
+    for (let d = 1; d < digits; d++) for (const n of ['N1', 'N2']) { const e = D().querySelector(`[aria-label^="${n} Digits"]`); if (!e) continue; e.focus(); e.dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); await sleep(500); }
+    const ex = T.btn(/Explain to Me/); if (!ex) return `${w}x${h} ${op}: no Explain`;
+    const t0 = performance.now(), ev = [];
+    const skip = n => { const e = n.nodeType === 1 ? n : n.parentElement; return !e || !!e.closest('[role=status], [data-steps-box], [role="group"][aria-label="Step controls"]'); };
+    // (a hidden span's data-w is rewritten ~40 times a second — a measurement, not a change on screen)
+    let lastVis = -1000;
+    const mo = new (W().MutationObserver)(ms => { if (ms.some(m => m.attributeName !== 'data-w' && !skip(m.target))) { const t = performance.now() - t0; if (t - lastVis > 120) { ev.push({ t, k: 'vis' }); lastVis = t; } } });
+    mo.observe(D().body, { subtree: true, childList: true, attributes: true, characterData: true });
+    ex.click(); await sleep(300);
+    let last = '';
+    while (performance.now() - t0 < maxMs) {
+      const txt = D().querySelector('[data-say-text]')?.textContent || '';
+      if (txt !== last) { ev.push({ t: performance.now() - t0, k: 'say', s: txt.startsWith(last) && last ? txt.slice(last.length) : txt }); last = txt; }
+      // (moves made by CSS transitions / el.animate change no DOM: running, finite animations outside the balloon count too)
+      const moving = D().getAnimations().some(a => { const tg = a.effect?.target; if (a.playState !== 'running' || !tg || skip(tg)) return false; const it = a.effect.getComputedTiming().iterations; return it !== Infinity; });
+      if (moving) { const t = performance.now() - t0; if (t - lastVis > 120) { ev.push({ t, k: 'vis' }); lastVis = t; } }
+      if (performance.now() - t0 > 3000 && T.btn(/Explain to Me/)) break;
+      await sleep(100);
+    }
+    mo.disconnect();
+    // the stretches: from each new words to the next change on screen after them
+    const out = [];
+    for (let i = 0; i < ev.length; i++) {
+      if (ev[i].k !== 'say' || !ev[i].s.trim()) continue;
+      const nextVis = ev.slice(i + 1).find(e => e.k === 'vis' && e.t > ev[i].t + 150);
+      const gap = (nextVis ? nextVis.t : performance.now() - t0) - ev[i].t;
+      if (gap > limit) out.push(`${(gap / 1000).toFixed(1)}s "${ev[i].s.trim().slice(0, 90)}"`);
+    }
+    return `${w}x${h} ${op}${digits > 1 ? ' ' + digits + 'd' : ''}: ${((performance.now() - t0) / 1000).toFixed(0)}s, ${ev.filter(e => e.k === 'say').length} texts` + (out.length ? '\n  ' + out.join('\n  ') : ' ok');
+  };
   // run a list of jobs one after another in the background: T.run([() => T.frames(1456, 828), …]); poll T.out / T.done
   T.run = jobs => { T.out = []; T.done = false; (async () => { for (const j of jobs) { try { T.out.push(await j()); } catch (e) { T.out.push('ERR ' + e.message); } } T.done = true; })(); return 'started ' + jobs.length; };
   T.poll = async (ms = 40000, from = 0) => { await sleep(ms); return (T.done ? 'DONE\n' : '') + T.out.slice(from).join('\n'); };

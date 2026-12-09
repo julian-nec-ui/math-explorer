@@ -216,7 +216,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       {partials.map((row, i) => Object.entries(row).map(([k, c]) => {
         const col = Number(k);
         const isFinal = !multi;
-        const variant = sumCol === col ? (c.ghost ? 'ghostHighlight' : 'highlight') : c.ghost ? 'ghost' : isFinal ? 'result' : 'computed';
+        const variant = sumCol === col ? (c.ghost ? 'ghostHighlight' : 'highlight') : c.ghost ? 'placeholder' : isFinal ? 'result' : 'computed';
         return (
           <div key={c.id} className="absolute" style={toRem({ left: x(col), top: yP(i) })}>
             <div className={isFinal && fading.has(col) ? 'animate-fade-out' : 'animate-pop-in'}>

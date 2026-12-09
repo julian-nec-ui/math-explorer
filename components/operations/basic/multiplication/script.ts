@@ -2,7 +2,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { timesApi } from '../../../explorer/TimesTable';
 import { seek } from '../../../math/timing';
 import { explainStrip, stripMs } from '../../../math/explain';
-import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, pace, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
+import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
 
@@ -44,7 +44,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
   let alive = true;
   // (it. 479, Julian) the multiplication table under the band shows each product too; it starts clean
   timesApi.current?.reset(false);
-  let looked = false;
+  // (it. 502) how many products were looked up in the table: the first two say it in full
+  let looks = 0;
   const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
   // (a pause that leaves the step delay and the reading time to the next `wait`)
   const rawWait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
@@ -125,7 +126,6 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
     // (Julian, it. 256) with the thousands separators, as on the board: 7,362 — read as a number, not digit by digit
     const numText = (x: NumberData) => formatNumber(x.digits.join(''), x.decimalCount);
     const tA = numText(num1), tB = numText(num2);
-    const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
     const parts: Record<number, Cell>[] = [];
     const pushParts = () => setPartials(parts.map(r => ({ ...r })));
 
@@ -186,89 +186,72 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       parts.push(row);
       pushParts();
       setDone1(new Set());
-      // (Julian, it. 264) nothing lit yet: the bottom digit lights only once its words have been said (below)
-      await say(i === 0
-        ? `Multiply N1 by ${d}.`
-        : `Multiply N1 by ${d}. This row starts ${i} place${i > 1 ? 's' : ''} to the left, so the empty place${i > 1 ? 's get' : ' gets'} a 0.`,
-        i === 0 ? `Start with the ${d}. We multiply it by every top digit.`
-          : `Now the ${d}. It is in the ${PLACES[i] ?? `${i + 1}th`} place, so it means ${d}${'0'.repeat(i)}. That is why we write ${i === 1 ? 'a 0' : `${i} zeros`} first.`);
-      // (Julian) which digits it is multiplied by: N1's digits light up one after the other, right to left ("bang, bang,
-      // bang"), stay lit together for a moment, then go out; then the first one
-      // (Julian, it. 245) once the words have been said, 200 ms later; 300 ms between the digits, then a moment with
-      // them all lit. The time the voice took counts as reading time (without the voice: at once, the reading time is
-      // taken by the moment they stay lit)
-      const t0 = performance.now();
-      if (!(await rawWait(600))) return;
-      const heard = await explainSpoken();
-      if (!alive) return;
-      // (heard: only the step delay is left; not heard — no voice —: what is left of the reading time)
-      pace.owed = heard ? Math.min(pace.owed, pace.stepMs) : Math.max(0, pace.owed - (performance.now() - t0));
-      if (!(await rawWait(200))) return;
-      // (Julian, it. 264) the words said: now the bottom digit lights, then (its zeros, then) the top digits one by one
-      setHl2(i);
-      if (!(await rawWait(500))) return;
-      for (let g = 0; g < i; g++) {
-        row[g] = { value: 0, id: `p${i}-${g}`, ghost: true };
-        pushParts();
-        if (!(await rawWait(550))) return;
+      // (it. 502, Julian) short pieces, each with what it shows: the bottom digit lights with its first words; its
+      // placeholder 0s come with "we write a 0"; the top digits light one by one with "every top digit"
+      const sweepRow = async (): Promise<boolean> => {
+        const lit = new Set<number>();
+        for (let j = 0; j < m; j++) { lit.add(j); setSweep1(new Set(lit)); if (!(await rawWait(450))) return false; }
+        if (!(await rawWait(800))) return false;
+        setSweep1(new Set());
+        return rawWait(300);
+      };
+      await say(i === 0 ? `Multiply N1 by ${d}.` : `Multiply N1 by ${d}. This row starts ${i} place${i > 1 ? 's' : ''} to the left, so the empty place${i > 1 ? 's get' : ' gets'} a 0.`,
+        i === 0 ? `Start with the ${d}.` : `Now the ${d}. It means ${d}${'0'.repeat(i)}.`, () => setHl2(i));
+      if (!(await settle())) return;
+      if (i > 0) {
+        explainAdd(i === 1 ? 'So we write a 0 first.' : `So we write ${i} zeros first.`);
+        for (let g = 0; g < i; g++) {
+          row[g] = { value: 0, id: `p${i}-${g}`, ghost: true };
+          pushParts();
+          if (!(await rawWait(550))) return;
+        }
+        if (!(await settle())) return;
       }
-      if (i > 0 && !(await rawWait(400))) return;
-      const lit = new Set<number>();
-      for (let j = 0; j < m; j++) {
-        lit.add(j);
-        setSweep1(new Set(lit));
-        // (it. 258: 450 ms between the digits, was 300)
-        if (!(await rawWait(450))) return;
-      }
-      if (!(await wait(800))) return;
-      setSweep1(new Set());
-      if (!(await wait(400))) return;
-      await say(`We start with the first top digit, ${a(0)}.`, `Let's start with the first top digit: ${a(0)}.`, () => setHl1(0));
-      if (!(await wait(700))) return;
+      explainAdd('We multiply it by every top digit.');
+      if (!(await rawWait(300)) || !(await sweepRow()) || !(await settle())) return;
 
       let carry = 0;
       for (let j = 0; j < m; j++) {
         // A 0 in either digit (Julian): the same steps, at half the time (the carry's jump too)
         const zero = a(j) === 0 || d === 0;
         const quick = (ms: number) => wait(zero ? ms / 2 : ms);
-        // (Julian, it. 259) the next digit only once the voice has finished with the last one; then the light moves to
-        // it and its balloon comes with its words, together
+        // (Julian, it. 259) the next digit only once the voice has finished with the last one
         if (j > 0) { await explainGate(); if (!alive) return; }
         const pr = a(j) * d;
         const p = pr + carry;
         const digit = p % 10;
         const next = Math.floor(p / 10);
-        // (it. 479, Julian) the product in the multiplication table too: N2's digit on top (it stays pressed while N1's
-        // digits change), N1's digit on the left. The first time it is said and the answer awaited; after that the table
-        // works along with the words. A 0: no table — anything times 0 is 0
-        const tab = timesApi.current;
-        let along = false;
-        // (the first one is a step of its own, also when Prev / Next go through — so the steps keep their numbers)
-        if (tab && !zero) {
-          if (!looked) {
-            looked = true;
-            let ms = 0;
-            await say(`Let's look in the multiplication table: ${a(j)} × ${d}.`, `Let's look in the multiplication table: ${a(j)} × ${d}.`, () => { setHl1(j); if (seek.active) tab.jump(d, a(j)); else ms = tab.look(d, a(j)); });
-            if (!seek.active && !(await rawWait(ms))) return;
-          } else if (seek.active) tab.jump(d, a(j));
-          // (on a phone the table only pops up for the first product: there is no free place to keep it open)
-          else along = !tab.popup;
-        }
+        const L0 = lay();
+        const cx = L0.x(i + j) + L0.cell / 2, cy = L0.yP(i) + L0.cell / 2;
+        // (it. 502, Julian) every product, on every screen: "Now 7 × 5." (lit) → "Let's look in the multiplication
+        // table." (the table finds it; on a phone it pops up each time) → "7 × 5 = 35." (35 on its cell) → with a carry:
+        // "Plus the 3 we kept." (35 moves left, "35 +", the carry chip comes into the line) → "35 + 3 = 38." → write
+        // the units, the tens jump up as the new carry. A 0: no table — anything times 0 is 0
         await say(`${a(j)} × ${d}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
-          (j > 0 ? `Now the next top digit, ${a(j)}. ${a(j)} × ${d} = ${pr}.` : `${a(j)} × ${d} = ${pr}.`) + (zero && looked && !seek.active ? ' Anything times 0 is 0.' : ''),
-          () => { setHl1(j); moveIncoming('top', i + j); if (along) tab?.look(d, a(j)); });
-        if (!(await quick(1000))) return;
+          `Now ${a(j)} × ${d}.`, () => { setHl1(j); moveIncoming('top', i + j); });
+        if (!(await settle())) return;
+        const tab = timesApi.current;
+        if (tab && !zero) {
+          explainAdd(looks < 2 ? "Let's look in the multiplication table." : "Let's look in the table.");
+          looks++;
+          let ms = 0;
+          if (seek.active) tab.jump(d, a(j)); else ms = tab.look(d, a(j));
+          if (!seek.active && !(await rawWait(ms))) return;
+          await explainSpoken();
+          if (!alive) return;
+        }
+        explainAdd(`${a(j)} × ${d} = ${pr}.` + (zero ? ' Anything times 0 is 0.' : ''));
+        const prText = String(pr);
+        setPop({ x: cx, y: cy, text: prText, lead: carry ? 0 : prText.length - 1, splitting: false, key: `pt${seq++}` });
+        if (!(await settle())) return;
         // (Julian: words, picture and voice together) what is done next is said when it is shown
         const writeWords = () => explainAdd(next ? `Write ${digit}. Keep ${next} for the next digit.` : `Write ${digit}.`);
         const writeDigit = () => { row[i + j] = { value: digit, id: `p${i}-${i + j}` }; pushParts(); };
-        // The product on the board where its result is written (N1's digit × N2's digit: the one that stays put on
-        // the right); from there it goes on as before
-        setMulExpr({ row: i, col: i + j, text: `${a(j)} × ${d} =`, result: String(pr), key: `mx${seq++}` });
-        if (!(await quick(1300))) return;
         if (carry) {
-          // With a carry (Julian): on the same line, the product plus the carry — "42 +", and the green carry chip itself
-          // moves from its corner into the line; then "= 45" with the total in the cell; the chip goes (used up), and
-          // the total is written and split as before (units stay, tens jump to the corner as the new carry)
+          // The product moves to the left of its cell — "35 +" — and the green carry chip itself moves from its corner
+          // into the line; then "= 38" with the total in the cell; the chip goes (used up)
+          explainAdd(`Plus the ${carry} we kept.`);
+          setPop(null);
           const mk = `mx${seq++}`;
           setMulExpr({ row: i, col: i + j, text: `${pr} +`, result: '', key: mk, slot: true });
           await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -283,57 +266,35 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
             setChips(prev => prev.map(c => (c.area === 'top' && c.side === 'right' && !c.fading
               ? { ...c, area: 'free', side: 'left', x: sx - CARRY_CHIP / 2, y: sy - CARRY_CHIP / 2 } : c)));
           }
-          if (!(await quick(900))) return;
-          explainAdd(`Add the ${carry} we kept: ${p}.`);
+          if (!(await quick(900)) || !(await settle())) return;
+          explainAdd(`${pr} + ${carry} = ${p}.`);
           setMulExpr({ row: i, col: i + j, text: `${pr} +`, result: String(p), key: mk, slot: true, tail: true });
-          if (!(await quick(1300))) return;
+          if (!(await quick(1300)) || !(await settle())) return;
           setChips(prev => prev.map(c => (c.area === 'free' && !c.fading ? { ...c, fading: true } : c)));
           dropFaded();
-        }
-        setMulExpr(null);
-        if (carry) {
-          const L = lay();
-          const cx = L.x(i + j) + L.cell / 2, cy = L.yP(i) + L.cell / 2;
+          setMulExpr(null);
           const total = String(p);
           setPop({ x: cx, y: cy, text: total, lead: next ? total.length - 1 : 0, splitting: false, key: `pt${seq++}` });
-          if (next) {
-            writeWords();
-            if (!(await settle())) return;
-            if (!(await showAndHop(cx, cy, p, next, L.chipX(i + j, 'left'), L.chipY.top(i), writeDigit, true))) return;
-            setDone1(prev => new Set(prev).add(j));
-            carry = next;
-            addChip('top', i + j, carry, i);
-            if (!(await quick(600))) return;
-          } else {
-            if (!(await quick(800))) return;
-            setPop(prev => (prev ? { ...prev, splitting: true } : prev));
-            writeWords();
-            writeDigit();
-            if (!(await quick(500))) return;
-            setPop(null);
-            setDone1(prev => new Set(prev).add(j));
-            carry = 0;
-            if (!(await quick(400))) return;
-          }
-        } else if (next) {
-          // (it. 268) the product on its cell becomes the coloured number in the same moment (no blink), stays while
-          // "Write 6. Keep 3…" is said, then splits
-          const L = lay();
-          const cx = L.x(i + j) + L.cell / 2, cy = L.yP(i) + L.cell / 2;
-          setPop({ x: cx, y: cy, text: String(p), lead: String(p).length - 1, splitting: false, key: `pt${seq++}` });
+        }
+        if (next) {
+          // the number on its cell stays while "Write 8. Keep 3…" is said, then splits
           writeWords();
           if (!(await settle())) return;
-          if (!(await showAndHop(cx, cy, p, next, L.chipX(i + j, 'left'), L.chipY.top(i), writeDigit, true))) return;
+          if (!(await showAndHop(cx, cy, p, next, L0.chipX(i + j, 'left'), L0.chipY.top(i), writeDigit, true))) return;
           setDone1(prev => new Set(prev).add(j));
           carry = next;
           addChip('top', i + j, carry, i);
           if (!(await quick(600))) return;
         } else {
+          if (!(await quick(500))) return;
+          setPop(prev => (prev ? { ...prev, splitting: true } : prev));
           writeWords();
           writeDigit();
-          if (!(await quick(900))) return;
+          if (!(await quick(500))) return;
+          setPop(null);
           setDone1(prev => new Set(prev).add(j));
-          carry = next;
+          carry = 0;
+          if (!(await quick(400))) return;
         }
       }
       await explainGate();

@@ -419,7 +419,10 @@ export default function MathExplorer(): ReactElement {
           phone / tablet the panel starts at the top (justify-start) */}
       <PageStyles />
 
-      <main className="flex-1 min-w-0 desk:py-[0.625rem] flex flex-col items-center justify-start desk:justify-center">
+      {/* (it. 503) from md up nothing scrolls sideways: the board area's slide out of the controls column's way (useBoardNudge,
+          a translate) pushed its empty right part past the page with 2-digit × 2-digit products — cut there (clip, not
+          hidden: no scroll box, sticky still works) */}
+      <main className="md:overflow-x-clip flex-1 min-w-0 desk:py-[0.625rem] flex flex-col items-center justify-start desk:justify-center">
         <div className="w-full desk:w-[99vw]">
           {/* Panel, background #15161e with a discreet gradient of close shades.
               Phone (also held sideways): fills the screen edge to edge and the page scrolls (header, board, then the steps);

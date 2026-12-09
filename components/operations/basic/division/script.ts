@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
+import { columnIntro, explainAdd, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
 import { type Cell, type Chip, type DivisionMethod, type DivisionResult, type Line, type Mover, type SideMul, TEN, type WorkRow, ZERO, planDivision, quotientUpTo } from './model';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
@@ -101,7 +101,16 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     } else {
       setShifted(true);
     }
-    await say(`We divide by ${divText}, taking the digits of N1 from left to right.`, `${dividendText} ÷ ${divText}. How many times does ${divText} fit? We start from the left.`);
+    // (it. 504, Julian: short pieces, each with what it shows) the numbers lit, then the divisor, then the first digit
+    const settle = async (): Promise<boolean> => { const heard = await explainSpoken(); if (!alive) return false; return wait(heard ? 300 : 1300); };
+    await say(`We divide by ${divText}, taking the digits of N1 from left to right.`, `${dividendText} ÷ ${divText}.`,
+      () => setHl(new Set([...D.map((_, c) => `D:${c}`), 'V'])));
+    if (!(await settle())) return;
+    explainAdd(`How many times does ${divText} fit?`);
+    setHl(new Set(['V']));
+    if (!(await settle())) return;
+    explainAdd('We start from the left.');
+    setHl(new Set(['D:0']));
     // Start: 30% longer (1600 → 2080 ms, and the first step the same)
     if (!(await wait(2080))) return;
 
