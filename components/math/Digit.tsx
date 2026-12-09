@@ -143,13 +143,17 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
         className={`${CELL} shrink-0 relative rounded-md border-2 overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.5)] transition-[border-color,background-color,transform] ease-in-out ${frame} ${phone && visible ? 'z-50' : ''}`}
         style={{ ...fade, ...(phone ? { transform: visible ? grow : 'none', transitionDuration: visible ? '250ms' : '750ms' } : {}) }}
       >
-        <div className="absolute inset-0 rounded-sm overflow-hidden flex items-center justify-center font-extrabold text-[26px] md:text-[30px] transition-opacity ease-in-out" style={{ opacity: visible ? 0 : 1, ...fade }}>
-          <span className="translate-y-1.75"><RollingDigit value={digit} /></span>
-          {/* Three small steel dots: click them to change this digit. With a mouse only the dots themselves react (13×3 px,
-              plus 1 px around them: 15×5 px); on a touch screen the area stays bigger (24×20 px), so a finger can hit it */}
-          <div aria-hidden="true" data-digit-dots {...dotHandlers} className="absolute top-[3px] right-[3px] w-[15px] h-[5px] flex justify-center items-center gap-0.5 cursor-pointer pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:w-6 pointer-coarse:h-5 pointer-coarse:pt-1 pointer-coarse:pr-1 pointer-coarse:justify-end pointer-coarse:items-start">
+        <div className="absolute inset-0 rounded-sm overflow-hidden flex items-center justify-center font-extrabold text-[26px] md:text-[30px] desk:text-[39px] transition-opacity ease-in-out" style={{ opacity: visible ? 0 : 1, ...fade }}>
+          <span className="translate-y-1.75 pointer-coarse:translate-y-[0.45rem] desk:translate-y-[calc(0.4375rem-3.7px)]"><RollingDigit value={digit} /></span>
+          {/* (it. 512, Julian) on a desktop the digit 30% bigger (30 → 39px; while explained, 25 → 32.5px), its baseline where
+              it was — it grows upward (the translate takes back the 3.7px it would go down) */}
+          {/* Three small steel dots: click them to change this digit. (it. 511, Julian) 4px each (were 3): with a mouse they
+              sit 4px from the top, 5px from the right, and react in 22×10 px around them (were 15×5: hard to hit); on a touch
+              screen 3px from the top, 3.5px from the right (1px higher, 0.5px further right — clear of the digit, not on the
+              border), in 28×24 px; the digit itself 0.2px lower there */}
+          <div aria-hidden="true" data-digit-dots {...dotHandlers} className="absolute top-[1px] right-[2px] w-[22px] h-[10px] flex justify-center items-center gap-0.5 cursor-pointer pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:w-7 pointer-coarse:h-6 pointer-coarse:pt-[3px] pointer-coarse:pr-[3.5px] pointer-coarse:justify-end pointer-coarse:items-start">
             {[0, 1, 2].map(i => (
-              <span key={i} className="block size-[3px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f4f7fa,#cfdae3_45%,#9aa9b5_85%,#6b7b88)] shadow-[0_0_1px_rgba(0,0,0,0.6)]" />
+              <span key={i} className="block size-[4px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f4f7fa,#cfdae3_45%,#9aa9b5_85%,#6b7b88)] shadow-[0_0_1px_rgba(0,0,0,0.6)]" />
             ))}
           </div>
         </div>
@@ -162,7 +166,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
 
   return (
     <div {...handlers} className="shrink-0">
-      <div data-variant={variant} className={`${compact ? 'w-9 h-9' : CELL} shrink-0 flex items-center justify-center rounded-md border-2 font-extrabold ${compact ? (variant === 'result' ? 'text-[26px]' : 'text-[24px]') : variant === 'result' ? 'text-[28px] md:text-[32px]' : operand ? 'text-[22px] md:text-[25px]' : big ? 'text-[1.2375rem] md:text-[1.375rem]' : 'text-lg md:text-xl'} transition-all duration-700 relative ${VARIANT[variant]}`}>
+      <div data-variant={variant} className={`${compact ? 'w-9 h-9' : CELL} shrink-0 flex items-center justify-center rounded-md border-2 font-extrabold ${compact ? (variant === 'result' ? 'text-[26px]' : 'text-[24px]') : variant === 'result' ? 'text-[28px] md:text-[32px]' : operand ? 'text-[22px] md:text-[25px] desk:text-[32.5px] desk:[&>span]:-translate-y-[3.1px]' : big ? 'text-[1.2375rem] md:text-[1.375rem]' : 'text-lg md:text-xl'} transition-all duration-700 relative ${VARIANT[variant]}`}>
         <RollingDigit value={digit} />
       </div>
     </div>

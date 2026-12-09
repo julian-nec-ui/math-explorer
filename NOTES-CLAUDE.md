@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 510) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 512) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 510: 1796828318-edec. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 512: 1796831395-397e. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,24 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 506 — înmulțirea: tabla înmulțirii DUPĂ cuvintele ei și deschisă până se scrie produsul; „+” și linia a doua doar la adunarea rândurilor; tot scriptul: cuvintele întâi (Julian)
-- Găsit în cod (Julian avea dreptate): `tab.look()` pornea odată cu „Let's look in the multiplication table.”; pe telefon pop-up-ul se închidea singur la ms + 1500 (TimesTable `closeT`) — înainte ca vocea să spună „6 × 3 = 18”. „+” dintre rânduri și linia a doua se desenau mereu când N2 are 2+ cifre.
-- Acum, la fiecare produs: „Let's look in the multiplication table.” → după voce (settle) pop-up-ul se deschide (telefon, 400 ms) și tabla caută (`tab.open(true)` după `look` anulează închiderea automată) → „6 × 3 = 18.” spus cu tabla deschisă → 18 scris pe căsuță → abia apoi `tab.open(false)` (telefon). Desktop: tabla e mereu deschisă, aceeași ordine.
-- MultiplicationBoard `addRows`: „+” și linia a doua au opacity-0 până la „Now we add them, column by column.” (după ce s-a spus) — rămân în DOM, ca măsurătorile (nudge, fit, balonul) să nu se schimbe.
-- Tot scriptul înmulțirii trecut prin regula „cuvintele întâi”: „Plus the 3 we kept.” spus → apoi „35 +” și cipul; „35 + 3 = 38.” spus → apoi 38; „Write 5.” spus → apoi scris; „The 4 we kept goes in front.” spus → apoi cipul coboară; la adunare: „= 13.” cu „6 + 3 + 4 =”, 13 după ce s-a spus; zerourile din față, virgula (setResultDec) și semnul (setResultSign) doar după fraza lor (înainte apăreau înainte de ea). Rămân CU cuvintele (nu după): ce aprindem / cadrul / cifrele de sus pe rând — macheta aprobată.
-- Observat, NEschimbat: 0-ul de umplere din coloana aprinsă la adunare e `ghostHighlight` (chenar galben, 0 gri) — comun cu celelalte operații.
-- Verificat (16px): 390×844 — „Let's look…” 14,8 s → tabla deschisă 18,6 s → „9 × 5 = 45.” 23,3 s (deschisă) → închisă 26,8 s → „Write 5…”; cu carry: „40 + 4 = 44.” după „Plus the 4 we kept.”. 1456×828: „+” și linia invizibile la început și în intro, apar ~1 s după „…add them, column by column.”. T.learn × 2 cifre: 820×1180, 1456×828, 2056×1169 OK; 390×844 / 360×800 / 844×390 tot câte o atingere la intro (nu vine de la „+”). T.pace × 2 cifre 1456×828: 278 s, 45 texte, nicio bucată peste 5 s. (O rulare T.pace anterioară s-a oprit în pauză la început — cauză neclară, nu s-a repetat; probabil de la teste.) tsc 0, eslint 0 erori (22 avertismente).
-
-### Iterația 507 — înmulțirea: tabla legată de vorbe (8 × 9, jos × sus); balonul se dă la o parte pe telefon; adunarea repetată sub linie; intro după vorbe; Resume curăță tabla; rândurile +10% (Julian)
-- Ordinea: cifra de JOS × cifra de SUS („Now 8 × 9.” la 29 × 28 — 28 jos). Tabla: întâi rândul (tasta 8, linia orizontală), apoi coloana (tasta 9, linia coboară), 72 la întâlnire: `tab.pick('r', d)` cu „8 × 9” → după 1,2 s `tab.pick('c', a)` → după voce „= 72.” → 72 scris → tabla se închide (telefon). Seek: `tab.jump(a, d)`. Înainte de fiecare produs tabla se golește (`reset(true)`) și pop-up-ul se închide.
-- Telefon: la „Let's look…” (după voce) balonul alunecă la stânga (flag `html[data-tt-dodge]` + eveniment `mx-balloon-measure`; ExplainBalloon îl mută la stânga pop-up-ului, glisare 650 ms; 80px rezervă pentru creșterea textului), apoi pop-up-ul intră lin de jos (CSS `.tt-pop`: translateY 1.5rem → 0, opacitate, fără scale / overshoot).
-- Pauză → Resume: useExplanation golește tabla (lin) și închide pop-up-ul imediat; scriptul o mai face și la start. Scriptul se oprește la prima așteptare dacă `nav.gen` s-a schimbat (Prev / Next / Resume) — un run vechi putea deschide pop-up-ul peste cel nou.
-- Telefon: adunarea repetată (AddStrip `under`) stă sub linia operanzilor (`[data-opline]`), balonul sub ea (`placeBalloon(…, minTop)`); apare după ce s-a spus fraza. Pe desktop / landscape rămâne sub balon.
-- Intro: „We have a top number” / „and a bottom number” / „We multiply each digit on the bottom…” / „We do the same…” / „We multiply it by every top digit.” — aprinderile și baleiajele doar după voce (înainte porneau la 0,7 s).
-- MultiplicationBoard: rândurile de sub linie ×1.1 (`LOWER_BOOST`; `lowerStyle` acceptă și s > 1), mai puțin unde înălțimea nu ajunge. Măsurat: 1456×828 rânduri 65px vs operanzi 59 (+10%); 390×844 54 vs 50 (+8%); 844×390 39 vs 50 (limitat de înălțime).
-- T.learn: ignoră și învelișul `[data-times]` al pop-up-ului închis (dădea „covers” fals).
-- Verificat (16px): 390×844 — adunarea repetată sub linie, balonul sub ea; „9 × 8” rândul 9 apoi coloana 8, 72, balonul la stânga tablei fără suprapunere; Resume: tabla golită și închisă, reluată cu vorbele. T.learn × 2 cifre: 667×375, 820×1180, 1456×828, 2056×1169 OK; 390×844 „covers” la „Now the 8” = pop-up-ul închis (fals, unealta corectată după); 360×800 / 844×390 atingerea știută la intro. Fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente). NEverificat: ritmul complet cu T.pace după aceste schimbări; vocea reală.
-
 ### Iterația 508 — vocea pe telefon, verificată; tastele tablei pe cuvântul spus (Julian: „poți să verifici vocea pe telefon?”)
 - Cum se verifică vocea (de reținut): un click REAL (computer left_click) pe Explain to Me în fereastra de test dă voie vocii; apoi se urmărește `.say-w.saying` (cuvântul subliniat ca spus — estimat de voice.ts după timp / audio, nu sunetul însuși) împreună cu ce apare pe ecran.
 - 390×844 cu vocea: intro OK — luminile vin la ~0,3 s după ultimul cuvânt („number” 24,9 s → sus aprins 25,2; „other.” 39,0 → baleiaj 39,3), adunarea repetată după „times.”. Găsit: la tablă, tasta coloanei se apăsa după 1,2 s fix — înainte ca vocea să spună cifra („6” 97,3 s, coloana 7 la 98,9, „7” abia la 99,9; 42 apărea înainte de „= 42”).
@@ -409,3 +391,12 @@ Each iteration (N = the next number):
 - Julian: rândurile construite la fiecare cifră de jos (nu suma finală — aceea e varianta `result`, 28/32px, deja mare) aveau scrisul mic (text-lg / md:text-xl). Digit: prop `big` → 1.2375rem / md:1.375rem (+10%), în aceeași căsuță (nu se schimbă aranjarea). MultiplicationBoard: `big` pe cifrele rândurilor. Cipurile de carry neschimbate (Julian: „lași căsuța carry-ului la fel”).
 - Peste asta rămâne `LOWER_BOOST` 1.1 (it. 507) pe tot ce e sub linie.
 - Verificat (la fontul de 22px al Chrome-ului lui Julian, ferestre ×22/16): 1456×828 — cifrele rândurilor 30,25px în căsuțe de 65px (operanzii 25px / 59px); 390×844 și 844×390 fără derulare laterală. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 511 — cele 3 puncte de pe cifrele operanzilor: mai groase, mai ușor de nimerit (Julian)
+- Digit.tsx `[data-digit-dots]`: punctele 4px (erau 3, +33%). Mouse: zona care răspunde 22×10px (era 15×5), punctele la 4px de sus și ~4px de dreapta în interiorul chenarului (coborâte / mutate la stânga cât să încapă). Touch (`pointer-coarse`): zona 28×24px, `pt-[3px] pr-[3.5px]` (1px mai sus, 0,5px mai la dreapta decât înainte — mai departe de cifră, fără să atingă chenarul); cifra `pointer-coarse:translate-y-[0.45rem]` (~0,2px mai jos).
+- Verificat 1456×828: puncte 4px, sus 6px / dreapta 6,3px de marginea exterioară (chenarul 2px inclus), click pe zona punctelor deschide tamburul. NEverificat: telefonul (stilurile `pointer-coarse` nu se pot vedea în Chrome-ul de desktop). tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 512 — cifrele de intrare (operanzii) cu 30% mai mari pe desktop / tabletă, crescute în sus (Julian)
+- Julian: pe desktop operanzii păreau mai mici (it. 511 nu le-a schimbat mărimea — 30px editabil, 25px în timpul explicației — dar rândurile au acum 30px, deci operanzii păreau mici).
+- Digit.tsx, doar `desk:` (≥48rem lățime și ≥37.5rem înălțime — desktop, iPad): editabil `desk:text-[39px]` (30 → 39) cu `desk:translate-y-[calc(0.4375rem-3.7px)]` — linia de bază rămâne la 50,2px de sus (măsurată înainte / după), cifra crește în sus; în explicație (`operand`) `desk:text-[32.5px]` (25 → 32,5) cu `desk:[&>span]:-translate-y-[3.1px]`. Telefonul neschimbat. Căsuța aceeași (59px).
+- Verificat 1456×828: font 39px, linia de bază 50,2 (ca înainte), captură; T.learn: adunare, ×, ÷ 1456×828, scădere 820×1180, × 2056×1169 OK. tsc 0, eslint 0 erori (22 avertismente).
