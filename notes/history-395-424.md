@@ -639,3 +639,7 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Julian: pe desktop operanzii păreau mai mici (it. 511 nu le-a schimbat mărimea — 30px editabil, 25px în timpul explicației — dar rândurile au acum 30px, deci operanzii păreau mici).
 - Digit.tsx, doar `desk:` (≥48rem lățime și ≥37.5rem înălțime — desktop, iPad): editabil `desk:text-[39px]` (30 → 39) cu `desk:translate-y-[calc(0.4375rem-3.7px)]` — linia de bază rămâne la 50,2px de sus (măsurată înainte / după), cifra crește în sus; în explicație (`operand`) `desk:text-[32.5px]` (25 → 32,5) cu `desk:[&>span]:-translate-y-[3.1px]`. Telefonul neschimbat. Căsuța aceeași (59px).
 - Verificat 1456×828: font 39px, linia de bază 50,2 (ca înainte), captură; T.learn: adunare, ×, ÷ 1456×828, scădere 820×1180, × 2056×1169 OK. tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 513 — pe telefon, punctele de pe cifre cu 20% mai mici (Julian)
+- Digit.tsx: punctele `pointer-coarse:size-[3.2px]` (4 → 3,2px) doar pe ecranele tactile (telefon portret / landscape); poziția și zona de atins (28×24) neschimbate; desktopul rămâne 4px.
+- Verificat: regula `@media (pointer: coarse) { .pointer-coarse\:size-[3.2px] }` există în CSS-ul paginii; vizual NEverificat (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).

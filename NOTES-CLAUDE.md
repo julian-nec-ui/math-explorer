@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 518: 1796836679-e833. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 519: 1796843643-3fc1. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,10 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 513 — pe telefon, punctele de pe cifre cu 20% mai mici (Julian)
-- Digit.tsx: punctele `pointer-coarse:size-[3.2px]` (4 → 3,2px) doar pe ecranele tactile (telefon portret / landscape); poziția și zona de atins (28×24) neschimbate; desktopul rămâne 4px.
-- Verificat: regula `@media (pointer: coarse) { .pointer-coarse\:size-[3.2px] }` există în CSS-ul paginii; vizual NEverificat (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
-
 ### Iterația 514 — pe ecranele tactile (telefon în ambele poziții, tabletă) o atingere oriunde pe cifră deschide tamburul (Julian)
 - Până acum: „telefon” = lățime sub md (usePhone) — doar telefonul portret deschidea tamburul la atingerea cifrei (și o mărea de 2 ori); landscape și tableta aveau doar cele 3 puncte.
 - Digit.tsx: `useTouch()` (`(pointer: coarse)`); pe cifră `onClick`: telefon portret → `openPhone` (ca înainte, mărită ×2); alt ecran tactil → `show` (tamburul, fără mărire); mouse → nimic (doar punctele). Închiderea la atingerea în afară — ca înainte (pointerType ≠ mouse).
@@ -403,3 +399,7 @@ Each iteration (N = the next number):
 - What we do (magenta): 6 carduri (Step by step, With a voice, Learn / Show me / Try it, Tests and scores, A living board, Made for grades 1–3) cu iconițe SVG. Explore math (verde): Grade 1 / 2 / 3, operațiile ca jetoane în culorile lor din aplicație, buton „Open Math Explorer”. Contact us (portocaliu): 4 carduri de contact (inventate) + formular (nume, email, mesaj — `Field multiline`) simulat, buton estompat până e completat.
 - Sign in: câmpurile `state="blue"` (`.site-blue`: chenar #3d7fd1, luciu sus, umbră albastră; hover #60a5fa, focus #93c5fd); niciun roșu; butonul `disabled` până sunt completate ambele (`.site-btn:disabled`: gri estompat, plat, cursor normal, nimic la hover) cu „Enter your username and password” dedesubt; parolă greșită: un rând albastru deschis sub buton.
 - Verificat (1456×828 și 390×844): butonul gri + mesajul, apoi activ; parolă greșită → mesaj, chenare albastre (fără .site-bad); clic pe tab-uri → /what-we-do (U magenta), /explore-math (U verde), /contact (formular, buton dezactivat); fără derulare laterală. eslint 0 erori (22 avertismente).
+
+### Iterația 519 — contul `admin` în lib/accounts.ts (Julian)
+- Al patrulea cont de test: `admin` / admin@mathexplorer.com, parola aleasă de Julian (scurtă — doar pentru teste; parola NU e scrisă în proiect, doar amprenta PBKDF2, ca la celelalte). De schimbat înainte de conturi reale (Supabase / Firebase).
+- Verificat 1456×828: admin → „Welcome, admin!” → /explorer; sesiunea ștearsă apoi.

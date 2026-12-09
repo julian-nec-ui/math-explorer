@@ -12,6 +12,8 @@ export interface Account { username: string; email: string; salt: string; hash: 
 const ITERATIONS = 150_000;
 
 export const ACCOUNTS: readonly Account[] = [
+  // (it. 519, Julian) an admin account for testing
+  { username: 'admin', email: 'admin@mathexplorer.com', salt: '792e80537ab67ff8104675632c1a31b2', hash: 'a6e034ffa114f632e242ffbc76ab9c0daa8b54923b136cd8517b22bf9622cbca' },
   { username: 'julian', email: 'julian@mathexplorer.com', salt: '9e167435ccd4d201a873ccd9b12a46a4', hash: '6ee836c75f6c7362a320fa67c83b85e394b6f058f3520d8067b3b2a3710d866e' },
   { username: 'ana', email: 'ana@mathexplorer.com', salt: '30a392587fe275993924ed32b95833e0', hash: 'aeb79cb0d46023c6c74ba74cea872ac5f75f28142a4bfaeca6dda776be9cbe4d' },
   { username: 'teacher', email: 'teacher@mathexplorer.com', salt: 'e96c1b5c6152a939b287f95133a0e19c', hash: 'f2fcf9acac31da69c8b8c362c1cd3b886eb4b10779ea23f9489b9e3c8d4d6038' },
