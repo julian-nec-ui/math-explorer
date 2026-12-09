@@ -618,3 +618,10 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - 390×844 cu vocea: intro OK — luminile vin la ~0,3 s după ultimul cuvânt („number” 24,9 s → sus aprins 25,2; „other.” 39,0 → baleiaj 39,3), adunarea repetată după „times.”. Găsit: la tablă, tasta coloanei se apăsa după 1,2 s fix — înainte ca vocea să spună cifra („6” 97,3 s, coloana 7 la 98,9, „7” abia la 99,9; 42 apărea înainte de „= 42”).
 - voice.ts `whenSaying(text, n, fallbackMs)`: așteaptă până se spune cuvântul n al propoziției `text` (`progT` = propoziția spusă acum); explain.ts `explainVoiceOn()`. Scriptul: rândul la cuvântul 0, coloana la cuvântul 2 („8 × 9”: 8, ×, 9); fără voce: 0 / 1200 ms ca înainte; un `rawWait(0)` după fiecare, ca o pauză să oprească apăsarea.
 - Reverificat cu vocea: „1” 17,2 s → rândul 1 17,7; „3” 18,9 → coloana 3 19,3; răspunsul 20,2; „= 3.” 22,1; tabla închisă după „Write”. tsc 0, eslint 0 erori (22 avertismente). Neverificat cu vocea: adunarea rândurilor, telefon în landscape, desktop.
+
+### Iterația 509 — vocea verificată la adunarea rândurilor, telefon în landscape și desktop (Julian)
+- 390×844, adunarea rândurilor cu vocea: „= 11.” scrie „8 + 3 =”, 11 după ce s-a spus; „Plus the 1 we kept.” → apoi „9 +” și cipul; „Write 1. Keep 1…” → apoi scris. Găsit: cadrul cobora la a doua cifră când vocea zicea „8” (cu ~1 s înainte de „+ 3”); tabla rămânea cu ultimul produs pe tot parcursul adunării.
+- Reparat: cadrul coboară pe „+” (`whenSaying(part, 1 / 0)`); la „Now we add them…” tabla se golește și se închide.
+- 844×390 cu vocea: „1” → rândul 1 (0,5 s), „7” → coloana 7, răspunsul, „= 7.”, scris, tabla închisă; balonul stă lângă tablă (dreapta 990 / tabla de la 997), fără suprapunere.
+- 1456×828 cu vocea: „6” → rândul 6 (0,4 s), „5” → coloana 5, răspunsul la 0,7 s; adunarea: tabla goală după „column by column.”, cadrul coboară la „+” (24,7 s).
+- (Unealta: mai multe T.run de logare rămân pornite în paralel și scriu în același VL — de filtrat după timp.) tsc 0, eslint 0 erori (22 avertismente).

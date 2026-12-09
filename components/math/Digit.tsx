@@ -2,7 +2,7 @@
 
 // A digit cell in its colours (variants), and the editable operand digit that opens a steel drum
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
 import type { DigitVariant } from './types';
 import { CELL } from './layout';
 import { RollingDigit } from './RollingDigit';
@@ -29,6 +29,11 @@ const VARIANT: Record<DigitVariant, string> = {
 
 export const pickVariant = (s: { highlighted: boolean; computed: boolean; ghost: boolean }): DigitVariant =>
   s.highlighted ? (s.ghost ? 'ghostHighlight' : 'highlight') : s.ghost ? 'ghost' : s.computed ? 'computed' : 'input';
+
+// (it. 514, Julian) a touch screen (phone held either way, tablet): the whole digit opens the drum, not only its dots
+const COARSE = '(pointer: coarse)';
+const subscribeCoarse = (cb: () => void) => { const q = window.matchMedia(COARSE); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
+const useTouch = (): boolean => useSyncExternalStore(subscribeCoarse, () => window.matchMedia(COARSE).matches, () => false);
 
 interface DigitProps {
   digit: number;
@@ -71,6 +76,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
   // neighbours (they don't move), so it is easy to turn; it goes back 3 s after the last touch, or at once on a tap
   // outside it
   const phone = usePhone();
+  const touch = useTouch();
   // The grown digit keeps its size on the screen even when the board is drawn smaller (many digits): always twice the
   // normal size, however small the board (Julian: not smaller with many digits), and moved in if it would go past the
   // board area's edges (4px)
@@ -138,7 +144,7 @@ export function Digit({ digit, variant, isNum1 = true, onIncrement, onDecrement,
         data-variant={variant}
         data-op-digit={isNum1 ? '1' : '2'}
         {...handlers}
-        onClick={phone && !visible ? openPhone : undefined}
+        onClick={!visible && phone ? openPhone : !visible && touch ? show : undefined}
         onPointerDown={phone && visible ? arm : undefined}
         className={`${CELL} shrink-0 relative rounded-md border-2 overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.5)] transition-[border-color,background-color,transform] ease-in-out ${frame} ${phone && visible ? 'z-50' : ''}`}
         style={{ ...fade, ...(phone ? { transform: visible ? grow : 'none', transitionDuration: visible ? '250ms' : '750ms' } : {}) }}

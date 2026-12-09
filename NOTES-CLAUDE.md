@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 513) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 514) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -269,7 +269,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 513: 1796831850-996d. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 514: 1796832419-7ca9. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -374,13 +374,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 509 — vocea verificată la adunarea rândurilor, telefon în landscape și desktop (Julian)
-- 390×844, adunarea rândurilor cu vocea: „= 11.” scrie „8 + 3 =”, 11 după ce s-a spus; „Plus the 1 we kept.” → apoi „9 +” și cipul; „Write 1. Keep 1…” → apoi scris. Găsit: cadrul cobora la a doua cifră când vocea zicea „8” (cu ~1 s înainte de „+ 3”); tabla rămânea cu ultimul produs pe tot parcursul adunării.
-- Reparat: cadrul coboară pe „+” (`whenSaying(part, 1 / 0)`); la „Now we add them…” tabla se golește și se închide.
-- 844×390 cu vocea: „1” → rândul 1 (0,5 s), „7” → coloana 7, răspunsul, „= 7.”, scris, tabla închisă; balonul stă lângă tablă (dreapta 990 / tabla de la 997), fără suprapunere.
-- 1456×828 cu vocea: „6” → rândul 6 (0,4 s), „5” → coloana 5, răspunsul la 0,7 s; adunarea: tabla goală după „column by column.”, cadrul coboară la „+” (24,7 s).
-- (Unealta: mai multe T.run de logare rămân pornite în paralel și scriu în același VL — de filtrat după timp.) tsc 0, eslint 0 erori (22 avertismente).
-
 ### Iterația 510 — înmulțirea: cifrele rândurilor intermediare cu 10% mai mari (Julian)
 - Julian: rândurile construite la fiecare cifră de jos (nu suma finală — aceea e varianta `result`, 28/32px, deja mare) aveau scrisul mic (text-lg / md:text-xl). Digit: prop `big` → 1.2375rem / md:1.375rem (+10%), în aceeași căsuță (nu se schimbă aranjarea). MultiplicationBoard: `big` pe cifrele rândurilor. Cipurile de carry neschimbate (Julian: „lași căsuța carry-ului la fel”).
 - Peste asta rămâne `LOWER_BOOST` 1.1 (it. 507) pe tot ce e sub linie.
@@ -398,3 +391,8 @@ Each iteration (N = the next number):
 ### Iterația 513 — pe telefon, punctele de pe cifre cu 20% mai mici (Julian)
 - Digit.tsx: punctele `pointer-coarse:size-[3.2px]` (4 → 3,2px) doar pe ecranele tactile (telefon portret / landscape); poziția și zona de atins (28×24) neschimbate; desktopul rămâne 4px.
 - Verificat: regula `@media (pointer: coarse) { .pointer-coarse\:size-[3.2px] }` există în CSS-ul paginii; vizual NEverificat (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
+
+### Iterația 514 — pe ecranele tactile (telefon în ambele poziții, tabletă) o atingere oriunde pe cifră deschide tamburul (Julian)
+- Până acum: „telefon” = lățime sub md (usePhone) — doar telefonul portret deschidea tamburul la atingerea cifrei (și o mărea de 2 ori); landscape și tableta aveau doar cele 3 puncte.
+- Digit.tsx: `useTouch()` (`(pointer: coarse)`); pe cifră `onClick`: telefon portret → `openPhone` (ca înainte, mărită ×2); alt ecran tactil → `show` (tamburul, fără mărire); mouse → nimic (doar punctele). Închiderea la atingerea în afară — ca înainte (pointerType ≠ mouse).
+- Verificat desktop (mouse): click pe cifră nu deschide nimic, click pe puncte deschide tamburul — neschimbat. NEverificat: telefon landscape / tabletă (Chrome-ul de desktop nu e tactil). tsc 0, eslint 0 erori (22 avertismente).
