@@ -203,3 +203,7 @@
 .site-hand-tip { position: fixed; left: 0; top: 0; z-index: 210; pointer-events: none; opacity: 0; white-space: nowrap;
   padding: 0.45rem 0.8rem; border-radius: 0.65rem; font-size: 0.8rem; font-weight: 600; color: #e8fbff;
   background: linear-gradient(160deg, #3b4048 0%, #1b1e23 100%); border: 1px solid #5eead4; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5); }
+
+/* (it. 549) a phone: the hero section is display: contents (the card goes between the words and the grades), so its
+   slide-in from the left goes to the title */
+@media (width < 48rem) { .site-hero > h1 { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; } }

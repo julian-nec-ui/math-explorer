@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 548: 1796855652-8bc6. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 549: 1796861909-7043. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,13 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 544 — după Sign in: „Welcome, …!” în aplicație, alunecă și devine avatarul de lângă Log out (Julian)
-- Sign in (`app/(site)/page.tsx`): fără „Welcome” și fără pauză; pune `sessionStorage['mx-welcome'] = user`, pagina dispare, /explorer.
-- `components/explorer/UserBadge.tsx` (+ `.mx-user…` în globals.css): disc metalic închis cu inițiala în verde-metalic, inel turcoaz, numele (verde metalic 3D mic); doar hover (mai luminos, inelul strălucește), fără click; telefon: doar discul. Mărimi: desk inel 32px, nume 0.9rem; telefon inel 24px; altfel 28px. Pus înaintea lui Log out în ambele copii (lead și cheie).
-- `components/explorer/WelcomeGlide.tsx` (în MathExplorer, portal): citește flag-ul o dată; după 350ms „Welcome,” „<nume>” „!” (`.mx-metal-3d`, `clamp(1.6rem, 6.5vw, 3rem)`, mai mic la înălțime ≤30rem) urcă în centru (42% din înălțime) cu o umbră difuză în spate (`.mx-welcome-shade`), stă 300ms, apoi 1.1s o singură mișcare: numele ajunge exact pe numele din insignă (sau se topește în disc pe telefon), „Welcome,” și „!” se topesc, discul crește; `html[data-welcome]` ascunde insigna cât timp zboară. Fără animație la `prefers-reduced-motion`.
-- Titluri lungi / loc puțin: întâi dispare cuvântul Log out, apoi numele din insignă, apoi „Take a tour” (place()).
-- Verificat: 1456×828, 2056×1169, 820×1180, 390×844, 360×800, 844×390, 667×375 — textul încape în lățime, la final overlay-ul dispare și insigna e vizibilă, fără derulare laterală; aterizarea măsurată la capătul animației: Δ 0px (1456, 820); telefon: centrul pe disc (±1.6px). tsc + eslint 0 erori.
-
 ### Iterația 545 — scos „Open Math Explorer” de pe Explore math (Julian: ocolea login-ul)
 - `app/(site)/explore-math/page.tsx`: butonul scos (și importul `Btn`). Spre /explorer duc acum doar Sign in și „Start Grade N” (doar logat).
 - Rămas deschis: /explorer se poate deschide și direct, după adresă, fără login — propus lui Julian un redirect spre `/` când nu e nimeni logat.
@@ -411,4 +404,9 @@ Each iteration (N = the next number):
 - `.mx-word-wide` (numele din insignă, cuvântul Log out): ascuns doar pe telefon ținut vertical (`orientation: portrait` și nu desk); pe orizontal și pe desk se văd.
 - `components/explorer/evenSpacing.ts` `evenSpacing(box)`: măsoară distanța avatar→plăcuța Log out și Log out→primul lucru desenat din Take a Tour și pune diferența ca margin-right pe Log out; chemat în place() (lead și cheie) înainte și după ascunderea cuvintelor.
 - Verificat (Addition și Multiplication): 844×390 / 667×375 15 / 15px; 390×844 / 360×800 15 / 15px (doar iconițe); 820×1180 20.5 / 20.5; 1456×828 și 2056×1169 26 / 26; niciodată peste titlu, fără derulare laterală; pe ecran la 844×390 și 390×844. (La 1456 pe MULTIPLICATION, loc puțin: numele și cuvintele se ascund ca înainte.)
+
+### Iterația 549 — telefon vertical: Sign in înaintea chip-urilor de grade (Julian)
+- SiteShell (grupul Home): `main` `flex flex-col md:grid`; secțiunea titlului `max-md:contents` (+ `.site-hero` → animația de intrare trece pe h1, site.css); cardul `max-md:order-3 max-md:mt-8`; GradeChips `max-md:order-4 max-md:mt-8` (aceeași distanță ca înainte între ele, 2rem). De la md (tabletă, telefon orizontal, desktop) neschimbat.
+- Astfel, Start Grade N nelogat: mâna urcă din panoul de grade spre câmpul Username (pagina alunecă la card dacă trebuie).
+- Verificat: 390×844 și 360×800 — ordinea titlu, text, card, chip-uri; mâna pornește de la buton, urcă, ajunge la câmp (10,12), bula în ecran, focus, curat; 844×390, 820×1180, 1456×828 neschimbate și fluxul merge; fără derulare laterală. tsc + eslint 0 erori.
 
