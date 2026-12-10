@@ -582,5 +582,4 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
 
   return () => { alive = false; setPop(null); setHop(null); delete document.documentElement.dataset.ttDodge; };
   // The board runs once, on mount; a reset remounts it (through `key`)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
 }

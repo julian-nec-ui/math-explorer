@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 564: 1796880900-f471. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 565: 1796882389-5a80. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,12 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 560 — Start Grade N pe GitHub Pages: mâna lipsea (bug); Contact us: ✕ și clic în afară pe „Thank you” (Julian)
-- Bug (văzut de Julian pe Samsung Galaxy S26 Ultra, site-ul publicat): GradeChips `start` compara `location.pathname === '/'` — pe GitHub Pages adresa începe cu numele repo-ului (basePath din workflow), deci niciodată '/': panoul se închidea brusc și se mergea la card, fără mână. Acum `usePathname()` (fără basePath). Pe localhost mergea, de aceea pe desktop părea în regulă. Alte locuri: doar linkuri next/link (bune).
-- Contact us: după trimitere, „Thank you” are ✕-ul roșu al ferestrelor (CardClose, acum cu `onClick` opțional — implicit tot înapoi la Sign in) și se închide și la clic în afara cardului (nu pe header / nav / linkuri / butoane / grade): alunecă spre dreapta și se estompează (site.css `.site-sent-out`, 0.6s), apoi formularul revine (`.site-swap`), cu numele și emailul păstrate și mesajul golit (Send iar gri până la un mesaj nou).
-- Verificat: Start Grade 1 nelogat la 390×844, 844×390, 1456×828 — mână, „You have to log in first”, cursor în câmp, curat. Contact la 390 / 844×390 / 1456: ✕ la 8px de colț (ca celelalte), ✕ și clic în afară → alunecare (la 250ms ≈32px, opacitate .5), formularul revine, fără derulare laterală. tsc + eslint 0 erori. Neverificat: basePath real (doar pe site-ul publicat, după deploy) — `usePathname` îl scoate prin definiție.
-- Lecție: când fereastra Chrome nu e în față, animațiile CSS stau pe loc → măsurători din mijlocul unei intrări; repetă și compară mai multe rulări.
-
 ### Iterația 561 — ✕-ul roșu al panoului Grade, înainte de Sign in: ca Start (Julian)
 - GradeChips: logica mâinii din `start` mutată în `guide(from, field)` (neschimbată); nou `closeX`: nelogat, pe pagina Sign in → `guide` pornind din ✕ (panoul se estompează 0.65s / telefon 0.9s, apoi mâna, „You have to log in first”, cursorul în câmp); logat sau în altă parte → `hide()` ca înainte. Apăsat din nou cât pleacă: ignorat. Clicul în afara panoului: neschimbat (doar se închide).
 - Verificat: nelogat ✕ la 390×844, 844×390, 667×375, 1456×828 — estompare, mână, mesaj, cursor în câmp, curat; logat 1456 — doar se închide; Start (390) și clic în afară (1456) ca înainte. tsc + eslint 0 erori.
@@ -405,3 +399,8 @@ Each iteration (N = the next number):
 - guideHand (ramura telefon): pagina alunecă până când câmpul e la 96px de sus (`FIELD_TOP`, loc pentru „You have to log in first”). Loc sub pagină (`holdRoom` / `makeRoom`): <main> își păstrează înălțimea (min-height — nici panoul Grade care pleacă nu o mai scurtează) + padding jos cât trebuie. La coborârea tastaturii (visualViewport resize) pagina alunecă înapoi 0.5s și locul e scos (`releaseRoom`; măsurarea „fără loc” pune imediat poziția înapoi — altfel browserul sărea). `keyboardFit` la final (telefon și tabletă): dacă tastatura a apărut și Sign in e tot ascuns, pagina urcă exact cât trebuie (fără să ascundă primul câmp).
 - Verificat cu tastatură simulată (visualViewport mai mic): 390×844 Start și ✕, 360×800 — câmp la 70px, Sign in la 265 < 464–490 (vizibil), urcare lină (≤20px/cadru); tastatura jos → alunecare înapoi ≤15px/cadru, stilurile scoase. 820×1180 (tastatură 35%): totul vizibil deja, nimic mișcat. 1456: neschimbat. 844×390: ecranul e prea scund (175px peste tastatură) — rămâne câmpul sus, restul se derulează. Neverificat: tastatura reală (Samsung / iPad). Fără tastatură (ex. iOS la focus programatic): locul rămâne (spațiu gol jos) până la plecarea de pe pagină.
 - tsc + eslint 0 erori.
+
+### Iterația 565 — eslint: 22 → 17 avertismente, doar cele fără risc (Julian)
+- Scoase 4 comentarii `eslint-disable-next-line react-hooks/exhaustive-deps` rămase fără efect (efectele s-au mutat demult în board-uri): addsub/script.ts, division/script.ts, multiplication/script.ts, fractions/script.ts.
+- testUi.tsx `numFont(_q)`: parametrul nu mai e citit, dar toți apelanții îl trimit — păstrat, cu un comentariu și `eslint-disable-next-line @typescript-eslint/no-unused-vars`.
+- Doar comentarii: codul care rulează e identic (fără test în browser). tsc curat; eslint 0 erori, 17 avertismente = noua bază (toate `exhaustive-deps` intenționate: explicațiile pornesc doar la Explain to Me etc. — NU le „repara” adăugând dependențe; vezi lista din it. 565 în istoric dacă e nevoie).

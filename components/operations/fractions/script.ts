@@ -308,5 +308,4 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
 
   return () => { alive = false; };
   // The board is remounted (new key) for every new run, so it only depends on `run`
-  // eslint-disable-next-line react-hooks/exhaustive-deps
 }

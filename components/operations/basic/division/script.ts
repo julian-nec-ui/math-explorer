@@ -482,5 +482,4 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
 
   return () => { alive = false; setPop(null); setHop(null); setSide(null); setFrames([]); };
   // The board runs once, on mount; a reset remounts it (through `key`)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
 }

@@ -136,6 +136,8 @@ export const pointAt = (dec: number) => `${colCentre(dec - 1)} + ${PITCH} / 2 + 
 // stay measured in the mono font's ch — the sans font's own digits don't match its ch); in the answers to pick from the
 // whole number is in the sans font
 // (Julian: everywhere now, not only with decimals — no 1 with a foot anywhere)
+// (it. 565) `_q` is no longer read, but every caller still passes it: kept so they type-check unchanged
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const numFont = (_q: { da?: number }): string => 'font-sans';
 export const NUM = 'text-right tracking-[var(--tr)] pr-[calc(0.25rem+1px)]';
 export const numbersWidth = (cols: number): string => `calc(${cols} * ${PITCH} + 0.75rem + 0.3em + var(--pg))`;

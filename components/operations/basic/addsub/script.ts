@@ -611,5 +611,4 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
   })();
   return () => { alive = false; };
   // Runs once per start: the numbers can't change while it runs
-  // eslint-disable-next-line react-hooks/exhaustive-deps
 }
