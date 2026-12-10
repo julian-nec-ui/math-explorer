@@ -33,14 +33,14 @@ export default function ContactPage() {
     setSent(true);
   };
   // (it. 560, Julian) the thank-you closes — its red ✕, or a click outside the card: it slides away to the right, then
-  // the form comes back for another message (the name and email stay, the message is emptied)
+  // the form comes back for another message — (it. 562, Julian) empty: name, email and message cleared
   const [closing, setClosing] = useState(false);
   const [again, setAgain] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const closeSent = () => {
     if (closing) return;
     setClosing(true);
-    closeTimer.current = setTimeout(() => { setSent(false); setClosing(false); setMsg(''); setAgain(true); }, 600);
+    closeTimer.current = setTimeout(() => { setSent(false); setClosing(false); setName(''); setEmail(''); setMsg(''); setAgain(true); }, 600);
   };
   useEffect(() => () => clearTimeout(closeTimer.current), []);
   useEffect(() => {
@@ -72,7 +72,14 @@ export default function ContactPage() {
           {sent ? (
             <div className={`relative text-center py-8 ${closing ? 'site-sent-out' : 'site-swap'}`}>
               <CardClose onClick={closeSent} />
-              <div className="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-full bg-orange-500/15 border border-orange-400/50 shadow-[0_0_18px_rgba(251,146,60,0.4)] text-orange-300 text-2xl">✓</div>
+              {/* (it. 562, Julian) a darker circle (the orange rim and glow kept); the ✓ a solid metallic green, a little faded,
+                  with a hint of 3D: a soft shadow under it and a faint light along the top of the V */}
+              <div className="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-full bg-[#0a1210] border border-orange-400/50 shadow-[0_0_18px_rgba(251,146,60,0.4),inset_0_2px_6px_rgba(0,0,0,0.6)]">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="drop-shadow-[0_1.5px_0_rgba(0,0,0,0.55)]">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#34a85f" strokeWidth="3.2" />
+                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#c6f6d5" strokeWidth="0.9" opacity="0.35" transform="translate(-0.35 -0.75)" />
+                </svg>
+              </div>
               <p className="font-bold text-[1.1rem]">Thank you, {name.trim()}!</p>
               <p className="mt-1 text-[0.9rem] text-zinc-400">We’ll answer at {email.trim()}. (For now this is a preview: nothing is sent yet.)</p>
             </div>

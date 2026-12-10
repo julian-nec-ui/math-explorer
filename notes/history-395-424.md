@@ -862,3 +862,16 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 556 — Testing intră din dreapta; Lessons crește ca înainte (Julian)
 - TestWindow.tsx: din Learning (fără `enter`), `kind === 'Lessons'` → `animate-test-in` (crește, ca înainte); altfel (Testing) → `animate-test-from-right`. PageStyles: `testFromRight` (translateX 45% → 0, opacitate 0 → 1 la 60%), 1.5s, `cubic-bezier(0.45, 0, 0.25, 1)`. Learning neschimbat.
 - Verificat (desktop 2056, click-uri reale pe comutator): Testing → testFromRight (la 350ms încă la +637px), Lessons → testIn (scale 0.52 la 400ms); fără derulare laterală. (Clicurile sintetice pe SlideToggle nu sunt de încredere — pointerdown/up/click îl comută de două ori: folosește click-uri reale.) tsc + eslint 0 erori.
+
+### Iterația 557 — refactorizare pasul 1: aranjarea antetului mutată din MathExplorer.tsx (fără schimbare vizibilă)
+- Nou `components/explorer/useHeaderLayout.ts` (96 linii): același `useLayoutEffect` cu `place()` (cuvinte ascunse + evenSpacing, cheia la nivelul titlului, busola aliniată cu How to use, marginTop-ul benzii), ResizeObserver, timeout 1100ms, animationend — copiat identic (verificat automat: identic după redenumirea ref-urilor). MathExplorer.tsx: 617 → 546 linii, apelează `useHeaderLayout({...refs}, bandInline)` în același loc (ordinea hook-urilor neschimbată).
+- Verificat A/B (original vs nou, aceleași teste): 320, 360, 390, 844×390, 667×375, 820×1180, 1456×828, 2056×1169 × Addition / Multiplication / Probabilities — cuvinte, distanțe, alinierea busolei, nivelul cheii, fără suprapuneri, fără derulare laterală: identice. Măsurat și în timp (600 / 1500 / 3000ms după schimbarea operației, 360 și 390): identice. tsc + eslint 0 erori.
+- Lecție: măsurătorile la ~1.2s după schimbarea operației prind tranziția titlului (numele încă ascuns) — pentru comparații folosește ≥1.5s.
+- Următorul pas aprobat: CSS-ul din PageStyles.tsx într-un fișier .css (fără schimbare vizibilă).
+
+### Iterația 558 — refactorizare pasul 2: CSS-ul paginii din PageStyles.tsx în PageStyles.css (fără schimbare vizibilă)
+- Nou `components/explorer/PageStyles.css` (276 linii): textul din `<style>{`…`}</style>` evaluat exact (cu \` din comentarii) și scris ca fișier — nimic rescris de mână. PageStyles.tsx (298 → 22 linii): `import './PageStyles.css'` + doar SVG-ul cu gradienții săgeților.
+- Verificat în browser: cele 163 de reguli CSS identice text cu text (înainte vs după), foaia vine tot după globals.css (a treia foaie are doar @font-face); animațiile pornesc (titleToLeft / FromRight, opBoardL / R / TR, opDigitIn, opSign…). Clasele nu sunt folosite pe paginile site-ului (CSS-ul rămâne încărcat după ieșirea din aplicație — inofensiv). tsc + eslint 0 erori (22 avertismente, ca înainte).
+- build.js (cloud + claude-tools): un `.css` importat de o componentă → modul gol + `<style>` după CSS-ul Tailwind (ca în Next).
+- Nota: `@keyframes popIn` apare de 2 ori (ca înainte; câștigă al doilea, ordinea păstrată). Neverificat: `next build` de producție (ar fi atins .next al serverului dev).
+- Următorul pas (doar când le atingem): împărțirea TestDemo, ExplainBalloon, FractionBoard.
