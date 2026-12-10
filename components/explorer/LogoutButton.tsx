@@ -4,7 +4,7 @@
 // "leave" icon and the words beside it; darker under the pointer, pressed down 2px. On a phone only the plate.
 // It signs out, the app fades out, then the sign in page. Styles: .mx-logout in app/globals.css
 // (it. 562, Julian) first "You are being logged out…" with the two turning rings (as in Sign in's Working) over the app
-// for about a second; the app fades out under it; the sign in page comes in under it and only then does it fade away
+// for about a second; (it. 585) then the "You're logged out" window, until it is closed; the app fades out under it; the sign in page comes in under it and only then does it fade away
 // slowly — one smooth passage. Drawn straight into <body> (it stays while the page changes), removed at the end
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactElement } from 'react';
@@ -13,7 +13,10 @@ import { signedIn, signOut } from '@/lib/accounts';
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 // (it. 562) the veil: dark, a little blurred behind, two rings of colours turning (the inner one the other way, as in
 // Sign in's Working) and the words pulsing. Its own inline styles: the app's page doesn't load the start site's CSS
-function loggingOut(): HTMLDivElement {
+// (it. 585, Julian — variant C of the mock-up) after about a second the rings and words give way to a window: a green ✓,
+// "You're logged out" and the test-app note in an amber box (like "Under construction" on Forgot…). It stays until the
+// red ✕ (.mx-close, the same as every window's), a click outside it, or Escape — so the note is read, not timed out
+function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void> } {
   const veil = document.createElement('div');
   veil.setAttribute('role', 'status');
   veil.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:rgba(10,16,20,0.85);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:auto';
@@ -29,17 +32,66 @@ function loggingOut(): HTMLDivElement {
   const text = document.createElement('p');
   text.textContent = 'You are being logged out…';
   text.style.cssText = 'margin:0;font-size:0.9rem;color:#a5f3fc;font-family:inherit';
-  // (it. 578, Julian) a testing app: the accounts made here live only in this browser — said once, calmly, under it
-  const note = document.createElement('p');
-  note.textContent = 'This is a test application, so you may lose your credentials. You can create a new account at any time, with any name you like — we don’t store your details: they stay only in this browser.';
-  note.style.cssText = 'margin:0.25rem 1.5rem 0;max-width:26rem;text-align:center;font-size:0.8rem;line-height:1.45;color:#d4d4d8;font-family:inherit;opacity:0';
-  veil.append(rings, text, note);
-  note.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 250, easing: 'ease-out', fill: 'forwards' });
+  veil.append(rings, text);
   document.body.append(veil);
   outer.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 1000, iterations: Infinity });
   inner.animate([{ rotate: '360deg' }, { rotate: '0deg' }], { duration: 1600, iterations: Infinity });
   text.animate([{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }], { duration: 1400, easing: 'ease-in-out', iterations: Infinity });
-  return veil;
+
+  // the window (the start site's card look, inline): ✓ in a dark disc, the title, the amber note, the red ✕ at the corner
+  const card = document.createElement('div');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'mx-logout-title');
+  card.style.cssText = 'position:relative;box-sizing:border-box;width:min(88vw,23rem);padding:1.6rem 1.4rem 1.4rem;border-radius:1rem;text-align:center;color:#e6ebef;font-family:inherit;border:1px solid rgba(34,211,238,0.45);background:linear-gradient(160deg,rgba(28,52,64,0.97),rgba(20,35,44,0.98));box-shadow:0 0 24px rgba(34,211,238,0.14),0 14px 30px rgba(0,0,0,0.55);opacity:0';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'mx-close';
+  close.setAttribute('aria-label', 'Close');
+  close.title = 'Close';
+  close.style.setProperty('--win-r', '1rem');
+  close.innerHTML = '<svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M2.3 2.3l7.4 7.4M9.7 2.3l-7.4 7.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  const tick = document.createElement('div');
+  tick.style.cssText = 'margin:0 auto 0.75rem;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;background:#0a1210;border:1px solid rgba(52,211,153,0.55);box-shadow:0 0 18px rgba(52,211,153,0.35),inset 0 2px 6px rgba(0,0,0,0.6)';
+  tick.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#34a85f" stroke-width="3.2"/></svg>';
+  const title = document.createElement('p');
+  title.id = 'mx-logout-title';
+  title.textContent = 'You’re logged out';
+  title.style.cssText = 'margin:0 0 0.6rem;font-size:1.05rem;font-weight:700';
+  const note = document.createElement('p');
+  note.style.cssText = 'margin:0;padding:0.55rem 0.75rem;border-radius:0.5rem;text-align:left;font-size:0.8rem;line-height:1.45;color:#fef3c7;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.1)';
+  const strong = document.createElement('span');
+  strong.textContent = 'Test application';
+  strong.style.cssText = 'font-weight:600;color:#fcd34d';
+  // (it. 586, Julian) one wording everywhere (Sign up too): what is kept, and where — this browser, this device
+  note.append(strong, ' — you may lose your credentials. You can create a new account at any time, with any name you like. We don’t store your credentials: they’re saved only in this browser, on this device.');
+  card.append(close, tick, title, note);
+
+  // rings out, window in (springs a little); resolves when it is closed: ✕, a click outside, Escape
+  const showCard = () => new Promise<void>(done => {
+    rings.remove(); text.remove();
+    veil.append(card);
+    card.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(0.34, 1.35, 0.5, 1)', fill: 'forwards' });
+    close.focus({ preventScroll: true });
+    let shut = false;
+    const finish = () => {
+      if (shut) return;
+      shut = true;
+      veil.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', key, true);
+      card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.94)' }], { duration: 250, easing: 'ease-in', fill: 'forwards' });
+      done();
+    };
+    const outside = (e: PointerEvent) => { if (!card.contains(e.target as Node)) finish(); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); finish(); }
+      else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } // the ✕ is the window's only control: focus stays on it
+    };
+    close.addEventListener('click', finish);
+    veil.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', key, true);
+  });
+  return { veil, showCard };
 }
 
 export function LogoutButton(): ReactElement {
@@ -51,11 +103,12 @@ export function LogoutButton(): ReactElement {
     if (busy) return;
     setBusy(true);
     signOut();
-    const veil = loggingOut();
+    const { veil, showCard } = loggingOut();
     const ease = 'cubic-bezier(0.5, 0, 0.25, 1)';
     await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: ease, fill: 'forwards' }).finished.catch(() => {});
-    // (it. 578) longer, so the note can be read (Julian: 2.3 s)
-    await wait(2300);
+    // (it. 585) about a second of the rings, then the window — the rest waits until it is closed
+    await wait(1100);
+    await showCard();
     // the app fades out under it, the veil darkens to the page's own dark
     const app = document.querySelector<HTMLElement>('.explorer-in');
     app?.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });

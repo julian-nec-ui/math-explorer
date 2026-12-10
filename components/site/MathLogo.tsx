@@ -3,13 +3,14 @@
 // (it. 569, Julian) Math Explorer's emblem, behind the sign in page (see SiteShell, .site-logo-full): a ring with formulas
 // running along its dotted circle, πr² (π metallic green, r² red), √9 and 3 × 4, ∞ in metallic navy, the graph of
 // y = ax + b, the four signs outside the ring (+ blue, − #ff1a75, × green, ÷ teal), a golden ruler and an orange set
-// square in a V under it, a clear-glass cube and sphere in the top corners.
+// square in a V under it, a clear-glass cube and sphere in the top corners. (it. 586) ∫ x dx with its parabola under √9,
+// a 3 × 3 silver matrix right of πr², the ring's formulas against the thick ring, a real radical on it.
 // (it. 571, Julian) one thing in each corner: the set square upside down top left (between + and ×), the sphere top
 // right (between + and ÷), the cube bottom right (between − and ÷), the ruler bottom left — the sphere and the cube on
 // one circle (r 56) round the ring, clear of it. `simple` (a phone): fewer, bigger, thicker
 // parts — the fine ones (the formulas on the ring, the grids, the graph's label) can't be read that small.
 // Original artwork (no outside images); decorative only (aria-hidden)
-import { useId, type ReactElement } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 
 const INF = 'M0 0C2.2-4.2 8.6-4.2 8.6 0C8.6 4.2 2.2 4.2 0 0C-2.2-4.2-8.6-4.2-8.6 0C-8.6 4.2-2.2 4.2 0 0Z';
 const MINUS = '#ff1a75';
@@ -31,6 +32,20 @@ const SQUARE_NUMS = [
 // tools a little stronger than the rest; 'all' by default
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' }): ReactElement {
   const showTools = part !== 'rest', showRest = part !== 'tools';
+  // (it. 586, Julian) the ring's √ is drawn (a real radical, its bar over the 9 — the font's √ looked like a ✓): placed on
+  // the hidden glyph's spot, measured in the browser (the font differs between systems); these numbers are Georgia's
+  const ringRef = useRef<SVGTextElement>(null);
+  const [rad, setRad] = useState('translate(82.71 86.07) rotate(142.7)');
+  useLayoutEffect(() => {
+    const t = ringRef.current;
+    if (!t) return;
+    try {
+      const i = (t.textContent ?? '').indexOf('√');
+      if (i < 0) return;
+      const a = t.getStartPositionOfChar(i);
+      setRad(`translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${t.getRotationOfChar(i).toFixed(1)})`);
+    } catch { /* (not laid out yet: the Georgia numbers stay) */ }
+  }, []);
   const p = useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = (n: string) => `${p}${n}`;
   const url = (n: string) => `url(#${id(n)})`;
@@ -96,7 +111,9 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
         <radialGradient id={id('shd')} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#000" stopOpacity=".4" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         <clipPath id={id('sc')}><circle cx="0" cy="0" r="10" /></clipPath>
         <marker id={id('ar')} viewBox="0 0 6 6" refX="5" refY="3" markerWidth={s ? 2.6 : 3.2} markerHeight={s ? 2.6 : 3.2} orient="auto"><path d="M0 0L6 3L0 6Z" fill="#cbd5e1" /></marker>
-        <path id={id('rp')} d="M60 27 a33 33 0 1 1 -0.01 0" fill="none" />
+        {/* (it. 586, Julian) the formulas' circle: r 34.5 (was 33) — up against the thick ring, clear of the dotted one */}
+        <path id={id('rp')} d="M60 25.5 a34.5 34.5 0 1 1 -0.01 0" fill="none" />
+        <linearGradient id={id('silv')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".5" stopColor="#e2e8f0" /><stop offset="1" stopColor="#94a3b8" /></linearGradient>
       </defs>
       {s ? (
         <>
@@ -137,10 +154,23 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
             <>
           <circle cx="60" cy="60" r="40" fill="rgba(8,20,24,.6)" stroke={url('rc')} strokeWidth={2.6} />
           <circle cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={0.9} strokeDasharray="2 4" />
-          <text fontSize="5.4" fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing=".6"><textPath href={`#${id('rp')}`}>ax + b = 0 · ¾ + ¼ = 1 · √9 = 3 · 3 × 4 = 12 · 12 ÷ 3 = 4 ·</textPath></text>
-          <text x="60" y="49" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="20" fill={url('pm')}>π</tspan><tspan fontSize="12.5" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="7.5" fill="#ef4444" dy="-8.5">2</tspan></text>
-          <path d="M34 60l1.8 2.3 2.6-7.4h7" fill="none" stroke="#facc15" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
-          <text x="41.8" y="61.5" textAnchor="middle" fontSize="6.2" fontWeight={800} fill="#facc15" fontFamily="sans-serif">9</text>
+          {/* (it. 586, Julian) the formulas: smaller (5, was 5.4), spaced to go round as before; the √ glyph hidden — drawn
+              below as a real radical — and the 9 a hair up, under its bar */}
+          <text ref={ringRef} fontSize="5" fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="1"><textPath href={`#${id('rp')}`}>{'ax + b = 0 · ¾ + ¼ = 1 · '}<tspan fillOpacity={0}>√</tspan><tspan dy="-0.13">9</tspan><tspan dy="0.13">{' = 3 · 3 × 4 = 12 · 12 ÷ 3 = 4 ·'}</tspan></textPath></text>
+          <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(.926) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
+          {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}
+          <text x="55.57" y="46" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="20" fill={url('pm')}>π</tspan><tspan fontSize="12.5" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="5.8" fill="#ef4444" dx="-0.2" dy="-7.2">2</tspan></text>
+          {/* (it. 586, Julian) a 3 × 3 matrix in silver-white, right of r (down and right of it, clear of ² and of 3 × 4) */}
+          <path d="M71.05 42.5H70.05V50.25H71.05M79.75 42.5H80.75V50.25H79.75" fill="none" stroke={url('silv')} strokeWidth={0.55} strokeLinejoin="round" />
+          {[[2, 0, 1], [4, 3, 5], [1, 7, 2]].map((row, i) => row.map((n, j) => <text key={`m${i}${j}`} x={(72.5 + 2.9 * j).toFixed(2)} y={(44.65 + 2.45 * i).toFixed(2)} textAnchor="middle" fontSize="2.3" fontWeight={700} fontFamily="sans-serif" fill={url('silv')}>{n}</text>))}
+          {/* (it. 586, Julian) √9 1.5 higher (was M34 60, y 61.5) — more room above ∫ x dx */}
+          <path d="M34 58.5l1.8 2.3 2.6-7.4h7" fill="none" stroke="#facc15" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+          <text x="41.8" y="60" textAnchor="middle" fontSize="6.2" fontWeight={800} fill="#facc15" fontFamily="sans-serif">9</text>
+          {/* (it. 586, Julian — B1) under √9, in its yellow: the graph of x²/2 (∫ x dx = x²/2 + C) on small axes, vertex at
+              their origin, and "∫ x dx" under it — between √9 and the ruler, clear of both */}
+          <path d="M36.2 71.5H45.8M41 72.4V63.6" stroke="#cbd5e1" strokeWidth={0.45} fill="none" strokeLinecap="round" />
+          <path d="M37 64.5Q41 78.5 45 64.5" fill="none" stroke="#facc15" strokeWidth={1} strokeLinecap="round" />
+          <text x="41" y="76.6" textAnchor="middle" fontFamily="Georgia,serif" fontStyle="italic" fontWeight={700} fontSize="4.4" fill="#facc15">∫ x dx</text>
           <text x="81" y="61.5" textAnchor="middle" fontSize="6.2" fontWeight={800} fontFamily="sans-serif" fill="#e4e4e7">3<tspan fill="#4ade80"> × </tspan>4</text>
           <g stroke="#cbd5e1" strokeWidth={0.8} fill="none"><path d="M44 85H76" markerEnd={url('ar')} /><path d="M50 89V65" markerEnd={url('ar')} /></g>
           <path d="M45 88.5L71 68" stroke="#3b82f6" strokeWidth={1.5} strokeLinecap="round" />

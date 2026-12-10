@@ -42,7 +42,7 @@ export default function SignUpPage() {
       <Title>Your account is ready</Title>
       <p className="text-[0.9rem] text-zinc-300 mb-2">Welcome, {user.trim()}! You can sign in now.</p>
       {/* (it. 578, Julian) a testing app: the account lives only in this browser */}
-      <p className="text-[0.8rem] text-zinc-400 mb-5">Remember: this is a test application, so you may lose your credentials. You can create a new account at any time, with any name you like.</p>
+      <p className="text-[0.8rem] text-zinc-400 mb-5">Remember: this is a test application. You may lose your credentials. You can create a new account at any time, with any name you like. We don’t store your credentials: they’re saved only in this browser, on this device.</p>
       <Btn href="/">Sign in</Btn>
     </div>
   );
@@ -60,7 +60,8 @@ export default function SignUpPage() {
         <Btn type="submit" disabled={!ready || !!busy}>Create</Btn>
       </div>
       {/* (it. 578, Julian) warned before the account is made: a test app, nothing kept on a server */}
-      <p className="mt-4 text-[0.8rem] leading-snug text-zinc-400">This is a test application: your account stays only in this browser, so you may lose your credentials. We don’t store your details. You can create a new account at any time, with any name you like.</p>
+      {/* (it. 586, Julian) the same wording as the logout window */}
+      <p className="mt-4 text-[0.8rem] leading-snug text-zinc-400">This is a test application. You may lose your credentials. You can create a new account at any time, with any name you like. We don’t store your credentials: they’re saved only in this browser, on this device.</p>
       <p className="mt-3 text-[0.8rem] text-zinc-400">Already have an account? <SiteLink href="/">Sign in</SiteLink></p>
       {busy && <Working text={busy} />}
     </form>

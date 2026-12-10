@@ -983,3 +983,13 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - lib/accounts.ts: `math-explorer-last-user` scris la sign in și la Create an account; `lastUser()` îl dă doar dacă contul mai există în browser. app/(site)/page.tsx: câmpul Username completat după primul render (nu suprascrie ce s-a scris).
 - Verificat (browserul integrat, iframe pe /): ana → completat; nume inexistent / lipsă → gol; cont local → completat; după ștergerea conturilor locale → gol; localStorage restaurat. tsc + eslint 0 erori.
 - (după it. 579, Julian: „se poate loga la loc cu aceeași parolă, fără bază de date?”) Da — verificat cap-coadă în browserul integrat: Create an account (testkid579) → în localStorage doar salt + hash (parola nu); Sign in vine completat; parolă greșită → „don’t match”; parola bună → /explorer. Contul de test și cheile (accounts, last-user, user, lock) șterse după. Limita: doar același browser / dispozitiv, până la ștergerea datelor.
+
+### Iterația 580 — Forgot username / password: „Under construction” (Julian)
+- Julian: aplicația nu cere card, nume etc. — doar urmează flow-ul de login; Forgot… păstrează funcționarea de acum, dar spune că nu e disponibil.
+- components/site/ForgotForm.tsx: `UnderConstruction` (casetă chihlimbar, role=note) sub titlu: „this isn’t available yet: no email will be sent.” Cardul de după Send email: titlul „Not available yet” (nu mai „Check your email”) + „no email was sent to … If you can’t sign in, you can create a new account at any time.”
+- Verificat (browserul integrat): ambele pagini; capturi formular + card final; derulare cu / fără casetă: 1456×828, 390×844, 360×800 fără derulare; 844×390 derula și înainte (+70px). tsc + eslint 0 erori.
+
+### Iterația 581 — glisarea între taburi pe telefonul real (Julian: pe GitHub Pages nu mergea)
+- Pe site-ul publicat (julian-nec-ui.github.io/math-explorer, deploy 11:22) glisarea simulată mergea → cauze pe telefonul real: 1) `if (signedIn()) return` — o sesiune rămasă de la un login (până la Logout) oprea glisarea pe paginile site-ului, fără semn; scos (hook-ul e doar în SiteShell); 2) browserul real poate prelua gestul (touchcancel, nu touchend) — acum touchmove ține ultimul punct, touchcancel e judecat la fel; un al doilea deget anulează.
+- Verificat (browserul integrat, iframe 390×844, touchstart → 5 × touchmove → touchend): bucla în ambele sensuri (8 pași), touchcancel stânga / dreapta, logat (ana) → merge, glisare verticală → nimic. tsc + eslint 0 erori. Pe un telefon real nu s-a putut încerca de aici.
+- Pagina de modificări: diff față de HEAD 4978d778 (Julian a comis 578–580).

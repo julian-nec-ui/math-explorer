@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 584) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 586) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796927705-ce0e = it. 583–584 (uncommitted changes vs HEAD 24203699; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796934996-e229 = it. 585–586 (uncommitted changes vs HEAD 60380191; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,16 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 580 — Forgot username / password: „Under construction” (Julian)
-- Julian: aplicația nu cere card, nume etc. — doar urmează flow-ul de login; Forgot… păstrează funcționarea de acum, dar spune că nu e disponibil.
-- components/site/ForgotForm.tsx: `UnderConstruction` (casetă chihlimbar, role=note) sub titlu: „this isn’t available yet: no email will be sent.” Cardul de după Send email: titlul „Not available yet” (nu mai „Check your email”) + „no email was sent to … If you can’t sign in, you can create a new account at any time.”
-- Verificat (browserul integrat): ambele pagini; capturi formular + card final; derulare cu / fără casetă: 1456×828, 390×844, 360×800 fără derulare; 844×390 derula și înainte (+70px). tsc + eslint 0 erori.
-
-### Iterația 581 — glisarea între taburi pe telefonul real (Julian: pe GitHub Pages nu mergea)
-- Pe site-ul publicat (julian-nec-ui.github.io/math-explorer, deploy 11:22) glisarea simulată mergea → cauze pe telefonul real: 1) `if (signedIn()) return` — o sesiune rămasă de la un login (până la Logout) oprea glisarea pe paginile site-ului, fără semn; scos (hook-ul e doar în SiteShell); 2) browserul real poate prelua gestul (touchcancel, nu touchend) — acum touchmove ține ultimul punct, touchcancel e judecat la fel; un al doilea deget anulează.
-- Verificat (browserul integrat, iframe 390×844, touchstart → 5 × touchmove → touchend): bucla în ambele sensuri (8 pași), touchcancel stânga / dreapta, logat (ana) → merge, glisare verticală → nimic. tsc + eslint 0 erori. Pe un telefon real nu s-a putut încerca de aici.
-- Pagina de modificări: diff față de HEAD 4978d778 (Julian a comis 578–580).
-
 ### Iterația 582 — glisarea: mai sensibilă, marginile ale noastre, fără „înapoi” în afara site-ului (Julian)
 - Julian (pe telefon): trebuia glisat de la un capăt la altul; uneori ieșea pe pagina dinaintea site-ului; Contact → Home ia mai mult (Home își reface intrarea: titlul, cardul — păstrată, ca la apăsarea tabului).
 - useSwipeTabs (rescris): 30px, |dx| ≥ 1.2·|dy|, ≤ 1 s (sau oricât, dacă e ≥ ¼ din ecran), ori o mișcare rapidă (20px, ≥ 0.4 px/ms). Marginile (24px) sunt ale noastre: glisarea de acolo schimbă tabul, iar touchstart-ul e anulat (nu pe a / button / label / câmpuri) — listener-ul touchstart e non-passive. Toate taburile prefetch. site.css: `html:has(.site-bg)` overscroll-behavior-x: none (Chrome / Android: fără înapoi / înainte prin glisare pe paginile site-ului; și pe Mac cu trackpad-ul în Chrome, pe aceste pagini).
@@ -413,4 +403,16 @@ Each iteration (N = the next number):
 - Machetă pe pagina reală (CSS injectat temporar, 1456×828), imagine trimisă în chat: acum · A (doar înălțimea) · B (+ iconiță și text mai mari). Julian: „tu ce propui?” → B (la A casetele păreau goale).
 - app/(site)/contact/page.tsx, doar lg+ (2 coloane: desktop, tabletă culcată): ul `lg:content-stretch lg:auto-rows-fr` (rândurile egale, se termină cu formularul; cresc și cu el, ex. nota de email); li `lg:px-5 lg:gap-5`; iconița 3.25rem (svg 25px); eticheta 0.78rem, valoarea 1.12rem. Sub lg neschimbat.
 - Verificat (iframe-uri): 1456×828, 1920×1080, 1180×820, 1024×768 — sus / jos egale cu formularul (230 / 683), casete 104px, fără depășire, fără derulare; 820×1180, 390×844 neschimbate (76px). Captură desktop = macheta B. tsc + eslint 0 erori.
+
+### Iterația 585 — Logout: fereastra „You’re logged out” cu ✕ roșu (Julian, varianta C)
+- Machete în chat (A inele → fereastră, B fereastra de la început, C ca A + casetă chihlimbar „Test application”); Julian: C, fără rândul „închide cu ✕ sau clic în afară” (Claude: ✕ e evident; clicul în afară rămâne scurtătură).
+- LogoutButton.tsx: loggingOut() → { veil, showCard }: inelele + „You are being logged out…” ~1,1 s, apoi fereastra (role=dialog, aria-modal; aspectul cardului de start, inline): ✓ verde într-un disc, „You’re logged out”, nota în caseta chihlimbar (ca Under construction), ✕ = `.mx-close` (globals.css, --win-r 1rem), cu focus. Se închide DOAR cu ✕, clic în afara ferestrei (pointerdown pe văl) sau Escape (Tab ține focusul pe ✕); apoi ca înainte: aplicația se estompează, Sign in, vălul dispare. Pauza de 2,3 s (it. 578) scoasă.
+- Verificat (browserul integrat, cont „ana” pus temporar în localStorage, apoi restaurat): 1456×828 ✕ → /; 390×844 clic în afară → / (fereastra 343px, centrată); 844×390 Escape → / (fereastra 74–316px, în ecran); fereastra rămâne deschisă și după 4 s; ✕ are focusul; captură desktop = macheta C. tsc + eslint 0 erori.
+
+### Iterația 586 — mesajul „test application” unificat; emblema: ∫ x dx, matrice 3×3, formulele de pe cerc, radical adevărat (Julian)
+- Mesaj (logout + Sign up formular + „Your account is ready”): „…We don’t store your credentials: they’re saved only in this browser, on this device.” Julian voia „session-bound” — Claude: incorect (localStorage rămâne după închiderea browserului); a acceptat „this browser, on this device”.
+- MathLogo.tsx (doar varianta detaliată — `simple` nu mai e folosită nicăieri): ∫ x dx galben sub √9 (axe mici + parabola x²/2, vârful în origine; Julian a cerut parabolă, nu aria sub y = x), între √9 și riglă; √9 urcat 1.5; πr² la x 55.57 y 46 (era 60/49), ² 5.8 cu dx −0.2 dy −7.2; matrice 3×3 alb-argintie (gradient `silv`) la x 70.05–80.75, y 42.5–50.25; formulele de pe cerc pe r 34.5 (era 33), font 5, letter-spacing 1 — între cercul gros și cel punctat; √ din font ascuns (arăta ca ✓) → radical desenat (path) cu bara peste 9 (9 urcat 0.13), poziționat în browser cu getStartPositionOfChar/getRotationOfChar (useLayoutEffect; implicit valorile Georgia: translate(82.71 86.07) rotate(142.7)).
+- Machete: toate pe emblema reală în browserul integrat (clone ale SVG-urilor, viewBox decupat; CSS rotate ca să se citească drept). ATENȚIE la pixeli: Julian vede imaginile mici în panou — „N px” = la mărimea imaginii întregi (700px/120 unități ≈ 5.8 px/unitate), nu la decupaj; mutările prea mici l-au enervat.
+- Fundal: emblema e vectorială (claritate maximă); neclaritatea vine din opacitate 16% (blur 0.6px aproape fără efect). Propus: fără blur + ~20%; NEDECIS.
+- Verificat: tsc + eslint 0 erori; pagina reală = macheta v3 (captură); radicalul măsurat în browser = valorile implicite.
 
