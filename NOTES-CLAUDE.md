@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796923169-a541 = it. 578–580 (uncommitted changes vs HEAD; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796923702-0878 = it. 581 (uncommitted changes vs HEAD 4978d778; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 576 — fundalul cu emblema pe toate taburile (Julian)
-- Machete în Chrome: What we do acum · 12% · 16%; Explore math, Contact us la 12%; telefon toate trei la 12%. Julian: ca propunerea — Home 16%, celelalte 12%.
-- SiteShell: `.site-logo-full` mereu (nu doar `!full`), cu `site-logo-soft` pe What we do / Explore math / Contact us; site.css `.site-logo-full.site-logo-soft { opacity: .12 }`. Emblema e în ramă, deci rămâne la schimbarea tabului (nu se reface).
-- Verificat (Chrome): clic pe taburi — 0.12 / 0.12 / 0.12 / înapoi 0.16 pe Home, fără derulare laterală; 390×844 și 844×390 pe cele trei pagini — clasa aplicată, fără derulare în plus. tsc + eslint 0 erori (17).
-
 ### Iterația 577 — telefon / tabletă, nelogat: glisare între taburi, în buclă (Julian)
 - Machetă: fișier swipe-macheta.html (gestul), apoi glisarea pusă temporar pe pagina reală din Chrome (mouse); Julian: „nice, în aplicație”.
 - Nou `components/site/useSwipeTabs.ts` (folosit în SiteShell): touchstart / touchend pe document (pasive; touch, deci nu cu mouse-ul); dreapta → stânga = tabul următor, stânga → dreapta = cel anterior, în buclă (Contact → Home, Home → Contact); `router.push` la href-ul tabului (aceleași tranziții ca la apăsare). Doar glisări clare: ≥ 60px, |dx| ≥ 1.5·|dy|, < 0.9 s; nu de la 20px de margini (gestul „înapoi” al browserului); nu în input / textarea / select / contenteditable / [data-no-swipe]; nimic dacă `signedIn()`.
@@ -413,4 +408,9 @@ Each iteration (N = the next number):
 - Julian: aplicația nu cere card, nume etc. — doar urmează flow-ul de login; Forgot… păstrează funcționarea de acum, dar spune că nu e disponibil.
 - components/site/ForgotForm.tsx: `UnderConstruction` (casetă chihlimbar, role=note) sub titlu: „this isn’t available yet: no email will be sent.” Cardul de după Send email: titlul „Not available yet” (nu mai „Check your email”) + „no email was sent to … If you can’t sign in, you can create a new account at any time.”
 - Verificat (browserul integrat): ambele pagini; capturi formular + card final; derulare cu / fără casetă: 1456×828, 390×844, 360×800 fără derulare; 844×390 derula și înainte (+70px). tsc + eslint 0 erori.
+
+### Iterația 581 — glisarea între taburi pe telefonul real (Julian: pe GitHub Pages nu mergea)
+- Pe site-ul publicat (julian-nec-ui.github.io/math-explorer, deploy 11:22) glisarea simulată mergea → cauze pe telefonul real: 1) `if (signedIn()) return` — o sesiune rămasă de la un login (până la Logout) oprea glisarea pe paginile site-ului, fără semn; scos (hook-ul e doar în SiteShell); 2) browserul real poate prelua gestul (touchcancel, nu touchend) — acum touchmove ține ultimul punct, touchcancel e judecat la fel; un al doilea deget anulează.
+- Verificat (browserul integrat, iframe 390×844, touchstart → 5 × touchmove → touchend): bucla în ambele sensuri (8 pași), touchcancel stânga / dreapta, logat (ana) → merge, glisare verticală → nimic. tsc + eslint 0 erori. Pe un telefon real nu s-a putut încerca de aici.
+- Pagina de modificări: diff față de HEAD 4978d778 (Julian a comis 578–580).
 
