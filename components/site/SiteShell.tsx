@@ -7,6 +7,7 @@
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { GradeChips } from './GradeChips';
+import { MathLogo } from './MathLogo';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import './site.css';
 
@@ -28,11 +29,20 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
             <div key={path} className={`site-in-${tab}`}>{children}</div>
           </main>
         ) : (
-        <main className="mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)] flex flex-col md:grid md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
+        <main className="relative isolate mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)] flex flex-col md:grid md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
           {/* (it. 546, Julian) 20px higher (more room, phones above all); the title's letters start level with the card's top */}
           {/* (it. 549, Julian) a phone (narrower than md): the title, its words, then the card, then the grades under it —
               so Start Grade N's hand goes UP from the grade's panel to the card. (the section's children join the column:
               display: contents; its slide-in is given to the title instead, site.css .site-hero) */}
+          {/* (it. 569, Julian) the Math Explorer emblem behind the page: faint, a soft cyan glow and a shadow; it takes no
+              room and no clicks. A phone: the simpler emblem (fewer, thicker parts), smaller, behind the title */}
+          <div aria-hidden="true" className="site-logo-bg pointer-events-none absolute -z-10 max-md:-left-6 max-md:-top-4 max-md:w-[14rem] md:-left-16 md:-top-14 md:w-[30rem] lg:w-[34rem]">
+            {/* (it. 570, Julian) the ruler and the set square a little stronger (.site-logo-tools) than the rest */}
+            <MathLogo simple part="tools" className="site-logo-tools absolute inset-0 w-full h-auto md:hidden" />
+            <MathLogo simple part="rest" className="site-logo-rest relative block w-full h-auto md:hidden" />
+            <MathLogo part="tools" className="site-logo-tools absolute inset-0 w-full h-auto max-md:hidden" />
+            <MathLogo part="rest" className="site-logo-rest relative block w-full h-auto max-md:hidden" />
+          </div>
           <section className="site-from-left site-hero max-md:contents">
             <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
             <p className="site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed text-zinc-400">

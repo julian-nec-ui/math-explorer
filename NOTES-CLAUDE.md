@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 568: 1796883935-97a9. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,17 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 564 — telefon: după Start / ✕ la Grade, câmpurile și Sign in rămân deasupra tastaturii (Julian)
-- Cauza: pe telefon mâna aducea câmpul utilizatorului în MIJLOCUL ecranului; la apăsare tastatura (~40–45% jos) acoperea parola și Sign in. În plus pagina era prea scurtă ca să urce mai mult.
-- guideHand (ramura telefon): pagina alunecă până când câmpul e la 96px de sus (`FIELD_TOP`, loc pentru „You have to log in first”). Loc sub pagină (`holdRoom` / `makeRoom`): <main> își păstrează înălțimea (min-height — nici panoul Grade care pleacă nu o mai scurtează) + padding jos cât trebuie. La coborârea tastaturii (visualViewport resize) pagina alunecă înapoi 0.5s și locul e scos (`releaseRoom`; măsurarea „fără loc” pune imediat poziția înapoi — altfel browserul sărea). `keyboardFit` la final (telefon și tabletă): dacă tastatura a apărut și Sign in e tot ascuns, pagina urcă exact cât trebuie (fără să ascundă primul câmp).
-- Verificat cu tastatură simulată (visualViewport mai mic): 390×844 Start și ✕, 360×800 — câmp la 70px, Sign in la 265 < 464–490 (vizibil), urcare lină (≤20px/cadru); tastatura jos → alunecare înapoi ≤15px/cadru, stilurile scoase. 820×1180 (tastatură 35%): totul vizibil deja, nimic mișcat. 1456: neschimbat. 844×390: ecranul e prea scund (175px peste tastatură) — rămâne câmpul sus, restul se derulează. Neverificat: tastatura reală (Samsung / iPad). Fără tastatură (ex. iOS la focus programatic): locul rămâne (spațiu gol jos) până la plecarea de pe pagină.
-- tsc + eslint 0 erori.
-
-### Iterația 565 — eslint: 22 → 17 avertismente, doar cele fără risc (Julian)
-- Scoase 4 comentarii `eslint-disable-next-line react-hooks/exhaustive-deps` rămase fără efect (efectele s-au mutat demult în board-uri): addsub/script.ts, division/script.ts, multiplication/script.ts, fractions/script.ts.
-- testUi.tsx `numFont(_q)`: parametrul nu mai e citit, dar toți apelanții îl trimit — păstrat, cu un comentariu și `eslint-disable-next-line @typescript-eslint/no-unused-vars`.
-- Doar comentarii: codul care rulează e identic (fără test în browser). tsc curat; eslint 0 erori, 17 avertismente = noua bază (toate `exhaustive-deps` intenționate: explicațiile pornesc doar la Explain to Me etc. — NU le „repara” adăugând dependențe; vezi lista din it. 565 în istoric dacă e nevoie).
-
 ### Iterația 566 — ✕-urile roșii: hover mai închis (Julian, varianta din mijloc)
 - globals.css `.mx-close:hover`: `brightness(0.72) saturate(1.15)` (era 0.86 / 1.1) — o singură regulă, toate ferestrele (Grade, Contact, Sign up, Forgot, Privacy, Testing, avertismentul de la fracții, indiciul din TestDemo). Apăsarea (2px) neschimbată.
 - Verificat: 1456, panoul Grade, mouse real pe ✕ — filtrul aplicat, capturi înainte / sub mouse.
@@ -402,3 +391,14 @@ Each iteration (N = the next number):
 - Doar telefon vertical (`max-md:portrait:`): titlu → text `mt-2.5` (era 20px), text → cardul Sign in `mt-4` (era 32), card → Grade 1·2·3 `mt-4` (era 32) — SiteShell.tsx (p, card), GradeChips.tsx (rădăcina). Telefon culcat, iPad, desktop: neschimbate.
 - Butoanele Grade neatinse: aceeași formă / mărime (320 × 36.4px pe telefon), panoul la aceeași distanță sub ele (12.4px), aceeași intrare (gradeIn0…), Start → mână + cursor în câmp.
 - Verificat (cu animațiile oprite pentru măsurare): 320, 360, 390, 414 vertical — 10 / 16 / 16; 844×390, 667×375, 820×1180, 1456 — ca înainte. tsc + eslint 0 erori (17 avertismente).
+
+### Iterația 569 — emblema Math Explorer în fundalul paginii Sign in (Julian, varianta „sticlă limpede”)
+- Nou `components/site/MathLogo.tsx` (SVG original, aria-hidden, id-uri unice cu useId): cerc + cerc punctat cu formule pe el (ax + b = 0 · ¾ + ¼ = 1 · √9 = 3 · 3 × 4 = 12 · 12 ÷ 3 = 4), πr² (π verde metalic, r și ² roșii), √9, 3 × 4, ∞ bleumarin metalizat (straturi, fără filtru), graficul y = ax + b, semnele în afara cercului (+ #3b82f6, − #ff1a75, × #4ade80, ÷ #5feded, subțiri), riglă aurie + echer #ff661a cu gradații negre în V, cub și sferă de „sticlă limpede” (cub bleu, sferă lavandă) sus. `simple` (telefon): fără formulele de pe cerc, fără grile / eticheta graficului, totul mai gros și mai mare.
+- SiteShell (paginile din Home: Sign in, Sign up, Forgot…, Privacy): `<main relative isolate>`, emblema `absolute -z-10`, fără clicuri, nu ocupă loc; telefon (< md): simplă, 14rem, în spatele titlului; md: 30rem, lg: 34rem, în spatele coloanei din stânga. site.css `.site-logo-bg`: opacitate .16, blur 1px + strălucire cyan + umbră (telefon: blur .5px), intră cu siteLogoIn 1.6s (după .35s).
+- Verificat: 390×844 (simplă), 844×390 / 820×1180 / 1456 / 2056 (detaliată) — afișată, clicurile trec prin ea, fără derulare laterală; capturi desktop, telefon. tsc + eslint 0 erori (17).
+- Machetele (it. 569, chat): busola fără ace → cerc cu semne colorate → π + riglă + echer → πr² + √9 + 3 × 4 + grafic + cub / sferă → sticlă limpede + ∞ + versiune pentru telefon.
+
+### Iterația 570 — Grade 1·2·3 mai late, pereți mai groși, text +55%; rigla și echerul din emblemă mai vizibile (Julian)
+- GradeChips: `max-w-[23rem]` (era 20), pereții 2.6 (era 1.5, opacitate în repaus .7, era .5), separările 4 (era 2.6), la ±2.1 (era ±1.4), blur 1.2 (era .7 — trec mai difuz în culoarea următoare); etichetele `text-[1.24rem]` (era 0.8rem). Forma, comportamentul, panoul și animațiile: neschimbate.
+- MathLogo `part` ('all' | 'tools' | 'rest'); SiteShell desenează 'tools' dedesubt și 'rest' deasupra (relative, ordinea din DOM). site.css: `.site-logo-bg` fără opacitate (doar filtrul și intrarea), `.site-logo-rest` .16, `.site-logo-tools` .32.
+- Verificat (animații oprite): 320 / 360 / 390 / 414 / 844×390 / 820×1180 / 1456 — textul încape în fiecare buton (ex. 320: 69px în 94px), straturi .32 / .16, fără derulare laterală; captură 1456; 390: panoul Grade 3 se deschide, Start → mână + cursor. tsc + eslint 0 erori (17).

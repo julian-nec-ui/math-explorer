@@ -212,3 +212,18 @@
 /* (it. 549) a phone: the hero section is display: contents (the card goes between the words and the grades), so its
    slide-in from the left goes to the title */
 @media (width < 48rem) { .site-hero > h1 { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; } }
+
+
+/* (it. 569, Julian) the emblem behind the sign in page (SiteShell, MathLogo): faint, slightly diffused, a soft cyan
+   glow and a shadow; it fades in as the page comes in. A phone: less blur (it is drawn smaller) */
+@keyframes siteLogoIn { from { opacity: 0; scale: 0.96; } }
+.site-logo-bg {
+  filter: blur(1px) drop-shadow(0 0 16px rgba(34, 211, 238, 0.5)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+  animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
+}
+/* (it. 570, Julian) the ruler and the set square stronger than the rest */
+.site-logo-rest { opacity: 0.16; }
+.site-logo-tools { opacity: 0.32; }
+@media (width < 48rem) {
+  .site-logo-bg { filter: blur(0.5px) drop-shadow(0 0 10px rgba(34, 211, 238, 0.5)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.7)); }
+}

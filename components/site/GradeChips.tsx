@@ -125,20 +125,22 @@ export function GradeChips(): ReactElement {
   const g = open === null ? null : GRADES[open];
   return (
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
-      <div className="relative w-full max-w-[20rem] aspect-[352/40]">
+      {/* (it. 570, Julian) a little wider (23rem, was 20), thicker walls (2.6, was 1.5) and seams (4, was 2.6, more
+          diffused into the next colour), the words 55% bigger (1.24rem, was 0.8) */}
+      <div className="relative w-full max-w-[23rem] aspect-[352/40]">
         <svg viewBox="0 0 352 40" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
-          <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="0.7" /></filter></defs>
+          <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
           {PATHS.map((d, i) => (
             // (it. 527, Julian) hover: the grade's colour clearly darker; pressed: darker still
-            <path key={i} d={d} className="site-grade-f" fill={hover === i ? GRADES[i].dark : GRADES[i].color} stroke={GRADES[i].color} strokeWidth="1.5"
-              fillOpacity={hover === i ? (down === i ? 0.75 : 0.55) : sel === i ? 0.38 : 0.14} strokeOpacity={sel === i || hover === i ? 0.9 : 0.5} />
+            <path key={i} d={d} className="site-grade-f" fill={hover === i ? GRADES[i].dark : GRADES[i].color} stroke={GRADES[i].color} strokeWidth="2.6"
+              fillOpacity={hover === i ? (down === i ? 0.75 : 0.55) : sel === i ? 0.38 : 0.14} strokeOpacity={sel === i || hover === i ? 0.9 : 0.7} />
           ))}
           {/* the shared borders: this grade's colour on the left melting into the next one's on the right */}
-          <g filter="url(#grade-seam)" fill="none" strokeWidth="2.6">
+          <g filter="url(#grade-seam)" fill="none" strokeWidth="4">
             {SEAMS.map((x, i) => (
               <g key={x}>
-                <path d={`M${x - 1.4},1 A${R},${R} 0 0 1 ${x - 1.4},39`} stroke={GRADES[i].color} />
-                <path d={`M${x + 1.4},1 A${R},${R} 0 0 1 ${x + 1.4},39`} stroke={GRADES[i + 1].color} />
+                <path d={`M${x - 2.1},1 A${R},${R} 0 0 1 ${x - 2.1},39`} stroke={GRADES[i].color} />
+                <path d={`M${x + 2.1},1 A${R},${R} 0 0 1 ${x + 2.1},39`} stroke={GRADES[i + 1].color} />
               </g>
             ))}
           </g>
@@ -153,7 +155,7 @@ export function GradeChips(): ReactElement {
           </button>
         ))}
         {GRADES.map((gr, i) => (
-          <span key={gr.title} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[0.8rem] font-semibold"
+          <span key={gr.title} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-semibold"
             style={{ left: LABEL_X[i], color: `color-mix(in srgb, ${gr.color} 30%, white)` }}>{gr.title}</span>
         ))}
       </div>
