@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 558: 1796867912-2ad7. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 559: 1796873450-c64f. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,12 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 554 — telefon vertical: fără cuvântul „Log out”; rândul Learning / How to use încape; busola aliniată (Julian)
-- globals.css: pe telefon vertical `.mx-logout [data-logout-label]` ascuns mereu (doar plăcuța); numele de lângă avatar rămâne.
-- Rândul de sub titlu (MathExplorer `under`): `flex flex-wrap w-max max-md:max-w-[calc(100vw-0.75rem)]` — la 320px How to use trece pe rândul următor (înainte ieșea ~49px din panou). Sub 23.75rem lățime: comutatorul `w-[12.75rem]` (14rem) + `tracking-normal`, How to use `pr-2 gap-1 tracking-wide` (ModeToggle.tsx, HowToUseButton.tsx).
-- place(): busola la marginea dreaptă a lui How to use, limita acum 4px de marginea panoului (era 8); distanța minimă cheie–titlu 18px (era 10) → la 360/375 dispare textul Take a tour, la 390+ rămâne.
-- Verificat: 320 (How to use pe rândul 2), 360 / 375 (admin + busolă, Δ0), 390 / 414 (admin + Take a tour, Δ0), 844×390 și 667×375 neschimbate (toate cuvintele), tabletă / desktop neschimbate; fără derulare laterală; pe ecran la 360 și 320. tsc + eslint 0 erori.
-
 ### Iterația 555 — Take a Tour: sub mouse, acul busolei rătăcește stânga–dreapta (Julian)
 - HowToUseButton.tsx `TakeTourButton`: ref pe grupul acului; `hoverIn` (doar `(hover: hover) and (pointer: fine)`, nu în tur, nu dezactivat, nu reduced-motion) pornește `wander()`: rotiri WAAPI (`rotate`) la ±8–36°, 380–900ms, pauze 60–280ms, la întâmplare; `hoverOut` (pointerleave + mouseleave) anulează toate animațiile acului și îl aduce lin la nord (700ms, mic recul). Inelul cu crestături se rotește ca înainte.
 - Lecție: la o animație repornită în buclă, la ieșire `el.getAnimations().forEach(cancel)` — o singură referință (`w.a`) a scăpat o animație ținută (fill: forwards) și acul rămânea strâmb.
@@ -406,3 +400,9 @@ Each iteration (N = the next number):
 - build.js (cloud + claude-tools): un `.css` importat de o componentă → modul gol + `<style>` după CSS-ul Tailwind (ca în Next).
 - Nota: `@keyframes popIn` apare de 2 ori (ca înainte; câștigă al doilea, ordinea păstrată). Neverificat: `next build` de producție (ar fi atins .next al serverului dev).
 - Următorul pas (doar când le atingem): împărțirea TestDemo, ExplainBalloon, FractionBoard.
+
+### Iterația 559 — refactorizare pasul 3a: FractionBoard.tsx împărțit (fără schimbare vizibilă)
+- FractionBoard.tsx 633 → 384 linii. Noi, în `components/operations/fractions/`: `useFractionFit.ts` (zoom-ul tablei + alunecarea lui, `FIT_MS`, `lastFit`, mdUp / deskRoom / deskNudge / edge — același bloc de hook-uri, în aceeași ordine), `FractionMixed.tsx` (`mixedSteps`, `MixState`), `FractionLcm.tsx` (`primeFactorRows`, `multiplesRows`, tipurile). Desenele sunt funcții simple, nu componente — arborele React rămâne identic. Blocurile tăiate automat (script), nu rescrise; verificat: fiecare linie a originalului există în fișierele noi.
+- Verificat A/B (original vs nou, `Math.random` cu aceeași sămânță în iframe; `visibilitychange` blocat în iframe — altfel explicația se oprește cu „Welcome back”): explicații complete 7/3+7/8 (multipli + număr mixt, de 2 ori), 2/5+8/6, 8/66+6/77 (factori primi), 844×390 — succesiunea stărilor tablei (MutationObserver, fără style) identică (72 / 58 / 53 / 72). Zoom static cu 1 / 4 / 7 cifre la 390, 360, 844×390, 820×1180, 1456×828: identic.
+- Lecție: Chrome încetinește temporizatoarele când fereastra nu e în față → explicații de 2× mai lungi și zoom măsurat în timpul alunecării; la 844×390 o măsurătoare poate prinde tabla în animație (ml ~16–42rem) — apare la fel în ambele variante. Pentru A/B: aceeași așteptare în ambele, ≥2.5s.
+- Rămase din pasul 3: TestDemo, ExplainBalloon.

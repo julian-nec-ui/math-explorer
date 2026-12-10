@@ -847,3 +847,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - MathExplorer place(): cheia din dreapta-sus mutată (`right` negativ) ca marginea dreaptă a busolei = marginea dreaptă a lui How to use — doar dacă diferența ≤ 32px (How to use sub ea) și niciodată la mai puțin de 8px de marginea panoului.
 - Problemă veche găsită (nereparată): la 360×800 How to use iese cu ~33px din panou (rândul Learning / Lessons / Testing + How to use prea lat) și e tăiat.
 - Verificat: 390×844 și 360×800 — distanțe 15 / 15, busola = How to use la 390 (la 360 limitată de margine); 844×390, 667×375 — 15 / 15 cu textul Take a tour; tabletă / desktop neschimbate; nimic peste titlu, fără derulare laterală. tsc + eslint 0 erori.
+
+### Iterația 554 — telefon vertical: fără cuvântul „Log out”; rândul Learning / How to use încape; busola aliniată (Julian)
+- globals.css: pe telefon vertical `.mx-logout [data-logout-label]` ascuns mereu (doar plăcuța); numele de lângă avatar rămâne.
+- Rândul de sub titlu (MathExplorer `under`): `flex flex-wrap w-max max-md:max-w-[calc(100vw-0.75rem)]` — la 320px How to use trece pe rândul următor (înainte ieșea ~49px din panou). Sub 23.75rem lățime: comutatorul `w-[12.75rem]` (14rem) + `tracking-normal`, How to use `pr-2 gap-1 tracking-wide` (ModeToggle.tsx, HowToUseButton.tsx).
+- place(): busola la marginea dreaptă a lui How to use, limita acum 4px de marginea panoului (era 8); distanța minimă cheie–titlu 18px (era 10) → la 360/375 dispare textul Take a tour, la 390+ rămâne.
+- Verificat: 320 (How to use pe rândul 2), 360 / 375 (admin + busolă, Δ0), 390 / 414 (admin + Take a tour, Δ0), 844×390 și 667×375 neschimbate (toate cuvintele), tabletă / desktop neschimbate; fără derulare laterală; pe ecran la 360 și 320. tsc + eslint 0 erori.
