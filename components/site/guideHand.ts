@@ -156,7 +156,9 @@ export async function keyboardFit(field: HTMLElement): Promise<void> {
   if (!btn) return;
   const top = (field.parentElement ?? field).getBoundingClientRect().top, bottom = btn.getBoundingClientRect().bottom;
   const seen = vv.offsetTop + vv.height - 12;
-  const by = Math.min(bottom - seen, top - vv.offsetTop - 8);
+  // (it. 571) never under the tabs, which stay at the top now
+  const head = document.querySelector('[data-site-header]')?.getBoundingClientRect().bottom ?? 0;
+  const by = Math.min(bottom - seen, top - Math.max(vv.offsetTop, head) - 8);
   if (by <= 2) return;
   holdRoom(field);
   roomFor(field).seen = true;

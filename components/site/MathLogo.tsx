@@ -3,13 +3,29 @@
 // (it. 569, Julian) Math Explorer's emblem, behind the sign in page (see SiteShell, .site-logo-bg): a ring with formulas
 // running along its dotted circle, πr² (π metallic green, r² red), √9 and 3 × 4, ∞ in metallic navy, the graph of
 // y = ax + b, the four signs outside the ring (+ blue, − #ff1a75, × green, ÷ teal), a golden ruler and an orange set
-// square in a V under it, a clear-glass cube and sphere in the top corners. `simple` (a phone): fewer, bigger, thicker
+// square in a V under it, a clear-glass cube and sphere in the top corners.
+// (it. 571, Julian) one thing in each corner: the set square upside down top left (between + and ×), the sphere top
+// right (between + and ÷), the cube bottom right (between − and ÷), the ruler bottom left — the sphere and the cube on
+// one circle (r 56) round the ring, clear of it. `simple` (a phone): fewer, bigger, thicker
 // parts — the fine ones (the formulas on the ring, the grids, the graph's label) can't be read that small.
 // Original artwork (no outside images); decorative only (aria-hidden)
 import { useId, type ReactElement } from 'react';
 
 const INF = 'M0 0C2.2-4.2 8.6-4.2 8.6 0C8.6 4.2 2.2 4.2 0 0C-2.2-4.2-8.6-4.2-8.6 0C-8.6 4.2-2.2 4.2 0 0Z';
 const MINUS = '#ff1a75';
+// (it. 571, Julian) the ruler and the set square graduated like real ones, with their numbers: small, middle and long
+// marks (the ruler: every 1.25 / 5 / 10, numbers 1–6; the set square: every 2 / 4 / 8 on both legs, numbers 1–5 and 1–4)
+const RULER_TICKS = Array.from({ length: 51 }, (_, i) => `M${(4.5 + i * 1.25).toFixed(2)} 86v${i % 8 === 0 ? 4.6 : i % 4 === 0 ? 3.2 : 1.8}`).join('');
+const RULER_NUMS = [1, 2, 3, 4, 5, 6].map(n => <text key={n} x={4.5 + n * 10} y="94.8" textAnchor="middle" fontSize="3.4" fontWeight={800} fill="#78350f" fontFamily="sans-serif">{n}</text>);
+const SQUARE_TICKS = [
+  ...Array.from({ length: 24 }, (_, k) => { const d = 2 + k * 2; return `M${112 - d} 108v-${d % 8 === 0 ? 3 : d % 4 === 0 ? 2.1 : 1.3}`; }),
+  ...Array.from({ length: 20 }, (_, k) => { const d = 2 + k * 2; return `M112 ${108 - d}h-${d % 8 === 0 ? 3 : d % 4 === 0 ? 2.1 : 1.3}`; }),
+].join('');
+// (the set square is drawn turned upside down — top left —: its numbers are turned back so they read upright)
+const SQUARE_NUMS = [
+  ...[1, 2, 3, 4, 5].map(n => { const x = 112 - n * 8; return <text key={`h${n}`} x={x} y="103.6" textAnchor="middle" fontSize="3.1" fontWeight={800} fill="#1c0a02" fontFamily="sans-serif" transform={`rotate(180 ${x} 102.5)`}>{n}</text>; }),
+  ...[1, 2, 3, 4].map(n => { const y = 108 - n * 8; return <text key={`v${n}`} x="106.6" y={y + 1.1} textAnchor="middle" fontSize="3.1" fontWeight={800} fill="#1c0a02" fontFamily="sans-serif" transform={`rotate(180 106.6 ${y})`}>{n}</text>; }),
+];
 
 // (it. 570) `part`: 'tools' (the ruler and the set square alone) or 'rest' (all but them) — so the page can show the
 // tools a little stronger than the rest; 'all' by default
@@ -87,7 +103,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           {showTools && (
             <>
           <g transform="rotate(-28 34 92)"><rect x="4" y="85" width="64" height="12" rx="2" fill={url('rl')} opacity={0.95} /><path d="M12 85v5M24 85v5M36 85v5M48 85v5M60 85v5" stroke="#78350f" strokeWidth={1.4} /></g>
-          <g transform="rotate(14 88 92)"><path d="M62 108 L112 108 L112 64 Z" fill={url('sq')} /><path d="M78 102 L106 102 L106 79 Z" fill="#0c1418" opacity={0.85} /><path d="M72 108v-5M84 108v-5M96 108v-5M112 96h-5M112 84h-5M112 72h-5" stroke="#1c0a02" strokeWidth={1.4} /></g>
+          <g transform="rotate(180 60 60)"><g transform="rotate(14 88 92)"><path d="M62 108 L112 108 L112 64 Z" fill={url('sq')} /><path d="M78 102 L106 102 L106 79 Z" fill="#0c1418" opacity={0.85} /><path d="M72 108v-5M84 108v-5M96 108v-5M112 96h-5M112 84h-5M112 72h-5" stroke="#1c0a02" strokeWidth={1.4} /></g></g>
             </>
           )}
           {showRest && (
@@ -104,8 +120,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <g strokeLinecap="round" strokeWidth={3.4} fill="none"><path d="M60 4v11M54.5 9.5h11" stroke="#3b82f6" /><path d="M54.5 110.5h11" stroke={MINUS} /><path d="M5 55l9 9M14 55l-9 9" stroke="#4ade80" /><path d="M104 60h11" stroke="#5feded" /></g>
           <circle cx="109.5" cy="53.5" r="2" fill="#5feded" /><circle cx="109.5" cy="66.5" r="2" fill="#5feded" />
           <g transform="translate(60 59) scale(1.15)">{inf(1.25)}</g>
-          <svg x="1" y="0" width="30" height="32" viewBox="-13 -13 26 28">{cube}</svg>
-          <svg x="90" y="1" width="28" height="30" viewBox="-12 -12 24 26">{sphere}</svg>
+          <svg x="84.6" y="84.6" width="30" height="32" viewBox="-13 -13 26 28">{cube}</svg>
+          <svg x="85.6" y="6.4" width="28" height="30" viewBox="-12 -12 24 26">{sphere}</svg>
             </>
           )}
         </>
@@ -113,8 +129,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
         <>
           {showTools && (
             <>
-          <g transform="rotate(-28 34 92)"><rect x="4" y="86" width="64" height="10" rx="1.5" fill={url('rl')} opacity={0.92} /><path d="M9 86v4M14 86v2.5M19 86v4M24 86v2.5M29 86v4M34 86v2.5M39 86v4M44 86v2.5M49 86v4M54 86v2.5M59 86v4M64 86v2.5" stroke="#78350f" strokeWidth={0.8} /></g>
-          <g transform="rotate(14 88 92)"><path d="M62 108 L112 108 L112 64 Z" fill={url('sq')} /><path d="M76 103 L107 103 L107 77 Z" fill="#0c1418" opacity={0.85} /><path d="M68 108v-3M74 108v-4.5M80 108v-3M86 108v-4.5M92 108v-3M98 108v-4.5M104 108v-3M112 100h-3M112 94h-4.5M112 88h-3M112 82h-4.5M112 76h-3M112 70h-4.5" stroke="#1c0a02" strokeWidth={0.8} /></g>
+          <g transform="rotate(-28 34 92)"><rect x="4" y="86" width="64" height="10" rx="1.5" fill={url('rl')} opacity={0.92} /><path d={RULER_TICKS} stroke="#78350f" strokeWidth={0.45} />{RULER_NUMS}</g>
+          <g transform="rotate(180 60 60)"><g transform="rotate(14 88 92)"><path d="M62 108 L112 108 L112 64 Z" fill={url('sq')} /><path d="M84 99.5 L103.5 99.5 L103.5 82 Z" fill="#0c1418" opacity={0.85} /><path d={SQUARE_TICKS} stroke="#1c0a02" strokeWidth={0.45} />{SQUARE_NUMS}</g></g>
             </>
           )}
           {showRest && (
@@ -133,8 +149,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <g strokeLinecap="round" strokeWidth={2.2} fill="none" opacity={0.9}><path d="M60 6v8M56 10h8" stroke="#3b82f6" /><path d="M56 110h8" stroke={MINUS} /><path d="M7 57l6 6M13 57l-6 6" stroke="#4ade80" /><path d="M106 60h8" stroke="#5feded" /></g>
           <circle cx="110" cy="55.5" r="1.2" fill="#5feded" opacity={0.9} /><circle cx="110" cy="64.5" r="1.2" fill="#5feded" opacity={0.9} />
           <g transform="translate(60 57.5) scale(.95)">{inf(1)}</g>
-          <svg x="3" y="2" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
-          <svg x="93" y="3" width="24" height="26" viewBox="-12 -12 24 26">{sphere}</svg>
+          <svg x="86.6" y="86.6" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
+          <svg x="87.6" y="8.4" width="24" height="26" viewBox="-12 -12 24 26">{sphere}</svg>
             </>
           )}
         </>

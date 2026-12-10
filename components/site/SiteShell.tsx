@@ -5,7 +5,7 @@
 // words from the right), the card on the right (it grows out of the background; another page: its content slides in).
 // A phone: the tabs on top, the title, then the card
 import { usePathname } from 'next/navigation';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { GradeChips } from './GradeChips';
 import { MathLogo } from './MathLogo';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
@@ -16,10 +16,19 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   const tab = tabOf(path);
   const accent = SITE_TABS[tab].color;
   const full = tab > 0;
+  // (it. 571, Julian) the tabs stay at the top while the page scrolls under them; their band shows only once it has
+  // scrolled (data-stuck), so the page at rest looks as before
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const on = () => setStuck(window.scrollY > 4);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   return (
     <div className="site-bg min-h-dvh text-zinc-100 overflow-x-clip">
       <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
-        <header className="flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
+        <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
           <span className="hidden md:block text-[0.8rem] tracking-[0.2em] uppercase text-zinc-500 site-from-left">Learn · Explain · Explore</span>
           <div className="md:ml-auto site-from-right"><SiteTabs /></div>
         </header>
@@ -34,9 +43,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           {/* (it. 549, Julian) a phone (narrower than md): the title, its words, then the card, then the grades under it —
               so Start Grade N's hand goes UP from the grade's panel to the card. (the section's children join the column:
               display: contents; its slide-in is given to the title instead, site.css .site-hero) */}
+          {/* (it. 571, Julian) further right: md from the column's left edge (was 4rem before it), a phone 2.5rem in */}
           {/* (it. 569, Julian) the Math Explorer emblem behind the page: faint, a soft cyan glow and a shadow; it takes no
               room and no clicks. A phone: the simpler emblem (fewer, thicker parts), smaller, behind the title */}
-          <div aria-hidden="true" className="site-logo-bg pointer-events-none absolute -z-10 max-md:-left-6 max-md:-top-4 max-md:w-[14rem] md:-left-16 md:-top-14 md:w-[30rem] lg:w-[34rem]">
+          <div aria-hidden="true" className="site-logo-bg pointer-events-none absolute -z-10 max-md:left-10 max-md:-top-4 max-md:w-[14rem] md:left-0 md:-top-14 md:w-[30rem] lg:w-[34rem]">
             {/* (it. 570, Julian) the ruler and the set square a little stronger (.site-logo-tools) than the rest */}
             <MathLogo simple part="tools" className="site-logo-tools absolute inset-0 w-full h-auto md:hidden" />
             <MathLogo simple part="rest" className="site-logo-rest relative block w-full h-auto md:hidden" />
