@@ -95,15 +95,9 @@ export function GradeChips(): ReactElement {
     // to the first field — "You have to log in first" — then the caret stays there
     guide(e.currentTarget.getBoundingClientRect(), field);
   };
-  // (it. 561, Julian) the panel's red ✕ before signing in, on the sign in page: the same as Start — the panel fades
-  // away and the hand shows the way to the card's first field (from the ✕). Signed in, or elsewhere: it just closes
-  const closeX = () => {
-    if (leaving) return;
-    const field = document.querySelector<HTMLInputElement>('.site-card input');
-    const x = panelRef.current?.querySelector<HTMLElement>('.mx-close');
-    if (signedIn() || pathname !== '/' || !field || !x) { hide(); return; }
-    guide(x.getBoundingClientRect(), field);
-  };
+  // (it. 598, Julian: "n-are sens") the panel's red ✕ only closes it — always; the hand that shows the way to the sign in
+  // card comes only after Start Grade N (it. 561 had it after the ✕ too)
+  const closeX = () => { if (!leaving) hide(); };
   function guide(from: DOMRect, field: HTMLInputElement) {
     // (it. 550, Julian) a phone: the panel fades away slowly and all the way first; only then the page glides up to the
     // card and the hand comes (from where the panel was)

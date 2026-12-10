@@ -61,6 +61,11 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-close.mx-corner.mx-corner-grade { width: 43px; height: 39px; border-radius: 0 var(--win-r, 1rem) 0 0.95rem; }
 .mx-corner-grade svg { width: 17px; height: 17px; }
 .mx-corner-grade svg path { stroke-width: 2.7; }
+/* (it. 597, Julian) on phones (the `phone` variant's query: portrait or landscape) the plate 12% smaller — 38×34, its inner
+   curve with it; the X stays 17px; hover / press the same */
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-close.mx-corner.mx-corner-grade { width: 38px; height: 34px; border-radius: 0 var(--win-r, 1rem) 0 0.84rem; }
+}
 
 /* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
 .mx-logout {

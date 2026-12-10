@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 596) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 598) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796946159-9df8 = it. 596 (uncommitted changes vs HEAD 3ec076ac). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796946652-803c = it. 598 (uncommitted changes vs HEAD 6f9453fe). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,19 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 592 — „hundreds” peste „tens”, Resume în loc de Play, audit suprapuneri (Julian)
-- lessonPics.tsx `PlaceNum`: eticheta locului (HUNDREDS, THOUSANDS…) ieșea din coloana cifrei (max-w 3.2rem, un cuvânt nu se rupe) și intra peste TENS. Acum coloana are min-w 2.3rem și crește după etichetă (max-w 4.4rem, leading 1.05) — nimic nu mai iese.
-- Pauză → „Resume” peste tot: VoiceControls (balonul Learn / Show me / Explain to Me / tururi: butonul Pause/Resume, aria-label idem); TestDemo (Show me / Show me how): „Play” doar înainte de start, după o pauză „Resume” (Steady include și Resume, lățime fixă); ajutorul („Press Resume and it goes on from there”) și vocea de revenire („Welcome back! Press Resume…”). HowToUse, PauseNav aveau deja Resume.
-- Audit automat (Playwright pe app.html construit din cod, în cloud, /home/claude/audit/audit.py): toate lecțiile (a, s, m, d, f, p), toate paginile Learn în Step by step, la 1456×828, 390×844, 844×390; detectează textele vizibile din cadru ale căror dreptunghiuri se suprapun (>2×3 px). Rezultat: 0 suprapuneri pe desktop și portret; în peisaj telefon doar m6/m7 (rândurile coloanei de înmulțire se ating cu 5 px de line-box, cifrele nu se ating — vizual OK, lăsat).
-- Verificat: tsc + eslint 0 erori; captură a1 la 390×844: HUNDREDS / TENS / UNITS separate.
-
-### Iterația 593 — Log out întreabă când rulează ceva; ✕ încastrat în colț (Julian, macheta X1 + F1)
-- `components/explorer/logoutGuard.ts`: `setLogoutCtx` (MathExplorer spune ce rulează: tour › test (prob / test) › Show me how › lecție deschisă › explicație), `logoutCtx()`, `hold(on)` / `onHold(fn)` (evenimentul `mx-hold`).
-- LogoutButton: nimic nu rulează → log out direct, ca înainte (F1). Altfel `hold(true)` + voicePause, apoi TestDialog „Log out now?” cu pastila ⏸ PAUSED și textul după context (explicație / test cu „answered X of N… your answers won’t be saved” / Show me how / „Addition · Lesson N will stop here…” / tour), mereu „You can always come back and …”. No / ✕ / Esc / click în afară → voiceResume + `hold(false)`, totul continuă; Yes → voiceHush + log out-ul de până acum.
-- Ascultă `onHold`: useExplanation (togglePause; reluarea trece prin „Resuming…”), HowToUse (togglePause), TestDemo (ca Pause), useAdditionTest și probTry (ceasul stă; timpul întrebării nu se numără), Lessons Learn (Autoplay așteaptă).
-- ✕ încastrat: `.mx-close.mx-corner` (globals.css) — lipit de marginile ferestrei (−1px), colțul exterior = raza ferestrei (`--win-r`), interior .9rem, 44×40, X 15px / traseu 2.3; apăsat: brightness .6 + umbră interioară (3D „înfundat”), X-ul coboară 1px. `CloseX corner` — folosit în TestDialog (toate dialogurile de test/leave) și în fereastra „You’re logged out”; header-ul TestDialog pr-11. Baloanele și cardurile site-ului păstrează ✕-ul vechi.
-- Verificat (browser integrat, cont încorporat): explicație → Log out → PAUSED + Resume; Esc → reia (Pause după „Resuming…”); lecția a5 → textul de lecție; Yes → deconectat, pagina de start. tsc + eslint 0 erori.
-
 ### Iterația 594 — parola conturilor încorporate: 123 (Julian)
 - Julian nu mai avea parola contului julian (era doar amprenta). La cererea lui, toate cele 4 conturi din `lib/accounts.ts` (admin, julian, ana, teacher) au acum parola **123**: sare nouă de 16 B + PBKDF2-SHA256 150 000 runde (făcute cu Node), verificat și cu Web Crypto din browser (aceeași amprentă). Comentariul din fișier spune parola. Doar pentru teste — de schimbat înainte de folosire reală. Sign in nu cere lungime minimă (doar Sign up: 6).
 
@@ -410,3 +397,9 @@ Each iteration (N = the next number):
 
 ### Iterația 596 — „Start Grade N” la aceeași distanță de marginea de jos (Julian)
 - GradeChips: textele celor 3 clase stau în aceeași celulă de grid (panoul are mărimea celui mai lung); fiecare e acum `flex flex-col` (se întinde pe toată înălțimea), un spațiu fix de 0.75rem sub text și butonul `mt-auto self-start` → butonul stă jos, la aceeași distanță de margine pentru toate trei, oricât text are clasa. Măsurat: 17px de la marginea de jos la toate trei, pe desktop (1024×768) și pe telefon (390×844).
+
+### Iterația 597 — ✕-ul ferestrei Grade mai mic pe telefon (Julian)
+- app/globals.css: pe telefon (aceeași condiție ca varianta `phone`: lățime < 48rem sau înălțime < 37.5rem — portret și peisaj) `.mx-corner-grade` are 38×34 (cu 12% sub 43×39), curba interioară .84rem; X-ul rămâne 17px; hover / apăsare la fel. Desktop / tabletă: neschimbat (43×39). Verificat: 390×844 → 38×34 lipit în colț; 1024×768 → 43×39.
+
+### Iterația 598 — ✕-ul ferestrei Grade doar închide (Julian: „n-are sens”)
+- GradeChips `closeX`: doar `hide()` — mereu. Mâna care arată spre câmpul de Sign in („You have to log in first”) vine numai după Start Grade N (it. 561 o punea și după ✕). Verificat nelogat pe `/`: ✕ → fereastra se închide, nicio mână; Start Grade 2 → mâna apare și cursorul ajunge în câmp.
