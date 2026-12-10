@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactElement } from 'react';
+import { useRef, useEffect, useId, type ReactElement } from 'react';
 
 // How to use (Julian, it. 269): the button that starts the tour (the tour itself — HowToUse.tsx — is loaded only when
 // it is needed, it. 333)
@@ -8,7 +8,7 @@ import { useId, type ReactElement } from 'react';
 export function HowToUseButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }): ReactElement {
   return (
     <button type="button" data-howto onClick={onClick} disabled={disabled} title="How this part works, with an example"
-      className="group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 pr-3 rounded-full border border-cyan-500/50 bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider text-cyan-300 whitespace-nowrap cursor-pointer transition-[filter,translate] hover:brightness-125 hover:-translate-y-px active:translate-y-px disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0">
+      className="group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 pr-3 max-[23.75rem]:pr-2 max-[23.75rem]:gap-1 rounded-full border border-cyan-500/50 bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider max-[23.75rem]:tracking-wide text-cyan-300 whitespace-nowrap cursor-pointer transition-[filter,translate] hover:brightness-125 hover:-translate-y-px active:translate-y-px disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0">
       <span aria-hidden="true" className="w-[1.375rem] h-[1.375rem] rounded-full bg-linear-[180deg,#5eead4_0%,#06b6d4_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.5)] text-zinc-950 flex items-center justify-center">
         {/* (it. 411, Julian: "click în jos, o mică animație faină") under the pointer the finger taps — down, a ring spreading
             from its tip, back up — again and again */}
@@ -35,8 +35,37 @@ export function TakeTourButton({ onClick, disabled, compact = false, touring = f
   const on = (hover: string, always: string) => (touring ? always : hover);
   // (it. 462) its own gradient id: the button is drawn twice (one copy hidden) — a shared id pointed at the hidden one
   const ringId = `ttRing${useId().replace(/:/g, '')}`;
+  // (it. 555, Julian) under the mouse (a desktop: a pointer that can hover) the needle wanders left and right at random,
+  // like a compass looking for its way — new angles (8–36°) and pauses each time; away from it, it swings back to north
+  const needle = useRef<SVGGElement>(null);
+  const wob = useRef<{ on: boolean; ang: number; a: Animation | null; t: number }>({ on: false, ang: 0, a: null, t: 0 });
+  const wander = () => {
+    const w = wob.current, el = needle.current;
+    if (!w.on || !el) return;
+    const next = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 28);
+    w.a = el.animate([{ rotate: `${w.ang}deg` }, { rotate: `${next}deg` }], { duration: 380 + Math.random() * 520, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' });
+    w.ang = next;
+    w.a.onfinish = () => { w.t = window.setTimeout(wander, 60 + Math.random() * 220); };
+  };
+  const hoverIn = () => {
+    if (wob.current.on || touring || disabled || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    wob.current.on = true;
+    wander();
+  };
+  const hoverOut = () => {
+    const w = wob.current, el = needle.current;
+    if (!w.on) return;
+    w.on = false;
+    window.clearTimeout(w.t);
+    el?.getAnimations().forEach(x => x.cancel()); // (every wander still running or held at its angle)
+    el?.animate([{ rotate: `${w.ang}deg` }, { rotate: '8deg', offset: 0.6 }, { rotate: '0deg' }], { duration: 700, easing: 'cubic-bezier(0.34, 1.3, 0.5, 1)' });
+    w.ang = 0;
+  };
+  useEffect(() => () => { window.clearTimeout(wob.current.t); }, []);
+  useEffect(() => { if (touring) hoverOut(); });
   return (
-    <button type="button" data-take-tour onClick={onClick} disabled={disabled} title="A tour of the whole app" aria-label="Take a tour"
+    <button type="button" data-take-tour onClick={onClick} disabled={disabled} onPointerEnter={hoverIn} onPointerLeave={hoverOut} onMouseLeave={hoverOut} title="A tour of the whole app" aria-label="Take a tour"
       className={`group shrink-0 flex items-center h-[1.875rem] gap-1.5 pl-1 ${compact ? 'pr-3 phone:pl-3 phone:pr-1 phone:gap-2 phone:flex-row-reverse phone:h-[2.35rem] phone:text-[10.8px]' : 'pr-3'} ${touring ? 'bg-transparent brightness-110 relative z-[36] disabled:opacity-100! disabled:cursor-default [transition:filter_150ms,box-shadow_150ms,background-color_150ms]' : 'bg-zinc-900/80 cursor-pointer hover:brightness-125 hover:shadow-[0_3px_0_rgba(0,0,0,0.6),0_5px_12px_rgba(36,168,168,0.45)] disabled:opacity-40 disabled:cursor-default disabled:hover:shadow-none disabled:hover:brightness-100 [transition:filter_150ms,box-shadow_150ms,background-color_700ms_ease-in-out]'} rounded-full border border-transparent text-[11px] font-black uppercase tracking-wider text-[#5fdcdc] whitespace-nowrap`}>
       {/* (it. 427, Julian) once pressed for the tour it stays put: no lift, no press-down, no hover shade or pill edge — only lit a little. (it. 413) no edge line; its shade (under it, teal glow) comes as it lifts under the pointer */}
       {/* (it. 402, Julian: "în ton cu How to use … fără background") dark like How to use, the #24a8a8 only in its edge,
@@ -59,7 +88,7 @@ export function TakeTourButton({ onClick, disabled, compact = false, touring = f
             {/* (it. 406, Julian: "mai accentuate") bigger and deeper: 16 blocks reaching further in, darker, leaning ±36° */}
             {Array.from({ length: 16 }, (_, i) => <rect key={i} x="10.9" y="-2.6" width="2.2" height="2.9" rx="0.5" fill="#8d959c" transform={`rotate(${i * 22.5} 12 12) translate(12 -1.15) skewX(${i % 2 ? 36 : -36}) translate(-12 1.15)`} />)}
           </g>
-          <g className={`origin-center [transform-box:view-box] ${touring ? 'animate-[needleDrift_9s_ease-in-out_infinite]' : ''}`}>
+          <g ref={needle} className={`origin-center [transform-box:view-box] ${touring ? 'animate-[needleDrift_9s_ease-in-out_infinite]' : ''}`}>
             {/* (it. 459, Julian) still, it points north–south: red up, the other half silver white (it. 460: the turquoise was lost by the teal ring); the needle
                 and the pin move only while the tour runs (after it, nothing moves) */}
             <g transform="translate(12 12) scale(1.85) rotate(-45) translate(-12 -12)">

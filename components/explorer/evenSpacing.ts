@@ -10,6 +10,9 @@ export function evenSpacing(box: HTMLElement | null | undefined): void {
   if (!lo) return;
   lo.style.marginRight = '';
   if (!user || !tour) return;
+  // (it. 553) Take a Tour with its words folded away: no empty padding left before its compass
+  tour.style.paddingLeft = '';
+  if (!shown(tour.querySelector('[data-tour-label]'))) tour.style.paddingLeft = '0px';
   const right = (els: (Element | null)[]) => Math.max(...els.filter(shown).map(e => e.getBoundingClientRect().right));
   const left = (els: (Element | null)[]) => Math.min(...els.filter(shown).map(e => e.getBoundingClientRect().left));
   const plate = lo.querySelector('.mx-logout-plate');

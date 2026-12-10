@@ -792,3 +792,47 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - `components/explorer/WelcomeGlide.tsx` (în MathExplorer, portal): citește flag-ul o dată; după 350ms „Welcome,” „<nume>” „!” (`.mx-metal-3d`, `clamp(1.6rem, 6.5vw, 3rem)`, mai mic la înălțime ≤30rem) urcă în centru (42% din înălțime) cu o umbră difuză în spate (`.mx-welcome-shade`), stă 300ms, apoi 1.1s o singură mișcare: numele ajunge exact pe numele din insignă (sau se topește în disc pe telefon), „Welcome,” și „!” se topesc, discul crește; `html[data-welcome]` ascunde insigna cât timp zboară. Fără animație la `prefers-reduced-motion`.
 - Titluri lungi / loc puțin: întâi dispare cuvântul Log out, apoi numele din insignă, apoi „Take a tour” (place()).
 - Verificat: 1456×828, 2056×1169, 820×1180, 390×844, 360×800, 844×390, 667×375 — textul încape în lățime, la final overlay-ul dispare și insigna e vizibilă, fără derulare laterală; aterizarea măsurată la capătul animației: Δ 0px (1456, 820); telefon: centrul pe disc (±1.6px). tsc + eslint 0 erori.
+
+### Iterația 545 — scos „Open Math Explorer” de pe Explore math (Julian: ocolea login-ul)
+- `app/(site)/explore-math/page.tsx`: butonul scos (și importul `Btn`). Spre /explorer duc acum doar Sign in și „Start Grade N” (doar logat).
+- Rămas deschis: /explorer se poate deschide și direct, după adresă, fără login — propus lui Julian un redirect spre `/` când nu e nimeni logat.
+- Rămas deschis (de la 544): Julian alege între avatar cu nume + Log out doar iconiță (acum) și avatar doar disc + „Log out” cu cuvânt când e loc puțin.
+
+### Iterația 546 — titlul și Sign in cu 20px mai sus și aliniate; Start Grade N nelogat: mâna arată drumul spre Username (Julian)
+- SiteShell (grupul Home): `main` `mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)]`; `h1.site-title` `md:-mt-[0.15em]` → literele lui „Math” încep la nivelul marginii de sus a cardului (139 / 139 la 1456 și 820).
+- GradeChips `start` nelogat pe `/`: panoul dispare (`gradeOut` 0.65s: opacitate, scale .92, blur 3px), apoi `components/site/guideHand.ts` `guideToField(from, field, text)`: mâna galbenă (Tabler hand-finger, `#fde68a`, umbră) apare la buton, așteaptă 700ms (pe telefon cardul urcă când dispare panoul; dacă e în afara ecranului, pagina alunecă la el), alunecă 1.1s la câmp, „apasă”, focus, bula „You have to log in first” deasupra; după 1.6s ele dispar, cursorul rămâne. Pe alte pagini: tot la `/`. Logat: direct /explorer.
+- Verificat: 1456×828, 820×1180, 390×844, 844×390, 667×375 — mâna la ~10px de colțul câmpului, bula 9–10px deasupra și în ecran, câmpul vizibil și cu focus, totul curățat la final, fără derulare laterală; pe ecran la 1456. tsc + eslint 0 erori.
+
+### Iterația 547 — securitate: pagini doar pentru cine e logat, CSP, anti-clickjacking, limită la încercări (Julian)
+- `components/RequireSignIn.tsx`: /explorer și /flow — fără login → `router.replace('/')`, nimic desenat înainte de verificare.
+- `lib/accounts.ts`: `signedIn()` acceptă doar un nume din ACCOUNTS (orice altceva pus în storage e ignorat și nu e afișat); `signOut()` șterge și `mx-welcome`; `lockedFor()` / `noteSignIn(ok)`: după 5 greșeli la rând, 30 s de așteptare (localStorage `math-explorer-lock`). Sign in: buton dezactivat + „Too many tries. Please wait N s and try again.” (roșu, numărătoare).
+- `app/layout.tsx`: `<meta http-equiv="Content-Security-Policy">` — default/scripts doar 'self' + jsdelivr (Kokoro) + blob: + 'wasm-unsafe-eval'; connect: 'self', API (`NEXT_PUBLIC_API_URL`), jsdelivr, huggingface.co, *.huggingface.co, *.hf.co; worker blob:; object-src 'none'; base-uri / form-action 'self'. 'unsafe-inline' la scripturi (Next static, fără nonce), 'unsafe-eval' + ws: doar în dev. `<meta name="referrer" content="strict-origin-when-cross-origin">`.
+- `components/FrameGuard.tsx`: într-un iframe de ALT origin pagina se ascunde și încearcă să ia toată fereastra (antet X-Frame-Options imposibil pe GitHub Pages); același origin (testele noastre) — permis.
+- Mermaid: `securityLevel: "strict"`.
+- Audit XSS: React escapează tot textul; singurele HTML brute: Mermaid (diagrame scrise de noi, acum strict) și mâna din guideHand.ts (SVG constant; bula cu `textContent`). Nu există eval / new Function / document.write în codul nostru.
+- Limite (spuse lui Julian): site static — login-ul și sesiunea sunt în browser, cine știe programare le poate ocoli (localStorage); protecție reală = server. CSRF / SQL injection nu se aplică (nu există server cu date; API-ul local are doar CORS pe localhost:3000).
+- Verificat (dev, CSP activ): /explorer fără login → `/`; cu login → aplicația; importul Kokoro din jsdelivr, config + model + voce de pe Hugging Face (redirect us.aws.cdn.hf.co), Worker din blob — permise, zero încălcări; fetch spre alt site → blocat (connect-src); /flow desenează diagrama; 5 parole greșite → buton blocat + mesaj 30 s. tsc + eslint 0 erori.
+
+### Iterația 548 — avatar / Log out / Take a Tour: aceeași mărime, distanțe egale; pe telefon vertical doar iconițele (Julian)
+- Mărimi (globals.css): discul avatarului = plăcuța Log out — desk 28px (iconița 17px), telefon 22px (iconița 13px).
+- `.mx-word-wide` (numele din insignă, cuvântul Log out): ascuns doar pe telefon ținut vertical (`orientation: portrait` și nu desk); pe orizontal și pe desk se văd.
+- `components/explorer/evenSpacing.ts` `evenSpacing(box)`: măsoară distanța avatar→plăcuța Log out și Log out→primul lucru desenat din Take a Tour și pune diferența ca margin-right pe Log out; chemat în place() (lead și cheie) înainte și după ascunderea cuvintelor.
+- Verificat (Addition și Multiplication): 844×390 / 667×375 15 / 15px; 390×844 / 360×800 15 / 15px (doar iconițe); 820×1180 20.5 / 20.5; 1456×828 și 2056×1169 26 / 26; niciodată peste titlu, fără derulare laterală; pe ecran la 844×390 și 390×844. (La 1456 pe MULTIPLICATION, loc puțin: numele și cuvintele se ascund ca înainte.)
+
+### Iterația 549 — telefon vertical: Sign in înaintea chip-urilor de grade (Julian)
+- SiteShell (grupul Home): `main` `flex flex-col md:grid`; secțiunea titlului `max-md:contents` (+ `.site-hero` → animația de intrare trece pe h1, site.css); cardul `max-md:order-3 max-md:mt-8`; GradeChips `max-md:order-4 max-md:mt-8` (aceeași distanță ca înainte între ele, 2rem). De la md (tabletă, telefon orizontal, desktop) neschimbat.
+- Astfel, Start Grade N nelogat: mâna urcă din panoul de grade spre câmpul Username (pagina alunecă la card dacă trebuie).
+- Verificat: 390×844 și 360×800 — ordinea titlu, text, card, chip-uri; mâna pornește de la buton, urcă, ajunge la câmp (10,12), bula în ecran, focus, curat; 844×390, 820×1180, 1456×828 neschimbate și fluxul merge; fără derulare laterală. tsc + eslint 0 erori.
+
+### Iterația 550 — telefon: întâi derularea, apoi animația (Julian)
+- Doar pe telefon (vertical și orizontal: `onPhone()` = nu desk), în `GradeChips`: la un chip, panoul se montează ascuns (`go` = false, fără clasa de intrare), pagina coboară lin cât să se vadă tot panoul (`scrollBy` smooth + `scrollSettled()`), abia apoi intră (`site-gpanel-N`). La Start nelogat: panoul dispare încet 0.9s (pe desktop 0.65s), abia după aceea `guideToField(..., after = true)`: pagina urcă la card, mâna apare jos (unde era panoul, ținută în ecran), merge la câmp, bula, focus.
+- guideHand.ts: `onPhone()`, `scrollSettled()` (pagina oprită 150ms sau 1.5s), parametrul `after`.
+- Tabletă și desktop: neschimbate.
+- Verificat: 390×844, 360×800, 844×390, 667×375 — intrarea panoului începe după ultima mișcare a paginii (ex. 576 → 740ms), panoul încape în ecran; mâna apare după ce panoul a dispărut și pagina s-a oprit, ajunge la câmp (~10,12), focus, curat; 820×1180 și 1456×828 ca înainte; fără derulare laterală. tsc + eslint 0 erori.
+
+### Iterația 551 — telefon, după Start: urcarea spre Sign in lină, fără salt (Julian)
+- Cauza saltului: panoul (sub card) era scos imediat ce dispărea → pagina devenea mai scurtă și browserul sărea sus dintr-odată (590px într-un pas la 390×844).
+- `guideHand.ts`: `glideScroll(top, ms)` — derulare proprie cu rAF, ease-in-out cubic, `behavior: 'instant'` pe pași; folosită pentru urcarea la card (1.2s). `guideToField(..., after, scrolled)`: `scrolled()` după derulare.
+- `GradeChips`: pe telefon panoul șters (opacitate 0) își păstrează locul până termină derularea (`gone` trimis ca `scrolled`); desktop: ca înainte.
+- Lecție: nu scoate din pagină ceva de sub ecran cât timp pagina e derulată până jos — scurtarea paginii o face să sară.
+- Verificat: 390×844, 360×800, 844×390, 667×375 — urcare ~1.07s, pas maxim 58–64px/40ms (era un salt de 590px), mâna după ce s-a oprit pagina, focus, curat, panoul scos; 1456×828 neschimbat. tsc + eslint 0 erori.

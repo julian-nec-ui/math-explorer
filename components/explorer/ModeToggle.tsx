@@ -111,7 +111,7 @@ const MODES = ['learning', 'lessons', 'testing'] as const;
 export function ModeToggle({ mode, onChange, disabled = false }: { mode: Mode; onChange: (m: Mode) => void; disabled?: boolean }): ReactElement {
   return (
     <SlideToggle value={mode} options={MODES} labels={[<FitScale key="l" pad={6}>Learning</FitScale>, <FitScale key="s" pad={6}>Lessons</FitScale>, <FitScale key="t" pad={6}>Testing</FitScale>]} onChange={onChange} disabled={disabled} ms={1500} ease="cubic-bezier(0.16, 1, 0.3, 1)"
-      knobs={[CYAN_KNOB, VIOLET_KNOB, AMBER_KNOB]} className="w-[14rem]" labelClass="text-[10px] tracking-wide"
+      knobs={[CYAN_KNOB, VIOLET_KNOB, AMBER_KNOB]} className="w-[14rem] max-[23.75rem]:w-[12.75rem]" labelClass="text-[10px] tracking-wide max-[23.75rem]:tracking-normal"
       ariaLabel={mode === 'testing' ? 'Testing mode (switch to learning mode)' : mode === 'lessons' ? 'Lessons mode (switch to testing mode)' : 'Learning mode (switch to lessons or testing mode)'} />
   );
 }

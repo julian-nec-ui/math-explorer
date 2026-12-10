@@ -69,8 +69,10 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
   .mx-logout-plate { width: 22px; height: 22px; border-radius: 6px; }
   .mx-logout-plate svg { width: 13px; height: 13px; }
 }
-/* (it. 548) a phone held upright: the plate and the disc alone, no words */
-@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-word-wide { display: none !important; } }
+/* (it. 548) a phone held upright: the plate and the disc alone; (it. 553, Julian: the title is smaller now) the words
+   too, while they fit — MathExplorer's place() takes them away one by one when they would reach the title */
+/* (it. 554, Julian: too crowded) a phone held upright: Log out is its plate alone; the avatar keeps its name */
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-logout [data-logout-label] { display: none !important; } }
 .mx-logout:hover { filter: brightness(0.8); }
 .mx-logout:active { translate: 0 2px; }
 .mx-logout:active .mx-logout-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
@@ -115,4 +117,13 @@ html[data-welcome] [data-user] { opacity: 0; }
 .mx-metal-3d {
   background: linear-gradient(180deg, #ffffff 0%, #a7f3e4 45%, #2dd4bf 70%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 1px 0 #0d5c55) drop-shadow(0 1px 0 #0a4a44) drop-shadow(0 1px 0 #073833) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+}
+
+/* (it. 552, Julian) the operation's name on a phone: a thinner 3D relief (three edge layers, not eight, and a shorter
+   cast shadow) — the inline filter of Title.tsx is replaced here */
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-title {
+    filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0.3px 1px 0 #898995) drop-shadow(0.3px 1px 0 #666671)
+      drop-shadow(0.3px 1px 0 #45454d) drop-shadow(1px 5px 5px rgba(0, 0, 0, 0.7)) !important;
+  }
 }

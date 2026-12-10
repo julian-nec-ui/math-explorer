@@ -324,13 +324,25 @@ export default function MathExplorer(): ReactElement {
         if (lb) lb.style.display = '';
         k.querySelectorAll<HTMLElement>('[data-logout-label], [data-user-name]').forEach(el => { el.style.display = ''; });
         evenSpacing(k);
-        if (lb && k.getBoundingClientRect().left < hr.right + 10) { lb.style.display = 'none'; evenSpacing(k); }
+        if (lb && k.getBoundingClientRect().left < hr.right + 18) { lb.style.display = 'none'; evenSpacing(k); }
         // (it. 536) then Log out's word too, if still short of room
         for (const sel of ['[data-logout-label]', '[data-user-name]']) {
           const ll = k.querySelector<HTMLElement>(sel);
-          if (ll && k.getBoundingClientRect().left < hr.right + 10) { ll.style.display = 'none'; evenSpacing(k); }
+          if (ll && k.getBoundingClientRect().left < hr.right + 18) { ll.style.display = 'none'; evenSpacing(k); }
         }
         k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
+        // (it. 553, Julian) Take a Tour's compass ends where How to use ends, on the right: one edge for both
+        k.style.right = '';
+        const how = [...document.querySelectorAll<HTMLElement>('[data-howto]')].find(e => e.offsetParent && e.getBoundingClientRect().width > 0);
+        const disc = k.querySelector<HTMLElement>('[data-take-tour] span[aria-hidden="true"]');
+        if (how && disc && disc.offsetParent) {
+          // (only when How to use sits under it, near the right — held sideways it is on the left; and never closer than
+          // 4px to the panel's edge). (it. 554) a very narrow phone (320px): How to use goes to the next line (flex-wrap)
+          const dr2 = disc.getBoundingClientRect();
+          const pr = panelRef.current?.getBoundingClientRect();
+          const d = Math.min(how.getBoundingClientRect().right, pr ? pr.right - 4 : dr.right) - dr2.right;
+          if (Math.abs(d) > 0.5 && Math.abs(d) <= 32) k.style.right = `${-d}px`;
+        }
       }
       // (it. 415, Julian: "parte din operațiunea în sine") on a desktop, Explain to Me / New Numbers / Stop go down to the
       // row of Learning · Lessons · Testing and How to use, their middle on its middle; the top row keeps the app's own
@@ -461,7 +473,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex items-center gap-2"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;

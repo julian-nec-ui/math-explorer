@@ -44,6 +44,9 @@ export function PageStyles(): ReactElement {
         /* (it. 341, Julian: Lessons / Testing came in too suddenly) it starts slowly (ease-in-out, was ease-out: half of the
            growth in the first ~150ms), 1.8s (was 1.5s); the small overshoot and the settling as before */
         .animate-test-in { animation: testIn 1.8s forwards; }
+        /* (it. 556, Julian) Testing comes in from the right, sliding left (Lessons keeps growing out, testIn) */
+        @keyframes testFromRight { from { opacity: 0; transform: translateX(45%); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+        .animate-test-from-right { animation: testFromRight 1.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
         /* (it. 344) Voice only: the speaker's waves while it speaks */
         @keyframes voiceWave { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
         /* (it. 348) a thing just counted in a lesson's picture: a short pulse */

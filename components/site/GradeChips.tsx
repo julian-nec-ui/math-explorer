@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
-import { guideToField } from './guideHand';
+import { guideToField, onPhone, scrollSettled } from './guideHand';
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f' } as const;
@@ -42,11 +42,31 @@ export function GradeChips(): ReactElement {
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // (it. 550, Julian) a phone (upright or sideways): the page first glides down until the whole panel shows, and only
+  // then does the panel come in — not both at once. `go`: the panel's entrance may play
+  const [go, setGo] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const show = (i: number) => {
     clearTimeout(timer.current);
+    setGo(false);
     setOpen(i);
-    requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
   };
+  useEffect(() => {
+    if (open === null || go) return;
+    let live = true;
+    (async () => {
+      const el = panelRef.current;
+      if (el && onPhone()) {
+        const r = el.getBoundingClientRect(), room = window.innerHeight;
+        const dy = r.bottom + 16 > room ? Math.min(r.bottom + 16 - room, r.top - 12) : r.top < 0 ? r.top - 12 : 0;
+        if (Math.abs(dy) > 2) { window.scrollBy({ top: dy, behavior: 'smooth' }); await scrollSettled(); }
+      }
+      if (!live) return;
+      setGo(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+    })();
+    return () => { live = false; };
+  }, [open, go]);
   const hide = () => {
     setShown(false);
     clearTimeout(timer.current);
@@ -71,10 +91,20 @@ export function GradeChips(): ReactElement {
     // (it. 546, Julian) on the sign in page: the panel fades away (a little smaller, blurred), and a hand shows the way
     // to the first field — "You have to log in first" — then the caret stays there
     const from = e.currentTarget.getBoundingClientRect();
+    // (it. 550, Julian) a phone: the panel fades away slowly and all the way first; only then the page glides up to the
+    // card and the hand comes (from where the panel was)
+    const phone = onPhone(), fade = phone ? 900 : 650;
     setLeaving(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setOpen(null); setShown(false); setLeaving(false); }, 650);
-    void guideToField(from, field, 'You have to log in first');
+    const gone = () => { setOpen(null); setShown(false); setLeaving(false); };
+    if (phone) {
+      // (it. 551) the faded panel keeps its room until the page has glided up: taken away at once, the page got shorter
+      // and the browser jumped up in one go
+      window.setTimeout(() => { void guideToField(from, field, 'You have to log in first', true, gone); }, fade);
+    } else {
+      timer.current = setTimeout(gone, fade);
+      void guideToField(from, field, 'You have to log in first');
+    }
   };
 
   const sel = shown ? open : null;
@@ -117,8 +147,8 @@ export function GradeChips(): ReactElement {
         // (it. 527, Julian) the panel comes in from its top-left corner, down the diagonal; the three grades' texts are
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
-        <div key={open} role="region" aria-label={g.title} className={`site-gpanel site-gpanel-${open} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
-          style={leaving ? { animation: 'gradeOut 0.65s cubic-bezier(0.5, 0, 0.25, 1) forwards' } : { opacity: shown ? 1 : 0 }}>
+        <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
+          style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : { opacity: go && shown ? 1 : 0 }}>
           <CloseX onClick={hide} />
           <div className="grid">
             {GRADES.map((gr, i) => (

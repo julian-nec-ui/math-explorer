@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 549: 1796861909-7043. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 556: 1796866533-f709. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,34 +379,29 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 545 — scos „Open Math Explorer” de pe Explore math (Julian: ocolea login-ul)
-- `app/(site)/explore-math/page.tsx`: butonul scos (și importul `Btn`). Spre /explorer duc acum doar Sign in și „Start Grade N” (doar logat).
-- Rămas deschis: /explorer se poate deschide și direct, după adresă, fără login — propus lui Julian un redirect spre `/` când nu e nimeni logat.
-- Rămas deschis (de la 544): Julian alege între avatar cu nume + Log out doar iconiță (acum) și avatar doar disc + „Log out” cu cuvânt când e loc puțin.
+### Iterația 552 — numele operației pe telefon: 26px cu relief 3D mai subțire (Julian, varianta C)
+- Title.tsx: `text-[26px] desk:text-[43px] desk:2xl:text-[50px]` + clasa `mx-title` (înainte 32 / sm 39 / md 43 / 2xl 50, land 34). globals.css: pe telefon (nu desk) `.mx-title` filtru mai subțire — 3 straturi de margine în loc de 8, umbră 1px 5px 5px — `!important` peste filtrul inline.
+- Verificat: 390×844, 360×800, 844×390, 667×375 — 26px (literele ≈19px), Addition / Multiplication / Probabilities, nimic peste titlu, fără derulare laterală; 820×1180 și 1456×828: 43px ca înainte; pe ecran la 390×844. tsc + eslint 0 erori.
 
-### Iterația 546 — titlul și Sign in cu 20px mai sus și aliniate; Start Grade N nelogat: mâna arată drumul spre Username (Julian)
-- SiteShell (grupul Home): `main` `mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)]`; `h1.site-title` `md:-mt-[0.15em]` → literele lui „Math” încep la nivelul marginii de sus a cardului (139 / 139 la 1456 și 820).
-- GradeChips `start` nelogat pe `/`: panoul dispare (`gradeOut` 0.65s: opacitate, scale .92, blur 3px), apoi `components/site/guideHand.ts` `guideToField(from, field, text)`: mâna galbenă (Tabler hand-finger, `#fde68a`, umbră) apare la buton, așteaptă 700ms (pe telefon cardul urcă când dispare panoul; dacă e în afara ecranului, pagina alunecă la el), alunecă 1.1s la câmp, „apasă”, focus, bula „You have to log in first” deasupra; după 1.6s ele dispar, cursorul rămâne. Pe alte pagini: tot la `/`. Logat: direct /explorer.
-- Verificat: 1456×828, 820×1180, 390×844, 844×390, 667×375 — mâna la ~10px de colțul câmpului, bula 9–10px deasupra și în ecran, câmpul vizibil și cu focus, totul curățat la final, fără derulare laterală; pe ecran la 1456. tsc + eslint 0 erori.
+### Iterația 553 — telefon vertical: și numele, și „Log out” (cât încap); busola lui Take a Tour aliniată cu How to use (Julian)
+- globals.css: scoasă regula de la 548 care ascundea cuvintele pe telefon vertical; place() le ascunde când ar atinge titlul (întâi „Take a tour”, apoi „Log out”, apoi numele). La 390 și 360 rămân numele și „Log out”, fără textul Take a tour (doar busola).
+- evenSpacing: cu textul lui Take a Tour ascuns, butonul fără padding stânga (era spațiu gol → „t”-ul din Log out sub busolă).
+- MathExplorer place(): cheia din dreapta-sus mutată (`right` negativ) ca marginea dreaptă a busolei = marginea dreaptă a lui How to use — doar dacă diferența ≤ 32px (How to use sub ea) și niciodată la mai puțin de 8px de marginea panoului.
+- Problemă veche găsită (nereparată): la 360×800 How to use iese cu ~33px din panou (rândul Learning / Lessons / Testing + How to use prea lat) și e tăiat.
+- Verificat: 390×844 și 360×800 — distanțe 15 / 15, busola = How to use la 390 (la 360 limitată de margine); 844×390, 667×375 — 15 / 15 cu textul Take a tour; tabletă / desktop neschimbate; nimic peste titlu, fără derulare laterală. tsc + eslint 0 erori.
 
-### Iterația 547 — securitate: pagini doar pentru cine e logat, CSP, anti-clickjacking, limită la încercări (Julian)
-- `components/RequireSignIn.tsx`: /explorer și /flow — fără login → `router.replace('/')`, nimic desenat înainte de verificare.
-- `lib/accounts.ts`: `signedIn()` acceptă doar un nume din ACCOUNTS (orice altceva pus în storage e ignorat și nu e afișat); `signOut()` șterge și `mx-welcome`; `lockedFor()` / `noteSignIn(ok)`: după 5 greșeli la rând, 30 s de așteptare (localStorage `math-explorer-lock`). Sign in: buton dezactivat + „Too many tries. Please wait N s and try again.” (roșu, numărătoare).
-- `app/layout.tsx`: `<meta http-equiv="Content-Security-Policy">` — default/scripts doar 'self' + jsdelivr (Kokoro) + blob: + 'wasm-unsafe-eval'; connect: 'self', API (`NEXT_PUBLIC_API_URL`), jsdelivr, huggingface.co, *.huggingface.co, *.hf.co; worker blob:; object-src 'none'; base-uri / form-action 'self'. 'unsafe-inline' la scripturi (Next static, fără nonce), 'unsafe-eval' + ws: doar în dev. `<meta name="referrer" content="strict-origin-when-cross-origin">`.
-- `components/FrameGuard.tsx`: într-un iframe de ALT origin pagina se ascunde și încearcă să ia toată fereastra (antet X-Frame-Options imposibil pe GitHub Pages); același origin (testele noastre) — permis.
-- Mermaid: `securityLevel: "strict"`.
-- Audit XSS: React escapează tot textul; singurele HTML brute: Mermaid (diagrame scrise de noi, acum strict) și mâna din guideHand.ts (SVG constant; bula cu `textContent`). Nu există eval / new Function / document.write în codul nostru.
-- Limite (spuse lui Julian): site static — login-ul și sesiunea sunt în browser, cine știe programare le poate ocoli (localStorage); protecție reală = server. CSRF / SQL injection nu se aplică (nu există server cu date; API-ul local are doar CORS pe localhost:3000).
-- Verificat (dev, CSP activ): /explorer fără login → `/`; cu login → aplicația; importul Kokoro din jsdelivr, config + model + voce de pe Hugging Face (redirect us.aws.cdn.hf.co), Worker din blob — permise, zero încălcări; fetch spre alt site → blocat (connect-src); /flow desenează diagrama; 5 parole greșite → buton blocat + mesaj 30 s. tsc + eslint 0 erori.
+### Iterația 554 — telefon vertical: fără cuvântul „Log out”; rândul Learning / How to use încape; busola aliniată (Julian)
+- globals.css: pe telefon vertical `.mx-logout [data-logout-label]` ascuns mereu (doar plăcuța); numele de lângă avatar rămâne.
+- Rândul de sub titlu (MathExplorer `under`): `flex flex-wrap w-max max-md:max-w-[calc(100vw-0.75rem)]` — la 320px How to use trece pe rândul următor (înainte ieșea ~49px din panou). Sub 23.75rem lățime: comutatorul `w-[12.75rem]` (14rem) + `tracking-normal`, How to use `pr-2 gap-1 tracking-wide` (ModeToggle.tsx, HowToUseButton.tsx).
+- place(): busola la marginea dreaptă a lui How to use, limita acum 4px de marginea panoului (era 8); distanța minimă cheie–titlu 18px (era 10) → la 360/375 dispare textul Take a tour, la 390+ rămâne.
+- Verificat: 320 (How to use pe rândul 2), 360 / 375 (admin + busolă, Δ0), 390 / 414 (admin + Take a tour, Δ0), 844×390 și 667×375 neschimbate (toate cuvintele), tabletă / desktop neschimbate; fără derulare laterală; pe ecran la 360 și 320. tsc + eslint 0 erori.
 
-### Iterația 548 — avatar / Log out / Take a Tour: aceeași mărime, distanțe egale; pe telefon vertical doar iconițele (Julian)
-- Mărimi (globals.css): discul avatarului = plăcuța Log out — desk 28px (iconița 17px), telefon 22px (iconița 13px).
-- `.mx-word-wide` (numele din insignă, cuvântul Log out): ascuns doar pe telefon ținut vertical (`orientation: portrait` și nu desk); pe orizontal și pe desk se văd.
-- `components/explorer/evenSpacing.ts` `evenSpacing(box)`: măsoară distanța avatar→plăcuța Log out și Log out→primul lucru desenat din Take a Tour și pune diferența ca margin-right pe Log out; chemat în place() (lead și cheie) înainte și după ascunderea cuvintelor.
-- Verificat (Addition și Multiplication): 844×390 / 667×375 15 / 15px; 390×844 / 360×800 15 / 15px (doar iconițe); 820×1180 20.5 / 20.5; 1456×828 și 2056×1169 26 / 26; niciodată peste titlu, fără derulare laterală; pe ecran la 844×390 și 390×844. (La 1456 pe MULTIPLICATION, loc puțin: numele și cuvintele se ascund ca înainte.)
+### Iterația 555 — Take a Tour: sub mouse, acul busolei rătăcește stânga–dreapta (Julian)
+- HowToUseButton.tsx `TakeTourButton`: ref pe grupul acului; `hoverIn` (doar `(hover: hover) and (pointer: fine)`, nu în tur, nu dezactivat, nu reduced-motion) pornește `wander()`: rotiri WAAPI (`rotate`) la ±8–36°, 380–900ms, pauze 60–280ms, la întâmplare; `hoverOut` (pointerleave + mouseleave) anulează toate animațiile acului și îl aduce lin la nord (700ms, mic recul). Inelul cu crestături se rotește ca înainte.
+- Lecție: la o animație repornită în buclă, la ieșire `el.getAnimations().forEach(cancel)` — o singură referință (`w.a`) a scăpat o animație ținută (fill: forwards) și acul rămânea strâmb.
+- Verificat (desktop 2056, mouse real): acul își schimbă unghiul la întâmplare sub mouse; la ieșire revine la nord (rotate none, 0 animații). tsc + eslint 0 erori.
 
-### Iterația 549 — telefon vertical: Sign in înaintea chip-urilor de grade (Julian)
-- SiteShell (grupul Home): `main` `flex flex-col md:grid`; secțiunea titlului `max-md:contents` (+ `.site-hero` → animația de intrare trece pe h1, site.css); cardul `max-md:order-3 max-md:mt-8`; GradeChips `max-md:order-4 max-md:mt-8` (aceeași distanță ca înainte între ele, 2rem). De la md (tabletă, telefon orizontal, desktop) neschimbat.
-- Astfel, Start Grade N nelogat: mâna urcă din panoul de grade spre câmpul Username (pagina alunecă la card dacă trebuie).
-- Verificat: 390×844 și 360×800 — ordinea titlu, text, card, chip-uri; mâna pornește de la buton, urcă, ajunge la câmp (10,12), bula în ecran, focus, curat; 844×390, 820×1180, 1456×828 neschimbate și fluxul merge; fără derulare laterală. tsc + eslint 0 erori.
+### Iterația 556 — Testing intră din dreapta; Lessons crește ca înainte (Julian)
+- TestWindow.tsx: din Learning (fără `enter`), `kind === 'Lessons'` → `animate-test-in` (crește, ca înainte); altfel (Testing) → `animate-test-from-right`. PageStyles: `testFromRight` (translateX 45% → 0, opacitate 0 → 1 la 60%), 1.5s, `cubic-bezier(0.45, 0, 0.25, 1)`. Learning neschimbat.
+- Verificat (desktop 2056, click-uri reale pe comutator): Testing → testFromRight (la 350ms încă la +637px), Lessons → testIn (scale 0.52 la 400ms); fără derulare laterală. (Clicurile sintetice pe SlideToggle nu sunt de încredere — pointerdown/up/click îl comută de două ori: folosește click-uri reale.) tsc + eslint 0 erori.
 

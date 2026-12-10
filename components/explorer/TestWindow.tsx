@@ -171,7 +171,8 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       {children}
     </>
   );
-  const look = `border border-zinc-700 bg-zinc-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col desk:lg:flex-row ${leaving ? 'animate-test-out' : enter === 'l' ? 'animate-frame-from-left' : enter === 'r' ? 'animate-frame-from-right' : 'animate-test-in'}`;
+  const look = `border border-zinc-700 bg-zinc-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col desk:lg:flex-row ${leaving ? 'animate-test-out' : enter === 'l' ? 'animate-frame-from-left' : enter === 'r' ? 'animate-frame-from-right' : kind === 'Lessons' ? 'animate-test-in' : 'animate-test-from-right'}`;
+  // (it. 556, Julian) from Learning: Lessons grows out as before; Testing slides in from the right, towards the left
   // (`enter`, it. 329: another operation chosen while the frame is open — it slides in from that side instead)
   return (
     <>

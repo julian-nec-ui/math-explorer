@@ -53,7 +53,9 @@ export function Title({ slotRef, titleRef, label, color, under, index = 0 }: { s
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [label]);
   const anim = n > 0 ? (dir === 'l' ? 'animate-title-from-left' : 'animate-title-from-right') : '';
-  const cls = `w-max -mt-1.25 ${EDGE_5} text-[32px] sm:text-[39px] md:text-[43px] 2xl:text-[50px] land:text-[34px]! font-black tracking-[calc(-0.05em+3px)]`;
+  // (it. 552, Julian) a phone (upright or sideways): smaller — 26px — with a thinner relief (globals.css .mx-title), so
+  // the name with its edge is about as tall as the avatar; a tablet or a desktop: as before (43px, 50px from 2xl)
+  const cls = `mx-title w-max -mt-1.25 ${EDGE_5} text-[26px] desk:text-[43px] desk:2xl:text-[50px] font-black tracking-[calc(-0.05em+3px)]`;
   // Light and shade from top to bottom (keeps the 3D look) over the operation's colours from left to right
   const look = (c: string): CSSProperties => ({ ...TITLE_3D, backgroundImage: `linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.15) 40%, rgba(0, 0, 0, 0.3) 100%), linear-gradient(90deg, ${tint(c, 0.45)}, ${c})` });
   return (
