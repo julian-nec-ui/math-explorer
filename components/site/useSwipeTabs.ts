@@ -1,25 +1,33 @@
 "use client";
 
-// (it. 577, Julian) On a touch screen (phone, tablet — upright or sideways), on the start site’s pages: a swipe goes to the
-// next / previous tab, round and round — right to left: the next one (… Contact → Home), left to right: the one
-// before (Home → Contact). The page changes exactly as when its tab is tapped (same transitions). Only clear sideways
-// swipes count (≥ 60px, 1.5 × more sideways than up / down, under ~0.9 s), not from the screen's edges (the browser's
-// own back gesture there) and not in a text field
-// (it. 581, Julian: it did nothing on his phone, on GitHub Pages) 1) no "signed in" check any more — this hook lives
-// only on the start site's pages, and a session kept from an earlier sign in silently turned the swipe off there;
-// 2) a real phone's browser may take the gesture over (it sends touchcancel, not touchend): the last touchmove is
-// remembered and judged the same way, so the swipe still counts
+// (it. 577, Julian) On a touch screen (phone, tablet — upright or sideways), on the start site's pages: a swipe goes to
+// the next / previous tab, round and round — right to left: the next one (… Contact → Home), left to right: the one
+// before (Home → Contact). The page changes exactly as when its tab is tapped (same transitions). Not in a text field.
+// (it. 581) No "signed in" check (a kept session turned it off); a touchcancel (the browser took the gesture over) is
+// judged from the last touchmove.
+// (it. 582, Julian: "too hard — I have to swipe from one end to the other"; "never go back to a page that isn't ours")
+// - more sensitive: 30px and a bit slanted (|dx| ≥ 1.2 × |dy|) within 1 s — or longer when it's a quarter of the
+//   screen — or a quick flick (20px at ≥ 0.4 px/ms);
+// - the screen's edges are ours too: a swipe that starts there changes the tab as well, and its touchstart is
+//   cancelled (unless it is on a link / button / field), so the browser's own back / forward swipe doesn't take the
+//   page out of the site (works in Chrome / Android; iPhone Safari may still keep its own edge gesture). The
+//   overscroll back / forward is off on these pages (site.css: html:has(.site-bg));
+// - every tab's page is fetched beforehand, so the next one shows at once.
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { SITE_TABS, tabOf } from './SiteTabs';
 
-const MIN_DX = 60;
-const EDGE = 20;
-const MAX_MS = 900;
+const MIN_DX = 30;      // px
+const FLICK_DX = 20;    // px, a quick flick
+const FLICK_V = 0.4;    // px per ms
+const SLANT = 1.2;      // |dx| ≥ SLANT × |dy|
+const MAX_MS = 1000;    // longer only if the swipe is a quarter of the screen
+const EDGE = 24;        // px from the left / right edge: the browser's back / forward gesture zone
 
 export function useSwipeTabs(): void {
   const router = useRouter();
   const path = usePathname() ?? '/';
+  useEffect(() => { SITE_TABS.forEach(t => router.prefetch(t.href)); }, [router]);
   useEffect(() => {
     let start: { x: number; y: number; t: number } | null = null;
     let last: { x: number; y: number } | null = null;
@@ -27,18 +35,22 @@ export function useSwipeTabs(): void {
       const s = start;
       start = null; last = null;
       if (!s) return;
-      const dx = x - s.x, dy = y - s.y;
-      if (Math.abs(dx) < MIN_DX || Math.abs(dx) < 1.5 * Math.abs(dy) || performance.now() - s.t > MAX_MS) return;
+      const dx = x - s.x, dy = y - s.y, ax = Math.abs(dx), ms = performance.now() - s.t;
+      if (ax < SLANT * Math.abs(dy)) return;
+      const swipe = ax >= MIN_DX && (ms <= MAX_MS || ax >= window.innerWidth / 4);
+      const flick = ax >= FLICK_DX && ax / Math.max(ms, 1) >= FLICK_V;
+      if (!swipe && !flick) return;
       const n = SITE_TABS.length, i = tabOf(path);
       router.push(SITE_TABS[dx < 0 ? (i + 1) % n : (i + n - 1) % n].href);
     };
     const down = (e: TouchEvent) => {
-      start = null;
+      start = null; last = null;
       if (e.touches.length !== 1) return;
       const el = e.target as Element | null;
       if (el?.closest('input, textarea, select, [contenteditable="true"], [data-no-swipe]')) return;
       const t = e.touches[0];
-      if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) return;
+      // the edges: keep the browser's back / forward swipe out (a tap on a link or button there still works)
+      if ((t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) && e.cancelable && !el?.closest('a, button, [role="button"], label')) e.preventDefault();
       start = { x: t.clientX, y: t.clientY, t: performance.now() };
       last = { x: t.clientX, y: t.clientY };
     };
@@ -51,7 +63,8 @@ export function useSwipeTabs(): void {
       judge(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     };
     const cancel = () => { if (last) judge(last.x, last.y); else start = null; };
-    document.addEventListener('touchstart', down, { passive: true });
+    // (touchstart not passive: it may cancel an edge swipe; it does nothing else, so scrolling isn't slowed)
+    document.addEventListener('touchstart', down, { passive: false });
     document.addEventListener('touchmove', move, { passive: true });
     document.addEventListener('touchend', up, { passive: true });
     document.addEventListener('touchcancel', cancel, { passive: true });

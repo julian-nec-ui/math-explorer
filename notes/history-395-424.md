@@ -967,3 +967,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Machete în Chrome: What we do acum · 12% · 16%; Explore math, Contact us la 12%; telefon toate trei la 12%. Julian: ca propunerea — Home 16%, celelalte 12%.
 - SiteShell: `.site-logo-full` mereu (nu doar `!full`), cu `site-logo-soft` pe What we do / Explore math / Contact us; site.css `.site-logo-full.site-logo-soft { opacity: .12 }`. Emblema e în ramă, deci rămâne la schimbarea tabului (nu se reface).
 - Verificat (Chrome): clic pe taburi — 0.12 / 0.12 / 0.12 / înapoi 0.16 pe Home, fără derulare laterală; 390×844 și 844×390 pe cele trei pagini — clasa aplicată, fără derulare în plus. tsc + eslint 0 erori (17).
+
+### Iterația 577 — telefon / tabletă, nelogat: glisare între taburi, în buclă (Julian)
+- Machetă: fișier swipe-macheta.html (gestul), apoi glisarea pusă temporar pe pagina reală din Chrome (mouse); Julian: „nice, în aplicație”.
+- Nou `components/site/useSwipeTabs.ts` (folosit în SiteShell): touchstart / touchend pe document (pasive; touch, deci nu cu mouse-ul); dreapta → stânga = tabul următor, stânga → dreapta = cel anterior, în buclă (Contact → Home, Home → Contact); `router.push` la href-ul tabului (aceleași tranziții ca la apăsare). Doar glisări clare: ≥ 60px, |dx| ≥ 1.5·|dy|, < 0.9 s; nu de la 20px de margini (gestul „înapoi” al browserului); nu în input / textarea / select / contenteditable / [data-no-swipe]; nimic dacă `signedIn()`.
+- Verificat (Chrome, TouchEvent-uri în iframe 390×844 cu font echivalent 16px): / → stânga → /what-we-do; → dreapta → /; → dreapta → /contact; → stânga → /; de la margine, pe verticală, în câmpul Username: nimic. tsc + eslint 0 erori (17). Pe un telefon real nu s-a putut încerca de aici.

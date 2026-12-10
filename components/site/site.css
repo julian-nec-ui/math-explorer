@@ -253,3 +253,7 @@
   font-weight: 500;
   text-shadow: 0 0 10px rgb(5 15 25), 0 0 4px rgb(5 15 25), 0 1px 2px #000;
 }
+
+/* (it. 582, Julian) on the start site's pages a sideways swipe changes the tab (useSwipeTabs): the browser's own
+   overscroll back / forward (Chrome, Android) must not take the page out of the site */
+html:has(.site-bg), html:has(.site-bg) body { overscroll-behavior-x: none; }
