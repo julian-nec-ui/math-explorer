@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 567: 1796883002-d079. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 568: 1796883935-97a9. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,12 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 563 — telefon: Take a Tour nu mai intră peste Log out; fără fundal / 3D la atingere (Julian)
-- Măsurat înainte: pe telefon, cu „TAKE A TOUR” vizibil (390 / 414 Addition, 844×390, 667×375) fundalul butonului (phone:pl-3) intra 1.8px peste Log out; doar cu busola începea la 2.2px de el, iar umbra / luminozitatea de la atingere treceau peste. Tabletă (10px) și desktop (20–25px) curate.
-- TakeTourButton compact, pe telefon: `phone:pl-0`, fără fundal (`phone:bg-transparent!`), fără brightness / umbră la hover, textul mai închis (#3fa8a8) la atingere, busola se învârte (ca înainte); discul fără umbra 3D în plus. Tabletă / desktop: neschimbate.
-- evenSpacing: unde butonul își desenează fundalul (tabletă / desktop), cel puțin 4px liberi față de Log out (gardă — acum nu intră în acțiune nicăieri).
-- Verificat: 320–414, 844×390, 667×375 — distanțe egale 10.9 / 10.9 (16px), ca înainte; caseta la 10.2px de Log out cu text (era −1.8), fără fundal; 820×1180, 1456, 2056 — neschimbate (cu fundal). Captură la 414 cu mouse-ul pe buton: text mai închis, busola se învârte, nimic peste Log out. tsc + eslint 0 erori.
-
 ### Iterația 564 — telefon: după Start / ✕ la Grade, câmpurile și Sign in rămân deasupra tastaturii (Julian)
 - Cauza: pe telefon mâna aducea câmpul utilizatorului în MIJLOCUL ecranului; la apăsare tastatura (~40–45% jos) acoperea parola și Sign in. În plus pagina era prea scurtă ca să urce mai mult.
 - guideHand (ramura telefon): pagina alunecă până când câmpul e la 96px de sus (`FIELD_TOP`, loc pentru „You have to log in first”). Loc sub pagină (`holdRoom` / `makeRoom`): <main> își păstrează înălțimea (min-height — nici panoul Grade care pleacă nu o mai scurtează) + padding jos cât trebuie. La coborârea tastaturii (visualViewport resize) pagina alunecă înapoi 0.5s și locul e scos (`releaseRoom`; măsurarea „fără loc” pune imediat poziția înapoi — altfel browserul sărea). `keyboardFit` la final (telefon și tabletă): dacă tastatura a apărut și Sign in e tot ascuns, pagina urcă exact cât trebuie (fără să ascundă primul câmp).
@@ -403,3 +397,8 @@ Each iteration (N = the next number):
 ### Iterația 567 — Start Grade N: textul puțin mai mare, butonul la fel (Julian)
 - site.css `.site-start`: mărimea fixată la cât o dădea padding-ul (7 × 1.875rem; `inline-grid`, centrat, padding 0); `.site-start > span` 0.95rem (era 0.85rem, ~+12%), `nowrap`. Textul are 5.8–5.95rem din 7.
 - Verificat (offsetWidth, nu în timpul intrării panoului): 1456, 390×844, 844×390 — Grade 1 / 2 / 3: buton 7rem × 41px (ca înainte), text 0.95rem centrat; captură 1456 (Start Grade 2).
+
+### Iterația 568 — telefon vertical: Sign in mai strâns — 10 · 16 · 16px (Julian)
+- Doar telefon vertical (`max-md:portrait:`): titlu → text `mt-2.5` (era 20px), text → cardul Sign in `mt-4` (era 32), card → Grade 1·2·3 `mt-4` (era 32) — SiteShell.tsx (p, card), GradeChips.tsx (rădăcina). Telefon culcat, iPad, desktop: neschimbate.
+- Butoanele Grade neatinse: aceeași formă / mărime (320 × 36.4px pe telefon), panoul la aceeași distanță sub ele (12.4px), aceeași intrare (gradeIn0…), Start → mână + cursor în câmp.
+- Verificat (cu animațiile oprite pentru măsurare): 320, 360, 390, 414 vertical — 10 / 16 / 16; 844×390, 667×375, 820×1180, 1456 — ca înainte. tsc + eslint 0 erori (17 avertismente).

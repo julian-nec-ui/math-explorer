@@ -35,13 +35,13 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               display: contents; its slide-in is given to the title instead, site.css .site-hero) */}
           <section className="site-from-left site-hero max-md:contents">
             <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
-            <p className="site-from-right mt-5 max-w-md text-[1rem] leading-relaxed text-zinc-400">
+            <p className="site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed text-zinc-400">
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.
             </p>
             <GradeChips />
           </section>
-          <div className="site-grow site-card relative rounded-2xl p-5 sm:p-6 max-md:order-3 max-md:mt-8" style={{ '--site-accent': accent } as CSSProperties}>
+          <div className="site-grow site-card relative rounded-2xl p-5 sm:p-6 max-md:order-3 max-md:mt-8 max-md:portrait:mt-4" style={{ '--site-accent': accent } as CSSProperties}>
             <div key={path} className="site-swap">{children}</div>
           </div>
         </main>
