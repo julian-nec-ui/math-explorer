@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 556: 1796866533-f709. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 557: 1796867622-7126. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,10 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 552 — numele operației pe telefon: 26px cu relief 3D mai subțire (Julian, varianta C)
-- Title.tsx: `text-[26px] desk:text-[43px] desk:2xl:text-[50px]` + clasa `mx-title` (înainte 32 / sm 39 / md 43 / 2xl 50, land 34). globals.css: pe telefon (nu desk) `.mx-title` filtru mai subțire — 3 straturi de margine în loc de 8, umbră 1px 5px 5px — `!important` peste filtrul inline.
-- Verificat: 390×844, 360×800, 844×390, 667×375 — 26px (literele ≈19px), Addition / Multiplication / Probabilities, nimic peste titlu, fără derulare laterală; 820×1180 și 1456×828: 43px ca înainte; pe ecran la 390×844. tsc + eslint 0 erori.
-
 ### Iterația 553 — telefon vertical: și numele, și „Log out” (cât încap); busola lui Take a Tour aliniată cu How to use (Julian)
 - globals.css: scoasă regula de la 548 care ascundea cuvintele pe telefon vertical; place() le ascunde când ar atinge titlul (întâi „Take a tour”, apoi „Log out”, apoi numele). La 390 și 360 rămân numele și „Log out”, fără textul Take a tour (doar busola).
 - evenSpacing: cu textul lui Take a Tour ascuns, butonul fără padding stânga (era spațiu gol → „t”-ul din Log out sub busolă).
@@ -405,3 +401,8 @@ Each iteration (N = the next number):
 - TestWindow.tsx: din Learning (fără `enter`), `kind === 'Lessons'` → `animate-test-in` (crește, ca înainte); altfel (Testing) → `animate-test-from-right`. PageStyles: `testFromRight` (translateX 45% → 0, opacitate 0 → 1 la 60%), 1.5s, `cubic-bezier(0.45, 0, 0.25, 1)`. Learning neschimbat.
 - Verificat (desktop 2056, click-uri reale pe comutator): Testing → testFromRight (la 350ms încă la +637px), Lessons → testIn (scale 0.52 la 400ms); fără derulare laterală. (Clicurile sintetice pe SlideToggle nu sunt de încredere — pointerdown/up/click îl comută de două ori: folosește click-uri reale.) tsc + eslint 0 erori.
 
+### Iterația 557 — refactorizare pasul 1: aranjarea antetului mutată din MathExplorer.tsx (fără schimbare vizibilă)
+- Nou `components/explorer/useHeaderLayout.ts` (96 linii): același `useLayoutEffect` cu `place()` (cuvinte ascunse + evenSpacing, cheia la nivelul titlului, busola aliniată cu How to use, marginTop-ul benzii), ResizeObserver, timeout 1100ms, animationend — copiat identic (verificat automat: identic după redenumirea ref-urilor). MathExplorer.tsx: 617 → 546 linii, apelează `useHeaderLayout({...refs}, bandInline)` în același loc (ordinea hook-urilor neschimbată).
+- Verificat A/B (original vs nou, aceleași teste): 320, 360, 390, 844×390, 667×375, 820×1180, 1456×828, 2056×1169 × Addition / Multiplication / Probabilities — cuvinte, distanțe, alinierea busolei, nivelul cheii, fără suprapuneri, fără derulare laterală: identice. Măsurat și în timp (600 / 1500 / 3000ms după schimbarea operației, 360 și 390): identice. tsc + eslint 0 erori.
+- Lecție: măsurătorile la ~1.2s după schimbarea operației prind tranziția titlului (numele încă ascuns) — pentru comparații folosește ≥1.5s.
+- Următorul pas aprobat: CSS-ul din PageStyles.tsx într-un fișier .css (fără schimbare vizibilă).

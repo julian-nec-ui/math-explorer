@@ -836,3 +836,7 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - `GradeChips`: pe telefon panoul șters (opacitate 0) își păstrează locul până termină derularea (`gone` trimis ca `scrolled`); desktop: ca înainte.
 - Lecție: nu scoate din pagină ceva de sub ecran cât timp pagina e derulată până jos — scurtarea paginii o face să sară.
 - Verificat: 390×844, 360×800, 844×390, 667×375 — urcare ~1.07s, pas maxim 58–64px/40ms (era un salt de 590px), mâna după ce s-a oprit pagina, focus, curat, panoul scos; 1456×828 neschimbat. tsc + eslint 0 erori.
+
+### Iterația 552 — numele operației pe telefon: 26px cu relief 3D mai subțire (Julian, varianta C)
+- Title.tsx: `text-[26px] desk:text-[43px] desk:2xl:text-[50px]` + clasa `mx-title` (înainte 32 / sm 39 / md 43 / 2xl 50, land 34). globals.css: pe telefon (nu desk) `.mx-title` filtru mai subțire — 3 straturi de margine în loc de 8, umbră 1px 5px 5px — `!important` peste filtrul inline.
+- Verificat: 390×844, 360×800, 844×390, 667×375 — 26px (literele ≈19px), Addition / Multiplication / Probabilities, nimic peste titlu, fără derulare laterală; 820×1180 și 1456×828: 43px ca înainte; pe ecran la 390×844. tsc + eslint 0 erori.
