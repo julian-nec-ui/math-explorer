@@ -40,10 +40,12 @@
 /* The title: green metal, like the operations' titles */
 .site-title {
   /* (it. 521, Julian: its top a touch darker and calmer — #a7f3d0 → #93d9b6) */
-  background: linear-gradient(180deg, #93d9b6 0%, #22c55e 55%, #15803d 100%);
+  /* (it. 589, Julian — variant D) polished metal: a bright band at the top, a sharp "horizon" mid-letter, like chrome */
+  background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 22%, #4ade80 48%, #15803d 50%, #22c55e 72%, #166534 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  /* (it. 575, Julian) + a dark halo, so it stands out from the background emblem */
-  filter: drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8)) drop-shadow(0 2px 6px rgba(34, 197, 94, 0.35));
+  /* (it. 575, Julian) a dark halo, so it stands out from the background emblem; (it. 589) cast in metal: five 1px hard
+     shadows in deepening greens stack into ~5px of depth under the letters, then the halo and a softer, longer drop */
+  filter: drop-shadow(0 1px 0 #16a34a) drop-shadow(0 1px 0 #15803d) drop-shadow(0 1px 0 #166534) drop-shadow(0 1px 0 #14532d) drop-shadow(0 1px 0 #052e16) drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(34, 197, 94, 0.4));
 }
 
 /* The card */

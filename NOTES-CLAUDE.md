@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 588) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 589) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796935749-4040 = it. 588 (uncommitted changes vs HEAD da82f507; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796940059-df83 = it. 589 (uncommitted changes vs HEAD 52053e05; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 584 — Contact us: cele 4 casete cât formularul (Julian, varianta B)
-- Machetă pe pagina reală (CSS injectat temporar, 1456×828), imagine trimisă în chat: acum · A (doar înălțimea) · B (+ iconiță și text mai mari). Julian: „tu ce propui?” → B (la A casetele păreau goale).
-- app/(site)/contact/page.tsx, doar lg+ (2 coloane: desktop, tabletă culcată): ul `lg:content-stretch lg:auto-rows-fr` (rândurile egale, se termină cu formularul; cresc și cu el, ex. nota de email); li `lg:px-5 lg:gap-5`; iconița 3.25rem (svg 25px); eticheta 0.78rem, valoarea 1.12rem. Sub lg neschimbat.
-- Verificat (iframe-uri): 1456×828, 1920×1080, 1180×820, 1024×768 — sus / jos egale cu formularul (230 / 683), casete 104px, fără depășire, fără derulare; 820×1180, 390×844 neschimbate (76px). Captură desktop = macheta B. tsc + eslint 0 erori.
-
 ### Iterația 585 — Logout: fereastra „You’re logged out” cu ✕ roșu (Julian, varianta C)
 - Machete în chat (A inele → fereastră, B fereastra de la început, C ca A + casetă chihlimbar „Test application”); Julian: C, fără rândul „închide cu ✕ sau clic în afară” (Claude: ✕ e evident; clicul în afară rămâne scurtătură).
 - LogoutButton.tsx: loggingOut() → { veil, showCard }: inelele + „You are being logged out…” ~1,1 s, apoi fereastra (role=dialog, aria-modal; aspectul cardului de start, inline): ✓ verde într-un disc, „You’re logged out”, nota în caseta chihlimbar (ca Under construction), ✕ = `.mx-close` (globals.css, --win-r 1rem), cu focus. Se închide DOAR cu ✕, clic în afara ferestrei (pointerdown pe văl) sau Escape (Tab ține focusul pe ✕); apoi ca înainte: aplicația se estompează, Sign in, vălul dispare. Pauza de 2,3 s (it. 578) scoasă.
@@ -414,4 +409,9 @@ Each iteration (N = the next number):
 - Mostre pe pagina reală de Sign in (800×720, decupaj 1:1): blur 0.6 / 0.2 / fără — practic identice (emblema e vectorială); fără blur + 20% — clar mai vizibilă. Spus sincer lui Julian; a ales propunerea.
 - site.css `.site-logo-full`: fără blur (rămâne drop-shadow-ul cyan), opacity .2 (era .16); `.site-logo-soft` (What we do / Explore math / Contact us) .15 (era .12).
 - Verificat: valorile calculate pe /, /what-we-do, /contact; fără derulare laterală; captură What we do la 1456×828 — cardurile se citesc.
+
+### Iterația 589 — titlul „Math Explorer” turnat în metal (Julian, varianta D)
+- Mostre pe pagina reală (acum · B relief ~3px · C + metal lustruit · D relief ~5px + metal lustruit); Julian: D.
+- site.css `.site-title`: gradient „crom” (#ecfdf5 0 → #a7f3d0 22% → #4ade80 48% │ #15803d 50% → #22c55e 72% → #166534); filter: 5 × drop-shadow(0 1px 0) în verzi tot mai închise (#16a34a → #052e16 = ~5px adâncime), apoi haloul închis (it. 575), umbră 0 6px 8px și strălucire verde.
+- Verificat: 390×844 și 1456×828 (capturi) — relieful se vede, titlul rămâne curat.
 

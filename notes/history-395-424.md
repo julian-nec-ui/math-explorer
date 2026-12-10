@@ -1004,3 +1004,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Julian: câmpurile ocupă jumătate din card; glisarea pe ele nu făcea nimic. useSwipeTabs: un câmp (input / textarea / select / contenteditable) nu mai oprește glisarea, DOAR dacă e câmpul activ (focus = se scrie în el: glisarea e a lui — cursor, selecție, text lung). Pe câmpuri touchstart-ul nu e anulat nici la margini (atingerea îl deschide în continuare). `data-no-swipe` rămâne.
 - De știut (spus lui Julian): glisarea pleacă de pe pagină → ce era scris în formular (ex. mesajul din Contact) se pierde, ca la apăsarea tabului.
 - Verificat (iframe 390×844, atingeri simulate): Username neactiv, dreapta → /contact; textarea neactivă, stânga → /; Username activ → rămâne; după blur → /what-we-do. tsc + eslint 0 erori.
+
+### Iterația 584 — Contact us: cele 4 casete cât formularul (Julian, varianta B)
+- Machetă pe pagina reală (CSS injectat temporar, 1456×828), imagine trimisă în chat: acum · A (doar înălțimea) · B (+ iconiță și text mai mari). Julian: „tu ce propui?” → B (la A casetele păreau goale).
+- app/(site)/contact/page.tsx, doar lg+ (2 coloane: desktop, tabletă culcată): ul `lg:content-stretch lg:auto-rows-fr` (rândurile egale, se termină cu formularul; cresc și cu el, ex. nota de email); li `lg:px-5 lg:gap-5`; iconița 3.25rem (svg 25px); eticheta 0.78rem, valoarea 1.12rem. Sub lg neschimbat.
+- Verificat (iframe-uri): 1456×828, 1920×1080, 1180×820, 1024×768 — sus / jos egale cu formularul (230 / 683), casete 104px, fără depășire, fără derulare; 820×1180, 390×844 neschimbate (76px). Captură desktop = macheta B. tsc + eslint 0 erori.
