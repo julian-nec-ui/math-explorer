@@ -224,15 +224,16 @@
   left: 50%; top: 52%;
   width: max(110vh, 95vw); aspect-ratio: 1;
   translate: -50% -50%; rotate: -16deg;
-  opacity: 0.16;
-  filter: blur(0.6px) drop-shadow(0 0 24px rgba(34, 211, 238, 0.5));
+  /* (it. 588, Julian) clearer: no blur (it changed next to nothing — the emblem is vector), 20% (was 16%) */
+  opacity: 0.2;
+  filter: drop-shadow(0 0 24px rgba(34, 211, 238, 0.5));
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
   mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
   animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
 @media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; } }
-/* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): 12% */
-.site-logo-full.site-logo-soft { opacity: 0.12; }
+/* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): fainter — (it. 588) 15% (was 12%) */
+.site-logo-full.site-logo-soft { opacity: 0.15; }
 
 /* (it. 575, Julian) the words over the background a little stronger: the tagline light with a halo; the title a dark
    halo behind its letters (its green glow kept); the grades' names (GradeChips) a halo */

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 587) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 588) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796935488-de44 = it. 587 (uncommitted changes vs HEAD e0527741; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796935749-4040 = it. 588 (uncommitted changes vs HEAD da82f507; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 583 — glisarea merge și peste câmpurile de text (Julian)
-- Julian: câmpurile ocupă jumătate din card; glisarea pe ele nu făcea nimic. useSwipeTabs: un câmp (input / textarea / select / contenteditable) nu mai oprește glisarea, DOAR dacă e câmpul activ (focus = se scrie în el: glisarea e a lui — cursor, selecție, text lung). Pe câmpuri touchstart-ul nu e anulat nici la margini (atingerea îl deschide în continuare). `data-no-swipe` rămâne.
-- De știut (spus lui Julian): glisarea pleacă de pe pagină → ce era scris în formular (ex. mesajul din Contact) se pierde, ca la apăsarea tabului.
-- Verificat (iframe 390×844, atingeri simulate): Username neactiv, dreapta → /contact; textarea neactivă, stânga → /; Username activ → rămâne; după blur → /what-we-do. tsc + eslint 0 erori.
-
 ### Iterația 584 — Contact us: cele 4 casete cât formularul (Julian, varianta B)
 - Machetă pe pagina reală (CSS injectat temporar, 1456×828), imagine trimisă în chat: acum · A (doar înălțimea) · B (+ iconiță și text mai mari). Julian: „tu ce propui?” → B (la A casetele păreau goale).
 - app/(site)/contact/page.tsx, doar lg+ (2 coloane: desktop, tabletă culcată): ul `lg:content-stretch lg:auto-rows-fr` (rândurile egale, se termină cu formularul; cresc și cu el, ex. nota de email); li `lg:px-5 lg:gap-5`; iconița 3.25rem (svg 25px); eticheta 0.78rem, valoarea 1.12rem. Sub lg neschimbat.
@@ -414,4 +409,9 @@ Each iteration (N = the next number):
 - Machete pe emblema reală (browserul integrat): rigla alunecată de-a lungul axei ei, în jos-stânga, 10 px la 700px (= 1.71 unități → translate(-1.51 0.8)); tetraedru (A apex, B, C față, D spate — muchia B–D punctată, caroiaj 1/3 și 2/3, pată de lumină, umbră) ca sfera / cubul. Culori încercate: roz, smarald; Julian: „între cele două” (cyanul cubului și violetul sferei) → indigo (gradiente `pF` #eef2ff→#a5b4fc, `pR` #a5b4fc→#4f46e5, muchii #e0e7ff); poziția: nu sub riglă, ci între × și riglă, la mijloc, înclinată (rotate −14).
 - MathLogo.tsx (varianta detaliată): `pyramid` lângă `cube` / `sphere`; `<svg x=2 y=68 21×21 viewBox −13 −13 26 28 overflow=visible><g rotate(−14)>`; rigla (tools) `translate(-1.51 0.8) rotate(-28 34 92)`.
 - Verificat: tsc + eslint 0 erori; pagina reală = macheta (captură emblemă întreagă).
+
+### Iterația 588 — fundalul cu emblema mai clar (Julian: „mai puțin blur”)
+- Mostre pe pagina reală de Sign in (800×720, decupaj 1:1): blur 0.6 / 0.2 / fără — practic identice (emblema e vectorială); fără blur + 20% — clar mai vizibilă. Spus sincer lui Julian; a ales propunerea.
+- site.css `.site-logo-full`: fără blur (rămâne drop-shadow-ul cyan), opacity .2 (era .16); `.site-logo-soft` (What we do / Explore math / Contact us) .15 (era .12).
+- Verificat: valorile calculate pe /, /what-we-do, /contact; fără derulare laterală; captură What we do la 1456×828 — cardurile se citesc.
 
