@@ -155,7 +155,7 @@ export function GradeChips(): ReactElement {
           </button>
         ))}
         {GRADES.map((gr, i) => (
-          <span key={gr.title} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-semibold"
+          <span key={gr.title} aria-hidden="true" className="site-grade-name pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-bold"
             style={{ left: LABEL_X[i], color: `color-mix(in srgb, ${gr.color} 30%, white)` }}>{gr.title}</span>
         ))}
       </div>

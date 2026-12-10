@@ -47,7 +47,7 @@ export default function SignInPage() {
       <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setWrong(false); }} state="blue" />
       <Btn type="submit" disabled={!ready || !!busy || wait > 0}>Sign in</Btn>
       {/* (it. 521, Julian) a wrong pair: in the Contact us tab's red-orange (#ff3300) */}
-      <p aria-live="polite" className={`mt-2 min-h-5 text-[0.8rem] text-center transition-colors ${wrong || wait > 0 ? 'text-[#ff3300]' : 'text-zinc-500'}`}>
+      <p aria-live="polite" className={`mt-2 min-h-5 text-[0.8rem] text-center transition-colors ${wrong || wait > 0 ? 'text-[#ff3300]' : 'text-zinc-400'}`}>
         {wait > 0 ? `Too many tries. Please wait ${wait} s and try again.` : wrong ? 'That username and password don’t match an account. Try again.' : ready ? '' : 'Enter your username and password'}
       </p>
       <div className="mt-3 flex flex-col gap-2">

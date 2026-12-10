@@ -42,7 +42,8 @@
   /* (it. 521, Julian: its top a touch darker and calmer — #a7f3d0 → #93d9b6) */
   background: linear-gradient(180deg, #93d9b6 0%, #22c55e 55%, #15803d 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 6px rgba(34, 197, 94, 0.35));
+  /* (it. 575, Julian) + a dark halo, so it stands out from the background emblem */
+  filter: drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8)) drop-shadow(0 2px 6px rgba(34, 197, 94, 0.35));
 }
 
 /* The card */
@@ -214,21 +215,27 @@
 @media (width < 48rem) { .site-hero > h1 { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; } }
 
 
-/* (it. 569, Julian) the emblem behind the sign in page (SiteShell, MathLogo): faint, slightly diffused, a soft cyan
-   glow and a shadow; it fades in as the page comes in. A phone: less blur (it is drawn smaller) */
+/* (it. 569, Julian) the emblem behind the sign in page (SiteShell, MathLogo); it fades in as the page comes in.
+   (it. 575, Julian) now the page's whole background: centred, turned −16°, 16% (both layers whole), slightly diffused,
+   a soft cyan glow, its edges fading out. As tall as ~1.2 screens on a desktop / tablet; on a phone (or a low screen)
+   at least the screen's width, so it spreads over it there too */
 @keyframes siteLogoIn { from { opacity: 0; scale: 0.96; } }
-.site-logo-bg {
-  /* (it. 572, Julian, varianta B) a little clearer and brighter */
-  filter: blur(0.6px) brightness(1.1) drop-shadow(0 0 18px rgba(34, 211, 238, 0.6)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+.site-logo-full {
+  left: 50%; top: 52%;
+  width: max(110vh, 95vw); aspect-ratio: 1;
+  translate: -50% -50%; rotate: -16deg;
+  opacity: 0.16;
+  filter: blur(0.6px) drop-shadow(0 0 24px rgba(34, 211, 238, 0.5));
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
   animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
-/* (it. 570, Julian) the ruler and the set square stronger than the rest */
-/* (it. 572, Julian, varianta B) both stronger: .16 → .30, .32 → .55 */
-.site-logo-rest { opacity: 0.3; }
-.site-logo-tools { opacity: 0.55; }
-@media (width < 48rem) {
-  .site-logo-bg { filter: blur(0.4px) brightness(1.1) drop-shadow(0 0 12px rgba(34, 211, 238, 0.6)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.7)); }
-}
+@media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; } }
+
+/* (it. 575, Julian) the words over the background a little stronger: the tagline light with a halo; the title a dark
+   halo behind its letters (its green glow kept); the grades' names (GradeChips) a halo */
+.site-tagline { color: #d4dde6; text-shadow: 0 0 8px rgb(5 15 25), 0 1px 2px #000; }
+.site-grade-name { text-shadow: 0 0 6px rgb(5 15 25), 0 0 2px rgb(5 15 25), 0 1px 2px #000; }
 
 /* (it. 571, Julian) the tabs stay at the top while the page scrolls: their band (dark, a little see-through, the page
    blurred behind it, a hairline and a shadow under it) only once the page has scrolled */

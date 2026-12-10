@@ -1,6 +1,6 @@
 "use client";
 
-// (it. 569, Julian) Math Explorer's emblem, behind the sign in page (see SiteShell, .site-logo-bg): a ring with formulas
+// (it. 569, Julian) Math Explorer's emblem, behind the sign in page (see SiteShell, .site-logo-full): a ring with formulas
 // running along its dotted circle, πr² (π metallic green, r² red), √9 and 3 × 4, ∞ in metallic navy, the graph of
 // y = ax + b, the four signs outside the ring (+ blue, − #ff1a75, × green, ÷ teal), a golden ruler and an orange set
 // square in a V under it, a clear-glass cube and sphere in the top corners.

@@ -10,7 +10,7 @@ export function Field({ label, value, onChange, type = 'text', autoComplete, sta
   const id = useId();
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
-      <label htmlFor={id} className="block text-[0.75rem] text-zinc-400 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-[0.75rem] text-zinc-200 mb-1">{label}</label>
       {multiline
         ? <textarea id={id} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} className="site-input site-textarea block" />
         // (it. 523) type="email" would strip the spaces before React sees them, so "only spaces" could not be told
@@ -33,7 +33,7 @@ export function PasswordField({ label, value, onChange, autoComplete = 'current-
   const [show, setShow] = useState(false);
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
-      <label htmlFor={id} className="block text-[0.75rem] text-zinc-400 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-[0.75rem] text-zinc-200 mb-1">{label}</label>
       <div className="relative">
         {/* (a text field always: the browser's own dots can't be squares; ours are drawn under the see-through letters) */}
         <input id={id} type={show ? 'text' : 'password'} value={value} autoComplete={autoComplete} spellCheck={false} autoCapitalize="none"

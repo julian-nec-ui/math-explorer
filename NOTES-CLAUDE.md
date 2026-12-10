@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 573) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 575) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -282,7 +282,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
-- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 573: 1796915259-efd2
+- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 575: 1796917677-ad4e
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -387,17 +387,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 569 — emblema Math Explorer în fundalul paginii Sign in (Julian, varianta „sticlă limpede”)
-- Nou `components/site/MathLogo.tsx` (SVG original, aria-hidden, id-uri unice cu useId): cerc + cerc punctat cu formule pe el (ax + b = 0 · ¾ + ¼ = 1 · √9 = 3 · 3 × 4 = 12 · 12 ÷ 3 = 4), πr² (π verde metalic, r și ² roșii), √9, 3 × 4, ∞ bleumarin metalizat (straturi, fără filtru), graficul y = ax + b, semnele în afara cercului (+ #3b82f6, − #ff1a75, × #4ade80, ÷ #5feded, subțiri), riglă aurie + echer #ff661a cu gradații negre în V, cub și sferă de „sticlă limpede” (cub bleu, sferă lavandă) sus. `simple` (telefon): fără formulele de pe cerc, fără grile / eticheta graficului, totul mai gros și mai mare.
-- SiteShell (paginile din Home: Sign in, Sign up, Forgot…, Privacy): `<main relative isolate>`, emblema `absolute -z-10`, fără clicuri, nu ocupă loc; telefon (< md): simplă, 14rem, în spatele titlului; md: 30rem, lg: 34rem, în spatele coloanei din stânga. site.css `.site-logo-bg`: opacitate .16, blur 1px + strălucire cyan + umbră (telefon: blur .5px), intră cu siteLogoIn 1.6s (după .35s).
-- Verificat: 390×844 (simplă), 844×390 / 820×1180 / 1456 / 2056 (detaliată) — afișată, clicurile trec prin ea, fără derulare laterală; capturi desktop, telefon. tsc + eslint 0 erori (17).
-- Machetele (it. 569, chat): busola fără ace → cerc cu semne colorate → π + riglă + echer → πr² + √9 + 3 × 4 + grafic + cub / sferă → sticlă limpede + ∞ + versiune pentru telefon.
-
-### Iterația 570 — Grade 1·2·3 mai late, pereți mai groși, text +55%; rigla și echerul din emblemă mai vizibile (Julian)
-- GradeChips: `max-w-[23rem]` (era 20), pereții 2.6 (era 1.5, opacitate în repaus .7, era .5), separările 4 (era 2.6), la ±2.1 (era ±1.4), blur 1.2 (era .7 — trec mai difuz în culoarea următoare); etichetele `text-[1.24rem]` (era 0.8rem). Forma, comportamentul, panoul și animațiile: neschimbate.
-- MathLogo `part` ('all' | 'tools' | 'rest'); SiteShell desenează 'tools' dedesubt și 'rest' deasupra (relative, ordinea din DOM). site.css: `.site-logo-bg` fără opacitate (doar filtrul și intrarea), `.site-logo-rest` .16, `.site-logo-tools` .32.
-- Verificat (animații oprite): 320 / 360 / 390 / 414 / 844×390 / 820×1180 / 1456 — textul încape în fiecare buton (ex. 320: 69px în 94px), straturi .32 / .16, fără derulare laterală; captură 1456; 390: panoul Grade 3 se deschide, Start → mână + cursor. tsc + eslint 0 erori (17).
-
 ### Iterația 571 — Sign in: textul de sub titlu alb, mai gros, cu halou închis (Julian, varianta C)
 - SiteShell: paragraful „Addition, subtraction, …” are clasa `site-lead` (era `text-zinc-400`); site.css `.site-lead`: #fff, font-weight 500, text-shadow 0 0 10px / 0 0 4px rgb(5 15 25) + 0 1px 2px #000 — se citește clar peste emblemă.
 - Machetă întâi în Chrome-ul lui Julian (acum, A alb, B alb-cyan, C alb gros + halou; telefon acum vs C), apoi C în cod.
@@ -412,3 +401,13 @@ Each iteration (N = the next number):
 - Părerea cerută: emblema era prea încărcată sub titlu / text / Grade; machete în Chrome — „mutată” și „estompată sub text” (mască); Julian: mutată.
 - SiteShell, `.site-logo-bg`: md+ `right-[calc(24rem+1.5rem)]`, `top-[19.5rem]` (sub rândul Grade), lățimea `clamp(11rem, 100dvh − 27rem, 18rem)` (md) / `…23rem` (lg) — cât lasă înălțimea ecranului, ca să nu facă pagina să deruleze; telefon (< md): 7.5rem în colțul dreapta-sus, lângă titlu (`-right-2 -top-3`).
 - Verificat (Chrome, iframe-uri; telefon / iPad la font echivalent 16px): 2056×1169, 1456×828, 820×1180, 390×844, 360×800, 844×390, 667×375 — emblema nu acoperă titlul, textul, Grade 1·2·3 sau cardul (suprapunere 0 măsurată pe literele / butoanele reale) și nu adaugă derulare (scrollHeight cu / fără ea egal); capturi desktop + telefon.
+
+### Iterația 574 — telefon: emblema 14px mai jos, rigla până la rândul cu „division” (Julian)
+- SiteShell, `.site-logo-bg` sub md: `top-[calc(14px-0.75rem)]` (era `-top-3`). Machetă în Chrome: acum · +14px · +30px; Julian: „din centru” → +14px.
+- Verificat: 390×844, 360×800, 667×375 (font echivalent 16px) — 14px mai jos, nu acoperă titlul, fără derulare în plus / laterală. Desktop neschimbat.
+
+### Iterația 575 — Sign in: emblema e fundalul întregii pagini; textul de deasupra mai contrastant (Julian)
+- Machete în Chrome (emblema lângă titlu → fundal mare: centrat / foarte mare / pe diagonală; 11% → 16%; textul mai contrastant; telefon vertical + culcat); Julian: fundalul mare peste tot + textul.
+- SiteShell: rădăcina `.site-bg` e `relative isolate`; doar pe paginile cu card (`!full`) un `div.site-logo-full fixed -z-10` cu MathLogo detaliat (tools + rest, întregi); emblema mică (it. 569–574, `.site-logo-bg`, `.site-logo-rest/-tools`) scoasă. site.css `.site-logo-full`: centrat (left 50%, top 52%), −16°, opacitate .16, blur .6px + strălucire cyan, mască radială (marginile se sting), intrare siteLogoIn; lățimea max(110vh, 95vw), iar la ≥ 48rem și înălțime ≥ 36rem 118vh (top 54%).
+- Contrast: `.site-tagline` (Learn · Explain · Explore: #d4dde6 + halou), `.site-title` + halou închis (drop-shadow, strălucirea verde păstrată), Grade 1·2·3 `.site-grade-name` (halou) + bold, etichetele din card (fields.tsx) zinc-200, „Enter your username and password” zinc-400.
+- Verificat (Chrome, iframe-uri; telefon / iPad la font echivalent 16px): 2056×1169, 1456×828, 820×1180, 390×844, 360×800, 844×390, 667×375 — emblema nu adaugă derulare (scroll cu / fără egal), titlul e deasupra ei, etichetele / Grade aplicate; capturi desktop, telefon vertical + culcat, iPad. tsc + eslint 0 erori (17).

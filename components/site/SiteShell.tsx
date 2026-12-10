@@ -26,10 +26,19 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     return () => window.removeEventListener('scroll', on);
   }, []);
   return (
-    <div className="site-bg min-h-dvh text-zinc-100 overflow-x-clip">
+    <div className="site-bg relative isolate min-h-dvh text-zinc-100 overflow-x-clip">
+      {/* (it. 575, Julian) the Math Explorer emblem as the page's background: big, turned a little, faint (16%), its edges
+          fading out — over the whole screen, on every size (it was a small emblem beside / under the title, it. 569–574).
+          Only on the pages with the card (sign in, sign up, forgot…, privacy); it takes no room and no clicks */}
+      {!full && (
+        <div aria-hidden="true" className="site-logo-full pointer-events-none fixed -z-10">
+          <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
+          <MathLogo part="rest" className="relative block w-full h-auto" />
+        </div>
+      )}
       <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
-          <span className="hidden md:block text-[0.8rem] tracking-[0.2em] uppercase text-zinc-500 site-from-left">Learn · Explain · Explore</span>
+          <span className="site-tagline hidden md:block text-[0.8rem] tracking-[0.2em] uppercase site-from-left">Learn · Explain · Explore</span>
           <div className="md:ml-auto site-from-right"><SiteTabs /></div>
         </header>
         {full ? (
@@ -44,18 +53,6 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               so Start Grade N's hand goes UP from the grade's panel to the card. (the section's children join the column:
               display: contents; its slide-in is given to the title instead, site.css .site-hero) */}
           {/* (it. 571, Julian) further right: md from the column's left edge (was 4rem before it), a phone 2.5rem in */}
-          {/* (it. 569, Julian) the Math Explorer emblem behind the page: faint, a soft cyan glow and a shadow; it takes no
-              room and no clicks. A phone: the simpler emblem (fewer, thicker parts), smaller, behind the title */}
-          {/* (it. 573, Julian, varianta „mutată”) not under the words any more: md+ in the free room between the words and
-              the card, under the grades' row, as big as the screen's height leaves room for (≤ 23rem, ≥ 11rem: no scrolling for it); a
-              phone: small, in the top right corner beside the title */}
-          <div aria-hidden="true" className="site-logo-bg pointer-events-none absolute -z-10 max-md:-right-2 max-md:-top-3 max-md:w-[7.5rem] md:right-[calc(24rem+1.5rem)] md:top-[19.5rem] md:w-[clamp(11rem,calc(100dvh-27rem),18rem)] lg:w-[clamp(11rem,calc(100dvh-27rem),23rem)]">
-            {/* (it. 570, Julian) the ruler and the set square a little stronger (.site-logo-tools) than the rest */}
-            <MathLogo simple part="tools" className="site-logo-tools absolute inset-0 w-full h-auto md:hidden" />
-            <MathLogo simple part="rest" className="site-logo-rest relative block w-full h-auto md:hidden" />
-            <MathLogo part="tools" className="site-logo-tools absolute inset-0 w-full h-auto max-md:hidden" />
-            <MathLogo part="rest" className="site-logo-rest relative block w-full h-auto max-md:hidden" />
-          </div>
           <section className="site-from-left site-hero max-md:contents">
             <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
             <p className="site-lead site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed">
