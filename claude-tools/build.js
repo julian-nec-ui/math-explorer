@@ -34,6 +34,7 @@ for (const [id, file] of Object.entries(LIBS)) {
 }
 
 const idOf = rel => rel.replace(/\.tsx?$/, '');
+const CSS_FILES = []; // (it. 558) CSS files the components import (e.g. explorer/PageStyles.css): added after Tailwind's CSS, as in Next
 for (const rel of SOURCES) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   const out = ts.transpileModule(src, {
@@ -44,7 +45,11 @@ for (const rel of SOURCES) {
   // (it. 333: also the lazy imports — TS writes them as require('…') in single quotes)
   for (const m of out.outputText.matchAll(/require\((["'])([^"']+)\1\)/g)) {
     const req = m[2];
-    if (req.startsWith('.')) deps[req] = idOf(path.posix.join(path.posix.dirname(rel), req));
+    if (req.startsWith('.') && req.endsWith('.css')) {
+      const cssRel = path.posix.join(path.posix.dirname(rel), req);
+      if (!CSS_FILES.includes(cssRel)) CSS_FILES.push(cssRel);
+      deps[req] = cssRel; modules[cssRel] = { code: '', deps: {} };
+    } else if (req.startsWith('.')) deps[req] = idOf(path.posix.join(path.posix.dirname(rel), req));
     else if (req.startsWith('@/')) deps[req] = idOf(req.slice(2));
     else deps[req] = req;
   }
@@ -100,6 +105,7 @@ client.createRoot(document.getElementById('root')).render(React.createElement(Ap
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Explorer</title>
 <style>${css}</style>
+${CSS_FILES.map(f => `<style>${read(path.join(ROOT, f))}</style>`).join('\n')}
 </head>
 <body class="antialiased">
 <div id="root"></div>
@@ -107,5 +113,5 @@ client.createRoot(document.getElementById('root')).render(React.createElement(Ap
 </body>
 </html>`;
   fs.writeFileSync(OUT, html);
-  console.log('ok', (html.length / 1024).toFixed(0) + ' KB', 'css', (css.length / 1024).toFixed(0) + ' KB', 'candidates', candidates.size);
+  console.log('ok', (html.length / 1024).toFixed(0) + ' KB', 'css', (css.length / 1024).toFixed(0) + ' KB', 'candidates', candidates.size, 'css files', CSS_FILES.join(' ') || '-');
 })().catch(e => { console.error(e); process.exit(1); });

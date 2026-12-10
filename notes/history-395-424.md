@@ -840,3 +840,10 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 552 — numele operației pe telefon: 26px cu relief 3D mai subțire (Julian, varianta C)
 - Title.tsx: `text-[26px] desk:text-[43px] desk:2xl:text-[50px]` + clasa `mx-title` (înainte 32 / sm 39 / md 43 / 2xl 50, land 34). globals.css: pe telefon (nu desk) `.mx-title` filtru mai subțire — 3 straturi de margine în loc de 8, umbră 1px 5px 5px — `!important` peste filtrul inline.
 - Verificat: 390×844, 360×800, 844×390, 667×375 — 26px (literele ≈19px), Addition / Multiplication / Probabilities, nimic peste titlu, fără derulare laterală; 820×1180 și 1456×828: 43px ca înainte; pe ecran la 390×844. tsc + eslint 0 erori.
+
+### Iterația 553 — telefon vertical: și numele, și „Log out” (cât încap); busola lui Take a Tour aliniată cu How to use (Julian)
+- globals.css: scoasă regula de la 548 care ascundea cuvintele pe telefon vertical; place() le ascunde când ar atinge titlul (întâi „Take a tour”, apoi „Log out”, apoi numele). La 390 și 360 rămân numele și „Log out”, fără textul Take a tour (doar busola).
+- evenSpacing: cu textul lui Take a Tour ascuns, butonul fără padding stânga (era spațiu gol → „t”-ul din Log out sub busolă).
+- MathExplorer place(): cheia din dreapta-sus mutată (`right` negativ) ca marginea dreaptă a busolei = marginea dreaptă a lui How to use — doar dacă diferența ≤ 32px (How to use sub ea) și niciodată la mai puțin de 8px de marginea panoului.
+- Problemă veche găsită (nereparată): la 360×800 How to use iese cu ~33px din panou (rândul Learning / Lessons / Testing + How to use prea lat) și e tăiat.
+- Verificat: 390×844 și 360×800 — distanțe 15 / 15, busola = How to use la 390 (la 360 limitată de margine); 844×390, 667×375 — 15 / 15 cu textul Take a tour; tabletă / desktop neschimbate; nimic peste titlu, fără derulare laterală. tsc + eslint 0 erori.

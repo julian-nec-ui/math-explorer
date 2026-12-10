@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 557: 1796867622-7126. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 558: 1796867912-2ad7. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,13 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 553 — telefon vertical: și numele, și „Log out” (cât încap); busola lui Take a Tour aliniată cu How to use (Julian)
-- globals.css: scoasă regula de la 548 care ascundea cuvintele pe telefon vertical; place() le ascunde când ar atinge titlul (întâi „Take a tour”, apoi „Log out”, apoi numele). La 390 și 360 rămân numele și „Log out”, fără textul Take a tour (doar busola).
-- evenSpacing: cu textul lui Take a Tour ascuns, butonul fără padding stânga (era spațiu gol → „t”-ul din Log out sub busolă).
-- MathExplorer place(): cheia din dreapta-sus mutată (`right` negativ) ca marginea dreaptă a busolei = marginea dreaptă a lui How to use — doar dacă diferența ≤ 32px (How to use sub ea) și niciodată la mai puțin de 8px de marginea panoului.
-- Problemă veche găsită (nereparată): la 360×800 How to use iese cu ~33px din panou (rândul Learning / Lessons / Testing + How to use prea lat) și e tăiat.
-- Verificat: 390×844 și 360×800 — distanțe 15 / 15, busola = How to use la 390 (la 360 limitată de margine); 844×390, 667×375 — 15 / 15 cu textul Take a tour; tabletă / desktop neschimbate; nimic peste titlu, fără derulare laterală. tsc + eslint 0 erori.
-
 ### Iterația 554 — telefon vertical: fără cuvântul „Log out”; rândul Learning / How to use încape; busola aliniată (Julian)
 - globals.css: pe telefon vertical `.mx-logout [data-logout-label]` ascuns mereu (doar plăcuța); numele de lângă avatar rămâne.
 - Rândul de sub titlu (MathExplorer `under`): `flex flex-wrap w-max max-md:max-w-[calc(100vw-0.75rem)]` — la 320px How to use trece pe rândul următor (înainte ieșea ~49px din panou). Sub 23.75rem lățime: comutatorul `w-[12.75rem]` (14rem) + `tracking-normal`, How to use `pr-2 gap-1 tracking-wide` (ModeToggle.tsx, HowToUseButton.tsx).
@@ -406,3 +399,10 @@ Each iteration (N = the next number):
 - Verificat A/B (original vs nou, aceleași teste): 320, 360, 390, 844×390, 667×375, 820×1180, 1456×828, 2056×1169 × Addition / Multiplication / Probabilities — cuvinte, distanțe, alinierea busolei, nivelul cheii, fără suprapuneri, fără derulare laterală: identice. Măsurat și în timp (600 / 1500 / 3000ms după schimbarea operației, 360 și 390): identice. tsc + eslint 0 erori.
 - Lecție: măsurătorile la ~1.2s după schimbarea operației prind tranziția titlului (numele încă ascuns) — pentru comparații folosește ≥1.5s.
 - Următorul pas aprobat: CSS-ul din PageStyles.tsx într-un fișier .css (fără schimbare vizibilă).
+
+### Iterația 558 — refactorizare pasul 2: CSS-ul paginii din PageStyles.tsx în PageStyles.css (fără schimbare vizibilă)
+- Nou `components/explorer/PageStyles.css` (276 linii): textul din `<style>{`…`}</style>` evaluat exact (cu \` din comentarii) și scris ca fișier — nimic rescris de mână. PageStyles.tsx (298 → 22 linii): `import './PageStyles.css'` + doar SVG-ul cu gradienții săgeților.
+- Verificat în browser: cele 163 de reguli CSS identice text cu text (înainte vs după), foaia vine tot după globals.css (a treia foaie are doar @font-face); animațiile pornesc (titleToLeft / FromRight, opBoardL / R / TR, opDigitIn, opSign…). Clasele nu sunt folosite pe paginile site-ului (CSS-ul rămâne încărcat după ieșirea din aplicație — inofensiv). tsc + eslint 0 erori (22 avertismente, ca înainte).
+- build.js (cloud + claude-tools): un `.css` importat de o componentă → modul gol + `<style>` după CSS-ul Tailwind (ca în Next).
+- Nota: `@keyframes popIn` apare de 2 ori (ca înainte; câștigă al doilea, ordinea păstrată). Neverificat: `next build` de producție (ar fi atins .next al serverului dev).
+- Următorul pas (doar când le atingem): împărțirea TestDemo, ExplainBalloon, FractionBoard.
