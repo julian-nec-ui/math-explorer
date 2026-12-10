@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 595) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 596) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796945876-943a = it. 595 (uncommitted changes vs HEAD 163cfefe). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796946159-9df8 = it. 596 (uncommitted changes vs HEAD 3ec076ac). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,12 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 591 — lecțiile pornesc singure: Autoplay din oficiu, anunț, Show me fără Play (Julian)
-- Găsit: Learn pornea pe Step by step (Autoplay doar dacă fusese ales — ținut minte în `math-explorer-lessons-autoplay`); Show me pornea pe Autoplay dar aștepta Play (decizie veche: „copilul să știe că el a pornit”); niciun anunț. Julian: toate trei (copilul a apăsat deja Start here / Show me).
-- Lessons.tsx `Learn`: `auto` = true la fiecare lecție (nu se mai ține minte; cheia AUTO_KEY scoasă); prop `intro` {head, title, say}: înaintea primei imagini — 1,2 s liniște, apoi „Lesson N: <titlu>. Let's start!” spus (cheia LEARN_KEY−1) și arătat (`data-lesson-intro`: numărul + titlul în locul imaginii, cuvintele în balon), +0,5 s → prima imagine; voce oprită: 2,2 s. Nu în turul How to use (lessonsTour.on). Probabilitate, Show me (pagini Learn): „Let's watch some examples.”
-- TestDemo.tsx `Demo` (Show me în lecții ȘI Show me how din Testing): după 1,2 s „Let's watch some examples.” (Testing: „Let's see how it's done.”), apoi startPlay() — Autoplay; balonul „Press Play” nu mai apare cât timp merge anunțul (`introOn`); Play apăsat / Step by step ales între timp câștigă; nu în turul lecțiilor.
-- Verificat (browserul integrat, „ana” pus temporar): lecția 1 — anunț ~4 s, apoi Picture 1 → 2 → 3 singure, mod Autoplay; lecția 2 Show me — pornește singur la ~3 s, fără „Press Play”. tsc 0 erori, eslint 0 erori (1 avertisment vechi, linia items).
-
 ### Iterația 592 — „hundreds” peste „tens”, Resume în loc de Play, audit suprapuneri (Julian)
 - lessonPics.tsx `PlaceNum`: eticheta locului (HUNDREDS, THOUSANDS…) ieșea din coloana cifrei (max-w 3.2rem, un cuvânt nu se rupe) și intra peste TENS. Acum coloana are min-w 2.3rem și crește după etichetă (max-w 4.4rem, leading 1.05) — nimic nu mai iese.
 - Pauză → „Resume” peste tot: VoiceControls (balonul Learn / Show me / Explain to Me / tururi: butonul Pause/Resume, aria-label idem); TestDemo (Show me / Show me how): „Play” doar înainte de start, după o pauză „Resume” (Steady include și Resume, lățime fixă); ajutorul („Press Resume and it goes on from there”) și vocea de revenire („Welcome back! Press Resume…”). HowToUse, PauseNav aveau deja Resume.
@@ -413,3 +407,6 @@ Each iteration (N = the next number):
 ### Iterația 595 — ✕ încastrat și la fereastra Grade 1 / 2 / 3 (Julian)
 - GradeChips: `<CloseX corner className="mx-corner-grade" />` — lipit în colțul panoului (−1px), colțul exterior = raza panoului (1rem), interior .95rem. Mărime (Julian, după 2 machete live în browser): 43×39 (cu 7% sub 46×42), X 17px, traseu 2.7. Hover și apăsare ca la `.mx-corner` (mai închis; apăsat: umbră înăuntru, X-ul coboară). CSS: `.mx-corner-grade` în app/globals.css. Închide ca înainte (verificat).
 - Macheta: https://claude.ai/artifact/R4cXBUpjY75hnsJ4P9kXV7 (prima variantă, 46×42).
+
+### Iterația 596 — „Start Grade N” la aceeași distanță de marginea de jos (Julian)
+- GradeChips: textele celor 3 clase stau în aceeași celulă de grid (panoul are mărimea celui mai lung); fiecare e acum `flex flex-col` (se întinde pe toată înălțimea), un spațiu fix de 0.75rem sub text și butonul `mt-auto self-start` → butonul stă jos, la aceeași distanță de margine pentru toate trei, oricât text are clasa. Măsurat: 17px de la marginea de jos la toate trei, pe desktop (1024×768) și pe telefon (390×844).

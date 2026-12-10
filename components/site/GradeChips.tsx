@@ -169,7 +169,7 @@ export function GradeChips(): ReactElement {
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           <div className="grid">
             {GRADES.map((gr, i) => (
-              <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] ${i === open ? '' : 'invisible'}`}>
+              <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] flex flex-col ${i === open ? '' : 'invisible'}`}>
                 <div className="text-[1.05rem] font-bold" style={{ color: gr.color }}>{gr.title}</div>
                 <dl className="mt-1">
                   {([['Ages', gr.ages], ['Difficulty', gr.difficulty], ['Ready when', gr.ready], ['What we learn', gr.learn]] as const).map(([k, v]) => (
@@ -182,7 +182,9 @@ export function GradeChips(): ReactElement {
                   <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">Example</dt>
                   <dd className="font-mono">{gr.example}</dd>
                 </dl>
-                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="site-start mt-3" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><span>Start {gr.title}</span></button>
+                {/* (it. 596, Julian) Start Grade N the same distance from the bottom in all three: pushed down (mt-auto), at least 0.75rem under the text */}
+                <span aria-hidden="true" className="h-3 shrink-0" />
+                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><span>Start {gr.title}</span></button>
               </div>
             ))}
           </div>
