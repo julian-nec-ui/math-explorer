@@ -913,3 +913,7 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Scoase 4 comentarii `eslint-disable-next-line react-hooks/exhaustive-deps` rămase fără efect (efectele s-au mutat demult în board-uri): addsub/script.ts, division/script.ts, multiplication/script.ts, fractions/script.ts.
 - testUi.tsx `numFont(_q)`: parametrul nu mai e citit, dar toți apelanții îl trimit — păstrat, cu un comentariu și `eslint-disable-next-line @typescript-eslint/no-unused-vars`.
 - Doar comentarii: codul care rulează e identic (fără test în browser). tsc curat; eslint 0 erori, 17 avertismente = noua bază (toate `exhaustive-deps` intenționate: explicațiile pornesc doar la Explain to Me etc. — NU le „repara” adăugând dependențe; vezi lista din it. 565 în istoric dacă e nevoie).
+
+### Iterația 566 — ✕-urile roșii: hover mai închis (Julian, varianta din mijloc)
+- globals.css `.mx-close:hover`: `brightness(0.72) saturate(1.15)` (era 0.86 / 1.1) — o singură regulă, toate ferestrele (Grade, Contact, Sign up, Forgot, Privacy, Testing, avertismentul de la fracții, indiciul din TestDemo). Apăsarea (2px) neschimbată.
+- Verificat: 1456, panoul Grade, mouse real pe ✕ — filtrul aplicat, capturi înainte / sub mouse.

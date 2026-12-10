@@ -55,7 +55,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           </div>
           <section className="site-from-left site-hero max-md:contents">
             <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
-            <p className="site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed text-zinc-400">
+            <p className="site-lead site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed">
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.
             </p>

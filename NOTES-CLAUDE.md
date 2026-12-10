@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 8 Dec 2026, after iteration 516) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 571) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -17,6 +17,13 @@ where). The newest entries are in the Journal at the very bottom.
    base_version for the next publish. If this session can't republish that slug, create a new artifact and write the
    new slug here.
 6. Iteration number: the last one is written in §7. The next request is +1.
+7. (10 Dec 2026, it. 571) Claude in Chrome: if `list_connected_browsers` is empty, Julian reconnects the extension; then
+   `tabs_context_mcp {createIfEmpty: true}` and work in a NEW tab of the session's group (localhost:3000). The app is at
+   /explorer behind Sign in: Julian signs in himself (Claude never types passwords). Phone sizes in his Chrome: a hidden
+   iframe of w·22/16 × h·22/16 (his root font is 22px), measured from the parent page.
+8. Rebuilding the cloud copy (done 10 Dec, it. 571): stage ALL of components/, app/, lib/, claude-tools/, NOTES and
+   next.config.ts (4 calls of ≤ 50 files; ~165 files), keep node_modules in uploads, copy claude-tools/build.js →
+   /home/claude/appbuild/ and build_changes.py + shot.py → /home/claude/mxiter/, build once, then `prev` = this copy.
 
 ### 1. Julian and how to talk to him
 - **(Julian, 2 Dec 2026 — he was unhappy, and rightly: each small slip costs HIM time.) Think before handing over, not
@@ -275,6 +282,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
+- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 571: 1796914017-4311
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,10 +387,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 566 — ✕-urile roșii: hover mai închis (Julian, varianta din mijloc)
-- globals.css `.mx-close:hover`: `brightness(0.72) saturate(1.15)` (era 0.86 / 1.1) — o singură regulă, toate ferestrele (Grade, Contact, Sign up, Forgot, Privacy, Testing, avertismentul de la fracții, indiciul din TestDemo). Apăsarea (2px) neschimbată.
-- Verificat: 1456, panoul Grade, mouse real pe ✕ — filtrul aplicat, capturi înainte / sub mouse.
-
 ### Iterația 567 — Start Grade N: textul puțin mai mare, butonul la fel (Julian)
 - site.css `.site-start`: mărimea fixată la cât o dădea padding-ul (7 × 1.875rem; `inline-grid`, centrat, padding 0); `.site-start > span` 0.95rem (era 0.85rem, ~+12%), `nowrap`. Textul are 5.8–5.95rem din 7.
 - Verificat (offsetWidth, nu în timpul intrării panoului): 1456, 390×844, 844×390 — Grade 1 / 2 / 3: buton 7rem × 41px (ca înainte), text 0.95rem centrat; captură 1456 (Start Grade 2).
@@ -402,3 +406,8 @@ Each iteration (N = the next number):
 - GradeChips: `max-w-[23rem]` (era 20), pereții 2.6 (era 1.5, opacitate în repaus .7, era .5), separările 4 (era 2.6), la ±2.1 (era ±1.4), blur 1.2 (era .7 — trec mai difuz în culoarea următoare); etichetele `text-[1.24rem]` (era 0.8rem). Forma, comportamentul, panoul și animațiile: neschimbate.
 - MathLogo `part` ('all' | 'tools' | 'rest'); SiteShell desenează 'tools' dedesubt și 'rest' deasupra (relative, ordinea din DOM). site.css: `.site-logo-bg` fără opacitate (doar filtrul și intrarea), `.site-logo-rest` .16, `.site-logo-tools` .32.
 - Verificat (animații oprite): 320 / 360 / 390 / 414 / 844×390 / 820×1180 / 1456 — textul încape în fiecare buton (ex. 320: 69px în 94px), straturi .32 / .16, fără derulare laterală; captură 1456; 390: panoul Grade 3 se deschide, Start → mână + cursor. tsc + eslint 0 erori (17).
+
+### Iterația 571 — Sign in: textul de sub titlu alb, mai gros, cu halou închis (Julian, varianta C)
+- SiteShell: paragraful „Addition, subtraction, …” are clasa `site-lead` (era `text-zinc-400`); site.css `.site-lead`: #fff, font-weight 500, text-shadow 0 0 10px / 0 0 4px rgb(5 15 25) + 0 1px 2px #000 — se citește clar peste emblemă.
+- Machetă întâi în Chrome-ul lui Julian (acum, A alb, B alb-cyan, C alb gros + halou; telefon acum vs C), apoi C în cod.
+- Verificat (Chrome, iframe cu font 16px echivalent): 1670 desktop, 390×844, 360×800, 844×390, 667×375, 820×1180 — alb, 500, tot 3 rânduri (107px), fără derulare laterală. tsc + eslint 0 erori (17).
