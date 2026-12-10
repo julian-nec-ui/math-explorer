@@ -937,3 +937,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - GradeChips: `max-w-[23rem]` (era 20), pereții 2.6 (era 1.5, opacitate în repaus .7, era .5), separările 4 (era 2.6), la ±2.1 (era ±1.4), blur 1.2 (era .7 — trec mai difuz în culoarea următoare); etichetele `text-[1.24rem]` (era 0.8rem). Forma, comportamentul, panoul și animațiile: neschimbate.
 - MathLogo `part` ('all' | 'tools' | 'rest'); SiteShell desenează 'tools' dedesubt și 'rest' deasupra (relative, ordinea din DOM). site.css: `.site-logo-bg` fără opacitate (doar filtrul și intrarea), `.site-logo-rest` .16, `.site-logo-tools` .32.
 - Verificat (animații oprite): 320 / 360 / 390 / 414 / 844×390 / 820×1180 / 1456 — textul încape în fiecare buton (ex. 320: 69px în 94px), straturi .32 / .16, fără derulare laterală; captură 1456; 390: panoul Grade 3 se deschide, Start → mână + cursor. tsc + eslint 0 erori (17).
+
+### Iterația 571 — Sign in: textul de sub titlu alb, mai gros, cu halou închis (Julian, varianta C)
+- SiteShell: paragraful „Addition, subtraction, …” are clasa `site-lead` (era `text-zinc-400`); site.css `.site-lead`: #fff, font-weight 500, text-shadow 0 0 10px / 0 0 4px rgb(5 15 25) + 0 1px 2px #000 — se citește clar peste emblemă.
+- Machetă întâi în Chrome-ul lui Julian (acum, A alb, B alb-cyan, C alb gros + halou; telefon acum vs C), apoi C în cod.
+- Verificat (Chrome, iframe cu font 16px echivalent): 1670 desktop, 390×844, 360×800, 844×390, 667×375, 820×1180 — alb, 500, tot 3 rânduri (107px), fără derulare laterală. tsc + eslint 0 erori (17).

@@ -231,6 +231,8 @@
   animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
 @media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; } }
+/* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): 12% */
+.site-logo-full.site-logo-soft { opacity: 0.12; }
 
 /* (it. 575, Julian) the words over the background a little stronger: the tagline light with a halo; the title a dark
    halo behind its letters (its green glow kept); the grades' names (GradeChips) a halo */

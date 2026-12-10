@@ -29,13 +29,12 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     <div className="site-bg relative isolate min-h-dvh text-zinc-100 overflow-x-clip">
       {/* (it. 575, Julian) the Math Explorer emblem as the page's background: big, turned a little, faint (16%), its edges
           fading out — over the whole screen, on every size (it was a small emblem beside / under the title, it. 569–574).
-          Only on the pages with the card (sign in, sign up, forgot…, privacy); it takes no room and no clicks */}
-      {!full && (
-        <div aria-hidden="true" className="site-logo-full pointer-events-none fixed -z-10">
-          <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
-          <MathLogo part="rest" className="relative block w-full h-auto" />
-        </div>
-      )}
+          It takes no room and no clicks. (it. 576, Julian) on every tab: What we do, Explore math and Contact us fainter
+          (12%, .site-logo-soft) — they have more words, in see-through cards */}
+      <div aria-hidden="true" className={`site-logo-full pointer-events-none fixed -z-10 ${full ? 'site-logo-soft' : ''}`}>
+        <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
+        <MathLogo part="rest" className="relative block w-full h-auto" />
+      </div>
       <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
           <span className="site-tagline hidden md:block text-[0.8rem] tracking-[0.2em] uppercase site-from-left">Learn · Explain · Explore</span>
