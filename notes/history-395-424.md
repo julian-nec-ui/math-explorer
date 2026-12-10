@@ -858,3 +858,7 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - HowToUseButton.tsx `TakeTourButton`: ref pe grupul acului; `hoverIn` (doar `(hover: hover) and (pointer: fine)`, nu în tur, nu dezactivat, nu reduced-motion) pornește `wander()`: rotiri WAAPI (`rotate`) la ±8–36°, 380–900ms, pauze 60–280ms, la întâmplare; `hoverOut` (pointerleave + mouseleave) anulează toate animațiile acului și îl aduce lin la nord (700ms, mic recul). Inelul cu crestături se rotește ca înainte.
 - Lecție: la o animație repornită în buclă, la ieșire `el.getAnimations().forEach(cancel)` — o singură referință (`w.a`) a scăpat o animație ținută (fill: forwards) și acul rămânea strâmb.
 - Verificat (desktop 2056, mouse real): acul își schimbă unghiul la întâmplare sub mouse; la ieșire revine la nord (rotate none, 0 animații). tsc + eslint 0 erori.
+
+### Iterația 556 — Testing intră din dreapta; Lessons crește ca înainte (Julian)
+- TestWindow.tsx: din Learning (fără `enter`), `kind === 'Lessons'` → `animate-test-in` (crește, ca înainte); altfel (Testing) → `animate-test-from-right`. PageStyles: `testFromRight` (translateX 45% → 0, opacitate 0 → 1 la 60%), 1.5s, `cubic-bezier(0.45, 0, 0.25, 1)`. Learning neschimbat.
+- Verificat (desktop 2056, click-uri reale pe comutator): Testing → testFromRight (la 350ms încă la +637px), Lessons → testIn (scale 0.52 la 400ms); fără derulare laterală. (Clicurile sintetice pe SlideToggle nu sunt de încredere — pointerdown/up/click îl comută de două ori: folosește click-uri reale.) tsc + eslint 0 erori.

@@ -93,7 +93,18 @@ export function GradeChips(): ReactElement {
     if (pathname !== '/' || !field) { hide(); router.push('/'); return; }
     // (it. 546, Julian) on the sign in page: the panel fades away (a little smaller, blurred), and a hand shows the way
     // to the first field — "You have to log in first" — then the caret stays there
-    const from = e.currentTarget.getBoundingClientRect();
+    guide(e.currentTarget.getBoundingClientRect(), field);
+  };
+  // (it. 561, Julian) the panel's red ✕ before signing in, on the sign in page: the same as Start — the panel fades
+  // away and the hand shows the way to the card's first field (from the ✕). Signed in, or elsewhere: it just closes
+  const closeX = () => {
+    if (leaving) return;
+    const field = document.querySelector<HTMLInputElement>('.site-card input');
+    const x = panelRef.current?.querySelector<HTMLElement>('.mx-close');
+    if (signedIn() || pathname !== '/' || !field || !x) { hide(); return; }
+    guide(x.getBoundingClientRect(), field);
+  };
+  function guide(from: DOMRect, field: HTMLInputElement) {
     // (it. 550, Julian) a phone: the panel fades away slowly and all the way first; only then the page glides up to the
     // card and the hand comes (from where the panel was)
     const phone = onPhone(), fade = phone ? 900 : 650;
@@ -108,7 +119,7 @@ export function GradeChips(): ReactElement {
       timer.current = setTimeout(gone, fade);
       void guideToField(from, field, 'You have to log in first');
     }
-  };
+  }
 
   const sel = shown ? open : null;
   const g = open === null ? null : GRADES[open];
@@ -152,7 +163,7 @@ export function GradeChips(): ReactElement {
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
           style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : { opacity: go && shown ? 1 : 0 }}>
-          <CloseX onClick={hide} />
+          <CloseX onClick={closeX} />
           <div className="grid">
             {GRADES.map((gr, i) => (
               <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] ${i === open ? '' : 'invisible'}`}>

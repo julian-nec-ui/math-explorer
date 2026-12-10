@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 560: 1796875838-212a. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 561: 1796876632-52c5. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,10 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 556 — Testing intră din dreapta; Lessons crește ca înainte (Julian)
-- TestWindow.tsx: din Learning (fără `enter`), `kind === 'Lessons'` → `animate-test-in` (crește, ca înainte); altfel (Testing) → `animate-test-from-right`. PageStyles: `testFromRight` (translateX 45% → 0, opacitate 0 → 1 la 60%), 1.5s, `cubic-bezier(0.45, 0, 0.25, 1)`. Learning neschimbat.
-- Verificat (desktop 2056, click-uri reale pe comutator): Testing → testFromRight (la 350ms încă la +637px), Lessons → testIn (scale 0.52 la 400ms); fără derulare laterală. (Clicurile sintetice pe SlideToggle nu sunt de încredere — pointerdown/up/click îl comută de două ori: folosește click-uri reale.) tsc + eslint 0 erori.
-
 ### Iterația 557 — refactorizare pasul 1: aranjarea antetului mutată din MathExplorer.tsx (fără schimbare vizibilă)
 - Nou `components/explorer/useHeaderLayout.ts` (96 linii): același `useLayoutEffect` cu `place()` (cuvinte ascunse + evenSpacing, cheia la nivelul titlului, busola aliniată cu How to use, marginTop-ul benzii), ResizeObserver, timeout 1100ms, animationend — copiat identic (verificat automat: identic după redenumirea ref-urilor). MathExplorer.tsx: 617 → 546 linii, apelează `useHeaderLayout({...refs}, bandInline)` în același loc (ordinea hook-urilor neschimbată).
 - Verificat A/B (original vs nou, aceleași teste): 320, 360, 390, 844×390, 667×375, 820×1180, 1456×828, 2056×1169 × Addition / Multiplication / Probabilities — cuvinte, distanțe, alinierea busolei, nivelul cheii, fără suprapuneri, fără derulare laterală: identice. Măsurat și în timp (600 / 1500 / 3000ms după schimbarea operației, 360 și 390): identice. tsc + eslint 0 erori.
@@ -407,3 +403,7 @@ Each iteration (N = the next number):
 - Contact us: după trimitere, „Thank you” are ✕-ul roșu al ferestrelor (CardClose, acum cu `onClick` opțional — implicit tot înapoi la Sign in) și se închide și la clic în afara cardului (nu pe header / nav / linkuri / butoane / grade): alunecă spre dreapta și se estompează (site.css `.site-sent-out`, 0.6s), apoi formularul revine (`.site-swap`), cu numele și emailul păstrate și mesajul golit (Send iar gri până la un mesaj nou).
 - Verificat: Start Grade 1 nelogat la 390×844, 844×390, 1456×828 — mână, „You have to log in first”, cursor în câmp, curat. Contact la 390 / 844×390 / 1456: ✕ la 8px de colț (ca celelalte), ✕ și clic în afară → alunecare (la 250ms ≈32px, opacitate .5), formularul revine, fără derulare laterală. tsc + eslint 0 erori. Neverificat: basePath real (doar pe site-ul publicat, după deploy) — `usePathname` îl scoate prin definiție.
 - Lecție: când fereastra Chrome nu e în față, animațiile CSS stau pe loc → măsurători din mijlocul unei intrări; repetă și compară mai multe rulări.
+
+### Iterația 561 — ✕-ul roșu al panoului Grade, înainte de Sign in: ca Start (Julian)
+- GradeChips: logica mâinii din `start` mutată în `guide(from, field)` (neschimbată); nou `closeX`: nelogat, pe pagina Sign in → `guide` pornind din ✕ (panoul se estompează 0.65s / telefon 0.9s, apoi mâna, „You have to log in first”, cursorul în câmp); logat sau în altă parte → `hide()` ca înainte. Apăsat din nou cât pleacă: ignorat. Clicul în afara panoului: neschimbat (doar se închide).
+- Verificat: nelogat ✕ la 390×844, 844×390, 667×375, 1456×828 — estompare, mână, mesaj, cursor în câmp, curat; logat 1456 — doar se închide; Start (390) și clic în afară (1456) ca înainte. tsc + eslint 0 erori.
