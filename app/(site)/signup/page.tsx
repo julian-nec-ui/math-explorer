@@ -1,7 +1,8 @@
 "use client";
 
 // (it. 516, Julian) Create an account: username, email, password twice — the two framed in metallic green when they
-// match, in red with "Passwords don't match" under them when they don't. For now nothing is stored (see lib/accounts)
+// match, in red with "Passwords don't match" under them when they don't. (it. 578) The account is kept in this
+// browser (see lib/accounts)
 import { useState, type FormEvent } from 'react';
 import { useOutsideBack } from '@/components/site/useOutsideBack';
 import { checkEmail, signUp } from '@/lib/accounts';
@@ -39,8 +40,10 @@ export default function SignUpPage() {
       <div className="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-400/50 shadow-[0_0_18px_rgba(52,211,153,0.4)] text-emerald-300 text-2xl">✓</div>
       <CardClose />
       <Title>Your account is ready</Title>
-      <p className="text-[0.9rem] text-zinc-400 mb-5">Welcome, {user.trim()}! (For now this is a preview: the account isn’t saved yet.)</p>
-      <Btn href="/">Back to sign in</Btn>
+      <p className="text-[0.9rem] text-zinc-300 mb-2">Welcome, {user.trim()}! You can sign in now.</p>
+      {/* (it. 578, Julian) a testing app: the account lives only in this browser */}
+      <p className="text-[0.8rem] text-zinc-400 mb-5">Remember: this is a test application, so you may lose your credentials. You can create a new account at any time, with any name you like.</p>
+      <Btn href="/">Sign in</Btn>
     </div>
   );
   return (
@@ -56,7 +59,9 @@ export default function SignUpPage() {
         <Btn second href="/">Cancel</Btn>
         <Btn type="submit" disabled={!ready || !!busy}>Create</Btn>
       </div>
-      <p className="mt-5 text-[0.8rem] text-zinc-400">Already have an account? <SiteLink href="/">Sign in</SiteLink></p>
+      {/* (it. 578, Julian) warned before the account is made: a test app, nothing kept on a server */}
+      <p className="mt-4 text-[0.8rem] leading-snug text-zinc-400">This is a test application: your account stays only in this browser, so you may lose your credentials. We don’t store your details. You can create a new account at any time, with any name you like.</p>
+      <p className="mt-3 text-[0.8rem] text-zinc-400">Already have an account? <SiteLink href="/">Sign in</SiteLink></p>
       {busy && <Working text={busy} />}
     </form>
   );

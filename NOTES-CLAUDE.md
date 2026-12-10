@@ -281,6 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796923169-a541 = it. 578–580 (uncommitted changes vs HEAD; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -387,21 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 573 — emblema din fundalul Sign in mutată de sub text (Julian, varianta „mutată”)
-- Părerea cerută: emblema era prea încărcată sub titlu / text / Grade; machete în Chrome — „mutată” și „estompată sub text” (mască); Julian: mutată.
-- SiteShell, `.site-logo-bg`: md+ `right-[calc(24rem+1.5rem)]`, `top-[19.5rem]` (sub rândul Grade), lățimea `clamp(11rem, 100dvh − 27rem, 18rem)` (md) / `…23rem` (lg) — cât lasă înălțimea ecranului, ca să nu facă pagina să deruleze; telefon (< md): 7.5rem în colțul dreapta-sus, lângă titlu (`-right-2 -top-3`).
-- Verificat (Chrome, iframe-uri; telefon / iPad la font echivalent 16px): 2056×1169, 1456×828, 820×1180, 390×844, 360×800, 844×390, 667×375 — emblema nu acoperă titlul, textul, Grade 1·2·3 sau cardul (suprapunere 0 măsurată pe literele / butoanele reale) și nu adaugă derulare (scrollHeight cu / fără ea egal); capturi desktop + telefon.
-
-### Iterația 574 — telefon: emblema 14px mai jos, rigla până la rândul cu „division” (Julian)
-- SiteShell, `.site-logo-bg` sub md: `top-[calc(14px-0.75rem)]` (era `-top-3`). Machetă în Chrome: acum · +14px · +30px; Julian: „din centru” → +14px.
-- Verificat: 390×844, 360×800, 667×375 (font echivalent 16px) — 14px mai jos, nu acoperă titlul, fără derulare în plus / laterală. Desktop neschimbat.
-
-### Iterația 575 — Sign in: emblema e fundalul întregii pagini; textul de deasupra mai contrastant (Julian)
-- Machete în Chrome (emblema lângă titlu → fundal mare: centrat / foarte mare / pe diagonală; 11% → 16%; textul mai contrastant; telefon vertical + culcat); Julian: fundalul mare peste tot + textul.
-- SiteShell: rădăcina `.site-bg` e `relative isolate`; doar pe paginile cu card (`!full`) un `div.site-logo-full fixed -z-10` cu MathLogo detaliat (tools + rest, întregi); emblema mică (it. 569–574, `.site-logo-bg`, `.site-logo-rest/-tools`) scoasă. site.css `.site-logo-full`: centrat (left 50%, top 52%), −16°, opacitate .16, blur .6px + strălucire cyan, mască radială (marginile se sting), intrare siteLogoIn; lățimea max(110vh, 95vw), iar la ≥ 48rem și înălțime ≥ 36rem 118vh (top 54%).
-- Contrast: `.site-tagline` (Learn · Explain · Explore: #d4dde6 + halou), `.site-title` + halou închis (drop-shadow, strălucirea verde păstrată), Grade 1·2·3 `.site-grade-name` (halou) + bold, etichetele din card (fields.tsx) zinc-200, „Enter your username and password” zinc-400.
-- Verificat (Chrome, iframe-uri; telefon / iPad la font echivalent 16px): 2056×1169, 1456×828, 820×1180, 390×844, 360×800, 844×390, 667×375 — emblema nu adaugă derulare (scroll cu / fără egal), titlul e deasupra ei, etichetele / Grade aplicate; capturi desktop, telefon vertical + culcat, iPad. tsc + eslint 0 erori (17).
-
 ### Iterația 576 — fundalul cu emblema pe toate taburile (Julian)
 - Machete în Chrome: What we do acum · 12% · 16%; Explore math, Contact us la 12%; telefon toate trei la 12%. Julian: ca propunerea — Home 16%, celelalte 12%.
 - SiteShell: `.site-logo-full` mereu (nu doar `!full`), cu `site-logo-soft` pe What we do / Explore math / Contact us; site.css `.site-logo-full.site-logo-soft { opacity: .12 }`. Emblema e în ramă, deci rămâne la schimbarea tabului (nu se reface).
@@ -411,3 +397,20 @@ Each iteration (N = the next number):
 - Machetă: fișier swipe-macheta.html (gestul), apoi glisarea pusă temporar pe pagina reală din Chrome (mouse); Julian: „nice, în aplicație”.
 - Nou `components/site/useSwipeTabs.ts` (folosit în SiteShell): touchstart / touchend pe document (pasive; touch, deci nu cu mouse-ul); dreapta → stânga = tabul următor, stânga → dreapta = cel anterior, în buclă (Contact → Home, Home → Contact); `router.push` la href-ul tabului (aceleași tranziții ca la apăsare). Doar glisări clare: ≥ 60px, |dx| ≥ 1.5·|dy|, < 0.9 s; nu de la 20px de margini (gestul „înapoi” al browserului); nu în input / textarea / select / contenteditable / [data-no-swipe]; nimic dacă `signedIn()`.
 - Verificat (Chrome, TouchEvent-uri în iframe 390×844 cu font echivalent 16px): / → stânga → /what-we-do; → dreapta → /; → dreapta → /contact; → stânga → /; de la margine, pe verticală, în câmpul Username: nimic. tsc + eslint 0 erori (17). Pe un telefon real nu s-a putut încerca de aici.
+
+### Iterația 578 — conturi noi păstrate în browser; avertisment „aplicație de test” (Julian)
+- lib/accounts.ts: Create an account salvează contul în localStorage (`math-explorer-accounts`: username, email, salt, hash PBKDF2 — niciodată parola); signIn / signedIn caută în conturile fixe + cele locale; signUp refuză nume / email deja folosite, nume cu alte caractere decât a-z 0-9 . _ -, și spune dacă browserul nu lasă salvarea (private mode).
+- Avertismentul (formularea lui Julian): pe formularul Create an account, sub butoane (înainte de creare); pe „Your account is ready”; în vălul de logout (LogoutButton: nota apare treptat, pauza 2300 ms, cerută de Julian — logout-ul întreg ~3 s cu fade-urile).
+- Verificat: tsc + eslint 0 erori; /signup în browserul integrat la 1456×828, 820×1180 (fără derulare), 390×844, 360×800, 844×390 (derulau și înainte; textul adaugă ~87px); captură desktop. Logout-ul nu a fost încercat (trebuie Julian logat). Pagina de modificări: §7 (slug 4fe224c0…).
+
+### Iterația 579 — Sign in vine completat cu ultimul username; parola rămâne la password manager (Julian)
+- Julian: „dacă sesiunea nu s-a pierdut, să reținem username-ul și parola”. Sesiunea se păstra deja (localStorage până la Logout). Parola NU o ține aplicația (localStorage = text clar) — o salvează / completează password manager-ul browserului (câmpurile au autocomplete username / current-password / new-password). Spus lui Julian.
+- lib/accounts.ts: `math-explorer-last-user` scris la sign in și la Create an account; `lastUser()` îl dă doar dacă contul mai există în browser. app/(site)/page.tsx: câmpul Username completat după primul render (nu suprascrie ce s-a scris).
+- Verificat (browserul integrat, iframe pe /): ana → completat; nume inexistent / lipsă → gol; cont local → completat; după ștergerea conturilor locale → gol; localStorage restaurat. tsc + eslint 0 erori.
+- (după it. 579, Julian: „se poate loga la loc cu aceeași parolă, fără bază de date?”) Da — verificat cap-coadă în browserul integrat: Create an account (testkid579) → în localStorage doar salt + hash (parola nu); Sign in vine completat; parolă greșită → „don’t match”; parola bună → /explorer. Contul de test și cheile (accounts, last-user, user, lock) șterse după. Limita: doar același browser / dispozitiv, până la ștergerea datelor.
+
+### Iterația 580 — Forgot username / password: „Under construction” (Julian)
+- Julian: aplicația nu cere card, nume etc. — doar urmează flow-ul de login; Forgot… păstrează funcționarea de acum, dar spune că nu e disponibil.
+- components/site/ForgotForm.tsx: `UnderConstruction` (casetă chihlimbar, role=note) sub titlu: „this isn’t available yet: no email will be sent.” Cardul de după Send email: titlul „Not available yet” (nu mai „Check your email”) + „no email was sent to … If you can’t sign in, you can create a new account at any time.”
+- Verificat (browserul integrat): ambele pagini; capturi formular + card final; derulare cu / fără casetă: 1456×828, 390×844, 360×800 fără derulare; 844×390 derula și înainte (+70px). tsc + eslint 0 erori.
+

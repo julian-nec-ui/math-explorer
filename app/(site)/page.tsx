@@ -5,7 +5,7 @@
 // "Enter your username and password" under it; a wrong pair: a quiet line under the button
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { lockedFor, noteSignIn, signIn } from '@/lib/accounts';
+import { lastUser, lockedFor, noteSignIn, signIn } from '@/lib/accounts';
 import { Btn, Field, PasswordField, SiteLink, Title, Working } from '@/components/site/fields';
 
 export default function SignInPage() {
@@ -16,6 +16,9 @@ export default function SignInPage() {
   const [wrong, setWrong] = useState(false);
   // (it. 547) after 5 wrong tries in a row: 30 s to wait, counted down under the button
   const [wait, setWait] = useState(0);
+  // (it. 579, Julian) the last username used in this browser, if that account is still here (after the first render:
+  // the server has no localStorage). The browser's password manager fills the password, if it was saved there
+  useEffect(() => { const u = lastUser(); if (u) setId(v => v || u); }, []);
   useEffect(() => {
     setWait(lockedFor());
     const t = window.setInterval(() => setWait(lockedFor()), 1000);

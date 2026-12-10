@@ -947,3 +947,18 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - site.css: `.site-logo-rest` .16 → .30, `.site-logo-tools` (rigla, echerul) .32 → .55; `.site-logo-bg` blur 1 → .6px, brightness 1.1, strălucirea cyan .5 → .6 / 18px; telefon: blur .5 → .4px, brightness 1.1, strălucire 12px.
 - Machetă întâi în Chrome (acum, A, B, C; telefon acum · B · C); Julian: „pe ce ai zis tu” → B.
 - Verificat (Chrome, iframe-uri cu font echivalent 16px): desktop 1670, 390×844, 360×800, 844×390, 820×1180 — valorile aplicate, fără derulare laterală; textul alb (it. 571) rămâne lizibil.
+
+### Iterația 573 — emblema din fundalul Sign in mutată de sub text (Julian, varianta „mutată”)
+- Părerea cerută: emblema era prea încărcată sub titlu / text / Grade; machete în Chrome — „mutată” și „estompată sub text” (mască); Julian: mutată.
+- SiteShell, `.site-logo-bg`: md+ `right-[calc(24rem+1.5rem)]`, `top-[19.5rem]` (sub rândul Grade), lățimea `clamp(11rem, 100dvh − 27rem, 18rem)` (md) / `…23rem` (lg) — cât lasă înălțimea ecranului, ca să nu facă pagina să deruleze; telefon (< md): 7.5rem în colțul dreapta-sus, lângă titlu (`-right-2 -top-3`).
+- Verificat (Chrome, iframe-uri; telefon / iPad la font echivalent 16px): 2056×1169, 1456×828, 820×1180, 390×844, 360×800, 844×390, 667×375 — emblema nu acoperă titlul, textul, Grade 1·2·3 sau cardul (suprapunere 0 măsurată pe literele / butoanele reale) și nu adaugă derulare (scrollHeight cu / fără ea egal); capturi desktop + telefon.
+
+### Iterația 574 — telefon: emblema 14px mai jos, rigla până la rândul cu „division” (Julian)
+- SiteShell, `.site-logo-bg` sub md: `top-[calc(14px-0.75rem)]` (era `-top-3`). Machetă în Chrome: acum · +14px · +30px; Julian: „din centru” → +14px.
+- Verificat: 390×844, 360×800, 667×375 (font echivalent 16px) — 14px mai jos, nu acoperă titlul, fără derulare în plus / laterală. Desktop neschimbat.
+
+### Iterația 575 — Sign in: emblema e fundalul întregii pagini; textul de deasupra mai contrastant (Julian)
+- Machete în Chrome (emblema lângă titlu → fundal mare: centrat / foarte mare / pe diagonală; 11% → 16%; textul mai contrastant; telefon vertical + culcat); Julian: fundalul mare peste tot + textul.
+- SiteShell: rădăcina `.site-bg` e `relative isolate`; doar pe paginile cu card (`!full`) un `div.site-logo-full fixed -z-10` cu MathLogo detaliat (tools + rest, întregi); emblema mică (it. 569–574, `.site-logo-bg`, `.site-logo-rest/-tools`) scoasă. site.css `.site-logo-full`: centrat (left 50%, top 52%), −16°, opacitate .16, blur .6px + strălucire cyan, mască radială (marginile se sting), intrare siteLogoIn; lățimea max(110vh, 95vw), iar la ≥ 48rem și înălțime ≥ 36rem 118vh (top 54%).
+- Contrast: `.site-tagline` (Learn · Explain · Explore: #d4dde6 + halou), `.site-title` + halou închis (drop-shadow, strălucirea verde păstrată), Grade 1·2·3 `.site-grade-name` (halou) + bold, etichetele din card (fields.tsx) zinc-200, „Enter your username and password” zinc-400.
+- Verificat (Chrome, iframe-uri; telefon / iPad la font echivalent 16px): 2056×1169, 1456×828, 820×1180, 390×844, 360×800, 844×390, 667×375 — emblema nu adaugă derulare (scroll cu / fără egal), titlul e deasupra ei, etichetele / Grade aplicate; capturi desktop, telefon vertical + culcat, iPad. tsc + eslint 0 erori (17).

@@ -1,4 +1,5 @@
-// (it. 516, Julian) Accounts — for now hard-coded, part of the app (GitHub Pages: no server, nothing is written).
+// (it. 516, Julian) Accounts — hard-coded ones, part of the app (GitHub Pages: no server); (it. 578) plus the ones made
+// with "Create an account", kept only in this browser (see LOCAL_KEY).
 // Only this module knows where accounts live: the pages call signIn / signUp / sendReminder; a real service (Supabase,
 // Firebase…) later replaces the inside of this file, the pages stay as they are.
 //
@@ -34,31 +35,62 @@ const same = (a: string, b: string) => { if (a.length !== b.length) return false
 
 const SESSION_KEY = 'math-explorer-user';
 
+// (it. 578, Julian) Accounts made with "Create an account": a testing app with no server, so they are kept only in this
+// browser (localStorage) — the same fingerprint (salt + PBKDF2), never the password. Clearing the browser's data, another
+// browser or another device: they are gone (the logout says so). Only well-formed entries are read back
+const LOCAL_KEY = 'math-explorer-accounts';
+const isAccount = (a: unknown): a is Account => !!a && typeof a === 'object'
+  && ['username', 'email', 'salt', 'hash'].every(k => typeof (a as Record<string, unknown>)[k] === 'string');
+const localAccounts = (): Account[] => {
+  try { const v = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '[]') as unknown; return Array.isArray(v) ? v.filter(isAccount) : []; } catch { return []; }
+};
+const allAccounts = (): readonly Account[] => [...ACCOUNTS, ...localAccounts()];
+
 // Username or email (any case) and password → the account's username, or null
 export async function signIn(id: string, password: string): Promise<string | null> {
   const k = id.trim().toLowerCase();
-  const acc = ACCOUNTS.find(a => a.username === k || a.email === k);
+  const acc = allAccounts().find(a => a.username === k || a.email.toLowerCase() === k);
   // (a wrong name takes as long as a wrong password: the fingerprint is made either way)
   const fp = await fingerprint(password, acc?.salt ?? '00000000000000000000000000000000');
   if (!acc || !same(fp, acc.hash)) return null;
   try { localStorage.setItem(SESSION_KEY, acc.username); } catch { /* (storage off) */ }
+  rememberUser(acc.username);
   return acc.username;
 }
 
+// (it. 579, Julian) The last username used here, so Sign in comes filled in after a logout — only while that account
+// still exists in this browser. The password is NEVER kept by the app (localStorage is plain text): the browser's own
+// password manager offers to save it (the fields say autocomplete username / current-password / new-password)
+const LAST_KEY = 'math-explorer-last-user';
+const rememberUser = (u: string): void => { try { localStorage.setItem(LAST_KEY, u); } catch { /* (storage off) */ } };
+export const lastUser = (): string => {
+  try { const u = localStorage.getItem(LAST_KEY) ?? ''; return allAccounts().some(a => a.username === u) ? u : ''; } catch { return ''; }
+};
+
 // (it. 547) only a name that is one of the accounts counts (whatever else was put in storage is ignored — and never shown)
 export const signedIn = (): string | null => {
-  try { const u = localStorage.getItem(SESSION_KEY); return u && ACCOUNTS.some(a => a.username === u) ? u : null; } catch { return null; }
+  try { const u = localStorage.getItem(SESSION_KEY); return u && allAccounts().some(a => a.username === u) ? u : null; } catch { return null; }
 };
 export const signOut = (): void => { try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem('mx-welcome'); } catch { /* (storage off) */ } };
 
-// For now: nothing is stored (Julian: "fake it") — only checked, then a moment of work
+// (it. 578, Julian) A new account, kept in this browser (see LOCAL_KEY): the name and the email must be free (among the
+// built-in accounts and those made here), then a random salt and the password's fingerprint are stored
 export async function signUp(username: string, email: string, password: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const u = username.trim().toLowerCase();
+  const m = email.trim().toLowerCase();
   if (u.length < 3) return { ok: false, error: 'The username needs at least 3 letters.' };
-  if (ACCOUNTS.some(a => a.username === u)) return { ok: false, error: 'That username is taken. Try another.' };
-  if (!/^\S+@\S+\.\S+$/.test(email.trim())) return { ok: false, error: 'Enter a valid email.' };
+  if (!/^[a-z0-9._-]+$/.test(u)) return { ok: false, error: 'Use only letters, digits, dots, dashes or underscores in the username.' };
+  if (allAccounts().some(a => a.username === u)) return { ok: false, error: 'That username is taken. Try another.' };
+  if (!/^\S+@\S+\.\S+$/.test(m)) return { ok: false, error: 'Enter a valid email.' };
+  if (allAccounts().some(a => a.email.toLowerCase() === m)) return { ok: false, error: 'That email already has an account. Sign in instead.' };
   if (password.length < 6) return { ok: false, error: 'The password needs at least 6 characters.' };
-  await new Promise(r => setTimeout(r, 1800));
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  const hash = await fingerprint(password, salt);
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify([...localAccounts(), { username: u, email: m, salt, hash }]));
+    rememberUser(u); // (it. 579) Sign in comes filled in with the new name
+  } catch { return { ok: false, error: 'This browser doesn’t let us save the account (private mode?). Try another browser.' }; }
+  await new Promise(r => setTimeout(r, 900));
   return { ok: true };
 }
 

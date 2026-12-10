@@ -29,7 +29,12 @@ function loggingOut(): HTMLDivElement {
   const text = document.createElement('p');
   text.textContent = 'You are being logged out…';
   text.style.cssText = 'margin:0;font-size:0.9rem;color:#a5f3fc;font-family:inherit';
-  veil.append(rings, text);
+  // (it. 578, Julian) a testing app: the accounts made here live only in this browser — said once, calmly, under it
+  const note = document.createElement('p');
+  note.textContent = 'This is a test application, so you may lose your credentials. You can create a new account at any time, with any name you like — we don’t store your details: they stay only in this browser.';
+  note.style.cssText = 'margin:0.25rem 1.5rem 0;max-width:26rem;text-align:center;font-size:0.8rem;line-height:1.45;color:#d4d4d8;font-family:inherit;opacity:0';
+  veil.append(rings, text, note);
+  note.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 250, easing: 'ease-out', fill: 'forwards' });
   document.body.append(veil);
   outer.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 1000, iterations: Infinity });
   inner.animate([{ rotate: '360deg' }, { rotate: '0deg' }], { duration: 1600, iterations: Infinity });
@@ -49,7 +54,8 @@ export function LogoutButton(): ReactElement {
     const veil = loggingOut();
     const ease = 'cubic-bezier(0.5, 0, 0.25, 1)';
     await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: ease, fill: 'forwards' }).finished.catch(() => {});
-    await wait(1000);
+    // (it. 578) longer, so the note can be read (Julian: 2.3 s)
+    await wait(2300);
     // the app fades out under it, the veil darkens to the page's own dark
     const app = document.querySelector<HTMLElement>('.explorer-in');
     app?.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
