@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { onHold } from '../explorer/logoutGuard';
 import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, exprText, type Level, type Op, type Question } from './additionModel';
 import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgress, type UnfinishedTest } from '../../lib/testStore';
 
@@ -107,12 +108,16 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   useEffect(() => { answersRef.current = answers; carriesRef.current = carries; }, [answers, carries]);
   useEffect(() => {
     if (phase !== 'running') return;
+    // (it. 593) Log out asking: the clock stands still; the time asked doesn't count
+    let heldAt = 0;
+    const off = onHold(on => { if (on) heldAt = performance.now(); else if (heldAt) { startAt.current += performance.now() - heldAt; heldAt = 0; } });
     const id = window.setInterval(() => {
+      if (heldAt) return;
       const ms = performance.now() - startAt.current;
       if (limit !== null && ms >= limit) { window.clearInterval(id); finish(answersRef.current, carriesRef.current, true); return; }
       setElapsed(ms);
     }, 100);
-    return () => window.clearInterval(id);
+    return () => { window.clearInterval(id); off(); };
   }, [phase, limit, finish]);
 
   // (a retake as multiple choice keeps the four answers it had, or gets them now; written, it has none)

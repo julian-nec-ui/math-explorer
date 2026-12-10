@@ -5,6 +5,7 @@ import { explainFadeAway, explainGate } from '../math/explain';
 import { pausableTimeout } from '../math/timing';
 import { wakeHold } from './wakeLock';
 import { timesApi } from './TimesTable';
+import { onHold } from './logoutGuard';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
 // (a reset remounts it) and run flag, and the elapsed-time counter
@@ -284,6 +285,13 @@ export function useExplanation() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
+  // (it. 593) Log out asking: paused while it asks, on again if it stays (not in a tour: the tour holds itself)
+  const heldRef = useRef(false);
+  useEffect(() => onHold(on => {
+    const L = latest.current;
+    if (on) { if (!document.querySelector('[role="group"][aria-label="How to use"]') && L.isAnimating && !L.paused && !L.busy) { L.togglePause(); heldRef.current = true; } }
+    else if (heldRef.current) { heldRef.current = false; if (L.isAnimating && L.paused) L.togglePause(); }
+  }), []);
   useEffect(() => { if (awayRef.current && (!paused || !isAnimating)) { awayRef.current = false; setAway(false); } }, [paused, isAnimating]);
   // (it. 470) the screen kept on while it runs (not while paused)
   useEffect(() => { wakeHold('explain', isAnimating && !paused); return () => wakeHold('explain', false); }, [isAnimating, paused]);

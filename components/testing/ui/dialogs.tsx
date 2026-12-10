@@ -34,8 +34,8 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
         {/* the metal's sheen: a soft light band across the top */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl bg-linear-[180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_100%]" />
         {/* (it. 524, Julian) the red ✕ of every window, 6px in from the corner */}
-        <CloseX onClick={onClose} />
-        <div className={`relative flex items-center gap-3 ${oneLine ? 'max-sm:flex-col max-sm:items-start sm:pr-9' : 'pr-9'}`}>
+        <CloseX corner onClick={onClose} />
+        <div className={`relative flex items-center gap-3 ${oneLine ? 'max-sm:flex-col max-sm:items-start sm:pr-11' : 'pr-11'}`}>
           <span aria-hidden="true" className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-amber-500/60 bg-amber-500/15 text-amber-300 text-xl font-black shadow-[0_0_14px_rgba(245,158,11,0.3)]"><span className="-translate-x-[0.045rem]" style={{ textShadow: '0.6px 0 0 currentColor, -0.6px 0 0 currentColor' }}>{icon}</span></span>
           {oneLine ? (
             <div className="min-w-0 flex-1 max-sm:w-full">

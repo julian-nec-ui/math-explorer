@@ -18,6 +18,7 @@ export const H = ({ children }: { children: ReactNode }) => <b style={{ color: H
 export const C = ({ children }: { children: ReactNode }) => <b style={{ color: CARRY }}>{children}</b>;
 
 // ——— the pictures ———
+// (it. 592, Julian: "hundreds" ran over "tens") the name is as wide as it needs — its column grows round it, no overflow
 // a number in boxes, each digit in its place's colour with the place's name under it (`hi`: only these places lit)
 export function PlaceNum({ n, hi, names = true, cPlaces }: { n: string; hi?: number[]; names?: boolean; cPlaces?: number }): ReactElement {
   // (it. 349) `cPlaces`: the places counted from the right — units 1, tens 2, hundreds 3… (whole numbers)
@@ -32,10 +33,10 @@ export function PlaceNum({ n, hi, names = true, cPlaces }: { n: string; hi?: num
         const color = k >= 0 ? PLACE_COLORS[k] ?? '#e4e4e7' : TENTHS;
         const lit = !hi || hi.includes(k);
         return (
-          <span key={i} className="relative flex flex-col items-center gap-1 transition-opacity duration-500" style={{ opacity: lit ? 1 : 0.3 }}>
+          <span key={i} className="relative flex flex-col items-center gap-1 min-w-[2.3rem] transition-opacity duration-500" style={{ opacity: lit ? 1 : 0.3 }}>
             {cPlaces !== undefined && <CountMark n={k + 1} on={k < places} />}
             <span className="flex items-center justify-center w-[2.3rem] h-[2.9rem] rounded-lg border-2 bg-zinc-950 text-[1.9rem] font-black leading-none transition-[border-color,box-shadow] duration-300" style={{ color, borderColor: cPlaces !== undefined && k < places ? COUNTED : color, boxShadow: cPlaces !== undefined && k < places ? `0 0 12px ${COUNTED}` : lit && hi ? `0 0 14px ${color}88` : undefined }}>{d}</span>
-            {names && <span className="text-[0.62rem] font-bold uppercase tracking-wide leading-none max-w-[3.2rem] text-center" style={{ color }}>{k >= 0 ? PLACE_NAMES[k] : k === -1 ? 'tenths' : 'hundredths'}</span>}
+            {names && <span className="text-[0.62rem] font-bold uppercase tracking-wide leading-[1.05] max-w-[4.4rem] text-center" style={{ color }}>{k >= 0 ? PLACE_NAMES[k] : k === -1 ? 'tenths' : 'hundredths'}</span>}
           </span>
         );
       })}

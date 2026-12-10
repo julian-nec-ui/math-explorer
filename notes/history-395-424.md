@@ -1014,3 +1014,30 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Machete în chat (A inele → fereastră, B fereastra de la început, C ca A + casetă chihlimbar „Test application”); Julian: C, fără rândul „închide cu ✕ sau clic în afară” (Claude: ✕ e evident; clicul în afară rămâne scurtătură).
 - LogoutButton.tsx: loggingOut() → { veil, showCard }: inelele + „You are being logged out…” ~1,1 s, apoi fereastra (role=dialog, aria-modal; aspectul cardului de start, inline): ✓ verde într-un disc, „You’re logged out”, nota în caseta chihlimbar (ca Under construction), ✕ = `.mx-close` (globals.css, --win-r 1rem), cu focus. Se închide DOAR cu ✕, clic în afara ferestrei (pointerdown pe văl) sau Escape (Tab ține focusul pe ✕); apoi ca înainte: aplicația se estompează, Sign in, vălul dispare. Pauza de 2,3 s (it. 578) scoasă.
 - Verificat (browserul integrat, cont „ana” pus temporar în localStorage, apoi restaurat): 1456×828 ✕ → /; 390×844 clic în afară → / (fereastra 343px, centrată); 844×390 Escape → / (fereastra 74–316px, în ecran); fereastra rămâne deschisă și după 4 s; ✕ are focusul; captură desktop = macheta C. tsc + eslint 0 erori.
+
+### Iterația 586 — mesajul „test application” unificat; emblema: ∫ x dx, matrice 3×3, formulele de pe cerc, radical adevărat (Julian)
+- Mesaj (logout + Sign up formular + „Your account is ready”): „…We don’t store your credentials: they’re saved only in this browser, on this device.” Julian voia „session-bound” — Claude: incorect (localStorage rămâne după închiderea browserului); a acceptat „this browser, on this device”.
+- MathLogo.tsx (doar varianta detaliată — `simple` nu mai e folosită nicăieri): ∫ x dx galben sub √9 (axe mici + parabola x²/2, vârful în origine; Julian a cerut parabolă, nu aria sub y = x), între √9 și riglă; √9 urcat 1.5; πr² la x 55.57 y 46 (era 60/49), ² 5.8 cu dx −0.2 dy −7.2; matrice 3×3 alb-argintie (gradient `silv`) la x 70.05–80.75, y 42.5–50.25; formulele de pe cerc pe r 34.5 (era 33), font 5, letter-spacing 1 — între cercul gros și cel punctat; √ din font ascuns (arăta ca ✓) → radical desenat (path) cu bara peste 9 (9 urcat 0.13), poziționat în browser cu getStartPositionOfChar/getRotationOfChar (useLayoutEffect; implicit valorile Georgia: translate(82.71 86.07) rotate(142.7)).
+- Machete: toate pe emblema reală în browserul integrat (clone ale SVG-urilor, viewBox decupat; CSS rotate ca să se citească drept). ATENȚIE la pixeli: Julian vede imaginile mici în panou — „N px” = la mărimea imaginii întregi (700px/120 unități ≈ 5.8 px/unitate), nu la decupaj; mutările prea mici l-au enervat.
+- Fundal: emblema e vectorială (claritate maximă); neclaritatea vine din opacitate 16% (blur 0.6px aproape fără efect). Propus: fără blur + ~20%; NEDECIS.
+- Verificat: tsc + eslint 0 erori; pagina reală = macheta v3 (captură); radicalul măsurat în browser = valorile implicite.
+
+### Iterația 587 — emblema: piramidă de sticlă (tetraedru), rigla alunecată (Julian)
+- Machete pe emblema reală (browserul integrat): rigla alunecată de-a lungul axei ei, în jos-stânga, 10 px la 700px (= 1.71 unități → translate(-1.51 0.8)); tetraedru (A apex, B, C față, D spate — muchia B–D punctată, caroiaj 1/3 și 2/3, pată de lumină, umbră) ca sfera / cubul. Culori încercate: roz, smarald; Julian: „între cele două” (cyanul cubului și violetul sferei) → indigo (gradiente `pF` #eef2ff→#a5b4fc, `pR` #a5b4fc→#4f46e5, muchii #e0e7ff); poziția: nu sub riglă, ci între × și riglă, la mijloc, înclinată (rotate −14).
+- MathLogo.tsx (varianta detaliată): `pyramid` lângă `cube` / `sphere`; `<svg x=2 y=68 21×21 viewBox −13 −13 26 28 overflow=visible><g rotate(−14)>`; rigla (tools) `translate(-1.51 0.8) rotate(-28 34 92)`.
+- Verificat: tsc + eslint 0 erori; pagina reală = macheta (captură emblemă întreagă).
+
+### Iterația 588 — fundalul cu emblema mai clar (Julian: „mai puțin blur”)
+- Mostre pe pagina reală de Sign in (800×720, decupaj 1:1): blur 0.6 / 0.2 / fără — practic identice (emblema e vectorială); fără blur + 20% — clar mai vizibilă. Spus sincer lui Julian; a ales propunerea.
+- site.css `.site-logo-full`: fără blur (rămâne drop-shadow-ul cyan), opacity .2 (era .16); `.site-logo-soft` (What we do / Explore math / Contact us) .15 (era .12).
+- Verificat: valorile calculate pe /, /what-we-do, /contact; fără derulare laterală; captură What we do la 1456×828 — cardurile se citesc.
+
+### Iterația 589 — titlul „Math Explorer” turnat în metal (Julian, varianta D)
+- Mostre pe pagina reală (acum · B relief ~3px · C + metal lustruit · D relief ~5px + metal lustruit); Julian: D.
+- site.css `.site-title`: gradient „crom” (#ecfdf5 0 → #a7f3d0 22% → #4ade80 48% │ #15803d 50% → #22c55e 72% → #166534); filter: 5 × drop-shadow(0 1px 0) în verzi tot mai închise (#16a34a → #052e16 = ~5px adâncime), apoi haloul închis (it. 575), umbră 0 6px 8px și strălucire verde.
+- Verificat: 390×844 și 1456×828 (capturi) — relieful se vede, titlul rămâne curat.
+
+### Iterația 590 — logout fără fereastră pentru conturile fixe (Julian)
+- Conturile din cod (ACCOUNTS: admin, julian, ana, teacher) nu se pot pierde → fără nota „Test application”: inelele + „You are being logged out…” ~1,1 s, apoi „You’ve been logged out” (inelele se învârt în continuare) 2 s, apoi Home (ca înainte). Conturile create în browser: fereastra din it. 585 neschimbată.
+- lib/accounts.ts `isBuiltIn(username)`; LogoutButton: `builtIn` aflat ÎNAINTE de signOut; loggingOut() întoarce și `loggedOut()` (schimbă textul).
+- Verificat (browserul integrat, chei localStorage restaurate după): „ana” → cele două texte, fără dialog, ajunge pe /; cont local → fereastra cu nota, ✕ → /. (Timpii măsurați în panoul ascuns sunt mai lungi — timere încetinite.) tsc + eslint 0 erori.

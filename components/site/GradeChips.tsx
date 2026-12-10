@@ -165,7 +165,8 @@ export function GradeChips(): ReactElement {
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
           style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : { opacity: go && shown ? 1 : 0 }}>
-          <CloseX onClick={closeX} />
+          {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
+          <CloseX corner className="mx-corner-grade" onClick={closeX} />
           <div className="grid">
             {GRADES.map((gr, i) => (
               <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] ${i === open ? '' : 'invisible'}`}>

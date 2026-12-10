@@ -266,10 +266,10 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say
       </span>}
       {/* (it. 389, Julian: "mai logic") Pause first, by the speaker; Say it again after it */}
       {(
-        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Play' : 'Pause'}
+        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Resume' : 'Pause'}
           className={`disabled:opacity-40 disabled:pointer-events-none inline-flex items-center justify-center gap-1.5 rounded-[0.3rem] border px-3 py-1.5 text-[0.95rem] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px] ${paused ? 'border-[#4ade80]/70 bg-linear-[180deg,#1f6b3a_0%,#14492a_100%] text-[#d9ffe6]' : 'border-amber-400/70 bg-linear-[180deg,#6b5418_0%,#4a3a10_100%] text-amber-100'}`}>
           <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
-          {paused ? 'Play' : 'Pause'}
+          {paused ? 'Resume' : 'Pause'}
         </button>
       )}
       <button type="button" data-say-again onClick={say}

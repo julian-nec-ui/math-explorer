@@ -6,7 +6,7 @@
 // The passwords are not stored — only a fingerprint of each: PBKDF2 with SHA-256, 150,000 rounds, a random 16-byte salt
 // per account, 32 bytes, in hex (made once with Node's crypto.pbkdf2Sync; checked here with the browser's Web Crypto,
 // which gives the same bytes). A fingerprint can't be turned back into the password.
-// The test accounts' passwords are not written anywhere in the project (Julian has them).
+// (it. 594, Julian) the test accounts' password: 123 (all four) — test only; to change before real use.
 
 export interface Account { username: string; email: string; salt: string; hash: string }
 
@@ -14,10 +14,10 @@ const ITERATIONS = 150_000;
 
 export const ACCOUNTS: readonly Account[] = [
   // (it. 519, Julian) an admin account for testing
-  { username: 'admin', email: 'admin@mathexplorer.com', salt: '792e80537ab67ff8104675632c1a31b2', hash: 'a6e034ffa114f632e242ffbc76ab9c0daa8b54923b136cd8517b22bf9622cbca' },
-  { username: 'julian', email: 'julian@mathexplorer.com', salt: '9e167435ccd4d201a873ccd9b12a46a4', hash: '6ee836c75f6c7362a320fa67c83b85e394b6f058f3520d8067b3b2a3710d866e' },
-  { username: 'ana', email: 'ana@mathexplorer.com', salt: '30a392587fe275993924ed32b95833e0', hash: 'aeb79cb0d46023c6c74ba74cea872ac5f75f28142a4bfaeca6dda776be9cbe4d' },
-  { username: 'teacher', email: 'teacher@mathexplorer.com', salt: 'e96c1b5c6152a939b287f95133a0e19c', hash: 'f2fcf9acac31da69c8b8c362c1cd3b886eb4b10779ea23f9489b9e3c8d4d6038' },
+  { username: 'admin', email: 'admin@mathexplorer.com', salt: '641bf08756efb7d495e3e15a93961379', hash: '419bbb296318676a51b63d6f8040ec7520a7c607a4f3650ec7ba41725ec1d716' },
+  { username: 'julian', email: 'julian@mathexplorer.com', salt: '68a7680ca97fbe15ff9a1d45fda20055', hash: 'baa6c26f4da5d52ef2b70bf623da19effd58164a5a88f4861fbb1330ce8e7704' },
+  { username: 'ana', email: 'ana@mathexplorer.com', salt: '9b31df133236a9bd68890b97035e95ef', hash: 'a3dc9596228e7815f6205954f173b1c9d65afeb86537d45af4e172f4b6662ded' },
+  { username: 'teacher', email: 'teacher@mathexplorer.com', salt: '0c01f8f0c46766abb3562d1a7b164eb3', hash: '7e34a5da889276b0f0f3a96fd29c4fa784e5d31e5f3001e775867819b9faab3b' },
 ];
 
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');

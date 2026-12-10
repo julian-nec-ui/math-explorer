@@ -12,6 +12,7 @@ import { LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
 import { type Ans, type ProbKind, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './probModel';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult } from '../../lib/testStore';
 import { GOLD } from './probPics';
+import { onHold } from '../explorer/logoutGuard';
 
 const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
 // (it. 380, Julian) Next / Finish / See results after an answer: blue #236bb3 — not the green of Check — in the same gradient
@@ -204,8 +205,11 @@ export function ProbTest({ showMe, onRun }: { showMe: (kinds: ProbKind[], lv: nu
   useEffect(() => { if (phase !== 'setup') return; const id = window.setTimeout(() => setHist(loadProbHistory()), 0); return () => window.clearTimeout(id); }, [phase]);
   useEffect(() => {
     if (phase !== 'run') return;
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(id);
+    // (it. 593) Log out asking: the clock stands still; the time asked doesn't count
+    let heldAt = 0;
+    const off = onHold(on => { if (on) heldAt = Date.now(); else if (heldAt) { const d = Date.now() - heldAt; heldAt = 0; setT0(t => t + d); } });
+    const id = window.setInterval(() => { if (!heldAt) setNow(Date.now()); }, 500);
+    return () => { window.clearInterval(id); off(); };
   }, [phase]);
   useEffect(() => () => voiceHush(), []);
   // (it. 493, Julian) the page asks before leaving a test under way (another tab, Learning, Back): it is told here

@@ -45,6 +45,22 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-close:hover { filter: brightness(0.72) saturate(1.15); } /* (it. 566, Julian) clearly darker under the pointer (was 0.86 / 1.1) */
 .mx-close:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
 .mx-close:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }
+/* (it. 593, Julian — mock-up X1) a window's ✕ set into its corner: flush with the window's edges, its outer corner the
+   window's own curve (--win-r), a softer curve inside; a little bigger and bolder X; pressed: darker and sunk in (3D) */
+.mx-close.mx-corner {
+  top: -1px; right: -1px; width: 44px; height: 40px; border: 1px solid #7f1d1d;
+  border-radius: 0 var(--win-r, 1rem) 0 0.9rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: filter 0.15s, box-shadow 0.1s;
+}
+.mx-close.mx-corner::before { inset: -2px -2px -6px -6px; }
+.mx-close.mx-corner svg { transition: translate 0.1s; }
+.mx-close.mx-corner:active { translate: none; filter: brightness(0.6) saturate(1.2); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.12); }
+.mx-close.mx-corner:active svg { translate: 1px 1.5px; }
+/* (it. 595, Julian) the Grade 1 / 2 / 3 window's: 7% smaller than 46×42, the X 17px and bolder */
+.mx-close.mx-corner.mx-corner-grade { width: 43px; height: 39px; border-radius: 0 var(--win-r, 1rem) 0 0.95rem; }
+.mx-corner-grade svg { width: 17px; height: 17px; }
+.mx-corner-grade svg path { stroke-width: 2.7; }
 
 /* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
 .mx-logout {

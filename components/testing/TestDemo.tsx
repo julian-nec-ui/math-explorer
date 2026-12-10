@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
+import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { setAway } from '../math/timing';
 import { wakeHold } from '../explorer/wakeLock';
@@ -16,6 +16,8 @@ import { useDemoMotion } from './demo/useDemoMotion';
 import { DemoPane, DemoStep, demoCell, demoSteps, digitAt, mulCol, placeName, subCols, subExpr } from './demoSteps';
 import { AnswerRow, BAND_WAIT, BORROW, CARRY, CLOSE, CarryRow, Chevrons, Column, DIALOG_HOVER, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, PRIMARY, PlayPauseIcon, RESUME, RIGHT, SHOW_ME, START_TEST, Steady, TIGHT, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
 import { CloseX } from '@/components/ui/CloseX';
+import { lessonsTour } from './lessonsTour';
+import { onHold } from '../explorer/logoutGuard';
 export const MOVE_EXTRA = 1500;
 export const movesBand = (items: { n: number; s: DemoStep }[], i: number): boolean => {
   const a = items[i - 1], b = items[i];
@@ -124,11 +126,13 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [hint]);
+  // (it. 591, Julian) it starts by itself after a short announcement (see below): no "Press Play" balloon meanwhile
+  const [introOn, setIntroOn] = useState(true);
   useEffect(() => {
-    if (started || stepMode || hintClosed) return;
+    if (started || stepMode || hintClosed || introOn) return;
     const id = window.setTimeout(() => setHint('on'), 3000);
     return () => window.clearTimeout(id);
-  }, [started, stepMode, hintClosed]);
+  }, [started, stepMode, hintClosed, introOn]);
   useEffect(() => () => window.clearTimeout(hintT.current), []);
   // (it. 315) the Press Play balloon said aloud too (🔊 on): its words turning green, Play lit while "Play" is said
   const hintVoiceOn = useVoiceOn();
@@ -145,6 +149,28 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
     setHint('leaving');
     hintT.current = window.setTimeout(() => { setHint('off'); setTextOn(true); setPaused(false); }, 600);
   };
+  // (it. 591, Julian) the child already chose Show me: after 1.2 s "Let's watch some examples." (Testing: "Let's see how
+  // it's done.") is said, then it plays on Autoplay by itself. Play pressed, or Step by step picked, meanwhile: that wins
+  const startedRef = useRef(false);
+  startedRef.current = started;
+  const stepRef = useRef(false);
+  stepRef.current = stepMode;
+  const introVoice = useVoiceOn();
+  useEffect(() => {
+    let live = true;
+    let t2 = 0;
+    const go = () => { if (live && !startedRef.current && !stepRef.current) startPlay(); if (live) setIntroOn(false); };
+    const t1 = window.setTimeout(() => {
+      if (!live || startedRef.current || stepRef.current || lessonsTour.on) { if (live) setIntroOn(false); return; } // (not during the How to use tour)
+      if (introVoice && voiceAllowed()) {
+        voiceResume();
+        void voiceSay(lesson ? "Let's watch some examples." : "Let's see how it's done.", HINT_KEY - 1).done.then(() => { t2 = window.setTimeout(go, 300); });
+      } else t2 = window.setTimeout(go, 1500);
+    }, 1200);
+    return () => { live = false; window.clearTimeout(t1); window.clearTimeout(t2); };
+  // (once, when it opens)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const done = i >= items.length;
   const playing = !paused && !done;
   // (a lesson's Show me watched to the end: its tick in the lessons' list)
@@ -179,6 +205,13 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   useEffect(() => { wakeHold('demo', !stepMode && started && !paused && !done); return () => wakeHold('demo', false); }, [stepMode, started, paused, done]);
   const playRef = useRef({ stepMode, started, paused, done });
   playRef.current = { stepMode, started, paused, done };
+  // (it. 593) Log out asking: paused as by Pause; on again if it stays
+  const heldRef = useRef(false);
+  useEffect(() => onHold(on => {
+    const P = playRef.current;
+    if (on) { if (!P.stepMode && P.started && !P.paused && !P.done) { voicePause(); setPaused(true); heldRef.current = true; } }
+    else if (heldRef.current) { heldRef.current = false; voiceResume(); setPaused(false); }
+  }), []);
   useEffect(() => {
     const onVis = () => {
       const P = playRef.current;
@@ -186,7 +219,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
       voicePause(); setPaused(true); awayRef.current = true; setAway(true);
     };
     // (it. 469) back on the page: said too, with the voice on
-    const onBack = () => { if (document.visibilityState === 'visible' && awayRef.current && voiceRef.current) { voiceResume(); voiceSay('Welcome back! Press Play, and we go on from where we stopped.', 99_469); } };
+    const onBack = () => { if (document.visibilityState === 'visible' && awayRef.current && voiceRef.current) { voiceResume(); voiceSay('Welcome back! Press Resume, and we go on from where we stopped.', 99_469); } };
     document.addEventListener('visibilitychange', onVis);
     document.addEventListener('visibilitychange', onBack);
     return () => { document.removeEventListener('visibilitychange', onVis); document.removeEventListener('visibilitychange', onBack); if (awayRef.current) setAway(false); };
@@ -342,9 +375,10 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
         <span className="relative min-w-0">
           <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? `animate-play-hint ${hintMark(1) ? 'scale-100 brightness-125' : 'scale-[0.9]'} relative z-20` : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } if (paused && awayRef.current) { awayRef.current = false; setAway(false); voiceHush(); voiceResume(); setNonce(x => x + 1); setPaused(false); return; } if (paused) voiceResume(); else voicePause(); setPaused(p => !p); }} disabled={done || hint === 'leaving'}
             style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
+            {/* (it. 592, Julian) once started, a pause is resumed: Resume, not Play — Play only before the start */}
             {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
-            <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>]}>
-              <span className="inline-flex items-center justify-center gap-1.5"><PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? 'Play' : 'Pause'}</span>
+            <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>, <span key="re" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Resume</span>]}>
+              <span className="inline-flex items-center justify-center gap-1.5"><PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? (started ? 'Resume' : 'Play') : 'Pause'}</span>
             </Steady>
           </button>
           {hint !== 'off' && !stepMode && (
@@ -385,7 +419,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
           <ul className="mt-3 flex flex-col gap-2 text-[0.95rem] leading-relaxed text-zinc-300">
             <li><HelpSign sign="play" /> <b className="text-[#66ffff]">Play</b>: the steps run by themselves, one after the other, and each one is explained.</li>
             <li><HelpSign sign="pause" /> <b className="text-[#66ffff]">Pause</b>: it stops where it is.<span className="block mt-1">While it is paused, <HelpSign sign="prev" /> goes back one step, to see it again.</span></li>
-            <li>Press <b className="text-[#66ffff]">Play</b> again and it goes on from there.</li>
+            <li>Press <b className="text-[#66ffff]">Resume</b> and it goes on from there.</li>
             <li>Want to go at your own pace? Switch to <b className="text-[#66ffff]">Step by step</b>.</li>
           </ul>
           )}

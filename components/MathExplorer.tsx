@@ -23,6 +23,7 @@ import { Title } from './explorer/Title';
 import { ModeToggle, type Mode } from './explorer/ModeToggle';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { LogoutButton } from './explorer/LogoutButton';
+import { setLogoutCtx, type LogoutCtx } from './explorer/logoutGuard';
 import { UserBadge } from './explorer/UserBadge';
 import { useHeaderLayout } from './explorer/useHeaderLayout';
 import { WelcomeGlide } from './explorer/WelcomeGlide';
@@ -278,6 +279,16 @@ export default function MathExplorer(): ReactElement {
   useScrollFollow(viewRef, isAnimating);
 
   const activeConfig = OPERATIONS.find(o => o.id === activeOp) ?? OPERATIONS[0];
+  // (it. 593, Julian) what runs, for Log out's question (explorer/logoutGuard.ts) — read when Log out is pressed
+  const runRef = useRef<LogoutCtx | null>(null);
+  runRef.current = tour ? { kind: 'tour' }
+    : probLive ? { kind: 'test', answered: probRun.answered, total: 10 }
+    : testOp && test.phase === 'running' ? { kind: 'test', answered: test.answered, total: test.questions.length }
+    : test.demo ? { kind: 'demo' }
+    : lessonsOn && ls.open !== null ? { kind: 'lesson', n: ls.open + 1, label: activeConfig.label }
+    : isAnimating ? { kind: 'explain', label: activeConfig.label }
+    : null;
+  useEffect(() => setLogoutCtx(() => runRef.current), []);
   // An operation is ready once it has a board
   const ready = !!activeConfig.board;
   // Numbers that can't be explained (a fraction with the denominator 0): Explain to Me stays disabled, with

@@ -20,6 +20,7 @@ import { type Act, type Stop, TOUR_SPOKEN_MS, tourCtx } from './tourHelpers';
 import { GENERAL_STOPS, STOPS, TOURS } from './tourStops';
 import { balloonHold } from './ExplainBalloon';
 import { wakeHold } from './wakeLock';
+import { onHold } from './logoutGuard';
 import { LESSON_STOPS } from './lessonStops';
 
 interface Box { left: number; top: number; width: number; height: number }
@@ -230,6 +231,14 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     return () => { document.removeEventListener('visibilitychange', onVis); if (awayRef.current) setAway(false); };
   });
   useEffect(() => () => { if (pausedRef.current) voiceCtl.resume(); }, []);
+  // (it. 593) Log out asking: the tour pauses; on again if it stays
+  const heldRef = useRef(false);
+  const toggleRef = useRef(togglePause);
+  toggleRef.current = togglePause;
+  useEffect(() => onHold(on => {
+    if (on) { if (!pausedRef.current) { toggleRef.current(); heldRef.current = true; } }
+    else if (heldRef.current) { heldRef.current = false; if (pausedRef.current) toggleRef.current(); }
+  }), []);
 
   useEffect(() => {
     if (!voiceReady) return;
