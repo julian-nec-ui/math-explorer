@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 586) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 587) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796934996-e229 = it. 585–586 (uncommitted changes vs HEAD 60380191; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796935488-de44 = it. 587 (uncommitted changes vs HEAD e0527741; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,12 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 582 — glisarea: mai sensibilă, marginile ale noastre, fără „înapoi” în afara site-ului (Julian)
-- Julian (pe telefon): trebuia glisat de la un capăt la altul; uneori ieșea pe pagina dinaintea site-ului; Contact → Home ia mai mult (Home își reface intrarea: titlul, cardul — păstrată, ca la apăsarea tabului).
-- useSwipeTabs (rescris): 30px, |dx| ≥ 1.2·|dy|, ≤ 1 s (sau oricât, dacă e ≥ ¼ din ecran), ori o mișcare rapidă (20px, ≥ 0.4 px/ms). Marginile (24px) sunt ale noastre: glisarea de acolo schimbă tabul, iar touchstart-ul e anulat (nu pe a / button / label / câmpuri) — listener-ul touchstart e non-passive. Toate taburile prefetch. site.css: `html:has(.site-bg)` overscroll-behavior-x: none (Chrome / Android: fără înapoi / înainte prin glisare pe paginile site-ului; și pe Mac cu trackpad-ul în Chrome, pe aceste pagini).
-- Limite spuse lui Julian: pe iPhone Safari gestul lui de la margine poate câștiga totuși; o derulare verticală pornită în cei 24px de la margine nu derulează.
-- Verificat (iframe 390×844, atingeri simulate): 35px → următorul; flick 22px → anteriorul; înclinat 60/45 → da; 15px, vertical, lent 40px → nimic; lent dar ¼ ecran → da; de la marginea stângă / dreaptă → tabul + touchstart anulat; atingere la mijloc → neanulată; touchcancel → da; overscroll-behavior-x none. tsc + eslint 0 erori.
-
 ### Iterația 583 — glisarea merge și peste câmpurile de text (Julian)
 - Julian: câmpurile ocupă jumătate din card; glisarea pe ele nu făcea nimic. useSwipeTabs: un câmp (input / textarea / select / contenteditable) nu mai oprește glisarea, DOAR dacă e câmpul activ (focus = se scrie în el: glisarea e a lui — cursor, selecție, text lung). Pe câmpuri touchstart-ul nu e anulat nici la margini (atingerea îl deschide în continuare). `data-no-swipe` rămâne.
 - De știut (spus lui Julian): glisarea pleacă de pe pagină → ce era scris în formular (ex. mesajul din Contact) se pierde, ca la apăsarea tabului.
@@ -415,4 +409,9 @@ Each iteration (N = the next number):
 - Machete: toate pe emblema reală în browserul integrat (clone ale SVG-urilor, viewBox decupat; CSS rotate ca să se citească drept). ATENȚIE la pixeli: Julian vede imaginile mici în panou — „N px” = la mărimea imaginii întregi (700px/120 unități ≈ 5.8 px/unitate), nu la decupaj; mutările prea mici l-au enervat.
 - Fundal: emblema e vectorială (claritate maximă); neclaritatea vine din opacitate 16% (blur 0.6px aproape fără efect). Propus: fără blur + ~20%; NEDECIS.
 - Verificat: tsc + eslint 0 erori; pagina reală = macheta v3 (captură); radicalul măsurat în browser = valorile implicite.
+
+### Iterația 587 — emblema: piramidă de sticlă (tetraedru), rigla alunecată (Julian)
+- Machete pe emblema reală (browserul integrat): rigla alunecată de-a lungul axei ei, în jos-stânga, 10 px la 700px (= 1.71 unități → translate(-1.51 0.8)); tetraedru (A apex, B, C față, D spate — muchia B–D punctată, caroiaj 1/3 și 2/3, pată de lumină, umbră) ca sfera / cubul. Culori încercate: roz, smarald; Julian: „între cele două” (cyanul cubului și violetul sferei) → indigo (gradiente `pF` #eef2ff→#a5b4fc, `pR` #a5b4fc→#4f46e5, muchii #e0e7ff); poziția: nu sub riglă, ci între × și riglă, la mijloc, înclinată (rotate −14).
+- MathLogo.tsx (varianta detaliată): `pyramid` lângă `cube` / `sphere`; `<svg x=2 y=68 21×21 viewBox −13 −13 26 28 overflow=visible><g rotate(−14)>`; rigla (tools) `translate(-1.51 0.8) rotate(-28 34 92)`.
+- Verificat: tsc + eslint 0 erori; pagina reală = macheta (captură emblemă întreagă).
 

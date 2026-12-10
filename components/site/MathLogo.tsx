@@ -95,6 +95,20 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
       <ellipse cx="-3.6" cy="-4.4" rx="2.6" ry="1.6" fill={url('hl')} transform="rotate(-30 -3.6 -4.4)" />
     </>
   );
+  // (it. 587, Julian) a regular tetrahedron (four equilateral faces) in the same clear glass as the cube and the sphere,
+  // tinted between their cyan and violet (indigo): apex A, base B (left front), C (right front), D (back, its edge dashed)
+  const pyramid = (
+    <>
+      <ellipse cx="0" cy="11.6" rx="11" ry="1.7" fill={url('shd')} />
+      <path d="M-10 7L10 1.5" fill="none" stroke="#e0e7ff" strokeOpacity={0.4} strokeWidth={0.3} strokeDasharray=".9 .9" />
+      <g fillOpacity={0.4} stroke="#e0e7ff" strokeOpacity={0.7} strokeWidth={0.35} strokeLinejoin="round">
+        <path d="M0 -11L-10 7L4.5 9.5Z" fill={url('pF')} />
+        <path d="M0 -11L4.5 9.5L10 1.5Z" fill={url('pR')} />
+      </g>
+      <path d="M-3.33 -5L1.5 -4.17L3.33 -6.83M-6.67 1L3 3.33L6.67 -2.67" fill="none" stroke="#e0e7ff" strokeOpacity={0.25} strokeWidth={0.25} />
+      <ellipse cx="-2.6" cy="-2.5" rx="2.6" ry="1" fill={url('hl')} transform="rotate(-58 -2.6 -2.5)" />
+    </>
+  );
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden="true" focusable="false">
       <defs>
@@ -107,6 +121,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
         <linearGradient id={id('lLeft')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#bae6fd" /><stop offset="1" stopColor="#7dd3fc" /></linearGradient>
         <linearGradient id={id('lRight')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7dd3fc" /><stop offset="1" stopColor="#38bdf8" /></linearGradient>
         <radialGradient id={id('lSph')} cx="38%" cy="32%" r="70%"><stop offset="0" stopColor="#f5f3ff" /><stop offset=".35" stopColor="#ddd6fe" /><stop offset=".75" stopColor="#a78bfa" /><stop offset="1" stopColor="#7c3aed" /></radialGradient>
+        <linearGradient id={id('pF')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#eef2ff" /><stop offset="1" stopColor="#a5b4fc" /></linearGradient>
+        <linearGradient id={id('pR')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a5b4fc" /><stop offset="1" stopColor="#4f46e5" /></linearGradient>
         <radialGradient id={id('hl')} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#fff" stopOpacity=".4" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
         <radialGradient id={id('shd')} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#000" stopOpacity=".4" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         <clipPath id={id('sc')}><circle cx="0" cy="0" r="10" /></clipPath>
@@ -146,7 +162,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
         <>
           {showTools && (
             <>
-          <g transform="rotate(-28 34 92)"><rect x="4" y="86" width="64" height="10" rx="1.5" fill={url('rl')} opacity={0.92} /><path d={RULER_TICKS} stroke="#78350f" strokeWidth={0.45} />{RULER_NUMS}</g>
+          {/* (it. 587, Julian) slid 1.71 along its own axis, down and to the left (10 px at the emblem's 700 px) */}
+          <g transform="translate(-1.51 0.8) rotate(-28 34 92)"><rect x="4" y="86" width="64" height="10" rx="1.5" fill={url('rl')} opacity={0.92} /><path d={RULER_TICKS} stroke="#78350f" strokeWidth={0.45} />{RULER_NUMS}</g>
           <g transform="rotate(180 60 60)"><g transform="rotate(14 88 92)"><path d="M62 108 L112 108 L112 64 Z" fill={url('sq')} /><path d="M84 99.5 L103.5 99.5 L103.5 82 Z" fill="#0c1418" opacity={0.85} /><path d={SQUARE_TICKS} stroke="#1c0a02" strokeWidth={0.45} />{SQUARE_NUMS}</g></g>
             </>
           )}
@@ -181,6 +198,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <g transform="translate(60 57.5) scale(.95)">{inf(1)}</g>
           <svg x="86.6" y="86.6" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
           <svg x="87.6" y="8.4" width="24" height="26" viewBox="-12 -12 24 26">{sphere}</svg>
+          {/* (it. 587, Julian) the glass pyramid: left, halfway between × and the ruler, tilted 14° */}
+          <svg x="2" y="68" width="21" height="21" viewBox="-13 -13 26 28" overflow="visible"><g transform="rotate(-14)">{pyramid}</g></svg>
             </>
           )}
         </>
