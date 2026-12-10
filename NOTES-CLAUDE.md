@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 577) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 584) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796927158-a624 = it. 582 (uncommitted changes vs HEAD 6935bc5f; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796927705-ce0e = it. 583–584 (uncommitted changes vs HEAD 24203699; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,17 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 578 — conturi noi păstrate în browser; avertisment „aplicație de test” (Julian)
-- lib/accounts.ts: Create an account salvează contul în localStorage (`math-explorer-accounts`: username, email, salt, hash PBKDF2 — niciodată parola); signIn / signedIn caută în conturile fixe + cele locale; signUp refuză nume / email deja folosite, nume cu alte caractere decât a-z 0-9 . _ -, și spune dacă browserul nu lasă salvarea (private mode).
-- Avertismentul (formularea lui Julian): pe formularul Create an account, sub butoane (înainte de creare); pe „Your account is ready”; în vălul de logout (LogoutButton: nota apare treptat, pauza 2300 ms, cerută de Julian — logout-ul întreg ~3 s cu fade-urile).
-- Verificat: tsc + eslint 0 erori; /signup în browserul integrat la 1456×828, 820×1180 (fără derulare), 390×844, 360×800, 844×390 (derulau și înainte; textul adaugă ~87px); captură desktop. Logout-ul nu a fost încercat (trebuie Julian logat). Pagina de modificări: §7 (slug 4fe224c0…).
-
-### Iterația 579 — Sign in vine completat cu ultimul username; parola rămâne la password manager (Julian)
-- Julian: „dacă sesiunea nu s-a pierdut, să reținem username-ul și parola”. Sesiunea se păstra deja (localStorage până la Logout). Parola NU o ține aplicația (localStorage = text clar) — o salvează / completează password manager-ul browserului (câmpurile au autocomplete username / current-password / new-password). Spus lui Julian.
-- lib/accounts.ts: `math-explorer-last-user` scris la sign in și la Create an account; `lastUser()` îl dă doar dacă contul mai există în browser. app/(site)/page.tsx: câmpul Username completat după primul render (nu suprascrie ce s-a scris).
-- Verificat (browserul integrat, iframe pe /): ana → completat; nume inexistent / lipsă → gol; cont local → completat; după ștergerea conturilor locale → gol; localStorage restaurat. tsc + eslint 0 erori.
-- (după it. 579, Julian: „se poate loga la loc cu aceeași parolă, fără bază de date?”) Da — verificat cap-coadă în browserul integrat: Create an account (testkid579) → în localStorage doar salt + hash (parola nu); Sign in vine completat; parolă greșită → „don’t match”; parola bună → /explorer. Contul de test și cheile (accounts, last-user, user, lock) șterse după. Limita: doar același browser / dispozitiv, până la ștergerea datelor.
-
 ### Iterația 580 — Forgot username / password: „Under construction” (Julian)
 - Julian: aplicația nu cere card, nume etc. — doar urmează flow-ul de login; Forgot… păstrează funcționarea de acum, dar spune că nu e disponibil.
 - components/site/ForgotForm.tsx: `UnderConstruction` (casetă chihlimbar, role=note) sub titlu: „this isn’t available yet: no email will be sent.” Cardul de după Send email: titlul „Not available yet” (nu mai „Check your email”) + „no email was sent to … If you can’t sign in, you can create a new account at any time.”
@@ -414,4 +403,14 @@ Each iteration (N = the next number):
 - useSwipeTabs (rescris): 30px, |dx| ≥ 1.2·|dy|, ≤ 1 s (sau oricât, dacă e ≥ ¼ din ecran), ori o mișcare rapidă (20px, ≥ 0.4 px/ms). Marginile (24px) sunt ale noastre: glisarea de acolo schimbă tabul, iar touchstart-ul e anulat (nu pe a / button / label / câmpuri) — listener-ul touchstart e non-passive. Toate taburile prefetch. site.css: `html:has(.site-bg)` overscroll-behavior-x: none (Chrome / Android: fără înapoi / înainte prin glisare pe paginile site-ului; și pe Mac cu trackpad-ul în Chrome, pe aceste pagini).
 - Limite spuse lui Julian: pe iPhone Safari gestul lui de la margine poate câștiga totuși; o derulare verticală pornită în cei 24px de la margine nu derulează.
 - Verificat (iframe 390×844, atingeri simulate): 35px → următorul; flick 22px → anteriorul; înclinat 60/45 → da; 15px, vertical, lent 40px → nimic; lent dar ¼ ecran → da; de la marginea stângă / dreaptă → tabul + touchstart anulat; atingere la mijloc → neanulată; touchcancel → da; overscroll-behavior-x none. tsc + eslint 0 erori.
+
+### Iterația 583 — glisarea merge și peste câmpurile de text (Julian)
+- Julian: câmpurile ocupă jumătate din card; glisarea pe ele nu făcea nimic. useSwipeTabs: un câmp (input / textarea / select / contenteditable) nu mai oprește glisarea, DOAR dacă e câmpul activ (focus = se scrie în el: glisarea e a lui — cursor, selecție, text lung). Pe câmpuri touchstart-ul nu e anulat nici la margini (atingerea îl deschide în continuare). `data-no-swipe` rămâne.
+- De știut (spus lui Julian): glisarea pleacă de pe pagină → ce era scris în formular (ex. mesajul din Contact) se pierde, ca la apăsarea tabului.
+- Verificat (iframe 390×844, atingeri simulate): Username neactiv, dreapta → /contact; textarea neactivă, stânga → /; Username activ → rămâne; după blur → /what-we-do. tsc + eslint 0 erori.
+
+### Iterația 584 — Contact us: cele 4 casete cât formularul (Julian, varianta B)
+- Machetă pe pagina reală (CSS injectat temporar, 1456×828), imagine trimisă în chat: acum · A (doar înălțimea) · B (+ iconiță și text mai mari). Julian: „tu ce propui?” → B (la A casetele păreau goale).
+- app/(site)/contact/page.tsx, doar lg+ (2 coloane: desktop, tabletă culcată): ul `lg:content-stretch lg:auto-rows-fr` (rândurile egale, se termină cu formularul; cresc și cu el, ex. nota de email); li `lg:px-5 lg:gap-5`; iconița 3.25rem (svg 25px); eticheta 0.78rem, valoarea 1.12rem. Sub lg neschimbat.
+- Verificat (iframe-uri): 1456×828, 1920×1080, 1180×820, 1024×768 — sus / jos egale cu formularul (230 / 683), casete 104px, fără depășire, fără derulare; 820×1180, 390×844 neschimbate (76px). Captură desktop = macheta B. tsc + eslint 0 erori.
 

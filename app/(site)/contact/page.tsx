@@ -57,13 +57,15 @@ export default function ContactPage() {
     <div style={{ '--c': C } as CSSProperties}>
       <PageHead c={C} title="Contact us" lede="A question, an idea, something that didn’t work? Write to us — we read every message." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <ul className="grid gap-3 content-start">
+        {/* (it. 584, Julian — variant B) two columns (lg+: desktop, tablet sideways): the 4 tiles share the form's height
+            (rows 1fr, stretched: they end level with "Send us a message"), with a bigger icon and text to fill them */}
+        <ul className="grid gap-3 content-start lg:content-stretch lg:auto-rows-fr">
           {DETAILS.map((d, n) => (
-            <li key={d.k} className="site-tile rounded-2xl p-4 flex items-center gap-4" style={{ animationDelay: `${0.15 + n * 0.08}s` }}>
-              <span className="site-icon shrink-0">{d.i}</span>
+            <li key={d.k} className="site-tile rounded-2xl p-4 lg:px-5 flex items-center gap-4 lg:gap-5" style={{ animationDelay: `${0.15 + n * 0.08}s` }}>
+              <span className="site-icon shrink-0 lg:!w-[3.25rem] lg:!h-[3.25rem] lg:[&>svg]:w-[25px] lg:[&>svg]:h-[25px]">{d.i}</span>
               <div>
-                <p className="text-[0.72rem] uppercase tracking-wider text-zinc-500">{d.k}</p>
-                <p className="font-semibold text-orange-300">{d.v}</p>
+                <p className="text-[0.72rem] lg:text-[0.78rem] uppercase tracking-wider text-zinc-500">{d.k}</p>
+                <p className="font-semibold text-orange-300 lg:text-[1.12rem]">{d.v}</p>
               </div>
             </li>
           ))}

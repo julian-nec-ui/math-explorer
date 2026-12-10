@@ -13,6 +13,9 @@
 //   page out of the site (works in Chrome / Android; iPhone Safari may still keep its own edge gesture). The
 //   overscroll back / forward is off on these pages (site.css: html:has(.site-bg));
 // - every tab's page is fetched beforehand, so the next one shows at once.
+// (it. 583, Julian: the fields fill half the card, a swipe there did nothing) a swipe over a text field counts too —
+// unless that field is the one being typed in (focused: the keyboard is up; the swipe is then the field's own — the
+// cursor, a selection, a long text scrolling). A tap still opens the field; edges never cancel a touch on a field.
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { SITE_TABS, tabOf } from './SiteTabs';
@@ -47,10 +50,12 @@ export function useSwipeTabs(): void {
       start = null; last = null;
       if (e.touches.length !== 1) return;
       const el = e.target as Element | null;
-      if (el?.closest('input, textarea, select, [contenteditable="true"], [data-no-swipe]')) return;
+      if (el?.closest('[data-no-swipe]')) return;
+      const field = el?.closest('input, textarea, select, [contenteditable="true"]');
+      if (field && field === document.activeElement) return; // typing in it: the swipe is the field's
       const t = e.touches[0];
       // the edges: keep the browser's back / forward swipe out (a tap on a link or button there still works)
-      if ((t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) && e.cancelable && !el?.closest('a, button, [role="button"], label')) e.preventDefault();
+      if ((t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) && e.cancelable && !field && !el?.closest('a, button, [role="button"], label')) e.preventDefault();
       start = { x: t.clientX, y: t.clientY, t: performance.now() };
       last = { x: t.clientX, y: t.clientY };
     };
