@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 571) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 572) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -282,7 +282,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
-- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 571: 1796914017-4311
+- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 572: 1796914495-4e11
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -387,10 +387,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 567 — Start Grade N: textul puțin mai mare, butonul la fel (Julian)
-- site.css `.site-start`: mărimea fixată la cât o dădea padding-ul (7 × 1.875rem; `inline-grid`, centrat, padding 0); `.site-start > span` 0.95rem (era 0.85rem, ~+12%), `nowrap`. Textul are 5.8–5.95rem din 7.
-- Verificat (offsetWidth, nu în timpul intrării panoului): 1456, 390×844, 844×390 — Grade 1 / 2 / 3: buton 7rem × 41px (ca înainte), text 0.95rem centrat; captură 1456 (Start Grade 2).
-
 ### Iterația 568 — telefon vertical: Sign in mai strâns — 10 · 16 · 16px (Julian)
 - Doar telefon vertical (`max-md:portrait:`): titlu → text `mt-2.5` (era 20px), text → cardul Sign in `mt-4` (era 32), card → Grade 1·2·3 `mt-4` (era 32) — SiteShell.tsx (p, card), GradeChips.tsx (rădăcina). Telefon culcat, iPad, desktop: neschimbate.
 - Butoanele Grade neatinse: aceeași formă / mărime (320 × 36.4px pe telefon), panoul la aceeași distanță sub ele (12.4px), aceeași intrare (gradeIn0…), Start → mână + cursor în câmp.
@@ -411,3 +407,8 @@ Each iteration (N = the next number):
 - SiteShell: paragraful „Addition, subtraction, …” are clasa `site-lead` (era `text-zinc-400`); site.css `.site-lead`: #fff, font-weight 500, text-shadow 0 0 10px / 0 0 4px rgb(5 15 25) + 0 1px 2px #000 — se citește clar peste emblemă.
 - Machetă întâi în Chrome-ul lui Julian (acum, A alb, B alb-cyan, C alb gros + halou; telefon acum vs C), apoi C în cod.
 - Verificat (Chrome, iframe cu font 16px echivalent): 1670 desktop, 390×844, 360×800, 844×390, 667×375, 820×1180 — alb, 500, tot 3 rânduri (107px), fără derulare laterală. tsc + eslint 0 erori (17).
+
+### Iterația 572 — emblema din fundalul Sign in mai vizibilă și mai luminoasă (Julian, varianta B)
+- site.css: `.site-logo-rest` .16 → .30, `.site-logo-tools` (rigla, echerul) .32 → .55; `.site-logo-bg` blur 1 → .6px, brightness 1.1, strălucirea cyan .5 → .6 / 18px; telefon: blur .5 → .4px, brightness 1.1, strălucire 12px.
+- Machetă întâi în Chrome (acum, A, B, C; telefon acum · B · C); Julian: „pe ce ai zis tu” → B.
+- Verificat (Chrome, iframe-uri cu font echivalent 16px): desktop 1670, 390×844, 360×800, 844×390, 820×1180 — valorile aplicate, fără derulare laterală; textul alb (it. 571) rămâne lizibil.

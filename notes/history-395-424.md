@@ -917,3 +917,7 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 566 — ✕-urile roșii: hover mai închis (Julian, varianta din mijloc)
 - globals.css `.mx-close:hover`: `brightness(0.72) saturate(1.15)` (era 0.86 / 1.1) — o singură regulă, toate ferestrele (Grade, Contact, Sign up, Forgot, Privacy, Testing, avertismentul de la fracții, indiciul din TestDemo). Apăsarea (2px) neschimbată.
 - Verificat: 1456, panoul Grade, mouse real pe ✕ — filtrul aplicat, capturi înainte / sub mouse.
+
+### Iterația 567 — Start Grade N: textul puțin mai mare, butonul la fel (Julian)
+- site.css `.site-start`: mărimea fixată la cât o dădea padding-ul (7 × 1.875rem; `inline-grid`, centrat, padding 0); `.site-start > span` 0.95rem (era 0.85rem, ~+12%), `nowrap`. Textul are 5.8–5.95rem din 7.
+- Verificat (offsetWidth, nu în timpul intrării panoului): 1456, 390×844, 844×390 — Grade 1 / 2 / 3: buton 7rem × 41px (ca înainte), text 0.95rem centrat; captură 1456 (Start Grade 2).

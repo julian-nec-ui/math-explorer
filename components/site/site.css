@@ -218,14 +218,16 @@
    glow and a shadow; it fades in as the page comes in. A phone: less blur (it is drawn smaller) */
 @keyframes siteLogoIn { from { opacity: 0; scale: 0.96; } }
 .site-logo-bg {
-  filter: blur(1px) drop-shadow(0 0 16px rgba(34, 211, 238, 0.5)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+  /* (it. 572, Julian, varianta B) a little clearer and brighter */
+  filter: blur(0.6px) brightness(1.1) drop-shadow(0 0 18px rgba(34, 211, 238, 0.6)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
   animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
 /* (it. 570, Julian) the ruler and the set square stronger than the rest */
-.site-logo-rest { opacity: 0.16; }
-.site-logo-tools { opacity: 0.32; }
+/* (it. 572, Julian, varianta B) both stronger: .16 → .30, .32 → .55 */
+.site-logo-rest { opacity: 0.3; }
+.site-logo-tools { opacity: 0.55; }
 @media (width < 48rem) {
-  .site-logo-bg { filter: blur(0.5px) drop-shadow(0 0 10px rgba(34, 211, 238, 0.5)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.7)); }
+  .site-logo-bg { filter: blur(0.4px) brightness(1.1) drop-shadow(0 0 12px rgba(34, 211, 238, 0.6)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.7)); }
 }
 
 /* (it. 571, Julian) the tabs stay at the top while the page scrolls: their band (dark, a little see-through, the page
