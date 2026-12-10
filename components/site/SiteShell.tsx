@@ -46,7 +46,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           {/* (it. 571, Julian) further right: md from the column's left edge (was 4rem before it), a phone 2.5rem in */}
           {/* (it. 569, Julian) the Math Explorer emblem behind the page: faint, a soft cyan glow and a shadow; it takes no
               room and no clicks. A phone: the simpler emblem (fewer, thicker parts), smaller, behind the title */}
-          <div aria-hidden="true" className="site-logo-bg pointer-events-none absolute -z-10 max-md:left-10 max-md:-top-4 max-md:w-[14rem] md:left-0 md:-top-14 md:w-[30rem] lg:w-[34rem]">
+          {/* (it. 573, Julian, varianta „mutată”) not under the words any more: md+ in the free room between the words and
+              the card, under the grades' row, as big as the screen's height leaves room for (≤ 23rem, ≥ 11rem: no scrolling for it); a
+              phone: small, in the top right corner beside the title */}
+          <div aria-hidden="true" className="site-logo-bg pointer-events-none absolute -z-10 max-md:-right-2 max-md:-top-3 max-md:w-[7.5rem] md:right-[calc(24rem+1.5rem)] md:top-[19.5rem] md:w-[clamp(11rem,calc(100dvh-27rem),18rem)] lg:w-[clamp(11rem,calc(100dvh-27rem),23rem)]">
             {/* (it. 570, Julian) the ruler and the set square a little stronger (.site-logo-tools) than the rest */}
             <MathLogo simple part="tools" className="site-logo-tools absolute inset-0 w-full h-auto md:hidden" />
             <MathLogo simple part="rest" className="site-logo-rest relative block w-full h-auto md:hidden" />

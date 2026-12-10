@@ -921,3 +921,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 567 — Start Grade N: textul puțin mai mare, butonul la fel (Julian)
 - site.css `.site-start`: mărimea fixată la cât o dădea padding-ul (7 × 1.875rem; `inline-grid`, centrat, padding 0); `.site-start > span` 0.95rem (era 0.85rem, ~+12%), `nowrap`. Textul are 5.8–5.95rem din 7.
 - Verificat (offsetWidth, nu în timpul intrării panoului): 1456, 390×844, 844×390 — Grade 1 / 2 / 3: buton 7rem × 41px (ca înainte), text 0.95rem centrat; captură 1456 (Start Grade 2).
+
+### Iterația 568 — telefon vertical: Sign in mai strâns — 10 · 16 · 16px (Julian)
+- Doar telefon vertical (`max-md:portrait:`): titlu → text `mt-2.5` (era 20px), text → cardul Sign in `mt-4` (era 32), card → Grade 1·2·3 `mt-4` (era 32) — SiteShell.tsx (p, card), GradeChips.tsx (rădăcina). Telefon culcat, iPad, desktop: neschimbate.
+- Butoanele Grade neatinse: aceeași formă / mărime (320 × 36.4px pe telefon), panoul la aceeași distanță sub ele (12.4px), aceeași intrare (gradeIn0…), Start → mână + cursor în câmp.
+- Verificat (cu animațiile oprite pentru măsurare): 320, 360, 390, 414 vertical — 10 / 16 / 16; 844×390, 667×375, 820×1180, 1456 — ca înainte. tsc + eslint 0 erori (17 avertismente).
