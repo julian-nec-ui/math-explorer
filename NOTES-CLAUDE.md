@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 589) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 590) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796940059-df83 = it. 589 (uncommitted changes vs HEAD 52053e05; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796940636-0a68 = it. 590 (uncommitted changes vs HEAD 46cbab16; logout wait 2300 ms, Julian). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 585 — Logout: fereastra „You’re logged out” cu ✕ roșu (Julian, varianta C)
-- Machete în chat (A inele → fereastră, B fereastra de la început, C ca A + casetă chihlimbar „Test application”); Julian: C, fără rândul „închide cu ✕ sau clic în afară” (Claude: ✕ e evident; clicul în afară rămâne scurtătură).
-- LogoutButton.tsx: loggingOut() → { veil, showCard }: inelele + „You are being logged out…” ~1,1 s, apoi fereastra (role=dialog, aria-modal; aspectul cardului de start, inline): ✓ verde într-un disc, „You’re logged out”, nota în caseta chihlimbar (ca Under construction), ✕ = `.mx-close` (globals.css, --win-r 1rem), cu focus. Se închide DOAR cu ✕, clic în afara ferestrei (pointerdown pe văl) sau Escape (Tab ține focusul pe ✕); apoi ca înainte: aplicația se estompează, Sign in, vălul dispare. Pauza de 2,3 s (it. 578) scoasă.
-- Verificat (browserul integrat, cont „ana” pus temporar în localStorage, apoi restaurat): 1456×828 ✕ → /; 390×844 clic în afară → / (fereastra 343px, centrată); 844×390 Escape → / (fereastra 74–316px, în ecran); fereastra rămâne deschisă și după 4 s; ✕ are focusul; captură desktop = macheta C. tsc + eslint 0 erori.
-
 ### Iterația 586 — mesajul „test application” unificat; emblema: ∫ x dx, matrice 3×3, formulele de pe cerc, radical adevărat (Julian)
 - Mesaj (logout + Sign up formular + „Your account is ready”): „…We don’t store your credentials: they’re saved only in this browser, on this device.” Julian voia „session-bound” — Claude: incorect (localStorage rămâne după închiderea browserului); a acceptat „this browser, on this device”.
 - MathLogo.tsx (doar varianta detaliată — `simple` nu mai e folosită nicăieri): ∫ x dx galben sub √9 (axe mici + parabola x²/2, vârful în origine; Julian a cerut parabolă, nu aria sub y = x), între √9 și riglă; √9 urcat 1.5; πr² la x 55.57 y 46 (era 60/49), ² 5.8 cu dx −0.2 dy −7.2; matrice 3×3 alb-argintie (gradient `silv`) la x 70.05–80.75, y 42.5–50.25; formulele de pe cerc pe r 34.5 (era 33), font 5, letter-spacing 1 — între cercul gros și cel punctat; √ din font ascuns (arăta ca ✓) → radical desenat (path) cu bara peste 9 (9 urcat 0.13), poziționat în browser cu getStartPositionOfChar/getRotationOfChar (useLayoutEffect; implicit valorile Georgia: translate(82.71 86.07) rotate(142.7)).
@@ -414,4 +409,9 @@ Each iteration (N = the next number):
 - Mostre pe pagina reală (acum · B relief ~3px · C + metal lustruit · D relief ~5px + metal lustruit); Julian: D.
 - site.css `.site-title`: gradient „crom” (#ecfdf5 0 → #a7f3d0 22% → #4ade80 48% │ #15803d 50% → #22c55e 72% → #166534); filter: 5 × drop-shadow(0 1px 0) în verzi tot mai închise (#16a34a → #052e16 = ~5px adâncime), apoi haloul închis (it. 575), umbră 0 6px 8px și strălucire verde.
 - Verificat: 390×844 și 1456×828 (capturi) — relieful se vede, titlul rămâne curat.
+
+### Iterația 590 — logout fără fereastră pentru conturile fixe (Julian)
+- Conturile din cod (ACCOUNTS: admin, julian, ana, teacher) nu se pot pierde → fără nota „Test application”: inelele + „You are being logged out…” ~1,1 s, apoi „You’ve been logged out” (inelele se învârt în continuare) 2 s, apoi Home (ca înainte). Conturile create în browser: fereastra din it. 585 neschimbată.
+- lib/accounts.ts `isBuiltIn(username)`; LogoutButton: `builtIn` aflat ÎNAINTE de signOut; loggingOut() întoarce și `loggedOut()` (schimbă textul).
+- Verificat (browserul integrat, chei localStorage restaurate după): „ana” → cele două texte, fără dialog, ajunge pe /; cont local → fereastra cu nota, ✕ → /. (Timpii măsurați în panoul ascuns sunt mai lungi — timere încetinite.) tsc + eslint 0 erori.
 

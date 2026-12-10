@@ -8,7 +8,7 @@
 // slowly — one smooth passage. Drawn straight into <body> (it stays while the page changes), removed at the end
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactElement } from 'react';
-import { signedIn, signOut } from '@/lib/accounts';
+import { isBuiltIn, signedIn, signOut } from '@/lib/accounts';
 
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 // (it. 562) the veil: dark, a little blurred behind, two rings of colours turning (the inner one the other way, as in
@@ -16,7 +16,7 @@ const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 // (it. 585, Julian — variant C of the mock-up) after about a second the rings and words give way to a window: a green ✓,
 // "You're logged out" and the test-app note in an amber box (like "Under construction" on Forgot…). It stays until the
 // red ✕ (.mx-close, the same as every window's), a click outside it, or Escape — so the note is read, not timed out
-function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void> } {
+function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; loggedOut: () => void } {
   const veil = document.createElement('div');
   veil.setAttribute('role', 'status');
   veil.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:rgba(10,16,20,0.85);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:auto';
@@ -91,7 +91,9 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void> } {
     veil.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', key, true);
   });
-  return { veil, showCard };
+  // (it. 590, Julian) a built-in account: no window — the rings keep turning and the words say it is done
+  const loggedOut = () => { text.textContent = 'You’ve been logged out'; };
+  return { veil, showCard, loggedOut };
 }
 
 export function LogoutButton(): ReactElement {
@@ -102,13 +104,16 @@ export function LogoutButton(): ReactElement {
   const out = async () => {
     if (busy) return;
     setBusy(true);
+    const builtIn = isBuiltIn(signedIn()); // (asked before signing out)
     signOut();
-    const { veil, showCard } = loggingOut();
+    const { veil, showCard, loggedOut } = loggingOut();
     const ease = 'cubic-bezier(0.5, 0, 0.25, 1)';
     await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: ease, fill: 'forwards' }).finished.catch(() => {});
-    // (it. 585) about a second of the rings, then the window — the rest waits until it is closed
+    // (it. 585) about a second of the rings, then the window — the rest waits until it is closed.
+    // (it. 590, Julian) a built-in account (admin…): no window — "You've been logged out" for 2 s, then Home
     await wait(1100);
-    await showCard();
+    if (builtIn) { loggedOut(); await wait(2000); }
+    else await showCard();
     // the app fades out under it, the veil darkens to the page's own dark
     const app = document.querySelector<HTMLElement>('.explorer-in');
     app?.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });

@@ -67,6 +67,9 @@ export const lastUser = (): string => {
   try { const u = localStorage.getItem(LAST_KEY) ?? ''; return allAccounts().some(a => a.username === u) ? u : ''; } catch { return ''; }
 };
 
+// (it. 590, Julian) the built-in accounts (admin, julian…) — they can't be lost, so their logout shows no warning
+export const isBuiltIn = (username: string | null): boolean => !!username && ACCOUNTS.some(a => a.username === username);
+
 // (it. 547) only a name that is one of the accounts counts (whatever else was put in storage is ignored — and never shown)
 export const signedIn = (): string | null => {
   try { const u = localStorage.getItem(SESSION_KEY); return u && allAccounts().some(a => a.username === u) ? u : null; } catch { return null; }
