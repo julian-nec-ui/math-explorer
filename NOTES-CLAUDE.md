@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 559: 1796873450-c64f. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 560: 1796875838-212a. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,11 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 555 — Take a Tour: sub mouse, acul busolei rătăcește stânga–dreapta (Julian)
-- HowToUseButton.tsx `TakeTourButton`: ref pe grupul acului; `hoverIn` (doar `(hover: hover) and (pointer: fine)`, nu în tur, nu dezactivat, nu reduced-motion) pornește `wander()`: rotiri WAAPI (`rotate`) la ±8–36°, 380–900ms, pauze 60–280ms, la întâmplare; `hoverOut` (pointerleave + mouseleave) anulează toate animațiile acului și îl aduce lin la nord (700ms, mic recul). Inelul cu crestături se rotește ca înainte.
-- Lecție: la o animație repornită în buclă, la ieșire `el.getAnimations().forEach(cancel)` — o singură referință (`w.a`) a scăpat o animație ținută (fill: forwards) și acul rămânea strâmb.
-- Verificat (desktop 2056, mouse real): acul își schimbă unghiul la întâmplare sub mouse; la ieșire revine la nord (rotate none, 0 animații). tsc + eslint 0 erori.
-
 ### Iterația 556 — Testing intră din dreapta; Lessons crește ca înainte (Julian)
 - TestWindow.tsx: din Learning (fără `enter`), `kind === 'Lessons'` → `animate-test-in` (crește, ca înainte); altfel (Testing) → `animate-test-from-right`. PageStyles: `testFromRight` (translateX 45% → 0, opacitate 0 → 1 la 60%), 1.5s, `cubic-bezier(0.45, 0, 0.25, 1)`. Learning neschimbat.
 - Verificat (desktop 2056, click-uri reale pe comutator): Testing → testFromRight (la 350ms încă la +637px), Lessons → testIn (scale 0.52 la 400ms); fără derulare laterală. (Clicurile sintetice pe SlideToggle nu sunt de încredere — pointerdown/up/click îl comută de două ori: folosește click-uri reale.) tsc + eslint 0 erori.
@@ -406,3 +401,9 @@ Each iteration (N = the next number):
 - Verificat A/B (original vs nou, `Math.random` cu aceeași sămânță în iframe; `visibilitychange` blocat în iframe — altfel explicația se oprește cu „Welcome back”): explicații complete 7/3+7/8 (multipli + număr mixt, de 2 ori), 2/5+8/6, 8/66+6/77 (factori primi), 844×390 — succesiunea stărilor tablei (MutationObserver, fără style) identică (72 / 58 / 53 / 72). Zoom static cu 1 / 4 / 7 cifre la 390, 360, 844×390, 820×1180, 1456×828: identic.
 - Lecție: Chrome încetinește temporizatoarele când fereastra nu e în față → explicații de 2× mai lungi și zoom măsurat în timpul alunecării; la 844×390 o măsurătoare poate prinde tabla în animație (ml ~16–42rem) — apare la fel în ambele variante. Pentru A/B: aceeași așteptare în ambele, ≥2.5s.
 - Rămase din pasul 3: TestDemo, ExplainBalloon.
+
+### Iterația 560 — Start Grade N pe GitHub Pages: mâna lipsea (bug); Contact us: ✕ și clic în afară pe „Thank you” (Julian)
+- Bug (văzut de Julian pe Samsung Galaxy S26 Ultra, site-ul publicat): GradeChips `start` compara `location.pathname === '/'` — pe GitHub Pages adresa începe cu numele repo-ului (basePath din workflow), deci niciodată '/': panoul se închidea brusc și se mergea la card, fără mână. Acum `usePathname()` (fără basePath). Pe localhost mergea, de aceea pe desktop părea în regulă. Alte locuri: doar linkuri next/link (bune).
+- Contact us: după trimitere, „Thank you” are ✕-ul roșu al ferestrelor (CardClose, acum cu `onClick` opțional — implicit tot înapoi la Sign in) și se închide și la clic în afara cardului (nu pe header / nav / linkuri / butoane / grade): alunecă spre dreapta și se estompează (site.css `.site-sent-out`, 0.6s), apoi formularul revine (`.site-swap`), cu numele și emailul păstrate și mesajul golit (Send iar gri până la un mesaj nou).
+- Verificat: Start Grade 1 nelogat la 390×844, 844×390, 1456×828 — mână, „You have to log in first”, cursor în câmp, curat. Contact la 390 / 844×390 / 1456: ✕ la 8px de colț (ca celelalte), ✕ și clic în afară → alunecare (la 250ms ≈32px, opacitate .5), formularul revine, fără derulare laterală. tsc + eslint 0 erori. Neverificat: basePath real (doar pe site-ul publicat, după deploy) — `usePathname` îl scoate prin definiție.
+- Lecție: când fereastra Chrome nu e în față, animațiile CSS stau pe loc → măsurători din mijlocul unei intrări; repetă și compară mai multe rulări.

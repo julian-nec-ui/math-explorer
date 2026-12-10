@@ -24,6 +24,9 @@
 .site-from-right { animation: siteFromRight 1.225s 0.2s cubic-bezier(0.5, 0, 0.25, 1) both; }
 .site-grow { animation: siteGrow 1.025s 0.25s cubic-bezier(0.5, 0, 0.25, 1) both; }
 .site-swap { animation: siteSwap 0.675s cubic-bezier(0.5, 0, 0.25, 1) both; }
+/* (it. 560, Julian) Contact us: the thank-you slides away to the right when it is closed */
+@keyframes siteSentOut { to { opacity: 0; translate: 3rem 0; } }
+.site-sent-out { animation: siteSentOut 0.6s cubic-bezier(0.5, 0, 0.25, 1) forwards; }
 /* (it. 527, Julian) each top tab's page comes in its own way (Home keeps .site-swap). (it. 529, Julian: they looked
    alike — now far apart) What we do slides in from the left and settles; Explore math falls in from above; Contact us
    comes from the right, falling a little, slightly turned */

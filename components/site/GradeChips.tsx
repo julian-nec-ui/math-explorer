@@ -5,7 +5,7 @@
 // the same inward curve (it. 526), Grade 3 is round on the right. A click opens a panel below with what the grade is (ages, difficulty, when a child
 // is ready, what we learn, the operations in the app's colours, an example, Start); the chosen chip stays fuller.
 // A click outside or on the red ✕ closes it with a fade. On a phone the panel scrolls
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
@@ -35,6 +35,9 @@ const LABEL_X = ['18.2%', '48.9%', '77.8%'];
 
 export function GradeChips(): ReactElement {
   const router = useRouter();
+  // (it. 560) the path without the site's base path: on GitHub Pages the address starts with the repo's name, so
+  // location.pathname was never '/' there and Start went straight to the card, without the hand
+  const pathname = usePathname();
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
@@ -87,7 +90,7 @@ export function GradeChips(): ReactElement {
     if (signedIn()) { hide(); router.push('/explorer'); return; }
     // not signed in yet: elsewhere, to the sign in page
     const field = document.querySelector<HTMLInputElement>('.site-card input');
-    if (!(location.pathname === '/' || location.pathname === '') || !field) { hide(); router.push('/'); return; }
+    if (pathname !== '/' || !field) { hide(); router.push('/'); return; }
     // (it. 546, Julian) on the sign in page: the panel fades away (a little smaller, blurred), and a hand shows the way
     // to the first field — "You have to log in first" — then the caret stays there
     const from = e.currentTarget.getBoundingClientRect();

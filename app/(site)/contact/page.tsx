@@ -2,9 +2,10 @@
 
 // (it. 518, Julian) Contact us — a page of its own, in the tab's orange (Fractions'): made-up details, and a message
 // form that only pretends to send for now
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Btn, Field, PageHead, Working } from '@/components/site/fields';
 import { checkEmail } from '@/lib/accounts';
+import { CardClose } from '@/components/site/CardClose';
 
 const C = '#ff3300';
 const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -31,6 +32,27 @@ export default function ContactPage() {
     setBusy(false);
     setSent(true);
   };
+  // (it. 560, Julian) the thank-you closes — its red ✕, or a click outside the card: it slides away to the right, then
+  // the form comes back for another message (the name and email stay, the message is emptied)
+  const [closing, setClosing] = useState(false);
+  const [again, setAgain] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const closeSent = () => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = setTimeout(() => { setSent(false); setClosing(false); setMsg(''); setAgain(true); }, 600);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  useEffect(() => {
+    if (!sent || closing) return;
+    const out = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (!t || t.closest('.site-card, header, nav, a, button, [data-site-keep]')) return;
+      closeSent();
+    };
+    document.addEventListener('pointerdown', out);
+    return () => document.removeEventListener('pointerdown', out);
+  });
   return (
     <div style={{ '--c': C } as CSSProperties}>
       <PageHead c={C} title="Contact us" lede="A question, an idea, something that didn’t work? Write to us — we read every message." />
@@ -48,19 +70,20 @@ export default function ContactPage() {
         </ul>
         <form onSubmit={submit} noValidate className="site-card site-grow relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': C } as CSSProperties}>
           {sent ? (
-            <div className="text-center py-8 site-swap">
+            <div className={`relative text-center py-8 ${closing ? 'site-sent-out' : 'site-swap'}`}>
+              <CardClose onClick={closeSent} />
               <div className="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-full bg-orange-500/15 border border-orange-400/50 shadow-[0_0_18px_rgba(251,146,60,0.4)] text-orange-300 text-2xl">✓</div>
               <p className="font-bold text-[1.1rem]">Thank you, {name.trim()}!</p>
               <p className="mt-1 text-[0.9rem] text-zinc-400">We’ll answer at {email.trim()}. (For now this is a preview: nothing is sent yet.)</p>
             </div>
           ) : (
-            <>
+            <div className={again ? 'site-swap' : undefined}>
               <p className="font-bold text-[1.1rem] mb-4">Send us a message</p>
               <Field label="Your name" value={name} onChange={setName} autoComplete="name" />
               <Field label="Your email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="Please enter your email here" note={mail.message} />
               <Field label="Message" value={msg} onChange={setMsg} multiline />
               <Btn type="submit" disabled={!ready || busy}>Send message</Btn>
-            </>
+            </div>
           )}
           {busy && <Working text="Sending your message…" />}
         </form>

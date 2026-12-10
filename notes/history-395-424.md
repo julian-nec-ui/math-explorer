@@ -853,3 +853,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Rândul de sub titlu (MathExplorer `under`): `flex flex-wrap w-max max-md:max-w-[calc(100vw-0.75rem)]` — la 320px How to use trece pe rândul următor (înainte ieșea ~49px din panou). Sub 23.75rem lățime: comutatorul `w-[12.75rem]` (14rem) + `tracking-normal`, How to use `pr-2 gap-1 tracking-wide` (ModeToggle.tsx, HowToUseButton.tsx).
 - place(): busola la marginea dreaptă a lui How to use, limita acum 4px de marginea panoului (era 8); distanța minimă cheie–titlu 18px (era 10) → la 360/375 dispare textul Take a tour, la 390+ rămâne.
 - Verificat: 320 (How to use pe rândul 2), 360 / 375 (admin + busolă, Δ0), 390 / 414 (admin + Take a tour, Δ0), 844×390 și 667×375 neschimbate (toate cuvintele), tabletă / desktop neschimbate; fără derulare laterală; pe ecran la 360 și 320. tsc + eslint 0 erori.
+
+### Iterația 555 — Take a Tour: sub mouse, acul busolei rătăcește stânga–dreapta (Julian)
+- HowToUseButton.tsx `TakeTourButton`: ref pe grupul acului; `hoverIn` (doar `(hover: hover) and (pointer: fine)`, nu în tur, nu dezactivat, nu reduced-motion) pornește `wander()`: rotiri WAAPI (`rotate`) la ±8–36°, 380–900ms, pauze 60–280ms, la întâmplare; `hoverOut` (pointerleave + mouseleave) anulează toate animațiile acului și îl aduce lin la nord (700ms, mic recul). Inelul cu crestături se rotește ca înainte.
+- Lecție: la o animație repornită în buclă, la ieșire `el.getAnimations().forEach(cancel)` — o singură referință (`w.a`) a scăpat o animație ținută (fill: forwards) și acul rămânea strâmb.
+- Verificat (desktop 2056, mouse real): acul își schimbă unghiul la întâmplare sub mouse; la ieșire revine la nord (rotate none, 0 animații). tsc + eslint 0 erori.
