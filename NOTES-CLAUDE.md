@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 565: 1796882389-5a80. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 567: 1796883002-d079. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,15 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 561 — ✕-ul roșu al panoului Grade, înainte de Sign in: ca Start (Julian)
-- GradeChips: logica mâinii din `start` mutată în `guide(from, field)` (neschimbată); nou `closeX`: nelogat, pe pagina Sign in → `guide` pornind din ✕ (panoul se estompează 0.65s / telefon 0.9s, apoi mâna, „You have to log in first”, cursorul în câmp); logat sau în altă parte → `hide()` ca înainte. Apăsat din nou cât pleacă: ignorat. Clicul în afara panoului: neschimbat (doar se închide).
-- Verificat: nelogat ✕ la 390×844, 844×390, 667×375, 1456×828 — estompare, mână, mesaj, cursor în câmp, curat; logat 1456 — doar se închide; Start (390) și clic în afară (1456) ca înainte. tsc + eslint 0 erori.
-
-### Iterația 562 — Contact: bifa verde metalic, câmpurile golite; Log out: „You are being logged out…” cu inelele (Julian)
-- Contact „Thank you”: cercul mai închis (`bg-[#0a1210]` + umbră înăuntru; chenarul și strălucirea portocalii păstrate); ✓ SVG verde plin `#34a85f` (fără gradient), relief discret: umbră `drop-shadow(0 1.5px 0)` + o linie deschisă (#c6f6d5, .35) pe muchia de sus a V-ului. La închidere (✕ / clic în afară) formularul revine GOL (nume, email, mesaj).
-- LogoutButton: un văl desenat direct în <body> (stiluri inline — pagina aplicației nu încarcă site.css), închis + blur, cele două inele (exterior 1s, interior invers 1.6s) și „You are being logged out…” pulsând; apare 0.3s, stă 1s, aplicația se estompează sub el (0.5s) cât vălul se închide complet, apoi `/`; când există `.site-card`, vălul se estompează în 0.9s peste intrarea paginii Sign in, apoi e scos. Apăsat de 2 ori: ignorat.
-- Verificat: 1456×828 și 390×844 — văl 0.3s, ~1.1s pe ecran, aplicația 0.5s, Sign in, văl scos la ~3s, utilizatorul delogat, fără derulare laterală; captură: inelele + text. Contact 1456: bifa (captură), ✕ → câmpuri goale, Send gri. tsc + eslint 0 erori.
-
 ### Iterația 563 — telefon: Take a Tour nu mai intră peste Log out; fără fundal / 3D la atingere (Julian)
 - Măsurat înainte: pe telefon, cu „TAKE A TOUR” vizibil (390 / 414 Addition, 844×390, 667×375) fundalul butonului (phone:pl-3) intra 1.8px peste Log out; doar cu busola începea la 2.2px de el, iar umbra / luminozitatea de la atingere treceau peste. Tabletă (10px) și desktop (20–25px) curate.
 - TakeTourButton compact, pe telefon: `phone:pl-0`, fără fundal (`phone:bg-transparent!`), fără brightness / umbră la hover, textul mai închis (#3fa8a8) la atingere, busola se învârte (ca înainte); discul fără umbra 3D în plus. Tabletă / desktop: neschimbate.
@@ -404,3 +395,11 @@ Each iteration (N = the next number):
 - Scoase 4 comentarii `eslint-disable-next-line react-hooks/exhaustive-deps` rămase fără efect (efectele s-au mutat demult în board-uri): addsub/script.ts, division/script.ts, multiplication/script.ts, fractions/script.ts.
 - testUi.tsx `numFont(_q)`: parametrul nu mai e citit, dar toți apelanții îl trimit — păstrat, cu un comentariu și `eslint-disable-next-line @typescript-eslint/no-unused-vars`.
 - Doar comentarii: codul care rulează e identic (fără test în browser). tsc curat; eslint 0 erori, 17 avertismente = noua bază (toate `exhaustive-deps` intenționate: explicațiile pornesc doar la Explain to Me etc. — NU le „repara” adăugând dependențe; vezi lista din it. 565 în istoric dacă e nevoie).
+
+### Iterația 566 — ✕-urile roșii: hover mai închis (Julian, varianta din mijloc)
+- globals.css `.mx-close:hover`: `brightness(0.72) saturate(1.15)` (era 0.86 / 1.1) — o singură regulă, toate ferestrele (Grade, Contact, Sign up, Forgot, Privacy, Testing, avertismentul de la fracții, indiciul din TestDemo). Apăsarea (2px) neschimbată.
+- Verificat: 1456, panoul Grade, mouse real pe ✕ — filtrul aplicat, capturi înainte / sub mouse.
+
+### Iterația 567 — Start Grade N: textul puțin mai mare, butonul la fel (Julian)
+- site.css `.site-start`: mărimea fixată la cât o dădea padding-ul (7 × 1.875rem; `inline-grid`, centrat, padding 0); `.site-start > span` 0.95rem (era 0.85rem, ~+12%), `nowrap`. Textul are 5.8–5.95rem din 7.
+- Verificat (offsetWidth, nu în timpul intrării panoului): 1456, 390×844, 844×390 — Grade 1 / 2 / 3: buton 7rem × 41px (ca înainte), text 0.95rem centrat; captură 1456 (Start Grade 2).

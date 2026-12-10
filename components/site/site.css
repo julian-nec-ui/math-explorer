@@ -185,7 +185,9 @@
 .site-gpanel-1 { transform-origin: top center; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-gpanel-2 { transform-origin: top right; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-start {
-  display: inline-block; border: 0; border-radius: 0.5rem; padding: 0.3rem 0.85rem; font-size: 0.85rem; cursor: pointer; /* (it. 527) smaller */
+  border: 0; border-radius: 0.5rem; font-size: 0.85rem; cursor: pointer; /* (it. 527) smaller */
+  /* (it. 567, Julian) the words a little bigger, the button the same size as before (7 × 1.875rem, as its padding made it) */
+  display: inline-grid; place-items: center; width: 7rem; height: 1.875rem; padding: 0;
   background: linear-gradient(180deg, var(--g) 0%, var(--g) 55%, var(--gd) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 0 var(--gd), 0 4px 10px color-mix(in srgb, var(--g) 35%, transparent);
   transition: filter 0.2s, translate 0.1s, box-shadow 0.1s;
@@ -194,7 +196,7 @@
 .site-start:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--gd); }
 /* the text: dark metallic grey with a light rim under it */
 .site-start > span {
-  font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
+  font-size: 0.95rem; white-space: nowrap; font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
 }
 
