@@ -875,3 +875,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - build.js (cloud + claude-tools): un `.css` importat de o componentă → modul gol + `<style>` după CSS-ul Tailwind (ca în Next).
 - Nota: `@keyframes popIn` apare de 2 ori (ca înainte; câștigă al doilea, ordinea păstrată). Neverificat: `next build` de producție (ar fi atins .next al serverului dev).
 - Următorul pas (doar când le atingem): împărțirea TestDemo, ExplainBalloon, FractionBoard.
+
+### Iterația 559 — refactorizare pasul 3a: FractionBoard.tsx împărțit (fără schimbare vizibilă)
+- FractionBoard.tsx 633 → 384 linii. Noi, în `components/operations/fractions/`: `useFractionFit.ts` (zoom-ul tablei + alunecarea lui, `FIT_MS`, `lastFit`, mdUp / deskRoom / deskNudge / edge — același bloc de hook-uri, în aceeași ordine), `FractionMixed.tsx` (`mixedSteps`, `MixState`), `FractionLcm.tsx` (`primeFactorRows`, `multiplesRows`, tipurile). Desenele sunt funcții simple, nu componente — arborele React rămâne identic. Blocurile tăiate automat (script), nu rescrise; verificat: fiecare linie a originalului există în fișierele noi.
+- Verificat A/B (original vs nou, `Math.random` cu aceeași sămânță în iframe; `visibilitychange` blocat în iframe — altfel explicația se oprește cu „Welcome back”): explicații complete 7/3+7/8 (multipli + număr mixt, de 2 ori), 2/5+8/6, 8/66+6/77 (factori primi), 844×390 — succesiunea stărilor tablei (MutationObserver, fără style) identică (72 / 58 / 53 / 72). Zoom static cu 1 / 4 / 7 cifre la 390, 360, 844×390, 820×1180, 1456×828: identic.
+- Lecție: Chrome încetinește temporizatoarele când fereastra nu e în față → explicații de 2× mai lungi și zoom măsurat în timpul alunecării; la 844×390 o măsurătoare poate prinde tabla în animație (ml ~16–42rem) — apare la fel în ambele variante. Pentru A/B: aceeași așteptare în ambele, ≥2.5s.
+- Rămase din pasul 3: TestDemo, ExplainBalloon.

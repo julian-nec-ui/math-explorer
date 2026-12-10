@@ -51,7 +51,13 @@ export async function guideToField(from: DOMRect, field: HTMLInputElement, text:
   if (after) {
     const y0 = window.scrollY, fr0 = field.getBoundingClientRect();
     // (up to the card slowly and gently — 1.2 s — so the hand starts on a still page)
-    if (fr0.top < 0 || fr0.bottom > window.innerHeight) await glideScroll(window.scrollY + fr0.top + fr0.height / 2 - window.innerHeight / 2, 1200);
+    // (it. 564, Julian) high enough that the field sits near the top (room above it for the words): when the keyboard
+    // comes up under the finger, the password and Sign in stay above it
+    // (the page may be too short to go that far: room is made under it — kept while the keyboard is up, see makeRoom)
+    const want = fr0.top - FIELD_TOP;
+    holdRoom(field);
+    makeRoom(field, want - (document.documentElement.scrollHeight - window.innerHeight - window.scrollY));
+    if (Math.abs(want) > 2) await glideScroll(window.scrollY + want, 1200);
     scrolled?.(); // (now the faded panel may go: what is on the screen doesn't move)
     sy = Math.min(window.innerHeight - size - 8, Math.max(field.getBoundingClientRect().bottom + 40, Math.min(window.innerHeight - size - 24, from.top - (window.scrollY - y0))));
     sx = Math.max(8, Math.min(window.innerWidth - size - 8, sx));
@@ -81,4 +87,79 @@ export async function guideToField(from: DOMRect, field: HTMLInputElement, text:
   hand.remove();
   tip.remove();
   if (document.activeElement !== field) field.focus({ preventScroll: true });
+  await keyboardFit(field);
+}
+
+// (it. 564) a phone: the field's top this far from the screen's top once the page has glided (the words go above it)
+const FIELD_TOP = 96;
+// (it. 564) Room under the page so it can glide up over the keyboard: the page's <main> keeps its height (the grade
+// panel going away doesn't shorten it — the browser would jump) plus some empty room at its foot. When the keyboard
+// goes down again, the page glides back gently and the room is taken away
+type Room = { el: HTMLElement; pad: string; minH: string; basePad: number; px: number; seen: boolean; off: () => void };
+let room: Room | null = null;
+const keyboardUp = (): boolean => !!window.visualViewport && window.visualViewport.height < window.innerHeight - 80;
+function roomFor(field: HTMLElement): Room {
+  if (room && room.el.isConnected) return room;
+  const el = field.closest<HTMLElement>('main') ?? document.body;
+  const r: Room = { el, pad: el.style.paddingBottom, minH: el.style.minHeight, basePad: parseFloat(getComputedStyle(el).paddingBottom) || 0, px: 0, seen: false, off: () => {} };
+  const vv = window.visualViewport;
+  if (vv) {
+    const onResize = () => { if (keyboardUp()) r.seen = true; else if (r.seen) void releaseRoom(); };
+    vv.addEventListener('resize', onResize);
+    r.off = () => vv.removeEventListener('resize', onResize);
+  }
+  room = r;
+  return r;
+}
+function holdRoom(field: HTMLElement): void {
+  const r = roomFor(field);
+  if (!r.el.style.minHeight || r.el.style.minHeight === r.minH) r.el.style.minHeight = `${r.el.offsetHeight}px`;
+}
+function makeRoom(field: HTMLElement, px: number): void {
+  if (px <= 1) return;
+  const r = roomFor(field);
+  r.px += Math.ceil(px);
+  r.el.style.paddingBottom = `${r.basePad + r.px}px`;
+  if (r.el.style.minHeight && r.el.style.minHeight !== r.minH) r.el.style.minHeight = `${parseFloat(r.el.style.minHeight) + Math.ceil(px)}px`;
+}
+async function releaseRoom(): Promise<void> {
+  const r = room;
+  if (!r) return;
+  room = null;
+  r.off();
+  if (!r.el.isConnected) return;
+  // (back down gently to where the page ends without the room, then the room goes — nothing jumps): the height the
+  // room adds is measured by taking it away for a moment, within the same frame
+  // (taking it away for that moment makes the browser pull the page up at once: where it was is put back straight away)
+  const y = window.scrollY, withRoom = document.documentElement.scrollHeight, pad = r.el.style.paddingBottom, minH = r.el.style.minHeight;
+  r.el.style.paddingBottom = r.pad;
+  r.el.style.minHeight = r.minH;
+  const without = document.documentElement.scrollHeight;
+  r.el.style.paddingBottom = pad;
+  r.el.style.minHeight = minH;
+  window.scrollTo({ top: y, behavior: 'instant' });
+  const limit = Math.max(0, Math.min(window.scrollY, without - window.innerHeight));
+  if (withRoom > without && window.scrollY > limit) await glideScroll(limit, 500);
+  r.el.style.paddingBottom = r.pad;
+  r.el.style.minHeight = r.minH;
+}
+/** (it. 564, Julian) a phone or tablet: if the on-screen keyboard came up and still hides the card's button (Sign in),
+ *  the page glides up just enough to show it — never so far that the first field goes out of sight */
+export async function keyboardFit(field: HTMLElement): Promise<void> {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const open = () => vv.height < window.innerHeight - 80;
+  for (let t = 0; t < 800 && !open(); t += 50) await wait(50);
+  if (!open()) return;
+  await wait(250); // (the keyboard finishes sliding up)
+  const btn = field.closest('.site-card')?.querySelector<HTMLElement>('button[type="submit"]');
+  if (!btn) return;
+  const top = (field.parentElement ?? field).getBoundingClientRect().top, bottom = btn.getBoundingClientRect().bottom;
+  const seen = vv.offsetTop + vv.height - 12;
+  const by = Math.min(bottom - seen, top - vv.offsetTop - 8);
+  if (by <= 2) return;
+  holdRoom(field);
+  roomFor(field).seen = true;
+  makeRoom(field, by - (document.documentElement.scrollHeight - window.innerHeight - window.scrollY));
+  await glideScroll(window.scrollY + by, 600);
 }

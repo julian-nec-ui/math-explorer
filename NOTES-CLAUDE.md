@@ -274,7 +274,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 563: 1796878638-4dbb. Try get_artifact on both; use the one that answers.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 564: 1796880900-f471. Try get_artifact on both; use the one that answers.
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -379,12 +379,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 559 — refactorizare pasul 3a: FractionBoard.tsx împărțit (fără schimbare vizibilă)
-- FractionBoard.tsx 633 → 384 linii. Noi, în `components/operations/fractions/`: `useFractionFit.ts` (zoom-ul tablei + alunecarea lui, `FIT_MS`, `lastFit`, mdUp / deskRoom / deskNudge / edge — același bloc de hook-uri, în aceeași ordine), `FractionMixed.tsx` (`mixedSteps`, `MixState`), `FractionLcm.tsx` (`primeFactorRows`, `multiplesRows`, tipurile). Desenele sunt funcții simple, nu componente — arborele React rămâne identic. Blocurile tăiate automat (script), nu rescrise; verificat: fiecare linie a originalului există în fișierele noi.
-- Verificat A/B (original vs nou, `Math.random` cu aceeași sămânță în iframe; `visibilitychange` blocat în iframe — altfel explicația se oprește cu „Welcome back”): explicații complete 7/3+7/8 (multipli + număr mixt, de 2 ori), 2/5+8/6, 8/66+6/77 (factori primi), 844×390 — succesiunea stărilor tablei (MutationObserver, fără style) identică (72 / 58 / 53 / 72). Zoom static cu 1 / 4 / 7 cifre la 390, 360, 844×390, 820×1180, 1456×828: identic.
-- Lecție: Chrome încetinește temporizatoarele când fereastra nu e în față → explicații de 2× mai lungi și zoom măsurat în timpul alunecării; la 844×390 o măsurătoare poate prinde tabla în animație (ml ~16–42rem) — apare la fel în ambele variante. Pentru A/B: aceeași așteptare în ambele, ≥2.5s.
-- Rămase din pasul 3: TestDemo, ExplainBalloon.
-
 ### Iterația 560 — Start Grade N pe GitHub Pages: mâna lipsea (bug); Contact us: ✕ și clic în afară pe „Thank you” (Julian)
 - Bug (văzut de Julian pe Samsung Galaxy S26 Ultra, site-ul publicat): GradeChips `start` compara `location.pathname === '/'` — pe GitHub Pages adresa începe cu numele repo-ului (basePath din workflow), deci niciodată '/': panoul se închidea brusc și se mergea la card, fără mână. Acum `usePathname()` (fără basePath). Pe localhost mergea, de aceea pe desktop părea în regulă. Alte locuri: doar linkuri next/link (bune).
 - Contact us: după trimitere, „Thank you” are ✕-ul roșu al ferestrelor (CardClose, acum cu `onClick` opțional — implicit tot înapoi la Sign in) și se închide și la clic în afara cardului (nu pe header / nav / linkuri / butoane / grade): alunecă spre dreapta și se estompează (site.css `.site-sent-out`, 0.6s), apoi formularul revine (`.site-swap`), cu numele și emailul păstrate și mesajul golit (Send iar gri până la un mesaj nou).
@@ -405,3 +399,9 @@ Each iteration (N = the next number):
 - TakeTourButton compact, pe telefon: `phone:pl-0`, fără fundal (`phone:bg-transparent!`), fără brightness / umbră la hover, textul mai închis (#3fa8a8) la atingere, busola se învârte (ca înainte); discul fără umbra 3D în plus. Tabletă / desktop: neschimbate.
 - evenSpacing: unde butonul își desenează fundalul (tabletă / desktop), cel puțin 4px liberi față de Log out (gardă — acum nu intră în acțiune nicăieri).
 - Verificat: 320–414, 844×390, 667×375 — distanțe egale 10.9 / 10.9 (16px), ca înainte; caseta la 10.2px de Log out cu text (era −1.8), fără fundal; 820×1180, 1456, 2056 — neschimbate (cu fundal). Captură la 414 cu mouse-ul pe buton: text mai închis, busola se învârte, nimic peste Log out. tsc + eslint 0 erori.
+
+### Iterația 564 — telefon: după Start / ✕ la Grade, câmpurile și Sign in rămân deasupra tastaturii (Julian)
+- Cauza: pe telefon mâna aducea câmpul utilizatorului în MIJLOCUL ecranului; la apăsare tastatura (~40–45% jos) acoperea parola și Sign in. În plus pagina era prea scurtă ca să urce mai mult.
+- guideHand (ramura telefon): pagina alunecă până când câmpul e la 96px de sus (`FIELD_TOP`, loc pentru „You have to log in first”). Loc sub pagină (`holdRoom` / `makeRoom`): <main> își păstrează înălțimea (min-height — nici panoul Grade care pleacă nu o mai scurtează) + padding jos cât trebuie. La coborârea tastaturii (visualViewport resize) pagina alunecă înapoi 0.5s și locul e scos (`releaseRoom`; măsurarea „fără loc” pune imediat poziția înapoi — altfel browserul sărea). `keyboardFit` la final (telefon și tabletă): dacă tastatura a apărut și Sign in e tot ascuns, pagina urcă exact cât trebuie (fără să ascundă primul câmp).
+- Verificat cu tastatură simulată (visualViewport mai mic): 390×844 Start și ✕, 360×800 — câmp la 70px, Sign in la 265 < 464–490 (vizibil), urcare lină (≤20px/cadru); tastatura jos → alunecare înapoi ≤15px/cadru, stilurile scoase. 820×1180 (tastatură 35%): totul vizibil deja, nimic mișcat. 1456: neschimbat. 844×390: ecranul e prea scund (175px peste tastatură) — rămâne câmpul sus, restul se derulează. Neverificat: tastatura reală (Samsung / iPad). Fără tastatură (ex. iOS la focus programatic): locul rămâne (spațiu gol jos) până la plecarea de pe pagină.
+- tsc + eslint 0 erori.
