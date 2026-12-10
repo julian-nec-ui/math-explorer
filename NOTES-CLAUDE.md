@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 576) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 577) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -282,7 +282,7 @@ Each iteration (N = the next number):
 
 ### 7. Changes page and the last iteration
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
-- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 576: 1796918490-cf92
+- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
   sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
 - Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
@@ -387,11 +387,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 572 — emblema din fundalul Sign in mai vizibilă și mai luminoasă (Julian, varianta B)
-- site.css: `.site-logo-rest` .16 → .30, `.site-logo-tools` (rigla, echerul) .32 → .55; `.site-logo-bg` blur 1 → .6px, brightness 1.1, strălucirea cyan .5 → .6 / 18px; telefon: blur .5 → .4px, brightness 1.1, strălucire 12px.
-- Machetă întâi în Chrome (acum, A, B, C; telefon acum · B · C); Julian: „pe ce ai zis tu” → B.
-- Verificat (Chrome, iframe-uri cu font echivalent 16px): desktop 1670, 390×844, 360×800, 844×390, 820×1180 — valorile aplicate, fără derulare laterală; textul alb (it. 571) rămâne lizibil.
-
 ### Iterația 573 — emblema din fundalul Sign in mutată de sub text (Julian, varianta „mutată”)
 - Părerea cerută: emblema era prea încărcată sub titlu / text / Grade; machete în Chrome — „mutată” și „estompată sub text” (mască); Julian: mutată.
 - SiteShell, `.site-logo-bg`: md+ `right-[calc(24rem+1.5rem)]`, `top-[19.5rem]` (sub rândul Grade), lățimea `clamp(11rem, 100dvh − 27rem, 18rem)` (md) / `…23rem` (lg) — cât lasă înălțimea ecranului, ca să nu facă pagina să deruleze; telefon (< md): 7.5rem în colțul dreapta-sus, lângă titlu (`-right-2 -top-3`).
@@ -411,3 +406,8 @@ Each iteration (N = the next number):
 - Machete în Chrome: What we do acum · 12% · 16%; Explore math, Contact us la 12%; telefon toate trei la 12%. Julian: ca propunerea — Home 16%, celelalte 12%.
 - SiteShell: `.site-logo-full` mereu (nu doar `!full`), cu `site-logo-soft` pe What we do / Explore math / Contact us; site.css `.site-logo-full.site-logo-soft { opacity: .12 }`. Emblema e în ramă, deci rămâne la schimbarea tabului (nu se reface).
 - Verificat (Chrome): clic pe taburi — 0.12 / 0.12 / 0.12 / înapoi 0.16 pe Home, fără derulare laterală; 390×844 și 844×390 pe cele trei pagini — clasa aplicată, fără derulare în plus. tsc + eslint 0 erori (17).
+
+### Iterația 577 — telefon / tabletă, nelogat: glisare între taburi, în buclă (Julian)
+- Machetă: fișier swipe-macheta.html (gestul), apoi glisarea pusă temporar pe pagina reală din Chrome (mouse); Julian: „nice, în aplicație”.
+- Nou `components/site/useSwipeTabs.ts` (folosit în SiteShell): touchstart / touchend pe document (pasive; touch, deci nu cu mouse-ul); dreapta → stânga = tabul următor, stânga → dreapta = cel anterior, în buclă (Contact → Home, Home → Contact); `router.push` la href-ul tabului (aceleași tranziții ca la apăsare). Doar glisări clare: ≥ 60px, |dx| ≥ 1.5·|dy|, < 0.9 s; nu de la 20px de margini (gestul „înapoi” al browserului); nu în input / textarea / select / contenteditable / [data-no-swipe]; nimic dacă `signedIn()`.
+- Verificat (Chrome, TouchEvent-uri în iframe 390×844 cu font echivalent 16px): / → stânga → /what-we-do; → dreapta → /; → dreapta → /contact; → stânga → /; de la margine, pe verticală, în câmpul Username: nimic. tsc + eslint 0 erori (17). Pe un telefon real nu s-a putut încerca de aici.

@@ -942,3 +942,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - SiteShell: paragraful „Addition, subtraction, …” are clasa `site-lead` (era `text-zinc-400`); site.css `.site-lead`: #fff, font-weight 500, text-shadow 0 0 10px / 0 0 4px rgb(5 15 25) + 0 1px 2px #000 — se citește clar peste emblemă.
 - Machetă întâi în Chrome-ul lui Julian (acum, A alb, B alb-cyan, C alb gros + halou; telefon acum vs C), apoi C în cod.
 - Verificat (Chrome, iframe cu font 16px echivalent): 1670 desktop, 390×844, 360×800, 844×390, 667×375, 820×1180 — alb, 500, tot 3 rânduri (107px), fără derulare laterală. tsc + eslint 0 erori (17).
+
+### Iterația 572 — emblema din fundalul Sign in mai vizibilă și mai luminoasă (Julian, varianta B)
+- site.css: `.site-logo-rest` .16 → .30, `.site-logo-tools` (rigla, echerul) .32 → .55; `.site-logo-bg` blur 1 → .6px, brightness 1.1, strălucirea cyan .5 → .6 / 18px; telefon: blur .5 → .4px, brightness 1.1, strălucire 12px.
+- Machetă întâi în Chrome (acum, A, B, C; telefon acum · B · C); Julian: „pe ce ai zis tu” → B.
+- Verificat (Chrome, iframe-uri cu font echivalent 16px): desktop 1670, 390×844, 360×800, 844×390, 820×1180 — valorile aplicate, fără derulare laterală; textul alb (it. 571) rămâne lizibil.

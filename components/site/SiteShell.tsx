@@ -9,6 +9,7 @@ import { useEffect, useState, type CSSProperties, type ReactElement, type ReactN
 import { GradeChips } from './GradeChips';
 import { MathLogo } from './MathLogo';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
+import { useSwipeTabs } from './useSwipeTabs';
 import './site.css';
 
 export function SiteShell({ children }: { children: ReactNode }): ReactElement {
@@ -18,6 +19,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   const full = tab > 0;
   // (it. 571, Julian) the tabs stay at the top while the page scrolls under them; their band shows only once it has
   // scrolled (data-stuck), so the page at rest looks as before
+  // (it. 577, Julian) a touch screen, not signed in: swipe between the tabs, round and round
+  useSwipeTabs();
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 4);
