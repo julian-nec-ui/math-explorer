@@ -8,6 +8,8 @@ import { checkEmail } from '@/lib/accounts';
 import { CardClose } from '@/components/site/CardClose';
 
 const C = '#ff3300';
+// (it. 628, Julian) after Send message the card's highlight a discreet metallic green (success), not the page's red-orange
+const SENT_C = '#6fa58a';
 const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const DETAILS: { k: string; v: string; i: ReactNode }[] = [
   { k: 'Customer service', v: 'Math Explorer Support', i: icon(<><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>) },
@@ -70,7 +72,7 @@ export default function ContactPage() {
             </li>
           ))}
         </ul>
-        <form onSubmit={submit} noValidate className="site-card site-form-tile site-grow relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': C, '--c': C } as CSSProperties}>
+        <form onSubmit={submit} noValidate className="site-card site-form-tile site-grow relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': C, '--c': sent ? SENT_C : C } as CSSProperties}>
           {sent ? (
             <div className={`relative text-center py-8 ${closing ? 'site-sent-out' : 'site-swap'}`}>
               <CardClose onClick={closeSent} />

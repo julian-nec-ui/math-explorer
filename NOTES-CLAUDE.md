@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 627) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 628) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 618 — după refresh pe un tab, Home apărea gol (Julian, desktop și telefon)
-- Cauza (it. 615): la încărcarea pe What we do / Explore math / Contact us, `<main data-site-main>` era ascuns (opacity 0) înainte de router.replace('/'). Cele două `<main>` din SiteShell (pagină plină / Home) sunt pentru React același element (același loc, același tag) → rămânea ascuns și pe Home; al doilea refresh nu mai trecea prin redirect, de aceea apărea. Nu era cache.
-- SiteShell: `hidAt` ține elementul ascuns; un useLayoutEffect pe `tab` îl face din nou vizibil când Home e acolo.
-- Verificat: refresh pe /contact → „/”, main opacity 1, cardul Sign in vizibil. tsc + eslint 0.
-
 ### Iterația 619 — operația nouă „Slope & Lines” (y = mx + b, clasa a 7-a), în spiritul celorlalte (Julian, 23:26 / 23:35)
 - `MathOp` + 'lines'; registry: categoria nouă 'algebra', `{ id: 'lines', label: 'Slope & Lines', icon: 'y', color: '#a78bfa', framed }`, `blocked` dacă m = 0; Records din useProblem (digitCounts/decimalCounts/numberTypes), tours NAMES.
 - N1 = panta m, N2 = b: aceleași Digit (rotițe, hover ±) și OperandDrum ca la înmulțire; tamburii până la 2 cifre (MathExplorer drums `max: activeOp === 'lines' ? 2 : 12`, etichete „m Digits” / „b Digits”); m de o cifră nu e niciodată 0 (useProblem regenerate).
@@ -452,4 +447,10 @@ Each iteration (N = the next number):
 - Slope & Lines (desktop): coloana `LINES_UP = 39` → Step delay la 15px sub rândul lui How to use; cutia cu butoane `desk:mt-[7px]` pe 'lines' (+ gap 8 = 15px sub Step delay); Draw line | Read graph mutat în coloană (MathExplorer, după data-band-col, `hidden md:block`, mt 7px → 15px sub butoane, marginea stângă pe Step delay); în LinesBoard comutatorul rămâne doar pe telefon (`md:hidden`). m / b și vârful y urmează Step delay.
 - Verificat 1440×900: How to use jos 131 → Step delay 146 → butoane 201 (Step delay jos 186) → comutator 306 (butoane jos 291); vârful y 145.5, mijlocul m 165.3 / Step delay 166; fără scroll. Telefon 390×844, 844×390, tabletă 820×1180: toate 7 tab-urile pe un rând.
 - tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 628 — ✕ uniform pe ecrane tactile (telefon, tabletă); Contact: verde discret după trimitere (Julian, macheta ✕ „propus”, artifact 48da43be)
+- globals.css `@media (hover: none) and (pointer: coarse)`: orice `.mx-close` (și .mx-corner, .mx-corner-grade) — în colțul ferestrei, lipit de margini (top/right −1px, colțul exterior = curba ferestrei `--win-r`, bordura #7f1d1d), 30×28, X 13px (stroke 1.9), apăsat: mai închis, scufundat. Desktopul rămâne cum era.
+- CardClose: clasa `.mx-card-close` (în loc de clasele Tailwind !): trasă din padding-ul cardului (1.25rem, 1.5rem de la sm), și pe tactil (−1px − padding).
+- Contact: după „Send message” `--c` al cardului `SENT_C = '#6fa58a'` (verde metalic discret) — highlight-ul nu mai e roșu-portocaliu.
+- Verificat 390×844 (tactil emulat): ✕ de la Contact (thank-you) și de la fereastra Grade 1 în colț, mici. tsc 0, eslint 0 erori.
 
