@@ -13,7 +13,7 @@
 // drawn. On a desktop the board stays put: m on the Step delay's line (centre on centre), the graph's top (the y
 // arrow's tip) level with the drums' top, sized so the board area never scrolls.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { OperandDrum, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 
 type Mode = 'draw' | 'read';
@@ -27,6 +27,10 @@ const X = (x: number) => PL + x * CELL, Y = (y: number) => PT + (N - y) * CELL;
 const C = { m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa', chk: '#fde68a', axis: '#aab3bc', tick: '#e6ebef', pt: '#d6dbe0' };
 // how long a line takes to be drawn (ms)
 const DRAW_MS = 900;
+// (it. 629, Julian) a phone or a tablet (a touch screen, or a narrow window): Step delay and Draw line | Read graph come
+// onto the board, at the left of m, b and the equation, 10px under the Explain to Me buttons; the graph under them, or
+// beside them when that makes it bigger. The controls column hides its own (.mx-lines-desk-only, app/globals.css)
+const COMPACT = '(hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)';
 const SANS = 'Inter, system-ui, sans-serif';
 const SERIF = 'Georgia, serif';
 // the labels' sizes (it. 625: 10% bigger)
@@ -113,7 +117,7 @@ function planRead(m: number, b: number) {
 const Var = ({ children }: { children: string }) => <span className="italic" style={{ fontFamily: SERIF, fontSize: '1.42em', lineHeight: 0 }}>{children}</span>;
 const Txt = ({ l }: { l: Label | null }) => (l ? <text x={l.x} y={l.y} fill={l.color} fontSize={l.size} fontWeight={800} fontFamily={SANS}>{l.text}</text> : null);
 
-export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode }: BoardProps & { mode?: Mode; onMode?: (m: Mode) => void }): ReactElement {
+export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode, stepDelay = 0, setStepDelay }: BoardProps & { mode?: Mode; onMode?: (m: Mode) => void; stepDelay?: number; setStepDelay?: (v: number) => void }): ReactElement {
   const m = Math.max(1, value(num1.digits)), b = value(num2.digits);
   const read = mode === 'read';
   const d = useMemo(() => planDraw(m, b), [m, b]);
@@ -225,10 +229,40 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const [k, setK] = useState(0.8);
   const [lift, setLift] = useState(0);
   const [tip, setTip] = useState(0);
+  const [compact, setCompact] = useState(false);
+  const [side, setSide] = useState(false);
+  const [off, setOff] = useState(0);
+  const offRef = useRef(0);
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const fit = () => {
+      if (window.matchMedia(COMPACT).matches) {
+        setCompact(true);
+        setLift(0); setTip(0);
+        const box = el.getBoundingClientRect();
+        // under the Explain to Me buttons (when they are above the board): 10px under them
+        const band = [...document.querySelectorAll('[data-band-col]')].map(e => e.getBoundingClientRect()).find(r => r.width && r.height);
+        const stacked = !!band && band.left < box.right && band.right > box.left && band.top < box.top;
+        // (the board's own top without the margin given it last time)
+        const natural = box.top - offRef.current;
+        // (held sideways the buttons stand at the left: the first row level with their top)
+        const shift = stacked ? Math.round(band.bottom + 10 - natural) : band ? Math.round(band.top - 4 - natural) : 0;
+        offRef.current = shift;
+        setOff(shift);
+        // the room: as wide as the board area (never wider than the screen), as tall as the screen under the board
+        const roomW = Math.min(availableWidth || el.parentElement?.getBoundingClientRect().width || 800, window.innerWidth - 16) - 8;
+        const roomH = window.innerHeight - (natural + shift) - 64;
+        const PW = 360, PH = 170;
+        const kSide = Math.min((roomW - PW - 24) / W, roomH / H);
+        const kBelow = Math.min(roomW / W, Math.max(roomW / W * 0.8, (roomH - PH - 16) / H));
+        setSide(kSide > kBelow);
+        setK(Math.max(0.25, Math.min(1, Math.max(kSide, kBelow))));
+        const area = el.closest('.steps-scroll');
+        if (area instanceof HTMLElement) area.style.overflow = '';
+        return;
+      }
+      setCompact(false); setOff(0); offRef.current = 0;
       const wide = window.matchMedia('(min-width: 48rem)').matches;
       const desk = wide && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       // side by side: the m drum's middle on the Step delay drum's middle (its outer box, border included)
@@ -304,9 +338,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     </span>
   );
 
-  return (
-    <div ref={rootRef} data-say-room className="relative mx-auto flex flex-col md:flex-row items-center md:items-start gap-x-8 gap-y-4">
-      <div className="flex flex-col shrink-0 md:w-[11rem]" style={lift ? { marginTop: lift } : undefined}>
+  // m, b and the equation; the graph (both layouts)
+  const params = (
+    <>
         <div data-fit className={rowCls}>{letter('m', C.m)}{slot('n1', mShown, m, C.m)}</div>
         {/* (it. 624, Julian) b a little lower: twice the gap between the drums (8 → 16px); the equation comes down with it */}
         <div data-fit className={`${rowCls} mt-2`}>{letter('b', C.b)}{slot('n2', bShown, b, C.b)}</div>
@@ -318,16 +352,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           <span className={`transition-opacity ${eqDim('x')}`}><Var>x</Var> + </span>
           <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : '?'}</span>
         </p>
-        {/* (it. 626, Julian) draw the line from m and b, or read m and b off a graph — (it. 627) here only on a phone;
-            from md up it is in the controls column, under the buttons (MathExplorer) */}
-        {onMode && (
-          <div className="mt-4 w-[11rem] md:hidden">
-            <SlideToggle<Mode> value={mode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
-              onChange={onMode} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
-          </div>
-        )}
-      </div>
-
+    </>
+  );
+  const graphEl = (
+    <>
       {/* the graph */}
       <svg ref={graphRef} data-fit width={W * k} height={H * k} viewBox={`0 0 ${W} ${H}`} className="shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined} role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
         <g shapeRendering="crispEdges">
@@ -401,6 +429,41 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         {dotAt(0, b, C.b, bOn, 'b0', 6)}
         <text x={X(0) - 8} y={Y(b) + 5} textAnchor="end" fill={C.b} fontSize="15" fontWeight="900" fontFamily={SANS} style={{ opacity: bOn ? 1 : 0, transition: 'opacity 300ms' }}>b = {b}</text>
       </svg>
+    </>
+  );
+
+  if (compact) return (
+    // (it. 629, Julian) phone / tablet: Step delay over Draw line | Read graph (as wide), m, b and the equation at
+    // their right (m on Step delay's line), 10px under the Explain to Me buttons; the graph under them or beside them
+    <div ref={rootRef} data-say-room className={`relative mx-auto flex ${side ? 'flex-row items-start' : 'flex-col items-center'} gap-x-8 gap-y-3`} style={off ? { marginTop: off } : undefined}>
+      <div className="flex items-start gap-6 shrink-0">
+        <div className="flex flex-col gap-2 w-[10.5rem]">
+          <div className="flex items-center justify-between h-12">
+            <span className="text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
+            <CountDrum value={stepDelay} min={0} max={STEP_DELAYS_MS.length - 1} onChange={v => setStepDelay?.(v)} color="cyan"
+              disabled={run} label={`Step delay: ${STEP_DELAYS_MS[stepDelay] / 1000} seconds`} format={i => String(STEP_DELAYS_MS[i] / 1000)}
+              textStyle={i => (STEP_DELAYS_MS[i] === 2000 ? { fontSize: '26.75px' } : undefined)} />
+          </div>
+          {onMode && (
+            <div className="w-full">
+              <SlideToggle<Mode> value={mode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
+              onChange={onMode} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col shrink-0">{params}</div>
+      </div>
+      {graphEl}
+    </div>
+  );
+
+  return (
+    <div ref={rootRef} data-say-room className="relative mx-auto flex flex-col md:flex-row items-center md:items-start gap-x-8 gap-y-4">
+      <div className="flex flex-col shrink-0 md:w-[11rem]" style={lift ? { marginTop: lift } : undefined}>
+        {params}
+      </div>
+
+      {graphEl}
     </div>
   );
 }

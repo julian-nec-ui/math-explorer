@@ -34,6 +34,9 @@ export interface BoardContext extends BoardProps {
   // (it. 626) Slope & Lines: draw the line, or read it off a graph — and changing that
   lineMode: 'draw' | 'read';
   onLineMode: (m: 'draw' | 'read') => void;
+  // (it. 629) the step delay — Slope & Lines draws its own drum on a phone / tablet
+  stepDelay: number;
+  setStepDelay: (v: number) => void;
   onCycleFractionDigit: (part: FracPart, index: number, direction: 1 | -1) => void;
 }
 
@@ -96,6 +99,6 @@ export const OPERATIONS: OperationConfig[] = [
     board: c => <ProbabilityBoard key={`probability-${c.boardKey}`} {...props(c)} /> },
   // (it. 619, Julian) grade 7: y = mx + b — N1 is the slope m, N2 the start b (whole numbers, at most 2 digits)
   { id: 'lines', label: 'Slope & Lines', short: 'Lines', icon: 'y', color: '#a78bfa', category: 'algebra', framed: true,
-    board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} />,
+    board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} stepDelay={c.stepDelay} setStepDelay={c.setStepDelay} />,
     blocked: c => (numberValue(c.num1) === 0 ? 'A slope of 0 is a flat line: choose an m of 1 or more.' : null) },
 ];

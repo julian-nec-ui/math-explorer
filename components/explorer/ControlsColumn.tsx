@@ -206,7 +206,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           />
         </div>
       )}
-      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}
@@ -223,7 +223,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {decSlot('max-md:hidden!')}
       {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
           signs that can be changed. Not in a test: tests are natural numbers */}
-      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'probability' || activeOp === 'lines' ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
+      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'hidden!' : activeOp === 'probability' ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
         <SlideToggle<SignMode>
           value={problem.signMode}
           options={['natural', 'integer']}
@@ -245,7 +245,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
           (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
           sits on the first one's row, 1rem after it */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={{ ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
+      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={{ ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
         {/* (Julian, it. 266) phone, upright or sideways: bigger, its drum 10px after it (not at the far end) */}
         <span className="text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
         <div className="relative desk:left-[6px]">

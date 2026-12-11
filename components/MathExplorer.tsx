@@ -375,6 +375,8 @@ export default function MathExplorer(): ReactElement {
     fracOp: problem.fracOp,
     lineMode: problem.lineMode,
     onLineMode: problem.chooseLineMode,
+    stepDelay,
+    setStepDelay,
     onCycleFractionDigit: problem.cycleFractionDigit,
   }) ?? (
     // (it. 367) an operation without its board yet (Probability): what it has instead — its Lessons
@@ -493,7 +495,7 @@ export default function MathExplorer(): ReactElement {
                   {/* (it. 627, Julian) Slope & Lines: Draw line | Read graph in the column, 15px under the buttons, its left
                       edge on Step delay's (a phone keeps it on the board, under the equation) */}
                   {activeOp === 'lines' && (
-                    <div data-enter className="hidden md:block col-span-2 mt-[7px] w-[11.45rem]">
+                    <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[7px] w-[11.45rem]">
                       <SlideToggle<'draw' | 'read'> value={problem.lineMode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
                         onChange={problem.chooseLineMode} disabled={isAnimating} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
                     </div>

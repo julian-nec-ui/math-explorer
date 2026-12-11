@@ -1174,3 +1174,12 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Cauza (it. 615): la încărcarea pe What we do / Explore math / Contact us, `<main data-site-main>` era ascuns (opacity 0) înainte de router.replace('/'). Cele două `<main>` din SiteShell (pagină plină / Home) sunt pentru React același element (același loc, același tag) → rămânea ascuns și pe Home; al doilea refresh nu mai trecea prin redirect, de aceea apărea. Nu era cache.
 - SiteShell: `hidAt` ține elementul ascuns; un useLayoutEffect pe `tab` îl face din nou vizibil când Home e acolo.
 - Verificat: refresh pe /contact → „/”, main opacity 1, cardul Sign in vizibil. tsc + eslint 0.
+
+### Iterația 619 — operația nouă „Slope & Lines” (y = mx + b, clasa a 7-a), în spiritul celorlalte (Julian, 23:26 / 23:35)
+- `MathOp` + 'lines'; registry: categoria nouă 'algebra', `{ id: 'lines', label: 'Slope & Lines', icon: 'y', color: '#a78bfa', framed }`, `blocked` dacă m = 0; Records din useProblem (digitCounts/decimalCounts/numberTypes), tours NAMES.
+- N1 = panta m, N2 = b: aceleași Digit (rotițe, hover ±) și OperandDrum ca la înmulțire; tamburii până la 2 cifre (MathExplorer drums `max: activeOp === 'lines' ? 2 : 12`, etichete „m Digits” / „b Digits”); m de o cifră nu e niciodată 0 (useProblem regenerate).
+- Nou `components/operations/lines/LinesBoard.tsx`: m, b, ecuația colorată; grafic 20 × 20 (pasul lui y „frumos” 1/2/5/10… ca să încapă b + 3m), săgeți la capetele axelor, x / y dincolo de săgeți (nu peste gradații); linii drepte, ușor gravate (o linie neagră 0.8 px dedesubt), fără umbră/glow; „b = …” pe axa y (gradațiile din jur se ascund).
+- Explain to Me: ecuația → b (punctul pe axa y) → m (1 la dreapta, m în sus) → 3 trepte → dreapta prin trepte → verificare la x = 2 → „Done!”.
+- ActionButtons: prop `violet` — Explain to Me violet (#a78bfa → #6d28d9) în Slope & Lines.
+- Fără Lessons/Testing deocamdată: ModeToggle dezactivat pe 'lines'; din Testing/Lessons tab-ul Lines duce la Learning. Decimal / Natural ± ascunse (ControlsColumn).
+- Verificat în browser: 4x + 3 și 33x + 19 (pas y 10), până la capăt; telefon 390×844. tsc 0, eslint 0 erori (17 avertismente vechi). Nu e comis.

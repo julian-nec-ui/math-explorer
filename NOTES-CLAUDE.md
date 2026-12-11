@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 628) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 629) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,15 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 619 — operația nouă „Slope & Lines” (y = mx + b, clasa a 7-a), în spiritul celorlalte (Julian, 23:26 / 23:35)
-- `MathOp` + 'lines'; registry: categoria nouă 'algebra', `{ id: 'lines', label: 'Slope & Lines', icon: 'y', color: '#a78bfa', framed }`, `blocked` dacă m = 0; Records din useProblem (digitCounts/decimalCounts/numberTypes), tours NAMES.
-- N1 = panta m, N2 = b: aceleași Digit (rotițe, hover ±) și OperandDrum ca la înmulțire; tamburii până la 2 cifre (MathExplorer drums `max: activeOp === 'lines' ? 2 : 12`, etichete „m Digits” / „b Digits”); m de o cifră nu e niciodată 0 (useProblem regenerate).
-- Nou `components/operations/lines/LinesBoard.tsx`: m, b, ecuația colorată; grafic 20 × 20 (pasul lui y „frumos” 1/2/5/10… ca să încapă b + 3m), săgeți la capetele axelor, x / y dincolo de săgeți (nu peste gradații); linii drepte, ușor gravate (o linie neagră 0.8 px dedesubt), fără umbră/glow; „b = …” pe axa y (gradațiile din jur se ascund).
-- Explain to Me: ecuația → b (punctul pe axa y) → m (1 la dreapta, m în sus) → 3 trepte → dreapta prin trepte → verificare la x = 2 → „Done!”.
-- ActionButtons: prop `violet` — Explain to Me violet (#a78bfa → #6d28d9) în Slope & Lines.
-- Fără Lessons/Testing deocamdată: ModeToggle dezactivat pe 'lines'; din Testing/Lessons tab-ul Lines duce la Learning. Decimal / Natural ± ascunse (ControlsColumn).
-- Verificat în browser: 4x + 3 și 33x + 19 (pas y 10), până la capăt; telefon 390×844. tsc 0, eslint 0 erori (17 avertismente vechi). Nu e comis.
-
 ### Iterația 620 — Slope & Lines: tamburii sunt m și b, graficul 30 × 30 (Julian, după macheta 2 — artifact 45c5f4d9)
 - Fără plăcuțele de cifre: m și b se pun direct pe tamburii adevărați (CountDrum prin DrumLayer), „m =” / „b =” în față (aceeași lățime, tamburii unul sub altul). `DigitDrumsValue.range?` (OperandDrum): m 1 … 30, b 0 … 30; useProblem `setLineValue`, `LINE_RANGE`, `asNumber`; regenerate pe 'lines': m 1 … 5, b 0 … 15. MathExplorer drums: value = numberValue(num1/num2), set = setLineValue pe 'lines'.
 - Rândul m coboară pe linia lui Step delay (sub How to use): LinesBoard măsoară `[aria-label^="Step delay:"]` → `lift` (marginTop), vârful săgeții y la nivelul tamburului m (doar md+; pe telefon graficul sub).
@@ -453,4 +444,10 @@ Each iteration (N = the next number):
 - CardClose: clasa `.mx-card-close` (în loc de clasele Tailwind !): trasă din padding-ul cardului (1.25rem, 1.5rem de la sm), și pe tactil (−1px − padding).
 - Contact: după „Send message” `--c` al cardului `SENT_C = '#6fa58a'` (verde metalic discret) — highlight-ul nu mai e roșu-portocaliu.
 - Verificat 390×844 (tactil emulat): ✕ de la Contact (thank-you) și de la fereastra Grade 1 în colț, mici. tsc 0, eslint 0 erori.
+
+### Iterația 629 — Slope & Lines pe telefon / tabletă: blocul de parametri sub butoane, graficul mai sus și mai mare (Julian)
+- Era: alinierile și mărimea graficului scrise doar pentru desktop (pe telefon totul unul sub altul, m nealiniat; landscape: Step delay peste butoane, graficul tăiat; tabletă: grafic foarte mic).
+- `COMPACT = (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)` (ecran tactil sau fereastră îngustă / joasă = varianta `phone`). Pe COMPACT LinesBoard desenează: în stânga Step delay (propriul CountDrum, BoardContext `stepDelay` / `setStepDelay`) peste Draw line | Read graph (aceeași lățime, 10.5rem), în dreapta m (pe linia lui Step delay), b, ecuația; la 10px sub grupul Explain to Me (când e deasupra plăcii; în landscape, unde butoanele stau în stânga, primul rând la nivelul lor). Graficul sub bloc sau lângă el — unde iese mai mare (kSide / kBelow după locul real, și înălțimea).
+- Coloana: `.mx-lines-desk-only` (globals.css, același media query) ascunde Step delay-ul ei și comutatorul de sub butoane pe COMPACT; rândurile invizibile Whole / Natural sunt `hidden!` pe 'lines' (nu mai țin loc pe telefon).
+- Verificat: 390×844 (rândul Step delay la 10px sub butoane, m pe linia lui), 844×390, 767×1024 (grafic mare sub bloc), 1440×900 neschimbat. tsc 0, eslint 0 erori. Nu e comis.
 

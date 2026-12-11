@@ -89,6 +89,10 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
   .mx-close.mx-card-close { top: calc(-1px - 1.5rem); right: calc(-1px - 1.5rem); }
 }
 
+/* (it. 629, Julian) Slope & Lines on a phone / tablet (a touch screen or a narrow window — LinesBoard's COMPACT): the
+   controls column's Step delay and Draw line | Read graph are drawn on the board instead */
+@media (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem) { .mx-lines-desk-only { display: none !important; } }
+
 /* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
 .mx-logout {
   display: inline-flex; align-items: center; gap: 7px; height: 1.875rem; padding: 0 4px; border: 0; background: none;
