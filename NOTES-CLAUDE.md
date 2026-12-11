@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 638) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 639) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,12 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 629 — Slope & Lines pe telefon / tabletă: blocul de parametri sub butoane, graficul mai sus și mai mare (Julian)
-- Era: alinierile și mărimea graficului scrise doar pentru desktop (pe telefon totul unul sub altul, m nealiniat; landscape: Step delay peste butoane, graficul tăiat; tabletă: grafic foarte mic).
-- `COMPACT = (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)` (ecran tactil sau fereastră îngustă / joasă = varianta `phone`). Pe COMPACT LinesBoard desenează: în stânga Step delay (propriul CountDrum, BoardContext `stepDelay` / `setStepDelay`) peste Draw line | Read graph (aceeași lățime, 10.5rem), în dreapta m (pe linia lui Step delay), b, ecuația; la 10px sub grupul Explain to Me (când e deasupra plăcii; în landscape, unde butoanele stau în stânga, primul rând la nivelul lor). Graficul sub bloc sau lângă el — unde iese mai mare (kSide / kBelow după locul real, și înălțimea).
-- Coloana: `.mx-lines-desk-only` (globals.css, același media query) ascunde Step delay-ul ei și comutatorul de sub butoane pe COMPACT; rândurile invizibile Whole / Natural sunt `hidden!` pe 'lines' (nu mai țin loc pe telefon).
-- Verificat: 390×844 (rândul Step delay la 10px sub butoane, m pe linia lui), 844×390, 767×1024 (grafic mare sub bloc), 1440×900 neschimbat. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 630 — desktop: ✕ al cardurilor (Contact thank-you, Sign up, Forgot…, Privacy) în colț, cât al ferestrei Grade (Julian)
 - globals.css `@media (hover: hover), (pointer: fine)`: `.mx-close.mx-card-close` lipit de colțul cardului (top/right −1px − padding: 1.25rem, 1.5rem de la 40rem), 43×39, X 17px stroke 2.7, colțul exterior = curba cardului, apăsat scufundat — ca .mx-corner-grade. Telefon / tabletă (tactil): neschimbate (it. 628).
 - Atenție: `@media not (A) and (B)` neagă toată interogarea — de aceea `(hover: hover) and (…), (pointer: fine) and (…)`.
@@ -446,3 +440,8 @@ Each iteration (N = the next number):
 - Oprit: textul gri (#6b7280). Pornit: textul violet #8b5cf6, culoarea pistei (pista e acum #5b21b6 → #8b5cf6), cu o strălucire discretă.
 - Pe mobil (și cu mouse-ul) butonul rotund se poate glisa: urmărește degetul și, la eliberare, se așază pe partea mai apropiată. O atingere îl comută ca înainte; click-ul de după glisare e ignorat. `touch-action: pan-y`.
 - Verificat: telefon 390×844 (glisare pornit, atingere oprit, aliniere) și desktop 1440×900 (aliniere). tsc 0. Nu e comis.
+
+### Iterația 639 — „Bigger numbers” mai mic, pe un singur rând (Julian)
+- Tasta e tot 3D, dar acum are aceeași înălțime ca Draw line | Read graph (30px). Pista e 44×25, cu butonul rotund de 21px, adică cu ~15% mai mare decât în it. 633 (38×22, 18px).
+- Tasta stă în stânga, iar textul „BIGGER NUMBERS” e pe un singur rând în dreapta (flex, space-between). Textul se termină exact unde se termină jumătatea Read graph (marginea dreaptă a pastilei: 194,7 pe telefon, 198,4 pe desktop). Mărimea textului: 10,5px pe desktop, 10px cu spațiere 0,03em pe compact; încape la limită.
+- Verificat pe telefon 390×844 și pe desktop 1440×900. tsc 0.

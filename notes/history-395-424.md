@@ -1,7 +1,7 @@
 
 
-### Iterația 628 — ✕ uniform pe ecrane tactile (telefon, tabletă); Contact: verde discret după trimitere (Julian, macheta ✕ „propus”, artifact 48da43be)
-- globals.css `@media (hover: none) and (pointer: coarse)`: orice `.mx-close` (și .mx-corner, .mx-corner-grade) — în colțul ferestrei, lipit de margini (top/right −1px, colțul exterior = curba ferestrei `--win-r`, bordura #7f1d1d), 30×28, X 13px (stroke 1.9), apăsat: mai închis, scufundat. Desktopul rămâne cum era.
-- CardClose: clasa `.mx-card-close` (în loc de clasele Tailwind !): trasă din padding-ul cardului (1.25rem, 1.5rem de la sm), și pe tactil (−1px − padding).
-- Contact: după „Send message” `--c` al cardului `SENT_C = '#6fa58a'` (verde metalic discret) — highlight-ul nu mai e roșu-portocaliu.
-- Verificat 390×844 (tactil emulat): ✕ de la Contact (thank-you) și de la fereastra Grade 1 în colț, mici. tsc 0, eslint 0 erori.
+### Iterația 629 — Slope & Lines pe telefon / tabletă: blocul de parametri sub butoane, graficul mai sus și mai mare (Julian)
+- Era: alinierile și mărimea graficului scrise doar pentru desktop (pe telefon totul unul sub altul, m nealiniat; landscape: Step delay peste butoane, graficul tăiat; tabletă: grafic foarte mic).
+- `COMPACT = (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)` (ecran tactil sau fereastră îngustă / joasă = varianta `phone`). Pe COMPACT LinesBoard desenează: în stânga Step delay (propriul CountDrum, BoardContext `stepDelay` / `setStepDelay`) peste Draw line | Read graph (aceeași lățime, 10.5rem), în dreapta m (pe linia lui Step delay), b, ecuația; la 10px sub grupul Explain to Me (când e deasupra plăcii; în landscape, unde butoanele stau în stânga, primul rând la nivelul lor). Graficul sub bloc sau lângă el — unde iese mai mare (kSide / kBelow după locul real, și înălțimea).
+- Coloana: `.mx-lines-desk-only` (globals.css, același media query) ascunde Step delay-ul ei și comutatorul de sub butoane pe COMPACT; rândurile invizibile Whole / Natural sunt `hidden!` pe 'lines' (nu mai țin loc pe telefon).
+- Verificat: 390×844 (rândul Step delay la 10px sub butoane, m pe linia lui), 844×390, 767×1024 (grafic mare sub bloc), 1440×900 neschimbat. tsc 0, eslint 0 erori. Nu e comis.
