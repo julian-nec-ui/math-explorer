@@ -23,7 +23,10 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 
 let running: (() => void) | null = null;
 
-export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: string[]): void {
+// (it. 616, Julian) `wrap`: round the end — 1: from the last tab on to the first (a swipe to the next past Contact us):
+// the old outline goes on to the right and runs off the line's end, while the new one comes in from the line's start
+// and grows into the first tab; −1: the other way round (before Home, back to the last tab)
+export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: string[], wrap = 0): void {
   running?.();
   const svg = nav.querySelector('svg');
   const tabEls = Array.from(nav.querySelectorAll<HTMLElement>('a[data-tab]'));
@@ -100,10 +103,24 @@ export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: 
     const t = Math.min(1, (now - t0) / MS);
     // the head leads, the tail follows a little later
     const kh = ease(Math.min(1, t / 0.8)), kt = ease(Math.max(0, (t - 0.2) / 0.8));
-    const head = right ? o1 + (n1 - o1) * kh : o0 + (n0 - o0) * kh;
-    const tail = right ? o0 + (n0 - o0) * kt : o1 + (n1 - o1) * kt;
-    const s0 = Math.min(head, tail), s1 = Math.max(head, tail);
-    if (right) { show(pOld, s0, Math.min(s1, B)); show(pNew, Math.max(s0, B), s1); } else { show(pNew, s0, Math.min(s1, B)); show(pOld, Math.max(s0, B), s1); }
+    if (wrap) {
+      // the old one runs off its end of the line (head first, the tail after it); the new one grows in from the other
+      // end (its far side first), a little later
+      const ko = ease(Math.min(1, t / 0.7)), kn = ease(Math.max(0, (t - 0.25) / 0.75));
+      const len = o1 - o0, nl = n1 - n0;
+      if (wrap > 0) {
+        show(pOld, Math.min(L, o0 + (L - o0) * ko), Math.min(L, o1 + (L - o1 + len) * ko));
+        show(pNew, 0, n0 + nl * kn);
+      } else {
+        show(pOld, Math.max(0, o0 - (o0 + len) * ko), Math.max(0, o1 - o1 * ko));
+        show(pNew, n1 - nl * kn, L);
+      }
+    } else {
+      const head = right ? o1 + (n1 - o1) * kh : o0 + (n0 - o0) * kh;
+      const tail = right ? o0 + (n0 - o0) * kt : o1 + (n1 - o1) * kt;
+      const s0 = Math.min(head, tail), s1 = Math.max(head, tail);
+      if (right) { show(pOld, s0, Math.min(s1, B)); show(pNew, Math.max(s0, B), s1); } else { show(pNew, s0, Math.min(s1, B)); show(pOld, Math.max(s0, B), s1); }
+    }
     if (t < 1) raf = requestAnimationFrame(step); else finish();
   };
   raf = requestAnimationFrame(step);

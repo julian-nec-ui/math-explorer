@@ -4,13 +4,16 @@
 // contact, privacy): the background, the tabs at the top right, the title on the left (it comes in from the left, its
 // words from the right), the card on the right (it grows out of the background; another page: its content slides in).
 // A phone: the tabs on top, the title, then the card
-import { usePathname } from 'next/navigation';
-import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { GradeChips } from './GradeChips';
 import { MathLogo } from './MathLogo';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
 import './site.css';
+
+// (it. 615) set once the site's frame has been shown in this document: only its very first page may go back to Home
+let openedOnce = false;
 
 export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   const path = usePathname() ?? '/';
@@ -21,6 +24,21 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   // scrolled (data-stuck), so the page at rest looks as before
   // (it. 577, Julian) a touch screen, not signed in: swipe between the tabs, round and round
   useSwipeTabs();
+  // (it. 615, Julian) the page loaded anew (a refresh, or opened straight) on What we do, Explore math or Contact us: it
+  // starts on Home. Only for the document's own first page — a move inside the site (a tab, a swipe) is left alone
+  const router = useRouter();
+  useLayoutEffect(() => {
+    const once = !openedOnce;
+    openedOnce = true;
+    if (tab <= 0 || !once) return;
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const first = nav ? new URL(nav.name).pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') : true;
+    if (!first) return;
+    const main = document.querySelector<HTMLElement>('[data-site-main]');
+    if (main) main.style.opacity = '0';
+    router.replace('/');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 4);

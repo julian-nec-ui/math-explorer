@@ -12,7 +12,7 @@ export async function leavePage(router: ReturnType<typeof useRouter>, href: stri
   if (leaving) return;
   leaving = true;
   // (it. 610) the tabs start their move at once (tabSnake.ts, SiteTabs)
-  window.dispatchEvent(new CustomEvent('mx-site-leave', { detail: { href } }));
+  window.dispatchEvent(new CustomEvent('mx-site-leave', { detail: { href, dir } }));
   try {
     const main = document.querySelector<HTMLElement>('[data-site-main]');
     const a = main?.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${dir * 1.5}rem 0` }], { duration: LEAVE_MS, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });

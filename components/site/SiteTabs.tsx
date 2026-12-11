@@ -36,12 +36,15 @@ export function SiteTabs(): ReactElement {
   activeRef.current = active;
   useEffect(() => {
     const on = (e: Event) => {
-      const href = (e as CustomEvent<{ href: string }>).detail?.href;
+      const { href, dir } = (e as CustomEvent<{ href: string; dir: number }>).detail ?? {};
       const to = SITE_TABS.findIndex(t => t.href === href);
       const nav = navRef.current;
       if (!nav || to < 0 || to === activeRef.current) return;
       nav.dataset.snaked = '';
-      runTabSnake(nav, activeRef.current, to, SITE_TABS.map(t => t.color));
+      // (it. 616) a swipe past the last tab to the first (or before the first to the last): round, not back across
+      const from = activeRef.current;
+      const wrap = dir < 0 && to < from ? 1 : dir > 0 && to > from ? -1 : 0;
+      runTabSnake(nav, from, to, SITE_TABS.map(t => t.color), wrap);
     };
     window.addEventListener('mx-site-leave', on);
     return () => window.removeEventListener('mx-site-leave', on);

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 614) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 617) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796960760-ee7a = it. 613 (uncommitted changes vs HEAD 1e32e23f). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796962096-ff64 = it. 616 (uncommitted changes vs HEAD df52f20d). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,15 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 607 — tab-urile site-ului fără margini (Julian, după macheta live)
-- ui/snakeTabs.tsx `SnakeLines` are `bare`: fără linia gri (snake.base / snake.close, #353641) — rămâne doar U-ul colorat al tab-ului ales (și alunecarea lui, tinta, hover-ul). SiteTabs: `<SnakeLines bare …/>`. Tab-urile operațiilor (aplicația) neschimbate.
-- Verificat după reîncărcare: în nav „Pages” un singur traseu, cel colorat (#ff0066 pe What we do). tsc + eslint 0.
-
-### Iterația 608 — tab-urile site-ului fără fundal (Julian, după macheta cu cadre încetinite)
-- Era: la schimbarea tab-ului o casetă închisă (umbră interioară + nuanța culorii) aluneca de pe tab-ul vechi pe cel nou și rămânea ca fundal (data-tab-tint) în spatele tab-ului ales.
-- Acum (doar site-ul): SiteTabs nu mai desenează nuanța; `useTabSlide(…, plain = true)`: nicio alunecare de casetă / nuanță, doar U-ul tab-ului nou apare (0 → 1, 560 ms, ușor întârziat); `SnakeLines bare` nu mai pune nici caseta care alunecă. Rămân: culoarea textului, hover-ul, U-ul colorat, stingerea paginii. Tab-urile operațiilor din aplicație neschimbate.
-- Verificat: după reîncărcare, Contact us → Home: niciun data-tab-tint, primul copil al nav-ului e svg-ul, U-ul #00cccc vizibil. tsc + eslint 0.
-
 ### Iterația 609 — tab-urile site-ului: text alb metalic, mai mare, mai apropiate (Julian)
 - SiteTabs: 16px (telefon 13px; erau 13 / 11), `sm:px-2` (era px-3: tab-urile mai aproape, la distanțe egale); tab-urile nealese au `site-tab-metal` (fără text-zinc-400 / hover:text-zinc-200).
 - site.css: `.site-tab-metal > span` — text cu gradient argintiu (alb → gri deschis → alb, background-clip: text) și două drop-shadow mici (ușor în relief); `:hover` — gradient mai închis, gri metalic; strălucirea la hover (brightness 1.25) rămâne doar pe tab-ul ales.
@@ -425,3 +416,19 @@ Each iteration (N = the next number):
 ### Iterația 614 — „Don’t have an account? Click here” cât linkurile de sub el (Julian)
 - app/(site)/page.tsx: rândul la 0.9rem (era 0.8rem), „?” la 0.22em de „account”, „Click here” la 0.4em în plus după „?”. fields.tsx: SiteLink primește `className` (aici `ml-[0.4em] text-[0.9rem]!`).
 - Verificat 390×844: 14.4px rândul și linkul, marginea 5.76px. tsc + eslint 0.
+
+### Iterația 615 — reîncărcată pe un tab al site-ului, pagina pornește de la Home (Julian)
+- SiteShell: la prima afișare a cadrului site-ului în document (`openedOnce`, la nivel de modul), dacă pagina e What we do / Explore math / Contact us și chiar ea e adresa cu care s-a încărcat documentul (PerformanceNavigationTiming.name — refresh sau deschisă direct) → `<main>` ascuns și `router.replace('/')`. Mutările din site (tab, swipe) și venirea din aplicație nu sunt atinse. Sign up / Forgot / Privacy rămân unde sunt (nu sunt tab-uri).
+- Verificat: /contact deschis → „/”; apoi click Explore math → rămâne; refresh pe /explore-math (type reload) → „/”. tsc + eslint 0.
+
+### Iterația 616 — swipe peste capăt (Contact → Home, Home → Contact): șarpele iese pe un capăt și intră pe celălalt (Julian)
+- Era: de la Contact „înainte” la Home șarpele mergea înapoi peste toate tab-urile, ca un click.
+- tabSnake `runTabSnake(…, wrap)`: 1 = de la ultimul la primul (swipe spre stânga, înainte): conturul vechi se retrage spre capătul din dreapta al liniei și dispare, cel nou crește din capătul din stânga peste Home (vechiul 0–70 %, noul 25–100 %); −1 invers (Home → Contact, swipe spre dreapta). Cuvintele ca înainte.
+- leavePage trimite și `dir` în `mx-site-leave`; SiteTabs: wrap = dir < 0 (înainte) și to < from → 1; dir > 0 și to > from → −1; click pe tab: niciodată wrap.
+- Verificat pe 390×844, încetinit 30× (cadre). tsc + eslint 0.
+
+### Iterația 617 — paginile What we do / Explore math / Contact us: iconițe opace, texte puțin metalice, formularul ca un card (Julian, după machetă)
+- site.css `.site-icon`: plăcuță plină în culoarea paginii (gradient radial pe #0c1318, 58 % → 24 %), lumină sus, umbră jos, simbolul mai deschis (35 % culoare + alb) cu umbră mică. Se vede pe What we do și Contact us.
+- `.site-tile-text` (nou): textele din carduri cu gradient metalic deschis (#e3e8ec → #c3cad1 → #d6dce1) și umbră fină — What we do și Explore math (înlocuiește text-zinc-400). Subtitlurile paginilor neschimbate (întrebat).
+- Contact us: formularul `site-card site-form-tile` + `--c`: fără bordura portocalie, aspectul cardurilor din stânga (.site-tile), iar la hover aceeași ridicare / margine / strălucire.
+- Verificat după reîncărcare pe cele 3 pagini (stilurile aplicate, macheta scoasă). tsc + eslint 0.

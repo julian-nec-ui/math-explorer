@@ -22,7 +22,7 @@ export default function WhatWeDoPage() {
           <li key={p.h} className="site-tile rounded-2xl p-5" style={{ animationDelay: `${0.15 + n * 0.08}s` }}>
             <span className="site-icon mb-3">{p.i}</span>
             <p className="font-bold text-[1.05rem] text-zinc-100">{p.h}</p>
-            <p className="mt-1 text-[0.9rem] leading-relaxed text-zinc-400">{p.t}</p>
+            <p className="site-tile-text mt-1 text-[0.9rem] leading-relaxed">{p.t}</p>
           </li>
         ))}
       </ul>

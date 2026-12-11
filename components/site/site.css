@@ -180,9 +180,20 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, transparent), rgba(255, 255, 255, 0.02));
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--c) 28%, transparent);
 }
-.site-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 0.75rem; color: var(--c);
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 35%, transparent), color-mix(in srgb, var(--c) 8%, transparent));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 14px color-mix(in srgb, var(--c) 30%, transparent); }
+/* (it. 617, Julian) the icons more opaque: a full, domed plate in the tab's colour (light on top, shadow under), the symbol lighter */
+.site-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 0.75rem; color: color-mix(in srgb, var(--c) 35%, white);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 58%, #0c1318), color-mix(in srgb, var(--c) 24%, #0c1318));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.45), 0 0 14px color-mix(in srgb, var(--c) 35%, transparent); }
+.site-icon > svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+/* (it. 617) the cards' words (What we do, Explore math): a little brighter, a touch of metal */
+.site-tile-text { background: linear-gradient(180deg, #e3e8ec 0%, #c3cad1 55%, #d6dce1 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45)); }
+/* (it. 617) Contact us: Send us a message as the cards beside it — no coloured border, the same see-through look, and
+   under the pointer the same lift, border and glow in the page's colour (--c) */
+.site-card.site-form-tile { border: 1px solid rgba(255, 255, 255, 0.09); background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s, background 0.3s; }
+.site-card.site-form-tile:hover { translate: 0 -4px; border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, transparent), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--c) 28%, transparent); }
 .site-textarea { height: auto; min-height: 7rem; padding-top: 0.6rem; padding-bottom: 0.6rem; resize: vertical; }
 
 /* (it. 523, Julian) a hint inside an empty field, in a soft metallic grey */

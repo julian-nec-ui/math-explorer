@@ -1115,3 +1115,12 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Nou `components/site/leavePage.ts`: `leavePage(router, href, dir)` (scos din useSwipeTabs, it. 605): `<main data-site-main>` se stinge (LEAVE_MS 320 ms, 1.5rem în lateral), router.push, animația anulată când adresa s-a schimbat; o a doua cerere în timpul ieșirii e ignorată.
 - SiteTabs: click pe alt tab → `preventDefault` + `leavePage(router, href, i > activ ? −1 : +1)`; tab-ul curent, Ctrl / ⌘ / Shift / Alt sau alt buton al mouse-ului → ca înainte (browserul). useSwipeTabs folosește aceeași funcție.
 - Verificat 1024×768 (click): Home → What we do, → Contact us (spre stânga), Contact us → Home (spre dreapta): pagina veche 1 → 0 în ~0.32 s, apoi noua cu intrarea ei. tsc + eslint 0.
+
+### Iterația 607 — tab-urile site-ului fără margini (Julian, după macheta live)
+- ui/snakeTabs.tsx `SnakeLines` are `bare`: fără linia gri (snake.base / snake.close, #353641) — rămâne doar U-ul colorat al tab-ului ales (și alunecarea lui, tinta, hover-ul). SiteTabs: `<SnakeLines bare …/>`. Tab-urile operațiilor (aplicația) neschimbate.
+- Verificat după reîncărcare: în nav „Pages” un singur traseu, cel colorat (#ff0066 pe What we do). tsc + eslint 0.
+
+### Iterația 608 — tab-urile site-ului fără fundal (Julian, după macheta cu cadre încetinite)
+- Era: la schimbarea tab-ului o casetă închisă (umbră interioară + nuanța culorii) aluneca de pe tab-ul vechi pe cel nou și rămânea ca fundal (data-tab-tint) în spatele tab-ului ales.
+- Acum (doar site-ul): SiteTabs nu mai desenează nuanța; `useTabSlide(…, plain = true)`: nicio alunecare de casetă / nuanță, doar U-ul tab-ului nou apare (0 → 1, 560 ms, ușor întârziat); `SnakeLines bare` nu mai pune nici caseta care alunecă. Rămân: culoarea textului, hover-ul, U-ul colorat, stingerea paginii. Tab-urile operațiilor din aplicație neschimbate.
+- Verificat: după reîncărcare, Contact us → Home: niciun data-tab-tint, primul copil al nav-ului e svg-ul, U-ul #00cccc vizibil. tsc + eslint 0.

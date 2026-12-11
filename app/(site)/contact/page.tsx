@@ -70,7 +70,7 @@ export default function ContactPage() {
             </li>
           ))}
         </ul>
-        <form onSubmit={submit} noValidate className="site-card site-grow relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': C } as CSSProperties}>
+        <form onSubmit={submit} noValidate className="site-card site-form-tile site-grow relative rounded-2xl p-5 sm:p-6" style={{ '--site-accent': C, '--c': C } as CSSProperties}>
           {sent ? (
             <div className={`relative text-center py-8 ${closing ? 'site-sent-out' : 'site-swap'}`}>
               <CardClose onClick={closeSent} />

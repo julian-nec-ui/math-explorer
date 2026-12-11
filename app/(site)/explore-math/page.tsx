@@ -27,7 +27,7 @@ export default function ExploreMathPage() {
           <section key={g.g} className="site-tile rounded-2xl p-5 flex flex-col" style={{ animationDelay: `${0.15 + n * 0.1}s` }}>
             <p className="text-[0.75rem] uppercase tracking-[0.18em] text-zinc-500">Level {n + 1}</p>
             <h2 className="font-black text-[1.5rem] text-green-400">{g.g}</h2>
-            <p className="mt-1 mb-4 text-[0.9rem] leading-relaxed text-zinc-400">{g.t}</p>
+            <p className="site-tile-text mt-1 mb-4 text-[0.9rem] leading-relaxed">{g.t}</p>
             <ul className="mt-auto flex flex-wrap gap-2">
               {g.ops.map(k => {
                 const o = OPS[k];
