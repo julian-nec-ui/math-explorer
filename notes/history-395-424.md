@@ -1222,3 +1222,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - ControlsColumn: pe 'lines' (nu land) coloana e cu `LINES_UP = 20`px mai sus (Step delay + butoanele); m / b și graficul o urmează (lift măsurat după Step delay). Fără scroll (1440×900: 742 = 742).
 - PlayerBar `top` (doar 'lines', md+): după explicație Pause / Prev / Next sus — centrat sub [data-user] (julian), mijlocul pe mijlocul lui How to use ([data-howto]); poziția măsurată la montare, după 600 ms și la resize. Celelalte operații: tot jos.
 - Verificat 1440×900 până la „Done!”: bara sus sub „julian”, pe linia lui How to use. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 626 — Slope & Lines: aliniere exactă, Pause / Prev / Next sub J, modul „Read graph” (Julian)
+- Aliniere: mijlocul tamburului m pe mijlocul tamburului Step delay (cutia lui exterioară; tamburul real e desenat mai mare decât locul de 40px — corectat cu `grow`), vârful săgeții y pe marginea de sus a tamburului Step delay (`tip`). Re-măsurat la 100 ms timp de 2 s (coloana încă intră). Verificat 1440×900: mijloace 184.5 / 184.3, vârf 164.5 = 164.5.
+- PlayerBar `top`: marginea stângă pe cercul J ([data-user-ring]), mijlocul pe mijlocul lui How to use; bara fixă stă într-un panou mutat → decalajul citit din locul desenat și scăzut; re-măsurat la 300 ms. Verificat: 516.2 / 516, 116 / 115.5.
+- Mod nou: comutator „Draw line | Read graph” sub ecuație (useProblem `lineMode` / `chooseLineMode`; BoardContext `lineMode`, `onLineMode`; cheia plăcii include modul; în Read tamburii nu se arată — DigitDrums parts [] — m și b sunt cutii cu „?”). planRead: b la intersecția cu axa y, două puncte pe colțuri (x1 = 1 dacă se poate, run 4 … 1), run (galben) și rise (cyan) cu etichete, m = rise ÷ run, ecuația, apoi y pentru un x (x2 + 4 … ) citit pe grafic (punctat). Fiecare propoziție întâi spusă, apoi desenul ei.
+- tsc 0, eslint 0 erori. Nu e comis.

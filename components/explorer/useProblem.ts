@@ -261,11 +261,12 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
 
   // (How to use, it. 274) the tour really presses things: what was there before it, put back after it
   // (it. 293: the fractions and division's choices too — every operation has its tour)
-  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult, fracOp });
+  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult, fracOp, lineMode, bigNumbers, readSlope });
   const restore = (st: ReturnType<typeof snapshot>) => {
     setDigitCounts(st.digitCounts); setDecimalCounts(st.decimalCounts); setNumberTypes(st.numberTypes);
     setActiveOp(st.activeOp); setSignMode(st.signMode); setNum1(st.num1); setNum2(st.num2);
     setFracCounts(st.fracCounts); setFracParts(st.fracParts); setDivisionMethod(st.divisionMethod); setDivisionResult(st.divisionResult); setFracOp(st.fracOp);
+    setLineMode(st.lineMode); setBigNumbers(st.bigNumbers); setReadSlope(st.readSlope);
     resetResult(true);
   };
   // (How to use, it. 293) a chosen example, so the explanation shows what is special in each operation (52 − 17 borrows,
@@ -281,6 +282,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     setNum2(n(b));
     if (frac) { setFracParts(frac); setFracCounts({ n1: frac.n1.digits.length, d1: frac.d1.digits.length, n2: frac.n2.digits.length, d2: frac.d2.digits.length }); }
     if (op === 'division') { setDivisionMethod('classic'); setDivisionResult('remainder'); }
+    // (it. 636) Slope & Lines' example is drawn (How to use)
+    if (op === 'lines') setLineMode('draw');
     resetResult(true);
   };
 

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 635) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 636) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,12 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 626 — Slope & Lines: aliniere exactă, Pause / Prev / Next sub J, modul „Read graph” (Julian)
-- Aliniere: mijlocul tamburului m pe mijlocul tamburului Step delay (cutia lui exterioară; tamburul real e desenat mai mare decât locul de 40px — corectat cu `grow`), vârful săgeții y pe marginea de sus a tamburului Step delay (`tip`). Re-măsurat la 100 ms timp de 2 s (coloana încă intră). Verificat 1440×900: mijloace 184.5 / 184.3, vârf 164.5 = 164.5.
-- PlayerBar `top`: marginea stângă pe cercul J ([data-user-ring]), mijlocul pe mijlocul lui How to use; bara fixă stă într-un panou mutat → decalajul citit din locul desenat și scăzut; re-măsurat la 300 ms. Verificat: 516.2 / 516, 116 / 115.5.
-- Mod nou: comutator „Draw line | Read graph” sub ecuație (useProblem `lineMode` / `chooseLineMode`; BoardContext `lineMode`, `onLineMode`; cheia plăcii include modul; în Read tamburii nu se arată — DigitDrums parts [] — m și b sunt cutii cu „?”). planRead: b la intersecția cu axa y, două puncte pe colțuri (x1 = 1 dacă se poate, run 4 … 1), run (galben) și rise (cyan) cu etichete, m = rise ÷ run, ecuația, apoi y pentru un x (x2 + 4 … ) citit pe grafic (punctat). Fiecare propoziție întâi spusă, apoi desenul ei.
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 627 — tab-urile pe telefon / tabletă (7 coloane, nume scurte); Slope & Lines reașezat (Julian, după macheta 3)
 - Cauza: OperationTabs avea `grid-cols-6` (din vremea a 6 operații) — a 7-a (Slope & Lines) cădea în celula lui Addition, pe telefon (portrait / landscape) și tabletă. Acum `gridTemplateColumns: repeat(OPERATIONS.length, …)`; sub lg numele scurte (registry `short`: Add., Subtr., Mult., Div., Fract., Prob., Lines), de la lg numele întregi. Butoanele au `data-tab-label` (numele întreg) — tourHelpers.byText îl citește întâi, ca turul să găsească tab-urile după numele lor întregi.
 - Slope & Lines (desktop): coloana `LINES_UP = 39` → Step delay la 15px sub rândul lui How to use; cutia cu butoane `desk:mt-[7px]` pe 'lines' (+ gap 8 = 15px sub Step delay); Draw line | Read graph mutat în coloană (MathExplorer, după data-band-col, `hidden md:block`, mt 7px → 15px sub butoane, marginea stângă pe Step delay); în LinesBoard comutatorul rămâne doar pe telefon (`md:hidden`). m / b și vârful y urmează Step delay.
@@ -442,4 +436,10 @@ Each iteration (N = the next number):
 - LinesBoard: `NX` / `NY` + `setScale` (X/Y pe același pătrat, fiecare axă scara ei); `readScale(m, b)`: x 10 (m ≥ 4) / 20 (m ≥ 1) / 40, y cel mai mic din 40, 60, 80, 100, 150, 200, 300 ≥ b + 0.8·m·x. planRead: run ≈ NX/10 (multiplu de q), xq în NX. Draw line: tot 40 × 40.
 - Lupa pe toate ecranele la Read (zoomable = read); grila și numerele pe fiecare axă cu pas „nice” după px pe ecran (grilă ≥ 6px, numere ≥ ~2.2× fontul; la 100 și 50); axa x lipită jos (riglă) cât lupa e sus (z > 1.15); casetele lupei în unități de scară (NX/10, NY/10).
 - Verificat 1440×900 (Bigger numbers ON: x 0…3 mărit, b = 26, rigla x jos) și 390×844 (comutatorul sub Read graph; x 0…20, y 0…60). tsc 0, eslint 0 erori.
+
+### Iterația 636 — How to use pentru Slope & Lines (Julian)
+- Era: TOURS nu avea 'lines' → rula turul de la Addition (Whole / Decimal, N1 / N2 — greșit).
+- Nou `components/explorer/tours/linesStops.ts` (TOURS.lines): tab-urile; Draw line | Read graph (mâna pe Draw, apoi pe Read când vocea ajunge acolo); tamburul m și tamburul b rotite de 2 ori în sus (setLineValue, „m = …” lângă mână), apoi înapoi; Step delay (stop-ul adunării, găsit după tamburul vizibil — pe telefon e pe placă); Explain to Me pe y = 2x + 3 până la capăt (fullExplainStop); Read graph apăsat + Bigger numbers pornit / oprit, înapoi la Draw line; New Numbers. Mâna acționează după cuvinte (a.at / a.heard).
+- useProblem: snapshot / restore includ lineMode, bigNumbers, readSlope; setExample('lines') pune Draw line.
+- Verificat: 1440×900 tot turul până la New Numbers; 390×844 până la Step delay (pe tamburul de pe placă). Nu e comis.
 
