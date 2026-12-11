@@ -158,9 +158,15 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const graphRef = useRef<SVGSVGElement>(null);
   // (it. 637, Julian) Read graph: the plaque in the graph's corner (b = …; then x₁, y₁ / x₂, y₂ / the formula / the
   // numbers, a row at a time, each calculation on one row), and the value found flying from it into the equation
-  const [plq, setPlq] = useState<{ rows: ReactNode[]; n: number; color: string; on: boolean }>({ rows: [], n: 0, color: C.b, on: false });
+  const [plq, setPlq] = useState<{ rows: ReactNode[][]; n: number; color: string; on: boolean }>({ rows: [], n: 0, color: C.b, on: false });
   const [landed, setLanded] = useState({ b: false, m: false });
   const plaqueRef = useRef<HTMLDivElement>(null);
+  // the plaque's size (measured), for its place
+  const [pw, setPw] = useState(0), [ph, setPh] = useState(0);
+  useLayoutEffect(() => {
+    const el = plaqueRef.current;
+    if (el) { setPw(el.offsetWidth); setPh(el.offsetHeight); }
+  }, [plq.rows]);
   const eqMRef = useRef<HTMLSpanElement>(null), eqBRef = useRef<HTMLSpanElement>(null);
   const fly = (to: HTMLElement | null, text: string, color: string) => new Promise<void>(done => {
     const vals = plaqueRef.current?.querySelectorAll<HTMLElement>('[data-val]');
@@ -274,7 +280,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       if (!(await heard())) return;
       await say(`b: the line crosses the y-axis at ${b}. So b = ${b}.`, `First b: where does the line cross the y-axis? At ${b}. So b = ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 2.5 * nx / 10, Math.max(0, b - 1.5 * ny / 10), b + 2 * ny / 10)); });
       if (!(await heard()) || !(await draw(() => setStage(1), 1400))) return;
-      setPlq({ rows: [<>b = <span data-val style={{ color: C.b }}>{b}</span></>], n: 1, color: C.b, on: true });
+      setPlq({ rows: [[<>b = <span data-val style={{ color: C.b }}>{b}</span></>]], n: 1, color: C.b, on: true });
       if (!(await wait(1300))) return;
       await say('Let’s replace b in the formula.', 'Let’s replace b in the formula.');
       if (!(await heard())) return;
@@ -287,15 +293,20 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         if (!(await heard())) return;
       } else {
         // (it. 637) the magnifier keeps the bottom right free for the plaque: the points up and to the left
-        await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => { setHlEq('m'); zoomTo(around(0, r.x2 + Math.max(2.8 * nx / 10, 1.3 * r.x2), Math.max(0, r.y1 - 2.8 * ny / 10), r.y2 + ny / 10)); });
+        await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => { setHlEq('m'); zoomTo(around(0, r.x2 + Math.max(2.4 * nx / 10, 1.2 * r.x2), Math.max(0, r.y1 - 2.2 * ny / 10), r.y2 + ny / 10)); });
         if (!(await heard())) return;
         const k1 = (t: ReactNode) => <span style={{ color: C.p1 }}>{t}</span>, k2 = (t: ReactNode) => <span style={{ color: C.p2 }}>{t}</span>;
         const sb = (n: number) => <sub className="text-[0.68em]">{n}</sub>;
+        // (it. 640, Julian) a fraction, one over the other (no ÷); the formula, then its numbers, then the result, on one row
+        const fr = (top: ReactNode, bot: ReactNode) => <span className="inline-flex flex-col items-center align-middle text-[0.86em] leading-[1.15] mx-[3px]"><span className="border-b-[1.5px] border-current/70 px-[2px] text-[#e6ebef]">{top}</span><span className="px-[2px]">{bot}</span></span>;
         setPlq({ rows: [
-          <>{k1(<>x{sb(1)} = {r.x1}</>)},&nbsp; {k1(<>y{sb(1)} = {r.y1}</>)}</>,
-          <>{k2(<>x{sb(2)} = {r.x2}</>)},&nbsp; {k2(<>y{sb(2)} = {r.y2}</>)}</>,
-          <>m = ({k2(<>y{sb(2)}</>)} − {k1(<>y{sb(1)}</>)}) ÷ ({k2(<>x{sb(2)}</>)} − {k1(<>x{sb(1)}</>)})</>,
-          <>m = ({k2(r.y2)} − {k1(r.y1)}) ÷ ({k2(r.x2)} − {k1(r.x1)}) = <span data-val style={{ color: C.m }}>{mText}</span></>,
+          [<>{k1(<>x{sb(1)} = {r.x1}</>)},&nbsp; {k1(<>y{sb(1)} = {r.y1}</>)}</>],
+          [<>{k2(<>x{sb(2)} = {r.x2}</>)},&nbsp; {k2(<>y{sb(2)} = {r.y2}</>)}</>],
+          [
+            <>m = {fr(<>{k2(<>y{sb(2)}</>)} − {k1(<>y{sb(1)}</>)}</>, <>{k2(<>x{sb(2)}</>)} − {k1(<>x{sb(1)}</>)}</>)}</>,
+            <>&nbsp;= {fr(<>{k2(r.y2)} − {k1(r.y1)}</>, <>{k2(r.x2)} − {k1(r.x1)}</>)}</>,
+            <>&nbsp;= <span data-val style={{ color: C.m }}>{Q === 1 ? P : fr(P, Q)}</span></>,
+          ],
         ], n: 0, color: C.m, on: true });
         await say(`The first point: x₁ = ${r.x1}, y₁ = ${r.y1}.`, `The first point: x one is ${r.x1}, y one is ${r.y1}.`);
         if (!(await heard()) || !(await draw(() => { setStage(2); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
@@ -305,10 +316,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         if (!(await heard()) || !(await draw(() => setStage(4)))) return;
         await say(`Rise: from y = ${r.y1} to y = ${r.y2}, ${r.y2 - r.y1} up.`, `The rise: from y = ${r.y1} to y = ${r.y2}, we go ${r.y2 - r.y1} up.`);
         if (!(await heard()) || !(await draw(() => setStage(5)))) return;
-        await say('The slope: m = (y₂ − y₁) ÷ (x₂ − x₁).', 'The slope is the rise divided by the run: y two minus y one, divided by x two minus x one.');
+        await say('The slope: m = (y₂ − y₁) / (x₂ − x₁).', 'The slope is the rise divided by the run: y two minus y one, divided by x two minus x one.');
         if (!(await heard()) || !(await draw(() => setPlq(p => ({ ...p, n: 3 })), 1600))) return;
-        await say(`m = (${r.y2} − ${r.y1}) ÷ (${r.x2} − ${r.x1}) = ${mText}.`, `${r.y2} minus ${r.y1} is ${r.y2 - r.y1}; ${r.x2} minus ${r.x1} is ${r.run}. ${r.y2 - r.y1} divided by ${r.run} is ${mSpoken}. So m = ${mSpoken}.`);
-        if (!(await heard()) || !(await draw(() => { setStage(6); setPlq(p => ({ ...p, n: 4 })); }, 1800))) return;
+        await say(`m = (${r.y2} − ${r.y1}) / (${r.x2} − ${r.x1}) = ${mText}.`, `${r.y2} minus ${r.y1} is ${r.y2 - r.y1}; ${r.x2} minus ${r.x1} is ${r.run}. ${r.y2 - r.y1} divided by ${r.run} is ${mSpoken}. So m = ${mSpoken}.`);
+        if (!(await heard()) || !(await draw(() => setPlq(p => ({ ...p, n: 4 })), 1300)) || !(await draw(() => { setStage(6); setPlq(p => ({ ...p, n: 5 })); }, 1500))) return;
         await say('Let’s replace m in the formula.', 'Let’s replace m in the formula.');
         if (!(await heard())) return;
         await fly(eqMRef.current, mText, C.m);
@@ -483,7 +494,31 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     <span className="inline-flex flex-col items-center align-middle leading-[1.05] text-[0.62em] mx-[2px]"><span className="border-b-[1.5px] border-current px-[2px]">{p}</span><span>{q}</span></span>
   ));
   // the plaque's letters: as the graph grows (desktop 22px, phone ~16px; a short graph held sideways: smaller, 13px at least)
-  const pfs = Math.round(Math.max(13, Math.min(22, W * k * 0.047, H * k * 0.05)));
+  const pfs = Math.round(Math.max(13, Math.min(20, W * k * 0.04, H * k * 0.044)));
+  // (it. 640, Julian) where the plaque goes: at the right edge, just under the line (the line rises to the right, so the
+  // plaque's left edge decides), below the run / rise when it reaches over them, and clear of the speech bubble under the
+  // graph; the text written right on the graph, no frame
+  const gw = W * k, gh = H * k, pRight = Math.round(Math.max(8, gw * 0.025));
+  const view = zoomable ? vb : FULL;
+  const sxOf = (x: number) => ((X(x) - view[0]) / view[2]) * gw, syOf = (y: number) => ((Y(y) - view[1]) / view[3]) * gh;
+  const gxOf = (sx: number) => ((view[0] + (sx / gw) * view[2] - PL) * NX) / (CELL * N);
+  const lineSy = (sx: number) => syOf(b + m * Math.max(0, gxOf(sx)));
+  // the lowest it may go: above the x-axis's numbers and the speech bubble under the graph
+  const pMax = Math.min(gh - ph - 64, syOf(0) - ph - 8);
+  // A: at the right, under the line (and under the run / rise when it reaches over them)
+  const aLeft = gw - pRight - pw;
+  let aTop = Math.max(10, lineSy(aLeft) + 16);
+  if (stage >= 2 && r.run > 0 && aLeft < sxOf(r.x2) + 80) aTop = Math.max(aTop, syOf(r.y1) + 46);
+  // B: at the top left, over the line (when A has no room)
+  const bLeft = Math.max(sxOf(0) + 12, 10), bTop = 10;
+  const bFits = bTop + ph + 14 < lineSy(bLeft + pw) && (stage < 2 || r.run <= 0 || bTop + ph + 14 < syOf(r.y2) - 20 || bLeft + pw + 10 < sxOf(r.x1));
+  const useB = aTop > pMax && bFits;
+  // (it. 640, Julian) neither has room (a very small graph): it stays under the line / the run and rise and gets smaller
+  // until it fits (down to 55%), rather than lying over anything
+  const squeeze = !useB && aTop > pMax && ph > 0 ? Math.max(0.55, Math.min(1, (pMax + ph - aTop) / ph)) : 1;
+  const pTop = Math.round(useB ? bTop : squeeze < 1 ? Math.max(10, aTop) : Math.max(10, Math.min(aTop, pMax)));
+  const pPos = useB ? { left: Math.round(bLeft), top: pTop } : { right: pRight, top: pTop, ...(squeeze < 1 ? { transform: `scale(${squeeze})`, transformOrigin: 'top right' } : {}) };
+  const axisFs = zoomable ? fs(17) : Math.max(24, 17 / Math.max(0.05, k));
   const zl = (x: number, y: number, dx: number, dy: number, t: string, c: string, key: string) => (
     <text key={key} x={X(x) + fs(dx)} y={Y(y) + fs(dy)} fill={c} fontSize={fs(12.5)} fontWeight={800} fontFamily={SANS}>{t}</text>
   );
@@ -526,8 +561,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         </g>
         <polygon points={`${X(NX) + 56},${Y(0)} ${X(NX) + 44},${Y(0) - 6} ${X(NX) + 44},${Y(0) + 6}`} fill={C.axis} />
         <polygon points={`${X(0)},${Y(NY) - 56} ${X(0) - 6},${Y(NY) - 44} ${X(0) + 6},${Y(NY) - 44}`} fill={C.axis} />
-        <text x={X(NX) + 50} y={Y(0) + 28} fill={C.tick} fontSize="24" fontStyle="italic" fontWeight="700" fontFamily={SERIF}>x</text>
-        <text x={X(0) - 26} y={Y(NY) - 48} fill={C.tick} fontSize="24" fontStyle="italic" fontWeight="700" fontFamily={SERIF}>y</text>
+        {/* (it. 640, Julian) x / y as big as the numbers (a little bigger): x over the end of its arrow, y beside its tip */}
+        <text x={X(NX) + 30} y={Y(0) - fs(8)} fill={C.tick} fontSize={axisFs} fontStyle="italic" fontWeight="700" fontFamily={SERIF}>x</text>
+        <text x={X(0) + fs(9)} y={Y(NY) - 56 + axisFs * 0.72} fill={C.tick} fontSize={axisFs} fontStyle="italic" fontWeight="700" fontFamily={SERIF}>y</text>
         {zoomable ? (
           // (the magnifier / the scales: each axis numbered every 1, 2, 5, 10, 20 … — as close as the screen allows; at 100
           // the 50 too; y's numbers near b, and under the pinned x-axis, left out)
@@ -622,14 +658,15 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           </g>
         )}
       </svg>
-      {/* (it. 637, Julian) the plaque: bottom right, over the graph (the magnifier keeps that corner free), bigger and
-          roomy, its size following the graph's (phone, tablet, desktop), every row on one line */}
+      {/* (it. 637 / 640, Julian) the plaque: at the right, under the line, its size following the graph's */}
       {read && (
-        <div ref={plaqueRef} aria-live="polite" className="pointer-events-none absolute rounded-xl border-2 shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
-          style={{ right: Math.round(Math.max(10, W * k * 0.035)), bottom: Math.round(Math.max(36, PB * k + 10)), fontSize: pfs, padding: `${pfs * 0.6}px ${pfs * 0.85}px`, background: 'rgba(13,17,23,0.96)', borderColor: `${plq.color}77`, color: '#e6ebef', fontFamily: SANS, fontWeight: 800, fontVariantNumeric: 'lining-nums tabular-nums', opacity: plq.on ? 1 : 0, transform: plq.on ? 'none' : 'translateY(8px)', transition: 'opacity 450ms, transform 450ms, border-color 300ms' }}>
-          {plq.rows.map((row, i) => (
-            <div key={i} className="whitespace-nowrap" style={{ lineHeight: 1.3, marginTop: i ? pfs * 0.5 : 0, opacity: i < plq.n ? 1 : 0, transform: i < plq.n ? 'none' : 'translateY(5px)', transition: 'opacity 450ms, transform 450ms' }}>{row}</div>
-          ))}
+        <div ref={plaqueRef} aria-live="polite" className="pointer-events-none absolute rounded-md"
+          style={{ ...pPos, fontSize: pfs, padding: `${pfs * 0.25}px ${pfs * 0.4}px`, color: '#e6ebef', fontFamily: SANS, fontWeight: 800, fontVariantNumeric: 'lining-nums tabular-nums', textShadow: '0 1px 2px #000', opacity: plq.on ? 1 : 0, transition: 'opacity 450ms' }}>
+          {(() => { let seg = 0; return plq.rows.map((row, i) => (
+            <div key={i} className="whitespace-nowrap flex items-center" style={{ lineHeight: 1.25, marginTop: i ? pfs * 0.3 : 0 }}>
+              {row.map((part, j) => { const on = seg++ < plq.n; return <span key={j} className="inline-flex items-center" style={{ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(4px)', transition: 'opacity 450ms, transform 450ms' }}>{part}</span>; })}
+            </div>
+          )); })()}
         </div>
       )}
       </div>

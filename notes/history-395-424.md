@@ -1,7 +1,6 @@
 
 
-### Iterația 629 — Slope & Lines pe telefon / tabletă: blocul de parametri sub butoane, graficul mai sus și mai mare (Julian)
-- Era: alinierile și mărimea graficului scrise doar pentru desktop (pe telefon totul unul sub altul, m nealiniat; landscape: Step delay peste butoane, graficul tăiat; tabletă: grafic foarte mic).
-- `COMPACT = (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)` (ecran tactil sau fereastră îngustă / joasă = varianta `phone`). Pe COMPACT LinesBoard desenează: în stânga Step delay (propriul CountDrum, BoardContext `stepDelay` / `setStepDelay`) peste Draw line | Read graph (aceeași lățime, 10.5rem), în dreapta m (pe linia lui Step delay), b, ecuația; la 10px sub grupul Explain to Me (când e deasupra plăcii; în landscape, unde butoanele stau în stânga, primul rând la nivelul lor). Graficul sub bloc sau lângă el — unde iese mai mare (kSide / kBelow după locul real, și înălțimea).
-- Coloana: `.mx-lines-desk-only` (globals.css, același media query) ascunde Step delay-ul ei și comutatorul de sub butoane pe COMPACT; rândurile invizibile Whole / Natural sunt `hidden!` pe 'lines' (nu mai țin loc pe telefon).
-- Verificat: 390×844 (rândul Step delay la 10px sub butoane, m pe linia lui), 844×390, 767×1024 (grafic mare sub bloc), 1440×900 neschimbat. tsc 0, eslint 0 erori. Nu e comis.
+### Iterația 630 — desktop: ✕ al cardurilor (Contact thank-you, Sign up, Forgot…, Privacy) în colț, cât al ferestrei Grade (Julian)
+- globals.css `@media (hover: hover), (pointer: fine)`: `.mx-close.mx-card-close` lipit de colțul cardului (top/right −1px − padding: 1.25rem, 1.5rem de la 40rem), 43×39, X 17px stroke 2.7, colțul exterior = curba cardului, apăsat scufundat — ca .mx-corner-grade. Telefon / tabletă (tactil): neschimbate (it. 628).
+- Atenție: `@media not (A) and (B)` neagă toată interogarea — de aceea `(hover: hover) and (…), (pointer: fine) and (…)`.
+- Verificat 1440×900 după „Send message”: ✕ 234.2 / 1272 = colțul cardului 234.2 / 1272, 43×39. Nu e comis.
