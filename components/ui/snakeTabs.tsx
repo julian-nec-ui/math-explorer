@@ -92,7 +92,8 @@ export function useSnake(navRef: RefObject<HTMLElement | null>, selector: string
 
 // The move from the tab chosen before to the new one (see the top); `colorOf(i)`: tab i's colour; the new tab's tint is
 // the element marked data-tab-tint inside it
-export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: string, active: number, colorOf: (i: number) => string) {
+// (it. 608) `plain` — the start site's tabs —: no tint sliding and no tint behind the chosen tab; only its U fades in
+export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: string, active: number, colorOf: (i: number) => string, plain = false) {
   const prev = useRef(active);
   const slideRef = useRef<HTMLSpanElement>(null);
   const uRef = useRef<SVGPathElement>(null);
@@ -103,6 +104,12 @@ export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: str
     prev.current = active;
     const nav = navRef.current;
     if (i === j || i < 0 || j < 0 || !nav || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const MS0 = 560;
+    if (plain) {
+      const u0 = uRef.current;
+      const a0 = u0?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: MS0, easing: 'ease-out' });
+      return () => a0?.cancel();
+    }
     const tabs = Array.from(nav.querySelectorAll<HTMLElement>(selector));
     const ob = tabs[i], nb = tabs[j];
     const tint = nb?.querySelector<HTMLElement>('[data-tab-tint]');
@@ -124,7 +131,7 @@ export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: str
     const u = uRef.current;
     if (u) anims.push(u.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: MS + 240 }));
     return () => anims.forEach(x => x.cancel());
-  }, [active, navRef, selector]);
+  }, [active, navRef, selector, plain]);
   return { slideRef, uRef };
 }
 
@@ -132,11 +139,12 @@ export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: str
 export function SnakeLines({ snake, color, slideRef, uRef, bare = false }: { snake: Snake | null; color: string; slideRef: RefObject<HTMLSpanElement | null>; uRef: RefObject<SVGPathElement | null>; bare?: boolean }): ReactElement {
   return (
     <>
-      <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />
+      {!bare && <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />}
       {snake && (
         <svg className="pointer-events-none absolute inset-0 overflow-visible" width={snake.w} height={snake.h} aria-hidden="true">
           {/* The grey line: thin and close to the panel's background (#15161e), discreet but visible */}
-          {/* (it. 607, Julian) `bare` — the start site's tabs —: no grey line, only the chosen tab's coloured U */}
+          {/* (it. 607, Julian) `bare` — the start site's tabs —: no grey line, only the chosen tab's coloured U (it. 608: and no
+              sliding tint box above) */}
           {!bare && <path d={snake.base} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />}
           {!bare && <path d={snake.close} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />}
           <path ref={uRef} d={snake.active} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />

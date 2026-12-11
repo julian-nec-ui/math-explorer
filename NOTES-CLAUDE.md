@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 607) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 608) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 603 — fereastra Grade: animațiile cu 100 ms mai scurte pe telefon / tabletă (Julian)
-- guideHand.ts: `compact()` = telefon (`onPhone`) sau lățime < 75rem (1200px) sau ecran tactil (`pointer: coarse`); `quick(ms)` = ms − 100 când e compact.
-- GradeChips: intrarea panoului `animationDuration: quick(1000)` (0.9s); închiderea `closeMs = quick(700 telefon / 550)` (0.6s / 0.45s); alunecarea paginii după închidere `quick(900 / 750)`; Start (fără cont): estomparea `gradeOut` și `fade` din `guide` `quick(900 / 650)`; în guideToField alunecarea spre card `quick(1200)` și mâna `quick(1100)`.
-- Verificat: 390×844 intrare 0.9s, închidere 0.6s, până dispare (estompare + alunecare) ≈1.4s; 820×1180 0.9s / 0.45s; 1440×900 neschimbat (1s / 0.55s). Notă: o fereastră de desktop mai îngustă de 1200px e tratată ca tabletă.
-
 ### Iterația 604 — Explain to Me: voce / cuvinte subliniate / animație; balonul alunecă lin (Julian)
 - Audit în browserul integrat (vocea naturală, sunetul oprit): pentru fiecare balon, câte cuvinte au fost subliniate („said”) înainte să se schimbe textul. Rulate: adunare 3+3 cifre, scădere 3−3 (cu împrumut), înmulțire 2×2 și 3×2 (cu „we kept”), împărțire 3÷1, fracții 1/6 + 7/8. Toate pașii spuși întregi, rezultatele finale spuse.
 - Găsit și reparat — împărțirea: „How many times does 3 fit into 7?” era tăiată la al 3-lea cuvânt de „2 times! Write 2 in the answer.” și cifra scrisă (răspunsul înaintea întrebării). division/script.ts: răspunsul vine abia după ce întrebarea a fost auzită (explainSpoken + 500 ms; fără voce 1800 ms ca înainte). Verificat: întrebarea 8/8 cuvinte, apoi răspunsul.
@@ -412,3 +407,8 @@ Each iteration (N = the next number):
 ### Iterația 607 — tab-urile site-ului fără margini (Julian, după macheta live)
 - ui/snakeTabs.tsx `SnakeLines` are `bare`: fără linia gri (snake.base / snake.close, #353641) — rămâne doar U-ul colorat al tab-ului ales (și alunecarea lui, tinta, hover-ul). SiteTabs: `<SnakeLines bare …/>`. Tab-urile operațiilor (aplicația) neschimbate.
 - Verificat după reîncărcare: în nav „Pages” un singur traseu, cel colorat (#ff0066 pe What we do). tsc + eslint 0.
+
+### Iterația 608 — tab-urile site-ului fără fundal (Julian, după macheta cu cadre încetinite)
+- Era: la schimbarea tab-ului o casetă închisă (umbră interioară + nuanța culorii) aluneca de pe tab-ul vechi pe cel nou și rămânea ca fundal (data-tab-tint) în spatele tab-ului ales.
+- Acum (doar site-ul): SiteTabs nu mai desenează nuanța; `useTabSlide(…, plain = true)`: nicio alunecare de casetă / nuanță, doar U-ul tab-ului nou apare (0 → 1, 560 ms, ușor întârziat); `SnakeLines bare` nu mai pune nici caseta care alunecă. Rămân: culoarea textului, hover-ul, U-ul colorat, stingerea paginii. Tab-urile operațiilor din aplicație neschimbate.
+- Verificat: după reîncărcare, Contact us → Home: niciun data-tab-tint, primul copil al nav-ului e svg-ul, U-ul #00cccc vizibil. tsc + eslint 0.

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { leavePage } from './leavePage';
 import { useRef, type ReactElement } from 'react';
-import { SnakeLines, TAB_INSET, tabMask, tabTint, useSnake, useTabSlide } from '../ui/snakeTabs';
+import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 
 export const SITE_TABS = [
   // (`short`: on a narrow phone)
@@ -28,7 +28,7 @@ export function SiteTabs(): ReactElement {
   const active = tabOf(usePathname() ?? '/');
   const router = useRouter();
   const snake = useSnake(navRef, 'a[data-tab]', active);
-  const { slideRef, uRef } = useTabSlide(navRef, 'a[data-tab]', active, i => SITE_TABS[i].color);
+  const { slideRef, uRef } = useTabSlide(navRef, 'a[data-tab]', active, i => SITE_TABS[i].color, true); // (it. 608: plain)
   return (
     <nav ref={navRef} aria-label="Pages" className="relative grid grid-cols-4 gap-1 px-0.5 md:flex md:justify-end">
       <SnakeLines bare snake={snake} color={SITE_TABS[active].color} slideRef={slideRef} uRef={uRef} />
@@ -41,7 +41,7 @@ export function SiteTabs(): ReactElement {
             onClick={e => { if (on || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); void leavePage(router, t.href, i > active ? -1 : 1); }}
             className={`site-tab relative min-w-0 flex items-center justify-center px-1 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-[13px] font-semibold ${on ? 'font-bold translate-y-[0.045rem]' : 'text-zinc-400 hover:text-zinc-200'}`}
             style={on ? { color: t.color } : undefined}>
-            {on && <span data-tab-tint aria-hidden="true" className="absolute inset-0 rounded-[inherit] pointer-events-none" style={{ background: tabTint(t.color), boxShadow: TAB_INSET, maskImage: tabMask(i) }} />}
+            {/* (it. 608, Julian) no background behind the chosen tab (the tint is gone): its colour and its U only */}
             <span className="relative truncate sm:hidden">{t.short}</span>
             <span className="relative truncate max-sm:hidden">{t.label}</span>
           </Link>
