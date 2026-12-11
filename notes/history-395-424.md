@@ -1076,3 +1076,7 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 
 ### Iterația 598 — ✕-ul ferestrei Grade doar închide (Julian: „n-are sens”)
 - GradeChips `closeX`: doar `hide()` — mereu. Mâna care arată spre câmpul de Sign in („You have to log in first”) vine numai după Start Grade N (it. 561 o punea și după ✕). Verificat nelogat pe `/`: ✕ → fereastra se închide, nicio mână; Start Grade 2 → mâna apare și cursorul ajunge în câmp.
+
+### Iterația 599 — închiderea ferestrei Grade animată (Julian: „prea brusc”)
+- GradeChips: `hide()` (✕, Esc, click în afară, chip-ul apăsat din nou) pune `closing` → animația `gradeClose0/1/2` (site.css): jumătate din drum înapoi spre clasa ei (Grade 1 sus-stânga, 2 în sus, 3 sus-dreapta), scale .9 / .92, opacitate 0, blur 2px; 550 ms (telefon 700 ms), ease-in-out; fără clicuri în timpul ei; apoi panoul dispare. Înainte: doar opacitate 0.3 s. `closingRef` (nu se închide de două ori), `hideRef` (efectul Esc / click-afară folosește ultimul hide). Alt chip apăsat în timpul închiderii → se deschide normal (show anulează închiderea).
+- Măsurat (100 ms): opacitate .97 → .82 → .53 → .22 → .03 → gata, la toate trei; Esc la fel. tsc + eslint 0.

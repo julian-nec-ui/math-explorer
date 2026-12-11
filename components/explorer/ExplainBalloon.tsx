@@ -10,7 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
+import { explainAddTaken, explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
 import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
 import { AddStrip } from './AddStrip';
@@ -87,6 +87,59 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
   useLayoutEffect(() => { wasDock.current = !!pos?.dock; }, [pos]);
   const posRef = useRef<Pos | null>(null);
   posRef.current = pos;
+  // (it. 604, Julian: the balloon went, stopped, then went on — "glitch-uri") it glides by itself, frame by frame, to
+  // where it has to be (a critically damped spring): when its place changes again on the way (the board still settling:
+  // measured again at 0.35 s, 1.2 s, …) it keeps its speed and simply heads for the new place — no CSS transition
+  // starting over from standstill each time. The arrow glides the same way. A new balloon, or one leaving / reaching the
+  // docked place, is put there at once
+  const arrowRef = useRef<SVGSVGElement>(null);
+  const slide = useRef({ el: null as HTMLDivElement | null, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, tx: 0, ty: 0, ta: 0, mode: '', dock: false, raf: 0, t: 0 });
+  useLayoutEffect(() => {
+    const g = slide.current, el = lastEl.current;
+    if (!pos || !el) return;
+    const mode = pos.side ? 'side' : pos.up ? 'up' : 'down';
+    const ta = pos.side ? pos.py : pos.px;
+    const snap = g.el !== el || pos.dock || g.dock;
+    g.tx = pos.left; g.ty = pos.top; g.ta = ta; g.dock = !!pos.dock;
+    const arrow = () => {
+      const ar = arrowRef.current;
+      if (!ar) return;
+      // (the arrow: 16 wide, 16·4/7+1 high — see its svg)
+      const aw = 16, ah = aw * 4 / 7 + 1;
+      if (g.mode === 'side') { ar.style.top = `${g.a - ah / 2}px`; ar.style.left = `${1 - ah - (aw - ah) / 2}px`; } else { ar.style.left = `${g.a - aw / 2}px`; ar.style.top = g.mode === 'up' ? '' : `${1 - ah}px`; }
+    };
+    const put = () => { el.style.left = `${g.x}px`; el.style.top = `${g.y}px`; arrow(); };
+    if (snap) {
+      cancelAnimationFrame(g.raf); g.raf = 0;
+      g.el = el; g.x = g.tx; g.y = g.ty; g.a = ta; g.vx = g.vy = g.va = 0; g.mode = mode;
+      put();
+      return;
+    }
+    if (g.mode !== mode) { g.mode = mode; g.a = ta; g.va = 0; }
+    if (g.raf) return;
+    // one step of a critically damped spring (as Unity's SmoothDamp): `st` about the time to get there
+    const damp = (cur: number, to: number, v: number, st: number, dt: number): [number, number] => {
+      const om = 2 / st, x = om * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const ch = cur - to, tmp = (v + om * ch) * dt;
+      return [to + (ch + tmp) * e, (v - om * tmp) * e];
+    };
+    g.t = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - g.t) / 1000));
+      g.t = now;
+      // (out of the times table's way: quicker, as before)
+      const st = now < fastUntil.current ? 0.16 : 0.3;
+      [g.x, g.vx] = damp(g.x, g.tx, g.vx, st, dt);
+      [g.y, g.vy] = damp(g.y, g.ty, g.vy, st, dt);
+      [g.a, g.va] = damp(g.a, g.ta, g.va, st, dt);
+      const still = Math.abs(g.x - g.tx) < 0.3 && Math.abs(g.y - g.ty) < 0.3 && Math.abs(g.a - g.ta) < 0.3 && Math.abs(g.vx) + Math.abs(g.vy) + Math.abs(g.va) < 6;
+      if (still) { g.x = g.tx; g.y = g.ty; g.a = g.ta; g.vx = g.vy = g.va = 0; }
+      if (g.el?.isConnected) put();
+      g.raf = still || !g.el?.isConnected ? 0 : requestAnimationFrame(step);
+    };
+    g.raf = requestAnimationFrame(step);
+  }, [pos, round]);
+  useEffect(() => () => cancelAnimationFrame(slide.current.raf), []);
   const [phone, setPhone] = useState(false);
   // (it. 507, Julian) a phone: the repeated addition right under the line under the numbers (not at the bottom, under
   // the balloon — the child looks up there), the balloon under it; where it stands on the panel
@@ -280,6 +333,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     if (!it) { hush(); pending.current = null; setSay(null); return; }
     // (the words added during the step, explainAdd: said as they come)
     if (spoken.current === it.key) {
+      explainAddTaken(); // (it. 604: from here the voice knows of them — see explainAdd)
       if (it.parts.length > spokenParts.current && voiceRef.current && !explainSeeking()) speakMore(it.parts.slice(spokenParts.current).join(' '));
       else if (!playing) explainSpeaking(false);
       spokenParts.current = it.parts.length;
@@ -446,20 +500,20 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       ref={el => { if (el) lastEl.current = el; }}
       onMouseEnter={onBoxEnter}
       className="absolute z-40 animate-say-in"
-      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px`,
-        // (docked above the tour bar on a phone: it keeps to the bar at once while the page scrolls, no gliding under it)
-        transition: pos?.dock || wasDock.current ? 'none' : performance.now() < fastUntil.current ? 'left 650ms cubic-bezier(0.45, 0, 0.25, 1), top 650ms cubic-bezier(0.45, 0, 0.25, 1)' : 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1), top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}
+      // (it. 604: left / top are set by its glide — see `slide` —, not here)
+      style={{ visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px` }}
     >
       <div ref={boxRef} role="status" aria-live="polite"
         className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]'  : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
-        <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock ? 'hidden' : ''}`} style={pos?.side
+        <svg ref={arrowRef} aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock ? 'hidden' : ''}`} style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
-          ? { left: 1 - h - (w - h) / 2, top: pos.py - h / 2, width: w, height: h, rotate: '-90deg', transition: 'top 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }
+          // (it. 604: where along its side — left, or top when turned — is set by the balloon's glide)
+          ? { width: w, height: h, rotate: '-90deg' }
           : pos?.up
             // (above what it speaks of: the arrow at the bottom, pointing down)
-            ? { left: pos.px - w / 2, bottom: 1 - h, width: w, height: h, rotate: '180deg', transition: 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }
-            : { left: (pos?.px ?? 24) - w / 2, top: 1 - h, width: w, height: h, transition: 'left 1600ms cubic-bezier(0.45, 0, 0.25, 1)' }}>
+            ? { bottom: 1 - h, width: w, height: h, rotate: '180deg' }
+            : { width: w, height: h }}>
           <polygon points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill={pos?.up ? '#14232c' : '#1c3440'} />
           <polyline points={`0,${h} ${w / 2},${h * 0.075} ${w},${h}`} fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="1" strokeLinejoin="round" />
         </svg>

@@ -142,7 +142,10 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         : `${divText} doesn't fit into ${cur}, so we write 0 in the quotient.`,
         `How many times does ${divText} fit into ${cur}?`,
         () => setHl(new Set([...minCols.map(c => `${minRow}:${c}`), 'V'])));
-      if (!(await wait(1800))) return;
+      // (it. 604, Julian: the answer came before the question was said — "How many times does 3 fit into 7?" was cut at
+      // its 3rd word by "2 times!" and the digit written) the answer only once the question has been heard (without the
+      // voice: the time to read it, as before)
+      { const heard = await explainSpoken(); if (!alive) return; if (!(await wait(heard ? 500 : 1800))) return; }
       // (Julian: said when the quotient's digit is written)
       explainAdd(q > 0 ? `${q} time${q > 1 ? 's' : ''}! Write ${q} in the answer.` : `Not even once. Write 0 in the answer.`);
       // The quotient so far, with its decimal point once the division reaches the dividend's decimals

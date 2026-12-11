@@ -402,6 +402,10 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       // While adding, a carry sits at the height of the topmost row that has a digit in its column (Julian),
       // in that digit's corner, like while multiplying; past the last digits it stays on the bottom row
       const topRow = (col: number) => { const i = parts.findIndex(r => r[col]); return i < 0 ? n - 1 : i; };
+      // (it. 604) how many columns the sum has (its last carry included): the last one is called "the last column", as in
+      // addition ("Now we move to the third column" was said for the last of three)
+      let nCols = 0;
+      for (let c = 0, cc = 0; c <= maxCol || cc > 0; c++) { cc = Math.floor((parts.reduce((t, r) => t + (r[c]?.value ?? 0), 0) + cc) / 10); nCols = c + 1; }
       for (let col = 0; col <= maxCol || carry > 0; col++) {
         // (Julian, it. 259) the next column only once the voice has finished with this one
         if (col > 0) { await explainGate(); if (!alive) return; }
@@ -422,7 +426,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         const v = (i: number) => parts[i][col].value;
         const L0 = lay();
         const cx = L0.x(col) + L0.cell / 2, cy = L0.ySum + L0.cell / 2;
-        await say(`${columnIntro(col)}: ${expr || '0'} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`, `${columnIntro(col)}.`, () => {
+        await say(`${columnIntro(col, nCols)}: ${expr || '0'} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`, `${columnIntro(col, nCols)}.`, () => {
           enterCol();
           if (real.length) setColAdd({ col, top: real[0], bottom: real[0], plus: [], label: null });
         });

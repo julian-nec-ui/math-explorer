@@ -66,6 +66,7 @@ export const explainSay = (text: string, anchors: (Element | null | undefined)[]
   // (no balloon to wait for, or Prev / Next going through: at once)
   const show = onShow ? once(onShow) : undefined;
   if (show && (balloons <= 0 || seek.active)) show();
+  addPending = false;
   current = { text, parts: [text], anchors: typeof anchors === 'string' ? null : anchors.filter((a): a is Element => !!a), aside: anchors === 'aside', beside: anchors === 'beside', key: ++n, onShow: show };
   if (!last && !voiceOn) pace.owed += readMs(text) * pace.read;
   emit();
@@ -96,15 +97,21 @@ export const explainAdd = (text: string): void => {
   current = { ...current, parts: [...current.parts, text], text: `${current.text} ${text}` };
   const words = text.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
   if (!voiceOn) pace.owed += Math.max(900, words * ADD_MS_PER_WORD);
-  else speaking = true;
+  else { speaking = true; addPending = true; }
   emit();
 };
+// (it. 604) words added (explainAdd) that the balloon has not yet handed to the voice: the end of the sentence being
+// said right then must not count as "all said" — the board went on and the next step cut the added words (the result)
+let addPending = false;
+// (the balloon calls this when it takes the added words — before it hands them to the voice, or says nothing is said)
+export const explainAddTaken = (): void => { addPending = false; };
 
 // The board is cleared (a reset, Stop, new numbers, a board made again)
 // (How to use's words stay while the tour changes the page — the page clears the balloon on every change —: only
 // `force`, the tour's own end, takes them away)
 export const explainClear = (force = false): void => {
   if (current === null || (current.free && !force)) return;
+  addPending = false;
   current = null;
   emit();
 };
@@ -137,6 +144,7 @@ const SPOKEN_MAX_MS = 15000;
 let speaking = false;
 const waiters: (() => void)[] = [];
 export const explainSpeaking = (on: boolean): void => {
+  if (!on && addPending) return;
   speaking = on;
   if (!on) waiters.splice(0).forEach(f => f());
 };
@@ -149,7 +157,7 @@ export const explainSpoken = (maxMs = SPOKEN_MAX_MS): Promise<boolean> => (speak
 // (Julian, it. 246) with the voice on, the next step waits until the voice has finished, then GATE_MS more (pausable),
 // so the child doesn't lose the thread; the reading time is not added then. The boards' `say` awaits this first
 let voiceOn = false;
-export const explainVoice = (on: boolean): void => { voiceOn = on; if (!on) explainSpeaking(false); };
+export const explainVoice = (on: boolean): void => { voiceOn = on; if (!on) { addPending = false; explainSpeaking(false); } };
 // (it. 508) whether the voice is on — a wait tied to a spoken word needs a long fallback then
 export const explainVoiceOn = (): boolean => voiceOn;
 export const GATE_MS = 250;
