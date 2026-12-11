@@ -184,6 +184,10 @@
 @keyframes gradeIn0 { from { opacity: 0; translate: -2.5rem -1.75rem; scale: 0.8; } }
 @keyframes gradeIn1 { from { opacity: 0; translate: 0 -2.25rem; scale: 0.85; } }
 @keyframes gradeIn2 { from { opacity: 0; translate: 2.5rem -1.75rem; scale: 0.8; } }
+/* (it. 599, Julian: the close was too abrupt) closing: half-way back toward its grade, a little smaller, fading, blurring */
+@keyframes gradeClose0 { to { opacity: 0; translate: -1.25rem -0.9rem; scale: 0.9; filter: blur(2px); } }
+@keyframes gradeClose1 { to { opacity: 0; translate: 0 -1.1rem; scale: 0.92; filter: blur(2px); } }
+@keyframes gradeClose2 { to { opacity: 0; translate: 1.25rem -0.9rem; scale: 0.9; filter: blur(2px); } }
 .site-gpanel-0 { transform-origin: top left; animation: gradeIn0 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-gpanel-1 { transform-origin: top center; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-gpanel-2 { transform-origin: top right; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }

@@ -49,8 +49,13 @@ export function GradeChips(): ReactElement {
   // then does the panel come in — not both at once. `go`: the panel's entrance may play
   const [go, setGo] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
+  // the grade it came from, a little smaller, fading and blurring; the panel goes only when it has finished
+  const [closing, setClosing] = useState(false);
+  const closeMs = () => (onPhone() ? 700 : 550);
   const show = (i: number) => {
     clearTimeout(timer.current);
+    setClosing(false);
     setGo(false);
     setOpen(i);
   };
@@ -70,16 +75,22 @@ export function GradeChips(): ReactElement {
     })();
     return () => { live = false; };
   }, [open, go]);
+  const closingRef = useRef(false);
+  closingRef.current = closing;
   const hide = () => {
-    setShown(false);
+    if (closingRef.current) return;
+    closingRef.current = true;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(null), 300);
+    setClosing(true);
+    timer.current = setTimeout(() => { setOpen(null); setShown(false); setClosing(false); }, closeMs());
   };
+  const hideRef = useRef(hide);
+  hideRef.current = hide;
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (open === null) return;
-    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) hide(); };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
+    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) hideRef.current(); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hideRef.current(); };
     document.addEventListener('pointerdown', out);
     window.addEventListener('keydown', key);
     return () => { document.removeEventListener('pointerdown', out); window.removeEventListener('keydown', key); };
@@ -140,7 +151,7 @@ export function GradeChips(): ReactElement {
           </g>
         </svg>
         {GRADES.map((gr, i) => (
-          <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open === i && shown ? hide() : show(i))}
+          <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open === i && shown && !closing ? hide() : show(i))}
             onPointerEnter={() => setHover(i)} onPointerLeave={() => { setHover(h => (h === i ? null : h)); setDown(null); }}
             onPointerDown={() => { setHover(i); setDown(i); }} onPointerUp={() => setDown(null)}
             className="absolute inset-y-0 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -158,7 +169,7 @@ export function GradeChips(): ReactElement {
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
-          style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : { opacity: go && shown ? 1 : 0 }}>
+          style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0 }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           <div className="grid">

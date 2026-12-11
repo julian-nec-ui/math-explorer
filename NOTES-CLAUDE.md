@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 598) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 599) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796946652-803c = it. 598 (uncommitted changes vs HEAD 6f9453fe). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796947185-4a0d = it. 599 (uncommitted changes vs HEAD 60a4ae23). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,9 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 594 — parola conturilor încorporate: 123 (Julian)
-- Julian nu mai avea parola contului julian (era doar amprenta). La cererea lui, toate cele 4 conturi din `lib/accounts.ts` (admin, julian, ana, teacher) au acum parola **123**: sare nouă de 16 B + PBKDF2-SHA256 150 000 runde (făcute cu Node), verificat și cu Web Crypto din browser (aceeași amprentă). Comentariul din fișier spune parola. Doar pentru teste — de schimbat înainte de folosire reală. Sign in nu cere lungime minimă (doar Sign up: 6).
-
 ### Iterația 595 — ✕ încastrat și la fereastra Grade 1 / 2 / 3 (Julian)
 - GradeChips: `<CloseX corner className="mx-corner-grade" />` — lipit în colțul panoului (−1px), colțul exterior = raza panoului (1rem), interior .95rem. Mărime (Julian, după 2 machete live în browser): 43×39 (cu 7% sub 46×42), X 17px, traseu 2.7. Hover și apăsare ca la `.mx-corner` (mai închis; apăsat: umbră înăuntru, X-ul coboară). CSS: `.mx-corner-grade` în app/globals.css. Închide ca înainte (verificat).
 - Macheta: https://claude.ai/artifact/R4cXBUpjY75hnsJ4P9kXV7 (prima variantă, 46×42).
@@ -403,3 +400,7 @@ Each iteration (N = the next number):
 
 ### Iterația 598 — ✕-ul ferestrei Grade doar închide (Julian: „n-are sens”)
 - GradeChips `closeX`: doar `hide()` — mereu. Mâna care arată spre câmpul de Sign in („You have to log in first”) vine numai după Start Grade N (it. 561 o punea și după ✕). Verificat nelogat pe `/`: ✕ → fereastra se închide, nicio mână; Start Grade 2 → mâna apare și cursorul ajunge în câmp.
+
+### Iterația 599 — închiderea ferestrei Grade animată (Julian: „prea brusc”)
+- GradeChips: `hide()` (✕, Esc, click în afară, chip-ul apăsat din nou) pune `closing` → animația `gradeClose0/1/2` (site.css): jumătate din drum înapoi spre clasa ei (Grade 1 sus-stânga, 2 în sus, 3 sus-dreapta), scale .9 / .92, opacitate 0, blur 2px; 550 ms (telefon 700 ms), ease-in-out; fără clicuri în timpul ei; apoi panoul dispare. Înainte: doar opacitate 0.3 s. `closingRef` (nu se închide de două ori), `hideRef` (efectul Esc / click-afară folosește ultimul hide). Alt chip apăsat în timpul închiderii → se deschide normal (show anulează închiderea).
+- Măsurat (100 ms): opacitate .97 → .82 → .53 → .22 → .03 → gata, la toate trei; Esc la fel. tsc + eslint 0.
