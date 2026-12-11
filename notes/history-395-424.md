@@ -1070,3 +1070,6 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 
 ### Iterația 596 — „Start Grade N” la aceeași distanță de marginea de jos (Julian)
 - GradeChips: textele celor 3 clase stau în aceeași celulă de grid (panoul are mărimea celui mai lung); fiecare e acum `flex flex-col` (se întinde pe toată înălțimea), un spațiu fix de 0.75rem sub text și butonul `mt-auto self-start` → butonul stă jos, la aceeași distanță de margine pentru toate trei, oricât text are clasa. Măsurat: 17px de la marginea de jos la toate trei, pe desktop (1024×768) și pe telefon (390×844).
+
+### Iterația 597 — ✕-ul ferestrei Grade mai mic pe telefon (Julian)
+- app/globals.css: pe telefon (aceeași condiție ca varianta `phone`: lățime < 48rem sau înălțime < 37.5rem — portret și peisaj) `.mx-corner-grade` are 38×34 (cu 12% sub 43×39), curba interioară .84rem; X-ul rămâne 17px; hover / apăsare la fel. Desktop / tabletă: neschimbat (43×39). Verificat: 390×844 → 38×34 lipit în colț; 1024×768 → 43×39.

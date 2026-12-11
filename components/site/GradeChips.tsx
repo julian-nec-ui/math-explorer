@@ -30,8 +30,11 @@ const PATHS = [
   `M222,1 H312 A19,19 0 0 1 312,39 H222 A${R},${R} 0 0 0 222,1 Z`,
 ];
 const SEAMS = [112, 222];
-const CUTS = ['0%', '31.8%', '63.1%', '100%']; // where each chip's click area starts and ends
-const LABEL_X = ['18.2%', '48.9%', '77.8%'];
+// (it. 602, Julian) the box is cut to the chips themselves (x 2.7 … 332.3, the strokes included: VB), so the row is
+// exactly as wide as its box — on a phone as wide as the panel it opens (the same 26rem / full width)
+const VB = '2.7 0 329.6 40';
+const CUTS = ['0%', '33.16%', '66.54%', '100%']; // where each chip's click area starts and ends (the seams at 112, 222)
+const LABEL_X = ['18.62%', '51.4%', '82.27%'];
 
 export function GradeChips(): ReactElement {
   const router = useRouter();
@@ -157,8 +160,8 @@ export function GradeChips(): ReactElement {
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
       {/* (it. 570, Julian) a little wider (23rem, was 20), thicker walls (2.6, was 1.5) and seams (4, was 2.6, more
           diffused into the next colour), the words 55% bigger (1.24rem, was 0.8) */}
-      <div className="relative w-full max-w-[23rem] aspect-[352/40]">
-        <svg viewBox="0 0 352 40" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
+      <div className="relative w-full max-w-[21.55rem] phone:max-w-[26rem] aspect-[329.6/40]">
+        <svg viewBox={VB} className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
           <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
           {PATHS.map((d, i) => (
             // (it. 527, Julian) hover: the grade's colour clearly darker; pressed: darker still

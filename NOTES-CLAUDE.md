@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 601) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 602) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796947961-cc20 = it. 601 (uncommitted changes vs HEAD 3c3906c5). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796948919-7940 = it. 602 (uncommitted changes vs HEAD b3d74740). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,9 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 597 — ✕-ul ferestrei Grade mai mic pe telefon (Julian)
-- app/globals.css: pe telefon (aceeași condiție ca varianta `phone`: lățime < 48rem sau înălțime < 37.5rem — portret și peisaj) `.mx-corner-grade` are 38×34 (cu 12% sub 43×39), curba interioară .84rem; X-ul rămâne 17px; hover / apăsare la fel. Desktop / tabletă: neschimbat (43×39). Verificat: 390×844 → 38×34 lipit în colț; 1024×768 → 43×39.
-
 ### Iterația 598 — ✕-ul ferestrei Grade doar închide (Julian: „n-are sens”)
 - GradeChips `closeX`: doar `hide()` — mereu. Mâna care arată spre câmpul de Sign in („You have to log in first”) vine numai după Start Grade N (it. 561 o punea și după ✕). Verificat nelogat pe `/`: ✕ → fereastra se închide, nicio mână; Start Grade 2 → mâna apare și cursorul ajunge în câmp.
 
@@ -406,3 +403,8 @@ Each iteration (N = the next number):
 ### Iterația 601 — titlul „Grade N” și ✕ fixe în fereastra Grade (Julian: „sticky”, pe toate ecranele)
 - GradeChips: panoul e acum `flex flex-col` (fără overflow pe el); titlul (`g.title`, culoarea clasei) e un antet fix (`shrink-0 px-4 pt-4 pr-12`), sub el o zonă care se derulează (`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1`, mască de 0.45rem sus ca textul să se stingă sub titlu); ✕ rămâne pe panou (absolut), deci nu se mai mișcă. Telefon: panoul tot max 60dvh. Titlul a ieșit din grila celor 3 texte suprapuse.
 - Verificat 844×390 (zona derulează 396 / 191): după derulare ✕ și titlul la aceeași poziție (139 / 140); desktop 1024×768: nimic de derulat, aspect ca înainte, Start la 17px de jos. tsc + eslint 0.
+
+### Iterația 602 — pe telefon, butoanele Grade exact cât fereastra (Julian)
+- GradeChips: viewBox tăiat la desenul butoanelor (`VB = '2.7 0 329.6 40'`, cu tot cu contur) — înainte desenul (x 4…331) nu umplea cutia de 352, deci rândul era mai scurt decât cutia. Cutia: `aspect-[329.6/40]`, `max-w-[21.55rem]` (desktop: același desen, aceeași mărime ca înainte, 23rem × 329.6/352) și `phone:max-w-[26rem]` (= panoul, deci pe telefon toată lățimea coloanei). CUTS 0 / 33.16 / 66.54 / 100 % (cusăturile la 112 și 222), LABEL_X 18.62 / 51.4 / 82.27 %: cele 3 zone de click aproape egale (121.4 / 122.2 / 122.5 px la 390).
+- Verificat: 390×844 butoane 12–378 = fereastra 12–378 = cardul Sign in 12–378; 844×390 butoane 24–396 = fereastra 24–396; desktop 1024×768 neschimbat (butoanele 342 px, fereastra 416 px — Julian n-a cerut pe desktop).
+- Sign in cu 30% mai mic (macheta din același mesaj): NEFĂCUT încă — întrebat dacă îl vrea (doar telefon).
