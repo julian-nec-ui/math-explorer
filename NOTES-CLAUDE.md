@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 608) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 614) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796958416-bc59 = it. 607 (uncommitted changes vs HEAD 33becc8b). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796960760-ee7a = it. 613 (uncommitted changes vs HEAD 1e32e23f). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,22 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 604 — Explain to Me: voce / cuvinte subliniate / animație; balonul alunecă lin (Julian)
-- Audit în browserul integrat (vocea naturală, sunetul oprit): pentru fiecare balon, câte cuvinte au fost subliniate („said”) înainte să se schimbe textul. Rulate: adunare 3+3 cifre, scădere 3−3 (cu împrumut), înmulțire 2×2 și 3×2 (cu „we kept”), împărțire 3÷1, fracții 1/6 + 7/8. Toate pașii spuși întregi, rezultatele finale spuse.
-- Găsit și reparat — împărțirea: „How many times does 3 fit into 7?” era tăiată la al 3-lea cuvânt de „2 times! Write 2 in the answer.” și cifra scrisă (răspunsul înaintea întrebării). division/script.ts: răspunsul vine abia după ce întrebarea a fost auzită (explainSpoken + 500 ms; fără voce 1800 ms ca înainte). Verificat: întrebarea 8/8 cuvinte, apoi răspunsul.
-- Întărit (cauza posibilă a „spune adunarea, nu mai spune rezultatul”): explain.ts `addPending` — cuvintele adăugate cu explainAdd, încă nepredate vocii (efectul React al balonului vine puțin mai târziu), nu mai pot fi „uitate”: sfârșitul propoziției spuse chiar atunci nu mai anunță „totul spus” (explainSpeaking(false) ignorat cât timp addPending), deci pasul următor nu le mai poate tăia. ExplainBalloon cheamă `explainAddTaken()` când le preia; explainSay / explainClear / vocea oprită șterg semnul.
-- Înmulțirea, adunarea rândurilor: ultima coloană se numește „And now the last column” (ca la adunare; era „Now we move to the third column” la ultima din trei) — `nCols` calculat înainte (cu ultimul transport).
-- Balonul: nu mai are tranziție CSS pe left/top (1600 ms ease, care la fiecare nouă măsurătoare — 0 / 350 / 1200 ms, la 700 ms — pornea din nou de la viteză zero: „pornește, se oprește, apoi pleacă”). Acum `slide` (useLayoutEffect pe pos): arc amortizat critic (SmoothDamp, ~0.3 s; 0.16 s când fuge din calea tablei înmulțirii), cadru cu cadru, ține viteza când ținta se schimbă pe drum; săgeata alunecă la fel (arrowRef). Balon nou / doc (tur pe telefon) → pus direct. Măsurat: mișcări monotone, fără opriri la mijloc.
-
-### Iterația 605 — swipe între tab-uri: pagina curentă se stinge întâi (Julian: telefon / tabletă, „dispare instantaneu”)
-- useSwipeTabs: după un swipe valid, `leave(href, dir)`: `<main data-site-main>` (SiteShell, ambele forme — Home și paginile pline) se stinge în LEAVE_MS = 320 ms (opacitate 0, 1.5rem spre unde a mers degetul, ease-in, Web Animations), apoi router.push; animația e anulată abia când adresa s-a schimbat (+1 cadru) — pagina nouă își face intrarea ei de până acum (site-in-N / site-swap). Un swipe în timpul stingerii e ignorat. Compară adresa cu cea de dinainte (merge și cu numele repo-ului în față pe GitHub Pages).
-- Verificat (touch sintetic): 390×844 Home → What we do, What we do → Explore math: 1 → 0 în ~0.32 s, apoi noua pagină 0 → 1; 844×390 spre stânga (Explore math → What we do → Home): la fel, ieșirea spre dreapta (24px). tsc + eslint 0.
-
-### Iterația 606 — și click-ul pe un tab: pagina curentă se stinge întâi (Julian, desktop și peste tot)
-- Nou `components/site/leavePage.ts`: `leavePage(router, href, dir)` (scos din useSwipeTabs, it. 605): `<main data-site-main>` se stinge (LEAVE_MS 320 ms, 1.5rem în lateral), router.push, animația anulată când adresa s-a schimbat; o a doua cerere în timpul ieșirii e ignorată.
-- SiteTabs: click pe alt tab → `preventDefault` + `leavePage(router, href, i > activ ? −1 : +1)`; tab-ul curent, Ctrl / ⌘ / Shift / Alt sau alt buton al mouse-ului → ca înainte (browserul). useSwipeTabs folosește aceeași funcție.
-- Verificat 1024×768 (click): Home → What we do, → Contact us (spre stânga), Contact us → Home (spre dreapta): pagina veche 1 → 0 în ~0.32 s, apoi noua cu intrarea ei. tsc + eslint 0.
-
 ### Iterația 607 — tab-urile site-ului fără margini (Julian, după macheta live)
 - ui/snakeTabs.tsx `SnakeLines` are `bare`: fără linia gri (snake.base / snake.close, #353641) — rămâne doar U-ul colorat al tab-ului ales (și alunecarea lui, tinta, hover-ul). SiteTabs: `<SnakeLines bare …/>`. Tab-urile operațiilor (aplicația) neschimbate.
 - Verificat după reîncărcare: în nav „Pages” un singur traseu, cel colorat (#ff0066 pe What we do). tsc + eslint 0.
@@ -412,3 +396,32 @@ Each iteration (N = the next number):
 - Era: la schimbarea tab-ului o casetă închisă (umbră interioară + nuanța culorii) aluneca de pe tab-ul vechi pe cel nou și rămânea ca fundal (data-tab-tint) în spatele tab-ului ales.
 - Acum (doar site-ul): SiteTabs nu mai desenează nuanța; `useTabSlide(…, plain = true)`: nicio alunecare de casetă / nuanță, doar U-ul tab-ului nou apare (0 → 1, 560 ms, ușor întârziat); `SnakeLines bare` nu mai pune nici caseta care alunecă. Rămân: culoarea textului, hover-ul, U-ul colorat, stingerea paginii. Tab-urile operațiilor din aplicație neschimbate.
 - Verificat: după reîncărcare, Contact us → Home: niciun data-tab-tint, primul copil al nav-ului e svg-ul, U-ul #00cccc vizibil. tsc + eslint 0.
+
+### Iterația 609 — tab-urile site-ului: text alb metalic, mai mare, mai apropiate (Julian)
+- SiteTabs: 16px (telefon 13px; erau 13 / 11), `sm:px-2` (era px-3: tab-urile mai aproape, la distanțe egale); tab-urile nealese au `site-tab-metal` (fără text-zinc-400 / hover:text-zinc-200).
+- site.css: `.site-tab-metal > span` — text cu gradient argintiu (alb → gri deschis → alb, background-clip: text) și două drop-shadow mici (ușor în relief); `:hover` — gradient mai închis, gri metalic; strălucirea la hover (brightness 1.25) rămâne doar pe tab-ul ales.
+- Verificat: 1024×768 tab-urile 606–998 px (încap, distanțe de 4px între ele); 390×844 grila de 4 × 88px, textele întregi (Home / About / Explore / Contact). tsc + eslint 0.
+- Animația conturului care alunecă de la tab la tab (macheta din același mesaj): încă nefăcută — Julian a cerut întâi textul.
+
+### Iterația 610 — tab-urile site-ului: conturul se mută ca un șarpe, cuvintele se schimbă lin (Julian, după 2 machete)
+- Nou `components/site/tabSnake.ts` `runTabSnake(nav, from, to, colors)`: pe traseul ascuns al liniei (jos la tab-urile 1, 3…, sus la 2, 4…, ca useSnake) două trasee temporare cu stroke-dasharray: capul merge înainte peste tab-ul nou în culoarea lui, coada pleacă de pe cel vechi (culoarea veche) puțin mai târziu (cap 0–80 %, coadă 20–100 %, ease-in-out); culorile se întâlnesc unde începe latura tab-ului nou. SNAKE_MS 900 (`window.__mxSlow` îl încetinește, pentru verificat). Ambele direcții, orice distanță.
+- Cuvintele: fiecare etichetă are două straturi suprapuse (SiteTabs): `data-metal` (.site-tab-metal-text, albul metalic) și `data-color` (culoarea tab-ului); tab-ul ales arată culoarea. La plecare (WAAPI, fill forwards): vechiul — culoarea stă până la 25 %, apoi se stinge lin spre alb (la jumătate pe jumătate colorat, alb la sfârșit); noul — din alb spre culoare între 20 % și 85 %. Animațiile sunt anulate abia când noul tab e ales (aria-current), apoi CSS-ul.
+- Pornire: leavePage trimite `mx-site-leave` {href} înainte de stingerea paginii → SiteTabs rulează șarpele (și la swipe). `nav[data-snaking]` ascunde U-ul real (path[data-u]) până când e pe tab-ul nou; useTabSlide(plain) nu mai adaugă nimic dacă a rulat șarpele (data-snaked).
+- Toate tab-urile `font-bold` (cele două straturi au aceeași lățime; era bold doar cel ales).
+- Verificat (încetinit 40×, What we do → Explore math): la ~55 % What we do pe jumătate roșu, la ~90 % alb; Explore math verde de la ~20 %; la sfârșit U-ul real verde, data-snaking șters. tsc + eslint 0.
+
+### Iterația 611 — iconițe rotunde în fața linkurilor de sub Sign in (Julian: varianta B, inelul aproape invizibil)
+- Nou `components/site/LinkIcon.tsx` `<LinkIcon kind="user" | "key" | "shield" />`: buton rotund 22px, închis, bombat (gradient radial, lumină sus-stânga, umbră dedesubt), inel 0.5px în culoarea lui la 22 % (aproape invizibil), simbolul SVG colorat cu o strălucire mică: Forgot your username? (omuleț cu „?”, cyan), Forgot your password? (cheie, chihlimbar), Privacy note (scut cu bifă, verde). Desenate de noi (nicio bibliotecă).
+- app/(site)/page.tsx: pus în cele 3 SiteLink. site.css: `.site-link:has(> [data-link-icon])` — inline-flex, sublinierea de la hover doar sub cuvinte (de la 30px).
+- Verificat 390×844: cele 3 iconițe aliniate cu textul. tsc + eslint 0.
+
+### Iterația 612 — iconițele linkurilor fără inel (Julian)
+- LinkIcon.tsx: scos inelul (border 0.5px) — rămân doar butonul rotund bombat, lumina, umbra și simbolul colorat. Verificat 390×844 (border 0px).
+
+### Iterația 613 — linkurile cu iconiță: text mai mare, iconițe +15 %, legate de mărimea textului (Julian)
+- site.css: `.site-link:has(> [data-link-icon])` font-size 0.9rem (era 0.8rem); sublinierea de la 2.3em. LinkIcon.tsx în em: butonul 1.75em (25.2px, era 22 → +15 %), simbolul 1.1em (15.8px, era 14), distanța 0.55em — cresc / scad cu textul. „Don’t have an account? Click here” neschimbat.
+- Verificat 390×844: font 14.4px, iconița 25.2px, simbolul 15.8px. tsc + eslint 0.
+
+### Iterația 614 — „Don’t have an account? Click here” cât linkurile de sub el (Julian)
+- app/(site)/page.tsx: rândul la 0.9rem (era 0.8rem), „?” la 0.22em de „account”, „Click here” la 0.4em în plus după „?”. fields.tsx: SiteLink primește `className` (aici `ml-[0.4em] text-[0.9rem]!`).
+- Verificat 390×844: 14.4px rândul și linkul, marginea 5.76px. tsc + eslint 0.

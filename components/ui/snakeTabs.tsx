@@ -106,6 +106,8 @@ export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: str
     if (i === j || i < 0 || j < 0 || !nav || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const MS0 = 560;
     if (plain) {
+      // (it. 610) the start site: its own move (tabSnake.ts) is running or has run — nothing to add
+      if (nav.dataset.snaking !== undefined || nav.dataset.snaked !== undefined) { delete nav.dataset.snaked; return; }
       const u0 = uRef.current;
       const a0 = u0?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: MS0, easing: 'ease-out' });
       return () => a0?.cancel();
@@ -147,7 +149,7 @@ export function SnakeLines({ snake, color, slideRef, uRef, bare = false }: { sna
               sliding tint box above) */}
           {!bare && <path d={snake.base} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />}
           {!bare && <path d={snake.close} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />}
-          <path ref={uRef} d={snake.active} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
+          <path ref={uRef} data-u d={snake.active} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
         </svg>
       )}
     </>

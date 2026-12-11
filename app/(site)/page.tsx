@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { lastUser, lockedFor, noteSignIn, signIn } from '@/lib/accounts';
 import { Btn, Field, PasswordField, SiteLink, Title, Working } from '@/components/site/fields';
+import { LinkIcon } from '@/components/site/LinkIcon';
 
 export default function SignInPage() {
   const router = useRouter();
@@ -54,10 +55,11 @@ export default function SignInPage() {
         {wait > 0 ? `Too many tries. Please wait ${wait} s and try again.` : wrong ? 'That username and password don’t match an account. Try again.' : ready ? '' : 'Enter your username and password'}
       </p>
       <div className="mt-3 flex flex-col gap-2">
-        <p className="text-[0.8rem] text-zinc-400">Don’t have an account? <SiteLink href="/signup">Click here</SiteLink></p>
-        <SiteLink href="/forgot-username">Forgot your username?</SiteLink>
-        <SiteLink href="/forgot-password">Forgot your password?</SiteLink>
-        <SiteLink href="/privacy">Privacy note</SiteLink>
+        {/* (it. 614, Julian) as big as the links under it (0.9rem), a little room before the "?" and after it */}
+        <p className="text-[0.9rem] text-zinc-400">Don’t have an account<span className="ml-[0.22em]">?</span> <SiteLink href="/signup" className="ml-[0.4em] text-[0.9rem]!">Click here</SiteLink></p>
+        <SiteLink href="/forgot-username"><LinkIcon kind="user" />Forgot your username?</SiteLink>
+        <SiteLink href="/forgot-password"><LinkIcon kind="key" />Forgot your password?</SiteLink>
+        <SiteLink href="/privacy"><LinkIcon kind="shield" />Privacy note</SiteLink>
       </div>
       {busy && <Working text={busy} />}
     </form>

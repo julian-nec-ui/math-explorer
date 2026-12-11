@@ -110,6 +110,10 @@
 .site-link::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 1px; width: 0; background: #5eead4; transition: width 0.3s; }
 .site-link:hover { color: #a5f3fc; text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
 .site-link:hover::after { width: 100%; }
+/* (it. 611) a link with its round icon in front (LinkIcon): in line with it; the underline only under the words */
+.site-link:has(> [data-link-icon]) { display: inline-flex; align-items: center; font-size: 0.9rem; } /* (it. 613: words 12% bigger, was 0.8rem) */
+.site-link:has(> [data-link-icon])::after { left: 2.3em; }
+.site-link:has(> [data-link-icon]):hover::after { width: calc(100% - 2.3em); }
 
 /* The eye */
 .site-eye { color: #71717a; transition: color 0.2s, scale 0.15s; }
@@ -127,7 +131,19 @@
 
 /* The tabs (like the operation tabs) */
 .site-tab { transition: color 0.3s, filter 0.3s; }
-.site-tab:hover { filter: brightness(1.25); }
+.site-tab[aria-current]:hover { filter: brightness(1.25); }
+/* (it. 609, Julian) the tabs not chosen: bigger (16px, a phone 13px — was 13 / 11), closer together (sm: px-2, was px-3),
+   their words a metallic white with a little shadow (raised a touch); under the pointer a darker, greyer metal */
+.site-tab-metal-text {
+  background: linear-gradient(180deg, #ffffff 0%, #e9edf1 38%, #b9c2ca 52%, #dde3e8 70%, #f7f9fb 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.site-tab-metal:hover .site-tab-metal-text { background-image: linear-gradient(180deg, #c7ced5 0%, #9aa4ad 45%, #6f7a84 55%, #a9b2ba 100%); }
+/* (it. 610) the chosen tab's words in its colour (a layer over the metal one, SiteTabs), a little shadow too */
+.site-tab-color-text { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); }
+/* (it. 610) while the outline moves like a snake (tabSnake.ts) the real one is hidden */
+nav[data-snaking] path[data-u] { opacity: 0 !important; }
 
 /* (it. 518, Julian) Sign in: no red — the fields in a metallic blue, a light along their top, a soft blue shadow; brighter
    under the pointer and while typing */

@@ -59,8 +59,8 @@ export function Btn({ children, onClick, type = 'button', second = false, disabl
   return <button type={type} onClick={onClick} disabled={disabled} className={cls}>{children}</button>;
 }
 
-export const SiteLink = ({ href, children }: { href: string; children: ReactNode }): ReactElement => (
-  <Link href={href} className="site-link text-[0.8rem]">{children}</Link>
+export const SiteLink = ({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }): ReactElement => (
+  <Link href={href} className={`site-link text-[0.8rem] ${className}`}>{children}</Link>
 );
 
 // Working: over the card, a ring of colours turning (another inside it, the other way) and what is being done
