@@ -26,6 +26,7 @@ const FLICK_V = 0.4;    // px per ms
 const SLANT = 1.2;      // |dx| ≥ SLANT × |dy|
 const MAX_MS = 1000;    // longer only if the swipe is a quarter of the screen
 const EDGE = 24;        // px from the left / right edge: the browser's back / forward gesture zone
+const LEAVE_MS = 320;   // (it. 605) the page we leave fades out in this time, then the next comes in
 
 export function useSwipeTabs(): void {
   const router = useRouter();
@@ -44,7 +45,25 @@ export function useSwipeTabs(): void {
       const flick = ax >= FLICK_DX && ax / Math.max(ms, 1) >= FLICK_V;
       if (!swipe && !flick) return;
       const n = SITE_TABS.length, i = tabOf(path);
-      router.push(SITE_TABS[dx < 0 ? (i + 1) % n : (i + n - 1) % n].href);
+      void leave(SITE_TABS[dx < 0 ? (i + 1) % n : (i + n - 1) % n].href, dx < 0 ? -1 : 1);
+    };
+    // (it. 605, Julian: the page went at once, only the new one was animated) the page we leave fades out first, a little
+    // towards where the finger went (LEAVE_MS); then the next page comes in as before. Its animation is taken off only
+    // once the new page is there (the frame, <main>, may be the same element)
+    let leaving = false;
+    const leave = async (href: string, dir: number) => {
+      if (leaving) return;
+      leaving = true;
+      const main = document.querySelector<HTMLElement>('[data-site-main]');
+      const a = main?.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${dir * 1.5}rem 0` }], { duration: LEAVE_MS, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+      await a?.finished.catch(() => {});
+      const before = location.pathname; // (on GitHub Pages the address has the repo's name in front: compared as it is)
+      router.push(href);
+      for (let t = 0; t < 2000 && location.pathname === before; t += 16) await new Promise(r => requestAnimationFrame(r));
+      // (one more frame: the new page's own entrance has started, from transparent)
+      await new Promise(r => requestAnimationFrame(r));
+      a?.cancel();
+      leaving = false;
     };
     const down = (e: TouchEvent) => {
       start = null; last = null;

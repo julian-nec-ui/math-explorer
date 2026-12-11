@@ -45,11 +45,11 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
         </header>
         {full ? (
           // (it. 518, Julian) What we do, Explore math, Contact us: pages of their own, the whole width
-          <main className="mt-8 md:mt-12">
+          <main data-site-main className="mt-8 md:mt-12">
             <div key={path} className={`site-in-${tab}`}>{children}</div>
           </main>
         ) : (
-        <main className="relative isolate mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)] flex flex-col md:grid md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
+        <main data-site-main className="relative isolate mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)] flex flex-col md:grid md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">
           {/* (it. 546, Julian) 20px higher (more room, phones above all); the title's letters start level with the card's top */}
           {/* (it. 549, Julian) a phone (narrower than md): the title, its words, then the card, then the grades under it —
               so Start Grade N's hand goes UP from the grade's panel to the card. (the section's children join the column:

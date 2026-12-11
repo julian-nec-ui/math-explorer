@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 604) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 605) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796951668-6817 = it. 604 (uncommitted changes vs HEAD 87a39996). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796957734-d005 = it. 605 (uncommitted changes vs HEAD b1bd3dec). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 600 — după închiderea ferestrei Grade, pagina coboară lin (Julian: telefon / tabletă, „vine brusc”)
-- Cauza: pe telefon panoul e sub card și lungește pagina; când dispărea, pagina devenea mai scurtă și browserul sărea scroll-ul (ex. 390×844: 376 → 0 dintr-o dată).
-- GradeChips `glideBack(id)`: după estompare (550 / 700 ms) pagina alunecă singură (rAF, ease-in-out cubic, 900 ms telefon / 750 ms altfel) până unde va trebui să fie, cu locul panoului încă acolo (gol); abia apoi panoul se scoate. Nimic de făcut când nu e nevoie (desktop, tabletă în picioare). `closeId`: o clasă deschisă în timpul închiderii oprește alunecarea și închiderea (show crește closeId).
-- Măsurat (100 ms): 390×844 376 → … 362, 325, 252, 141, 60, 18, 0; 844×390 239 → … 17; 820×1180 nimic nu se mișcă; Grade 3 deschis în timpul alunecării → rămâne deschis, pagina coboară la el. tsc + eslint 0.
-
 ### Iterația 601 — titlul „Grade N” și ✕ fixe în fereastra Grade (Julian: „sticky”, pe toate ecranele)
 - GradeChips: panoul e acum `flex flex-col` (fără overflow pe el); titlul (`g.title`, culoarea clasei) e un antet fix (`shrink-0 px-4 pt-4 pr-12`), sub el o zonă care se derulează (`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1`, mască de 0.45rem sus ca textul să se stingă sub titlu); ✕ rămâne pe panou (absolut), deci nu se mai mișcă. Telefon: panoul tot max 60dvh. Titlul a ieșit din grila celor 3 texte suprapuse.
 - Verificat 844×390 (zona derulează 396 / 191): după derulare ✕ și titlul la aceeași poziție (139 / 140); desktop 1024×768: nimic de derulat, aspect ca înainte, Start la 17px de jos. tsc + eslint 0.
@@ -413,3 +408,7 @@ Each iteration (N = the next number):
 - Întărit (cauza posibilă a „spune adunarea, nu mai spune rezultatul”): explain.ts `addPending` — cuvintele adăugate cu explainAdd, încă nepredate vocii (efectul React al balonului vine puțin mai târziu), nu mai pot fi „uitate”: sfârșitul propoziției spuse chiar atunci nu mai anunță „totul spus” (explainSpeaking(false) ignorat cât timp addPending), deci pasul următor nu le mai poate tăia. ExplainBalloon cheamă `explainAddTaken()` când le preia; explainSay / explainClear / vocea oprită șterg semnul.
 - Înmulțirea, adunarea rândurilor: ultima coloană se numește „And now the last column” (ca la adunare; era „Now we move to the third column” la ultima din trei) — `nCols` calculat înainte (cu ultimul transport).
 - Balonul: nu mai are tranziție CSS pe left/top (1600 ms ease, care la fiecare nouă măsurătoare — 0 / 350 / 1200 ms, la 700 ms — pornea din nou de la viteză zero: „pornește, se oprește, apoi pleacă”). Acum `slide` (useLayoutEffect pe pos): arc amortizat critic (SmoothDamp, ~0.3 s; 0.16 s când fuge din calea tablei înmulțirii), cadru cu cadru, ține viteza când ținta se schimbă pe drum; săgeata alunecă la fel (arrowRef). Balon nou / doc (tur pe telefon) → pus direct. Măsurat: mișcări monotone, fără opriri la mijloc.
+
+### Iterația 605 — swipe între tab-uri: pagina curentă se stinge întâi (Julian: telefon / tabletă, „dispare instantaneu”)
+- useSwipeTabs: după un swipe valid, `leave(href, dir)`: `<main data-site-main>` (SiteShell, ambele forme — Home și paginile pline) se stinge în LEAVE_MS = 320 ms (opacitate 0, 1.5rem spre unde a mers degetul, ease-in, Web Animations), apoi router.push; animația e anulată abia când adresa s-a schimbat (+1 cadru) — pagina nouă își face intrarea ei de până acum (site-in-N / site-swap). Un swipe în timpul stingerii e ignorat. Compară adresa cu cea de dinainte (merge și cu numele repo-ului în față pe GitHub Pages).
+- Verificat (touch sintetic): 390×844 Home → What we do, What we do → Explore math: 1 → 0 în ~0.32 s, apoi noua pagină 0 → 1; 844×390 spre stânga (Explore math → What we do → Home): la fel, ieșirea spre dreapta (24px). tsc + eslint 0.

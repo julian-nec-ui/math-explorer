@@ -1080,3 +1080,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 ### Iterația 599 — închiderea ferestrei Grade animată (Julian: „prea brusc”)
 - GradeChips: `hide()` (✕, Esc, click în afară, chip-ul apăsat din nou) pune `closing` → animația `gradeClose0/1/2` (site.css): jumătate din drum înapoi spre clasa ei (Grade 1 sus-stânga, 2 în sus, 3 sus-dreapta), scale .9 / .92, opacitate 0, blur 2px; 550 ms (telefon 700 ms), ease-in-out; fără clicuri în timpul ei; apoi panoul dispare. Înainte: doar opacitate 0.3 s. `closingRef` (nu se închide de două ori), `hideRef` (efectul Esc / click-afară folosește ultimul hide). Alt chip apăsat în timpul închiderii → se deschide normal (show anulează închiderea).
 - Măsurat (100 ms): opacitate .97 → .82 → .53 → .22 → .03 → gata, la toate trei; Esc la fel. tsc + eslint 0.
+
+### Iterația 600 — după închiderea ferestrei Grade, pagina coboară lin (Julian: telefon / tabletă, „vine brusc”)
+- Cauza: pe telefon panoul e sub card și lungește pagina; când dispărea, pagina devenea mai scurtă și browserul sărea scroll-ul (ex. 390×844: 376 → 0 dintr-o dată).
+- GradeChips `glideBack(id)`: după estompare (550 / 700 ms) pagina alunecă singură (rAF, ease-in-out cubic, 900 ms telefon / 750 ms altfel) până unde va trebui să fie, cu locul panoului încă acolo (gol); abia apoi panoul se scoate. Nimic de făcut când nu e nevoie (desktop, tabletă în picioare). `closeId`: o clasă deschisă în timpul închiderii oprește alunecarea și închiderea (show crește closeId).
+- Măsurat (100 ms): 390×844 376 → … 362, 325, 252, 141, 60, 18, 0; 844×390 239 → … 17; 820×1180 nimic nu se mișcă; Grade 3 deschis în timpul alunecării → rămâne deschis, pagina coboară la el. tsc + eslint 0.
