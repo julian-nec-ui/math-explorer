@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 632) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 633) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,11 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 623 — Slope & Lines: 37 × 37, fără scroll pe desktop (Julian: „nu e loc”, zona plăcii derula)
-- N = 37 (numere 1 … 37), LINE_RANGE m 1 … 37, b 0 … 37.
-- Desktop: k ține cont și de înălțime — locul de sub rândul m până la fundul `.steps-scroll` (minus lift, padding) — deci zona plăcii nu mai derulează (verificat 1024×768: scrollHeight = clientHeight 610, scrollWidth = clientWidth). Lățimea: tot (innerWidth − 860) / W, minim 0.3. Lift calculat înainte de k.
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 624 — Slope & Lines: zona plăcii nu mai derulează deloc pe desktop, b mai jos (Julian)
 - LinesBoard pune `overflow: hidden` pe `.steps-scroll` cât e montat pe desktop (scos la demontare / pe telefon); graficul e oricum dimensionat să încapă (it. 623).
 - Rândul b `mt-2`: distanța dintre tamburii m și b dublată (8 → 16px); ecuația coboară cu el.
@@ -444,4 +439,7 @@ Each iteration (N = the next number):
 - LinesBoard: în Read m = p / q (Draw: întregul tamburului); planRead(m, b, q): punctele pe x multipli de q (pe colțuri), run = q / 2q (q = 1: 4 … 1), xq multiplu de q; texte cu `mText` („2/3”) / `mSpoken` („2 over 3”); m afișat ca fracție (cutia și ecuația, `frac`).
 - Lupa (COMPACT + Read): `vb` (viewBox) animat (900 ms, easing) — la propoziția lui b pe zona b, la „Now m…” pe cele două puncte cu run / rise, la y-ul căutat pe el, la „Done!” înapoi la tot. Mărimile în px de ecran (`fs(px) = px / (k·z)`): numerele axelor 11px mărit (6.5px și doar din 5 în 5 nemărit), etichetele 12.5px la locuri fixe lângă puncte (doar mărit, z ≥ 1.5), liniile 2.2px, punctele 4–4.5px.
 - Verificat 390×844: m = 2/3, b = 14 — zoom pe b, pe puncte, pe y; la final y = ⅔x + 14 și tot graficul. tsc 0, eslint 0 erori.
+
+### Iterația 633 — Slope & Lines: 2px între m și x în ecuație (Julian)
+- Ecuația: x-ul într-un `<span class="ml-[2px]">` (y = mx + b, y = ⅔x + 14, y = 3x + 5 — între coeficient și x). Nu e comis.
 

@@ -1205,3 +1205,8 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Tamburii m / b: 5px mai lați (extraW 5), spațiul în stânga cifrei: `DigitDrum textShift` mută zona numărului la dreapta cu atât (CountDrum îl dă din extraW).
 - Ecuația: 1.34rem (literele y / x 1.42em = 1.9rem, cât „m” și „b”).
 - tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 623 — Slope & Lines: 37 × 37, fără scroll pe desktop (Julian: „nu e loc”, zona plăcii derula)
+- N = 37 (numere 1 … 37), LINE_RANGE m 1 … 37, b 0 … 37.
+- Desktop: k ține cont și de înălțime — locul de sub rândul m până la fundul `.steps-scroll` (minus lift, padding) — deci zona plăcii nu mai derulează (verificat 1024×768: scrollHeight = clientHeight 610, scrollWidth = clientWidth). Lățimea: tot (innerWidth − 860) / W, minim 0.3. Lift calculat înainte de k.
+- tsc 0, eslint 0 erori. Nu e comis.

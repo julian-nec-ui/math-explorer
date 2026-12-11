@@ -399,7 +399,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         <p data-fit className="mt-3 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
           <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
           <span className={`transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? frac(P, Q) : <Var>m</Var>}</span>
-          <span className={`transition-opacity ${eqDim('x')}`}><Var>x</Var> + </span>
+          <span className={`transition-opacity ${eqDim('x')}`}>{/* (it. 633, Julian) 2px between m and x */}<span className="ml-[2px]"><Var>x</Var></span> + </span>
           <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : <Var>b</Var>}</span>
         </p>
     </>
