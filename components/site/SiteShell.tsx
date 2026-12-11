@@ -14,6 +14,8 @@ import './site.css';
 
 // (it. 615) set once the site's frame has been shown in this document: only its very first page may go back to Home
 let openedOnce = false;
+// (it. 618) the <main> hidden while that first page goes to Home
+let hidAt: HTMLElement | null = null;
 
 export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   const path = usePathname() ?? '/';
@@ -35,10 +37,18 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     const first = nav ? new URL(nav.name).pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') : true;
     if (!first) return;
     const main = document.querySelector<HTMLElement>('[data-site-main]');
-    if (main) main.style.opacity = '0';
+    if (main) { main.style.opacity = '0'; hidAt = main; }
     router.replace('/');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // (it. 618, Julian: after such a reload Home's content didn't show) the two pages' <main> are the same element to React
+  // (same place, same tag): the one hidden above stayed hidden on Home — shown again once Home is there
+  useLayoutEffect(() => {
+    if (tab !== 0 || !hidAt) return;
+    hidAt.style.removeProperty('opacity');
+    document.querySelector<HTMLElement>('[data-site-main]')?.style.removeProperty('opacity');
+    hidAt = null;
+  }, [tab]);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 4);

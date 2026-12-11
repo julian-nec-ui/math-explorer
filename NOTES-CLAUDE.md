@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 617) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 618) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -432,3 +432,8 @@ Each iteration (N = the next number):
 - `.site-tile-text` (nou): textele din carduri cu gradient metalic deschis (#e3e8ec → #c3cad1 → #d6dce1) și umbră fină — What we do și Explore math (înlocuiește text-zinc-400). Subtitlurile paginilor neschimbate (întrebat).
 - Contact us: formularul `site-card site-form-tile` + `--c`: fără bordura portocalie, aspectul cardurilor din stânga (.site-tile), iar la hover aceeași ridicare / margine / strălucire.
 - Verificat după reîncărcare pe cele 3 pagini (stilurile aplicate, macheta scoasă). tsc + eslint 0.
+
+### Iterația 618 — după refresh pe un tab, Home apărea gol (Julian, desktop și telefon)
+- Cauza (it. 615): la încărcarea pe What we do / Explore math / Contact us, `<main data-site-main>` era ascuns (opacity 0) înainte de router.replace('/'). Cele două `<main>` din SiteShell (pagină plină / Home) sunt pentru React același element (același loc, același tag) → rămânea ascuns și pe Home; al doilea refresh nu mai trecea prin redirect, de aceea apărea. Nu era cache.
+- SiteShell: `hidAt` ține elementul ascuns; un useLayoutEffect pe `tab` îl face din nou vizibil când Home e acolo.
+- Verificat: refresh pe /contact → „/”, main opacity 1, cardul Sign in vizibil. tsc + eslint 0.
