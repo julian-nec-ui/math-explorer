@@ -129,15 +129,16 @@ export function useTabSlide(navRef: RefObject<HTMLElement | null>, selector: str
 }
 
 // The tint that slides between two neighbouring tabs (shown only while it slides) and the line over the tabs
-export function SnakeLines({ snake, color, slideRef, uRef }: { snake: Snake | null; color: string; slideRef: RefObject<HTMLSpanElement | null>; uRef: RefObject<SVGPathElement | null> }): ReactElement {
+export function SnakeLines({ snake, color, slideRef, uRef, bare = false }: { snake: Snake | null; color: string; slideRef: RefObject<HTMLSpanElement | null>; uRef: RefObject<SVGPathElement | null>; bare?: boolean }): ReactElement {
   return (
     <>
       <span ref={slideRef} aria-hidden="true" className="pointer-events-none absolute rounded-md opacity-0" style={{ boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35)' }} />
       {snake && (
         <svg className="pointer-events-none absolute inset-0 overflow-visible" width={snake.w} height={snake.h} aria-hidden="true">
           {/* The grey line: thin and close to the panel's background (#15161e), discreet but visible */}
-          <path d={snake.base} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />
-          <path d={snake.close} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />
+          {/* (it. 607, Julian) `bare` — the start site's tabs —: no grey line, only the chosen tab's coloured U */}
+          {!bare && <path d={snake.base} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />}
+          {!bare && <path d={snake.close} fill="none" stroke="#353641" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round" />}
           <path ref={uRef} d={snake.active} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" className="drop-shadow-[0_0_4px_rgba(255,255,255,0.25)]" />
         </svg>
       )}

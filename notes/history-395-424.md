@@ -1085,3 +1085,12 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Cauza: pe telefon panoul e sub card și lungește pagina; când dispărea, pagina devenea mai scurtă și browserul sărea scroll-ul (ex. 390×844: 376 → 0 dintr-o dată).
 - GradeChips `glideBack(id)`: după estompare (550 / 700 ms) pagina alunecă singură (rAF, ease-in-out cubic, 900 ms telefon / 750 ms altfel) până unde va trebui să fie, cu locul panoului încă acolo (gol); abia apoi panoul se scoate. Nimic de făcut când nu e nevoie (desktop, tabletă în picioare). `closeId`: o clasă deschisă în timpul închiderii oprește alunecarea și închiderea (show crește closeId).
 - Măsurat (100 ms): 390×844 376 → … 362, 325, 252, 141, 60, 18, 0; 844×390 239 → … 17; 820×1180 nimic nu se mișcă; Grade 3 deschis în timpul alunecării → rămâne deschis, pagina coboară la el. tsc + eslint 0.
+
+### Iterația 601 — titlul „Grade N” și ✕ fixe în fereastra Grade (Julian: „sticky”, pe toate ecranele)
+- GradeChips: panoul e acum `flex flex-col` (fără overflow pe el); titlul (`g.title`, culoarea clasei) e un antet fix (`shrink-0 px-4 pt-4 pr-12`), sub el o zonă care se derulează (`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1`, mască de 0.45rem sus ca textul să se stingă sub titlu); ✕ rămâne pe panou (absolut), deci nu se mai mișcă. Telefon: panoul tot max 60dvh. Titlul a ieșit din grila celor 3 texte suprapuse.
+- Verificat 844×390 (zona derulează 396 / 191): după derulare ✕ și titlul la aceeași poziție (139 / 140); desktop 1024×768: nimic de derulat, aspect ca înainte, Start la 17px de jos. tsc + eslint 0.
+
+### Iterația 602 — pe telefon, butoanele Grade exact cât fereastra (Julian)
+- GradeChips: viewBox tăiat la desenul butoanelor (`VB = '2.7 0 329.6 40'`, cu tot cu contur) — înainte desenul (x 4…331) nu umplea cutia de 352, deci rândul era mai scurt decât cutia. Cutia: `aspect-[329.6/40]`, `max-w-[21.55rem]` (desktop: același desen, aceeași mărime ca înainte, 23rem × 329.6/352) și `phone:max-w-[26rem]` (= panoul, deci pe telefon toată lățimea coloanei). CUTS 0 / 33.16 / 66.54 / 100 % (cusăturile la 112 și 222), LABEL_X 18.62 / 51.4 / 82.27 %: cele 3 zone de click aproape egale (121.4 / 122.2 / 122.5 px la 390).
+- Verificat: 390×844 butoane 12–378 = fereastra 12–378 = cardul Sign in 12–378; 844×390 butoane 24–396 = fereastra 24–396; desktop 1024×768 neschimbat (butoanele 342 px, fereastra 416 px — Julian n-a cerut pe desktop).
+- Sign in cu 30% mai mic (macheta din același mesaj): NEFĂCUT încă — întrebat dacă îl vrea (doar telefon).
