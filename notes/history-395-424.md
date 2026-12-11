@@ -1063,3 +1063,10 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 
 ### Iterația 594 — parola conturilor încorporate: 123 (Julian)
 - Julian nu mai avea parola contului julian (era doar amprenta). La cererea lui, toate cele 4 conturi din `lib/accounts.ts` (admin, julian, ana, teacher) au acum parola **123**: sare nouă de 16 B + PBKDF2-SHA256 150 000 runde (făcute cu Node), verificat și cu Web Crypto din browser (aceeași amprentă). Comentariul din fișier spune parola. Doar pentru teste — de schimbat înainte de folosire reală. Sign in nu cere lungime minimă (doar Sign up: 6).
+
+### Iterația 595 — ✕ încastrat și la fereastra Grade 1 / 2 / 3 (Julian)
+- GradeChips: `<CloseX corner className="mx-corner-grade" />` — lipit în colțul panoului (−1px), colțul exterior = raza panoului (1rem), interior .95rem. Mărime (Julian, după 2 machete live în browser): 43×39 (cu 7% sub 46×42), X 17px, traseu 2.7. Hover și apăsare ca la `.mx-corner` (mai închis; apăsat: umbră înăuntru, X-ul coboară). CSS: `.mx-corner-grade` în app/globals.css. Închide ca înainte (verificat).
+- Macheta: https://claude.ai/artifact/R4cXBUpjY75hnsJ4P9kXV7 (prima variantă, 46×42).
+
+### Iterația 596 — „Start Grade N” la aceeași distanță de marginea de jos (Julian)
+- GradeChips: textele celor 3 clase stau în aceeași celulă de grid (panoul are mărimea celui mai lung); fiecare e acum `flex flex-col` (se întinde pe toată înălțimea), un spațiu fix de 0.75rem sub text și butonul `mt-auto self-start` → butonul stă jos, la aceeași distanță de margine pentru toate trei, oricât text are clasa. Măsurat: 17px de la marginea de jos la toate trei, pe desktop (1024×768) și pe telefon (390×844).

@@ -53,8 +53,11 @@ export function GradeChips(): ReactElement {
   // the grade it came from, a little smaller, fading and blurring; the panel goes only when it has finished
   const [closing, setClosing] = useState(false);
   const closeMs = () => (onPhone() ? 700 : 550);
+  const closeId = useRef(0); // (a grade opened while one closes: that closing doesn't finish)
   const show = (i: number) => {
     clearTimeout(timer.current);
+    closeId.current++;
+    closingRef.current = false;
     setClosing(false);
     setGo(false);
     setOpen(i);
@@ -82,8 +85,30 @@ export function GradeChips(): ReactElement {
     closingRef.current = true;
     clearTimeout(timer.current);
     setClosing(true);
-    timer.current = setTimeout(() => { setOpen(null); setShown(false); setClosing(false); }, closeMs());
+    const id = ++closeId.current;
+    timer.current = setTimeout(() => { void glideBack(id).then(() => { if (id !== closeId.current) return; setOpen(null); setShown(false); setClosing(false); }); }, closeMs());
   };
+  // (it. 600, Julian: on a phone / tablet the page then jumped) the panel below the card makes the page longer; when it
+  // goes, the page is shorter and the browser would snap the scroll up at once. So, once it has faded, the page first
+  // glides (slowly, eased) to where it will have to be — the panel's room still there, empty — and only then it goes
+  function glideBack(id: number): Promise<void> {
+    const el = panelRef.current;
+    if (!el) return Promise.resolve();
+    const lost = el.offsetHeight + (parseFloat(getComputedStyle(el).marginTop) || 0);
+    const y0 = window.scrollY, to = Math.max(0, document.documentElement.scrollHeight - lost - window.innerHeight);
+    if (to >= y0 - 1) return Promise.resolve();
+    const ms = onPhone() ? 900 : 750, t0 = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    return new Promise(done => {
+      const step = (now: number) => {
+        if (id !== closeId.current) { done(); return; } // (a grade opened meanwhile: it stops here)
+        const t = Math.min(1, (now - t0) / ms);
+        window.scrollTo({ top: y0 + (to - y0) * ease(t), behavior: 'instant' });
+        if (t < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+  }
   const hideRef = useRef(hide);
   hideRef.current = hide;
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -168,15 +193,18 @@ export function GradeChips(): ReactElement {
         // (it. 527, Julian) the panel comes in from its top-left corner, down the diagonal; the three grades' texts are
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
-        <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl p-4 pr-9 phone:max-h-[60dvh] phone:overflow-y-auto overscroll-contain text-[0.85rem] text-zinc-300`}
+        <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60dvh] text-[0.85rem] text-zinc-300`}
           style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0 }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
+          {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside
+              the panel (a phone: at most 60dvh); the ✕ is on the panel itself, not in what scrolls */}
+          <div className="shrink-0 px-4 pt-4 pr-12 text-[1.05rem] font-bold" style={{ color: g.color }}>{g.title}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
           <div className="grid">
             {GRADES.map((gr, i) => (
               <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] flex flex-col ${i === open ? '' : 'invisible'}`}>
-                <div className="text-[1.05rem] font-bold" style={{ color: gr.color }}>{gr.title}</div>
-                <dl className="mt-1">
+                <dl>
                   {([['Ages', gr.ages], ['Difficulty', gr.difficulty], ['Ready when', gr.ready], ['What we learn', gr.learn]] as const).map(([k, v]) => (
                     <div key={k}><dt className="mt-2 text-[0.75rem] text-[#7d8a96]">{k}</dt><dd>{v}</dd></div>
                   ))}
@@ -192,6 +220,7 @@ export function GradeChips(): ReactElement {
                 <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><span>Start {gr.title}</span></button>
               </div>
             ))}
+          </div>
           </div>
         </div>
       )}

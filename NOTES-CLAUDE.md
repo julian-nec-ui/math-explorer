@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 599) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 601) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796947185-4a0d = it. 599 (uncommitted changes vs HEAD 60a4ae23). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796947961-cc20 = it. 601 (uncommitted changes vs HEAD 3c3906c5). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,13 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 595 — ✕ încastrat și la fereastra Grade 1 / 2 / 3 (Julian)
-- GradeChips: `<CloseX corner className="mx-corner-grade" />` — lipit în colțul panoului (−1px), colțul exterior = raza panoului (1rem), interior .95rem. Mărime (Julian, după 2 machete live în browser): 43×39 (cu 7% sub 46×42), X 17px, traseu 2.7. Hover și apăsare ca la `.mx-corner` (mai închis; apăsat: umbră înăuntru, X-ul coboară). CSS: `.mx-corner-grade` în app/globals.css. Închide ca înainte (verificat).
-- Macheta: https://claude.ai/artifact/R4cXBUpjY75hnsJ4P9kXV7 (prima variantă, 46×42).
-
-### Iterația 596 — „Start Grade N” la aceeași distanță de marginea de jos (Julian)
-- GradeChips: textele celor 3 clase stau în aceeași celulă de grid (panoul are mărimea celui mai lung); fiecare e acum `flex flex-col` (se întinde pe toată înălțimea), un spațiu fix de 0.75rem sub text și butonul `mt-auto self-start` → butonul stă jos, la aceeași distanță de margine pentru toate trei, oricât text are clasa. Măsurat: 17px de la marginea de jos la toate trei, pe desktop (1024×768) și pe telefon (390×844).
-
 ### Iterația 597 — ✕-ul ferestrei Grade mai mic pe telefon (Julian)
 - app/globals.css: pe telefon (aceeași condiție ca varianta `phone`: lățime < 48rem sau înălțime < 37.5rem — portret și peisaj) `.mx-corner-grade` are 38×34 (cu 12% sub 43×39), curba interioară .84rem; X-ul rămâne 17px; hover / apăsare la fel. Desktop / tabletă: neschimbat (43×39). Verificat: 390×844 → 38×34 lipit în colț; 1024×768 → 43×39.
 
@@ -404,3 +397,12 @@ Each iteration (N = the next number):
 ### Iterația 599 — închiderea ferestrei Grade animată (Julian: „prea brusc”)
 - GradeChips: `hide()` (✕, Esc, click în afară, chip-ul apăsat din nou) pune `closing` → animația `gradeClose0/1/2` (site.css): jumătate din drum înapoi spre clasa ei (Grade 1 sus-stânga, 2 în sus, 3 sus-dreapta), scale .9 / .92, opacitate 0, blur 2px; 550 ms (telefon 700 ms), ease-in-out; fără clicuri în timpul ei; apoi panoul dispare. Înainte: doar opacitate 0.3 s. `closingRef` (nu se închide de două ori), `hideRef` (efectul Esc / click-afară folosește ultimul hide). Alt chip apăsat în timpul închiderii → se deschide normal (show anulează închiderea).
 - Măsurat (100 ms): opacitate .97 → .82 → .53 → .22 → .03 → gata, la toate trei; Esc la fel. tsc + eslint 0.
+
+### Iterația 600 — după închiderea ferestrei Grade, pagina coboară lin (Julian: telefon / tabletă, „vine brusc”)
+- Cauza: pe telefon panoul e sub card și lungește pagina; când dispărea, pagina devenea mai scurtă și browserul sărea scroll-ul (ex. 390×844: 376 → 0 dintr-o dată).
+- GradeChips `glideBack(id)`: după estompare (550 / 700 ms) pagina alunecă singură (rAF, ease-in-out cubic, 900 ms telefon / 750 ms altfel) până unde va trebui să fie, cu locul panoului încă acolo (gol); abia apoi panoul se scoate. Nimic de făcut când nu e nevoie (desktop, tabletă în picioare). `closeId`: o clasă deschisă în timpul închiderii oprește alunecarea și închiderea (show crește closeId).
+- Măsurat (100 ms): 390×844 376 → … 362, 325, 252, 141, 60, 18, 0; 844×390 239 → … 17; 820×1180 nimic nu se mișcă; Grade 3 deschis în timpul alunecării → rămâne deschis, pagina coboară la el. tsc + eslint 0.
+
+### Iterația 601 — titlul „Grade N” și ✕ fixe în fereastra Grade (Julian: „sticky”, pe toate ecranele)
+- GradeChips: panoul e acum `flex flex-col` (fără overflow pe el); titlul (`g.title`, culoarea clasei) e un antet fix (`shrink-0 px-4 pt-4 pr-12`), sub el o zonă care se derulează (`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1`, mască de 0.45rem sus ca textul să se stingă sub titlu); ✕ rămâne pe panou (absolut), deci nu se mai mișcă. Telefon: panoul tot max 60dvh. Titlul a ieșit din grila celor 3 texte suprapuse.
+- Verificat 844×390 (zona derulează 396 / 191): după derulare ✕ și titlul la aceeași poziție (139 / 140); desktop 1024×768: nimic de derulat, aspect ca înainte, Start la 17px de jos. tsc + eslint 0.
