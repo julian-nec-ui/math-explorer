@@ -1073,3 +1073,6 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 
 ### Iterația 597 — ✕-ul ferestrei Grade mai mic pe telefon (Julian)
 - app/globals.css: pe telefon (aceeași condiție ca varianta `phone`: lățime < 48rem sau înălțime < 37.5rem — portret și peisaj) `.mx-corner-grade` are 38×34 (cu 12% sub 43×39), curba interioară .84rem; X-ul rămâne 17px; hover / apăsare la fel. Desktop / tabletă: neschimbat (43×39). Verificat: 390×844 → 38×34 lipit în colț; 1024×768 → 43×39.
+
+### Iterația 598 — ✕-ul ferestrei Grade doar închide (Julian: „n-are sens”)
+- GradeChips `closeX`: doar `hide()` — mereu. Mâna care arată spre câmpul de Sign in („You have to log in first”) vine numai după Start Grade N (it. 561 o punea și după ✕). Verificat nelogat pe `/`: ✕ → fereastra se închide, nicio mână; Start Grade 2 → mâna apare și cursorul ajunge în câmp.

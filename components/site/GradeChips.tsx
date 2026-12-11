@@ -9,7 +9,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
-import { guideToField, onPhone, scrollSettled } from './guideHand';
+import { guideToField, onPhone, quick, scrollSettled } from './guideHand';
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f' } as const;
@@ -55,7 +55,7 @@ export function GradeChips(): ReactElement {
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
   // the grade it came from, a little smaller, fading and blurring; the panel goes only when it has finished
   const [closing, setClosing] = useState(false);
-  const closeMs = () => (onPhone() ? 700 : 550);
+  const closeMs = () => quick(onPhone() ? 700 : 550); // (it. 603: −100 ms on a phone / tablet, as all below)
   const closeId = useRef(0); // (a grade opened while one closes: that closing doesn't finish)
   const show = (i: number) => {
     clearTimeout(timer.current);
@@ -100,7 +100,7 @@ export function GradeChips(): ReactElement {
     const lost = el.offsetHeight + (parseFloat(getComputedStyle(el).marginTop) || 0);
     const y0 = window.scrollY, to = Math.max(0, document.documentElement.scrollHeight - lost - window.innerHeight);
     if (to >= y0 - 1) return Promise.resolve();
-    const ms = onPhone() ? 900 : 750, t0 = performance.now();
+    const ms = quick(onPhone() ? 900 : 750), t0 = performance.now();
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
     return new Promise(done => {
       const step = (now: number) => {
@@ -140,7 +140,7 @@ export function GradeChips(): ReactElement {
   function guide(from: DOMRect, field: HTMLInputElement) {
     // (it. 550, Julian) a phone: the panel fades away slowly and all the way first; only then the page glides up to the
     // card and the hand comes (from where the panel was)
-    const phone = onPhone(), fade = phone ? 900 : 650;
+    const phone = onPhone(), fade = quick(phone ? 900 : 650);
     setLeaving(true);
     clearTimeout(timer.current);
     const gone = () => { setOpen(null); setShown(false); setLeaving(false); };
@@ -197,7 +197,7 @@ export function GradeChips(): ReactElement {
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60dvh] text-[0.85rem] text-zinc-300`}
-          style={leaving ? { animation: `gradeOut ${onPhone() ? 0.9 : 0.65}s cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0 }}>
+          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1000)}ms` }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside

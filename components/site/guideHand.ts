@@ -6,6 +6,10 @@ const EASE = 'cubic-bezier(0.5, 0, 0.25, 1)';
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 /** a phone, upright or sideways (not the desk layout) */
 export const onPhone = (): boolean => typeof window !== 'undefined' && !window.matchMedia('(width >= 48rem) and (height >= 37.5rem)').matches;
+/** (it. 603, Julian) a phone or a tablet (narrower than 75rem, or a touch screen): the Grade panel's animations 100 ms shorter */
+export const compact = (): boolean => typeof window !== 'undefined' && (onPhone() || window.matchMedia('(width < 75rem), (pointer: coarse)').matches);
+/** the time `ms`, 100 ms shorter on a phone / tablet */
+export const quick = (ms: number): number => (compact() ? ms - 100 : ms);
 /** (it. 551, Julian: the browser's own smooth scroll came too fast) the page glides to `top` in `ms`, starting and
  *  stopping gently (ease-in-out) */
 export function glideScroll(top: number, ms: number): Promise<void> {
@@ -57,7 +61,7 @@ export async function guideToField(from: DOMRect, field: HTMLInputElement, text:
     const want = fr0.top - FIELD_TOP;
     holdRoom(field);
     makeRoom(field, want - (document.documentElement.scrollHeight - window.innerHeight - window.scrollY));
-    if (Math.abs(want) > 2) await glideScroll(window.scrollY + want, 1200);
+    if (Math.abs(want) > 2) await glideScroll(window.scrollY + want, quick(1200));
     scrolled?.(); // (now the faded panel may go: what is on the screen doesn't move)
     sy = Math.min(window.innerHeight - size - 8, Math.max(field.getBoundingClientRect().bottom + 40, Math.min(window.innerHeight - size - 24, from.top - (window.scrollY - y0))));
     sx = Math.max(8, Math.min(window.innerWidth - size - 8, sx));
@@ -73,7 +77,7 @@ export async function guideToField(from: DOMRect, field: HTMLInputElement, text:
   }
   const fr = field.getBoundingClientRect();
   const ex = fr.left + 10, ey = fr.top + fr.height / 2 - size * 0.15;
-  await hand.animate([{ transform: at(sx, sy), opacity: 1 }, { transform: at(ex, ey), opacity: 1 }], { duration: 1100, easing: EASE, fill: 'forwards' }).finished;
+  await hand.animate([{ transform: at(sx, sy), opacity: 1 }, { transform: at(ex, ey), opacity: 1 }], { duration: quick(1100), easing: EASE, fill: 'forwards' }).finished;
   // it presses the field
   hand.animate([{ transform: at(ex, ey) }, { transform: at(ex, ey + 3, 0.9) }, { transform: at(ex, ey) }], { duration: 300, fill: 'forwards' });
   field.focus({ preventScroll: true });

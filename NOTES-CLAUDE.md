@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 602) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 603) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -50,7 +50,7 @@ where). The newest entries are in the Journal at the very bottom.
   after the board was made anew).
 - Julian writes in Romanian, often dictated, so expect typos ("query" = carry, "chevron/șevron" = « », "pop-up balloon",
   etc.). **Always answer in Romanian, briefly.** No long lists of changes in chat (the changes page shows them).
-  **No git commands in chat** — he does git himself.
+  **Git** (Julian, 10 Dec 2026, after it. 603): Claude commits and pushes to GitHub (origin, julian-nec-ui/math-explorer) ONLY when Julian says so ("check in the code", "commit", "push"…); otherwise he does git himself. Before committing: tsc + eslint clean, `git status` shown, a clear message. git in the connected folder needs delete permission (its .lock files) — ask for it once (device_request_delete_permission). Never force-push, never rewrite history.
 - One request = one iteration: change → tsc + eslint → verify in Chrome (all sizes that matter) → update this file →
   build + publish the changes page → a short report in Romanian.
 - When he asks "ce părere ai? / sincer", give an honest opinion, with reasons, no flattery. Then do it, unless a real
@@ -281,7 +281,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796948919-7940 = it. 602 (uncommitted changes vs HEAD b3d74740). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796949937-b967 = it. 603 (uncommitted changes vs HEAD 710b47f9). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
 - https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
@@ -388,9 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 598 — ✕-ul ferestrei Grade doar închide (Julian: „n-are sens”)
-- GradeChips `closeX`: doar `hide()` — mereu. Mâna care arată spre câmpul de Sign in („You have to log in first”) vine numai după Start Grade N (it. 561 o punea și după ✕). Verificat nelogat pe `/`: ✕ → fereastra se închide, nicio mână; Start Grade 2 → mâna apare și cursorul ajunge în câmp.
-
 ### Iterația 599 — închiderea ferestrei Grade animată (Julian: „prea brusc”)
 - GradeChips: `hide()` (✕, Esc, click în afară, chip-ul apăsat din nou) pune `closing` → animația `gradeClose0/1/2` (site.css): jumătate din drum înapoi spre clasa ei (Grade 1 sus-stânga, 2 în sus, 3 sus-dreapta), scale .9 / .92, opacitate 0, blur 2px; 550 ms (telefon 700 ms), ease-in-out; fără clicuri în timpul ei; apoi panoul dispare. Înainte: doar opacitate 0.3 s. `closingRef` (nu se închide de două ori), `hideRef` (efectul Esc / click-afară folosește ultimul hide). Alt chip apăsat în timpul închiderii → se deschide normal (show anulează închiderea).
 - Măsurat (100 ms): opacitate .97 → .82 → .53 → .22 → .03 → gata, la toate trei; Esc la fel. tsc + eslint 0.
@@ -408,3 +405,8 @@ Each iteration (N = the next number):
 - GradeChips: viewBox tăiat la desenul butoanelor (`VB = '2.7 0 329.6 40'`, cu tot cu contur) — înainte desenul (x 4…331) nu umplea cutia de 352, deci rândul era mai scurt decât cutia. Cutia: `aspect-[329.6/40]`, `max-w-[21.55rem]` (desktop: același desen, aceeași mărime ca înainte, 23rem × 329.6/352) și `phone:max-w-[26rem]` (= panoul, deci pe telefon toată lățimea coloanei). CUTS 0 / 33.16 / 66.54 / 100 % (cusăturile la 112 și 222), LABEL_X 18.62 / 51.4 / 82.27 %: cele 3 zone de click aproape egale (121.4 / 122.2 / 122.5 px la 390).
 - Verificat: 390×844 butoane 12–378 = fereastra 12–378 = cardul Sign in 12–378; 844×390 butoane 24–396 = fereastra 24–396; desktop 1024×768 neschimbat (butoanele 342 px, fereastra 416 px — Julian n-a cerut pe desktop).
 - Sign in cu 30% mai mic (macheta din același mesaj): NEFĂCUT încă — întrebat dacă îl vrea (doar telefon).
+
+### Iterația 603 — fereastra Grade: animațiile cu 100 ms mai scurte pe telefon / tabletă (Julian)
+- guideHand.ts: `compact()` = telefon (`onPhone`) sau lățime < 75rem (1200px) sau ecran tactil (`pointer: coarse`); `quick(ms)` = ms − 100 când e compact.
+- GradeChips: intrarea panoului `animationDuration: quick(1000)` (0.9s); închiderea `closeMs = quick(700 telefon / 550)` (0.6s / 0.45s); alunecarea paginii după închidere `quick(900 / 750)`; Start (fără cont): estomparea `gradeOut` și `fade` din `guide` `quick(900 / 650)`; în guideToField alunecarea spre card `quick(1200)` și mâna `quick(1100)`.
+- Verificat: 390×844 intrare 0.9s, închidere 0.6s, până dispare (estompare + alunecare) ≈1.4s; 820×1180 0.9s / 0.45s; 1440×900 neschimbat (1s / 0.55s). Notă: o fereastră de desktop mai îngustă de 1200px e tratată ca tabletă.
