@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cleanNumber, computeNumber, type FracPart, type FractionParts, type MathOp, type NumberData, type NumberType } from '../math/shared';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
 import type { FracOp } from '../operations/fractions/model';
@@ -9,6 +9,8 @@ import { EMPTY, newFraction, type DigitCounts } from './problem';
 // each has, integer / float, the division's options, and everything that changes them. Every change clears the
 // explanation (`resetResult`); nothing changes while one runs (`isAnimating`)
 // a random number of `count` digits that is not 0 (it. 488)
+// (it. 632) Read graph's slopes (rise, run): under 45° as well as steep ones
+const READ_SLOPES: [number, number][] = [[1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [1, 1], [3, 2], [2, 1], [5, 2], [3, 1]];
 const asNumber = (v: number): NumberData => ({ digits: String(v).split('').map(Number), decimalCount: 0, sign: 1 });
 const noZero = (count: number, type: NumberType, decimals?: number): NumberData => {
   let x = computeNumber(count, type, { decimals });
@@ -48,6 +50,9 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   const [fracOp, setFracOp] = useState<FracOp>('add');
   // (it. 626, Julian) Slope & Lines: draw the line from m and b, or read m and b off a graph
   const [lineMode, setLineMode] = useState<'draw' | 'read'>('draw');
+  // (it. 632, Julian) Read graph: the slope as rise / run — gentle ones under 45° too (1/4 … 3/4), so a fraction
+  const [readSlope, setReadSlope] = useState<[number, number]>([2, 1]);
+  const lastSlope = useRef(-1);
   const effectiveDivisionResult: DivisionResult = numberTypes.division === 'float' ? 'decimals' : divisionResult;
 
   useEffect(() => {
@@ -60,7 +65,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   }, []);
 
   // (`keep`: the board stays mounted if it hasn't run, so it can animate the change — WHOLE | DECIMAL, decimal places)
-  const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op], keep = false) => {
+  const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op], keep = false, mode: 'draw' | 'read' = lineMode) => {
     // Floats get the decimal places chosen for each number. New numbers are never ones the operation can't explain
     // (its `blocked` in the registry, e.g. a fraction with the denominator 0): they are drawn again until they can be
     const blockedFor = OPERATIONS.find(o => o.id === op)?.blocked;
@@ -86,7 +91,18 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       if (a.digits.length !== b.digits.length) setDigitCounts(prev => ({ ...prev, [op]: { n1: a.digits.length, n2: b.digits.length } }));
     }
     // (it. 620) Slope & Lines: a small slope (1 … 5) and a start that leaves room for its steps (0 … 20)
-    if (op === 'lines') { a = asNumber(1 + Math.floor(Math.random() * 5)); b = asNumber(Math.floor(Math.random() * 21)); }
+    if (op === 'lines') {
+      if (mode === 'read') {
+        // (it. 632) a slope from the whole palette, never the same twice in a row; b leaves room for it
+        let i: number;
+        do i = Math.floor(Math.random() * READ_SLOPES.length); while (i === lastSlope.current);
+        lastSlope.current = i;
+        const [pp, qq] = READ_SLOPES[i];
+        setReadSlope([pp, qq]);
+        const top = pp / qq <= 1 ? 14 : pp / qq <= 2 ? 9 : 6;
+        a = asNumber(pp); b = asNumber(1 + Math.floor(Math.random() * top));
+      } else { a = asNumber(1 + Math.floor(Math.random() * 5)); b = asNumber(Math.floor(Math.random() * 21)); }
+    }
     setNum1(a);
     setNum2(b);
     if (op === 'fractions') setFracParts(fraction);
@@ -221,7 +237,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   const chooseLineMode = (o: 'draw' | 'read') => {
     if (o === lineMode || isAnimating) return;
     setLineMode(o);
-    resetResult();
+    // (it. 632) a new line for the mode: Read picks its slope from the whole palette (fractions too); Draw, whole numbers
+    regenerate(digitCounts.lines.n1, digitCounts.lines.n2, numberTypes.lines, 'lines', decimalCounts.lines, false, o);
   };
   const chooseFracOp = (o: FracOp) => {
     if (o === fracOp) return;
@@ -257,7 +274,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   return {
     signMode, chooseSignMode, snapshot, restore, setExample,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
-    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp, lineMode, chooseLineMode,
+    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp, lineMode, chooseLineMode, readSlope,
     regenerate, selectOp, handleDigitCountChange, setLineValue, LINE_RANGE, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,
     cycleDigit, cycleFractionDigit, toggleSign, chooseType, chooseDivisionMethod, chooseDivisionResult,
   };

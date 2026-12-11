@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 631) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 632) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,13 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 622 — Slope & Lines: graficul fix pe desktop, desenul după cuvinte, tamburi +5px la stânga, ecuația cât m / b (Julian)
-- Desktop (hover + pointer fin, md+): mărimea graficului o dă fereastra (`k = (innerWidth − 860) / W`, `(innerHeight − 190) / H`, 0.35 … 1; loc ținut pentru fereastra de pași deschisă), nu mai crește / scade când se deschide / închide fereastra de pași (verificat: aceeași poziție și lățime). Telefon / tabletă: după loc, ca înainte.
-- Explicația: fiecare propoziție întâi spusă (explainSpoken, fără voce 1.6 s de citit) + 350 ms, apoi desenul ei (DRAW_MS 900 + 600 ms pauză). Treapta 1 în trei: „Right 1.” → linia galbenă, „Up m.” → urcarea + punctul, „We are at (1, y).”; treptele 2–3: „Again: right 1, up m.” → ambele pe rând.
-- Tamburii m / b: 5px mai lați (extraW 5), spațiul în stânga cifrei: `DigitDrum textShift` mută zona numărului la dreapta cu atât (CountDrum îl dă din extraW).
-- Ecuația: 1.34rem (literele y / x 1.42em = 1.9rem, cât „m” și „b”).
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 623 — Slope & Lines: 37 × 37, fără scroll pe desktop (Julian: „nu e loc”, zona plăcii derula)
 - N = 37 (numere 1 … 37), LINE_RANGE m 1 … 37, b 0 … 37.
 - Desktop: k ține cont și de înălțime — locul de sub rândul m până la fundul `.steps-scroll` (minus lift, padding) — deci zona plăcii nu mai derulează (verificat 1024×768: scrollHeight = clientHeight 610, scrollWidth = clientWidth). Lățimea: tot (innerWidth − 860) / W, minim 0.3. Lift calculat înainte de k.
@@ -445,4 +438,10 @@ Each iteration (N = the next number):
 - În Read, până sunt găsite, ecuația arată literele m (cyan) și b (roz) prin `Var`, nu „?” (cutiile de sus rămân cu „?”).
 - `Var` (y, x, m, b) 1.42em → 1.12em: x arăta ca un X mare; acum clar literă mică (peste tot: desktop, telefon, tabletă).
 - Verificat 1440×900: „y = mx + b”. tsc 0, eslint 0 erori.
+
+### Iterația 632 — Read graph: pante și sub 45° (fracții), lupa pe telefon / tabletă (Julian, macheta „lupa”, artifact 3417dbeb)
+- useProblem: `READ_SLOPES` (rise, run) 1/4, 1/3, 1/2, 2/3, 3/4, 1, 3/2, 2, 5/2, 3 — niciodată aceeași de două ori la rând; `readSlope` [p, q]; b după pantă (≤1: 1…14, ≤2: 1…9, altfel 1…6); num1 = p. `chooseLineMode` regenerează linia pentru modul nou (regenerate are param `mode`). BoardContext / registry: `readSlope`.
+- LinesBoard: în Read m = p / q (Draw: întregul tamburului); planRead(m, b, q): punctele pe x multipli de q (pe colțuri), run = q / 2q (q = 1: 4 … 1), xq multiplu de q; texte cu `mText` („2/3”) / `mSpoken` („2 over 3”); m afișat ca fracție (cutia și ecuația, `frac`).
+- Lupa (COMPACT + Read): `vb` (viewBox) animat (900 ms, easing) — la propoziția lui b pe zona b, la „Now m…” pe cele două puncte cu run / rise, la y-ul căutat pe el, la „Done!” înapoi la tot. Mărimile în px de ecran (`fs(px) = px / (k·z)`): numerele axelor 11px mărit (6.5px și doar din 5 în 5 nemărit), etichetele 12.5px la locuri fixe lângă puncte (doar mărit, z ≥ 1.5), liniile 2.2px, punctele 4–4.5px.
+- Verificat 390×844: m = 2/3, b = 14 — zoom pe b, pe puncte, pe y; la final y = ⅔x + 14 și tot graficul. tsc 0, eslint 0 erori.
 

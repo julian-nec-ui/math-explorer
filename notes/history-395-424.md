@@ -1198,3 +1198,10 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Ecuația: font sans cu cifre „lining” (Georgia are cifre old-style: 3 și 4 coboară, 1 e mic), y și x în serif italic la 1.42em (`Var`), cât cifrele; „b = …” din grafic tot sans.
 - Graficul 40 × 40 (numere 1 … 40), m 1 … 40, b 0 … 40 (LINE_RANGE); New Numbers: m 1 … 5, b 0 … 20. Scara k = 0.25 … 1, locul limitat și la lățimea ecranului (pe telefon zona plăcii e mai lată decât ecranul).
 - tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 622 — Slope & Lines: graficul fix pe desktop, desenul după cuvinte, tamburi +5px la stânga, ecuația cât m / b (Julian)
+- Desktop (hover + pointer fin, md+): mărimea graficului o dă fereastra (`k = (innerWidth − 860) / W`, `(innerHeight − 190) / H`, 0.35 … 1; loc ținut pentru fereastra de pași deschisă), nu mai crește / scade când se deschide / închide fereastra de pași (verificat: aceeași poziție și lățime). Telefon / tabletă: după loc, ca înainte.
+- Explicația: fiecare propoziție întâi spusă (explainSpoken, fără voce 1.6 s de citit) + 350 ms, apoi desenul ei (DRAW_MS 900 + 600 ms pauză). Treapta 1 în trei: „Right 1.” → linia galbenă, „Up m.” → urcarea + punctul, „We are at (1, y).”; treptele 2–3: „Again: right 1, up m.” → ambele pe rând.
+- Tamburii m / b: 5px mai lați (extraW 5), spațiul în stânga cifrei: `DigitDrum textShift` mută zona numărului la dreapta cu atât (CountDrum îl dă din extraW).
+- Ecuația: 1.34rem (literele y / x 1.42em = 1.9rem, cât „m” și „b”).
+- tsc 0, eslint 0 erori. Nu e comis.

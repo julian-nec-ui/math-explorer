@@ -375,6 +375,7 @@ export default function MathExplorer(): ReactElement {
     fracOp: problem.fracOp,
     lineMode: problem.lineMode,
     onLineMode: problem.chooseLineMode,
+    readSlope: problem.readSlope,
     stepDelay,
     setStepDelay,
     onCycleFractionDigit: problem.cycleFractionDigit,
