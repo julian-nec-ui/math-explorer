@@ -12,7 +12,7 @@
 // never on an axis or its numbers, a line, a point or another label. Each sentence is said first, then what it says is
 // drawn. On a desktop the board stays put: m on the Step delay's line (centre on centre), the graph's top (the y
 // arrow's tip) level with the drums' top, sized so the board area never scrolls.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 import { BigSwitch } from '../../ui/BigSwitch';
@@ -37,7 +37,8 @@ const readScale = (m: number, b: number): [number, number] => {
 };
 // a "nice" step whose gap on the screen is at least `min` px
 const nice = (unitPx: number, min: number, list = [1, 2, 5, 10, 20, 25, 50, 100]) => list.find(st => st * unitPx >= min) ?? list[list.length - 1];
-const C = { m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa', chk: '#fde68a', axis: '#aab3bc', tick: '#e6ebef', pt: '#d6dbe0' };
+const C = { m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa', chk: '#fde68a', axis: '#aab3bc', tick: '#e6ebef', pt: '#d6dbe0', p1: '#4ade80', p2: '#fb923c' };
+// (it. 637, Julian) Read graph: the first point green, the second orange — on the graph, in the plaque and in the formula
 // how long a line takes to be drawn (ms)
 const DRAW_MS = 900;
 // (it. 629, Julian) a phone or a tablet (a touch screen, or a narrow window): Step delay and Draw line | Read graph come
@@ -122,8 +123,8 @@ function planRead(m: number, b: number, q = 1) {
   dot(0, b, 6);
   if (run) { dot(x1, y1, 5); dot(x2, y2, 5); seg(x1, y1, x2, y1); seg(x2, y1, x2, y2); }
   if (xq) { seg(xq, 0, xq, yq); seg(0, yq, xq, yq); dot(xq, yq, 5.5); }
-  const p1 = run && x1 ? place(X(x1), Y(y1), `(${x1}, ${y1})`, LABEL, C.pt) : null;
-  const p2 = run ? place(X(x2), Y(y2), `(${x2}, ${y2})`, LABEL, C.pt) : null;
+  const p1 = run && x1 ? place(X(x1), Y(y1), `(${x1}, ${y1})`, LABEL, C.p1) : null;
+  const p2 = run ? place(X(x2), Y(y2), `(${x2}, ${y2})`, LABEL, C.p2) : null;
   const runL = run ? place(X((x1 + x2) / 2), Y(y1) + 4, `run = ${run}`, SMALL, C.run) : null;
   const riseL = run ? place(X(x2), Y((y1 + y2) / 2) + 4, `rise = ${y2 - y1}`, SMALL, C.m) : null;
   const qL = xq ? place(X(xq), Y(yq), `(${xq}, ${yq})`, LABEL, C.chk) : null;
@@ -155,6 +156,35 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const [stage, setStage] = useState(0);
   const [hlEq, setHlEq] = useState<'' | 'm' | 'b' | 'all'>('');
   const graphRef = useRef<SVGSVGElement>(null);
+  // (it. 637, Julian) Read graph: the plaque in the graph's corner (b = …; then x₁, y₁ / x₂, y₂ / the formula / the
+  // numbers, a row at a time, each calculation on one row), and the value found flying from it into the equation
+  const [plq, setPlq] = useState<{ rows: ReactNode[]; n: number; color: string; on: boolean }>({ rows: [], n: 0, color: C.b, on: false });
+  const [landed, setLanded] = useState({ b: false, m: false });
+  const plaqueRef = useRef<HTMLDivElement>(null);
+  const eqMRef = useRef<HTMLSpanElement>(null), eqBRef = useRef<HTMLSpanElement>(null);
+  const fly = (to: HTMLElement | null, text: string, color: string) => new Promise<void>(done => {
+    const vals = plaqueRef.current?.querySelectorAll<HTMLElement>('[data-val]');
+    const from = vals?.[vals.length - 1];
+    if (!from || !to) { done(); return; }
+    const a = from.getBoundingClientRect(), t = to.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.textContent = text;
+    Object.assign(el.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, color, font: `900 ${getComputedStyle(from).fontSize} ${SANS}`, zIndex: '80', pointerEvents: 'none', whiteSpace: 'nowrap', textShadow: `0 0 12px ${color}99` });
+    document.body.appendChild(el);
+    const dx = t.left + t.width / 2 - (a.left + a.width / 2), dy = t.top + t.height / 2 - (a.top + a.height / 2);
+    const lift = Math.min(90, Math.abs(dx) * 0.25 + 40);
+    const anim = el.animate([
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift}px) scale(1.3)`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1)` },
+    ], { duration: 1150, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' });
+    // (also ended by a timer: a page in the background may not run the animation)
+    let over = false;
+    const end = () => { if (over) return; over = true; el.remove(); done(); };
+    anim.onfinish = end;
+    window.setTimeout(end, 1500);
+  });
+  const pop = (el: HTMLElement | null) => el?.animate([{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
   // (it. 632, Julian) the magnifier: on a phone / tablet, Read graph's explanation glides the graph in on what it speaks
   // of (b, the two points with their run and rise, the y read), its numbers and labels growing with it; back to the
   // whole graph at the end. `vb`: the part of the graph shown (its viewBox)
@@ -244,22 +274,47 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       if (!(await heard())) return;
       await say(`b: the line crosses the y-axis at ${b}. So b = ${b}.`, `First b: where does the line cross the y-axis? At ${b}. So b = ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 2.5 * nx / 10, Math.max(0, b - 1.5 * ny / 10), b + 2 * ny / 10)); });
       if (!(await heard()) || !(await draw(() => setStage(1), 1400))) return;
+      setPlq({ rows: [<>b = <span data-val style={{ color: C.b }}>{b}</span></>], n: 1, color: C.b, on: true });
+      if (!(await wait(1300))) return;
+      await say('Let’s replace b in the formula.', 'Let’s replace b in the formula.');
+      if (!(await heard())) return;
+      await fly(eqBRef.current, String(b), C.b);
+      if (!alive) return;
+      setLanded(l => ({ ...l, b: true })); pop(eqBRef.current); setPlq(p => ({ ...p, on: false }));
+      if (!(await wait(900))) return;
       if (!r.run) {
-        await say(`This line is too steep to read here: m = ${mText}.`, `This line is so steep that it leaves the graph before x = 1. Its slope is ${mSpoken}.`, false, () => setStage(6));
+        await say(`This line is too steep to read here: m = ${mText}.`, `This line is so steep that it leaves the graph before x = 1. Its slope is ${mSpoken}.`, false, () => { setStage(6); setLanded(l => ({ ...l, m: true })); });
         if (!(await heard())) return;
       } else {
-        await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => { setHlEq('m'); zoomTo(around(0, r.x2 + nx / 10, Math.max(0, r.y1 - ny / 10), r.y2 + ny / 10)); });
+        // (it. 637) the magnifier keeps the bottom right free for the plaque: the points up and to the left
+        await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => { setHlEq('m'); zoomTo(around(0, r.x2 + Math.max(2.8 * nx / 10, 1.3 * r.x2), Math.max(0, r.y1 - 2.8 * ny / 10), r.y2 + ny / 10)); });
         if (!(await heard())) return;
-        await say(`The first point: (${r.x1}, ${r.y1}).`, `The first point: ${r.x1}, ${r.y1}.`);
-        if (!(await heard()) || !(await draw(() => setStage(2), 1200))) return;
-        await say(`The second point: (${r.x2}, ${r.y2}).`, `The second point: ${r.x2}, ${r.y2}.`);
-        if (!(await heard()) || !(await draw(() => setStage(3), 1200))) return;
+        const k1 = (t: ReactNode) => <span style={{ color: C.p1 }}>{t}</span>, k2 = (t: ReactNode) => <span style={{ color: C.p2 }}>{t}</span>;
+        const sb = (n: number) => <sub className="text-[0.68em]">{n}</sub>;
+        setPlq({ rows: [
+          <>{k1(<>x{sb(1)} = {r.x1}</>)},&nbsp; {k1(<>y{sb(1)} = {r.y1}</>)}</>,
+          <>{k2(<>x{sb(2)} = {r.x2}</>)},&nbsp; {k2(<>y{sb(2)} = {r.y2}</>)}</>,
+          <>m = ({k2(<>y{sb(2)}</>)} − {k1(<>y{sb(1)}</>)}) ÷ ({k2(<>x{sb(2)}</>)} − {k1(<>x{sb(1)}</>)})</>,
+          <>m = ({k2(r.y2)} − {k1(r.y1)}) ÷ ({k2(r.x2)} − {k1(r.x1)}) = <span data-val style={{ color: C.m }}>{mText}</span></>,
+        ], n: 0, color: C.m, on: true });
+        await say(`The first point: x₁ = ${r.x1}, y₁ = ${r.y1}.`, `The first point: x one is ${r.x1}, y one is ${r.y1}.`);
+        if (!(await heard()) || !(await draw(() => { setStage(2); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
+        await say(`The second point: x₂ = ${r.x2}, y₂ = ${r.y2}.`, `The second point: x two is ${r.x2}, y two is ${r.y2}.`);
+        if (!(await heard()) || !(await draw(() => { setStage(3); setPlq(p => ({ ...p, n: 2 })); }, 1400))) return;
         await say(`Run: from x = ${r.x1} to x = ${r.x2}, ${r.run} to the right.`, `The run: from x = ${r.x1} to x = ${r.x2}, we go ${r.run} to the right.`);
         if (!(await heard()) || !(await draw(() => setStage(4)))) return;
         await say(`Rise: from y = ${r.y1} to y = ${r.y2}, ${r.y2 - r.y1} up.`, `The rise: from y = ${r.y1} to y = ${r.y2}, we go ${r.y2 - r.y1} up.`);
         if (!(await heard()) || !(await draw(() => setStage(5)))) return;
-        await say(`m = rise ÷ run = ${r.y2 - r.y1} ÷ ${r.run} = ${mText}.`, `The slope is the rise divided by the run: ${r.y2 - r.y1} divided by ${r.run} is ${mSpoken}. So m = ${mSpoken}.`);
-        if (!(await heard()) || !(await draw(() => setStage(6), 1200))) return;
+        await say('The slope: m = (y₂ − y₁) ÷ (x₂ − x₁).', 'The slope is the rise divided by the run: y two minus y one, divided by x two minus x one.');
+        if (!(await heard()) || !(await draw(() => setPlq(p => ({ ...p, n: 3 })), 1600))) return;
+        await say(`m = (${r.y2} − ${r.y1}) ÷ (${r.x2} − ${r.x1}) = ${mText}.`, `${r.y2} minus ${r.y1} is ${r.y2 - r.y1}; ${r.x2} minus ${r.x1} is ${r.run}. ${r.y2 - r.y1} divided by ${r.run} is ${mSpoken}. So m = ${mSpoken}.`);
+        if (!(await heard()) || !(await draw(() => { setStage(6); setPlq(p => ({ ...p, n: 4 })); }, 1800))) return;
+        await say('Let’s replace m in the formula.', 'Let’s replace m in the formula.');
+        if (!(await heard())) return;
+        await fly(eqMRef.current, mText, C.m);
+        if (!alive) return;
+        setLanded(l => ({ ...l, m: true })); pop(eqMRef.current); setPlq(p => ({ ...p, on: false }));
+        if (!(await wait(900))) return;
       }
       await say(`So the line is y = ${mText}x + ${b}.`, `So the line is y = ${mSpoken} x + ${b}.`, false, () => setHlEq('all'));
       if (!(await heard())) return;
@@ -389,7 +444,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const eqDim = (part: 'm' | 'b' | 'x') => (hlEq && hlEq !== 'all' && hlEq !== part ? 'opacity-45' : 'opacity-100');
   const rowCls = 'flex items-center gap-3 h-12';
   // Read: m and b stay "?" until found
-  const mShown = !read || stage >= 6, bShown = !read || stage >= 1;
+  const mShown = !read || (stage >= 6 && landed.m), bShown = !read || (stage >= 1 && landed.b);
   const bOn = read ? stage >= 1 : stage >= 1;
 
   // m or b: its drum (Draw), or a box with "?" / the number found (Read)
@@ -427,6 +482,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const frac = (p: number, q: number) => (q === 1 ? String(p) : (
     <span className="inline-flex flex-col items-center align-middle leading-[1.05] text-[0.62em] mx-[2px]"><span className="border-b-[1.5px] border-current px-[2px]">{p}</span><span>{q}</span></span>
   ));
+  // the plaque's letters: as the graph grows (desktop 22px, phone ~16px; a short graph held sideways: smaller, 13px at least)
+  const pfs = Math.round(Math.max(13, Math.min(22, W * k * 0.047, H * k * 0.05)));
   const zl = (x: number, y: number, dx: number, dy: number, t: string, c: string, key: string) => (
     <text key={key} x={X(x) + fs(dx)} y={Y(y) + fs(dy)} fill={c} fontSize={fs(12.5)} fontWeight={800} fontFamily={SANS}>{t}</text>
   );
@@ -441,16 +498,17 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             the line, its 1 is small) and y / x drawn bigger, their x-height as tall as a digit */}
         <p data-fit className="mt-3 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
           <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
-          <span className={`transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? frac(P, Q) : <Var>m</Var>}</span>
+          <span ref={eqMRef} className={`inline-block transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? frac(P, Q) : <Var>m</Var>}</span>
           <span className={`transition-opacity ${eqDim('x')}`}>{/* (it. 633, Julian) 2px between m and x */}<span className="ml-[2px]"><Var>x</Var></span> + </span>
-          <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : <Var>b</Var>}</span>
+          <span ref={eqBRef} className={`inline-block transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : <Var>b</Var>}</span>
         </p>
     </>
   );
   const graphEl = (
     <>
       {/* the graph */}
-      <svg ref={graphRef} data-fit width={W * k} height={H * k} viewBox={(zoomable ? vb : FULL).join(' ')} className="shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined} role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
+      <div className="relative shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined}>
+      <svg ref={graphRef} data-fit width={W * k} height={H * k} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
         <g shapeRendering="crispEdges">
           {zoomable ? <>
             {/* (each axis its own grid step: a line every 1, 2, 5 … units, never closer than 6px on the screen) */}
@@ -497,8 +555,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {r.run > 0 && <>
             {ln(r.x1, r.y1, r.x2, r.y1, C.run, stage >= 4, 'run', zoomable ? fs(2.2) : 2.5)}
             {ln(r.x2, r.y1, r.x2, r.y2, C.m, stage >= 5, 'rise', zoomable ? fs(2.2) : 2.5)}
-            {dotAt(r.x1, r.y1, C.pt, stage >= 2, 'p1', zoomable ? fs(4) : 5)}
-            {dotAt(r.x2, r.y2, C.pt, stage >= 3, 'p2', zoomable ? fs(4) : 5)}
+            {dotAt(r.x1, r.y1, C.p1, stage >= 2, 'p1', zoomable ? fs(4) : 5)}
+            {dotAt(r.x2, r.y2, C.p2, stage >= 3, 'p2', zoomable ? fs(4) : 5)}
           </>}
           {r.xq > 0 && <>
             {ln(r.xq, 0, r.xq, r.yq, C.chk, stage >= 7, 'qx', zoomable ? fs(1.3) : 1.5, true, zoomable ? `${fs(4)} ${fs(3)}` : '5 4')}
@@ -508,8 +566,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {zoomable ? (near && <>
             {/* (magnified: each label at a fixed place by its point, in screen px — the first under it, the run's under
                 the run, the rise's and the others at their right) */}
-            {stage >= 2 && r.x1 > 0 && zl(r.x1, r.y1, -2, 17, `(${r.x1}, ${r.y1})`, C.pt, 'zp1')}
-            {stage >= 3 && zl(r.x2, r.y2, 7, 4, `(${r.x2}, ${r.y2})`, C.pt, 'zp2')}
+            {stage >= 2 && r.x1 > 0 && zl(r.x1, r.y1, -2, 17, `(${r.x1}, ${r.y1})`, C.p1, 'zp1')}
+            {stage >= 3 && zl(r.x2, r.y2, 7, 4, `(${r.x2}, ${r.y2})`, C.p2, 'zp2')}
             {stage >= 4 && zl((r.x1 + r.x2) / 2, r.y1, -22, 33, `run = ${r.run}`, C.run, 'zrun')}
             {stage >= 5 && zl(r.x2, (r.y1 + r.y2) / 2, 6, 4, `rise = ${r.y2 - r.y1}`, C.m, 'zrise')}
             {stage >= 7 && zl(r.xq, r.yq, 7, 4, `(${r.xq}, ${r.yq})`, C.chk, 'zq')}
@@ -564,6 +622,17 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           </g>
         )}
       </svg>
+      {/* (it. 637, Julian) the plaque: bottom right, over the graph (the magnifier keeps that corner free), bigger and
+          roomy, its size following the graph's (phone, tablet, desktop), every row on one line */}
+      {read && (
+        <div ref={plaqueRef} aria-live="polite" className="pointer-events-none absolute rounded-xl border-2 shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
+          style={{ right: Math.round(Math.max(10, W * k * 0.035)), bottom: Math.round(Math.max(36, PB * k + 10)), fontSize: pfs, padding: `${pfs * 0.6}px ${pfs * 0.85}px`, background: 'rgba(13,17,23,0.96)', borderColor: `${plq.color}77`, color: '#e6ebef', fontFamily: SANS, fontWeight: 800, fontVariantNumeric: 'lining-nums tabular-nums', opacity: plq.on ? 1 : 0, transform: plq.on ? 'none' : 'translateY(8px)', transition: 'opacity 450ms, transform 450ms, border-color 300ms' }}>
+          {plq.rows.map((row, i) => (
+            <div key={i} className="whitespace-nowrap" style={{ lineHeight: 1.3, marginTop: i ? pfs * 0.5 : 0, opacity: i < plq.n ? 1 : 0, transform: i < plq.n ? 'none' : 'translateY(5px)', transition: 'opacity 450ms, transform 450ms' }}>{row}</div>
+          ))}
+        </div>
+      )}
+      </div>
     </>
   );
 

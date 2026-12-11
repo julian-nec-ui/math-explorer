@@ -112,30 +112,37 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 @media (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem) { .mx-lines-desk-only { display: none !important; } }
 
 /* (it. 633, Julian) the Bigger numbers switch (components/ui/BigSwitch.tsx) */
+/* (it. 638, Julian) the key under Draw line (the left half), bigger; the words under Read graph, grey off, violet on */
 .mx-big {
-  box-sizing: border-box; width: 100%; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; height: 34px;
-  padding: 0 12px 0 6px; border-radius: 12px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
-  white-space: nowrap; color: #cbd5e1; user-select: none; border: 1px solid #0e1014;
+  box-sizing: border-box; width: 100%; height: 38px; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  padding: 0 3px; border: 0; background: none; cursor: pointer; user-select: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+}
+.mx-big-key {
+  box-sizing: border-box; height: 36px; margin-right: 6px; display: flex; align-items: center; justify-content: center;
+  border-radius: 12px; border: 1px solid #0e1014;
   background: linear-gradient(180deg, #3a414c 0%, #262b33 48%, #1b1f25 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #0a0c0f, 0 5px 10px rgba(0, 0, 0, 0.45);
-  transition: translate 0.08s, box-shadow 0.08s, filter 0.2s, color 0.2s;
+  transition: translate 0.08s, box-shadow 0.08s, filter 0.2s;
 }
-.mx-big:hover:not(:disabled) { filter: brightness(1.18); }
-.mx-big:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 #0a0c0f, 0 1px 3px rgba(0, 0, 0, 0.4); }
-.mx-big:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+.mx-big:hover:not(:disabled) .mx-big-key { filter: brightness(1.18); }
+.mx-big:active:not(:disabled) .mx-big-key { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 #0a0c0f, 0 1px 3px rgba(0, 0, 0, 0.4); }
+.mx-big:focus-visible { outline: none; }
+.mx-big:focus-visible .mx-big-key { outline: 2px solid #a78bfa; outline-offset: 3px; }
 .mx-big:disabled { opacity: 0.5; cursor: default; }
-.mx-big-trk { position: relative; flex-shrink: 0; width: 38px; height: 22px; border-radius: 999px; background: linear-gradient(180deg, #0b0d10, #1a1e24);
+.mx-big-trk { position: relative; flex-shrink: 0; width: 54px; height: 28px; border-radius: 999px; background: linear-gradient(180deg, #0b0d10, #1a1e24);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.06); transition: background 0.3s; }
-.mx-big-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+.mx-big-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #f4f4f5, #a1a1aa 55%, #52525b 100%);
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.3); transition: left 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
-.mx-big-led { position: absolute; top: 8px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #3f3f46;
+.mx-big-led { position: absolute; top: 11px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #3f3f46;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); transition: background 0.3s, box-shadow 0.3s; }
-.mx-big[aria-pressed="true"] { color: #e9d5ff; }
-.mx-big[aria-pressed="true"] .mx-big-trk { background: linear-gradient(180deg, #3b1d72, #6d28d9); }
-.mx-big[aria-pressed="true"] .mx-big-knob { left: 18px; }
-.mx-big[aria-pressed="true"] .mx-big-led { left: 6px; right: auto; background: #d8b4fe; box-shadow: 0 0 6px 2px rgba(167, 139, 250, 0.9); }
-.mx-big.mx-big-compact { font-size: 9.5px; letter-spacing: 0.05em; gap: 7px; }
+.mx-big-txt { padding-left: 6px; text-align: left; font-size: 11.5px; line-height: 1.15; font-weight: 900; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #6b7280; transition: color 0.3s, text-shadow 0.3s; }
+.mx-big[aria-pressed="true"] .mx-big-txt { color: #8b5cf6; text-shadow: 0 0 8px rgba(139, 92, 246, 0.45); }
+.mx-big[aria-pressed="true"] .mx-big-trk { background: linear-gradient(180deg, #5b21b6, #8b5cf6); }
+.mx-big[aria-pressed="true"] .mx-big-knob { left: 28px; }
+.mx-big[aria-pressed="true"] .mx-big-led { left: 8px; right: auto; background: #ede9fe; box-shadow: 0 0 6px 2px rgba(196, 181, 253, 0.9); }
+.mx-big.mx-big-compact .mx-big-txt { font-size: 11px; letter-spacing: 0.05em; }
 
 /* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
 .mx-logout {

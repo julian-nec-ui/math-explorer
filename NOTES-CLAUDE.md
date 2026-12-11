@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 636) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 638) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -360,6 +360,7 @@ Each iteration (N = the next number):
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **(11 Dec, Julian: „marchează acest punct, ne vom reîntoarce”) REORGANIZAREA PE CLASE — Grades Roadmap.** Problema: 7 operații pe un rând de tab-uri și un How to use prea lung — copilul se pierde. Plan discutat: după Sign in, o pagină „Grades Roadmap” — drum animat cu 3 școli (Elementary 1–6, Middle 6–8, High 9–12) → apeși o școală: apar doar clasele ei (stații) → apeși o clasă: temele ei (carduri; gata / SOON) → aplicația se deschide pe tema aleasă, cu tab-uri doar pentru temele clasei; turul How to use scurt, pe clasă. Pagina de login va fi rafinată și ea. Machetă: https://claude.ai/artifact/Wmd78jUyhmcdz95pWBnWVj (slug f113ff7b-67ef-4df7-89d1-87aa9081fc1e, fișier /home/claude/roadmap-mock/index.html). Întrebări deschise: clasa 6 și la Elementary și la Middle (în SUA de obicei K–5 / 6–8)? Liceul 9–12 împreună sau 9–10 / 11–12? Nimic implementat încă.
 - **Probability** (it. 367, Julian: a temporary tab, grade 7 US, 7.SP.5–8; colour #efef8f; to be moved elsewhere later).
   Done: the tab (no board: Learning shows "Explain to Me … coming soon" + Open the Lessons; Testing says coming soon)
   and 9 Learn-only lessons (testing/lessonsProb.tsx, own pictures: Bag/Ball, Scale, Dice, Coin/Flips/Bars, Table, Tree).
@@ -387,18 +388,6 @@ Each iteration (N = the next number):
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
-
-### Iterația 627 — tab-urile pe telefon / tabletă (7 coloane, nume scurte); Slope & Lines reașezat (Julian, după macheta 3)
-- Cauza: OperationTabs avea `grid-cols-6` (din vremea a 6 operații) — a 7-a (Slope & Lines) cădea în celula lui Addition, pe telefon (portrait / landscape) și tabletă. Acum `gridTemplateColumns: repeat(OPERATIONS.length, …)`; sub lg numele scurte (registry `short`: Add., Subtr., Mult., Div., Fract., Prob., Lines), de la lg numele întregi. Butoanele au `data-tab-label` (numele întreg) — tourHelpers.byText îl citește întâi, ca turul să găsească tab-urile după numele lor întregi.
-- Slope & Lines (desktop): coloana `LINES_UP = 39` → Step delay la 15px sub rândul lui How to use; cutia cu butoane `desk:mt-[7px]` pe 'lines' (+ gap 8 = 15px sub Step delay); Draw line | Read graph mutat în coloană (MathExplorer, după data-band-col, `hidden md:block`, mt 7px → 15px sub butoane, marginea stângă pe Step delay); în LinesBoard comutatorul rămâne doar pe telefon (`md:hidden`). m / b și vârful y urmează Step delay.
-- Verificat 1440×900: How to use jos 131 → Step delay 146 → butoane 201 (Step delay jos 186) → comutator 306 (butoane jos 291); vârful y 145.5, mijlocul m 165.3 / Step delay 166; fără scroll. Telefon 390×844, 844×390, tabletă 820×1180: toate 7 tab-urile pe un rând.
-- tsc 0, eslint 0 erori. Nu e comis.
-
-### Iterația 628 — ✕ uniform pe ecrane tactile (telefon, tabletă); Contact: verde discret după trimitere (Julian, macheta ✕ „propus”, artifact 48da43be)
-- globals.css `@media (hover: none) and (pointer: coarse)`: orice `.mx-close` (și .mx-corner, .mx-corner-grade) — în colțul ferestrei, lipit de margini (top/right −1px, colțul exterior = curba ferestrei `--win-r`, bordura #7f1d1d), 30×28, X 13px (stroke 1.9), apăsat: mai închis, scufundat. Desktopul rămâne cum era.
-- CardClose: clasa `.mx-card-close` (în loc de clasele Tailwind !): trasă din padding-ul cardului (1.25rem, 1.5rem de la sm), și pe tactil (−1px − padding).
-- Contact: după „Send message” `--c` al cardului `SENT_C = '#6fa58a'` (verde metalic discret) — highlight-ul nu mai e roșu-portocaliu.
-- Verificat 390×844 (tactil emulat): ✕ de la Contact (thank-you) și de la fereastra Grade 1 în colț, mici. tsc 0, eslint 0 erori.
 
 ### Iterația 629 — Slope & Lines pe telefon / tabletă: blocul de parametri sub butoane, graficul mai sus și mai mare (Julian)
 - Era: alinierile și mărimea graficului scrise doar pentru desktop (pe telefon totul unul sub altul, m nealiniat; landscape: Step delay peste butoane, graficul tăiat; tabletă: grafic foarte mic).
@@ -443,3 +432,17 @@ Each iteration (N = the next number):
 - useProblem: snapshot / restore includ lineMode, bigNumbers, readSlope; setExample('lines') pune Draw line.
 - Verificat: 1440×900 tot turul până la New Numbers; 390×844 până la Step delay (pe tamburul de pe placă). Nu e comis.
 
+### Iterația 637 — Read graph: plăcuța din colțul graficului, b și m „zboară” în formulă; punctele colorate (Julian, macheta 18fd7170)
+- LinesBoard (Read graph, Explain to Me): după ce se găsește b, în colțul din dreapta-jos al graficului apare lin o plăcuță „b = N” (roz); „Let’s replace b in the formula.” → numărul zboară (arc WAAPI, `fly`) în locul lui b din ecuație, care „sare” (`pop`); plăcuța dispare. Ecuația și căsuța b se completează abia la aterizare (`landed`).
+- Pentru m, plăcuța arată rând cu rând, fiecare odată cu propoziția lui: x₁ = …, y₁ = … / x₂ = …, y₂ = … / m = (y₂ − y₁) ÷ (x₂ − x₁) / m = (… − …) ÷ (… − …) = valoarea; apoi „Let’s replace m in the formula.” și valoarea (cyan) zboară în locul lui m. Fiecare calcul pe un singur rând (fără fracții etajate), rânduri aerisite.
+- Culori: primul punct verde (#4ade80, C.p1), al doilea portocaliu (#fb923c, C.p2) — pe grafic (punct + etichetă), în plăcuță și în formulă (y₂/x₂ și numerele lor portocalii, y₁/x₁ verzi).
+- Mărimea plăcuței urmează graficul: `pfs` = 13…22px (desktop 22, telefon ~16, landscape ~15). Lupa pentru m lasă colțul din dreapta-jos liber (punctele sus-stânga).
+- `fly` se termină și cu un timer (1,5 s), ca explicația să nu se oprească dacă animația nu rulează (pagină în fundal).
+- Verificat în browser: desktop 1440×900 (tot fluxul), telefon 390×844, landscape 844×390 (plăcuța încape). Tableta reală neverificată.
+- tsc 0, eslint 0 erori (17 avertismente, ca înainte). Nu e comis.
+
+### Iterația 638 — comutatorul „Bigger numbers” refăcut (Julian)
+- BigSwitch (components/ui/BigSwitch.tsx) + .mx-big* (app/globals.css): butonul e acum o grilă pe două coloane, ca Draw line | Read graph. Tasta 3D (`.mx-big-key`), mai mare (pista 54×28, butonul rotund 24px), stă doar în jumătatea stângă, sub Draw line. Textul „Bigger numbers” (`.mx-big-txt`, 11,5px; 11px pe compact, pe două rânduri) e în dreapta, cu marginea stângă exact sub „Read graph” (măsurat: 115,8 față de 116 pe desktop).
+- Oprit: textul gri (#6b7280). Pornit: textul violet #8b5cf6, culoarea pistei (pista e acum #5b21b6 → #8b5cf6), cu o strălucire discretă.
+- Pe mobil (și cu mouse-ul) butonul rotund se poate glisa: urmărește degetul și, la eliberare, se așază pe partea mai apropiată. O atingere îl comută ca înainte; click-ul de după glisare e ignorat. `touch-action: pan-y`.
+- Verificat: telefon 390×844 (glisare pornit, atingere oprit, aliniere) și desktop 1440×900 (aliniere). tsc 0. Nu e comis.
