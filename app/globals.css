@@ -71,6 +71,24 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
    padding (1.25rem, 1.5rem from sm), so it is pulled back out by it */
 .mx-close.mx-card-close { top: calc(7px - 1.25rem); right: calc(7px - 1.25rem); }
 @media (width >= 40rem) { .mx-close.mx-card-close { top: calc(7px - 1.5rem); right: calc(7px - 1.5rem); } }
+/* (it. 630, Julian) on a desktop (not a touch screen) these cards' ✕ set into the card's corner too, the size of the
+   Grade window's (43×39, a 17px X): flush with the card's edges, its outer corner the card's curve */
+@media (hover: hover), (pointer: fine) {
+  .mx-close.mx-card-close {
+    top: calc(-1px - 1.25rem); right: calc(-1px - 1.25rem); width: 43px; height: 39px; border: 1px solid #7f1d1d;
+    border-radius: 0 var(--win-r, 1rem) 0 0.95rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: filter 0.15s, box-shadow 0.1s;
+  }
+  .mx-close.mx-card-close svg { width: 17px; height: 17px; transition: translate 0.1s; }
+  .mx-close.mx-card-close svg path { stroke-width: 2.7; }
+  .mx-close.mx-card-close::before { inset: -2px -2px -6px -6px; }
+  .mx-close.mx-card-close:active { translate: none; filter: brightness(0.6) saturate(1.2); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.12); }
+  .mx-close.mx-card-close:active svg { translate: 1px 1.5px; }
+}
+@media (hover: hover) and (width >= 40rem), (pointer: fine) and (width >= 40rem) {
+  .mx-close.mx-card-close { top: calc(-1px - 1.5rem); right: calc(-1px - 1.5rem); }
+}
 /* (it. 628, Julian — mock-up ✕, "propus") on a touch screen (phone, tablet) every window's ✕ the same: set into the
    window's corner, flush with its edges (its outer corner the window's curve, the window's edge going on along it), the
    size of Contact's thank-you ✕ — a small plate, a 13px X. A desktop keeps both kinds as they were */

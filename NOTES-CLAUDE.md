@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 629) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 631) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,21 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 620 — Slope & Lines: tamburii sunt m și b, graficul 30 × 30 (Julian, după macheta 2 — artifact 45c5f4d9)
-- Fără plăcuțele de cifre: m și b se pun direct pe tamburii adevărați (CountDrum prin DrumLayer), „m =” / „b =” în față (aceeași lățime, tamburii unul sub altul). `DigitDrumsValue.range?` (OperandDrum): m 1 … 30, b 0 … 30; useProblem `setLineValue`, `LINE_RANGE`, `asNumber`; regenerate pe 'lines': m 1 … 5, b 0 … 15. MathExplorer drums: value = numberValue(num1/num2), set = setLineValue pe 'lines'.
-- Rândul m coboară pe linia lui Step delay (sub How to use): LinesBoard măsoară `[aria-label^="Step delay:"]` → `lift` (marginTop), vârful săgeții y la nivelul tamburului m (doar md+; pe telefon graficul sub).
-- Graficul: 30 × 30, numere la fiecare linie (1 … 30), albe 14px bold; celulă 25.2px la mărime plină (scalat cu k = 0.45 … 1 după loc); axele continuă de 2× mai mult după 30 până la săgeți, x / y 24px după săgeți; linii crisp (shape-rendering crispEdges pe grilă/axe), fără umbră/gravură; punctate „5 4”.
-- Etichetele (1, m, coordonatele) — `plan(m, b)`: tot ce se va desena e obstacol (axele + numerele lor, segmente, puncte, alte etichete) → fiecare etichetă își alege primul loc liber din 18 poziții. „b = …” în locul numărului de pe axa y (vecinii la 25%).
-- Verificat: 1024×768 — tamburul m pe linia Step delay, vârful y la nivelul lui; 5x + 13 până la verificare, etichetele libere. tsc 0, eslint 0 erori. Nu e comis.
-
-### Iterația 621 — Slope & Lines: tamburi +3px, Explain to Me albastru ca peste tot, ecuația cu cifre și litere egale, 40 × 40 (Julian)
-- Tamburii m / b cu 3px mai lați (cifra din stânga a unui număr de 2 cifre nu mai atinge marginea): `CountDrum extraW`, `DigitDrumsValue.extraW` (OperandDrum: și locul lui e mai lat); MathExplorer îl dă doar pe 'lines'.
-- Telefon / tabletă: același DrumLayer ca la adunare — tamburul atins crește la 150%, atingerea în afară îl readuce, Explain to Me se reactivează (verificat 390×844).
-- Explain to Me: înapoi la albastrul comun (scos `violet` / EXPLAIN_VIOLET din ActionButtons și MathExplorer).
-- Ecuația: font sans cu cifre „lining” (Georgia are cifre old-style: 3 și 4 coboară, 1 e mic), y și x în serif italic la 1.42em (`Var`), cât cifrele; „b = …” din grafic tot sans.
-- Graficul 40 × 40 (numere 1 … 40), m 1 … 40, b 0 … 40 (LINE_RANGE); New Numbers: m 1 … 5, b 0 … 20. Scara k = 0.25 … 1, locul limitat și la lățimea ecranului (pe telefon zona plăcii e mai lată decât ecranul).
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 622 — Slope & Lines: graficul fix pe desktop, desenul după cuvinte, tamburi +5px la stânga, ecuația cât m / b (Julian)
 - Desktop (hover + pointer fin, md+): mărimea graficului o dă fereastra (`k = (innerWidth − 860) / W`, `(innerHeight − 190) / H`, 0.35 … 1; loc ținut pentru fereastra de pași deschisă), nu mai crește / scade când se deschide / închide fereastra de pași (verificat: aceeași poziție și lățime). Telefon / tabletă: după loc, ca înainte.
 - Explicația: fiecare propoziție întâi spusă (explainSpoken, fără voce 1.6 s de citit) + 350 ms, apoi desenul ei (DRAW_MS 900 + 600 ms pauză). Treapta 1 în trei: „Right 1.” → linia galbenă, „Up m.” → urcarea + punctul, „We are at (1, y).”; treptele 2–3: „Again: right 1, up m.” → ambele pe rând.
@@ -450,4 +435,14 @@ Each iteration (N = the next number):
 - `COMPACT = (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)` (ecran tactil sau fereastră îngustă / joasă = varianta `phone`). Pe COMPACT LinesBoard desenează: în stânga Step delay (propriul CountDrum, BoardContext `stepDelay` / `setStepDelay`) peste Draw line | Read graph (aceeași lățime, 10.5rem), în dreapta m (pe linia lui Step delay), b, ecuația; la 10px sub grupul Explain to Me (când e deasupra plăcii; în landscape, unde butoanele stau în stânga, primul rând la nivelul lor). Graficul sub bloc sau lângă el — unde iese mai mare (kSide / kBelow după locul real, și înălțimea).
 - Coloana: `.mx-lines-desk-only` (globals.css, același media query) ascunde Step delay-ul ei și comutatorul de sub butoane pe COMPACT; rândurile invizibile Whole / Natural sunt `hidden!` pe 'lines' (nu mai țin loc pe telefon).
 - Verificat: 390×844 (rândul Step delay la 10px sub butoane, m pe linia lui), 844×390, 767×1024 (grafic mare sub bloc), 1440×900 neschimbat. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 630 — desktop: ✕ al cardurilor (Contact thank-you, Sign up, Forgot…, Privacy) în colț, cât al ferestrei Grade (Julian)
+- globals.css `@media (hover: hover), (pointer: fine)`: `.mx-close.mx-card-close` lipit de colțul cardului (top/right −1px − padding: 1.25rem, 1.5rem de la 40rem), 43×39, X 17px stroke 2.7, colțul exterior = curba cardului, apăsat scufundat — ca .mx-corner-grade. Telefon / tabletă (tactil): neschimbate (it. 628).
+- Atenție: `@media not (A) and (B)` neagă toată interogarea — de aceea `(hover: hover) and (…), (pointer: fine) and (…)`.
+- Verificat 1440×900 după „Send message”: ✕ 234.2 / 1272 = colțul cardului 234.2 / 1272, 43×39. Nu e comis.
+
+### Iterația 631 — Slope & Lines, Read graph: ecuația „y = mx + b” (nu „? x + ?”), litere mici (Julian)
+- În Read, până sunt găsite, ecuația arată literele m (cyan) și b (roz) prin `Var`, nu „?” (cutiile de sus rămân cu „?”).
+- `Var` (y, x, m, b) 1.42em → 1.12em: x arăta ca un X mare; acum clar literă mică (peste tot: desktop, telefon, tabletă).
+- Verificat 1440×900: „y = mx + b”. tsc 0, eslint 0 erori.
 

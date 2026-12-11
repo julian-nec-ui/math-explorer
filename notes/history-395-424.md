@@ -1183,3 +1183,18 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - ActionButtons: prop `violet` — Explain to Me violet (#a78bfa → #6d28d9) în Slope & Lines.
 - Fără Lessons/Testing deocamdată: ModeToggle dezactivat pe 'lines'; din Testing/Lessons tab-ul Lines duce la Learning. Decimal / Natural ± ascunse (ControlsColumn).
 - Verificat în browser: 4x + 3 și 33x + 19 (pas y 10), până la capăt; telefon 390×844. tsc 0, eslint 0 erori (17 avertismente vechi). Nu e comis.
+
+### Iterația 620 — Slope & Lines: tamburii sunt m și b, graficul 30 × 30 (Julian, după macheta 2 — artifact 45c5f4d9)
+- Fără plăcuțele de cifre: m și b se pun direct pe tamburii adevărați (CountDrum prin DrumLayer), „m =” / „b =” în față (aceeași lățime, tamburii unul sub altul). `DigitDrumsValue.range?` (OperandDrum): m 1 … 30, b 0 … 30; useProblem `setLineValue`, `LINE_RANGE`, `asNumber`; regenerate pe 'lines': m 1 … 5, b 0 … 15. MathExplorer drums: value = numberValue(num1/num2), set = setLineValue pe 'lines'.
+- Rândul m coboară pe linia lui Step delay (sub How to use): LinesBoard măsoară `[aria-label^="Step delay:"]` → `lift` (marginTop), vârful săgeții y la nivelul tamburului m (doar md+; pe telefon graficul sub).
+- Graficul: 30 × 30, numere la fiecare linie (1 … 30), albe 14px bold; celulă 25.2px la mărime plină (scalat cu k = 0.45 … 1 după loc); axele continuă de 2× mai mult după 30 până la săgeți, x / y 24px după săgeți; linii crisp (shape-rendering crispEdges pe grilă/axe), fără umbră/gravură; punctate „5 4”.
+- Etichetele (1, m, coordonatele) — `plan(m, b)`: tot ce se va desena e obstacol (axele + numerele lor, segmente, puncte, alte etichete) → fiecare etichetă își alege primul loc liber din 18 poziții. „b = …” în locul numărului de pe axa y (vecinii la 25%).
+- Verificat: 1024×768 — tamburul m pe linia Step delay, vârful y la nivelul lui; 5x + 13 până la verificare, etichetele libere. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 621 — Slope & Lines: tamburi +3px, Explain to Me albastru ca peste tot, ecuația cu cifre și litere egale, 40 × 40 (Julian)
+- Tamburii m / b cu 3px mai lați (cifra din stânga a unui număr de 2 cifre nu mai atinge marginea): `CountDrum extraW`, `DigitDrumsValue.extraW` (OperandDrum: și locul lui e mai lat); MathExplorer îl dă doar pe 'lines'.
+- Telefon / tabletă: același DrumLayer ca la adunare — tamburul atins crește la 150%, atingerea în afară îl readuce, Explain to Me se reactivează (verificat 390×844).
+- Explain to Me: înapoi la albastrul comun (scos `violet` / EXPLAIN_VIOLET din ActionButtons și MathExplorer).
+- Ecuația: font sans cu cifre „lining” (Georgia are cifre old-style: 3 și 4 coboară, 1 e mic), y și x în serif italic la 1.42em (`Var`), cât cifrele; „b = …” din grafic tot sans.
+- Graficul 40 × 40 (numere 1 … 40), m 1 … 40, b 0 … 40 (LINE_RANGE); New Numbers: m 1 … 5, b 0 … 20. Scara k = 0.25 … 1, locul limitat și la lățimea ecranului (pe telefon zona plăcii e mai lată decât ecranul).
+- tsc 0, eslint 0 erori. Nu e comis.

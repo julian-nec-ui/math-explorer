@@ -113,8 +113,9 @@ function planRead(m: number, b: number) {
   return { xEnd, x1, x2, y1, y2, run, xq, yq, p1, p2, runL, riseL, qL };
 }
 
-// a letter of the equation, as tall as its digits (see the equation)
-const Var = ({ children }: { children: string }) => <span className="italic" style={{ fontFamily: SERIF, fontSize: '1.42em', lineHeight: 0 }}>{children}</span>;
+// a letter of the equation (Read: m and b stay letters, in their colours, until found — it. 631)
+// (it. 631, Julian: the x looked like a capital X at 1.42em) a little bigger than the text, clearly lower case
+const Var = ({ children }: { children: string }) => <span className="italic" style={{ fontFamily: SERIF, fontSize: '1.12em', lineHeight: 0 }}>{children}</span>;
 const Txt = ({ l }: { l: Label | null }) => (l ? <text x={l.x} y={l.y} fill={l.color} fontSize={l.size} fontWeight={800} fontFamily={SANS}>{l.text}</text> : null);
 
 export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode, stepDelay = 0, setStepDelay }: BoardProps & { mode?: Mode; onMode?: (m: Mode) => void; stepDelay?: number; setStepDelay?: (v: number) => void }): ReactElement {
@@ -348,9 +349,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             the line, its 1 is small) and y / x drawn bigger, their x-height as tall as a digit */}
         <p data-fit className="mt-3 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
           <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
-          <span className={`transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? m : '?'}</span>
+          <span className={`transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? m : <Var>m</Var>}</span>
           <span className={`transition-opacity ${eqDim('x')}`}><Var>x</Var> + </span>
-          <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : '?'}</span>
+          <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : <Var>b</Var>}</span>
         </p>
     </>
   );
