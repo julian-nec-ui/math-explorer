@@ -1163,3 +1163,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - tabSnake `runTabSnake(…, wrap)`: 1 = de la ultimul la primul (swipe spre stânga, înainte): conturul vechi se retrage spre capătul din dreapta al liniei și dispare, cel nou crește din capătul din stânga peste Home (vechiul 0–70 %, noul 25–100 %); −1 invers (Home → Contact, swipe spre dreapta). Cuvintele ca înainte.
 - leavePage trimite și `dir` în `mx-site-leave`; SiteTabs: wrap = dir < 0 (înainte) și to < from → 1; dir > 0 și to > from → −1; click pe tab: niciodată wrap.
 - Verificat pe 390×844, încetinit 30× (cadre). tsc + eslint 0.
+
+### Iterația 617 — paginile What we do / Explore math / Contact us: iconițe opace, texte puțin metalice, formularul ca un card (Julian, după machetă)
+- site.css `.site-icon`: plăcuță plină în culoarea paginii (gradient radial pe #0c1318, 58 % → 24 %), lumină sus, umbră jos, simbolul mai deschis (35 % culoare + alb) cu umbră mică. Se vede pe What we do și Contact us.
+- `.site-tile-text` (nou): textele din carduri cu gradient metalic deschis (#e3e8ec → #c3cad1 → #d6dce1) și umbră fină — What we do și Explore math (înlocuiește text-zinc-400). Subtitlurile paginilor neschimbate (întrebat).
+- Contact us: formularul `site-card site-form-tile` + `--c`: fără bordura portocalie, aspectul cardurilor din stânga (.site-tile), iar la hover aceeași ridicare / margine / strălucire.
+- Verificat după reîncărcare pe cele 3 pagini (stilurile aplicate, macheta scoasă). tsc + eslint 0.

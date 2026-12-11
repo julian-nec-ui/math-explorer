@@ -318,9 +318,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           <span className={`transition-opacity ${eqDim('x')}`}><Var>x</Var> + </span>
           <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : '?'}</span>
         </p>
-        {/* (it. 626, Julian) draw the line from m and b, or read m and b off a graph */}
+        {/* (it. 626, Julian) draw the line from m and b, or read m and b off a graph — (it. 627) here only on a phone;
+            from md up it is in the controls column, under the buttons (MathExplorer) */}
         {onMode && (
-          <div className="mt-4 w-[11rem]">
+          <div className="mt-4 w-[11rem] md:hidden">
             <SlideToggle<Mode> value={mode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
               onChange={onMode} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
           </div>

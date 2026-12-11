@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 626) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 627) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,12 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 617 — paginile What we do / Explore math / Contact us: iconițe opace, texte puțin metalice, formularul ca un card (Julian, după machetă)
-- site.css `.site-icon`: plăcuță plină în culoarea paginii (gradient radial pe #0c1318, 58 % → 24 %), lumină sus, umbră jos, simbolul mai deschis (35 % culoare + alb) cu umbră mică. Se vede pe What we do și Contact us.
-- `.site-tile-text` (nou): textele din carduri cu gradient metalic deschis (#e3e8ec → #c3cad1 → #d6dce1) și umbră fină — What we do și Explore math (înlocuiește text-zinc-400). Subtitlurile paginilor neschimbate (întrebat).
-- Contact us: formularul `site-card site-form-tile` + `--c`: fără bordura portocalie, aspectul cardurilor din stânga (.site-tile), iar la hover aceeași ridicare / margine / strălucire.
-- Verificat după reîncărcare pe cele 3 pagini (stilurile aplicate, macheta scoasă). tsc + eslint 0.
-
 ### Iterația 618 — după refresh pe un tab, Home apărea gol (Julian, desktop și telefon)
 - Cauza (it. 615): la încărcarea pe What we do / Explore math / Contact us, `<main data-site-main>` era ascuns (opacity 0) înainte de router.replace('/'). Cele două `<main>` din SiteShell (pagină plină / Home) sunt pentru React același element (același loc, același tag) → rămânea ascuns și pe Home; al doilea refresh nu mai trecea prin redirect, de aceea apărea. Nu era cache.
 - SiteShell: `hidAt` ține elementul ascuns; un useLayoutEffect pe `tab` îl face din nou vizibil când Home e acolo.
@@ -451,5 +445,11 @@ Each iteration (N = the next number):
 - Aliniere: mijlocul tamburului m pe mijlocul tamburului Step delay (cutia lui exterioară; tamburul real e desenat mai mare decât locul de 40px — corectat cu `grow`), vârful săgeții y pe marginea de sus a tamburului Step delay (`tip`). Re-măsurat la 100 ms timp de 2 s (coloana încă intră). Verificat 1440×900: mijloace 184.5 / 184.3, vârf 164.5 = 164.5.
 - PlayerBar `top`: marginea stângă pe cercul J ([data-user-ring]), mijlocul pe mijlocul lui How to use; bara fixă stă într-un panou mutat → decalajul citit din locul desenat și scăzut; re-măsurat la 300 ms. Verificat: 516.2 / 516, 116 / 115.5.
 - Mod nou: comutator „Draw line | Read graph” sub ecuație (useProblem `lineMode` / `chooseLineMode`; BoardContext `lineMode`, `onLineMode`; cheia plăcii include modul; în Read tamburii nu se arată — DigitDrums parts [] — m și b sunt cutii cu „?”). planRead: b la intersecția cu axa y, două puncte pe colțuri (x1 = 1 dacă se poate, run 4 … 1), run (galben) și rise (cyan) cu etichete, m = rise ÷ run, ecuația, apoi y pentru un x (x2 + 4 … ) citit pe grafic (punctat). Fiecare propoziție întâi spusă, apoi desenul ei.
+- tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 627 — tab-urile pe telefon / tabletă (7 coloane, nume scurte); Slope & Lines reașezat (Julian, după macheta 3)
+- Cauza: OperationTabs avea `grid-cols-6` (din vremea a 6 operații) — a 7-a (Slope & Lines) cădea în celula lui Addition, pe telefon (portrait / landscape) și tabletă. Acum `gridTemplateColumns: repeat(OPERATIONS.length, …)`; sub lg numele scurte (registry `short`: Add., Subtr., Mult., Div., Fract., Prob., Lines), de la lg numele întregi. Butoanele au `data-tab-label` (numele întreg) — tourHelpers.byText îl citește întâi, ca turul să găsească tab-urile după numele lor întregi.
+- Slope & Lines (desktop): coloana `LINES_UP = 39` → Step delay la 15px sub rândul lui How to use; cutia cu butoane `desk:mt-[7px]` pe 'lines' (+ gap 8 = 15px sub Step delay); Draw line | Read graph mutat în coloană (MathExplorer, după data-band-col, `hidden md:block`, mt 7px → 15px sub butoane, marginea stângă pe Step delay); în LinesBoard comutatorul rămâne doar pe telefon (`md:hidden`). m / b și vârful y urmează Step delay.
+- Verificat 1440×900: How to use jos 131 → Step delay 146 → butoane 201 (Step delay jos 186) → comutator 306 (butoane jos 291); vârful y 145.5, mijlocul m 165.3 / Step delay 166; fără scroll. Telefon 390×844, 844×390, tabletă 820×1180: toate 7 tab-urile pe un rând.
 - tsc 0, eslint 0 erori. Nu e comis.
 

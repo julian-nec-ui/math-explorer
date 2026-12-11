@@ -15,7 +15,8 @@ export const seen = (e: Element) => {
 export const visible = (els: Element[]): HTMLElement | null => (els.find(seen) as HTMLElement | undefined) ?? null;
 export const all = (sel: string) => [...document.querySelectorAll(sel)];
 export const one = (sel: string) => visible(all(sel));
-export const byText = (re: RegExp) => visible(all('button').filter(b => re.test(b.textContent?.trim() ?? '')));
+// (it. 627: an operation tab shows a short name on a phone / tablet — its full one is in data-tab-label)
+export const byText = (re: RegExp) => visible(all('button').filter(b => re.test(b.getAttribute('data-tab-label') ?? b.textContent?.trim() ?? '')));
 export const els = (...e: (HTMLElement | null | undefined)[]) => e.filter((x): x is HTMLElement => !!x);
 
 // What a stop does on the page: the hand moves (screen points), taps, and the page really changes

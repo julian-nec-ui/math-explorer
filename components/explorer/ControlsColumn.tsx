@@ -51,8 +51,9 @@ function PlusMinus(): ReactElement {
   );
 }
 
-// (it. 625, Julian) Slope & Lines: Step delay and the buttons under it 20px higher (m and b follow the Step delay)
-const LINES_UP = 20;
+// (it. 625 / 627, Julian) Slope & Lines: Step delay and the buttons under it higher — Step delay 15px under How to
+// use's row (m and b follow the Step delay); the buttons 15px under it (MathExplorer, data-band-col)
+const LINES_UP = 39;
 
 export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed' }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;

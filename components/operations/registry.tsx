@@ -40,6 +40,8 @@ export interface BoardContext extends BoardProps {
 export interface OperationConfig {
   id: MathOp;
   label: string;
+  // (it. 627, Julian) the tab's name on a phone / tablet (below lg), where seven full names don't fit
+  short?: string;
   icon: string;
   color: string; // the tab's colour (also the title's)
   // (Julian, it. 270) the active tab's edge, when not its colour
@@ -75,25 +77,25 @@ const props = (c: BoardContext): BoardProps => ({
 });
 
 export const OPERATIONS: OperationConfig[] = [
-  { id: 'addition', label: 'Addition', icon: '+', color: '#00cccc', category: 'basic',
+  { id: 'addition', label: 'Addition', short: 'Add.', icon: '+', color: '#00cccc', category: 'basic',
     board: c => <AddSubBoard key={`addition-${c.boardKey}`} op="addition" {...props(c)} /> },
-  { id: 'subtraction', label: 'Subtraction', icon: '-', color: '#ff0066', category: 'basic',
+  { id: 'subtraction', label: 'Subtraction', short: 'Subtr.', icon: '-', color: '#ff0066', category: 'basic',
     board: c => <AddSubBoard key={`subtraction-${c.boardKey}`} op="subtraction" {...props(c)} /> },
-  { id: 'multiplication', label: 'Multiplication', icon: '×', color: '#009900', category: 'basic', framed: true,
+  { id: 'multiplication', label: 'Multiplication', short: 'Mult.', icon: '×', color: '#009900', category: 'basic', framed: true,
     board: c => <MultiplicationBoard key={`multiplication-${c.boardKey}`} {...props(c)} /> },
   // The division board is also remounted when the decimal method changes
-  { id: 'division', label: 'Division', icon: '÷', color: '#5feded', category: 'basic', framed: true,
+  { id: 'division', label: 'Division', short: 'Div.', icon: '÷', color: '#5feded', category: 'basic', framed: true,
     board: c => <DivisionBoard key={`division-${c.divisionMethod}-${c.divisionResult}-${c.boardKey}`} {...props(c)} method={c.divisionMethod} result={c.divisionResult} /> },
-  { id: 'fractions', label: 'Fractions', icon: '/', color: '#ff3300', category: 'fractions', framed: true,
+  { id: 'fractions', label: 'Fractions', short: 'Fract.', icon: '/', color: '#ff3300', category: 'fractions', framed: true,
     board: c => <FractionBoard key={`fractions-${c.fracOp}-${c.boardKey}`} {...props(c)} fraction={c.fraction} fracOp={c.fracOp} onCycleFractionDigit={c.onCycleFractionDigit} />,
     // (it. 472: ÷ by a fraction whose numerator is 0 — dividing by zero too)
     blocked: c => (hasZeroDenominator(c.fraction) ? 'We can’t divide by zero: change the denominator 0 first.' : c.fracOp === 'div' && c.fraction.n2.digits.length > 0 && numberValue(c.fraction.n2) === 0 ? 'We can’t divide by zero: the second fraction is 0. Change its numerator first.' : null) },
   // (it. 367–369, Julian: "un tab temporar" — grade 7 probability, US curriculum) its board: a problem worked out step
   // by step (its numbers from the page's N1 / N2)
-  { id: 'probability', label: 'Probabilities', icon: 'P', color: '#efef8f', category: 'probability', framed: true,
+  { id: 'probability', label: 'Probabilities', short: 'Prob.', icon: 'P', color: '#efef8f', category: 'probability', framed: true,
     board: c => <ProbabilityBoard key={`probability-${c.boardKey}`} {...props(c)} /> },
   // (it. 619, Julian) grade 7: y = mx + b — N1 is the slope m, N2 the start b (whole numbers, at most 2 digits)
-  { id: 'lines', label: 'Slope & Lines', icon: 'y', color: '#a78bfa', category: 'algebra', framed: true,
+  { id: 'lines', label: 'Slope & Lines', short: 'Lines', icon: 'y', color: '#a78bfa', category: 'algebra', framed: true,
     board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} />,
     blocked: c => (numberValue(c.num1) === 0 ? 'A slope of 0 is a flat line: choose an m of 1 or more.' : null) },
 ];

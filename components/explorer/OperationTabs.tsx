@@ -5,7 +5,7 @@ import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
 
-// Operation tabs: six equal columns below lg (it. 367: Probability, the sixth) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
+// Operation tabs: one equal column per operation below lg (it. 627: seven, with Slope & Lines; their short names there) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
 // `hidden`: testing mode (Julian): not shown, but its room (and its width, which the steps window's lines up with) stays
 export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false, none: noneProp = false, lead }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean; none?: boolean; lead?: ReactNode }): ReactElement {
@@ -27,7 +27,7 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', OPERATIONS.findIndex(o => o.id === activeOp), i => OPERATIONS[i]?.color ?? color);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid grid-cols-6 gap-1 lg:flex lg:justify-end`} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: `repeat(${OPERATIONS.length}, minmax(0, 1fr))` }} aria-label="Operations">
       <SnakeLines snake={snake} color={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} slideRef={slideRef} uRef={uRef} />
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
@@ -38,6 +38,7 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
           <button
             key={op.id}
             data-op={op.id}
+            data-tab-label={op.label}
             type="button"
             // (Julian, it. 304) during an explanation the other tabs stay on: a click asks first (MathExplorer)
             disabled={isAnimating && (!askWhileBusy || active)}
@@ -59,7 +60,9 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
                   maskImage: `linear-gradient(${OPERATIONS.indexOf(op) % 2 === 0 ? 'to top' : 'to bottom'}, #000 35%, transparent 100%)`,
                 }} />
             )}
-            <span className="relative max-w-full truncate">{op.label}</span>
+            {/* (it. 627, Julian) below lg the short name (Add., Subtr. …): seven full names don't fit a phone or a tablet */}
+            <span className="relative max-w-full truncate lg:hidden">{op.short ?? op.label}</span>
+            <span className="relative max-w-full truncate hidden lg:inline">{op.label}</span>
             {!op.board && <span className="relative hidden sm:inline text-[8px] font-bold uppercase tracking-wider px-1 py-px rounded bg-zinc-800 text-zinc-500 border border-zinc-700">Soon</span>}
           </button>
         );
