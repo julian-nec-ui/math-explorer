@@ -269,6 +269,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const [side, setSide] = useState(false);
   const [off, setOff] = useState(0);
   const offRef = useRef(0);
+  const colRef = useRef<HTMLDivElement>(null);
+  const slideRef = useRef(0);
+  const [slideX, setSlideX] = useState(0);
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
@@ -317,6 +320,15 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         setTip(Math.max(0, Math.round((dr.top - box.top) / scale)));
       } else setTip(0);
       setLift(up);
+      // (it. 634, Julian) on a desktop m and b (their column's left edge) under How to use's left edge (How to use is 10px
+      // further right in Slope & Lines, MathExplorer): the column slid sideways (a translate — nothing else moves)
+      const how = [...document.querySelectorAll('[data-howto]')].map(e => e.getBoundingClientRect()).find(rr => rr.width);
+      const col = colRef.current;
+      if (wide && how && col) {
+        const natural = col.getBoundingClientRect().left - slideRef.current * scale;
+        const dx = Math.round((how.left - natural) / scale);
+        slideRef.current = dx; setSlideX(dx);
+      } else { slideRef.current = 0; setSlideX(0); }
       // (it. 622) on a desktop the graph keeps its size (the window decides it, not the steps window opening or closing:
       // room is kept for it open, ~300px), and (it. 623) is never taller than the board area: the page must not scroll.
       // On a phone / tablet it follows the room, never wider than the screen
@@ -534,7 +546,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
 
   return (
     <div ref={rootRef} data-say-room className="relative mx-auto flex flex-col md:flex-row items-center md:items-start gap-x-8 gap-y-4">
-      <div className="flex flex-col shrink-0 md:w-[11rem]" style={lift ? { marginTop: lift } : undefined}>
+      <div ref={colRef} className="flex flex-col shrink-0 md:w-[11rem]" style={{ ...(lift ? { marginTop: lift } : {}), ...(slideX ? { translate: `${slideX}px 0` } : {}) }}>
         {params}
       </div>
 

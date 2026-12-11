@@ -1210,3 +1210,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - N = 37 (numere 1 … 37), LINE_RANGE m 1 … 37, b 0 … 37.
 - Desktop: k ține cont și de înălțime — locul de sub rândul m până la fundul `.steps-scroll` (minus lift, padding) — deci zona plăcii nu mai derulează (verificat 1024×768: scrollHeight = clientHeight 610, scrollWidth = clientWidth). Lățimea: tot (innerWidth − 860) / W, minim 0.3. Lift calculat înainte de k.
 - tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 624 — Slope & Lines: zona plăcii nu mai derulează deloc pe desktop, b mai jos (Julian)
+- LinesBoard pune `overflow: hidden` pe `.steps-scroll` cât e montat pe desktop (scos la demontare / pe telefon); graficul e oricum dimensionat să încapă (it. 623).
+- Rândul b `mt-2`: distanța dintre tamburii m și b dublată (8 → 16px); ecuația coboară cu el.
+- Verificat 1440×900: înainte și în timpul explicației scrollHeight = clientHeight (742), scrollWidth = clientWidth; graficul nu se mișcă la deschiderea ferestrei de pași. Problemă deschisă: fereastra de pași deschisă (~570px la 1440) acoperă / taie partea dreaptă a graficului — întrebat Julian ce preferă.
+- tsc 0, eslint 0 erori. Nu e comis.

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 633) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 634) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,12 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 624 — Slope & Lines: zona plăcii nu mai derulează deloc pe desktop, b mai jos (Julian)
-- LinesBoard pune `overflow: hidden` pe `.steps-scroll` cât e montat pe desktop (scos la demontare / pe telefon); graficul e oricum dimensionat să încapă (it. 623).
-- Rândul b `mt-2`: distanța dintre tamburii m și b dublată (8 → 16px); ecuația coboară cu el.
-- Verificat 1440×900: înainte și în timpul explicației scrollHeight = clientHeight (742), scrollWidth = clientWidth; graficul nu se mișcă la deschiderea ferestrei de pași. Problemă deschisă: fereastra de pași deschisă (~570px la 1440) acoperă / taie partea dreaptă a graficului — întrebat Julian ce preferă.
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 625 — Slope & Lines: 40 × 40 din nou, totul 20px mai sus, etichete +10%, Pause / Prev / Next sus (Julian)
 - N = 40, m 1 … 40, b 0 … 40. Etichetele: coordonatele 12.5 → 13.75px, „1” / m 13 → 14.3px (tot cu locul liber din plan()).
 - ControlsColumn: pe 'lines' (nu land) coloana e cu `LINES_UP = 20`px mai sus (Step delay + butoanele); m / b și graficul o urmează (lift măsurat după Step delay). Fără scroll (1440×900: 742 = 742).
@@ -442,4 +436,9 @@ Each iteration (N = the next number):
 
 ### Iterația 633 — Slope & Lines: 2px între m și x în ecuație (Julian)
 - Ecuația: x-ul într-un `<span class="ml-[2px]">` (y = mx + b, y = ⅔x + 14, y = 3x + 5 — între coeficient și x). Nu e comis.
+
+### Iterația 634 — desktop: m și b sub How to use (Julian)
+- MathExplorer: în Slope & Lines How to use `desk:ml-[15px]` (10px mai la dreapta).
+- LinesBoard (desktop): coloana m / b / ecuație (colRef) mutată lateral cu `translate` cât să-i vină marginea stângă pe marginea stângă a lui How to use (măsurat în fit, slideRef / slideX); graficul nu se mișcă.
+- Verificat 1440×900: How to use 265–391, rândurile m / b / ecuație de la 265. Nu e comis.
 
