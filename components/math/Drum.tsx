@@ -170,7 +170,7 @@ const wheelDirection = (deltaSign: 1 | -1, notch: boolean, e: WheelEvent): 1 | -
 // `ends`: a count drum (it stops at min / max, and the arrow that can't go further is pale); `text`: what it shows
 // `textSize`: one size for every value of a count drum (decided by its longest text), so 0, 0.5 and 1 look alike
 // `textStyle`: an extra style for one value's text (the step delay's 2 is 7% bigger: alone it looks smaller)
-export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label, ends = false, text, textSize = '', textStyle, swipe = false }: { value: number; onStep: (dir: 1 | -1) => void; open?: boolean; min?: number; max?: number; label?: string; ends?: boolean; text?: string; textSize?: string; textStyle?: CSSProperties; swipe?: boolean }): ReactElement {
+export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label, ends = false, text, textSize = '', textStyle, swipe = false, textShift = 0 }: { textShift?: number; value: number; onStep: (dir: 1 | -1) => void; open?: boolean; min?: number; max?: number; label?: string; ends?: boolean; text?: string; textSize?: string; textStyle?: CSSProperties; swipe?: boolean }): ReactElement {
   const [angle, setAngleState] = useState(0);
   const angleRef = useRef(0);
   // The direction being counted (1 up, -1 down, 0 none): only that arrow is shown, and the cursor points that way
@@ -331,7 +331,8 @@ export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label
       <div className="absolute inset-y-[18%] left-1 w-[62%] bg-linear-to-b from-transparent via-white/14 to-transparent blur-[1px]" />
       {/* (only the operands' digits — `swipe`; the count drums keep the page scrolling under a finger) */}
       {swipe && <div onPointerDown={onSwipeDown} onPointerMove={onSwipeMove} onPointerUp={onSwipeUp} onPointerCancel={onSwipeUp} className="absolute inset-y-0 left-0 w-[62%] touch-none" />}
-      <div className="pointer-events-none absolute inset-y-0 left-1 w-[58%] flex items-center justify-center text-2xl font-black text-zinc-950 text-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
+      {/* (`textShift`, it. 622: a drum made wider on the left — its number moves right by as much, the room is on its left) */}
+      <div style={textShift ? { left: `calc(0.25rem + ${textShift}px)`, width: `calc((100% - ${textShift}px) * 0.58)` } : undefined} className="pointer-events-none absolute inset-y-0 left-1 w-[58%] flex items-center justify-center text-2xl font-black text-zinc-950 text-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
         {/* A count drum's number in the middle of the grey part (Julian): a 1em box, no line box around it (the text's
             line height pushed it up) */}
         <span className={`${textSize} ${ends ? 'flex items-center leading-none' : ''}`} style={textStyle}><RollingDigit value={value} text={text} /></span>
@@ -348,7 +349,7 @@ export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label
 // show two digits (10 to 12)
 // `format`: what it shows for a value (the step delay: 0, 0.5, 1, 1.5); the drum is as wide as its longest text.
 // At min the red (down) arrow is pale, at max the green one (Julian)
-export function CountDrum({ value, min, max, onChange, color, disabled = false, label, format = String, textStyle }: { value: number; min: number; max: number; onChange: (v: number) => void; color: 'cyan' | 'pink'; disabled?: boolean; label: string; format?: (v: number) => string; textStyle?: (v: number) => CSSProperties | undefined }): ReactElement {
+export function CountDrum({ value, min, max, onChange, color, disabled = false, label, format = String, textStyle, extraW = 0 }: { extraW?: number; value: number; min: number; max: number; onChange: (v: number) => void; color: 'cyan' | 'pink'; disabled?: boolean; label: string; format?: (v: number) => string; textStyle?: (v: number) => CSSProperties | undefined }): ReactElement {
   // The longest text of ALL its values (not only min and max: 0 … 2 has 0.5 and 1.5 in between)
   let longest = 0;
   for (let v = min; v <= max; v++) longest = Math.max(longest, format(v).length);
@@ -359,10 +360,12 @@ export function CountDrum({ value, min, max, onChange, color, disabled = false, 
   return (
     <div
       className={`relative ${longest >= 3 ? 'w-16' : longest === 2 ? 'w-14' : 'w-11'} h-10 shrink-0 rounded-md border-2 overflow-hidden bg-zinc-900 shadow-[0_2px_6px_rgba(0,0,0,0.5)] transition-opacity ${color === 'cyan' ? 'border-cyan-500' : 'border-pink-500'} ${disabled ? 'opacity-40 pointer-events-none' : ''}`}
+      // (it. 621–622, Julian: Slope & Lines' m and b, 5px wider on the left, so a two-digit number keeps clear of the left edge)
+      style={extraW ? { width: `calc(${longest >= 3 ? 4 : longest === 2 ? 3.5 : 2.75}rem + ${extraW}px)` } : undefined}
       inert={disabled}
     >
       <div className="absolute inset-0 rounded-sm overflow-hidden">
-        <DigitDrum value={value} onStep={step} open={!disabled} min={min} max={max} label={label} ends text={format(value)} textSize={longest >= 3 ? 'text-[25px]' : ''} textStyle={textStyle?.(value)} />
+        <DigitDrum textShift={extraW} value={value} onStep={step} open={!disabled} min={min} max={max} label={label} ends text={format(value)} textSize={longest >= 3 ? 'text-[25px]' : ''} textStyle={textStyle?.(value)} />
       </div>
     </div>
   );

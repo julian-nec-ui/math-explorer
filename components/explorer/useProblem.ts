@@ -9,6 +9,7 @@ import { EMPTY, newFraction, type DigitCounts } from './problem';
 // each has, integer / float, the division's options, and everything that changes them. Every change clears the
 // explanation (`resetResult`); nothing changes while one runs (`isAnimating`)
 // a random number of `count` digits that is not 0 (it. 488)
+const asNumber = (v: number): NumberData => ({ digits: String(v).split('').map(Number), decimalCount: 0, sign: 1 });
 const noZero = (count: number, type: NumberType, decimals?: number): NumberData => {
   let x = computeNumber(count, type, { decimals });
   for (let i = 0; i < 50 && x.digits.every(d => d === 0); i++) x = computeNumber(count, type, { decimals });
@@ -21,14 +22,14 @@ const magnitude = (n: NumberData): number => Number(n.digits.join('') || '0') / 
 export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean; resetResult: (keepBoard?: boolean) => void }) {
   const [digitCounts, setDigitCounts] = useState<Record<MathOp, DigitCounts>>({
     // Every number starts with 1 digit (Julian); the drums go up to 12
-    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 },
+    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 }, lines: { n1: 1, n2: 1 },
   });
   // Decimal places chosen for each number when it's a float (0 to 4)
   const [decimalCounts, setDecimalCounts] = useState<Record<MathOp, DigitCounts>>({
-    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 },
+    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 }, lines: { n1: 2, n2: 2 },
   });
   const [numberTypes, setNumberTypes] = useState<Record<MathOp, NumberType>>({
-    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer',
+    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer', lines: 'integer',
   });
   const [activeOp, setActiveOp] = useState<MathOp>('addition');
   // (Julian, it. 229) NATURAL | + / − — natural numbers (0, 1, 2…: both numbers always positive, and a subtraction's
@@ -45,6 +46,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   const [divisionResult, setDivisionResult] = useState<DivisionResult>('remainder');
   // (it. 472) Fractions: + / − (the signs), × or ÷
   const [fracOp, setFracOp] = useState<FracOp>('add');
+  // (it. 626, Julian) Slope & Lines: draw the line from m and b, or read m and b off a graph
+  const [lineMode, setLineMode] = useState<'draw' | 'read'>('draw');
   const effectiveDivisionResult: DivisionResult = numberTypes.division === 'float' ? 'decimals' : divisionResult;
 
   useEffect(() => {
@@ -82,12 +85,23 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       [a, b] = [b, a];
       if (a.digits.length !== b.digits.length) setDigitCounts(prev => ({ ...prev, [op]: { n1: a.digits.length, n2: b.digits.length } }));
     }
+    // (it. 620) Slope & Lines: a small slope (1 … 5) and a start that leaves room for its steps (0 … 20)
+    if (op === 'lines') { a = asNumber(1 + Math.floor(Math.random() * 5)); b = asNumber(Math.floor(Math.random() * 21)); }
     setNum1(a);
     setNum2(b);
     if (op === 'fractions') setFracParts(fraction);
     resetResult(keep);
   };
   
+  // (it. 620–621, Julian) Slope & Lines: m and b are set on their drums (m 1 … 40, b 0 … 40, it. 625)
+  const LINE_RANGE: Record<'n1' | 'n2', [number, number]> = { n1: [1, 40], n2: [0, 40] };
+  const setLineValue = (which: 'n1' | 'n2', v: number) => {
+    if (isAnimating) return;
+    const [lo, hi] = LINE_RANGE[which];
+    (which === 'n1' ? setNum1 : setNum2)(asNumber(Math.max(lo, Math.min(hi, v))));
+    resetResult();
+  };
+
   const selectOp = (op: MathOp) => {
     if (isAnimating) return;
     setActiveOp(op);
@@ -204,6 +218,11 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     setDivisionResult(r);
     resetResult();
   };
+  const chooseLineMode = (o: 'draw' | 'read') => {
+    if (o === lineMode || isAnimating) return;
+    setLineMode(o);
+    resetResult();
+  };
   const chooseFracOp = (o: FracOp) => {
     if (o === fracOp) return;
     setFracOp(o);
@@ -238,8 +257,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   return {
     signMode, chooseSignMode, snapshot, restore, setExample,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
-    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp,
-    regenerate, selectOp, handleDigitCountChange, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,
+    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp, lineMode, chooseLineMode,
+    regenerate, selectOp, handleDigitCountChange, setLineValue, LINE_RANGE, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,
     cycleDigit, cycleFractionDigit, toggleSign, chooseType, chooseDivisionMethod, chooseDivisionResult,
   };
 }

@@ -13,7 +13,7 @@ import { STOPS } from './addStops';
 // Its Explain to Me runs on a chosen example that shows what is special (a borrow, two rows, a remainder, a common
 // denominator) until that moment has been explained, then the tour goes on. The last stop: New Numbers (Testing is
 // addition's only)
-export const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions', probability: 'Probabilities' };
+export const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions', probability: 'Probabilities', lines: 'Slope & Lines' };
 // (with Voice only the balloon has no words: the steps window's last line too — it. 399)
 export const balloonText = () => `${document.querySelector('[data-say-text]')?.textContent ?? ''} ${document.body.innerText.match(/Step \d+:[^\n]*/g)?.slice(-1)[0] ?? ''}`;
 export const tabsStop = (op: MathOp, kid: string): Stop => ({

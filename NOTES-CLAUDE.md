@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 10 Dec 2026, after iteration 618) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 626) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,45 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 609 — tab-urile site-ului: text alb metalic, mai mare, mai apropiate (Julian)
-- SiteTabs: 16px (telefon 13px; erau 13 / 11), `sm:px-2` (era px-3: tab-urile mai aproape, la distanțe egale); tab-urile nealese au `site-tab-metal` (fără text-zinc-400 / hover:text-zinc-200).
-- site.css: `.site-tab-metal > span` — text cu gradient argintiu (alb → gri deschis → alb, background-clip: text) și două drop-shadow mici (ușor în relief); `:hover` — gradient mai închis, gri metalic; strălucirea la hover (brightness 1.25) rămâne doar pe tab-ul ales.
-- Verificat: 1024×768 tab-urile 606–998 px (încap, distanțe de 4px între ele); 390×844 grila de 4 × 88px, textele întregi (Home / About / Explore / Contact). tsc + eslint 0.
-- Animația conturului care alunecă de la tab la tab (macheta din același mesaj): încă nefăcută — Julian a cerut întâi textul.
-
-### Iterația 610 — tab-urile site-ului: conturul se mută ca un șarpe, cuvintele se schimbă lin (Julian, după 2 machete)
-- Nou `components/site/tabSnake.ts` `runTabSnake(nav, from, to, colors)`: pe traseul ascuns al liniei (jos la tab-urile 1, 3…, sus la 2, 4…, ca useSnake) două trasee temporare cu stroke-dasharray: capul merge înainte peste tab-ul nou în culoarea lui, coada pleacă de pe cel vechi (culoarea veche) puțin mai târziu (cap 0–80 %, coadă 20–100 %, ease-in-out); culorile se întâlnesc unde începe latura tab-ului nou. SNAKE_MS 900 (`window.__mxSlow` îl încetinește, pentru verificat). Ambele direcții, orice distanță.
-- Cuvintele: fiecare etichetă are două straturi suprapuse (SiteTabs): `data-metal` (.site-tab-metal-text, albul metalic) și `data-color` (culoarea tab-ului); tab-ul ales arată culoarea. La plecare (WAAPI, fill forwards): vechiul — culoarea stă până la 25 %, apoi se stinge lin spre alb (la jumătate pe jumătate colorat, alb la sfârșit); noul — din alb spre culoare între 20 % și 85 %. Animațiile sunt anulate abia când noul tab e ales (aria-current), apoi CSS-ul.
-- Pornire: leavePage trimite `mx-site-leave` {href} înainte de stingerea paginii → SiteTabs rulează șarpele (și la swipe). `nav[data-snaking]` ascunde U-ul real (path[data-u]) până când e pe tab-ul nou; useTabSlide(plain) nu mai adaugă nimic dacă a rulat șarpele (data-snaked).
-- Toate tab-urile `font-bold` (cele două straturi au aceeași lățime; era bold doar cel ales).
-- Verificat (încetinit 40×, What we do → Explore math): la ~55 % What we do pe jumătate roșu, la ~90 % alb; Explore math verde de la ~20 %; la sfârșit U-ul real verde, data-snaking șters. tsc + eslint 0.
-
-### Iterația 611 — iconițe rotunde în fața linkurilor de sub Sign in (Julian: varianta B, inelul aproape invizibil)
-- Nou `components/site/LinkIcon.tsx` `<LinkIcon kind="user" | "key" | "shield" />`: buton rotund 22px, închis, bombat (gradient radial, lumină sus-stânga, umbră dedesubt), inel 0.5px în culoarea lui la 22 % (aproape invizibil), simbolul SVG colorat cu o strălucire mică: Forgot your username? (omuleț cu „?”, cyan), Forgot your password? (cheie, chihlimbar), Privacy note (scut cu bifă, verde). Desenate de noi (nicio bibliotecă).
-- app/(site)/page.tsx: pus în cele 3 SiteLink. site.css: `.site-link:has(> [data-link-icon])` — inline-flex, sublinierea de la hover doar sub cuvinte (de la 30px).
-- Verificat 390×844: cele 3 iconițe aliniate cu textul. tsc + eslint 0.
-
-### Iterația 612 — iconițele linkurilor fără inel (Julian)
-- LinkIcon.tsx: scos inelul (border 0.5px) — rămân doar butonul rotund bombat, lumina, umbra și simbolul colorat. Verificat 390×844 (border 0px).
-
-### Iterația 613 — linkurile cu iconiță: text mai mare, iconițe +15 %, legate de mărimea textului (Julian)
-- site.css: `.site-link:has(> [data-link-icon])` font-size 0.9rem (era 0.8rem); sublinierea de la 2.3em. LinkIcon.tsx în em: butonul 1.75em (25.2px, era 22 → +15 %), simbolul 1.1em (15.8px, era 14), distanța 0.55em — cresc / scad cu textul. „Don’t have an account? Click here” neschimbat.
-- Verificat 390×844: font 14.4px, iconița 25.2px, simbolul 15.8px. tsc + eslint 0.
-
-### Iterația 614 — „Don’t have an account? Click here” cât linkurile de sub el (Julian)
-- app/(site)/page.tsx: rândul la 0.9rem (era 0.8rem), „?” la 0.22em de „account”, „Click here” la 0.4em în plus după „?”. fields.tsx: SiteLink primește `className` (aici `ml-[0.4em] text-[0.9rem]!`).
-- Verificat 390×844: 14.4px rândul și linkul, marginea 5.76px. tsc + eslint 0.
-
-### Iterația 615 — reîncărcată pe un tab al site-ului, pagina pornește de la Home (Julian)
-- SiteShell: la prima afișare a cadrului site-ului în document (`openedOnce`, la nivel de modul), dacă pagina e What we do / Explore math / Contact us și chiar ea e adresa cu care s-a încărcat documentul (PerformanceNavigationTiming.name — refresh sau deschisă direct) → `<main>` ascuns și `router.replace('/')`. Mutările din site (tab, swipe) și venirea din aplicație nu sunt atinse. Sign up / Forgot / Privacy rămân unde sunt (nu sunt tab-uri).
-- Verificat: /contact deschis → „/”; apoi click Explore math → rămâne; refresh pe /explore-math (type reload) → „/”. tsc + eslint 0.
-
-### Iterația 616 — swipe peste capăt (Contact → Home, Home → Contact): șarpele iese pe un capăt și intră pe celălalt (Julian)
-- Era: de la Contact „înainte” la Home șarpele mergea înapoi peste toate tab-urile, ca un click.
-- tabSnake `runTabSnake(…, wrap)`: 1 = de la ultimul la primul (swipe spre stânga, înainte): conturul vechi se retrage spre capătul din dreapta al liniei și dispare, cel nou crește din capătul din stânga peste Home (vechiul 0–70 %, noul 25–100 %); −1 invers (Home → Contact, swipe spre dreapta). Cuvintele ca înainte.
-- leavePage trimite și `dir` în `mx-site-leave`; SiteTabs: wrap = dir < 0 (înainte) și to < from → 1; dir > 0 și to > from → −1; click pe tab: niciodată wrap.
-- Verificat pe 390×844, încetinit 30× (cadre). tsc + eslint 0.
-
 ### Iterația 617 — paginile What we do / Explore math / Contact us: iconițe opace, texte puțin metalice, formularul ca un card (Julian, după machetă)
 - site.css `.site-icon`: plăcuță plină în culoarea paginii (gradient radial pe #0c1318, 58 % → 24 %), lumină sus, umbră jos, simbolul mai deschis (35 % culoare + alb) cu umbră mică. Se vede pe What we do și Contact us.
 - `.site-tile-text` (nou): textele din carduri cu gradient metalic deschis (#e3e8ec → #c3cad1 → #d6dce1) și umbră fină — What we do și Explore math (înlocuiește text-zinc-400). Subtitlurile paginilor neschimbate (întrebat).
@@ -437,3 +398,58 @@ Each iteration (N = the next number):
 - Cauza (it. 615): la încărcarea pe What we do / Explore math / Contact us, `<main data-site-main>` era ascuns (opacity 0) înainte de router.replace('/'). Cele două `<main>` din SiteShell (pagină plină / Home) sunt pentru React același element (același loc, același tag) → rămânea ascuns și pe Home; al doilea refresh nu mai trecea prin redirect, de aceea apărea. Nu era cache.
 - SiteShell: `hidAt` ține elementul ascuns; un useLayoutEffect pe `tab` îl face din nou vizibil când Home e acolo.
 - Verificat: refresh pe /contact → „/”, main opacity 1, cardul Sign in vizibil. tsc + eslint 0.
+
+### Iterația 619 — operația nouă „Slope & Lines” (y = mx + b, clasa a 7-a), în spiritul celorlalte (Julian, 23:26 / 23:35)
+- `MathOp` + 'lines'; registry: categoria nouă 'algebra', `{ id: 'lines', label: 'Slope & Lines', icon: 'y', color: '#a78bfa', framed }`, `blocked` dacă m = 0; Records din useProblem (digitCounts/decimalCounts/numberTypes), tours NAMES.
+- N1 = panta m, N2 = b: aceleași Digit (rotițe, hover ±) și OperandDrum ca la înmulțire; tamburii până la 2 cifre (MathExplorer drums `max: activeOp === 'lines' ? 2 : 12`, etichete „m Digits” / „b Digits”); m de o cifră nu e niciodată 0 (useProblem regenerate).
+- Nou `components/operations/lines/LinesBoard.tsx`: m, b, ecuația colorată; grafic 20 × 20 (pasul lui y „frumos” 1/2/5/10… ca să încapă b + 3m), săgeți la capetele axelor, x / y dincolo de săgeți (nu peste gradații); linii drepte, ușor gravate (o linie neagră 0.8 px dedesubt), fără umbră/glow; „b = …” pe axa y (gradațiile din jur se ascund).
+- Explain to Me: ecuația → b (punctul pe axa y) → m (1 la dreapta, m în sus) → 3 trepte → dreapta prin trepte → verificare la x = 2 → „Done!”.
+- ActionButtons: prop `violet` — Explain to Me violet (#a78bfa → #6d28d9) în Slope & Lines.
+- Fără Lessons/Testing deocamdată: ModeToggle dezactivat pe 'lines'; din Testing/Lessons tab-ul Lines duce la Learning. Decimal / Natural ± ascunse (ControlsColumn).
+- Verificat în browser: 4x + 3 și 33x + 19 (pas y 10), până la capăt; telefon 390×844. tsc 0, eslint 0 erori (17 avertismente vechi). Nu e comis.
+
+### Iterația 620 — Slope & Lines: tamburii sunt m și b, graficul 30 × 30 (Julian, după macheta 2 — artifact 45c5f4d9)
+- Fără plăcuțele de cifre: m și b se pun direct pe tamburii adevărați (CountDrum prin DrumLayer), „m =” / „b =” în față (aceeași lățime, tamburii unul sub altul). `DigitDrumsValue.range?` (OperandDrum): m 1 … 30, b 0 … 30; useProblem `setLineValue`, `LINE_RANGE`, `asNumber`; regenerate pe 'lines': m 1 … 5, b 0 … 15. MathExplorer drums: value = numberValue(num1/num2), set = setLineValue pe 'lines'.
+- Rândul m coboară pe linia lui Step delay (sub How to use): LinesBoard măsoară `[aria-label^="Step delay:"]` → `lift` (marginTop), vârful săgeții y la nivelul tamburului m (doar md+; pe telefon graficul sub).
+- Graficul: 30 × 30, numere la fiecare linie (1 … 30), albe 14px bold; celulă 25.2px la mărime plină (scalat cu k = 0.45 … 1 după loc); axele continuă de 2× mai mult după 30 până la săgeți, x / y 24px după săgeți; linii crisp (shape-rendering crispEdges pe grilă/axe), fără umbră/gravură; punctate „5 4”.
+- Etichetele (1, m, coordonatele) — `plan(m, b)`: tot ce se va desena e obstacol (axele + numerele lor, segmente, puncte, alte etichete) → fiecare etichetă își alege primul loc liber din 18 poziții. „b = …” în locul numărului de pe axa y (vecinii la 25%).
+- Verificat: 1024×768 — tamburul m pe linia Step delay, vârful y la nivelul lui; 5x + 13 până la verificare, etichetele libere. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 621 — Slope & Lines: tamburi +3px, Explain to Me albastru ca peste tot, ecuația cu cifre și litere egale, 40 × 40 (Julian)
+- Tamburii m / b cu 3px mai lați (cifra din stânga a unui număr de 2 cifre nu mai atinge marginea): `CountDrum extraW`, `DigitDrumsValue.extraW` (OperandDrum: și locul lui e mai lat); MathExplorer îl dă doar pe 'lines'.
+- Telefon / tabletă: același DrumLayer ca la adunare — tamburul atins crește la 150%, atingerea în afară îl readuce, Explain to Me se reactivează (verificat 390×844).
+- Explain to Me: înapoi la albastrul comun (scos `violet` / EXPLAIN_VIOLET din ActionButtons și MathExplorer).
+- Ecuația: font sans cu cifre „lining” (Georgia are cifre old-style: 3 și 4 coboară, 1 e mic), y și x în serif italic la 1.42em (`Var`), cât cifrele; „b = …” din grafic tot sans.
+- Graficul 40 × 40 (numere 1 … 40), m 1 … 40, b 0 … 40 (LINE_RANGE); New Numbers: m 1 … 5, b 0 … 20. Scara k = 0.25 … 1, locul limitat și la lățimea ecranului (pe telefon zona plăcii e mai lată decât ecranul).
+- tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 622 — Slope & Lines: graficul fix pe desktop, desenul după cuvinte, tamburi +5px la stânga, ecuația cât m / b (Julian)
+- Desktop (hover + pointer fin, md+): mărimea graficului o dă fereastra (`k = (innerWidth − 860) / W`, `(innerHeight − 190) / H`, 0.35 … 1; loc ținut pentru fereastra de pași deschisă), nu mai crește / scade când se deschide / închide fereastra de pași (verificat: aceeași poziție și lățime). Telefon / tabletă: după loc, ca înainte.
+- Explicația: fiecare propoziție întâi spusă (explainSpoken, fără voce 1.6 s de citit) + 350 ms, apoi desenul ei (DRAW_MS 900 + 600 ms pauză). Treapta 1 în trei: „Right 1.” → linia galbenă, „Up m.” → urcarea + punctul, „We are at (1, y).”; treptele 2–3: „Again: right 1, up m.” → ambele pe rând.
+- Tamburii m / b: 5px mai lați (extraW 5), spațiul în stânga cifrei: `DigitDrum textShift` mută zona numărului la dreapta cu atât (CountDrum îl dă din extraW).
+- Ecuația: 1.34rem (literele y / x 1.42em = 1.9rem, cât „m” și „b”).
+- tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 623 — Slope & Lines: 37 × 37, fără scroll pe desktop (Julian: „nu e loc”, zona plăcii derula)
+- N = 37 (numere 1 … 37), LINE_RANGE m 1 … 37, b 0 … 37.
+- Desktop: k ține cont și de înălțime — locul de sub rândul m până la fundul `.steps-scroll` (minus lift, padding) — deci zona plăcii nu mai derulează (verificat 1024×768: scrollHeight = clientHeight 610, scrollWidth = clientWidth). Lățimea: tot (innerWidth − 860) / W, minim 0.3. Lift calculat înainte de k.
+- tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 624 — Slope & Lines: zona plăcii nu mai derulează deloc pe desktop, b mai jos (Julian)
+- LinesBoard pune `overflow: hidden` pe `.steps-scroll` cât e montat pe desktop (scos la demontare / pe telefon); graficul e oricum dimensionat să încapă (it. 623).
+- Rândul b `mt-2`: distanța dintre tamburii m și b dublată (8 → 16px); ecuația coboară cu el.
+- Verificat 1440×900: înainte și în timpul explicației scrollHeight = clientHeight (742), scrollWidth = clientWidth; graficul nu se mișcă la deschiderea ferestrei de pași. Problemă deschisă: fereastra de pași deschisă (~570px la 1440) acoperă / taie partea dreaptă a graficului — întrebat Julian ce preferă.
+- tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 625 — Slope & Lines: 40 × 40 din nou, totul 20px mai sus, etichete +10%, Pause / Prev / Next sus (Julian)
+- N = 40, m 1 … 40, b 0 … 40. Etichetele: coordonatele 12.5 → 13.75px, „1” / m 13 → 14.3px (tot cu locul liber din plan()).
+- ControlsColumn: pe 'lines' (nu land) coloana e cu `LINES_UP = 20`px mai sus (Step delay + butoanele); m / b și graficul o urmează (lift măsurat după Step delay). Fără scroll (1440×900: 742 = 742).
+- PlayerBar `top` (doar 'lines', md+): după explicație Pause / Prev / Next sus — centrat sub [data-user] (julian), mijlocul pe mijlocul lui How to use ([data-howto]); poziția măsurată la montare, după 600 ms și la resize. Celelalte operații: tot jos.
+- Verificat 1440×900 până la „Done!”: bara sus sub „julian”, pe linia lui How to use. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 626 — Slope & Lines: aliniere exactă, Pause / Prev / Next sub J, modul „Read graph” (Julian)
+- Aliniere: mijlocul tamburului m pe mijlocul tamburului Step delay (cutia lui exterioară; tamburul real e desenat mai mare decât locul de 40px — corectat cu `grow`), vârful săgeții y pe marginea de sus a tamburului Step delay (`tip`). Re-măsurat la 100 ms timp de 2 s (coloana încă intră). Verificat 1440×900: mijloace 184.5 / 184.3, vârf 164.5 = 164.5.
+- PlayerBar `top`: marginea stângă pe cercul J ([data-user-ring]), mijlocul pe mijlocul lui How to use; bara fixă stă într-un panou mutat → decalajul citit din locul desenat și scăzut; re-măsurat la 300 ms. Verificat: 516.2 / 516, 116 / 115.5.
+- Mod nou: comutator „Draw line | Read graph” sub ecuație (useProblem `lineMode` / `chooseLineMode`; BoardContext `lineMode`, `onLineMode`; cheia plăcii include modul; în Read tamburii nu se arată — DigitDrums parts [] — m și b sunt cutii cu „?”). planRead: b la intersecția cu axa y, două puncte pe colțuri (x1 = 1 dacă se poate, run 4 … 1), run (galben) și rise (cyan) cu etichete, m = rise ÷ run, ecuația, apoi y pentru un x (x2 + 4 … ) citit pe grafic (punctat). Fiecare propoziție întâi spusă, apoi desenul ei.
+- tsc 0, eslint 0 erori. Nu e comis.
+

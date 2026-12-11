@@ -6,7 +6,7 @@
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
-import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FractionParts, type MathOp } from './math/shared';
+import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
@@ -232,12 +232,15 @@ export default function MathExplorer(): ReactElement {
   // (it. 324) in Lessons another tab shows that operation's lessons (its own tab: back to Learning, as in Testing)
   const fromLessons = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
+    if (op === 'lines') changeMode('learning');
     problem.selectOp(op);
   };
   // (Julian, it. 329) in Testing another tab opens that operation's test (asked first while a test or Show me how is
   // under way); its own tab goes back to Learning
   const fromTest = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
+    // (it. 619) Slope & Lines has no test or lessons yet: back to Learning first
+    if (op === 'lines') { changeMode('learning'); if (mode !== 'testing' || !((testOp && (test.phase === 'running' || test.demo)) || probLive)) problem.selectOp(op); return; }
     if ((testOp && (test.phase === 'running' || test.demo)) || probLive) { setLeaveTo(op); setLeaveAsk(true); return; }
     problem.selectOp(op);
   };
@@ -370,6 +373,8 @@ export default function MathExplorer(): ReactElement {
     divisionResult: problem.effectiveDivisionResult,
     fraction: fracParts,
     fracOp: problem.fracOp,
+    lineMode: problem.lineMode,
+    onLineMode: problem.chooseLineMode,
     onCycleFractionDigit: problem.cycleFractionDigit,
   }) ?? (
     // (it. 367) an operation without its board yet (Probability): what it has instead — its Lessons
@@ -382,7 +387,7 @@ export default function MathExplorer(): ReactElement {
   // The digit-count drums, drawn on the board next to each number (see OperandDrum)
   const drums: DigitDrumsValue = activeOp === 'fractions'
     ? { value: k => problem.fracCounts[k], max: FRACTION_MAX_DIGITS, set: problem.handleFracCountChange, disabled: isAnimating, label: k => FRACTION_LABELS[k], parts: ['n1', 'd1', 'n2', 'd2'] }
-    : { value: k => problem.digitCounts[activeOp][k === 'n1' || k === 'd1' ? 'n1' : 'n2'], max: 12, set: (k, v) => problem.handleDigitCountChange(k === 'n1' || k === 'd1' ? 'n1' : 'n2', v), disabled: isAnimating, label: k => `${k.toUpperCase()} Digits`, parts: ['n1', 'n2'] };
+    : { value: k => (activeOp === 'lines' ? numberValue(k === 'n1' ? problem.num1 : problem.num2) : problem.digitCounts[activeOp][k === 'n1' || k === 'd1' ? 'n1' : 'n2']), max: 12, ...(activeOp === 'lines' ? { range: (k: FracPart) => problem.LINE_RANGE[k === 'n1' ? 'n1' : 'n2'], extraW: 5 } : {}), set: (k, v) => (activeOp === 'lines' ? problem.setLineValue(k === 'n1' ? 'n1' : 'n2', v) : problem.handleDigitCountChange(k === 'n1' || k === 'd1' ? 'n1' : 'n2', v)), disabled: isAnimating, label: k => (activeOp === 'lines' ? (k === 'n1' ? 'm' : 'b') : `${k.toUpperCase()} Digits`), parts: activeOp === 'lines' && problem.lineMode === 'read' ? [] : ['n1', 'n2'] };
 
   return (
     <div className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col md:flex-row font-sans">
@@ -413,7 +418,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour || activeOp === 'lines'} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className="ml-[5px] flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
@@ -544,7 +549,7 @@ export default function MathExplorer(): ReactElement {
               // (in <body>: the panel's backdrop blur would make `fixed` mean "in the panel", which runs past a low screen)
               createPortal(<div className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
             )}
-            {!framed && <PlayerBar show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
+            {!framed && <PlayerBar top={activeOp === 'lines'} show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 465, Julian) Take a tour: the window hidden until the tour's stop about it */}
             {!framed && <StepsWindow veiled={general && tour && !tourSteps} sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
             </div>

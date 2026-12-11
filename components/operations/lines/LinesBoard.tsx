@@ -1,0 +1,405 @@
+"use client";
+
+// (it. 619–626, Julian) Slope & Lines (grade 7, U.S.): y = mx + b. Two ways (the switch under the equation):
+// - Draw the line: m and b are set on their drums (the same steel drums as everywhere: m 1 … 40, b 0 … 40); Explain to
+//   Me: b — where the line starts on the y-axis; m — 1 to the right, m up, a staircase; the line through its steps; a
+//   check with one x.
+// - Read a graph (it. 626): a line is drawn (New Numbers: another one), m and b are "?"; Explain to Me: b where it
+//   crosses the y-axis, two points on grid corners, run and rise between them, m = rise ÷ run, the equation, then y for
+//   one x read on the graph.
+// The graph: 40 × 40, a number at every line, the axes going on twice as far past the end to their arrows, x / y past
+// the arrows; every line sharp (no blur, no shadow, no 3D), the dotted ones too. Labels are placed where nothing else is:
+// never on an axis or its numbers, a line, a point or another label. Each sentence is said first, then what it says is
+// drawn. On a desktop the board stays put: m on the Step delay's line (centre on centre), the graph's top (the y
+// arrow's tip) level with the drums' top, sized so the board area never scrolls.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { OperandDrum, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
+
+type Mode = 'draw' | 'read';
+const value = (d: number[]) => Number(d.join('') || '0');
+const N = 40;
+// the graph at its full size (px): a cell, and the room around the grid (left: the y numbers; top / right: the axes
+// going on past the end to their arrows, then y / x)
+const CELL = 25.2, PL = 66, PB = 48, PT = 62, PR = 72;
+const W = PL + N * CELL + PR, H = PT + N * CELL + PB;
+const X = (x: number) => PL + x * CELL, Y = (y: number) => PT + (N - y) * CELL;
+const C = { m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa', chk: '#fde68a', axis: '#aab3bc', tick: '#e6ebef', pt: '#d6dbe0' };
+// how long a line takes to be drawn (ms)
+const DRAW_MS = 900;
+const SANS = 'Inter, system-ui, sans-serif';
+const SERIF = 'Georgia, serif';
+// the labels' sizes (it. 625: 10% bigger)
+const LABEL = 13.75, SMALL = 14.3;
+
+type Rect = { x1: number; y1: number; x2: number; y2: number };
+type Label = { x: number; y: number; text: string; size: number; color: string };
+const hit = (r: Rect, s: Rect) => !(r.x2 < s.x1 || s.x2 < r.x1 || r.y2 < s.y1 || s.y2 < r.y1);
+
+// Everything a plan draws is an obstacle; each label takes the first free spot around its point
+function placer() {
+  const obst: Rect[] = [
+    { x1: 0, y1: Y(0) - 3, x2: W, y2: H }, // the x-axis and its numbers
+    { x1: 0, y1: 0, x2: X(0) + 3, y2: H }, // the y-axis and its numbers
+  ];
+  const seg = (x1: number, y1: number, x2: number, y2: number, pad = 3) => {
+    const n = Math.max(2, Math.ceil(Math.hypot(X(x2) - X(x1), Y(y2) - Y(y1)) / 3));
+    for (let i = 0; i <= n; i++) {
+      const px = X(x1) + ((X(x2) - X(x1)) * i) / n, py = Y(y1) + ((Y(y2) - Y(y1)) * i) / n;
+      obst.push({ x1: px - pad, y1: py - pad, x2: px + pad, y2: py + pad });
+    }
+  };
+  const dot = (x: number, y: number, r: number) => obst.push({ x1: X(x) - r - 2, y1: Y(y) - r - 2, x2: X(x) + r + 2, y2: Y(y) + r + 2 });
+  const place = (px: number, py: number, text: string, size: number, color: string): Label | null => {
+    const w = text.length * size * 0.6 + 4, h = size + 2;
+    const tries: [number, number][] = [[8, -8], [8, h + 6], [-w - 8, -8], [-w - 8, h + 6], [10, h / 2], [-w - 10, h / 2], [-w / 2, -12], [-w / 2, h + 12],
+      [14, -16], [14, h + 14], [-w - 14, -16], [-w - 14, h + 14], [22, h / 2], [30, h / 2], [22, -14], [22, h + 16], [-w - 22, -20], [-w / 2, -22],
+      [40, h / 2], [-w / 2, h + 24], [-w / 2, -32]];
+    for (const [dx, dy] of tries) {
+      const r = { x1: px + dx, y1: py + dy - h + 2, x2: px + dx + w, y2: py + dy + 3 };
+      if (r.x1 < X(0) + 4 || r.x2 > X(N) - 2 || r.y1 < Y(N) + 2 || r.y2 > Y(0) - 4) continue;
+      if (obst.some(o => hit(r, o))) continue;
+      obst.push(r);
+      return { x: r.x1 + 2, y: py + dy, text, size, color };
+    }
+    return null;
+  };
+  return { seg, dot, place };
+}
+
+// Draw the line: the staircase, the line, the check, and their labels
+function planDraw(m: number, b: number) {
+  const steps = Math.max(0, Math.min(3, Math.floor((N - b) / m)));
+  const xEnd = Math.min(N, (N - b) / m);
+  const xc = b + 2 * m <= N ? 2 : b + m <= N ? 1 : 0;
+  const { seg, dot, place } = placer();
+  for (let k = 1; k <= steps; k++) { seg(k - 1, b + m * (k - 1), k, b + m * (k - 1)); seg(k, b + m * (k - 1), k, b + m * k); dot(k, b + m * k, 4.5); }
+  seg(0, b, xEnd, b + m * xEnd);
+  dot(0, b, 6);
+  if (xc) { seg(xc, 0, xc, b + m * xc); seg(0, b + m * xc, xc, b + m * xc); }
+  const one = steps ? place(X(0.5), Y(b) + 4, '1', SMALL, C.run) : null;
+  const rise = steps ? place(X(1), Y(b + m / 2) + 4, String(m), SMALL, C.m) : null;
+  const points = Array.from({ length: steps }, (_, i) => place(X(i + 1), Y(b + m * (i + 1)), `(${i + 1}, ${b + m * (i + 1)})`, LABEL, C.pt));
+  return { steps, xEnd, xc, one, rise, points };
+}
+
+// Read a graph: two points on grid corners (x1 = 1 if it can), the run and rise between them, one x to read y for
+function planRead(m: number, b: number) {
+  const xEnd = Math.min(N, (N - b) / m);
+  let x1 = 0, run = 0;
+  for (const xs of [1, 0]) {
+    for (const r of [4, 3, 2, 1]) if (b + m * (xs + r) <= N) { x1 = xs; run = r; break; }
+    if (run) break;
+  }
+  const x2 = x1 + run, y1 = b + m * x1, y2 = b + m * x2;
+  let xq = 0;
+  // (well right of the second point: its rise keeps room for its label)
+  for (const q of [x2 + 4, x2 + 3, x2 + 5, x2 + 2, x2 + 6, 3, 2]) if (q !== x1 && q !== x2 && b + m * q <= N) { xq = q; break; }
+  const yq = b + m * xq;
+  const { seg, dot, place } = placer();
+  seg(0, b, xEnd, b + m * xEnd);
+  dot(0, b, 6);
+  if (run) { dot(x1, y1, 5); dot(x2, y2, 5); seg(x1, y1, x2, y1); seg(x2, y1, x2, y2); }
+  if (xq) { seg(xq, 0, xq, yq); seg(0, yq, xq, yq); dot(xq, yq, 5.5); }
+  const p1 = run && x1 ? place(X(x1), Y(y1), `(${x1}, ${y1})`, LABEL, C.pt) : null;
+  const p2 = run ? place(X(x2), Y(y2), `(${x2}, ${y2})`, LABEL, C.pt) : null;
+  const runL = run ? place(X((x1 + x2) / 2), Y(y1) + 4, `run = ${run}`, SMALL, C.run) : null;
+  const riseL = run ? place(X(x2), Y((y1 + y2) / 2) + 4, `rise = ${y2 - y1}`, SMALL, C.m) : null;
+  const qL = xq ? place(X(xq), Y(yq), `(${xq}, ${yq})`, LABEL, C.chk) : null;
+  return { xEnd, x1, x2, y1, y2, run, xq, yq, p1, p2, runL, riseL, qL };
+}
+
+// a letter of the equation, as tall as its digits (see the equation)
+const Var = ({ children }: { children: string }) => <span className="italic" style={{ fontFamily: SERIF, fontSize: '1.42em', lineHeight: 0 }}>{children}</span>;
+const Txt = ({ l }: { l: Label | null }) => (l ? <text x={l.x} y={l.y} fill={l.color} fontSize={l.size} fontWeight={800} fontFamily={SANS}>{l.text}</text> : null);
+
+export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode }: BoardProps & { mode?: Mode; onMode?: (m: Mode) => void }): ReactElement {
+  const m = Math.max(1, value(num1.digits)), b = value(num2.digits);
+  const read = mode === 'read';
+  const d = useMemo(() => planDraw(m, b), [m, b]);
+  const r = useMemo(() => planRead(m, b), [m, b]);
+  // Draw: 0 nothing yet, 1 the b point, then 2 + 2(k − 1) the k-th run, 3 + 2(k − 1) its rise and point; 20 the line,
+  // 21 the check. Read: 0 the line, 1 b, 2 the first point, 3 the second, 4 the run, 5 the rise, 6 m found, 7 y for xq
+  const [stage, setStage] = useState(0);
+  const [hlEq, setHlEq] = useState<'' | 'm' | 'b' | 'all'>('');
+  const graphRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    if (!run) return;
+    let alive = true;
+    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const say = async (text: string, kid: string, last = false, onShow?: () => void) => {
+      await explainGate();
+      if (!alive) return;
+      onStatus(text);
+      explainSay(kid, graphRef.current ? [graphRef.current] : 'aside', last, onShow);
+      await explainWhenShown();
+    };
+    // (it. 622, Julian) the drawing comes after the words: each sentence is said (or read) first, then what it says is
+    // drawn, then a short pause, so every step can be watched
+    const heard = async () => {
+      const spoke = await explainSpoken();
+      return alive && (await wait(spoke ? 350 : 1600));
+    };
+    const draw = async (show: () => void, ms = DRAW_MS + 600) => { show(); return wait(ms); };
+    const drawLine = async () => {
+      await say(`We draw the line y = ${m}x + ${b}.`, `We draw the line y = ${m}x + ${b}. Two numbers tell us everything: m and b.`, false, () => setHlEq('all'));
+      if (!(await heard())) return;
+      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => setHlEq('b'));
+      if (!(await heard()) || !(await draw(() => setStage(1), 1400))) return;
+      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => setHlEq('m'));
+      if (!(await heard())) return;
+      for (let k = 1; k <= d.steps; k++) {
+        const y = b + m * k;
+        if (k === 1) {
+          await say('Right 1.', 'One to the right.');
+          if (!(await heard()) || !(await draw(() => setStage(2)))) return;
+          await say(`Up ${m}.`, `${m} up.`);
+          if (!(await heard()) || !(await draw(() => setStage(3)))) return;
+          await say(`We are at (1, ${y}).`, `Now we are at 1, ${y}.`);
+          if (!(await heard())) return;
+        } else {
+          await say(`Again: right 1, up ${m}.`, `Again: one to the right, ${m} up.`);
+          if (!(await heard()) || !(await draw(() => setStage(2 + 2 * (k - 1)))) || !(await draw(() => setStage(3 + 2 * (k - 1))))) return;
+          await say(`We are at (${k}, ${y}).`, `Now we are at ${k}, ${y}.`);
+          if (!(await heard())) return;
+        }
+      }
+      if (!d.steps) {
+        await say(`m = ${m} is so big that one step already leaves the graph.`, `m = ${m} is so big that one step up already leaves the graph: the line is very steep.`);
+        if (!(await heard())) return;
+      }
+      await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => setHlEq('all'));
+      if (!(await heard()) || !(await draw(() => setStage(20), DRAW_MS + 900))) return;
+      if (d.xc) {
+        const x = d.xc;
+        await say(`Check: x = ${x} → y = ${m} × ${x} + ${b} = ${m * x + b}.`, `Let's check one point. For x = ${x}: ${m} times ${x}, plus ${b}, is ${m * x + b}.`);
+        if (!(await heard()) || !(await draw(() => setStage(21), 1600))) return;
+      }
+      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => setHlEq(''));
+      onDone();
+    };
+    const readGraph = async () => {
+      await say('Here is a line. Let’s find its equation y = mx + b.', 'Here is a line. Let’s find its equation: y equals m x plus b. We need two numbers, m and b.', false, () => setHlEq('all'));
+      if (!(await heard())) return;
+      await say(`b: the line crosses the y-axis at ${b}. So b = ${b}.`, `First b: where does the line cross the y-axis? At ${b}. So b = ${b}.`, false, () => setHlEq('b'));
+      if (!(await heard()) || !(await draw(() => setStage(1), 1400))) return;
+      if (!r.run) {
+        await say(`This line is too steep to read here: m = ${m}.`, `This line is so steep that it leaves the graph before x = 1. Its slope is ${m}.`, false, () => setStage(6));
+        if (!(await heard())) return;
+      } else {
+        await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => setHlEq('m'));
+        if (!(await heard())) return;
+        await say(`The first point: (${r.x1}, ${r.y1}).`, `The first point: ${r.x1}, ${r.y1}.`);
+        if (!(await heard()) || !(await draw(() => setStage(2), 1200))) return;
+        await say(`The second point: (${r.x2}, ${r.y2}).`, `The second point: ${r.x2}, ${r.y2}.`);
+        if (!(await heard()) || !(await draw(() => setStage(3), 1200))) return;
+        await say(`Run: from x = ${r.x1} to x = ${r.x2}, ${r.run} to the right.`, `The run: from x = ${r.x1} to x = ${r.x2}, we go ${r.run} to the right.`);
+        if (!(await heard()) || !(await draw(() => setStage(4)))) return;
+        await say(`Rise: from y = ${r.y1} to y = ${r.y2}, ${r.y2 - r.y1} up.`, `The rise: from y = ${r.y1} to y = ${r.y2}, we go ${r.y2 - r.y1} up.`);
+        if (!(await heard()) || !(await draw(() => setStage(5)))) return;
+        await say(`m = rise ÷ run = ${r.y2 - r.y1} ÷ ${r.run} = ${m}.`, `The slope is the rise divided by the run: ${r.y2 - r.y1} divided by ${r.run} is ${m}. So m = ${m}.`);
+        if (!(await heard()) || !(await draw(() => setStage(6), 1200))) return;
+      }
+      await say(`So the line is y = ${m}x + ${b}.`, `So the line is y = ${m}x + ${b}.`, false, () => setHlEq('all'));
+      if (!(await heard())) return;
+      if (r.xq) {
+        await say(`y for x = ${r.xq}: ${m} × ${r.xq} + ${b} = ${r.yq}.`, `Now we can find y for any x. For x = ${r.xq}: ${m} times ${r.xq}, plus ${b}, is ${r.yq}. On the graph: up from ${r.xq} to the line, then across to the y-axis: ${r.yq}.`);
+        if (!(await heard()) || !(await draw(() => setStage(7), 1600))) return;
+      }
+      await say(`Done! y = ${m}x + ${b}.`, 'Done! b is where the line crosses the y-axis, and m is the rise divided by the run.', true, () => setHlEq(''));
+      onDone();
+    };
+    (async () => {
+      await Promise.resolve();
+      if (!alive) return;
+      await (read ? readGraph() : drawLine());
+    })();
+    return () => { alive = false; };
+  // The board is remounted (new key) for every new run and mode
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run]);
+
+  // the graph's size, and the m row's place (`lift`)
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(0.8);
+  const [lift, setLift] = useState(0);
+  const [tip, setTip] = useState(0);
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const fit = () => {
+      const wide = window.matchMedia('(min-width: 48rem)').matches;
+      const desk = wide && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      // side by side: the m drum's middle on the Step delay drum's middle (its outer box, border included)
+      const inner = document.querySelector('[aria-label^="Step delay:"]');
+      const delay = inner?.parentElement?.parentElement ?? inner;
+      const box = el.getBoundingClientRect();
+      const scale = el.offsetWidth ? box.width / el.offsetWidth : 1;
+      // (the real drum is drawn a little bigger than its 40px place, from its top: its middle is lower by half of that)
+      const real = document.querySelector('[data-drum-real] > *')?.getBoundingClientRect();
+      const grow = real && real.height ? (real.height / scale - 40) / 2 : 0;
+      let up = 0;
+      if (wide && delay) {
+        const dr = delay.getBoundingClientRect();
+        up = Math.max(0, Math.round((dr.top + dr.height / 2 - box.top) / scale - 24 - grow));
+        // the graph's top (the y arrow's tip) on the Step delay drum's top edge
+        setTip(Math.max(0, Math.round((dr.top - box.top) / scale)));
+      } else setTip(0);
+      setLift(up);
+      // (it. 622) on a desktop the graph keeps its size (the window decides it, not the steps window opening or closing:
+      // room is kept for it open, ~300px), and (it. 623) is never taller than the board area: the page must not scroll.
+      // On a phone / tablet it follows the room, never wider than the screen
+      const room = Math.min(availableWidth || el.parentElement?.getBoundingClientRect().width || 800, window.innerWidth - 24) - 8;
+      const area = el.closest('.steps-scroll');
+      const roomH = area ? (area.getBoundingClientRect().bottom - box.top) / scale - up - 4 - 24 : Infinity;
+      setK(desk
+        ? Math.max(0.3, Math.min(1, (window.innerWidth - 860) / W, (roomH + 6) / H))
+        : Math.max(0.25, Math.min(1, (wide ? room - 210 : room) / W)));
+      // (it. 624) on a desktop the board area never scrolls while Slope & Lines is shown
+      if (area instanceof HTMLElement) area.style.overflow = desk ? 'hidden' : '';
+    };
+    fit();
+    // (it. 626) the controls column may still be coming in (its entering animation): follow it for 2 s
+    const iv = window.setInterval(fit, 100);
+    const stop = window.setTimeout(() => window.clearInterval(iv), 2000);
+    window.addEventListener('resize', fit);
+    return () => {
+      window.clearInterval(iv);
+      window.clearTimeout(stop);
+      window.removeEventListener('resize', fit);
+      const area = el.closest('.steps-scroll');
+      if (area instanceof HTMLElement) area.style.overflow = '';
+    };
+  }, [availableWidth]);
+
+  const ln = (x1: number, y1: number, x2: number, y2: number, c: string, on: boolean, key: string, width = 2.5, dashed = false) => {
+    const len = Math.hypot(X(x2) - X(x1), Y(y2) - Y(y1)) || 1;
+    // drawn in by its dash (hidden until then: a cap would leave a dot at its end); a dotted line just appears
+    const style = dashed
+      ? { opacity: on ? 1 : 0, transition: 'opacity 400ms' }
+      : { strokeDasharray: `${len}`, strokeDashoffset: on ? 0 : len, opacity: on ? 1 : 0, transition: `stroke-dashoffset ${DRAW_MS}ms cubic-bezier(0.45,0,0.25,1), opacity ${on ? 120 : 400}ms` };
+    return <line key={key} x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={c} strokeWidth={width} strokeLinecap="butt" strokeDasharray={dashed ? '5 4' : undefined} style={style} />;
+  };
+  const dotAt = (x: number, y: number, c: string, on: boolean, key: string, rad = 5) => (
+    <circle key={key} cx={X(x)} cy={Y(y)} r={rad} fill={c} stroke="#0d1117" strokeWidth="1.5" style={{ opacity: on ? 1 : 0, transition: 'opacity 300ms' }} />
+  );
+  const eqDim = (part: 'm' | 'b' | 'x') => (hlEq && hlEq !== 'all' && hlEq !== part ? 'opacity-45' : 'opacity-100');
+  const rowCls = 'flex items-center gap-3 h-12';
+  // Read: m and b stay "?" until found
+  const mShown = !read || stage >= 6, bShown = !read || stage >= 1;
+  const bOn = read ? stage >= 1 : stage >= 1;
+
+  // m or b: its drum (Draw), or a box with "?" / the number found (Read)
+  const slot = (part: 'n1' | 'n2', shown: boolean, v: number, color: string) => (read ? (
+    <div className="relative h-10 shrink-0 rounded-md border-2 bg-zinc-900 flex items-center justify-center font-black text-[1.5rem] text-zinc-100 transition-colors duration-500" style={{ width: 'calc(3.5rem + 5px)', borderColor: color, fontFamily: SANS }}>
+      {shown ? v : <span className="text-zinc-500">?</span>}
+    </div>
+  ) : <OperandDrum part={part} />);
+  const letter = (v: 'm' | 'b', color: string) => (
+    /* (the same width for "m =" and "b =": their drums one above the other) */
+    <span className="inline-flex w-[3.6rem] items-center justify-between">
+      <span className="font-serif italic font-black text-[1.9rem] leading-none" style={{ color }}>{v}</span>
+      <span className="font-serif font-black text-[1.6rem] leading-none text-zinc-200">=</span>
+    </span>
+  );
+
+  return (
+    <div ref={rootRef} data-say-room className="relative mx-auto flex flex-col md:flex-row items-center md:items-start gap-x-8 gap-y-4">
+      <div className="flex flex-col shrink-0 md:w-[11rem]" style={lift ? { marginTop: lift } : undefined}>
+        <div data-fit className={rowCls}>{letter('m', C.m)}{slot('n1', mShown, m, C.m)}</div>
+        {/* (it. 624, Julian) b a little lower: twice the gap between the drums (8 → 16px); the equation comes down with it */}
+        <div data-fit className={`${rowCls} mt-2`}>{letter('b', C.b)}{slot('n2', bShown, b, C.b)}</div>
+        {/* (it. 621, Julian) digits and letters the same height: lining digits (Georgia's old-style 3 and 4 hang below
+            the line, its 1 is small) and y / x drawn bigger, their x-height as tall as a digit */}
+        <p data-fit className="mt-3 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
+          <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
+          <span className={`transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? m : '?'}</span>
+          <span className={`transition-opacity ${eqDim('x')}`}><Var>x</Var> + </span>
+          <span className={`transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : '?'}</span>
+        </p>
+        {/* (it. 626, Julian) draw the line from m and b, or read m and b off a graph */}
+        {onMode && (
+          <div className="mt-4 w-[11rem]">
+            <SlideToggle<Mode> value={mode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
+              onChange={onMode} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
+          </div>
+        )}
+      </div>
+
+      {/* the graph */}
+      <svg ref={graphRef} data-fit width={W * k} height={H * k} viewBox={`0 0 ${W} ${H}`} className="shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined} role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
+        <g shapeRendering="crispEdges">
+          {Array.from({ length: N + 1 }, (_, i) => (
+            <g key={`g${i}`} stroke={i % 5 === 0 ? '#2a323c' : '#1c222a'} strokeWidth="1">
+              <line x1={X(i)} y1={Y(0)} x2={X(i)} y2={Y(N)} />
+              <line x1={X(0)} y1={Y(i)} x2={X(N)} y2={Y(i)} />
+            </g>
+          ))}
+          {/* the axes, on twice as far past the end, an arrow at each end */}
+          <line x1={X(0)} y1={Y(0)} x2={X(N) + 46} y2={Y(0)} stroke={C.axis} strokeWidth="2" />
+          <line x1={X(0)} y1={Y(0)} x2={X(0)} y2={Y(N) - 46} stroke={C.axis} strokeWidth="2" />
+        </g>
+        <polygon points={`${X(N) + 56},${Y(0)} ${X(N) + 44},${Y(0) - 6} ${X(N) + 44},${Y(0) + 6}`} fill={C.axis} />
+        <polygon points={`${X(0)},${Y(N) - 56} ${X(0) - 6},${Y(N) - 44} ${X(0) + 6},${Y(N) - 44}`} fill={C.axis} />
+        <text x={X(N) + 50} y={Y(0) + 28} fill={C.tick} fontSize="24" fontStyle="italic" fontWeight="700" fontFamily={SERIF}>x</text>
+        <text x={X(0) - 26} y={Y(N) - 48} fill={C.tick} fontSize="24" fontStyle="italic" fontWeight="700" fontFamily={SERIF}>y</text>
+        <g fill={C.tick} fontSize="14" fontWeight="700" fontFamily={SANS}>
+          {Array.from({ length: N }, (_, i) => i + 1).map(n => (
+            <g key={`t${n}`}>
+              <text x={X(n)} y={Y(0) + 20} textAnchor="middle">{n}</text>
+              {/* (b's own number gives its place to "b = …"; the ones next to it fade) */}
+              <text x={X(0) - 8} y={Y(n) + 5} textAnchor="end" style={{ opacity: bOn && n === b ? 0 : bOn && Math.abs(n - b) === 1 ? 0.25 : 1, transition: 'opacity 300ms' }}>{n}</text>
+            </g>
+          ))}
+          <text x={X(0) - 8} y={Y(0) + 20} textAnchor="end">0</text>
+        </g>
+
+        {read ? <>
+          {/* the line to read, there from the start */}
+          {ln(0, b, r.xEnd, b + m * r.xEnd, C.line, true, 'line', 3)}
+          {r.run > 0 && <>
+            {ln(r.x1, r.y1, r.x2, r.y1, C.run, stage >= 4, 'run')}
+            {ln(r.x2, r.y1, r.x2, r.y2, C.m, stage >= 5, 'rise')}
+            {dotAt(r.x1, r.y1, C.pt, stage >= 2, 'p1')}
+            {dotAt(r.x2, r.y2, C.pt, stage >= 3, 'p2')}
+          </>}
+          {r.xq > 0 && <>
+            {ln(r.xq, 0, r.xq, r.yq, C.chk, stage >= 7, 'qx', 1.5, true)}
+            {ln(0, r.yq, r.xq, r.yq, C.chk, stage >= 7, 'qy', 1.5, true)}
+            {dotAt(r.xq, r.yq, C.chk, stage >= 7, 'q', 5.5)}
+          </>}
+          {stage >= 2 && <Txt l={r.p1} />}
+          {stage >= 3 && <Txt l={r.p2} />}
+          {stage >= 4 && <Txt l={r.runL} />}
+          {stage >= 5 && <Txt l={r.riseL} />}
+          {stage >= 7 && <Txt l={r.qL} />}
+        </> : <>
+          {/* the staircase: 1 to the right, m up */}
+          {Array.from({ length: d.steps }, (_, i) => {
+            const s = i + 1, y0 = b + m * i;
+            return [
+              ln(i, y0, s, y0, C.run, stage >= 2 + 2 * i, `r${s}`),
+              ln(s, y0, s, y0 + m, C.m, stage >= 3 + 2 * i, `u${s}`),
+              dotAt(s, y0 + m, C.line, stage >= 3 + 2 * i, `p${s}`, 4.5),
+            ];
+          })}
+          {/* the line, through the steps */}
+          {ln(0, b, d.xEnd, b + m * d.xEnd, C.line, stage >= 20, 'line', 3)}
+          {/* the check */}
+          {d.xc > 0 && <>
+            {ln(d.xc, 0, d.xc, b + m * d.xc, C.chk, stage >= 21, 'cx', 1.5, true)}
+            {ln(0, b + m * d.xc, d.xc, b + m * d.xc, C.chk, stage >= 21, 'cy', 1.5, true)}
+            {dotAt(d.xc, b + m * d.xc, C.chk, stage >= 21, 'c', 5.5)}
+          </>}
+          {stage >= 2 && <Txt l={d.one} />}
+          {stage >= 3 && <Txt l={d.rise} />}
+          {d.points.map((l, i) => (stage >= 3 + 2 * i ? <Txt key={`l${i}`} l={l} /> : null))}
+        </>}
+        {/* b: where it starts, on the y-axis */}
+        {dotAt(0, b, C.b, bOn, 'b0', 6)}
+        <text x={X(0) - 8} y={Y(b) + 5} textAnchor="end" fill={C.b} fontSize="15" fontWeight="900" fontFamily={SANS} style={{ opacity: bOn ? 1 : 0, transition: 'opacity 300ms' }}>b = {b}</text>
+      </svg>
+    </div>
+  );
+}

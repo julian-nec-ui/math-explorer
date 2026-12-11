@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 
-export type MathOp = 'addition' | 'subtraction' | 'multiplication' | 'division' | 'fractions' | 'probability';
+export type MathOp = 'addition' | 'subtraction' | 'multiplication' | 'division' | 'fractions' | 'probability' | 'lines';
 export type NumberType = 'integer' | 'float';
 export type BadgeKind = 'carry' | 'borrow';
 export type DigitVariant = 'highlight' | 'ghostHighlight' | 'result' | 'computed' | 'ghost' | 'placeholder' | 'idle' | 'input';

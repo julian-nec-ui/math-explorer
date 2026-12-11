@@ -11,13 +11,15 @@ import FractionBoard, { hasZeroDenominator } from './fractions/FractionBoard';
 import type { FracOp } from './fractions/model';
 import { numberValue } from '../math/shared';
 import ProbabilityBoard from './probability/ProbabilityBoard';
+import LinesBoard from './lines/LinesBoard';
 
-export type CategoryId = 'basic' | 'fractions' | 'probability';
+export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
   { id: 'basic', label: 'Basic math' },
   { id: 'fractions', label: 'Fractions' },
   { id: 'probability', label: 'Probabilities' },
+  { id: 'algebra', label: 'Algebra' },
 ];
 
 // What the page gives every board: the common board props, plus the key that clears it (a new key remounts it) and
@@ -29,6 +31,9 @@ export interface BoardContext extends BoardProps {
   // Fractions: the two numerators and denominators, and turning one of their digits
   fraction: FractionParts;
   fracOp: FracOp;
+  // (it. 626) Slope & Lines: draw the line, or read it off a graph — and changing that
+  lineMode: 'draw' | 'read';
+  onLineMode: (m: 'draw' | 'read') => void;
   onCycleFractionDigit: (part: FracPart, index: number, direction: 1 | -1) => void;
 }
 
@@ -87,4 +92,8 @@ export const OPERATIONS: OperationConfig[] = [
   // by step (its numbers from the page's N1 / N2)
   { id: 'probability', label: 'Probabilities', icon: 'P', color: '#efef8f', category: 'probability', framed: true,
     board: c => <ProbabilityBoard key={`probability-${c.boardKey}`} {...props(c)} /> },
+  // (it. 619, Julian) grade 7: y = mx + b — N1 is the slope m, N2 the start b (whole numbers, at most 2 digits)
+  { id: 'lines', label: 'Slope & Lines', icon: 'y', color: '#a78bfa', category: 'algebra', framed: true,
+    board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} />,
+    blocked: c => (numberValue(c.num1) === 0 ? 'A slope of 0 is a flat line: choose an m of 1 or more.' : null) },
 ];

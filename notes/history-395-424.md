@@ -1124,3 +1124,42 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Era: la schimbarea tab-ului o casetă închisă (umbră interioară + nuanța culorii) aluneca de pe tab-ul vechi pe cel nou și rămânea ca fundal (data-tab-tint) în spatele tab-ului ales.
 - Acum (doar site-ul): SiteTabs nu mai desenează nuanța; `useTabSlide(…, plain = true)`: nicio alunecare de casetă / nuanță, doar U-ul tab-ului nou apare (0 → 1, 560 ms, ușor întârziat); `SnakeLines bare` nu mai pune nici caseta care alunecă. Rămân: culoarea textului, hover-ul, U-ul colorat, stingerea paginii. Tab-urile operațiilor din aplicație neschimbate.
 - Verificat: după reîncărcare, Contact us → Home: niciun data-tab-tint, primul copil al nav-ului e svg-ul, U-ul #00cccc vizibil. tsc + eslint 0.
+
+### Iterația 609 — tab-urile site-ului: text alb metalic, mai mare, mai apropiate (Julian)
+- SiteTabs: 16px (telefon 13px; erau 13 / 11), `sm:px-2` (era px-3: tab-urile mai aproape, la distanțe egale); tab-urile nealese au `site-tab-metal` (fără text-zinc-400 / hover:text-zinc-200).
+- site.css: `.site-tab-metal > span` — text cu gradient argintiu (alb → gri deschis → alb, background-clip: text) și două drop-shadow mici (ușor în relief); `:hover` — gradient mai închis, gri metalic; strălucirea la hover (brightness 1.25) rămâne doar pe tab-ul ales.
+- Verificat: 1024×768 tab-urile 606–998 px (încap, distanțe de 4px între ele); 390×844 grila de 4 × 88px, textele întregi (Home / About / Explore / Contact). tsc + eslint 0.
+- Animația conturului care alunecă de la tab la tab (macheta din același mesaj): încă nefăcută — Julian a cerut întâi textul.
+
+### Iterația 610 — tab-urile site-ului: conturul se mută ca un șarpe, cuvintele se schimbă lin (Julian, după 2 machete)
+- Nou `components/site/tabSnake.ts` `runTabSnake(nav, from, to, colors)`: pe traseul ascuns al liniei (jos la tab-urile 1, 3…, sus la 2, 4…, ca useSnake) două trasee temporare cu stroke-dasharray: capul merge înainte peste tab-ul nou în culoarea lui, coada pleacă de pe cel vechi (culoarea veche) puțin mai târziu (cap 0–80 %, coadă 20–100 %, ease-in-out); culorile se întâlnesc unde începe latura tab-ului nou. SNAKE_MS 900 (`window.__mxSlow` îl încetinește, pentru verificat). Ambele direcții, orice distanță.
+- Cuvintele: fiecare etichetă are două straturi suprapuse (SiteTabs): `data-metal` (.site-tab-metal-text, albul metalic) și `data-color` (culoarea tab-ului); tab-ul ales arată culoarea. La plecare (WAAPI, fill forwards): vechiul — culoarea stă până la 25 %, apoi se stinge lin spre alb (la jumătate pe jumătate colorat, alb la sfârșit); noul — din alb spre culoare între 20 % și 85 %. Animațiile sunt anulate abia când noul tab e ales (aria-current), apoi CSS-ul.
+- Pornire: leavePage trimite `mx-site-leave` {href} înainte de stingerea paginii → SiteTabs rulează șarpele (și la swipe). `nav[data-snaking]` ascunde U-ul real (path[data-u]) până când e pe tab-ul nou; useTabSlide(plain) nu mai adaugă nimic dacă a rulat șarpele (data-snaked).
+- Toate tab-urile `font-bold` (cele două straturi au aceeași lățime; era bold doar cel ales).
+- Verificat (încetinit 40×, What we do → Explore math): la ~55 % What we do pe jumătate roșu, la ~90 % alb; Explore math verde de la ~20 %; la sfârșit U-ul real verde, data-snaking șters. tsc + eslint 0.
+
+### Iterația 611 — iconițe rotunde în fața linkurilor de sub Sign in (Julian: varianta B, inelul aproape invizibil)
+- Nou `components/site/LinkIcon.tsx` `<LinkIcon kind="user" | "key" | "shield" />`: buton rotund 22px, închis, bombat (gradient radial, lumină sus-stânga, umbră dedesubt), inel 0.5px în culoarea lui la 22 % (aproape invizibil), simbolul SVG colorat cu o strălucire mică: Forgot your username? (omuleț cu „?”, cyan), Forgot your password? (cheie, chihlimbar), Privacy note (scut cu bifă, verde). Desenate de noi (nicio bibliotecă).
+- app/(site)/page.tsx: pus în cele 3 SiteLink. site.css: `.site-link:has(> [data-link-icon])` — inline-flex, sublinierea de la hover doar sub cuvinte (de la 30px).
+- Verificat 390×844: cele 3 iconițe aliniate cu textul. tsc + eslint 0.
+
+### Iterația 612 — iconițele linkurilor fără inel (Julian)
+- LinkIcon.tsx: scos inelul (border 0.5px) — rămân doar butonul rotund bombat, lumina, umbra și simbolul colorat. Verificat 390×844 (border 0px).
+
+### Iterația 613 — linkurile cu iconiță: text mai mare, iconițe +15 %, legate de mărimea textului (Julian)
+- site.css: `.site-link:has(> [data-link-icon])` font-size 0.9rem (era 0.8rem); sublinierea de la 2.3em. LinkIcon.tsx în em: butonul 1.75em (25.2px, era 22 → +15 %), simbolul 1.1em (15.8px, era 14), distanța 0.55em — cresc / scad cu textul. „Don’t have an account? Click here” neschimbat.
+- Verificat 390×844: font 14.4px, iconița 25.2px, simbolul 15.8px. tsc + eslint 0.
+
+### Iterația 614 — „Don’t have an account? Click here” cât linkurile de sub el (Julian)
+- app/(site)/page.tsx: rândul la 0.9rem (era 0.8rem), „?” la 0.22em de „account”, „Click here” la 0.4em în plus după „?”. fields.tsx: SiteLink primește `className` (aici `ml-[0.4em] text-[0.9rem]!`).
+- Verificat 390×844: 14.4px rândul și linkul, marginea 5.76px. tsc + eslint 0.
+
+### Iterația 615 — reîncărcată pe un tab al site-ului, pagina pornește de la Home (Julian)
+- SiteShell: la prima afișare a cadrului site-ului în document (`openedOnce`, la nivel de modul), dacă pagina e What we do / Explore math / Contact us și chiar ea e adresa cu care s-a încărcat documentul (PerformanceNavigationTiming.name — refresh sau deschisă direct) → `<main>` ascuns și `router.replace('/')`. Mutările din site (tab, swipe) și venirea din aplicație nu sunt atinse. Sign up / Forgot / Privacy rămân unde sunt (nu sunt tab-uri).
+- Verificat: /contact deschis → „/”; apoi click Explore math → rămâne; refresh pe /explore-math (type reload) → „/”. tsc + eslint 0.
+
+### Iterația 616 — swipe peste capăt (Contact → Home, Home → Contact): șarpele iese pe un capăt și intră pe celălalt (Julian)
+- Era: de la Contact „înainte” la Home șarpele mergea înapoi peste toate tab-urile, ca un click.
+- tabSnake `runTabSnake(…, wrap)`: 1 = de la ultimul la primul (swipe spre stânga, înainte): conturul vechi se retrage spre capătul din dreapta al liniei și dispare, cel nou crește din capătul din stânga peste Home (vechiul 0–70 %, noul 25–100 %); −1 invers (Home → Contact, swipe spre dreapta). Cuvintele ca înainte.
+- leavePage trimite și `dir` în `mx-site-leave`; SiteTabs: wrap = dir < 0 (înainte) și to < from → 1; dir > 0 și to > from → −1; click pe tab: niciodată wrap.
+- Verificat pe 390×844, încetinit 30× (cadre). tsc + eslint 0.

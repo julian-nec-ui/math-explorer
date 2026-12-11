@@ -16,6 +16,10 @@ import type { FracPart } from './types';
 export interface DigitDrumsValue {
   value: (part: FracPart) => number;
   max: number;
+  // (it. 620) a drum's own range, when not 1 … max (Slope & Lines: the drums are m and b themselves)
+  range?: (part: FracPart) => [number, number];
+  // (it. 621) px added to the drums' width (Slope & Lines: 3)
+  extraW?: number;
   set: (part: FracPart, v: number) => void;
   disabled: boolean;
   label: (part: FracPart) => string;
@@ -118,7 +122,7 @@ export function OperandDrum({ part, dy = 0 }: { part: FracPart; dy?: number }): 
   const zoom = useContext(DrumZoom);
   if (!c) return null;
   return (
-    <div data-drum data-drumpart={part} aria-hidden="true" className="relative w-14 h-10 shrink-0 pointer-events-none" style={{ ...(dy ? { top: dy } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: 'right center' } : {}) }} />
+    <div data-drum data-drumpart={part} aria-hidden="true" className="relative w-14 h-10 shrink-0 pointer-events-none" style={{ ...(c.extraW ? { width: `calc(3.5rem + ${c.extraW}px)` } : {}), ...(dy ? { top: dy } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: 'right center' } : {}) }} />
   );
 }
 
@@ -208,7 +212,7 @@ export function DrumLayer({ host }: { host: RefObject<HTMLDivElement | null> }):
         const v = c.value(part);
         return (
           <div key={part} data-drum-real ref={el => { els.current[part] = el; }} onPointerDownCapture={phone ? () => touch(part) : undefined} onWheelCapture={phone ? () => touch(part) : undefined} className="absolute left-0 top-0 z-20 origin-top-left" style={{ visibility: 'hidden' }}>
-            <CountDrum value={v} min={1} max={c.max} onChange={x => c.set(part, x)} color={part.endsWith('1') ? 'cyan' : 'pink'} disabled={c.disabled} label={`${c.label(part)}: ${v}`} />
+            <CountDrum value={v} min={c.range?.(part)[0] ?? 1} max={c.range?.(part)[1] ?? c.max} onChange={x => c.set(part, x)} color={part.endsWith('1') ? 'cyan' : 'pink'} extraW={c.extraW} disabled={c.disabled} label={`${c.label(part)}: ${v}`} />
           </div>
         );
       })}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject, type ReactElement } from 'react';
 import { GROUP_BOX } from './ActionButtons';
 import { PauseNav } from './ControlsColumn';
 
@@ -8,10 +8,43 @@ import { PauseNav } from './ControlsColumn';
 // use's own bar — shown while an explanation runs or can be stepped through. It frees the controls column (only the
 // settings stay there). `lift`: a tour's bar takes the bottom, so this one sits above it. On a phone it stays above
 // the steps bar at the screen's bottom edge
-export function PlayerBar({ show, lift, ...nav }: { show: boolean; lift: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }): ReactElement {
+// (it. 625–626, Julian) `top` (Slope & Lines, from md up): not at the bottom but up top, its left edge on the left of
+// the signed-in user's circle (J), on the same line as How to use (its middle on How to use's middle)
+const visible = (sel: string) => [...document.querySelectorAll(sel)].map(e => e.getBoundingClientRect()).find(r => r.width && r.height);
+function useTopPlace(on: boolean, ref: RefObject<HTMLDivElement | null>): { left: number; top: number } | null {
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!on) { setPos(null); return; }
+    const place = () => {
+      const user = visible('[data-user-ring]'), how = visible('[data-howto]');
+      if (!window.matchMedia('(min-width: 48rem)').matches || !user || !how) { setPos(null); return; }
+      // (a fixed bar inside a moved / scaled panel is placed from that panel, not the screen: what it is off by is
+      // read from where it is drawn now, and taken off)
+      const el = ref.current, cur = el ? { left: parseFloat(el.style.left), top: parseFloat(el.style.top) } : null;
+      let ox = 0, oy = 0;
+      if (el && cur && !Number.isNaN(cur.left) && !Number.isNaN(cur.top)) {
+        const r = el.getBoundingClientRect();
+        ox = r.left - cur.left; oy = r.top + r.height / 2 - cur.top;
+      }
+      const left = Math.round(user.left - ox), top = Math.round(how.top + how.height / 2 - oy);
+      setPos(p => (p && p.left === left && p.top === top ? p : { left, top }));
+    };
+    place();
+    // (the header still settles after the page comes in — the user, How to use: kept in step with them)
+    const id = window.setInterval(place, 300);
+    window.addEventListener('resize', place);
+    return () => { window.clearInterval(id); window.removeEventListener('resize', place); };
+  }, [on, ref]);
+  return pos;
+}
+
+export function PlayerBar({ show, lift, top = false, ...nav }: { top?: boolean; show: boolean; lift: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }): ReactElement {
+  const barRef = useRef<HTMLDivElement>(null);
+  const at = useTopPlace(top, barRef);
   return (
-    <div role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
-      className={`fixed z-[60] left-1/2 -translate-x-1/2 ${lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-[2.75rem]'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
+    <div ref={barRef} role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
+      style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : undefined}
+      className={`fixed z-[60] left-1/2 -translate-x-1/2 ${at ? '' : lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-[2.75rem]'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
       <PauseNav header {...nav} />
     </div>
   );
