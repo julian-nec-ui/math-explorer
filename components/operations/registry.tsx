@@ -36,6 +36,9 @@ export interface BoardContext extends BoardProps {
   onLineMode: (m: 'draw' | 'read') => void;
   // (it. 632) Read graph's slope as rise / run
   readSlope: [number, number];
+  // (it. 633) Read graph's Bigger numbers switch
+  bigNumbers: boolean;
+  onBigNumbers: (on: boolean) => void;
   // (it. 629) the step delay — Slope & Lines draws its own drum on a phone / tablet
   stepDelay: number;
   setStepDelay: (v: number) => void;
@@ -101,6 +104,6 @@ export const OPERATIONS: OperationConfig[] = [
     board: c => <ProbabilityBoard key={`probability-${c.boardKey}`} {...props(c)} /> },
   // (it. 619, Julian) grade 7: y = mx + b — N1 is the slope m, N2 the start b (whole numbers, at most 2 digits)
   { id: 'lines', label: 'Slope & Lines', short: 'Lines', icon: 'y', color: '#a78bfa', category: 'algebra', framed: true,
-    board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} readSlope={c.readSlope} stepDelay={c.stepDelay} setStepDelay={c.setStepDelay} />,
+    board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} readSlope={c.readSlope} big={c.bigNumbers} onBig={c.onBigNumbers} stepDelay={c.stepDelay} setStepDelay={c.setStepDelay} />,
     blocked: c => (numberValue(c.num1) === 0 ? 'A slope of 0 is a flat line: choose an m of 1 or more.' : null) },
 ];

@@ -1216,3 +1216,9 @@ Unealtă nouă: `T.learn(w, h, op)` în claude-tools/layout-tests.js (explicați
 - Rândul b `mt-2`: distanța dintre tamburii m și b dublată (8 → 16px); ecuația coboară cu el.
 - Verificat 1440×900: înainte și în timpul explicației scrollHeight = clientHeight (742), scrollWidth = clientWidth; graficul nu se mișcă la deschiderea ferestrei de pași. Problemă deschisă: fereastra de pași deschisă (~570px la 1440) acoperă / taie partea dreaptă a graficului — întrebat Julian ce preferă.
 - tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 625 — Slope & Lines: 40 × 40 din nou, totul 20px mai sus, etichete +10%, Pause / Prev / Next sus (Julian)
+- N = 40, m 1 … 40, b 0 … 40. Etichetele: coordonatele 12.5 → 13.75px, „1” / m 13 → 14.3px (tot cu locul liber din plan()).
+- ControlsColumn: pe 'lines' (nu land) coloana e cu `LINES_UP = 20`px mai sus (Step delay + butoanele); m / b și graficul o urmează (lift măsurat după Step delay). Fără scroll (1440×900: 742 = 742).
+- PlayerBar `top` (doar 'lines', md+): după explicație Pause / Prev / Next sus — centrat sub [data-user] (julian), mijlocul pe mijlocul lui How to use ([data-howto]); poziția măsurată la montare, după 600 ms și la resize. Celelalte operații: tot jos.
+- Verificat 1440×900 până la „Done!”: bara sus sub „julian”, pe linia lui How to use. tsc 0, eslint 0 erori. Nu e comis.

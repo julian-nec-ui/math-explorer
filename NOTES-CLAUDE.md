@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 634) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 635) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,12 +388,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 625 — Slope & Lines: 40 × 40 din nou, totul 20px mai sus, etichete +10%, Pause / Prev / Next sus (Julian)
-- N = 40, m 1 … 40, b 0 … 40. Etichetele: coordonatele 12.5 → 13.75px, „1” / m 13 → 14.3px (tot cu locul liber din plan()).
-- ControlsColumn: pe 'lines' (nu land) coloana e cu `LINES_UP = 20`px mai sus (Step delay + butoanele); m / b și graficul o urmează (lift măsurat după Step delay). Fără scroll (1440×900: 742 = 742).
-- PlayerBar `top` (doar 'lines', md+): după explicație Pause / Prev / Next sus — centrat sub [data-user] (julian), mijlocul pe mijlocul lui How to use ([data-howto]); poziția măsurată la montare, după 600 ms și la resize. Celelalte operații: tot jos.
-- Verificat 1440×900 până la „Done!”: bara sus sub „julian”, pe linia lui How to use. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 626 — Slope & Lines: aliniere exactă, Pause / Prev / Next sub J, modul „Read graph” (Julian)
 - Aliniere: mijlocul tamburului m pe mijlocul tamburului Step delay (cutia lui exterioară; tamburul real e desenat mai mare decât locul de 40px — corectat cu `grow`), vârful săgeții y pe marginea de sus a tamburului Step delay (`tip`). Re-măsurat la 100 ms timp de 2 s (coloana încă intră). Verificat 1440×900: mijloace 184.5 / 184.3, vârf 164.5 = 164.5.
 - PlayerBar `top`: marginea stângă pe cercul J ([data-user-ring]), mijlocul pe mijlocul lui How to use; bara fixă stă într-un panou mutat → decalajul citit din locul desenat și scăzut; re-măsurat la 300 ms. Verificat: 516.2 / 516, 116 / 115.5.
@@ -441,4 +435,11 @@ Each iteration (N = the next number):
 - MathExplorer: în Slope & Lines How to use `desk:ml-[15px]` (10px mai la dreapta).
 - LinesBoard (desktop): coloana m / b / ecuație (colRef) mutată lateral cu `translate` cât să-i vină marginea stângă pe marginea stângă a lui How to use (măsurat în fit, slideRef / slideX); graficul nu se mișcă.
 - Verificat 1440×900: How to use 265–391, rândurile m / b / ecuație de la 265. Nu e comis.
+
+### Iterația 635 — Read graph: comutatorul 3D „Bigger numbers”, scări separate pe x / y, lupa peste tot (Julian, machetele f9dd5e65 + f4cf0149)
+- useProblem: `bigNumbers` / `chooseBigNumbers` (regenerează linia Read); oprit: pante 1/4 … 3/4, 1, 2, 3, 4, 5, 6, 8, 10, b 1–30; pornit: 10, 12, 15, 20, b 20–40; niciodată aceeași linie de două ori la rând. BoardContext `bigNumbers` / `onBigNumbers` → LinesBoard `big` / `onBig`.
+- `components/ui/BigSwitch.tsx` + `.mx-big…` (globals.css): tastă 3D cu pistă, buton rotund care alunecă (recul), LED; hover mai luminos, apăsat −3px; pornit violet. Desktop: în coloană sub Draw line | Read graph (mx-lines-desk-only, doar Read); COMPACT: în blocul plăcii, sub comutator (`mx-big-compact`).
+- LinesBoard: `NX` / `NY` + `setScale` (X/Y pe același pătrat, fiecare axă scara ei); `readScale(m, b)`: x 10 (m ≥ 4) / 20 (m ≥ 1) / 40, y cel mai mic din 40, 60, 80, 100, 150, 200, 300 ≥ b + 0.8·m·x. planRead: run ≈ NX/10 (multiplu de q), xq în NX. Draw line: tot 40 × 40.
+- Lupa pe toate ecranele la Read (zoomable = read); grila și numerele pe fiecare axă cu pas „nice” după px pe ecran (grilă ≥ 6px, numere ≥ ~2.2× fontul; la 100 și 50); axa x lipită jos (riglă) cât lupa e sus (z > 1.15); casetele lupei în unități de scară (NX/10, NY/10).
+- Verificat 1440×900 (Bigger numbers ON: x 0…3 mărit, b = 26, rigla x jos) și 390×844 (comutatorul sub Read graph; x 0…20, y 0…60). tsc 0, eslint 0 erori.
 

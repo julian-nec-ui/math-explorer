@@ -21,6 +21,7 @@ import { SignButton } from './explorer/SignButton';
 import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { FitScale, ModeToggle, SlideToggle, type Mode } from './explorer/ModeToggle';
+import { BigSwitch } from './ui/BigSwitch';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { LogoutButton } from './explorer/LogoutButton';
 import { setLogoutCtx, type LogoutCtx } from './explorer/logoutGuard';
@@ -376,6 +377,8 @@ export default function MathExplorer(): ReactElement {
     lineMode: problem.lineMode,
     onLineMode: problem.chooseLineMode,
     readSlope: problem.readSlope,
+    bigNumbers: problem.bigNumbers,
+    onBigNumbers: problem.chooseBigNumbers,
     stepDelay,
     setStepDelay,
     onCycleFractionDigit: problem.cycleFractionDigit,
@@ -499,6 +502,12 @@ export default function MathExplorer(): ReactElement {
                     <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[7px] w-[11.45rem]">
                       <SlideToggle<'draw' | 'read'> value={problem.lineMode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
                         onChange={problem.chooseLineMode} disabled={isAnimating} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
+                    </div>
+                  )}
+                  {/* (it. 633, Julian) Read graph: the Bigger numbers switch, 12px under Draw line | Read graph, as wide */}
+                  {activeOp === 'lines' && problem.lineMode === 'read' && (
+                    <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[4px] w-[11.45rem]">
+                      <BigSwitch on={problem.bigNumbers} onChange={problem.chooseBigNumbers} disabled={isAnimating} />
                     </div>
                   )}
                   </>
