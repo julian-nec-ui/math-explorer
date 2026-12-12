@@ -271,7 +271,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     };
     const draw = async (show: () => void, ms = DRAW_MS + 600) => { show(); return wait(ms); };
     // (it. 654, Julian) m changes the slope: a line through b shown at m = 1, turned to 2, then 3, then gone
-    const slopeDemo = async (v1 = 1) => {
+    // (it. 657, Julian) the words with the picture: first which slopes we look at — the line appears with it — then each
+    // value said as the line shows it, the next turn only after it was heard (and a short pause), then what it means
+    const slopeDemo = async (v1: number, zoom: () => void) => {
       const [m1, m2, m3] = [v1, 2 * v1, 3 * v1];
       const turn = (from: number, to: number, ms = 750) => new Promise<void>(done => {
         const t0 = performance.now();
@@ -284,14 +286,22 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       });
       // (the calculations step aside while it turns, so nothing lies over it)
       const hid = plqOn.current;
-      if (hid) setPlq(p => ({ ...p, on: false }));
-      setDemo({ m: m1, on: true });
-      if (!(await wait(1100))) return false;
-      await turn(m1, m2);
-      if (!(await wait(1000))) return false;
-      await turn(m2, m3);
-      if (!(await wait(1100))) return false;
-      setDemo({ m: m3, on: false });
+      await say(`m is the slope. Let’s look at m = ${m1}, ${m2} and ${m3}.`, `m is the slope. Let's look at the line for m = ${m1}, ${m2} and ${m3}.`, false, () => {
+        setHlEq('m'); zoom();
+        if (hid) setPlq(p => ({ ...p, on: false }));
+        setDemo({ m: m1, on: true });
+      });
+      if (!(await heard()) || !(await wait(500))) return false;
+      await say(`m = ${m1}.`, `m = ${m1}.`);
+      if (!(await heard()) || !(await wait(700))) return false;
+      await turn(m1, m2, 900);
+      await say(`m = ${m2}: steeper.`, `m = ${m2}: the line is steeper.`);
+      if (!(await heard()) || !(await wait(700))) return false;
+      await turn(m2, m3, 900);
+      await say(`m = ${m3}: steeper still.`, `m = ${m3}: steeper still.`);
+      if (!(await heard()) || !(await wait(800))) return false;
+      await say('The bigger m is, the steeper the line.', 'So: the bigger m is, the steeper the line.', false, () => setDemo({ m: m3, on: false }));
+      if (!(await heard())) return false;
       if (hid) setPlq(p => ({ ...p, on: true }));
       return wait(450);
     };
@@ -313,8 +323,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const stepBox = (k: number) => around(0, Math.min(N, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b + m * (k - 1) - 3), Math.min(N, b + m * k + 3));
       await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
       if (!(await heard()) || !(await draw(() => { setStage(1); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
-      await say('m is the slope: a bigger m, a steeper line.', 'm is the slope. Look: m = 1, m = 2, m = 3. The bigger m is, the steeper the line.', false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 2), Math.min(N, b + 18))); });
-      if (!(await heard()) || !(await slopeDemo())) return;
+      if (!(await slopeDemo(1, () => zoomTo(around(0, 6, Math.max(0, b - 2), Math.min(N, b + 18)))))) return;
       await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
       if (!(await heard())) return;
       for (let k = 1; k <= d.steps; k++) {
@@ -373,8 +382,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         // (it. 637) the magnifier keeps the bottom right free for the plaque: the points up and to the left
         // (Read graph: the axes' own scale — the slopes shown are as steep on the screen as 1, 2, 3 on equal axes)
         const v1 = Math.max(1, Math.round(ny / nx));
-        await say(`m is the slope: a bigger m, a steeper line.`, `m is the slope. Look: m = ${v1}, m = ${2 * v1}, m = ${3 * v1}. The bigger m is, the steeper the line.`, false, () => { setHlEq('m'); zoomTo(around(0, 6 * nx / 40, Math.max(0, b - 2 * ny / 40), Math.min(ny, b + 18 * ny / 40))); });
-        if (!(await heard()) || !(await slopeDemo(v1))) return;
+        if (!(await slopeDemo(v1, () => zoomTo(around(0, 6 * nx / 40, Math.max(0, b - 2 * ny / 40), Math.min(ny, b + 18 * ny / 40)))))) return;
         await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => { setHlEq('m'); zoomTo(around(0, r.x2 + Math.max(2.4 * nx / 10, 1.2 * r.x2), Math.max(0, r.y1 - 2.2 * ny / 10), r.y2 + ny / 10)); });
         if (!(await heard())) return;
         const k1 = (t: ReactNode) => <span style={{ color: C.p1 }}>{t}</span>, k2 = (t: ReactNode) => <span style={{ color: C.p2 }}>{t}</span>;

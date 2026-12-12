@@ -1,6 +1,7 @@
 
 
-### Iterația 646 — animația Draw line ⇄ Read graph și pe desktop (Julian)
-- Efectul de la it. 645 rulează acum pe orice ecran. Pe desktop se animă coloana m / b / ecuație (`colRef`; WAAPI transform, separat de `translate`-ul slideX), graficul și Bigger numbers de sub butoane (în MathExplorer, găsit cu `.mx-lines-desk-only .mx-big`). Spre Draw line vin din stânga, spre Read graph de jos.
-- Verificat pe desktop 1440×900: spre Draw, opacitatea graficului 0 → 1 și coloana animată; spre Read, graficul coboară de la 190 la 142px cu opacitate 0 → 1, iar Bigger numbers e animat și el.
-- tsc 0, eslint 0 erori. Nu e comis.
+### Iterația 647 — animația Draw ⇄ Read: mai lentă, mai lină, fără smucitură spre Draw (Julian)
+- Mai lentă și mai moale: 1100ms (înainte 650), easing cubic-bezier(0.33, 0, 0.15, 1), 90ms decalaj între elemente.
+- Smucitura spre Draw line: `fit` calcula deplasarea coloanei (slideX) din poziția ei pe ecran, inclusiv alunecarea animației, și o împingea înapoi. Acum transform-ul animației (DOMMatrix m41) e scăzut din măsurătoare.
+- Tamburii reali m / b (desenați peste tablă) apar acum cu fade, odată cu coloana. Înainte apăreau dintr-odată, cu opacitate plină, înaintea ei.
+- Verificat pe desktop: spre Draw, coloana merge lin de la 209 la 265px, iar opacitatea tamburilor crește lin de la 0 la 1, totul în ~1,1 s. tsc 0, eslint 0 erori. Nu e comis.
