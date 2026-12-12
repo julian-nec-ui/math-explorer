@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 640) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 641) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,11 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 631 — Slope & Lines, Read graph: ecuația „y = mx + b” (nu „? x + ?”), litere mici (Julian)
-- În Read, până sunt găsite, ecuația arată literele m (cyan) și b (roz) prin `Var`, nu „?” (cutiile de sus rămân cu „?”).
-- `Var` (y, x, m, b) 1.42em → 1.12em: x arăta ca un X mare; acum clar literă mică (peste tot: desktop, telefon, tabletă).
-- Verificat 1440×900: „y = mx + b”. tsc 0, eslint 0 erori.
-
 ### Iterația 632 — Read graph: pante și sub 45° (fracții), lupa pe telefon / tabletă (Julian, macheta „lupa”, artifact 3417dbeb)
 - useProblem: `READ_SLOPES` (rise, run) 1/4, 1/3, 1/2, 2/3, 3/4, 1, 3/2, 2, 5/2, 3 — niciodată aceeași de două ori la rând; `readSlope` [p, q]; b după pantă (≤1: 1…14, ≤2: 1…9, altfel 1…6); num1 = p. `chooseLineMode` regenerează linia pentru modul nou (regenerate are param `mode`). BoardContext / registry: `readSlope`.
 - LinesBoard: în Read m = p / q (Draw: întregul tamburului); planRead(m, b, q): punctele pe x multipli de q (pe colțuri), run = q / 2q (q = 1: 4 … 1), xq multiplu de q; texte cu `mText` („2/3”) / `mSpoken` („2 over 3”); m afișat ca fracție (cutia și ecuația, `frac`).
@@ -453,3 +448,10 @@ Each iteration (N = the next number):
 - Verificat pe desktop 1440×900 și pe telefon 390×844, tot fluxul: plăcuța nu acoperă punctele, run / rise sau bula. tsc 0, eslint 0 erori. Nu e comis.
 - (după, Julian) Plăcuța fără niciun fundal: doar textul, direct pe grafic, cu o umbră fină de 1px sub litere.
 - (după, Julian) Dacă nici A, nici B nu au loc (grafic foarte mic), plăcuța rămâne sub dreaptă / sub run–rise și se micșorează (transform scale, până la 55%) până încape. Nu mai stă peste nimic.
+
+### Iterația 641 — Read graph: fiecare Explain to Me ia o dreaptă nouă, la întâmplare (Julian)
+- MathExplorer `startAnimation`: în Slope & Lines, modul Read graph, apăsarea pe Explain to Me alege mai întâi o dreaptă nouă (`problem.regenerate`), apoi începe explicația.
+- Dreapta e luată din lista corespunzătoare comutatorului: Bigger numbers oprit = pante 1/4 … 10, b 1–30; pornit = pante 10–20, b 20–40. Niciodată aceeași dreaptă de două ori la rând (`lastSlope`).
+- New Numbers respectă deja modul și setarea (Read: mici / mari; Draw: m 1–5, b 0–20).
+- Draw line: Explain to Me păstrează m și b puse pe tambure (copilul le alege). Nu le schimbăm.
+- Verificat pe desktop: 2 apăsări în modul mic → 2 drepte diferite; 2 apăsări cu Bigger numbers → b = 21, apoi b = 24. tsc 0. Nu e comis.

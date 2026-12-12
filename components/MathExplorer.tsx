@@ -325,6 +325,10 @@ export default function MathExplorer(): ReactElement {
       x.setStatus('We can’t divide by zero. Change N2 first.');
       return;
     }
+    // (it. 641, Julian) Slope & Lines, Read graph: every Explain to Me reads a new line, drawn at random from the list of
+    // the Bigger numbers setting (small or big; never the same line twice in a row). Draw line keeps the m and b set on
+    // the drums
+    if (activeOp === 'lines' && problem.lineMode === 'read') problem.regenerate(problem.digitCounts.lines.n1, problem.digitCounts.lines.n2, problem.numberTypes.lines);
     // The active board runs its own explanation (see operations/registry)
     x.begin();
   };
