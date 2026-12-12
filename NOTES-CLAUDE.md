@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 651) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 652) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,12 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 642 — Yes / No din ferestre: jad și granat închis, „luciu pe margini” (Julian, macheta 1585631d)
-- testUi.tsx: noile constante `DIALOG_YES` (jad #254c3b, margini #14251e, luciu #79a591) și `DIALOG_NO` (granat #79161f, margini #42090f, luciu #c5656a). Gradientul orizontal are reflexiile la 9% și la 91%, mijlocul uniform, ca textul să nu fie deschis de nicio dungă. Peste el, un gradient vertical: lumină sus, umbră jos. Același `PUSH`: 3D, apăsare, hover.
-- dialogs.tsx `TestDialog`: butoanele ok / close folosesc acum DIALOG_YES / DIALOG_NO. Asta schimbă toate ferestrele cu Yes / No: Log out, ieșirea din test / lecție / demo, Cancel test, Start again, oprirea explicației.
-- Neschimbate: START_TEST / CLOSE folosite în alte locuri (Start test, Finish, Cancel din test) și ✕-ul roșu din colț. Le putem trece și pe ele la aceleași culori, dacă Julian vrea.
-- Verificat în browser: fereastra „Log out now?” (pornită în timpul unei explicații) afișează noile gradiente. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 643 — ✕-ul din colț: granatul cu luciu pe margini (Julian)
 - app/globals.css `.mx-close`: în loc de roșul deschis, același granat ca No din ferestre. Gradient orizontal cu reflexiile la 9% și la 91%, plus lumină sus și umbră jos. Umbra de dedesubt și strălucirea sunt acum granat (#32070b / rgba(121,22,31,.35)).
 - Forma și locul rămân la fel: lipit în colț, cu marginea ferestrei. Bordura e acum #32070b, peste tot (mx-corner, mx-card-close pe desktop, plăcuța de pe ecranele tactile).
@@ -447,3 +441,11 @@ Each iteration (N = the next number):
 - Lupa în Draw line apare doar pe telefon, în picioare sau orizontal: `zoomable = read || (compact && phoneNow)`, cu phoneNow = (max-width: 47.99rem), (max-height: 37.49rem). Tableta rămâne fără lupă. Traseul lupei: b pe axa y, fiecare pas (`stepBox(k)`), apoi tot graficul pentru dreaptă, verificare și final.
 - Animația de schimbare a modului include și plăcuța Formula în Draw (sau Bigger numbers în Read).
 - Verificat: desktop 1440×900 (plăcuța sub comutator, m / b deasupra numerelor); telefon 390×844 (lupa urmează pașii: viewBox -43,425,273,266 → … → tot graficul la verificare). tsc 0, eslint 0 erori.
+
+### Iterația 652 — Draw line: calculul fiecărui punct pe grafic; pe telefon linia e trasă sub lupă, apoi lupa se retrage (Julian)
+- Pe toate ecranele, plăcuța (aceeași ca la Read graph, fără cadru) arată calculul fiecărui punct, câte un rând odată cu punctul: „x = 0 → y = m × 0 + b = b”, apoi x = 1, 2, 3. m e cyan, b roz, iar y violet (pentru x = 0, roz). Rândurile sunt montate după propoziția „Here m = …”; plăcuța dispare la „Done”.
+- Pe telefon (cu lupă) se vede un singur rând, cel al punctului curent, care intră cu animația `.mx-row-in`; pe desktop / tabletă se văd toate rândurile. Reparat și spațiile: segmentele sunt înfășurate în `whitespace-pre` (spațiile se pierdeau în inline-flex).
+- Locul plăcuței în Draw line: o listă de poziții încercate pe rând — dreapta-sus, stânga-sus, sub linie în dreapta, sub scară (dreapta / stânga), cel mai jos permis. Fiecare trebuie să evite cutia scării desenate până acum (cu b și etichetele ei) și, după ce linia e trasă, linia însăși. Pe compact, rezerva pentru bulă e acum 44px (era 64). Cazul fără loc deloc nu mai pune plăcuța sub grafic (top limitat).
+- Pe telefon, lupa pentru pași lasă loc în dreapta pentru calcule: pașii stau în ~45% din stânga (`stepBox`; b: x până la 6).
+- Pe telefon linia e trasă cu lupa încă pe pași; apoi „This is the line y = …” și lupa se retrage lin (1700ms) la tot graficul; urmează verificarea.
+- Verificat pe telefon 390×844: rândul „x = 2 → y = 1 × 2 + 15 = 17” sus-dreapta, deasupra pașilor; linia trasă sub lupă cu calculul jos-dreapta, sub ea; retragerea la tot graficul. Desktop: lista de 4 rânduri sus-dreapta. tsc 0, eslint 0 erori.

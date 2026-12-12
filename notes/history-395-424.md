@@ -1,8 +1,7 @@
 
 
-### Iterația 641 — Read graph: fiecare Explain to Me ia o dreaptă nouă, la întâmplare (Julian)
-- MathExplorer `startAnimation`: în Slope & Lines, modul Read graph, apăsarea pe Explain to Me alege mai întâi o dreaptă nouă (`problem.regenerate`), apoi începe explicația.
-- Dreapta e luată din lista corespunzătoare comutatorului: Bigger numbers oprit = pante 1/4 … 10, b 1–30; pornit = pante 10–20, b 20–40. Niciodată aceeași dreaptă de două ori la rând (`lastSlope`).
-- New Numbers respectă deja modul și setarea (Read: mici / mari; Draw: m 1–5, b 0–20).
-- Draw line: Explain to Me păstrează m și b puse pe tambure (copilul le alege). Nu le schimbăm.
-- Verificat pe desktop: 2 apăsări în modul mic → 2 drepte diferite; 2 apăsări cu Bigger numbers → b = 21, apoi b = 24. tsc 0. Nu e comis.
+### Iterația 642 — Yes / No din ferestre: jad și granat închis, „luciu pe margini” (Julian, macheta 1585631d)
+- testUi.tsx: noile constante `DIALOG_YES` (jad #254c3b, margini #14251e, luciu #79a591) și `DIALOG_NO` (granat #79161f, margini #42090f, luciu #c5656a). Gradientul orizontal are reflexiile la 9% și la 91%, mijlocul uniform, ca textul să nu fie deschis de nicio dungă. Peste el, un gradient vertical: lumină sus, umbră jos. Același `PUSH`: 3D, apăsare, hover.
+- dialogs.tsx `TestDialog`: butoanele ok / close folosesc acum DIALOG_YES / DIALOG_NO. Asta schimbă toate ferestrele cu Yes / No: Log out, ieșirea din test / lecție / demo, Cancel test, Start again, oprirea explicației.
+- Neschimbate: START_TEST / CLOSE folosite în alte locuri (Start test, Finish, Cancel din test) și ✕-ul roșu din colț. Le putem trece și pe ele la aceleași culori, dacă Julian vrea.
+- Verificat în browser: fereastra „Log out now?” (pornită în timpul unei explicații) afișează noile gradiente. tsc 0, eslint 0 erori. Nu e comis.

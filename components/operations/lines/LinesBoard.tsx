@@ -12,7 +12,7 @@
 // never on an axis or its numbers, a line, a point or another label. Each sentence is said first, then what it says is
 // drawn. On a desktop the board stays put: m on the Step delay's line (centre on centre), the graph's top (the y
 // arrow's tip) level with the drums' top, sized so the board area never scrolls.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 import { BigSwitch } from '../../ui/BigSwitch';
@@ -181,7 +181,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   useLayoutEffect(() => {
     const el = plaqueRef.current;
     if (el) { setPw(el.offsetWidth); setPh(el.offsetHeight); }
-  }, [plq.rows]);
+  }, [plq.rows, plq.n]);
   const eqMRef = useRef<HTMLSpanElement>(null), eqBRef = useRef<HTMLSpanElement>(null);
   const fly = (to: HTMLElement | null, text: string, color: string) => new Promise<void>(done => {
     const vals = plaqueRef.current?.querySelectorAll<HTMLElement>('[data-val]');
@@ -261,10 +261,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       chip(false);
       await say(`Here m = ${m} and b = ${b}: we draw y = ${m}x + ${b}.`, `Here m is ${m} and b is ${b}. So we draw the line y = ${m}x + ${b}.`, false, () => setHlEq('all'));
       if (!(await heard())) return;
+      // (it. 652, Julian) every screen: each point's y worked out with the formula, written on the graph, a row with each
+      // point (x = 0 → y = m × 0 + b = b, x = 1 → …)
+      const cm = (t: ReactNode) => <span style={{ color: C.m }}>{t}</span>, cb = (t: ReactNode) => <span style={{ color: C.b }}>{t}</span>;
+      const row = (x: number) => [<>x = {x} → y = {cm(m)} × {x} + {cb(b)} = <span style={{ color: x ? C.line : C.b }}>{b + m * x}</span></>];
+      setPlq({ rows: Array.from({ length: d.steps + 1 }, (_, x) => row(x)), n: 0, color: C.line, on: true });
       // (it. 651, Julian) on a phone the magnifier follows the steps too (zoomTo does nothing elsewhere)
-      const stepBox = (k: number) => around(0, Math.min(N, k + 1.5), Math.max(0, b + m * (k - 1) - 3), Math.min(N, b + m * k + 3));
-      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 3, Math.max(0, b - 3), Math.min(N, b + 4))); });
-      if (!(await heard()) || !(await draw(() => setStage(1), 1400))) return;
+      // (it. 652) room kept at the right of the steps for the calculations (the steps in the left ~45%)
+      const stepBox = (k: number) => around(0, Math.min(N, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b + m * (k - 1) - 3), Math.min(N, b + m * k + 3));
+      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
+      if (!(await heard()) || !(await draw(() => { setStage(1); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
       await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => setHlEq('m'));
       if (!(await heard())) return;
       for (let k = 1; k <= d.steps; k++) {
@@ -274,12 +280,12 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           if (!(await heard()) || !(await draw(() => setStage(2)))) return;
           await say(`Up ${m}.`, `${m} up.`);
           if (!(await heard()) || !(await draw(() => setStage(3)))) return;
-          await say(`We are at (1, ${y}).`, `Now we are at 1, ${y}.`);
+          await say(`We are at (1, ${y}).`, `Now we are at 1, ${y}.`, false, () => setPlq(p => ({ ...p, n: 2 })));
           if (!(await heard())) return;
         } else {
           await say(`Again: right 1, up ${m}.`, `Again: one to the right, ${m} up.`, false, () => zoomTo(stepBox(k)));
           if (!(await heard()) || !(await draw(() => setStage(2 + 2 * (k - 1)))) || !(await draw(() => setStage(3 + 2 * (k - 1))))) return;
-          await say(`We are at (${k}, ${y}).`, `Now we are at ${k}, ${y}.`);
+          await say(`We are at (${k}, ${y}).`, `Now we are at ${k}, ${y}.`, false, () => setPlq(p => ({ ...p, n: k + 1 })));
           if (!(await heard())) return;
         }
       }
@@ -287,14 +293,20 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         await say(`m = ${m} is so big that one step already leaves the graph.`, `m = ${m} is so big that one step up already leaves the graph: the line is very steep.`);
         if (!(await heard())) return;
       }
-      await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => { setHlEq('all'); zoomTo(FULL); });
+      // (it. 652, Julian) on a phone the line is drawn where the magnifier is (through the steps), and only then the
+      // magnifier steps back, slowly, to the whole graph
+      await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => setHlEq('all'));
       if (!(await heard()) || !(await draw(() => setStage(20), DRAW_MS + 900))) return;
+      if (zoomRef.current) {
+        await say(`This is the line y = ${m}x + ${b}.`, `This is the whole line: y = ${m}x + ${b}.`, false, () => zoomTo(FULL, 1700));
+        if (!(await heard()) || !(await wait(1900))) return;
+      }
       if (d.xc) {
         const x = d.xc;
         await say(`Check: x = ${x} → y = ${m} × ${x} + ${b} = ${m * x + b}.`, `Let's check one point. For x = ${x}: ${m} times ${x}, plus ${b}, is ${m * x + b}.`);
         if (!(await heard()) || !(await draw(() => setStage(21), 1600))) return;
       }
-      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => { setHlEq(''); zoomTo(FULL); });
+      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => { setHlEq(''); zoomTo(FULL); setPlq(p => ({ ...p, on: false })); });
       onDone();
     };
     const readGraph = async () => {
@@ -599,20 +611,38 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const gxOf = (sx: number) => ((view[0] + (sx / gw) * view[2] - PL) * NX) / (CELL * N);
   const lineSy = (sx: number) => syOf(b + m * Math.max(0, gxOf(sx)));
   // the lowest it may go: above the x-axis's numbers and the speech bubble under the graph
-  const pMax = Math.min(gh - ph - 64, syOf(0) - ph - 8);
+  const pMax = Math.min(gh - ph - (compact ? 44 : 64), syOf(0) - ph - 8);
   // A: at the right, under the line (and under the run / rise when it reaches over them)
   const aLeft = gw - pRight - pw;
   let aTop = Math.max(10, lineSy(aLeft) + 16);
-  if (stage >= 2 && r.run > 0 && aLeft < sxOf(r.x2) + 80) aTop = Math.max(aTop, syOf(r.y1) + 46);
+  if (read && stage >= 2 && r.run > 0 && aLeft < sxOf(r.x2) + 80) aTop = Math.max(aTop, syOf(r.y1) + 46);
+  // (it. 652) Draw line: under the whole staircase when it reaches over it (the staircase starts at b, its lowest point)
+  if (!read && aLeft < sxOf(Math.min(d.steps, Math.floor((stage - 1) / 2))) + 60) aTop = Math.max(aTop, syOf(b) + 34);
   // B: at the top left, over the line (when A has no room)
   const bLeft = Math.max(sxOf(0) + 12, 10), bTop = 10;
-  const bFits = bTop + ph + 14 < lineSy(bLeft + pw) && (stage < 2 || r.run <= 0 || bTop + ph + 14 < syOf(r.y2) - 20 || bLeft + pw + 10 < sxOf(r.x1));
-  const useB = aTop > pMax && bFits;
+  const bFits = read
+    ? bTop + ph + 14 < lineSy(bLeft + pw) && (stage < 2 || r.run <= 0 || bTop + ph + 14 < syOf(r.y2) - 20 || bLeft + pw + 10 < sxOf(r.x1))
+    // (Draw line: above the line, clear of the points' labels just over it)
+    : bTop + ph + 34 < lineSy(bLeft + pw);
+  // (Draw line: the top left first — the staircase is under the line — then the right)
+  const useB = read ? aTop > pMax && bFits : bFits;
   // (it. 640, Julian) neither has room (a very small graph): it stays under the line / the run and rise and gets smaller
   // until it fits (down to 55%), rather than lying over anything
   const squeeze = !useB && aTop > pMax && ph > 0 ? Math.max(0.55, Math.min(1, (pMax + ph - aTop) / ph)) : 1;
   const pTop = Math.round(useB ? bTop : squeeze < 1 ? Math.max(10, aTop) : Math.max(10, Math.min(aTop, pMax)));
-  const pPos = useB ? { left: Math.round(bLeft), top: pTop } : { right: pRight, top: pTop, ...(squeeze < 1 ? { transform: `scale(${squeeze})`, transformOrigin: 'top right' } : {}) };
+  let pPos: CSSProperties = useB ? { left: Math.round(bLeft), top: pTop } : { right: pRight, top: Math.min(pTop, Math.round(gh - 10 - ph * squeeze)), ...(squeeze < 1 ? { transform: `scale(${squeeze})`, transformOrigin: 'top right' } : {}) };
+  // (it. 652) Draw line: the calculations keep clear of the staircase drawn so far (and its labels); until the line is
+  // drawn the top right corner is free (the magnifier keeps room above the steps), then over or under the line
+  if (!read) {
+    const sd = Math.max(0, Math.min(d.steps, Math.floor((stage - 1) / 2)));
+    const sL = sxOf(0) - 70, sR = sxOf(sd) + 64, sT = syOf(b + m * sd) - 18, sB = syOf(b) + 30;
+    const free = (l: number, t: number) => !(stage >= 1 && l < sR && l + pw > sL && t < sB && t + ph > sT) && t >= 8 && t <= pMax + 1;
+    const right = gw - pRight - pw;
+    const lineOk = (t: number, l: number) => stage < 20 || t > lineSy(l) + 14 || t + ph + 14 < lineSy(l + pw);
+    const spots: [number, number, 'l' | 'r'][] = [[right, 10, 'r'], [Math.round(bLeft), 10, 'l'], [right, Math.round(aTop), 'r'], [right, Math.round(sB + 4), 'r'], [Math.round(bLeft), Math.round(sB + 4), 'l'], [right, Math.round(pMax), 'r']];
+    const spot = spots.find(([l, t]) => free(l, t) && lineOk(t, l));
+    if (spot) pPos = spot[2] === 'r' ? { right: pRight, top: spot[1] } : { left: spot[0], top: spot[1] };
+  }
   const axisFs = zoomable ? fs(17) : Math.max(24, 17 / Math.max(0.05, k));
   const zl = (x: number, y: number, dx: number, dy: number, t: string, c: string, key: string) => (
     <text key={key} x={X(x) + fs(dx)} y={Y(y) + fs(dy)} fill={c} fontSize={fs(12.5)} fontWeight={800} fontFamily={SANS}>{t}</text>
@@ -754,12 +784,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         )}
       </svg>
       {/* (it. 637 / 640, Julian) the plaque: at the right, under the line, its size following the graph's */}
-      {read && (
+      {(read || plq.rows.length > 0) && (
         <div ref={plaqueRef} aria-live="polite" className="pointer-events-none absolute rounded-md"
           style={{ ...pPos, fontSize: pfs, padding: `${pfs * 0.25}px ${pfs * 0.4}px`, color: '#e6ebef', fontFamily: SANS, fontWeight: 800, fontVariantNumeric: 'lining-nums tabular-nums', textShadow: '0 1px 2px #000', opacity: plq.on ? 1 : 0, transition: 'opacity 450ms' }}>
-          {(() => { let seg = 0; return plq.rows.map((row, i) => (
+          {/* (it. 652, Julian) Draw line on a phone (the magnifier on): only the point being worked out, the row before
+              giving it its place — the small graph has no room for the whole list */}
+          {!read && zoomable ? (plq.n > 0 && plq.rows[plq.n - 1] && (
+            <div key={plq.n} className="whitespace-nowrap flex items-center mx-row-in" style={{ lineHeight: 1.25 }}><span className="whitespace-pre">{plq.rows[plq.n - 1][0]}</span></div>
+          )) : (() => { let seg = 0; return plq.rows.map((row, i) => (
             <div key={i} className="whitespace-nowrap flex items-center" style={{ lineHeight: 1.25, marginTop: i ? pfs * 0.3 : 0 }}>
-              {row.map((part, j) => { const on = seg++ < plq.n; return <span key={j} className="inline-flex items-center" style={{ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(4px)', transition: 'opacity 450ms, transform 450ms' }}>{part}</span>; })}
+              {row.map((part, j) => { const on = seg++ < plq.n; return <span key={j} className="inline-flex items-center" style={{ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(4px)', transition: 'opacity 450ms, transform 450ms' }}><span className="whitespace-pre">{part}</span></span>; })}
             </div>
           )); })()}
         </div>
