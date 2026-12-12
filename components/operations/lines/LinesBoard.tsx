@@ -359,14 +359,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (it. 646, Julian) on a desktop too: m / b and the equation (their column), the graph, and Bigger numbers under the
     // buttons (MathExplorer's, outside the board)
     const compactNow = window.matchMedia(COMPACT).matches;
+    // (it. 648, Julian) on a desktop 125ms slower still
+    const dur = compactNow ? 1100 : 1225;
     const deskBig = compactNow ? null : document.querySelector('.mx-lines-desk-only .mx-big')?.parentElement ?? null;
     [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, compactNow ? bigRef.current : deskBig].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
       // (it. 647, Julian: too fast) slower and softer: 1.1 s, eased in and out gently
-      { duration: 1100, delay: i * 90, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
+      { duration: dur, delay: i * 90, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
     // (the m / b drums, drawn over the board and moved with their places every frame: they fade in with the column)
     if (mode === 'draw') document.querySelectorAll<HTMLElement>('[data-drum-real]').forEach(el => el.animate(
-      [{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
+      [{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
   }, [mode]);
 
   // the graph's size, and the m row's place (`lift`)
