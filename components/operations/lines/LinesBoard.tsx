@@ -171,11 +171,15 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // 21 the check. Read: 0 the line, 1 b, 2 the first point, 3 the second, 4 the run, 5 the rise, 6 m found, 7 y for xq
   const [stage, setStage] = useState(0);
   const [hlEq, setHlEq] = useState<'' | 'm' | 'b' | 'all'>('');
+  // (it. 654) the slope's demonstration: a line through b at slope `m` (turning 1 → 2 → 3)
+  const [demo, setDemo] = useState<{ m: number; on: boolean } | null>(null);
   const graphRef = useRef<SVGSVGElement>(null);
   // (it. 637, Julian) Read graph: the plaque in the graph's corner (b = …; then x₁, y₁ / x₂, y₂ / the formula / the
   // numbers, a row at a time, each calculation on one row), and the value found flying from it into the equation
   const [plq, setPlq] = useState<{ rows: ReactNode[][]; n: number; color: string; on: boolean }>({ rows: [], n: 0, color: C.b, on: false });
   const [landed, setLanded] = useState({ b: false, m: false });
+  const plqOn = useRef(false);
+  plqOn.current = plq.on;
   const plaqueRef = useRef<HTMLDivElement>(null);
   // the plaque's size (measured), for its place
   const [pw, setPw] = useState(0), [ph, setPh] = useState(0);
@@ -254,6 +258,31 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       return alive && (await wait(spoke ? 350 : 1600));
     };
     const draw = async (show: () => void, ms = DRAW_MS + 600) => { show(); return wait(ms); };
+    // (it. 654, Julian) m changes the slope: a line through b shown at m = 1, turned to 2, then 3, then gone
+    const slopeDemo = async (v1 = 1) => {
+      const [m1, m2, m3] = [v1, 2 * v1, 3 * v1];
+      const turn = (from: number, to: number, ms = 750) => new Promise<void>(done => {
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          setDemo({ m: from + (to - from) * e, on: true });
+          if (p < 1 && alive) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+      });
+      // (the calculations step aside while it turns, so nothing lies over it)
+      const hid = plqOn.current;
+      if (hid) setPlq(p => ({ ...p, on: false }));
+      setDemo({ m: m1, on: true });
+      if (!(await wait(1100))) return false;
+      await turn(m1, m2);
+      if (!(await wait(1000))) return false;
+      await turn(m2, m3);
+      if (!(await wait(1100))) return false;
+      setDemo({ m: m3, on: false });
+      if (hid) setPlq(p => ({ ...p, on: true }));
+      return wait(450);
+    };
     const drawLine = async () => {
       // (it. 651, Julian) first the general formula (its plate lit), then m and b, then the line asked for
       const chip = (on: boolean) => document.querySelectorAll('[data-formula-chip]').forEach(e => e.classList.toggle('mx-formula-lit', on));
@@ -272,7 +301,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const stepBox = (k: number) => around(0, Math.min(N, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b + m * (k - 1) - 3), Math.min(N, b + m * k + 3));
       await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
       if (!(await heard()) || !(await draw(() => { setStage(1); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
-      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => setHlEq('m'));
+      await say('m is the slope: a bigger m, a steeper line.', 'm is the slope. Look: m = 1, m = 2, m = 3. The bigger m is, the steeper the line.', false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 2), Math.min(N, b + 18))); });
+      if (!(await heard()) || !(await slopeDemo())) return;
+      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
       if (!(await heard())) return;
       for (let k = 1; k <= d.steps; k++) {
         const y = b + m * k;
@@ -328,6 +359,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         if (!(await heard())) return;
       } else {
         // (it. 637) the magnifier keeps the bottom right free for the plaque: the points up and to the left
+        // (Read graph: the axes' own scale — the slopes shown are as steep on the screen as 1, 2, 3 on equal axes)
+        const v1 = Math.max(1, Math.round(ny / nx));
+        await say(`m is the slope: a bigger m, a steeper line.`, `m is the slope. Look: m = ${v1}, m = ${2 * v1}, m = ${3 * v1}. The bigger m is, the steeper the line.`, false, () => { setHlEq('m'); zoomTo(around(0, 6 * nx / 40, Math.max(0, b - 2 * ny / 40), Math.min(ny, b + 18 * ny / 40))); });
+        if (!(await heard()) || !(await slopeDemo(v1))) return;
         await say('Now m, the slope. We pick two points on the line, on corners of the grid.', 'Now m, the slope. We pick two points on the line, right on corners of the grid, where we can read them exactly.', false, () => { setHlEq('m'); zoomTo(around(0, r.x2 + Math.max(2.4 * nx / 10, 1.2 * r.x2), Math.max(0, r.y1 - 2.2 * ny / 10), r.y2 + ny / 10)); });
         if (!(await heard())) return;
         const k1 = (t: ReactNode) => <span style={{ color: C.p1 }}>{t}</span>, k2 = (t: ReactNode) => <span style={{ color: C.p2 }}>{t}</span>;
@@ -784,6 +819,18 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {stage >= 3 && <Txt l={d.rise} />}
           {d.points.map((l, i) => (stage >= 3 + 2 * i ? <Txt key={`l${i}`} l={l} /> : null))}
         </>}
+        {/* (it. 654, Julian) what m does: a line through b turned to m = 1, 2, 3 (dashed, cyan), each with its name */}
+        {demo && (() => {
+          const xe = Math.min(NX, (NY - b) / demo.m);
+          const vRight = ((view[0] + view[2] - PL) * NX) / (CELL * N), vTop = NY - ((view[1] - PT) * NY) / (CELL * N);
+          const xl = Math.max(0.2, Math.min(xe, vRight, (vTop - b) / demo.m) * 0.72);
+          return (
+            <g style={{ opacity: demo.on ? 1 : 0, transition: 'opacity 400ms' }}>
+              <line x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + demo.m * xe)} stroke={C.m} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
+              <text x={X(xl) + (zoomable ? fs(8) : 10)} y={Y(b + demo.m * xl) + (zoomable ? fs(14) : 18)} fill={C.m} fontSize={zoomable ? fs(14) : 18} fontWeight={900} fontFamily={SANS}>m = {Math.round(demo.m)}</text>
+            </g>
+          );
+        })()}
         {/* b: where it starts, on the y-axis */}
         {dotAt(0, b, C.b, bOn, 'b0', zoomable ? fs(4.5) : 6)}
         {zoomable
@@ -793,7 +840,6 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             numbers, so x stays in sight */}
         {pinX && (
           <g>
-            <rect x={vb[0]} y={vBottom - fs(28)} width={vb[2]} height={fs(28)} fill="#101317" />
             <line x1={X(0)} y1={vBottom - fs(26)} x2={vb[0] + vb[2]} y2={vBottom - fs(26)} stroke={C.axis} strokeWidth={fs(1.6)} />
             <g fill={C.tick} fontSize={tf} fontWeight="700" fontFamily={SANS}>
               {ticksX.filter(n => X(n) > vb[0] && X(n) < vb[0] + vb[2]).map(n => (
@@ -802,6 +848,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
                   <text x={X(n)} y={vBottom - fs(26) + tf * 1.3} textAnchor="middle">{n}</text>
                 </g>
               ))}
+              {/* (it. 654, Julian) 0 at the origin, always */}
+              {X(0) >= vb[0] && <text x={X(0) - tf * 0.5} y={vBottom - fs(26) + tf * 1.3} textAnchor="end">0</text>}
             </g>
           </g>
         )}

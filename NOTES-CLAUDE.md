@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 653) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 654) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,12 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 644 — desktop: smucitura la deschiderea tabului Slope & Lines (Julian)
-- Prima cauză: tabla intră cu animația opBoardIn ([data-op-board]: alunecă 1,5rem în jos, 0,8 s). `fit` (o dată la 100ms, timp de 2 s) măsura poziția în timpul alunecării și corecta lift / tip împotriva ei. Rezultatul: m, b, ecuația și graficul se mișcau în trepte, iar marginTop scădea 48 → 24px. Reparat: `animY()` citește translate-ul curent al [data-op-board] și îl scade din măsurători (top0). Acum lift și tip rămân constante pe toată animația.
-- A doua cauză: coloana m / b sărea pe orizontală (-46px, apoi -23px). Două măsurători făcute înainte ca React să deseneze prima calculau deplasarea de două ori. Reparat: „natural” se calculează din translate-ul pe care coloana îl are efectiv (col.style.translate), nu din slideRef.
-- Măsurat în browser pe desktop 1440×900, la fiecare 100ms după click pe tab: coloana stă la 265px tot timpul, marginTop 24px și tip 26,96px constante (doar primul cadru are 26px, când tabla e încă invizibilă).
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 645 — telefon: Draw ⇄ Read animat, tamburii m / b mai puțin mărite și cu glisare (Julian)
 - LinesBoard, pe ecran compact: la schimbarea Draw line ⇄ Read graph intră animat ce se schimbă: m / b / ecuația (`paramsRef`), graficul (`graphWrapRef`) și Bigger numbers (`bigRef`). Spre Draw line vin din stânga (translateX -56px → 0), spre Read graph de jos (translateY 48px → 0), cu fade, 650ms, cubic-bezier(0.22,1,0.36,1), câte 70ms decalaj între ele. Modul anterior e ținut în `lastMode` (variabilă de modul), deci merge și când tabla e montată din nou; o rulare nouă în același mod nu animă.
 - OperandDrum / DigitDrumsValue: câmpuri noi `swipe` și `grow`. Pentru Slope & Lines, MathExplorer dă `swipe: true, grow: 1.1`.
@@ -451,3 +445,10 @@ Each iteration (N = the next number):
 - Telefon / tabletă compactă: sub controale, graficul e la fel de lat ca zona tablei (clientWidth − 4), cu marginInline −8 ca să iasă din padding-ul px-2; pagina poate face scroll. Ținut orizontal (alături de controale): înălțimea ecranului − 24.
 - Telefon: când fereastra explicației de jos se deschide, graficul se micșorează (cadru cu cadru) ca să se termine cu 10px deasupra ei, apoi crește la loc când se închide. Pe telefon în picioare pagina nu are ce derula, așa că micșorarea e singura soluție.
 - Verificat: telefon 390×844 — 362×344 (era 340×332), „200” întreg cu Bigger numbers; fereastra deschisă → 330×314, cu marginea de jos la 674 (fereastra începe la 684); închisă → 362×344. Desktop: deschiderea → 732 → 353px lățime, mereu înaintea ferestrei; închiderea → înapoi la 732. Tableta neverificată. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 654 — 0 la origine mereu, fără banda neagră pe rigla x, demonstrația pantei m = 1 → 2 → 3 (Julian)
+- Rigla axei x fixată jos în timpul lupei: nu mai are fundal (dreptunghiul #101317 care se vedea ca o bandă neagră). Primește „0” la origine (stânga axei y) cât timp originea e în cadru. Fără lupă, 0 era deja desenat.
+- Demonstrația pantei, pe toate ecranele: o linie cyan întreruptă prin (0, b), cu eticheta „m = …”, care se rotește animat la m = 1, apoi 2, apoi 3 (750ms între ele, cu pauze), apoi dispare. Starea e `demo` {m, on}, iar funcția `slopeDemo(v1)` rulează în efectul explicației. Cât rulează, plăcuța cu calcule se ascunde și revine după (`plqOn`).
+  - Draw line: înainte de „m = …: 1 to the right…” vine propoziția „m is the slope: a bigger m, a steeper line.” Pe telefon lupa cuprinde x 0…6, y b−2…b+18 pentru demonstrație, apoi revine la b.
+  - Read graph: înainte de „Now m, the slope…”. Valorile se adaptează scării axelor (v1 = round(ny / nx): de exemplu 20, 40, 60 cu Bigger numbers), ca liniile să fie la fel de înclinate pe ecran.
+- Verificat: desktop 1440×900 (linia m = 2 prin b = 14) și telefon 390×844 (m = 3 sub lupă, „0” la origine, rigla fără bandă neagră). tsc 0, eslint 0 erori. Nu e comis.
