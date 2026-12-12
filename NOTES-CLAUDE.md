@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 665) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 666) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,11 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 656 — b pe axa y: numărul la locul cifrelor, cu un *b* mic deasupra (Julian)
-- În locul lui „b = N” scris lângă axa y (pe telefon nu mai încăpea, axa fiind aproape de margine), numărul lui b apare la locul cifrelor axei: roz, îngroșat, puțin mai mare. Deasupra lui scrie un *b* mic, italic, roz, la fel ca *m* / *b* deasupra coeficienților din ecuație. Pe toate ecranele, cu lupă și fără.
-- Cifrele vecine: cu lupă, cele la mai puțin de 0,6 pași de b și cele de deasupra la mai puțin de 2,4 tf sunt ascunse; fără lupă, b și b + 1 sunt ascunse, iar b − 1 e estompat (0,4).
-- Verificat pe telefon 390×844 (b = 6: „b” deasupra lui 6, fără cifra 8 suprapusă). tsc 0, eslint 0 erori.
-
 ### Iterația 657 — demonstrația pantei: cuvintele odată cu imaginea (Julian)
 - `slopeDemo(v1, zoom)` își spune acum singură propozițiile, fiecare legată de ce apare pe ecran:
   1. „m is the slope. Let’s look at m = 1, 2 and 3.”: linia apare (și lupa se mută) odată cu propoziția;
@@ -453,4 +448,7 @@ Each iteration (N = the next number):
 ### Iterația 665 — tab-uri puține la dreapta, Roadmap din tastatură (branch `grades-roadmap`)
 - OperationTabs: sub 3 tab-uri, coloane de cel mult 13rem, aliniate la dreapta (un singur tab nu mai e o bară pe toată lățimea; pe telefon 2 tab-uri tot umplu rândul).
 - roadmapScript: școlile, clasele, temele OPEN și firimiturile sunt butoane (role, tabIndex, aria-label, Enter / Space); temele SOON `aria-disabled`; contur `:focus-visible` în culoarea școlii.
+
+### Iterația 666 — Slope & Lines la clasa 7 (branch `grades-roadmap`)
+- Julian: Lines la clasa 7, împreună cu fracțiile. Clasa 7: Fractions (OPEN, toate operațiile, cu semne), Probability, Slope & Lines (OPEN), Proportions (SOON). Clasa 8: Equations, Pythagoras, Functions — toate SOON. GRADE_OPS 7 = fractions, probability, lines; 8 scos.
 

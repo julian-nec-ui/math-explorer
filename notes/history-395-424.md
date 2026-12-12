@@ -36,3 +36,8 @@
 - Rigla: liniuțele și numerele sunt la `axisAt`; numerele axei y se opresc deasupra ei.
 - Login (app/(site)/page.tsx): mesajul pentru date greșite e acum „Invalid username or password. Please try again.” (înainte „That username and password don’t match an account. Try again.”).
 - Verificat pe telefon 390×844, Draw line: axa y rămâne la 30px pe tot parcursul (z 1 → 1,71 → 3,16 → 3,80), iar când imaginea urcă, originea iese jos și rigla rămâne la locul axei. tsc 0, eslint 0 erori.
+
+### Iterația 656 — b pe axa y: numărul la locul cifrelor, cu un *b* mic deasupra (Julian)
+- În locul lui „b = N” scris lângă axa y (pe telefon nu mai încăpea, axa fiind aproape de margine), numărul lui b apare la locul cifrelor axei: roz, îngroșat, puțin mai mare. Deasupra lui scrie un *b* mic, italic, roz, la fel ca *m* / *b* deasupra coeficienților din ecuație. Pe toate ecranele, cu lupă și fără.
+- Cifrele vecine: cu lupă, cele la mai puțin de 0,6 pași de b și cele de deasupra la mai puțin de 2,4 tf sunt ascunse; fără lupă, b și b + 1 sunt ascunse, iar b − 1 e estompat (0,4).
+- Verificat pe telefon 390×844 (b = 6: „b” deasupra lui 6, fără cifra 8 suprapusă). tsc 0, eslint 0 erori.

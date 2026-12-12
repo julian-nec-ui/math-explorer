@@ -23,8 +23,9 @@ const T = {
   4: [['×', 'Multiplication', 'Two-digit numbers, two rows.', 1, '23 × 14 = 322', 'multiplication'], ['÷', 'Division', 'Long division, remainders.', 1, '157 ÷ 6 = 26 r 1', 'division'], ['=', 'Equal fractions', 'Same amount, other numbers.', 0, '2/4 = 1/2']],
   5: [['/', 'Fractions', 'Adding, subtracting, multiplying.', 1, '1/2 + 1/3 = 5/6', 'fractions'], ['.', 'Decimals', 'Tenths and hundredths.', 0, '0.5 + 0.25 = 0.75']],
   6: [['/', 'Fractions', 'Dividing fractions too.', 1, '3/4 ÷ 1/2 = 3/2', 'fractions'], [':', 'Ratios', 'Rates and ratios.', 0, '3 : 4 = 6 : 8'], ['±', 'Negative numbers', 'Below zero.', 0, '−3 + 5 = 2']],
-  7: [['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['∝', 'Proportions', 'y = kx: a line through 0.', 0, 'y = 3x']],
-  8: [['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['x', 'Equations', 'Solving for x.', 0, '2x + 3 = 11 → x = 4'], ['△', 'Pythagoras', 'Right triangles.', 0, '3² + 4² = 5²']],
+  // (it. 666, Julian) Slope & Lines in grade 7, with the fractions
+  7: [['/', 'Fractions', 'All four operations, signs too.', 1, '−3/4 + 1/2 = −1/4', 'fractions'], ['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['∝', 'Proportions', 'y = kx: a line through 0.', 0, 'y = 3x']],
+  8: [['x', 'Equations', 'Solving for x.', 0, '2x + 3 = 11 → x = 4'], ['△', 'Pythagoras', 'Right triangles.', 0, '3² + 4² = 5²'], ['f', 'Functions', 'Input, output, graphs.', 0, 'f(x) = x² → f(3) = 9']],
   9: [['f', 'Functions', 'What a function is, its graph.', 0, 'f(x) = 2x − 1'], ['≤', 'Inequalities', 'More than, less than.', 0, '2x + 1 > 7']],
   10: [['∠', 'Geometry', 'Angles, triangles, circles.', 0, 'Area of a circle = πr²'], ['≅', 'Proofs', 'Why it must be so.', 0, 'Two triangles, same sides']],
   11: [['x²', 'Quadratics', 'Parabolas and their roots.', 0, 'x² − 5x + 6 = 0'], ['e', 'Exponentials', 'Growing fast.', 0, '2¹⁰ = 1024']],

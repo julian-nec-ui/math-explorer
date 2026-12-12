@@ -8,8 +8,8 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   1: ['addition', 'subtraction'], 2: ['addition', 'subtraction'],
   3: ['multiplication', 'division'], 4: ['multiplication', 'division'],
   5: ['fractions'], 6: ['fractions'],
-  7: ['probability'],
-  8: ['lines'],
+  // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet
+  7: ['fractions', 'probability', 'lines'],
 };
 
 const KEY = 'mx-grade';
