@@ -768,7 +768,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           // the 50 too; y's numbers near b, and under the pinned x-axis, left out)
           <g fill={C.tick} fontSize={tf} fontWeight="700" fontFamily={SANS}>
             {ticksX.map(n => <text key={`tx${n}`} x={X(n)} y={Y(0) + tf * 1.3} textAnchor="middle">{n}</text>)}
-            {ticksY.filter(n => !(bOn && near && Math.abs(n - b) < ly * 0.6) && Y(n) + tf * 0.5 < (pinX ? axisAt : Infinity) - fs(2)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
+            {ticksY.filter(n => !(bOn && (Math.abs(n - b) < ly * 0.6 || (n > b && Y(b) - Y(n) < tf * 2.4))) && Y(n) + tf * 0.5 < (pinX ? axisAt : Infinity) - fs(2)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
             <text x={X(0) - tf * 0.5} y={Y(0) + tf * 1.3} textAnchor="end">0</text>
           </g>
         ) : (
@@ -777,7 +777,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             <g key={`t${n}`}>
               <text x={X(n)} y={Y(0) + 20} textAnchor="middle">{n}</text>
               {/* (b's own number gives its place to "b = …"; the ones next to it fade) */}
-              <text x={X(0) - 8} y={Y(n) + 5} textAnchor="end" style={{ opacity: bOn && n === b ? 0 : bOn && Math.abs(n - b) === 1 ? 0.25 : 1, transition: 'opacity 300ms' }}>{n}</text>
+              <text x={X(0) - 8} y={Y(n) + 5} textAnchor="end" style={{ opacity: bOn && (n === b || n === b + 1) ? 0 : bOn && n === b - 1 ? 0.4 : 1, transition: 'opacity 300ms' }}>{n}</text>
             </g>
           ))}
           <text x={X(0) - 8} y={Y(0) + 20} textAnchor="end">0</text>
@@ -850,8 +850,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         {/* b: where it starts, on the y-axis */}
         {dotAt(0, b, C.b, bOn, 'b0', zoomable ? fs(4.5) : 6)}
         {zoomable
-          ? near && <text x={X(0) - fs(5)} y={Y(b) + fs(4.5)} textAnchor="end" fill={C.b} fontSize={fs(13)} fontWeight="900" fontFamily={SANS} style={{ opacity: bOn ? 1 : 0, transition: 'opacity 300ms' }}>b = {b}</text>
-          : <text x={X(0) - 8} y={Y(b) + 5} textAnchor="end" fill={C.b} fontSize="15" fontWeight="900" fontFamily={SANS} style={{ opacity: bOn ? 1 : 0, transition: 'opacity 300ms' }}>b = {b}</text>}
+          // (it. 656, Julian) b on the y-axis: its number in the numbers' place (pink, bold), a small b over it — no
+          // "b =" beside the axis (on a phone the axis is close to the edge)
+          ? <g fill={C.b} fontFamily={SANS} style={{ opacity: bOn ? 1 : 0, transition: 'opacity 300ms' }}>
+              <text x={X(0) - tf * 0.5} y={Y(b) + tf * 0.36} textAnchor="end" fontSize={tf * 1.12} fontWeight="900">{b}</text>
+              <text x={X(0) - tf * 0.5 - (String(b).length * tf * 0.62) / 2} y={Y(b) - tf * 0.72} textAnchor="middle" fontSize={tf * 0.95} fontWeight="900" fontStyle="italic" fontFamily={SERIF}>b</text>
+            </g>
+          : <g fill={C.b} fontFamily={SANS} style={{ opacity: bOn ? 1 : 0, transition: 'opacity 300ms' }}>
+              <text x={X(0) - 8} y={Y(b) + 5} textAnchor="end" fontSize="15" fontWeight="900">{b}</text>
+              <text x={X(0) - 8 - String(b).length * 4.6} y={Y(b) - 10} textAnchor="middle" fontSize="13" fontWeight="900" fontStyle="italic" fontFamily={SERIF}>b</text>
+            </g>}
         {/* (it. 633, Julian) the x-axis pinned to the bottom edge while the magnifier is high above it: a ruler with its
             numbers, so x stays in sight */}
         {pinX && (

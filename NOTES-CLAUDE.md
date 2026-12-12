@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 655) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 656) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,11 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 646 — animația Draw line ⇄ Read graph și pe desktop (Julian)
-- Efectul de la it. 645 rulează acum pe orice ecran. Pe desktop se animă coloana m / b / ecuație (`colRef`; WAAPI transform, separat de `translate`-ul slideX), graficul și Bigger numbers de sub butoane (în MathExplorer, găsit cu `.mx-lines-desk-only .mx-big`). Spre Draw line vin din stânga, spre Read graph de jos.
-- Verificat pe desktop 1440×900: spre Draw, opacitatea graficului 0 → 1 și coloana animată; spre Read, graficul coboară de la 190 la 142px cu opacitate 0 → 1, iar Bigger numbers e animat și el.
-- tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 647 — animația Draw ⇄ Read: mai lentă, mai lină, fără smucitură spre Draw (Julian)
 - Mai lentă și mai moale: 1100ms (înainte 650), easing cubic-bezier(0.33, 0, 0.15, 1), 90ms decalaj între elemente.
 - Smucitura spre Draw line: `fit` calcula deplasarea coloanei (slideX) din poziția ei pe ecran, inclusiv alunecarea animației, și o împingea înapoi. Acum transform-ul animației (DOMMatrix m41) e scăzut din măsurătoare.
@@ -450,3 +445,8 @@ Each iteration (N = the next number):
 - Rigla: liniuțele și numerele sunt la `axisAt`; numerele axei y se opresc deasupra ei.
 - Login (app/(site)/page.tsx): mesajul pentru date greșite e acum „Invalid username or password. Please try again.” (înainte „That username and password don’t match an account. Try again.”).
 - Verificat pe telefon 390×844, Draw line: axa y rămâne la 30px pe tot parcursul (z 1 → 1,71 → 3,16 → 3,80), iar când imaginea urcă, originea iese jos și rigla rămâne la locul axei. tsc 0, eslint 0 erori.
+
+### Iterația 656 — b pe axa y: numărul la locul cifrelor, cu un *b* mic deasupra (Julian)
+- În locul lui „b = N” scris lângă axa y (pe telefon nu mai încăpea, axa fiind aproape de margine), numărul lui b apare la locul cifrelor axei: roz, îngroșat, puțin mai mare. Deasupra lui scrie un *b* mic, italic, roz, la fel ca *m* / *b* deasupra coeficienților din ecuație. Pe toate ecranele, cu lupă și fără.
+- Cifrele vecine: cu lupă, cele la mai puțin de 0,6 pași de b și cele de deasupra la mai puțin de 2,4 tf sunt ascunse; fără lupă, b și b + 1 sunt ascunse, iar b − 1 e estompat (0,4).
+- Verificat pe telefon 390×844 (b = 6: „b” deasupra lui 6, fără cifra 8 suprapusă). tsc 0, eslint 0 erori.
