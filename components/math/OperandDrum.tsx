@@ -20,6 +20,10 @@ export interface DigitDrumsValue {
   range?: (part: FracPart) => [number, number];
   // (it. 621) px added to the drums' width (Slope & Lines: 3)
   extraW?: number;
+  // (it. 645, Julian) a finger sliding over the number turns it (not the page): Slope & Lines' m and b
+  swipe?: boolean;
+  // (it. 645) how much a touched drum grows on an upright phone (default 1.5; Slope & Lines 1.1)
+  grow?: number;
   set: (part: FracPart, v: number) => void;
   disabled: boolean;
   label: (part: FracPart) => string;
@@ -141,7 +145,7 @@ export function DrumLayer({ host }: { host: RefObject<HTMLDivElement | null> }):
   // (Julian) a touched drum grows to 150% of the size it is drawn at, so it is easy to turn
   const touch = (part: FracPart) => {
     const g = grow.current[part] ?? (grow.current[part] = { now: 1, target: 1, timer: 0 });
-    g.target = side ? 1.35 : 1.5;
+    g.target = side ? 1.35 : c?.grow ?? 1.5;
     setGrown(`drum-${part}`, true);
     window.clearTimeout(g.timer);
     g.timer = window.setTimeout(() => { g.target = 1; setGrown(`drum-${part}`, false); }, 3000);
@@ -212,7 +216,7 @@ export function DrumLayer({ host }: { host: RefObject<HTMLDivElement | null> }):
         const v = c.value(part);
         return (
           <div key={part} data-drum-real ref={el => { els.current[part] = el; }} onPointerDownCapture={phone ? () => touch(part) : undefined} onWheelCapture={phone ? () => touch(part) : undefined} className="absolute left-0 top-0 z-20 origin-top-left" style={{ visibility: 'hidden' }}>
-            <CountDrum value={v} min={c.range?.(part)[0] ?? 1} max={c.range?.(part)[1] ?? c.max} onChange={x => c.set(part, x)} color={part.endsWith('1') ? 'cyan' : 'pink'} extraW={c.extraW} disabled={c.disabled} label={`${c.label(part)}: ${v}`} />
+            <CountDrum value={v} min={c.range?.(part)[0] ?? 1} max={c.range?.(part)[1] ?? c.max} onChange={x => c.set(part, x)} color={part.endsWith('1') ? 'cyan' : 'pink'} extraW={c.extraW} swipe={c.swipe} disabled={c.disabled} label={`${c.label(part)}: ${v}`} />
           </div>
         );
       })}

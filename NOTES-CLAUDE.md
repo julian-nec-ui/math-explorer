@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 643) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 645) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,18 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 634 — desktop: m și b sub How to use (Julian)
-- MathExplorer: în Slope & Lines How to use `desk:ml-[15px]` (10px mai la dreapta).
-- LinesBoard (desktop): coloana m / b / ecuație (colRef) mutată lateral cu `translate` cât să-i vină marginea stângă pe marginea stângă a lui How to use (măsurat în fit, slideRef / slideX); graficul nu se mișcă.
-- Verificat 1440×900: How to use 265–391, rândurile m / b / ecuație de la 265. Nu e comis.
-
-### Iterația 635 — Read graph: comutatorul 3D „Bigger numbers”, scări separate pe x / y, lupa peste tot (Julian, machetele f9dd5e65 + f4cf0149)
-- useProblem: `bigNumbers` / `chooseBigNumbers` (regenerează linia Read); oprit: pante 1/4 … 3/4, 1, 2, 3, 4, 5, 6, 8, 10, b 1–30; pornit: 10, 12, 15, 20, b 20–40; niciodată aceeași linie de două ori la rând. BoardContext `bigNumbers` / `onBigNumbers` → LinesBoard `big` / `onBig`.
-- `components/ui/BigSwitch.tsx` + `.mx-big…` (globals.css): tastă 3D cu pistă, buton rotund care alunecă (recul), LED; hover mai luminos, apăsat −3px; pornit violet. Desktop: în coloană sub Draw line | Read graph (mx-lines-desk-only, doar Read); COMPACT: în blocul plăcii, sub comutator (`mx-big-compact`).
-- LinesBoard: `NX` / `NY` + `setScale` (X/Y pe același pătrat, fiecare axă scara ei); `readScale(m, b)`: x 10 (m ≥ 4) / 20 (m ≥ 1) / 40, y cel mai mic din 40, 60, 80, 100, 150, 200, 300 ≥ b + 0.8·m·x. planRead: run ≈ NX/10 (multiplu de q), xq în NX. Draw line: tot 40 × 40.
-- Lupa pe toate ecranele la Read (zoomable = read); grila și numerele pe fiecare axă cu pas „nice” după px pe ecran (grilă ≥ 6px, numere ≥ ~2.2× fontul; la 100 și 50); axa x lipită jos (riglă) cât lupa e sus (z > 1.15); casetele lupei în unități de scară (NX/10, NY/10).
-- Verificat 1440×900 (Bigger numbers ON: x 0…3 mărit, b = 26, rigla x jos) și 390×844 (comutatorul sub Read graph; x 0…20, y 0…60). tsc 0, eslint 0 erori.
-
 ### Iterația 636 — How to use pentru Slope & Lines (Julian)
 - Era: TOURS nu avea 'lines' → rula turul de la Addition (Whole / Decimal, N1 / N2 — greșit).
 - Nou `components/explorer/tours/linesStops.ts` (TOURS.lines): tab-urile; Draw line | Read graph (mâna pe Draw, apoi pe Read când vocea ajunge acolo); tamburul m și tamburul b rotite de 2 ori în sus (setLineValue, „m = …” lângă mână), apoi înapoi; Step delay (stop-ul adunării, găsit după tamburul vizibil — pe telefon e pe placă); Explain to Me pe y = 2x + 3 până la capăt (fullExplainStop); Read graph apăsat + Bigger numbers pornit / oprit, înapoi la Draw line; New Numbers. Mâna acționează după cuvinte (a.at / a.heard).
@@ -458,3 +446,17 @@ Each iteration (N = the next number):
 - Forma și locul rămân la fel: lipit în colț, cu marginea ferestrei. Bordura e acum #32070b, peste tot (mx-corner, mx-card-close pe desktop, plăcuța de pe ecranele tactile).
 - Asta schimbă toate ✕-urile (ferestre, carduri, baloane). Neschimbat: placa roșie de la Log out (.mx-logout).
 - Verificat în browser pe fereastra „Log out now?”. Nu e comis.
+
+### Iterația 644 — desktop: smucitura la deschiderea tabului Slope & Lines (Julian)
+- Prima cauză: tabla intră cu animația opBoardIn ([data-op-board]: alunecă 1,5rem în jos, 0,8 s). `fit` (o dată la 100ms, timp de 2 s) măsura poziția în timpul alunecării și corecta lift / tip împotriva ei. Rezultatul: m, b, ecuația și graficul se mișcau în trepte, iar marginTop scădea 48 → 24px. Reparat: `animY()` citește translate-ul curent al [data-op-board] și îl scade din măsurători (top0). Acum lift și tip rămân constante pe toată animația.
+- A doua cauză: coloana m / b sărea pe orizontală (-46px, apoi -23px). Două măsurători făcute înainte ca React să deseneze prima calculau deplasarea de două ori. Reparat: „natural” se calculează din translate-ul pe care coloana îl are efectiv (col.style.translate), nu din slideRef.
+- Măsurat în browser pe desktop 1440×900, la fiecare 100ms după click pe tab: coloana stă la 265px tot timpul, marginTop 24px și tip 26,96px constante (doar primul cadru are 26px, când tabla e încă invizibilă).
+- tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 645 — telefon: Draw ⇄ Read animat, tamburii m / b mai puțin mărite și cu glisare (Julian)
+- LinesBoard, pe ecran compact: la schimbarea Draw line ⇄ Read graph intră animat ce se schimbă: m / b / ecuația (`paramsRef`), graficul (`graphWrapRef`) și Bigger numbers (`bigRef`). Spre Draw line vin din stânga (translateX -56px → 0), spre Read graph de jos (translateY 48px → 0), cu fade, 650ms, cubic-bezier(0.22,1,0.36,1), câte 70ms decalaj între ele. Modul anterior e ținut în `lastMode` (variabilă de modul), deci merge și când tabla e montată din nou; o rulare nouă în același mod nu animă.
+- OperandDrum / DigitDrumsValue: câmpuri noi `swipe` și `grow`. Pentru Slope & Lines, MathExplorer dă `swipe: true, grow: 1.1`.
+- Tamburii m / b ating pe telefon în picioare cresc doar 10% (era 50%). Ținut orizontal (usePhoneSide) rămâne 135%.
+- CountDrum primește `swipe`: un deget care alunecă peste număr îl rotește (un pas la 24px), iar pagina nu se mișcă (touch-action: none pe zona cifrei). Săgețile funcționează ca înainte.
+- Verificat pe telefon 390×844: graficul vine de jos (top 377 → 352, opacitate 0,47 → 1) și din stânga (left 10 → 21). Tamburul crește 66,4 → 73,1px (×1,100). Glisare în sus: m 4 → 5, în jos: 5 → 4.
+- tsc 0, eslint 0 erori.

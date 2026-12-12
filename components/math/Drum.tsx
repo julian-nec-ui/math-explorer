@@ -349,7 +349,7 @@ export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label
 // show two digits (10 to 12)
 // `format`: what it shows for a value (the step delay: 0, 0.5, 1, 1.5); the drum is as wide as its longest text.
 // At min the red (down) arrow is pale, at max the green one (Julian)
-export function CountDrum({ value, min, max, onChange, color, disabled = false, label, format = String, textStyle, extraW = 0 }: { extraW?: number; value: number; min: number; max: number; onChange: (v: number) => void; color: 'cyan' | 'pink'; disabled?: boolean; label: string; format?: (v: number) => string; textStyle?: (v: number) => CSSProperties | undefined }): ReactElement {
+export function CountDrum({ value, min, max, onChange, color, disabled = false, label, format = String, textStyle, extraW = 0, swipe = false }: { swipe?: boolean; extraW?: number; value: number; min: number; max: number; onChange: (v: number) => void; color: 'cyan' | 'pink'; disabled?: boolean; label: string; format?: (v: number) => string; textStyle?: (v: number) => CSSProperties | undefined }): ReactElement {
   // The longest text of ALL its values (not only min and max: 0 … 2 has 0.5 and 1.5 in between)
   let longest = 0;
   for (let v = min; v <= max; v++) longest = Math.max(longest, format(v).length);
@@ -365,7 +365,7 @@ export function CountDrum({ value, min, max, onChange, color, disabled = false, 
       inert={disabled}
     >
       <div className="absolute inset-0 rounded-sm overflow-hidden">
-        <DigitDrum textShift={extraW} value={value} onStep={step} open={!disabled} min={min} max={max} label={label} ends text={format(value)} textSize={longest >= 3 ? 'text-[25px]' : ''} textStyle={textStyle?.(value)} />
+        <DigitDrum textShift={extraW} value={value} onStep={step} open={!disabled} min={min} max={max} label={label} ends text={format(value)} textSize={longest >= 3 ? 'text-[25px]' : ''} textStyle={textStyle?.(value)} swipe={swipe} />
       </div>
     </div>
   );

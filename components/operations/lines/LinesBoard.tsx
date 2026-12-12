@@ -28,6 +28,8 @@ const W = PL + N * CELL + PR, H = PT + N * CELL + PB;
 // square: NX, NY are the axes' ends, set for the board being drawn (setScale, at the top of its render)
 let NX = N, NY = N;
 const setScale = (nx: number, ny: number) => { NX = nx; NY = ny; };
+// (it. 645) the mode of the last board drawn (see the mode change's animation)
+let lastMode: Mode | null = null;
 const X = (x: number) => PL + (x * CELL * N) / NX, Y = (y: number) => PT + ((NY - y) * CELL * N) / NY;
 const YS = [40, 60, 80, 100, 150, 200, 300];
 // Read graph's scale for a line: x as far as a gentle line needs, y enough for the line over most of x
@@ -346,6 +348,19 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
 
+  // (it. 645, Julian) phone / tablet: changing Draw line ⇄ Read graph, what changes comes in animated — to Draw line from
+  // the left, to Read graph from below (m, b and the equation; the graph; Bigger numbers)
+  const paramsRef = useRef<HTMLDivElement>(null), graphWrapRef = useRef<HTMLDivElement>(null), bigRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const was = lastMode;
+    lastMode = mode;
+    if (!was || was === mode || !window.matchMedia(COMPACT).matches) return;
+    const from = mode === 'draw' ? 'translateX(-56px)' : 'translateY(48px)';
+    [paramsRef.current, graphWrapRef.current, bigRef.current].forEach((el, i) => el?.animate(
+      [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 650, delay: i * 70, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+  }, [mode]);
+
   // the graph's size, and the m row's place (`lift`)
   const rootRef = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0.8);
@@ -361,16 +376,24 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
+    // (it. 644, Julian: the board jerked when the tab opened) the board comes in sliding down 1.5rem ([data-op-board],
+    // opBoardIn, 0.8 s): measured during it, m / b / the graph followed the slide back, 100ms at a time — so the slide is
+    // taken out of the measures (its translate, read now)
+    const animY = () => {
+      const ob = el.closest('[data-op-board]');
+      return ob ? parseFloat(getComputedStyle(ob).translate.split(' ')[1] ?? '0') || 0 : 0;
+    };
     const fit = () => {
       if (window.matchMedia(COMPACT).matches) {
         setCompact(true);
         setLift(0); setTip(0);
         const box = el.getBoundingClientRect();
+        const top0 = box.top - animY();
         // under the Explain to Me buttons (when they are above the board): 10px under them
         const band = [...document.querySelectorAll('[data-band-col]')].map(e => e.getBoundingClientRect()).find(r => r.width && r.height);
-        const stacked = !!band && band.left < box.right && band.right > box.left && band.top < box.top;
+        const stacked = !!band && band.left < box.right && band.right > box.left && band.top < top0;
         // (the board's own top without the margin given it last time)
-        const natural = box.top - offRef.current;
+        const natural = top0 - offRef.current;
         // (held sideways the buttons stand at the left: the first row level with their top)
         const shift = stacked ? Math.round(band.bottom + 10 - natural) : band ? Math.round(band.top - 4 - natural) : 0;
         offRef.current = shift;
@@ -382,7 +405,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         const kSide = Math.min((roomW - PW - 24) / W, roomH / H);
         const kBelow = Math.min(roomW / W, Math.max(roomW / W * 0.8, (roomH - PH - 16) / H));
         setSide(kSide > kBelow);
-        setK(Math.max(0.25, Math.min(1, Math.max(kSide, kBelow))));
+        const kk = Math.max(0.25, Math.min(1, Math.max(kSide, kBelow)));
+        setK(kk);
         const area = el.closest('.steps-scroll');
         if (area instanceof HTMLElement) area.style.overflow = '';
         return;
@@ -395,15 +419,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const delay = inner?.parentElement?.parentElement ?? inner;
       const box = el.getBoundingClientRect();
       const scale = el.offsetWidth ? box.width / el.offsetWidth : 1;
+      const top0 = box.top - animY() * scale;
       // (the real drum is drawn a little bigger than its 40px place, from its top: its middle is lower by half of that)
       const real = document.querySelector('[data-drum-real] > *')?.getBoundingClientRect();
       const grow = real && real.height ? (real.height / scale - 40) / 2 : 0;
       let up = 0;
       if (wide && delay) {
         const dr = delay.getBoundingClientRect();
-        up = Math.max(0, Math.round((dr.top + dr.height / 2 - box.top) / scale - 24 - grow));
+        up = Math.max(0, Math.round((dr.top + dr.height / 2 - top0) / scale - 24 - grow));
         // the graph's top (the y arrow's tip) on the Step delay drum's top edge
-        setTip(Math.max(0, Math.round((dr.top - box.top) / scale)));
+        setTip(Math.max(0, Math.round((dr.top - top0) / scale)));
       } else setTip(0);
       setLift(up);
       // (it. 634, Julian) on a desktop m and b (their column's left edge) under How to use's left edge (How to use is 10px
@@ -411,7 +436,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const how = [...document.querySelectorAll('[data-howto]')].map(e => e.getBoundingClientRect()).find(rr => rr.width);
       const col = colRef.current;
       if (wide && how && col) {
-        const natural = col.getBoundingClientRect().left - slideRef.current * scale;
+        // (it. 644) from the translate the column really has now (not the last one asked for: two measures before React
+        // has drawn the first gave it twice, -46 then -23px — the jerk on opening the tab)
+        const now = parseFloat(col.style.translate) || 0;
+        const natural = col.getBoundingClientRect().left - now * scale;
         const dx = Math.round((how.left - natural) / scale);
         slideRef.current = dx; setSlideX(dx);
       } else { slideRef.current = 0; setSlideX(0); }
@@ -420,10 +448,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       // On a phone / tablet it follows the room, never wider than the screen
       const room = Math.min(availableWidth || el.parentElement?.getBoundingClientRect().width || 800, window.innerWidth - 24) - 8;
       const area = el.closest('.steps-scroll');
-      const roomH = area ? (area.getBoundingClientRect().bottom - box.top) / scale - up - 4 - 24 : Infinity;
-      setK(desk
+      const roomH = area ? (area.getBoundingClientRect().bottom - top0) / scale - up - 4 - 24 : Infinity;
+      const kk = desk
         ? Math.max(0.3, Math.min(1, (window.innerWidth - 860) / W, (roomH + 6) / H))
-        : Math.max(0.25, Math.min(1, (wide ? room - 210 : room) / W)));
+        : Math.max(0.25, Math.min(1, (wide ? room - 210 : room) / W));
+      setK(kk);
       // (it. 624) on a desktop the board area never scrolls while Slope & Lines is shown
       if (area instanceof HTMLElement) area.style.overflow = desk ? 'hidden' : '';
     };
@@ -542,7 +571,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const graphEl = (
     <>
       {/* the graph */}
-      <div className="relative shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined}>
+      <div ref={graphWrapRef} className="relative shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined}>
       <svg ref={graphRef} data-fit width={W * k} height={H * k} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
         <g shapeRendering="crispEdges">
           {zoomable ? <>
@@ -692,9 +721,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             </div>
           )}
           {/* (it. 633) Read graph: Bigger numbers, under Draw line | Read graph, as wide */}
-          {read && onBig && <BigSwitch on={big} onChange={onBig} className="mx-big-compact" />}
+          {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} className="mx-big-compact" /></div>}
         </div>
-        <div className="flex flex-col shrink-0">{params}</div>
+        <div ref={paramsRef} className="flex flex-col shrink-0">{params}</div>
       </div>
       {graphEl}
     </div>
