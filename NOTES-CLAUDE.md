@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 641) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 643) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,15 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 632 — Read graph: pante și sub 45° (fracții), lupa pe telefon / tabletă (Julian, macheta „lupa”, artifact 3417dbeb)
-- useProblem: `READ_SLOPES` (rise, run) 1/4, 1/3, 1/2, 2/3, 3/4, 1, 3/2, 2, 5/2, 3 — niciodată aceeași de două ori la rând; `readSlope` [p, q]; b după pantă (≤1: 1…14, ≤2: 1…9, altfel 1…6); num1 = p. `chooseLineMode` regenerează linia pentru modul nou (regenerate are param `mode`). BoardContext / registry: `readSlope`.
-- LinesBoard: în Read m = p / q (Draw: întregul tamburului); planRead(m, b, q): punctele pe x multipli de q (pe colțuri), run = q / 2q (q = 1: 4 … 1), xq multiplu de q; texte cu `mText` („2/3”) / `mSpoken` („2 over 3”); m afișat ca fracție (cutia și ecuația, `frac`).
-- Lupa (COMPACT + Read): `vb` (viewBox) animat (900 ms, easing) — la propoziția lui b pe zona b, la „Now m…” pe cele două puncte cu run / rise, la y-ul căutat pe el, la „Done!” înapoi la tot. Mărimile în px de ecran (`fs(px) = px / (k·z)`): numerele axelor 11px mărit (6.5px și doar din 5 în 5 nemărit), etichetele 12.5px la locuri fixe lângă puncte (doar mărit, z ≥ 1.5), liniile 2.2px, punctele 4–4.5px.
-- Verificat 390×844: m = 2/3, b = 14 — zoom pe b, pe puncte, pe y; la final y = ⅔x + 14 și tot graficul. tsc 0, eslint 0 erori.
-
-### Iterația 633 — Slope & Lines: 2px între m și x în ecuație (Julian)
-- Ecuația: x-ul într-un `<span class="ml-[2px]">` (y = mx + b, y = ⅔x + 14, y = 3x + 5 — între coeficient și x). Nu e comis.
-
 ### Iterația 634 — desktop: m și b sub How to use (Julian)
 - MathExplorer: în Slope & Lines How to use `desk:ml-[15px]` (10px mai la dreapta).
 - LinesBoard (desktop): coloana m / b / ecuație (colRef) mutată lateral cu `translate` cât să-i vină marginea stângă pe marginea stângă a lui How to use (măsurat în fit, slideRef / slideX); graficul nu se mișcă.
@@ -455,3 +446,15 @@ Each iteration (N = the next number):
 - New Numbers respectă deja modul și setarea (Read: mici / mari; Draw: m 1–5, b 0–20).
 - Draw line: Explain to Me păstrează m și b puse pe tambure (copilul le alege). Nu le schimbăm.
 - Verificat pe desktop: 2 apăsări în modul mic → 2 drepte diferite; 2 apăsări cu Bigger numbers → b = 21, apoi b = 24. tsc 0. Nu e comis.
+
+### Iterația 642 — Yes / No din ferestre: jad și granat închis, „luciu pe margini” (Julian, macheta 1585631d)
+- testUi.tsx: noile constante `DIALOG_YES` (jad #254c3b, margini #14251e, luciu #79a591) și `DIALOG_NO` (granat #79161f, margini #42090f, luciu #c5656a). Gradientul orizontal are reflexiile la 9% și la 91%, mijlocul uniform, ca textul să nu fie deschis de nicio dungă. Peste el, un gradient vertical: lumină sus, umbră jos. Același `PUSH`: 3D, apăsare, hover.
+- dialogs.tsx `TestDialog`: butoanele ok / close folosesc acum DIALOG_YES / DIALOG_NO. Asta schimbă toate ferestrele cu Yes / No: Log out, ieșirea din test / lecție / demo, Cancel test, Start again, oprirea explicației.
+- Neschimbate: START_TEST / CLOSE folosite în alte locuri (Start test, Finish, Cancel din test) și ✕-ul roșu din colț. Le putem trece și pe ele la aceleași culori, dacă Julian vrea.
+- Verificat în browser: fereastra „Log out now?” (pornită în timpul unei explicații) afișează noile gradiente. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 643 — ✕-ul din colț: granatul cu luciu pe margini (Julian)
+- app/globals.css `.mx-close`: în loc de roșul deschis, același granat ca No din ferestre. Gradient orizontal cu reflexiile la 9% și la 91%, plus lumină sus și umbră jos. Umbra de dedesubt și strălucirea sunt acum granat (#32070b / rgba(121,22,31,.35)).
+- Forma și locul rămân la fel: lipit în colț, cu marginea ferestrei. Bordura e acum #32070b, peste tot (mx-corner, mx-card-close pe desktop, plăcuța de pe ecranele tactile).
+- Asta schimbă toate ✕-urile (ferestre, carduri, baloane). Neschimbat: placa roșie de la Log out (.mx-logout).
+- Verificat în browser pe fereastra „Log out now?”. Nu e comis.

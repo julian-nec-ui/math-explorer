@@ -40,6 +40,10 @@ export const ERR_BOLD = '[&_b:not([style])]:bg-linear-[90deg,#d42a2a_0%,#ff7a6b_
 export const CLOSE = `${PUSH} border-[#7f1018] bg-linear-[90deg,#a3141f_0%,#d42a2a_35%,#ee6a5f_55%,#c4202a_80%,#8c111b_100%]`;
 // (Julian) in the dialog, under the pointer they get a little darker (not lighter): more contrast with their white text —
 // a dark layer laid over the colour only, under the text (a filter would darken the white text too)
+// (it. 642, Julian, machete 1585631d varianta 2 „Luciu pe margini”) the windows' Yes / No: a darker jade and garnet,
+// metal with its sheen at the two edges (the middle, under the words, stays even), a light top and a darker bottom
+export const DIALOG_YES = `${PUSH} border-[#0f1c16] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#14251e_0%,#79a591_9%,#254c3b_22%,#254c3b_78%,#79a591_91%,#14251e_100%)]`;
+export const DIALOG_NO = `${PUSH} border-[#32070b] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#42090f_0%,#c5656a_9%,#79161f_22%,#79161f_78%,#c5656a_91%,#42090f_100%)]`;
 export const DIALOG_HOVER = "hover:brightness-100! relative isolate before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-black/0 before:transition-colors before:duration-150 hover:before:bg-black/25";
 export const PICKED_SEG = 'bg-[#99003d] text-white shadow-[inset_0_0_0_1px_#99003d]';
 // Wrong / right (Julian): his red #c80453 (also the wrong questions' background) and his green #00994c; a red ✗ only

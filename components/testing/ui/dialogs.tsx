@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { LEVELS } from '../additionModel';
 import { type AdditionTest } from '../useAdditionTest';
 import { discardProbUnfinished, loadProbUnfinished, type ProbUnfinished } from '../../../lib/testStore';
-import { START_TEST, TIGHT, CLOSE, DIALOG_HOVER, Fit } from '../testUi';
+import { DIALOG_YES, DIALOG_NO, TIGHT, DIALOG_HOVER, Fit } from '../testUi';
 import { CloseX } from '@/components/ui/CloseX';
 
 // The test's dialogs (Julian): modal — a dark metal window (a gradient, a light top edge, a sheen) over a dimmed,
@@ -47,8 +47,8 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
         </div>
         <div id={`${id}-text`} className="relative">{children}</div>
         <div className="relative mt-5 flex flex-wrap justify-end gap-1.5 sm:gap-2">
-          <button ref={okRef} type="button" className={`${START_TEST} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
-          {closeLabel && <button ref={closeRef} type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={close ?? onClose}>{closeLabel}</button>}
+          <button ref={okRef} type="button" className={`${DIALOG_YES} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
+          {closeLabel && <button ref={closeRef} type="button" className={`${DIALOG_NO} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={close ?? onClose}>{closeLabel}</button>}
         </div>
       </div>
     </div>,
