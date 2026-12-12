@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 645) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 646) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,12 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 636 — How to use pentru Slope & Lines (Julian)
-- Era: TOURS nu avea 'lines' → rula turul de la Addition (Whole / Decimal, N1 / N2 — greșit).
-- Nou `components/explorer/tours/linesStops.ts` (TOURS.lines): tab-urile; Draw line | Read graph (mâna pe Draw, apoi pe Read când vocea ajunge acolo); tamburul m și tamburul b rotite de 2 ori în sus (setLineValue, „m = …” lângă mână), apoi înapoi; Step delay (stop-ul adunării, găsit după tamburul vizibil — pe telefon e pe placă); Explain to Me pe y = 2x + 3 până la capăt (fullExplainStop); Read graph apăsat + Bigger numbers pornit / oprit, înapoi la Draw line; New Numbers. Mâna acționează după cuvinte (a.at / a.heard).
-- useProblem: snapshot / restore includ lineMode, bigNumbers, readSlope; setExample('lines') pune Draw line.
-- Verificat: 1440×900 tot turul până la New Numbers; 390×844 până la Step delay (pe tamburul de pe placă). Nu e comis.
-
 ### Iterația 637 — Read graph: plăcuța din colțul graficului, b și m „zboară” în formulă; punctele colorate (Julian, macheta 18fd7170)
 - LinesBoard (Read graph, Explain to Me): după ce se găsește b, în colțul din dreapta-jos al graficului apare lin o plăcuță „b = N” (roz); „Let’s replace b in the formula.” → numărul zboară (arc WAAPI, `fly`) în locul lui b din ecuație, care „sare” (`pop`); plăcuța dispare. Ecuația și căsuța b se completează abia la aterizare (`landed`).
 - Pentru m, plăcuța arată rând cu rând, fiecare odată cu propoziția lui: x₁ = …, y₁ = … / x₂ = …, y₂ = … / m = (y₂ − y₁) ÷ (x₂ − x₁) / m = (… − …) ÷ (… − …) = valoarea; apoi „Let’s replace m in the formula.” și valoarea (cyan) zboară în locul lui m. Fiecare calcul pe un singur rând (fără fracții etajate), rânduri aerisite.
@@ -460,3 +454,8 @@ Each iteration (N = the next number):
 - CountDrum primește `swipe`: un deget care alunecă peste număr îl rotește (un pas la 24px), iar pagina nu se mișcă (touch-action: none pe zona cifrei). Săgețile funcționează ca înainte.
 - Verificat pe telefon 390×844: graficul vine de jos (top 377 → 352, opacitate 0,47 → 1) și din stânga (left 10 → 21). Tamburul crește 66,4 → 73,1px (×1,100). Glisare în sus: m 4 → 5, în jos: 5 → 4.
 - tsc 0, eslint 0 erori.
+
+### Iterația 646 — animația Draw line ⇄ Read graph și pe desktop (Julian)
+- Efectul de la it. 645 rulează acum pe orice ecran. Pe desktop se animă coloana m / b / ecuație (`colRef`; WAAPI transform, separat de `translate`-ul slideX), graficul și Bigger numbers de sub butoane (în MathExplorer, găsit cu `.mx-lines-desk-only .mx-big`). Spre Draw line vin din stânga, spre Read graph de jos.
+- Verificat pe desktop 1440×900: spre Draw, opacitatea graficului 0 → 1 și coloana animată; spre Read, graficul coboară de la 190 la 142px cu opacitate 0 → 1, iar Bigger numbers e animat și el.
+- tsc 0, eslint 0 erori. Nu e comis.

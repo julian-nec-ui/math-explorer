@@ -348,15 +348,19 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
 
-  // (it. 645, Julian) phone / tablet: changing Draw line ⇄ Read graph, what changes comes in animated — to Draw line from
+  // (it. 645–646, Julian) every screen: changing Draw line ⇄ Read graph, what changes comes in animated — to Draw line from
   // the left, to Read graph from below (m, b and the equation; the graph; Bigger numbers)
   const paramsRef = useRef<HTMLDivElement>(null), graphWrapRef = useRef<HTMLDivElement>(null), bigRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const was = lastMode;
     lastMode = mode;
-    if (!was || was === mode || !window.matchMedia(COMPACT).matches) return;
+    if (!was || was === mode) return;
     const from = mode === 'draw' ? 'translateX(-56px)' : 'translateY(48px)';
-    [paramsRef.current, graphWrapRef.current, bigRef.current].forEach((el, i) => el?.animate(
+    // (it. 646, Julian) on a desktop too: m / b and the equation (their column), the graph, and Bigger numbers under the
+    // buttons (MathExplorer's, outside the board)
+    const compactNow = window.matchMedia(COMPACT).matches;
+    const deskBig = compactNow ? null : document.querySelector('.mx-lines-desk-only .mx-big')?.parentElement ?? null;
+    [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, compactNow ? bigRef.current : deskBig].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
       { duration: 650, delay: i * 70, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
   }, [mode]);
