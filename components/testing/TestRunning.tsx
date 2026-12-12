@@ -301,7 +301,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           else if (e.key === 'ArrowLeft' && k + 1 < gaps) { e.preventDefault(); zeroRefs.current[k + 1]?.focus(); }
           else if (e.key === 'ArrowRight' && k > 0) { e.preventDefault(); zeroRefs.current[k - 1]?.focus(); }
         }}
-        className={`block w-full h-full p-0 bg-transparent border border-dashed outline-none rounded-[0.12em] text-center [font-family:inherit] font-black leading-none caret-transparent text-[#cbe1e7] focus:border-amber-400 ${zs[k] ? 'border-zinc-500 animate-zero-pop' : 'border-zinc-300/80 animate-zero-glow'}`} />
+        className={`block w-full h-full p-0 bg-transparent border border-dashed outline-none rounded-[0.12em] text-center [font-family:inherit] font-black leading-none caret-transparent text-[#cbe1e7] focus:border-amber-400 ${zs[k] ? 'border-[#b04a55] shadow-[0_0_10px_rgba(176,74,85,0.28)] text-[#c3c9cf]! animate-zero-pop' : 'border-zinc-300/80 animate-zero-glow'}`} />
       {focusZ === k && !zs[k] && (
         <span aria-hidden="true" className="animate-caret pointer-events-none absolute left-1/2 top-[7.5%] h-[85%] w-[0.09em] -translate-x-1/2 rounded-full bg-amber-300" />
       )}

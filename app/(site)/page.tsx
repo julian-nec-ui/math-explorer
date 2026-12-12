@@ -40,7 +40,7 @@ export default function SignInPage() {
     // instead (components/explorer/WelcomeGlide.tsx — the flag below)
     try { sessionStorage.setItem('mx-welcome', user); } catch { /* (storage off: no greeting) */ }
     // (it. 664) a new sign in starts on the whole roadmap: no grade from before
-    try { sessionStorage.removeItem('mx-grade'); sessionStorage.removeItem('mx-grade-op'); } catch { /* (no storage) */ }
+    try { sessionStorage.removeItem('mx-grade'); sessionStorage.removeItem('mx-grade-op'); sessionStorage.removeItem('mx-topic'); } catch { /* (no storage) */ }
     const page = document.querySelector<HTMLElement>('.site-bg');
     if (page) { page.style.transition = 'opacity 0.6s ease, filter 0.6s ease'; page.style.opacity = '0'; page.style.filter = 'blur(3px)'; }
     await new Promise(r => setTimeout(r, 600));

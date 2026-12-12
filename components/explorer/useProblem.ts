@@ -43,6 +43,9 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   // first number at least as big as the second, so its result is never negative) or integers (signs can be changed with
   // the ± buttons, as before). Natural when the page opens
   const [signMode, setSignMode] = useState<SignMode>('natural');
+  // (it. 674, Julian) the Grades Roadmap's Negative numbers (and grade 7's Fractions): new numbers get random signs —
+  // at least one of them negative — so each example shows negative numbers (presetTopic)
+  const randomSigns = useRef(false);
   const [num1, setNum1] = useState<NumberData>({ digits: [], decimalCount: 0, sign: 1 });
   const [num2, setNum2] = useState<NumberData>({ digits: [], decimalCount: 0, sign: 1 });
   // Fractions: the numerators and denominators (their signs are N1's and N2's)
@@ -113,6 +116,11 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
         setReadSlope([pp, qq]);
         a = asNumber(pp); b = asNumber(bb);
       } else { a = asNumber(1 + Math.floor(Math.random() * 5)); b = asNumber(Math.floor(Math.random() * 21)); }
+    }
+    if (randomSigns.current && op !== 'lines' && op !== 'probability') {
+      let s1: 1 | -1 = Math.random() < 0.5 ? -1 : 1, s2: 1 | -1 = Math.random() < 0.5 ? -1 : 1;
+      if (s1 === 1 && s2 === 1) { if (Math.random() < 0.5) s1 = -1; else s2 = -1; }
+      a = { ...a, sign: s1 }; b = { ...b, sign: s2 };
     }
     setNum1(a);
     setNum2(b);
@@ -290,8 +298,25 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     resetResult(true);
   };
 
+  // (it. 674, Julian) a topic of the Grades Roadmap opens the app set up for its grade, as if the switches had been
+  // pressed: whole numbers or decimals (with their digits and decimal places) for its operations, natural numbers or
+  // signs (+ / −, with random signs in the examples), then the operation shown with a new example
+  const presetTopic = (p: { ops: MathOp[]; op: MathOp; float?: boolean; digits?: DigitCounts; decimals?: DigitCounts; signs: boolean; randomSigns?: boolean }) => {
+    randomSigns.current = !!p.randomSigns;
+    const types = { ...numberTypes }, dc = { ...digitCounts }, dd = { ...decimalCounts };
+    for (const o of p.ops) {
+      if (p.float !== undefined) types[o] = p.float ? 'float' : 'integer';
+      if (p.digits) dc[o] = p.digits;
+      if (p.decimals) dd[o] = p.decimals;
+    }
+    setNumberTypes(types); setDigitCounts(dc); setDecimalCounts(dd);
+    setSignMode(p.signs ? 'integer' : 'natural');
+    setActiveOp(p.op);
+    regenerate(dc[p.op].n1, dc[p.op].n2, types[p.op], p.op, dd[p.op]);
+  };
+
   return {
-    signMode, chooseSignMode, snapshot, restore, setExample,
+    signMode, chooseSignMode, snapshot, restore, setExample, presetTopic,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
     divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp, lineMode, chooseLineMode, readSlope, bigNumbers, chooseBigNumbers,
     regenerate, selectOp, handleDigitCountChange, setLineValue, LINE_RANGE, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,

@@ -133,6 +133,14 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // WHOLE | DECIMAL there (its room kept on a phone, as in Fractions) and a decimal choice from before goes back to whole
   const grade = useGrade();
   const wholeOnly = !!grade && grade <= 4;
+  // (it. 674, Julian) negative numbers from grade 7 on (the roadmap): below it no NATURAL | + / − (natural numbers only)
+  const naturalOnly = !!grade && grade < 7;
+  // (both switches gone — grades 1–4, + − × ÷ —: no empty row left for them on a phone either)
+  const bothOff = wholeOnly && naturalOnly && activeOp !== 'fractions' && activeOp !== 'probability';
+  useEffect(() => {
+    if (naturalOnly && !isAnimating && problem.signMode === 'integer') problem.chooseSignMode('natural');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [naturalOnly, activeOp, isAnimating]);
   useEffect(() => {
     if (wholeOnly && !isAnimating && numberTypes[activeOp] === 'float') chooseType('integer');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,7 +223,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           />
         </div>
       )}
-      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' || bothOff ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}
@@ -232,7 +240,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {decSlot('max-md:hidden!')}
       {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
           signs that can be changed. Not in a test: tests are natural numbers */}
-      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'hidden!' : activeOp === 'probability' ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
+      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' || bothOff ? 'hidden!' : activeOp === 'probability' || naturalOnly ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
         <SlideToggle<SignMode>
           value={problem.signMode}
           options={['natural', 'integer']}

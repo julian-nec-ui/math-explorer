@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 673) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 675) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,15 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 664 — înapoi pe Roadmap: alegerea de dinainte (branch `grades-roadmap`)
-- `setGrade(g, op)` ține și tema (`mx-grade-op`); `savedChoice()`. `mountRoadmap(root, onOpen, start, lastOp)`: după intrarea școlilor (1150 ms) se alege școala, apoi clasa (1650 ms), cu animațiile lor; tema deschisă ultima are inel și eticheta LAST (`.tp.last`). Timere curățate la unmount.
-- Sign in nou: șterge `mx-grade` / `mx-grade-op` (Roadmap întreg).
-- WelcomeGlide pe Roadmap verificat: „Welcome, julian!” zboară în avatar. Verificat desktop 1440×900 și telefon 390×844.
-
-### Iterația 665 — tab-uri puține la dreapta, Roadmap din tastatură (branch `grades-roadmap`)
-- OperationTabs: sub 3 tab-uri, coloane de cel mult 13rem, aliniate la dreapta (un singur tab nu mai e o bară pe toată lățimea; pe telefon 2 tab-uri tot umplu rândul).
-- roadmapScript: școlile, clasele, temele OPEN și firimiturile sunt butoane (role, tabIndex, aria-label, Enter / Space); temele SOON `aria-disabled`; contur `:focus-visible` în culoarea școlii.
-
 ### Iterația 666 — Slope & Lines la clasa 7 (branch `grades-roadmap`)
 - Julian: Lines la clasa 7, împreună cu fracțiile. Clasa 7: Fractions (OPEN, toate operațiile, cu semne), Probability, Slope & Lines (OPEN), Proportions (SOON). Clasa 8: Equations, Pythagoras, Functions — toate SOON. GRADE_OPS 7 = fractions, probability, lines; 8 scos.
 
@@ -432,3 +423,17 @@ Each iteration (N = the next number):
 - Verificat: Chrome desktop (1st Grade), telefon 390×844 („‹ 7th”, rubin).
 - „st” ieșea din buton în Chrome-ul lui Julian: Chrome are o mărime minimă a fontului (≈18 px), deci `font-size: 0.6em` pe <sup> era ignorat. Acum <sup> e micșorat cu `transform: translateY(-0.2em) scale(0.58)` (origin left bottom), cu `margin-right: -0.38em` pentru spațiul pe care nu-l mai ocupă. Verificat în Chrome: „st” stă în buton, aliniat cu vârful lui 1.
 - Mostra 4 (Julian): 36 px înălțime pe desktop / tabletă (puțin peste discul cu J și inelul lui), 30 px pe telefon; scrisul 1rem (22 px la Julian), săgeata 18 px; st / nd / rd / th: `translateY(-0.68em) scale(0.68)` → ~1,5 px sub marginea de sus; `position: static; top: auto` (preflight-ul Tailwind punea `top: -0.5em` pe <sup>); o idee de luciu și în dreapta. Verificat în Chrome (1st Grade) și pe telefon 390×844 („‹ 2nd”).
+
+### Iterația 674 — zecimale, fracții și numere negative pe clase (branch `grade-topics`, necomis)
+- Julian (macheta 43575169): tot ce exista (WHOLE | DECIMAL, NATURAL | + / −, fracții cu semne), pus pe clasele programei. `main` = fostul `grades-roadmap` (Julian a unit și a făcut push; `main-backup` = d959cff). Branch nou `grade-topics` din `main`.
+- Roadmap: clasa 4 + „Tenths & hundredths” SOON; clasa 5 „Decimals” OPEN (2.5 + 1.25); clasa 6 „Decimals” OPEN (numere mai lungi), „Negative numbers” scos de la 6; clasa 7 „Negative numbers” OPEN. `t[6]` = topic (decimals / negatives) → `onOpen(op, grade, topic)`, URL `&topic=`, `setTopic` (sessionStorage `mx-topic`), LAST după topic. Sign in șterge și `mx-topic`.
+- grades.ts: GRADE_OPS 5–7 cu cele 4 operații; `Topic`, `TOPIC_OPS`, `useTopic`, `setTopic`, `allowedOps`.
+- useProblem `presetTopic()`: tipurile, cifrele, zecimalele pentru operațiile temei, semnele, `randomSigns` (cel puțin un număr negativ). MathExplorer, la intrare (după primul timeout al useProblem): Decimals 5 → float, cifre 3/2, zecimale 2/1; Decimals 6 → 4/3, 3/2; Negative numbers 7 → ± cu semne aleatoare, cifre 2/2, WHOLE | DECIMAL la alegere; Fractions 7 → ± cu semne aleatoare; restul → natural.
+- OperationTabs: temă cu mai multe operații → cele 4 tab-uri (șarpe, swipe), fără cale. ControlsColumn: NATURAL | + / − ascuns sub clasa 7 (forțat natural); clasele 1–4 la + − × ÷: ambele comutatoare `hidden!` (fără rând gol pe telefon).
+- Verificat: Chrome desktop (5th › Decimals: 7.59 + 1.5, Multiplication 9.23 × 8.4; 7th › Negative numbers: 64 + (−47)), telefon (1st Grade fără rând gol; 7th › Fractions: −2/7 + 4/2).
+
+### Iterația 675 — 0-urile adăugate: roșu mat punctat, 0 alb metalic (branch `grade-topics`, necomis)
+- Macheta 08923abe, varianta B1: Digit `ghost` = margine punctată #b04a55, umbră difuză roșie, fundal transparent, `mx-zero-metal` (0 alb metalic închis, gradient + drop-shadow, globals.css). `ghostHighlight`: margine galbenă, mărit, 0 tot metalic. `placeholder` (înmulțire) = același ca `ghost`.
+- Testing / Show me how: zeroShown (testUi), TestDemo (0 scris), TestRunning (0 tastat) — margine roșu mat + umbră, 0 metalic (`mx-zero-text`; în input culoarea #c3c9cf); căsuțele goale care așteaptă un 0 rămân cum erau (gri, pulsând).
+- Verificat în Chrome: 4.08 + 1.6 → 0-ul lui N2 roșu mat; în explicație, coloana lui: margine galbenă, 0 metalic.
+

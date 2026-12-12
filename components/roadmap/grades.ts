@@ -8,9 +8,11 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   1: ['addition', 'subtraction'], 2: ['addition', 'subtraction'],
   // (it. 667) grade 3: First fractions — the Fractions tab, with easy fractions (useProblem)
   3: ['multiplication', 'division', 'fractions'], 4: ['multiplication', 'division'],
-  5: ['fractions'], 6: ['fractions'],
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet
-  7: ['fractions', 'probability', 'lines'],
+  // (it. 674) grades 5–6: Decimals — the four operations with decimals; grade 7: Negative numbers — the four with signs
+  5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
+  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
+  7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division'],
 };
 
 // (it. 671) each grade's school colour (the roadmap's: Elementary orange, Middle ruby, High sky)
@@ -40,3 +42,27 @@ export function useGrade(): number | null {
 export function savedChoice(): { grade: number | null; op: string | null } {
   try { return { grade: read(), op: sessionStorage.getItem(KEY + '-op') }; } catch { return { grade: null, op: null }; }
 }
+
+// (it. 674, Julian) Topics made of several operations (their tabs, inside the topic): Decimals (grades 5–6), Negative
+// numbers (grade 7). Each sets the app up for its grade (useProblem.presetTopic, ControlsColumn)
+export type Topic = 'decimals' | 'negatives';
+export const TOPIC_OPS: Record<Topic, MathOp[]> = {
+  decimals: ['addition', 'subtraction', 'multiplication', 'division'],
+  negatives: ['addition', 'subtraction', 'multiplication', 'division'],
+};
+export const TOPIC_LABEL: Record<Topic, string> = { decimals: 'Decimals', negatives: 'Negative numbers' };
+const TKEY = 'mx-topic';
+const readTopic = (): Topic | null => {
+  try { const t = sessionStorage.getItem(TKEY); return t === 'decimals' || t === 'negatives' ? t : null; } catch { return null; }
+};
+export function setTopic(t: string | null): void {
+  try { if (t === 'decimals' || t === 'negatives') sessionStorage.setItem(TKEY, t); else sessionStorage.removeItem(TKEY); } catch { /* (no storage) */ }
+  subs.forEach(f => f());
+}
+/** The topic chosen on the roadmap when it is one of several operations, or null */
+export function useTopic(): Topic | null {
+  return useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, readTopic, () => null);
+}
+/** The operations the explorer may show: a topic's, else the grade's (null: all) */
+export const allowedOps = (grade: number | null, topic: Topic | null): MathOp[] | null =>
+  topic ? TOPIC_OPS[topic] : grade ? GRADE_OPS[grade] ?? null : null;

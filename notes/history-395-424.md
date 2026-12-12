@@ -92,3 +92,12 @@
 - Take a Tour (general): `all` — toate cele 7 tab-uri cât rulează turul. MathExplorer: o parte care nu e a clasei (după tur / fără ?op) → op-ul din URL dacă e al clasei, altfel primul.
 - `RoadmapButton` (plăcuță albastru-cer ca Log out, `.mx-roadmap`), înaintea avatarului, în ambele locuri din antet; întreabă dacă rulează ceva (logoutCtx, logoutText exportat). useHeaderLayout: cuvântul Roadmap se ascunde primul; pe telefon cu titlu lung (MULTIPLICATION) dispare și discul avatarului.
 - Verificat: desktop 1440×900, tabletă 768×1024, telefon 390×844 și 844×390.
+
+### Iterația 664 — înapoi pe Roadmap: alegerea de dinainte (branch `grades-roadmap`)
+- `setGrade(g, op)` ține și tema (`mx-grade-op`); `savedChoice()`. `mountRoadmap(root, onOpen, start, lastOp)`: după intrarea școlilor (1150 ms) se alege școala, apoi clasa (1650 ms), cu animațiile lor; tema deschisă ultima are inel și eticheta LAST (`.tp.last`). Timere curățate la unmount.
+- Sign in nou: șterge `mx-grade` / `mx-grade-op` (Roadmap întreg).
+- WelcomeGlide pe Roadmap verificat: „Welcome, julian!” zboară în avatar. Verificat desktop 1440×900 și telefon 390×844.
+
+### Iterația 665 — tab-uri puține la dreapta, Roadmap din tastatură (branch `grades-roadmap`)
+- OperationTabs: sub 3 tab-uri, coloane de cel mult 13rem, aliniate la dreapta (un singur tab nu mai e o bară pe toată lățimea; pe telefon 2 tab-uri tot umplu rândul).
+- roadmapScript: școlile, clasele, temele OPEN și firimiturile sunt butoane (role, tabIndex, aria-label, Enter / Space); temele SOON `aria-disabled`; contur `:focus-visible` în culoarea școlii.

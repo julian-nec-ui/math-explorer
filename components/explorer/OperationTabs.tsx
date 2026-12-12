@@ -5,7 +5,7 @@ import { runTabSnake } from '../site/tabSnake';
 import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
-import { gradeColor, gradeSuffix, useGrade } from '../roadmap/grades';
+import { TOPIC_OPS, gradeColor, gradeSuffix, useGrade, useTopic } from '../roadmap/grades';
 
 // (it. 669) a swipe past the last tab to the first (1) or before the first to the last (−1): the snake goes round the
 // end (set by the swipe, MathExplorer, just before it chooses the tab)
@@ -29,8 +29,10 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   const grade = useGrade();
   // (it. 671, Julian: "we are already on Addition") from the roadmap the topic is chosen: no tabs at all — in their
   // place the path, Grade 1 › Addition (the grade in its school's colour, the topic in its own); another topic: Roadmap
-  const path = !!grade && !all;
-  const ops = path ? [] : OPERATIONS;
+  // (it. 674) a topic of several operations (Decimals, Negative numbers): its operations as the tabs, no path
+  const topic = useTopic();
+  const path = !!grade && !all && !topic;
+  const ops = path ? [] : grade && !all && topic ? OPERATIONS.filter(o => TOPIC_OPS[topic].includes(o.id)) : OPERATIONS;
   // (the general tour shows no tab chosen — but the one it tells about)
   const none = noneProp && !peek;
   // The snake line over the tabs and the move from tab to tab (it. 516: shared with the start page's tabs, see

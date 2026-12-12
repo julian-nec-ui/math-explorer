@@ -5,7 +5,7 @@
 // GradesRoadmap.tsx); a ready topic calls onOpen(operation, grade). Returns its clean-up.
 // (it. 664) `start`: the grade chosen before (back from the app) — its school and it are chosen again, once the schools
 // have come in; `lastOp`: the topic opened from it, marked
-export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number) => void, start: number | null = null, lastOp: string | null = null): () => void {
+export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number, topic: string | null) => void, start: number | null = null, lastOp: string | null = null): () => void {
 let alive = true;
 const timers = [];
 
@@ -20,11 +20,11 @@ const T = {
   1: [['+', 'Addition', 'Putting numbers together.', 1, '7 + 5 = 12', 'addition'], ['−', 'Subtraction', 'Taking away.', 1, '12 − 5 = 7', 'subtraction'], ['#', 'Place value', 'Tens and ones.', 0, '23 = 2 tens + 3 ones']],
   2: [['+', 'Addition', 'Bigger numbers, with carrying.', 1, '48 + 37 = 85', 'addition'], ['−', 'Subtraction', 'Bigger numbers, with borrowing.', 1, '72 − 38 = 34', 'subtraction'], ['$', 'Money & time', 'Coins, dollars, clocks.', 0, '$1.25 + $0.50 = $1.75']],
   3: [['×', 'Multiplication', 'Times tables, equal groups.', 1, '6 × 7 = 42', 'multiplication'], ['÷', 'Division', 'Sharing into equal groups.', 1, '42 ÷ 6 = 7', 'division'], ['½', 'First fractions', 'Parts of a whole, the same denominator.', 1, '1/4 + 2/4 = 3/4', 'fractions']],
-  4: [['×', 'Multiplication', 'Two-digit numbers, two rows.', 1, '23 × 14 = 322', 'multiplication'], ['÷', 'Division', 'Long division, remainders.', 1, '157 ÷ 6 = 26 r 1', 'division'], ['=', 'Equal fractions', 'Same amount, other numbers.', 0, '2/4 = 1/2']],
-  5: [['/', 'Fractions', 'Adding, subtracting, multiplying.', 1, '1/2 + 1/3 = 5/6', 'fractions'], ['.', 'Decimals', 'Tenths and hundredths.', 0, '0.5 + 0.25 = 0.75']],
-  6: [['/', 'Fractions', 'Dividing fractions too.', 1, '3/4 ÷ 1/2 = 3/2', 'fractions'], [':', 'Ratios', 'Rates and ratios.', 0, '3 : 4 = 6 : 8'], ['±', 'Negative numbers', 'Below zero.', 0, '−3 + 5 = 2']],
+  4: [['×', 'Multiplication', 'Two-digit numbers, two rows.', 1, '23 × 14 = 322', 'multiplication'], ['÷', 'Division', 'Long division, remainders.', 1, '157 ÷ 6 = 26 r 1', 'division'], ['=', 'Equal fractions', 'Same amount, other numbers.', 0, '2/4 = 1/2'], ['.', 'Tenths & hundredths', 'What decimals mean.', 0, '0.7 = 7/10']],
+  5: [['/', 'Fractions', 'Adding, subtracting, multiplying.', 1, '1/2 + 1/3 = 5/6', 'fractions'], ['.', 'Decimals', '+ − × ÷ with tenths and hundredths.', 1, '2.5 + 1.25 = 3.75', 'addition', 'decimals']],
+  6: [['/', 'Fractions', 'Dividing fractions too.', 1, '3/4 ÷ 1/2 = 3/2', 'fractions'], ['.', 'Decimals', '+ − × ÷ with longer decimals.', 1, '12.75 + 8.125 = 20.875', 'addition', 'decimals'], [':', 'Ratios', 'Rates and ratios.', 0, '3 : 4 = 6 : 8']],
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions
-  7: [['/', 'Fractions', 'All four operations, signs too.', 1, '−3/4 + 1/2 = −1/4', 'fractions'], ['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['∝', 'Proportions', 'y = kx: a line through 0.', 0, 'y = 3x']],
+  7: [['/', 'Fractions', 'All four operations, signs too.', 1, '−3/4 + 1/2 = −1/4', 'fractions'], ['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['±', 'Negative numbers', '+ − × ÷ below zero, whole or decimal.', 1, '−7 + 12 = 5', 'addition', 'negatives'], ['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['∝', 'Proportions', 'y = kx: a line through 0.', 0, 'y = 3x']],
   8: [['x', 'Equations', 'Solving for x.', 0, '2x + 3 = 11 → x = 4'], ['△', 'Pythagoras', 'Right triangles.', 0, '3² + 4² = 5²'], ['f', 'Functions', 'Input, output, graphs.', 0, 'f(x) = x² → f(3) = 9']],
   9: [['f', 'Functions', 'What a function is, its graph.', 0, 'f(x) = 2x − 1'], ['≤', 'Inequalities', 'More than, less than.', 0, '2x + 1 > 7']],
   10: [['∠', 'Geometry', 'Angles, triangles, circles.', 0, 'Area of a circle = πr²'], ['≅', 'Proofs', 'Why it must be so.', 0, 'Two triangles, same sides']],
@@ -121,8 +121,9 @@ function pickGrade(g) {
   T[g].forEach((t, i) => {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
     el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
-    el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g); };
-    if (lastOp && t[5] === lastOp && g === start) el.classList.add('last');
+    // (it. 674) t[6]: a topic of several operations (decimals, negatives) — its tabs inside it
+    el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g, t[6] ?? null); };
+    if (lastOp && (t[6] ?? t[5]) === lastOp && g === start) el.classList.add('last');
     if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
     enter(el, i, tv, 80);

@@ -299,3 +299,11 @@ html[data-welcome] [data-user] { opacity: 0; }
 .mx-row-in { animation: mxRowIn 0.45s ease-out both; }
 /* (it. 669, Julian) the operation tabs: while the outline moves like a snake (tabSnake.ts), the real one is hidden — as on the start site (site.css) */
 nav[data-snaking] path[data-u] { opacity: 0 !important; }
+/* (it. 675, Julian, macheta 08923abe) an added 0's digit: a dark metallic white — light on top, a darker steel below — with
+   a fine shadow (Digit's ghost / ghostHighlight / placeholder; the tests' and lessons' 0 boxes: .mx-zero-box) */
+.mx-zero-metal { color: #c3c9cf; }
+.mx-zero-metal :where(span) , .mx-zero-text {
+  color: transparent; background-image: linear-gradient(180deg, #e9edf0 0%, #c3c9cf 45%, #8d959d 55%, #b4bbc2 100%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.mx-zero-box { border: 1px dashed #b04a55 !important; background: transparent !important; box-shadow: 0 0 10px rgba(176, 74, 85, 0.28); }

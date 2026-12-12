@@ -13,13 +13,18 @@ const VARIANT: Record<DigitVariant, string> = {
   highlight: 'bg-linear-to-br from-yellow-400 to-orange-500 text-zinc-900 border-yellow-300 scale-110 shadow-[0_0_20px_rgba(250,204,21,0.6)] z-30',
   result: 'bg-linear-to-br from-cyan-400 to-blue-500 text-zinc-900 border-cyan-300 scale-105 shadow-[0_0_15px_rgba(34,211,238,0.5)]',
   computed: 'bg-linear-to-br from-slate-600 to-slate-800 text-slate-200 border-slate-500 shadow-inner',
-  ghost: 'bg-transparent text-zinc-600 border-dashed border-zinc-700',
+  // (it. 675, Julian, macheta 08923abe — B1) the 0s added as places (a number with fewer digits / decimals, division's
+  // moved point or digits brought down): a matte red dashed border with a diffuse glow, the page's background inside,
+  // the 0 in a dark metallic white (the text: .mx-zero-metal, globals.css)
+  ghost: 'bg-transparent border-dashed border-[#b04a55] shadow-[0_0_12px_rgba(176,74,85,0.28)] mx-zero-metal',
   // A placeholder 0 (added when a row moves left, or brought down after the last digit) in a highlighted column (Julian):
   // it stays a dashed placeholder, only its border takes the highlight's yellow
-  ghostHighlight: 'bg-transparent text-zinc-600 border-dashed border-yellow-400 scale-110 z-30',
+  // (it. 675) its column worked on: the highlight's yellow border, a little bigger, the 0 still metallic
+  ghostHighlight: 'bg-transparent border-dashed border-yellow-400 scale-110 z-30 mx-zero-metal',
   // (it. 502, Julian) multiplication's placeholder 0s (a row that starts further left): a metallic red dashed border with
   // a little glow and a white 0 (it. 505), so they are seen — not the grey of the other placeholders
-  placeholder: 'bg-[linear-gradient(to_bottom_right,rgba(255,92,122,0.16),rgba(120,0,32,0.22))] text-white border-dashed border-[#ff3b5c] shadow-[0_0_10px_rgba(255,59,92,0.5),inset_0_0_6px_rgba(255,59,92,0.3)]',
+  // (it. 675, Julian) now the same as every other added 0 (B1), so they look alike everywhere
+  placeholder: 'bg-transparent border-dashed border-[#b04a55] shadow-[0_0_12px_rgba(176,74,85,0.28)] mx-zero-metal',
   idle: 'bg-zinc-800 text-zinc-400 border-zinc-700',
   // The operands' digits (N1, N2) before they are used: a blue gradient made like the result's (light at the top left,
   // darker at the bottom right), from #004d80 to #002e4d. Over it, so the whole button looks slightly domed (curved on

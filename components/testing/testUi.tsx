@@ -253,10 +253,10 @@ export const operandText = (q: Question, which: 'a' | 'b'): string => {
 export const gapsOf = (q: Question): number => (q.da !== undefined ? Math.abs(q.da - (q.db ?? 0)) : 0);
 // (the boxes come in one after the other, from the point to the right)
 export const zeroDelay = (q: Question, k: number): CSSProperties => ({ animationDelay: `${0.25 + (gapsOf(q) - 1 - k) * 0.15}s` });
-// the 0 shown already there (multiple choice, the review): dashed, a little dimmer than the numbers' digits
+// the 0 shown already there (multiple choice, the review): (it. 675) as on the board — matte red dashed, metallic 0
 export function zeroShown(q: Question, k: number): ReactElement {
   return (
-    <span className="animate-zero-in flex items-center justify-center w-full h-full border border-dashed border-zinc-500 rounded-[0.12em] leading-none text-zinc-400" style={zeroDelay(q, k)}>0</span>
+    <span className="animate-zero-in flex items-center justify-center w-full h-full border border-dashed border-[#b04a55] shadow-[0_0_10px_rgba(176,74,85,0.28)] rounded-[0.12em] leading-none" style={zeroDelay(q, k)}><span className="mx-zero-text">0</span></span>
   );
 }
 // (phone) the browser draws no font smaller than its minimum (18px for Julian), so a long column (Pro, decimals) can't

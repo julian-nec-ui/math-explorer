@@ -9,7 +9,7 @@ import { useEffect, useRef, type ReactElement } from 'react';
 import { LogoutButton } from '../explorer/LogoutButton';
 import { UserBadge } from '../explorer/UserBadge';
 import { WelcomeGlide } from '../explorer/WelcomeGlide';
-import { savedChoice, setGrade } from './grades';
+import { savedChoice, setGrade, setTopic } from './grades';
 import { mountRoadmap } from './roadmapScript';
 import './roadmap.css';
 
@@ -21,12 +21,12 @@ export function GradesRoadmap(): ReactElement {
     const root = ref.current;
     if (!root) return;
     const was = savedChoice();
-    return mountRoadmap(root, (op, grade) => {
+    return mountRoadmap(root, (op, grade, topic) => {
       // (the grade chosen, for the app; the page fades out, then the app fades in)
-      setGrade(grade, op);
+      setGrade(grade, topic ?? op); setTopic(topic);
       root.style.transition = 'opacity 0.5s ease, filter 0.5s ease';
       root.style.opacity = '0'; root.style.filter = 'blur(3px)';
-      window.setTimeout(() => router.push(`/explorer?op=${op}&grade=${grade}`), 500);
+      window.setTimeout(() => router.push(`/explorer?op=${op}&grade=${grade}${topic ? `&topic=${topic}` : ''}`), 500);
     }, was.grade, was.op);
   }, [router]);
   return (

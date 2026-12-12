@@ -486,8 +486,8 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
                   ghost={k => {
                     const filled = k >= gaps - s.zeros;
                     return (
-                      <span data-demo-target="zero" className={`animate-zero-in flex items-center justify-center w-full h-full border border-dashed rounded-[0.12em] leading-none text-[#cbe1e7] ${filled ? 'border-zinc-500' : 'border-zinc-300/80 animate-zero-glow'}`} style={zeroDelay(q, k)}>
-                        {filled && <span className={pops.has(`z${k}`) ? 'animate-zero-pop' : ''}>0</span>}
+                      <span data-demo-target="zero" className={`animate-zero-in flex items-center justify-center w-full h-full border border-dashed rounded-[0.12em] leading-none text-[#cbe1e7] ${filled ? 'border-[#b04a55] shadow-[0_0_10px_rgba(176,74,85,0.28)]' : 'border-zinc-300/80 animate-zero-glow'}`} style={zeroDelay(q, k)}>
+                        {filled && <span className={`mx-zero-text ${pops.has(`z${k}`) ? 'animate-zero-pop' : ''}`}>0</span>}
                       </span>
                     );
                   }}
