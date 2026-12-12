@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 646) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 647) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,15 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 637 — Read graph: plăcuța din colțul graficului, b și m „zboară” în formulă; punctele colorate (Julian, macheta 18fd7170)
-- LinesBoard (Read graph, Explain to Me): după ce se găsește b, în colțul din dreapta-jos al graficului apare lin o plăcuță „b = N” (roz); „Let’s replace b in the formula.” → numărul zboară (arc WAAPI, `fly`) în locul lui b din ecuație, care „sare” (`pop`); plăcuța dispare. Ecuația și căsuța b se completează abia la aterizare (`landed`).
-- Pentru m, plăcuța arată rând cu rând, fiecare odată cu propoziția lui: x₁ = …, y₁ = … / x₂ = …, y₂ = … / m = (y₂ − y₁) ÷ (x₂ − x₁) / m = (… − …) ÷ (… − …) = valoarea; apoi „Let’s replace m in the formula.” și valoarea (cyan) zboară în locul lui m. Fiecare calcul pe un singur rând (fără fracții etajate), rânduri aerisite.
-- Culori: primul punct verde (#4ade80, C.p1), al doilea portocaliu (#fb923c, C.p2) — pe grafic (punct + etichetă), în plăcuță și în formulă (y₂/x₂ și numerele lor portocalii, y₁/x₁ verzi).
-- Mărimea plăcuței urmează graficul: `pfs` = 13…22px (desktop 22, telefon ~16, landscape ~15). Lupa pentru m lasă colțul din dreapta-jos liber (punctele sus-stânga).
-- `fly` se termină și cu un timer (1,5 s), ca explicația să nu se oprească dacă animația nu rulează (pagină în fundal).
-- Verificat în browser: desktop 1440×900 (tot fluxul), telefon 390×844, landscape 844×390 (plăcuța încape). Tableta reală neverificată.
-- tsc 0, eslint 0 erori (17 avertismente, ca înainte). Nu e comis.
-
 ### Iterația 638 — comutatorul „Bigger numbers” refăcut (Julian)
 - BigSwitch (components/ui/BigSwitch.tsx) + .mx-big* (app/globals.css): butonul e acum o grilă pe două coloane, ca Draw line | Read graph. Tasta 3D (`.mx-big-key`), mai mare (pista 54×28, butonul rotund 24px), stă doar în jumătatea stângă, sub Draw line. Textul „Bigger numbers” (`.mx-big-txt`, 11,5px; 11px pe compact, pe două rânduri) e în dreapta, cu marginea stângă exact sub „Read graph” (măsurat: 115,8 față de 116 pe desktop).
 - Oprit: textul gri (#6b7280). Pornit: textul violet #8b5cf6, culoarea pistei (pista e acum #5b21b6 → #8b5cf6), cu o strălucire discretă.
@@ -459,3 +450,9 @@ Each iteration (N = the next number):
 - Efectul de la it. 645 rulează acum pe orice ecran. Pe desktop se animă coloana m / b / ecuație (`colRef`; WAAPI transform, separat de `translate`-ul slideX), graficul și Bigger numbers de sub butoane (în MathExplorer, găsit cu `.mx-lines-desk-only .mx-big`). Spre Draw line vin din stânga, spre Read graph de jos.
 - Verificat pe desktop 1440×900: spre Draw, opacitatea graficului 0 → 1 și coloana animată; spre Read, graficul coboară de la 190 la 142px cu opacitate 0 → 1, iar Bigger numbers e animat și el.
 - tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 647 — animația Draw ⇄ Read: mai lentă, mai lină, fără smucitură spre Draw (Julian)
+- Mai lentă și mai moale: 1100ms (înainte 650), easing cubic-bezier(0.33, 0, 0.15, 1), 90ms decalaj între elemente.
+- Smucitura spre Draw line: `fit` calcula deplasarea coloanei (slideX) din poziția ei pe ecran, inclusiv alunecarea animației, și o împingea înapoi. Acum transform-ul animației (DOMMatrix m41) e scăzut din măsurătoare.
+- Tamburii reali m / b (desenați peste tablă) apar acum cu fade, odată cu coloana. Înainte apăreau dintr-odată, cu opacitate plină, înaintea ei.
+- Verificat pe desktop: spre Draw, coloana merge lin de la 209 la 265px, iar opacitatea tamburilor crește lin de la 0 la 1, totul în ~1,1 s. tsc 0, eslint 0 erori. Nu e comis.

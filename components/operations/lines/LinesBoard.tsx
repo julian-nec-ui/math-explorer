@@ -362,7 +362,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     const deskBig = compactNow ? null : document.querySelector('.mx-lines-desk-only .mx-big')?.parentElement ?? null;
     [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, compactNow ? bigRef.current : deskBig].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 650, delay: i * 70, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+      // (it. 647, Julian: too fast) slower and softer: 1.1 s, eased in and out gently
+      { duration: 1100, delay: i * 90, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
+    // (the m / b drums, drawn over the board and moved with their places every frame: they fade in with the column)
+    if (mode === 'draw') document.querySelectorAll<HTMLElement>('[data-drum-real]').forEach(el => el.animate(
+      [{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
   }, [mode]);
 
   // the graph's size, and the m row's place (`lift`)
@@ -443,7 +447,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         // (it. 644) from the translate the column really has now (not the last one asked for: two measures before React
         // has drawn the first gave it twice, -46 then -23px — the jerk on opening the tab)
         const now = parseFloat(col.style.translate) || 0;
-        const natural = col.getBoundingClientRect().left - now * scale;
+        // (it. 647) nor the mode change's slide in from the left (its transform, read now): measured with it, the column
+        // was pushed back against its own animation — the jerk on going to Draw line
+        const tf = getComputedStyle(col).transform;
+        const anim = tf && tf !== 'none' ? new DOMMatrixReadOnly(tf).m41 : 0;
+        const natural = col.getBoundingClientRect().left - (now + anim) * scale;
         const dx = Math.round((how.left - natural) / scale);
         slideRef.current = dx; setSlideX(dx);
       } else { slideRef.current = 0; setSlideX(0); }
