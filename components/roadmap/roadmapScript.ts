@@ -3,8 +3,11 @@
 // (it. 662, Julian, macheta f113ff7b) The Grades Roadmap: the road with the three schools (Elementary, Middle, High), a ball
 // travelling it, the grades of the school chosen, the topics of the grade chosen. Drawn into `root` (its markup in
 // GradesRoadmap.tsx); a ready topic calls onOpen(operation, grade). Returns its clean-up.
-export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number) => void): () => void {
+// (it. 664) `start`: the grade chosen before (back from the app) — its school and it are chosen again, once the schools
+// have come in; `lastOp`: the topic opened from it, marked
+export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number) => void, start: number | null = null, lastOp: string | null = null): () => void {
 let alive = true;
+const timers = [];
 
 const SCHOOLS = [
   { id: 'el', name: 'Elementary School', grades: [1, 2, 3, 4, 5], c: '#fb923c', ico: '🎒', text: 'Numbers, adding and taking away, times tables, sharing, first fractions.' },
@@ -109,6 +112,7 @@ function pickGrade(g) {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
     el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
     el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g); };
+    if (lastOp && t[5] === lastOp && g === start) el.classList.add('last');
     topicsEl.appendChild(el);
     enter(el, i, tv, 80);
   });
@@ -120,6 +124,12 @@ const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
 crumbs.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a) pickSchool(a); });
 drawRoad(); renderCrumbs();
+// (it. 664) back from the app: the school, then the grade, chosen again (after the schools' own entrance)
+const back = start ? SCHOOLS.find(x => x.grades.includes(start)) : null;
+if (back) {
+  timers.push(window.setTimeout(() => { if (alive) pickSchool(back.id); }, 1150));
+  timers.push(window.setTimeout(() => { if (alive) pickGrade(start); }, 1650));
+}
 // (Julian) one ball travels the road, very slowly (28 … 34 s a trip, each its own), from the start to the end, taking
 // the road's colour where it is (the schools' colours blending): a little 3D (lit from the top left), with a soft,
 // diffuse glow and rings around it like a drop in water. After each trip a rest of 3 … 5 s (at random), then again
@@ -151,5 +161,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+return () => { alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
 }

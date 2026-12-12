@@ -17,11 +17,19 @@ const subs = new Set<() => void>();
 const read = (): number | null => {
   try { const g = Number(sessionStorage.getItem(KEY)); return GRADE_OPS[g] ? g : null; } catch { return null; }
 };
-export function setGrade(g: number | null): void {
-  try { if (g === null) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, String(g)); } catch { /* (no storage) */ }
+// (it. 664) the topic opened with it too ('mx-grade-op'), so the roadmap marks it when we come back
+export function setGrade(g: number | null, op: string | null = null): void {
+  try {
+    if (g === null) { sessionStorage.removeItem(KEY); sessionStorage.removeItem(KEY + '-op'); }
+    else { sessionStorage.setItem(KEY, String(g)); if (op) sessionStorage.setItem(KEY + '-op', op); }
+  } catch { /* (no storage) */ }
   subs.forEach(f => f());
 }
 /** The grade chosen on the roadmap, or null */
 export function useGrade(): number | null {
   return useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, read, () => null);
+}
+/** The grade and topic chosen before (read once, outside React) */
+export function savedChoice(): { grade: number | null; op: string | null } {
+  try { return { grade: read(), op: sessionStorage.getItem(KEY + '-op') }; } catch { return { grade: null, op: null }; }
 }

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 663) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 664) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,13 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 654 — 0 la origine mereu, fără banda neagră pe rigla x, demonstrația pantei m = 1 → 2 → 3 (Julian)
-- Rigla axei x fixată jos în timpul lupei: nu mai are fundal (dreptunghiul #101317 care se vedea ca o bandă neagră). Primește „0” la origine (stânga axei y) cât timp originea e în cadru. Fără lupă, 0 era deja desenat.
-- Demonstrația pantei, pe toate ecranele: o linie cyan întreruptă prin (0, b), cu eticheta „m = …”, care se rotește animat la m = 1, apoi 2, apoi 3 (750ms între ele, cu pauze), apoi dispare. Starea e `demo` {m, on}, iar funcția `slopeDemo(v1)` rulează în efectul explicației. Cât rulează, plăcuța cu calcule se ascunde și revine după (`plqOn`).
-  - Draw line: înainte de „m = …: 1 to the right…” vine propoziția „m is the slope: a bigger m, a steeper line.” Pe telefon lupa cuprinde x 0…6, y b−2…b+18 pentru demonstrație, apoi revine la b.
-  - Read graph: înainte de „Now m, the slope…”. Valorile se adaptează scării axelor (v1 = round(ny / nx): de exemplu 20, 40, 60 cu Bigger numbers), ca liniile să fie la fel de înclinate pe ecran.
-- Verificat: desktop 1440×900 (linia m = 2 prin b = 14) și telefon 390×844 (m = 3 sub lupă, „0” la origine, rigla fără bandă neagră). tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 655 — lupa cu axele ținute pe loc; mesajul de login greșit (Julian)
 - `around` rescris: axa y rămâne pe ecran la locul ei (vx = X(0) − PL/z), iar zoom-ul z vine din cât trebuie să încapă (x de la 0 la x1, y de la y0 la y1), cu margini în px ecran (sus 34, jos 30, dreapta 70; max ×8). Originea stă în colțul ei când partea cerută încape așa; altfel imaginea urcă (sus, partea cerută la 34px de margine), iar rigla axei x e desenată exact la locul axei de dinainte de zoom (`axisAt` = vBottom − PB·vb[2]/W). Deoarece ambele constrângeri sunt liniare, în timpul alunecării lupei axele stau pe loc. `kRef` ține k pentru calculul marginilor.
 - Rigla: liniuțele și numerele sunt la `axisAt`; numerele axei y se opresc deasupra ei.
@@ -457,4 +450,9 @@ Each iteration (N = the next number):
 - Take a Tour (general): `all` — toate cele 7 tab-uri cât rulează turul. MathExplorer: o parte care nu e a clasei (după tur / fără ?op) → op-ul din URL dacă e al clasei, altfel primul.
 - `RoadmapButton` (plăcuță albastru-cer ca Log out, `.mx-roadmap`), înaintea avatarului, în ambele locuri din antet; întreabă dacă rulează ceva (logoutCtx, logoutText exportat). useHeaderLayout: cuvântul Roadmap se ascunde primul; pe telefon cu titlu lung (MULTIPLICATION) dispare și discul avatarului.
 - Verificat: desktop 1440×900, tabletă 768×1024, telefon 390×844 și 844×390.
+
+### Iterația 664 — înapoi pe Roadmap: alegerea de dinainte (branch `grades-roadmap`)
+- `setGrade(g, op)` ține și tema (`mx-grade-op`); `savedChoice()`. `mountRoadmap(root, onOpen, start, lastOp)`: după intrarea școlilor (1150 ms) se alege școala, apoi clasa (1650 ms), cu animațiile lor; tema deschisă ultima are inel și eticheta LAST (`.tp.last`). Timere curățate la unmount.
+- Sign in nou: șterge `mx-grade` / `mx-grade-op` (Roadmap întreg).
+- WelcomeGlide pe Roadmap verificat: „Welcome, julian!” zboară în avatar. Verificat desktop 1440×900 și telefon 390×844.
 

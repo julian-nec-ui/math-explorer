@@ -68,3 +68,6 @@
 /* (it. 662) phones: the brand and the user on one row (the brand smaller); no ball (the road is not drawn there) */
 @media(max-width:820px){.rm .ball{display:none}}
 @media(max-width:480px){.rm .top{flex-wrap:nowrap;gap:8px}.rm .brand{font-size:9px;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
+/* (it. 664) the topic opened last (back from the app): a soft ring of its school's colour and a small "LAST" */
+.rm .tp.last{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+.rm .tp.last::after{content:'LAST';position:absolute;left:14px;bottom:-8px;font-size:9px;font-weight:800;letter-spacing:.14em;padding:1px 6px;border-radius:6px;background:var(--c);color:#111}
