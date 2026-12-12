@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 648) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 649) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,11 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 639 — „Bigger numbers” mai mic, pe un singur rând (Julian)
-- Tasta e tot 3D, dar acum are aceeași înălțime ca Draw line | Read graph (30px). Pista e 44×25, cu butonul rotund de 21px, adică cu ~15% mai mare decât în it. 633 (38×22, 18px).
-- Tasta stă în stânga, iar textul „BIGGER NUMBERS” e pe un singur rând în dreapta (flex, space-between). Textul se termină exact unde se termină jumătatea Read graph (marginea dreaptă a pastilei: 194,7 pe telefon, 198,4 pe desktop). Mărimea textului: 10,5px pe desktop, 10px cu spațiere 0,03em pe compact; încape la limită.
-- Verificat pe telefon 390×844 și pe desktop 1440×900. tsc 0.
-
 ### Iterația 640 — Read graph: x / y mai mari, plăcuța scrisă direct pe grafic, sub dreaptă, formula cu fracții (Julian)
 - Literele x / y de la capetele axelor au acum mărimea cifrelor, puțin mai mari (`axisFs` = 17px pe ecran; în modul fără lupă 17/k). x stă deasupra capătului săgeții, y lângă vârful ei, ca să nu mai fie tăiate.
 - Plăcuța nu mai are cadru: textul e scris direct pe grafic, cu un fundal abia vizibil (0,62) și umbră pentru lizibilitate, strâns pe conținut, mai mic (13…20px).
@@ -453,4 +448,8 @@ Each iteration (N = the next number):
 
 ### Iterația 648 — animația Draw ⇄ Read pe desktop: încă 125ms mai lentă (Julian)
 - LinesBoard: durata animației depinde de ecran (`dur`): pe desktop 1225ms, pe telefon / tabletă rămâne 1100ms. Se aplică și coloanei, graficului, lui Bigger numbers și fade-ului tamburilor.
+- tsc 0.
+
+### Iterația 649 — animația Draw ⇄ Read: pornire lentă care prinde viteză (Julian)
+- Easing nou pe toate ecranele: `EASE_MODE` = cubic-bezier(0.6, 0, 0.3, 1). Pornește încet și moale, accelerează, apoi se oprește lin. Înainte era cubic-bezier(0.33, 0, 0.15, 1), cu pornire mai bruscă. Duratele rămân: desktop 1225ms, telefon / tabletă 1100ms.
 - tsc 0.

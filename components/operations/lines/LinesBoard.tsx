@@ -30,6 +30,8 @@ let NX = N, NY = N;
 const setScale = (nx: number, ny: number) => { NX = nx; NY = ny; };
 // (it. 645) the mode of the last board drawn (see the mode change's animation)
 let lastMode: Mode | null = null;
+// (it. 649, Julian) the mode change's ease: a slow, soft start that gathers speed, then a gentle stop
+const EASE_MODE = 'cubic-bezier(0.6, 0, 0.3, 1)';
 const X = (x: number) => PL + (x * CELL * N) / NX, Y = (y: number) => PT + ((NY - y) * CELL * N) / NY;
 const YS = [40, 60, 80, 100, 150, 200, 300];
 // Read graph's scale for a line: x as far as a gentle line needs, y enough for the line over most of x
@@ -365,10 +367,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, compactNow ? bigRef.current : deskBig].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
       // (it. 647, Julian: too fast) slower and softer: 1.1 s, eased in and out gently
-      { duration: dur, delay: i * 90, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
+      { duration: dur, delay: i * 90, easing: EASE_MODE, fill: 'backwards' }));
     // (the m / b drums, drawn over the board and moved with their places every frame: they fade in with the column)
     if (mode === 'draw') document.querySelectorAll<HTMLElement>('[data-drum-real]').forEach(el => el.animate(
-      [{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', fill: 'backwards' }));
+      [{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: EASE_MODE, fill: 'backwards' }));
   }, [mode]);
 
   // the graph's size, and the m row's place (`lift`)
