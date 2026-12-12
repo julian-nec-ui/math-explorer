@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 668) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 669) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,10 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 659 — vocea citea „4: 6” ca „4 divided by 6” (Julian)
-- Textul explicației e corect peste tot (× pe ecran, „times” la voce). Problema era în components/explorer/voice.ts `spokenText`: regula /(\d)\s*:\s*(?=[\d(])/ transforma orice „număr: număr” în „divided by”. Așa, „For x = 4: 6 times 4, plus 11…” se auzea „For x equals 4 divided by 6 times 4…”, la fel „m = 4: 1 to the right” sau „b = 20: …”.
-- Acum două puncte se citesc „divided by” doar lipite între numere (48:2). Testat cu node: „For x = 4: 6 times 4…” → „For x equals 4: 6 times 4…”, iar „48:2 = 24” → „48 divided by 2 equals 24”. tsc 0. Nu e comis.
-
 ### Iterația 660 — Read graph: y pentru un x, calculat pas cu pas pe grafic (Julian)
 - La final, în loc de o singură propoziție, plăcuța (fără cadru) arată trei rânduri, fiecare apărând cu propoziția lui:
   1. „x = 4: y = 8 × 4 + 17”;
@@ -443,4 +439,10 @@ Each iteration (N = the next number):
 
 ### Iterația 668 — clasele nu mai intră peste Middle School (branch `grades-roadmap`)
 - Julian: la o fereastră mai îngustă, cardurile claselor veneau peste Middle School. Cauza: textul cardurilor se rupe pe mai multe rânduri, Middle School ajungea mai jos de 372 px (la 1000 px lățime: 383). `drawRoad()`: înălțimea drumului = max(372, cel mai de jos card + 30) peste 820 px; High School ținut în drum (left ≤ W − 252). Verificat 1000×800 și 860×700. Același fix în macheta f113ff7b (v. 1797061880-a70c).
+
+### Iterația 669 — tab-urile aplicației: conturul-șarpe și swipe în cerc (branch `grades-roadmap`)
+- Julian: la schimbarea tab-ului doar marginea se mută ca un șarpe pe tab-ul nou și își schimbă culoarea, fără fundal care alunecă; pe telefon / tabletă swipe în cerc.
+- OperationTabs: `runTabSnake` (site/tabSnake.ts, acum cu `sel` și `chosenAttr`) la fiecare schimbare de op (din ops-ul afișat, culorile tabEdge); `useTabSlide(…, plain)` — fără cutia care alunecă; nuanța tab-ului nou apare la sosirea conturului. `snakeWrap` pentru ocolirea capetelor. globals.css: `nav[data-snaking] path[data-u]` ascuns (ca în site.css).
+- `useSwipeOps` (pointer: coarse): swipe stânga / dreapta → tab-ul următor / anterior, în cerc, doar tab-urile afișate; nu pe tamburi, grafic (svg), câmpuri, fereastra explicației, dialoguri, nici cât rulează o explicație sau un tur.
+- Verificat: Chrome desktop (șarpele la mijlocul drumului), telefon 390×844 (Division → Fractions → Multiplication → Fractions).
 

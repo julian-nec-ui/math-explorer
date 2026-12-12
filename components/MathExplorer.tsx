@@ -10,6 +10,7 @@ import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberVal
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
+import { useSwipeOps } from './explorer/useSwipeOps';
 import { GRADE_OPS, useGrade } from './roadmap/grades';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
@@ -241,6 +242,9 @@ export default function MathExplorer(): ReactElement {
     const urlOp = new URLSearchParams(window.location.search).get('op');
     if (!ok.includes(activeOp)) problem.selectOp(urlOp && ok.includes(urlOp as MathOp) ? urlOp as MathOp : ok[0]);
   }, [grade, activeOp, tour, isAnimating, problem]);
+  // (it. 669, Julian) a touch screen: swipe left / right to the next / previous tab, round and round (the tabs shown)
+  useSwipeOps((grade ? OPERATIONS.filter(o => GRADE_OPS[grade].includes(o.id)) : OPERATIONS).map(o => o.id), activeOp,
+    op => (lessonsOn ? fromLessons : framed ? fromTest : fromLearning)(op), tour || isAnimating);
   useEffect(() => {
     if (goAfterStop && !isAnimating) { const op = goAfterStop; setGoAfterStop(null); problem.selectOp(op); }
   }, [goAfterStop, isAnimating, problem]);

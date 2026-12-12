@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { runTabSnake } from '../site/tabSnake';
 import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
 import { GRADE_OPS, useGrade } from '../roadmap/grades';
+
+// (it. 669) a swipe past the last tab to the first (1) or before the first to the last (−1): the snake goes round the
+// end (set by the swipe, MathExplorer, just before it chooses the tab)
+export const snakeWrap = { v: 0 };
 
 // Operation tabs: one equal column per operation below lg (it. 627: seven, with Slope & Lines; their short names there) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
@@ -29,7 +34,25 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   // ui/snakeTabs.tsx — unchanged)
   const activeIndex = none ? -1 : ops.findIndex(o => o.id === activeOp);
   const snake = useSnake(navRef, 'button[data-op]', activeIndex, ops.length);
-  const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', ops.findIndex(o => o.id === activeOp), i => ops[i]?.color ?? color);
+  // (it. 669, Julian: "only the edge, like a snake, as before") another tab: the chosen tab's coloured outline moves along
+  // the line to the new one like a snake, changing colour on the way (the start site's move, tabSnake.ts) — no tint box
+  // sliding between the tabs; the new tab's tint fades in as the outline arrives
+  const prevOp = useRef<MathOp | null>(none ? null : activeOp);
+  useLayoutEffect(() => {
+    const was = prevOp.current, now = none ? null : activeOp;
+    prevOp.current = now;
+    const wrap = snakeWrap.v;
+    snakeWrap.v = 0;
+    const nav = navRef.current;
+    if (!nav || !was || !now || was === now) return;
+    const i = ops.findIndex(o => o.id === was), j = ops.findIndex(o => o.id === now);
+    if (i < 0 || j < 0) return;
+    runTabSnake(nav, i, j, ops.map(o => o.tabEdge ?? o.color), wrap, 'button[data-op]', ['aria-pressed', 'true']);
+    const tint = nav.querySelectorAll<HTMLElement>('button[data-op]')[j]?.querySelector<HTMLElement>('[data-tab-tint]');
+    tint?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeOp, none]);
+  const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', ops.findIndex(o => o.id === activeOp), i => ops[i]?.color ?? color, true);
 
   return (
     <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: ops.length < 3 ? `repeat(${ops.length}, minmax(0, 13rem))` : `repeat(${ops.length}, minmax(0, 1fr))`, justifyContent: ops.length < 3 ? 'end' : undefined }} aria-label="Operations">

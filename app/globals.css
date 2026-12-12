@@ -268,3 +268,5 @@ html[data-welcome] [data-user] { opacity: 0; }
 /* (it. 652) Draw line on a phone: the calculation's one row, each new point's coming in */
 @keyframes mxRowIn { from { opacity: 0; translate: 0 5px; } }
 .mx-row-in { animation: mxRowIn 0.45s ease-out both; }
+/* (it. 669, Julian) the operation tabs: while the outline moves like a snake (tabSnake.ts), the real one is hidden — as on the start site (site.css) */
+nav[data-snaking] path[data-u] { opacity: 0 !important; }

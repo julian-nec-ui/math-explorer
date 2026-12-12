@@ -26,10 +26,11 @@ let running: (() => void) | null = null;
 // (it. 616, Julian) `wrap`: round the end — 1: from the last tab on to the first (a swipe to the next past Contact us):
 // the old outline goes on to the right and runs off the line's end, while the new one comes in from the line's start
 // and grows into the first tab; −1: the other way round (before Home, back to the last tab)
-export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: string[], wrap = 0): void {
+// (it. 669, Julian) also the app's operation tabs: `sel` — its tabs; `chosenAttr` — how the new tab shows it is chosen
+export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: string[], wrap = 0, sel = 'a[data-tab]', chosenAttr: [string, string] = ['aria-current', 'page']): void {
   running?.();
   const svg = nav.querySelector('svg');
-  const tabEls = Array.from(nav.querySelectorAll<HTMLElement>('a[data-tab]'));
+  const tabEls = Array.from(nav.querySelectorAll<HTMLElement>(sel));
   if (!svg || tabEls.length < 2 || from < 0 || to < 0 || from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // the track, measured as useSnake does
   const box = nav.getBoundingClientRect();
@@ -94,7 +95,7 @@ export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: 
     pOld.remove(); pNew.remove();
     running = null;
     // the words' layers keep their end until the page has really changed (the new tab chosen), then CSS takes over
-    const chosen = () => tabEls[to].getAttribute('aria-current') === 'page';
+    const chosen = () => tabEls[to].getAttribute(chosenAttr[0]) === chosenAttr[1];
     // (the real outline too: shown again only once it is on the new tab)
     const release = (n: number) => { if (chosen() || n > 180) { anims.forEach(a => a.cancel()); delete nav.dataset.snaking; } else requestAnimationFrame(() => release(n + 1)); };
     release(0);

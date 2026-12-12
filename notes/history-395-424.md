@@ -56,3 +56,7 @@
 - `stepBox(k)` pornea de la y = b + m(k − 1) − 3, așa că la al treilea pas primul punct (și b) ieșeau din cadru. Acum pornește de la b − 2: se văd b și toate punctele de până atunci, iar linia e trasă cu toate trei în cadru.
 - După linie, lupa nu mai iese la tot graficul 40 × 40 (prea mic pe telefon), ci la `backBox`: pașii plus 2,5 unități de linie după ei. E puțin mai departe decât vederea pașilor; așa rămâne și la verificare și la „Done”.
 - Verificat pe telefon 390×844 (m = 4, b = 2): la „We are at (3, 14)” se văd b și punctele (1, 6), (2, 10), (3, 14). Retragerea la backBox (z ≈ 1,4, față de 2 la pași) e calculată, dar n-am văzut-o rulând după ultima modificare. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 659 — vocea citea „4: 6” ca „4 divided by 6” (Julian)
+- Textul explicației e corect peste tot (× pe ecran, „times” la voce). Problema era în components/explorer/voice.ts `spokenText`: regula /(\d)\s*:\s*(?=[\d(])/ transforma orice „număr: număr” în „divided by”. Așa, „For x = 4: 6 times 4, plus 11…” se auzea „For x equals 4 divided by 6 times 4…”, la fel „m = 4: 1 to the right” sau „b = 20: …”.
+- Acum două puncte se citesc „divided by” doar lipite între numere (48:2). Testat cu node: „For x = 4: 6 times 4…” → „For x equals 4: 6 times 4…”, iar „48:2 = 24” → „48 divided by 2 equals 24”. tsc 0. Nu e comis.
