@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 650) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 651) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,13 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 641 — Read graph: fiecare Explain to Me ia o dreaptă nouă, la întâmplare (Julian)
-- MathExplorer `startAnimation`: în Slope & Lines, modul Read graph, apăsarea pe Explain to Me alege mai întâi o dreaptă nouă (`problem.regenerate`), apoi începe explicația.
-- Dreapta e luată din lista corespunzătoare comutatorului: Bigger numbers oprit = pante 1/4 … 10, b 1–30; pornit = pante 10–20, b 20–40. Niciodată aceeași dreaptă de două ori la rând (`lastSlope`).
-- New Numbers respectă deja modul și setarea (Read: mici / mari; Draw: m 1–5, b 0–20).
-- Draw line: Explain to Me păstrează m și b puse pe tambure (copilul le alege). Nu le schimbăm.
-- Verificat pe desktop: 2 apăsări în modul mic → 2 drepte diferite; 2 apăsări cu Bigger numbers → b = 21, apoi b = 24. tsc 0. Nu e comis.
-
 ### Iterația 642 — Yes / No din ferestre: jad și granat închis, „luciu pe margini” (Julian, macheta 1585631d)
 - testUi.tsx: noile constante `DIALOG_YES` (jad #254c3b, margini #14251e, luciu #79a591) și `DIALOG_NO` (granat #79161f, margini #42090f, luciu #c5656a). Gradientul orizontal are reflexiile la 9% și la 91%, mijlocul uniform, ca textul să nu fie deschis de nicio dungă. Peste el, un gradient vertical: lumină sus, umbră jos. Același `PUSH`: 3D, apăsare, hover.
 - dialogs.tsx `TestDialog`: butoanele ok / close folosesc acum DIALOG_YES / DIALOG_NO. Asta schimbă toate ferestrele cu Yes / No: Log out, ieșirea din test / lecție / demo, Cancel test, Start again, oprirea explicației.
@@ -446,3 +439,11 @@ Each iteration (N = the next number):
 - Bug pe telefon: la schimbarea modului, coloana m / b („?” ↔ tambure) nu se anima, doar graficul. Cauza: tabla nouă pornește în layoutul de desktop și devine compactă un cadru mai târziu (`compact`, setat de `fit`), deci animația rula pe elemente care urmau să fie înlocuite. Acum `pendingMode` e marcat la schimbarea modului, iar animația (`runModeAnim`) rulează din efectul care se execută după fiecare randare, abia când layoutul e cel potrivit.
 - Read graph, Bigger numbers pornit / oprit: linia nouă e desenată treptat, de la axa y (WAAPI pe stroke-dashoffset), în același ritm ca schimbarea modului (1100 / 1225ms, EASE_MODE). Setarea anterioară e ținută în `lastBig` (variabilă de modul), deci merge și dacă tabla e una nouă. Funcționează pe telefon și pe desktop.
 - Verificat: telefon 390×844 — params, grafic și Bigger numbers animate la Read; linia desenată la pornire și la oprire. Desktop 1440×900 — linia desenată la pornire și la oprire. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 651 — Draw line: plăcuța „Formula y = mx + b”, m / b deasupra coeficienților, lupa pe telefon (Julian, macheta 929f7d80)
+- components/ui/FormulaChip.tsx (nou) + `.mx-formula*` (globals.css): o plăcuță „FORMULA y = mx + b” (m cyan, b roz), de 30px înălțime, la fel de lată ca Draw line | Read graph, așezată sub el doar în Draw line. Pe desktop e în MathExplorer (`.mx-lines-desk-only`, unde stă Bigger numbers în Read); pe ecranele compacte e în LinesBoard, sub comutator.
+- Ecuația: componenta `Tag` scrie mic *m* deasupra pantei și *b* deasupra lui b, în culoarea fiecăruia, de îndată ce numerele apar (Draw: mereu; Read: după ce sunt găsite). Ecuația a coborât de la mt-3 la mt-5, ca să încapă literele.
+- Explain to Me în Draw line pornește acum cu formula: „Every straight line has the formula y = mx + b.”, cu plăcuța aprinsă (`.mx-formula-lit` pe toate [data-formula-chip]). Urmează „Here m = … and b = …: we draw y = …”, apoi b, m și pașii, ca înainte.
+- Lupa în Draw line apare doar pe telefon, în picioare sau orizontal: `zoomable = read || (compact && phoneNow)`, cu phoneNow = (max-width: 47.99rem), (max-height: 37.49rem). Tableta rămâne fără lupă. Traseul lupei: b pe axa y, fiecare pas (`stepBox(k)`), apoi tot graficul pentru dreaptă, verificare și final.
+- Animația de schimbare a modului include și plăcuța Formula în Draw (sau Bigger numbers în Read).
+- Verificat: desktop 1440×900 (plăcuța sub comutator, m / b deasupra numerelor); telefon 390×844 (lupa urmează pașii: viewBox -43,425,273,266 → … → tot graficul la verificare). tsc 0, eslint 0 erori.

@@ -230,3 +230,14 @@ html[data-welcome] [data-user] { opacity: 0; }
       drop-shadow(0.3px 1px 0 #45454d) drop-shadow(1px 5px 5px rgba(0, 0, 0, 0.7)) !important;
   }
 }
+
+/* (it. 651, Julian) Slope & Lines, Draw line: the "Formula y = mx + b" plate under Draw line | Read graph
+   (components/ui/FormulaChip.tsx); lit while Explain to Me speaks of it */
+.mx-formula {
+  box-sizing: border-box; width: 100%; height: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; border-radius: 999px; background: #1a1f26; border: 1px solid #39424d; color: #e6ebef; user-select: none;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.mx-formula-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #7c8794; }
+.mx-formula-eq { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.mx-formula.mx-formula-lit { border-color: #a78bfa; box-shadow: 0 0 12px rgba(167, 139, 250, 0.45); }

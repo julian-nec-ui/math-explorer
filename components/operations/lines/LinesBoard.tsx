@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElemen
 import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 import { BigSwitch } from '../../ui/BigSwitch';
+import { FormulaChip } from '../../ui/FormulaChip';
 
 type Mode = 'draw' | 'read';
 const value = (d: number[]) => Number(d.join('') || '0');
@@ -140,6 +141,14 @@ function planRead(m: number, b: number, q = 1) {
 // a letter of the equation (Read: m and b stay letters, in their colours, until found — it. 631)
 // (it. 631, Julian: the x looked like a capital X at 1.42em) a little bigger than the text, clearly lower case
 const Var = ({ children }: { children: string }) => <span className="italic" style={{ fontFamily: SERIF, fontSize: '1.12em', lineHeight: 0 }}>{children}</span>;
+// (it. 651, Julian) a coefficient in the equation with its letter written small above it (m over the slope, b over the
+// start), in its colour, so the numbers keep their names
+const Tag = ({ l, children }: { l: 'm' | 'b'; children: ReactNode }) => (
+  <span className="relative inline-block">
+    <small aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-[0.78em] text-[0.6em] font-black italic leading-none" style={{ fontFamily: SERIF }}>{l}</small>
+    {children}
+  </span>
+);
 const Txt = ({ l }: { l: Label | null }) => (l ? <text x={l.x} y={l.y} fill={l.color} fontSize={l.size} fontWeight={800} fontFamily={SANS}>{l.text}</text> : null);
 
 export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode, stepDelay = 0, setStepDelay, readSlope = [1, 1], big = false, onBig }: BoardProps & { mode?: Mode; onMode?: (m: Mode) => void; stepDelay?: number; setStepDelay?: (v: number) => void; readSlope?: [number, number]; big?: boolean; onBig?: (on: boolean) => void }): ReactElement {
@@ -245,23 +254,30 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     };
     const draw = async (show: () => void, ms = DRAW_MS + 600) => { show(); return wait(ms); };
     const drawLine = async () => {
-      await say(`We draw the line y = ${m}x + ${b}.`, `We draw the line y = ${m}x + ${b}. Two numbers tell us everything: m and b.`, false, () => setHlEq('all'));
+      // (it. 651, Julian) first the general formula (its plate lit), then m and b, then the line asked for
+      const chip = (on: boolean) => document.querySelectorAll('[data-formula-chip]').forEach(e => e.classList.toggle('mx-formula-lit', on));
+      await say('Every straight line has the formula y = mx + b.', 'Every straight line has the formula: y equals m x plus b. m is the slope, and b is where the line starts on the y-axis.', false, () => { setHlEq(''); chip(true); });
       if (!(await heard())) return;
-      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => setHlEq('b'));
+      chip(false);
+      await say(`Here m = ${m} and b = ${b}: we draw y = ${m}x + ${b}.`, `Here m is ${m} and b is ${b}. So we draw the line y = ${m}x + ${b}.`, false, () => setHlEq('all'));
+      if (!(await heard())) return;
+      // (it. 651, Julian) on a phone the magnifier follows the steps too (zoomTo does nothing elsewhere)
+      const stepBox = (k: number) => around(0, Math.min(N, k + 1.5), Math.max(0, b + m * (k - 1) - 3), Math.min(N, b + m * k + 3));
+      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 3, Math.max(0, b - 3), Math.min(N, b + 4))); });
       if (!(await heard()) || !(await draw(() => setStage(1), 1400))) return;
       await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => setHlEq('m'));
       if (!(await heard())) return;
       for (let k = 1; k <= d.steps; k++) {
         const y = b + m * k;
         if (k === 1) {
-          await say('Right 1.', 'One to the right.');
+          await say('Right 1.', 'One to the right.', false, () => zoomTo(stepBox(1)));
           if (!(await heard()) || !(await draw(() => setStage(2)))) return;
           await say(`Up ${m}.`, `${m} up.`);
           if (!(await heard()) || !(await draw(() => setStage(3)))) return;
           await say(`We are at (1, ${y}).`, `Now we are at 1, ${y}.`);
           if (!(await heard())) return;
         } else {
-          await say(`Again: right 1, up ${m}.`, `Again: one to the right, ${m} up.`);
+          await say(`Again: right 1, up ${m}.`, `Again: one to the right, ${m} up.`, false, () => zoomTo(stepBox(k)));
           if (!(await heard()) || !(await draw(() => setStage(2 + 2 * (k - 1)))) || !(await draw(() => setStage(3 + 2 * (k - 1))))) return;
           await say(`We are at (${k}, ${y}).`, `Now we are at ${k}, ${y}.`);
           if (!(await heard())) return;
@@ -271,14 +287,14 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         await say(`m = ${m} is so big that one step already leaves the graph.`, `m = ${m} is so big that one step up already leaves the graph: the line is very steep.`);
         if (!(await heard())) return;
       }
-      await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => setHlEq('all'));
+      await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => { setHlEq('all'); zoomTo(FULL); });
       if (!(await heard()) || !(await draw(() => setStage(20), DRAW_MS + 900))) return;
       if (d.xc) {
         const x = d.xc;
         await say(`Check: x = ${x} → y = ${m} × ${x} + ${b} = ${m * x + b}.`, `Let's check one point. For x = ${x}: ${m} times ${x}, plus ${b}, is ${m * x + b}.`);
         if (!(await heard()) || !(await draw(() => setStage(21), 1600))) return;
       }
-      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => setHlEq(''));
+      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => { setHlEq(''); zoomTo(FULL); });
       onDone();
     };
     const readGraph = async () => {
@@ -368,8 +384,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (it. 646, Julian) on a desktop too: m / b and the equation (their column), the graph, and Bigger numbers under the
     // buttons (MathExplorer's, outside the board). (it. 648) on a desktop 125ms slower
     const dur = compactNow ? 1100 : 1225;
-    const deskBig = compactNow ? null : document.querySelector('.mx-lines-desk-only .mx-big')?.parentElement ?? null;
-    [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, compactNow ? bigRef.current : deskBig].forEach((el, i) => el?.animate(
+    // (under the switch: Bigger numbers in Read graph, the Formula plate in Draw line — it. 651)
+    const under = mode === 'draw'
+      ? (compactNow ? rootRef.current?.querySelector<HTMLElement>('.mx-formula') : document.querySelector<HTMLElement>('.mx-lines-desk-only .mx-formula')?.parentElement)
+      : (compactNow ? bigRef.current : document.querySelector<HTMLElement>('.mx-lines-desk-only .mx-big')?.parentElement);
+    [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, under ?? null].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
       { duration: dur, delay: i * 90, easing: EASE_MODE, fill: 'backwards' }));
     // (the m / b drums, drawn over the board and moved with their places every frame: they fade in with the column)
@@ -548,7 +567,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
 
   // the magnifier (phone / tablet, Read graph): how much it is magnified, and sizes given in screen px whatever the zoom
   // (it. 633, Julian) every screen: desktop, tablet, phone
-  const zoomable = read;
+  // (it. 651, Julian) Draw line too, on a phone (upright or sideways), not a tablet: its graph is too small to follow the steps
+  const phoneNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 47.99rem), (max-height: 37.49rem)').matches;
+  const zoomable = read || (compact && phoneNow);
   zoomRef.current = zoomable;
   const z = zoomable ? W / vb[2] : 1;
   const fs = (px: number) => px / Math.max(0.05, k * z);
@@ -605,11 +626,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         <div data-fit className={`${rowCls} mt-2`}>{letter('b', C.b)}{slot('n2', bShown, b, C.b)}</div>
         {/* (it. 621, Julian) digits and letters the same height: lining digits (Georgia's old-style 3 and 4 hang below
             the line, its 1 is small) and y / x drawn bigger, their x-height as tall as a digit */}
-        <p data-fit className="mt-3 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
+        <p data-fit className="mt-5 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
           <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
-          <span ref={eqMRef} className={`inline-block transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? frac(P, Q) : <Var>m</Var>}</span>
+          <span ref={eqMRef} className={`inline-block transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? <Tag l="m">{frac(P, Q)}</Tag> : <Var>m</Var>}</span>
           <span className={`transition-opacity ${eqDim('x')}`}>{/* (it. 633, Julian) 2px between m and x */}<span className="ml-[2px]"><Var>x</Var></span> + </span>
-          <span ref={eqBRef} className={`inline-block transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? b : <Var>b</Var>}</span>
+          <span ref={eqBRef} className={`inline-block transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? <Tag l="b">{b}</Tag> : <Var>b</Var>}</span>
         </p>
     </>
   );
@@ -767,6 +788,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           )}
           {/* (it. 633) Read graph: Bigger numbers, under Draw line | Read graph, as wide */}
           {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} className="mx-big-compact" /></div>}
+          {/* (it. 651) Draw line: the general formula under the switch */}
+          {!read && <FormulaChip />}
         </div>
         <div ref={paramsRef} className="flex flex-col shrink-0">{params}</div>
       </div>

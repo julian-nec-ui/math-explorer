@@ -1,14 +1,8 @@
 
 
-### Iterația 640 — Read graph: x / y mai mari, plăcuța scrisă direct pe grafic, sub dreaptă, formula cu fracții (Julian)
-- Literele x / y de la capetele axelor au acum mărimea cifrelor, puțin mai mari (`axisFs` = 17px pe ecran; în modul fără lupă 17/k). x stă deasupra capătului săgeții, y lângă vârful ei, ca să nu mai fie tăiate.
-- Plăcuța nu mai are cadru: textul e scris direct pe grafic, cu un fundal abia vizibil (0,62) și umbră pentru lizibilitate, strâns pe conținut, mai mic (13…20px).
-- Locul plăcuței e calculat la fiecare cadru al lupei:
-  - A: în dreapta, imediat sub dreaptă, măsurat la marginea ei stângă. Dacă ajunge peste run / rise, coboară sub ele. Rămâne mereu deasupra cifrelor axei x și a bulei cu explicația (64px).
-  - B: dacă la A nu e loc, merge sus-stânga, deasupra dreptei.
-  - Mărimea plăcuței (pw / ph) e măsurată cu useLayoutEffect.
-- Calculul pentru m are 3 rânduri: x₁, y₁ / x₂, y₂ / m = fracție = fracție cu numere = rezultat. Pe ultimul rând, formula, numerele și rezultatul apar pe rând (segmentele `rows: ReactNode[][]`, `n` le numără). Fracțiile sunt etajate, fără ÷.
-- Lupa pentru m: mai puțin loc jos (2,2 diviziuni în loc de 2,8), puțin mai mult spre dreapta.
-- Verificat pe desktop 1440×900 și pe telefon 390×844, tot fluxul: plăcuța nu acoperă punctele, run / rise sau bula. tsc 0, eslint 0 erori. Nu e comis.
-- (după, Julian) Plăcuța fără niciun fundal: doar textul, direct pe grafic, cu o umbră fină de 1px sub litere.
-- (după, Julian) Dacă nici A, nici B nu au loc (grafic foarte mic), plăcuța rămâne sub dreaptă / sub run–rise și se micșorează (transform scale, până la 55%) până încape. Nu mai stă peste nimic.
+### Iterația 641 — Read graph: fiecare Explain to Me ia o dreaptă nouă, la întâmplare (Julian)
+- MathExplorer `startAnimation`: în Slope & Lines, modul Read graph, apăsarea pe Explain to Me alege mai întâi o dreaptă nouă (`problem.regenerate`), apoi începe explicația.
+- Dreapta e luată din lista corespunzătoare comutatorului: Bigger numbers oprit = pante 1/4 … 10, b 1–30; pornit = pante 10–20, b 20–40. Niciodată aceeași dreaptă de două ori la rând (`lastSlope`).
+- New Numbers respectă deja modul și setarea (Read: mici / mari; Draw: m 1–5, b 0–20).
+- Draw line: Explain to Me păstrează m și b puse pe tambure (copilul le alege). Nu le schimbăm.
+- Verificat pe desktop: 2 apăsări în modul mic → 2 drepte diferite; 2 apăsări cu Bigger numbers → b = 21, apoi b = 24. tsc 0. Nu e comis.
