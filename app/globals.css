@@ -204,6 +204,35 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-roadmap:active { translate: 0 2px; }
 .mx-roadmap:active .mx-roadmap-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #072a3e, 0 1px 4px rgba(22, 119, 168, 0.3); }
 .mx-roadmap:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; border-radius: 6px; }
+/* (it. 673, Julian, macheta 1230033e, mostra 4) Back to the grade (RoadmapButton, a grade chosen): "‹ 1st Grade" in the
+   school's colour; the left end round with Log out's lit metal edge (going back), the right end straight (3px corners)
+   with just a hint of the same sheen, light on top; pressed: 2px down. 36px tall on a desktop / tablet — a little more
+   than the avatar's disc with its ring —, 30px on a phone; "‹ 1st" on a phone held upright.
+   The st / nd / rd / th: a browser's minimum font size (Chrome's setting) would keep it as big as the digits, so it is
+   made small by a scale, not by font-size, and raised to about 1.5px under the top edge; the room it no longer needs
+   given back */
+.mx-grade-back {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 8px; border: 0; border-radius: 18px 3px 3px 18px;
+  cursor: pointer; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.2)),
+    linear-gradient(90deg, var(--d) 0%, var(--l) 7%, var(--m) 18%, var(--m) 88%, color-mix(in srgb, var(--m) 66%, var(--l)) 96%, color-mix(in srgb, var(--m) 75%, var(--d)) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 var(--d), 0 3px 10px color-mix(in srgb, var(--m) 40%, transparent);
+  transition: filter 0.2s, translate 0.1s;
+}
+.mx-grade-back > span { line-height: 1; }
+.mx-grade-back svg { width: 18px; height: 18px; margin-left: 4.5px; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+.mx-grade-back sup { display: inline-block; position: static; top: auto; font-size: 1em; line-height: 1; vertical-align: baseline; transform: translateY(-0.68em) scale(0.68); transform-origin: left bottom; margin: 0 -0.3em 0 1px; letter-spacing: 0; }
+.mx-grade-back.is-el { --d: #6b2405; --l: #fdc08a; --m: #e2620f; }
+.mx-grade-back.is-mi { --d: #4c0519; --l: #fda4af; --m: #be123c; }
+.mx-grade-back.is-hi { --d: #0b3a55; --l: #a5e3fb; --m: #0284c7; }
+.mx-grade-back:hover { filter: brightness(0.85); }
+.mx-grade-back:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 var(--d), 0 1px 4px color-mix(in srgb, var(--m) 35%, transparent); }
+.mx-grade-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-grade-back { height: 30px; padding: 0 8px 0 6px; gap: 4px; font-size: 0.8rem; border-radius: 15px 3px 3px 15px; }
+  .mx-grade-back svg { width: 14px; height: 14px; margin-left: 3px; }
+}
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-grade-back [data-roadmap-label] { display: none !important; } }
 
 /* (it. 544, Julian) Who is signed in (components/explorer/UserBadge.tsx): a metallic disc with the initial, a teal ring,
    the name; only a hover */

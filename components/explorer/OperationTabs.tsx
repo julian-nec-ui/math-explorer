@@ -5,7 +5,7 @@ import { runTabSnake } from '../site/tabSnake';
 import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
-import { gradeColor, useGrade } from '../roadmap/grades';
+import { gradeColor, gradeSuffix, useGrade } from '../roadmap/grades';
 
 // (it. 669) a swipe past the last tab to the first (1) or before the first to the last (−1): the snake goes round the
 // end (set by the swipe, MathExplorer, just before it chooses the tab)
@@ -50,7 +50,7 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
     if (!nav || !was || !now || was === now) return;
     const i = ops.findIndex(o => o.id === was), j = ops.findIndex(o => o.id === now);
     if (i < 0 || j < 0) return;
-    // (it. 670, Julian: a little faster) 650 ms here (the start site keeps its 900)
+    // (it. 670, Julian: a little faster) 650 ms here (the start site: SNAKE_MS, 630 since it. 672)
     runTabSnake(nav, i, j, ops.map(o => o.tabEdge ?? o.color), wrap, 'button[data-op]', ['aria-pressed', 'true'], 650);
     const tint = nav.querySelectorAll<HTMLElement>('button[data-op]')[j]?.querySelector<HTMLElement>('[data-tab-tint]');
     tint?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' });
@@ -67,8 +67,8 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
       {path && (() => {
         const op = OPERATIONS.find(o => o.id === activeOp);
         return (
-          <span data-grade-path aria-label={`Grade ${grade}, ${op?.label ?? ''}`} className="col-span-full justify-self-end flex items-center gap-1.5 py-1.5 px-1 text-[11px] land:text-[13px] font-bold uppercase tracking-[0.12em] whitespace-nowrap">
-            <span style={{ color: gradeColor(grade) }}>Grade {grade}</span>
+          <span data-grade-path aria-label={`${grade}${gradeSuffix(grade)} Grade, ${op?.label ?? ''}`} className="col-span-full justify-self-end flex items-center gap-1.5 py-1.5 px-1 text-[11px] land:text-[13px] font-bold uppercase tracking-[0.12em] whitespace-nowrap">
+            <span style={{ color: gradeColor(grade) }}>{grade}<span className="lowercase">{gradeSuffix(grade)}</span> Grade</span>
             <span aria-hidden="true" className="text-zinc-500">›</span>
             <span style={{ color: op?.color }}>{op?.label}</span>
           </span>

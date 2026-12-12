@@ -78,3 +78,17 @@
   Pauze 500 / 600 / 900ms.
 - Fracția intermediară lipsește doar când e deja m așa cum se scrie (o pantă-fracție ireductibilă, de exemplu 2/3). Pentru 8/1 apare „8/1 = 8”. Condiția: `mid = !(Q !== 1 && rise === P && run === Q)`.
 - Verificat pe desktop 1440×900 (y = 1x + 28): rândul arată „= 32−30 / 4−2 = 2/2”, apoi „= 1”. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 662 — Grades Roadmap (branch `grades-roadmap`)
+- Pagina nouă `/roadmap` (app/roadmap/page.tsx, RequireSignIn + explorer-in): `components/roadmap/GradesRoadmap.tsx` (antet cu UserBadge + LogoutButton, WelcomeGlide), `roadmapScript.ts` (scriptul machetei f113ff7b, DOM în root, curăță rAF/resize la unmount), `roadmap.css` (stilurile machetei sub `.rm`, keyframes `rm-*`).
+- Sign in → `/roadmap` (prefetch); GradeChips → `/roadmap`. O temă OPEN: fade + blur 0.5 s, `sessionStorage mx-grade`, apoi `/explorer?op=…&grade=…`; MathExplorer alege op-ul din URL la montare.
+- Animații variate: școlile intră din stânga / de jos / din dreapta (`--from`); clasele și temele intră pe rând dintr-o variantă din 8 (stânga, jos, dreapta, zoom-in, diagonală, sus, zoom-out, diagonală) — `VARIANTS`, `enter()` cu WAAPI.
+- Telefon: fără bilă (drumul nu se desenează sub 820 px), antetul pe un rând.
+- Încă de făcut (faza 2): tab-urile filtrate pe clasă, turul fără tab-urile ascunse, buton înapoi la Roadmap.
+
+### Iterația 663 — tab-urile clasei, buton Roadmap (branch `grades-roadmap`)
+- `components/roadmap/grades.ts`: GRADE_OPS (1–2 add/sub, 3–4 mult/div, 5–6 fractions, 7 probability, 8 lines), `useGrade()` (sessionStorage `mx-grade`, useSyncExternalStore), `setGrade()`.
+- OperationTabs: doar tab-urile clasei (`ops`); snake/slide/tint pe indicii din `ops`; ≤3 tab-uri: nume întregi. `useSnake(…, count)`: re-măsoară la alt număr de tab-uri, merge și cu un singur tab.
+- Take a Tour (general): `all` — toate cele 7 tab-uri cât rulează turul. MathExplorer: o parte care nu e a clasei (după tur / fără ?op) → op-ul din URL dacă e al clasei, altfel primul.
+- `RoadmapButton` (plăcuță albastru-cer ca Log out, `.mx-roadmap`), înaintea avatarului, în ambele locuri din antet; întreabă dacă rulează ceva (logoutCtx, logoutText exportat). useHeaderLayout: cuvântul Roadmap se ascunde primul; pe telefon cu titlu lung (MULTIPLICATION) dispare și discul avatarului.
+- Verificat: desktop 1440×900, tabletă 768×1024, telefon 390×844 și 844×390.

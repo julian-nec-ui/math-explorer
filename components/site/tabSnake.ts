@@ -5,7 +5,8 @@
 // fade: the old tab's from its colour to the metallic white (from about a quarter of the way: half-way they are half
 // coloured, white at the end), the new tab's from the white to its colour. Both directions, any distance (passing over
 // the tabs between). The real outline (data-u) is hidden meanwhile (nav[data-snaking], site.css)
-export const SNAKE_MS = 900;
+// (it. 672, Julian: about 30% faster) 630 ms (was 900)
+export const SNAKE_MS = 630;
 
 type Pt = [number, number];
 const R = 7;
