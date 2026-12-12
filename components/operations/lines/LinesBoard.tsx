@@ -233,11 +233,23 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   };
   useEffect(() => () => cancelAnimationFrame(glideRaf.current), []);
   // the view box around a part of the graph (graph units), the svg's shape kept
-  const around = (x0: number, x1: number, y0: number, y1: number): [number, number, number, number] => {
-    const ar = W / H;
-    let bx = X(x0) - 70, by = Y(y1) - 40, bw = X(x1) - X(x0) + 120, bh = Y(y0) - Y(y1) + 90;
-    if (bw / bh > ar) { const nh = bw / ar; by -= (nh - bh) / 2; bh = nh; } else { const nw = bh * ar; bx -= (nw - bw) / 2; bw = nw; }
-    return [bx, by, bw, bh];
+  // (it. 655, Julian) the axes stay where they are on the screen: the y-axis at its place from the left edge, the x-axis
+  // (or, when the part shown is high above it, its rule) at its place near the bottom — only the units grow. The part
+  // asked for (x from 0 to x1, y from y0 to y1) fits to the right of the y-axis and above the x-axis' place; the origin
+  // stays in its corner when the part is low enough, otherwise the picture rises (the rule stays at the bottom)
+  const around = (_x0: number, x1: number, y0: number, y1: number): [number, number, number, number] => {
+    const kk = Math.max(0.1, kRef.current);
+    // (margins in screen px: above the part, under it, and at its right for the points' labels)
+    const top = 34 / kk, bot = 30 / kk, right = 70 / kk;
+    const bw = Math.max(1, X(x1) - X(0)), bh = Math.max(1, Y(y0) - Y(y1));
+    const z = Math.max(1, Math.min((W - PL - right) / bw, (H - PB - top - bot) / bh, 8));
+    const vw = W / z, vh = H / z;
+    const vx = X(0) - PL / z;
+    // the origin in its corner (the x-axis at its place) if the part's top is then in sight; otherwise the part's top
+    // just under the top edge
+    const vyOrigin = Y(0) + PB / z - vh;
+    const vy = vyOrigin <= Y(y1) - top / z ? vyOrigin : Y(y1) - top / z;
+    return [vx, vy, vw, vh];
   };
 
   useEffect(() => {
@@ -447,6 +459,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // the graph's size, and the m row's place (`lift`)
   const rootRef = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0.8);
+  const kRef = useRef(0.8);
+  kRef.current = k;
   const [lift, setLift] = useState(0);
   const [tip, setTip] = useState(0);
   const [compact, setCompact] = useState(false);
@@ -652,7 +666,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const ticksY = [...new Set([...Array.from({ length: Math.floor(ny / ly) }, (_, i) => (i + 1) * ly), ...(ny === 100 && ly >= 20 ? [50] : [])])];
   // the part shown's bottom edge: the x-axis is pinned there when the magnifier is high above it
   const vBottom = vb[1] + vb[3];
-  const pinX = zoomable && z > 1.15 && Y(0) > vBottom - fs(26);
+  // (it. 655) the x-axis' place on the screen (as unzoomed): the rule is drawn there when the axis itself is below it
+  const axisAt = vBottom - (PB * vb[2]) / W;
+  const pinX = zoomable && z > 1.15 && Y(0) > axisAt + 1;
   // a fraction p / q, written one over the other
   const frac = (p: number, q: number) => (q === 1 ? String(p) : (
     <span className="inline-flex flex-col items-center align-middle leading-[1.05] text-[0.62em] mx-[2px]"><span className="border-b-[1.5px] border-current px-[2px]">{p}</span><span>{q}</span></span>
@@ -752,7 +768,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           // the 50 too; y's numbers near b, and under the pinned x-axis, left out)
           <g fill={C.tick} fontSize={tf} fontWeight="700" fontFamily={SANS}>
             {ticksX.map(n => <text key={`tx${n}`} x={X(n)} y={Y(0) + tf * 1.3} textAnchor="middle">{n}</text>)}
-            {ticksY.filter(n => !(bOn && near && Math.abs(n - b) < ly * 0.6) && Y(n) + tf * 0.5 < vBottom - fs(28)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
+            {ticksY.filter(n => !(bOn && near && Math.abs(n - b) < ly * 0.6) && Y(n) + tf * 0.5 < (pinX ? axisAt : Infinity) - fs(2)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
             <text x={X(0) - tf * 0.5} y={Y(0) + tf * 1.3} textAnchor="end">0</text>
           </g>
         ) : (
@@ -840,16 +856,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             numbers, so x stays in sight */}
         {pinX && (
           <g>
-            <line x1={X(0)} y1={vBottom - fs(26)} x2={vb[0] + vb[2]} y2={vBottom - fs(26)} stroke={C.axis} strokeWidth={fs(1.6)} />
+            <line x1={X(0)} y1={axisAt} x2={vb[0] + vb[2]} y2={axisAt} stroke={C.axis} strokeWidth={fs(1.6)} />
             <g fill={C.tick} fontSize={tf} fontWeight="700" fontFamily={SANS}>
               {ticksX.filter(n => X(n) > vb[0] && X(n) < vb[0] + vb[2]).map(n => (
                 <g key={`px${n}`}>
-                  <line x1={X(n)} y1={vBottom - fs(29)} x2={X(n)} y2={vBottom - fs(23)} stroke={C.axis} strokeWidth={fs(1.2)} />
-                  <text x={X(n)} y={vBottom - fs(26) + tf * 1.3} textAnchor="middle">{n}</text>
+                  <line x1={X(n)} y1={axisAt - fs(3)} x2={X(n)} y2={axisAt + fs(3)} stroke={C.axis} strokeWidth={fs(1.2)} />
+                  <text x={X(n)} y={axisAt + tf * 1.3} textAnchor="middle">{n}</text>
                 </g>
               ))}
               {/* (it. 654, Julian) 0 at the origin, always */}
-              {X(0) >= vb[0] && <text x={X(0) - tf * 0.5} y={vBottom - fs(26) + tf * 1.3} textAnchor="end">0</text>}
+              {X(0) >= vb[0] && <text x={X(0) - tf * 0.5} y={axisAt + tf * 1.3} textAnchor="end">0</text>}
             </g>
           </g>
         )}

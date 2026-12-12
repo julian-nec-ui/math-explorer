@@ -1,7 +1,9 @@
 
 
-### Iterația 644 — desktop: smucitura la deschiderea tabului Slope & Lines (Julian)
-- Prima cauză: tabla intră cu animația opBoardIn ([data-op-board]: alunecă 1,5rem în jos, 0,8 s). `fit` (o dată la 100ms, timp de 2 s) măsura poziția în timpul alunecării și corecta lift / tip împotriva ei. Rezultatul: m, b, ecuația și graficul se mișcau în trepte, iar marginTop scădea 48 → 24px. Reparat: `animY()` citește translate-ul curent al [data-op-board] și îl scade din măsurători (top0). Acum lift și tip rămân constante pe toată animația.
-- A doua cauză: coloana m / b sărea pe orizontală (-46px, apoi -23px). Două măsurători făcute înainte ca React să deseneze prima calculau deplasarea de două ori. Reparat: „natural” se calculează din translate-ul pe care coloana îl are efectiv (col.style.translate), nu din slideRef.
-- Măsurat în browser pe desktop 1440×900, la fiecare 100ms după click pe tab: coloana stă la 265px tot timpul, marginTop 24px și tip 26,96px constante (doar primul cadru are 26px, când tabla e încă invizibilă).
-- tsc 0, eslint 0 erori. Nu e comis.
+### Iterația 645 — telefon: Draw ⇄ Read animat, tamburii m / b mai puțin mărite și cu glisare (Julian)
+- LinesBoard, pe ecran compact: la schimbarea Draw line ⇄ Read graph intră animat ce se schimbă: m / b / ecuația (`paramsRef`), graficul (`graphWrapRef`) și Bigger numbers (`bigRef`). Spre Draw line vin din stânga (translateX -56px → 0), spre Read graph de jos (translateY 48px → 0), cu fade, 650ms, cubic-bezier(0.22,1,0.36,1), câte 70ms decalaj între ele. Modul anterior e ținut în `lastMode` (variabilă de modul), deci merge și când tabla e montată din nou; o rulare nouă în același mod nu animă.
+- OperandDrum / DigitDrumsValue: câmpuri noi `swipe` și `grow`. Pentru Slope & Lines, MathExplorer dă `swipe: true, grow: 1.1`.
+- Tamburii m / b ating pe telefon în picioare cresc doar 10% (era 50%). Ținut orizontal (usePhoneSide) rămâne 135%.
+- CountDrum primește `swipe`: un deget care alunecă peste număr îl rotește (un pas la 24px), iar pagina nu se mișcă (touch-action: none pe zona cifrei). Săgețile funcționează ca înainte.
+- Verificat pe telefon 390×844: graficul vine de jos (top 377 → 352, opacitate 0,47 → 1) și din stânga (left 10 → 21). Tamburul crește 66,4 → 73,1px (×1,100). Glisare în sus: m 4 → 5, în jos: 5 → 4.
+- tsc 0, eslint 0 erori.

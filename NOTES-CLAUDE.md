@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 654) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 655) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,14 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 645 — telefon: Draw ⇄ Read animat, tamburii m / b mai puțin mărite și cu glisare (Julian)
-- LinesBoard, pe ecran compact: la schimbarea Draw line ⇄ Read graph intră animat ce se schimbă: m / b / ecuația (`paramsRef`), graficul (`graphWrapRef`) și Bigger numbers (`bigRef`). Spre Draw line vin din stânga (translateX -56px → 0), spre Read graph de jos (translateY 48px → 0), cu fade, 650ms, cubic-bezier(0.22,1,0.36,1), câte 70ms decalaj între ele. Modul anterior e ținut în `lastMode` (variabilă de modul), deci merge și când tabla e montată din nou; o rulare nouă în același mod nu animă.
-- OperandDrum / DigitDrumsValue: câmpuri noi `swipe` și `grow`. Pentru Slope & Lines, MathExplorer dă `swipe: true, grow: 1.1`.
-- Tamburii m / b ating pe telefon în picioare cresc doar 10% (era 50%). Ținut orizontal (usePhoneSide) rămâne 135%.
-- CountDrum primește `swipe`: un deget care alunecă peste număr îl rotește (un pas la 24px), iar pagina nu se mișcă (touch-action: none pe zona cifrei). Săgețile funcționează ca înainte.
-- Verificat pe telefon 390×844: graficul vine de jos (top 377 → 352, opacitate 0,47 → 1) și din stânga (left 10 → 21). Tamburul crește 66,4 → 73,1px (×1,100). Glisare în sus: m 4 → 5, în jos: 5 → 4.
-- tsc 0, eslint 0 erori.
-
 ### Iterația 646 — animația Draw line ⇄ Read graph și pe desktop (Julian)
 - Efectul de la it. 645 rulează acum pe orice ecran. Pe desktop se animă coloana m / b / ecuație (`colRef`; WAAPI transform, separat de `translate`-ul slideX), graficul și Bigger numbers de sub butoane (în MathExplorer, găsit cu `.mx-lines-desk-only .mx-big`). Spre Draw line vin din stânga, spre Read graph de jos.
 - Verificat pe desktop 1440×900: spre Draw, opacitatea graficului 0 → 1 și coloana animată; spre Read, graficul coboară de la 190 la 142px cu opacitate 0 → 1, iar Bigger numbers e animat și el.
@@ -452,3 +444,9 @@ Each iteration (N = the next number):
   - Draw line: înainte de „m = …: 1 to the right…” vine propoziția „m is the slope: a bigger m, a steeper line.” Pe telefon lupa cuprinde x 0…6, y b−2…b+18 pentru demonstrație, apoi revine la b.
   - Read graph: înainte de „Now m, the slope…”. Valorile se adaptează scării axelor (v1 = round(ny / nx): de exemplu 20, 40, 60 cu Bigger numbers), ca liniile să fie la fel de înclinate pe ecran.
 - Verificat: desktop 1440×900 (linia m = 2 prin b = 14) și telefon 390×844 (m = 3 sub lupă, „0” la origine, rigla fără bandă neagră). tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 655 — lupa cu axele ținute pe loc; mesajul de login greșit (Julian)
+- `around` rescris: axa y rămâne pe ecran la locul ei (vx = X(0) − PL/z), iar zoom-ul z vine din cât trebuie să încapă (x de la 0 la x1, y de la y0 la y1), cu margini în px ecran (sus 34, jos 30, dreapta 70; max ×8). Originea stă în colțul ei când partea cerută încape așa; altfel imaginea urcă (sus, partea cerută la 34px de margine), iar rigla axei x e desenată exact la locul axei de dinainte de zoom (`axisAt` = vBottom − PB·vb[2]/W). Deoarece ambele constrângeri sunt liniare, în timpul alunecării lupei axele stau pe loc. `kRef` ține k pentru calculul marginilor.
+- Rigla: liniuțele și numerele sunt la `axisAt`; numerele axei y se opresc deasupra ei.
+- Login (app/(site)/page.tsx): mesajul pentru date greșite e acum „Invalid username or password. Please try again.” (înainte „That username and password don’t match an account. Try again.”).
+- Verificat pe telefon 390×844, Draw line: axa y rămâne la 30px pe tot parcursul (z 1 → 1,71 → 3,16 → 3,80), iar când imaginea urcă, originea iese jos și rigla rămâne la locul axei. tsc 0, eslint 0 erori.
