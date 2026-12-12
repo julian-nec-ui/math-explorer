@@ -1,0 +1,70 @@
+/* (it. 662, Julian, macheta f113ff7b) the Grades Roadmap page (components/roadmap/), its styles scoped under .rm */
+
+.rm,.rm *{box-sizing:border-box}
+.rm{--bg:#0b0e13;--card:#141922;--line:#262d38;--txt:#e6ebef;--mut:#94a3b8}
+.rm{min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#1b2433 0%,var(--bg) 60%);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.rm .wrap{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+.rm .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rm .brand{font-size:12px;letter-spacing:.3em;color:#9aa4ad;font-weight:700}
+.rm h1{margin:22px 0 4px;font-size:44px;font-weight:900;letter-spacing:.01em;background:linear-gradient(180deg,#f8fafc 10%,#7dd3fc 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rm .sub{color:var(--mut);font-size:15px;margin:0 0 6px}
+.rm .crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:10px 0 0;min-height:22px}
+.rm .crumbs b{color:var(--txt);cursor:pointer}
+.rm .crumbs b:hover{text-decoration:underline}
+/* ---------- the road with the three schools ---------- */
+.rm .road{position:relative;margin-top:16px;height:372px}
+.rm .road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rm .road path.base{stroke:#1f2632;stroke-width:26;fill:none;stroke-linecap:round}
+.rm .road path.lane{stroke:#3b4556;stroke-width:2;fill:none;stroke-dasharray:10 12;animation:rm-lane 1.4s linear infinite}
+@keyframes rm-lane{to{stroke-dashoffset:-44}}
+.rm .road path.glow{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:rm-draw 2.2s .2s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes rm-draw{to{stroke-dashoffset:0}}
+.rm .school{position:absolute;width:250px;padding:16px 16px 14px;border-radius:20px;background:linear-gradient(160deg,#18202b,#10151c);border:1px solid var(--line);cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transform:var(--from,translateY(16px));opacity:0;animation:rm-pop .7s cubic-bezier(.2,1.2,.4,1) forwards;transition:transform .3s,border-color .3s,box-shadow .3s}
+.rm .school:hover{transform:translateY(-6px)!important;border-color:var(--c);box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--c) 35%,transparent)}
+.rm .school.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 16px 36px rgba(0,0,0,.55),0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
+@keyframes rm-pop{to{transform:none;opacity:1}}
+.rm .school .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,white),var(--c) 55%,color-mix(in srgb,var(--c) 45%,black));box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.rm .school h3{margin:12px 0 2px;font-size:19px;font-weight:900}
+.rm .school .g{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--c);text-transform:uppercase}
+.rm .school p{margin:8px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+.rm .pin{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent),0 0 18px var(--c);transform:translate(-50%,-50%) scale(0);animation:rm-pin .5s forwards}
+@keyframes rm-pin{to{transform:translate(-50%,-50%) scale(1)}}
+.rm .ball{position:absolute;left:0;top:0;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;opacity:0;pointer-events:none;will-change:transform}
+/* (Julian) like a drop in water: soft rings spreading from the ball, moving with it */
+.rm .ball::before,.rm .ball::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid currentColor;opacity:0;animation:rm-ripple 3.2s cubic-bezier(.2,.6,.3,1) infinite}
+.rm .ball::after{animation-delay:1.6s}
+@keyframes rm-ripple{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.9);opacity:0}}
+/* ---------- the grades of a school ---------- */
+.rm .grades{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;min-height:0}
+.rm .gr{position:relative;cursor:pointer;min-width:120px;flex:1;padding:14px 14px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#1a212c,#121820);
+  opacity:0;transform:translateY(14px) scale(.96);animation:rm-in .45s cubic-bezier(.2,1.1,.4,1) forwards;transition:border-color .25s,transform .25s,box-shadow .25s}
+.rm .gr:hover{transform:translateY(-4px)!important;border-color:var(--c)}
+.rm .gr.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 22px color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#1a212c),#121820)}
+@keyframes rm-in{to{opacity:1;transform:none}}
+.rm .gr .n{font-size:30px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rm .gr .l{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-top:6px}
+.rm .gr .dots{display:flex;gap:4px;margin-top:8px}.gr .dots span{width:7px;height:7px;border-radius:50%;background:#334155}.gr .dots span.ok{background:var(--c);box-shadow:0 0 6px var(--c)}
+/* ---------- the topics of a grade ---------- */
+.rm .topics{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.rm .tp{position:relative;padding:14px;border-radius:16px;border:1px solid var(--line);background:#121820;opacity:0;transform:translateY(10px);animation:rm-in .4s forwards;cursor:pointer;transition:border-color .25s,transform .25s}
+.rm .tp:hover{border-color:var(--c);transform:translateY(-3px)!important}
+.rm .tp .s{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;font-weight:900;font-size:19px;color:#0b0e13;background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.25)}
+.rm .tp h4{margin:10px 0 2px;font-size:16px}
+.rm .tp p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.4}
+.rm .tp .soon{position:absolute;top:12px;right:12px;font-size:9px;font-weight:900;letter-spacing:.1em;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:2px 7px}
+.rm .tp.dim{opacity:.72!important;border-style:dashed;background:repeating-linear-gradient(135deg,#121820 0 10px,#141b24 10px 20px)}
+.rm .tp .ex{margin-top:9px;display:inline-block;padding:4px 9px;border-radius:8px;background:#0b0f15;border:1px solid #273140;font:700 13px ui-monospace,Menlo,monospace;color:color-mix(in srgb,var(--c) 70%,white)}
+.rm .tp .ready{position:absolute;top:12px;right:12px;font-size:9px;font-weight:900;letter-spacing:.1em;color:#0b0e13;background:var(--c);border-radius:999px;padding:2px 7px}
+.rm .road.still .school,.rm .road.still .pin{animation:none;opacity:1;transform:none}.road.still .pin{transform:translate(-50%,-50%)}.road.still path.glow{animation:none;stroke-dashoffset:0}
+.rm .hint{margin-top:14px;font-size:12.5px;color:#64748b}
+.rm .note{margin-top:26px;border-top:1px dashed #263040;padding-top:14px;color:#94a3b8;font-size:13px;line-height:1.55}
+@media(max-width:820px){.rm .road{height:auto;display:flex;flex-direction:column;gap:12px}.rm .road svg{display:none}.rm .school{position:relative;left:auto!important;top:auto!important;width:100%}.rm h1{font-size:34px}}
+.rm .hs-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 6px;font-size:13px;color:#9aa3ad}
+.rm .hs-pick button{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid #39424d;background:#161b22;color:#e4e7eb;font:700 11.5px inherit;cursor:pointer}
+.rm .hs-pick button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.rm .hs-pick button.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+
+/* (it. 662) phones: the brand and the user on one row (the brand smaller); no ball (the road is not drawn there) */
+@media(max-width:820px){.rm .ball{display:none}}
+@media(max-width:480px){.rm .top{flex-wrap:nowrap;gap:8px}.rm .brand{font-size:9px;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}

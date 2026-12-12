@@ -27,7 +27,7 @@ export default function SignInPage() {
   }, []);
   const ready = id.trim().length > 0 && pw.length > 0;
   // (it. 522) the app is fetched beforehand, so the way into it is smooth
-  useEffect(() => { router.prefetch('/explorer'); }, [router]);
+  useEffect(() => { router.prefetch('/roadmap'); }, [router]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!ready || busy || lockedFor() > 0) return;
@@ -42,7 +42,8 @@ export default function SignInPage() {
     const page = document.querySelector<HTMLElement>('.site-bg');
     if (page) { page.style.transition = 'opacity 0.6s ease, filter 0.6s ease'; page.style.opacity = '0'; page.style.filter = 'blur(3px)'; }
     await new Promise(r => setTimeout(r, 600));
-    router.push('/explorer');
+    // (it. 662, Julian) to the Grades Roadmap first: a school, a grade, a topic — then the app
+    router.push('/roadmap');
   };
   return (
     <form onSubmit={submit} noValidate>

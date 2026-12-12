@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 661) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 662) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,14 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 652 — Draw line: calculul fiecărui punct pe grafic; pe telefon linia e trasă sub lupă, apoi lupa se retrage (Julian)
-- Pe toate ecranele, plăcuța (aceeași ca la Read graph, fără cadru) arată calculul fiecărui punct, câte un rând odată cu punctul: „x = 0 → y = m × 0 + b = b”, apoi x = 1, 2, 3. m e cyan, b roz, iar y violet (pentru x = 0, roz). Rândurile sunt montate după propoziția „Here m = …”; plăcuța dispare la „Done”.
-- Pe telefon (cu lupă) se vede un singur rând, cel al punctului curent, care intră cu animația `.mx-row-in`; pe desktop / tabletă se văd toate rândurile. Reparat și spațiile: segmentele sunt înfășurate în `whitespace-pre` (spațiile se pierdeau în inline-flex).
-- Locul plăcuței în Draw line: o listă de poziții încercate pe rând — dreapta-sus, stânga-sus, sub linie în dreapta, sub scară (dreapta / stânga), cel mai jos permis. Fiecare trebuie să evite cutia scării desenate până acum (cu b și etichetele ei) și, după ce linia e trasă, linia însăși. Pe compact, rezerva pentru bulă e acum 44px (era 64). Cazul fără loc deloc nu mai pune plăcuța sub grafic (top limitat).
-- Pe telefon, lupa pentru pași lasă loc în dreapta pentru calcule: pașii stau în ~45% din stânga (`stepBox`; b: x până la 6).
-- Pe telefon linia e trasă cu lupa încă pe pași; apoi „This is the line y = …” și lupa se retrage lin (1700ms) la tot graficul; urmează verificarea.
-- Verificat pe telefon 390×844: rândul „x = 2 → y = 1 × 2 + 15 = 17” sus-dreapta, deasupra pașilor; linia trasă sub lupă cu calculul jos-dreapta, sub ea; retragerea la tot graficul. Desktop: lista de 4 rânduri sus-dreapta. tsc 0, eslint 0 erori.
-
 ### Iterația 653 — graficul cât mai mare pe toate ecranele; se strânge / crește odată cu fereastra explicației (Julian)
 - PL 66 → 96: pe un grafic mic, numerele de trei cifre de pe axa y (100, 150, 200, 300) se văd acum întregi (înainte „00”).
 - Desktop / tabletă: k = de la marginea stângă a graficului până la marginea dreaptă a zonei tablei (steps-scroll), citite la fiecare `fit`. Pe desktop e limitat și de înălțimea zonei (fără scroll). Înainte era fix (innerWidth − 860). La 1440×900, cu fereastra închisă: 732×696 (era 580).
@@ -459,3 +451,11 @@ Each iteration (N = the next number):
   Pauze 500 / 600 / 900ms.
 - Fracția intermediară lipsește doar când e deja m așa cum se scrie (o pantă-fracție ireductibilă, de exemplu 2/3). Pentru 8/1 apare „8/1 = 8”. Condiția: `mid = !(Q !== 1 && rise === P && run === Q)`.
 - Verificat pe desktop 1440×900 (y = 1x + 28): rândul arată „= 32−30 / 4−2 = 2/2”, apoi „= 1”. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 662 — Grades Roadmap (branch `grades-roadmap`)
+- Pagina nouă `/roadmap` (app/roadmap/page.tsx, RequireSignIn + explorer-in): `components/roadmap/GradesRoadmap.tsx` (antet cu UserBadge + LogoutButton, WelcomeGlide), `roadmapScript.ts` (scriptul machetei f113ff7b, DOM în root, curăță rAF/resize la unmount), `roadmap.css` (stilurile machetei sub `.rm`, keyframes `rm-*`).
+- Sign in → `/roadmap` (prefetch); GradeChips → `/roadmap`. O temă OPEN: fade + blur 0.5 s, `sessionStorage mx-grade`, apoi `/explorer?op=…&grade=…`; MathExplorer alege op-ul din URL la montare.
+- Animații variate: școlile intră din stânga / de jos / din dreapta (`--from`); clasele și temele intră pe rând dintr-o variantă din 8 (stânga, jos, dreapta, zoom-in, diagonală, sus, zoom-out, diagonală) — `VARIANTS`, `enter()` cu WAAPI.
+- Telefon: fără bilă (drumul nu se desenează sub 820 px), antetul pe un rând.
+- Încă de făcut (faza 2): tab-urile filtrate pe clasă, turul fără tab-urile ascunse, buton înapoi la Roadmap.
+

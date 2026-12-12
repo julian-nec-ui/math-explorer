@@ -1,0 +1,155 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck — (the mock's script, as it is: plain DOM)
+// (it. 662, Julian, macheta f113ff7b) The Grades Roadmap: the road with the three schools (Elementary, Middle, High), a ball
+// travelling it, the grades of the school chosen, the topics of the grade chosen. Drawn into `root` (its markup in
+// GradesRoadmap.tsx); a ready topic calls onOpen(operation, grade). Returns its clean-up.
+export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number) => void): () => void {
+let alive = true;
+
+const SCHOOLS = [
+  { id: 'el', name: 'Elementary School', grades: [1, 2, 3, 4, 5], c: '#fb923c', ico: '🎒', text: 'Numbers, adding and taking away, times tables, sharing, first fractions.' },
+  { id: 'mi', name: 'Middle School', grades: [6, 7, 8], c: '#f43f5e', ico: '🧭', text: 'Fractions and ratios, chance, slopes and lines, first equations.' },
+  { id: 'hi', name: 'High School', grades: [9, 10, 11, 12], c: '#38bdf8', ico: '🎓', text: 'Algebra, functions, geometry, statistics — coming step by step.' },
+];
+// what each grade explores: [symbol, name, words, ready]
+const T = {
+  // [symbol, name, words, ready, example]
+  1: [['+', 'Addition', 'Putting numbers together.', 1, '7 + 5 = 12', 'addition'], ['−', 'Subtraction', 'Taking away.', 1, '12 − 5 = 7', 'subtraction'], ['#', 'Place value', 'Tens and ones.', 0, '23 = 2 tens + 3 ones']],
+  2: [['+', 'Addition', 'Bigger numbers, with carrying.', 1, '48 + 37 = 85', 'addition'], ['−', 'Subtraction', 'Bigger numbers, with borrowing.', 1, '72 − 38 = 34', 'subtraction'], ['$', 'Money & time', 'Coins, dollars, clocks.', 0, '$1.25 + $0.50 = $1.75']],
+  3: [['×', 'Multiplication', 'Times tables, equal groups.', 1, '6 × 7 = 42', 'multiplication'], ['÷', 'Division', 'Sharing into equal groups.', 1, '42 ÷ 6 = 7', 'division'], ['½', 'First fractions', 'Halves, thirds, quarters.', 0, '½ of 8 = 4']],
+  4: [['×', 'Multiplication', 'Two-digit numbers, two rows.', 1, '23 × 14 = 322', 'multiplication'], ['÷', 'Division', 'Long division, remainders.', 1, '157 ÷ 6 = 26 r 1', 'division'], ['=', 'Equal fractions', 'Same amount, other numbers.', 0, '2/4 = 1/2']],
+  5: [['/', 'Fractions', 'Adding, subtracting, multiplying.', 1, '1/2 + 1/3 = 5/6', 'fractions'], ['.', 'Decimals', 'Tenths and hundredths.', 0, '0.5 + 0.25 = 0.75']],
+  6: [['/', 'Fractions', 'Dividing fractions too.', 1, '3/4 ÷ 1/2 = 3/2', 'fractions'], [':', 'Ratios', 'Rates and ratios.', 0, '3 : 4 = 6 : 8'], ['±', 'Negative numbers', 'Below zero.', 0, '−3 + 5 = 2']],
+  7: [['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['∝', 'Proportions', 'y = kx: a line through 0.', 0, 'y = 3x']],
+  8: [['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['x', 'Equations', 'Solving for x.', 0, '2x + 3 = 11 → x = 4'], ['△', 'Pythagoras', 'Right triangles.', 0, '3² + 4² = 5²']],
+  9: [['f', 'Functions', 'What a function is, its graph.', 0, 'f(x) = 2x − 1'], ['≤', 'Inequalities', 'More than, less than.', 0, '2x + 1 > 7']],
+  10: [['∠', 'Geometry', 'Angles, triangles, circles.', 0, 'Area of a circle = πr²'], ['≅', 'Proofs', 'Why it must be so.', 0, 'Two triangles, same sides']],
+  11: [['x²', 'Quadratics', 'Parabolas and their roots.', 0, 'x² − 5x + 6 = 0'], ['e', 'Exponentials', 'Growing fast.', 0, '2¹⁰ = 1024']],
+  12: [['σ', 'Statistics', 'Mean, spread, data.', 0, 'mean of 2, 4, 9 = 5'], ['sin', 'Trigonometry', 'Angles and waves.', 0, 'sin 30° = ½']],
+};
+const road = root.querySelector('#road'), gradesEl = root.querySelector('#grades'), topicsEl = root.querySelector('#topics'), crumbs = root.querySelector('#crumbs');
+let school = null, grade = null;
+function drawRoad() {
+  const W = road.clientWidth, H = 372;
+  road.innerHTML = '';
+  // the cards first (their corners shape the road)
+  const pos = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
+  const cards = SCHOOLS.map((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'school' + (school === s.id ? ' on' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${pos[i][0] * W}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
+    el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
+    el.onclick = () => pickSchool(s.id);
+    road.appendChild(el);
+    return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+  });
+  // (Julian) the road passes ~1.5px from three card corners: under Elementary's bottom right, over Middle's top left,
+  // under High's bottom left. Its edge is 13px from its middle; a card's corner is rounded (20px), so the middle line
+  // goes through a point k px out from the box corner along the diagonal (k·√2 + 20·(1 − 1/√2) = 13 + 1.5)
+  const k = (13 + 1.5 - 20 * (1 - Math.SQRT1_2)) / Math.SQRT2;
+  const [E, M, Hc] = cards;
+  // waypoints, with the road's direction there: at a corner across its diagonal (so the road only touches the corner)
+  const r2 = Math.SQRT1_2;
+  const P = [
+    { p: [-30, H - 18], t: null },
+    { p: [E.x + E.w + k, E.y + E.h + k], t: [0.86, -0.51] },
+    { p: [M.x - k, M.y - k], t: [0.86, -0.51] },
+    { p: [Hc.x - k, Hc.y + Hc.h + k], t: [r2, r2] },
+    { p: [W + 30, Math.min(H - 30, Hc.y + Hc.h + 70)], t: null },
+  ];
+  // a smooth line through them (cubic Hermite as Bézier curves; at the ends the direction comes from the neighbour)
+  const dirOf = i => { const q = P[i].t; if (q) return q; const a = P[Math.max(0, i - 1)].p, c = P[Math.min(P.length - 1, i + 1)].p; const dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  let d = `M ${P[0].p[0]} ${P[0].p[1]}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i].p, c = P[i + 1].p, L = Math.hypot(c[0] - a[0], c[1] - a[1]) / 3, ta = dirOf(i), tc = dirOf(i + 1);
+    d += ` C ${a[0] + ta[0] * L} ${a[1] + ta[1] * L}, ${c[0] - tc[0] * L} ${c[1] - tc[1] * L}, ${c[0]} ${c[1]}`;
+  }
+  road.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="${SCHOOLS[0].c}"/><stop offset=".5" stop-color="${SCHOOLS[1].c}"/><stop offset="1" stop-color="${SCHOOLS[2].c}"/></linearGradient></defs>
+    <path class="base" d="${d}"/><path class="lane" d="${d}"/><path class="glow" d="${d}" stroke="url(#gl)"/></svg>`);
+  // the three big balls: they travel the road (see travel)
+  road.insertAdjacentHTML('beforeend', `<div class="ball" data-i="0"></div>`);
+}
+function renderCrumbs() {
+  const s = SCHOOLS.find(x => x.id === school);
+  crumbs.innerHTML = `<b data-act="reset">Roadmap</b>${s ? ` › <b data-act="${s.id}">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">Grade ${grade}</span>` : ''}`;
+}
+// (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
+// diagonal, growing or shrinking — in turn, so it never feels the same
+const VARIANTS = ['translateX(-44px)', 'translateY(34px)', 'translateX(44px) rotate(1deg)', 'scale(.82)', 'translate(-34px, -26px)', 'translateY(-30px)', 'scale(1.14)', 'translate(34px, 26px)'];
+let turn = 0;
+const enter = (el, i, from, step = 70) => {
+  el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none';
+  el.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * step, easing: 'cubic-bezier(.2,1.05,.35,1)', fill: 'backwards' });
+};
+function pickSchool(id) {
+  const gv = VARIANTS[turn++ % VARIANTS.length];
+  school = id; grade = null;
+  root.querySelectorAll('.school').forEach((e, i) => e.classList.toggle('on', SCHOOLS[i].id === id));
+  const s = SCHOOLS.find(x => x.id === id);
+  gradesEl.innerHTML = ''; topicsEl.innerHTML = '';
+  s.grades.forEach((g, i) => {
+    const ready = T[g].filter(t => t[3]).length;
+    const el = document.createElement('div'); el.className = 'gr'; el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
+    el.innerHTML = `<div class="n">${g}</div><div class="l">Grade ${g}</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
+    el.title = `${ready} of ${T[g].length} topics ready`;
+    el.onclick = () => pickGrade(g);
+    gradesEl.appendChild(el);
+    enter(el, i, gv);
+  });
+  topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
+  renderCrumbs();
+  gradesEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function pickGrade(g) {
+  const tv = VARIANTS[turn++ % VARIANTS.length];
+  grade = g;
+  const s = SCHOOLS.find(x => x.id === school);
+  root.querySelectorAll('.gr').forEach(e => e.classList.toggle('on', e.querySelector('.n').textContent === String(g)));
+  topicsEl.innerHTML = '';
+  T[g].forEach((t, i) => {
+    const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
+    el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
+    el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g); };
+    topicsEl.appendChild(el);
+    enter(el, i, tv, 80);
+  });
+  renderCrumbs();
+  topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function reset() { school = null; grade = null; gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); }
+const onResize = () => { road.classList.add('still'); drawRoad(); };
+window.addEventListener('resize', onResize);
+crumbs.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a) pickSchool(a); });
+drawRoad(); renderCrumbs();
+// (Julian) one ball travels the road, very slowly (28 … 34 s a trip, each its own), from the start to the end, taking
+// the road's colour where it is (the schools' colours blending): a little 3D (lit from the top left), with a soft,
+// diffuse glow and rings around it like a drop in water. After each trip a rest of 3 … 5 s (at random), then again
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixA = (a, b, t) => { const A = hex(a), B = hex(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); };
+const rgbAt = f => f < 0.5 ? mixA(SCHOOLS[0].c, SCHOOLS[1].c, f / 0.5) : mixA(SCHOOLS[1].c, SCHOOLS[2].c, (f - 0.5) / 0.5);
+const trip = { t0: 0, dur: 0, next: performance.now() + 1500 };
+function travel(now) {
+  const path = road.querySelector('path.glow'), el = road.querySelector('.ball[data-i="0"]');
+  if (path && el) {
+    if (!trip.dur && now >= trip.next) { trip.t0 = now; trip.dur = 28000 + Math.random() * 6000; }
+    if (!trip.dur) el.style.opacity = 0;
+    else {
+      const p = (now - trip.t0) / trip.dur;
+      if (p >= 1) { trip.dur = 0; trip.next = now + 3000 + Math.random() * 2000; el.style.opacity = 0; }
+      else {
+        const e = 0.5 - Math.cos(Math.PI * p) / 2, len = path.getTotalLength(), W = road.clientWidth;
+        const pt = path.getPointAtLength(e * len), [r, g, b] = rgbAt(Math.max(0, Math.min(1, pt.x / W)));
+        const c = `rgb(${r},${g},${b})`, light = `rgb(${[r, g, b].map(v => Math.round(v + (255 - v) * 0.6)).join(',')})`, dark = `rgb(${[r, g, b].map(v => Math.round(v * 0.45)).join(',')})`;
+        el.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+        el.style.color = c;
+        el.style.background = `radial-gradient(circle at 34% 30%, ${light} 0%, ${c} 45%, ${dark} 100%)`;
+        el.style.boxShadow = `0 0 10px 3px rgba(${r},${g},${b},0.55), 0 0 26px 8px rgba(${r},${g},${b},0.25), inset 0 -2px 3px rgba(0,0,0,0.35)`;
+        el.style.opacity = Math.min(1, p * 16, (1 - p) * 16);
+      }
+    }
+  }
+  if (alive) raf = requestAnimationFrame(travel);
+}
+let raf = requestAnimationFrame(travel);
+
+return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+}

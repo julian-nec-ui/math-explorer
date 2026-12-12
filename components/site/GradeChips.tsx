@@ -126,7 +126,7 @@ export function GradeChips(): ReactElement {
 
   const [leaving, setLeaving] = useState(false);
   const start = (e: MouseEvent<HTMLButtonElement>) => {
-    if (signedIn()) { hide(); router.push('/explorer'); return; }
+    if (signedIn()) { hide(); router.push('/roadmap'); return; }
     // not signed in yet: elsewhere, to the sign in page
     const field = document.querySelector<HTMLInputElement>('.site-card input');
     if (pathname !== '/' || !field) { hide(); router.push('/'); return; }

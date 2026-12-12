@@ -224,6 +224,12 @@ export default function MathExplorer(): ReactElement {
     if (isAnimating) { setLearnLeaveTo(op); return; }
     problem.selectOp(op);
   };
+  // (it. 662, Julian) opened from the Grades Roadmap on a topic (/explorer?op=…): that operation, at once
+  useEffect(() => {
+    const op = new URLSearchParams(window.location.search).get('op');
+    if (op && op !== activeOp && OPERATIONS.some(o => o.id === op)) problem.selectOp(op as MathOp);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (goAfterStop && !isAnimating) { const op = goAfterStop; setGoAfterStop(null); problem.selectOp(op); }
   }, [goAfterStop, isAnimating, problem]);
