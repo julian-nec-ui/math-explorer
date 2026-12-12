@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 670) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 671) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,15 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 661 — Read graph: panta m cu pasul intermediar (rise / run) (Julian)
-- Rândul pantei din plăcuță are acum un segment în plus: m = (y₂ − y₁)/(x₂ − x₁) = (32 − 30)/(4 − 2) = **2/2** = 1. Fiecare segment apare cu propoziția lui:
-  1. numerele înlocuite;
-  2. „32 − 30 = 2, 4 − 2 = 2: 2/2.”;
-  3. „2 ÷ 2 = 1. So m = 1.”
-  Pauze 500 / 600 / 900ms.
-- Fracția intermediară lipsește doar când e deja m așa cum se scrie (o pantă-fracție ireductibilă, de exemplu 2/3). Pentru 8/1 apare „8/1 = 8”. Condiția: `mid = !(Q !== 1 && rise === P && run === Q)`.
-- Verificat pe desktop 1440×900 (y = 1x + 28): rândul arată „= 32−30 / 4−2 = 2/2”, apoi „= 1”. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 662 — Grades Roadmap (branch `grades-roadmap`)
 - Pagina nouă `/roadmap` (app/roadmap/page.tsx, RequireSignIn + explorer-in): `components/roadmap/GradesRoadmap.tsx` (antet cu UserBadge + LogoutButton, WelcomeGlide), `roadmapScript.ts` (scriptul machetei f113ff7b, DOM în root, curăță rAF/resize la unmount), `roadmap.css` (stilurile machetei sub `.rm`, keyframes `rm-*`).
 - Sign in → `/roadmap` (prefetch); GradeChips → `/roadmap`. O temă OPEN: fade + blur 0.5 s, `sessionStorage mx-grade`, apoi `/explorer?op=…&grade=…`; MathExplorer alege op-ul din URL la montare.
@@ -439,4 +430,10 @@ Each iteration (N = the next number):
 
 ### Iterația 670 — șarpele tab-urilor mai rapid (branch `grades-roadmap`)
 - Julian: un pic mai rapid. `runTabSnake(…, ms)`: tab-urile aplicației 650 ms (erau 900), nuanța tab-ului nou tot 650 ms; pagina de start rămâne la 900 (SNAKE_MS). Măsurat în Chrome: ~0,7 s cu eliberarea conturului.
+
+### Iterația 671 — de pe Roadmap: calea în loc de tab-uri; clasele 1–4 fără DECIMAL (branch `grades-roadmap`)
+- Julian: „suntem deja pe Addition” — de pe Roadmap tema e aleasă: OperationTabs nu mai arată tab-uri (`path`), ci calea „GRADE 1 › ADDITION” (clasa în culoarea școlii, `gradeColor`, tema în culoarea ei), la dreapta; nav-ul rămâne (ține `lead`-ul de pe desktop). Altă temă: butonul Roadmap. Take a Tour: tot toate tab-urile. Fără grad: cele 7 tab-uri ca înainte. Swipe-ul: nimic de schimbat de pe Roadmap.
+- ControlsColumn: clasele 1–4 → fără WHOLE | DECIMAL (`invisible desk:hidden`, ca la Fractions), o alegere DECIMAL de dinainte revine la Whole.
+- Propunerea 2 (variante în interiorul unei teme ca tab-uri) — mai târziu, cu machetă.
+- Verificat: Chrome desktop (Grade 1 › Addition), telefon 390×844 (Grade 3 › Multiplication), explorer fără grad: 7 tab-uri.
 

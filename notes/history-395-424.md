@@ -69,3 +69,12 @@
   Abia apoi: „On the graph: up from 4 to the line, across to 49.” și liniile întrerupte (stage 7). Culori: m cyan, b roz, x și y în galbenul verificării. Pauze 500 / 600 / 600ms după fiecare propoziție. Plăcuța dispare la „Done”.
 - Lupa pentru acest pas lasă loc în dreapta lui x (x până la 2·xq + nx/10), ca rândurile să stea la dreapta liniei întrerupte verticale.
 - Verificat pe desktop 1440×900 (y = 8x + 17, x = 4): cele trei rânduri în dreapta, sub linie, fără să acopere x = 4. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 661 — Read graph: panta m cu pasul intermediar (rise / run) (Julian)
+- Rândul pantei din plăcuță are acum un segment în plus: m = (y₂ − y₁)/(x₂ − x₁) = (32 − 30)/(4 − 2) = **2/2** = 1. Fiecare segment apare cu propoziția lui:
+  1. numerele înlocuite;
+  2. „32 − 30 = 2, 4 − 2 = 2: 2/2.”;
+  3. „2 ÷ 2 = 1. So m = 1.”
+  Pauze 500 / 600 / 900ms.
+- Fracția intermediară lipsește doar când e deja m așa cum se scrie (o pantă-fracție ireductibilă, de exemplu 2/3). Pentru 8/1 apare „8/1 = 8”. Condiția: `mid = !(Q !== 1 && rise === P && run === Q)`.
+- Verificat pe desktop 1440×900 (y = 1x + 28): rândul arată „= 32−30 / 4−2 = 2/2”, apoi „= 1”. tsc 0, eslint 0 erori. Nu e comis.

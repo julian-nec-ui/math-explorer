@@ -13,6 +13,9 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   7: ['fractions', 'probability', 'lines'],
 };
 
+// (it. 671) each grade's school colour (the roadmap's: Elementary orange, Middle ruby, High sky)
+export const gradeColor = (g: number): string => (g <= 5 ? '#fb923c' : g <= 8 ? '#f43f5e' : '#38bdf8');
+
 const KEY = 'mx-grade';
 const subs = new Set<() => void>();
 const read = (): number | null => {

@@ -5,7 +5,7 @@ import { runTabSnake } from '../site/tabSnake';
 import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
-import { GRADE_OPS, useGrade } from '../roadmap/grades';
+import { gradeColor, useGrade } from '../roadmap/grades';
 
 // (it. 669) a swipe past the last tab to the first (1) or before the first to the last (−1): the snake goes round the
 // end (set by the swipe, MathExplorer, just before it chooses the tab)
@@ -27,7 +27,10 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   // (it. 663, Julian) opened from the Grades Roadmap: only that grade's parts (GRADE_OPS); `all`: every one, for Take a
   // Tour, which shows each part of the app
   const grade = useGrade();
-  const ops = grade && !all ? OPERATIONS.filter(o => GRADE_OPS[grade].includes(o.id)) : OPERATIONS;
+  // (it. 671, Julian: "we are already on Addition") from the roadmap the topic is chosen: no tabs at all — in their
+  // place the path, Grade 1 › Addition (the grade in its school's colour, the topic in its own); another topic: Roadmap
+  const path = !!grade && !all;
+  const ops = path ? [] : OPERATIONS;
   // (the general tour shows no tab chosen — but the one it tells about)
   const none = noneProp && !peek;
   // The snake line over the tabs and the move from tab to tab (it. 516: shared with the start page's tabs, see
@@ -56,11 +59,21 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', ops.findIndex(o => o.id === activeOp), i => ops[i]?.color ?? color, true);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: ops.length < 3 ? `repeat(${ops.length}, minmax(0, 13rem))` : `repeat(${ops.length}, minmax(0, 1fr))`, justifyContent: ops.length < 3 ? 'end' : undefined }} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: path ? '1fr' : `repeat(${ops.length}, minmax(0, 1fr))` }} aria-label="Operations">
       <SnakeLines snake={snake} color={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} slideRef={slideRef} uRef={uRef} />
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
       {lead && <span data-tour-lead className="hidden lg:flex land:flex invisible absolute right-full bottom-0 mr-3 w-max">{lead}</span>}
+      {path && (() => {
+        const op = OPERATIONS.find(o => o.id === activeOp);
+        return (
+          <span data-grade-path aria-label={`Grade ${grade}, ${op?.label ?? ''}`} className="col-span-full justify-self-end flex items-center gap-1.5 py-1.5 px-1 text-[11px] land:text-[13px] font-bold uppercase tracking-[0.12em] whitespace-nowrap">
+            <span style={{ color: gradeColor(grade) }}>Grade {grade}</span>
+            <span aria-hidden="true" className="text-zinc-500">›</span>
+            <span style={{ color: op?.color }}>{op?.label}</span>
+          </span>
+        );
+      })()}
       {ops.map(op => {
         const active = !none && activeOp === op.id;
         return (

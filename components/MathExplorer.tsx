@@ -243,7 +243,8 @@ export default function MathExplorer(): ReactElement {
     if (!ok.includes(activeOp)) problem.selectOp(urlOp && ok.includes(urlOp as MathOp) ? urlOp as MathOp : ok[0]);
   }, [grade, activeOp, tour, isAnimating, problem]);
   // (it. 669, Julian) a touch screen: swipe left / right to the next / previous tab, round and round (the tabs shown)
-  useSwipeOps((grade ? OPERATIONS.filter(o => GRADE_OPS[grade].includes(o.id)) : OPERATIONS).map(o => o.id), activeOp,
+  // (it. 671: from the roadmap there are no tabs — nothing to swipe to)
+  useSwipeOps(grade ? [] : OPERATIONS.map(o => o.id), activeOp,
     op => (lessonsOn ? fromLessons : framed ? fromTest : fromLearning)(op), tour || isAnimating);
   useEffect(() => {
     if (goAfterStop && !isAnimating) { const op = goAfterStop; setGoAfterStop(null); problem.selectOp(op); }

@@ -9,6 +9,7 @@ import { BOARD_LIFT, COL_DROP, DRUM_BOX_H, EDGE_5 } from './constants';
 import type { Problem, SignMode } from './useProblem';
 import { FitScale, SlideToggle } from './ModeToggle';
 import { useColumnLine, usePhoneFit } from './columnLayout';
+import { useGrade } from '../roadmap/grades';
 
 // The two switches' slide: the ease of Learning / Testing, shorter (a small switch)
 const TOGGLE_MS = 900;
@@ -128,6 +129,14 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // N1 / N2 DECIMALS (Julian, it. 267): right under WHOLE | DECIMAL (desk / tablet; an upright phone: under the row it
   // shares with NATURAL | + / −). DECIMAL chosen: what is under it slides down to make room and the rows slide in from
   // above; WHOLE: back up. Held sideways (land): where they were, at the bottom, their room kept (the column is full)
+  // (it. 671, Julian) grades 1–4 (from the Grades Roadmap): whole numbers only — decimals come in grade 5 — so no
+  // WHOLE | DECIMAL there (its room kept on a phone, as in Fractions) and a decimal choice from before goes back to whole
+  const grade = useGrade();
+  const wholeOnly = !!grade && grade <= 4;
+  useEffect(() => {
+    if (wholeOnly && !isAnimating && numberTypes[activeOp] === 'float') chooseType('integer');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wholeOnly, activeOp, isAnimating]);
   const isFloat = numberTypes[activeOp] === 'float';
   // (it. 399, Julian: they do nothing in Probabilities — not there either)
   const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && !testing;
@@ -206,7 +215,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           />
         </div>
       )}
-      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}
