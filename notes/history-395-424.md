@@ -30,3 +30,9 @@
   - Draw line: înainte de „m = …: 1 to the right…” vine propoziția „m is the slope: a bigger m, a steeper line.” Pe telefon lupa cuprinde x 0…6, y b−2…b+18 pentru demonstrație, apoi revine la b.
   - Read graph: înainte de „Now m, the slope…”. Valorile se adaptează scării axelor (v1 = round(ny / nx): de exemplu 20, 40, 60 cu Bigger numbers), ca liniile să fie la fel de înclinate pe ecran.
 - Verificat: desktop 1440×900 (linia m = 2 prin b = 14) și telefon 390×844 (m = 3 sub lupă, „0” la origine, rigla fără bandă neagră). tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 655 — lupa cu axele ținute pe loc; mesajul de login greșit (Julian)
+- `around` rescris: axa y rămâne pe ecran la locul ei (vx = X(0) − PL/z), iar zoom-ul z vine din cât trebuie să încapă (x de la 0 la x1, y de la y0 la y1), cu margini în px ecran (sus 34, jos 30, dreapta 70; max ×8). Originea stă în colțul ei când partea cerută încape așa; altfel imaginea urcă (sus, partea cerută la 34px de margine), iar rigla axei x e desenată exact la locul axei de dinainte de zoom (`axisAt` = vBottom − PB·vb[2]/W). Deoarece ambele constrângeri sunt liniare, în timpul alunecării lupei axele stau pe loc. `kRef` ține k pentru calculul marginilor.
+- Rigla: liniuțele și numerele sunt la `axisAt`; numerele axei y se opresc deasupra ei.
+- Login (app/(site)/page.tsx): mesajul pentru date greșite e acum „Invalid username or password. Please try again.” (înainte „That username and password don’t match an account. Try again.”).
+- Verificat pe telefon 390×844, Draw line: axa y rămâne la 30px pe tot parcursul (z 1 → 1,71 → 3,16 → 3,80), iar când imaginea urcă, originea iese jos și rigla rămâne la locul axei. tsc 0, eslint 0 erori.

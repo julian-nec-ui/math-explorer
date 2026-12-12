@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 664) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 665) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,12 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 655 — lupa cu axele ținute pe loc; mesajul de login greșit (Julian)
-- `around` rescris: axa y rămâne pe ecran la locul ei (vx = X(0) − PL/z), iar zoom-ul z vine din cât trebuie să încapă (x de la 0 la x1, y de la y0 la y1), cu margini în px ecran (sus 34, jos 30, dreapta 70; max ×8). Originea stă în colțul ei când partea cerută încape așa; altfel imaginea urcă (sus, partea cerută la 34px de margine), iar rigla axei x e desenată exact la locul axei de dinainte de zoom (`axisAt` = vBottom − PB·vb[2]/W). Deoarece ambele constrângeri sunt liniare, în timpul alunecării lupei axele stau pe loc. `kRef` ține k pentru calculul marginilor.
-- Rigla: liniuțele și numerele sunt la `axisAt`; numerele axei y se opresc deasupra ei.
-- Login (app/(site)/page.tsx): mesajul pentru date greșite e acum „Invalid username or password. Please try again.” (înainte „That username and password don’t match an account. Try again.”).
-- Verificat pe telefon 390×844, Draw line: axa y rămâne la 30px pe tot parcursul (z 1 → 1,71 → 3,16 → 3,80), iar când imaginea urcă, originea iese jos și rigla rămâne la locul axei. tsc 0, eslint 0 erori.
-
 ### Iterația 656 — b pe axa y: numărul la locul cifrelor, cu un *b* mic deasupra (Julian)
 - În locul lui „b = N” scris lângă axa y (pe telefon nu mai încăpea, axa fiind aproape de margine), numărul lui b apare la locul cifrelor axei: roz, îngroșat, puțin mai mare. Deasupra lui scrie un *b* mic, italic, roz, la fel ca *m* / *b* deasupra coeficienților din ecuație. Pe toate ecranele, cu lupă și fără.
 - Cifrele vecine: cu lupă, cele la mai puțin de 0,6 pași de b și cele de deasupra la mai puțin de 2,4 tf sunt ascunse; fără lupă, b și b + 1 sunt ascunse, iar b − 1 e estompat (0,4).
@@ -455,4 +449,8 @@ Each iteration (N = the next number):
 - `setGrade(g, op)` ține și tema (`mx-grade-op`); `savedChoice()`. `mountRoadmap(root, onOpen, start, lastOp)`: după intrarea școlilor (1150 ms) se alege școala, apoi clasa (1650 ms), cu animațiile lor; tema deschisă ultima are inel și eticheta LAST (`.tp.last`). Timere curățate la unmount.
 - Sign in nou: șterge `mx-grade` / `mx-grade-op` (Roadmap întreg).
 - WelcomeGlide pe Roadmap verificat: „Welcome, julian!” zboară în avatar. Verificat desktop 1440×900 și telefon 390×844.
+
+### Iterația 665 — tab-uri puține la dreapta, Roadmap din tastatură (branch `grades-roadmap`)
+- OperationTabs: sub 3 tab-uri, coloane de cel mult 13rem, aliniate la dreapta (un singur tab nu mai e o bară pe toată lățimea; pe telefon 2 tab-uri tot umplu rândul).
+- roadmapScript: școlile, clasele, temele OPEN și firimiturile sunt butoane (role, tabIndex, aria-label, Enter / Space); temele SOON `aria-disabled`; contur `:focus-visible` în culoarea școlii.
 

@@ -71,3 +71,4 @@
 /* (it. 664) the topic opened last (back from the app): a soft ring of its school's colour and a small "LAST" */
 .rm .tp.last{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
 .rm .tp.last::after{content:'LAST';position:absolute;left:14px;bottom:-8px;font-size:9px;font-weight:800;letter-spacing:.14em;padding:1px 6px;border-radius:6px;background:var(--c);color:#111}
+.rm .school:focus-visible,.rm .gr:focus-visible,.rm .tp:focus-visible{outline:2px solid var(--c);outline-offset:3px}

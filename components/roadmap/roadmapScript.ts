@@ -32,6 +32,8 @@ const T = {
 };
 const road = root.querySelector('#road'), gradesEl = root.querySelector('#grades'), topicsEl = root.querySelector('#topics'), crumbs = root.querySelector('#crumbs');
 let school = null, grade = null;
+// (it. 665) the cards work from the keyboard too: Tab to them, Enter or Space to choose
+const key = (el, label) => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; };
 function drawRoad() {
   const W = road.clientWidth, H = 372;
   road.innerHTML = '';
@@ -41,7 +43,7 @@ function drawRoad() {
     const el = document.createElement('div');
     el.className = 'school' + (school === s.id ? ' on' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${pos[i][0] * W}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
     el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
-    el.onclick = () => pickSchool(s.id);
+    el.onclick = () => pickSchool(s.id); key(el, s.name);
     road.appendChild(el);
     return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
   });
@@ -73,7 +75,7 @@ function drawRoad() {
 }
 function renderCrumbs() {
   const s = SCHOOLS.find(x => x.id === school);
-  crumbs.innerHTML = `<b data-act="reset">Roadmap</b>${s ? ` › <b data-act="${s.id}">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">Grade ${grade}</span>` : ''}`;
+  crumbs.innerHTML = `<b data-act="reset" role="button" tabindex="0">Roadmap</b>${s ? ` › <b data-act="${s.id}" role="button" tabindex="0">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">Grade ${grade}</span>` : ''}`;
 }
 // (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
 // diagonal, growing or shrinking — in turn, so it never feels the same
@@ -94,7 +96,7 @@ function pickSchool(id) {
     const el = document.createElement('div'); el.className = 'gr'; el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
     el.innerHTML = `<div class="n">${g}</div><div class="l">Grade ${g}</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
     el.title = `${ready} of ${T[g].length} topics ready`;
-    el.onclick = () => pickGrade(g);
+    el.onclick = () => pickGrade(g); key(el, `Grade ${g}`);
     gradesEl.appendChild(el);
     enter(el, i, gv);
   });
@@ -113,6 +115,7 @@ function pickGrade(g) {
     el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
     el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g); };
     if (lastOp && t[5] === lastOp && g === start) el.classList.add('last');
+    if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
     enter(el, i, tv, 80);
   });
@@ -122,6 +125,7 @@ function pickGrade(g) {
 function reset() { school = null; grade = null; gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
+crumbs.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act]')) { e.preventDefault(); e.target.closest('[data-act]').click(); } });
 crumbs.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a) pickSchool(a); });
 drawRoad(); renderCrumbs();
 // (it. 664) back from the app: the school, then the grade, chosen again (after the schools' own entrance)
