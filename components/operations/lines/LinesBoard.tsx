@@ -30,6 +30,8 @@ let NX = N, NY = N;
 const setScale = (nx: number, ny: number) => { NX = nx; NY = ny; };
 // (it. 645) the mode of the last board drawn (see the mode change's animation)
 let lastMode: Mode | null = null;
+// (it. 650) the Bigger numbers setting of the last board drawn
+let lastBig: boolean | null = null;
 // (it. 649, Julian) the mode change's ease: a slow, soft start that gathers speed, then a gentle stop
 const EASE_MODE = 'cubic-bezier(0.6, 0, 0.3, 1)';
 const X = (x: number) => PL + (x * CELL * N) / NX, Y = (y: number) => PT + ((NY - y) * CELL * N) / NY;
@@ -353,25 +355,27 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // (it. 645–646, Julian) every screen: changing Draw line ⇄ Read graph, what changes comes in animated — to Draw line from
   // the left, to Read graph from below (m, b and the equation; the graph; Bigger numbers)
   const paramsRef = useRef<HTMLDivElement>(null), graphWrapRef = useRef<HTMLDivElement>(null), bigRef = useRef<HTMLDivElement>(null);
+  // (it. 650) a new board starts in the desktop layout and turns compact a moment later (`compact`, set by `fit`): the
+  // animation waits for the layout it is meant for, so it isn't run on elements about to be replaced
+  const pendingMode = useRef(false);
   useLayoutEffect(() => {
     const was = lastMode;
     lastMode = mode;
-    if (!was || was === mode) return;
+    if (was && was !== mode) pendingMode.current = true;
+  }, [mode]);
+  const runModeAnim = (compactNow: boolean) => {
     const from = mode === 'draw' ? 'translateX(-56px)' : 'translateY(48px)';
     // (it. 646, Julian) on a desktop too: m / b and the equation (their column), the graph, and Bigger numbers under the
-    // buttons (MathExplorer's, outside the board)
-    const compactNow = window.matchMedia(COMPACT).matches;
-    // (it. 648, Julian) on a desktop 125ms slower still
+    // buttons (MathExplorer's, outside the board). (it. 648) on a desktop 125ms slower
     const dur = compactNow ? 1100 : 1225;
     const deskBig = compactNow ? null : document.querySelector('.mx-lines-desk-only .mx-big')?.parentElement ?? null;
     [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, compactNow ? bigRef.current : deskBig].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
-      // (it. 647, Julian: too fast) slower and softer: 1.1 s, eased in and out gently
       { duration: dur, delay: i * 90, easing: EASE_MODE, fill: 'backwards' }));
     // (the m / b drums, drawn over the board and moved with their places every frame: they fade in with the column)
     if (mode === 'draw') document.querySelectorAll<HTMLElement>('[data-drum-real]').forEach(el => el.animate(
       [{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: EASE_MODE, fill: 'backwards' }));
-  }, [mode]);
+  };
 
   // the graph's size, and the m row's place (`lift`)
   const rootRef = useRef<HTMLDivElement>(null);
@@ -485,6 +489,31 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       if (area instanceof HTMLElement) area.style.overflow = '';
     };
   }, [availableWidth]);
+
+  // (it. 650) the mode change's animation, once the layout is the right one (see `pendingMode`)
+  useLayoutEffect(() => {
+    if (!pendingMode.current && !pendingLine.current) return;
+    const compactNow = window.matchMedia(COMPACT).matches;
+    if (compactNow !== compact || !graphWrapRef.current) return;
+    if (pendingMode.current) { pendingMode.current = false; runModeAnim(compactNow); }
+    if (pendingLine.current) {
+      pendingLine.current = false;
+      const el = graphRef.current?.querySelector<SVGLineElement>(`line[stroke="${C.line}"]`);
+      if (el) {
+        const len = Math.hypot(Number(el.getAttribute('x2')) - Number(el.getAttribute('x1')), Number(el.getAttribute('y2')) - Number(el.getAttribute('y1'))) || 1;
+        const dur = compactNow ? 1100 : 1225;
+        el.animate([{ strokeDasharray: `${len}`, strokeDashoffset: `${len}` }, { strokeDasharray: `${len}`, strokeDashoffset: '0' }], { duration: dur, easing: EASE_MODE });
+      }
+    }
+  });
+  // (it. 650, Julian) Read graph: Bigger numbers on / off draws the new line in (as a line being drawn, from its start on
+  // the y-axis), at the same pace as the mode change. (The board may be a new one: the last setting is kept outside it)
+  const pendingLine = useRef(false);
+  useLayoutEffect(() => {
+    const was = lastBig;
+    lastBig = big;
+    if (read && was !== null && was !== big && !pendingMode.current) pendingLine.current = true;
+  }, [big, read, mode]);
 
   const ln = (x1: number, y1: number, x2: number, y2: number, c: string, on: boolean, key: string, width = 2.5, dashed = false, dash = '5 4') => {
     const len = Math.hypot(X(x2) - X(x1), Y(y2) - Y(y1)) || 1;

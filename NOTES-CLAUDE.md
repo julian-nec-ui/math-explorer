@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 649) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 650) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,19 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 640 — Read graph: x / y mai mari, plăcuța scrisă direct pe grafic, sub dreaptă, formula cu fracții (Julian)
-- Literele x / y de la capetele axelor au acum mărimea cifrelor, puțin mai mari (`axisFs` = 17px pe ecran; în modul fără lupă 17/k). x stă deasupra capătului săgeții, y lângă vârful ei, ca să nu mai fie tăiate.
-- Plăcuța nu mai are cadru: textul e scris direct pe grafic, cu un fundal abia vizibil (0,62) și umbră pentru lizibilitate, strâns pe conținut, mai mic (13…20px).
-- Locul plăcuței e calculat la fiecare cadru al lupei:
-  - A: în dreapta, imediat sub dreaptă, măsurat la marginea ei stângă. Dacă ajunge peste run / rise, coboară sub ele. Rămâne mereu deasupra cifrelor axei x și a bulei cu explicația (64px).
-  - B: dacă la A nu e loc, merge sus-stânga, deasupra dreptei.
-  - Mărimea plăcuței (pw / ph) e măsurată cu useLayoutEffect.
-- Calculul pentru m are 3 rânduri: x₁, y₁ / x₂, y₂ / m = fracție = fracție cu numere = rezultat. Pe ultimul rând, formula, numerele și rezultatul apar pe rând (segmentele `rows: ReactNode[][]`, `n` le numără). Fracțiile sunt etajate, fără ÷.
-- Lupa pentru m: mai puțin loc jos (2,2 diviziuni în loc de 2,8), puțin mai mult spre dreapta.
-- Verificat pe desktop 1440×900 și pe telefon 390×844, tot fluxul: plăcuța nu acoperă punctele, run / rise sau bula. tsc 0, eslint 0 erori. Nu e comis.
-- (după, Julian) Plăcuța fără niciun fundal: doar textul, direct pe grafic, cu o umbră fină de 1px sub litere.
-- (după, Julian) Dacă nici A, nici B nu au loc (grafic foarte mic), plăcuța rămâne sub dreaptă / sub run–rise și se micșorează (transform scale, până la 55%) până încape. Nu mai stă peste nimic.
-
 ### Iterația 641 — Read graph: fiecare Explain to Me ia o dreaptă nouă, la întâmplare (Julian)
 - MathExplorer `startAnimation`: în Slope & Lines, modul Read graph, apăsarea pe Explain to Me alege mai întâi o dreaptă nouă (`problem.regenerate`), apoi începe explicația.
 - Dreapta e luată din lista corespunzătoare comutatorului: Bigger numbers oprit = pante 1/4 … 10, b 1–30; pornit = pante 10–20, b 20–40. Niciodată aceeași dreaptă de două ori la rând (`lastSlope`).
@@ -453,3 +440,9 @@ Each iteration (N = the next number):
 ### Iterația 649 — animația Draw ⇄ Read: pornire lentă care prinde viteză (Julian)
 - Easing nou pe toate ecranele: `EASE_MODE` = cubic-bezier(0.6, 0, 0.3, 1). Pornește încet și moale, accelerează, apoi se oprește lin. Înainte era cubic-bezier(0.33, 0, 0.15, 1), cu pornire mai bruscă. Duratele rămân: desktop 1225ms, telefon / tabletă 1100ms.
 - tsc 0.
+
+### Iterația 650 — telefon: tamburii +7%, m / b animate la schimbarea modului; linia nouă desenată la Bigger numbers (Julian)
+- Tamburii m / b pe telefon în picioare cresc 17% la atingere (MathExplorer `grow: 1.17`, era 1.1). Ținut orizontal rămâne 135%.
+- Bug pe telefon: la schimbarea modului, coloana m / b („?” ↔ tambure) nu se anima, doar graficul. Cauza: tabla nouă pornește în layoutul de desktop și devine compactă un cadru mai târziu (`compact`, setat de `fit`), deci animația rula pe elemente care urmau să fie înlocuite. Acum `pendingMode` e marcat la schimbarea modului, iar animația (`runModeAnim`) rulează din efectul care se execută după fiecare randare, abia când layoutul e cel potrivit.
+- Read graph, Bigger numbers pornit / oprit: linia nouă e desenată treptat, de la axa y (WAAPI pe stroke-dashoffset), în același ritm ca schimbarea modului (1100 / 1225ms, EASE_MODE). Setarea anterioară e ținută în `lastBig` (variabilă de modul), deci merge și dacă tabla e una nouă. Funcționează pe telefon și pe desktop.
+- Verificat: telefon 390×844 — params, grafic și Bigger numbers animate la Read; linia desenată la pornire și la oprire. Desktop 1440×900 — linia desenată la pornire și la oprire. tsc 0, eslint 0 erori. Nu e comis.
