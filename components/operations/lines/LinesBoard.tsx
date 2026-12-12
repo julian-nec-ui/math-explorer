@@ -23,7 +23,8 @@ const value = (d: number[]) => Number(d.join('') || '0');
 const N = 40;
 // the graph at its full size (px): a cell, and the room around the grid (left: the y numbers; top / right: the axes
 // going on past the end to their arrows, then y / x)
-const CELL = 25.2, PL = 66, PB = 48, PT = 62, PR = 72;
+// (it. 653, Julian) PL 66 → 96: room for a three-digit number on the y-axis (100, 150, 300) on a small graph
+const CELL = 25.2, PL = 96, PB = 48, PT = 62, PR = 72;
 const W = PL + N * CELL + PR, H = PT + N * CELL + PB;
 // (it. 633, Julian) each axis may have its own scale (Read graph: x 0…10 / 20 / 40, y 0…40 … 300), drawn on the same
 // square: NX, NY are the axes' ends, set for the board being drawn (setScale, at the top of its render)
@@ -446,13 +447,22 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         offRef.current = shift;
         setOff(shift);
         // the room: as wide as the board area (never wider than the screen), as tall as the screen under the board
-        const roomW = Math.min(availableWidth || el.parentElement?.getBoundingClientRect().width || 800, window.innerWidth - 16) - 8;
-        const roomH = window.innerHeight - (natural + shift) - 64;
-        const PW = 360, PH = 170;
+        // (it. 653, Julian) as big as it can be: under the controls as wide as the board area (the page may scroll);
+        // beside them (held sideways) as tall as the screen
+        const area0 = el.closest('.steps-scroll');
+        const roomW = area0 instanceof HTMLElement ? area0.clientWidth - 4 : Math.min(availableWidth || 800, window.innerWidth - 16) - 8;
+        const roomH = window.innerHeight - 24;
+        const PW = 360;
         const kSide = Math.min((roomW - PW - 24) / W, roomH / H);
-        const kBelow = Math.min(roomW / W, Math.max(roomW / W * 0.8, (roomH - PH - 16) / H));
+        const kBelow = roomW / W;
         setSide(kSide > kBelow);
-        const kk = Math.max(0.25, Math.min(1, Math.max(kSide, kBelow)));
+        // (it. 653, Julian) under the controls: the explanation window opened at the bottom of the screen — the graph
+        // gets smaller (animated) so it ends above it; closed again, it grows back
+        let kB = kBelow;
+        const sbr = document.querySelector('[data-steps-box]')?.getBoundingClientRect();
+        const gTop = graphWrapRef.current?.getBoundingClientRect().top;
+        if (kSide <= kBelow && sbr && sbr.height > 40 && gTop !== undefined && sbr.top > gTop) kB = Math.min(kB, Math.max(0.2, (sbr.top - 10 - gTop) / H));
+        const kk = Math.max(0.2, Math.min(1, Math.max(kSide, kB)));
         setK(kk);
         const area = el.closest('.steps-scroll');
         if (area instanceof HTMLElement) area.style.overflow = '';
@@ -500,9 +510,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const room = Math.min(availableWidth || el.parentElement?.getBoundingClientRect().width || 800, window.innerWidth - 24) - 8;
       const area = el.closest('.steps-scroll');
       const roomH = area ? (area.getBoundingClientRect().bottom - top0) / scale - up - 4 - 24 : Infinity;
+      // (it. 653, Julian) as wide as the board area allows beside m / b (the steps window's width counted: opening it,
+      // the graph gets smaller, animated — see the svg's transition); on a desktop never taller than the area
+      // (it. 653) from the graph's left edge to the board area's right edge, read now: while the steps window slides
+      // open or shut the area follows it frame by frame (the steps box is watched), and the graph with it
+      const colW = (colRef.current?.offsetWidth ?? 176) + 32 + 12;
+      const gl = graphRef.current?.getBoundingClientRect().left, ar = area instanceof HTMLElement ? area.getBoundingClientRect().right : undefined;
+      const besideW = gl !== undefined && ar !== undefined && ar > gl ? (ar - gl - 20) / scale : room - colW;
       const kk = desk
-        ? Math.max(0.3, Math.min(1, (window.innerWidth - 860) / W, (roomH + 6) / H))
-        : Math.max(0.25, Math.min(1, (wide ? room - 210 : room) / W));
+        ? Math.max(0.3, Math.min(1, besideW / W, (roomH + 6) / H))
+        : Math.max(0.25, Math.min(1, (wide ? besideW : room) / W));
       setK(kk);
       // (it. 624) on a desktop the board area never scrolls while Slope & Lines is shown
       if (area instanceof HTMLElement) area.style.overflow = desk ? 'hidden' : '';
@@ -512,7 +529,12 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     const iv = window.setInterval(fit, 100);
     const stop = window.setTimeout(() => window.clearInterval(iv), 2000);
     window.addEventListener('resize', fit);
+    // (it. 653) the explanation window opening / closing (its height, on a phone; its width beside the board)
+    const sbox = document.querySelector('[data-steps-box]');
+    const ro = sbox ? new ResizeObserver(() => fit()) : null;
+    if (sbox) ro?.observe(sbox);
     return () => {
+      ro?.disconnect();
       window.clearInterval(iv);
       window.clearTimeout(stop);
       window.removeEventListener('resize', fit);
@@ -667,8 +689,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const graphEl = (
     <>
       {/* the graph */}
-      <div ref={graphWrapRef} className="relative shrink-0" style={tip ? { marginTop: Math.max(0, tip - 6 * k) } : undefined}>
-      <svg ref={graphRef} data-fit width={W * k} height={H * k} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
+      <div ref={graphWrapRef} className="relative shrink-0" style={{ ...(tip ? { marginTop: Math.max(0, tip - 6 * k) } : {}), ...(compact && !side ? { marginInline: -8 } : {}) }}>
+      {/* (it. 653) its size follows the room frame by frame while the steps window slides (see `fit`) */}
+      <svg ref={graphRef} data-fit width={W * k} height={H * k} style={{ width: W * k, height: H * k }} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
         <g shapeRendering="crispEdges">
           {zoomable ? <>
             {/* (each axis its own grid step: a line every 1, 2, 5 … units, never closer than 6px on the screen) */}

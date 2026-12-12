@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 652) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 653) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,12 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 643 — ✕-ul din colț: granatul cu luciu pe margini (Julian)
-- app/globals.css `.mx-close`: în loc de roșul deschis, același granat ca No din ferestre. Gradient orizontal cu reflexiile la 9% și la 91%, plus lumină sus și umbră jos. Umbra de dedesubt și strălucirea sunt acum granat (#32070b / rgba(121,22,31,.35)).
-- Forma și locul rămân la fel: lipit în colț, cu marginea ferestrei. Bordura e acum #32070b, peste tot (mx-corner, mx-card-close pe desktop, plăcuța de pe ecranele tactile).
-- Asta schimbă toate ✕-urile (ferestre, carduri, baloane). Neschimbat: placa roșie de la Log out (.mx-logout).
-- Verificat în browser pe fereastra „Log out now?”. Nu e comis.
-
 ### Iterația 644 — desktop: smucitura la deschiderea tabului Slope & Lines (Julian)
 - Prima cauză: tabla intră cu animația opBoardIn ([data-op-board]: alunecă 1,5rem în jos, 0,8 s). `fit` (o dată la 100ms, timp de 2 s) măsura poziția în timpul alunecării și corecta lift / tip împotriva ei. Rezultatul: m, b, ecuația și graficul se mișcau în trepte, iar marginTop scădea 48 → 24px. Reparat: `animY()` citește translate-ul curent al [data-op-board] și îl scade din măsurători (top0). Acum lift și tip rămân constante pe toată animația.
 - A doua cauză: coloana m / b sărea pe orizontală (-46px, apoi -23px). Două măsurători făcute înainte ca React să deseneze prima calculau deplasarea de două ori. Reparat: „natural” se calculează din translate-ul pe care coloana îl are efectiv (col.style.translate), nu din slideRef.
@@ -449,3 +443,11 @@ Each iteration (N = the next number):
 - Pe telefon, lupa pentru pași lasă loc în dreapta pentru calcule: pașii stau în ~45% din stânga (`stepBox`; b: x până la 6).
 - Pe telefon linia e trasă cu lupa încă pe pași; apoi „This is the line y = …” și lupa se retrage lin (1700ms) la tot graficul; urmează verificarea.
 - Verificat pe telefon 390×844: rândul „x = 2 → y = 1 × 2 + 15 = 17” sus-dreapta, deasupra pașilor; linia trasă sub lupă cu calculul jos-dreapta, sub ea; retragerea la tot graficul. Desktop: lista de 4 rânduri sus-dreapta. tsc 0, eslint 0 erori.
+
+### Iterația 653 — graficul cât mai mare pe toate ecranele; se strânge / crește odată cu fereastra explicației (Julian)
+- PL 66 → 96: pe un grafic mic, numerele de trei cifre de pe axa y (100, 150, 200, 300) se văd acum întregi (înainte „00”).
+- Desktop / tabletă: k = de la marginea stângă a graficului până la marginea dreaptă a zonei tablei (steps-scroll), citite la fiecare `fit`. Pe desktop e limitat și de înălțimea zonei (fără scroll). Înainte era fix (innerWidth − 860). La 1440×900, cu fereastra închisă: 732×696 (era 580).
+- `fit` rulează și la orice schimbare de mărime a ferestrei explicației (ResizeObserver pe [data-steps-box]). Cât fereastra alunecă, graficul o urmează cadru cu cadru: se micșorează când se deschide (marginea lui dreaptă rămâne mereu înaintea ferestrei) și crește la loc când se închide.
+- Telefon / tabletă compactă: sub controale, graficul e la fel de lat ca zona tablei (clientWidth − 4), cu marginInline −8 ca să iasă din padding-ul px-2; pagina poate face scroll. Ținut orizontal (alături de controale): înălțimea ecranului − 24.
+- Telefon: când fereastra explicației de jos se deschide, graficul se micșorează (cadru cu cadru) ca să se termine cu 10px deasupra ei, apoi crește la loc când se închide. Pe telefon în picioare pagina nu are ce derula, așa că micșorarea e singura soluție.
+- Verificat: telefon 390×844 — 362×344 (era 340×332), „200” întreg cu Bigger numbers; fereastra deschisă → 330×314, cu marginea de jos la 674 (fereastra începe la 684); închisă → 362×344. Desktop: deschiderea → 732 → 353px lățime, mereu înaintea ferestrei; închiderea → înapoi la 732. Tableta neverificată. tsc 0, eslint 0 erori. Nu e comis.

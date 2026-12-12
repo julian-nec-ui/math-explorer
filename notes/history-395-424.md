@@ -1,7 +1,7 @@
 
 
-### Iterația 642 — Yes / No din ferestre: jad și granat închis, „luciu pe margini” (Julian, macheta 1585631d)
-- testUi.tsx: noile constante `DIALOG_YES` (jad #254c3b, margini #14251e, luciu #79a591) și `DIALOG_NO` (granat #79161f, margini #42090f, luciu #c5656a). Gradientul orizontal are reflexiile la 9% și la 91%, mijlocul uniform, ca textul să nu fie deschis de nicio dungă. Peste el, un gradient vertical: lumină sus, umbră jos. Același `PUSH`: 3D, apăsare, hover.
-- dialogs.tsx `TestDialog`: butoanele ok / close folosesc acum DIALOG_YES / DIALOG_NO. Asta schimbă toate ferestrele cu Yes / No: Log out, ieșirea din test / lecție / demo, Cancel test, Start again, oprirea explicației.
-- Neschimbate: START_TEST / CLOSE folosite în alte locuri (Start test, Finish, Cancel din test) și ✕-ul roșu din colț. Le putem trece și pe ele la aceleași culori, dacă Julian vrea.
-- Verificat în browser: fereastra „Log out now?” (pornită în timpul unei explicații) afișează noile gradiente. tsc 0, eslint 0 erori. Nu e comis.
+### Iterația 643 — ✕-ul din colț: granatul cu luciu pe margini (Julian)
+- app/globals.css `.mx-close`: în loc de roșul deschis, același granat ca No din ferestre. Gradient orizontal cu reflexiile la 9% și la 91%, plus lumină sus și umbră jos. Umbra de dedesubt și strălucirea sunt acum granat (#32070b / rgba(121,22,31,.35)).
+- Forma și locul rămân la fel: lipit în colț, cu marginea ferestrei. Bordura e acum #32070b, peste tot (mx-corner, mx-card-close pe desktop, plăcuța de pe ecranele tactile).
+- Asta schimbă toate ✕-urile (ferestre, carduri, baloane). Neschimbat: placa roșie de la Log out (.mx-logout).
+- Verificat în browser pe fereastra „Log out now?”. Nu e comis.
