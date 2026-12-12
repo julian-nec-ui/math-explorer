@@ -320,7 +320,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       setPlq({ rows: Array.from({ length: d.steps + 1 }, (_, x) => row(x)), n: 0, color: C.line, on: true });
       // (it. 651, Julian) on a phone the magnifier follows the steps too (zoomTo does nothing elsewhere)
       // (it. 652) room kept at the right of the steps for the calculations (the steps in the left ~45%)
-      const stepBox = (k: number) => around(0, Math.min(N, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b + m * (k - 1) - 3), Math.min(N, b + m * k + 3));
+      // (it. 658, Julian) every point so far in sight, from b up: not only the last step
+      const stepBox = (k: number) => around(0, Math.min(N, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b - 2), Math.min(N, b + m * k + 3));
+      // (it. 658, Julian) stepping back after the line: not to the whole 40 × 40 (too small on a phone), but to the steps
+      // with a piece of the line beyond them (a little further out than the steps' own view)
+      const xBack = Math.min(N, d.steps + 2.5), backBox = around(0, xBack, Math.max(0, b - 2), Math.min(N, b + m * xBack + 2));
       await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
       if (!(await heard()) || !(await draw(() => { setStage(1); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
       if (!(await slopeDemo(1, () => zoomTo(around(0, 6, Math.max(0, b - 2), Math.min(N, b + 18)))))) return;
@@ -351,7 +355,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => setHlEq('all'));
       if (!(await heard()) || !(await draw(() => setStage(20), DRAW_MS + 900))) return;
       if (zoomRef.current) {
-        await say(`This is the line y = ${m}x + ${b}.`, `This is the whole line: y = ${m}x + ${b}.`, false, () => zoomTo(FULL, 1700));
+        await say(`This is the line y = ${m}x + ${b}.`, `This is the whole line: y = ${m}x + ${b}.`, false, () => zoomTo(backBox, 1700));
         if (!(await heard()) || !(await wait(1900))) return;
       }
       if (d.xc) {
@@ -359,7 +363,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         await say(`Check: x = ${x} → y = ${m} × ${x} + ${b} = ${m * x + b}.`, `Let's check one point. For x = ${x}: ${m} times ${x}, plus ${b}, is ${m * x + b}.`);
         if (!(await heard()) || !(await draw(() => setStage(21), 1600))) return;
       }
-      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => { setHlEq(''); zoomTo(FULL); setPlq(p => ({ ...p, on: false })); });
+      await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => { setHlEq(''); zoomTo(backBox); setPlq(p => ({ ...p, on: false })); });
       onDone();
     };
     const readGraph = async () => {
