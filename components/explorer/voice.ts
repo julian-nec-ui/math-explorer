@@ -47,7 +47,9 @@ export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?
 // the step (Julian: said when the board shows them, right after what is being said, ADD_GAP_MS after it)
 const ADD_GAP_MS = 200;
 // (read as words: "−" and "=" said, not skipped)
-const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d)\s*:\s*(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+// (it. 659, Julian) a colon is read as "divided by" only written tight between numbers (48:2): "For x = 4: 6 times 4…"
+// (a colon then a space) was being read "4 divided by 6"
+const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
 // a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".

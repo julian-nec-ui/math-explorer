@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 11 Dec 2026, after iteration 658) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 659) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,10 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 649 — animația Draw ⇄ Read: pornire lentă care prinde viteză (Julian)
-- Easing nou pe toate ecranele: `EASE_MODE` = cubic-bezier(0.6, 0, 0.3, 1). Pornește încet și moale, accelerează, apoi se oprește lin. Înainte era cubic-bezier(0.33, 0, 0.15, 1), cu pornire mai bruscă. Duratele rămân: desktop 1225ms, telefon / tabletă 1100ms.
-- tsc 0.
-
 ### Iterația 650 — telefon: tamburii +7%, m / b animate la schimbarea modului; linia nouă desenată la Bigger numbers (Julian)
 - Tamburii m / b pe telefon în picioare cresc 17% la atingere (MathExplorer `grow: 1.17`, era 1.1). Ținut orizontal rămâne 135%.
 - Bug pe telefon: la schimbarea modului, coloana m / b („?” ↔ tambure) nu se anima, doar graficul. Cauza: tabla nouă pornește în layoutul de desktop și devine compactă un cadru mai târziu (`compact`, setat de `fit`), deci animația rula pe elemente care urmau să fie înlocuite. Acum `pendingMode` e marcat la schimbarea modului, iar animația (`runModeAnim`) rulează din efectul care se execută după fiecare randare, abia când layoutul e cel potrivit.
@@ -455,3 +451,7 @@ Each iteration (N = the next number):
 - `stepBox(k)` pornea de la y = b + m(k − 1) − 3, așa că la al treilea pas primul punct (și b) ieșeau din cadru. Acum pornește de la b − 2: se văd b și toate punctele de până atunci, iar linia e trasă cu toate trei în cadru.
 - După linie, lupa nu mai iese la tot graficul 40 × 40 (prea mic pe telefon), ci la `backBox`: pașii plus 2,5 unități de linie după ei. E puțin mai departe decât vederea pașilor; așa rămâne și la verificare și la „Done”.
 - Verificat pe telefon 390×844 (m = 4, b = 2): la „We are at (3, 14)” se văd b și punctele (1, 6), (2, 10), (3, 14). Retragerea la backBox (z ≈ 1,4, față de 2 la pași) e calculată, dar n-am văzut-o rulând după ultima modificare. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 659 — vocea citea „4: 6” ca „4 divided by 6” (Julian)
+- Textul explicației e corect peste tot (× pe ecran, „times” la voce). Problema era în components/explorer/voice.ts `spokenText`: regula /(\d)\s*:\s*(?=[\d(])/ transforma orice „număr: număr” în „divided by”. Așa, „For x = 4: 6 times 4, plus 11…” se auzea „For x equals 4 divided by 6 times 4…”, la fel „m = 4: 1 to the right” sau „b = 20: …”.
+- Acum două puncte se citesc „divided by” doar lipite între numere (48:2). Testat cu node: „For x = 4: 6 times 4…” → „For x equals 4: 6 times 4…”, iar „48:2 = 24” → „48 divided by 2 equals 24”. tsc 0. Nu e comis.
