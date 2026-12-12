@@ -51,3 +51,8 @@
   5. „The bigger m is, the steeper the line.”: linia dispare.
 - Fiecare rotire pornește abia după ce propoziția dinainte s-a auzit, plus o pauză (500 / 700 / 700 / 800ms). În Read graph, valorile se potrivesc scării (v1 = round(ny / nx)).
 - Verificat pe desktop 1440×900: propozițiile și eticheta liniei se succed m = 1 → 2 → 3, fiecare cu propoziția ei, apoi concluzia și fade. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 658 — Draw line pe telefon: lupa ține în cadru toate punctele; retragerea nu mai merge până la tot graficul (Julian)
+- `stepBox(k)` pornea de la y = b + m(k − 1) − 3, așa că la al treilea pas primul punct (și b) ieșeau din cadru. Acum pornește de la b − 2: se văd b și toate punctele de până atunci, iar linia e trasă cu toate trei în cadru.
+- După linie, lupa nu mai iese la tot graficul 40 × 40 (prea mic pe telefon), ci la `backBox`: pașii plus 2,5 unități de linie după ei. E puțin mai departe decât vederea pașilor; așa rămâne și la verificare și la „Done”.
+- Verificat pe telefon 390×844 (m = 4, b = 2): la „We are at (3, 14)” se văd b și punctele (1, 6), (2, 10), (3, 14). Retragerea la backBox (z ≈ 1,4, față de 2 la pași) e calculată, dar n-am văzut-o rulând după ultima modificare. tsc 0, eslint 0 erori. Nu e comis.

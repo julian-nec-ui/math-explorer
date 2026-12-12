@@ -36,13 +36,14 @@ let school = null, grade = null;
 // (it. 665) the cards work from the keyboard too: Tab to them, Enter or Space to choose
 const key = (el, label) => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; };
 function drawRoad() {
-  const W = road.clientWidth, H = 372;
+  const W = road.clientWidth;
+  let H = 372;
   road.innerHTML = '';
-  // the cards first (their corners shape the road)
+  // the cards first (their corners shape the road); (it. 668) High School kept inside a narrow road (W − its 250px)
   const pos = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
   const cards = SCHOOLS.map((s, i) => {
     const el = document.createElement('div');
-    el.className = 'school' + (school === s.id ? ' on' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${pos[i][0] * W}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
+    el.className = 'school' + (school === s.id ? ' on' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${Math.min(pos[i][0] * W, W - 252)}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
     el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
     el.onclick = () => pickSchool(s.id); key(el, s.name);
     road.appendChild(el);
@@ -51,6 +52,12 @@ function drawRoad() {
   // (Julian) the road passes ~1.5px from three card corners: under Elementary's bottom right, over Middle's top left,
   // under High's bottom left. Its edge is 13px from its middle; a card's corner is rounded (20px), so the middle line
   // goes through a point k px out from the box corner along the diagonal (k·√2 + 20·(1 − 1/√2) = 13 + 1.5)
+  // (it. 668, Julian: the grades came over Middle School) a narrower window wraps the cards' words, so Middle School
+  // grows taller than the road's 372px: the road grows with it (its card's bottom + room for its ring and the road)
+  if (window.innerWidth > 820) {
+    H = Math.max(372, Math.ceil(Math.max(...cards.map(c => c.y + c.h)) + 30));
+    road.style.height = `${H}px`;
+  } else road.style.height = '';
   const k = (13 + 1.5 - 20 * (1 - Math.SQRT1_2)) / Math.SQRT2;
   const [E, M, Hc] = cards;
   // waypoints, with the road's direction there: at a corner across its diagonal (so the road only touches the corner)
