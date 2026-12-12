@@ -41,3 +41,13 @@
 - În locul lui „b = N” scris lângă axa y (pe telefon nu mai încăpea, axa fiind aproape de margine), numărul lui b apare la locul cifrelor axei: roz, îngroșat, puțin mai mare. Deasupra lui scrie un *b* mic, italic, roz, la fel ca *m* / *b* deasupra coeficienților din ecuație. Pe toate ecranele, cu lupă și fără.
 - Cifrele vecine: cu lupă, cele la mai puțin de 0,6 pași de b și cele de deasupra la mai puțin de 2,4 tf sunt ascunse; fără lupă, b și b + 1 sunt ascunse, iar b − 1 e estompat (0,4).
 - Verificat pe telefon 390×844 (b = 6: „b” deasupra lui 6, fără cifra 8 suprapusă). tsc 0, eslint 0 erori.
+
+### Iterația 657 — demonstrația pantei: cuvintele odată cu imaginea (Julian)
+- `slopeDemo(v1, zoom)` își spune acum singură propozițiile, fiecare legată de ce apare pe ecran:
+  1. „m is the slope. Let’s look at m = 1, 2 and 3.”: linia apare (și lupa se mută) odată cu propoziția;
+  2. „m = 1.”;
+  3. rotire la 2 (900ms), apoi „m = 2: steeper.”;
+  4. rotire la 3, apoi „m = 3: steeper still.”;
+  5. „The bigger m is, the steeper the line.”: linia dispare.
+- Fiecare rotire pornește abia după ce propoziția dinainte s-a auzit, plus o pauză (500 / 700 / 700 / 800ms). În Read graph, valorile se potrivesc scării (v1 = round(ny / nx)).
+- Verificat pe desktop 1440×900: propozițiile și eticheta liniei se succed m = 1 → 2 → 3, fiecare cu propoziția ei, apoi concluzia și fade. tsc 0, eslint 0 erori. Nu e comis.

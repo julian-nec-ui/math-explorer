@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 666) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 667) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,16 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 657 — demonstrația pantei: cuvintele odată cu imaginea (Julian)
-- `slopeDemo(v1, zoom)` își spune acum singură propozițiile, fiecare legată de ce apare pe ecran:
-  1. „m is the slope. Let’s look at m = 1, 2 and 3.”: linia apare (și lupa se mută) odată cu propoziția;
-  2. „m = 1.”;
-  3. rotire la 2 (900ms), apoi „m = 2: steeper.”;
-  4. rotire la 3, apoi „m = 3: steeper still.”;
-  5. „The bigger m is, the steeper the line.”: linia dispare.
-- Fiecare rotire pornește abia după ce propoziția dinainte s-a auzit, plus o pauză (500 / 700 / 700 / 800ms). În Read graph, valorile se potrivesc scării (v1 = round(ny / nx)).
-- Verificat pe desktop 1440×900: propozițiile și eticheta liniei se succed m = 1 → 2 → 3, fiecare cu propoziția ei, apoi concluzia și fade. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 658 — Draw line pe telefon: lupa ține în cadru toate punctele; retragerea nu mai merge până la tot graficul (Julian)
 - `stepBox(k)` pornea de la y = b + m(k − 1) − 3, așa că la al treilea pas primul punct (și b) ieșeau din cadru. Acum pornește de la b − 2: se văd b și toate punctele de până atunci, iar linia e trasă cu toate trei în cadru.
 - După linie, lupa nu mai iese la tot graficul 40 × 40 (prea mic pe telefon), ci la `backBox`: pașii plus 2,5 unități de linie după ei. E puțin mai departe decât vederea pașilor; așa rămâne și la verificare și la „Done”.
@@ -451,4 +441,8 @@ Each iteration (N = the next number):
 
 ### Iterația 666 — Slope & Lines la clasa 7 (branch `grades-roadmap`)
 - Julian: Lines la clasa 7, împreună cu fracțiile. Clasa 7: Fractions (OPEN, toate operațiile, cu semne), Probability, Slope & Lines (OPEN), Proportions (SOON). Clasa 8: Equations, Pythagoras, Functions — toate SOON. GRADE_OPS 7 = fractions, probability, lines; 8 scos.
+
+### Iterația 667 — First fractions la clasa 3 (branch `grades-roadmap`)
+- Roadmap: „First fractions” OPEN la clasa 3 (1/4 + 2/4 = 3/4) → tab-ul Fractions; GRADE_OPS 3 = multiplication, division, fractions.
+- `newFirstFraction()` (problem.ts): numitor comun 2…9, numărători de o cifră cu suma ≤ numitorul; useProblem îl folosește când `useGrade() === 3` (prima fracție și New Numbers). Explicația existentă: „Same denominators! Just add the numerators.” Verificat desktop și telefon.
 

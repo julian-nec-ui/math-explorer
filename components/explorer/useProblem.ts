@@ -3,7 +3,8 @@ import { cleanNumber, computeNumber, type FracPart, type FractionParts, type Mat
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
 import type { FracOp } from '../operations/fractions/model';
 import { OPERATIONS } from '../operations/registry';
-import { EMPTY, newFraction, type DigitCounts } from './problem';
+import { EMPTY, newFirstFraction, newFraction, type DigitCounts } from './problem';
+import { useGrade } from '../roadmap/grades';
 
 // The problem being explained: the operation, its numbers (and the fractions' parts), how many digits and decimals
 // each has, integer / float, the division's options, and everything that changes them. Every change clears the
@@ -36,6 +37,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer', lines: 'integer',
   });
   const [activeOp, setActiveOp] = useState<MathOp>('addition');
+  // (it. 667, Julian) grade 3 on the Grades Roadmap: its Fractions are First fractions (newFirstFraction)
+  const firstFractions = useGrade() === 3;
   // (Julian, it. 229) NATURAL | + / − — natural numbers (0, 1, 2…: both numbers always positive, and a subtraction's
   // first number at least as big as the second, so its result is never negative) or integers (signs can be changed with
   // the ± buttons, as before). Natural when the page opens
@@ -87,7 +90,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       // (it. 495) division: a number of one digit to divide is never 0 either (0 ÷ 4 teaches nothing)
       if (op === 'division' && n1 === 1) a = noZero(1, type, decs.n1);
       // Fractions: new numerators and denominators too (N1 and N2 only give them their signs)
-      fraction = op === 'fractions' ? newFraction(fracCounts) : fracParts;
+      fraction = op === 'fractions' ? (firstFractions ? newFirstFraction() : newFraction(fracCounts)) : fracParts;
     } while (blockedFor?.({ num1: a, num2: b, fraction }) && ++tries < 100);
     // (natural numbers: a subtraction's bigger number first — the drums follow if their digit counts swap)
     if (signMode === 'natural' && op === 'subtraction' && magnitude(a) < magnitude(b)) {

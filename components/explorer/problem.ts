@@ -17,4 +17,13 @@ export const newFraction = (counts: Record<FracPart, number>): FractionParts => 
   } while (FRAC_PARTS.some(k => numberValue(parts[k]) === 0) && ++tries < 100);
   return parts;
 };
+// (it. 667, Julian) First fractions (grade 3, from the Grades Roadmap): one-digit parts, the same denominator (2 … 9),
+// numerators that together make at most one whole — 1/4 + 2/4 = 3/4
+const one = (v: number): NumberData => ({ digits: [v], decimalCount: 0, sign: 1 });
+export const newFirstFraction = (): FractionParts => {
+  const d = 2 + Math.floor(Math.random() * 8);
+  const n1 = 1 + Math.floor(Math.random() * (d - 1));
+  const n2 = 1 + Math.floor(Math.random() * Math.max(1, d - n1));
+  return { n1: one(n1), d1: one(d), n2: one(Math.min(n2, d - n1 || 1)), d2: one(d) };
+};
 export const EMPTY: NumberData = { digits: [], decimalCount: 0, sign: 1 };
