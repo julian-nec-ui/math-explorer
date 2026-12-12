@@ -392,6 +392,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         const k1 = (t: ReactNode) => <span style={{ color: C.p1 }}>{t}</span>, k2 = (t: ReactNode) => <span style={{ color: C.p2 }}>{t}</span>;
         const sb = (n: number) => <sub className="text-[0.68em]">{n}</sub>;
         // (it. 640, Julian) a fraction, one over the other (no ÷); the formula, then its numbers, then the result, on one row
+        const rise = r.y2 - r.y1;
+        // (the fraction rise / run is written unless it already is m as written: 8/2 → 4 and 8/1 → 8, but 2/3 is not written twice)
+        const mid = !(Q !== 1 && rise === P && r.run === Q);
         const fr = (top: ReactNode, bot: ReactNode) => <span className="inline-flex flex-col items-center align-middle text-[0.86em] leading-[1.15] mx-[3px]"><span className="border-b-[1.5px] border-current/70 px-[2px] text-[#e6ebef]">{top}</span><span className="px-[2px]">{bot}</span></span>;
         setPlq({ rows: [
           [<>{k1(<>x{sb(1)} = {r.x1}</>)},&nbsp; {k1(<>y{sb(1)} = {r.y1}</>)}</>],
@@ -399,6 +402,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           [
             <>m = {fr(<>{k2(<>y{sb(2)}</>)} − {k1(<>y{sb(1)}</>)}</>, <>{k2(<>x{sb(2)}</>)} − {k1(<>x{sb(1)}</>)}</>)}</>,
             <>&nbsp;= {fr(<>{k2(r.y2)} − {k1(r.y1)}</>, <>{k2(r.x2)} − {k1(r.x1)}</>)}</>,
+            // (it. 661, Julian) the differences worked out first (rise / run, not yet divided), unless that already is m
+            ...(mid ? [<>&nbsp;= {fr(rise, r.run)}</>] : []),
             <>&nbsp;= <span data-val style={{ color: C.m }}>{Q === 1 ? P : fr(P, Q)}</span></>,
           ],
         ], n: 0, color: C.m, on: true });
@@ -412,8 +417,17 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         if (!(await heard()) || !(await draw(() => setStage(5)))) return;
         await say('The slope: m = (y₂ − y₁) / (x₂ − x₁).', 'The slope is the rise divided by the run: y two minus y one, divided by x two minus x one.');
         if (!(await heard()) || !(await draw(() => setPlq(p => ({ ...p, n: 3 })), 1600))) return;
-        await say(`m = (${r.y2} − ${r.y1}) / (${r.x2} − ${r.x1}) = ${mText}.`, `${r.y2} minus ${r.y1} is ${r.y2 - r.y1}; ${r.x2} minus ${r.x1} is ${r.run}. ${r.y2 - r.y1} divided by ${r.run} is ${mSpoken}. So m = ${mSpoken}.`);
-        if (!(await heard()) || !(await draw(() => setPlq(p => ({ ...p, n: 4 })), 1300)) || !(await draw(() => { setStage(6); setPlq(p => ({ ...p, n: 5 })); }, 1500))) return;
+        // (it. 661, Julian) step by step: the numbers put in; the two differences (rise / run); the division; m
+        await say(`m = (${r.y2} − ${r.y1}) / (${r.x2} − ${r.x1}).`, `Now with the numbers: ${r.y2} minus ${r.y1}, over ${r.x2} minus ${r.x1}.`, false, () => setPlq(p => ({ ...p, n: 4 })));
+        if (!(await heard()) || !(await wait(500))) return;
+        if (mid) {
+          await say(`${r.y2} − ${r.y1} = ${rise}, ${r.x2} − ${r.x1} = ${r.run}: ${rise}/${r.run}.`, `${r.y2} minus ${r.y1} is ${rise}. ${r.x2} minus ${r.x1} is ${r.run}. So we have ${rise} over ${r.run}.`, false, () => setPlq(p => ({ ...p, n: 5 })));
+          if (!(await heard()) || !(await wait(600))) return;
+          await say(`${rise} ÷ ${r.run} = ${mText}. So m = ${mText}.`, `${rise} divided by ${r.run} is ${mSpoken}. So m = ${mSpoken}.`, false, () => { setStage(6); setPlq(p => ({ ...p, n: 6 })); });
+        } else {
+          await say(`${r.y2} − ${r.y1} = ${rise}, ${r.x2} − ${r.x1} = ${r.run}: m = ${mText}.`, `${r.y2} minus ${r.y1} is ${rise}. ${r.x2} minus ${r.x1} is ${r.run}. So m = ${mSpoken}.`, false, () => { setStage(6); setPlq(p => ({ ...p, n: 5 })); });
+        }
+        if (!(await heard()) || !(await wait(900))) return;
         await say('Let’s replace m in the formula.', 'Let’s replace m in the formula.');
         if (!(await heard())) return;
         await fly(eqMRef.current, mText, C.m);
@@ -424,10 +438,26 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       await say(`So the line is y = ${mText}x + ${b}.`, `So the line is y = ${mSpoken} x + ${b}.`, false, () => setHlEq('all'));
       if (!(await heard())) return;
       if (r.xq) {
-        await say(`y for x = ${r.xq}: ${mText} × ${r.xq} + ${b} = ${r.yq}.`, `Now we can find y for any x. For x = ${r.xq}: ${mSpoken} times ${r.xq}, plus ${b}, is ${r.yq}. On the graph: up from ${r.xq} to the line, then across to the y-axis: ${r.yq}.`, false, () => zoomTo(around(0, r.xq + nx / 10, 0, r.yq + ny / 10)));
+        // (it. 660, Julian) y for one x worked out step by step, written on the graph: the formula with the numbers, the
+        // product, the sum — each said, then shown — and only then the dashed way on the graph
+        const prod = Math.round(m * r.xq * 1000) / 1000;
+        const cm = (t: ReactNode) => <span style={{ color: C.m }}>{t}</span>, cb = (t: ReactNode) => <span style={{ color: C.b }}>{t}</span>, cq = (t: ReactNode) => <span style={{ color: C.chk }}>{t}</span>;
+        const mN = Q === 1 ? P : `${P}/${Q}`;
+        setPlq({ rows: [
+          [<>x = {cq(r.xq)}: &nbsp;y = {cm(mN)} × {cq(r.xq)} + {cb(b)}</>],
+          [<>{cm(mN)} × {cq(r.xq)} = {prod}</>],
+          [<>{prod} + {cb(b)} = <span style={{ color: C.chk }}>{r.yq}</span></>],
+        ], n: 0, color: C.chk, on: true });
+        await say(`Now y for any x. Take x = ${r.xq}: y = ${mText} × ${r.xq} + ${b}.`, `Now we can find y for any x. Take x = ${r.xq}: y equals ${mSpoken} times ${r.xq}, plus ${b}.`, false, () => { setPlq(p => ({ ...p, n: 1 })); zoomTo(around(0, Math.min(nx, r.xq * 2 + nx / 10), 0, r.yq + ny / 10)); });
+        if (!(await heard()) || !(await wait(500))) return;
+        await say(`${mText} × ${r.xq} = ${prod}.`, `${mSpoken} times ${r.xq} is ${prod}.`, false, () => setPlq(p => ({ ...p, n: 2 })));
+        if (!(await heard()) || !(await wait(600))) return;
+        await say(`${prod} + ${b} = ${r.yq}. So y = ${r.yq}.`, `${prod} plus ${b} is ${r.yq}. So y is ${r.yq}.`, false, () => setPlq(p => ({ ...p, n: 3 })));
+        if (!(await heard()) || !(await wait(600))) return;
+        await say(`On the graph: up from ${r.xq} to the line, across to ${r.yq}.`, `On the graph: up from ${r.xq} to the line, then across to the y-axis: ${r.yq}.`);
         if (!(await heard()) || !(await draw(() => setStage(7), 1600))) return;
       }
-      await say(`Done! y = ${mText}x + ${b}.`, 'Done! b is where the line crosses the y-axis, and m is the rise divided by the run.', true, () => { setHlEq(''); zoomTo(FULL); });
+      await say(`Done! y = ${mText}x + ${b}.`, 'Done! b is where the line crosses the y-axis, and m is the rise divided by the run.', true, () => { setHlEq(''); zoomTo(FULL); setPlq(p => ({ ...p, on: false })); });
       onDone();
     };
     (async () => {

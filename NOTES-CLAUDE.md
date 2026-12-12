@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 659) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 661) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,20 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 650 — telefon: tamburii +7%, m / b animate la schimbarea modului; linia nouă desenată la Bigger numbers (Julian)
-- Tamburii m / b pe telefon în picioare cresc 17% la atingere (MathExplorer `grow: 1.17`, era 1.1). Ținut orizontal rămâne 135%.
-- Bug pe telefon: la schimbarea modului, coloana m / b („?” ↔ tambure) nu se anima, doar graficul. Cauza: tabla nouă pornește în layoutul de desktop și devine compactă un cadru mai târziu (`compact`, setat de `fit`), deci animația rula pe elemente care urmau să fie înlocuite. Acum `pendingMode` e marcat la schimbarea modului, iar animația (`runModeAnim`) rulează din efectul care se execută după fiecare randare, abia când layoutul e cel potrivit.
-- Read graph, Bigger numbers pornit / oprit: linia nouă e desenată treptat, de la axa y (WAAPI pe stroke-dashoffset), în același ritm ca schimbarea modului (1100 / 1225ms, EASE_MODE). Setarea anterioară e ținută în `lastBig` (variabilă de modul), deci merge și dacă tabla e una nouă. Funcționează pe telefon și pe desktop.
-- Verificat: telefon 390×844 — params, grafic și Bigger numbers animate la Read; linia desenată la pornire și la oprire. Desktop 1440×900 — linia desenată la pornire și la oprire. tsc 0, eslint 0 erori. Nu e comis.
-
-### Iterația 651 — Draw line: plăcuța „Formula y = mx + b”, m / b deasupra coeficienților, lupa pe telefon (Julian, macheta 929f7d80)
-- components/ui/FormulaChip.tsx (nou) + `.mx-formula*` (globals.css): o plăcuță „FORMULA y = mx + b” (m cyan, b roz), de 30px înălțime, la fel de lată ca Draw line | Read graph, așezată sub el doar în Draw line. Pe desktop e în MathExplorer (`.mx-lines-desk-only`, unde stă Bigger numbers în Read); pe ecranele compacte e în LinesBoard, sub comutator.
-- Ecuația: componenta `Tag` scrie mic *m* deasupra pantei și *b* deasupra lui b, în culoarea fiecăruia, de îndată ce numerele apar (Draw: mereu; Read: după ce sunt găsite). Ecuația a coborât de la mt-3 la mt-5, ca să încapă literele.
-- Explain to Me în Draw line pornește acum cu formula: „Every straight line has the formula y = mx + b.”, cu plăcuța aprinsă (`.mx-formula-lit` pe toate [data-formula-chip]). Urmează „Here m = … and b = …: we draw y = …”, apoi b, m și pașii, ca înainte.
-- Lupa în Draw line apare doar pe telefon, în picioare sau orizontal: `zoomable = read || (compact && phoneNow)`, cu phoneNow = (max-width: 47.99rem), (max-height: 37.49rem). Tableta rămâne fără lupă. Traseul lupei: b pe axa y, fiecare pas (`stepBox(k)`), apoi tot graficul pentru dreaptă, verificare și final.
-- Animația de schimbare a modului include și plăcuța Formula în Draw (sau Bigger numbers în Read).
-- Verificat: desktop 1440×900 (plăcuța sub comutator, m / b deasupra numerelor); telefon 390×844 (lupa urmează pașii: viewBox -43,425,273,266 → … → tot graficul la verificare). tsc 0, eslint 0 erori.
-
 ### Iterația 652 — Draw line: calculul fiecărui punct pe grafic; pe telefon linia e trasă sub lupă, apoi lupa se retrage (Julian)
 - Pe toate ecranele, plăcuța (aceeași ca la Read graph, fără cadru) arată calculul fiecărui punct, câte un rând odată cu punctul: „x = 0 → y = m × 0 + b = b”, apoi x = 1, 2, 3. m e cyan, b roz, iar y violet (pentru x = 0, roz). Rândurile sunt montate după propoziția „Here m = …”; plăcuța dispare la „Done”.
 - Pe telefon (cu lupă) se vede un singur rând, cel al punctului curent, care intră cu animația `.mx-row-in`; pe desktop / tabletă se văd toate rândurile. Reparat și spațiile: segmentele sunt înfășurate în `whitespace-pre` (spațiile se pierdeau în inline-flex).
@@ -455,3 +441,21 @@ Each iteration (N = the next number):
 ### Iterația 659 — vocea citea „4: 6” ca „4 divided by 6” (Julian)
 - Textul explicației e corect peste tot (× pe ecran, „times” la voce). Problema era în components/explorer/voice.ts `spokenText`: regula /(\d)\s*:\s*(?=[\d(])/ transforma orice „număr: număr” în „divided by”. Așa, „For x = 4: 6 times 4, plus 11…” se auzea „For x equals 4 divided by 6 times 4…”, la fel „m = 4: 1 to the right” sau „b = 20: …”.
 - Acum două puncte se citesc „divided by” doar lipite între numere (48:2). Testat cu node: „For x = 4: 6 times 4…” → „For x equals 4: 6 times 4…”, iar „48:2 = 24” → „48 divided by 2 equals 24”. tsc 0. Nu e comis.
+
+### Iterația 660 — Read graph: y pentru un x, calculat pas cu pas pe grafic (Julian)
+- La final, în loc de o singură propoziție, plăcuța (fără cadru) arată trei rânduri, fiecare apărând cu propoziția lui:
+  1. „x = 4: y = 8 × 4 + 17”;
+  2. „8 × 4 = 32”;
+  3. „32 + 17 = 49”.
+  Abia apoi: „On the graph: up from 4 to the line, across to 49.” și liniile întrerupte (stage 7). Culori: m cyan, b roz, x și y în galbenul verificării. Pauze 500 / 600 / 600ms după fiecare propoziție. Plăcuța dispare la „Done”.
+- Lupa pentru acest pas lasă loc în dreapta lui x (x până la 2·xq + nx/10), ca rândurile să stea la dreapta liniei întrerupte verticale.
+- Verificat pe desktop 1440×900 (y = 8x + 17, x = 4): cele trei rânduri în dreapta, sub linie, fără să acopere x = 4. tsc 0, eslint 0 erori. Nu e comis.
+
+### Iterația 661 — Read graph: panta m cu pasul intermediar (rise / run) (Julian)
+- Rândul pantei din plăcuță are acum un segment în plus: m = (y₂ − y₁)/(x₂ − x₁) = (32 − 30)/(4 − 2) = **2/2** = 1. Fiecare segment apare cu propoziția lui:
+  1. numerele înlocuite;
+  2. „32 − 30 = 2, 4 − 2 = 2: 2/2.”;
+  3. „2 ÷ 2 = 1. So m = 1.”
+  Pauze 500 / 600 / 900ms.
+- Fracția intermediară lipsește doar când e deja m așa cum se scrie (o pantă-fracție ireductibilă, de exemplu 2/3). Pentru 8/1 apare „8/1 = 8”. Condiția: `mid = !(Q !== 1 && rise === P && run === Q)`.
+- Verificat pe desktop 1440×900 (y = 1x + 28): rândul arată „= 32−30 / 4−2 = 2/2”, apoi „= 1”. tsc 0, eslint 0 erori. Nu e comis.
