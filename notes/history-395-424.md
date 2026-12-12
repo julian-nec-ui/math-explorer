@@ -15,3 +15,11 @@
 - Pe telefon, lupa pentru pași lasă loc în dreapta pentru calcule: pașii stau în ~45% din stânga (`stepBox`; b: x până la 6).
 - Pe telefon linia e trasă cu lupa încă pe pași; apoi „This is the line y = …” și lupa se retrage lin (1700ms) la tot graficul; urmează verificarea.
 - Verificat pe telefon 390×844: rândul „x = 2 → y = 1 × 2 + 15 = 17” sus-dreapta, deasupra pașilor; linia trasă sub lupă cu calculul jos-dreapta, sub ea; retragerea la tot graficul. Desktop: lista de 4 rânduri sus-dreapta. tsc 0, eslint 0 erori.
+
+### Iterația 653 — graficul cât mai mare pe toate ecranele; se strânge / crește odată cu fereastra explicației (Julian)
+- PL 66 → 96: pe un grafic mic, numerele de trei cifre de pe axa y (100, 150, 200, 300) se văd acum întregi (înainte „00”).
+- Desktop / tabletă: k = de la marginea stângă a graficului până la marginea dreaptă a zonei tablei (steps-scroll), citite la fiecare `fit`. Pe desktop e limitat și de înălțimea zonei (fără scroll). Înainte era fix (innerWidth − 860). La 1440×900, cu fereastra închisă: 732×696 (era 580).
+- `fit` rulează și la orice schimbare de mărime a ferestrei explicației (ResizeObserver pe [data-steps-box]). Cât fereastra alunecă, graficul o urmează cadru cu cadru: se micșorează când se deschide (marginea lui dreaptă rămâne mereu înaintea ferestrei) și crește la loc când se închide.
+- Telefon / tabletă compactă: sub controale, graficul e la fel de lat ca zona tablei (clientWidth − 4), cu marginInline −8 ca să iasă din padding-ul px-2; pagina poate face scroll. Ținut orizontal (alături de controale): înălțimea ecranului − 24.
+- Telefon: când fereastra explicației de jos se deschide, graficul se micșorează (cadru cu cadru) ca să se termine cu 10px deasupra ei, apoi crește la loc când se închide. Pe telefon în picioare pagina nu are ce derula, așa că micșorarea e singura soluție.
+- Verificat: telefon 390×844 — 362×344 (era 340×332), „200” întreg cu Bigger numbers; fereastra deschisă → 330×314, cu marginea de jos la 674 (fereastra începe la 684); închisă → 362×344. Desktop: deschiderea → 732 → 353px lățime, mereu înaintea ferestrei; închiderea → înapoi la 732. Tableta neverificată. tsc 0, eslint 0 erori. Nu e comis.

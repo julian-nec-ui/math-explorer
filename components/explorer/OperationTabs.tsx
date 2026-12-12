@@ -4,11 +4,12 @@ import { useEffect, useState, type ReactElement, type ReactNode, type RefObject 
 import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
+import { GRADE_OPS, useGrade } from '../roadmap/grades';
 
 // Operation tabs: one equal column per operation below lg (it. 627: seven, with Slope & Lines; their short names there) (only the name, as on a tablet or desktop: no symbol on a phone, it saves room), one row on the right from lg up.
 // The snake line (see `snake` above) is drawn over them, in an SVG the size of the tab row
 // `hidden`: testing mode (Julian): not shown, but its room (and its width, which the steps window's lines up with) stays
-export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false, none: noneProp = false, lead }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean; none?: boolean; lead?: ReactNode }): ReactElement {
+export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, bandInline, onSelect, hidden = false, dim = false, askWhileBusy = false, none: noneProp = false, lead, all = false }: { navRef: RefObject<HTMLElement | null>; activeOp: MathOp; color: string; isAnimating: boolean; bandInline: boolean; onSelect: (op: MathOp) => void; hidden?: boolean; dim?: boolean; askWhileBusy?: boolean; none?: boolean; lead?: ReactNode; all?: boolean }): ReactElement {
   // (it. 456, Julian) the tour, telling about the tabs: the one the hand is on lit as if chosen — its stretch of the
   // line, its tint, its name in its colour, sliding from tab to tab — the page itself stays as it is ('mx-tour-tab')
   const [peek, setPeek] = useState<MathOp | null>(null);
@@ -18,21 +19,25 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
     return () => window.removeEventListener('mx-tour-tab', on);
   }, []);
   const activeOp = peek ?? realOp;
+  // (it. 663, Julian) opened from the Grades Roadmap: only that grade's parts (GRADE_OPS); `all`: every one, for Take a
+  // Tour, which shows each part of the app
+  const grade = useGrade();
+  const ops = grade && !all ? OPERATIONS.filter(o => GRADE_OPS[grade].includes(o.id)) : OPERATIONS;
   // (the general tour shows no tab chosen — but the one it tells about)
   const none = noneProp && !peek;
   // The snake line over the tabs and the move from tab to tab (it. 516: shared with the start page's tabs, see
   // ui/snakeTabs.tsx — unchanged)
-  const activeIndex = none ? -1 : OPERATIONS.findIndex(o => o.id === activeOp);
-  const snake = useSnake(navRef, 'button[data-op]', activeIndex);
-  const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', OPERATIONS.findIndex(o => o.id === activeOp), i => OPERATIONS[i]?.color ?? color);
+  const activeIndex = none ? -1 : ops.findIndex(o => o.id === activeOp);
+  const snake = useSnake(navRef, 'button[data-op]', activeIndex, ops.length);
+  const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', ops.findIndex(o => o.id === activeOp), i => ops[i]?.color ?? color);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: `repeat(${OPERATIONS.length}, minmax(0, 1fr))` }} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: `repeat(${ops.length}, minmax(0, 1fr))` }} aria-label="Operations">
       <SnakeLines snake={snake} color={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} slideRef={slideRef} uRef={uRef} />
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
       {lead && <span data-tour-lead className="hidden lg:flex land:flex invisible absolute right-full bottom-0 mr-3 w-max">{lead}</span>}
-      {OPERATIONS.map(op => {
+      {ops.map(op => {
         const active = !none && activeOp === op.id;
         return (
           <button
@@ -57,12 +62,14 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
                 style={{
                   background: `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${op.color} 10%, transparent) 70%, color-mix(in srgb, ${op.color} 18%, transparent) 100%)`,
                   boxShadow: 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.07)',
-                  maskImage: `linear-gradient(${OPERATIONS.indexOf(op) % 2 === 0 ? 'to top' : 'to bottom'}, #000 35%, transparent 100%)`,
+                  maskImage: `linear-gradient(${ops.indexOf(op) % 2 === 0 ? 'to top' : 'to bottom'}, #000 35%, transparent 100%)`,
                 }} />
             )}
             {/* (it. 627, Julian) below lg the short name (Add., Subtr. …): seven full names don't fit a phone or a tablet */}
+            {/* (it. 663) a grade's few tabs (3 at most): room for the full names everywhere */}
+            {ops.length <= 3 ? <span className="relative max-w-full truncate">{op.label}</span> : <>
             <span className="relative max-w-full truncate lg:hidden">{op.short ?? op.label}</span>
-            <span className="relative max-w-full truncate hidden lg:inline">{op.label}</span>
+            <span className="relative max-w-full truncate hidden lg:inline">{op.label}</span></>}
             {!op.board && <span className="relative hidden sm:inline text-[8px] font-bold uppercase tracking-wider px-1 py-px rounded bg-zinc-800 text-zinc-500 border border-zinc-700">Soon</span>}
           </button>
         );

@@ -37,7 +37,8 @@ export const TAB_INSET = 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(
 export const tabMask = (i: number): string => `linear-gradient(${i % 2 === 0 ? 'to top' : 'to bottom'}, #000 35%, transparent 100%)`;
 
 // The line, measured on the tabs (again when they change size)
-export function useSnake(navRef: RefObject<HTMLElement | null>, selector: string, active: number): Snake | null {
+// (it. 663) `count`: how many tabs there are (the explorer's tabs of a grade: they change), so it is measured anew
+export function useSnake(navRef: RefObject<HTMLElement | null>, selector: string, active: number, count = 0): Snake | null {
   const [snake, setSnake] = useState<Snake | null>(null);
   useEffect(() => {
     const nav = navRef.current;
@@ -45,13 +46,14 @@ export function useSnake(navRef: RefObject<HTMLElement | null>, selector: string
     const measure = () => {
       const box = nav.getBoundingClientRect();
       const tabs = Array.from(nav.querySelectorAll<HTMLElement>(selector)).map(b => b.getBoundingClientRect());
-      if (tabs.length < 2) { setSnake(null); return; }
+      // (it. 663) a single tab (a grade with one topic): its line too, with a gap of 4px around it
+      if (tabs.length < 1) { setSnake(null); return; }
       const half = 0.75; // half the stroke, so the whole line stays visible
       const top = Math.min(...tabs.map(t => t.top)) - box.top + half;
       const bottom = Math.max(...tabs.map(t => t.bottom)) - box.top - half;
       // The verticals sit in the middle of the gaps between tabs; the two outer ones keep the same distance from the
       // first and last tab (half a gap), so the first and last tabs look like the ones in between
-      const gap = tabs[1].left - tabs[0].right;
+      const gap = tabs.length > 1 ? tabs[1].left - tabs[0].right : 4;
       const xs = [tabs[0].left - box.left - gap / 2];
       for (let i = 0; i < tabs.length - 1; i++) xs.push((tabs[i].right + tabs[i + 1].left) / 2 - box.left);
       xs.push(tabs[tabs.length - 1].right - box.left + gap / 2);
@@ -86,7 +88,7 @@ export function useSnake(navRef: RefObject<HTMLElement | null>, selector: string
     nav.querySelectorAll(selector).forEach(b => ro.observe(b));
     measure();
     return () => ro.disconnect();
-  }, [active, navRef, selector]);
+  }, [active, navRef, selector, count]);
   return snake;
 }
 

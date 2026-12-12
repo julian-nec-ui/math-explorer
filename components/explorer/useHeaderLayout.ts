@@ -41,7 +41,8 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
         // (it. 536) a long title (MULTIPLICATION, PROBABILITIES) and Log out + Take a Tour before the tabs: Log out's word
         // goes first, then Take a Tour's, so they never run into the title
         if (lead && same) {
-          const words = [lead.querySelector<HTMLElement>('[data-logout-label]'), lead.querySelector<HTMLElement>('[data-user-name]'), lead.querySelector<HTMLElement>('[data-tour-label]')];
+          // (it. 663) the Roadmap button's word goes first of all
+          const words = [lead.querySelector<HTMLElement>('[data-roadmap-label]'), lead.querySelector<HTMLElement>('[data-logout-label]'), lead.querySelector<HTMLElement>('[data-user-name]'), lead.querySelector<HTMLElement>('[data-tour-label]')];
           words.forEach(el => { if (el) el.style.display = ''; });
           evenSpacing(lead);
           for (const el of words) if (el && lead.getBoundingClientRect().left < hr.right + 10) { el.style.display = 'none'; evenSpacing(lead); }
@@ -51,11 +52,15 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
         // (it. 416) its words only while they leave room after the title (a long title: the compass alone)
         const lb = k.querySelector<HTMLElement>('[data-tour-label]');
         if (lb) lb.style.display = '';
-        k.querySelectorAll<HTMLElement>('[data-logout-label], [data-user-name]').forEach(el => { el.style.display = ''; });
+        k.querySelectorAll<HTMLElement>('[data-roadmap-label], [data-logout-label], [data-user-name], [data-user]').forEach(el => { el.style.display = ''; });
         evenSpacing(k);
+        // (it. 663) the Roadmap button's word first, before Take a Tour's
+        const rl = k.querySelector<HTMLElement>('[data-roadmap-label]');
+        if (rl && k.getBoundingClientRect().left < hr.right + 18) { rl.style.display = 'none'; evenSpacing(k); }
         if (lb && k.getBoundingClientRect().left < hr.right + 18) { lb.style.display = 'none'; evenSpacing(k); }
         // (it. 536) then Log out's word too, if still short of room
-        for (const sel of ['[data-logout-label]', '[data-user-name]']) {
+        // (it. 663) and, a long title on a phone (MULTIPLICATION), the avatar's disc last of all — Roadmap and Log out stay
+        for (const sel of ['[data-logout-label]', '[data-user-name]', '[data-user]']) {
           const ll = k.querySelector<HTMLElement>(sel);
           if (ll && k.getBoundingClientRect().left < hr.right + 18) { ll.style.display = 'none'; evenSpacing(k); }
         }

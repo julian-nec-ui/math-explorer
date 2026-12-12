@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 662) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 663) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,14 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 653 — graficul cât mai mare pe toate ecranele; se strânge / crește odată cu fereastra explicației (Julian)
-- PL 66 → 96: pe un grafic mic, numerele de trei cifre de pe axa y (100, 150, 200, 300) se văd acum întregi (înainte „00”).
-- Desktop / tabletă: k = de la marginea stângă a graficului până la marginea dreaptă a zonei tablei (steps-scroll), citite la fiecare `fit`. Pe desktop e limitat și de înălțimea zonei (fără scroll). Înainte era fix (innerWidth − 860). La 1440×900, cu fereastra închisă: 732×696 (era 580).
-- `fit` rulează și la orice schimbare de mărime a ferestrei explicației (ResizeObserver pe [data-steps-box]). Cât fereastra alunecă, graficul o urmează cadru cu cadru: se micșorează când se deschide (marginea lui dreaptă rămâne mereu înaintea ferestrei) și crește la loc când se închide.
-- Telefon / tabletă compactă: sub controale, graficul e la fel de lat ca zona tablei (clientWidth − 4), cu marginInline −8 ca să iasă din padding-ul px-2; pagina poate face scroll. Ținut orizontal (alături de controale): înălțimea ecranului − 24.
-- Telefon: când fereastra explicației de jos se deschide, graficul se micșorează (cadru cu cadru) ca să se termine cu 10px deasupra ei, apoi crește la loc când se închide. Pe telefon în picioare pagina nu are ce derula, așa că micșorarea e singura soluție.
-- Verificat: telefon 390×844 — 362×344 (era 340×332), „200” întreg cu Bigger numbers; fereastra deschisă → 330×314, cu marginea de jos la 674 (fereastra începe la 684); închisă → 362×344. Desktop: deschiderea → 732 → 353px lățime, mereu înaintea ferestrei; închiderea → înapoi la 732. Tableta neverificată. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 654 — 0 la origine mereu, fără banda neagră pe rigla x, demonstrația pantei m = 1 → 2 → 3 (Julian)
 - Rigla axei x fixată jos în timpul lupei: nu mai are fundal (dreptunghiul #101317 care se vedea ca o bandă neagră). Primește „0” la origine (stânga axei y) cât timp originea e în cadru. Fără lupă, 0 era deja desenat.
 - Demonstrația pantei, pe toate ecranele: o linie cyan întreruptă prin (0, b), cu eticheta „m = …”, care se rotește animat la m = 1, apoi 2, apoi 3 (750ms între ele, cu pauze), apoi dispare. Starea e `demo` {m, on}, iar funcția `slopeDemo(v1)` rulează în efectul explicației. Cât rulează, plăcuța cu calcule se ascunde și revine după (`plqOn`).
@@ -458,4 +450,11 @@ Each iteration (N = the next number):
 - Animații variate: școlile intră din stânga / de jos / din dreapta (`--from`); clasele și temele intră pe rând dintr-o variantă din 8 (stânga, jos, dreapta, zoom-in, diagonală, sus, zoom-out, diagonală) — `VARIANTS`, `enter()` cu WAAPI.
 - Telefon: fără bilă (drumul nu se desenează sub 820 px), antetul pe un rând.
 - Încă de făcut (faza 2): tab-urile filtrate pe clasă, turul fără tab-urile ascunse, buton înapoi la Roadmap.
+
+### Iterația 663 — tab-urile clasei, buton Roadmap (branch `grades-roadmap`)
+- `components/roadmap/grades.ts`: GRADE_OPS (1–2 add/sub, 3–4 mult/div, 5–6 fractions, 7 probability, 8 lines), `useGrade()` (sessionStorage `mx-grade`, useSyncExternalStore), `setGrade()`.
+- OperationTabs: doar tab-urile clasei (`ops`); snake/slide/tint pe indicii din `ops`; ≤3 tab-uri: nume întregi. `useSnake(…, count)`: re-măsoară la alt număr de tab-uri, merge și cu un singur tab.
+- Take a Tour (general): `all` — toate cele 7 tab-uri cât rulează turul. MathExplorer: o parte care nu e a clasei (după tur / fără ?op) → op-ul din URL dacă e al clasei, altfel primul.
+- `RoadmapButton` (plăcuță albastru-cer ca Log out, `.mx-roadmap`), înaintea avatarului, în ambele locuri din antet; întreabă dacă rulează ceva (logoutCtx, logoutText exportat). useHeaderLayout: cuvântul Roadmap se ascunde primul; pe telefon cu titlu lung (MULTIPLICATION) dispare și discul avatarului.
+- Verificat: desktop 1440×900, tabletă 768×1024, telefon 390×844 și 844×390.
 

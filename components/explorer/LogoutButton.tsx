@@ -100,7 +100,7 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
 }
 
 // (it. 593) what Log out's question says, by what runs
-function logoutText(c: LogoutCtx): ReactElement {
+export function logoutText(c: LogoutCtx): ReactElement {
   const C = ({ children }: { children: ReactNode }) => <b className="text-[#66ffff]">{children}</b>;
   const W = ({ children }: { children: ReactNode }) => <b className="text-white">{children}</b>;
   switch (c.kind) {

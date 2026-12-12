@@ -9,6 +9,7 @@ import { useEffect, useRef, type ReactElement } from 'react';
 import { LogoutButton } from '../explorer/LogoutButton';
 import { UserBadge } from '../explorer/UserBadge';
 import { WelcomeGlide } from '../explorer/WelcomeGlide';
+import { setGrade } from './grades';
 import { mountRoadmap } from './roadmapScript';
 import './roadmap.css';
 
@@ -21,7 +22,7 @@ export function GradesRoadmap(): ReactElement {
     if (!root) return;
     return mountRoadmap(root, (op, grade) => {
       // (the grade chosen, for the app; the page fades out, then the app fades in)
-      try { sessionStorage.setItem('mx-grade', String(grade)); } catch { /* (no storage) */ }
+      setGrade(grade);
       root.style.transition = 'opacity 0.5s ease, filter 0.5s ease';
       root.style.opacity = '0'; root.style.filter = 'blur(3px)';
       window.setTimeout(() => router.push(`/explorer?op=${op}&grade=${grade}`), 500);

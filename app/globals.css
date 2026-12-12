@@ -180,6 +180,30 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-logout:active { translate: 0 2px; }
 .mx-logout:active .mx-logout-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
 .mx-logout:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; border-radius: 6px; }
+/* (it. 663, Julian) Back to the Grades Roadmap (components/explorer/RoadmapButton.tsx): Log out's look, in the
+   roadmap's sky blue (High School's), its metal sheen at the two edges */
+.mx-roadmap {
+  display: inline-flex; align-items: center; gap: 7px; height: 1.875rem; padding: 0 4px; border: 0; background: none;
+  cursor: pointer; color: #e6ebef; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); transition: filter 0.2s, translate 0.1s;
+}
+.mx-roadmap-plate {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; flex: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.18)),
+    linear-gradient(90deg, #0b3a55 0%, #7cc6ec 9%, #1677a8 22%, #1677a8 78%, #7cc6ec 91%, #0b3a55 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 #072a3e, 0 3px 8px rgba(22, 119, 168, 0.35);
+  transition: box-shadow 0.1s;
+}
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .mx-roadmap { font-size: 0.9rem; gap: 8px; }
+  .mx-roadmap-plate { width: 28px; height: 28px; border-radius: 7px; }
+  .mx-roadmap-plate svg { width: 17px; height: 17px; }
+}
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-roadmap [data-roadmap-label] { display: none !important; } }
+.mx-roadmap:hover { filter: brightness(0.8); }
+.mx-roadmap:active { translate: 0 2px; }
+.mx-roadmap:active .mx-roadmap-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #072a3e, 0 1px 4px rgba(22, 119, 168, 0.3); }
+.mx-roadmap:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; border-radius: 6px; }
 
 /* (it. 544, Julian) Who is signed in (components/explorer/UserBadge.tsx): a metallic disc with the initial, a teal ring,
    the name; only a hover */

@@ -1,0 +1,27 @@
+// (it. 663, Julian) The grades of the Grades Roadmap and the explorer's parts each one has (the topics marked OPEN on
+// the roadmap — roadmapScript.ts). A topic chosen there keeps its grade for this visit (sessionStorage 'mx-grade');
+// the explorer then shows only that grade's tabs. No grade (the explorer opened some other way): every tab
+import { useSyncExternalStore } from 'react';
+import type { MathOp } from '../math/shared';
+
+export const GRADE_OPS: Record<number, MathOp[]> = {
+  1: ['addition', 'subtraction'], 2: ['addition', 'subtraction'],
+  3: ['multiplication', 'division'], 4: ['multiplication', 'division'],
+  5: ['fractions'], 6: ['fractions'],
+  7: ['probability'],
+  8: ['lines'],
+};
+
+const KEY = 'mx-grade';
+const subs = new Set<() => void>();
+const read = (): number | null => {
+  try { const g = Number(sessionStorage.getItem(KEY)); return GRADE_OPS[g] ? g : null; } catch { return null; }
+};
+export function setGrade(g: number | null): void {
+  try { if (g === null) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, String(g)); } catch { /* (no storage) */ }
+  subs.forEach(f => f());
+}
+/** The grade chosen on the roadmap, or null */
+export function useGrade(): number | null {
+  return useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, read, () => null);
+}

@@ -9,6 +9,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExtern
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
+import { RoadmapButton } from './explorer/RoadmapButton';
+import { GRADE_OPS, useGrade } from './roadmap/grades';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
@@ -230,6 +232,15 @@ export default function MathExplorer(): ReactElement {
     if (op && op !== activeOp && OPERATIONS.some(o => o.id === op)) problem.selectOp(op as MathOp);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // (it. 663) a grade chosen there and a part not of it (the page opened again without ?op, or Take a Tour ended on
+  // Addition): the part in the address if it is the grade's, else the grade's first
+  const grade = useGrade();
+  useEffect(() => {
+    if (!grade || tour || isAnimating) return;
+    const ok = GRADE_OPS[grade];
+    const urlOp = new URLSearchParams(window.location.search).get('op');
+    if (!ok.includes(activeOp)) problem.selectOp(urlOp && ok.includes(urlOp as MathOp) ? urlOp as MathOp : ok[0]);
+  }, [grade, activeOp, tour, isAnimating, problem]);
   useEffect(() => {
     if (goAfterStop && !isAnimating) { const op = goAfterStop; setGoAfterStop(null); problem.selectOp(op); }
   }, [goAfterStop, isAnimating, problem]);
@@ -467,8 +478,8 @@ export default function MathExplorer(): ReactElement {
                 and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
                 row, a round key at the top right, by the title */}
             {/* (it. 536, Julian) Log out on every operation, before Take a Tour (in a test or a lesson: alone) */}
-            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><UserBadge /><LogoutButton />{!framed && <TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>
-            <OperationTabs navRef={tabsRef} none={general && tour} lead={<span className="flex items-center gap-4"><UserBadge /><LogoutButton />{!framed && <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
+            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><RoadmapButton /><UserBadge /><LogoutButton />{!framed && <TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>
+            <OperationTabs navRef={tabsRef} none={general && tour} all={general && tour} lead={<span className="flex items-center gap-4"><RoadmapButton /><UserBadge /><LogoutButton />{!framed && <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}
