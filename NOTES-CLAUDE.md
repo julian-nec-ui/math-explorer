@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 669) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 670) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -389,15 +389,6 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 660 — Read graph: y pentru un x, calculat pas cu pas pe grafic (Julian)
-- La final, în loc de o singură propoziție, plăcuța (fără cadru) arată trei rânduri, fiecare apărând cu propoziția lui:
-  1. „x = 4: y = 8 × 4 + 17”;
-  2. „8 × 4 = 32”;
-  3. „32 + 17 = 49”.
-  Abia apoi: „On the graph: up from 4 to the line, across to 49.” și liniile întrerupte (stage 7). Culori: m cyan, b roz, x și y în galbenul verificării. Pauze 500 / 600 / 600ms după fiecare propoziție. Plăcuța dispare la „Done”.
-- Lupa pentru acest pas lasă loc în dreapta lui x (x până la 2·xq + nx/10), ca rândurile să stea la dreapta liniei întrerupte verticale.
-- Verificat pe desktop 1440×900 (y = 8x + 17, x = 4): cele trei rânduri în dreapta, sub linie, fără să acopere x = 4. tsc 0, eslint 0 erori. Nu e comis.
-
 ### Iterația 661 — Read graph: panta m cu pasul intermediar (rise / run) (Julian)
 - Rândul pantei din plăcuță are acum un segment în plus: m = (y₂ − y₁)/(x₂ − x₁) = (32 − 30)/(4 − 2) = **2/2** = 1. Fiecare segment apare cu propoziția lui:
   1. numerele înlocuite;
@@ -445,4 +436,7 @@ Each iteration (N = the next number):
 - OperationTabs: `runTabSnake` (site/tabSnake.ts, acum cu `sel` și `chosenAttr`) la fiecare schimbare de op (din ops-ul afișat, culorile tabEdge); `useTabSlide(…, plain)` — fără cutia care alunecă; nuanța tab-ului nou apare la sosirea conturului. `snakeWrap` pentru ocolirea capetelor. globals.css: `nav[data-snaking] path[data-u]` ascuns (ca în site.css).
 - `useSwipeOps` (pointer: coarse): swipe stânga / dreapta → tab-ul următor / anterior, în cerc, doar tab-urile afișate; nu pe tamburi, grafic (svg), câmpuri, fereastra explicației, dialoguri, nici cât rulează o explicație sau un tur.
 - Verificat: Chrome desktop (șarpele la mijlocul drumului), telefon 390×844 (Division → Fractions → Multiplication → Fractions).
+
+### Iterația 670 — șarpele tab-urilor mai rapid (branch `grades-roadmap`)
+- Julian: un pic mai rapid. `runTabSnake(…, ms)`: tab-urile aplicației 650 ms (erau 900), nuanța tab-ului nou tot 650 ms; pagina de start rămâne la 900 (SNAKE_MS). Măsurat în Chrome: ~0,7 s cu eliberarea conturului.
 

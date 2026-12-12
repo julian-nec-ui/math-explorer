@@ -47,9 +47,10 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
     if (!nav || !was || !now || was === now) return;
     const i = ops.findIndex(o => o.id === was), j = ops.findIndex(o => o.id === now);
     if (i < 0 || j < 0) return;
-    runTabSnake(nav, i, j, ops.map(o => o.tabEdge ?? o.color), wrap, 'button[data-op]', ['aria-pressed', 'true']);
+    // (it. 670, Julian: a little faster) 650 ms here (the start site keeps its 900)
+    runTabSnake(nav, i, j, ops.map(o => o.tabEdge ?? o.color), wrap, 'button[data-op]', ['aria-pressed', 'true'], 650);
     const tint = nav.querySelectorAll<HTMLElement>('button[data-op]')[j]?.querySelector<HTMLElement>('[data-tab-tint]');
-    tint?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' });
+    tint?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeOp, none]);
   const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', ops.findIndex(o => o.id === activeOp), i => ops[i]?.color ?? color, true);

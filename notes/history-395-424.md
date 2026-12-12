@@ -60,3 +60,12 @@
 ### Iterația 659 — vocea citea „4: 6” ca „4 divided by 6” (Julian)
 - Textul explicației e corect peste tot (× pe ecran, „times” la voce). Problema era în components/explorer/voice.ts `spokenText`: regula /(\d)\s*:\s*(?=[\d(])/ transforma orice „număr: număr” în „divided by”. Așa, „For x = 4: 6 times 4, plus 11…” se auzea „For x equals 4 divided by 6 times 4…”, la fel „m = 4: 1 to the right” sau „b = 20: …”.
 - Acum două puncte se citesc „divided by” doar lipite între numere (48:2). Testat cu node: „For x = 4: 6 times 4…” → „For x equals 4: 6 times 4…”, iar „48:2 = 24” → „48 divided by 2 equals 24”. tsc 0. Nu e comis.
+
+### Iterația 660 — Read graph: y pentru un x, calculat pas cu pas pe grafic (Julian)
+- La final, în loc de o singură propoziție, plăcuța (fără cadru) arată trei rânduri, fiecare apărând cu propoziția lui:
+  1. „x = 4: y = 8 × 4 + 17”;
+  2. „8 × 4 = 32”;
+  3. „32 + 17 = 49”.
+  Abia apoi: „On the graph: up from 4 to the line, across to 49.” și liniile întrerupte (stage 7). Culori: m cyan, b roz, x și y în galbenul verificării. Pauze 500 / 600 / 600ms după fiecare propoziție. Plăcuța dispare la „Done”.
+- Lupa pentru acest pas lasă loc în dreapta lui x (x până la 2·xq + nx/10), ca rândurile să stea la dreapta liniei întrerupte verticale.
+- Verificat pe desktop 1440×900 (y = 8x + 17, x = 4): cele trei rânduri în dreapta, sub linie, fără să acopere x = 4. tsc 0, eslint 0 erori. Nu e comis.

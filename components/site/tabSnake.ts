@@ -27,7 +27,7 @@ let running: (() => void) | null = null;
 // the old outline goes on to the right and runs off the line's end, while the new one comes in from the line's start
 // and grows into the first tab; −1: the other way round (before Home, back to the last tab)
 // (it. 669, Julian) also the app's operation tabs: `sel` — its tabs; `chosenAttr` — how the new tab shows it is chosen
-export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: string[], wrap = 0, sel = 'a[data-tab]', chosenAttr: [string, string] = ['aria-current', 'page']): void {
+export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: string[], wrap = 0, sel = 'a[data-tab]', chosenAttr: [string, string] = ['aria-current', 'page'], ms = SNAKE_MS): void {
   running?.();
   const svg = nav.querySelector('svg');
   const tabEls = Array.from(nav.querySelectorAll<HTMLElement>(sel));
@@ -76,7 +76,7 @@ export function runTabSnake(nav: HTMLElement, from: number, to: number, colors: 
     p.style.opacity = len > 0.5 ? '1' : '0';
   };
   // (for looking at it slowly in the browser's console: window.__mxSlow = 10)
-  const MS = SNAKE_MS * ((window as unknown as { __mxSlow?: number }).__mxSlow ?? 1);
+  const MS = ms * ((window as unknown as { __mxSlow?: number }).__mxSlow ?? 1);
   nav.dataset.snaking = '';
   // the words: two layers each (data-metal / data-color, SiteTabs), cross-faded
   const layers = (el: HTMLElement, sel: string) => Array.from(el.querySelectorAll<HTMLElement>(sel));
