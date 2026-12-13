@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 715) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 716) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -468,3 +468,6 @@ Each iteration (N = the next number):
 
 ### Iterația 715 — coada lui „g” din Start learning / explaining / exploring era tăiată
 - Cauza: textul e pictat cu gradient (background-clip: text) pe o cutie de 1 rând (line-height 1, 15.2 px); coada lui g ajungea la 16.5 px → ultimii ~1.3 px nepictați. Fix: span padding-block 0.2em + margin-block −0.2em (cutia gradientului 21.3 px, butonul neschimbat: 24 px, aceleași lățimi). Măsurat: coada se termină la 19.5 px în cutie (întreagă), la 3.1 px deasupra marginii de jos a butonului, la toate trei.
+
+### Iterația 716 — panoul Learn / Explain / Explore pe telefon: la capătul lui se derulează pagina
+- GradeChips.tsx: scos overscroll-contain de pe zona care se derulează în panou (telefon: max 60dvh) → la capăt, derularea trece la pagină (butonul Start … vine în ecran). Titlul și ✕ rămân fixe. Verificat 375×812: panoul 0 → 24 / 24, apoi pagina 300 → 504, butonul jos la 755 / 812 px. Desktop / tabletă: panoul nu se derulează, nimic schimbat.

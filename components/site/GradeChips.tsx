@@ -217,7 +217,7 @@ export function GradeChips(): ReactElement {
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside
               the panel (a phone: at most 60dvh); the ✕ is on the panel itself, not in what scrolls */}
           <div className="shrink-0 px-4 pt-4 pr-12 text-[1.05rem] font-bold" style={{ color: g.color }}>{g.title}</div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
           <div className="grid">
             {TABS.map((gr, i) => (
               <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] flex flex-col ${i === open ? '' : 'invisible'}`}>
