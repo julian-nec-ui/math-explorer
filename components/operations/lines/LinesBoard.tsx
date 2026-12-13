@@ -296,16 +296,20 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         if (hid) setPlq(p => ({ ...p, on: false }));
         setDemo({ ms: [m1], grow: 0, on: true });
       });
+      if (!(await heard())) return false;
       await growIn([m1]);
-      if (!(await heard()) || !(await wait(500))) return false;
+      if (!(await wait(500))) return false;
       await say(`m = ${m1}.`, `m = ${m1}.`);
       if (!(await heard()) || !(await wait(700))) return false;
-      await growIn([m1, m2]);
+      // (it. 717, Julian) said first, then shown: each steeper line grows only once its words were heard
       await say(`m = ${m2}: steeper.`, `m = ${m2}: the line is steeper.`);
-      if (!(await heard()) || !(await wait(700))) return false;
-      await growIn([m1, m2, m3]);
+      if (!(await heard())) return false;
+      await growIn([m1, m2]);
+      if (!(await wait(700))) return false;
       await say(`m = ${m3}: steeper still.`, `m = ${m3}: steeper still.`);
-      if (!(await heard()) || !(await wait(800))) return false;
+      if (!(await heard())) return false;
+      await growIn([m1, m2, m3]);
+      if (!(await wait(800))) return false;
       await say('The bigger m is, the steeper the line.', 'So: the bigger m is, the steeper the line.', false, () => setDemo({ ms: [m1, m2, m3], grow: 1, on: false }));
       if (!(await heard())) return false;
       if (hid) setPlq(p => ({ ...p, on: true }));
@@ -672,7 +676,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     const style = dashed
       ? { opacity: on ? 1 : 0, transition: 'opacity 400ms' }
       : { strokeDasharray: `${len}`, strokeDashoffset: on ? 0 : len, opacity: on ? 1 : 0, transition: `stroke-dashoffset ${DRAW_MS}ms cubic-bezier(0.45,0,0.25,1), opacity ${on ? 120 : 400}ms` };
-    return <line key={key} x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={c} strokeWidth={width} strokeLinecap="butt" strokeDasharray={dashed ? dash : undefined} style={style} />;
+    return <line key={key} data-curve x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={c} strokeWidth={width} strokeLinecap="butt" strokeDasharray={dashed ? dash : undefined} style={style} />;
   };
   const dotAt = (x: number, y: number, c: string, on: boolean, key: string, rad = 5) => (
     <circle key={key} cx={X(x)} cy={Y(y)} r={rad} fill={c} stroke="#0d1117" strokeWidth="1.5" style={{ opacity: on ? 1 : 0, transition: 'opacity 300ms' }} />
@@ -821,7 +825,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       {/* the graph */}
       <div ref={graphWrapRef} className="relative shrink-0" style={{ ...(tip ? { marginTop: Math.max(0, tip - 6 * k) } : {}), ...(compact && !side ? { marginInline: -8 } : {}) }}>
       {/* (it. 653) its size follows the room frame by frame while the steps window slides (see `fit`) */}
-      <svg ref={graphRef} data-fit width={W * k} height={H * k} style={{ width: W * k, height: H * k }} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
+      {/* (it. 717) data-plot: where the plot is in it (left, top, right, bottom margins as parts of its size) — the
+          explanation balloon goes inside it, where it covers least (explorer/balloonPlace.ts) */}
+      <svg ref={graphRef} data-fit data-plot={`${PL / W},${PT / H},${PR / W},${PB / H}`} width={W * k} height={H * k} style={{ width: W * k, height: H * k }} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
         <g shapeRendering="crispEdges">
           {zoomable ? <>
             {/* (each axis its own grid step: a line every 1, 2, 5 … units, never closer than 6px on the screen) */}
@@ -928,7 +934,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
                 const c = shades[Math.min(i, shades.length - 1)];
                 return (
                   <g key={mm}>
-                    <line x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + mm * xe)} stroke={c} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
+                    <line data-curve x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + mm * xe)} stroke={c} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
                     {/* (its name once it has grown past it — the value itself, never a number in between) */}
                     <text x={X(xl) + (zoomable ? fs(8) : 10)} y={Y(b + mm * xl) + (zoomable ? fs(14) : 18)} fill={c} fontSize={zoomable ? fs(14) : 18} fontWeight={900} fontFamily={SANS}
                       style={{ opacity: g >= 0.8 ? 1 : 0, transition: 'opacity 250ms' }}>m = {mm}</text>
@@ -971,7 +977,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       </svg>
       {/* (it. 637 / 640, Julian) the plaque: at the right, under the line, its size following the graph's */}
       {(read || plq.rows.length > 0) && (
-        <div ref={plaqueRef} aria-live="polite" className="pointer-events-none absolute rounded-md"
+        <div ref={plaqueRef} data-keep-clear aria-live="polite" className="pointer-events-none absolute rounded-md"
           style={{ ...pPos, fontSize: pfs, padding: `${pfs * 0.25}px ${pfs * 0.4}px`, color: '#e6ebef', fontFamily: SANS, fontWeight: 800, fontVariantNumeric: 'lining-nums tabular-nums', textShadow: '0 1px 2px #000', opacity: plq.on ? 1 : 0, transition: 'opacity 450ms' }}>
           {/* (it. 652, Julian) Draw line on a phone (the magnifier on): only the point being worked out, the row before
               giving it its place — the small graph has no room for the whole list */}

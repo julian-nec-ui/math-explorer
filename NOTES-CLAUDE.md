@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 716) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 720) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -471,3 +471,21 @@ Each iteration (N = the next number):
 
 ### Iterația 716 — panoul Learn / Explain / Explore pe telefon: la capătul lui se derulează pagina
 - GradeChips.tsx: scos overscroll-contain de pe zona care se derulează în panou (telefon: max 60dvh) → la capăt, derularea trece la pagină (butonul Start … vine în ecran). Titlul și ✕ rămân fixe. Verificat 375×812: panoul 0 → 24 / 24, apoi pagina 300 → 504, butonul jos la 755 / 812 px. Desktop / tabletă: panoul nu se derulează, nimic schimbat.
+
+### Iterația 717 — Roadmap: fiecare școală din direcția ei; Lines: comutatoare la stânga, balonul în grafic, întâi spus apoi arătat
+- roadmapScript SCHOOL_ENTER: Elementary din stânga (−90px), Middle pe diagonală din dreapta sus (80, −70), High pe diagonală din dreapta jos (80, 70), scale .94 / .9.
+- globals.css .mx-big: justify-content flex-start, textul la stânga (Bigger numbers și Decimal încep la fel, 6 px după comutator).
+- balloonPlace: SVG cu data-plot (LinesBoard: marginile PL/PT/PR/PB ca fracții) → balonul în interiorul plotului, unde acoperă cel mai puțin (text / cercuri / [data-keep-clear] = plachetă, puncte de pe [data-curve] = linia și liniile demo), întâi dreapta jos; Pos.nop = fără săgeată. Plot prea mic → plasarea veche. Desktop verificat: 0 suprapuneri pe tot parcursul (doar o clipă cât balonul se lățește la text nou).
+- slopeDemo: m = 2 / m = 3 și introducerea: întâi spus (heard), apoi linia crește.
+- Tabletă: presetul „tablet” al pane-ului (768×1024) e o fereastră cu mouse, nu o tabletă (pointer fine) → arăta graficul mic lângă butoane. O tabletă reală (touch) merge pe ramura COMPACT: graficul deja sub butoane, 731 px lat. Pentru verificări de tabletă: resize 767×1024 (sub 768 pane-ul emulează touch) + reload. Verificat așa: balonul în plot, nimic acoperit; placheta în ecran. (Pe pane, în modul voice-only cu UA Android, explicația se oprea la un pas — vocea; nu e de la noi.)
+
+### Iterația 718 — Roadmap: breadcrumb în trepte-săgeată; pasul curent nu mai face nimic
+- roadmapScript renderCrumbs: seg(label, culoare, act, first, cur). Pașii anteriori = butoane (b.cr, data-act) în culoarea lor (Roadmap #38bdf8, școala / clasa în culoarea școlii), luminați de sus; pasul curent = span.cr.cur (aria-current, întunecat, textul în culoarea lui), fără data-act → apăsat nu face nimic. Fără separatorii „›”.
+- roadmap.css: .cr clip-path săgeată spre dreapta, −5px suprapuse, gradient + luciu, umbra pe .path (drop-shadow); .first fără crestătură; hover / active; telefon (≤480px): padding și font mai mici, ca „Elementary School › 5th Grade” să încapă lângă „‹ All grades”. Scoase regulile vechi .crumbs b (culoare, subliniere).
+- Verificat: clic pe pasul curent (clasă / școală / Roadmap) → 0 schimbări; clic pe un pas anterior → acolo. Telefon 375: nimic tăiat, fără scroll orizontal.
+
+### Iterația 719 — Roadmap: fără „‹ All schools / All grades”; la început doar cuvântul „Roadmap”
+- Julian: butonul de înapoi dubla pasul de dinaintea celui curent. renderCrumbs: nimic ales → span.cr-title „Roadmap” (fără săgeată, nu e buton); școală aleasă → „Roadmap” devine săgeată-buton + școala (curentă); clasă → + clasa (curentă). backBtn nu mai e pus în breadcrumb (rămas doar în cod: pickSchool / cleanup). Pe telefon „Roadmap” nu mai e ascuns (are loc). Back-ul browserului merge tot un pas înapoi (rmGuard).
+
+### Iterația 720 — „șarpele” de pe tab-urile operațiilor cu 30% mai rapid
+- OperationTabs: runTabSnake 650 → 455 ms și nuanța tab-ului ales tot 455 ms. Singurele alte tab-uri cu șarpe sunt cele ale paginii de start (SiteTabs, SNAKE_MS 630) — neschimbate, la cererea lui Julian. (useTabSlide din ui/snakeTabs e doar rezerva când nu rulează șarpele — neschimbat.) Verificat: animațiile din bara de tab-uri 455 ms.

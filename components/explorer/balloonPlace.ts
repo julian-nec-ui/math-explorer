@@ -6,7 +6,8 @@ import type { Say } from '../math/explain';
 // `side`: no room under them — the balloon stands to their right, its pointer to the left at height `py`
 // (`up`, it. 288: above what it speaks of, its pointer at the bottom, pointing down — the tour, when there is no room under)
 // (`dock`, it. 289: the tour on a phone — right above the tour bar, as wide as the screen, no pointer)
-export interface Pos { left: number; top: number; px: number; side: boolean; py: number; up?: boolean; dock?: boolean }
+// (`nop`, it. 717: inside a graph, where it covers least — no pointer)
+export interface Pos { left: number; top: number; px: number; side: boolean; py: number; up?: boolean; dock?: boolean; nop?: boolean }
 
 // (it. 445, Julian: the balloon fell under the bars at the bottom) the top of the lowest bars it must stay above: How to
 // use's bar and the Pause / Prev / Next player bar (when shown); Infinity when neither is there
@@ -33,6 +34,38 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
   if (!say.anchors) {
     const low = Math.max(...rs.map(r => r.bottom)), cellH = Math.max(...rs.map(r => r.height));
     rs = rs.filter(r => r.bottom >= low - 2.2 * cellH);
+  }
+  // (it. 717, Julian) a graph that marks its plot (data-plot: Slope & Lines): the balloon inside the plot, never over the
+  // numbers on the axes, the line, its points or the plaque — where it covers least, the bottom right first (there is
+  // the most room under a line that climbs); a plot too small for it: placed as before
+  const plot = say.anchors?.find(a => a instanceof SVGSVGElement && a.hasAttribute('data-plot')) as SVGSVGElement | undefined;
+  if (plot && !say.free) {
+    const g = plot.getBoundingClientRect(), [fl, ft, fr, fb] = (plot.getAttribute('data-plot') ?? '').split(',').map(Number);
+    const P = { l: g.left + g.width * fl, t: g.top + g.height * ft, r: g.right - g.width * fr, b: g.bottom - g.height * fb };
+    const w = box.offsetWidth, bh = box.offsetHeight, m = 10, pr0 = panel.getBoundingClientRect();
+    const floorY = Math.min(P.b, window.innerHeight, barsTop()) - m;
+    if (w + 2 * m <= P.r - P.l && P.t + m + bh <= floorY) {
+      const obs = shown([...plot.querySelectorAll('text, circle'), ...(plot.parentElement?.querySelectorAll('[data-keep-clear]') ?? [])]);
+      // the lines drawn (not the grid): points along them, on the screen
+      const pts: { x: number; y: number }[] = [];
+      plot.querySelectorAll<SVGGeometryElement>('[data-curve]').forEach(el => {
+        const ctm = el.getScreenCTM(); if (!ctm || !el.isConnected) return;
+        let len = 0; try { len = el.getTotalLength(); } catch { return; }
+        for (let i = 0; i <= 40; i++) { const q = el.getPointAtLength(len * i / 40); pts.push({ x: ctm.a * q.x + ctm.c * q.y + ctm.e, y: ctm.b * q.x + ctm.d * q.y + ctm.f }); }
+      });
+      let best = { l: P.r - m - w, t: floorY - bh, score: Infinity };
+      for (let t = floorY - bh; t >= P.t + m - 0.5; t -= 18) {
+        for (let l = P.r - m - w; l >= P.l + m - 0.5; l -= 18) {
+          let sc = 0;
+          for (const o of obs) { const ox = Math.min(l + w, o.right) - Math.max(l, o.left), oy = Math.min(t + bh, o.bottom) - Math.max(t, o.top); if (ox > 0 && oy > 0) sc += ox * oy + 500; }
+          for (const q of pts) if (q.x > l - 8 && q.x < l + w + 8 && q.y > t - 8 && q.y < t + bh + 8) sc += 400;
+          // (a little for being far from the bottom right: of two places as good, the one nearer it)
+          sc += ((P.r - m - w - l) + (floorY - bh - t)) * 0.05;
+          if (sc < best.score) best = { l, t, score: sc };
+        }
+      }
+      return { pos: { left: Math.round(best.l - pr0.left), top: Math.round(best.t - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+    }
   }
   const pr = panel.getBoundingClientRect(), vr = view.getBoundingClientRect();
   const x = (Math.min(...rs.map(r => r.left)) + Math.max(...rs.map(r => r.right))) / 2 - pr.left;

@@ -146,6 +146,9 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-big[aria-pressed="true"] .mx-big-knob { left: 21px; }
 .mx-big[aria-pressed="true"] .mx-big-led { left: 7px; right: auto; background: #ede9fe; box-shadow: 0 0 6px 2px rgba(196, 181, 253, 0.9); }
 .mx-big.mx-big-compact .mx-big-txt { font-size: 10px; letter-spacing: 0.03em; }
+/* (it. 717, Julian) Bigger numbers / Decimal (Slope & Lines, its only switches): the words on the left, right after the switch */
+.mx-big { justify-content: flex-start; }
+.mx-big .mx-big-txt { text-align: left; }
 
 /* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
 .mx-logout {

@@ -101,10 +101,14 @@ function drawRoad() {
 function renderCrumbs() {
   const s = SCHOOLS.find(x => x.id === school);
   // (it. 701) the path on one line (on a phone "Roadmap ›" is left out once a school is chosen: the button goes back)
-  crumbs.innerHTML = `<span class="path"><span class="root"><b data-act="reset" role="button" tabindex="0">Roadmap</b>${s ? ' › ' : ''}</span>${s ? `<b data-act="${s.id}" role="button" tabindex="0">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">${gradeName(grade)}</span>` : ''}</span>`;
-  // (it. 700) "‹ All schools" at the start of this line (shown only while a school is chosen)
-  backBtn.innerHTML = `<span aria-hidden="true">‹</span> ${grade ? 'All grades' : 'All schools'}`;
-  crumbs.prepend(backBtn);
+  // (it. 718, Julian) arrow-shaped steps fitted into each other, lit, with a shadow: the steps before are buttons (bright,
+  // in their colour) that go back there; the last one is where we are (dark, its words in its colour) — pressed, nothing
+  const seg = (label, c, act, first, cur) => cur
+    ? `<span class="cr cur${first ? ' first' : ''}" aria-current="page" style="--c:${c}">${label}</span>`
+    : `<b class="cr${first ? ' first' : ''}" data-act="${act}" role="button" tabindex="0" style="--c:${c}">${label}</b>`;
+  // (it. 719, Julian) nothing chosen: only the word "Roadmap" (no arrow, not a button — we are there); "‹ All schools /
+  // All grades" are gone: the step before the current one does the same
+  crumbs.innerHTML = `<span class="path">${s ? `<span class="root">${seg('Roadmap', '#38bdf8', 'reset', true, false)}</span>${seg(s.name, s.c, s.id, false, !grade)}${grade ? seg(gradeName(grade), s.c, '', false, true) : ''}` : '<span class="cr-title" aria-current="page">Roadmap</span>'}</span>`;
 }
 // (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
 // diagonal, growing or shrinking — in turn, so it never feels the same
@@ -121,7 +125,9 @@ const gradeName = g => `${g}${ordSuffix(g)} Grade`;
 // away (no scrolling past them), the chosen one stays on top and its grades come in under it; on a computer or a
 // tablet they stay where they are, faint and a little smaller, still there to be chosen. "‹ All schools" brings
 // the three back. Each school's grades come in their own way
-const SCHOOL_ENTER = { el: 'translateX(-44px)', mi: 'translateY(34px) scale(.96)', hi: 'translateX(44px) rotate(1deg)' };
+// (it. 717, Julian) each school's grades from their own side, clearly: Elementary from the left, Middle down the diagonal
+// from the top right, High up the diagonal from the bottom right (Middle's mirror), twice as far as before, a little smaller
+const SCHOOL_ENTER = { el: 'translateX(-90px) scale(.94)', mi: 'translate(80px, -70px) scale(.9)', hi: 'translate(80px, 70px) scale(.9)' };
 const PHONE = '(max-width: 820px)';
 const backBtn = document.createElement('button');
 backBtn.type = 'button'; backBtn.className = 'rm-back'; backBtn.innerHTML = '<span aria-hidden="true">‹</span> All schools';

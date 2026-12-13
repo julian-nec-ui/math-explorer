@@ -9,8 +9,6 @@
 .rm h1{margin:22px 0 4px;font-size:44px;font-weight:900;letter-spacing:.01em;background:linear-gradient(180deg,#f8fafc 10%,#7dd3fc 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rm .sub{color:var(--mut);font-size:15px;margin:0 0 6px}
 .rm .crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:10px 0 0;min-height:32px}
-.rm .crumbs b{color:var(--txt);cursor:pointer}
-.rm .crumbs b:hover{text-decoration:underline}
 /* ---------- the road with the three schools ---------- */
 .rm .road{position:relative;margin-top:16px;height:372px}
 .rm .road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -100,5 +98,24 @@
    scrolls down to the topics), so the way back is always there */
 .rm .crumbs{position:sticky;top:0;z-index:20;margin-left:-18px;margin-right:-18px;padding:6px 18px;background:linear-gradient(180deg,rgba(11,14,19,.96) 70%,rgba(11,14,19,0));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .rm .rm-back{white-space:nowrap;flex-shrink:0}
-.rm .crumbs .path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:480px){.rm.rm-picked .crumbs .root{display:none}.rm .crumbs{font-size:12.5px}}
+.rm .crumbs .path{min-width:0;display:flex;align-items:center;overflow:hidden;padding:2px 4px 4px 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+/* (it. 718, Julian) the path: arrow-shaped steps pointing right, fitted into each other, lit from above */
+.rm .crumbs .root{display:contents}
+.rm .cr{position:relative;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:-5px;padding:5px 18px 5px 17px;
+  font-size:12.5px;font-weight:800;letter-spacing:.01em;line-height:1.25;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5);text-decoration:none!important;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%);
+  background:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.08) 48%,rgba(0,0,0,0) 52%,rgba(0,0,0,.18) 100%),linear-gradient(180deg,color-mix(in srgb,var(--c) 82%,#fff) 0%,var(--c) 50%,color-mix(in srgb,var(--c) 70%,#000) 100%);
+  transition:filter .2s,translate .1s}
+.rm .cr.first{margin-left:0;padding-left:12px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);border-radius:7px 0 0 7px}
+.rm b.cr{cursor:pointer}
+.rm b.cr:hover{filter:brightness(1.15) saturate(1.1)}
+.rm b.cr:active{translate:0 1px;filter:brightness(.92)}
+.rm b.cr:focus-visible{outline:none;filter:brightness(1.25)}
+/* the step we are on: dark, its words in its colour, not a button */
+.rm .cr.cur{cursor:default;color:color-mix(in srgb,var(--c) 75%,#fff);text-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent);
+  background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,0) 50%),linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#1b222c),color-mix(in srgb,var(--c) 12%,#0f141b))}
+@media(max-width:480px){.rm .crumbs{font-size:12.5px}}
+/* (it. 719) nothing chosen yet: just the word, where the steps will be */
+.rm .crumbs .cr-title{padding:5px 0;font-size:13px;font-weight:800;color:var(--txt);letter-spacing:.01em}
+/* (it. 718) a phone: the steps a little tighter, so "Middle School › 7th Grade" fits whole beside "‹ All grades" */
+@media(max-width:480px){.rm .cr{padding:5px 13px 5px 14px;font-size:12px;letter-spacing:0}.rm .crumbs{gap:6px}.rm .rm-back{padding:5px 10px 5px 7px;margin-right:0}}
