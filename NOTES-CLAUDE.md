@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 721) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 723) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -494,3 +494,11 @@ Each iteration (N = the next number):
 - Cauza (telefon vertical, titlu lung: SLOPE & LINES, PROBABILITIES): avatarul se ascunde (useHeaderLayout), iar „Take a tour” își ascunde cuvintele, dar cutia lor (grid) rămânea → încă 8px gap înaintea busolei: ‹ 7th → Log out 8px, Log out → busolă 17px. Fix: data-tour-words pe cutie + CSS [data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none }; evenSpacing: fără avatar, golul de referință e ‹ 7th → Log out (scoate și 1px de la bordura transparentă). Butoanele ‹ 7th și Log out s-au mutat 9px spre dreapta. Acum 8 / 8 px.
 - Titlul intra sub „‹ 7th” (SLOPE & LINE…): useHeaderLayout îl micșorează doar cât să se termine cu 10px înaintea butoanelor (de două ori, pentru partea fixă din letter-spacing); resetat la fiecare măsurare. SLOPE & LINES 23.7px, PROBABILITIES 22.2px pe 375px; desktop neschimbat (50px).
 - Verificat: telefon vertical (Lines, Probability), desktop 16 / 16 px neschimbat.
+
+### Iterația 722 — Slope & Lines: vârfurile săgeților axelor de două ori mai mari
+- LinesBoard: vârfurile (polygon) 24 × 24 unități (erau 12), vârful în același loc (X(NX)+56, Y(NY)−56). Telefon / tabletă (zoomable): de două ori, dar minim 12px pe ecran (fs(12)); pe telefon vârful mai spre margine (până la PR−2 / PT−2), ca baza să nu atingă „40” de la capătul axelor. Mărit (lupa) → vârfurile ascunse. x / y mutate puțin, să nu atingă vârfurile.
+- Măsurat: desktop 23.4px (era ~11.7), tabletă 767×1024 15px (era ~7.4), telefon orizontal 14.4px, telefon vertical 12px (era ~3.5); nicio suprapunere cu textele, în interiorul graficului; mărit → 0 vârfuri.
+
+### Iterația 723 — demonstrația pantei: „m = 3” (cea mai abruptă) în stânga liniei ei
+- Julian avea dreptate pe telefon / tabletă: etichetele (dreapta-jos de linie) sunt mari față de grafic acolo, iar linia m = 2 trecea prin „m = 3” (ex. b = 11). LinesBoard slopeDemo: a treia linie (i ≥ 2) are eticheta la stânga ei, deasupra punctului (textAnchor end), urcată pe linie până are loc la dreapta numerelor axei y; m = 1 și m = 2 rămân în dreapta (nu-și schimbă locul când apare următoarea).
+- Verificat în timpul explicației, cu toate trei liniile: telefon 375, tabletă 767×1024, desktop — nicio linie prin vreo etichetă, nicio etichetă peste alta sau peste numerele axelor. (Pentru test: vocea oprită pe telefonul emulat — se bloca așteptând vocea; setările lui Julian puse la loc: voce pornită, doar voce.)

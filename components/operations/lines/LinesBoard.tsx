@@ -843,11 +843,20 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           <line x1={X(0)} y1={Y(0)} x2={X(NX) + 46} y2={Y(0)} stroke={C.axis} strokeWidth={zoomable ? fs(1.6) : 2} />
           <line x1={X(0)} y1={Y(0)} x2={X(0)} y2={Y(NY) - 46} stroke={C.axis} strokeWidth={zoomable ? fs(1.6) : 2} />
         </g>
-        <polygon points={`${X(NX) + 56},${Y(0)} ${X(NX) + 44},${Y(0) - 6} ${X(NX) + 44},${Y(0) + 6}`} fill={C.axis} />
-        <polygon points={`${X(0)},${Y(NY) - 56} ${X(0) - 6},${Y(NY) - 44} ${X(0) + 6},${Y(NY) - 44}`} fill={C.axis} />
-        {/* (it. 640, Julian) x / y as big as the numbers (a little bigger): x over the end of its arrow, y beside its tip */}
-        <text x={X(NX) + 30} y={Y(0) - fs(8)} fill={C.tick} fontSize={axisFs} fontStyle="italic" fontWeight="700" fontFamily={SERIF}>x</text>
-        <text x={X(0) + fs(9)} y={Y(NY) - 56 + axisFs * 0.72} fill={C.tick} fontSize={axisFs} fontStyle="italic" fontWeight="700" fontFamily={SERIF}>y</text>
+        {/* (it. 722, Julian) the arrow heads twice as big (24 long, 24 wide — were 12), their tips where they were; zoomed in
+            (the magnifier) they are left out */}
+        {!(zoomable && vb[2] < W - 1) && <>
+          {/* (a phone / tablet draws the graph smaller: twice as big there too, but never under 12px on the screen — a
+              phone: their tips out at the graph's edge, clear of the 40s at the axes' ends) */}
+          {(() => { const A = zoomable ? Math.max(24, fs(12)) : 24, hw = zoomable ? A * 0.46 : 12, tx = zoomable ? Math.min(PR - 2, Math.max(56, fs(21))) : 56, ty = zoomable ? Math.min(PT - 2, Math.max(56, fs(18))) : 56; return <>
+            <polygon points={`${X(NX) + tx},${Y(0)} ${X(NX) + tx - A},${Y(0) - hw} ${X(NX) + tx - A},${Y(0) + hw}`} fill={C.axis} />
+            <polygon points={`${X(0)},${Y(NY) - ty} ${X(0) - hw},${Y(NY) - ty + A} ${X(0) + hw},${Y(NY) - ty + A}`} fill={C.axis} />
+          </>; })()}
+        </>}
+        {/* (it. 640, Julian) x / y as big as the numbers (a little bigger): x over the end of its arrow, y beside its tip
+            (it. 722: clear of the bigger arrow heads) */}
+        <text x={X(NX) + 30} y={Y(0) - fs(8) - (zoomable ? fs(5) : 12)} fill={C.tick} fontSize={axisFs} fontStyle="italic" fontWeight="700" fontFamily={SERIF}>x</text>
+        <text x={X(0) + fs(9) + (zoomable ? fs(3) : 8)} y={Y(NY) - 56 + axisFs * 0.72} fill={C.tick} fontSize={axisFs} fontStyle="italic" fontWeight="700" fontFamily={SERIF}>y</text>
         {zoomable ? (
           // (the magnifier / the scales: each axis numbered every 1, 2, 5, 10, 20 … — as close as the screen allows; at 100
           // the 50 too; y's numbers near b, and under the pinned x-axis, left out)
@@ -930,13 +939,20 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
               {demo.ms.map((mm, i) => {
                 const last = i === demo.ms.length - 1, g = last ? demo.grow : 1;
                 const xe = Math.min(NX, (NY - b) / mm) * g;
-                const xl = Math.max(0.2, Math.min(Math.min(NX, (NY - b) / mm), vRight, (vTop - b) / mm) * 0.72);
+                const xMax = Math.min(Math.min(NX, (NY - b) / mm), vRight, (vTop - b) / mm);
                 const c = shades[Math.min(i, shades.length - 1)];
+                // (it. 723, Julian) the steepest one's name on the left of its line (right under it, on a phone, the line
+                // before it went through it); moved up its line until there is room for it right of the y-axis' numbers
+                const lfs = zoomable ? fs(14) : 18, lw = `m = ${mm}`.length * lfs * 0.6;
+                const left = i >= 2; // (only the third, steepest one: the others never change sides)
+                const xl = left ? Math.min(xMax * 0.92, Math.max(xMax * 0.6, (lw + (zoomable ? fs(14) : 18) + tf * 2.2) / CELL))
+                  : Math.max(0.2, xMax * 0.72);
                 return (
                   <g key={mm}>
                     <line data-curve x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + mm * xe)} stroke={c} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
                     {/* (its name once it has grown past it — the value itself, never a number in between) */}
-                    <text x={X(xl) + (zoomable ? fs(8) : 10)} y={Y(b + mm * xl) + (zoomable ? fs(14) : 18)} fill={c} fontSize={zoomable ? fs(14) : 18} fontWeight={900} fontFamily={SANS}
+                    <text x={left ? X(xl) - (zoomable ? fs(8) : 10) : X(xl) + (zoomable ? fs(8) : 10)} y={left ? Y(b + mm * xl) - (zoomable ? fs(2) : 3) : Y(b + mm * xl) + (zoomable ? fs(14) : 18)} textAnchor={left ? 'end' : 'start'}
+                      fill={c} fontSize={lfs} fontWeight={900} fontFamily={SANS}
                       style={{ opacity: g >= 0.8 ? 1 : 0, transition: 'opacity 250ms' }}>m = {mm}</text>
                   </g>
                 );
