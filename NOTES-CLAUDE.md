@@ -21,6 +21,14 @@ where). The newest entries are in the Journal at the very bottom.
    `tabs_context_mcp {createIfEmpty: true}` and work in a NEW tab of the session's group (localhost:3000). The app is at
    /explorer behind Sign in: Julian signs in himself (Claude never types passwords). Phone sizes in his Chrome: a hidden
    iframe of w·22/16 × h·22/16 (his root font is 22px), measured from the parent page.
+7b. (12 Dec 2026, after it. 698) Use the BUILT-IN browser pane of the Claude desktop app (tools
+   mcp__remote-devices__Claude_Browser__*), tab on http://localhost:3000. Julian signed in there himself (user "admin"),
+   so Claude can open /explorer and /roadmap and test alone (phone: resize_window preset mobile, then back to desktop).
+   Accounts live only in that browser's localStorage. Pages with a password field come out grey in screenshots: check
+   them by computed styles / DOM. Claude in Chrome often disconnects — the pane is the default now.
+7c. Git on the Mac (device_bash): rm is blocked until Julian allows deleting in the folder
+   (device_request_delete_permission), and git needs it for its .lock files — ask once per session before git commands.
+   Commit as `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Claude can't push (Julian does).
 8. Rebuilding the cloud copy (done 10 Dec, it. 571): stage ALL of components/, app/, lib/, claude-tools/, NOTES and
    next.config.ts (4 calls of ≤ 50 files; ~165 files), keep node_modules in uploads, copy claude-tools/build.js →
    /home/claude/appbuild/ and build_changes.py + shot.py → /home/claude/mxiter/, build once, then `prev` = this copy.
@@ -281,6 +289,7 @@ Each iteration (N = the next number):
 5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
 
 ### 7. Changes page and the last iteration
+- **(12 Dec 2026) Last iteration: 698.** The changes page was NOT updated for 676–698 (the device pipeline $HOME/mxw is gone, the cloud one stale) — rebuild it before the next publish if Julian wants it.
 - (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796962096-ff64 = it. 616 (uncommitted changes vs HEAD df52f20d). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
 - (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
 - (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
@@ -303,6 +312,7 @@ Each iteration (N = the next number):
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
 
 ## Decisions (still valid — don't change without being asked)
+- (12 Dec 2026, it. 676–698) Site: Sign in / Sign up fields with realistic icons (FieldIcon: cyan user, gold horizontal key), hover 0.325 s, icon rises 8% and darkens ×0.77. Site tabs with icons (TabIcon: house / bulb / compass / envelope; silver when not chosen, the tab's palette when chosen; text of the chosen tab in the icon's gradient). Tab colours: Home #00cccc, What we do #b30047, Explore math #009900, Contact us #66b2ff. Title "Math Explorer" in cyan chrome (.site-title-in), "h" and "p" with gently arced strokes and a #b30047 3D foot (TitleArc). Tagline 0.93rem silver-cyan with bead dots. Phone drums grow 30%; every count drum turns with a finger. Roadmap stations: "1st Grade" + "Explore".
 
 - (it. 361, Julian) Small numbers → the rows of multiples; big ones (a denominator > 10 or the common denominator > 30,
   `primesNeeded` in lessonPics) → prime factors (each prime as many times as it is in one of them the most). The
@@ -360,6 +370,9 @@ Each iteration (N = the next number):
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **(12 Dec 2026, after it. 698) State:** branch `main` only (+ `main-backup`); `grade-topics` merged and deleted; all committed (1b7e7b4 = it. 698), NOT pushed yet (Julian pushes).
+- **To fix (offered, Julian didn't answer yet):** the home title's h1 textContent reads "MathExplorerhhhhhhpppppp" — TitleArc's SVG <text> copies (portal into the h1). Move the SVGs out of the h1 (portal to its parent, positioned the same) or draw the copies as paths, so the h1 text stays "Math Explorer". Nothing visible changes.
+- Decimal places (N1 / N2 Decimals) are − / + buttons, not drums; Julian asked about "drums for decimals" (it. 697) — offered to make them drums, no answer yet.
 - **(11 Dec, Julian: „marchează acest punct, ne vom reîntoarce”) REORGANIZAREA PE CLASE — Grades Roadmap.** Problema: 7 operații pe un rând de tab-uri și un How to use prea lung — copilul se pierde. Plan discutat: după Sign in, o pagină „Grades Roadmap” — drum animat cu 3 școli (Elementary 1–6, Middle 6–8, High 9–12) → apeși o școală: apar doar clasele ei (stații) → apeși o clasă: temele ei (carduri; gata / SOON) → aplicația se deschide pe tema aleasă, cu tab-uri doar pentru temele clasei; turul How to use scurt, pe clasă. Pagina de login va fi rafinată și ea. Machetă: https://claude.ai/artifact/Wmd78jUyhmcdz95pWBnWVj (slug f113ff7b-67ef-4df7-89d1-87aa9081fc1e, fișier /home/claude/roadmap-mock/index.html). Întrebări deschise: clasa 6 și la Elementary și la Middle (în SUA de obicei K–5 / 6–8)? Liceul 9–12 împreună sau 9–10 / 11–12? Nimic implementat încă.
 - **Probability** (it. 367, Julian: a temporary tab, grade 7 US, 7.SP.5–8; colour #efef8f; to be moved elsewhere later).
   Done: the tab (no board: Learning shows "Explain to Me … coming soon" + Open the Lessons; Testing says coming soon)
@@ -388,107 +401,6 @@ Each iteration (N = the next number):
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
-
-### Iterația 670 — șarpele tab-urilor mai rapid (branch `grades-roadmap`)
-- Julian: un pic mai rapid. `runTabSnake(…, ms)`: tab-urile aplicației 650 ms (erau 900), nuanța tab-ului nou tot 650 ms; pagina de start rămâne la 900 (SNAKE_MS). Măsurat în Chrome: ~0,7 s cu eliberarea conturului.
-
-### Iterația 671 — de pe Roadmap: calea în loc de tab-uri; clasele 1–4 fără DECIMAL (branch `grades-roadmap`)
-- Julian: „suntem deja pe Addition” — de pe Roadmap tema e aleasă: OperationTabs nu mai arată tab-uri (`path`), ci calea „GRADE 1 › ADDITION” (clasa în culoarea școlii, `gradeColor`, tema în culoarea ei), la dreapta; nav-ul rămâne (ține `lead`-ul de pe desktop). Altă temă: butonul Roadmap. Take a Tour: tot toate tab-urile. Fără grad: cele 7 tab-uri ca înainte. Swipe-ul: nimic de schimbat de pe Roadmap.
-- ControlsColumn: clasele 1–4 → fără WHOLE | DECIMAL (`invisible desk:hidden`, ca la Fractions), o alegere DECIMAL de dinainte revine la Whole.
-- Propunerea 2 (variante în interiorul unei teme ca tab-uri) — mai târziu, cu machetă.
-- Verificat: Chrome desktop (Grade 1 › Addition), telefon 390×844 (Grade 3 › Multiplication), explorer fără grad: 7 tab-uri.
-
-### Iterația 672 — șarpele tab-urilor de pe pagina de start cu ~30% mai rapid (branch `grades-roadmap`, necomis)
-- `SNAKE_MS` 900 → 630 (site/tabSnake.ts). Măsurat: ~0,7 s până la eliberarea conturului (Home → What we do). Julian: fără commit deocamdată (face teste).
-
-### Iterația 673 — butonul înapoi la clasă: „‹ 1st Grade” (branch `grades-roadmap`, necomis)
-- Macheta 1230033e (varianta C, ajustată de Julian): cu o clasă aleasă, RoadmapButton e `.mx-grade-back`: „‹ 1st Grade” în culoarea școlii (is-el / is-mi / is-hi), stânga rotundă cu marginea metalică luminată, dreapta dreaptă (colțuri 3 px) cu luciu abia vizibil, lumină sus, apăsat 2 px; săgeata stroke 5, 3 px spre dreapta. 28 px desktop / tabletă, 24 px pe telefon; telefon vertical „‹ 1st” (cuvântul Grade = data-roadmap-label). Fără clasă: plăcuța Roadmap de dinainte.
-- `gradeSuffix()` în grades.ts; calea din locul tab-urilor: „1ST GRADE › ADDITION”.
-- Verificat: Chrome desktop (1st Grade), telefon 390×844 („‹ 7th”, rubin).
-- „st” ieșea din buton în Chrome-ul lui Julian: Chrome are o mărime minimă a fontului (≈18 px), deci `font-size: 0.6em` pe <sup> era ignorat. Acum <sup> e micșorat cu `transform: translateY(-0.2em) scale(0.58)` (origin left bottom), cu `margin-right: -0.38em` pentru spațiul pe care nu-l mai ocupă. Verificat în Chrome: „st” stă în buton, aliniat cu vârful lui 1.
-- Mostra 4 (Julian): 36 px înălțime pe desktop / tabletă (puțin peste discul cu J și inelul lui), 30 px pe telefon; scrisul 1rem (22 px la Julian), săgeata 18 px; st / nd / rd / th: `translateY(-0.68em) scale(0.68)` → ~1,5 px sub marginea de sus; `position: static; top: auto` (preflight-ul Tailwind punea `top: -0.5em` pe <sup>); o idee de luciu și în dreapta. Verificat în Chrome (1st Grade) și pe telefon 390×844 („‹ 2nd”).
-
-### Iterația 674 — zecimale, fracții și numere negative pe clase (branch `grade-topics`, necomis)
-- Julian (macheta 43575169): tot ce exista (WHOLE | DECIMAL, NATURAL | + / −, fracții cu semne), pus pe clasele programei. `main` = fostul `grades-roadmap` (Julian a unit și a făcut push; `main-backup` = d959cff). Branch nou `grade-topics` din `main`.
-- Roadmap: clasa 4 + „Tenths & hundredths” SOON; clasa 5 „Decimals” OPEN (2.5 + 1.25); clasa 6 „Decimals” OPEN (numere mai lungi), „Negative numbers” scos de la 6; clasa 7 „Negative numbers” OPEN. `t[6]` = topic (decimals / negatives) → `onOpen(op, grade, topic)`, URL `&topic=`, `setTopic` (sessionStorage `mx-topic`), LAST după topic. Sign in șterge și `mx-topic`.
-- grades.ts: GRADE_OPS 5–7 cu cele 4 operații; `Topic`, `TOPIC_OPS`, `useTopic`, `setTopic`, `allowedOps`.
-- useProblem `presetTopic()`: tipurile, cifrele, zecimalele pentru operațiile temei, semnele, `randomSigns` (cel puțin un număr negativ). MathExplorer, la intrare (după primul timeout al useProblem): Decimals 5 → float, cifre 3/2, zecimale 2/1; Decimals 6 → 4/3, 3/2; Negative numbers 7 → ± cu semne aleatoare, cifre 2/2, WHOLE | DECIMAL la alegere; Fractions 7 → ± cu semne aleatoare; restul → natural.
-- OperationTabs: temă cu mai multe operații → cele 4 tab-uri (șarpe, swipe), fără cale. ControlsColumn: NATURAL | + / − ascuns sub clasa 7 (forțat natural); clasele 1–4 la + − × ÷: ambele comutatoare `hidden!` (fără rând gol pe telefon).
-- Verificat: Chrome desktop (5th › Decimals: 7.59 + 1.5, Multiplication 9.23 × 8.4; 7th › Negative numbers: 64 + (−47)), telefon (1st Grade fără rând gol; 7th › Fractions: −2/7 + 4/2).
-
-### Iterația 675 — 0-urile adăugate: roșu mat punctat, 0 alb metalic (branch `grade-topics`, necomis)
-- Macheta 08923abe, varianta B1: Digit `ghost` = margine punctată #b04a55, umbră difuză roșie, fundal transparent, `mx-zero-metal` (0 alb metalic închis, gradient + drop-shadow, globals.css). `ghostHighlight`: margine galbenă, mărit, 0 tot metalic. `placeholder` (înmulțire) = același ca `ghost`.
-- Testing / Show me how: zeroShown (testUi), TestDemo (0 scris), TestRunning (0 tastat) — margine roșu mat + umbră, 0 metalic (`mx-zero-text`; în input culoarea #c3c9cf); căsuțele goale care așteaptă un 0 rămân cum erau (gri, pulsând).
-- Verificat în Chrome: 4.08 + 1.6 → 0-ul lui N2 roșu mat; în explicație, coloana lui: margine galbenă, 0 metalic.
-
-### Iterația 676 — Sign in / Sign up: iconițe realiste în câmpuri (branch `grade-topics`, necomis)
-- Machete (fișiere PNG în chat): metalice → 4 stiluri → ca la linkuri (pastilă) → fără pastilă, 6 culori → bibliotecile Lucide / Heroicons / Phosphor / Tabler / Iconoir (npm pack) → Julian: cheia de la „Forgot your password?” și silueta, foarte realiste, cheia orizontală, −15%, fără pastilă; la hover silueta doar mai luminoasă (fără strălucire), cheia mai luminoasă cu o strălucire aurie.
-- Nou `components/site/FieldIcon.tsx` (`user` | `key`, gradienți cu useId); fields.tsx: `icon` la Field și PasswordField (`.site-has-ic` → padding-left 2.85rem, punctele parolei mutate); site.css `.site-ic*` (umbră mică, brightness .9; :hover / :focus-within). Sign in: Username or email = user, Password = key; Sign up: Username = user, Password / Retype = key (Email fără iconiță).
-- Verificat (panoul browserului; Chrome nu era conectat): iconițe centrate pe verticală (0 px), stânga 10–11 px, filtrele la hover / focus corecte, 1456 și 390 pe Sign in și Sign up, fără derulare laterală. Capturile paginii cu câmp de parolă sunt ascunse de browser — aspectul e cel din machetă.
-
-### Iterația 677 — silueta din câmp: la hover doar mai închisă, clară (branch `grade-topics`, necomis)
-- Julian: strălucirea la hover făcea silueta să pară blurată. site.css: `.site-ic-user` doar umbra de 1 px (fără brightness .9); la :hover / :focus-within `brightness(0.77)` (machetă: 85 / 72 / 60 → Julian 77%). Cheia neschimbată (mai luminoasă + strălucire aurie) — întrebat dacă o vrea la fel.
-- Verificat (panoul browserului): filtrul normal / la focus corect.
-
-### Iterația 678 — Sign in: „?” pe cheia de la Forgot your password; placeholder-e gri-cyan (branch `grade-topics`, necomis)
-- LinkIcon `key`: același semn de întrebare ca `user` (sus-dreapta). Sign in: placeholder „Type your username…” / „Enter your password…” (PasswordField are acum `placeholder`).
-- site.css `.site-input::placeholder`: #7fa3b3 (macheta: 6 culori → Julian F „gri-cyan rece”), drept (era italic #7d8a96), la focus #5f8191; `.site-pw-hidden::placeholder` cu fontul și spațierea normale (nu cele ale pătrățelelor). Se aplică tuturor câmpurilor din paginile de start (Sign up, Contact, Forgot… au aceeași culoare).
-- Verificat (panoul browserului): textele, culoarea, fontul normal în câmpul parolei, „?” pe cheie. tsc + eslint 0 erori.
-
-### Iterația 679 — Sign in: trecerea la hover gradată; spațiu înainte de „…” (branch `grade-topics`, necomis)
-- Placeholder-e: „Type your username …”, „Enter your password …” (spațiu cerut de Julian).
-- site.css: `.site-input` border / umbră / fundal în 0,6 s cubic-bezier(.4,0,.2,1) (era 0,25 s); `.site-ic` filtrul în 0,6 s (era 0,25 s) — silueta se închide și cheia se luminează treptat. Mostră: video mp4 (machetă) în chat.
-
-### Iterația 680 — Sign in: hover „iese din spate / din asfalt” (necomis, de verificat de Julian)
-- site.css: tranziții 1,2 s cubic-bezier(.45,0,.2,1). Sub pointer / la focus icoana crește 8% și urcă 1 px, umbra se lungește (user 0 3px 2.5px, cheie 0 3.5px 2.5px); câmpurile `.site-blue` primesc o lumină interioară (inset 0 0 18px / 22px) care crește din spate.
-- Dacă Julian nu vrea: copia de dinainte e `$HOME/site.css.bak-679` (doar în sesiunea device_bash), altfel se revine manual la 0,6 s fără scale/translate/inset.
-
-### Iterația 681 — hover-ul din 680 mai rapid; cheia nu mai sare
-- Tranzițiile câmpurilor și icoanelor: 0,25 s cubic-bezier(.4,0,.2,1) (erau 1,2 s); efectul „iese din spate” rămâne.
-- Cheia se aprindea instant: filtrul în repaus și cel la hover aveau liste diferite (nu se pot interpola). Acum `.site-ic-key` în repaus are aceeași listă: drop-shadow, drop-shadow transparent, brightness(.9), saturate(1).
-
-### Iterația 682 — hover-ul câmpurilor cu 75 ms mai lent
-- Tranzițiile câmpurilor și icoanelor de pe Sign in / Sign up: 0,325 s (erau 0,25 s).
-
-### Iterația 683 — cheița în sync cu silueta
-- În repaus mai deschisă: brightness(1.15) saturate(1.1), aceeași umbră. Sub pointer / la tastare se închide la brightness(.885) (= ×0.77, ca silueta), fără strălucirea aurie; umbra lungă și ridicarea rămân.
-
-### Iterația 684 — iconițe pe taburile site-ului; Contact us în azur (necomis)
-- components/site/TabIcon.tsx (nou): casă / bec (mijloc galben difuz) / busolă / plic, realiste ca FieldIcon. Argintiu (SILVER) pe taburile nealese, paleta tabului pe cel ales; SiteTabs le desenează în două straturi data-metal / data-color (tabSnake le face cross-fade ca pe cuvinte).
-- Textul tabului ales: gradientul paletei iconiței (hi→l→m→l) clip pe litere, nu culoare plină.
-- Contact us: culoarea tabului #66b2ff (azur deschis; era #ff3300). Plicul cu linia de lumină mai puternică.
-- Distanță iconiță–text: 4 px pe desktop, 6 px pe telefon; taburile egale, conținut centrat. SiteTabs măsoară: dacă cel mai lung tab nu încape iconiță + gap + text + 2 px pe fiecare parte → nav[data-noic], iconițele dispar peste tot (390 px încap, 320 px nu).
-- Pagina Contact: C = #66b2ff (titlu, hover-ul tile-urilor și al „Send us a message”, deja pe --c); plăcuțele celor 4 tile-uri în azurul lucios al plicului (.site-icon-gloss, simbol albastru închis); valorile în gri metalic deschis (.site-contact-val, era text-orange-300). Ecranul „Thank you” neschimbat.
-
-### Iterația 685 — What we do mai blând
-- Culoarea tabului și a paginii: #ec4f86 (era #ff0066); paleta becului și a textului ales huePal(338, 72) (era huePal(336)). Conturul U, titlul, marginea și fundalul cardurilor la hover urmează, prin --c / SITE_TABS. Subtraction din Explore math și GradeChips rămân #ff0066.
-
-### Iterația 686 — What we do: #b30047 (cerut de Julian)
-- SITE_TABS și C din what-we-do/page.tsx: #b30047. Paleta becului / textului ales: hi #ffd9e8, l #e8679b, m #b30047, d #6b002b, st #30000f.
-
-### Iterația 687 — Home: titlul în cyan, tagline-ul mai mare
-- .site-title: același metal lustruit, în cyan-ul tabului Home, varianta „încă o idee mai închis” (gradient #d9f4f7 #82d6df #11b0c1 | #085c67 #0896a6 #0c4550, umbre în cyan închis, glow rgba(0,204,204,.26)); era verde.
-- Tagline (SiteShell): 0,93 rem semibold (era 0,8), cuvintele în gradient argintiu-cyan (.site-tagline-w), punctele = bilute lucioase de 7,5 px (.site-tagline-dot, 2,5×).
-
-### Iterația 688 — „Math” din titlu un pic mai închis
-- Jumătatea de sus a gradientului .site-title: #b6e5ea 0%, #6cc5cf 22%, #0e9cac 48% (era #d9f4f7 #82d6df #11b0c1); „Explorer” neschimbat.
-
-### Iterația 689 — coada lui „p” din titlu mai lungă (~35%)
-- components/site/TitleP.tsx (nou): „Ex<TitleP />lorer” în SiteShell. Măsoară fontul real (canvas: tija lui p și coborârea; un marker pentru linia de bază) și pune variabile --p-*; .site-title-p::after (site.css) = o bară pe tijă, suprapusă pe jumătatea ei de jos, +0,085em sub ea, cu gradientul titlului întins ×1,3 și aliniat cu al lui (spre capăt o idee mai închis). Umbrele le dă filtrul h1.
-
-### Iterația 690 — coada lui „p” doar ~20% mai lungă
-- .site-title-p::after: +0,05em sub coborâre (era 0,085em).
-- Fix: coada nu se vedea — caseta h1 (line-height .95) se termina deasupra coborârilor și tăia coada lui p. .site-title: padding-bottom .3em / margin-bottom -.3em, background-size 100% calc(100% - .3em) no-repeat, background-color #0b414b (sub gradient). TitleP: --p-hh = înălțimea minus padding (și --p-oy era pierdut după un comentariu pe aceeași linie — reparat).
-
-### Iterația 691 — coada lui „p” cu 10% mai scurtă
-- .site-title-p::after: +0,028em (era 0,05em) — coada întreagă sub linia de bază ~10% mai scurtă.
-
-### Iterația 692 — coada lui „p” încă 10% mai scurtă
-- .site-title-p::after: +0,008em (era 0,028em). Aproape de coada naturală, care acum se vede întreagă (fix-ul din 690).
-
-### Iterația 693 — „h” și „p” din titlu cu bara arcuită ușor, bară #0c9892 la bază
-- components/site/TitleArc.tsx (nou): `Mat<TitleArc ch="h" arc={0.05} />` și `Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer` în SiteShell. Litera ascunsă (păstrează spațierea) + un SVG peste ea: glifa fontului real cu partea din stânga a barei mascată, o bandă în arc ca „)” (capetele pe loc, mijlocul spre interior cu arc×lățimea barei), în gradientul titlului aliniat cu al h1 (×1,3, userSpaceOnUse); la baza barei o bară #0c9892 (sus estompată). Măsurat pe canvas pentru fontul real; umbrele vin din filtrul h1.
-- Coada mai lungă a lui p (689–692) e acum în banda din SVG (ext 0.008em); regulile .site-title-p::after scoase din site.css. components/site/TitleP.tsx nu se mai folosește (n-am putut să-l șterg — ștergerea e blocată pe Mac; Julian îl poate șterge).
 
 ### Iterația 694 — bara de la baza lui „h” și „p”: #ff0066
 - TitleArc CAP = #ff0066 (era #0c9892).
