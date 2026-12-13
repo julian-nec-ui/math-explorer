@@ -83,7 +83,7 @@ function drawRoad() {
 }
 function renderCrumbs() {
   const s = SCHOOLS.find(x => x.id === school);
-  crumbs.innerHTML = `<b data-act="reset" role="button" tabindex="0">Roadmap</b>${s ? ` › <b data-act="${s.id}" role="button" tabindex="0">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">Grade ${grade}</span>` : ''}`;
+  crumbs.innerHTML = `<b data-act="reset" role="button" tabindex="0">Roadmap</b>${s ? ` › <b data-act="${s.id}" role="button" tabindex="0">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">${gradeName(grade)}</span>` : ''}`;
 }
 // (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
 // diagonal, growing or shrinking — in turn, so it never feels the same
@@ -93,6 +93,9 @@ const enter = (el, i, from, step = 70) => {
   el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none';
   el.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * step, easing: 'cubic-bezier(.2,1.05,.35,1)', fill: 'backwards' });
 };
+// (it. 698, Julian) a grade by its name: 1st, 2nd, 3rd, 4th … 11th, 12th (11–13 take "th")
+const ordSuffix = g => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] || 'th');
+const gradeName = g => `${g}${ordSuffix(g)} Grade`;
 function pickSchool(id) {
   const gv = VARIANTS[turn++ % VARIANTS.length];
   school = id; grade = null;
@@ -102,13 +105,20 @@ function pickSchool(id) {
   s.grades.forEach((g, i) => {
     const ready = T[g].filter(t => t[3]).length;
     const el = document.createElement('div'); el.className = 'gr'; el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
-    el.innerHTML = `<div class="n">${g}</div><div class="l">Grade ${g}</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
+    // (it. 698, Julian) "1st Grade" (its st / nd / rd / th small and raised) where the big number was, in the same
+    // gradient; "Explore" where "Grade 1" was
+    el.innerHTML = `<div class="n t">${g}<sup>${ordSuffix(g)}</sup> Grade</div><div class="l">Explore</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
     el.title = `${ready} of ${T[g].length} topics ready`;
-    el.onclick = () => pickGrade(g); key(el, `Grade ${g}`);
+    el.onclick = () => pickGrade(g); key(el, gradeName(g));
     gradesEl.appendChild(el);
     enter(el, i, gv);
   });
   topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
+  // a narrow station (a phone): the name a little smaller, so it stays inside
+  requestAnimationFrame(() => gradesEl.querySelectorAll('.n.t').forEach(n => {
+    const room = n.parentElement.clientWidth - 28;
+    for (let f = 24; n.scrollWidth > room && f > 12; f--) n.style.fontSize = `${f - 1}px`;
+  }));
   renderCrumbs();
   gradesEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 697) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 698) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -506,3 +506,6 @@ Each iteration (N = the next number):
 - CountDrum: `swipe` implicit true — toate rotițele de numărat (cifrele N1/N2, fracțiile, step delay) se rotesc trăgând degetul sus/jos pe număr (înainte doar m și b la Slope & Lines).
 - CountDrum `grow`: step delay (ControlsColumn și LinesBoard, grow={1.3}) crește și el 30% la atingere pe telefon, 3 s / atingere în afară, cu blocarea butoanelor (setGrown); originea la dreapta.
 - Zecimalele (N1/N2 Decimals) sunt butoane − / +, nu rotițe: neschimbate. Netestat în browser (pagina cere sign-in) — Julian verifică pe telefon.
+
+### Iterația 698 — Grades Roadmap: „1st Grade” în locul cifrei, „Explore” dedesubt
+- roadmapScript.ts: stația clasei arată `${g}<sup>st/nd/rd/th</sup> Grade` (ordSuffix, gradeName) cu gradientul cifrei (.n.t 24px, sup .55em ridicat), iar eticheta de sub ea „Explore” (era „Grade N”); aria-label și calea de sus („Roadmap › School › 1st Grade”) cu numele clasei. Pe stații înguste (telefon) textul se micșorează până încape (până la 12px).
