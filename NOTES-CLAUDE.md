@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 708) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 709) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -445,3 +445,8 @@ Each iteration (N = the next number):
 
 ### Iterația 708 — cheia din câmpul Password cu 17% mai mică
 - site.css .site-ic-key: 1.72×0.86rem → 1.43×0.71rem, left 0.62 → 0.77rem (centrul rămâne sub cel al persoanei din Username). Se aplică peste tot unde e câmp de parolă (Sign in, Create an account). Verificat: cheia 22.9×11.4 px, centrul la 0.3 px de cel al persoanei.
+
+### Iterația 709 — pagina de Sign in: Grade 1 · 2 · 3 → Learn · Explain · Explore
+- GradeChips.tsx: aceleași trei butoane (culori, animații, ✕, clic în afară, butonul de jos), alt conținut: TABS (rows, tagsLabel / tags, exampleLabel / example, start). Learn: lecțiile (Learn / Show me / Try it, Basic / Advanced), etichete toate operațiile (+ Slope & Lines #a78bfa); Explain: Explain to Me; Explore: Roadmap (școlile în culorile lor) + Testing. Butoane: Start learning / explaining / exploring (logat → Roadmap; nu → mâna spre Sign in).
+- Spațiul de deasupra butonului 0.75 → 1.5rem (h-6). Butonul pe aceeași linie în toate trei (419.4 px de sus); titlul și ✕ în afara zonei care se derulează (din it. 601).
+- Rămas: textul de sub titlu spune încă „for grades 1 to 3” (propus: „from 1st grade to high school”, neaprobat încă).

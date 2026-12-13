@@ -12,13 +12,27 @@ import { CloseX } from '@/components/ui/CloseX';
 import { guideToField, onPhone, quick, scrollSettled } from './guideHand';
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
-const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f' } as const;
-type Op = keyof typeof OP;
-
-const GRADES: { color: string; dark: string; title: string; ages: string; difficulty: string; ready: string; learn: string; ops: Op[]; example: string }[] = [
-  { color: '#22d3ee', dark: '#0891b2', title: 'Grade 1', ages: '6–7 years', difficulty: 'Easy — one step at a time', ready: 'Knows the numbers to 20 and can count on.', learn: 'Adding and taking away within 100, and a first look at equal groups.', ops: ['Addition', 'Subtraction'], example: '27 + 15 = 42' },
-  { color: '#34d399', dark: '#059669', title: 'Grade 2', ages: '7–8 years', difficulty: 'Medium — carrying and borrowing', ready: 'Adds and subtracts within 100 without help.', learn: 'Numbers to 1000, carrying, the times table, sharing equally.', ops: ['Addition', 'Subtraction', 'Multiplication', 'Division'], example: '6 × 7 = 42' },
-  { color: '#fbbf24', dark: '#d97706', title: 'Grade 3', ages: '8–9 years', difficulty: 'Harder — several steps', ready: 'Knows the times table and long addition.', learn: 'Long multiplication and division, simple fractions, chance.', ops: ['Multiplication', 'Division', 'Fractions', 'Probabilities'], example: '3/4 of 12 = 9' },
+const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f', 'Slope & Lines': '#a78bfa' } as const;
+// (it. 709, Julian) the three chips were Grade 1 · Grade 2 · Grade 3 (from before the Roadmap); now the page's own three
+// words, LEARN · EXPLAIN · EXPLORE: what each part of the app does. The look, the panel and its ways of closing unchanged
+const ALL_OPS = Object.keys(OP);
+const SCHOOL = { 'Elementary · 1–5': '#fb923c', 'Middle · 6–8': '#f43f5e', 'High · 9–12': '#38bdf8' } as Record<string, string>;
+const TABS: { color: string; dark: string; title: string; rows: [string, string][]; tagsLabel: string; tags: Record<string, string>; exampleLabel: string; example: string; start: string }[] = [
+  { color: '#22d3ee', dark: '#0891b2', title: 'Learn', rows: [
+    ['What it is', 'Lessons that teach one idea at a time, from the very beginning.'],
+    ['How a lesson goes', 'Learn: read it and hear it. Show me: worked examples, step by step. Try it: your turn, with a hint when you need one.'],
+    ['Levels', 'Basic first; Advanced when Basic is done. Finished lessons stay ticked.'],
+  ], tagsLabel: 'Lessons in', tags: Object.fromEntries(ALL_OPS.map(o => [o, OP[o as keyof typeof OP]])), exampleLabel: 'A lesson', example: 'm: the slope — 1 to the right, m up', start: 'Start learning' },
+  { color: '#34d399', dark: '#059669', title: 'Explain', rows: [
+    ['What it is', 'Explain to Me: any sum worked out on the board, animated, with a voice.'],
+    ['Your numbers', 'Type your own numbers, or press New Numbers — every step is shown and said aloud.'],
+    ['At your pace', 'Pause it, go step by step, choose the voice and the size of the words.'],
+  ], tagsLabel: 'Explains', tags: Object.fromEntries(ALL_OPS.map(o => [o, OP[o as keyof typeof OP]])), exampleLabel: 'Example', example: '48 + 37: 8 + 7 = 15, write 5, carry 1 … 85', start: 'Start explaining' },
+  { color: '#fbbf24', dark: '#d97706', title: 'Explore', rows: [
+    ['The Roadmap', 'Elementary, Middle and High School: grades 1 to 12, each with its topics.'],
+    ['Testing', 'Tests of 10 questions in four levels, Beginner to Pro, timed, with your last results.'],
+    ['Your way', 'Pick a grade, open a topic, and learn, explain or test it.'],
+  ], tagsLabel: 'Schools', tags: SCHOOL, exampleLabel: 'A path', example: '7th Grade › Slope & Lines › Pro test', start: 'Start exploring' },
 ];
 
 // the chips in a 352 × 40 box: the borders between them at x = 112 and 222, arcs 8 high (radius 26.6), round ends r 19
@@ -155,7 +169,7 @@ export function GradeChips(): ReactElement {
   }
 
   const sel = shown ? open : null;
-  const g = open === null ? null : GRADES[open];
+  const g = open === null ? null : TABS[open];
   return (
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
       {/* (it. 570, Julian) a little wider (23rem, was 20), thicker walls (2.6, was 1.5) and seams (4, was 2.6, more
@@ -165,20 +179,20 @@ export function GradeChips(): ReactElement {
           <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
           {PATHS.map((d, i) => (
             // (it. 527, Julian) hover: the grade's colour clearly darker; pressed: darker still
-            <path key={i} d={d} className="site-grade-f" fill={hover === i ? GRADES[i].dark : GRADES[i].color} stroke={GRADES[i].color} strokeWidth="2.6"
+            <path key={i} d={d} className="site-grade-f" fill={hover === i ? TABS[i].dark : TABS[i].color} stroke={TABS[i].color} strokeWidth="2.6"
               fillOpacity={hover === i ? (down === i ? 0.75 : 0.55) : sel === i ? 0.38 : 0.14} strokeOpacity={sel === i || hover === i ? 0.9 : 0.7} />
           ))}
           {/* the shared borders: this grade's colour on the left melting into the next one's on the right */}
           <g filter="url(#grade-seam)" fill="none" strokeWidth="4">
             {SEAMS.map((x, i) => (
               <g key={x}>
-                <path d={`M${x - 2.1},1 A${R},${R} 0 0 1 ${x - 2.1},39`} stroke={GRADES[i].color} />
-                <path d={`M${x + 2.1},1 A${R},${R} 0 0 1 ${x + 2.1},39`} stroke={GRADES[i + 1].color} />
+                <path d={`M${x - 2.1},1 A${R},${R} 0 0 1 ${x - 2.1},39`} stroke={TABS[i].color} />
+                <path d={`M${x + 2.1},1 A${R},${R} 0 0 1 ${x + 2.1},39`} stroke={TABS[i + 1].color} />
               </g>
             ))}
           </g>
         </svg>
-        {GRADES.map((gr, i) => (
+        {TABS.map((gr, i) => (
           <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open === i && shown && !closing ? hide() : show(i))}
             onPointerEnter={() => setHover(i)} onPointerLeave={() => { setHover(h => (h === i ? null : h)); setDown(null); }}
             onPointerDown={() => { setHover(i); setDown(i); }} onPointerUp={() => setDown(null)}
@@ -187,7 +201,7 @@ export function GradeChips(): ReactElement {
             <span className="sr-only">{gr.title}</span>
           </button>
         ))}
-        {GRADES.map((gr, i) => (
+        {TABS.map((gr, i) => (
           <span key={gr.title} aria-hidden="true" className="site-grade-name pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-bold"
             style={{ left: LABEL_X[i], color: `color-mix(in srgb, ${gr.color} 30%, white)` }}>{gr.title}</span>
         ))}
@@ -205,22 +219,22 @@ export function GradeChips(): ReactElement {
           <div className="shrink-0 px-4 pt-4 pr-12 text-[1.05rem] font-bold" style={{ color: g.color }}>{g.title}</div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
           <div className="grid">
-            {GRADES.map((gr, i) => (
+            {TABS.map((gr, i) => (
               <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] flex flex-col ${i === open ? '' : 'invisible'}`}>
                 <dl>
-                  {([['Ages', gr.ages], ['Difficulty', gr.difficulty], ['Ready when', gr.ready], ['What we learn', gr.learn]] as const).map(([k, v]) => (
+                  {gr.rows.map(([k, v]) => (
                     <div key={k}><dt className="mt-2 text-[0.75rem] text-[#7d8a96]">{k}</dt><dd>{v}</dd></div>
                   ))}
-                  <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">Operations</dt>
+                  <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">{gr.tagsLabel}</dt>
                   <dd className="flex flex-wrap gap-1.5 mt-0.5">
-                    {gr.ops.map(o => <span key={o} className="rounded-md px-2 py-0.5 text-[0.75rem]" style={{ color: OP[o], border: `1px solid color-mix(in srgb, ${OP[o]} 45%, transparent)` }}>{o}</span>)}
+                    {Object.entries(gr.tags).map(([o, c]) => <span key={o} className="rounded-md px-2 py-0.5 text-[0.75rem]" style={{ color: c, border: `1px solid color-mix(in srgb, ${c} 45%, transparent)` }}>{o}</span>)}
                   </dd>
-                  <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">Example</dt>
+                  <dt className="mt-2 text-[0.75rem] text-[#7d8a96]">{gr.exampleLabel}</dt>
                   <dd className="font-mono">{gr.example}</dd>
                 </dl>
                 {/* (it. 596, Julian) Start Grade N the same distance from the bottom in all three: pushed down (mt-auto), at least 0.75rem under the text */}
-                <span aria-hidden="true" className="h-3 shrink-0" />
-                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><span>Start {gr.title}</span></button>
+                <span aria-hidden="true" className="h-6 shrink-0" /> {/* (it. 709, Julian) more room above the button: 1.5rem, was 0.75 */}
+                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><span>{gr.start}</span></button>
               </div>
             ))}
           </div>
