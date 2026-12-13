@@ -89,7 +89,7 @@
 /* (it. 677, Julian) the person: as sharp as the rest (only a hard 1px shadow), no glow anywhere */
 .site-ic-user { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
 .site-ic-user { left: 0.68rem; width: 1.58rem; height: 1.58rem; }
-.site-ic-key { left: 0.62rem; width: 1.72rem; height: 0.86rem; }
+.site-ic-key { left: 0.77rem; width: 1.43rem; height: 0.71rem; } /* (it. 708, Julian) 17% smaller, its centre where it was (under the person's) */
 /* (it. 681) the same list of effects at rest as under the pointer, so the change is gradual, not at once.
    (it. 683, Julian) in sync with the user icon: lighter at rest, a little darker (×0.77) under the pointer / while typing */
 .site-ic-key { filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 0 rgba(245, 158, 11, 0)) brightness(1.15) saturate(1.1); }

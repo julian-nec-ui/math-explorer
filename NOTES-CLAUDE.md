@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 707) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 708) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -442,3 +442,6 @@ Each iteration (N = the next number):
 - roadmapScript.ts: rmGuard — o intrare în plus cât e aleasă o școală / clasă; popstate urcă un nivel; „‹ All schools” la nivelul 0 o ia înapoi. onOpen(…, replace): din intrarea rmGuard aplicația o înlocuiește (router.replace).
 - MathExplorer: useLeaveGuards(guardLeave, false) — vechiul Back din test (LeaveTestDialog) scos; guardBack scos. logoutText(c, doing): „If you go back to the Roadmap now, this test stops…”.
 - Verificat în pane: Roadmap clasă → școală → toate; explicație / test / lecție + Back → întreabă, No rămâne (rulează), Yes → Roadmap pe clasă; nimic pornit → direct; butonul Roadmap; după reload; adresă tastată → /roadmap.
+
+### Iterația 708 — cheia din câmpul Password cu 17% mai mică
+- site.css .site-ic-key: 1.72×0.86rem → 1.43×0.71rem, left 0.62 → 0.77rem (centrul rămâne sub cel al persoanei din Username). Se aplică peste tot unde e câmp de parolă (Sign in, Create an account). Verificat: cheia 22.9×11.4 px, centrul la 0.3 px de cel al persoanei.
