@@ -7,6 +7,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactElement } from 'react';
 import { LogoutButton } from '../explorer/LogoutButton';
+import { markFromRoadmap } from '../explorer/roadmapBack';
 import { UserBadge } from '../explorer/UserBadge';
 import { WelcomeGlide } from '../explorer/WelcomeGlide';
 import { savedChoice, setGrade, setTopic } from './grades';
@@ -21,12 +22,17 @@ export function GradesRoadmap(): ReactElement {
     const root = ref.current;
     if (!root) return;
     const was = savedChoice();
-    return mountRoadmap(root, (op, grade, topic) => {
+    // (it. 707) on the Roadmap: the app was not opened from it (yet) — see explorer/roadmapBack.tsx
+    markFromRoadmap(false);
+    return mountRoadmap(root, (op, grade, topic, replace) => {
       // (the grade chosen, for the app; the page fades out, then the app fades in)
       setGrade(grade, topic ?? op); setTopic(topic);
       root.style.transition = 'opacity 0.5s ease, filter 0.5s ease';
       root.style.opacity = '0'; root.style.filter = 'blur(3px)';
-      window.setTimeout(() => router.push(`/explorer?op=${op}&grade=${grade}${topic ? `&topic=${topic}` : ''}`), 500);
+      // (it. 707) the app's entry right over the Roadmap's own (its Back extra entry, if there is one, becomes the app)
+      markFromRoadmap(true);
+      const url = `/explorer?op=${op}&grade=${grade}${topic ? `&topic=${topic}` : ''}`;
+      window.setTimeout(() => { if (replace) router.replace(url); else router.push(url); }, 500);
     }, was.grade, was.op);
   }, [router]);
   return (

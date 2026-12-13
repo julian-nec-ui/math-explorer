@@ -100,12 +100,13 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
 }
 
 // (it. 593) what Log out's question says, by what runs
-export function logoutText(c: LogoutCtx): ReactElement {
+// (it. 707) `doing`: what the person is about to do — log out, or go back to the Roadmap
+export function logoutText(c: LogoutCtx, doing = 'log out'): ReactElement {
   const C = ({ children }: { children: ReactNode }) => <b className="text-[#66ffff]">{children}</b>;
   const W = ({ children }: { children: ReactNode }) => <b className="text-white">{children}</b>;
   switch (c.kind) {
     case 'explain': return <>The <C>{c.label}</C> explanation will stop. You can always come back and explain it again.</>;
-    case 'test': return <>{c.answered > 0 ? <>You have answered <W>{c.answered}</W> of <W>{c.total}</W> questions. </> : null}If you log out now, this test stops and <W>your answers won’t be saved</W>. You can always come back and take it again.</>;
+    case 'test': return <>{c.answered > 0 ? <>You have answered <W>{c.answered}</W> of <W>{c.total}</W> questions. </> : null}If you {doing} now, this test stops and <W>your answers won’t be saved</W>. You can always come back and take it again.</>;
     case 'demo': return <><C>Show me how</C> will stop. You can always come back and watch it again.</>;
     case 'lesson': return <><C>{c.label} · Lesson {c.n}</C> will stop here. Lessons you’ve finished stay done — you can always come back and pick this one up again.</>;
     case 'tour': return <>The <C>tour</C> will stop. You can always come back and take it again.</>;

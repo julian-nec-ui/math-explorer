@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 705) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 707) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -430,3 +430,15 @@ Each iteration (N = the next number):
 ### Iterația 705 — Roadmap: un clic pe școala / clasa deja aleasă nu face nimic
 - roadmapScript.ts: onclick pe .school → doar dacă school !== s.id; pe .gr → doar dacă grade !== g. Înapoi se merge numai cu „‹ All schools” / „‹ All grades” (și breadcrumb-ul, neschimbat).
 - roadmap.css: .school.on / .gr.on cursor:default; hover-ul (ridicarea) doar pe :not(.on).
+
+### Iterația 706 — Log out / alt mod / altă operație: întreabă și la Show me how de la Probability și Slope & Lines
+- ProbTest raportează prin onRun și `show` (phase === 'show'). MathExplorer: probShow = testing && !testOp && probRun.show → LogoutCtx { kind: 'demo' } („Show me how will stop…”, totul pe pauză), guardLeave / guardBack, backFromFrame, changeMode, fromTest întreabă. LeaveTestDialog primește `demo` (fereastra „Do you want to exit this window?”).
+- Verificat în pane (Probability): Log out → „Log out now? PAUSED Show me how will stop…”, Autoplay stă pe loc; No → continuă; Back to Learning și comutatorul de mod întreabă; Yes → Learning.
+- Situațiile acoperite acum de Log out: explicație, test (toate operațiile), Show me how (toate), lecție deschisă, tur How to use.
+
+### Iterația 707 — Back (browser / telefon) urcă pe breadcrumb; întreabă numai pe pagina operației
+- Regula (Julian): Back = pasul anterior din breadcrumb. Pagina operației (Learning / Lessons / Testing) → clasa ei pe Roadmap; Roadmap: clasă → școală → toate școlile; acolo Back e al browserului. Se întreabă numai pe pagina operației, numai dacă rulează ceva (logoutCtx: explicație, test, Show me how, lecție, tur) — fereastra „Back to the Roadmap?”; „Yes” → clasa pe Roadmap. Pe Roadmap nu se întreabă nimic.
+- explorer/roadmapBack.tsx (nou): RoadmapBack (o singură dată în MathExplorer) — o intrare în plus în istoric (mxGuard); popstate → întreabă / pleacă. askRoadmap(): butonul „‹ 7th Grade” / Roadmap (RoadmapButton) trece prin același loc. Deschisă din Roadmap (sessionStorage mx-from-roadmap, preluat o dată în state-ul intrării: mxFrom) → history.go(−1 / −2) înapoi pe intrarea Roadmap-ului; altfel intrarea aplicației devine /roadmap (router.replace).
+- roadmapScript.ts: rmGuard — o intrare în plus cât e aleasă o școală / clasă; popstate urcă un nivel; „‹ All schools” la nivelul 0 o ia înapoi. onOpen(…, replace): din intrarea rmGuard aplicația o înlocuiește (router.replace).
+- MathExplorer: useLeaveGuards(guardLeave, false) — vechiul Back din test (LeaveTestDialog) scos; guardBack scos. logoutText(c, doing): „If you go back to the Roadmap now, this test stops…”.
+- Verificat în pane: Roadmap clasă → școală → toate; explicație / test / lecție + Back → întreabă, No rămâne (rulează), Yes → Roadmap pe clasă; nimic pornit → direct; butonul Roadmap; după reload; adresă tastată → /roadmap.

@@ -58,12 +58,12 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
 // Back to Learning while a test or a Show me how is under way (Julian): asked first, in the same dialog as Cancel test —
 // the title on one line; Yes (green) leaves (the test is cancelled, nothing saved / the demo stops), No (red) stays
 // `toTesting` (Julian, it. 314): ← Back to Testing — back to the test's set-up, not to Learning
-export function LeaveTestDialog({ t, onStay, onLeave, toLabel, fromLabel = 'Addition', toTesting = false, count }: { t: AdditionTest; onStay: () => void; onLeave: () => void; toLabel?: string; fromLabel?: string; toTesting?: boolean; count?: { answered: number; total: number } }): ReactElement {
+export function LeaveTestDialog({ t, onStay, onLeave, toLabel, fromLabel = 'Addition', toTesting = false, count, demo = false }: { demo?: boolean; t: AdditionTest; onStay: () => void; onLeave: () => void; toLabel?: string; fromLabel?: string; toTesting?: boolean; count?: { answered: number; total: number } }): ReactElement {
   // (it. 493) Probabilities' own test: its count, not the shared test's
   const answered = count ? count.answered : t.answered, total = count ? count.total : t.questions.length;
   // (Julian, it. 277) the question says where to: back to Learning here, or on to another operation (`toLabel`)
   const where = toLabel ? <>go to <b className="text-white">{toLabel}</b></> : toTesting ? <>go back to <b className="text-white">Testing</b></> : <>go to Learning</>;
-  return t.demo && !count ? (
+  return (t.demo || demo) && !count ? (
     <TestDialog id="leave-demo" title={toLabel ? `Stop Show me how and go to ${toLabel}?` : 'Do you want to exit this window?'} oneLine onClose={onStay} ok={onLeave} okLabel="Yes" closeLabel="No">
       <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300"><b className="text-[#66ffff]">Show me how</b> window will stop{toLabel ? <> and you {where}</> : null}. You can watch it again anytime.</p>
     </TestDialog>

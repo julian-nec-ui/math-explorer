@@ -196,7 +196,7 @@ export const PROB_LEVELS: Level[] = [
 ];
 const TEST_N = 10;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number }) => void; make?: Maker; levels?: Level[]; store?: TestStore }): ReactElement {
+export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore }): ReactElement {
   const [lvl, setLvl] = useState(0);
   const [phase, setPhase] = useState<'setup' | 'run' | 'done' | 'show'>('setup');
   const [run, setRun] = useState(0);
@@ -223,7 +223,8 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
   // (it. 493, Julian) the page asks before leaving a test under way (another tab, Learning, Back): it is told here
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
-  useEffect(() => { onRunRef.current?.({ on: phase === 'run', answered: i }); }, [phase, i]);
+  // (it. 706) Show me how too: Log out, another mode or operation ask first while it plays
+  useEffect(() => { onRunRef.current?.({ on: phase === 'run', answered: i, show: phase === 'show' }); }, [phase, i]);
   useEffect(() => () => onRunRef.current?.({ on: false, answered: 0 }), []);
   // (it. 492) the test under way is saved as it goes: each answer, the clock every 3 s, and when the page is left
   const snap = useRef<() => void>(() => {});

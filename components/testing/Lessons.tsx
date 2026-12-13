@@ -306,7 +306,7 @@ export { LeaveLessonDialog } from './testUi';
 
 // (it. 369) Probability's test in the Testing frame; its Show me how: worked examples of the level's kinds, as Learn pages
 // (it. 704) Slope & Lines' test too (`op` 'lines'): the same test, its own questions, levels and storage
-export function ProbTestFrame({ onRun, op = 'probability' }: { onRun?: (r: { on: boolean; answered: number }) => void; op?: string }): ReactElement {
+export function ProbTestFrame({ onRun, op = 'probability' }: { onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; op?: string }): ReactElement {
   const [n, setN] = useState(0);
   const lines = op === 'lines';
   const make = lines ? (makeLine as Maker) : undefined;

@@ -10,6 +10,7 @@ import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberVal
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
+import { RoadmapBack } from './explorer/roadmapBack';
 import { useSwipeOps } from './explorer/useSwipeOps';
 import { TOPIC_OPS, allowedOps, setTopic, useGrade, useTopic, type Topic } from './roadmap/grades';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
@@ -110,9 +111,11 @@ export default function MathExplorer(): ReactElement {
   // Learning (the test itself: in useAdditionTest). Its words are the browser's; Chrome shows it only after a real
   // click or key in the page
   // (it. 493, Julian) Probabilities' own test under way: asked before leaving it too (ProbTest tells it)
-  const [probRun, setProbRun] = useState({ on: false, answered: 0 });
+  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; show?: boolean }>({ on: false, answered: 0 });
   const probLive = testing && !testOp && probRun.on;
-  const guardLeave = !!test.demo || isAnimating || probLive;
+  // (it. 706) Probability's / Slope & Lines' Show me how playing: asked first, like the other tests' Show me how
+  const probShow = testing && !testOp && !!probRun.show;
+  const guardLeave = !!test.demo || isAnimating || probLive || probShow;
   // (Julian, it. 226) an unfinished test offered back on opening: Continue goes to Addition / Testing, then (after the
   // reset just above has run) picks the test up again
   const [resumeNow, setResumeNow] = useState(false);
@@ -167,7 +170,7 @@ export default function MathExplorer(): ReactElement {
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
     if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }
-    if (probLive) { setLeaveAsk(true); return; }
+    if (probLive || probShow) { setLeaveAsk(true); return; }
     if (!inTest) { changeMode('learning'); return; }
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     test.newTest();
@@ -216,7 +219,7 @@ export default function MathExplorer(): ReactElement {
   const [leaveMode, setLeaveMode] = useState<Mode>('learning');
   const [lessonAsk, setLessonAsk] = useState(false);
   const changeMode = (m: Mode) => {
-    if (mode === 'testing' && m !== 'testing' && ((testOp && (test.phase === 'running' || test.demo)) || probLive)) { setLeaveMode(m); setLeaveAsk(true); return; }
+    if (mode === 'testing' && m !== 'testing' && ((testOp && (test.phase === 'running' || test.demo)) || probLive || probShow)) { setLeaveMode(m); setLeaveAsk(true); return; }
     goMode(m);
   };
   // (Julian, it. 304) another tab while an explanation runs (or is paused): asked first — "Leave the Addition learning
@@ -281,14 +284,14 @@ export default function MathExplorer(): ReactElement {
   // under way); its own tab goes back to Learning
   const fromTest = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
-    if ((testOp && (test.phase === 'running' || test.demo)) || probLive) { setLeaveTo(op); setLeaveAsk(true); return; }
+    if ((testOp && (test.phase === 'running' || test.demo)) || probLive || probShow) { setLeaveTo(op); setLeaveAsk(true); return; }
     problem.selectOp(op);
   };
   // (Julian, it. 261) the phone's Back button during a test or Show me how: our own question (LeaveTestDialog), every
   // time — the browser's own "Leave site?" has a box that stops it for good, which no page can take away. An extra
   // history entry catches Back; it is taken away again when the test ends
-  const guardBack = (testing && testOp && (test.phase === 'running' || !!test.demo)) || probLive;
-  useLeaveGuards(guardLeave, guardBack, () => setLeaveAsk(true));
+  // (it. 707) Back now goes up the breadcrumb, to the Roadmap — asked first while something runs (RoadmapBack)
+  useLeaveGuards(guardLeave, false, () => setLeaveAsk(true));
   const goMode = (m: Mode) => {
     x.resetResult();
     if (m !== 'lessons') ls.close();
@@ -327,7 +330,7 @@ export default function MathExplorer(): ReactElement {
   runRef.current = tour ? { kind: 'tour' }
     : probLive ? { kind: 'test', answered: probRun.answered, total: 10 }
     : testOp && test.phase === 'running' ? { kind: 'test', answered: test.answered, total: test.questions.length }
-    : test.demo ? { kind: 'demo' }
+    : test.demo || probShow ? { kind: 'demo' }
     : lessonsOn && ls.open !== null ? { kind: 'lesson', n: ls.open + 1, label: activeConfig.label }
     : isAnimating ? { kind: 'explain', label: activeConfig.label }
     : null;
@@ -483,10 +486,11 @@ export default function MathExplorer(): ReactElement {
                 <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300">The <b className="text-[#66ffff]">{activeConfig.label}</b> explanation will stop and you go to <b className="text-white">{OPERATIONS.find(o => o.id === learnLeaveTo)?.label}</b>. You can explain it again anytime.</p>
               </TestDialog>
             )}
-            {leaveAsk && <LeaveTestDialog t={test} count={probLive ? { answered: probRun.answered, total: 10 } : undefined} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
+            {leaveAsk && <LeaveTestDialog t={test} demo={probShow} count={probLive ? { answered: probRun.answered, total: 10 } : undefined} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
               onStay={() => { setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); }}
               toTesting={leaveToTesting}
-              onLeave={() => { const to = leaveTo, back = leaveToTesting, where = leaveMode; setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); if (probLive) discardProbUnfinished(); else if (test.demo) test.endDemo(); else test.cancel(); if (back) return; if (to) { problem.selectOp(to); return; } goMode(where); }} />}
+              onLeave={() => { const to = leaveTo, back = leaveToTesting, where = leaveMode; setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); if (probLive) discardProbUnfinished(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); if (back) return; if (to) { problem.selectOp(to); return; } goMode(where); }} />}
+            <RoadmapBack />
             {lessonAsk && <LeaveLessonDialog onStay={() => setLessonAsk(false)} onLeave={() => { setLessonAsk(false); ls.close(); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,

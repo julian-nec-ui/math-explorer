@@ -5,7 +5,7 @@
 // GradesRoadmap.tsx); a ready topic calls onOpen(operation, grade). Returns its clean-up.
 // (it. 664) `start`: the grade chosen before (back from the app) — its school and it are chosen again, once the schools
 // have come in; `lastOp`: the topic opened from it, marked
-export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number, topic: string | null) => void, start: number | null = null, lastOp: string | null = null): () => void {
+export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number, topic: string | null, replace: boolean) => void, start: number | null = null, lastOp: string | null = null): () => void {
 let alive = true;
 const timers = [];
 
@@ -33,6 +33,21 @@ const T = {
 };
 const road = root.querySelector('#road'), gradesEl = root.querySelector('#grades'), topicsEl = root.querySelector('#topics'), crumbs = root.querySelector('#crumbs');
 let school = null, grade = null;
+// (it. 707, Julian) Back — the browser's or the phone's — steps up the breadcrumb as "‹ All grades" / "‹ All schools"
+// do: a grade → its school → all the schools; there Back is the browser's own again. While a school or a grade is
+// chosen one extra history entry (rmGuard) sits over the page's own: Back takes it away, that is caught here
+let onGuard = !!window.history.state?.rmGuard, skipPop = false;
+const depth = () => (grade ? 2 : school ? 1 : 0);
+function guard() { if (depth() > 0 && !onGuard) { window.history.pushState({ rmGuard: true }, ''); onGuard = true; } }
+function unguard() { if (onGuard && depth() === 0) { onGuard = false; skipPop = true; window.history.back(); } }
+const onPop = () => {
+  if (skipPop) { skipPop = false; return; }
+  if (window.history.state?.rmGuard) { onGuard = true; if (depth() === 0) unguard(); return; }
+  if (!onGuard) return;
+  onGuard = false;
+  if (grade && school) pickSchool(school); else if (school) reset();
+};
+window.addEventListener('popstate', onPop);
 // (it. 665) the cards work from the keyboard too: Tab to them, Enter or Space to choose
 const key = (el, label) => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; };
 function drawRoad() {
@@ -139,6 +154,7 @@ function pickSchool(id) {
   // (on a phone the grades come once the other schools have folded away)
   const show = () => { if (alive && school === id) showGrades(s, gv); };
   if (folding) timers.push(window.setTimeout(show, 560)); else show();
+  guard();
 }
 function showGrades(s, gv) {
   s.grades.forEach((g, i) => {
@@ -176,6 +192,7 @@ function pickGrade(g) {
   root.classList.add('rm-grade');
   topicsEl.innerHTML = '';
   renderCrumbs();
+  guard();
   const show = () => { if (alive && grade === g) showTopics(g, s, tv); };
   if (!leaving.length) { show(); return; }
   leaving.forEach(e => e.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'scale(.88)' }],
@@ -197,7 +214,7 @@ function showTopics(g, s, tv) {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
     el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
     // (it. 674) t[6]: a topic of several operations (decimals, negatives) — its tabs inside it
-    el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g, t[6] ?? null); };
+    el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g, t[6] ?? null, onGuard); };
     if (lastOp && (t[6] ?? t[5]) === lastOp && g === start) el.classList.add('last');
     if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
@@ -206,7 +223,7 @@ function showTopics(g, s, tv) {
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
-function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
 crumbs.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act]')) { e.preventDefault(); e.target.closest('[data-act]').click(); } });
@@ -218,6 +235,7 @@ if (back) {
   timers.push(window.setTimeout(() => { if (alive) pickSchool(back.id); }, 1150));
   timers.push(window.setTimeout(() => { if (alive) pickGrade(start); }, 1650));
 }
+else unguard(); // (a reload on the extra entry, nothing chosen: it is taken away)
 // (Julian) one ball travels the road, very slowly (28 … 34 s a trip, each its own), from the start to the end, taking
 // the road's colour where it is (the schools' colours blending): a little 3D (lit from the top left), with a soft,
 // diffuse glow and rings around it like a drop in water. After each trip a rest of 3 … 5 s (at random), then again
@@ -249,5 +267,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+return () => { window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
 }
