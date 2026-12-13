@@ -111,7 +111,7 @@ export function TakeTourButton({ onClick, disabled, compact = false, touring = f
       {/* (it. 424, Julian) during the tour its words slide into the compass — towards it, narrowing to nothing — and only
           the turning compass is left; afterwards they slide back out. (it. 426) The button keeps its width, so the compass never
           moves: the words slide into it (right→left; on phone, where they sit left of it, left→right) and back out */}
-      <span className="grid transition-opacity duration-700 ease-in-out" style={{ opacity: touring ? 0 : 1 }}>
+      <span data-tour-words className="grid transition-opacity duration-700 ease-in-out" style={{ opacity: touring ? 0 : 1 }}>
         <span className="min-w-0 overflow-hidden">
           <span data-tour-label className={`${compact ? 'flex gap-[0.3em] leading-none' : 'block'} w-max transition-transform duration-700 ease-in-out ${touring ? `-translate-x-full ${compact ? 'phone:translate-x-full' : ''}` : ''}`}>{compact ? <><span>Take a</span><span>tour</span></> : 'Take a tour'}</span>
         </span>

@@ -26,6 +26,8 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
     const k = r.tourKey.current, h = r.title.current, hd = r.header.current, bd = r.band.current;
     if (!h || !hd) return;
     const place = () => {
+      // (it. 721) its own size first (made smaller below only when it doesn't fit)
+      h.style.fontSize = '';
       const hr = h.getBoundingClientRect(), dr = hd.getBoundingClientRect();
       // (it. 418, Julian: Probabilities hidden under it) the tabs on the title's row (a wide window, or a low one held
       // sideways): Take a Tour stands before them; the tabs on a row of their own: at the top right, by the title
@@ -64,7 +66,17 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
           const ll = k.querySelector<HTMLElement>(sel);
           if (ll && k.getBoundingClientRect().left < hr.right + 18) { ll.style.display = 'none'; evenSpacing(k); }
         }
-        k.style.top = `${Math.round(hr.top + hr.height / 2 - dr.top - k.offsetHeight / 2)}px`;
+        // (it. 721, Julian) still into the title (SLOPE & LINES on a phone, under ‹ 7th): the title just small enough to
+        // end 10px before the buttons
+        const room = k.getBoundingClientRect().left - 10 - hr.left;
+        // (twice: its letter spacing has a fixed part, so one step falls a little short)
+        for (let i = 0; i < 2 && room > 40; i++) {
+          const w = h.getBoundingClientRect().width;
+          if (w <= room) break;
+          h.style.fontSize = `${(parseFloat(getComputedStyle(h).fontSize) * room) / w}px`;
+        }
+        const hr2 = h.getBoundingClientRect(); // (its size may have just changed)
+        k.style.top = `${Math.round(hr2.top + hr2.height / 2 - dr.top - k.offsetHeight / 2)}px`;
         // (it. 553, Julian) Take a Tour's compass ends where How to use ends, on the right: one edge for both
         k.style.right = '';
         const how = [...document.querySelectorAll<HTMLElement>('[data-howto]')].find(e => e.offsetParent && e.getBoundingClientRect().width > 0);

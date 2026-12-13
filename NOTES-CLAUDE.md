@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 720) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 721) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -489,3 +489,8 @@ Each iteration (N = the next number):
 
 ### Iterația 720 — „șarpele” de pe tab-urile operațiilor cu 30% mai rapid
 - OperationTabs: runTabSnake 650 → 455 ms și nuanța tab-ului ales tot 455 ms. Singurele alte tab-uri cu șarpe sunt cele ale paginii de start (SiteTabs, SNAKE_MS 630) — neschimbate, la cererea lui Julian. (useTabSlide din ui/snakeTabs e doar rezerva când nu rulează șarpele — neschimbat.) Verificat: animațiile din bara de tab-uri 455 ms.
+
+### Iterația 721 — antetul pe telefon: spații egale când avatarul e ascuns; titlul lung nu mai intră sub butoane
+- Cauza (telefon vertical, titlu lung: SLOPE & LINES, PROBABILITIES): avatarul se ascunde (useHeaderLayout), iar „Take a tour” își ascunde cuvintele, dar cutia lor (grid) rămânea → încă 8px gap înaintea busolei: ‹ 7th → Log out 8px, Log out → busolă 17px. Fix: data-tour-words pe cutie + CSS [data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none }; evenSpacing: fără avatar, golul de referință e ‹ 7th → Log out (scoate și 1px de la bordura transparentă). Butoanele ‹ 7th și Log out s-au mutat 9px spre dreapta. Acum 8 / 8 px.
+- Titlul intra sub „‹ 7th” (SLOPE & LINE…): useHeaderLayout îl micșorează doar cât să se termine cu 10px înaintea butoanelor (de două ori, pentru partea fixă din letter-spacing); resetat la fiecare măsurare. SLOPE & LINES 23.7px, PROBABILITIES 22.2px pe 375px; desktop neschimbat (50px).
+- Verificat: telefon vertical (Lines, Probability), desktop 16 / 16 px neschimbat.

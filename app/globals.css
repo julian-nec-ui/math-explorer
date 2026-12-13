@@ -327,3 +327,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   .mx-user-ini { font-size: 0.9rem !important; }
 }
 @media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-user .mx-user-name { display: none !important; } }
+/* (it. 721, Julian) Take a Tour's words folded away (useHeaderLayout): their box goes too, or the button's gap stayed
+   before the compass — on a phone, Slope & Lines (no avatar), Log out → compass was 17px, the others 8px */
+[data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none; }
