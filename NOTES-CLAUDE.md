@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 710) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 711) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -453,3 +453,6 @@ Each iteration (N = the next number):
 
 ### Iterația 710 — butoanele Start learning / explaining / exploring: același spațiu stânga-dreapta
 - site.css .site-start: lățimea fixă 7rem (Start explaining nu mai încăpea) → lățimea după text, padding 0 1.1rem; înălțimea 1.875rem; textul centrat. Măsurat pe desktop, telefon 375×812 și tabletă 768×1024: toate trei 17.6 px stânga = dreapta, 30 px înălțime, 3.6 px sus = jos; fără scroll orizontal.
+
+### Iterația 711 — butoanele Start …: spațiul stânga / dreapta la jumătate
+- site.css .site-start padding 0 1.1rem → 0 0.55rem: 8.8 px stânga = dreapta la toate trei (lățimi 119 / 135 / 128 px), înălțimea 30 px. Aceeași regulă CSS pe desktop, tabletă, telefon.
