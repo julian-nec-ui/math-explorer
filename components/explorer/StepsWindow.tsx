@@ -55,6 +55,11 @@ const StepArrow = ({ color }: { color?: string }): ReactElement => (
 // `idle`: the line shown while nothing runs (testing mode, Julian: 'Ready to test...')
 // `inFrame` (testing mode, Julian): the window sits inside the test frame, 3px from its edges (top, right and bottom
 // beside the board; left, right and bottom under it) instead of beside / under the board
+// (it. 699, Julian) where Learning has no explanation window: a touch screen narrower than a computer's (a phone, upright
+// or sideways) or held upright (a tablet). The same query as PageStyles.css .mx-steps-learn
+export const NO_STEPS_QUERY = '(pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait)';
+export const noStepsWindow = (): boolean => typeof window !== 'undefined' && window.matchMedia(NO_STEPS_QUERY).matches;
+
 export function StepsWindow({ sw, steps, status, isAnimating, ready, label, idle = 'Ready to explain...', inFrame = false, veiled = false }: { veiled?: boolean; sw: StepsWindowState; steps: string[]; status: string; isAnimating: boolean; ready: boolean; label: string; idle?: string; inFrame?: boolean }): ReactElement {
   const { stepsUi, stepsSide, stepsDefaultW, stepsBoxRef, gripRef, placeGrip, toggleSteps, onStepsSlideEnd, saveSteps, startStepsResize } = sw;
   const stepsRef = useRef<HTMLDivElement>(null);
@@ -69,7 +74,9 @@ export function StepsWindow({ sw, steps, status, isAnimating, ready, label, idle
       data-steps-box
       data-enter={inFrame ? undefined : 'r'}
       onTransitionEnd={onStepsSlideEnd}
-      className={`${inFrame ? 'relative z-10 mx-[0.1875rem] mb-[0.1875rem] w-[calc(100%-0.375rem)] desk:lg:ml-0 desk:lg:mt-[0.1875rem]' : 'sticky bottom-0 z-30 desk:relative desk:z-auto w-full'} shrink-0 h-40 [@media(max-height:30rem)]:h-24 desk:h-52 desk:lg:h-auto desk:lg:w-[30%] desk:lg:min-w-64 desk:lg:max-w-md rounded-r-2xl bg-[#15161e]/95 backdrop-blur-md desk:bg-transparent desk:backdrop-blur-none transition-[width,height,opacity] ${veiled ? 'opacity-0 pointer-events-none' : ''} duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]`}
+      // (it. 699, Julian) Learning's window is gone on a phone (upright or sideways) and on a tablet held upright: the
+      // balloon and the voice already say every step, and the room goes to the board (PageStyles.css .mx-steps-learn)
+      className={`${inFrame ? '' : 'mx-steps-learn '}${inFrame ? 'relative z-10 mx-[0.1875rem] mb-[0.1875rem] w-[calc(100%-0.375rem)] desk:lg:ml-0 desk:lg:mt-[0.1875rem]' : 'sticky bottom-0 z-30 desk:relative desk:z-auto w-full'} shrink-0 h-40 [@media(max-height:30rem)]:h-24 desk:h-52 desk:lg:h-auto desk:lg:w-[30%] desk:lg:min-w-64 desk:lg:max-w-md rounded-r-2xl bg-[#15161e]/95 backdrop-blur-md desk:bg-transparent desk:backdrop-blur-none transition-[width,height,opacity] ${veiled ? 'opacity-0 pointer-events-none' : ''} duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]`}
       // Closed: a thin strip. Resized: the width (beside the board) or the height (under it) that was dragged
       style={stepsSide
         ? (!stepsUi.open ? { width: STEPS_STRIP, minWidth: STEPS_STRIP } : stepsUi.w ? { width: stepsUi.w, minWidth: 200, maxWidth: '70vw' } : stepsDefaultW ? { width: stepsDefaultW, minWidth: 200, maxWidth: '70vw' } : undefined)

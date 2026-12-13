@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 698) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 699) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -421,3 +421,10 @@ Each iteration (N = the next number):
 
 ### Iterația 698 — Grades Roadmap: „1st Grade” în locul cifrei, „Explore” dedesubt
 - roadmapScript.ts: stația clasei arată `${g}<sup>st/nd/rd/th</sup> Grade` (ordSuffix, gradeName) cu gradientul cifrei (.n.t 24px, sup .55em ridicat), iar eticheta de sub ea „Explore” (era „Grade N”); aria-label și calea de sus („Roadmap › School › 1st Grade”) cu numele clasei. Pe stații înguste (telefon) textul se micșorează până încape (până la 12px).
+
+### Iterația 699 — fără fereastra de explicații pe telefon / tabletă verticală; Slope & Lines: etichete, pante, Decimal, 4 puncte (necomis)
+- StepsWindow: clasa `mx-steps-learn` (doar Learning, nu în cadrul de test) ascunsă prin PageStyles.css pe `(pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait)` (NO_STEPS_QUERY / noStepsWindow în StepsWindow.tsx). Măsurătorile care citeau fereastra (useLayoutMeasures, balloonPlace, TimesTable, LinesBoard, useFractionFit) primesc 0 → tabla ia locul. HowToUse scoate `stepsStop` din tur pe aceste ecrane. Verificat: 375×812 tactil — ascunsă; desktop — rămâne.
+- LinesBoard, Read graph mărit (zoomable: Read și telefon): etichetele (coordonatele, run, rise, punctul de verificare) nu mai stau orbește la locuri fixe — `zPos`: fiecare încearcă locul ei, apoi deasupra punctului, apoi dedesubt, apoi la stânga; ocolesc punctele și numerele axelor; calculate toate odată (nu sar când apare următoarea).
+- Demonstrația pantei: liniile rămân (m1, apoi m1+m2, apoi toate trei), fiecare crește din b (growIn, 900 ms), nuanțe #0891b2 → #22d3ee → #a5f3fc (mai deschis = mai abruptă), eticheta „m = N” exactă (fără numerele intermediare de la rotire — glitch-ul), dispar toate la final. Verificat în panou (m = 6, 12, 18).
+- Read graph: pantele implicit doar întregi (READ_SLOPES); comutator nou „Decimal” sub Bigger numbers (BigSwitch cu `label`) → READ_SLOPES_FRAC (1/4 1/3 1/2 2/3 3/4 3/2 5/2), afișate ca fracții. useProblem fracSlopes / chooseFracSlopes, registry fracSlopes / onFracSlopes, LinesBoard dec / onDec (linia nouă desenată ca la Bigger numbers).
+- Draw line: scara are până la 4 trepte (era 3).

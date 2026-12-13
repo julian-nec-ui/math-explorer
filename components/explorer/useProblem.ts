@@ -12,7 +12,10 @@ import { useGrade } from '../roadmap/grades';
 // a random number of `count` digits that is not 0 (it. 488)
 // (it. 632) Read graph's slopes (rise, run): under 45° as well as steep ones
 // (it. 633, Julian) Bigger numbers off: from "x + 2" to "10x" (gentle ones too), b 1 … 30; on: 10x … 20x, b 20 … 40
-const READ_SLOPES: [number, number][] = [[1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [8, 1], [10, 1]];
+// (it. 699, Julian) whole slopes only (easier to work out); the fractions — shown as 1/2, 1/4… — only with the Decimal
+// switch on, a few examples of them
+const READ_SLOPES: [number, number][] = [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [8, 1], [10, 1]];
+const READ_SLOPES_FRAC: [number, number][] = [[1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [3, 2], [5, 2]];
 const READ_SLOPES_BIG: [number, number][] = [[10, 1], [12, 1], [15, 1], [20, 1]];
 const asNumber = (v: number): NumberData => ({ digits: String(v).split('').map(Number), decimalCount: 0, sign: 1 });
 const noZero = (count: number, type: NumberType, decimals?: number): NumberData => {
@@ -63,6 +66,8 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   const lastSlope = useRef('');
   // (it. 633) Read graph's "Bigger numbers" switch
   const [bigNumbers, setBigNumbers] = useState(false);
+  // (it. 699, Julian) Read graph's Decimal switch: fraction slopes (m = 1/2, 1/4 …)
+  const [fracSlopes, setFracSlopes] = useState(false);
   const effectiveDivisionResult: DivisionResult = numberTypes.division === 'float' ? 'decimals' : divisionResult;
 
   useEffect(() => {
@@ -75,7 +80,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   }, []);
 
   // (`keep`: the board stays mounted if it hasn't run, so it can animate the change — WHOLE | DECIMAL, decimal places)
-  const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op], keep = false, mode: 'draw' | 'read' = lineMode, big: boolean = bigNumbers) => {
+  const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op], keep = false, mode: 'draw' | 'read' = lineMode, big: boolean = bigNumbers, fr: boolean = fracSlopes) => {
     // Floats get the decimal places chosen for each number. New numbers are never ones the operation can't explain
     // (its `blocked` in the registry, e.g. a fraction with the denominator 0): they are drawn again until they can be
     const blockedFor = OPERATIONS.find(o => o.id === op)?.blocked;
@@ -105,7 +110,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       if (mode === 'read') {
         // (it. 632) a slope from the whole palette, never the same twice in a row; b leaves room for it
         // (a slope and a b from the list of the switch's setting, never the same line twice in a row)
-        const list = big ? READ_SLOPES_BIG : READ_SLOPES;
+        const list = fr ? READ_SLOPES_FRAC : big ? READ_SLOPES_BIG : READ_SLOPES;
         let pp = 1, qq = 1, bb = 1;
         for (let t = 0; t < 20; t++) {
           [pp, qq] = list[Math.floor(Math.random() * list.length)];
@@ -264,6 +269,11 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     setBigNumbers(on);
     regenerate(digitCounts.lines.n1, digitCounts.lines.n2, numberTypes.lines, 'lines', decimalCounts.lines, false, 'read', on);
   };
+  const chooseFracSlopes = (on: boolean) => {
+    if (on === fracSlopes || isAnimating) return;
+    setFracSlopes(on);
+    regenerate(digitCounts.lines.n1, digitCounts.lines.n2, numberTypes.lines, 'lines', decimalCounts.lines, false, 'read', bigNumbers, on);
+  };
   const chooseFracOp = (o: FracOp) => {
     if (o === fracOp) return;
     setFracOp(o);
@@ -272,12 +282,12 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
 
   // (How to use, it. 274) the tour really presses things: what was there before it, put back after it
   // (it. 293: the fractions and division's choices too — every operation has its tour)
-  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult, fracOp, lineMode, bigNumbers, readSlope });
+  const snapshot = () => ({ digitCounts, decimalCounts, numberTypes, activeOp, signMode, num1, num2, fracCounts, fracParts, divisionMethod, divisionResult, fracOp, lineMode, bigNumbers, fracSlopes, readSlope });
   const restore = (st: ReturnType<typeof snapshot>) => {
     setDigitCounts(st.digitCounts); setDecimalCounts(st.decimalCounts); setNumberTypes(st.numberTypes);
     setActiveOp(st.activeOp); setSignMode(st.signMode); setNum1(st.num1); setNum2(st.num2);
     setFracCounts(st.fracCounts); setFracParts(st.fracParts); setDivisionMethod(st.divisionMethod); setDivisionResult(st.divisionResult); setFracOp(st.fracOp);
-    setLineMode(st.lineMode); setBigNumbers(st.bigNumbers); setReadSlope(st.readSlope);
+    setLineMode(st.lineMode); setBigNumbers(st.bigNumbers); setFracSlopes(st.fracSlopes ?? false); setReadSlope(st.readSlope);
     resetResult(true);
   };
   // (How to use, it. 293) a chosen example, so the explanation shows what is special in each operation (52 − 17 borrows,
@@ -318,7 +328,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
   return {
     signMode, chooseSignMode, snapshot, restore, setExample, presetTopic,
     digitCounts, decimalCounts, numberTypes, activeOp, num1, num2, fracCounts, fracParts, setFracParts, setFracCounts,
-    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp, lineMode, chooseLineMode, readSlope, bigNumbers, chooseBigNumbers,
+    divisionMethod, divisionResult, effectiveDivisionResult, fracOp, chooseFracOp, lineMode, chooseLineMode, readSlope, bigNumbers, chooseBigNumbers, fracSlopes, chooseFracSlopes,
     regenerate, selectOp, handleDigitCountChange, setLineValue, LINE_RANGE, handleFracCountChange, effectiveDecimals, changeDecimals, cleanOperands,
     cycleDigit, cycleFractionDigit, toggleSign, chooseType, chooseDivisionMethod, chooseDivisionResult,
   };

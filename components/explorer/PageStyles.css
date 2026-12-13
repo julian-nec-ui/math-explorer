@@ -274,3 +274,9 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 @media (prefers-reduced-motion: reduce) {
   .animate-pop-in, .animate-fade-out, .animate-carry-flight, .animate-roll-up, .animate-roll-down { animation-duration: 1ms; }
 }
+
+/* (it. 699, Julian) Learning's explanation window: none on a phone (upright or sideways) or a tablet held upright — the
+   balloon and the voice say every step; desktops and tablets held sideways keep it (StepsWindow NO_STEPS_QUERY) */
+@media (pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait) {
+  .mx-steps-learn { display: none !important; }
+}

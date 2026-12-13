@@ -6,7 +6,8 @@
 // well as tapped
 import { useRef, useState, type ReactElement } from 'react';
 
-export function BigSwitch({ on, onChange, disabled = false, className = '' }: { on: boolean; onChange: (on: boolean) => void; disabled?: boolean; className?: string }): ReactElement {
+// (it. 699) `label` / `title`: the same switch for Read graph's Decimal (fraction slopes)
+export function BigSwitch({ on, onChange, disabled = false, className = '', label = 'Bigger numbers', title }: { on: boolean; onChange: (on: boolean) => void; disabled?: boolean; className?: string; label?: string; title?: string }): ReactElement {
   const trkRef = useRef<HTMLSpanElement>(null);
   const grab = useRef<{ id: number; x: number; base: number; max: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
@@ -18,7 +19,7 @@ export function BigSwitch({ on, onChange, disabled = false, className = '' }: { 
   };
   return (
     <button type="button" aria-pressed={on} disabled={disabled} className={`mx-big ${className}`}
-      title={on ? 'Bigger numbers: on — slopes 10x … 20x, b 20 … 40' : 'Bigger numbers: off — slopes up to 10x, b up to 30'}
+      title={title ?? (on ? 'Bigger numbers: on — slopes 10x … 20x, b 20 … 40' : 'Bigger numbers: off — slopes up to 10x, b up to 30')}
       onPointerDown={e => {
         if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
         const max = travel();
@@ -51,7 +52,7 @@ export function BigSwitch({ on, onChange, disabled = false, className = '' }: { 
           <span className="mx-big-led" />
         </span>
       </span>
-      <span className="mx-big-txt">Bigger numbers</span>
+      <span className="mx-big-txt">{label}</span>
     </button>
   );
 }

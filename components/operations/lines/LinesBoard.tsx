@@ -34,6 +34,7 @@ const setScale = (nx: number, ny: number) => { NX = nx; NY = ny; };
 let lastMode: Mode | null = null;
 // (it. 650) the Bigger numbers setting of the last board drawn
 let lastBig: boolean | null = null;
+let lastDec: boolean | null = null;
 // (it. 649, Julian) the mode change's ease: a slow, soft start that gathers speed, then a gentle stop
 const EASE_MODE = 'cubic-bezier(0.6, 0, 0.3, 1)';
 const X = (x: number) => PL + (x * CELL * N) / NX, Y = (y: number) => PT + ((NY - y) * CELL * N) / NY;
@@ -95,7 +96,8 @@ function placer() {
 
 // Draw the line: the staircase, the line, the check, and their labels
 function planDraw(m: number, b: number) {
-  const steps = Math.max(0, Math.min(3, Math.floor((N - b) / m)));
+  // (it. 699, Julian) up to 4 steps (was 3), so the line shows better
+  const steps = Math.max(0, Math.min(4, Math.floor((N - b) / m)));
   const xEnd = Math.min(N, (N - b) / m);
   const xc = b + 2 * m <= N ? 2 : b + m <= N ? 1 : 0;
   const { seg, dot, place } = placer();
@@ -152,7 +154,7 @@ const Tag = ({ l, children }: { l: 'm' | 'b'; children: ReactNode }) => (
 );
 const Txt = ({ l }: { l: Label | null }) => (l ? <text x={l.x} y={l.y} fill={l.color} fontSize={l.size} fontWeight={800} fontFamily={SANS}>{l.text}</text> : null);
 
-export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode, stepDelay = 0, setStepDelay, readSlope = [1, 1], big = false, onBig }: BoardProps & { mode?: Mode; onMode?: (m: Mode) => void; stepDelay?: number; setStepDelay?: (v: number) => void; readSlope?: [number, number]; big?: boolean; onBig?: (on: boolean) => void }): ReactElement {
+export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode, stepDelay = 0, setStepDelay, readSlope = [1, 1], big = false, onBig, dec = false, onDec }: BoardProps & { dec?: boolean; onDec?: (on: boolean) => void; mode?: Mode; onMode?: (m: Mode) => void; stepDelay?: number; setStepDelay?: (v: number) => void; readSlope?: [number, number]; big?: boolean; onBig?: (on: boolean) => void }): ReactElement {
   const read = mode === 'read';
   const n1 = Math.max(1, value(num1.digits)), b = value(num2.digits);
   // (it. 632) Read graph: the slope as rise / run (a fraction for the gentle ones); Draw line: the drum's whole number
@@ -172,7 +174,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const [stage, setStage] = useState(0);
   const [hlEq, setHlEq] = useState<'' | 'm' | 'b' | 'all'>('');
   // (it. 654) the slope's demonstration: a line through b at slope `m` (turning 1 → 2 → 3)
-  const [demo, setDemo] = useState<{ m: number; on: boolean } | null>(null);
+  // (it. 699, Julian) every slope shown stays: m = 1, then 2 beside it, then 3 — each one drawn growing out of b (`grow`:
+  // how far the newest is drawn, 0 … 1), each a lighter shade than the one before; all fade out together at the end
+  const [demo, setDemo] = useState<{ ms: number[]; grow: number; on: boolean } | null>(null);
   const graphRef = useRef<SVGSVGElement>(null);
   // (it. 637, Julian) Read graph: the plaque in the graph's corner (b = …; then x₁, y₁ / x₂, y₂ / the formula / the
   // numbers, a row at a time, each calculation on one row), and the value found flying from it into the equation
@@ -275,11 +279,12 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // value said as the line shows it, the next turn only after it was heard (and a short pause), then what it means
     const slopeDemo = async (v1: number, zoom: () => void) => {
       const [m1, m2, m3] = [v1, 2 * v1, 3 * v1];
-      const turn = (from: number, to: number, ms = 750) => new Promise<void>(done => {
+      // the newest line grows out of b, along its slope, to its end
+      const growIn = (ms: number[], dur = 900) => new Promise<void>(done => {
         const t0 = performance.now();
         const step = (t: number) => {
-          const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-          setDemo({ m: from + (to - from) * e, on: true });
+          const p = Math.min(1, (t - t0) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          setDemo({ ms, grow: e, on: true });
           if (p < 1 && alive) requestAnimationFrame(step); else done();
         };
         requestAnimationFrame(step);
@@ -289,18 +294,19 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       await say(`m is the slope. Let’s look at m = ${m1}, ${m2} and ${m3}.`, `m is the slope. Let's look at the line for m = ${m1}, ${m2} and ${m3}.`, false, () => {
         setHlEq('m'); zoom();
         if (hid) setPlq(p => ({ ...p, on: false }));
-        setDemo({ m: m1, on: true });
+        setDemo({ ms: [m1], grow: 0, on: true });
       });
+      await growIn([m1]);
       if (!(await heard()) || !(await wait(500))) return false;
       await say(`m = ${m1}.`, `m = ${m1}.`);
       if (!(await heard()) || !(await wait(700))) return false;
-      await turn(m1, m2, 900);
+      await growIn([m1, m2]);
       await say(`m = ${m2}: steeper.`, `m = ${m2}: the line is steeper.`);
       if (!(await heard()) || !(await wait(700))) return false;
-      await turn(m2, m3, 900);
+      await growIn([m1, m2, m3]);
       await say(`m = ${m3}: steeper still.`, `m = ${m3}: steeper still.`);
       if (!(await heard()) || !(await wait(800))) return false;
-      await say('The bigger m is, the steeper the line.', 'So: the bigger m is, the steeper the line.', false, () => setDemo({ m: m3, on: false }));
+      await say('The bigger m is, the steeper the line.', 'So: the bigger m is, the steeper the line.', false, () => setDemo({ ms: [m1, m2, m3], grow: 1, on: false }));
       if (!(await heard())) return false;
       if (hid) setPlq(p => ({ ...p, on: true }));
       return wait(450);
@@ -654,10 +660,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // the y-axis), at the same pace as the mode change. (The board may be a new one: the last setting is kept outside it)
   const pendingLine = useRef(false);
   useLayoutEffect(() => {
-    const was = lastBig;
-    lastBig = big;
-    if (read && was !== null && was !== big && !pendingMode.current) pendingLine.current = true;
-  }, [big, read, mode]);
+    const was = lastBig, wasDec = lastDec;
+    lastBig = big; lastDec = dec;
+    // (it. 699: the Decimal switch too)
+    if (read && ((was !== null && was !== big) || (wasDec !== null && wasDec !== dec)) && !pendingMode.current) pendingLine.current = true;
+  }, [big, dec, read, mode]);
 
   const ln = (x1: number, y1: number, x2: number, y2: number, c: string, on: boolean, key: string, width = 2.5, dashed = false, dash = '5 4') => {
     const len = Math.hypot(X(x2) - X(x1), Y(y2) - Y(y1)) || 1;
@@ -759,9 +766,39 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     if (spot) pPos = spot[2] === 'r' ? { right: pRight, top: spot[1] } : { left: spot[0], top: spot[1] };
   }
   const axisFs = zoomable ? fs(17) : Math.max(24, 17 / Math.max(0.05, k));
-  const zl = (x: number, y: number, dx: number, dy: number, t: string, c: string, key: string) => (
-    <text key={key} x={X(x) + fs(dx)} y={Y(y) + fs(dy)} fill={c} fontSize={fs(12.5)} fontWeight={800} fontFamily={SANS}>{t}</text>
-  );
+  // (it. 699, Julian) magnified, the labels have fixed places by their points — when two of them (a point's coordinates
+  // and the run / rise, say, on a gentle slope) would touch, the later one goes above its point, or under it, so they
+  // never cross. All places worked out at once, so a label never jumps when the next one appears
+  const zPos: Record<string, { x: number; y: number }> = {};
+  if (read && zoomable && r.run > 0) {
+    const fz = fs(12.5);
+    const want: [string, number, number, number, number, string][] = [
+      ['zp1', r.x1, r.y1, -2, 17, `(${r.x1}, ${r.y1})`], ['zp2', r.x2, r.y2, 7, 4, `(${r.x2}, ${r.y2})`],
+      ['zrun', (r.x1 + r.x2) / 2, r.y1, -22, 33, `run = ${r.run}`], ['zrise', r.x2, (r.y1 + r.y2) / 2, 6, 4, `rise = ${r.y2 - r.y1}`],
+      ['zq', r.xq, r.yq, 7, 4, `(${r.xq}, ${r.yq})`],
+    ];
+    const taken: Rect[] = [r.x1 > 0 ? [r.x1, r.y1] : null, [r.x2, r.y2], r.xq ? [r.xq, r.yq] : null]
+      .filter((p): p is number[] => !!p).map(([px, py]) => ({ x1: X(px) - fs(6), y1: Y(py) - fs(6), x2: X(px) + fs(6), y2: Y(py) + fs(6) }));
+    // (the axes' numbers too: the band under the x-axis and the column left of the y-axis)
+    taken.push({ x1: X(0) - tf * 4, y1: Y(0) - fs(2), x2: X(NX) + fs(60), y2: Y(0) + tf * 1.6 }, { x1: X(0) - tf * 4, y1: Y(NY) - fs(60), x2: X(0) + fs(2), y2: Y(0) + tf * 1.6 });
+    for (const [key, px, py, dx, dy, t] of want) {
+      if (key === 'zp1' && !(r.x1 > 0)) continue;
+      if (key === 'zq' && !r.xq) continue;
+      const w = t.length * fz * 0.58;
+      // its own place first, then above its point, then under it, then the same a little to the left
+      const tries: [number, number][] = [[dx, dy], [dx, -9], [dx, 22], [-4 - t.length * 7.2, -9], [-t.length * 7.2, 22], [dx, -24], [dx, 37]];
+      let pick = { x: X(px) + fs(dx), y: Y(py) + fs(dy) };
+      for (const [tx, ty] of tries) {
+        const box = { x1: X(px) + fs(tx) - fs(2), y1: Y(py) + fs(ty) - fz, x2: X(px) + fs(tx) + w + fs(2), y2: Y(py) + fs(ty) + fs(3) };
+        if (!taken.some(o => hit(box, o))) { pick = { x: X(px) + fs(tx), y: Y(py) + fs(ty) }; taken.push(box); break; }
+      }
+      zPos[key] = pick;
+    }
+  }
+  const zl = (x: number, y: number, dx: number, dy: number, t: string, c: string, key: string) => {
+    const at = zPos[key];
+    return <text key={key} x={at ? at.x : X(x) + fs(dx)} y={at ? at.y : Y(y) + fs(dy)} fill={c} fontSize={fs(12.5)} fontWeight={800} fontFamily={SANS}>{t}</text>;
+  };
 
   // m, b and the equation; the graph (both layouts)
   const params = (
@@ -879,13 +916,25 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         </>}
         {/* (it. 654, Julian) what m does: a line through b turned to m = 1, 2, 3 (dashed, cyan), each with its name */}
         {demo && (() => {
-          const xe = Math.min(NX, (NY - b) / demo.m);
           const vRight = ((view[0] + view[2] - PL) * NX) / (CELL * N), vTop = NY - ((view[1] - PT) * NY) / (CELL * N);
-          const xl = Math.max(0.2, Math.min(xe, vRight, (vTop - b) / demo.m) * 0.72);
+          // (darker for the gentlest, lighter as it gets steeper)
+          const shades = ['#0891b2', '#22d3ee', '#a5f3fc'];
           return (
             <g style={{ opacity: demo.on ? 1 : 0, transition: 'opacity 400ms' }}>
-              <line x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + demo.m * xe)} stroke={C.m} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
-              <text x={X(xl) + (zoomable ? fs(8) : 10)} y={Y(b + demo.m * xl) + (zoomable ? fs(14) : 18)} fill={C.m} fontSize={zoomable ? fs(14) : 18} fontWeight={900} fontFamily={SANS}>m = {Math.round(demo.m)}</text>
+              {demo.ms.map((mm, i) => {
+                const last = i === demo.ms.length - 1, g = last ? demo.grow : 1;
+                const xe = Math.min(NX, (NY - b) / mm) * g;
+                const xl = Math.max(0.2, Math.min(Math.min(NX, (NY - b) / mm), vRight, (vTop - b) / mm) * 0.72);
+                const c = shades[Math.min(i, shades.length - 1)];
+                return (
+                  <g key={mm}>
+                    <line x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + mm * xe)} stroke={c} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
+                    {/* (its name once it has grown past it — the value itself, never a number in between) */}
+                    <text x={X(xl) + (zoomable ? fs(8) : 10)} y={Y(b + mm * xl) + (zoomable ? fs(14) : 18)} fill={c} fontSize={zoomable ? fs(14) : 18} fontWeight={900} fontFamily={SANS}
+                      style={{ opacity: g >= 0.8 ? 1 : 0, transition: 'opacity 250ms' }}>m = {mm}</text>
+                  </g>
+                );
+              })}
             </g>
           );
         })()}
@@ -958,7 +1007,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             </div>
           )}
           {/* (it. 633) Read graph: Bigger numbers, under Draw line | Read graph, as wide */}
-          {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} className="mx-big-compact" /></div>}
+          {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} className="mx-big-compact" />
+            {/* (it. 699, Julian) Decimal: fraction slopes (m = 1/2, 1/4 …) */}
+            {onDec && <BigSwitch on={dec} onChange={onDec} className="mx-big-compact mt-[4px]" label="Decimal" title={dec ? 'Decimal: on — slopes like 1/2, 1/4, 3/2' : 'Decimal: off — whole slopes only'} />}</div>}
           {/* (it. 651) Draw line: the general formula under the switch */}
           {!read && <FormulaChip />}
         </div>
