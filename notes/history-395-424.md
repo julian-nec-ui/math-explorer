@@ -218,3 +218,35 @@
 ### Iterația 693 — „h” și „p” din titlu cu bara arcuită ușor, bară #0c9892 la bază
 - components/site/TitleArc.tsx (nou): `Mat<TitleArc ch="h" arc={0.05} />` și `Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer` în SiteShell. Litera ascunsă (păstrează spațierea) + un SVG peste ea: glifa fontului real cu partea din stânga a barei mascată, o bandă în arc ca „)” (capetele pe loc, mijlocul spre interior cu arc×lățimea barei), în gradientul titlului aliniat cu al h1 (×1,3, userSpaceOnUse); la baza barei o bară #0c9892 (sus estompată). Măsurat pe canvas pentru fontul real; umbrele vin din filtrul h1.
 - Coada mai lungă a lui p (689–692) e acum în banda din SVG (ext 0.008em); regulile .site-title-p::after scoase din site.css. components/site/TitleP.tsx nu se mai folosește (n-am putut să-l șterg — ștergerea e blocată pe Mac; Julian îl poate șterge).
+
+### Iterația 694 — bara de la baza lui „h” și „p”: #ff0066
+- TitleArc CAP = #ff0066 (era #0c9892).
+- (it. 694) bara plină (doar sus o idee estompată: .55 → 1 în primele 30%), ca să se vadă culoarea.
+
+### Iterația 695 — roșul #ff0066 ca muchie 3D sub barele arcuite (nu în literă)
+- Titlul: `<h1 class="site-title">` (doar position: relative) > `<span class="site-title-in">` cu metalul (gradient, clip, padding-fix, filtrul cu muchia 3D și umbrele).
+- TitleArc: SVG-ul e pus prin portal în h1 (în afara filtrului lui .site-title-in), la poziția literei ascunse. Își desenează singur muchia 3D: litera de 5 ori, câte 1 px mai jos, în culorile muchiei (#0a8795 #096d78 #0b545e #0b414a #03252a), iar sub piciorul barei arcuite un dreptunghi #ff0066 de 5 px; deasupra, litera în gradient. Filtrul SVG-ului: doar haloul și umbrele moi. Bara roz din interiorul literei (693–694) scoasă.
+
+### Iterația 696 — muchia de sub barele arcuite: #b30047, cu gradient, 4 px
+- TitleArc: dreptunghiul de sub piciorul barei = 4 px (era 5; dedesubt rămâne pixelul cel mai închis al muchiei, #03252a), gradient sus→jos #ff5c93 (linia de lumină) → #e0306f → #b30047 → #5c0024.
+
+### Iterația 697 — rotițele pe telefon: cresc 30% (nu 50%), toate se rotesc cu degetul
+- DrumLayer (OperandDrum.tsx): rotița atinsă pe telefon crește la 130% (era 150%; culcat 117%, era 135%); Slope & Lines rămâne la 117% (Math.min cu `grow`).
+- CountDrum: `swipe` implicit true — toate rotițele de numărat (cifrele N1/N2, fracțiile, step delay) se rotesc trăgând degetul sus/jos pe număr (înainte doar m și b la Slope & Lines).
+- CountDrum `grow`: step delay (ControlsColumn și LinesBoard, grow={1.3}) crește și el 30% la atingere pe telefon, 3 s / atingere în afară, cu blocarea butoanelor (setGrown); originea la dreapta.
+- Zecimalele (N1/N2 Decimals) sunt butoane − / +, nu rotițe: neschimbate. Netestat în browser (pagina cere sign-in) — Julian verifică pe telefon.
+
+### Iterația 698 — Grades Roadmap: „1st Grade” în locul cifrei, „Explore” dedesubt
+- roadmapScript.ts: stația clasei arată `${g}<sup>st/nd/rd/th</sup> Grade` (ordSuffix, gradeName) cu gradientul cifrei (.n.t 24px, sup .55em ridicat), iar eticheta de sub ea „Explore” (era „Grade N”); aria-label și calea de sus („Roadmap › School › 1st Grade”) cu numele clasei. Pe stații înguste (telefon) textul se micșorează până încape (până la 12px).
+
+### Iterația 699 — fără fereastra de explicații pe telefon / tabletă verticală; Slope & Lines: etichete, pante, Decimal, 4 puncte (necomis)
+- StepsWindow: clasa `mx-steps-learn` (doar Learning, nu în cadrul de test) ascunsă prin PageStyles.css pe `(pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait)` (NO_STEPS_QUERY / noStepsWindow în StepsWindow.tsx). Măsurătorile care citeau fereastra (useLayoutMeasures, balloonPlace, TimesTable, LinesBoard, useFractionFit) primesc 0 → tabla ia locul. HowToUse scoate `stepsStop` din tur pe aceste ecrane. Verificat: 375×812 tactil — ascunsă; desktop — rămâne.
+- LinesBoard, Read graph mărit (zoomable: Read și telefon): etichetele (coordonatele, run, rise, punctul de verificare) nu mai stau orbește la locuri fixe — `zPos`: fiecare încearcă locul ei, apoi deasupra punctului, apoi dedesubt, apoi la stânga; ocolesc punctele și numerele axelor; calculate toate odată (nu sar când apare următoarea).
+- Demonstrația pantei: liniile rămân (m1, apoi m1+m2, apoi toate trei), fiecare crește din b (growIn, 900 ms), nuanțe #0891b2 → #22d3ee → #a5f3fc (mai deschis = mai abruptă), eticheta „m = N” exactă (fără numerele intermediare de la rotire — glitch-ul), dispar toate la final. Verificat în panou (m = 6, 12, 18).
+- Read graph: pantele implicit doar întregi (READ_SLOPES); comutator nou „Decimal” sub Bigger numbers (BigSwitch cu `label`) → READ_SLOPES_FRAC (1/4 1/3 1/2 2/3 3/4 3/2 5/2), afișate ca fracții. useProblem fracSlopes / chooseFracSlopes, registry fracSlopes / onFracSlopes, LinesBoard dec / onDec (linia nouă desenată ca la Bigger numbers).
+- Draw line: scara are până la 4 trepte (era 3).
+
+### Iterația 700 — Roadmap: școala aleasă rămâne, celelalte în fundal; „‹ All schools” (necomis)
+- roadmapScript.ts pickSchool: școlile nealese primesc `.away`. Telefon (≤820px, școlile una sub alta): se estompează, se încețoșează și se strâng (WAAPI 620 ms: opacitate → 0, blur, apoi înălțimea și golul spre 0), apoi `.gone` (display none); clasele intră după 560 ms, direct sub școala aleasă, fără derulare. Desktop / tabletă lată: `.away` = filter opacity(.32) blur(1.5px) grayscale, scale .94, rămân pe loc și apăsabile (hover le readuce).
+- Butonul „‹ All schools” (.rm-back) la începutul rândului cu calea (crumbs.prepend în renderCrumbs), vizibil doar cu o școală aleasă (.rm.rm-picked); reset() aduce înapoi cele trei (intrarea lor) și redesenează drumul. Clasele fiecărei școli intră în felul ei (SCHOOL_ENTER: el din stânga, mi de jos, hi din dreapta).
+- .crumbs min-height 32px (butonul nu mișcă pagina). Verificat: desktop (Middle aleasă), 375×812 (Middle, apoi înapoi, apoi High: clasele la 22px sub școală, scrollY 0, fără derulare orizontală).

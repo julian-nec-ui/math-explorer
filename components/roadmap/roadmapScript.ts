@@ -46,7 +46,8 @@ function drawRoad() {
     // (it. 700) a school chosen: the other two back in the background (a phone: gone)
     el.className = 'school' + (school === s.id ? ' on' : school ? ' away gone' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${Math.min(pos[i][0] * W, W - 252)}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
     el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
-    el.onclick = () => pickSchool(s.id); key(el, s.name);
+    // (it. 705, Julian) the school already chosen: a click does nothing (only "‹ All schools" goes back)
+    el.onclick = () => { if (school !== s.id) pickSchool(s.id); }; key(el, s.name);
     road.appendChild(el);
     return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
   });
@@ -147,7 +148,7 @@ function showGrades(s, gv) {
     // gradient; "Explore" where "Grade 1" was
     el.innerHTML = `<div class="n t">${g}<sup>${ordSuffix(g)}</sup> Grade</div><div class="l">Explore</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
     el.title = `${ready} of ${T[g].length} topics ready`;
-    el.onclick = () => pickGrade(g); key(el, gradeName(g));
+    el.onclick = () => { if (grade !== g) pickGrade(g); }; key(el, gradeName(g));
     gradesEl.appendChild(el);
     enter(el, i, gv);
   });

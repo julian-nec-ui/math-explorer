@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 704) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 705) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -402,59 +402,31 @@ Each iteration (N = the next number):
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
 
-### Iterația 694 — bara de la baza lui „h” și „p”: #ff0066
-- TitleArc CAP = #ff0066 (era #0c9892).
-- (it. 694) bara plină (doar sus o idee estompată: .55 → 1 în primele 30%), ca să se vadă culoarea.
-
-### Iterația 695 — roșul #ff0066 ca muchie 3D sub barele arcuite (nu în literă)
-- Titlul: `<h1 class="site-title">` (doar position: relative) > `<span class="site-title-in">` cu metalul (gradient, clip, padding-fix, filtrul cu muchia 3D și umbrele).
-- TitleArc: SVG-ul e pus prin portal în h1 (în afara filtrului lui .site-title-in), la poziția literei ascunse. Își desenează singur muchia 3D: litera de 5 ori, câte 1 px mai jos, în culorile muchiei (#0a8795 #096d78 #0b545e #0b414a #03252a), iar sub piciorul barei arcuite un dreptunghi #ff0066 de 5 px; deasupra, litera în gradient. Filtrul SVG-ului: doar haloul și umbrele moi. Bara roz din interiorul literei (693–694) scoasă.
-
-### Iterația 696 — muchia de sub barele arcuite: #b30047, cu gradient, 4 px
-- TitleArc: dreptunghiul de sub piciorul barei = 4 px (era 5; dedesubt rămâne pixelul cel mai închis al muchiei, #03252a), gradient sus→jos #ff5c93 (linia de lumină) → #e0306f → #b30047 → #5c0024.
-
-### Iterația 697 — rotițele pe telefon: cresc 30% (nu 50%), toate se rotesc cu degetul
-- DrumLayer (OperandDrum.tsx): rotița atinsă pe telefon crește la 130% (era 150%; culcat 117%, era 135%); Slope & Lines rămâne la 117% (Math.min cu `grow`).
-- CountDrum: `swipe` implicit true — toate rotițele de numărat (cifrele N1/N2, fracțiile, step delay) se rotesc trăgând degetul sus/jos pe număr (înainte doar m și b la Slope & Lines).
-- CountDrum `grow`: step delay (ControlsColumn și LinesBoard, grow={1.3}) crește și el 30% la atingere pe telefon, 3 s / atingere în afară, cu blocarea butoanelor (setGrown); originea la dreapta.
-- Zecimalele (N1/N2 Decimals) sunt butoane − / +, nu rotițe: neschimbate. Netestat în browser (pagina cere sign-in) — Julian verifică pe telefon.
-
-### Iterația 698 — Grades Roadmap: „1st Grade” în locul cifrei, „Explore” dedesubt
-- roadmapScript.ts: stația clasei arată `${g}<sup>st/nd/rd/th</sup> Grade` (ordSuffix, gradeName) cu gradientul cifrei (.n.t 24px, sup .55em ridicat), iar eticheta de sub ea „Explore” (era „Grade N”); aria-label și calea de sus („Roadmap › School › 1st Grade”) cu numele clasei. Pe stații înguste (telefon) textul se micșorează până încape (până la 12px).
-
-### Iterația 699 — fără fereastra de explicații pe telefon / tabletă verticală; Slope & Lines: etichete, pante, Decimal, 4 puncte (necomis)
-- StepsWindow: clasa `mx-steps-learn` (doar Learning, nu în cadrul de test) ascunsă prin PageStyles.css pe `(pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait)` (NO_STEPS_QUERY / noStepsWindow în StepsWindow.tsx). Măsurătorile care citeau fereastra (useLayoutMeasures, balloonPlace, TimesTable, LinesBoard, useFractionFit) primesc 0 → tabla ia locul. HowToUse scoate `stepsStop` din tur pe aceste ecrane. Verificat: 375×812 tactil — ascunsă; desktop — rămâne.
-- LinesBoard, Read graph mărit (zoomable: Read și telefon): etichetele (coordonatele, run, rise, punctul de verificare) nu mai stau orbește la locuri fixe — `zPos`: fiecare încearcă locul ei, apoi deasupra punctului, apoi dedesubt, apoi la stânga; ocolesc punctele și numerele axelor; calculate toate odată (nu sar când apare următoarea).
-- Demonstrația pantei: liniile rămân (m1, apoi m1+m2, apoi toate trei), fiecare crește din b (growIn, 900 ms), nuanțe #0891b2 → #22d3ee → #a5f3fc (mai deschis = mai abruptă), eticheta „m = N” exactă (fără numerele intermediare de la rotire — glitch-ul), dispar toate la final. Verificat în panou (m = 6, 12, 18).
-- Read graph: pantele implicit doar întregi (READ_SLOPES); comutator nou „Decimal” sub Bigger numbers (BigSwitch cu `label`) → READ_SLOPES_FRAC (1/4 1/3 1/2 2/3 3/4 3/2 5/2), afișate ca fracții. useProblem fracSlopes / chooseFracSlopes, registry fracSlopes / onFracSlopes, LinesBoard dec / onDec (linia nouă desenată ca la Bigger numbers).
-- Draw line: scara are până la 4 trepte (era 3).
-
-### Iterația 700 — Roadmap: școala aleasă rămâne, celelalte în fundal; „‹ All schools” (necomis)
-- roadmapScript.ts pickSchool: școlile nealese primesc `.away`. Telefon (≤820px, școlile una sub alta): se estompează, se încețoșează și se strâng (WAAPI 620 ms: opacitate → 0, blur, apoi înălțimea și golul spre 0), apoi `.gone` (display none); clasele intră după 560 ms, direct sub școala aleasă, fără derulare. Desktop / tabletă lată: `.away` = filter opacity(.32) blur(1.5px) grayscale, scale .94, rămân pe loc și apăsabile (hover le readuce).
-- Butonul „‹ All schools” (.rm-back) la începutul rândului cu calea (crumbs.prepend în renderCrumbs), vizibil doar cu o școală aleasă (.rm.rm-picked); reset() aduce înapoi cele trei (intrarea lor) și redesenează drumul. Clasele fiecărei școli intră în felul ei (SCHOOL_ENTER: el din stânga, mi de jos, hi din dreapta).
-- .crumbs min-height 32px (butonul nu mișcă pagina). Verificat: desktop (Middle aleasă), 375×812 (Middle, apoi înapoi, apoi High: clasele la 22px sub școală, scrollY 0, fără derulare orizontală).
-
-### Iterația 701 — Roadmap: aceeași regulă la clase; „‹ All grades”; rândul cu calea fix sus (necomis)
+### Iterația 701 — Roadmap: aceeași regulă la clase; „‹ All grades”; rândul cu calea fix sus (commit bb7d2ad)
 - pickGrade: clasele nealese `.away`. Telefon: se estompează / încețoșează / micșorează (380 ms), apoi `.gone`, iar clasa aleasă alunecă la locul nou (FLIP 420 ms), temele intră sub ea. Desktop / tabletă lată: rămân, estompate (filter opacity .35 blur 1px grayscale, scale .95), apăsabile.
 - Butonul din rândul cu calea: „‹ All grades” când e aleasă o clasă (→ pickSchool(school), toate clasele înapoi), „‹ All schools” când e aleasă doar școala (→ reset).
 - Rândul cu calea (.crumbs) e sticky sus (fundal estompat), ca butonul de întoarcere să fie mereu la vedere când telefonul derulează la teme; .rm overflow-x: clip (era hidden — făcea din .rm un container de derulare și sticky nu mergea). Calea pe un rând (.path, ellipsis); pe ≤480px „Roadmap ›” ascuns după ce e aleasă o școală.
 - Reparat: clasa aleasă nu mai primea `.on` din it. 698 (comparația cu textul „3” — acum e „3rd Grade”); acum după `data-g`.
 - Temele sunt ultimul nivel (o temă deschide aplicația), deci nimic de retras acolo.
 
-### Iterația 702 — butoanele din antet de aceeași mărime (necomis)
+### Iterația 702 — butoanele din antet de aceeași mărime (commit bb7d2ad)
 - globals.css (la final): discul de la admin (cu inelul de 1,5px socotit), plăcuța Log out și plăcuța Roadmap = înălțimea butonului „‹ 1st Grade”: 36px desktop / tabletă (disc 33 + inel), 30px telefon (disc 27 + inel); iconițe 21 / 17px, inițiala 1.05 / 0.9rem. .mx-logout / .mx-roadmap fără padding propriu → aceleași distanțe (gap-ul containerului: 16px în aplicație, 12px pe Roadmap; telefon 8px). Telefon în portret: doar iconițele (și numele userului ascuns). Măsurat: desktop aplicație și Roadmap, 375×812, 740×360 — toate centrate pe aceeași linie, fără derulare orizontală.
 
-### Iterația 703 — Slope & Lines: Lessons, etapa 1 (Learn la toate cele 15 lecții) (necomis)
+### Iterația 703 — Slope & Lines: Lessons, etapa 1 (Learn la toate cele 15 lecții) (commit bb7d2ad)
 - Plan aprobat de Julian (12 Dec): Lessons (Learn + Show me + Try it), Testing, How to use pentru Lessons / Testing — pe etape: 1) Learn ✔, 2) Show me + Try it, 3) Testing, 4) turul How to use.
 - components/testing/linePics.tsx (nou): LineGraph (axe, grilă, linii care se desenează singure, puncte care apar, b, scara „1 la dreapta, m în sus”, run / rise, ghidaje punctate; etichetele puse prin placer — nu stau niciodată peste linii, puncte, numerele axelor sau alte etichete; ce nu încape e trecut în data-miss), XYTable, Eq (y = mx + b colorat), Mb / Bb / Rb, culorile LC (ca pe tablă).
 - components/testing/lessonsLines.tsx (nou): LINE_LESSONS — Basic: l1 graficul și punctul (x, y), l2 b, l3 m (scara), l4 desenezi y = mx + b (4 trepte), l5 citești m și b (rise ÷ run), l6 pante mai abrupte, l7 prin 0 (y = mx, proporțional), l8 din tabel, l9 taxiul (m și b în viața reală), l10 e punctul pe linie?; Advanced: l11 panta fracție (1/2), l12 y pentru orice x, l13 panta din două puncte, l14 panta 0 (și linia verticală), l15 panta negativă. Doar Learn (fără `examples`: Show me / Try it în etapa 2).
 - Lessons.tsx: lessonsOf('lines'), textul de intro, lessonsTour.advanced. MathExplorer: comutatorul de moduri nu mai e blocat pe Slope & Lines; Testing ignorat încă pentru lines (changeMode); LessonsView fără „coming soon” pentru lines.
 - Verificat în panou: toate cele 15 lecții, fiecare pagină — nicio etichetă peste alta / peste un punct / în afara graficului.
 
-### Iterația 704 — Slope & Lines: Show me, Try it, Testing, How to use (etapele 2–4) (necomis)
+### Iterația 704 — Slope & Lines: Show me, Try it, Testing, How to use (etapele 2–4) (commit bb7d2ad)
 - components/testing/lineModel.tsx (nou): makeLine(kind, rng, lv) → întrebări de forma ProbQ (ask cu [data-ask], pic, ans num / frac / choice, answer, steps, answerStep). Tipuri: point, b, m, draw, steep (A / B), origin, table, taxi, onLine (Yes / No), frac (m ca fracție), yAt, two, flat, neg. LINE_LEVELS: Beginner / Medium / Advanced / Pro.
 - probTry.tsx generalizat (Maker, Level, TestStore): makeRound / probShowPages / ProbTry / ProbTest primesc `make`, `levels`, `store` (implicit cele ale probabilităților, neschimbate). Answer: „about” doar când ans.about (predicția de la probabilități). testStore: LINE_STORE (chei proprii math-explorer-lines-*; testul neterminat se salvează, dar nu e oferit la redeschidere ca la probabilități).
 - Lecțiile lines: `examples: [], line: [...]` → Show me (exemple rezolvate ca pagini Learn) și Try it (3 exerciții), prin ramura def.prob || def.line din Lesson. ProbTestFrame({ op }) — pentru 'lines' cu makeLine / LINE_LEVELS / LINE_STORE. MathExplorer: testOp exclude 'lines'; scoase restricțiile vechi ale lui lines (changeMode, fromTest, fromLessons).
 - How to use: linesStops — oprirea Read graph arată și comutatorul Decimal (pornit / oprit). Turul Lessons e cel general (lessonStops): tryAt 4 (lecția 5), tryWord 'box' pentru lines.
 - ProbTest primește `hint` (textul de sub „A test of 10 questions”); lines: „Type each answer as a number: a whole number, or a fraction (top over bottom) when it needs one.”
 - Verificat în pane: toate 15 lecțiile (Learn, Show me, Try it) fără etichete pierdute / suprapuneri; Testing Pro rulat cap-coadă (fracții, Yes / No, rezultate, Last results); telefon 375×812 fără scroll orizontal. tsc curat, eslint 0 erori.
+
+### Iterația 705 — Roadmap: un clic pe școala / clasa deja aleasă nu face nimic
+- roadmapScript.ts: onclick pe .school → doar dacă school !== s.id; pe .gr → doar dacă grade !== g. Înapoi se merge numai cu „‹ All schools” / „‹ All grades” (și breadcrumb-ul, neschimbat).
+- roadmap.css: .school.on / .gr.on cursor:default; hover-ul (ridicarea) doar pe :not(.on).
