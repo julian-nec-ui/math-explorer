@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 712) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 713) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -459,3 +459,6 @@ Each iteration (N = the next number):
 
 ### Iterația 712 — butoanele Start …: același spațiu pe toate cele 4 laturi
 - site.css .site-start: height auto, padding 0.55rem (toate laturile); span line-height 1. Măsurat pe desktop, telefon 375×812, tabletă 768×1024: toate trei 8.8 px stânga = dreapta = sus = jos, înălțimea 32.8 px (era 30), lățimi 119 / 135 / 128 px; fără scroll orizontal.
+
+### Iterația 713 — butoanele Start …: spațiul pe toate laturile la jumătate (de probă)
+- site.css .site-start padding 0.55 → 0.275rem: 4.4 px pe toate laturile, înălțimea 24 px, lățimi 110 / 126 / 119 px. Julian: de văzut; probabil stânga-dreapta puțin mai mare decât sus-jos.
