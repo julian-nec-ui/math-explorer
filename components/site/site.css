@@ -268,7 +268,9 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-start:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--gd); }
 /* the text: dark metallic grey with a light rim under it */
 .site-start > span {
-  font-size: 0.95rem; line-height: 1; white-space: nowrap; font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
+  /* (it. 715, Julian) the tail of the g went below the line (1 high) and its gradient stopped there: the gradient's box
+     reaches 0.2em further up and down (padding), the button's size unchanged (the same negative margin) */
+  font-size: 0.95rem; line-height: 1; padding-block: 0.2em; margin-block: -0.2em; white-space: nowrap; font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
 }
 
