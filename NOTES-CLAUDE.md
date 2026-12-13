@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 709) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 710) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -450,3 +450,6 @@ Each iteration (N = the next number):
 - GradeChips.tsx: aceleași trei butoane (culori, animații, ✕, clic în afară, butonul de jos), alt conținut: TABS (rows, tagsLabel / tags, exampleLabel / example, start). Learn: lecțiile (Learn / Show me / Try it, Basic / Advanced), etichete toate operațiile (+ Slope & Lines #a78bfa); Explain: Explain to Me; Explore: Roadmap (școlile în culorile lor) + Testing. Butoane: Start learning / explaining / exploring (logat → Roadmap; nu → mâna spre Sign in).
 - Spațiul de deasupra butonului 0.75 → 1.5rem (h-6). Butonul pe aceeași linie în toate trei (419.4 px de sus); titlul și ✕ în afara zonei care se derulează (din it. 601).
 - Rămas: textul de sub titlu spune încă „for grades 1 to 3” (propus: „from 1st grade to high school”, neaprobat încă).
+
+### Iterația 710 — butoanele Start learning / explaining / exploring: același spațiu stânga-dreapta
+- site.css .site-start: lățimea fixă 7rem (Start explaining nu mai încăpea) → lățimea după text, padding 0 1.1rem; înălțimea 1.875rem; textul centrat. Măsurat pe desktop, telefon 375×812 și tabletă 768×1024: toate trei 17.6 px stânga = dreapta, 30 px înălțime, 3.6 px sus = jos; fără scroll orizontal.
