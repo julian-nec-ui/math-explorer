@@ -259,7 +259,7 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   /* (it. 567, Julian) the words a little bigger, the button the same size as before (7 × 1.875rem, as its padding made it) */
   /* (it. 710, Julian) the same room left and right of the words in every one (Start learning / explaining /
      exploring): its width follows the words, 0.55rem each side (it. 711: half of 1.1); the same height, the words in the middle */
-  display: inline-grid; place-items: center; width: auto; height: auto; padding: 0.275rem; box-sizing: border-box; /* (it. 712, Julian) the same room above and below the words as beside them: the words' line 1 high; (it. 713) half of it, 0.275rem */
+  display: inline-grid; place-items: center; width: auto; height: auto; padding: 0.275rem 0.369rem; box-sizing: border-box; /* (it. 714) 1.5 px more left and right */ /* (it. 712, Julian) the same room above and below the words as beside them: the words' line 1 high; (it. 713) half of it, 0.275rem */
   background: linear-gradient(180deg, var(--g) 0%, var(--g) 55%, var(--gd) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 0 var(--gd), 0 4px 10px color-mix(in srgb, var(--g) 35%, transparent);
   transition: filter 0.2s, translate 0.1s, box-shadow 0.1s;
