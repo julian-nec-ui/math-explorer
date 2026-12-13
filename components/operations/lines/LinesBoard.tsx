@@ -947,7 +947,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         <div className="flex flex-col gap-2 w-[10.5rem]">
           <div className="flex items-center justify-between h-12">
             <span className="text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
-            <CountDrum value={stepDelay} min={0} max={STEP_DELAYS_MS.length - 1} onChange={v => setStepDelay?.(v)} color="cyan"
+            <CountDrum value={stepDelay} min={0} max={STEP_DELAYS_MS.length - 1} onChange={v => setStepDelay?.(v)} grow={1.3} color="cyan"
               disabled={run} label={`Step delay: ${STEP_DELAYS_MS[stepDelay] / 1000} seconds`} format={i => String(STEP_DELAYS_MS[i] / 1000)}
               textStyle={i => (STEP_DELAYS_MS[i] === 2000 ? { fontSize: '26.75px' } : undefined)} />
           </div>

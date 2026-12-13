@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
 import { RollingDigit } from './RollingDigit';
+import { setGrown, usePhone } from './OperandDrum';
 
 // ---------- The steel drum used to change a digit ----------
 
@@ -349,7 +350,10 @@ export function DigitDrum({ value, onStep, open = false, min = 0, max = 9, label
 // show two digits (10 to 12)
 // `format`: what it shows for a value (the step delay: 0, 0.5, 1, 1.5); the drum is as wide as its longest text.
 // At min the red (down) arrow is pale, at max the green one (Julian)
-export function CountDrum({ value, min, max, onChange, color, disabled = false, label, format = String, textStyle, extraW = 0, swipe = false }: { swipe?: boolean; extraW?: number; value: number; min: number; max: number; onChange: (v: number) => void; color: 'cyan' | 'pink'; disabled?: boolean; label: string; format?: (v: number) => string; textStyle?: (v: number) => CSSProperties | undefined }): ReactElement {
+// (it. 697, Julian) every count drum turns with a finger slid up / down over its number (`swipe`, as the digits' drums;
+// before only Slope & Lines' m and b). `grow`: on a phone a touched drum grows by that much (the step delay: 1.3),
+// then goes back 3 s after the last touch or at once on a touch outside it — the drums on the board grow in DrumLayer
+export function CountDrum({ value, min, max, onChange, color, disabled = false, label, format = String, textStyle, extraW = 0, swipe = true, grow = 0 }: { grow?: number; swipe?: boolean; extraW?: number; value: number; min: number; max: number; onChange: (v: number) => void; color: 'cyan' | 'pink'; disabled?: boolean; label: string; format?: (v: number) => string; textStyle?: (v: number) => CSSProperties | undefined }): ReactElement {
   // The longest text of ALL its values (not only min and max: 0 … 2 has 0.5 and 1.5 in between)
   let longest = 0;
   for (let v = min; v <= max; v++) longest = Math.max(longest, format(v).length);
@@ -357,11 +361,40 @@ export function CountDrum({ value, min, max, onChange, color, disabled = false, 
     const v = Math.max(min, Math.min(max, value + dir));
     if (v !== value) onChange(v);
   };
+  const phone = usePhone();
+  const [big, setBig] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const growKey = useRef(`count-${Math.random().toString(36).slice(2)}`);
+  const timer = useRef(0);
+  const touch = () => {
+    if (!grow || !phone) return;
+    setBig(true);
+    setGrown(growKey.current, true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setBig(false); setGrown(growKey.current, false); }, 3000);
+  };
+  useEffect(() => {
+    if (!big) return;
+    const out = (e: PointerEvent) => {
+      if (boxRef.current?.contains(e.target as Node)) return;
+      window.clearTimeout(timer.current);
+      setBig(false);
+      setGrown(growKey.current, false);
+    };
+    document.addEventListener('pointerdown', out);
+    return () => document.removeEventListener('pointerdown', out);
+  }, [big]);
+  useEffect(() => { const k = growKey.current; return () => { window.clearTimeout(timer.current); setGrown(k, false); }; }, []);
   return (
     <div
+      ref={boxRef}
+      onPointerDownCapture={touch}
       className={`relative ${longest >= 3 ? 'w-16' : longest === 2 ? 'w-14' : 'w-11'} h-10 shrink-0 rounded-md border-2 overflow-hidden bg-zinc-900 shadow-[0_2px_6px_rgba(0,0,0,0.5)] transition-opacity ${color === 'cyan' ? 'border-cyan-500' : 'border-pink-500'} ${disabled ? 'opacity-40 pointer-events-none' : ''}`}
       // (it. 621–622, Julian: Slope & Lines' m and b, 5px wider on the left, so a two-digit number keeps clear of the left edge)
-      style={extraW ? { width: `calc(${longest >= 3 ? 4 : longest === 2 ? 3.5 : 2.75}rem + ${extraW}px)` } : undefined}
+      style={{
+        ...(extraW ? { width: `calc(${longest >= 3 ? 4 : longest === 2 ? 3.5 : 2.75}rem + ${extraW}px)` } : {}),
+        ...(grow ? { scale: big && phone ? String(grow) : '1', transformOrigin: 'right center', transition: 'scale 0.25s ease-out, opacity 0.15s', zIndex: big ? 40 : undefined } : {}),
+      }}
       inert={disabled}
     >
       <div className="absolute inset-0 rounded-sm overflow-hidden">

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 696) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 697) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -500,3 +500,9 @@ Each iteration (N = the next number):
 
 ### Iterația 696 — muchia de sub barele arcuite: #b30047, cu gradient, 4 px
 - TitleArc: dreptunghiul de sub piciorul barei = 4 px (era 5; dedesubt rămâne pixelul cel mai închis al muchiei, #03252a), gradient sus→jos #ff5c93 (linia de lumină) → #e0306f → #b30047 → #5c0024.
+
+### Iterația 697 — rotițele pe telefon: cresc 30% (nu 50%), toate se rotesc cu degetul
+- DrumLayer (OperandDrum.tsx): rotița atinsă pe telefon crește la 130% (era 150%; culcat 117%, era 135%); Slope & Lines rămâne la 117% (Math.min cu `grow`).
+- CountDrum: `swipe` implicit true — toate rotițele de numărat (cifrele N1/N2, fracțiile, step delay) se rotesc trăgând degetul sus/jos pe număr (înainte doar m și b la Slope & Lines).
+- CountDrum `grow`: step delay (ControlsColumn și LinesBoard, grow={1.3}) crește și el 30% la atingere pe telefon, 3 s / atingere în afară, cu blocarea butoanelor (setGrown); originea la dreapta.
+- Zecimalele (N1/N2 Decimals) sunt butoane − / +, nu rotițe: neschimbate. Netestat în browser (pagina cere sign-in) — Julian verifică pe telefon.

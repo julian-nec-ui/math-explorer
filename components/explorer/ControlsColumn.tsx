@@ -271,6 +271,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
             min={0}
             max={STEP_DELAYS_MS.length - 1}
             onChange={setStepDelay}
+            // (it. 697, Julian) on a phone a touched step delay grows 30%, like the digit-count drums
+            grow={1.3}
             color="cyan"
             label={`Step delay: ${STEP_DELAYS_MS[stepDelay] / 1000} seconds`}
             format={i => String(STEP_DELAYS_MS[i] / 1000)}

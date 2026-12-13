@@ -22,7 +22,7 @@ export interface DigitDrumsValue {
   extraW?: number;
   // (it. 645, Julian) a finger sliding over the number turns it (not the page): Slope & Lines' m and b
   swipe?: boolean;
-  // (it. 645) how much a touched drum grows on an upright phone (default 1.5; Slope & Lines 1.1)
+  // (it. 645) how much a touched drum grows on an upright phone (default 1.3 since it. 697, was 1.5; Slope & Lines 1.17)
   grow?: number;
   set: (part: FracPart, v: number) => void;
   disabled: boolean;
@@ -145,7 +145,8 @@ export function DrumLayer({ host }: { host: RefObject<HTMLDivElement | null> }):
   // (Julian) a touched drum grows to 150% of the size it is drawn at, so it is easy to turn
   const touch = (part: FracPart) => {
     const g = grow.current[part] ?? (grow.current[part] = { now: 1, target: 1, timer: 0 });
-    g.target = side ? 1.35 : c?.grow ?? 1.5;
+    // (it. 697, Julian) 130% (was 150%; held sideways 117%, was 135%) — never more than a smaller `grow` (Slope & Lines 1.17)
+    g.target = Math.min(side ? 1.17 : 1.3, c?.grow ?? 1.3);
     setGrown(`drum-${part}`, true);
     window.clearTimeout(g.timer);
     g.timer = window.setTimeout(() => { g.target = 1; setGrown(`drum-${part}`, false); }, 3000);
