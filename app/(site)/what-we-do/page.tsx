@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { PageHead } from '@/components/site/fields';
 
 // (it. 518, Julian) What we do — a page of its own, in the tab's magenta (Subtraction's)
-const C = '#ff0066';
+// (it. 685, Julian) the tab's softer magenta (was #ff0066): the title, the cards' border and tint under the pointer
+const C = '#b30047'; // (it. 686, Julian)
 const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const POINTS: { h: string; t: string; i: ReactNode }[] = [
   { h: 'Step by step', t: 'Every operation is worked the way a teacher does it on the board — one small step at a time, never a jump.', i: icon(<><path d="M4 18h4v-4h4v-4h4V6h4" /></>) },

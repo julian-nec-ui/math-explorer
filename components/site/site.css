@@ -38,14 +38,25 @@
 .site-in-3 { transform-origin: top right; animation: siteInRight 1.125s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
 
 /* The title: green metal, like the operations' titles */
-.site-title {
+.site-title { position: relative; }
+/* (it. 695) the metal moved to an inner block (.site-title-in), so TitleArc's two letters can sit beside it, outside
+   its filter, and draw their own 3D edge (the pink one under their strokes) */
+.site-title-in {
+  display: block;
   /* (it. 521, Julian: its top a touch darker and calmer — #a7f3d0 → #93d9b6) */
   /* (it. 589, Julian — variant D) polished metal: a bright band at the top, a sharp "horizon" mid-letter, like chrome */
-  background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 22%, #4ade80 48%, #15803d 50%, #22c55e 72%, #166534 100%);
+  /* (it. 687, Julian) in the Home tab's cyan, a little darker (was green: #ecfdf5 #a7f3d0 #4ade80 | #15803d #22c55e #166534) */
+  /* (it. 688, Julian) "Math" (the top half, 0–48%) a little darker, top and bottom (was #d9f4f7 #82d6df #11b0c1) */
+  background: linear-gradient(180deg, #b6e5ea 0%, #6cc5cf 22%, #0e9cac 48%, #085c67 50%, #0896a6 72%, #0c4550 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* (it. 690) the box ended above the descenders (line-height 0.95), so the "p"'s tail was cut off: the box goes 0.3em
+     lower (the layout unchanged — the same negative margin), the gradient keeps its old height and the tail below it
+     is the gradient's last shade */
+  padding-bottom: 0.3em; margin-bottom: -0.3em; background-size: 100% calc(100% - 0.3em); background-repeat: no-repeat;
+  background-color: #0b414b;
   /* (it. 575, Julian) a dark halo, so it stands out from the background emblem; (it. 589) cast in metal: five 1px hard
      shadows in deepening greens stack into ~5px of depth under the letters, then the halo and a softer, longer drop */
-  filter: drop-shadow(0 1px 0 #16a34a) drop-shadow(0 1px 0 #15803d) drop-shadow(0 1px 0 #166534) drop-shadow(0 1px 0 #14532d) drop-shadow(0 1px 0 #052e16) drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(34, 197, 94, 0.4));
+  filter: drop-shadow(0 1px 0 #0a8795) drop-shadow(0 1px 0 #096d78) drop-shadow(0 1px 0 #0b545e) drop-shadow(0 1px 0 #0b414a) drop-shadow(0 1px 0 #03252a) drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(0, 204, 204, 0.26));
 }
 
 /* The card */
@@ -60,9 +71,31 @@
 .site-input {
   width: 100%; height: 2.6rem; border-radius: 0.55rem; border: 1.5px solid #3f4a54; background: #0d151b;
   color: #e4e4e7; padding: 0 2.6rem 0 0.75rem; font-size: 1rem; outline: none;
-  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+  /* (it. 679–680, Julian) under the pointer the light comes slowly from inside, as if from behind (1.2 s in it. 680, 0.25 s in 681, 0.325 s since 682) */
+  transition: border-color 0.325s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.325s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.325s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .site-input:hover { border-color: #22d3ee; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1); }
+/* (it. 676, Julian) a realistic icon on the field's left (FieldIcon), no background; the field under the pointer or being
+   typed in: the person a little darker (it. 677), the key brighter with a soft gold glow */
+.site-has-ic .site-input { padding-left: 2.85rem; }
+.site-has-ic .site-dots { left: calc(2.85rem + 1.5px) !important; }
+.site-ic { position: absolute; z-index: 1; top: 50%; translate: 0 -50%; pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.75)) brightness(0.9);
+  /* (it. 679, Julian) the change under the pointer comes gradually, not at once */
+  transition: filter 0.325s cubic-bezier(0.4, 0, 0.2, 1), scale 0.325s cubic-bezier(0.4, 0, 0.2, 1), translate 0.325s cubic-bezier(0.4, 0, 0.2, 1); }
+/* (it. 680, Julian) under the pointer the icon "comes out of the asphalt": it rises a little towards you, its shadow
+   grows longer and its colour reaches its full strength slowly */
+.site-has-ic:hover .site-ic, .site-has-ic:focus-within .site-ic { scale: 1.08; translate: 0 calc(-50% - 1px); }
+/* (it. 677, Julian) the person: as sharp as the rest (only a hard 1px shadow), no glow anywhere */
+.site-ic-user { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.site-ic-user { left: 0.68rem; width: 1.58rem; height: 1.58rem; }
+.site-ic-key { left: 0.62rem; width: 1.72rem; height: 0.86rem; }
+/* (it. 681) the same list of effects at rest as under the pointer, so the change is gradual, not at once.
+   (it. 683, Julian) in sync with the user icon: lighter at rest, a little darker (×0.77) under the pointer / while typing */
+.site-ic-key { filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 0 rgba(245, 158, 11, 0)) brightness(1.15) saturate(1.1); }
+/* (it. 677, Julian) the field under the pointer / typed in: the person just a little darker (77%), still sharp */
+.site-has-ic:hover .site-ic-user, .site-has-ic:focus-within .site-ic-user { filter: drop-shadow(0 3px 2.5px rgba(0, 0, 0, 0.7)) brightness(0.77); }
+.site-has-ic:hover .site-ic-key, .site-has-ic:focus-within .site-ic-key { filter: drop-shadow(0 3.5px 2.5px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 0 rgba(245, 158, 11, 0)) brightness(0.885) saturate(1.1); }
 .site-input:focus { border-color: #22d3ee; background: #0f1a21; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18), 0 0 14px rgba(34, 211, 238, 0.25); }
 .site-ok .site-input, .site-ok .site-input:hover, .site-ok .site-input:focus {
   border-color: #10b981;
@@ -150,15 +183,15 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-blue .site-input {
   border-color: #3d7fd1;
   background: linear-gradient(180deg, #0e1824 0%, #0b131c 100%);
-  box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.12), inset 0 -1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(96, 165, 250, 0.12), 0 2px 10px rgba(37, 99, 235, 0.18);
+  box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.12), inset 0 -1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(96, 165, 250, 0.12), 0 2px 10px rgba(37, 99, 235, 0.18), inset 0 0 0 rgba(59, 130, 246, 0);
 }
 .site-blue .site-input:hover {
   border-color: #60a5fa;
-  box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.16), 0 0 0 3px rgba(96, 165, 250, 0.14), 0 0 14px rgba(59, 130, 246, 0.32);
+  box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.16), inset 0 -1px 2px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(96, 165, 250, 0.14), 0 0 14px rgba(59, 130, 246, 0.32), inset 0 0 18px rgba(59, 130, 246, 0.3);
 }
 .site-blue .site-input:focus {
   border-color: #93c5fd;
-  box-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.2), 0 0 0 3px rgba(96, 165, 250, 0.22), 0 0 18px rgba(59, 130, 246, 0.45);
+  box-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.2), inset 0 -1px 2px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(96, 165, 250, 0.22), 0 0 18px rgba(59, 130, 246, 0.45), inset 0 0 22px rgba(59, 130, 246, 0.38);
 }
 /* A button that can't be pressed yet: greyed a little, flat, nothing on hover (no "not allowed" cursor) */
 .site-btn:disabled, .site-btn:disabled:hover, .site-btn:disabled:active {
@@ -197,8 +230,11 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-textarea { height: auto; min-height: 7rem; padding-top: 0.6rem; padding-bottom: 0.6rem; resize: vertical; }
 
 /* (it. 523, Julian) a hint inside an empty field, in a soft metallic grey */
-.site-input::placeholder { color: #7d8a96; opacity: 1; font-style: italic; letter-spacing: 0.01em; }
-.site-input:focus::placeholder { color: #5d6873; }
+/* (it. 678, Julian, variant F "gri-cyan rece") a cool, faded metallic grey-cyan, upright */
+.site-input::placeholder { color: #7fa3b3; opacity: 1; font-style: normal; letter-spacing: 0.01em; }
+.site-input:focus::placeholder { color: #5f8191; }
+/* (the hidden password's own font and spacing are for its squares, not for these words) */
+.site-pw-hidden::placeholder { font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif); letter-spacing: 0.01em; }
 
 /* (it. 523, Julian) a close button: a red metallic ✕ that darkens a little under the pointer, pressed in on a click */
 
@@ -270,7 +306,13 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 
 /* (it. 575, Julian) the words over the background a little stronger: the tagline light with a halo; the title a dark
    halo behind its letters (its green glow kept); the grades' names (GradeChips) a halo */
-.site-tagline { color: #d4dde6; text-shadow: 0 0 8px rgb(5 15 25), 0 1px 2px #000; }
+/* (it. 687, Julian) the words in a silver-cyan metal (light on top, a darker band below the middle), glossy round beads
+   between them (2.5× the old dots); the dark halo kept as a filter (text-shadow can't sit under clipped letters) */
+.site-tagline { filter: drop-shadow(0 0 6px rgb(5 15 25)) drop-shadow(0 1px 1px #000); }
+.site-tagline-w { background: linear-gradient(180deg, #ffffff 0%, #d9eef3 40%, #8fb4c0 62%, #e6f3f6 100%); -webkit-background-clip: text;
+  background-clip: text; -webkit-text-fill-color: transparent; }
+.site-tagline-dot { display: inline-block; width: 7.5px; height: 7.5px; border-radius: 50%; margin: 0 0.55em 0 0.35em;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #a9c7d1 55%, #5d7c88); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.8); }
 .site-grade-name { text-shadow: 0 0 6px rgb(5 15 25), 0 0 2px rgb(5 15 25), 0 1px 2px #000; }
 
 /* (it. 571, Julian) the tabs stay at the top while the page scrolls: their band (dark, a little see-through, the page
@@ -291,3 +333,26 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 582, Julian) on the start site's pages a sideways swipe changes the tab (useSwipeTabs): the browser's own
    overscroll back / forward (Chrome, Android) must not take the page out of the site */
 html:has(.site-bg), html:has(.site-bg) body { overscroll-behavior-x: none; }
+
+/* (it. 684, Julian) the tabs' icons (TabIcon): no frame, a soft shadow under them; 1.3rem on a computer, 15 px on a
+   phone; gone on every tab when the longest can't hold its icon (nav[data-noic], SiteTabs measures) */
+.site-tab-svg { width: 1.3rem; height: 1.3rem; filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.7)); }
+@media (width < 40rem) { .site-tab-svg { width: 15px; height: 15px; } }
+nav[data-noic] .site-tab-ic { display: none; }
+/* (it. 684) the chosen tab's words: the icon's shades clipped to the letters (SiteTabs sets the gradient) */
+.site-tab-color-text { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* (it. 684, Julian) Contact us: the 4 tiles' plates in the envelope's glossy azure (light on top, a dark edge, a soft
+   shadow), the symbol a deep blue; their words a lighter metallic grey (was orange) */
+.site-icon.site-icon-gloss { color: #0b2a52; border: 1px solid #0f2f5c;
+  background: linear-gradient(170deg, #f4f9ff 0%, #a9d2ff 28%, #5aa8ff 66%, #2b6fc4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 3px rgba(15, 47, 92, 0.45), 0 3px 6px rgba(0, 0, 0, 0.45), 0 0 14px rgba(102, 178, 255, 0.3); }
+.site-icon.site-icon-gloss > svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5)); }
+.site-contact-val { background: linear-gradient(180deg, #ffffff 0%, #e4e9ee 45%, #bcc5cd 62%, #eef2f5 100%); -webkit-background-clip: text;
+  background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5)); }
+/* (it. 693, Julian) the title's "h" and "p" with a gently bent stroke (TitleArc draws them in an SVG over the hidden
+   letter, which keeps the spacing; it. 689–692's ::after tail is now part of the "p"'s band). (it. 695) the SVG sits in
+   the h1, outside .site-title-in's filter: it draws the 3D edge itself (pink under the bent strokes) and takes only the
+   halo and the soft shadows */
+.site-title-arc { display: inline-block; }
+.site-title-arc-svg { position: absolute; overflow: visible; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(0, 204, 204, 0.26)); }

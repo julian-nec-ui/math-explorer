@@ -101,3 +101,19 @@
 ### Iterația 665 — tab-uri puține la dreapta, Roadmap din tastatură (branch `grades-roadmap`)
 - OperationTabs: sub 3 tab-uri, coloane de cel mult 13rem, aliniate la dreapta (un singur tab nu mai e o bară pe toată lățimea; pe telefon 2 tab-uri tot umplu rândul).
 - roadmapScript: școlile, clasele, temele OPEN și firimiturile sunt butoane (role, tabIndex, aria-label, Enter / Space); temele SOON `aria-disabled`; contur `:focus-visible` în culoarea școlii.
+
+### Iterația 666 — Slope & Lines la clasa 7 (branch `grades-roadmap`)
+- Julian: Lines la clasa 7, împreună cu fracțiile. Clasa 7: Fractions (OPEN, toate operațiile, cu semne), Probability, Slope & Lines (OPEN), Proportions (SOON). Clasa 8: Equations, Pythagoras, Functions — toate SOON. GRADE_OPS 7 = fractions, probability, lines; 8 scos.
+
+### Iterația 667 — First fractions la clasa 3 (branch `grades-roadmap`)
+- Roadmap: „First fractions” OPEN la clasa 3 (1/4 + 2/4 = 3/4) → tab-ul Fractions; GRADE_OPS 3 = multiplication, division, fractions.
+- `newFirstFraction()` (problem.ts): numitor comun 2…9, numărători de o cifră cu suma ≤ numitorul; useProblem îl folosește când `useGrade() === 3` (prima fracție și New Numbers). Explicația existentă: „Same denominators! Just add the numerators.” Verificat desktop și telefon.
+
+### Iterația 668 — clasele nu mai intră peste Middle School (branch `grades-roadmap`)
+- Julian: la o fereastră mai îngustă, cardurile claselor veneau peste Middle School. Cauza: textul cardurilor se rupe pe mai multe rânduri, Middle School ajungea mai jos de 372 px (la 1000 px lățime: 383). `drawRoad()`: înălțimea drumului = max(372, cel mai de jos card + 30) peste 820 px; High School ținut în drum (left ≤ W − 252). Verificat 1000×800 și 860×700. Același fix în macheta f113ff7b (v. 1797061880-a70c).
+
+### Iterația 669 — tab-urile aplicației: conturul-șarpe și swipe în cerc (branch `grades-roadmap`)
+- Julian: la schimbarea tab-ului doar marginea se mută ca un șarpe pe tab-ul nou și își schimbă culoarea, fără fundal care alunecă; pe telefon / tabletă swipe în cerc.
+- OperationTabs: `runTabSnake` (site/tabSnake.ts, acum cu `sel` și `chosenAttr`) la fiecare schimbare de op (din ops-ul afișat, culorile tabEdge); `useTabSlide(…, plain)` — fără cutia care alunecă; nuanța tab-ului nou apare la sosirea conturului. `snakeWrap` pentru ocolirea capetelor. globals.css: `nav[data-snaking] path[data-u]` ascuns (ca în site.css).
+- `useSwipeOps` (pointer: coarse): swipe stânga / dreapta → tab-ul următor / anterior, în cerc, doar tab-urile afișate; nu pe tamburi, grafic (svg), câmpuri, fereastra explicației, dialoguri, nici cât rulează o explicație sau un tur.
+- Verificat: Chrome desktop (șarpele la mijlocul drumului), telefon 390×844 (Division → Fractions → Multiplication → Fractions).

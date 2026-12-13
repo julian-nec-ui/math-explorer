@@ -7,7 +7,8 @@ import { Btn, Field, PageHead, Working } from '@/components/site/fields';
 import { checkEmail } from '@/lib/accounts';
 import { CardClose } from '@/components/site/CardClose';
 
-const C = '#ff3300';
+// (it. 684, Julian) the tab's new light azure (was Fractions' orange #ff3300)
+const C = '#66b2ff';
 // (it. 628, Julian) after Send message the card's highlight a discreet metallic green (success), not the page's red-orange
 const SENT_C = '#6fa58a';
 const icon = (d: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -64,10 +65,10 @@ export default function ContactPage() {
         <ul className="grid gap-3 content-start lg:content-stretch lg:auto-rows-fr">
           {DETAILS.map((d, n) => (
             <li key={d.k} className="site-tile rounded-2xl p-4 lg:px-5 flex items-center gap-4 lg:gap-5" style={{ animationDelay: `${0.15 + n * 0.08}s` }}>
-              <span className="site-icon shrink-0 lg:!w-[3.25rem] lg:!h-[3.25rem] lg:[&>svg]:w-[25px] lg:[&>svg]:h-[25px]">{d.i}</span>
+              <span className="site-icon site-icon-gloss shrink-0 lg:!w-[3.25rem] lg:!h-[3.25rem] lg:[&>svg]:w-[25px] lg:[&>svg]:h-[25px]">{d.i}</span>
               <div>
                 <p className="text-[0.72rem] lg:text-[0.78rem] uppercase tracking-wider text-zinc-500">{d.k}</p>
-                <p className="font-semibold text-orange-300 lg:text-[1.12rem]">{d.v}</p>
+                <p className="site-contact-val font-semibold lg:text-[1.12rem]">{d.v}</p>
               </div>
             </li>
           ))}

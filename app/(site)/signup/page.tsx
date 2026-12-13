@@ -50,10 +50,10 @@ export default function SignUpPage() {
     <form onSubmit={submit} noValidate>
       <CardClose />
       <Title>Create an account</Title>
-      <Field label="Username" value={user} onChange={v => { setUser(v); setError(''); }} autoComplete="username" />
+      <Field label="Username" value={user} onChange={v => { setUser(v); setError(''); }} autoComplete="username" icon="user" />
       <Field label="Email" type="email" value={email} onChange={v => { setEmail(v); setError(''); }} autoComplete="email" placeholder="Please enter your email here" note={mail.message} />
-      <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setError(''); }} autoComplete="new-password" state={pwState} />
-      <PasswordField label="Retype password" value={pw2} onChange={v => { setPw2(v); setError(''); }} autoComplete="new-password" state={pwState}
+      <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setError(''); }} autoComplete="new-password" state={pwState} icon="key" />
+      <PasswordField label="Retype password" value={pw2} onChange={v => { setPw2(v); setError(''); }} autoComplete="new-password" state={pwState} icon="key"
         note={mismatch ? 'Passwords don’t match' : error} />
       <div className="flex gap-3">
         <Btn second href="/">Cancel</Btn>

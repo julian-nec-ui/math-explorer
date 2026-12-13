@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { GradeChips } from './GradeChips';
 import { MathLogo } from './MathLogo';
+import { TitleArc } from './TitleArc';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
 import './site.css';
@@ -68,7 +69,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
       </div>
       <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
-          <span className="site-tagline hidden md:block text-[0.8rem] tracking-[0.2em] uppercase site-from-left">Learn · Explain · Explore</span>
+          {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
+          <span className="site-tagline hidden md:inline-flex items-center text-[0.93rem] font-semibold tracking-[0.2em] uppercase site-from-left">
+            <span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span>
+          </span>
           <div className="md:ml-auto site-from-right"><SiteTabs /></div>
         </header>
         {full ? (
@@ -84,7 +88,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               display: contents; its slide-in is given to the title instead, site.css .site-hero) */}
           {/* (it. 571, Julian) further right: md from the column's left edge (was 4rem before it), a phone 2.5rem in */}
           <section className="site-from-left site-hero max-md:contents">
-            <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]">Math<br />Explorer</h1>
+            <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]"><span className="site-title-in">Mat<TitleArc ch="h" arc={0.05} /><br />Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer</span></h1>
             <p className="site-lead site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed">
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.

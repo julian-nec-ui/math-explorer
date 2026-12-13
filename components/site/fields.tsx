@@ -5,8 +5,10 @@
 // gradient that press in, links with a growing underline, a "working" overlay with a turning ring of colours
 import Link from 'next/link';
 import { useId, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { FieldIcon, type FieldIconKind } from './FieldIcon';
 
-export function Field({ label, value, onChange, type = 'text', autoComplete, state, multiline = false, placeholder, note }: { label: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; multiline?: boolean; placeholder?: string; note?: string | null }): ReactElement {
+// (it. 676) `icon`: a realistic icon inside the field, on its left (FieldIcon)
+export function Field({ label, value, onChange, type = 'text', autoComplete, state, multiline = false, placeholder, note, icon }: { label: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; multiline?: boolean; placeholder?: string; note?: string | null; icon?: FieldIconKind }): ReactElement {
   const id = useId();
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
@@ -14,7 +16,10 @@ export function Field({ label, value, onChange, type = 'text', autoComplete, sta
       {multiline
         ? <textarea id={id} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} className="site-input site-textarea block" />
         // (it. 523) type="email" would strip the spaces before React sees them, so "only spaces" could not be told
-        : <input id={id} type={type === 'email' ? 'text' : type} inputMode={type === 'email' ? 'email' : undefined} spellCheck={type === 'email' ? false : undefined} value={value} placeholder={placeholder} autoComplete={autoComplete} onChange={e => onChange(e.target.value)} className="site-input" />}
+        : (() => {
+          const input = <input id={id} type={type === 'email' ? 'text' : type} inputMode={type === 'email' ? 'email' : undefined} spellCheck={type === 'email' ? false : undefined} value={value} placeholder={placeholder} autoComplete={autoComplete} onChange={e => onChange(e.target.value)} className="site-input" />;
+          return icon ? <div className="site-has-ic relative"><FieldIcon kind={icon} />{input}</div> : input;
+        })()}
       {/* (it. 523) what is wrong with it, in red, as it is typed (room kept, so nothing jumps) */}
       {note !== undefined && <p aria-live="polite" className={`text-[0.75rem] text-[#ff3300] mt-1 min-h-4 transition-opacity duration-200 ${note ? 'opacity-100' : 'opacity-0'}`}>{note}</p>}
     </div>
@@ -28,15 +33,16 @@ const Eye = ({ open }: { open: boolean }) => (
   </svg>
 );
 
-export function PasswordField({ label, value, onChange, autoComplete = 'current-password', state, note }: { label: string; value: string; onChange: (v: string) => void; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; note?: string }): ReactElement {
+export function PasswordField({ label, value, onChange, autoComplete = 'current-password', state, note, icon, placeholder }: { label: string; value: string; onChange: (v: string) => void; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; note?: string; icon?: FieldIconKind; placeholder?: string }): ReactElement {
   const id = useId();
   const [show, setShow] = useState(false);
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
       <label htmlFor={id} className="block text-[0.75rem] text-zinc-200 mb-1">{label}</label>
-      <div className="relative">
+      <div className={`relative ${icon ? 'site-has-ic' : ''}`}>
+        {icon && <FieldIcon kind={icon} />}
         {/* (a text field always: the browser's own dots can't be squares; ours are drawn under the see-through letters) */}
-        <input id={id} type={show ? 'text' : 'password'} value={value} autoComplete={autoComplete} spellCheck={false} autoCapitalize="none"
+        <input id={id} type={show ? 'text' : 'password'} value={value} placeholder={placeholder} autoComplete={autoComplete} spellCheck={false} autoCapitalize="none"
           onChange={e => onChange(e.target.value)} className={`site-input ${show ? '' : 'site-pw-hidden'}`} />
         {!show && (
           <div aria-hidden="true" className="pointer-events-none absolute left-[calc(0.75rem+1.5px)] right-10 top-0 bottom-0 site-dots flex items-center overflow-hidden">
