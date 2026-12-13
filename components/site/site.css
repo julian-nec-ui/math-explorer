@@ -259,7 +259,7 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   /* (it. 567, Julian) the words a little bigger, the button the same size as before (7 × 1.875rem, as its padding made it) */
   /* (it. 710, Julian) the same room left and right of the words in every one (Start learning / explaining /
      exploring): its width follows the words, 0.55rem each side (it. 711: half of 1.1); the same height, the words in the middle */
-  display: inline-grid; place-items: center; width: auto; height: 1.875rem; padding: 0 0.55rem; box-sizing: border-box;
+  display: inline-grid; place-items: center; width: auto; height: auto; padding: 0.55rem; box-sizing: border-box; /* (it. 712, Julian) the same room above and below the words as beside them: the words' line 1 high */
   background: linear-gradient(180deg, var(--g) 0%, var(--g) 55%, var(--gd) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 0 var(--gd), 0 4px 10px color-mix(in srgb, var(--g) 35%, transparent);
   transition: filter 0.2s, translate 0.1s, box-shadow 0.1s;
@@ -268,7 +268,7 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-start:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--gd); }
 /* the text: dark metallic grey with a light rim under it */
 .site-start > span {
-  font-size: 0.95rem; white-space: nowrap; font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
+  font-size: 0.95rem; line-height: 1; white-space: nowrap; font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
 }
 
