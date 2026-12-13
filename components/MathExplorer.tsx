@@ -102,7 +102,8 @@ export default function MathExplorer(): ReactElement {
   // (it. 303–311, 328) a test for every operation (see usePageModes)
   const { test, all: tests } = useTests(problem);
   // (it. 367, 369) Probability has its own test (ProbTestFrame), not the shared one
-  const testOp = activeOp !== 'probability';
+  // (it. 704) Slope & Lines too (the same test as Probabilities', with its own questions)
+  const testOp = activeOp !== 'probability' && activeOp !== 'lines';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -126,9 +127,9 @@ export default function MathExplorer(): ReactElement {
     return () => window.clearTimeout(id);
   }, []);
   const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
-    : <Suspense fallback={null}><ProbTestFrame key={probKey} onRun={setProbRun} /></Suspense>;
+    : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them
@@ -274,15 +275,12 @@ export default function MathExplorer(): ReactElement {
   // (it. 324) in Lessons another tab shows that operation's lessons (its own tab: back to Learning, as in Testing)
   const fromLessons = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
-    if (op === 'lines') changeMode('learning');
     problem.selectOp(op);
   };
   // (Julian, it. 329) in Testing another tab opens that operation's test (asked first while a test or Show me how is
   // under way); its own tab goes back to Learning
   const fromTest = (op: MathOp) => {
     if (op === activeOp) { changeMode('learning'); return; }
-    // (it. 619) Slope & Lines has no test or lessons yet: back to Learning first
-    if (op === 'lines') { changeMode('learning'); if (mode !== 'testing' || !((testOp && (test.phase === 'running' || test.demo)) || probLive)) problem.selectOp(op); return; }
     if ((testOp && (test.phase === 'running' || test.demo)) || probLive) { setLeaveTo(op); setLeaveAsk(true); return; }
     problem.selectOp(op);
   };
@@ -471,7 +469,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour || activeOp === 'lines'} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;

@@ -80,3 +80,15 @@ export function discardProbUnfinished(): void {
 }
 // (Continue in the dialog on opening: ProbTest picks the test up when it mounts)
 export const probResume = { want: false };
+
+// (it. 704) Slope & Lines' own test (the same kind as Probabilities': ProbTest with lineModel's questions), its own keys
+const LINE_HISTORY_KEY = 'math-explorer-lines-history';
+const LINE_UNFINISHED_KEY = 'math-explorer-lines-unfinished';
+export const LINE_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(LINE_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(LINE_HISTORY_KEY, JSON.stringify([r, ...LINE_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(LINE_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(LINE_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(LINE_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

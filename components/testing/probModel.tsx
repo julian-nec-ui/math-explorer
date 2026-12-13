@@ -16,10 +16,10 @@ export const PROB_KINDS: { k: ProbKind; label: string }[] = [
   { k: 'or', label: 'Or' }, { k: 'and', label: 'And' }, { k: 'tree', label: 'Tree' }, { k: 'exp', label: 'Experiment' }, { k: 'predict', label: 'Predict' },
 ];
 export const LIKELY = ['impossible', 'unlikely', 'even', 'likely', 'certain'] as const;
-export type Ans = { t: 'frac'; n: number; d: number } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number };
+export type Ans = { t: 'frac'; n: number; d: number } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number; about?: boolean };
 export type Step = { text: ReactNode; pic: ReactNode };
 // (`answerStep`: the step that gives the answer — Try it's reason — when more steps follow it; else the last one)
-export interface ProbQ { kind: ProbKind; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[]; answerStep?: number }
+export interface ProbQ { kind: ProbKind | string; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[]; answerStep?: number }
 
 // a small seeded random source (the board's problem from its numbers)
 export type Rng = { int: (lo: number, hi: number) => number; shuffle: <T>(xs: T[]) => T[]; pick: <T>(xs: readonly T[]) => T };
@@ -246,7 +246,7 @@ function makeProbRaw(kind: ProbKind, r: Rng, lv: number): ProbQ {
       const v = die ? N / 6 : N / 2;
       const ask = die ? <>The probability of rolling a 6 is 1/6: P (6) = 1/6. If we roll a die {N} times, about <Hl>how many 6s</Hl> should we get?</> : <>The probability of heads is 1/2: P (heads) = 1/2. If we toss a coin {N} times, about <Hl>how many heads</Hl> should we get?</>;
       const pic = die ? <Dice hit={x => x === 6} /> : <Coin s="H" size={3} />;
-      return { kind, ask, pic, ans: { t: 'num', v }, answer: `about ${v}`, steps: [
+      return { kind, ask, pic, ans: { t: 'num', v, about: true }, answer: `about ${v}`, steps: [
         { text: ask, pic },
         { text: <>About P × the number of tries: {die ? '1/6' : '1/2'} × {N} = {N} : {die ? 6 : 2} = <b>{v}</b>.</>, pic: <Row><Frac n={1} d={die ? 6 : 2} c={GOLD} /> × <span className="text-white">{N}</span> = <span style={{ color: TXT.green }}>{v}</span></Row> },
         { text: <>So <b>about {v}</b>. Maybe a few more or a few less: it is a prediction, not a promise.</>, pic: pic },

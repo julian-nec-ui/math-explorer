@@ -1,14 +1,16 @@
 // (it. 636, Julian) How to use for Slope & Lines — in the spirit of the other operations' tours: the same hand, balloon
 // and voice, the hand moving only once the words have reached what it shows (a.at / a.heard). Its stops: the tabs, the
 // Draw line | Read graph switch, the m and b drums (really turned), the step delay, Explain to Me on y = 2x + 3 to the
-// end, Read graph with its Bigger numbers switch, New Numbers. On a phone / tablet the step delay, the switch and
+// end, Read graph with its Bigger numbers and (it. 704) Decimal switches, New Numbers. On a phone / tablet the step delay, the switch and
 // Bigger numbers are on the board (under the buttons): found wherever they are shown
 import { all, visible, els, drum, UP, type Stop } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, fullExplainStop, newNumbersStop, short, DELAY } from './shared';
 
 const modeSwitch = () => visible(all('[aria-label^="Draw the line from m and b"]'));
-const bigSwitch = () => visible(all('.mx-big'));
+const bigSwitch = () => visible(all('.mx-big').filter(e => /Bigger/.test(e.textContent ?? '')));
+// (it. 704) Read graph's Decimal switch: fraction slopes
+const decSwitch = () => visible(all('.mx-big').filter(e => /Decimal/.test(e.textContent ?? '')));
 const mDrum = () => drum(/^m: /);
 const bDrum = () => drum(/^b: /);
 
@@ -53,11 +55,11 @@ export const linesStops = (): Stop[] => [
   // (the step delay: addition's stop, its drum wherever it is shown — on a phone it is on the board)
   { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
   fullExplainStop('Now the big button. Let us try y = 2x + 3. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('lines', [2], [3])),
-  { find: () => els(modeSwitch(), bigSwitch()),
-    kid: 'Now Read graph: we get a line, and we find its equation from two points. And Bigger numbers gives steeper lines with bigger numbers.',
+  { find: () => els(modeSwitch(), bigSwitch(), decSwitch()),
+    kid: 'Now Read graph: we get a line, and we find its equation from two points. Bigger numbers gives steeper lines with bigger numbers. And Decimal gives slopes that are fractions, like one half.',
     act: async a => {
-      const wasBig = a.p().bigNumbers;
-      a.onLeave(() => { a.p().chooseBigNumbers(wasBig); a.p().chooseLineMode('draw'); });
+      const wasBig = a.p().bigNumbers, wasDec = a.p().fracSlopes;
+      a.onLeave(() => { a.p().chooseBigNumbers(wasBig); a.p().chooseFracSlopes(wasDec); a.p().chooseLineMode('draw'); });
       if (!(await a.point(modeSwitch(), 0.75, 0.5))) return false;
       if (!(await a.at(/Read graph/))) return false;
       if (!(await a.tap())) return false;
@@ -70,6 +72,14 @@ export const linesStops = (): Stop[] => [
       if (!(await a.wait(1600))) return false;
       if (!(await a.tap())) return false;
       a.p().chooseBigNumbers(false);
+      // (it. 704) Decimal: on, a fraction slope shown, then off again
+      if (!(await a.at(/Decimal/))) return false;
+      if (!(await a.point(decSwitch(), 0.15, 0.5))) return false;
+      if (!(await a.tap())) return false;
+      a.p().chooseFracSlopes(true);
+      if (!(await a.wait(1600))) return false;
+      if (!(await a.tap())) return false;
+      a.p().chooseFracSlopes(false);
       if (!(await a.heard())) return false;
       if (!(await a.wait(900))) return false;
       // (back to Draw line for the last stop)

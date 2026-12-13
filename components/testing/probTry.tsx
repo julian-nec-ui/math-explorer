@@ -9,8 +9,9 @@ import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceR
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
 import { LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
-import { type Ans, type ProbKind, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './probModel';
-import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult } from '../../lib/testStore';
+import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './probModel';
+import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
+import type { Rng } from './probModel';
 import { GOLD } from './probPics';
 import { onHold } from '../explorer/logoutGuard';
 
@@ -25,15 +26,18 @@ const NEXT_BTN = `${WIDE_KEY} border-[#123d68] bg-linear-[90deg,#1b5a99_0%,#236b
 // "Next »": the chevrons twice as big
 const nextWords = (label: string): ReactNode => (label.endsWith('»') ? <>{label.slice(0, -1).trim()}<span aria-hidden="true" className="text-[2em] leading-[0] -mt-[0.12em]">»</span></> : label);
 // (every kind before any comes back: shuffled rounds of them)
-const pickKinds = (kinds: ProbKind[], k: number, r = freshRng()): ProbKind[] => { const out: ProbKind[] = []; while (out.length < k) out.push(...r.shuffle(kinds)); return out.slice(0, k); };
+const pickKinds = <K,>(kinds: K[], k: number, r = freshRng()): K[] => { const out: K[] = []; while (out.length < k) out.push(...r.shuffle(kinds)); return out.slice(0, k); };
+// (it. 704) the same questions, Try it and test for Slope & Lines too: `make` makes one question of a kind (lineModel)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Maker = (kind: any, r: Rng, lv: number) => ProbQ;
 // (it. 492) with a seed: the same questions again (a test picked up after the page was closed)
-export const makeRound = (kinds: ProbKind[], k: number, lv: number, seed?: number): ProbQ[] => (seed === undefined
-  ? pickKinds(kinds, k).map(kind => makeProb(kind, freshRng(), lv))
-  : pickKinds(kinds, k, rngOf(seed)).map((kind, j) => makeProb(kind, rngOf(seed + 7919 * (j + 1)), lv)));
+export const makeRound = (kinds: readonly string[], k: number, lv: number, seed?: number, make: Maker = makeProb): ProbQ[] => (seed === undefined
+  ? pickKinds([...kinds], k).map(kind => make(kind, freshRng(), lv))
+  : pickKinds([...kinds], k, rngOf(seed)).map((kind, j) => make(kind, rngOf(seed + 7919 * (j + 1)), lv)));
 
 // Show me: a few examples, each worked out step by step — pages for Learn (its voice, counting, Autoplay, Voice only)
-export function probShowPages(kinds: ProbKind[], lv: number, k = 3): { text: ReactNode; pic: ReactNode }[] {
-  return makeRound(kinds, k, lv).flatMap((q, i) => q.steps.map((s, j) => (j === 0 ? { text: <><b style={{ color: GOLD }}>Example {i + 1} of {k}.</b> {s.text}</>, pic: s.pic } : s)));
+export function probShowPages(kinds: readonly string[], lv: number, k = 3, make: Maker = makeProb): { text: ReactNode; pic: ReactNode }[] {
+  return makeRound(kinds, k, lv, undefined, make).flatMap((q, i) => q.steps.map((s, j) => (j === 0 ? { text: <><b style={{ color: GOLD }}>Example {i + 1} of {k}.</b> {s.text}</>, pic: s.pic } : s)));
 }
 
 // ——— the balloon: words read aloud (their said words turning green), or Voice only ———
@@ -122,7 +126,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
           <span className="block w-full h-[0.2rem] rounded-full bg-zinc-300" />
           <NumBox v={d} on={!done && box === 'd'} mark={mark} onPick={() => setBox('d')} label="Denominator" />
         </span>
-      ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">about <NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
+      ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
       <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 land:gap-1 w-[13.5rem] land:w-[11.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
         <button type="button" disabled={done || !ready} onClick={check} className={CHECK_BTN}>Check</button>
@@ -159,9 +163,9 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
 }
 
 // ——— Try it: 3 exercises of the lesson's kinds ———
-export function ProbTry({ kinds, lv, onFinish, next }: { kinds: ProbKind[]; lv: number; onFinish: () => void; next: { label: string; go: () => void } }): ReactElement {
+export function ProbTry({ kinds, lv, onFinish, next, make = makeProb }: { kinds: readonly string[]; lv: number; onFinish: () => void; next: { label: string; go: () => void }; make?: Maker }): ReactElement {
   const [round, setRound] = useState(0);
-  const qs = useMemo(() => makeRound(kinds, 3, lv), [kinds, lv, round]); // eslint-disable-line react-hooks/exhaustive-deps
+  const qs = useMemo(() => makeRound(kinds, 3, lv, undefined, make), [kinds, lv, round, make]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const finished = useRef(false);
@@ -180,7 +184,11 @@ export function ProbTry({ kinds, lv, onFinish, next }: { kinds: ProbKind[]; lv: 
 }
 
 // ——— the test ———
-export const PROB_LEVELS: { id: string; label: string; color: string; kinds: ProbKind[]; lv: number; what: string }[] = [
+export type Level = { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string };
+// (it. 704) a test's own storage (Probabilities' or Slope & Lines')
+export type TestStore = { loadHistory: () => ProbResult[]; saveResult: (r: ProbResult) => void; saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>) => void; loadUnfinished: () => ProbUnfinished | null; discard: () => void; resume: { want: boolean } };
+export const PROB_STORE: TestStore = { loadHistory: loadProbHistory, saveResult: saveProbResult, saveProgress: saveProbProgress, loadUnfinished: loadProbUnfinished, discard: discardProbUnfinished, resume: probResume };
+export const PROB_LEVELS: Level[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['one', 'scale', 'die'], lv: 0, what: 'one colour, how likely, a die' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['one', 'not', 'die', 'or'], lv: 1, what: 'not, or, a die' },
   { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['not', 'or', 'and', 'tree'], lv: 2, what: 'or, and, trees' },
@@ -188,21 +196,21 @@ export const PROB_LEVELS: { id: string; label: string; color: string; kinds: Pro
 ];
 const TEST_N = 10;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function ProbTest({ showMe, onRun }: { showMe: (kinds: ProbKind[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number }) => void }): ReactElement {
+export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number }) => void; make?: Maker; levels?: Level[]; store?: TestStore }): ReactElement {
   const [lvl, setLvl] = useState(0);
   const [phase, setPhase] = useState<'setup' | 'run' | 'done' | 'show'>('setup');
   const [run, setRun] = useState(0);
-  const L = PROB_LEVELS[lvl];
+  const L = levels[lvl];
   // (it. 492, Julian) the questions come from a seed, kept with the test under way: picked up again, they are the same
   const [seed, setSeed] = useState(1);
-  const qs = useMemo(() => makeRound(L.kinds, TEST_N, L.lv, seed), [L, seed]);
+  const qs = useMemo(() => makeRound(L.kinds, TEST_N, L.lv, seed, make), [L, seed, make]);
   const [i, setI] = useState(0);
   const [marks, setMarks] = useState<boolean[]>([]);
   const [t0, setT0] = useState(0);
   const [now, setNow] = useState(0);
   // (it. 492) the last results, as the other tests show them
   const [hist, setHist] = useState<ProbResult[]>([]);
-  useEffect(() => { if (phase !== 'setup') return; const id = window.setTimeout(() => setHist(loadProbHistory()), 0); return () => window.clearTimeout(id); }, [phase]);
+  useEffect(() => { if (phase !== 'setup') return; const id = window.setTimeout(() => setHist(store.loadHistory()), 0); return () => window.clearTimeout(id); }, [phase]);
   useEffect(() => {
     if (phase !== 'run') return;
     // (it. 593) Log out asking: the clock stands still; the time asked doesn't count
@@ -219,7 +227,7 @@ export function ProbTest({ showMe, onRun }: { showMe: (kinds: ProbKind[], lv: nu
   useEffect(() => () => onRunRef.current?.({ on: false, answered: 0 }), []);
   // (it. 492) the test under way is saved as it goes: each answer, the clock every 3 s, and when the page is left
   const snap = useRef<() => void>(() => {});
-  snap.current = () => saveProbProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, total: TEST_N, elapsedMs: Date.now() - t0 });
+  snap.current = () => store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, total: TEST_N, elapsedMs: Date.now() - t0 });
   useEffect(() => {
     if (phase !== 'run') return;
     snap.current();
@@ -231,23 +239,23 @@ export function ProbTest({ showMe, onRun }: { showMe: (kinds: ProbKind[], lv: nu
   }, [phase, i, marks]);
   // (Continue in the dialog on opening the page: the test picks up where it stopped)
   useEffect(() => {
-    if (!probResume.want) return;
-    const u = loadProbUnfinished();
-    const k = u ? PROB_LEVELS.findIndex(x => x.id === u.level) : -1;
-    if (!u || k < 0 || u.index >= TEST_N) { probResume.want = false; return; }
+    if (!store.resume.want) return;
+    const u = store.loadUnfinished();
+    const k = u ? levels.findIndex(x => x.id === u.level) : -1;
+    if (!u || k < 0 || u.index >= TEST_N) { store.resume.want = false; return; }
     // (the flag is taken in the timer: React's strict mode mounts twice in development, the first one is cancelled)
-    const id = window.setTimeout(() => { probResume.want = false; setLvl(k); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
+    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
     return () => window.clearTimeout(id);
   }, []);
   const start = () => { voiceHush(); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setT0(Date.now()); setNow(Date.now()); setPhase('run'); };
-  const toSetup = () => { voiceHush(); discardProbUnfinished(); setPhase('setup'); };
+  const toSetup = () => { voiceHush(); store.discard(); setPhase('setup'); };
   const secs = Math.max(0, Math.round((now - t0) / 1000));
   if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); setPhase('setup'); })}</>;
   if (phase === 'setup') return (
     <div className="animate-demo-in flex flex-col items-start gap-4 py-1">
-      <p className="text-[1rem] sm:text-[1.1rem] text-zinc-300 leading-relaxed">A test of <b className="text-white">{TEST_N} questions</b>. Choose a level, then press <b className="text-[#4ade80]">Start test</b>. Type each answer as a fraction: the numerator on top, the denominator under it.</p>
+      <p className="text-[1rem] sm:text-[1.1rem] text-zinc-300 leading-relaxed">A test of <b className="text-white">{TEST_N} questions</b>. Choose a level, then press <b className="text-[#4ade80]">Start test</b>. {hint}</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-        {PROB_LEVELS.map((x, k) => (
+        {levels.map((x, k) => (
           <button key={x.id} type="button" onClick={() => setLvl(k)} aria-pressed={k === lvl}
             className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border-2 text-left cursor-pointer transition-colors duration-200 ${k === lvl ? 'bg-white/[0.06]' : 'border-zinc-700 hover:border-zinc-500'}`} style={k === lvl ? { borderColor: x.color } : undefined}>
             <span className="text-[0.9rem] font-black uppercase tracking-wider" style={{ color: x.color }}>{x.label}</span>
@@ -263,7 +271,7 @@ export function ProbTest({ showMe, onRun }: { showMe: (kinds: ProbKind[], lv: nu
         <div data-prob-history className="flex flex-col gap-1">
           <span className={LABEL}>Last results</span>
           <ul className="text-xs text-zinc-400 flex flex-col gap-0.5">
-            {hist.slice(0, 5).map(h => { const lv = PROB_LEVELS.find(x => x.id === h.level); return (
+            {hist.slice(0, 5).map(h => { const lv = levels.find(x => x.id === h.level); return (
               <li key={h.at}>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}</span> · <span className="text-zinc-200 font-bold">{h.score} / {h.total}</span> · {mmss(Math.round(h.ms / 1000))}</li>
             ); })}
           </ul>
@@ -306,8 +314,8 @@ export function ProbTest({ showMe, onRun }: { showMe: (kinds: ProbKind[], lv: nu
           setMarks(m);
           if (i + 1 < TEST_N) { setI(x => x + 1); return; }
           // (it. 492) finished: kept in the last results, and no longer a test under way
-          discardProbUnfinished();
-          saveProbResult({ at: Date.now(), level: L.id, score: m.filter(Boolean).length, total: TEST_N, ms: Date.now() - t0 });
+          store.discard();
+          store.saveResult({ at: Date.now(), level: L.id, score: m.filter(Boolean).length, total: TEST_N, ms: Date.now() - t0 });
           setNow(Date.now()); setPhase('done');
         }} />
     </div>

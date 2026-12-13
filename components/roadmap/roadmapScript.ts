@@ -43,7 +43,8 @@ function drawRoad() {
   const pos = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
   const cards = SCHOOLS.map((s, i) => {
     const el = document.createElement('div');
-    el.className = 'school' + (school === s.id ? ' on' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${Math.min(pos[i][0] * W, W - 252)}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
+    // (it. 700) a school chosen: the other two back in the background (a phone: gone)
+    el.className = 'school' + (school === s.id ? ' on' : school ? ' away gone' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${Math.min(pos[i][0] * W, W - 252)}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
     el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
     el.onclick = () => pickSchool(s.id); key(el, s.name);
     road.appendChild(el);
@@ -83,7 +84,11 @@ function drawRoad() {
 }
 function renderCrumbs() {
   const s = SCHOOLS.find(x => x.id === school);
-  crumbs.innerHTML = `<b data-act="reset" role="button" tabindex="0">Roadmap</b>${s ? ` › <b data-act="${s.id}" role="button" tabindex="0">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">${gradeName(grade)}</span>` : ''}`;
+  // (it. 701) the path on one line (on a phone "Roadmap ›" is left out once a school is chosen: the button goes back)
+  crumbs.innerHTML = `<span class="path"><span class="root"><b data-act="reset" role="button" tabindex="0">Roadmap</b>${s ? ' › ' : ''}</span>${s ? `<b data-act="${s.id}" role="button" tabindex="0">${s.name}</b>` : ''}${grade ? ` › <span style="color:${s.c};font-weight:800">${gradeName(grade)}</span>` : ''}</span>`;
+  // (it. 700) "‹ All schools" at the start of this line (shown only while a school is chosen)
+  backBtn.innerHTML = `<span aria-hidden="true">‹</span> ${grade ? 'All grades' : 'All schools'}`;
+  crumbs.prepend(backBtn);
 }
 // (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
 // diagonal, growing or shrinking — in turn, so it never feels the same
@@ -96,15 +101,48 @@ const enter = (el, i, from, step = 70) => {
 // (it. 698, Julian) a grade by its name: 1st, 2nd, 3rd, 4th … 11th, 12th (11–13 take "th")
 const ordSuffix = g => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] || 'th');
 const gradeName = g => `${g}${ordSuffix(g)} Grade`;
+// (it. 700, Julian) a school chosen: the other two go back into the background — on a phone they fade, blur and fold
+// away (no scrolling past them), the chosen one stays on top and its grades come in under it; on a computer or a
+// tablet they stay where they are, faint and a little smaller, still there to be chosen. "‹ All schools" brings
+// the three back. Each school's grades come in their own way
+const SCHOOL_ENTER = { el: 'translateX(-44px)', mi: 'translateY(34px) scale(.96)', hi: 'translateX(44px) rotate(1deg)' };
+const PHONE = '(max-width: 820px)';
+const backBtn = document.createElement('button');
+backBtn.type = 'button'; backBtn.className = 'rm-back'; backBtn.innerHTML = '<span aria-hidden="true">‹</span> All schools';
+backBtn.onclick = () => { if (grade && school) pickSchool(school); else reset(); };
 function pickSchool(id) {
-  const gv = VARIANTS[turn++ % VARIANTS.length];
+  const gv = SCHOOL_ENTER[id] ?? VARIANTS[turn++ % VARIANTS.length];
   school = id; grade = null;
-  root.querySelectorAll('.school').forEach((e, i) => e.classList.toggle('on', SCHOOLS[i].id === id));
+  const phone = window.matchMedia(PHONE).matches;
+  let folding = false;
+  root.querySelectorAll('.school').forEach((e, i) => {
+    const mine = SCHOOLS[i].id === id;
+    e.classList.toggle('on', mine);
+    e.classList.toggle('away', !mine);
+    if (mine) { e.classList.remove('gone'); return; }
+    if (!phone || e.classList.contains('gone')) return;
+    // (a phone) faded, blurred and folded away, the gap under it too, then gone
+    folding = true;
+    const h = e.offsetHeight;
+    e.animate([
+      { opacity: 1, filter: 'blur(0)', transform: 'none', height: `${h}px`, marginBottom: '0px', paddingTop: '16px', paddingBottom: '14px' },
+      { opacity: 0, filter: 'blur(6px)', transform: 'scale(.94)', height: `${h}px`, marginBottom: '0px', offset: 0.45 },
+      { opacity: 0, filter: 'blur(8px)', transform: 'scale(.9)', height: '0px', marginBottom: '-12px', paddingTop: '0px', paddingBottom: '0px' },
+    ], { duration: 620, easing: 'cubic-bezier(.45,0,.25,1)' }).onfinish = () => { if (e.classList.contains('away')) e.classList.add('gone'); };
+  });
+  root.classList.toggle('rm-picked', true);
+  root.classList.remove('rm-grade');
   const s = SCHOOLS.find(x => x.id === id);
   gradesEl.innerHTML = ''; topicsEl.innerHTML = '';
+  renderCrumbs();
+  // (on a phone the grades come once the other schools have folded away)
+  const show = () => { if (alive && school === id) showGrades(s, gv); };
+  if (folding) timers.push(window.setTimeout(show, 560)); else show();
+}
+function showGrades(s, gv) {
   s.grades.forEach((g, i) => {
     const ready = T[g].filter(t => t[3]).length;
-    const el = document.createElement('div'); el.className = 'gr'; el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
+    const el = document.createElement('div'); el.className = 'gr'; el.dataset.g = String(g); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
     // (it. 698, Julian) "1st Grade" (its st / nd / rd / th small and raised) where the big number was, in the same
     // gradient; "Explore" where "Grade 1" was
     el.innerHTML = `<div class="n t">${g}<sup>${ordSuffix(g)}</sup> Grade</div><div class="l">Explore</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
@@ -119,15 +157,41 @@ function pickSchool(id) {
     const room = n.parentElement.clientWidth - 28;
     for (let f = 24; n.scrollWidth > room && f > 12; f--) n.style.fontSize = `${f - 1}px`;
   }));
-  renderCrumbs();
   gradesEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+// (it. 701, Julian) the same one level down: a grade chosen, the other grades go back — on a phone they fade, blur and
+// shrink away and the chosen one glides to its new place (wider, first), its topics coming under it; on a computer or
+// a tablet they stay, faint, still there to be chosen. "‹ All grades" brings them back
 function pickGrade(g) {
   const tv = VARIANTS[turn++ % VARIANTS.length];
   grade = g;
   const s = SCHOOLS.find(x => x.id === school);
-  root.querySelectorAll('.gr').forEach(e => e.classList.toggle('on', e.querySelector('.n').textContent === String(g)));
+  const phone = window.matchMedia(PHONE).matches;
+  const cards = [...root.querySelectorAll('.gr')];
+  const mine = cards.find(e => e.dataset.g === String(g));
+  const before = mine?.getBoundingClientRect();
+  const leaving = phone ? cards.filter(e => e !== mine && !e.classList.contains('gone')) : [];
+  cards.forEach(e => { e.classList.toggle('on', e === mine); e.classList.toggle('away', e !== mine); if (e === mine) e.classList.remove('gone'); });
+  root.classList.add('rm-grade');
   topicsEl.innerHTML = '';
+  renderCrumbs();
+  const show = () => { if (alive && grade === g) showTopics(g, s, tv); };
+  if (!leaving.length) { show(); return; }
+  leaving.forEach(e => e.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'scale(.88)' }],
+    { duration: 380, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }));
+  timers.push(window.setTimeout(() => {
+    if (!alive || grade !== g) return;
+    leaving.forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.classList.add('gone'); });
+    // the chosen one from where it was to where it is now (FLIP)
+    const after = mine?.getBoundingClientRect();
+    if (mine && before && after) mine.animate([
+      { transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width}, ${before.height / after.height})`, transformOrigin: 'top left' },
+      { transform: 'none', transformOrigin: 'top left' },
+    ], { duration: 420, easing: 'cubic-bezier(.2,1,.35,1)' });
+    show();
+  }, 380));
+}
+function showTopics(g, s, tv) {
   T[g].forEach((t, i) => {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
     el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
@@ -138,10 +202,10 @@ function pickGrade(g) {
     topicsEl.appendChild(el);
     enter(el, i, tv, 80);
   });
-  renderCrumbs();
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-function reset() { school = null; grade = null; gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); }
+// (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
+function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
 crumbs.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act]')) { e.preventDefault(); e.target.closest('[data-act]').click(); } });
@@ -184,5 +248,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+return () => { backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
 }

@@ -307,3 +307,20 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
 .mx-zero-box { border: 1px dashed #b04a55 !important; background: transparent !important; box-shadow: 0 0 10px rgba(176, 74, 85, 0.28); }
+
+/* (it. 702, Julian) the header's round and square buttons all one size: the avatar's disc (its teal ring counted in),
+   Log out's and Roadmap's plates exactly as tall and as wide as the back-to-grade button — 36px on a desktop / tablet,
+   30px on a phone — all centred on one line, the same gap between them (no padding of their own); a phone held upright
+   shows the icons alone (the user's name too goes) */
+.mx-logout, .mx-roadmap { padding: 0; }
+.mx-user-ring { width: 33px !important; height: 33px !important; }
+.mx-logout-plate, .mx-roadmap-plate { width: 36px !important; height: 36px !important; border-radius: 9px !important; }
+.mx-logout-plate svg, .mx-roadmap-plate svg { width: 21px !important; height: 21px !important; }
+.mx-user-ini { font-size: 1.05rem !important; }
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-user-ring { width: 27px !important; height: 27px !important; }
+  .mx-logout-plate, .mx-roadmap-plate { width: 30px !important; height: 30px !important; border-radius: 7.5px !important; }
+  .mx-logout-plate svg, .mx-roadmap-plate svg { width: 17px !important; height: 17px !important; }
+  .mx-user-ini { font-size: 0.9rem !important; }
+}
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-user .mx-user-name { display: none !important; } }
