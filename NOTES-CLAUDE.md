@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 743) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 744) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 744 — Slope & Lines, telefon: verificarea — x și y pe axe; cutia ocolește linia punctată și pe telefoane mai scunde
+- Julian (telefonul lui, vertical): cutia cu vocea tot stătea peste linia punctată a verificării. Dacă nu se poate ascunde, măcar ridicată, axa x vizibilă, linia punctată dedesubt; și valoarea x pe axa x, y pe axa y (spuse în text / voce, dar nu erau pe grafic).
+- Găsit (390×664, ca un iPhone cu barele browserului): sub grafic nu era loc (ecranul mai scund) → it. 742 o împingea înapoi în sus, peste linie.
+- balloonPlace: underFits — sub grafic doar dacă încape întreagă în ecran; altfel locul din grafic care acoperă cel mai puțin. data-curve="key" (drumul verificării) cântărește 4000 pe punct (celelalte linii 400); numerele axei x (sub plot) 3000 — ocolite înainte de orice altceva.
+- LinesBoard: path-ul nevăzut al verificării → data-curve="key"; x-ul punctului pe axa x (cât urcă linia punctată, chk.v > 0) și y-ul pe axa y (când linia ajunge la ea, chk.h ≥ 1), galben (C.chk), bold, cu contur închis peste numerele axei.
+- Verificat 390×664: cutia voice-only (168×103) la stânga liniei punctate, deasupra axei x; la final 6 pe axa x și 14 pe axa y, galbene. Cu cuvintele afișate (balon 227 lat) pe un grafic atât de mic nu există loc fără să atingă linia — atunci acoperă cât mai puțin din ea.
 
 ### Iterația 743 — Slope & Lines, telefon: cutia cu vocea nu mai stă peste linia punctată a verificării
 - Julian (telefon vertical, Draw line, la final): cutia cu vocea / textul acoperea linia punctată care urcă (verificarea). A propus: mută cutia unde nu intersectează nimic, sau linia desenată peste cutie.

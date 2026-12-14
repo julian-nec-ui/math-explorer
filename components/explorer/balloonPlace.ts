@@ -50,6 +50,9 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     // small voice-only box always finds such a place); only when nothing clean is left (a balloon with its words, too big
     // for the small graph) right under the graph — and then never past the bottom of the screen or under the bars there
     // (it was: always under the graph, partly off the screen — Say it again and the voice buttons out of reach)
+    // (it. 744, Julian: on a shorter phone the room under the graph is cut by the screen's bottom — pushed back up, the
+    // box sat over the check's dashed line: then the place in the graph that covers least is taken instead)
+    const underFits = g.bottom + 4 + bh <= Math.min(window.innerHeight, barsTop()) - 8;
     const under = () => {
       const left = Math.max(pr0.left + 6, Math.min(window.innerWidth - 6 - w, (P.l + P.r) / 2 - w / 2));
       const top = Math.min(g.bottom + 4, Math.min(window.innerHeight, barsTop()) - 8 - bh);
@@ -59,24 +62,30 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     if (w + 2 * m <= P.r - P.l && P.t + m + bh <= floorY) {
       const obs = shown([...plot.querySelectorAll('text, circle'), ...(plot.parentElement?.querySelectorAll('[data-keep-clear]') ?? [])]);
       // the lines drawn (not the grid): points along them, on the screen
-      const pts: { x: number; y: number }[] = [];
+      // (it. 744: data-curve="key" — what the step is about, e.g. the check's dashed lines: weighs far more — when no place
+      // is clean, the balloon covers anything else first)
+      const pts: { x: number; y: number; k: number }[] = [];
       plot.querySelectorAll<SVGGeometryElement>('[data-curve]').forEach(el => {
         const ctm = el.getScreenCTM(); if (!ctm || !el.isConnected) return;
         let len = 0; try { len = el.getTotalLength(); } catch { return; }
-        for (let i = 0; i <= 40; i++) { const q = el.getPointAtLength(len * i / 40); pts.push({ x: ctm.a * q.x + ctm.c * q.y + ctm.e, y: ctm.b * q.x + ctm.d * q.y + ctm.f }); }
+        const k = el.getAttribute('data-curve') === 'key' ? 4000 : 400;
+        for (let i = 0; i <= 40; i++) { const q = el.getPointAtLength(len * i / 40); pts.push({ x: ctm.a * q.x + ctm.c * q.y + ctm.e, y: ctm.b * q.x + ctm.d * q.y + ctm.f, k }); }
       });
+      // (and the x-axis' numbers under the plot: in sight whatever happens)
+      const axisNums = shown([...plot.querySelectorAll('text')]).filter(r => r.top >= P.b - 2);
       let best = { l: P.r - m - w, t: floorY - bh, score: Infinity };
       for (let t = floorY - bh; t >= P.t + m - 0.5; t -= 18) {
         for (let l = P.r - m - w; l >= P.l + m - 0.5; l -= 18) {
           let sc = 0;
           for (const o of obs) { const ox = Math.min(l + w, o.right) - Math.max(l, o.left), oy = Math.min(t + bh, o.bottom) - Math.max(t, o.top); if (ox > 0 && oy > 0) sc += ox * oy + 500; }
-          for (const q of pts) if (q.x > l - 8 && q.x < l + w + 8 && q.y > t - 8 && q.y < t + bh + 8) sc += 400;
+          for (const q of pts) if (q.x > l - 8 && q.x < l + w + 8 && q.y > t - 8 && q.y < t + bh + 8) sc += q.k;
+          for (const o of axisNums) if (o.left < l + w && o.right > l && o.top < t + bh && o.bottom > t) sc += 3000;
           // (a little for being far from the bottom right: of two places as good, the one nearer it)
           sc += ((P.r - m - w - l) + (floorY - bh - t)) * 0.05;
           if (sc < best.score) best = { l, t, score: sc };
         }
       }
-      if (upright && best.score >= 400) return under();
+      if (upright && best.score >= 400 && underFits) return under();
       return { pos: { left: Math.round(best.l - pr0.left), top: Math.round(best.t - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
     }
     if (upright) return under();

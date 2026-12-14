@@ -1001,11 +1001,15 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             {/* (it. 743, Julian: on a phone the balloon stood over the dashed line going up) the check's whole path, unseen,
                 from the moment the line is drawn: the balloon keeps clear of where it will be drawn (balloonPlace:
                 [data-curve]) */}
-            {stage >= 20 && <path data-curve d={`M ${X(d.xc)} ${Y(0)} L ${X(d.xc)} ${Y(yc)} L ${X(0)} ${Y(yc)}`} fill="none" stroke="none" />}
+            {stage >= 20 && <path data-curve="key" d={`M ${X(d.xc)} ${Y(0)} L ${X(d.xc)} ${Y(yc)} L ${X(0)} ${Y(yc)}`} fill="none" stroke="none" />}
             {chk.v > 0 && <line x1={X(d.xc)} y1={Y(0)} x2={X(d.xc)} y2={Y(yc * chk.v)} stroke={C.chk} strokeWidth={w} strokeDasharray={dash} />}
             {chk.h > 0 && <line x1={X(d.xc)} y1={Y(yc)} x2={X(d.xc * (1 - chk.h))} y2={Y(yc)} stroke={C.chk} strokeWidth={w} strokeDasharray={dash} />}
             {dotAt(d.xc, yc, C.chk, stage >= 21, 'c', 5.5)}
             {stage >= 21 && <Txt l={dl.chkL} />}
+            {/* (it. 744, Julian) its x on the x-axis as the dashed line leaves it, its y on the y-axis once the line gets
+                there — in the check's colour, over the axis' own numbers */}
+            {zoomable && chk.v > 0 && <text x={X(d.xc)} y={Y(0) + tf * 1.3} textAnchor="middle" fill={C.chk} fontSize={tf * 1.12} fontWeight="900" fontFamily={SANS} stroke="#10151c" strokeWidth={tf * 0.35} paintOrder="stroke">{d.xc}</text>}
+            {zoomable && chk.h >= 1 && <text x={X(0) - tf * 0.5} y={Y(yc) + tf * 0.36} textAnchor="end" fill={C.chk} fontSize={tf * 1.12} fontWeight="900" fontFamily={SANS} stroke="#10151c" strokeWidth={tf * 0.35} paintOrder="stroke">{yc}</text>}
             {/* (and its (x, y), unseen until it is written: kept clear too) */}
             {stage === 20 && <g opacity={0} aria-hidden="true"><Txt l={dl.chkL} /></g>}
           </>; })()}
