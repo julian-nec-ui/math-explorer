@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 731) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 732) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 732 — Roadmap: clasele unei școli și subiectele unei clase intră mai încet și mai lin
+- Julian: animația subiectelor (operațiilor) când apeși pe o clasă era prea rapidă; felul în care vin e bun, doar mai încet și mai smooth.
+- roadmapScript: enter() primește durata și easing-ul; showTopics → 1200 ms (era 560), pas 180 ms între carduri (era 80), easing cubic-bezier(.35,.1,.25,1) fără depășire (era .2,1.05,.35,1). Clasele (gradele) rămân ca înainte.
+- Găsit pe drum: cardurile „SOON” (dim) aveau opacity:.72!important în CSS → nu se animau, apăreau dinainte. Acum !important scos, iar enter() le duce de la 0 la .72.
+- Apoi Julian: la fel la școli. enter() are acum implicit 1200 ms / 180 ms / SMOOTH → și clasele unei școli intră așa. Pe telefon: școlile celelalte se pliază în 950 ms (era 620), clasele vin după 860 ms (era 560); clasele celelalte pleacă în 600 ms (era 380), cea aleasă alunecă la loc în 750 ms cu SMOOTH (era 420, cu depășire), subiectele vin după 600 ms (era 380).
+- Verificat pe desktop, tabletă 768×1024, 767×1024 (touch) și telefon 375×812: școală → clase pe rând în ~1,2 s, clasă → subiecte la fel, cel SOON la fel; rămâne pe /roadmap, crumbs corecte.
 
 ### Iterația 731 — Roadmap: școlile și clasele neselectate arată normal (fără blur / estompare)
 - Julian: neselectatele cu blur „par că nu e nimic acolo”; nici gri, nici diluate (schița cu 3 variante respinsă). roadmap.css: .school.away și .gr.away fără filter / scale — doar cea aleasă are marginea luminată (.on). Pe telefon (≤820px) celelalte tot dispar (gone), neschimbat.

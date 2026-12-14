@@ -114,9 +114,14 @@ function renderCrumbs() {
 // diagonal, growing or shrinking — in turn, so it never feels the same
 const VARIANTS = ['translateX(-44px)', 'translateY(34px)', 'translateX(44px) rotate(1deg)', 'scale(.82)', 'translate(-34px, -26px)', 'translateY(-30px)', 'scale(1.14)', 'translate(34px, 26px)'];
 let turn = 0;
-const enter = (el, i, from, step = 70) => {
-  el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none';
-  el.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * step, easing: 'cubic-bezier(.2,1.05,.35,1)', fill: 'backwards' });
+// (it. 732, Julian) the grades of a school and the topics of a grade come in slower and smoother: longer, more spaced
+// out, no overshoot (was 560 ms, 70–80 ms apart, cubic-bezier(.2,1.05,.35,1))
+const SMOOTH = 'cubic-bezier(.35,.1,.25,1)';
+const enter = (el, i, from, step = 180, duration = 1200, easing = SMOOTH) => {
+  // a "SOON" topic (dim) ends a little faded — it comes in like the others instead of being there from the start
+  const o = el.classList.contains('dim') ? 0.72 : 1;
+  el.style.animation = 'none'; el.style.opacity = String(o); el.style.transform = 'none';
+  el.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: o }], { duration, delay: i * step, easing, fill: 'backwards' });
 };
 // (it. 698, Julian) a grade by its name: 1st, 2nd, 3rd, 4th … 11th, 12th (11–13 take "th")
 const ordSuffix = g => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] || 'th');
@@ -151,7 +156,7 @@ function pickSchool(id) {
       { opacity: 1, filter: 'blur(0)', transform: 'none', height: `${h}px`, marginBottom: '0px', paddingTop: '16px', paddingBottom: '14px' },
       { opacity: 0, filter: 'blur(6px)', transform: 'scale(.94)', height: `${h}px`, marginBottom: '0px', offset: 0.45 },
       { opacity: 0, filter: 'blur(8px)', transform: 'scale(.9)', height: '0px', marginBottom: '-12px', paddingTop: '0px', paddingBottom: '0px' },
-    ], { duration: 620, easing: 'cubic-bezier(.45,0,.25,1)' }).onfinish = () => { if (e.classList.contains('away')) e.classList.add('gone'); };
+    ], { duration: 950, easing: 'cubic-bezier(.45,0,.25,1)' }).onfinish = () => { if (e.classList.contains('away')) e.classList.add('gone'); };
   });
   root.classList.toggle('rm-picked', true);
   root.classList.remove('rm-grade');
@@ -160,7 +165,7 @@ function pickSchool(id) {
   renderCrumbs();
   // (on a phone the grades come once the other schools have folded away)
   const show = () => { if (alive && school === id) showGrades(s, gv); };
-  if (folding) timers.push(window.setTimeout(show, 560)); else show();
+  if (folding) timers.push(window.setTimeout(show, 860)); else show();
   guard();
 }
 function showGrades(s, gv) {
@@ -203,7 +208,7 @@ function pickGrade(g) {
   const show = () => { if (alive && grade === g) showTopics(g, s, tv); };
   if (!leaving.length) { show(); return; }
   leaving.forEach(e => e.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'scale(.88)' }],
-    { duration: 380, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }));
+    { duration: 600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }));
   timers.push(window.setTimeout(() => {
     if (!alive || grade !== g) return;
     leaving.forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.classList.add('gone'); });
@@ -212,9 +217,9 @@ function pickGrade(g) {
     if (mine && before && after) mine.animate([
       { transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width}, ${before.height / after.height})`, transformOrigin: 'top left' },
       { transform: 'none', transformOrigin: 'top left' },
-    ], { duration: 420, easing: 'cubic-bezier(.2,1,.35,1)' });
+    ], { duration: 750, easing: SMOOTH });
     show();
-  }, 380));
+  }, 600));
 }
 function showTopics(g, s, tv) {
   T[g].forEach((t, i) => {
@@ -225,7 +230,7 @@ function showTopics(g, s, tv) {
     if (lastOp && (t[6] ?? t[5]) === lastOp && g === start) el.classList.add('last');
     if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
-    enter(el, i, tv, 80);
+    enter(el, i, tv);
   });
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }

@@ -53,7 +53,7 @@
 .rm .tp h4{margin:10px 0 2px;font-size:16px}
 .rm .tp p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.4}
 .rm .tp .soon{position:absolute;top:12px;right:12px;font-size:9px;font-weight:900;letter-spacing:.1em;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:2px 7px}
-.rm .tp.dim{opacity:.72!important;border-style:dashed;background:repeating-linear-gradient(135deg,#121820 0 10px,#141b24 10px 20px)}
+.rm .tp.dim{border-style:dashed;background:repeating-linear-gradient(135deg,#121820 0 10px,#141b24 10px 20px)}
 .rm .tp .ex{margin-top:9px;display:inline-block;padding:4px 9px;border-radius:8px;background:#0b0f15;border:1px solid #273140;font:700 13px ui-monospace,Menlo,monospace;color:color-mix(in srgb,var(--c) 70%,white)}
 .rm .tp .ready{position:absolute;top:12px;right:12px;font-size:9px;font-weight:900;letter-spacing:.1em;color:#0b0e13;background:var(--c);border-radius:999px;padding:2px 7px}
 .rm .road.still .school,.rm .road.still .pin{animation:none;opacity:1;transform:none}.road.still .pin{transform:translate(-50%,-50%)}.road.still path.glow{animation:none;stroke-dashoffset:0}
