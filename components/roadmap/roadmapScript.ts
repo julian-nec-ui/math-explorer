@@ -168,8 +168,12 @@ function pickSchool(id) {
   if (folding) timers.push(window.setTimeout(show, 860)); else show();
   guard();
 }
+// (it. 734) back from the app: the grade to choose once its school's grades are there (anything else chosen first: none)
+let thenGrade = null;
 function showGrades(s, gv) {
   const opens = s.id === 'el';
+  const then = thenGrade; thenGrade = null;
+  if (then && s.grades.includes(then)) timers.push(window.setTimeout(() => { if (alive && school === s.id && grade === null) pickGrade(then); }, 500));
   s.grades.forEach((g, i) => {
     const ready = T[g].filter(t => t[3]).length;
     const el = document.createElement('div'); el.className = 'gr'; el.dataset.g = String(g); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
@@ -243,7 +247,7 @@ function showTopics(g, s, tv) {
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
-function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function reset() { school = null; grade = null; thenGrade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
 // (it. 731) named, so the clean-up takes them away: a Roadmap mounted twice (React's strict mode, in development) kept
@@ -256,8 +260,9 @@ drawRoad(); renderCrumbs();
 // (it. 664) back from the app: the school, then the grade, chosen again (after the schools' own entrance)
 const back = start ? SCHOOLS.find(x => x.grades.includes(start)) : null;
 if (back) {
-  timers.push(window.setTimeout(() => { if (alive) pickSchool(back.id); }, 1150));
-  timers.push(window.setTimeout(() => { if (alive) pickGrade(start); }, 1650));
+  // (it. 734, Julian: on a phone the grade was chosen before its school's grades had come — its topics flashed, went, then
+  // the grades came with none chosen) the grade only once the grades are there: showGrades picks it, 500 ms later
+  timers.push(window.setTimeout(() => { if (alive) { thenGrade = start; pickSchool(back.id); } }, 1150));
 }
 else unguard(); // (a reload on the extra entry, nothing chosen: it is taken away)
 // (Julian) one ball travels the road, very slowly (28 … 34 s a trip, each its own), from the start to the end, taking

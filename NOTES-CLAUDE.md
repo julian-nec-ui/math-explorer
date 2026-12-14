@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 733) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 734) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 734 — Roadmap pe telefon: înapoi din aplicație fără „glitch” la clase
+- Julian: pe telefon, Roadmap → Elementary → 1st Grade → Addition, apoi înapoi: școala se aprinde, apare ceva și dispare, apoi clasele vin animate.
+- Găsit (log pe telefon): la întoarcere pickSchool la 1150 ms, pickGrade la 1650 ms fix — dar pe telefon clasele vin abia după ce celelalte școli se pliază (860 ms din it. 732) → pickGrade rula ÎNAINTE să existe clasele: subiectele (3) apăreau o clipă, apoi showGrades le înlocuia cu „Choose a grade” și clasele intrau fără niciuna aleasă.
+- roadmapScript: thenGrade — clasa se alege din showGrades, la 500 ms după ce clasele școlii sunt acolo (pe orice ecran); reset() o uită; altă școală aleasă între timp: nu se alege nimic.
+- Verificat: telefon 375×812 și tabletă 768×1024, clic real pe „‹ 1st” din Addition → școala, clasele, apoi 1st Grade aleasă și subiectele ei, fără nimic între. (Un salt la „/” văzut doar cu clicuri din script: Chrome sare intrările din istoric puse fără gest real; cu clic real merge.)
 
 ### Iterația 733 — „Se deschide din buton”: Learn, What we do, Addition, Elementary
 - Julian (după schițe chips-learn2 / open-from-tab): unde mai multe lucruri intră fiecare din altă parte, primul se deschide din butonul lui — un cerc (clip-path circle) pornit de sub buton care se întinde peste tot, opacitate .3 → 1, cubic-bezier(.45,0,.25,1); celelalte vin ca înainte; toate cu aceeași durată, 1,6 s.
