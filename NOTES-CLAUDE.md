@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 729) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 730) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -535,3 +535,10 @@ Each iteration (N = the next number):
 - Julian: pe telefon vertical caseta (Pause / Say it again / textul) acoperea placheta (x₁, y₁ / x₂, y₂ …) și era lângă rise. balloonPlace: SVG cu data-plot + (max-width 47.99rem, portrait) → balonul imediat sub grafic (sub numerele axei x, 4px), centrat pe plot; restul ecranelor neschimbate (în plot, unde acoperă cel mai puțin).
 - LinesBoard (Read, telefon vertical): pMax doar deasupra numerelor axei x (balonul nu mai e în grafic); placheta deasupra liniei, sus-stânga (B), când încape; altfel jos-dreapta, chiar deasupra numerelor axei x, mereu în mărimea ei (fără micșorare) — înainte o regulă o împingea sub run / rise și o micșora la 55%.
 - Verificat 375×812, două linii (y = 2x + 3, y = 5x + 10): balonul la 4–5px sub grafic pe tot parcursul, nimic acoperit; placheta 14px, fără texte sau linii sub ea până la ultimul rând (m = 5/1 = 5). Setările de voce ale lui Julian puse la loc.
+
+### Iterația 730 — Draw line pe telefon: lupa se apropie mult și se depărtează puțin; New Numbers b ≤ 15; punctul de verificare la 2–3 după trepte
+- Julian (telefon, y = x + 20): lupa se depărta tot mai mult, linia ajungea mică. around(): originea păstrată doar când partea pornește aproape de axa x (y0 ≤ 35% din înălțimea ei) sau când se arată aproape tot graficul (z < 1.3 — atunci z coborât cât să încapă și vârful, și axa x cu numerele); altfel privirea urcă la linie (axa x fixată jos, cu numerele). b: around(0, 2.5, …) (era 6); treptele: x până la k + 0.7 (era până la 2.2·k — la a 4-a trepta tot graficul).
+- y = x + 20: b 3.3×, prima treaptă 4.9×, apoi 3.1 / 2.3 / 1.8× la a 4-a; la final tot graficul cu axa x și numerele ei. y = 4x + 1: 4.2× … 1.7×, final întreg, verificarea (7, 29).
+- planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
+- useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
+- Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.

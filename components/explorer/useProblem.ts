@@ -121,13 +121,13 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
         setReadSlope([pp, qq]);
         a = asNumber(pp); b = asNumber(bb);
       } else {
-        // (it. 726, Julian) Draw line's own numbers are never extreme: slope 1 … 4 and b + 8·slope ≤ 40 (b at most 20), so the
+        // (it. 726, Julian) Draw line's own numbers are never extreme: slope 1 … 4 and b + 8·slope ≤ 40 (b at most 15, it. 730), so the
         // 4 steps and a point well past them (x = 6 … 8) fit on every screen — a desktop / tablet's axes stay at most
         // 0 … 40, a phone's 40 × 40 keeps its check point. Bigger ones only when chosen on the drums. Never the same twice
         let mm = 1, bb = 0;
         for (let t = 0; t < 20; t++) {
           mm = 1 + Math.floor(Math.random() * 4);
-          bb = Math.floor(Math.random() * (Math.min(20, 40 - 8 * mm) + 1));
+          bb = Math.floor(Math.random() * (Math.min(15, 40 - 8 * mm) + 1)); // (it. 730, Julian: b up to 15)
           if (`d${mm}/${bb}` !== lastSlope.current) break;
         }
         lastSlope.current = `d${mm}/${bb}`;

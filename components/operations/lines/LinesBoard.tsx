@@ -110,10 +110,11 @@ function planDraw(m: number, b: number, s = 1) {
   // (it. 699, Julian) up to 4 steps (was 3), so the line shows better
   const steps = Math.max(0, Math.min(4, Math.floor((NY - b) / m)));
   const xEnd = Math.min(NX, (NY - b) / m);
-  // (it. 724, Julian) the point checked is never one of the steps' points: further along the line (about 3/5 of the way
-  // to where it leaves the graph, at least 2 past the last step); none when the line leaves the graph at the last step
+  // (it. 724, Julian) the point checked is never one of the steps' points: further along the line; none when the line
+  // leaves the graph at the last step
   const xMaxInt = Math.floor(Math.min(NX, (NY - b) / m) + 1e-9);
-  const xc = xMaxInt > steps ? Math.min(xMaxInt, Math.max(steps + 2, Math.round(xMaxInt * 0.6))) : 0;
+  // (it. 730, Julian) not far from the steps: 2 or 3 past the last one (chosen by the line itself, so it stays put)
+  const xc = xMaxInt > steps ? Math.min(xMaxInt, steps + 2 + ((m * 7 + b * 3) % 2)) : 0;
   const { seg, dot, place } = placer();
   for (let k = 1; k <= steps; k++) { seg(k - 1, b + m * (k - 1), k, b + m * (k - 1)); seg(k, b + m * (k - 1), k, b + m * k); dot(k, b + m * k, 4.5); }
   seg(0, b, xEnd, b + m * xEnd);
@@ -271,13 +272,20 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (margins in screen px: above the part, under it, and at its right for the points' labels)
     const top = 34 / kk, bot = 30 / kk, right = 70 / kk;
     const bw = Math.max(1, X(x1) - X(0)), bh = Math.max(1, Y(y0) - Y(y1));
-    const z = Math.max(1, Math.min((W - PL - right) / bw, (H - PB - top - bot) / bh, 8));
+    let z = Math.max(1, Math.min((W - PL - right) / bw, (H - PB - top - bot) / bh, 8));
+    // (it. 730) nearly the whole graph: the origin kept in its corner — stepping back just enough that the part's top
+    // and the x-axis with its numbers are both in sight
+    const wantOrigin = y0 <= Math.max(1, (y1 - y0) * 0.35) || z < 1.3;
+    if (wantOrigin) z = Math.max(1, Math.min(z, (H - PB - top) / Math.max(1, Y(0) - Y(y1))));
     const vw = W / z, vh = H / z;
     const vx = X(0) - PL / z;
     // the origin in its corner (the x-axis at its place) if the part's top is then in sight; otherwise the part's top
     // just under the top edge
     const vyOrigin = Y(0) + PB / z - vh;
-    const vy = vyOrigin <= Y(y1) - top / z ? vyOrigin : Y(y1) - top / z;
+    // (it. 730, Julian) only when the part starts near the x-axis: a line starting high (y = x + 20) is looked at where it
+    // is, not from 0 up (the x-axis' rule stays pinned at the bottom with its numbers)
+    // (a view of nearly the whole graph keeps the origin too — the x-axis' rule is only pinned when magnified)
+    const vy = wantOrigin ? vyOrigin : Y(y1) - top / z;
     return [vx, vy, vw, vh];
   };
 
@@ -358,16 +366,18 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       // (it. 658, Julian) every point so far in sight, from b up: not only the last step
       // (it. 727) the margins were made for 0 … 40: in proportion to the y-axis now (uy), clamped to the axes' ends
       const uy = NY / N;
-      const stepBox = (k: number) => around(0, Math.min(NX, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b - 2 * uy), Math.min(NY, b + m * k + 3 * uy));
+      // (it. 730, Julian) close in from the start; each step only widens it a little (was up to 2.2 × the steps — by the
+      // fourth the whole graph, the line small)
+      const stepBox = (k: number) => around(0, Math.min(NX, k + 0.7), Math.max(0, b - 2 * uy), Math.min(NY, b + m * k + 3 * uy));
       // (it. 658, Julian) stepping back after the line: not to the whole 40 × 40 (too small on a phone), but to the steps
       // with a piece of the line beyond them (a little further out than the steps' own view)
       const xBack = Math.min(NX, Math.max(d.steps + 2.5, d.xc + 1)), backBox = around(0, xBack, Math.max(0, b - 2 * uy), Math.min(NY, b + m * xBack + 2 * uy));
-      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3 * uy), Math.min(NY, b + 4 * uy))); });
+      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 2.5, Math.max(0, b - 3 * uy), Math.min(NY, b + 4 * uy))); });
       if (!(await heard()) || !(await draw(() => { setStage(1); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
       // (it. 727) the demonstration's slopes in proportion to the y-axis: 1, 2, 3 up to 0 … 40; 4, 8, 12 on 0 … 150 …
       const v1 = Math.max(1, Math.round(NY / 40));
       if (!(await slopeDemo(v1, () => zoomTo(around(0, 6, Math.max(0, b - 2 * uy), Math.min(NY, b + 18 * uy)))))) return;
-      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 3 * uy), Math.min(NY, b + 4 * uy))); });
+      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => { setHlEq('m'); zoomTo(around(0, 2.5, Math.max(0, b - 3 * uy), Math.min(NY, b + 4 * uy))); });
       if (!(await heard())) return;
       for (let k = 1; k <= d.steps; k++) {
         const y = b + m * k;
@@ -795,7 +805,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // (it. 652) Draw line: under the whole staircase when it reaches over it (the staircase starts at b, its lowest point)
   if (!read && aLeft < sxOf(Math.min(d.steps, Math.floor((stage - 1) / 2))) + 60) aTop = Math.max(aTop, syOf(b) + 34);
   // B: at the top left, over the line (when A has no room)
-  const bLeft = Math.max(sxOf(0) + 12, 10), bTop = 10;
+  // (it. 730: clear of the y-axis' letter y at its top)
+  const bLeft = Math.max(sxOf(0) + 34, 10), bTop = 10;
   const bFits = read
     ? bTop + ph + 14 < lineSy(bLeft + pw) && (stage < 2 || r.run <= 0 || bTop + ph + 14 < syOf(r.y2) - 20 || bLeft + pw + 10 < sxOf(r.x1))
     // (Draw line: above the line, clear of the points' labels just over it)
