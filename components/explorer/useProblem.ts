@@ -105,7 +105,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       [a, b] = [b, a];
       if (a.digits.length !== b.digits.length) setDigitCounts(prev => ({ ...prev, [op]: { n1: a.digits.length, n2: b.digits.length } }));
     }
-    // (it. 620) Slope & Lines: a small slope (1 … 5) and a start that leaves room for its steps (0 … 20)
+    // (it. 620) Slope & Lines: a small slope and a start that leaves room for its steps (it. 726: see below)
     if (op === 'lines') {
       if (mode === 'read') {
         // (it. 632) a slope from the whole palette, never the same twice in a row; b leaves room for it
@@ -120,7 +120,19 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
         lastSlope.current = `${pp}/${qq}/${bb}`;
         setReadSlope([pp, qq]);
         a = asNumber(pp); b = asNumber(bb);
-      } else { a = asNumber(1 + Math.floor(Math.random() * 5)); b = asNumber(Math.floor(Math.random() * 21)); }
+      } else {
+        // (it. 726, Julian) Draw line's own numbers are never extreme: slope 1 … 4 and b + 8·slope ≤ 40 (b at most 20), so the
+        // 4 steps and a point well past them (x = 6 … 8) fit on every screen — a desktop / tablet's axes stay at most
+        // 0 … 40, a phone's 40 × 40 keeps its check point. Bigger ones only when chosen on the drums. Never the same twice
+        let mm = 1, bb = 0;
+        for (let t = 0; t < 20; t++) {
+          mm = 1 + Math.floor(Math.random() * 4);
+          bb = Math.floor(Math.random() * (Math.min(20, 40 - 8 * mm) + 1));
+          if (`d${mm}/${bb}` !== lastSlope.current) break;
+        }
+        lastSlope.current = `d${mm}/${bb}`;
+        a = asNumber(mm); b = asNumber(bb);
+      }
     }
     if (randomSigns.current && op !== 'lines' && op !== 'probability') {
       let s1: 1 | -1 = Math.random() < 0.5 ? -1 : 1, s2: 1 | -1 = Math.random() < 0.5 ? -1 : 1;

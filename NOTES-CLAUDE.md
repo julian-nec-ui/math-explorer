@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 723) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 727) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -502,3 +502,25 @@ Each iteration (N = the next number):
 ### Iterația 723 — demonstrația pantei: „m = 3” (cea mai abruptă) în stânga liniei ei
 - Julian avea dreptate pe telefon / tabletă: etichetele (dreapta-jos de linie) sunt mari față de grafic acolo, iar linia m = 2 trecea prin „m = 3” (ex. b = 11). LinesBoard slopeDemo: a treia linie (i ≥ 2) are eticheta la stânga ei, deasupra punctului (textAnchor end), urcată pe linie până are loc la dreapta numerelor axei y; m = 1 și m = 2 rămân în dreapta (nu-și schimbă locul când apare următoarea).
 - Verificat în timpul explicației, cu toate trei liniile: telefon 375, tabletă 767×1024, desktop — nicio linie prin vreo etichetă, nicio etichetă peste alta sau peste numerele axelor. (Pentru test: vocea oprită pe telefonul emulat — se bloca așteptând vocea; setările lui Julian puse la loc: voce pornită, doar voce.)
+
+### Iterația 724 — Draw line: linia desenată încet, roșie; punctul de verificare altul decât cele 4, desenat animat
+- LinesBoard: C.drawn #f43f5e (roșul lui 7th Grade / Middle School) pentru linia din Draw line, groasă 3.5; LINE_MS 2600 (era 900, cât DRAW_MS); scriptul așteaptă LINE_MS + 700. (Read graph își păstrează linia C.line.)
+- planDraw: xc nu mai e 1 sau 2 (peste punctele treptelor): primul întreg după trepte, ~3/5 din drumul până unde linia iese din grafic, cel puțin cu 2 după ultima treaptă (ex. m=2 b=11 → (8, 27); m=5 b=1 → (6, 31)); niciunul dacă linia iese din grafic la ultima treaptă. Eticheta „(x, y)” a lui, galbenă, prin placer (fără suprapuneri).
+- Verificarea desenată: întâi spus, apoi linia punctată urcă de la x pe axa x până la linie (1.1 s), apoi merge la stânga până la axa y (1 s), apoi punctul și „(x, y)” (stare chk {v, h}).
+- Verificat desktop și telefon: linia ~2.6 s, punctul diferit de (1…4, …), eticheta în grafic, nicio suprapunere. Setările de voce ale lui Julian puse la loc după test.
+
+### Iterația 725 — Draw line pe desktop / tabletă: axele alese după linie, desenul umple graficul
+- LinesBoard: phoneNow mutat sus; scaled = Draw line și nu telefon → drawScale(m, b): x 0…10, y = cel mai mic din YD [10,15,20,25,30,40,50,60,80,100,150,200,300] ≥ b + 8m (ex. y = x + 10 → 0…20; y = 4x + 6 → 0…40; numere mari → axe mai mari). Desenat cu ramura „zoomable” (gradații frumoase, ca Read graph), dar fără lupă: zoomRef = read || telefon (zoomTo nu face nimic aici). Numerele axelor 14px (tf). planDraw folosește NX / NY (trepte, capătul liniei, punctul de verificare în axele alese).
+- Etichetele (1, m, punctele, verificarea): planDraw(m, b, s) cu s = 1 / max(0.55, k) când graficul e desenat mai mic (dl), ca să rămână lizibile.
+- Telefon: neschimbat (lupa, 40 × 40). Verificat: desktop (y = x + 10: 0…10 × 0…20, (6, 16)), 1024×768 (y = 4x + 6: 0…10 × 0…40, (6, 30), etichete 11.5px), 768×1024 cu mouse (fereastră îngustă: graficul lângă butoane — o tabletă reală, touch, îl pune dedesubt, pe toată lățimea). Fără suprapuneri (doar „b” mic deasupra valorii lui b, ca de obicei).
+
+### Iterația 726 — Draw line: numerele alese de aplicație nu mai sunt extreme
+- useProblem (lines, draw): era m 1…5, b 0…20 (ex. y = 5x + 20: treptele ating marginea, fără punct de verificare, axe până la 60). Acum m 1…4 și b ≤ min(20, 40 − 8m) → pe desktop / tabletă axele cel mult 0…40, pe telefon (40 × 40) treptele și punctul de verificare (x 6…12) încap mereu; niciodată aceeași linie de două ori. Numerele alese pe rotițe de copil: neschimbate (graficul se adaptează).
+- Verificat: 40 × New Numbers → 30 linii diferite, toate în limite.
+
+### Iterația 727 — Draw line pe telefon: axele se adaptează și ele; numere mari arătate frumos peste tot
+- LinesBoard: drawScale pe toate ecranele în Draw line (telefonul nu mai e fix 40 × 40); lupa telefonului rămâne, pe axele noi. Cadrele lupei (b, demonstrația, treptele, întoarcerea) aveau margini pentru 0…40: acum proporționale cu axa y (uy = NY / 40), limitate la NX / NY; întoarcerea include punctul de verificare.
+- Demonstrația pantei: pantele proporționale cu axa y — v1 = max(1, round(NY / 40)) → 1, 2, 3 până la 0…40; 4, 8, 12 pe 0…150 (altfel liniile erau aproape una peste alta, etichetele suprapuse).
+- Etichetele punctelor dimensionate după ecran și pe telefon (dl, s = 1 / max(0.45, k)): pe axele adaptate desenul e adesea întreg, nemărit.
+- Numerele axei x desenate o singură dată când e afișată linia fixată de jos (pinX) — erau două rânduri aproape suprapuse.
+- Verificat cu y = 10x + 35 (axe 0…10 × 0…150): telefon și desktop, explicația întreagă — treptele (1, 45)…(4, 75), demonstrația m = 4 / 8 / 12, verificarea (6, 95), fără suprapuneri. Setările de voce ale lui Julian puse la loc; rotițele readuse la numere obișnuite (New Numbers).

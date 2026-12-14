@@ -44,12 +44,23 @@ const readScale = (m: number, b: number): [number, number] => {
   const nx = m >= 4 ? 10 : m >= 1 ? 20 : 40;
   return [nx, YS.find(n => n >= b + m * nx * 0.8) ?? YS[YS.length - 1]];
 };
+// (it. 725, Julian) Draw line on a desktop / tablet: its own scale too, so the drawing fills the graph instead of a corner
+// of 40 × 40 — x to 10 (20 / 40 for a line that leaves 0…10 too soon to show its steps), y enough for the steps and a
+// point well past them (about x = 8); big numbers: bigger axes
+const YD = [10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300];
+const drawScale = (m: number, b: number): [number, number] => {
+  const nx = 10;
+  return [nx, YD.find(n => n >= b + m * 8) ?? YD[YD.length - 1]];
+};
 // a "nice" step whose gap on the screen is at least `min` px
 const nice = (unitPx: number, min: number, list = [1, 2, 5, 10, 20, 25, 50, 100]) => list.find(st => st * unitPx >= min) ?? list[list.length - 1];
-const C = { m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa', chk: '#fde68a', axis: '#aab3bc', tick: '#e6ebef', pt: '#d6dbe0', p1: '#4ade80', p2: '#fb923c' };
+// (it. 724, Julian) `drawn`: Draw line's own line, in 7th Grade's red (Middle School's colour on the Roadmap)
+const C = { drawn: '#f43f5e', m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa', chk: '#fde68a', axis: '#aab3bc', tick: '#e6ebef', pt: '#d6dbe0', p1: '#4ade80', p2: '#fb923c' };
 // (it. 637, Julian) Read graph: the first point green, the second orange — on the graph, in the plaque and in the formula
 // how long a line takes to be drawn (ms)
 const DRAW_MS = 900;
+// (it. 724, Julian) Draw line's line itself: slowly, so it is seen being drawn
+const LINE_MS = 2600;
 // (it. 629, Julian) a phone or a tablet (a touch screen, or a narrow window): Step delay and Draw line | Read graph come
 // onto the board, at the left of m, b and the equation, 10px under the Explain to Me buttons; the graph under them, or
 // beside them when that makes it bigger. The controls column hides its own (.mx-lines-desk-only, app/globals.css)
@@ -95,20 +106,27 @@ function placer() {
 }
 
 // Draw the line: the staircase, the line, the check, and their labels
-function planDraw(m: number, b: number) {
+function planDraw(m: number, b: number, s = 1) {
   // (it. 699, Julian) up to 4 steps (was 3), so the line shows better
-  const steps = Math.max(0, Math.min(4, Math.floor((N - b) / m)));
-  const xEnd = Math.min(N, (N - b) / m);
-  const xc = b + 2 * m <= N ? 2 : b + m <= N ? 1 : 0;
+  const steps = Math.max(0, Math.min(4, Math.floor((NY - b) / m)));
+  const xEnd = Math.min(NX, (NY - b) / m);
+  // (it. 724, Julian) the point checked is never one of the steps' points: further along the line (about 3/5 of the way
+  // to where it leaves the graph, at least 2 past the last step); none when the line leaves the graph at the last step
+  const xMaxInt = Math.floor(Math.min(NX, (NY - b) / m) + 1e-9);
+  const xc = xMaxInt > steps ? Math.min(xMaxInt, Math.max(steps + 2, Math.round(xMaxInt * 0.6))) : 0;
   const { seg, dot, place } = placer();
   for (let k = 1; k <= steps; k++) { seg(k - 1, b + m * (k - 1), k, b + m * (k - 1)); seg(k, b + m * (k - 1), k, b + m * k); dot(k, b + m * k, 4.5); }
   seg(0, b, xEnd, b + m * xEnd);
   dot(0, b, 6);
   if (xc) { seg(xc, 0, xc, b + m * xc); seg(0, b + m * xc, xc, b + m * xc); }
-  const one = steps ? place(X(0.5), Y(b) + 4, '1', SMALL, C.run) : null;
-  const rise = steps ? place(X(1), Y(b + m / 2) + 4, String(m), SMALL, C.m) : null;
-  const points = Array.from({ length: steps }, (_, i) => place(X(i + 1), Y(b + m * (i + 1)), `(${i + 1}, ${b + m * (i + 1)})`, LABEL, C.pt));
-  return { steps, xEnd, xc, one, rise, points };
+  // (it. 725: `s` — the labels' size, so they keep theirs on the screen when the graph is drawn smaller)
+  const one = steps ? place(X(0.5), Y(b) + 4 * s, '1', SMALL * s, C.run) : null;
+  const rise = steps ? place(X(1), Y(b + m / 2) + 4 * s, String(m), SMALL * s, C.m) : null;
+  const points = Array.from({ length: steps }, (_, i) => place(X(i + 1), Y(b + m * (i + 1)), `(${i + 1}, ${b + m * (i + 1)})`, LABEL * s, C.pt));
+  if (xc) dot(xc, b + m * xc, 5.5);
+  // (it. 724) the checked point's coordinates, in brackets, by it
+  const chkL = xc ? place(X(xc), Y(b + m * xc), `(${xc}, ${b + m * xc})`, LABEL * s, C.chk) : null;
+  return { steps, xEnd, xc, one, rise, points, chkL };
 }
 
 // Read a graph: two points on grid corners (x1 = 1 if it can), the run and rise between them, one x to read y for
@@ -163,7 +181,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const mText = Q === 1 ? String(P) : `${P}/${Q}`;
   const mSpoken = Q === 1 ? String(P) : `${P} over ${Q}`;
   // (it. 633) the axes' ends: Read graph's own scale, Draw line's 40 × 40
-  const [nx, ny] = read ? readScale(m, b) : [N, N];
+  // (it. 725) Draw line on a desktop / tablet (not a phone, where the magnifier follows the steps): its own scale
+  const phoneNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 47.99rem), (max-height: 37.49rem)').matches;
+  const scaled = !read && !phoneNow;
+  // (it. 727, Julian) a phone too: its axes follow the line (big numbers: bigger axes), the magnifier following the steps on them
+  const [nx, ny] = read ? readScale(m, b) : drawScale(m, b);
   setScale(nx, ny);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const d = useMemo(() => planDraw(m, b), [m, b, nx, ny]);
@@ -173,6 +195,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // 21 the check. Read: 0 the line, 1 b, 2 the first point, 3 the second, 4 the run, 5 the rise, 6 m found, 7 y for xq
   const [stage, setStage] = useState(0);
   const [hlEq, setHlEq] = useState<'' | 'm' | 'b' | 'all'>('');
+  // (it. 724) the check drawn in: up from the x-axis to the point (v), then across to the y-axis (h), 0 … 1
+  const [chk, setChk] = useState({ v: 0, h: 0 });
+  useEffect(() => { if (stage < 20) setChk({ v: 0, h: 0 }); }, [stage]);
   // (it. 654) the slope's demonstration: a line through b at slope `m` (turning 1 → 2 → 3)
   // (it. 699, Julian) every slope shown stays: m = 1, then 2 beside it, then 3 — each one drawn growing out of b (`grow`:
   // how far the newest is drawn, 0 … 1), each a lighter shade than the one before; all fade out together at the end
@@ -331,14 +356,18 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       // (it. 651, Julian) on a phone the magnifier follows the steps too (zoomTo does nothing elsewhere)
       // (it. 652) room kept at the right of the steps for the calculations (the steps in the left ~45%)
       // (it. 658, Julian) every point so far in sight, from b up: not only the last step
-      const stepBox = (k: number) => around(0, Math.min(N, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b - 2), Math.min(N, b + m * k + 3));
+      // (it. 727) the margins were made for 0 … 40: in proportion to the y-axis now (uy), clamped to the axes' ends
+      const uy = NY / N;
+      const stepBox = (k: number) => around(0, Math.min(NX, Math.max(k + 1.5, (k + 0.6) / 0.45)), Math.max(0, b - 2 * uy), Math.min(NY, b + m * k + 3 * uy));
       // (it. 658, Julian) stepping back after the line: not to the whole 40 × 40 (too small on a phone), but to the steps
       // with a piece of the line beyond them (a little further out than the steps' own view)
-      const xBack = Math.min(N, d.steps + 2.5), backBox = around(0, xBack, Math.max(0, b - 2), Math.min(N, b + m * xBack + 2));
-      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
+      const xBack = Math.min(NX, Math.max(d.steps + 2.5, d.xc + 1)), backBox = around(0, xBack, Math.max(0, b - 2 * uy), Math.min(NY, b + m * xBack + 2 * uy));
+      await say(`b = ${b}: the line starts on the y-axis at ${b}.`, `b = ${b} is where the line starts: on the y-axis, at ${b}. When x is 0, y is ${b}.`, false, () => { setHlEq('b'); zoomTo(around(0, 6, Math.max(0, b - 3 * uy), Math.min(NY, b + 4 * uy))); });
       if (!(await heard()) || !(await draw(() => { setStage(1); setPlq(p => ({ ...p, n: 1 })); }, 1400))) return;
-      if (!(await slopeDemo(1, () => zoomTo(around(0, 6, Math.max(0, b - 2), Math.min(N, b + 18)))))) return;
-      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 3), Math.min(N, b + 4))); });
+      // (it. 727) the demonstration's slopes in proportion to the y-axis: 1, 2, 3 up to 0 … 40; 4, 8, 12 on 0 … 150 …
+      const v1 = Math.max(1, Math.round(NY / 40));
+      if (!(await slopeDemo(v1, () => zoomTo(around(0, 6, Math.max(0, b - 2 * uy), Math.min(NY, b + 18 * uy)))))) return;
+      await say(`m = ${m}: 1 to the right, ${m} up.`, `m = ${m} is the slope: each time we go 1 to the right, the line goes ${m} up.`, false, () => { setHlEq('m'); zoomTo(around(0, 6, Math.max(0, b - 3 * uy), Math.min(NY, b + 4 * uy))); });
       if (!(await heard())) return;
       for (let k = 1; k <= d.steps; k++) {
         const y = b + m * k;
@@ -363,7 +392,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       // (it. 652, Julian) on a phone the line is drawn where the magnifier is (through the steps), and only then the
       // magnifier steps back, slowly, to the whole graph
       await say('The steps lie on one straight line.', `All the steps lie on one straight line: y = ${m}x + ${b}.`, false, () => setHlEq('all'));
-      if (!(await heard()) || !(await draw(() => setStage(20), DRAW_MS + 900))) return;
+      if (!(await heard()) || !(await draw(() => setStage(20), LINE_MS + 700))) return;
       if (zoomRef.current) {
         await say(`This is the line y = ${m}x + ${b}.`, `This is the whole line: y = ${m}x + ${b}.`, false, () => zoomTo(backBox, 1700));
         if (!(await heard()) || !(await wait(1900))) return;
@@ -371,7 +400,21 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       if (d.xc) {
         const x = d.xc;
         await say(`Check: x = ${x} → y = ${m} × ${x} + ${b} = ${m * x + b}.`, `Let's check one point. For x = ${x}: ${m} times ${x}, plus ${b}, is ${m * x + b}.`);
-        if (!(await heard()) || !(await draw(() => setStage(21), 1600))) return;
+        if (!(await heard())) return;
+        // (it. 724, Julian) drawn in: up from x on the x-axis to the line, then across to y on the y-axis, then the point
+        const tween = (key: 'v' | 'h', ms: number) => new Promise<void>(done => {
+          const t0 = performance.now();
+          const step = (t: number) => {
+            const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            setChk(c => ({ ...c, [key]: e }));
+            if (p < 1 && alive) requestAnimationFrame(step); else done();
+          };
+          requestAnimationFrame(step);
+        });
+        await tween('v', 1100);
+        if (!alive) return;
+        await tween('h', 1000);
+        if (!(await draw(() => setStage(21), 1800))) return;
       }
       await say(`Done! y = ${m}x + ${b}.`, 'Done! A bigger m makes the line steeper; a bigger b moves it up.', true, () => { setHlEq(''); zoomTo(backBox); setPlq(p => ({ ...p, on: false })); });
       onDone();
@@ -511,6 +554,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // the graph's size, and the m row's place (`lift`)
   const rootRef = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0.8);
+  // (it. 725) Draw line on a desktop / tablet: its labels as big on the screen as at full size (the graph may be drawn smaller)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // (it. 727) a phone too (its axes follow the line now, so the whole drawing is often in view, not magnified)
+  const dl = useMemo(() => (!read && k < 0.95 ? planDraw(m, b, 1 / Math.max(scaled ? 0.55 : 0.45, k)) : d), [d, k, scaled, read]);
   const kRef = useRef(0.8);
   kRef.current = k;
   const [lift, setLift] = useState(0);
@@ -670,12 +717,12 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     if (read && ((was !== null && was !== big) || (wasDec !== null && wasDec !== dec)) && !pendingMode.current) pendingLine.current = true;
   }, [big, dec, read, mode]);
 
-  const ln = (x1: number, y1: number, x2: number, y2: number, c: string, on: boolean, key: string, width = 2.5, dashed = false, dash = '5 4') => {
+  const ln = (x1: number, y1: number, x2: number, y2: number, c: string, on: boolean, key: string, width = 2.5, dashed = false, dash = '5 4', ms = DRAW_MS) => {
     const len = Math.hypot(X(x2) - X(x1), Y(y2) - Y(y1)) || 1;
     // drawn in by its dash (hidden until then: a cap would leave a dot at its end); a dotted line just appears
     const style = dashed
       ? { opacity: on ? 1 : 0, transition: 'opacity 400ms' }
-      : { strokeDasharray: `${len}`, strokeDashoffset: on ? 0 : len, opacity: on ? 1 : 0, transition: `stroke-dashoffset ${DRAW_MS}ms cubic-bezier(0.45,0,0.25,1), opacity ${on ? 120 : 400}ms` };
+      : { strokeDasharray: `${len}`, strokeDashoffset: on ? 0 : len, opacity: on ? 1 : 0, transition: `stroke-dashoffset ${ms}ms cubic-bezier(0.45,0,0.25,1), opacity ${on ? 120 : 400}ms` };
     return <line key={key} data-curve x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={c} strokeWidth={width} strokeLinecap="butt" strokeDasharray={dashed ? dash : undefined} style={style} />;
   };
   const dotAt = (x: number, y: number, c: string, on: boolean, key: string, rad = 5) => (
@@ -704,16 +751,17 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // the magnifier (phone / tablet, Read graph): how much it is magnified, and sizes given in screen px whatever the zoom
   // (it. 633, Julian) every screen: desktop, tablet, phone
   // (it. 651, Julian) Draw line too, on a phone (upright or sideways), not a tablet: its graph is too small to follow the steps
-  const phoneNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 47.99rem), (max-height: 37.49rem)').matches;
-  const zoomable = read || (compact && phoneNow);
-  zoomRef.current = zoomable;
+  // (it. 725) Draw line on a desktop / tablet: drawn with the scales (as Read graph), but nothing glides (no magnifier)
+  const zoomable = read || (compact && phoneNow) || scaled;
+  zoomRef.current = read || (compact && phoneNow);
   const z = zoomable ? W / vb[2] : 1;
   const fs = (px: number) => px / Math.max(0.05, k * z);
   const near = z >= 1.5;
   // the scales on the screen: px per unit on each axis, the grid's steps and the numbers' steps
   const ux = ((CELL * N) / nx) * k * z, uy = ((CELL * N) / ny) * k * z;
   const gx = nice(ux, 6, [1, 2, 5, 10, 20, 50]), gy = nice(uy, 6, [1, 2, 5, 10, 20, 50]);
-  const tf = fs(near ? 12 : compact ? 9.5 : 10.5);
+  // (it. 725) Draw line's own scale on a desktop / tablet: the numbers as big as on its old 40 × 40 (14px)
+  const tf = fs(scaled ? 14 : near ? 12 : compact ? 9.5 : 10.5);
   const lx = nice(ux, tf * k * z * 2.2), ly = nice(uy, tf * k * z * 2.2);
   const ticksX = Array.from({ length: Math.floor(nx / lx) }, (_, i) => (i + 1) * lx);
   const ticksY = [...new Set([...Array.from({ length: Math.floor(ny / ly) }, (_, i) => (i + 1) * ly), ...(ny === 100 && ly >= 20 ? [50] : [])])];
@@ -861,9 +909,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           // (the magnifier / the scales: each axis numbered every 1, 2, 5, 10, 20 … — as close as the screen allows; at 100
           // the 50 too; y's numbers near b, and under the pinned x-axis, left out)
           <g fill={C.tick} fontSize={tf} fontWeight="700" fontFamily={SANS}>
-            {ticksX.map(n => <text key={`tx${n}`} x={X(n)} y={Y(0) + tf * 1.3} textAnchor="middle">{n}</text>)}
+            {/* (it. 727: not when the pinned rule shows them — both drawn, a hair apart, they looked smudged) */}
+            {!pinX && ticksX.map(n => <text key={`tx${n}`} x={X(n)} y={Y(0) + tf * 1.3} textAnchor="middle">{n}</text>)}
             {ticksY.filter(n => !(bOn && (Math.abs(n - b) < ly * 0.6 || (n > b && Y(b) - Y(n) < tf * 2.4))) && Y(n) + tf * 0.5 < (pinX ? axisAt : Infinity) - fs(2)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
-            <text x={X(0) - tf * 0.5} y={Y(0) + tf * 1.3} textAnchor="end">0</text>
+            {!pinX && <text x={X(0) - tf * 0.5} y={Y(0) + tf * 1.3} textAnchor="end">0</text>}
           </g>
         ) : (
         <g fill={C.tick} fontSize="14" fontWeight="700" fontFamily={SANS}>
@@ -918,16 +967,18 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             ];
           })}
           {/* the line, through the steps */}
-          {ln(0, b, d.xEnd, b + m * d.xEnd, C.line, stage >= 20, 'line', 3)}
-          {/* the check */}
-          {d.xc > 0 && <>
-            {ln(d.xc, 0, d.xc, b + m * d.xc, C.chk, stage >= 21, 'cx', 1.5, true)}
-            {ln(0, b + m * d.xc, d.xc, b + m * d.xc, C.chk, stage >= 21, 'cy', 1.5, true)}
-            {dotAt(d.xc, b + m * d.xc, C.chk, stage >= 21, 'c', 5.5)}
-          </>}
-          {stage >= 2 && <Txt l={d.one} />}
-          {stage >= 3 && <Txt l={d.rise} />}
-          {d.points.map((l, i) => (stage >= 3 + 2 * i ? <Txt key={`l${i}`} l={l} /> : null))}
+          {/* (it. 724, Julian) drawn slowly (LINE_MS), in 7th Grade's red */}
+          {ln(0, b, d.xEnd, b + m * d.xEnd, C.drawn, stage >= 20, 'line', 3.5, false, '5 4', LINE_MS)}
+          {/* the check: up from the x-axis to the point, then across to the y-axis, then the point and its (x, y) */}
+          {d.xc > 0 && (() => { const yc = b + m * d.xc, dash = zoomable ? `${fs(6)} ${fs(4)}` : '6 4', w = zoomable ? fs(1.8) : 2; return <>
+            {chk.v > 0 && <line x1={X(d.xc)} y1={Y(0)} x2={X(d.xc)} y2={Y(yc * chk.v)} stroke={C.chk} strokeWidth={w} strokeDasharray={dash} />}
+            {chk.h > 0 && <line x1={X(d.xc)} y1={Y(yc)} x2={X(d.xc * (1 - chk.h))} y2={Y(yc)} stroke={C.chk} strokeWidth={w} strokeDasharray={dash} />}
+            {dotAt(d.xc, yc, C.chk, stage >= 21, 'c', 5.5)}
+            {stage >= 21 && <Txt l={dl.chkL} />}
+          </>; })()}
+          {stage >= 2 && <Txt l={dl.one} />}
+          {stage >= 3 && <Txt l={dl.rise} />}
+          {dl.points.map((l, i) => (stage >= 3 + 2 * i ? <Txt key={`l${i}`} l={l} /> : null))}
         </>}
         {/* (it. 654, Julian) what m does: a line through b turned to m = 1, 2, 3 (dashed, cyan), each with its name */}
         {demo && (() => {
