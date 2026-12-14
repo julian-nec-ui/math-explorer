@@ -95,12 +95,10 @@
 /* (it. 731, Julian) likewise the grades not chosen: as they are, only without the chosen one's border */
 .rm .gr.away{filter:none}
 @media(max-width:767.98px){.rm .gr.away.gone{display:none}}
-/* (it. 735, Julian) the chosen grade must not look like the chosen school (both had the same ring): it is filled with the
-   school's colour, its name white, "Explore" and the dots dark; the school keeps only its ring */
-.rm .gr.on{border-color:var(--c);background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 72%,black));box-shadow:0 6px 18px color-mix(in srgb,var(--c) 35%,transparent)}
-.rm .gr.on .n{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.rm .gr.on .l{color:color-mix(in srgb,var(--c) 22%,black)}
-.rm .gr.on .dots span{background:rgba(0,0,0,.25)}.rm .gr.on .dots span.ok{background:#fff;box-shadow:none}
+/* (it. 735–736, Julian) the chosen grade must not look like the chosen school (both had the same ring in its colour):
+   a white-silver ring, the same on every school; its card neutral (no background in the school's colour); the grades
+   keep their school's colour in their name and dots */
+.rm .gr.on{border-color:#e5edf5;box-shadow:0 0 0 2px #e5edf5,0 0 18px rgba(229,237,245,.35);background:linear-gradient(180deg,#1d2531,#121820)}
 /* (it. 701) the line with "‹ All schools / All grades" and the path stays at the top while the page scrolls (a phone
    scrolls down to the topics), so the way back is always there */
 .rm .crumbs{position:sticky;top:0;z-index:20;margin-left:-18px;margin-right:-18px;padding:6px 18px;background:linear-gradient(180deg,rgba(11,14,19,.96) 70%,rgba(11,14,19,0));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 735) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 736) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 736 — Roadmap: clasa aleasă cu chenar alb-argintiu (varianta C)
+- Julian: B (clasa plină cu culoarea școlii) arăta bine, dar nu vrea fundalul clasei în culoarea chenarului școlii → varianta C din grade-colors.html.
+- roadmap.css: .gr.on → chenar + inel #e5edf5 cu strălucire ușoară, fundal neutru (#1d2531 → #121820), la fel la toate școlile; numele și punctele clasei rămân în culoarea școlii (stilurile B pentru .n / .l / .dots scoase).
+- Verificat pe desktop: 1st Grade cu inel alb-argintiu, Elementary cu chenarul ei portocaliu.
 
 ### Iterația 735 — Roadmap: înapoi direct în starea finală; clasa aleasă plină cu culoarea școlii
 - Julian (telefon): la întoarcere din Addition (1st Grade) se deschideau toate cele 5 clase pe 2 coloane, apoi celelalte dispăreau și 1st Grade se lățea (+ sărea întâi în jos) — „deschide, închide, iar deschide”. Pe desktop / tabletă nu.
