@@ -75,7 +75,7 @@ const subscribeDesk = (f: () => void) => { const m = window.matchMedia(DESK_MQ);
 const OP_LABELS = OPERATIONS.map(o => o.label);
 
 // (it. 280) how long a new operation's board takes to come in (its last part, division's buttons: 0.66s + 0.55s)
-const OP_ENTER_MS = 1600;
+const OP_ENTER_MS = 1800; // (it. 733) the board's entrance 1.6 s (was 0.8), the sign's ends at 1.5 s
 
 export default function MathExplorer(): ReactElement {
   const x = useExplanation();

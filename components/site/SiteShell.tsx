@@ -5,7 +5,7 @@
 // words from the right), the card on the right (it grows out of the background; another page: its content slides in).
 // A phone: the tabs on top, the title, then the card
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { GradeChips } from './GradeChips';
 import { MathLogo } from './MathLogo';
 import { TitleArc } from './TitleArc';
@@ -50,6 +50,15 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     document.querySelector<HTMLElement>('[data-site-main]')?.style.removeProperty('opacity');
     hidAt = null;
   }, [tab]);
+  // (it. 733, Julian) What we do opens out of its tab (site.css .site-in-1): where the tab's middle is, across the page
+  const pageRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const page = pageRef.current;
+    const tabEl = document.querySelectorAll<HTMLElement>('[data-site-header] a[data-tab]')[tab];
+    if (!page || !tabEl || tab !== 1) return;
+    const p = page.getBoundingClientRect(), t = tabEl.getBoundingClientRect();
+    if (p.width) page.style.setProperty('--tx', `${Math.min(100, Math.max(0, ((t.left + t.width / 2) - p.left) / p.width * 100)).toFixed(2)}%`);
+  }, [path, tab]);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 4);
@@ -78,7 +87,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
         {full ? (
           // (it. 518, Julian) What we do, Explore math, Contact us: pages of their own, the whole width
           <main data-site-main className="mt-8 md:mt-12">
-            <div key={path} className={`site-in-${tab}`}>{children}</div>
+            <div key={path} ref={pageRef} className={`site-in-${tab}`}>{children}</div>
           </main>
         ) : (
         <main data-site-main className="relative isolate mt-[calc(2rem-20px)] md:mt-[calc(4rem-20px)] flex flex-col md:grid md:gap-10 md:grid-cols-[1fr_minmax(0,24rem)] md:items-start">

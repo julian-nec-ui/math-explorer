@@ -94,9 +94,28 @@ export function useEnterAnimations(panelRef: RefObject<HTMLDivElement | null>, e
     if (!panel || s.framed || s.entering) return;
     panel.removeAttribute('data-op-enter');
     void panel.offsetWidth;
+    // (it. 733, Julian) Addition opens out of its tab: the tab's middle across each board (PageStyles opBoardOpen)
+    // (measured again for a few frames: a board may still be taking its size, its width 0 at first)
+    let frames = 0, raf = 0;
+    const aim = () => {
+      const t = document.querySelector<HTMLElement>('button[data-op][aria-pressed="true"]')?.getBoundingClientRect();
+      // (px from the board's left, and the circle's last radius: to the farthest corner of what it shows — addition's
+      // board box may be narrower than its digits, even 0 wide)
+      panel.querySelectorAll<HTMLElement>('[data-op-board]').forEach(b => {
+        const r = b.getBoundingClientRect(), c = (b.firstElementChild ?? b).getBoundingClientRect();
+        const L = c.width ? c.left : r.left, R = c.width ? c.right : r.right, H = Math.max(r.height, c.bottom - r.top);
+        if (!t || R - L <= 0) return;
+        const x = Math.min(R, Math.max(L, t.left + t.width / 2));
+        const k = r.width && b.offsetWidth ? r.width / b.offsetWidth : 1; // (the board may be scaled)
+        b.style.setProperty('--ox', `${((x - r.left) / k).toFixed(1)}px`);
+        b.style.setProperty('--or', `${(Math.hypot(Math.max(x - Math.min(L, r.left), Math.max(R, r.right) - x), H) / k + 8).toFixed(1)}px`);
+      });
+      if (++frames < 12) raf = requestAnimationFrame(aim);
+    };
+    aim();
     panel.setAttribute('data-op-enter', '');
     const id = window.setTimeout(() => panel.removeAttribute('data-op-enter'), opMs);
-    return () => { window.clearTimeout(id); panel.removeAttribute('data-op-enter'); };
+    return () => { window.clearTimeout(id); cancelAnimationFrame(raf); panel.removeAttribute('data-op-enter'); };
   // (only when the operation changes)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeOp]);

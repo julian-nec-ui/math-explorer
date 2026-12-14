@@ -6,7 +6,7 @@
 // is ready, what we learn, the operations in the app's colours, an example, Start); the chosen chip stays fuller.
 // A click outside or on the red ✕ closes it with a fade. On a phone the panel scrolls
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
 import { guideToField, onPhone, quick, scrollSettled } from './guideHand';
@@ -65,6 +65,13 @@ export function GradeChips(): ReactElement {
   // (it. 550, Julian) a phone (upright or sideways): the page first glides down until the whole panel shows, and only
   // then does the panel come in — not both at once. `go`: the panel's entrance may play
   const [go, setGo] = useState(false);
+  // (it. 733, Julian) Learn opens out of its chip (site.css .site-gpanel-0): the word Learn's middle across the panel
+  useLayoutEffect(() => {
+    const p = panelRef.current, w = box.current?.querySelector('.site-grade-name');
+    if (open !== 0 || !p || !w) return;
+    const a = w.getBoundingClientRect(), r = p.getBoundingClientRect();
+    if (r.width) p.style.setProperty('--gx', `${Math.min(r.width, Math.max(0, a.left + a.width / 2 - r.left)).toFixed(1)}px`);
+  }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
   // the grade it came from, a little smaller, fading and blurring; the panel goes only when it has finished
@@ -211,7 +218,7 @@ export function GradeChips(): ReactElement {
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60dvh] text-[0.85rem] text-zinc-300`}
-          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1000)}ms` }}>
+          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside

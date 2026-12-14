@@ -169,6 +169,7 @@ function pickSchool(id) {
   guard();
 }
 function showGrades(s, gv) {
+  const opens = s.id === 'el';
   s.grades.forEach((g, i) => {
     const ready = T[g].filter(t => t[3]).length;
     const el = document.createElement('div'); el.className = 'gr'; el.dataset.g = String(g); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
@@ -178,8 +179,15 @@ function showGrades(s, gv) {
     el.title = `${ready} of ${T[g].length} topics ready`;
     el.onclick = () => { if (grade !== g) pickGrade(g); }; key(el, gradeName(g));
     gradesEl.appendChild(el);
-    enter(el, i, gv);
+    if (opens) { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; } else enter(el, i, gv);
   });
+  // (it. 733, Julian) Elementary's grades open out of its card: a circle from under the school's middle spreads over them
+  // all, in 1.6 s (about as long as the others take, one after the other); Middle and High come as before
+  if (opens) {
+    const sc = root.querySelector('.school.on')?.getBoundingClientRect(), gb = gradesEl.getBoundingClientRect();
+    const x = sc && gb.width ? `${Math.min(100, Math.max(0, (sc.left + sc.width / 2 - gb.left) / gb.width * 100)).toFixed(2)}%` : '50%';
+    gradesEl.animate([{ clipPath: `circle(0 at ${x} 0)`, opacity: 0.3 }, { clipPath: `circle(150% at ${x} 0)`, opacity: 1 }], { duration: 1600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'backwards' });
+  }
   topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
   // a narrow station (a phone): the name a little smaller, so it stays inside
   requestAnimationFrame(() => gradesEl.querySelectorAll('.n.t').forEach(n => {

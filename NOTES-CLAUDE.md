@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 732) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 733) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,14 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 733 — „Se deschide din buton”: Learn, What we do, Addition, Elementary
+- Julian (după schițe chips-learn2 / open-from-tab): unde mai multe lucruri intră fiecare din altă parte, primul se deschide din butonul lui — un cerc (clip-path circle) pornit de sub buton care se întinde peste tot, opacitate .3 → 1, cubic-bezier(.45,0,.25,1); celelalte vin ca înainte; toate cu aceeași durată, 1,6 s.
+- Pagina de start, Learn / Explain / Explore (GradeChips + site.css): .site-gpanel-0 → gradeOpen din --gx (GradeChips îl măsoară: mijlocul cuvântului Learn față de panou); toate trei quick(1600) (era 1000; quick = −100 ms pe telefon / tabletă).
+- Paginile site-ului (SiteShell + site.css): What we do → siteOpen din --tx (SiteShell măsoară mijlocul tabului față de pagină, 0–100%); Explore math / Contact us 1,6 s (erau ~1,1).
+- Explorer (PageStyles + usePageModes + MathExplorer): Addition → opBoardOpen din --ox (px) cu raza --or (până la colțul cel mai depărtat al conținutului; boardul de adunare poate avea cutia 0 lată, cifrele în afara ei), măsurate 12 cadre la rând; toate boardurile 1,6 s (era 0,8); OP_ENTER_MS 1800 (era 1600). Tabii celor 6 operații apar doar fără clasă aleasă (sau în Tour).
+- Roadmap (roadmapScript showGrades): Elementary → clasele nu mai intră una câte una, tot rândul se deschide din cardul școlii (1,6 s); Middle / High ca înainte.
+- Verificat pe desktop, tabletă 768×1024 și telefon 375×812: animațiile, originea cercului sub buton, duratele; tsc ok.
 
 ### Iterația 732 — Roadmap: clasele unei școli și subiectele unei clase intră mai încet și mai lin
 - Julian: animația subiectelor (operațiilor) când apeși pe o clasă era prea rapidă; felul în care vin e bun, doar mai încet și mai smooth.

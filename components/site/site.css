@@ -33,9 +33,12 @@
 @keyframes siteInLeft { from { opacity: 0; translate: -45vw 0; scale: 0.96; } 70% { opacity: 1; } }
 @keyframes siteInTop { from { opacity: 0; translate: 0 -55vh; } 60% { opacity: 1; } }
 @keyframes siteInRight { from { opacity: 0; translate: 45vw -12vh; rotate: -2deg; scale: 0.95; } 70% { opacity: 1; } }
-.site-in-1 { animation: siteInLeft 1.075s cubic-bezier(0.5, 0, 0.25, 1.15) both; }
-.site-in-2 { animation: siteInTop 1.075s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
-.site-in-3 { transform-origin: top right; animation: siteInRight 1.125s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
+/* (it. 733, Julian) What we do opens out of its tab: a circle from the tab (--tx, SiteShell measures it) spreads over the
+   page; Explore math and Contact us come as before. All three 1.6 s */
+@keyframes siteOpen { from { clip-path: circle(0 at var(--tx, 50%) 0); opacity: 0.3; } to { clip-path: circle(150% at var(--tx, 50%) 0); opacity: 1; } }
+.site-in-1 { animation: siteOpen 1.6s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+.site-in-2 { animation: siteInTop 1.6s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
+.site-in-3 { transform-origin: top right; animation: siteInRight 1.6s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
 
 /* The title: green metal, like the operations' titles */
 .site-title { position: relative; }
@@ -251,7 +254,12 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 @keyframes gradeClose0 { to { opacity: 0; translate: -1.25rem -0.9rem; scale: 0.9; filter: blur(2px); } }
 @keyframes gradeClose1 { to { opacity: 0; translate: 0 -1.1rem; scale: 0.92; filter: blur(2px); } }
 @keyframes gradeClose2 { to { opacity: 0; translate: 1.25rem -0.9rem; scale: 0.9; filter: blur(2px); } }
-.site-gpanel-0 { transform-origin: top left; animation: gradeIn0 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+/* (it. 733, Julian) Learn opens out of its chip: a circle from under the word Learn spreads over the whole panel
+   (--gx: GradeChips measures it; here only in case). Explain and Explore come as before. All three 1.6 s (GradeChips:
+   animationDuration, quick() — 100 ms less on a phone / tablet, as all there) */
+@keyframes gradeOpen { from { clip-path: circle(0 at var(--gx) 0); opacity: 0.3; } to { clip-path: circle(150% at var(--gx) 0); opacity: 1; } }
+.site-gpanel-0 { --gx: calc(21.55rem * 0.1862); animation: gradeOpen 1s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .site-gpanel-0 { --gx: 18.62%; } }
 .site-gpanel-1 { transform-origin: top center; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-gpanel-2 { transform-origin: top right; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-start {
