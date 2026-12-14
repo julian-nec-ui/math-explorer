@@ -38,8 +38,8 @@ let school = null, grade = null;
 // chosen one extra history entry (rmGuard) sits over the page's own: Back takes it away, that is caught here
 let onGuard = !!window.history.state?.rmGuard, skipPop = false;
 const depth = () => (grade ? 2 : school ? 1 : 0);
-function guard() { if (depth() > 0 && !onGuard) { window.history.pushState({ rmGuard: true }, ''); onGuard = true; } }
-function unguard() { if (onGuard && depth() === 0) { onGuard = false; skipPop = true; window.history.back(); } }
+function guard() { if (alive && depth() > 0 && !onGuard) { window.history.pushState({ rmGuard: true }, ''); onGuard = true; } }
+function unguard() { if (alive && onGuard && depth() === 0) { onGuard = false; skipPop = true; window.history.back(); } }
 const onPop = () => {
   if (skipPop) { skipPop = false; return; }
   if (window.history.state?.rmGuard) { onGuard = true; if (depth() === 0) unguard(); return; }
@@ -128,7 +128,8 @@ const gradeName = g => `${g}${ordSuffix(g)} Grade`;
 // (it. 717, Julian) each school's grades from their own side, clearly: Elementary from the left, Middle down the diagonal
 // from the top right, High up the diagonal from the bottom right (Middle's mirror), twice as far as before, a little smaller
 const SCHOOL_ENTER = { el: 'translateX(-90px) scale(.94)', mi: 'translate(80px, -70px) scale(.9)', hi: 'translate(80px, 70px) scale(.9)' };
-const PHONE = '(max-width: 820px)';
+// (it. 731, Julian) a phone only (was ≤ 820px, a tablet held upright too): the other schools / grades fold away
+const PHONE = '(max-width: 767.98px)';
 const backBtn = document.createElement('button');
 backBtn.type = 'button'; backBtn.className = 'rm-back'; backBtn.innerHTML = '<span aria-hidden="true">‹</span> All schools';
 backBtn.onclick = () => { if (grade && school) pickSchool(school); else reset(); };
@@ -232,8 +233,12 @@ function showTopics(g, s, tv) {
 function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
-crumbs.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act]')) { e.preventDefault(); e.target.closest('[data-act]').click(); } });
-crumbs.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a) pickSchool(a); });
+// (it. 731) named, so the clean-up takes them away: a Roadmap mounted twice (React's strict mode, in development) kept
+// the first one's listeners — one click on "Roadmap" stepped back twice, the second time out of the page
+const onCrumbKey = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act]')) { e.preventDefault(); e.target.closest('[data-act]').click(); } };
+const onCrumbClick = e => { if (!alive) return; const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a) pickSchool(a); };
+crumbs.addEventListener('keydown', onCrumbKey);
+crumbs.addEventListener('click', onCrumbClick);
 drawRoad(); renderCrumbs();
 // (it. 664) back from the app: the school, then the grade, chosen again (after the schools' own entrance)
 const back = start ? SCHOOLS.find(x => x.grades.includes(start)) : null;
@@ -273,5 +278,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+return () => { crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
 }

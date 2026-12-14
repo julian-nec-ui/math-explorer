@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 730) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 731) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,3 +542,9 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 731 — Roadmap: școlile și clasele neselectate arată normal (fără blur / estompare)
+- Julian: neselectatele cu blur „par că nu e nimic acolo”; nici gri, nici diluate (schița cu 3 variante respinsă). roadmap.css: .school.away și .gr.away fără filter / scale — doar cea aleasă are marginea luminată (.on). Pe telefon (≤820px) celelalte tot dispar (gone), neschimbat.
+- Verificat desktop: Middle School › 7th Grade — celelalte școli și clase opacity 1, fără filtru.
+- (Julian: „Okay” la recomandare) Doar telefonul (≤ 767.98px, era ≤ 820px) ascunde celelalte școli / clase (gone + PHONE în roadmapScript); tableta verticală le păstrează ca desktopul. Verificat: 1024×768 și 768×1024 — toate vizibile, cea aleasă cu margine; 375×812 — doar cele alese.
+- Saltul la /explorer găsit și reparat: după un reload al Roadmap-ului cu o clasă aleasă, React (strict mode, în development) monta Roadmap-ul de două ori, iar ascultătorii de clic ai breadcrumb-ului din prima montare rămâneau → un clic pe „Roadmap” făcea doi pași înapoi (log: două BACK din unguard), al doilea ieșind din pagină. roadmapScript: ascultătorii breadcrumb-ului numiți și scoși la curățare; guard / unguard nu mai fac nimic după curățare (alive). Verificat: reload → Roadmap → școală → clasă rămâne pe /roadmap (un singur BACK); Back-ul browserului urcă tot pas cu pas.

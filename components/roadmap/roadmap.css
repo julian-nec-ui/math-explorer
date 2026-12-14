@@ -76,10 +76,11 @@
 /* (it. 700, Julian) a school chosen: the other two in the background — faint, a little smaller, a touch blurred, still
    there to be chosen (a computer, a tablet); on a phone they fold away (roadmapScript) and stay gone. "‹ All schools"
    (only while a school is chosen) brings the three back */
-.rm .school.away{filter:opacity(.32) blur(1.5px) grayscale(.35);scale:.94;transition:transform .3s,border-color .3s,box-shadow .3s,filter .55s ease,scale .55s cubic-bezier(.45,0,.25,1)}
-.rm .school.away:hover{filter:none;scale:1}
+/* (it. 731, Julian) the others look as they always do — no blur, no fading: only the chosen one has its lit border */
+.rm .school.away{transition:transform .3s,border-color .3s,box-shadow .3s}
 .rm .road .school{transition:transform .3s,border-color .3s,box-shadow .3s,filter .55s ease,scale .55s cubic-bezier(.45,0,.25,1)}
-@media(max-width:820px){.rm .school.away.gone{display:none}}
+/* (it. 731, Julian) only a phone folds the others away; a tablet held upright keeps them, as a desktop does */
+@media(max-width:767.98px){.rm .school.away.gone{display:none}}
 .rm .rm-back{display:none;align-items:center;gap:6px;margin:0 6px 0 0;padding:5px 13px 5px 9px;border-radius:999px;border:1px solid var(--line);
   background:linear-gradient(180deg,#1a212c,#121820);color:var(--txt);font-size:13px;font-weight:800;letter-spacing:.02em;cursor:pointer;
   box-shadow:0 4px 12px rgba(0,0,0,.4);transition:border-color .2s}
@@ -91,9 +92,9 @@
 
 /* (it. 701, Julian) a grade chosen: the other grades in the background (a computer, a tablet), gone on a phone */
 .rm .gr{transition:transform .3s,border-color .3s,box-shadow .3s,filter .5s ease,scale .5s cubic-bezier(.45,0,.25,1)}
-.rm .gr.away{filter:opacity(.35) blur(1px) grayscale(.35);scale:.95}
-.rm .gr.away:hover{filter:none;scale:1}
-@media(max-width:820px){.rm .gr.away.gone{display:none}}
+/* (it. 731, Julian) likewise the grades not chosen: as they are, only without the chosen one's border */
+.rm .gr.away{filter:none}
+@media(max-width:767.98px){.rm .gr.away.gone{display:none}}
 /* (it. 701) the line with "‹ All schools / All grades" and the path stays at the top while the page scrolls (a phone
    scrolls down to the topics), so the way back is always there */
 .rm .crumbs{position:sticky;top:0;z-index:20;margin-left:-18px;margin-right:-18px;padding:6px 18px;background:linear-gradient(180deg,rgba(11,14,19,.96) 70%,rgba(11,14,19,0));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
