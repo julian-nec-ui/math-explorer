@@ -59,6 +59,22 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
       return { pos: { left: Math.round(left - pr0.left), top: Math.round(top - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
     };
     const floorY = Math.min(P.b, window.innerHeight, barsTop()) - m;
+    // (it. 745, Julian) a phone held sideways: first in the room on the right of the graph — half-way between the x-axis'
+    // end and the screen's edge, level with the graph's lower half, off the graph altogether
+    const sideways = window.matchMedia('(max-height: 37.49rem)').matches && window.innerWidth > window.innerHeight;
+    // (the x-axis' end: its arrow, a little inside the svg's right edge — the edge itself is empty margin)
+    const xEnd = g.right - 4;
+    if (sideways && xEnd + 4 + w <= window.innerWidth - 4) {
+      const x = Math.max(xEnd + 4, Math.min(window.innerWidth - 4 - w, (xEnd + window.innerWidth) / 2 - w / 2));
+      const top = Math.max(8, Math.min(Math.min(window.innerHeight, barsTop()) - 8 - bh, P.b - bh - 20));
+      return { pos: { left: Math.round(x - pr0.left), top: Math.round(top - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+    }
+    // (no room on the right: on the left of the graph, placed for its widest — see below)
+    if (sideways && g.left - 12 - w >= 6) {
+      const x = Math.max(6, g.left - 12 - Math.max(w, 360));
+      const top = Math.max(8, Math.min(Math.min(window.innerHeight, barsTop()) - 8 - bh, P.b - bh - 20));
+      return { pos: { left: Math.round(x - pr0.left), top: Math.round(top - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+    }
     if (w + 2 * m <= P.r - P.l && P.t + m + bh <= floorY) {
       const obs = shown([...plot.querySelectorAll('text, circle'), ...(plot.parentElement?.querySelectorAll('[data-keep-clear]') ?? [])]);
       // the lines drawn (not the grid): points along them, on the screen

@@ -503,7 +503,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
       // (it. 604: left / top are set by its glide — see `slide` —, not here)
       style={{ visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px` }}
     >
-      <div ref={boxRef} role="status" aria-live="polite"
+      <div ref={boxRef} data-explain-box role="status" aria-live="polite"
         className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]'  : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem] leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg ref={arrowRef} aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock || pos?.nop ? 'hidden' : ''}`} style={pos?.side

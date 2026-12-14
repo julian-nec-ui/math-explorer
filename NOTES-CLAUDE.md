@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 744) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 745) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 745 — Slope & Lines, telefon: cutia cu vocea mai mică; ținut orizontal în dreapta graficului
+- Julian: (1) ținut orizontal, Pause / Say it again pe grafic — e loc în dreapta: la jumătatea dintre capătul axei x și marginea telefonului; (2) butoanele mai mici, mai ales pe telefon vertical (și cele 3 rotunde: difuzorul, ▾, Aa); (3) la punctul final cutia stătea peste el.
+- PageStyles.css (@media telefon: max-width 47.99rem sau max-height 37.49rem): cutia voice-only ([data-explain-box]:has([data-voice-only])) — padding mai mic, fără min-height, butoanele 0.8rem / padding 0.22rem 0.5rem, cele rotunde 1.45rem: 168×103 → 136×74. ExplainBalloon: data-explain-box pe cutie. VoiceControls VoiceOnly: md:flex → desk:flex (telefonul ținut orizontal păstrează Say it again sub Pause — îngustă). Desktop / tabletă: neschimbat (276×92 pe un rând).
+- balloonPlace, telefon orizontal: întâi în dreapta graficului (xEnd = marginea svg − 4; la jumătate între xEnd și marginea ecranului; deasupra axei x), dacă nu încape — în stânga graficului (pentru lățimea cea mai mare), abia apoi în grafic.
+- (3): cu ghost-ul verificării (it. 743–744) și cercul punctului ca obstacol cutia nu mai cade pe punct — verificat pas cu pas (dotHit: false până la Done).
+- Verificat: 932×430 — cutia 136×74 în dreapta (791–927), graficul 401–788; 390×664 — cutia mică în grafic, departe de punctul final și de linia punctată; desktop neschimbat.
 
 ### Iterația 744 — Slope & Lines, telefon: verificarea — x și y pe axe; cutia ocolește linia punctată și pe telefoane mai scunde
 - Julian (telefonul lui, vertical): cutia cu vocea tot stătea peste linia punctată a verificării. Dacă nu se poate ascunde, măcar ridicată, axa x vizibilă, linia punctată dedesubt; și valoarea x pe axa x, y pe axa y (spuse în text / voce, dar nu erau pe grafic).

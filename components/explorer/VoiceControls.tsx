@@ -249,10 +249,11 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say
     if (held) { setHeld(false); voiceResume(); } else { setHeld(true); voicePause(); }
   };
   return (
-    <span data-voice-only className={`inline-grid ${noSpeaker ? 'grid-cols-[auto]' : 'grid-cols-[auto_auto]'} md:flex md:flex-nowrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]`}>
+    <span data-voice-only className={`inline-grid ${noSpeaker ? 'grid-cols-[auto]' : 'grid-cols-[auto_auto]'} desk:flex desk:flex-nowrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]`}>
       {/* (it. 382, Julian: "un graphic equalizer, un volumetru"; it. 385: no frame round it) a small speaker, and coming out of it the bars of an
           equalizer that dance while the voice speaks; it. 386: a digital VU meter, its segments lit one after another; none when quiet */}
       {/* (it. 387, Julian: "compactată") one size wherever it is; (it. 388) on a tablet or desktop all in one row — the
+          (it. 745: a phone held sideways too keeps Say it again under Pause — narrow, it fits beside the graph)
           meter, Pause, Say it again; on a phone Say it again under Pause */}
       {/* (it. 446: in the explanation balloon the speaker is its own button, beside — noSpeaker) */}
       {!noSpeaker && <span aria-hidden="true" data-voice-eq className="flex items-center h-6">
@@ -273,7 +274,7 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say
         </button>
       )}
       <button type="button" data-say-again onClick={say}
-        className={`${noSpeaker ? '' : 'col-start-2'} md:col-auto rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]`}>
+        className={`${noSpeaker ? '' : 'col-start-2'} desk:col-auto rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]`}>
         Say it again
       </button>
     </span>
