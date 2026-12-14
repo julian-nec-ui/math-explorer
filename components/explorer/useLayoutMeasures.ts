@@ -204,7 +204,12 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
         if (node.childElementCount || !node.textContent?.trim()) continue;
         // (a part of the board the explanation is done with, e.g. the fractions' LCM lists once the LCM is found)
         if (node.closest('[data-follow-done]')) continue;
-        const r = node.getBoundingClientRect();
+        const r0 = node.getBoundingClientRect();
+        // (it. 742: a graph magnified — its labels outside the part shown still have boxes, far under the graph: only
+        // what is inside the svg's own box counts, else the page scrolled past the graph's top)
+        const sv = node instanceof SVGElement ? node.ownerSVGElement?.getBoundingClientRect() : undefined;
+        if (sv && (r0.top >= sv.bottom || r0.bottom <= sv.top)) continue;
+        const r = sv ? { height: r0.height, bottom: Math.min(r0.bottom, sv.bottom) } : r0;
         if (!r.height || r.bottom <= lowest) continue;
         let hidden = false;
         for (let a: Element | null = node; a && a !== content; a = a.parentElement) {

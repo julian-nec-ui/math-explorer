@@ -41,14 +41,20 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
   const plot = say.anchors?.find(a => a instanceof SVGSVGElement && a.hasAttribute('data-plot')) as SVGSVGElement | undefined;
   if (plot && !say.free) {
     const g = plot.getBoundingClientRect(), [fl, ft, fr, fb] = (plot.getAttribute('data-plot') ?? '').split(',').map(Number);
-    const P = { l: g.left + g.width * fl, t: g.top + g.height * ft, r: g.right - g.width * fr, b: g.bottom - g.height * fb };
-    const w = box.offsetWidth, bh = box.offsetHeight, m = 10, pr0 = panel.getBoundingClientRect();
-    // (it. 729, Julian) a phone held upright: the graph is too small to share — the balloon right under it, under the
-    // x-axis' numbers (they stay in sight), across from the plot's middle
-    if (window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches) {
+    const upright = window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches;
+    // (it. 742: a phone held upright — its small graph: the plot's right margin too, where only the x-axis' arrow and
+    // its letter are, and closer to the edges)
+    const P = { l: g.left + g.width * fl, t: g.top + g.height * ft, r: upright ? g.right - 4 : g.right - g.width * fr, b: g.bottom - g.height * fb };
+    const w = box.offsetWidth, bh = box.offsetHeight, m = upright ? 5 : 10, pr0 = panel.getBoundingClientRect();
+    // (it. 729 → 742, Julian) a phone held upright: inside the plot too, above the x-axis, where it covers nothing (the
+    // small voice-only box always finds such a place); only when nothing clean is left (a balloon with its words, too big
+    // for the small graph) right under the graph — and then never past the bottom of the screen or under the bars there
+    // (it was: always under the graph, partly off the screen — Say it again and the voice buttons out of reach)
+    const under = () => {
       const left = Math.max(pr0.left + 6, Math.min(window.innerWidth - 6 - w, (P.l + P.r) / 2 - w / 2));
-      return { pos: { left: Math.round(left - pr0.left), top: Math.round(g.bottom + 4 - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
-    }
+      const top = Math.min(g.bottom + 4, Math.min(window.innerHeight, barsTop()) - 8 - bh);
+      return { pos: { left: Math.round(left - pr0.left), top: Math.round(top - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+    };
     const floorY = Math.min(P.b, window.innerHeight, barsTop()) - m;
     if (w + 2 * m <= P.r - P.l && P.t + m + bh <= floorY) {
       const obs = shown([...plot.querySelectorAll('text, circle'), ...(plot.parentElement?.querySelectorAll('[data-keep-clear]') ?? [])]);
@@ -70,7 +76,22 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
           if (sc < best.score) best = { l, t, score: sc };
         }
       }
+      if (upright && best.score >= 400) return under();
       return { pos: { left: Math.round(best.l - pr0.left), top: Math.round(best.t - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+    }
+    if (upright) return under();
+    // (it. 742, Julian) a phone held sideways, the balloon too big for the plot: beside the graph (left of it, else right),
+    // inside the screen — not under it, where the page had to scroll and the graph's top went out of sight
+    if (window.matchMedia('(max-height: 37.49rem)').matches && window.innerWidth > window.innerHeight) {
+      // (on the left: placed for its widest — 360px — so that growing later, e.g. into "Welcome back! Press Resume…" when
+      // one comes back to the app, it still ends before the graph: it stays where it was put while it is said)
+      const wMax = Math.max(w, 360);
+      const lx = Math.max(6, g.left - 12 - wMax), rx = g.right + 12;
+      const x = lx + w <= g.left - 12 ? lx : rx + w <= window.innerWidth - 6 ? rx : null;
+      if (x !== null) {
+        const top = Math.max(8, Math.min(Math.min(window.innerHeight, barsTop()) - 8 - bh, Math.max(g.top, 8)));
+        return { pos: { left: Math.round(x - pr0.left), top: Math.round(top - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+      }
     }
   }
   const pr = panel.getBoundingClientRect(), vr = view.getBoundingClientRect();

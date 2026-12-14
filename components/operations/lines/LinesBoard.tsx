@@ -272,7 +272,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (margins in screen px: above the part, under it, and at its right for the points' labels)
     const top = 34 / kk, bot = 30 / kk, right = 70 / kk;
     const bw = Math.max(1, X(x1) - X(0)), bh = Math.max(1, Y(y0) - Y(y1));
-    let z = Math.max(1, Math.min((W - PL - right) / bw, (H - PB - top - bot) / bh, 8));
+    // (it. 742, Julian: held sideways only two units were left in sight) a phone held sideways magnifies at most 3×
+    const zMax = typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.matchMedia('(max-height: 37.49rem)').matches ? 3 : 8;
+    let z = Math.max(1, Math.min((W - PL - right) / bw, (H - PB - top - bot) / bh, zMax));
     // (it. 730) nearly the whole graph: the origin kept in its corner — stepping back just enough that the part's top
     // and the x-axis with its numbers are both in sight
     const wantOrigin = y0 <= Math.max(1, (y1 - y0) * 0.35) || z < 1.3;
@@ -612,15 +614,22 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         const roomH = window.innerHeight - 24;
         const PW = 360;
         const kSide = Math.min((roomW - PW - 24) / W, roomH / H);
-        const kBelow = roomW / W;
-        setSide(kSide > kBelow);
+        // (it. 742, Julian: a phone turned sideways showed only a corner of the graph — it was as wide as the screen,
+        // twice as tall as it) held sideways: never taller than the screen, the whole graph in sight
+        const sideways = window.innerWidth > window.innerHeight;
+        const kBelow0 = sideways ? Math.min(roomW / W, roomH / H) : roomW / W;
+        setSide(kSide > kBelow0);
+        // (and above the explanation window's strip on the screen's bottom edge, over the page — the graph's top and its
+        // x-axis both in sight without scrolling)
+        const stripH = sideways ? document.querySelector<HTMLElement>('div.sticky.bottom-0')?.offsetHeight ?? 0 : 0;
+        const kBelow = sideways ? Math.min(kBelow0, (roomH - stripH - 8) / H) : kBelow0;
         // (it. 653, Julian) under the controls: the explanation window opened at the bottom of the screen — the graph
         // gets smaller (animated) so it ends above it; closed again, it grows back
         let kB = kBelow;
         const sbr = document.querySelector('[data-steps-box]')?.getBoundingClientRect();
         const gTop = graphWrapRef.current?.getBoundingClientRect().top;
         if (kSide <= kBelow && sbr && sbr.height > 40 && gTop !== undefined && sbr.top > gTop) kB = Math.min(kB, Math.max(0.2, (sbr.top - 10 - gTop) / H));
-        const kk = Math.max(0.2, Math.min(1, Math.max(kSide, kB)));
+        const kk = Math.max(0.2, Math.min(1, sideways && kSide <= kBelow0 ? kB : Math.max(kSide, kB)));
         setK(kk);
         const area = el.closest('.steps-scroll');
         if (area instanceof HTMLElement) area.style.overflow = '';

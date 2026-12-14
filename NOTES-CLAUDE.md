@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 741) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 742) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,15 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 742 — Slope & Lines pe telefon: cutia cu vocea în grafic; ținut orizontal tot graficul în ecran
+- Julian (telefon): la Draw line, cutia „voice only” (Pause / Say it again / vocea / limba) stătea sub axa x, parțial în afara ecranului — nu se putea apăsa; trebuie deasupra axei, fără să acopere scris. Ținut orizontal, graficul se mărea atât de mult încât se vedeau ~2 unități.
+- Găsit: (1) balloonPlace, telefon vertical (it. 729): mereu sub grafic (g.bottom + 4), fără limită jos. (2) LinesBoard fit, telefon orizontal: graficul lat cât ecranul (772×734 pe 812×375) + lupa (până la 8×) → un colț de grafic. (3) useLayoutMeasures urmărea „cel mai de jos text” — etichetele graficului mărit, decupate dar cu cutii mult sub grafic → pagina derula sub grafic, vârful lui ieșea din ecran.
+- balloonPlace: telefon vertical — în grafic, unde nu acoperă nimic (marja dreaptă a graficului inclusă, margini 5px); doar dacă nu există loc curat (balon cu cuvinte), sub grafic dar niciodată sub marginea ecranului / barele de jos. Telefon orizontal, balonul prea mare pentru grafic — lângă grafic (stânga, altfel dreapta), în ecran.
+- LinesBoard: ținut orizontal graficul nu e mai înalt decât ecranul minus banda pașilor de jos (cutia ei sticky) — (decizia „lângă / sub controale” rămâne cu vechea măsură); lupa ținut orizontal (telefon) cel mult 3×.
+- useLayoutMeasures: textele din svg contează doar cât sunt în cutia svg-ului.
+- Verificat: 375×812 — cutia în grafic, dreapta jos, peste axa x, fără scris acoperit, în ecran; 812×375 — grafic 329×313 vizibil întreg deasupra benzii, pagina nu mai derulează sub el, lupa 1–3×, ~3–4 unități vizibile; cutia lângă grafic.
+- Apoi: „Welcome back!” (mai lat, apare mai târziu, balonul rămâne unde a fost pus) ieșea peste marginea stângă a graficului ținut orizontal → la stânga balonul e pus pentru lățimea lui cea mai mare (360px): left = max(6, graficul − 12 − 360). Verificat 812×375: „Welcome back!” se termină înaintea graficului.
 
 ### Iterația 741 — Roadmap: înapoi la „Roadmap” fără intrare nouă — școlile alunecă la locurile lor
 - Julian (varianta propusă de mine): pe desktop / tabletă, la „Roadmap” (crumb, „‹ All schools”, Back) nu mai reapar școlile cu animația de intrare.
