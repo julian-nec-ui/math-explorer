@@ -50,34 +50,41 @@ const onPop = () => {
 window.addEventListener('popstate', onPop);
 // (it. 665) the cards work from the keyboard too: Tab to them, Enter or Space to choose
 const key = (el, label) => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; };
-function drawRoad() {
+// (it. 737, Julian) the school chosen goes down to the middle place on the road (Middle School's, at the bottom), right
+// above its grades; the other two keep their order — the younger one on the left, the older on the right (Elementary is
+// never on the right, High never on the left). Nothing chosen (or Middle): as they are. A computer / a tablet; on a
+// phone (≤ 820px: the schools one under the other) the chosen one goes last in the column, just above its grades
+// order[place] = the school (its index) in that place: 0 top left, 1 bottom middle, 2 top right
+const orderFor = id => {
+  const c = SCHOOLS.findIndex(x => x.id === id);
+  if (c < 0) return [0, 1, 2];
+  const rest = [0, 1, 2].filter(i => i !== c);
+  return [rest[0], c, rest[1]];
+};
+let order = [0, 1, 2];
+const POS = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
+const stacked = () => window.innerWidth <= 820;
+let cardEls = [];
+// where each card goes (its place in `order`), the road's height, and the road through the cards' corners
+function placeCards() {
   const W = road.clientWidth;
-  let H = 372;
-  road.innerHTML = '';
-  // the cards first (their corners shape the road); (it. 668) High School kept inside a narrow road (W − its 250px)
-  const pos = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
-  const cards = SCHOOLS.map((s, i) => {
-    const el = document.createElement('div');
-    // (it. 700) a school chosen: the other two back in the background (a phone: gone)
-    el.className = 'school' + (school === s.id ? ' on' : school ? ' away gone' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][i]};left:${Math.min(pos[i][0] * W, W - 252)}px;top:${pos[i][1] * H}px;animation-delay:${0.5 + i * 0.25}s`;
-    el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
-    // (it. 705, Julian) the school already chosen: a click does nothing (only "‹ All schools" goes back)
-    el.onclick = () => { if (school !== s.id) pickSchool(s.id); }; key(el, s.name);
-    road.appendChild(el);
-    return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
-  });
-  // (Julian) the road passes ~1.5px from three card corners: under Elementary's bottom right, over Middle's top left,
-  // under High's bottom left. Its edge is 13px from its middle; a card's corner is rounded (20px), so the middle line
-  // goes through a point k px out from the box corner along the diagonal (k·√2 + 20·(1 − 1/√2) = 13 + 1.5)
-  // (it. 668, Julian: the grades came over Middle School) a narrower window wraps the cards' words, so Middle School
-  // grows taller than the road's 372px: the road grows with it (its card's bottom + room for its ring and the road)
-  if (window.innerWidth > 820) {
-    H = Math.max(372, Math.ceil(Math.max(...cards.map(c => c.y + c.h)) + 30));
-    road.style.height = `${H}px`;
-  } else road.style.height = '';
+  order.forEach((si, place) => { const el = cardEls[si]; if (!el) return; el.style.left = `${Math.min(POS[place][0] * W, W - 252)}px`; el.style.top = `${POS[place][1] * 372}px`; el.style.order = String(stacked() ? [0, 2, 1][place] : place); }); // (one under the other: the chosen one last, above its grades)
+}
+function roadPath() {
+  const svg = road.querySelector('svg');
+  if (!svg || stacked()) { if (stacked()) road.style.height = ''; return; }
+  const W = road.clientWidth;
+  // the cards by their place (their corners shape the road)
+  const cards = order.map(si => { const el = cardEls[si]; return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; });
+  // (it. 668, Julian: the grades came over Middle School) a narrower window wraps the cards' words, so a card grows
+  // taller than the road's 372px: the road grows with it (its card's bottom + room for its ring and the road)
+  const H = Math.max(372, Math.ceil(Math.max(...cards.map(c => c.y + c.h)) + 30));
+  road.style.height = `${H}px`;
+  // (Julian) the road passes ~1.5px from three card corners: under the left one's bottom right, over the middle one's top
+  // left, under the right one's bottom left. Its edge is 13px from its middle; a card's corner is rounded (20px), so the
+  // middle line goes through a point k px out from the box corner along the diagonal (k·√2 + 20·(1 − 1/√2) = 13 + 1.5)
   const k = (13 + 1.5 - 20 * (1 - Math.SQRT1_2)) / Math.SQRT2;
   const [E, M, Hc] = cards;
-  // waypoints, with the road's direction there: at a corner across its diagonal (so the road only touches the corner)
   const r2 = Math.SQRT1_2;
   const P = [
     { p: [-30, H - 18], t: null },
@@ -93,10 +100,57 @@ function drawRoad() {
     const a = P[i].p, c = P[i + 1].p, L = Math.hypot(c[0] - a[0], c[1] - a[1]) / 3, ta = dirOf(i), tc = dirOf(i + 1);
     d += ` C ${a[0] + ta[0] * L} ${a[1] + ta[1] * L}, ${c[0] - tc[0] * L} ${c[1] - tc[1] * L}, ${c[0]} ${c[1]}`;
   }
-  road.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="${SCHOOLS[0].c}"/><stop offset=".5" stop-color="${SCHOOLS[1].c}"/><stop offset="1" stop-color="${SCHOOLS[2].c}"/></linearGradient></defs>
-    <path class="base" d="${d}"/><path class="lane" d="${d}"/><path class="glow" d="${d}" stroke="url(#gl)"/></svg>`);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.querySelectorAll('path').forEach(pa => pa.setAttribute('d', d));
+  // the road's colours in the order of the schools along it
+  svg.querySelectorAll('stop').forEach((st, i) => st.setAttribute('stop-color', SCHOOLS[order[i]].c));
+}
+function drawRoad() {
+  road.innerHTML = '';
+  order = orderFor(school);
+  road.insertAdjacentHTML('afterbegin', `<svg><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient></defs>
+    <path class="base"/><path class="lane"/><path class="glow" stroke="url(#gl)"/></svg>`);
+  cardEls = SCHOOLS.map((s, i) => {
+    const el = document.createElement('div');
+    // (it. 700) a school chosen: the other two back in the background (a phone: gone)
+    el.className = 'school' + (school === s.id ? ' on' : school ? ' away gone' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][order.indexOf(i)]};animation-delay:${0.5 + order.indexOf(i) * 0.25}s`;
+    el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
+    // (it. 705, Julian) the school already chosen: a click does nothing (only "‹ All schools" goes back)
+    el.onclick = () => { if (school !== s.id) pickSchool(s.id); }; key(el, s.name);
+    road.appendChild(el);
+    return el;
+  });
+  placeCards();
+  roadPath();
   // the three big balls: they travel the road (see travel)
   road.insertAdjacentHTML('beforeend', `<div class="ball" data-i="0"></div>`);
+}
+// (it. 737) the schools glide to their new places (1.2 s), the road following them; the grades come after. Returns the
+// time it takes (0: nothing moves)
+const MOVE_MS = 1200;
+let moveRaf = 0;
+function moveSchools(id) {
+  const next = orderFor(id);
+  if (next.every((v, i) => v === order[i])) return 0;
+  if (stacked()) {
+    // one under the other: FLIP — from where each card is to its new place in the column
+    const before = cardEls.map(e => e.getBoundingClientRect());
+    order = next; placeCards();
+    cardEls.forEach((e, i) => {
+      if (getComputedStyle(e).display === 'none') return;
+      const a = e.getBoundingClientRect(), dy = before[i].top - a.top;
+      if (dy) e.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: MOVE_MS, easing: 'cubic-bezier(.45,0,.25,1)' });
+    });
+    return MOVE_MS;
+  }
+  order = next;
+  road.classList.add('moving');
+  placeCards();
+  const t0 = performance.now();
+  cancelAnimationFrame(moveRaf);
+  const step = now => { if (!alive) return; roadPath(); if (now - t0 < MOVE_MS + 80) moveRaf = requestAnimationFrame(step); else road.classList.remove('moving'); };
+  moveRaf = requestAnimationFrame(step);
+  return MOVE_MS;
 }
 function renderCrumbs() {
   const s = SCHOOLS.find(x => x.id === school);
@@ -163,9 +217,10 @@ function pickSchool(id, chosen = null) {
   const s = SCHOOLS.find(x => x.id === id);
   gradesEl.innerHTML = ''; topicsEl.innerHTML = '';
   renderCrumbs();
-  // (on a phone the grades come once the other schools have folded away)
+  // (on a phone the grades come once the other schools have folded away; elsewhere once the schools have moved, it. 737)
+  const moved = folding ? 0 : moveSchools(id);
   const show = () => { if (alive && school === id) showGrades(s, gv, chosen); };
-  if (folding) timers.push(window.setTimeout(show, 860)); else show();
+  if (folding) timers.push(window.setTimeout(show, 860)); else if (moved) timers.push(window.setTimeout(show, moved)); else show();
   guard();
 }
 // (it. 735, Julian) back from the app (`chosen`): straight to how it ends — the grade already chosen when the grades come
@@ -261,6 +316,7 @@ function showTopics(g, s, tv) {
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
 function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
+
 window.addEventListener('resize', onResize);
 // (it. 731) named, so the clean-up takes them away: a Roadmap mounted twice (React's strict mode, in development) kept
 // the first one's listeners — one click on "Roadmap" stepped back twice, the second time out of the page
@@ -282,7 +338,7 @@ else unguard(); // (a reload on the extra entry, nothing chosen: it is taken awa
 // diffuse glow and rings around it like a drop in water. After each trip a rest of 3 … 5 s (at random), then again
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixA = (a, b, t) => { const A = hex(a), B = hex(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); };
-const rgbAt = f => f < 0.5 ? mixA(SCHOOLS[0].c, SCHOOLS[1].c, f / 0.5) : mixA(SCHOOLS[1].c, SCHOOLS[2].c, (f - 0.5) / 0.5);
+const rgbAt = f => { const [a, b, c] = order.map(i => SCHOOLS[i].c); return f < 0.5 ? mixA(a, b, f / 0.5) : mixA(b, c, (f - 0.5) / 0.5); };
 const trip = { t0: 0, dur: 0, next: performance.now() + 1500 };
 function travel(now) {
   const path = road.querySelector('path.glow'), el = road.querySelector('.ball[data-i="0"]');
@@ -308,5 +364,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+return () => { crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); cancelAnimationFrame(moveRaf); window.removeEventListener('resize', onResize); };
 }

@@ -79,6 +79,9 @@
 /* (it. 731, Julian) the others look as they always do — no blur, no fading: only the chosen one has its lit border */
 .rm .school.away{transition:transform .3s,border-color .3s,box-shadow .3s}
 .rm .road .school{transition:transform .3s,border-color .3s,box-shadow .3s,filter .55s ease,scale .55s cubic-bezier(.45,0,.25,1)}
+/* (it. 737, Julian) a school chosen goes down to the middle place, the others keep their order: they glide there (1.2 s) */
+.rm .road.moving .school{transition:left 1.2s cubic-bezier(.45,0,.25,1),top 1.2s cubic-bezier(.45,0,.25,1),transform .3s,border-color .3s,box-shadow .3s}
+.rm .road .school.on{z-index:2} /* (crossing the one going up, the chosen one passes in front) */
 /* (it. 731, Julian) only a phone folds the others away; a tablet held upright keeps them, as a desktop does */
 @media(max-width:767.98px){.rm .school.away.gone{display:none}}
 .rm .rm-back{display:none;align-items:center;gap:6px;margin:0 6px 0 0;padding:5px 13px 5px 9px;border-radius:999px;border:1px solid var(--line);

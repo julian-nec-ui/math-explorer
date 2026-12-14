@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 736) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 737) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 737 — Roadmap: școala aleasă coboară în locul din mijloc, deasupra claselor ei; ordinea păstrată
+- Julian (schița school-order.html): școala aleasă vine jos, în locul lui Middle (deasupra claselor); celelalte două își păstrează ordinea — cea mai mică stânga, cea mai mare dreapta (Elementary niciodată în dreapta, High niciodată în stânga). Doar desktop / tabletă. Cardurile să nu calce pe drum sau pe clase.
+- roadmapScript: orderFor(id) → [stânga, mijloc-jos, dreapta]; drawRoad împărțit în placeCards (locurile, POS) + roadPath (drumul prin colțurile cardurilor după loc, înălțimea drumului = cel mai de jos card + 30, culorile drumului și ale bilei în ordinea de pe drum); moveSchools(id): .moving (left / top 1,2 s) și drumul recalculat la fiecare cadru; clasele vin după mutare. Școala aleasă z-index 2 (trece prin fața celei care urcă).
+- ≤ 820px (tabletă verticală, școlile una sub alta): cea aleasă ultima în coloană, chiar deasupra claselor (style.order), FLIP 1,2 s. Telefon (< 768): neschimbat (celelalte se pliază).
+- Verificat: 1725, 1280×800, 1024×768 — ordinea corectă la Elementary / Middle / High, cardurile nu se suprapun, drumul nu intră în niciun card, drumul se termină sub carduri, clasele sub drum; 768×1024 — coloana Middle / High / Elementary* etc., clasele imediat sub; 375×812 — ca înainte.
 
 ### Iterația 736 — Roadmap: clasa aleasă cu chenar alb-argintiu (varianta C)
 - Julian: B (clasa plină cu culoarea școlii) arăta bine, dar nu vrea fundalul clasei în culoarea chenarului școlii → varianta C din grade-colors.html.
