@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 738) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 741) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,23 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 741 — Roadmap: înapoi la „Roadmap” fără intrare nouă — școlile alunecă la locurile lor
+- Julian (varianta propusă de mine): pe desktop / tabletă, la „Roadmap” (crumb, „‹ All schools”, Back) nu mai reapar școlile cu animația de intrare.
+- roadmapScript reset(): (nu în coloană) clasele și subiectele se estompează 400 ms, apoi se golesc; chenarul școlii alese se stinge; după 300 ms moveSchools(null) — alunecă înapoi în 1,2 s, drumul le urmează, bila merge mai departe (nimic redesenat). Middle aleasă: nimic de mutat. Telefonul: ca înainte (drawRoad). pickSchool oprește un fade de reset încă în curs.
+- Verificat 1725: Elementary aleasă → Roadmap: clasele dispar, Middle urcă / Elementary coboară… înapoi E / M / H, aceeași bilă; apoi High → E / High* / M, clasele vizibile.
+
+### Iterația 740 — Roadmap: drumul, bila și mutarea școlilor și pe tableta verticală
+- Julian: se poate avea pe tableta verticală același roadmap (drum, bilă, animația școlilor) ca pe tableta orizontală / desktop?
+- Da: pragul „una sub alta” 820px → < 768px (roadmap.css: cele două @media; roadmapScript stacked()). Doar telefonul mai are coloana.
+- La 768px cardurile de 250px (stânga 0,02W, mijloc 0,4W, dreapta 0,71W) se suprapuneau pe orizontală → drumul trecea prin cardul din mijloc. placeCards: drum îngust (< 900px) → cardurile min(250, (W − 40) / 3) lățime, la marginea stângă, la mijloc și la marginea dreaptă — drumul trece printre ele.
+- Verificat: 768×1024 (lățime drum 732, carduri 230) și 905×1100 (869, carduri 250): fără suprapuneri, drumul nu intră în niciun card, clasele sub drum, ordinea la Elementary / Middle / High corectă, bila pe drum; 375×812 — coloana ca înainte.
+
+### Iterația 739 — Roadmap pe telefon: ordinea școlilor mereu Elementary / Middle / High
+- Julian: pe telefon, la intrarea pe Roadmap, ordinea era schimbată — greșit, trebuie mereu Elementary, Middle, High.
+- Cauza (it. 737): placeCards punea în coloană style.order = [0, 2, 1][loc] chiar fără școală aleasă → Elementary / High / Middle, pe orice ecran ≤ 820px.
+- roadmapScript placeCards: în coloană ordinea e cea naturală (index); doar pe tableta verticală (768–820px) și doar cu o școală aleasă, ea trece ultima (order 3). Telefonul nu reordonează niciodată.
+- Verificat: 375×812 — la intrare E / M / H, High aleasă (singură), înapoi E / M / H; 768×1024 — la intrare E / M / H, aleasă ultima, înapoi E / M / H.
 
 ### Iterația 738 — Roadmap: „Choose a grade.” alb metalic
 - Julian: textul „Choose a grade.” (era gri #64748b) alb metalic, cu puțin gradient.

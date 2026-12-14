@@ -63,12 +63,17 @@ const orderFor = id => {
 };
 let order = [0, 1, 2];
 const POS = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
-const stacked = () => window.innerWidth <= 820;
+const stacked = () => window.innerWidth < 768;
 let cardEls = [];
 // where each card goes (its place in `order`), the road's height, and the road through the cards' corners
 function placeCards() {
   const W = road.clientWidth;
-  order.forEach((si, place) => { const el = cardEls[si]; if (!el) return; el.style.left = `${Math.min(POS[place][0] * W, W - 252)}px`; el.style.top = `${POS[place][1] * 372}px`; el.style.order = String(stacked() ? [0, 2, 1][place] : place); }); // (one under the other: the chosen one last, above its grades)
+  // (it. 740, Julian: the road on an upright tablet too) a narrow road (< 900px): the three cards narrower, side by side
+  // with room between them (left edge, middle, right edge), so the road passes between them and over none
+  const narrow = !stacked() && W < 900, cw = narrow ? Math.min(250, Math.floor((W - 40) / 3)) : 250;
+  order.forEach((si, place) => { const el = cardEls[si]; if (!el) return; el.style.width = stacked() ? '' : `${cw}px`; el.style.left = `${narrow ? [0, (W - cw) / 2, W - cw][place] : Math.min(POS[place][0] * W, W - 252)}px`; el.style.top = `${POS[place][1] * 372}px`; el.style.order = String(stacked() ? (place === 1 && school && !window.matchMedia(PHONE).matches ? 3 : si) : place); });
+  // (one under the other: always Elementary, Middle, High — it. 739, Julian: a phone never reorders them, nothing chosen
+  // neither; an upright tablet: the chosen one last, above its grades, the others in their order)
 }
 function roadPath() {
   const svg = road.querySelector('svg');
@@ -193,6 +198,7 @@ const backBtn = document.createElement('button');
 backBtn.type = 'button'; backBtn.className = 'rm-back'; backBtn.innerHTML = '<span aria-hidden="true">‹</span> All schools';
 backBtn.onclick = () => { if (grade && school) pickSchool(school); else reset(); };
 function pickSchool(id, chosen = null) {
+  [gradesEl, topicsEl].forEach(e => e.getAnimations().forEach(x => x.cancel())); // (a reset's fade still going, it. 741)
   const gv = SCHOOL_ENTER[id] ?? VARIANTS[turn++ % VARIANTS.length];
   school = id; grade = null;
   const phone = window.matchMedia(PHONE).matches;
@@ -314,7 +320,22 @@ function showTopics(g, s, tv) {
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
-function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function reset() {
+  school = null; grade = null;
+  root.classList.remove('rm-picked', 'rm-grade');
+  // (it. 741, Julian) a computer / a tablet: no new entrance — the grades and topics fade out, the chosen school's ring
+  // goes out and the schools glide back to their places (as they left, 1.2 s, the road following, the ball going on)
+  if (!stacked() && cardEls.length) {
+    cardEls.forEach(e => e.classList.remove('on', 'away', 'gone'));
+    const out = [gradesEl, topicsEl].filter(e => e.childElementCount);
+    out.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-in', fill: 'forwards' }));
+    timers.push(window.setTimeout(() => { if (!alive || school !== null) return; out.forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.innerHTML = ''; }); }, 400));
+    timers.push(window.setTimeout(() => { if (alive && school === null) moveSchools(null); }, out.length ? 300 : 0));
+  } else {
+    road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad();
+  }
+  renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 
 window.addEventListener('resize', onResize);
