@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 742) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 743) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 743 — Slope & Lines, telefon: cutia cu vocea nu mai stă peste linia punctată a verificării
+- Julian (telefon vertical, Draw line, la final): cutia cu vocea / textul acoperea linia punctată care urcă (verificarea). A propus: mută cutia unde nu intersectează nimic, sau linia desenată peste cutie.
+- Ales: mutarea (linia peste cutie ar fi stricat cititul și apăsatul butoanelor). Cauza: balonul se pune la începutul pasului, iar linia verificării se desenează după (animată) — nu era încă acolo ca obstacol.
+- LinesBoard: de la stage 20 (linia trasă) un path nevăzut cu data-curve pe tot drumul verificării (sus din axa x la punct, apoi la axa y) + la stage 20 eticheta (x, y) a punctului, nevăzută (opacity 0) — balloonPlace le ocolește. Pe telefon vertical, când nu rămâne loc curat în grafic, cutia merge sub grafic (în ecran, it. 742).
+- Verificat 375×812, y = 3x + 12: la pasul verificării cutia sub grafic (y 700–784), linia punctată (x = 7, y 431–676) liberă.
 
 ### Iterația 742 — Slope & Lines pe telefon: cutia cu vocea în grafic; ținut orizontal tot graficul în ecran
 - Julian (telefon): la Draw line, cutia „voice only” (Pause / Say it again / vocea / limba) stătea sub axa x, parțial în afara ecranului — nu se putea apăsa; trebuie deasupra axei, fără să acopere scris. Ținut orizontal, graficul se mărea atât de mult încât se vedeau ~2 unități.

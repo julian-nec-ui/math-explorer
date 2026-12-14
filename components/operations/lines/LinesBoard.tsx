@@ -998,10 +998,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {ln(0, b, d.xEnd, b + m * d.xEnd, C.drawn, stage >= 20, 'line', 3.5, false, '5 4', LINE_MS)}
           {/* the check: up from the x-axis to the point, then across to the y-axis, then the point and its (x, y) */}
           {d.xc > 0 && (() => { const yc = b + m * d.xc, dash = zoomable ? `${fs(6)} ${fs(4)}` : '6 4', w = zoomable ? fs(1.8) : 2; return <>
+            {/* (it. 743, Julian: on a phone the balloon stood over the dashed line going up) the check's whole path, unseen,
+                from the moment the line is drawn: the balloon keeps clear of where it will be drawn (balloonPlace:
+                [data-curve]) */}
+            {stage >= 20 && <path data-curve d={`M ${X(d.xc)} ${Y(0)} L ${X(d.xc)} ${Y(yc)} L ${X(0)} ${Y(yc)}`} fill="none" stroke="none" />}
             {chk.v > 0 && <line x1={X(d.xc)} y1={Y(0)} x2={X(d.xc)} y2={Y(yc * chk.v)} stroke={C.chk} strokeWidth={w} strokeDasharray={dash} />}
             {chk.h > 0 && <line x1={X(d.xc)} y1={Y(yc)} x2={X(d.xc * (1 - chk.h))} y2={Y(yc)} stroke={C.chk} strokeWidth={w} strokeDasharray={dash} />}
             {dotAt(d.xc, yc, C.chk, stage >= 21, 'c', 5.5)}
             {stage >= 21 && <Txt l={dl.chkL} />}
+            {/* (and its (x, y), unseen until it is written: kept clear too) */}
+            {stage === 20 && <g opacity={0} aria-hidden="true"><Txt l={dl.chkL} /></g>}
           </>; })()}
           {stage >= 2 && <Txt l={dl.one} />}
           {stage >= 3 && <Txt l={dl.rise} />}
