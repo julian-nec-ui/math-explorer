@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 734) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 735) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 735 — Roadmap: înapoi direct în starea finală; clasa aleasă plină cu culoarea școlii
+- Julian (telefon): la întoarcere din Addition (1st Grade) se deschideau toate cele 5 clase pe 2 coloane, apoi celelalte dispăreau și 1st Grade se lățea (+ sărea întâi în jos) — „deschide, închide, iar deschide”. Pe desktop / tabletă nu.
+- roadmapScript: pickSchool(id, chosen) → showGrades(s, gv, chosen): clasa vine deja aleasă (telefon: celelalte create direct „away gone”, ea singură pe toată lățimea; desktop / tabletă: celelalte acolo, nealese), grade setat, crumbs, guard, subiectele după 500 ms. thenGrade (it. 734) scos.
+- pickGrade (clic de mână, telefon): `before` măsurat din nou chiar înainte de FLIP (pagina putea fi derulată de la clic) → nu mai sare în jos.
+- Culori (schița grade-colors.html, varianta B): .gr.on plină cu culoarea școlii (gradient --c → 72% spre negru), numele alb, „Explore” și punctele închise; școala aleasă rămâne doar cu chenar.
+- Verificat cu clic real pe „‹ 1st”: telefon 375×812 — o singură stare (1st Grade aleasă, lată, subiectele); tabletă 768×1024 — 1st aleasă din prima, apoi subiectele; telefon, clic de mână pe 2nd Grade — urcă lin, fără săritură; desktop — culorile.
 
 ### Iterația 734 — Roadmap pe telefon: înapoi din aplicație fără „glitch” la clase
 - Julian: pe telefon, Roadmap → Elementary → 1st Grade → Addition, apoi înapoi: școala se aprinde, apare ceva și dispare, apoi clasele vin animate.

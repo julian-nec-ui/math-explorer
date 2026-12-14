@@ -138,7 +138,7 @@ const PHONE = '(max-width: 767.98px)';
 const backBtn = document.createElement('button');
 backBtn.type = 'button'; backBtn.className = 'rm-back'; backBtn.innerHTML = '<span aria-hidden="true">‹</span> All schools';
 backBtn.onclick = () => { if (grade && school) pickSchool(school); else reset(); };
-function pickSchool(id) {
+function pickSchool(id, chosen = null) {
   const gv = SCHOOL_ENTER[id] ?? VARIANTS[turn++ % VARIANTS.length];
   school = id; grade = null;
   const phone = window.matchMedia(PHONE).matches;
@@ -164,16 +164,18 @@ function pickSchool(id) {
   gradesEl.innerHTML = ''; topicsEl.innerHTML = '';
   renderCrumbs();
   // (on a phone the grades come once the other schools have folded away)
-  const show = () => { if (alive && school === id) showGrades(s, gv); };
+  const show = () => { if (alive && school === id) showGrades(s, gv, chosen); };
   if (folding) timers.push(window.setTimeout(show, 860)); else show();
   guard();
 }
-// (it. 734) back from the app: the grade to choose once its school's grades are there (anything else chosen first: none)
-let thenGrade = null;
-function showGrades(s, gv) {
+// (it. 735, Julian) back from the app (`chosen`): straight to how it ends — the grade already chosen when the grades come
+// (a phone: it alone, the whole width; a computer / a tablet: the others there, not chosen), then its topics. No more all
+// the grades first, then the others going and the chosen one widening (it opened, closed, opened again)
+function showGrades(s, gv, chosen = null) {
   const opens = s.id === 'el';
-  const then = thenGrade; thenGrade = null;
-  if (then && s.grades.includes(then)) timers.push(window.setTimeout(() => { if (alive && school === s.id && grade === null) pickGrade(then); }, 500));
+  const phone = window.matchMedia(PHONE).matches;
+  if (chosen && !s.grades.includes(chosen)) chosen = null;
+  let k = 0;
   s.grades.forEach((g, i) => {
     const ready = T[g].filter(t => t[3]).length;
     const el = document.createElement('div'); el.className = 'gr'; el.dataset.g = String(g); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.07}s`;
@@ -182,8 +184,9 @@ function showGrades(s, gv) {
     el.innerHTML = `<div class="n t">${g}<sup>${ordSuffix(g)}</sup> Grade</div><div class="l">Explore</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
     el.title = `${ready} of ${T[g].length} topics ready`;
     el.onclick = () => { if (grade !== g) pickGrade(g); }; key(el, gradeName(g));
+    if (chosen) el.classList.add(g === chosen ? 'on' : 'away', ...(g !== chosen && phone ? ['gone'] : []));
     gradesEl.appendChild(el);
-    if (opens) { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; } else enter(el, i, gv);
+    if (opens || el.classList.contains('gone')) { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; } else enter(el, k++, gv);
   });
   // (it. 733, Julian) Elementary's grades open out of its card: a circle from under the school's middle spreads over them
   // all, in 1.6 s (about as long as the others take, one after the other); Middle and High come as before
@@ -192,7 +195,14 @@ function showGrades(s, gv) {
     const x = sc && gb.width ? `${Math.min(100, Math.max(0, (sc.left + sc.width / 2 - gb.left) / gb.width * 100)).toFixed(2)}%` : '50%';
     gradesEl.animate([{ clipPath: `circle(0 at ${x} 0)`, opacity: 0.3 }, { clipPath: `circle(150% at ${x} 0)`, opacity: 1 }], { duration: 1600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'backwards' });
   }
-  topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
+  if (chosen) {
+    grade = chosen;
+    root.classList.add('rm-grade');
+    renderCrumbs();
+    guard();
+    const tv = VARIANTS[turn++ % VARIANTS.length];
+    timers.push(window.setTimeout(() => { if (alive && grade === chosen) showTopics(chosen, s, tv); }, 500));
+  } else topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
   // a narrow station (a phone): the name a little smaller, so it stays inside
   requestAnimationFrame(() => gradesEl.querySelectorAll('.n.t').forEach(n => {
     const room = n.parentElement.clientWidth - 28;
@@ -210,7 +220,7 @@ function pickGrade(g) {
   const phone = window.matchMedia(PHONE).matches;
   const cards = [...root.querySelectorAll('.gr')];
   const mine = cards.find(e => e.dataset.g === String(g));
-  const before = mine?.getBoundingClientRect();
+  let before = mine?.getBoundingClientRect();
   const leaving = phone ? cards.filter(e => e !== mine && !e.classList.contains('gone')) : [];
   cards.forEach(e => { e.classList.toggle('on', e === mine); e.classList.toggle('away', e !== mine); if (e === mine) e.classList.remove('gone'); });
   root.classList.add('rm-grade');
@@ -223,6 +233,8 @@ function pickGrade(g) {
     { duration: 600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }));
   timers.push(window.setTimeout(() => {
     if (!alive || grade !== g) return;
+    // (it. 735: measured again now — the page may have scrolled since the click, and the chosen one jumped down first)
+    before = mine?.getBoundingClientRect() ?? before;
     leaving.forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.classList.add('gone'); });
     // the chosen one from where it was to where it is now (FLIP)
     const after = mine?.getBoundingClientRect();
@@ -247,7 +259,7 @@ function showTopics(g, s, tv) {
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
-function reset() { school = null; grade = null; thenGrade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function reset() { school = null; grade = null; root.classList.remove('rm-picked', 'rm-grade'); road.classList.remove('still'); gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; drawRoad(); renderCrumbs(); unguard(); road.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 const onResize = () => { road.classList.add('still'); drawRoad(); };
 window.addEventListener('resize', onResize);
 // (it. 731) named, so the clean-up takes them away: a Roadmap mounted twice (React's strict mode, in development) kept
@@ -260,9 +272,9 @@ drawRoad(); renderCrumbs();
 // (it. 664) back from the app: the school, then the grade, chosen again (after the schools' own entrance)
 const back = start ? SCHOOLS.find(x => x.grades.includes(start)) : null;
 if (back) {
-  // (it. 734, Julian: on a phone the grade was chosen before its school's grades had come — its topics flashed, went, then
-  // the grades came with none chosen) the grade only once the grades are there: showGrades picks it, 500 ms later
-  timers.push(window.setTimeout(() => { if (alive) { thenGrade = start; pickSchool(back.id); } }, 1150));
+  // (it. 734–735, Julian) the grade with the school: showGrades shows it already chosen (it was picked 500 ms after, at a
+  // fixed time — on a phone before the grades were there)
+  timers.push(window.setTimeout(() => { if (alive) pickSchool(back.id, start); }, 1150));
 }
 else unguard(); // (a reload on the extra entry, nothing chosen: it is taken away)
 // (Julian) one ball travels the road, very slowly (28 … 34 s a trip, each its own), from the start to the end, taking
