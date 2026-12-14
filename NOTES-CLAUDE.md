@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 737) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 738) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 738 — Roadmap: „Choose a grade.” alb metalic
+- Julian: textul „Choose a grade.” (era gri #64748b) alb metalic, cu puțin gradient.
+- roadmap.css .hint: gradient argintiu vertical (#fff → #e2e8f0 → #94a3b8 → #cbd5e1) prin background-clip:text, bold, umbră fină; width:max-content (gradientul doar pe text).
+- Atenție: serverul de dezvoltare nu a prins modificarea CSS-ului din folderul montat până la `touch roadmap.css` — dacă o schimbare de CSS nu apare, atinge fișierul.
 
 ### Iterația 737 — Roadmap: școala aleasă coboară în locul din mijloc, deasupra claselor ei; ordinea păstrată
 - Julian (schița school-order.html): școala aleasă vine jos, în locul lui Middle (deasupra claselor); celelalte două își păstrează ordinea — cea mai mică stânga, cea mai mare dreapta (Elementary niciodată în dreapta, High niciodată în stânga). Doar desktop / tabletă. Cardurile să nu calce pe drum sau pe clase.
