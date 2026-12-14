@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 728) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 729) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -530,3 +530,8 @@ Each iteration (N = the next number):
 - Dezactivat (explicație pornită): .mx-big:disabled opacity 0.4 + grayscale(0.75), LED-ul fără strălucire; SlideToggle (ModeToggle.tsx) la fel: disabled:opacity-40 disabled:grayscale-[0.75]. LinesBoard (telefon / tabletă): Draw line | Read graph, Bigger numbers și Decimal primesc disabled={run} — înainte se puteau apăsa în timpul explicației (schimbau numerele). La Stop revin.
 - MathExplorer: band={framed || (bandInline && op ≠ lines) ? null : …}: pe un desktop lat (Explain to Me pe rândul titlului) Draw line | Read graph, formula, Bigger numbers și Decimal dispăreau din coloană; acum rămân (doar caseta cu butoanele lipsește, fiind sus).
 - Verificat: desktop lat, 1280×800, 1024×768, 768×1024, 767×1024 (touch), 375×812 — înainte normale, în explicație gri și blocate (Decimal apăsat nu se schimbă), după Stop normale; fără scroll orizontal; Addition neafectat.
+
+### Iterația 729 — telefon vertical (Read graph): balonul sub grafic, placheta cu coordonatele într-un loc liber
+- Julian: pe telefon vertical caseta (Pause / Say it again / textul) acoperea placheta (x₁, y₁ / x₂, y₂ …) și era lângă rise. balloonPlace: SVG cu data-plot + (max-width 47.99rem, portrait) → balonul imediat sub grafic (sub numerele axei x, 4px), centrat pe plot; restul ecranelor neschimbate (în plot, unde acoperă cel mai puțin).
+- LinesBoard (Read, telefon vertical): pMax doar deasupra numerelor axei x (balonul nu mai e în grafic); placheta deasupra liniei, sus-stânga (B), când încape; altfel jos-dreapta, chiar deasupra numerelor axei x, mereu în mărimea ei (fără micșorare) — înainte o regulă o împingea sub run / rise și o micșora la 55%.
+- Verificat 375×812, două linii (y = 2x + 3, y = 5x + 10): balonul la 4–5px sub grafic pe tot parcursul, nimic acoperit; placheta 14px, fără texte sau linii sub ea până la ultimul rând (m = 5/1 = 5). Setările de voce ale lui Julian puse la loc.

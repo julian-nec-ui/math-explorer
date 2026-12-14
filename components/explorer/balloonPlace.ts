@@ -43,6 +43,12 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     const g = plot.getBoundingClientRect(), [fl, ft, fr, fb] = (plot.getAttribute('data-plot') ?? '').split(',').map(Number);
     const P = { l: g.left + g.width * fl, t: g.top + g.height * ft, r: g.right - g.width * fr, b: g.bottom - g.height * fb };
     const w = box.offsetWidth, bh = box.offsetHeight, m = 10, pr0 = panel.getBoundingClientRect();
+    // (it. 729, Julian) a phone held upright: the graph is too small to share — the balloon right under it, under the
+    // x-axis' numbers (they stay in sight), across from the plot's middle
+    if (window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches) {
+      const left = Math.max(pr0.left + 6, Math.min(window.innerWidth - 6 - w, (P.l + P.r) / 2 - w / 2));
+      return { pos: { left: Math.round(left - pr0.left), top: Math.round(g.bottom + 4 - pr0.top), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr: pr0, bh };
+    }
     const floorY = Math.min(P.b, window.innerHeight, barsTop()) - m;
     if (w + 2 * m <= P.r - P.l && P.t + m + bh <= floorY) {
       const obs = shown([...plot.querySelectorAll('text, circle'), ...(plot.parentElement?.querySelectorAll('[data-keep-clear]') ?? [])]);

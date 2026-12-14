@@ -785,7 +785,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const gxOf = (sx: number) => ((view[0] + (sx / gw) * view[2] - PL) * NX) / (CELL * N);
   const lineSy = (sx: number) => syOf(b + m * Math.max(0, gxOf(sx)));
   // the lowest it may go: above the x-axis's numbers and the speech bubble under the graph
-  const pMax = Math.min(gh - ph - (compact ? 44 : 64), syOf(0) - ph - 8);
+  // (it. 729: a phone held upright has its balloon under the graph — only the x-axis' numbers to keep clear)
+  const uprightP = phoneNow && typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches;
+  const pMax = uprightP ? syOf(0) - ph - 8 : Math.min(gh - ph - (compact ? 44 : 64), syOf(0) - ph - 8);
   // A: at the right, under the line (and under the run / rise when it reaches over them)
   const aLeft = gw - pRight - pw;
   let aTop = Math.max(10, lineSy(aLeft) + 16);
@@ -799,12 +801,17 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (Draw line: above the line, clear of the points' labels just over it)
     : bTop + ph + 34 < lineSy(bLeft + pw);
   // (Draw line: the top left first — the staircase is under the line — then the right)
-  const useB = read ? aTop > pMax && bFits : bFits;
+  // (it. 729, Julian) a phone held upright: the balloon is under the graph now, the plaque over the line first (the empty
+  // top left of the first quadrant) when there is room for it there; a steep line: under it, as before
+  const useB = read ? (uprightP ? bFits : aTop > pMax && bFits) : bFits;
   // (it. 640, Julian) neither has room (a very small graph): it stays under the line / the run and rise and gets smaller
   // until it fits (down to 55%), rather than lying over anything
   const squeeze = !useB && aTop > pMax && ph > 0 ? Math.max(0.55, Math.min(1, (pMax + ph - aTop) / ph)) : 1;
   const pTop = Math.round(useB ? bTop : squeeze < 1 ? Math.max(10, aTop) : Math.max(10, Math.min(aTop, pMax)));
   let pPos: CSSProperties = useB ? { left: Math.round(bLeft), top: pTop } : { right: pRight, top: Math.min(pTop, Math.round(gh - 10 - ph * squeeze)), ...(squeeze < 1 ? { transform: `scale(${squeeze})`, transformOrigin: 'top right' } : {}) };
+  // (it. 729, Julian) a phone held upright, Read graph: over the line at the top left when it fits there, otherwise at the
+  // bottom right, just over the x-axis' numbers (the balloon is under the graph) — always its own size
+  if (read && uprightP && !useB) pPos = { right: pRight, top: Math.round(Math.max(10, pMax)) };
   // (it. 652) Draw line: the calculations keep clear of the staircase drawn so far (and its labels); until the line is
   // drawn the top right corner is free (the magnifier keeps room above the steps), then over or under the line
   if (!read) {
