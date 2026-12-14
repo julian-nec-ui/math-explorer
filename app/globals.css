@@ -124,14 +124,17 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
   box-sizing: border-box; flex-shrink: 0; height: 30px; padding: 0 6px; display: flex; align-items: center; justify-content: center;
   border-radius: 12px; border: 1px solid #0e1014;
   background: linear-gradient(180deg, #3a414c 0%, #262b33 48%, #1b1f25 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #0a0c0f, 0 5px 10px rgba(0, 0, 0, 0.45);
+  /* (it. 728, Julian) a thinner edge and shadow under it (were 3px + 5…10px): it looked lower than its words, lopsided */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1.5px 0 #0a0c0f, 0 2px 5px rgba(0, 0, 0, 0.35);
   transition: translate 0.08s, box-shadow 0.08s, filter 0.2s;
 }
 .mx-big:hover:not(:disabled) .mx-big-key { filter: brightness(1.18); }
-.mx-big:active:not(:disabled) .mx-big-key { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 #0a0c0f, 0 1px 3px rgba(0, 0, 0, 0.4); }
+.mx-big:active:not(:disabled) .mx-big-key { translate: 0 1.5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 #0a0c0f, 0 1px 2px rgba(0, 0, 0, 0.4); }
 .mx-big:focus-visible { outline: none; }
 .mx-big:focus-visible .mx-big-key { outline: 2px solid #a78bfa; outline-offset: 3px; }
-.mx-big:disabled { opacity: 0.5; cursor: default; }
+/* (it. 728, Julian) not to be used now (an explanation running): clearly greyed — washed out and faded, on every screen */
+.mx-big:disabled { opacity: 0.4; filter: grayscale(0.75); cursor: default; }
+.mx-big:disabled .mx-big-led { box-shadow: none; }
 .mx-big-trk { position: relative; flex-shrink: 0; width: 44px; height: 25px; border-radius: 999px; background: linear-gradient(180deg, #0b0d10, #1a1e24);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.06); transition: background 0.3s; }
 .mx-big-knob { position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%;

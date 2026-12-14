@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 727) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 728) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -524,3 +524,9 @@ Each iteration (N = the next number):
 - Etichetele punctelor dimensionate după ecran și pe telefon (dl, s = 1 / max(0.45, k)): pe axele adaptate desenul e adesea întreg, nemărit.
 - Numerele axei x desenate o singură dată când e afișată linia fixată de jos (pinX) — erau două rânduri aproape suprapuse.
 - Verificat cu y = 10x + 35 (axe 0…10 × 0…150): telefon și desktop, explicația întreagă — treptele (1, 45)…(4, 75), demonstrația m = 4 / 8 / 12, verificarea (6, 95), fără suprapuneri. Setările de voce ale lui Julian puse la loc; rotițele readuse la numere obișnuite (New Numbers).
+
+### Iterația 728 — Lines: comutatoarele echilibrate, gri când nu se pot folosi; reapărute pe desktopul lat
+- globals.css .mx-big-key: muchia și umbra de dedesubt mai subțiri (1.5px + 2…5px, erau 3px + 5…10px) — butonul părea mai jos decât textul; apăsat 1.5px. Măsurat: mijlocul butonului = mijlocul textului (0.0px) pe toate ecranele.
+- Dezactivat (explicație pornită): .mx-big:disabled opacity 0.4 + grayscale(0.75), LED-ul fără strălucire; SlideToggle (ModeToggle.tsx) la fel: disabled:opacity-40 disabled:grayscale-[0.75]. LinesBoard (telefon / tabletă): Draw line | Read graph, Bigger numbers și Decimal primesc disabled={run} — înainte se puteau apăsa în timpul explicației (schimbau numerele). La Stop revin.
+- MathExplorer: band={framed || (bandInline && op ≠ lines) ? null : …}: pe un desktop lat (Explain to Me pe rândul titlului) Draw line | Read graph, formula, Bigger numbers și Decimal dispăreau din coloană; acum rămân (doar caseta cu butoanele lipsește, fiind sus).
+- Verificat: desktop lat, 1280×800, 1024×768, 768×1024, 767×1024 (touch), 375×812 — înainte normale, în explicație gri și blocate (Decimal apăsat nu se schimbă), după Stop normale; fără scroll orizontal; Addition neafectat.

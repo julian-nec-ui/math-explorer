@@ -84,7 +84,7 @@ export function SlideToggle<T extends string>({ value, options, labels, onChange
         if (v !== value) onChange(v);
       }}
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-      className={`relative grid shrink-0 ${className} h-[1.875rem] p-[3px] rounded-full border border-zinc-700 bg-zinc-900/80 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] cursor-pointer touch-pan-y select-none disabled:cursor-default disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-cyan-400`}
+      className={`relative grid shrink-0 ${className} h-[1.875rem] p-[3px] rounded-full border border-zinc-700 bg-zinc-900/80 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] cursor-pointer touch-pan-y select-none disabled:cursor-default disabled:opacity-40 disabled:grayscale-[0.75] focus-visible:outline-2 focus-visible:outline-cyan-400`}
     >
       {/* the knob: under the active half, sliding from one to the other */}
       <span

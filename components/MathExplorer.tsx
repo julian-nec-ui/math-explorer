@@ -536,15 +536,16 @@ export default function MathExplorer(): ReactElement {
                 testing={framed}
                 lessons={lessonsOn}
                 under={!framed && activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
-                band={bandInline || framed ? null : (
+                // (it. 728) Slope & Lines' own controls stay in the column when Explain to Me's band is up on the title's row
+                band={framed || (bandInline && activeOp !== 'lines') ? null : (
                   <>
-                  <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
+                  {!bandInline && <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
                     {/* (it. 430, Julian: now in a frame on a phone too, like Pause / Prev / Next above) (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
                         Me under Pause's left edge, Stop ending under the Fractions tab, equal gaps between them; the board under it follows */}
                     <div className="grid grid-cols-3 desk:grid-cols-[1fr_auto] gap-2 phone:flex phone:justify-between">
                       {actions(true)}
                     </div>
-                  </div>
+                  </div>}
                   {/* (it. 627, Julian) Slope & Lines: Draw line | Read graph in the column, 15px under the buttons, its left
                       edge on Step delay's (a phone keeps it on the board, under the equation) */}
                   {activeOp === 'lines' && (

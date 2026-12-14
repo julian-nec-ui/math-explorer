@@ -1076,13 +1076,13 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {onMode && (
             <div className="w-full">
               <SlideToggle<Mode> value={mode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
-              onChange={onMode} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
+              onChange={onMode} disabled={run} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
             </div>
           )}
           {/* (it. 633) Read graph: Bigger numbers, under Draw line | Read graph, as wide */}
-          {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} className="mx-big-compact" />
+          {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} disabled={run} className="mx-big-compact" />
             {/* (it. 699, Julian) Decimal: fraction slopes (m = 1/2, 1/4 …) */}
-            {onDec && <BigSwitch on={dec} onChange={onDec} className="mx-big-compact mt-[4px]" label="Decimal" title={dec ? 'Decimal: on — slopes like 1/2, 1/4, 3/2' : 'Decimal: off — whole slopes only'} />}</div>}
+            {onDec && <BigSwitch on={dec} onChange={onDec} disabled={run} className="mx-big-compact mt-[4px]" label="Decimal" title={dec ? 'Decimal: on — slopes like 1/2, 1/4, 3/2' : 'Decimal: off — whole slopes only'} />}</div>}
           {/* (it. 651) Draw line: the general formula under the switch */}
           {!read && <FormulaChip />}
         </div>
