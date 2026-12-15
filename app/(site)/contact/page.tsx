@@ -59,7 +59,8 @@ export default function ContactPage() {
   return (
     <div style={{ '--c': C } as CSSProperties}>
       <PageHead c={C} title="Contact us" lede="A question, an idea, something that didn’t work? Write to us — we read every message." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* (it. 758, Julian) two equal columns (was 1fr : 1.2fr — the form too wide) */}
         {/* (it. 584, Julian — variant B) two columns (lg+: desktop, tablet sideways): the 4 tiles share the form's height
             (rows 1fr, stretched: they end level with "Send us a message"), with a bigger icon and text to fill them */}
         <ul className="grid gap-3 content-start lg:content-stretch lg:auto-rows-fr">

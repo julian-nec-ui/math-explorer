@@ -68,6 +68,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     if (!box || !head) return;
     const fit = () => {
       box.style.marginRight = '';
+      head.parentElement?.style.removeProperty('--site-tabs-shift');
       if (window.innerWidth < 768) return;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const right = head.getBoundingClientRect().right - (parseFloat(getComputedStyle(head).paddingRight) || 0);
@@ -75,6 +76,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
       const room = window.innerWidth - right - 8;
       const shift = Math.max(0, Math.min(want, room));
       if (shift > 0) box.style.marginRight = `${(-shift).toFixed(1)}px`;
+      // (it. 758) What we do, Explore math, Contact us: their content reaches as far right as the tabs (main, below)
+      if (shift > 0) head.parentElement?.style.setProperty('--site-tabs-shift', `${shift.toFixed(1)}px`);
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -112,7 +115,9 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
         </header>
         {full ? (
           // (it. 518, Julian) What we do, Explore math, Contact us: pages of their own, the whole width
-          <main data-site-main className="mt-8 md:mt-12">
+          // (it. 758, Julian) on a desktop their content ends level with the tabs' right end (Contact us), as far right as
+          // the tabs were moved (--site-tabs-shift, set with the tabs above); its left edge stays
+          <main data-site-main className="mt-8 md:mt-12 md:mr-[calc(-1*var(--site-tabs-shift,0px))]">
             <div key={path} ref={pageRef} className={`site-in-${tab}`}>{children}</div>
           </main>
         ) : (

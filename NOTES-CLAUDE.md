@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 757) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 758) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 758 — Contact us: coloane egale; What we do, Explore math, Contact us până la capătul taburilor
+- Julian: Send us a message prea lat — coloane egale (cardurile din stânga mai late, formularul mai îngust); conținutul celor trei pagini mai lat, până la capătul din dreapta al tabului Contact us (simetrie, consecvență).
+- contact/page.tsx: lg:grid-cols-2 (era [1fr_1.2fr]).
+- SiteShell: fit() (it. 756) pune și --site-tabs-shift pe containerul paginii; <main> al paginilor întregi: md:mr-[calc(-1*var(--site-tabs-shift,0px))] — marginea stângă rămâne, dreapta ajunge cu taburile.
+- Verificat (Mac, 1725): taburile se termină la 1461; Contact — 4 carduri 311–874, formularul 898–1461 (câte 563 px); What we do și Explore math — ultima coloană se termină la 1461; fără scroll orizontal.
 
 ### Iterația 757 — Sign in: „Enter your username …” (era „Type your username …”)
 - Julian: consecvent cu „Enter your password …” — „Enter” la amândouă. Doar placeholder-ul din app/(site)/page.tsx.
