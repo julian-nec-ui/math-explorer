@@ -14,6 +14,7 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
 .tour-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tour-top-btn { margin-left: auto; height: 2.1rem; }
 .tour-top .tour-voice { flex-shrink: 0; }
+.tour-break, .tour-top .tour-again-top { display: none; }
 .tour-top-ic { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; color: #0b151b;
   background: radial-gradient(circle at 34% 26%, #e9eef2 0%, #b4c1ca 20%, #7b8c98 55%, #4c5a64 84%, #343f47 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 3px rgba(0, 0, 0, 0.7); }
@@ -78,7 +79,16 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
   .tour-btn { height: 2.6rem; padding: 0 0.75rem; }
   .tour-top { padding: 0.5rem 3.1rem 0.45rem 0.7rem; gap: 0.4rem; font-size: 0.98rem; }
   .tour-top-btn { height: 2.2rem; padding: 0 0.6rem; }
-  .tour-top-ic { display: none; } /* (room for the whole title beside Pause and the voice's controls) */
+  .tour-top-ic { display: none; } /* (room for the whole title) */
+  /* (it. 771) two rows at the top: the title, the voice's controls (and ✕); then Pause and Repeat, smaller */
+  .tour-top { flex-wrap: wrap; row-gap: 0.45rem; }
+  .tour-title { order: 1; }
+  .tour-top .tour-voice { order: 2; margin-left: auto; }
+  .tour-break { display: block; order: 3; flex-basis: 100%; height: 0; }
+  .tour-top .tour-btn { order: 4; height: 2rem; padding: 0 0.6rem; font-size: 0.84rem; gap: 0.35rem; margin-left: 0; }
+  .tour-top .tour-btn svg { width: 0.75rem; height: 0.75rem; }
+  .tour-top .tour-again-top { display: inline-flex; order: 5; }
+  .tour-trans .tour-again { display: none !important; }
   .tour-part-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tour-part { padding: 1rem 0; }
 }

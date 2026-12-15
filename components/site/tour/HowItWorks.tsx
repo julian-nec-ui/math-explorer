@@ -202,6 +202,13 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
             <svg viewBox="0 0 12 12" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
             <span className="tour-btn-w">{paused ? 'Play' : 'Pause'}</span>
           </button>
+          {/* (it. 771, Julian) a phone held upright: Repeat up here too, beside Pause, both a little smaller, on a second
+              row under the title (the one at the bottom is hidden there); a tablet / desktop keep it at the bottom */}
+          <span className="tour-break" aria-hidden="true" />
+          <button type="button" onClick={() => goTo(0)} className={`tour-btn tour-again tour-again-top ${ended ? 'tour-ring' : ''}`} aria-label="Repeat from the start">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /><path d="M4.4 1.6v3.3h3.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="tour-btn-w">Repeat</span>
+          </button>
           <VoiceControls on={on} words className="tour-voice" />
         </div>
         <div className="tour-main">

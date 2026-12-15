@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 770) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 771) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 771 — Turul pe telefon vertical: Repeat lângă Pause, sus, mai mici
+- Julian: pe telefon (portrait) Repeat lângă Play, amândouă mai mici; pe tabletă / desktop e loc — rămân cum erau.
+- HowItWorks: în bara de sus încă un Repeat (.tour-again-top) și un separator (.tour-break), ascunse în afara telefonului vertical. tour.css (portrait): bara de sus pe două rânduri — titlul și vocea (+ ✕); apoi Pause și Repeat (2rem înălțime, 0.84rem, iconițe 0.75rem); Repeat de jos ascuns — jos rămân doar capitolele, pe toată lățimea.
+- Verificat (Mac): 375×812 — rândul 1: titlul 11–111, vocea 237–325; rândul 2: Pause 11–92, Repeat 98–186; capitolele 10–365 jos; desktop — Repeat sus ascuns, jos vizibil. Setările de voce readuse la 1 / 1.
 
 ### Iterația 770 — Turul: plasa de siguranță a vocii 2,5 s (era 4 s)
 - Julian: 4 s prea mult. Cu vocea pornită, dacă vocea nu înaintează 2,5 s, imaginea merge singură; de îndată ce vocea înaintează din nou, imaginea o urmează iar (narr.free se anulează la orice cuvânt nou). Cu vocea oprită: cuvintele verzi de la primul, imediat (neschimbat).
