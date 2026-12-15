@@ -46,8 +46,10 @@ const F = (n: string, d: string) => [
 // stand apart; `k`: the keys' prefix
 const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? [<tspan key={`${k}${i}`} fontSize="0.7em">•</tspan>, part] : [part]));
 
-export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' }): ReactElement {
-  const showTools = part !== 'rest', showRest = part !== 'tools';
+// (it. 779, Julian) 'solids': the glass cube, sphere and pyramid alone — the page shows them in a layer of their own, brighter
+// than the rest of the emblem (SiteShell, .site-logo-solids); 'rest' is then all but them and the tools
+export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'solids' }): ReactElement {
+  const showTools = part === 'all' || part === 'tools', showRest = part === 'all' || part === 'rest', showSolids = part === 'all' || part === 'solids';
   // (it. 586, Julian) the ring's √ is drawn (a real radical, its bar over the 9 — the font's √ looked like a ✓): placed on
   // the hidden glyph's spot, measured in the browser (the font differs between systems); these numbers are Georgia's
   const ringRef = useRef<SVGTextElement>(null);
@@ -113,21 +115,22 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   const cube = (
     <>
       <ellipse cx="0" cy="12.4" rx="11" ry="1.8" fill={url('shd')} />
-      {!s && <path d="M0 2.5 0 -10.5 M0 2.5 -10 -2.2 M0 2.5 10 -2.2" fill="none" stroke="#e0f2fe" strokeOpacity={0.35} strokeWidth={0.3} strokeDasharray=".9 .9" />}
-      <g fillOpacity={s ? 0.35 : 0.2} stroke="#e0f2fe" strokeOpacity={s ? 0.7 : 0.45} strokeWidth={s ? 0.9 : 0.35} strokeLinejoin="round">
+      {!s && <path d="M0 2.5 0 -10.5 M0 2.5 -10 -2.2 M0 2.5 10 -2.2" fill="none" stroke="#e0f2fe" strokeOpacity={0.6} strokeWidth={0.4} strokeDasharray=".9 .9" />}
+      {/* (it. 779, Julian) the full emblem's glass: its faces 1.7× as bright, its edges clearer */}
+      <g fillOpacity={s ? 0.35 : 0.34} stroke="#e0f2fe" strokeOpacity={s ? 0.7 : 0.77} strokeWidth={s ? 0.9 : 0.47} strokeLinejoin="round">
         <path d="M0 -10.5 10 -5.5 0 -0.5 -10 -5.5Z" fill={url('lTop')} />
         <path d="M-10 -5.5 0 -0.5 0 11 -10 6Z" fill={url('lLeft')} />
         <path d="M10 -5.5 0 -0.5 0 11 10 6Z" fill={url('lRight')} />
       </g>
-      {!s && <path d="M-3.33 -8.83 6.67 -3.83 M-6.67 -7.17 3.33 -2.17 M3.33 -8.83 -6.67 -3.83 M6.67 -7.17 -3.33 -2.17 M-6.67 -3.83V7.67 M-3.33 -2.17V9.33 M-10 -1.67 0 3.33 M-10 2.17 0 7.17 M6.67 -3.83V7.67 M3.33 -2.17V9.33 M10 -1.67 0 3.33 M10 2.17 0 7.17" fill="none" stroke="#f0f9ff" strokeOpacity={0.22} strokeWidth={0.25} />}
+      {!s && <path d="M-3.33 -8.83 6.67 -3.83 M-6.67 -7.17 3.33 -2.17 M3.33 -8.83 -6.67 -3.83 M6.67 -7.17 -3.33 -2.17 M-6.67 -3.83V7.67 M-3.33 -2.17V9.33 M-10 -1.67 0 3.33 M-10 2.17 0 7.17 M6.67 -3.83V7.67 M3.33 -2.17V9.33 M10 -1.67 0 3.33 M10 2.17 0 7.17" fill="none" stroke="#f0f9ff" strokeOpacity={0.37} strokeWidth={0.34} />}
       <ellipse cx="-2.5" cy="-6.6" rx="3" ry="1.2" fill={url('hl')} transform="rotate(-26 -2.5 -6.6)" />
     </>
   );
   const sphere = (
     <>
       <ellipse cx="1" cy="11.2" rx="8" ry="1.6" fill={url('shd')} />
-      <circle r="10" fill={url('lSph')} fillOpacity={s ? 0.35 : 0.2} />
-      <g clipPath={url('sc')} fill="none" stroke="#f5f3ff" strokeOpacity={s ? 0.45 : 0.3} strokeWidth={s ? 0.6 : 0.25}>
+      <circle r="10" fill={url('lSph')} fillOpacity={s ? 0.35 : 0.34} />
+      <g clipPath={url('sc')} fill="none" stroke="#f5f3ff" strokeOpacity={s ? 0.45 : 0.51} strokeWidth={s ? 0.6 : 0.34}>
         <ellipse rx="10" ry="2.6" transform="rotate(-18)" />
         {s ? <ellipse rx="4.5" ry="10" transform="rotate(-18)" /> : (
           <>
@@ -141,7 +144,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           </>
         )}
       </g>
-      <circle r="10" fill="none" stroke="#ede9fe" strokeOpacity={s ? 0.75 : 0.5} strokeWidth={s ? 0.9 : 0.35} />
+      <circle r="10" fill="none" stroke="#ede9fe" strokeOpacity={s ? 0.75 : 0.85} strokeWidth={s ? 0.9 : 0.47} />
       <ellipse cx="-3.6" cy="-4.4" rx="2.6" ry="1.6" fill={url('hl')} transform="rotate(-30 -3.6 -4.4)" />
     </>
   );
@@ -151,7 +154,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     <>
       <ellipse cx="0" cy="11.6" rx="11" ry="1.7" fill={url('shd')} />
       <path d="M-10 7L10 1.5" fill="none" stroke="#e0e7ff" strokeOpacity={0.4} strokeWidth={0.3} strokeDasharray=".9 .9" />
-      <g fillOpacity={0.4} stroke="#e0e7ff" strokeOpacity={0.7} strokeWidth={0.35} strokeLinejoin="round">
+      <g fillOpacity={0.68} stroke="#e0e7ff" strokeOpacity={0.7} strokeWidth={0.35} strokeLinejoin="round">
         <path d="M0 -11L-10 7L4.5 9.5Z" fill={url('pF')} />
         <path d="M0 -11L4.5 9.5L10 1.5Z" fill={url('pR')} />
       </g>
@@ -257,8 +260,15 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <g strokeLinecap="round" strokeWidth={2.2} fill="none" opacity={0.9}><path d="M60 6v8M56 10h8" stroke="#3b82f6" /><path d="M56 110h8" stroke={MINUS} /><path d="M7 57l6 6M13 57l-6 6" stroke="#4ade80" /><path d="M106 60h8" stroke="#5feded" /></g>
           <circle cx="110" cy="55.5" r="1.2" fill="#5feded" opacity={0.9} /><circle cx="110" cy="64.5" r="1.2" fill="#5feded" opacity={0.9} />
           <g transform="translate(60 57.5) scale(.95)">{inf(1)}</g>
-          <svg x="86.6" y="86.6" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
-          <svg x="87.6" y="8.4" width="24" height="26" viewBox="-12 -12 24 26">{sphere}</svg>
+            </>
+          )}
+          {showSolids && (
+            <>
+          {/* (it. 779, Julian — mock-up B5) the three solids as far from the big ring as the pyramid (the reference): the cube a
+              little closer (and 2–3 px back along the diagonal), the sphere smaller (14.5, was 24) and moved left along the
+              ring — out from under the sign in card */}
+          <svg x="85.06" y="84.98" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
+          <svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg>
           {/* (it. 587, Julian) the glass pyramid: left, halfway between × and the ruler, tilted 14° */}
           <svg x="2" y="68" width="21" height="21" viewBox="-13 -13 26 28" overflow="visible"><g transform="rotate(-14)">{pyramid}</g></svg>
             </>

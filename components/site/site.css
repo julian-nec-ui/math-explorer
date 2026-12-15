@@ -317,8 +317,15 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
 @media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; } }
+/* (it. 779, Julian — mock-up B5) a desktop / tablet held sideways: lower and a little to the left — the solids in the
+   corners show more, the sphere clear of the sign in card. (A tablet held upright keeps the middle: there the emblem is
+   much wider than the screen, and moved left its pyramid would go off it) */
+@media (width >= 48rem) and (height >= 36rem) and (orientation: landscape) { .site-logo-full { top: 57%; left: 44%; } }
 /* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): fainter — (it. 588) 15% (was 12%) */
 .site-logo-full.site-logo-soft { opacity: 0.15; }
+/* (it. 779, Julian) the solids' own layer: ~3× as bright as the emblem (0.62, 0.47 on the other tabs), a soft pale-blue light */
+.site-logo-full.site-logo-solids { opacity: 0.62; filter: drop-shadow(0 0 10px rgba(186, 230, 253, 0.6)); }
+.site-logo-full.site-logo-solids.site-logo-soft { opacity: 0.47; }
 
 /* (it. 575, Julian) the words over the background a little stronger: the tagline light with a halo; the title a dark
    halo behind its letters (its green glow kept); the grades' names (GradeChips) a halo */

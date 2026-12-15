@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 778) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 779) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 779 — Emblema: corpurile de sticlă mai în evidență, la aceeași distanță de cerc; emblema mai jos și spre stânga
+- Julian (machete B2–B5, făcute direct pe pagină): cubul, piramida și sfera mai în evidență, toate la aceeași distanță de cercul mare (referință: piramida); sfera mai mică și scoasă de sub cardul de Sign in; cubul mai aproape (apoi 2–3 px înapoi pe diagonală); fețele umbrite mai luminoase, cubul și sfera mai detaliate; emblema coborâtă și puțin spre stânga.
+- MathLogo: part 'solids' (doar cele trei corpuri) — 'rest' nu le mai cuprinde; cubul x 85.06, y 84.98; sfera 14.5 × 15.71 (era 24 × 26) la x 76.26, y 9.19 (pe cerc, la −62°, la distanța piramidei); fețe 1.7× (cub, sferă 0.34, piramidă 0.68); muchiile / grila cubului și meridianele sferei mai clare (opacitate ×1.7, grosime ×1.35). Doar emblema mare (nu cea simplă).
+- SiteShell: un al treilea strat .site-logo-solids cu cele trei corpuri; site.css: opacitate 0.62 (0.47 pe celelalte taburi; emblema rămâne 0.2 / 0.15), o lumină albastru-deschis (drop-shadow 10px). Desktop / tabletă ținută orizontal: emblema top 57%, left 44% (era 54%, 50%); tableta ținută vertical și telefoanele: ca înainte (acolo emblema e mult mai lată decât ecranul — mutată, piramida ar ieși din el).
+- Verificat (Mac): 1725×1319 ca macheta B5; 1280×800 — sfera sus, între titlu și card; 1024×768 — sfera sus, puțin sub taburi; 768×1024 — ca înainte; 375×812 — sfera sus-dreapta, lângă taburi; 812×375 — ca înainte.
 
 ### Iterația 778 — Turul: vocea nouă continuă cu cuvântul următor (nu-l repetă pe ultimul)
 - Julian: la schimbarea vocii, vocea nouă repeta ultimul cuvânt.
