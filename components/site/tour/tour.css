@@ -1,22 +1,27 @@
 /* (it. 763, Julian) "How it works" — the window. A phone first: it fills the screen; held sideways the picture on the
    left; a tablet / desktop: a window in the middle. The words have their own band under the picture: never over it */
+/* (it. 768: no blur behind it any more — redrawn with every frame of the picture, it made the window flicker) */
 .tour-back { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 1rem;
-  background: rgba(3, 8, 12, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: tourFade 0.35s ease-out both; }
+  background: rgba(3, 8, 12, 0.86); animation: tourFade 0.35s ease-out both; }
+html.tour-open .site-logo-full * { animation-play-state: paused !important; }
 @keyframes tourFade { from { opacity: 0; } }
 @keyframes tourIn { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
 .tour-win { position: relative; display: flex; flex-direction: column; width: min(52rem, 100%); height: min(44rem, 100%);
   border-radius: 1.1rem; border: 1px solid color-mix(in srgb, #22d3ee 40%, transparent);
   background: linear-gradient(160deg, rgba(28, 52, 64, 0.97), rgba(14, 25, 31, 0.99));
   box-shadow: 0 0 24px rgba(34, 211, 238, 0.12), 0 18px 40px rgba(0, 0, 0, 0.6); overflow: hidden; animation: tourIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.tour-top { display: flex; align-items: center; gap: 0.55rem; padding: 0.7rem 3.5rem 0.6rem 1rem; font-weight: 800; font-size: 1.05rem; color: #e6eef4; flex-shrink: 0; }
+.tour-top { display: flex; align-items: center; gap: 0.55rem; padding: 0.6rem 3.4rem 0.55rem 1rem; font-weight: 800; font-size: 1.05rem; color: #e6eef4; flex-shrink: 0; }
+.tour-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tour-top-btn { margin-left: auto; height: 2.1rem; }
+.tour-top .tour-voice { flex-shrink: 0; }
 .tour-top-ic { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; color: #0b151b;
   background: radial-gradient(circle at 34% 26%, #e9eef2 0%, #b4c1ca 20%, #7b8c98 55%, #4c5a64 84%, #343f47 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 3px rgba(0, 0, 0, 0.7); }
 .tour-top-ic svg { width: 58%; height: 58%; translate: 7% 0; }
 .tour-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0.9rem 0.9rem; gap: 0.6rem; }
-.tour-stage { position: relative; flex: 1; min-height: 0; border-radius: 0.8rem; border: 1px solid #1d2c33;
+.tour-stage { position: relative; flex: 1; min-height: 0; border-radius: 0.8rem; border: 1px solid #1d2c33; contain: paint;
   background: radial-gradient(ellipse at 50% 35%, #12222a, #0a1317 70%); overflow: hidden; }
-.tour-stage > svg { position: absolute; left: 0.5rem; top: 1.45rem; width: calc(100% - 1rem); height: calc(100% - 1.95rem); } /* (under the chapter's name) */
+.tour-stage > svg { will-change: transform; position: absolute; left: 0.5rem; top: 1.45rem; width: calc(100% - 1rem); height: calc(100% - 1.95rem); } /* (under the chapter's name) */
 .tour-chap { position: absolute; left: 0.75rem; top: 0.55rem; z-index: 1; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: #6b8592; }
 .tour-big { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 4.2rem; height: 4.2rem; border-radius: 50%; display: grid; place-items: center;
   color: #0b151b; cursor: pointer; border: 1px solid rgba(20, 30, 38, 0.85);
@@ -29,11 +34,12 @@
 .tour-voice { flex-shrink: 0; padding-top: 0.1rem; }
 .tour-words { margin: 0; font-size: 1.02rem; line-height: 1.45; color: #d6e2ea; }
 .tour-words.tour-only { color: #7d8a96; font-size: 0.88rem; padding-top: 0.25rem; }
-/* (it. 765, Julian) the words said turn green, as in the app's balloons (no underline) — and stay green; here a metallic
-   green: a light-to-deep gradient in the letters and a soft shadow under them. The word being said a touch brighter */
-.tour-said { background: linear-gradient(180deg, #c6f6d5 0%, #5eea94 40%, #4ade80 70%, #22c55e 100%); -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: #4ade80; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65)); transition: filter 0.2s; }
-.tour-now { filter: brightness(1.18) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 6px rgba(74, 222, 128, 0.45)); }
+/* (it. 765, Julian) the words said turn green, as in the app's balloons (no underline), and stay green. (it. 768: the
+   gradient in the letters and the shadow filter on each word made the text flicker: one green, eased in, a light
+   text shadow; the word being said a lighter green with a soft glow) */
+.tour-words > span > span { transition: color 0.3s ease-out, text-shadow 0.3s ease-out; }
+.tour-said { color: #4ade80; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55); }
+.tour-now { color: #86efac; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55), 0 0 8px rgba(74, 222, 128, 0.45); }
 .tour-trans { display: flex; align-items: center; gap: 0.5rem; }
 .tour-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2.3rem; padding: 0 0.85rem; border-radius: 0.35rem; border: 1px solid;
   font-weight: 900; font-size: 0.92rem; cursor: pointer; flex-shrink: 0; touch-action: manipulation;
@@ -69,9 +75,11 @@
   .tour-main { padding: 0 0.6rem 0.7rem; gap: 0.5rem; }
   .tour-strip { flex-direction: column; gap: 0.4rem; min-height: 6.6rem; }
   .tour-words { font-size: 1.05rem; }
-  .tour-btn { width: 2.8rem; height: 2.8rem; padding: 0; }
-  .tour-btn svg { width: 1rem; height: 1rem; }
-  .tour-btn-w, .tour-part-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tour-btn { height: 2.6rem; padding: 0 0.75rem; }
+  .tour-top { padding: 0.5rem 3.1rem 0.45rem 0.7rem; gap: 0.4rem; font-size: 0.98rem; }
+  .tour-top-btn { height: 2.2rem; padding: 0 0.6rem; }
+  .tour-top-ic { display: none; } /* (room for the whole title beside Pause and the voice's controls) */
+  .tour-part-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tour-part { padding: 1rem 0; }
 }
 /* a phone held sideways: the whole screen; the picture on the left, the words and the buttons on the right */
@@ -84,8 +92,8 @@
   .tour-strip { flex-direction: column; gap: 0.35rem; flex: 1; min-height: 0; overflow-y: auto; }
   .tour-words { font-size: 0.98rem; }
   .tour-trans { flex-wrap: wrap; }
-  .tour-btn-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .tour-btn { width: 2.6rem; padding: 0; }
+  .tour-btn { padding: 0 0.7rem; }
+  .tour-top-btn { height: 1.9rem; }
   .tour-bar { flex-basis: 100%; }
   .tour-part-w { font-size: 0.6rem; }
 }

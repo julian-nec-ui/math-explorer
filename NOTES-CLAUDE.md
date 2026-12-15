@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 766) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 770) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,28 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 770 — Turul: plasa de siguranță a vocii 2,5 s (era 4 s)
+- Julian: 4 s prea mult. Cu vocea pornită, dacă vocea nu înaintează 2,5 s, imaginea merge singură; de îndată ce vocea înaintează din nou, imaginea o urmează iar (narr.free se anulează la orice cuvânt nou). Cu vocea oprită: cuvintele verzi de la primul, imediat (neschimbat).
+
+### Iterația 769 — Turul: imaginea merge în pasul vocii
+- Găsit în browser (it. 768): imaginea o lua înaintea vocii — ceasul scenei fix, vocea pornește cu o mică întârziere și vorbește mai rar (pentru copii).
+- scenes.tsx: fiecare scenă are `sync`: [cuvânt din text, moment al imaginii] (căutate pe rând); syncMarks → indicii cuvintelor. Start: Numbers 0, Pictures 4,3 s, why 8,1 s, this 11,3 s; Grades: First 0, Elementary 3,2, high 5,6, Then 6,4, fractions 8,7; Buttons: Every 0, Learn 1,45, Show 3,85, Try 6,25, Test 8,75, Roadmap 12,05, Log 13,65; Explain: Every 0, Pause 3,95, back 5,15, forward 6,35, You 7,55, hear 9,55; Voice: The 0, Pick 2,25, Press 5,95, again 8,35, speaker 9,75; Account: Like 0, username 1,3, Every 5,95, See 8,55.
+- HowItWorks: cu vocea, ceasul scenei nu trece de momentul primului semn al cărui cuvânt n-a fost încă atins (așteaptă acolo) — deci nici nu pornește înainte de primul cuvânt. Dacă vocea nu înaintează 4 s (nu pornește pe un dispozitiv), imaginea merge singură (narr.free). Plasa de siguranță pentru sfârșitul vocii după timpul real (narr.wall), nu după ceasul scenei. Fără voce: ca înainte.
+- Verificat (Mac, vocea pornită, Buttons): Learn se aprinde la „Learn”, Show me la „Show me”, Try it la „Try”. Setările de voce readuse la 1 / 1.
+
+### Iterația 768 — Turul: Pause sus lângă titlu, cu cuvânt; controalele vocii sus-dreapta; fără pâlpâit
+- Julian: pe telefon Pause nu avea cuvânt; meniul vocilor ieșea pe jumătate din ecran; un buton de pauză sus, la titlu; pâlpâia fereastra (butonul ✕, Grades) — poate de la textul colorat.
+- HowItWorks: Pause / Play (cu cuvânt) mutat din banda de jos în bara de sus, după „How it works”; VoiceControls (Aa, 🔊, ▾) tot acolo, la dreapta (meniul se deschide în jos, aliniat la dreapta — întreg pe ecran: 86–325 px pe un telefon de 375). Jos rămân Repeat (cu cuvânt) și capitolele. Banda de text: doar cuvintele.
+- Pâlpâitul: (1) fundalul ferestrei avea blur (backdrop-filter) — refăcut la fiecare cadru al imaginii și al inelului care se rotește dedesubt → scos, fundal mai opac (0,86); (2) inelul emblemei oprit cât e fereastra deschisă (html.tour-open: animation-play-state paused); (3) cuvintele verzi: fără gradient în litere și fără filtru pe fiecare cuvânt — un verde #4ade80 (ca în aplicație) cu o umbră de text ușoară, schimbat lin (0,3 s); cel spus acum #86efac cu o strălucire; (4) imaginea pe stratul ei (will-change), scena izolată (contain: paint), ca redesenarea ei să nu atingă restul ferestrei.
+- Telefon vertical: iconița de lângă titlu ascunsă (loc pentru titlu întreg, Pause și voce); butoanele cu cuvintele lor (Pause, Repeat) și pe telefon.
+- Verificat (Mac): 375×812 — titlul întreg, Pause, vocea, ✕ pe un rând; meniul vocilor întreg sub ele; 812×375 și desktop — la fel, sus. Setările de voce readuse la 1 / 1.
+
+### Iterația 767 — Turul: cuvintele se fac verzi și cu vocea oprită; vocea pornită reia de la cuvântul atins
+- Julian: cu difuzorul oprit, cuvintele tot verzi, urmărind explicația „mută”; vocea pornită din nou reia de la ultimul cuvânt atins.
+- HowItWorks: `upto` = cuvântul atins (index în cuvintele scenei). Cu vocea: din progresul vocii (useVoiceProg: propoziția și cuvântul), numărat de la cuvântul de unde i s-a dat textul (narr.from + lungimile propozițiilor, narr.lens). Fără voce: un cuvânt la 0,38 s (WORD_MS) pe ceasul scenei (deci se oprește și el la Pause). Niciodată înapoi (narr.best: oprirea vocii îi șterge imediat progresul — nu se pierde nimic). Vocea pornită: i se dă textul de la cuvântul atins (rest = words.slice(from)); oprită: verdele merge mai departe de unde era vocea. O scenă nouă / Repeat / un capitol: de la început. Sfârșitul scenei: după cuvintele rămase (fără voce: rămase × 0,38 s + 1,5 s; cu voce: când termină, cu plasa de siguranță).
+- Words primește `upto` (verde ≤ upto, cel de acum puțin mai luminos).
+- Verificat (Mac): vocea oprită — 3, 6, 8, 11, 14 cuvinte verzi la fiecare secundă; Buttons: fără voce 11 → pornită, reia de la al 11-lea (10, 11, 13, 15…19) → oprită, merge mai departe (20, 22, 23, 25); scena 1 terminată → trece la Grades. Setările de voce readuse la 1 / 1.
 
 ### Iterația 766 — Telefon îngust: „How to” în loc de „How it works”
 - Julian: unde rândul nu încape, doar iconița și „How to”.

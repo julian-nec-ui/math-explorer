@@ -3,7 +3,22 @@
 // is longer. Words are for a child of about 13 (Julian): short sentences, "you", nothing technical
 import type { ReactElement } from 'react';
 
-export type Scene = { chapter: number; say: string; minMs: number; Visual: (p: { t: number }) => ReactElement };
+// (it. 769) `sync`: [a word of `say`, a moment of the picture] — with the voice on, the picture waits at that moment
+// until the voice has reached that word (each word looked for after the one before)
+export type Scene = { chapter: number; say: string; minMs: number; Visual: (p: { t: number }) => ReactElement; sync?: [string, number][] };
+const bare = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const syncMarks = (sc: Scene): { w: number; ms: number }[] => {
+  const ws = sc.say.split(/\s+/).filter(Boolean).map(bare);
+  const out: { w: number; ms: number }[] = [];
+  let from = 0;
+  for (const [word, ms] of sc.sync ?? []) {
+    const at = ws.indexOf(bare(word), from);
+    if (at < 0) continue;
+    out.push({ w: at, ms });
+    from = at + 1;
+  }
+  return out;
+};
 // (the progress bar's parts — a chapter can be pressed to go to it; the ones not made yet are dimmed)
 export const CHAPTERS = ['Start', 'Grades', 'Buttons', 'Explain', 'Voice', 'Account'];
 
@@ -439,16 +454,16 @@ function Account({ t }: { t: number }): ReactElement {
 }
 
 export const SCENES: Scene[] = [
-  { chapter: 0, minMs: 13500, Visual: Opening,
+  { chapter: 0, minMs: 13500, Visual: Opening, sync: [['Numbers', 0], ['Pictures', 4300], ['why', 8100], ['this', 11300]],
     say: 'Numbers that move. A voice that explains every step. Pictures that show you why. From grade 1 all the way to grade 12, this is Math Explorer.' },
-  { chapter: 1, minMs: 10500, Visual: Grades,
+  { chapter: 1, minMs: 10500, Visual: Grades, sync: [['First', 0], ['Elementary', 3200], ['high', 5600], ['Then', 6400], ['fractions', 8700]],
     say: 'First, pick your school and your grade. Elementary, middle or high school. Then pick a topic: adding in columns, fractions, equations, graphs. It is all there.' },
-  { chapter: 2, minMs: 17000, Visual: Buttons,
+  { chapter: 2, minMs: 17000, Visual: Buttons, sync: [['Every', 0], ['Learn', 1450], ['Show', 3850], ['Try', 6250], ['Test', 8750], ['Roadmap', 12050], ['Log', 13650]],
     say: 'Every topic has four buttons. Learn gives you the idea. Show me works an example, step by step. Try it is your turn, with a hint if you need one. Test is timed, with a score at the end. The Roadmap button takes you back to your grades, and Log out always asks you first.' },
-  { chapter: 3, minMs: 11500, Visual: Explain,
+  { chapter: 3, minMs: 11500, Visual: Explain, sync: [['Every', 0], ['Pause', 3950], ['back', 5150], ['forward', 6350], ['You', 7550], ['hear', 9550]],
     say: 'Every step is explained. Missed something? Press Pause. Go back a step, then forward again. You can hear it again as many times as you want.' },
-  { chapter: 4, minMs: 11500, Visual: Voice,
+  { chapter: 4, minMs: 11500, Visual: Voice, sync: [['The', 0], ['Pick', 2250], ['Press', 5950], ['again', 8350], ['speaker', 9750]],
     say: 'The words light up as I say them. Pick the voice you like best. Only want to listen? Press Aa to hide the words, and press it again to bring them back. The speaker turns my voice on or off.' },
-  { chapter: 5, minMs: 10500, Visual: Account,
+  { chapter: 5, minMs: 10500, Visual: Account, sync: [['Like', 0], ['username', 1300], ['Every', 5950], ['See', 8550]],
     say: 'Like it? Show it to your mom or dad, and make an account together, with a username or an email. Every grade has its own How to use, with examples. See you inside!' },
 ];
