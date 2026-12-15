@@ -68,7 +68,8 @@ export function GradeChips(): ReactElement {
   // (it. 733, Julian) Learn opens out of its chip (site.css .site-gpanel-0): the word Learn's middle across the panel
   useLayoutEffect(() => {
     const p = panelRef.current, w = box.current?.querySelector('.site-grade-name');
-    if (open !== 0 || !p || !w) return;
+    // (it. 775) measured before the entrance starts: once it plays the panel is scaled, and its box with it
+    if (open !== 0 || go || !p || !w) return;
     const a = w.getBoundingClientRect(), r = p.getBoundingClientRect();
     if (r.width) p.style.setProperty('--gx', `${Math.min(r.width, Math.max(0, a.left + a.width / 2 - r.left)).toFixed(1)}px`);
   }, [open, go]);

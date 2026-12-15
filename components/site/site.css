@@ -257,11 +257,15 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 733, Julian) Learn opens out of its chip: a circle from under the word Learn spreads over the whole panel
    (--gx: GradeChips measures it; here only in case). Explain and Explore come as before. All three 1.6 s (GradeChips:
    animationDuration, quick() — 100 ms less on a phone / tablet, as all there) */
-@keyframes gradeOpen { from { clip-path: circle(0 at var(--gx) 0); opacity: 0.3; } to { clip-path: circle(150% at var(--gx) 0); opacity: 1; } }
-.site-gpanel-0 { --gx: calc(21.55rem * 0.1862); animation: gradeOpen 1s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+/* (it. 775, Julian: on phones — upright and sideways — Learn's panel flickered as it opened) the circle was a clip-path
+   that changed every frame: phones draw the whole panel again each time (with its scrolling part's mask), and it
+   flickered. Now it grows out of the word Learn instead — scale and fade from that point (--gx, at the top), which the
+   screen only moves, never redraws — like Explain and Explore */
+@keyframes gradeOpen { from { opacity: 0; scale: 0.12; } 35% { opacity: 1; } }
+.site-gpanel-0 { --gx: calc(21.55rem * 0.1862); transform-origin: var(--gx) 0; will-change: transform, opacity; animation: gradeOpen 1s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
 @media not ((width >= 48rem) and (height >= 37.5rem)) { .site-gpanel-0 { --gx: 18.62%; } }
-.site-gpanel-1 { transform-origin: top center; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
-.site-gpanel-2 { transform-origin: top right; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+.site-gpanel-1 { transform-origin: top center; will-change: transform, opacity; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+.site-gpanel-2 { transform-origin: top right; will-change: transform, opacity; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-start {
   border: 0; border-radius: 0.5rem; font-size: 0.85rem; cursor: pointer; /* (it. 527) smaller */
   /* (it. 567, Julian) the words a little bigger, the button the same size as before (7 × 1.875rem, as its padding made it) */

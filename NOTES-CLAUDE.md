@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 774) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 775) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 775 — Telefon: panoul Learn crește din cuvântul Learn (fără clip-path) — fără pâlpâit
+- Julian: pâlpâitul la Learn pe telefon (vertical și orizontal) era tot acolo, chiar mai tare.
+- Cauza: doar Learn se deschidea cu un cerc făcut din clip-path (it. 733) — schimbat la fiecare cadru, telefoanele redesenează tot panoul (cu masca părții care se derulează) la fiecare cadru → pâlpâit; Explain și Explore (scale / translate) nu aveau problema.
+- site.css: gradeOpen = opacity 0 → 1 (în primele 35%) și scale 0,12 → 1, din punctul de sub cuvântul Learn (transform-origin: var(--gx) 0) — ecranul doar mută stratul, nu-l redesenează; will-change: transform, opacity pe toate trei panourile.
+- GradeChips: --gx măsurat înainte să înceapă intrarea (cu panoul scalat, cutia lui măsura greșit: 7,8 px în loc de 65,4 px).
+- Verificat (Mac, 375×812): originea 65,4 px (mijlocul cuvântului Learn), opacitate și scală lin 0 → 1, fără salturi; panoul ajunge întreg.
 
 ### Iterația 774 — Telefon: butonul Learn nu mai pâlpâie la deschidere
 - Julian: pe telefon, la click pe Learn, „se aprinde, se stinge” cât pagina coboară.
