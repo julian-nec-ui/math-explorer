@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 773) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 774) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 774 — Telefon: butonul Learn nu mai pâlpâie la deschidere
+- Julian: pe telefon, la click pe Learn, „se aprinde, se stinge” cât pagina coboară.
+- Găsit: pe ecran tactil, la apăsare butonul se aprindea (down/hover), la ridicarea degetului pointerul pleacă imediat (hover și down șterse) → butonul revenea stins (0,14) cât pagina alunecă în jos (~0,7 s), apoi se aprindea iar (0,38) abia când panoul apărea (sel = shown ? open : null). Panoul însuși (opacitate / clip-path) era curat — verificat cadru cu cadru.
+- GradeChips: sel = open — butonul ales rămâne aprins de la atingere (apăsat 0,57 → lin 0,38, fără să mai coboare la 0,14). Explain și Explore la fel.
+- Verificat (Mac, 375×812, atingere simulată): opacitatea umplerii 0,14 → 0,57 → 0,40 → 0,38 și rămâne.
 
 ### Iterația 773 — Turul: Pause lângă Repeat, jos, pe toate ecranele
 - Julian: și pe desktop / tabletă Pause jos, lângă Repeat (e loc).

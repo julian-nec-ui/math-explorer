@@ -175,7 +175,10 @@ export function GradeChips(): ReactElement {
     }
   }
 
-  const sel = shown ? open : null;
+  // (it. 774, Julian: on a phone the chip flickered — lit while pressed, dark again when the finger left (touch: the
+  // pointer leaves at once), lit again only once the panel showed, ~0.7 s later, after the page had glided down) the
+  // chosen grade's chip stays lit from the tap on
+  const sel = open;
   const g = open === null ? null : TABS[open];
   return (
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
