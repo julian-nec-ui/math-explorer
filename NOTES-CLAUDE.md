@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 781) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 782) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 782 — Explain și Explore intră și ele din două jumătăți care se întâlnesc
+- Julian: Explain ca Learn, dar pe verticală (de sus și de jos); Explore pe diagonală — partea de sus-dreapta din dreapta-sus (de unde venea), cealaltă din partea opusă; aceeași viteză.
+- GradeChips: efectul din it. 781 pentru toate trei, cu părți diferite: Learn — jumătățile stânga / dreapta (de la ∓27,5% din lățime, ca înainte); Explain — sus / jos (∓27,5% din înălțime); Explore — tăiat pe diagonala stânga-sus → dreapta-jos (clip-path fix pe fereastra fiecărei părți, nu animat): triunghiul de sus-dreapta de la (+30%, −30%), cel de jos-stânga de la (−30%, +30%). Aceeași durată (1,1 s; 1 s pe telefon / tabletă) și aceeași curbă. site.css: .site-gpanel-1 / -2 fără animațiile lor (gradeIn1/2 nefolosite).
+- Verificat (Mac): desktop — Explain și Explore la jumătatea intrării (capturi), apoi panoul real, copiile dispar; 375×812 — amândouă: copiile exact peste panou (0 px), apoi panoul real.
 
 ### Iterația 781 — Panoul Learn vine din ambele părți și se întâlnește la mijloc
 - Julian: la Learn, fereastra animată din stânga și din dreapta, întâlnindu-se la mijloc.

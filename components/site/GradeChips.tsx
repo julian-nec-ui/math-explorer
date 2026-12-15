@@ -66,28 +66,41 @@ export function GradeChips(): ReactElement {
   // then does the panel come in — not both at once. `go`: the panel's entrance may play
   const [go, setGo] = useState(false);
   // (it. 781, Julian) Learn's panel comes in from both sides: its left half from the left, its right half from the right,
-  // meeting in the middle. For the entrance only, two copies of the panel — each seen through a half-wide window — slide
-  // in (moved, never redrawn: no flicker on phones, it. 775); the real panel shows when they meet
+  // meeting in the middle. (it. 782, Julian) Explain the same, up and down: its top half from above, its bottom half from
+  // below; Explore cut along its diagonal: the top-right part from the top right (where it came from), the bottom-left
+  // part from the opposite side. For the entrance only, two copies of the panel — each seen through its part — slide in
+  // (moved, never redrawn: no flicker on phones, it. 775); the real panel shows when they meet
   useLayoutEffect(() => {
     const p = panelRef.current;
-    if (open !== 0 || !go || !p) return;
-    const r = p.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), half = Math.floor(W / 2);
+    if (open === null || !go || !p) return;
+    const r = p.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
     if (!W || !H) return;
+    const hw = Math.floor(W / 2), hh = Math.floor(H / 2);
+    // each part: the window it is seen through (x, y, w, h, or a diagonal cut) and where it comes from (% of the panel)
+    type Part = { x: number; y: number; w: number; h: number; clip?: string; from: [number, number] };
+    const parts: Part[] = open === 0
+      ? [{ x: 0, y: 0, w: hw, h: H, from: [-27.5, 0] }, { x: hw, y: 0, w: W - hw, h: H, from: [27.5, 0] }]
+      : open === 1
+        ? [{ x: 0, y: 0, w: W, h: hh, from: [0, -27.5] }, { x: 0, y: hh, w: W, h: H - hh, from: [0, 27.5] }]
+        : [{ x: 0, y: 0, w: W, h: H, clip: 'polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% + 1px))', from: [30, -30] },
+          { x: 0, y: 0, w: W, h: H, clip: 'polygon(-1px -1px, calc(100% + 1px) calc(100% + 1px), -1px calc(100% + 1px))', from: [-30, 30] }];
     const ms = quick(onPhone() ? 1000 : 1100);
     const stage = document.createElement('div');
     stage.setAttribute('aria-hidden', 'true');
     Object.assign(stage.style, { position: 'absolute', left: `${r.left + window.scrollX}px`, top: `${r.top + window.scrollY}px`, width: `${W}px`, height: `${H}px`, pointerEvents: 'none', zIndex: '40' });
     const anims: Animation[] = [];
-    for (const side of [0, 1]) {
+    for (const pt of parts) {
       const win = document.createElement('div');
-      Object.assign(win.style, { position: 'absolute', top: '0', height: `${H}px`, left: side ? `${half}px` : '0', width: `${side ? W - half : half}px`, overflow: 'hidden' });
+      Object.assign(win.style, { position: 'absolute', left: `${pt.x}px`, top: `${pt.y}px`, width: `${pt.w}px`, height: `${pt.h}px`, overflow: 'hidden', ...(pt.clip ? { clipPath: pt.clip } : {}) });
       const copy = p.cloneNode(true) as HTMLElement;
       copy.removeAttribute('id');
       copy.removeAttribute('role');
-      Object.assign(copy.style, { position: 'absolute', top: '0', left: side ? `${-half}px` : '0', width: `${W}px`, height: `${H}px`, margin: '0', opacity: '1', animation: 'none', visibility: 'visible' });
+      Object.assign(copy.style, { position: 'absolute', left: `${-pt.x}px`, top: `${-pt.y}px`, width: `${W}px`, height: `${H}px`, margin: '0', opacity: '1', animation: 'none', visibility: 'visible' });
       win.appendChild(copy);
       stage.appendChild(win);
-      anims.push(win.animate([{ translate: `${side ? 55 : -55}% 0`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
+      // (the distance as a share of the whole panel, whatever the part's size)
+      const fx = `${((pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${((pt.from[1] / 100) * H).toFixed(1)}px`;
+      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     document.body.appendChild(stage);
     p.style.visibility = 'hidden';

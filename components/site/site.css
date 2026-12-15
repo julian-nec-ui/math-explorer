@@ -257,10 +257,9 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 733, Julian) Learn opens out of its chip: a circle from under the word Learn spreads over the whole panel
    (--gx: GradeChips measures it; here only in case). Explain and Explore come as before. All three 1.6 s (GradeChips:
    animationDuration, quick() — 100 ms less on a phone / tablet, as all there) */
-/* (it. 781, Julian) Learn's panel comes in from both sides, its halves meeting in the middle — GradeChips moves two
-   copies of it (each a half) in; the panel itself shows when they meet (it had grown out of the word Learn, it. 775) */
-.site-gpanel-1 { transform-origin: top center; will-change: transform, opacity; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
-.site-gpanel-2 { transform-origin: top right; will-change: transform, opacity; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
+/* (it. 781–782, Julian) the three panels come in as two halves meeting — Learn from left and right, Explain from above
+   and below, Explore along its diagonal from the top right and the bottom left; GradeChips moves two copies of the panel
+   (each a half) in and the panel itself shows when they meet (gradeIn0/1/2 no longer used) */
 .site-start {
   border: 0; border-radius: 0.5rem; font-size: 0.85rem; cursor: pointer; /* (it. 527) smaller */
   /* (it. 567, Julian) the words a little bigger, the button the same size as before (7 × 1.875rem, as its padding made it) */
