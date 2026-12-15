@@ -368,3 +368,9 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-title-arc { display: inline-block; }
 .site-title-arc-svg { position: absolute; overflow: visible; pointer-events: none; user-select: none;
   filter: drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(0, 204, 204, 0.26)); }
+
+/* (it. 746, Julian) the emblem's dotted circle and the formulas on it: a slow clockwise turn, one in 90 s, round the
+   emblem's middle (60, 60 in its viewBox); held still when the device asks for less motion */
+@keyframes siteRingSpin { to { rotate: 360deg; } }
+.site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 90s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .site-ring-spin { animation: none; } }

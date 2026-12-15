@@ -142,7 +142,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           {showRest && (
             <>
           <circle cx="60" cy="60" r="40" fill="rgba(8,20,24,.6)" stroke={url('rc')} strokeWidth={3.6} />
-          <circle cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={1.6} strokeDasharray="3 5" />
+          <circle className="site-ring-spin" cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={1.6} strokeDasharray="3 5" />
           <text x="60" y="51" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="25" fill={url('pm')}>π</tspan><tspan fontSize="16" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="10" fill="#ef4444" dy="-10.5">2</tspan></text>
           <path d="M30 63l2.4 3 3.4-10h9.5" fill="none" stroke="#facc15" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           <text x="40.5" y="65" textAnchor="middle" fontSize="9" fontWeight={900} fill="#facc15" fontFamily="sans-serif">9</text>
@@ -170,11 +170,15 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           {showRest && (
             <>
           <circle cx="60" cy="60" r="40" fill="rgba(8,20,24,.6)" stroke={url('rc')} strokeWidth={2.6} />
+          {/* (it. 746, Julian) the dotted circle and the formulas on it turn slowly clockwise (one turn in 90 s — site.css
+              .site-ring-spin); the big ring and all the rest stay */}
+          <g className="site-ring-spin">
           <circle cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={0.9} strokeDasharray="2 4" />
           {/* (it. 586, Julian) the formulas: smaller (5, was 5.4), spaced to go round as before; the √ glyph hidden — drawn
               below as a real radical — and the 9 a hair up, under its bar */}
           <text ref={ringRef} fontSize="5" fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="1"><textPath href={`#${id('rp')}`}>{'ax + b = 0 · ¾ + ¼ = 1 · '}<tspan fillOpacity={0}>√</tspan><tspan dy="-0.13">9</tspan><tspan dy="0.13">{' = 3 · 3 × 4 = 12 · 12 ÷ 3 = 4 ·'}</tspan></textPath></text>
           <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(.926) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
           {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}
           <text x="55.57" y="46" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="20" fill={url('pm')}>π</tspan><tspan fontSize="12.5" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="5.8" fill="#ef4444" dx="-0.2" dy="-7.2">2</tspan></text>
           {/* (it. 586, Julian) a 3 × 3 matrix in silver-white, right of r (down and right of it, clear of ² and of 3 × 4) */}

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 745) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 746) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 746 — Fundalul site-ului: inelul cu formule se rotește încet
+- Julian: pe pagina principală, What we do, Explore math, Contact, emblema din fundal — să se rotească în sensul acelor de ceas doar linia punctată și formulele de pe ea (ax + b = 0 · ¾ + ¼ = 1 · √9 = 3 …), nu cercul mare. O tură în 90 s.
+- MathLogo: cercul punctat (r 33), textul de pe cerc și radicalul desenat al lui √9 într-un <g className="site-ring-spin">; în varianta `simple` doar cercul punctat (acolo nu sunt formule).
+- site.css: @keyframes siteRingSpin (rotate 360deg), .site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; 90s linear infinite }; oprit la prefers-reduced-motion.
+- Verificat (desktop): 4°/s, centrul inelului rămâne pe centrul cercului mare (862, 712 — același).
 
 ### Iterația 745 — Slope & Lines, telefon: cutia cu vocea mai mică; ținut orizontal în dreapta graficului
 - Julian: (1) ținut orizontal, Pause / Say it again pe grafic — e loc în dreapta: la jumătatea dintre capătul axei x și marginea telefonului; (2) butoanele mai mici, mai ales pe telefon vertical (și cele 3 rotunde: difuzorul, ▾, Aa); (3) la punctul final cutia stătea peste el.
