@@ -65,13 +65,36 @@ export function GradeChips(): ReactElement {
   // (it. 550, Julian) a phone (upright or sideways): the page first glides down until the whole panel shows, and only
   // then does the panel come in — not both at once. `go`: the panel's entrance may play
   const [go, setGo] = useState(false);
-  // (it. 733, Julian) Learn opens out of its chip (site.css .site-gpanel-0): the word Learn's middle across the panel
+  // (it. 781, Julian) Learn's panel comes in from both sides: its left half from the left, its right half from the right,
+  // meeting in the middle. For the entrance only, two copies of the panel — each seen through a half-wide window — slide
+  // in (moved, never redrawn: no flicker on phones, it. 775); the real panel shows when they meet
   useLayoutEffect(() => {
-    const p = panelRef.current, w = box.current?.querySelector('.site-grade-name');
-    // (it. 775) measured before the entrance starts: once it plays the panel is scaled, and its box with it
-    if (open !== 0 || go || !p || !w) return;
-    const a = w.getBoundingClientRect(), r = p.getBoundingClientRect();
-    if (r.width) p.style.setProperty('--gx', `${Math.min(r.width, Math.max(0, a.left + a.width / 2 - r.left)).toFixed(1)}px`);
+    const p = panelRef.current;
+    if (open !== 0 || !go || !p) return;
+    const r = p.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), half = Math.floor(W / 2);
+    if (!W || !H) return;
+    const ms = quick(onPhone() ? 1000 : 1100);
+    const stage = document.createElement('div');
+    stage.setAttribute('aria-hidden', 'true');
+    Object.assign(stage.style, { position: 'absolute', left: `${r.left + window.scrollX}px`, top: `${r.top + window.scrollY}px`, width: `${W}px`, height: `${H}px`, pointerEvents: 'none', zIndex: '40' });
+    const anims: Animation[] = [];
+    for (const side of [0, 1]) {
+      const win = document.createElement('div');
+      Object.assign(win.style, { position: 'absolute', top: '0', height: `${H}px`, left: side ? `${half}px` : '0', width: `${side ? W - half : half}px`, overflow: 'hidden' });
+      const copy = p.cloneNode(true) as HTMLElement;
+      copy.removeAttribute('id');
+      copy.removeAttribute('role');
+      Object.assign(copy.style, { position: 'absolute', top: '0', left: side ? `${-half}px` : '0', width: `${W}px`, height: `${H}px`, margin: '0', opacity: '1', animation: 'none', visibility: 'visible' });
+      win.appendChild(copy);
+      stage.appendChild(win);
+      anims.push(win.animate([{ translate: `${side ? 55 : -55}% 0`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
+    }
+    document.body.appendChild(stage);
+    p.style.visibility = 'hidden';
+    let done = false;
+    const end = () => { if (done) return; done = true; p.style.visibility = ''; stage.remove(); };
+    void Promise.all(anims.map(a => a.finished)).then(end, end);
+    return end;
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward

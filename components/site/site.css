@@ -257,13 +257,8 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 733, Julian) Learn opens out of its chip: a circle from under the word Learn spreads over the whole panel
    (--gx: GradeChips measures it; here only in case). Explain and Explore come as before. All three 1.6 s (GradeChips:
    animationDuration, quick() — 100 ms less on a phone / tablet, as all there) */
-/* (it. 775, Julian: on phones — upright and sideways — Learn's panel flickered as it opened) the circle was a clip-path
-   that changed every frame: phones draw the whole panel again each time (with its scrolling part's mask), and it
-   flickered. Now it grows out of the word Learn instead — scale and fade from that point (--gx, at the top), which the
-   screen only moves, never redraws — like Explain and Explore */
-@keyframes gradeOpen { from { opacity: 0; scale: 0.12; } 35% { opacity: 1; } }
-.site-gpanel-0 { --gx: calc(21.55rem * 0.1862); transform-origin: var(--gx) 0; will-change: transform, opacity; animation: gradeOpen 1s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
-@media not ((width >= 48rem) and (height >= 37.5rem)) { .site-gpanel-0 { --gx: 18.62%; } }
+/* (it. 781, Julian) Learn's panel comes in from both sides, its halves meeting in the middle — GradeChips moves two
+   copies of it (each a half) in; the panel itself shows when they meet (it had grown out of the word Learn, it. 775) */
 .site-gpanel-1 { transform-origin: top center; will-change: transform, opacity; animation: gradeIn1 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-gpanel-2 { transform-origin: top right; will-change: transform, opacity; animation: gradeIn2 1s cubic-bezier(0.5, 0, 0.25, 1) backwards; }
 .site-start {

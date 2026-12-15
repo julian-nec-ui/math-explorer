@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 780) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 781) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 781 — Panoul Learn vine din ambele părți și se întâlnește la mijloc
+- Julian: la Learn, fereastra animată din stânga și din dreapta, întâlnindu-se la mijloc.
+- GradeChips: la intrare (go, open 0) două copii ale panoului, fiecare văzută printr-o fereastră cât jumătate (overflow hidden), pe body, peste panou: jumătatea stângă vine din stânga (−55%), cea dreaptă din dreapta (+55%), cu fade în prima jumătate, 1,1 s (1 s pe telefon / tabletă), ease-in-out; panoul real ascuns până se întâlnesc, apoi copiile dispar. Doar mutate (translate), nu redesenate — fără pâlpâit pe telefon (it. 775). --gx și gradeOpen scoase (nu mai trebuie). Explain și Explore: ca înainte.
+- Verificat (Mac): desktop — cele două jumătăți −44% → 0 / +44% → 0, întâlnite la ~1,1 s; panoul real apare, copiile dispar; 375×812 — după ce pagina coboară, copiile exact peste panou (0 px), apoi panoul real.
 
 ### Iterația 780 — Sfera de sticlă se rotește (liniile din spate punctate); inelul cu formule 5% mai repede
 - Julian (machete sphere-spin.html, login-sfera.html, login-sfera-2.html — varianta B, 33 s): la sferă liniile din spate punctate, cele din față continue, și sfera se rotește încet; apoi inelul cu 5% mai repede, sfera la noua viteză.
