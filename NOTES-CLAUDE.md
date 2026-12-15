@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 746) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 747) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,10 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 747 — Fundalul: inelul mai încet (desktop / tabletă 105 s, telefon 96 s)
+- Julian: „1750 / 1600” față de „1 minut jumate” (1500) = 1,75 min și 1,6 min pe tură — desktop și tabletă 105 s, telefon 96 s.
+- site.css .site-ring-spin: 105s; @media telefon (max-width 47.99rem sau max-height 37.49rem): 96s.
 
 ### Iterația 746 — Fundalul site-ului: inelul cu formule se rotește încet
 - Julian: pe pagina principală, What we do, Explore math, Contact, emblema din fundal — să se rotească în sensul acelor de ceas doar linia punctată și formulele de pe ea (ax + b = 0 · ¾ + ¼ = 1 · √9 = 3 …), nu cercul mare. O tură în 90 s.

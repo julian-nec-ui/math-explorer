@@ -372,5 +372,8 @@ nav[data-noic] .site-tab-ic { display: none; }
 /* (it. 746, Julian) the emblem's dotted circle and the formulas on it: a slow clockwise turn, one in 90 s, round the
    emblem's middle (60, 60 in its viewBox); held still when the device asks for less motion */
 @keyframes siteRingSpin { to { rotate: 360deg; } }
-.site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 90s linear infinite; }
+/* (it. 747, Julian: a little slower — less of a pull on the eye) a computer / a tablet: 1.75 min a turn (105 s); a phone:
+   1.6 min (96 s) */
+.site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 105s linear infinite; }
+@media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-spin { animation-duration: 96s; } }
 @media (prefers-reduced-motion: reduce) { .site-ring-spin { animation: none; } }
