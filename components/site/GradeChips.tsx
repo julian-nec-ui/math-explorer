@@ -9,7 +9,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
-import { guideToField, onPhone, quick, scrollSettled } from './guideHand';
+import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f', 'Slope & Lines': '#a78bfa' } as const;
@@ -85,9 +85,16 @@ export function GradeChips(): ReactElement {
         : [{ x: 0, y: 0, w: W, h: H, clip: 'polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% + 1px))', from: [30, -30] },
           { x: 0, y: 0, w: W, h: H, clip: 'polygon(-1px -1px, calc(100% + 1px) calc(100% + 1px), -1px calc(100% + 1px))', from: [-30, 30] }];
     const ms = quick(onPhone() ? 1000 : 1100);
+    // (it. 785, Julian: on a phone held upright the page jerked up and down as the panel came) the halves start outside the
+    // panel — off the screen's side on a phone: placed in the page they made it wider than the screen for a moment, and
+    // the phone re-fitted the page (it jumped). They are in a screen-sized frame now that clips them, fixed: nothing of the
+    // page's size changes
+    const frame = document.createElement('div');
+    frame.setAttribute('aria-hidden', 'true');
+    Object.assign(frame.style, { position: 'fixed', inset: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
-    stage.setAttribute('aria-hidden', 'true');
-    Object.assign(stage.style, { position: 'absolute', left: `${r.left + window.scrollX}px`, top: `${r.top + window.scrollY}px`, width: `${W}px`, height: `${H}px`, pointerEvents: 'none', zIndex: '40' });
+    Object.assign(stage.style, { position: 'absolute', left: `${r.left}px`, top: `${r.top}px`, width: `${W}px`, height: `${H}px` });
+    frame.appendChild(stage);
     const anims: Animation[] = [];
     for (const pt of parts) {
       const win = document.createElement('div');
@@ -103,7 +110,7 @@ export function GradeChips(): ReactElement {
       const fx = `${((pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${((pt.from[1] / 100) * H).toFixed(1)}px`;
       anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
-    document.body.appendChild(stage);
+    document.body.appendChild(frame);
     p.style.visibility = 'hidden';
     let done = false;
     // (it. 783, Julian: on a phone a flash as the halves met) the real panel shows first, under the halves that still cover
@@ -112,16 +119,20 @@ export function GradeChips(): ReactElement {
       if (done) return;
       done = true;
       p.style.visibility = '';
-      if (now) { stage.remove(); return; }
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.remove()));
+      if (now) { frame.remove(); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => frame.remove()));
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
     // at once and the panel shows as it is now
     const ro = new ResizeObserver(() => { const q = p.getBoundingClientRect(); if (Math.abs(q.width - W) > 1 || Math.abs(q.height - H) > 1) { anims.forEach(a => a.cancel()); end(true); } });
     ro.observe(p);
-    void Promise.all(anims.map(a => a.finished)).then(() => { ro.disconnect(); end(); }, () => { ro.disconnect(); end(true); });
-    return () => { ro.disconnect(); end(true); };
+    // (the frame is fixed: if the page is scrolled meanwhile, the halves go at once and the panel shows)
+    const onScroll = () => { const q = p.getBoundingClientRect(); if (Math.abs(q.top - r.top) > 1) { anims.forEach(a => a.cancel()); end(true); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const stop = () => { ro.disconnect(); window.removeEventListener('scroll', onScroll); };
+    void Promise.all(anims.map(a => a.finished)).then(() => { stop(); end(); }, () => { stop(); end(true); });
+    return () => { stop(); end(true); };
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
@@ -145,7 +156,10 @@ export function GradeChips(): ReactElement {
       if (el && onPhone()) {
         const r = el.getBoundingClientRect(), room = window.innerHeight;
         const dy = r.bottom + 16 > room ? Math.min(r.bottom + 16 - room, r.top - 12) : r.top < 0 ? r.top - 12 : 0;
-        if (Math.abs(dy) > 2) { window.scrollBy({ top: dy, behavior: 'smooth' }); await scrollSettled(); }
+        // (it. 785, Julian: on a phone held upright the page jerked up and down before the panel came) the page glides by our
+        // own steps (ease-in-out, as when the panel closes), not the browser's smooth scroll — which, while the address bar
+        // slid away under it, overshot and came back
+        if (Math.abs(dy) > 2) await glideScroll(window.scrollY + dy, quick(750));
       }
       if (!live) return;
       setGo(true);

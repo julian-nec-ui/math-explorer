@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 784) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 785) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 785 — Telefon vertical: pagina nu mai sare sus-jos la deschiderea panourilor
+- Julian: pe telefon vertical, la Learn / Explain / Explore pagina „smucea” sus-jos înainte să vină panoul, iar intrarea era uneori smucită; pe orizontal era bine.
+- Găsit (măsurat cadru cu cadru, 375×812): pagina aluneca la 512 px, apoi sărea la 353 px exact când porneau jumătățile. Cauza: jumătățile pornesc din afara panoului — pe telefonul vertical, dincolo de marginea ecranului; puse în pagină (absolute, pe body), o făceau o clipă mai lată decât ecranul și telefonul re-așeza pagina (săritura). Fără ele, săritura dispărea.
+- GradeChips: jumătățile într-un cadru fix, cât ecranul, care le taie (overflow hidden) — mărimea paginii nu se mai schimbă; dacă pagina e derulată în timpul intrării, jumătățile dispar imediat și panoul apare. Alunecarea paginii până la panou: cu pașii noștri (glideScroll, ease-in-out, 750 ms; 650 pe telefon), nu scroll-ul „smooth” al browserului (care, cu bara de adresă ascunzându-se, putea depăși și reveni).
+- Verificat (Mac): 375×812 — Learn, Explain, Explore: pagina doar coboară (până la 512), fără întoarcere; jumătățile exact peste panou (0 px); lățimea paginii 375; desktop — Explore la fel, aliniat.
 
 ### Iterația 784 — Telefon: panoul nu-și mai schimbă înălțimea sub intrare; inelul pe telefon 96 s
 - Julian: pe mobil tot „se ajustează”: fereastra vine, urcă, coboară; și roata mare pe telefon (vertical și orizontal) cu 5% mai încet.
