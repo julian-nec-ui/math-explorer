@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 747) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 750) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,22 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 750 — Inelul cu formule: 3³ = 27, ln e = 1, e ≈ 2.718, π ≈ 3.1416; rotirea desktop / tabletă 109,5 s
+- Julian (schița ring-formulas.html, după variante: log₁₀ 10 → înapoi la ln e; „cu logaritmul, pi și toate astea” → varianta C): după πr³ — 3³ = 27 · ln e = 1 · e ≈ 2.718 · π ≈ 3.1416; spațiul dintre litere −30%; 4 pe 3 mai mic și mai sus (3 nu mai atinge cercul punctat); rotirea pe desktop / tabletă „+75” → 1,825 min = 109,5 s (telefonul rămâne 96 s).
+- MathLogo: letterSpacing 0.091em (0.455 la 5); totul în em (V 0.8em; fracția 0.44em cu dy −0.95 / dx −0.818 dy 1.068 / dx −0.909 dy −0.523 în em-ul propriu; după ea dy 0.178em); ringFs — măsurat la montare: scrisul cât de mare permite inelul (lungimea ≤ 2π·34,5 − 2,5); radicalul lui √9 scalat cu ringFs / 5 și măsurat după.
+- Pe Mac (Georgia reală) ringFs = 3,49 (70% din 5; în Chromium-ul din container 3,65). Fracția: 4 / – / 3 la același unghi (106,8–106,9°), 3 la 33,8 de centru (cercul punctat la 33 ± 0,45).
+- site.css: 109.5s (desktop / tabletă), 96s telefon.
+
+### Iterația 749 — Inelul cu formule: V mai mic, 4 pe 3 cu bară, spații subțiri la =
+- Julian: V prea mare — mai mic și mai centrat între cercul punctat și cercul mare; spațiul din jurul lui = mai mic la toate formulele; ⁴⁄₃ ca 4 deasupra lui 3 cu liniuță orizontală, πr³ mai aproape; apoi poate mai adăugăm formule celebre.
+- MathLogo: T = spațiu subțire (U+2009) în jurul lui =, +, ×, ÷ în toate formulele de pe inel; V fontSize 4 (centrul ~35,9 de la centru, față de 36,3 restul); fracția din tspan-uri pe textPath: 4 (2.6, dy −1.9), 3 (dx −2.1, dy 2.8), – (dx −2.3, dy −1.35) — măsurate: aceleași unghiuri (±0,5°), razele 37,3 / 35,9 / 34,5; πr³ dx −0.3.
+- Lungimea textului 202,6 din 216,8 → ~14 unități libere (loc pentru o formulă scurtă).
+
+### Iterația 748 — Fundalul: volumul sferei pe inelul cu formule
+- Julian: în golul de pe inel dintre „12 ÷ 3 = 4” și „ax + b = 0” — o formulă nouă, de exemplu volumul sferei.
+- MathLogo: textul de pe inel + „ V = ⁴⁄₃ πr³ ·”; letterSpacing 1 → 0.65 ca să încapă (lungime 211,5 din 216,8 — cercul se închide, un mic gol înainte de ax + b = 0). Radicalul lui √9 se măsoară singur (useLayoutEffect).
+- Verificat (emblema la opacitate 1, rotirea oprită): „· V = 4/3 πr³ ·” se citește, ⁴⁄₃ ca fracție mică.
 
 ### Iterația 747 — Fundalul: inelul mai încet (desktop / tabletă 105 s, telefon 96 s)
 - Julian: „1750 / 1600” față de „1 minut jumate” (1500) = 1,75 min și 1,6 min pe tură — desktop și tabletă 105 s, telefon 96 s.

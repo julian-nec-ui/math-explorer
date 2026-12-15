@@ -374,6 +374,7 @@ nav[data-noic] .site-tab-ic { display: none; }
 @keyframes siteRingSpin { to { rotate: 360deg; } }
 /* (it. 747, Julian: a little slower — less of a pull on the eye) a computer / a tablet: 1.75 min a turn (105 s); a phone:
    1.6 min (96 s) */
-.site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 105s linear infinite; }
+/* (it. 750, Julian: computer / tablet 75 more — 1.825 min, 109.5 s a turn; the phone stays at 96 s) */
+.site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 109.5s linear infinite; }
 @media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-spin { animation-duration: 96s; } }
 @media (prefers-reduced-motion: reduce) { .site-ring-spin { animation: none; } }

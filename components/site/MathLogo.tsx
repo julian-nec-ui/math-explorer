@@ -30,12 +30,34 @@ const SQUARE_NUMS = [
 
 // (it. 570) `part`: 'tools' (the ruler and the set square alone) or 'rest' (all but them) — so the page can show the
 // tools a little stronger than the rest; 'all' by default
+// (it. 749) a thin space: round = and the signs in the ring's formulas
+const T = '\u2009';
+
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' }): ReactElement {
   const showTools = part !== 'rest', showRest = part !== 'tools';
   // (it. 586, Julian) the ring's √ is drawn (a real radical, its bar over the 9 — the font's √ looked like a ✓): placed on
   // the hidden glyph's spot, measured in the browser (the font differs between systems); these numbers are Georgia's
   const ringRef = useRef<SVGTextElement>(null);
   const [rad, setRad] = useState('translate(82.71 86.07) rotate(142.7)');
+  // (it. 750, Julian) more formulas on the ring (3³ = 27, ln e = 1, e ≈ 2.718, π ≈ 3.1416): the letters as big as the ring
+  // allows — measured in the browser (the font differs between systems) and made smaller until the ring just closes
+  const [ringFs, setRingFs] = useState(3.65);
+  useLayoutEffect(() => {
+    const t = ringRef.current;
+    if (!t) return;
+    try {
+      const L = 2 * Math.PI * 34.5 - 2.5;
+      let f = 5;
+      for (let n = 0; n < 6; n++) {
+        t.setAttribute('font-size', f.toFixed(3));
+        const len = t.getComputedTextLength();
+        if (!len) return;
+        if (len <= L && L - len < 1) break;
+        f = Math.min(5, f * L / len);
+      }
+      setRingFs(Number(f.toFixed(3)));
+    } catch { /* (not laid out yet: the size stays) */ }
+  }, []);
   useLayoutEffect(() => {
     const t = ringRef.current;
     if (!t) return;
@@ -45,7 +67,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
       const a = t.getStartPositionOfChar(i);
       setRad(`translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${t.getRotationOfChar(i).toFixed(1)})`);
     } catch { /* (not laid out yet: the Georgia numbers stay) */ }
-  }, []);
+  }, [ringFs]);
   const p = useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = (n: string) => `${p}${n}`;
   const url = (n: string) => `url(#${id(n)})`;
@@ -175,9 +197,16 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <g className="site-ring-spin">
           <circle cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={0.9} strokeDasharray="2 4" />
           {/* (it. 586, Julian) the formulas: smaller (5, was 5.4), spaced to go round as before; the √ glyph hidden — drawn
-              below as a real radical — and the 9 a hair up, under its bar */}
-          <text ref={ringRef} fontSize="5" fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="1"><textPath href={`#${id('rp')}`}>{'ax + b = 0 · ¾ + ¼ = 1 · '}<tspan fillOpacity={0}>√</tspan><tspan dy="-0.13">9</tspan><tspan dy="0.13">{' = 3 · 3 × 4 = 12 · 12 ÷ 3 = 4 ·'}</tspan></textPath></text>
-          <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(.926) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
+              below as a real radical — and the 9 a hair up, under its bar. (it. 748, Julian) in the gap after 12 ÷ 3 = 4 the
+              sphere's volume, V = ⁴⁄₃πr³ — the letters a little closer (0.65, was 1) so the ring still closes. (it. 749,
+              Julian) thin spaces round =, + … (T); V smaller (4), level with the middle between the dotted circle and the
+              ring; 4 over 3 stacked with a bar (tspans moved back and up / down along the circle), πr³ right after it.
+              (it. 750, Julian: sketch ring-formulas.html, variant C) the letters 30% closer (0.091em — 0.455 at 5), the
+              fraction smaller and higher (its 3 clear of the dotted circle), all in em of each piece's own size (they follow
+              ringFs); after πr³: 3³ = 27, ln e = 1,
+              e ≈ 2.718, π ≈ 3.1416 */}
+          <text ref={ringRef} fontSize={ringFs} fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="0.091em"><textPath href={`#${id('rp')}`}>{`ax${T}+${T}b${T}=${T}0 · ¾${T}+${T}¼${T}=${T}1 · `}<tspan fillOpacity={0}>√</tspan><tspan dy="-0.026em">9</tspan><tspan dy="0.026em">{`${T}=${T}3 · 3${T}×${T}4${T}=${T}12 · 12${T}÷${T}3${T}=${T}4 · `}<tspan fontSize="0.8em">V</tspan>{`${T}=${T}`}<tspan fontSize="0.44em" dy="-0.95em">4</tspan><tspan fontSize="0.44em" dx="-0.818em" dy="1.068em">3</tspan><tspan fontSize="0.44em" dx="-0.909em" dy="-0.523em">–</tspan><tspan dx="-0.04em" dy="0.178em">{`πr³ · 3³${T}=${T}27 · ln${T}e${T}=${T}1 · e${T}≈${T}2.718 · π${T}≈${T}3.1416 ·`}</tspan></tspan></textPath></text>
+          <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(${(0.926 * ringFs / 5).toFixed(4)}) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}
           <text x="55.57" y="46" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="20" fill={url('pm')}>π</tspan><tspan fontSize="12.5" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="5.8" fill="#ef4444" dx="-0.2" dy="-7.2">2</tspan></text>
