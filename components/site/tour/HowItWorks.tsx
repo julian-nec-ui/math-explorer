@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { CloseX } from '@/components/ui/CloseX';
 import { VoiceControls } from '@/components/explorer/VoiceControls';
-import { sayParts, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '@/components/explorer/voice';
+import { kokoroListeners, kokoroState, kokoroVoice, loadKokoro, sayParts, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voicePause, voiceResume, voiceSay } from '@/components/explorer/voice';
 import { useRouter } from 'next/navigation';
 import { CHAPTERS, Defs, SCENES, syncMarks } from './scenes';
 
@@ -48,6 +48,8 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState(false);
   const [t, setT] = useState(0);
+  // (it. 776) a new voice chosen, or the natural voice just ready: the words said again, from the word reached, at once
+  const [vrev, setVrev] = useState(0);
   const sc = SCENES[i];
   const k = KEY0 + i;
   const words = wordsOf(sc.say);
@@ -60,7 +62,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
   // what the voice was given (from that word on), and whether it is done
   // (`voice`: whether the voice was on when it started — the place is read the same way until the next start; `best`:
   // the furthest word reached — never back, so turning the voice off (which stops its words at once) loses nothing)
-  const narr = useRef({ t0: 0, from: 0, lens: [] as number[], done: false, gen: 0, voice: false, best: -1, scene: -1, run: -1, wall: 0, free: false, stall: 0, lastR: -2 });
+  const narr = useRef({ t0: 0, from: 0, lens: [] as number[], done: false, gen: 0, voice: false, best: -1, scene: -1, run: -1, wall: 0, free: false, stall: 0, lastR: -2, natural: false });
   // (it. 767, Julian) the word reached so far — the voice turned on again goes on from it; turned off, the green goes
   // on from where the voice was
   const reached = useRef(-1);
@@ -94,6 +96,8 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     nr.voice = on;
     nr.best = nr.from - 1;
     nr.wall = 0; nr.free = false; nr.stall = 0; nr.lastR = -2;
+    // (whether the natural voice could say these words — if it was chosen but still loading, the device's voice says them)
+    nr.natural = !kokoroVoice() || kokoroState === 'ready';
     nr.scene = i;
     nr.run = run;
     if (!on) { voiceHush(); return; }
@@ -104,7 +108,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     void done.then(() => { if (narr.current.gen === gen) narr.current.done = true; });
     if (pausedRef.current) voicePause();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i, run, on]);
+  }, [i, run, on, vrev]);
   // the clock: it runs while not paused; the scene ends after minMs and once its words are said (or read)
   useEffect(() => {
     if (ended) return;
@@ -147,6 +151,17 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     return () => cancelAnimationFrame(raf);
   }, [i, run, on, ended, sc, words.length, marks]);
 
+  // (it. 776, Julian: Heart is the default, but another voice spoke first, and a voice chosen came only later) the
+  // natural voice starts loading as the window opens; the moment it is ready, what is being said goes on in it
+  useEffect(() => {
+    if (kokoroVoice()) void loadKokoro();
+    const f = () => {
+      const n = narr.current;
+      if (kokoroState === 'ready' && n.voice && !n.done && !n.natural && kokoroVoice()) setVrev(v => v + 1);
+    };
+    kokoroListeners.add(f);
+    return () => { kokoroListeners.delete(f); };
+  }, []);
   const togglePause = useCallback(() => {
     setPaused(p => {
       if (p) voiceResume(); else voicePause();
@@ -196,7 +211,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
           <span className="tour-top-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg></span>
           <span className="tour-title">How it works</span>
           {/* (it. 768) the voice's controls at the top right: their menu opens downwards, all of it on the screen */}
-          <VoiceControls on={on} words className="tour-voice" />
+          <VoiceControls on={on} words className="tour-voice" onPicked={() => setVrev(v => v + 1)} />
         </div>
         <div className="tour-main">
           <div className="tour-stage">

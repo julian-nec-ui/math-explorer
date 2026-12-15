@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 775) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 776) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 776 — Turul: vocea aleasă se aude imediat; Heart de cum e gata
+- Julian: Heart e implicită, dar vorbea altă voce; o voce aleasă din meniu se auzea abia „la următorul ciclu”.
+- Cauze: (1) VoiceControls în tur fără onPicked — propoziția curentă mergea cu vocea veche, cea nouă abia la scena următoare; (2) Heart (vocea naturală) se încarcă prima dată câteva secunde — până atunci vorbește vocea dispozitivului, iar turul nu trecea la Heart când devenea gată.
+- HowItWorks: `vrev` în dependențele narațiunii — o voce aleasă (onPicked) reia imediat, de la cuvântul atins, cu vocea nouă; narr.natural ține minte dacă vocea naturală era gata la pornire; la deschidere loadKokoro(), iar la „ready” (kokoroListeners) narațiunea pornită fără ea reia de la cuvântul atins, cu Heart.
+- Verificat (Mac): Bella aleasă în mijlocul scenei 1 → reia de la al 3-lea cuvânt cu Bella (cât îi ia vocii naturale să facă prima propoziție, ~1–2 s), apoi merge până la capăt (27/27). Setările de voce readuse (1 / 1, Heart).
 
 ### Iterația 775 — Telefon: panoul Learn crește din cuvântul Learn (fără clip-path) — fără pâlpâit
 - Julian: pâlpâitul la Learn pe telefon (vertical și orizontal) era tot acolo, chiar mai tare.
