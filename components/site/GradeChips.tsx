@@ -116,8 +116,12 @@ export function GradeChips(): ReactElement {
       requestAnimationFrame(() => requestAnimationFrame(() => stage.remove()));
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
-    void Promise.all(anims.map(a => a.finished)).then(() => end(), () => end(true));
-    return () => end(true);
+    // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
+    // at once and the panel shows as it is now
+    const ro = new ResizeObserver(() => { const q = p.getBoundingClientRect(); if (Math.abs(q.width - W) > 1 || Math.abs(q.height - H) > 1) { anims.forEach(a => a.cancel()); end(true); } });
+    ro.observe(p);
+    void Promise.all(anims.map(a => a.finished)).then(() => { ro.disconnect(); end(); }, () => { ro.disconnect(); end(true); });
+    return () => { ro.disconnect(); end(true); };
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
@@ -267,12 +271,13 @@ export function GradeChips(): ReactElement {
         // (it. 527, Julian) the panel comes in from its top-left corner, down the diagonal; the three grades' texts are
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
-        <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60dvh] text-[0.85rem] text-zinc-300`}
+        <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60svh] text-[0.85rem] text-zinc-300`}
           style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside
-              the panel (a phone: at most 60dvh); the ✕ is on the panel itself, not in what scrolls */}
+              the panel (a phone: at most 60svh — it. 784: was 60dvh, which changed while the address bar slid away as the page
+              glided down, and the panel grew / shrank under its entrance); the ✕ is on the panel itself, not in what scrolls */}
           <div className="shrink-0 px-4 pt-4 pr-12 text-[1.05rem] font-bold" style={{ color: g.color }}>{g.title}</div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
           <div className="grid">

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 783) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 784) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 784 — Telefon: panoul nu-și mai schimbă înălțimea sub intrare; inelul pe telefon 96 s
+- Julian: pe mobil tot „se ajustează”: fereastra vine, urcă, coboară; și roata mare pe telefon (vertical și orizontal) cu 5% mai încet.
+- Cauza probabilă: panoul avea pe telefon max-h 60dvh — când pagina alunecă în jos, bara de adresă se ascunde, dvh crește, panoul își schimba înălțimea chiar în timpul intrării (copiile aveau înălțimea veche) → panoul „se ajusta” și sărea.
+- GradeChips: phone:max-h-[60svh] (înălțimea mică a ecranului — nu se schimbă cu barele); în timpul intrării un ResizeObserver: dacă panoul își schimbă totuși mărimea, jumătățile dispar imediat și panoul apare așa cum e.
+- site.css: inelul pe telefon 96 s pe tură (era 91,4; desktop rămâne 104,3).
+- Verificat (Mac, 375×812): max-height 487 px (60svh), părțile 797 → 1747 ms, apoi panoul; inel 96 s. Pe un telefon real — de verificat de Julian.
 
 ### Iterația 783 — Telefon: fără smucitura emblemei și fără flash la întâlnirea jumătăților
 - Julian: pe telefon vertical imaginea „sare” puțin în sus, apoi un flash când jumătățile se întâlnesc (Learn); pe orizontal un fel de „coliziune” când se ating pe diagonală.
