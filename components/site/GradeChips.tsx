@@ -77,13 +77,17 @@ export function GradeChips(): ReactElement {
     if (!W || !H) return;
     const hw = Math.floor(W / 2), hh = Math.floor(H / 2);
     // each part: the window it is seen through (x, y, w, h, or a diagonal cut) and where it comes from (% of the panel)
-    type Part = { x: number; y: number; w: number; h: number; clip?: string; from: [number, number] };
+    // (`diag`: Explore's two triangles, cut along the diagonal top-left → bottom-right)
+    type Part = { x: number; y: number; w: number; h: number; diag?: 'up' | 'down'; from: [number, number] };
     const parts: Part[] = open === 0
       ? [{ x: 0, y: 0, w: hw, h: H, from: [-27.5, 0] }, { x: hw, y: 0, w: W - hw, h: H, from: [27.5, 0] }]
       : open === 1
         ? [{ x: 0, y: 0, w: W, h: hh, from: [0, -27.5] }, { x: 0, y: hh, w: W, h: H - hh, from: [0, 27.5] }]
-        : [{ x: 0, y: 0, w: W, h: H, clip: 'polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% + 1px))', from: [30, -30] },
-          { x: 0, y: 0, w: W, h: H, clip: 'polygon(-1px -1px, calc(100% + 1px) calc(100% + 1px), -1px calc(100% + 1px))', from: [-30, 30] }];
+        : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
+    // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
+    // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
+    // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
+    const a = Math.atan2(H, W), L = Math.ceil(Math.hypot(W, H)) + 2, deg = (a * 180) / Math.PI;
     const ms = quick(onPhone() ? 1000 : 1100);
     // (it. 785, Julian: on a phone held upright the page jerked up and down as the panel came) the halves start outside the
     // panel — off the screen's side on a phone: placed in the page they made it wider than the screen for a moment, and
@@ -99,11 +103,22 @@ export function GradeChips(): ReactElement {
     for (const pt of parts) {
       const win = document.createElement('div');
       // (it. 783: each part on a layer of its own from the start to the end — none is drawn anew as it moves or stops)
-      Object.assign(win.style, { position: 'absolute', left: `${pt.x}px`, top: `${pt.y}px`, width: `${pt.w}px`, height: `${pt.h}px`, overflow: 'hidden', willChange: 'translate, opacity', backfaceVisibility: 'hidden', ...(pt.clip ? { clipPath: pt.clip } : {}) });
+      Object.assign(win.style, { position: 'absolute', left: `${pt.x}px`, top: `${pt.y}px`, width: `${pt.diag ? L : pt.w}px`, height: `${pt.diag ? L : pt.h}px`, overflow: 'hidden', willChange: 'translate, opacity', backfaceVisibility: 'hidden' });
       const copy = p.cloneNode(true) as HTMLElement;
       copy.removeAttribute('id');
       copy.removeAttribute('role');
       Object.assign(copy.style, { position: 'absolute', left: `${-pt.x}px`, top: `${-pt.y}px`, width: `${W}px`, height: `${H}px`, margin: '0', opacity: '1', animation: 'none', visibility: 'visible' });
+      if (pt.diag) {
+        // the window: turned by a about the panel's top-left corner, lying above the diagonal ('up') or below it ('down');
+        // the copy: the window's turn undone, so it sits exactly on the panel (1 px of overlap along the cut)
+        const lift = pt.diag === 'up' ? -L + 1 : -1;
+        win.style.transformOrigin = '0 0';
+        win.style.transform = `rotate(${deg.toFixed(4)}deg) translateY(${lift}px)`;
+        copy.style.left = '0';
+        copy.style.top = '0';
+        copy.style.transformOrigin = '0 0';
+        copy.style.transform = `translateY(${-lift}px) rotate(${(-deg).toFixed(4)}deg)`;
+      }
       win.appendChild(copy);
       stage.appendChild(win);
       // (the distance as a share of the whole panel, whatever the part's size)

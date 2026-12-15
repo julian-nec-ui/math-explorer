@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 785) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 786) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 786 — Telefon vertical: Explore fără pâlpâit (fără clip-path)
+- Julian: după it. 785 Learn și Explain sunt line pe telefonul vertical, dar la Explore pâlpâie (și fundalul).
+- Cauza: doar Explore își tăia jumătățile cu clip-path (triunghiuri) — un telefon îl redesenează la fiecare cadru al mișcării (ca în it. 775).
+- GradeChips: triunghiurile lui Explore sunt acum ferestre întoarse de-a lungul diagonalei (unghiul a = atan2(H, W), lungimea L = diagonala + 2 px), care taie cu propriile margini (overflow hidden), cu copia panoului întoarsă înapoi înăuntru — exact peste panou (1 px suprapunere pe tăietură); mișcarea doar le deplasează. Direcțiile la fel: de sus-dreapta și de jos-stânga.
+- Verificat (Mac): 375×812 și desktop — la jumătatea intrării cele două triunghiuri vin pe diagonală (capturi), apoi panoul real; lățimea paginii 375.
 
 ### Iterația 785 — Telefon vertical: pagina nu mai sare sus-jos la deschiderea panourilor
 - Julian: pe telefon vertical, la Learn / Explain / Explore pagina „smucea” sus-jos înainte să vină panoul, iar intrarea era uneori smucită; pe orizontal era bine.
