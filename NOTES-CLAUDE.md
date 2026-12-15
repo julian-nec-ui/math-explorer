@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 788) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 789) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 789 — Barele roz de la baza lui „h” și „p” coboară pe tijă
+- Julian: liniile roșii de la baza lui P și H (titlul, pe Home) să coboare animat de sus până la locul lor.
+- TitleArc: bara (CAP, #b30047) desenată acum peste literă (înainte sub ea — n-ar fi văzut-o coborând), cu --drop = înălțimea tijei; site.css .site-title-cap / siteCapDrop: pornește de sus (vârful tijei), transparentă, coboară accelerând, ajunge la bază la 72%, un mic rebound (1,5 px în jos și înapoi), 1,1 s; după ce titlul a intrat: „h” la 1,25 s, „p” la 1,45 s. Oprită pentru „reduce motion”. În repaus arată exact ca înainte.
+- Verificat (Mac): două animații (h, p), pornesc după intrarea titlului.
 
 ### Iterația 788 — Telefon vertical: închiderea panourilor fără pâlpâit; jumătățile urmăresc panoul
 - Julian: pe telefon vertical, Explore uneori smucește când jumătățile se întâlnesc (aleator); iar la o nouă apăsare (închidere) — la Learn, Explain, Explore — pâlpâie tot până dispare panoul.

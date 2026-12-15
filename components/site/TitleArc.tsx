@@ -7,7 +7,7 @@
 // away, an arc band drawn instead) in the title's gradient, lined up with the h1's; the h1's filter gives it the same
 // depth and shadows. Where the stroke is depends on the font, so it's measured (a canvas scan of a big glyph), on any
 // computer or phone; until then (and without JS) the plain letter shows.
-import { useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 // the title's gradient (site.css .site-title), stretched ×1.3 so it goes on past the bottom, a touch darker
@@ -96,8 +96,11 @@ export function TitleArc({ ch, arc, ext = 0 }: { ch: 'h' | 'p'; arc: number; ext
         </defs>
         {/* the 3D edge: the letter 5 times, 1 px a step down, deepest first — and pink under the bent stroke's foot */}
         {[...EDGE.keys()].reverse().map(i => <g key={i} transform={`translate(0 ${i + 1})`}>{shape(EDGE[i])}</g>)}
-        <rect x={L} y={bot} width={sw} height={CAP_H} fill={`url(#${id}c)`} />
         {shape(`url(#${id}g)`)}
+        {/* (it. 789, Julian) the pink bar comes down the stroke from its top and settles at its foot, with a small bounce
+            (site.css .site-title-cap) — drawn over the letter now, so it is seen sliding down it */}
+        <rect className="site-title-cap" x={L} y={bot} width={sw} height={CAP_H} fill={`url(#${id}c)`}
+          style={{ '--drop': `${(top - bot).toFixed(1)}px`, animationDelay: ch === 'p' ? '1.45s' : '1.25s' } as CSSProperties} />
       </svg>
     );
   }
