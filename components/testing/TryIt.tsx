@@ -15,6 +15,7 @@ import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './Additi
 import { lessonsTour } from './lessonsTour';
 import { DivBoard, divAnswer, fracAnswer, FracBoard, fracExpr, planDiv, planFrac, type NumAsk } from './tryDivFrac';
 import { isMul2Try, Mul2Board, planMul2 } from './tryMul2';
+import { fracNodes } from '../math/inlineFrac';
 
 const MINUS = '#ff6b9a';
 const TIMES = '#f472b6';
@@ -314,7 +315,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
       <div ref={bottomRef} className="flex flex-col gap-3 land:min-w-0">
         <div ref={morph} data-try-balloon className={`relative w-fit max-w-full sm:max-w-[36rem] rounded-xl border ${tone} px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
           <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-          <span key={`${sayN}${only ? "o" : silent ? "s" : "t"}`} className={`animate-text-in block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={false} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text}</span>
+          <span key={`${sayN}${only ? "o" : silent ? "s" : "t"}`} className={`animate-text-in block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={false} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : fracNodes(voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text)}</span>
         </div>
         {ask?.kind === 'choice' ? (
           <div data-try-choices data-expect={ask.expect} className="flex flex-wrap gap-2">

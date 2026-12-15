@@ -306,10 +306,14 @@ function pickGrade(g) {
     show();
   }, 600));
 }
+// (it. 751, Julian) fractions with a horizontal bar, never a slash: 1/4, ½, the Fractions badge's "/" — the numerator over
+// the denominator (roadmap.css .fr); the words for a screen reader stay as they were (aria-label on the card)
+const frac = str => str === '/' ? '<span class="fr" aria-hidden="true"><i>a</i><i>b</i></span>'
+  : str.replace(/½/g, '1/2').replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><i>$2</i></span>');
 function showTopics(g, s, tv) {
   T[g].forEach((t, i) => {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
-    el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${t[4]}</div>`;
+    el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${frac(t[0])}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${frac(t[4])}</div>`;
     // (it. 674) t[6]: a topic of several operations (decimals, negatives) — its tabs inside it
     el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g, t[6] ?? null, onGuard); };
     if (lastOp && (t[6] ?? t[5]) === lastOp && g === start) el.classList.add('last');
@@ -363,7 +367,9 @@ const rgbAt = f => { const [a, b, c] = order.map(i => SCHOOLS[i].c); return f < 
 const trip = { t0: 0, dur: 0, next: performance.now() + 1500 };
 function travel(now) {
   const path = road.querySelector('path.glow'), el = road.querySelector('.ball[data-i="0"]');
-  if (path && el) {
+  // (it. 751: on a phone the schools stand one under the other — no road is drawn, the path is empty: nothing to travel;
+  // getPointAtLength on it threw, every page load)
+  if (path && el && path.getAttribute('d')) {
     if (!trip.dur && now >= trip.next) { trip.t0 = now; trip.dur = 28000 + Math.random() * 6000; }
     if (!trip.dur) el.style.opacity = 0;
     else {

@@ -565,7 +565,7 @@ export default function MathExplorer(): ReactElement {
                     <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[4px] w-[11.45rem]">
                       <BigSwitch on={problem.bigNumbers} onChange={problem.chooseBigNumbers} disabled={isAnimating} />
                       {/* (it. 699, Julian) Decimal: a few lines with a fraction slope (m = 1/2, 1/4 …) */}
-                      <BigSwitch on={problem.fracSlopes} onChange={problem.chooseFracSlopes} disabled={isAnimating} label="Decimal" title={problem.fracSlopes ? 'Decimal: on — slopes like 1/2, 1/4, 3/2' : 'Decimal: off — whole slopes only'} className="mt-[4px]" />
+                      <BigSwitch on={problem.fracSlopes} onChange={problem.chooseFracSlopes} disabled={isAnimating} label="Decimal" title={problem.fracSlopes ? 'Decimal: on — slopes like a half, a quarter, one and a half' : 'Decimal: off — whole slopes only'} className="mt-[4px]" />
                     </div>
                   )}
                   </>

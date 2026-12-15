@@ -14,6 +14,7 @@ import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume,
 import type { Rng } from './probModel';
 import { GOLD } from './probPics';
 import { onHold } from '../explorer/logoutGuard';
+import { fracNodes } from '../math/inlineFrac';
 
 const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
 // (it. 380, Julian) Next / Finish / See results after an answer: blue #236bb3 — not the green of Check — in the same gradient
@@ -57,7 +58,7 @@ function Balloon({ text, k }: { text: ReactNode; k: number }): ReactElement {
   return (
     <div data-prob-balloon className="relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]" role="status" aria-live="polite">
       <VoiceControls words on={voiceOn} up onPicked={again} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-      <span key={`${k}${only ? 'o' : 't'}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={k} say={again} /> : voiceOn ? markSaid(text, plain, saidMarker(plain, pg, k, voiceOn)) : text}</span>
+      <span key={`${k}${only ? 'o' : 't'}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={k} say={again} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, k, voiceOn)) : text)}</span>
     </div>
   );
 }

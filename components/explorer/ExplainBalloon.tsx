@@ -19,6 +19,7 @@ import { colorOf, keepP } from '../testing/probPics';
 
 // (it. 494, refactor) where it goes — Pos, barsTop, placeBalloon — is in ./balloonPlace.ts
 import { barsTop, placeBalloon, type Pos } from './balloonPlace';
+import { fracNodes } from '../math/inlineFrac';
 // (it. 447) the tour's Aa demonstration: the balloon keeps its place while it changes size
 export const AWAY_TEXT = 'Welcome back! Press Resume, and we go on from where we stopped.';
 const placeHold = { on: false };
@@ -537,7 +538,7 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
               const mark = (i: number) => (!talk || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
               return (
                 <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}
-                  {keepP(t).split(/(\s+)/).map((piece, j) => { if (!piece || /^\s+$/.test(piece)) return piece; const col = colorOf(piece.replace(/[^a-z]/gi, '')); return <span key={j} className={`say-w ${mark(wi++)} ${col ? 'font-black' : ''}`} style={col ? { color: col } : undefined}>{piece}</span>; })}
+                  {keepP(t).split(/(\s+)/).map((piece, j) => { if (!piece || /^\s+$/.test(piece)) return piece; const col = colorOf(piece.replace(/[^a-z]/gi, '')); return <span key={j} className={`say-w ${mark(wi++)} ${col ? 'font-black' : ''}`} style={col ? { color: col } : undefined}>{fracNodes(piece)}</span>; })}
                 </span>
               );
             })}

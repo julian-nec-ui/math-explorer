@@ -4,7 +4,24 @@
 // the lessons (counting in step with the voice), Show me, Try it, the test and the Learning board
 import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { rnd } from './lessonExamples';
+import { fracNodes } from '../math/inlineFrac';
 import { useCount, useCountPast } from './lessonCount';
+
+// (it. 752, Julian) a branch's probability on a tree: a fraction with a horizontal bar (1 over 2), not 1/2 — its bottom
+// where the text's baseline was, so it stays clear of the branch under it; anything else as plain text. `k`: its digits'
+// size (the second level's branches are close together: a little smaller there)
+function BranchP({ s, x, y, fs, k = 0.85, ...rest }: { s: string; x: number; y: number; fs: number; k?: number; style?: React.CSSProperties; className?: string }): ReactElement {
+  const m = /^(\d+)\/(\d+)$/.exec(s);
+  if (!m) return <text x={x} y={y} fontSize={fs} fontWeight="800" fill="#a1a1aa" textAnchor="middle" {...rest}>{s}</text>;
+  const f = fs * k, w = Math.max(m[1].length, m[2].length) * f * 0.62 + 3;
+  return (
+    <g fill="#a1a1aa" fontSize={f} fontWeight="800" textAnchor="middle" {...rest}>
+      <text x={x} y={y - f * 1.12}>{m[1]}</text>
+      <line x1={x - w / 2} y1={y - f * 0.92} x2={x + w / 2} y2={y - f * 0.92} stroke="#a1a1aa" strokeWidth={1.2} />
+      <text x={x} y={y + f * 0.1}>{m[2]}</text>
+    </g>
+  );
+}
 
 export const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
 export const f = (n: number, d: number) => `${n}/${d}`;
@@ -150,7 +167,7 @@ export function Scale({ marks }: { marks: { v: number; t: string; c: string }[] 
       {WORDS.map(([v, t], i) => <span key={t} className={`absolute ${i % 2 ? 'top-[6.2rem]' : 'top-[5.1rem]'} -translate-x-1/2 text-[0.64rem] font-bold uppercase tracking-wide text-zinc-400 whitespace-nowrap`} style={{ left: `${v * 100}%` }}>{t}</span>)}
       {marks.map((m, i) => (
         <span key={i} className="absolute top-0 -translate-x-1/2 flex flex-col items-center animate-pop-in" style={{ left: `${m.v * 100}%`, animationDelay: `${0.4 + i * 0.6}s` }}>
-          <span className="text-[0.85rem] font-black whitespace-nowrap" style={{ color: m.c }}>{m.t}</span>
+          <span className="text-[0.85rem] font-black whitespace-nowrap" style={{ color: m.c }}>{fracNodes(m.t)}</span>
           <span className="w-0 h-0 border-x-[0.45rem] border-x-transparent border-t-[0.6rem]" style={{ borderTopColor: m.c }} />
         </span>
       ))}
@@ -289,7 +306,7 @@ export function Tree({ a, b, hit, cAll, cHit }: { a: Br[]; b: Br[]; hit?: (i: nu
       {a.map((x, i) => (
         <g key={i}>
           <line x1="10" y1={H / 2} x2="88" y2={ay(i)} stroke="#a1a1aa" strokeWidth="2" {...fade(0.2)} />
-          <text x="46" y={(H / 2 + ay(i)) / 2 - 6} fontSize="11" fontWeight="800" fill="#a1a1aa" textAnchor="middle" {...fade(0.4)}>{x.p}</text>
+          <BranchP s={x.p} x={46} y={(H / 2 + ay(i)) / 2 - 6} fs={11} {...fade(0.4)} />
           <circle cx="100" cy={ay(i)} r="12" fill={x.c} {...fade(0.5)} />
           <text x="100" y={ay(i) + 4.5} fontSize="12" fontWeight="900" fill="#18181b" textAnchor="middle" {...fade(0.5)}>{x.t}</text>
           {b.map((y, j) => {
@@ -301,7 +318,7 @@ export function Tree({ a, b, hit, cAll, cHit }: { a: Br[]; b: Br[]; hit?: (i: nu
             return (
               <g key={j} style={{ opacity: dim ? 0.3 : 1, transition: 'opacity 0.5s' }}>
                 <line x1="112" y1={ay(i)} x2="168" y2={ly(k)} stroke="#a1a1aa" strokeWidth="2" {...fade(1 + i * 0.2)} />
-                <text x="150" y={ay(i) + 0.68 * (ly(k) - ay(i)) - 4} fontSize="10" fontWeight="800" fill="#a1a1aa" textAnchor="middle" {...fade(1.2 + i * 0.2)}>{y.p}</text>
+                <BranchP s={y.p} x={150} y={ay(i) + 0.68 * (ly(k) - ay(i)) - 4} fs={10} k={0.78} {...fade(1.2 + i * 0.2)} />
                 <g {...fade(1.3 + i * 0.2)}>
                   {(on || lit) && <rect x="160" y={ly(k) - 12} width="66" height="24" rx="6" fill={on ? 'rgba(239,239,143,0.18)' : 'rgba(255,255,255,0.2)'} stroke={on ? GOLD : '#ffffff'} strokeWidth="1.5" />}
                   <circle cx="178" cy={ly(k)} r="9" fill={y.c} />

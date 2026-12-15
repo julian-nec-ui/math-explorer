@@ -32,6 +32,14 @@ const SQUARE_NUMS = [
 // tools a little stronger than the rest; 'all' by default
 // (it. 749) a thin space: round = and the signs in the ring's formulas
 const T = '\u2009';
+// (it. 750–751, Julian) a fraction on the ring: the numerator over the denominator with a bar, small (0.44em), drawn
+// back along the circle (each move in the piece's own em); it ends 0.178em (of the ring's letters) above the line —
+// the tspan after it takes that back (dy="0.178em")
+const F = (n: string, d: string) => [
+  <tspan key={`n${n}${d}`} fontSize="0.44em" dy="-0.95em">{n}</tspan>,
+  <tspan key={`d${n}${d}`} fontSize="0.44em" dx="-0.818em" dy="1.068em">{d}</tspan>,
+  <tspan key={`b${n}${d}`} fontSize="0.44em" dx="-0.909em" dy="-0.523em">–</tspan>,
+];
 
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' }): ReactElement {
   const showTools = part !== 'rest', showRest = part !== 'tools';
@@ -205,7 +213,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
               fraction smaller and higher (its 3 clear of the dotted circle), all in em of each piece's own size (they follow
               ringFs); after πr³: 3³ = 27, ln e = 1,
               e ≈ 2.718, π ≈ 3.1416 */}
-          <text ref={ringRef} fontSize={ringFs} fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="0.091em"><textPath href={`#${id('rp')}`}>{`ax${T}+${T}b${T}=${T}0 · ¾${T}+${T}¼${T}=${T}1 · `}<tspan fillOpacity={0}>√</tspan><tspan dy="-0.026em">9</tspan><tspan dy="0.026em">{`${T}=${T}3 · 3${T}×${T}4${T}=${T}12 · 12${T}÷${T}3${T}=${T}4 · `}<tspan fontSize="0.8em">V</tspan>{`${T}=${T}`}<tspan fontSize="0.44em" dy="-0.95em">4</tspan><tspan fontSize="0.44em" dx="-0.818em" dy="1.068em">3</tspan><tspan fontSize="0.44em" dx="-0.909em" dy="-0.523em">–</tspan><tspan dx="-0.04em" dy="0.178em">{`πr³ · 3³${T}=${T}27 · ln${T}e${T}=${T}1 · e${T}≈${T}2.718 · π${T}≈${T}3.1416 ·`}</tspan></tspan></textPath></text>
+          <text ref={ringRef} fontSize={ringFs} fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="0.091em"><textPath href={`#${id('rp')}`}>{`ax${T}+${T}b${T}=${T}0 · `}{F('3', '4')}<tspan dx="-0.04em" dy="0.178em">{`${T}+${T}`}</tspan>{F('1', '4')}<tspan dx="-0.04em" dy="0.178em">{`${T}=${T}1 · `}</tspan><tspan fillOpacity={0}>√</tspan><tspan dy="-0.026em">9</tspan><tspan dy="0.026em">{`${T}=${T}3 · 3${T}×${T}4${T}=${T}12 · 12${T}÷${T}3${T}=${T}4 · `}<tspan fontSize="0.8em">V</tspan>{`${T}=${T}`}{F('4', '3')}<tspan dx="-0.04em" dy="0.178em">{`πr³ · 3³${T}=${T}27 · ln${T}e${T}=${T}1 · e${T}≈${T}2.718 · π${T}≈${T}3.1416 ·`}</tspan></tspan></textPath></text>
           <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(${(0.926 * ringFs / 5).toFixed(4)}) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}

@@ -34,7 +34,10 @@ export default function ExploreMathPage() {
                 return (
                   <li key={k} className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.85rem] font-semibold transition-transform hover:-translate-y-0.5"
                     style={{ color: o.c, borderColor: `color-mix(in srgb, ${o.c} 45%, transparent)`, background: `color-mix(in srgb, ${o.c} 10%, transparent)`, boxShadow: `0 0 10px color-mix(in srgb, ${o.c} 18%, transparent)` }}>
-                    <span className="font-black">{o.s}</span>{o.name}
+                    {/* (it. 751, Julian) Fractions' sign: 1 over 2 with a horizontal bar, not ½ */}
+                    {k === 'frac'
+                      ? <span aria-hidden="true" className="inline-flex flex-col items-center font-black leading-none text-[0.62em]"><span className="px-[0.1em]">1</span><span className="px-[0.1em] border-t-[1.5px] border-current pt-[0.08em] mt-[0.06em]">2</span></span>
+                      : <span className="font-black">{o.s}</span>}{o.name}
                   </li>
                 );
               })}

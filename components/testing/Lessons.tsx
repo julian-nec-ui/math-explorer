@@ -25,6 +25,7 @@ import { ProbTest, ProbTry, probShowPages, type Level, type Maker } from './prob
 import { LINE_LEVELS, makeLine } from './lineModel';
 import { LINE_STORE } from '../../lib/testStore';
 import { type LessonsState } from './useLessons';
+import { fracNodes } from '../math/inlineFrac';
 export { useLessons, type LessonsState } from './useLessons';
 // (it. 331) split: lessonPics (the pictures), lessonExamples (random numbers, examples, the lesson type), lessonsAdd /
 // lessonsSub (the lessons themselves), useLessons (open lesson, progress); this file: the list, a lesson, Learn
@@ -151,7 +152,7 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
       <div ref={bottomRef} className="flex flex-col gap-3 sm:gap-4">
       <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
         <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
-        <span key={`${p}${only ? "o" : silent ? "s" : "t"}`} className={`animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={auto && !last} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text}</span>
+        <span key={`${p}${only ? "o" : silent ? "s" : "t"}`} className={`animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={auto && !last} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text)}</span>
       </div>
       {/* (on a phone held sideways the switch stands beside « Back / Next: one row, so the picture keeps more room) */}
       <div className="flex flex-col items-center gap-3 sm:gap-4 land:flex-row land:flex-wrap land:justify-center land:gap-2.5">
@@ -193,7 +194,7 @@ export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number
         <span className={`shrink-0 flex items-center justify-center w-[2.1rem] h-[2.1rem] rounded-full text-[1rem] font-black ${def.soon ? 'bg-zinc-800 text-zinc-500' : 'bg-violet-500/25 text-violet-200 border border-violet-400/60'}`}>{n}</span>
         <span className="flex flex-col items-start gap-[0.4rem] min-w-0 text-left">
           <span className={`text-[0.98rem] font-black leading-tight ${def.soon ? 'text-zinc-400' : 'text-white'}`}>{def.title}</span>
-          <span className="text-[0.78rem] leading-tight text-zinc-400">{def.sub}</span>
+          <span className="text-[0.78rem] leading-tight text-zinc-400">{fracNodes(def.sub)}</span>
         </span>
       </span>
       <span className="flex flex-wrap items-center gap-1.5 mt-auto pt-3.5">

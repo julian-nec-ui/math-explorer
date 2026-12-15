@@ -22,6 +22,15 @@ export const Eq = ({ m, b, big = false }: { m?: ReactNode; b?: ReactNode; big?: 
   </span>
 );
 
+// (it. 752, Julian) a label's fraction ("m = 1/2") as the numerator over the denominator with a bar, in the label's own
+// text (tspans: up, back and down, then the bar between them); the rest of the label as it is
+const fracSvg = (t: string, s: number): ReactNode => {
+  const m = /^(.*?)(\d+)\/(\d+)(.*)$/.exec(t);
+  if (!m) return t;
+  const f = s * 0.66, adv = f * 0.6;
+  return <>{m[1]}<tspan fontSize={f} dy={-s * 0.42}>{m[2]}</tspan><tspan fontSize={f} dx={-adv} dy={s * 0.74}>{m[3]}</tspan><tspan fontSize={f} dx={-adv * 1.05} dy={-s * 0.4} strokeWidth={0}>–</tspan><tspan dy={s * 0.08}>{m[4]}</tspan></>;
+};
+
 export type GLine = { m: number; b: number; c?: string; dash?: boolean; label?: string; delay?: number; width?: number; vertical?: number };
 export type GPt = { x: number; y: number; c?: string; label?: string; delay?: number; r?: number };
 export type Props = {
@@ -171,7 +180,7 @@ export function LineGraph({ xMax = 10, yMax = 20, yMin = 0, lines = [], pts = []
       {bMark && <text className="lp-fade" style={dl((bMark.delay ?? 0) + 0.3)} x={sx(0) - 9} y={sy(bMark.b) + 4.5} textAnchor="end" fill={LC.b} fontSize={12.5} fontWeight={900} fontFamily="ui-sans-serif, system-ui">b={bMark.b}</text>}
       {/* the labels, each where nothing else is */}
       {labels.map((l, i) => (
-        <text key={`t${i}`} className="lp-fade" style={dl(l.d)} x={l.x} y={l.y} fill={l.c} fontSize={l.s} fontWeight={800} fontFamily="ui-sans-serif, system-ui" paintOrder="stroke" stroke="#0b0e13" strokeWidth={3} strokeLinejoin="round">{l.t}</text>
+        <text key={`t${i}`} className="lp-fade" style={dl(l.d)} x={l.x} y={l.y} fill={l.c} fontSize={l.s} fontWeight={800} fontFamily="ui-sans-serif, system-ui" paintOrder="stroke" stroke="#0b0e13" strokeWidth={3} strokeLinejoin="round">{fracSvg(l.t, l.s)}</text>
       ))}
     </svg>
   );

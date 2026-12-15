@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 750) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 752) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,23 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 752 — Fracțiile cu bară orizontală (etapa 2: lecții, explicații, tur, teste)
+- Julian: etapa 2, fără să stric nimic (fără suprapuneri, fără schimbări la ce se spune).
+- components/math/inlineFrac.tsx: InlineFrac (numărător peste numitor, bară border-top, 0.8em, my −0.5em — rândul nu crește; sr-only „1/2” pentru cititoarele de ecran) și fracNodes(node) — înlocuiește doar la afișare „n/d” din texte (stringuri și elementele din jur: <b>, cuvintele marcate ca spuse). Textul rămâne „1/2” pentru voce (plain = nodeText(text) — neschimbat) și pentru marcarea cuvintelor spuse (fracția intră în span-ul say-w al cuvântului).
+- Aplicat: Lessons (textul paginii + subtitlul cardului de lecție), TryIt, probTry, TestDemo, ExplainBalloon (fiecare cuvânt — explicațiile tuturor operațiilor, turul), StepsWindow (lista pașilor + banda de pe telefon).
+- probPics: Scale (etichete) prin fracNodes; Tree — BranchP: probabilitatea ramurii ca fracție SVG (numărător, linie, numitor), baza unde era linia textului; nivelul 2 (ramuri apropiate) cifre 0.78 (fără suprapuneri între etichete).
+- linePics: eticheta „m = 1/2” — fracSvg (tspan-uri: sus, înapoi și jos, bara –) — centrele la același x, fracția centrată pe „=”.
+- Verificat (desktop, cuvintele afișate): Fractions 7/8 + 9/5 (pași, balon), Probabilities lecția 1 (½ = 0.5 = 50%, și cu vocea pornită — fracția în say-w), lecția 8 (arborele), Slope & Lines lecția 11 (graficul și textul, subtitlul cardului). Setările de voce ale lui Julian puse la loc.
+
+### Iterația 751 — Fracțiile cu bară orizontală (etapa 1: ce se vede, fără voce)
+- Julian: nicio fracție cu bară oblică (¾, 1/4, ½) — peste tot numărătorul deasupra numitorului, cu bară orizontală. Pe etape (recomandarea mea): 1) inelul, Roadmap, Explore math, tooltip; 2) lecții, tur, teste (citite cu voce — atenție la ce spune vocea). Fără să stric nimic.
+- Inelul (MathLogo): F(n, d) — fracția pe textPath (tspan-uri 0.44em, aceleași mutări ca 4/3); ¾ + ¼ = 1 → F('3','4') + F('1','4') = 1; 4/3 tot prin F. Măsurat: numărător / numitor / bară la același unghi; numitorii la 33,75 de centru (cercul punctat 33 ± 0,45). ringFs 3,50.
+- Roadmap (roadmapScript frac() + roadmap.css .fr): exemplele (1/4 + 2/4 = 3/4, 1/2 + 1/3 = 5/6, 3/4 ÷ 1/2 = 3/2, −3/4 + 1/2 = −1/4, P(6 on a die) = 1/6, sin 30° = ½) și iconițele (½ → 1 peste 2; „/” de la Fractions → a peste b, italic); în exemple margin-block −0.45em — cutia exemplului rămâne 25px.
+- Explore math: semnul de la Fractions ½ → 1 peste 2 (chip-ul tot 30px).
+- Tooltip Decimal (LinesBoard, MathExplorer): „slopes like 1/2, 1/4, 3/2” → „slopes like a half, a quarter, one and a half” (title nu poate avea fracție cu bară).
+- Găsit pe drum (it. 737–740): pe telefon (școlile una sub alta) drumul nu se desenează, iar travel() apela getPointAtLength pe path gol — eroare la fiecare încărcare (overlay-ul „1 issue” al Next). travel: doar dacă path-ul are d.
+- Verificat: inel (desktop, luminat), Roadmap 7th Grade desktop și 3rd Grade telefon, Explore math; fără eroarea nouă.
 
 ### Iterația 750 — Inelul cu formule: 3³ = 27, ln e = 1, e ≈ 2.718, π ≈ 3.1416; rotirea desktop / tabletă 109,5 s
 - Julian (schița ring-formulas.html, după variante: log₁₀ 10 → înapoi la ln e; „cu logaritmul, pi și toate astea” → varianta C): după πr³ — 3³ = 27 · ln e = 1 · e ≈ 2.718 · π ≈ 3.1416; spațiul dintre litere −30%; 4 pe 3 mai mic și mai sus (3 nu mai atinge cercul punctat); rotirea pe desktop / tabletă „+75” → 1,825 min = 109,5 s (telefonul rămâne 96 s).

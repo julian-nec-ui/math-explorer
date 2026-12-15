@@ -1119,7 +1119,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {/* (it. 633) Read graph: Bigger numbers, under Draw line | Read graph, as wide */}
           {read && onBig && <div ref={bigRef}><BigSwitch on={big} onChange={onBig} disabled={run} className="mx-big-compact" />
             {/* (it. 699, Julian) Decimal: fraction slopes (m = 1/2, 1/4 …) */}
-            {onDec && <BigSwitch on={dec} onChange={onDec} disabled={run} className="mx-big-compact mt-[4px]" label="Decimal" title={dec ? 'Decimal: on — slopes like 1/2, 1/4, 3/2' : 'Decimal: off — whole slopes only'} />}</div>}
+            {onDec && <BigSwitch on={dec} onChange={onDec} disabled={run} className="mx-big-compact mt-[4px]" label="Decimal" title={dec ? 'Decimal: on — slopes like a half, a quarter, one and a half' : 'Decimal: off — whole slopes only'} />}</div>}
           {/* (it. 651) Draw line: the general formula under the switch */}
           {!read && <FormulaChip />}
         </div>

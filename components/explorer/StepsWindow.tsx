@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactElement } from 'react';
 import { STEPS_STRIP, type StepsWindowState } from './useStepsWindow';
+import { fracNodes } from '../math/inlineFrac';
 
 // The open / close arrow: a chevron whose arms are 120° apart, pointing where the window will go: beside the board
 // < when closed (it opens to the left) and > when open (it closes to the right); under the board ˄ closed, ˅ open
@@ -134,7 +135,7 @@ export function StepsWindow({ sw, steps, status, isAnimating, ready, label, idle
             aria-hidden="true"
             className={`absolute overflow-hidden whitespace-nowrap text-ellipsis text-left font-medium text-[11px] tracking-[1px] leading-none cursor-pointer ${stepsSide ? 'top-11 bottom-3 left-0 right-[3px] flex justify-start items-center [writing-mode:vertical-rl]' : 'inset-y-0 left-3 right-11 flex items-center'}`}
           >
-            <span className="overflow-hidden text-ellipsis" style={style}>{last}</span>
+            <span className="overflow-hidden text-ellipsis" style={style}>{fracNodes(last)}</span>
           </button>
         ) : null;
       })()}
@@ -154,7 +155,7 @@ export function StepsWindow({ sw, steps, status, isAnimating, ready, label, idle
                   return (
                     <>
                       <StepArrow color={result ? RESULT_STEP : current ? CURRENT_STEP : undefined} />
-                      <span style={result ? RESULT_STEP_TEXT : current ? CURRENT_STEP_TEXT : STEP_TEXT}>{line}</span>
+                      <span style={result ? RESULT_STEP_TEXT : current ? CURRENT_STEP_TEXT : STEP_TEXT}>{fracNodes(line)}</span>
                     </>
                   );
                 })()}
