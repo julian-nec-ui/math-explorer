@@ -59,6 +59,30 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     const p = page.getBoundingClientRect(), t = tabEl.getBoundingClientRect();
     if (p.width) page.style.setProperty('--tx', `${Math.min(100, Math.max(0, ((t.left + t.width / 2) - p.left) / p.width * 100)).toFixed(2)}%`);
   }, [path, tab]);
+  // (it. 756, Julian) the tabs centred over the card (a desktop): the card is 24rem + 15px from the column's left edge
+  // of 24rem, so its middle is 12rem − 7.5px left of the column's right edge
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = tabsRef.current;
+    const head = box?.parentElement;
+    if (!box || !head) return;
+    const fit = () => {
+      box.style.marginRight = '';
+      if (window.innerWidth < 768) return;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const right = head.getBoundingClientRect().right - (parseFloat(getComputedStyle(head).paddingRight) || 0);
+      const want = box.offsetWidth / 2 - (12 * rem - 7.5);
+      const room = window.innerWidth - right - 8;
+      const shift = Math.max(0, Math.min(want, room));
+      if (shift > 0) box.style.marginRight = `${(-shift).toFixed(1)}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    window.addEventListener('resize', fit);
+    void document.fonts?.ready.then(fit);
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit); };
+  }, []);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 4);
@@ -82,7 +106,9 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           <span className="site-tagline hidden md:inline-flex items-center text-[0.93rem] font-semibold tracking-[0.2em] uppercase site-from-left">
             <span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span>
           </span>
-          <div className="md:ml-auto site-from-right"><SiteTabs /></div>
+          {/* (it. 756, Julian) a desktop: the tabs centred over the sign-in card (15px wider to the right, below) — moved right
+              by half their width less half the card's from the column's right edge, as far as the screen allows */}
+          <div ref={tabsRef} className="md:ml-auto site-from-right"><SiteTabs /></div>
         </header>
         {full ? (
           // (it. 518, Julian) What we do, Explore math, Contact us: pages of their own, the whole width
@@ -104,7 +130,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
             </p>
             <GradeChips />
           </section>
-          <div className="site-grow site-card relative rounded-2xl p-5 sm:p-6 max-md:order-3 max-md:mt-8 max-md:portrait:mt-4" style={{ '--site-accent': accent } as CSSProperties}>
+          {/* (it. 756, Julian) a desktop: the card 15px wider, to the right (its left edge stays), and 10px higher */}
+          <div className="site-grow site-card relative rounded-2xl p-5 sm:p-6 md:w-[calc(100%+15px)] md:-mt-[10px] max-md:order-3 max-md:mt-8 max-md:portrait:mt-4" style={{ '--site-accent': accent } as CSSProperties}>
             <div key={path} className="site-swap">{children}</div>
           </div>
         </main>

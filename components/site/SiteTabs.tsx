@@ -80,8 +80,9 @@ export function SiteTabs(): ReactElement {
     window.addEventListener('mx-site-leave', on);
     return () => window.removeEventListener('mx-site-leave', on);
   }, []);
+  // (it. 756, Julian) a desktop: the tabs ~8% smaller (14.75px, was 16; px 7, gap 3) and centred over the sign-in card (SiteShell)
   return (
-    <nav ref={navRef} aria-label="Pages" className="relative grid grid-cols-4 gap-1 px-0.5 md:flex md:justify-end">
+    <nav ref={navRef} aria-label="Pages" className="relative grid grid-cols-4 gap-1 md:gap-[3px] px-0.5 md:flex md:justify-end">
       <SnakeLines bare snake={snake} color={SITE_TABS[active].color} slideRef={slideRef} uRef={uRef} />
       {SITE_TABS.map((t, i) => {
         const on = i === active;
@@ -90,7 +91,7 @@ export function SiteTabs(): ReactElement {
           // next comes in; a click with Ctrl / ⌘ / Shift (a new tab or window) is the browser's
           <Link key={t.href} href={t.href} data-tab aria-current={on ? 'page' : undefined}
             onClick={e => { if (on || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); void leavePage(router, t.href, i > active ? -1 : 1); }}
-            className={`site-tab relative min-w-0 flex items-center justify-center gap-1.5 sm:gap-1 px-0 sm:px-2 py-1.5 rounded-md text-[13px] sm:text-[16px] font-bold ${on ? '' : 'site-tab-metal'}`}>
+            className={`site-tab relative min-w-0 flex items-center justify-center gap-1.5 sm:gap-1 px-0 sm:px-2 md:px-[7px] py-1.5 rounded-md text-[13px] sm:text-[16px] md:text-[14.75px] font-bold ${on ? '' : 'site-tab-metal'}`}>
             {/* (it. 684, Julian) the icon, two layers like the words: silver, and the tab's colour when chosen */}
             <span className="site-tab-ic relative grid shrink-0" aria-hidden="true">
               <span data-metal className="[grid-area:1/1] grid" style={{ opacity: on ? 0 : 1 }}><TabIcon kind={t.icon} pal={SILVER} className="site-tab-svg" /></span>

@@ -35,11 +35,16 @@ const T = '\u2009';
 // (it. 750–751, Julian) a fraction on the ring: the numerator over the denominator with a bar, small (0.44em), drawn
 // back along the circle (each move in the piece's own em); it ends 0.178em (of the ring's letters) above the line —
 // the tspan after it takes that back (dy="0.178em")
+// (it. 753, Julian: too small) 0.7em, nearly the ring's own letters: the denominator just clear of the dotted circle, the
+// numerator under the big ring; it ends 0.114em (of the ring's letters) above the line
 const F = (n: string, d: string) => [
-  <tspan key={`n${n}${d}`} fontSize="0.44em" dy="-0.95em">{n}</tspan>,
-  <tspan key={`d${n}${d}`} fontSize="0.44em" dx="-0.818em" dy="1.068em">{d}</tspan>,
-  <tspan key={`b${n}${d}`} fontSize="0.44em" dx="-0.909em" dy="-0.523em">–</tspan>,
+  <tspan key={`n${n}${d}`} fontSize="0.7em" dy="-0.571em">{n}</tspan>,
+  <tspan key={`d${n}${d}`} fontSize="0.7em" dx="-0.73em" dy="0.939em">{d}</tspan>,
+  <tspan key={`b${n}${d}`} fontSize="0.7em" dx="-0.8em" dy="-0.531em">–</tspan>,
 ];
+// (it. 754, Julian) the dots between the formulas twice as big (a round bullet, 0.7em — the · was a speck), so the formulas
+// stand apart; `k`: the keys' prefix
+const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? [<tspan key={`${k}${i}`} fontSize="0.7em">•</tspan>, part] : [part]));
 
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' }): ReactElement {
   const showTools = part !== 'rest', showRest = part !== 'tools';
@@ -54,14 +59,29 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     const t = ringRef.current;
     if (!t) return;
     try {
-      const L = 2 * Math.PI * 34.5 - 2.5;
+      const L = 2 * Math.PI * 34.5 - 1.2; // (it. 755: the ring closes with about one space)
+      const size = (v: number) => t.setAttribute('font-size', v.toFixed(3));
+      // first by the text's own length (too long: it leaves out the fractions' steps back — so this size surely fits) …
       let f = 5;
       for (let n = 0; n < 6; n++) {
-        t.setAttribute('font-size', f.toFixed(3));
+        size(f);
         const len = t.getComputedTextLength();
         if (!len) return;
         if (len <= L && L - len < 1) break;
         f = Math.min(5, f * L / len);
+      }
+      // … then (it. 755) by how far round the text really ends — its last letter's end along the circle from the top — a
+      // little bigger, as long as it still ends before the start (the ring stayed open by the fractions' steps back)
+      const arc = () => { try { const e = t.getEndPositionOfChar(t.getNumberOfChars() - 1); return ((((Math.atan2(e.y - 60, e.x - 60) * 180) / Math.PI + 90) % 360 + 360) % 360) / 360 * 2 * Math.PI * 34.5; } catch { return -1; } };
+      size(f);
+      for (let n = 0; n < 4; n++) {
+        const a0 = arc();
+        if (!a0 || L - a0 < 0.6) break;
+        const g = Math.min(5, f * (L - 0.4) / a0);
+        size(g);
+        const a1 = arc();
+        if (a1 > L || a1 < a0) { size(f); break; }
+        f = g;
       }
       setRingFs(Number(f.toFixed(3)));
     } catch { /* (not laid out yet: the size stays) */ }
@@ -212,8 +232,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
               (it. 750, Julian: sketch ring-formulas.html, variant C) the letters 30% closer (0.091em — 0.455 at 5), the
               fraction smaller and higher (its 3 clear of the dotted circle), all in em of each piece's own size (they follow
               ringFs); after πr³: 3³ = 27, ln e = 1,
-              e ≈ 2.718, π ≈ 3.1416 */}
-          <text ref={ringRef} fontSize={ringFs} fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="0.091em"><textPath href={`#${id('rp')}`}>{`ax${T}+${T}b${T}=${T}0 · `}{F('3', '4')}<tspan dx="-0.04em" dy="0.178em">{`${T}+${T}`}</tspan>{F('1', '4')}<tspan dx="-0.04em" dy="0.178em">{`${T}=${T}1 · `}</tspan><tspan fillOpacity={0}>√</tspan><tspan dy="-0.026em">9</tspan><tspan dy="0.026em">{`${T}=${T}3 · 3${T}×${T}4${T}=${T}12 · 12${T}÷${T}3${T}=${T}4 · `}<tspan fontSize="0.8em">V</tspan>{`${T}=${T}`}{F('4', '3')}<tspan dx="-0.04em" dy="0.178em">{`πr³ · 3³${T}=${T}27 · ln${T}e${T}=${T}1 · e${T}≈${T}2.718 · π${T}≈${T}3.1416 ·`}</tspan></tspan></textPath></text>
+              e ≈ 2.718, π ≈ 3.1416. (it. 755, Julian) and Pythagoras, a² + b² = c², in the gap before ax + b */}
+          <text ref={ringRef} fontSize={ringFs} fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="0.091em"><textPath href={`#${id('rp')}`}>{D(`ax${T}+${T}b${T}=${T}0 · `, 'a')}{F('3', '4')}<tspan dx="0.03em" dy="0.114em">{`${T}+${T}`}</tspan>{F('1', '4')}<tspan dx="0.03em" dy="0.114em">{D(`${T}=${T}1 · `, 'b')}</tspan><tspan fillOpacity={0}>√</tspan><tspan dy="-0.026em">9</tspan><tspan dy="0.026em">{D(`${T}=${T}3 · 3${T}×${T}4${T}=${T}12 · 12${T}÷${T}3${T}=${T}4 · `, 'c')}<tspan fontSize="0.8em">V</tspan>{`${T}=`}{F('4', '3')}<tspan dx="0.16em" dy="0.114em">{D(`πr³ · 3³${T}=${T}27 · ln${T}e${T}=${T}1 · e${T}≈${T}2.718 · π${T}≈${T}3.1416 · a²${T}+${T}b²${T}=${T}c² ·`, 'd')}</tspan></tspan></textPath></text>
           <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(${(0.926 * ringFs / 5).toFixed(4)}) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}

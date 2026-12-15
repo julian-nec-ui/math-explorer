@@ -350,6 +350,8 @@ html:has(.site-bg), html:has(.site-bg) body { overscroll-behavior-x: none; }
    phone; gone on every tab when the longest can't hold its icon (nav[data-noic], SiteTabs measures) */
 .site-tab-svg { width: 1.3rem; height: 1.3rem; filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.7)); }
 @media (width < 40rem) { .site-tab-svg { width: 15px; height: 15px; } }
+/* (it. 756, Julian) a desktop: the tabs ~8% smaller, their icons too */
+@media (width >= 48rem) { .site-tab-svg { width: 1.2rem; height: 1.2rem; } }
 nav[data-noic] .site-tab-ic { display: none; }
 /* (it. 684) the chosen tab's words: the icon's shades clipped to the letters (SiteTabs sets the gradient) */
 .site-tab-color-text { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }

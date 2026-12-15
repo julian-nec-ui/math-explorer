@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 12 Dec 2026, after iteration 752) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 756) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,28 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 756 — Pagina de start: cardul de Sign in mai lat și mai sus, taburile mai mici, centrate deasupra lui
+- Julian (după machetă): cardul nu se mută spre stânga — se lățește cu 15 px spre dreapta, conținutul lui se așază pe noua lățime; cardul urcă 10 px; taburile ~8% mai mici, centrate deasupra cardului.
+- SiteShell: cardul `md:w-[calc(100%+15px)] md:-mt-[10px]` (marginea stângă rămâne; 384 → 399 px). Taburile: un layout effect le mută spre dreapta (margin-right negativ) cu jumătate din lățimea lor minus (12rem − 7,5px) — mijlocul cardului față de marginea dreaptă a coloanei; limitat la spațiul până la marginea ecranului − 8 px; doar ≥ 768 px; recalculat la resize / fonturi. Formula nu depinde de card, deci taburile stau la fel și pe What we do / Explore / Contact.
+- SiteTabs: md: font 14,75px (era 16), px 7, gap 3; site.css: iconițele 1,2rem pe ≥ 48rem.
+- Verificat (Mac): 1725 lățime — card 1030,5–1429,5 (sus 88), taburi 999–1461, mijlocul 1230,1 față de 1230 al cardului; 1024 — taburile doar până la 8 px de margine (nu au loc pentru centrare completă), fără scroll orizontal; 768 — nu se mută, nu ating sloganul.
+
+### Iterația 755 — Inelul: a² + b² = c² (Pitagora); inelul se închide corect
+- Julian: Pitagora în golul dintre π ≈ 3.1416 și ax + b.
+- MathLogo: după π ≈ 3.1416 • — a² + b² = c² •.
+- Găsit: golul de la închiderea inelului venea din măsurare — getComputedTextLength nu scade pașii înapoi ai fracțiilor (~3 × 3,4), deci textul se termina cu ~17° înainte de început. ringFs: întâi după lungimea textului (sigur încape), apoi mărit după unde se termină de fapt ultima literă pe cerc (getEndPositionOfChar, unghiul de la vârf), până la L = 2π·34,5 − 1,2 (un spațiu), cu revenire dacă trece de început.
+- Rezultat (Mac): ringFs 3,20 (cu Pitagora; fără corecție ar fi fost 3,06), textul se termină la −92,6°, începe la −88,3° — „c² • ax + b” cu un spațiu normal; fracțiile la locul lor (numitorul ~34,4, numărătorul ~36,6).
+
+### Iterația 754 — Inelul: punctele dintre formule de 2× mai mari
+- Julian: punctul de separare dintre formule mai distinct, chiar de 2× mai mare; și o formulă în golul dintre π ≈ 3.1416 și ax + b (de propus).
+- MathLogo D(str, k): fiecare „·” din textul inelului → <tspan fontSize="0.7em">•</tspan> (bulina rotundă, ~2× punctul). ringFs 3,45, lungimea 214,3 din 216,8.
+- Propus pentru gol: a² + b² = c² (Pitagora) — ar micșora scrisul cu ~8%.
+
+### Iterația 753 — Inelul: fracțiile mai mari; 4 pe 3 mai aproape de =
+- Julian: 4/3 de la volumul sferei prea mic și lipit de π — mai mare, spre semnul =; la fel ¾ + ¼ = 1 — prea mici.
+- MathLogo F: 0.7em (era 0.44em) — numărător dy −0.571em, numitor dx −0.73em dy 0.939em, bara dx −0.8em dy −0.531em (em-ul propriu); după fracție dy 0.114em. Volumul: „V =” lipit de fracție (fără spațiu subțire după =), π cu dx 0.16em; la ¾ + ¼ dx 0.03em după fiecare fracție.
+- Măsurat (Mac, ringFs 3,43): numărător / numitor / bară la același unghi (±0,2°); numitorul de la ~33,7 (cercul punctat ≤ 33,45), numărătorul până la ~37,6 (cercul mare de la 38,7); 4/3: de la „=” 3,9°, până la π 4,7°.
 
 ### Iterația 752 — Fracțiile cu bară orizontală (etapa 2: lecții, explicații, tur, teste)
 - Julian: etapa 2, fără să stric nimic (fără suprapuneri, fără schimbări la ce se spune).
