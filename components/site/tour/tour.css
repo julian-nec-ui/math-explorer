@@ -22,6 +22,8 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
   background: radial-gradient(ellipse at 50% 35%, #12222a, #0a1317 70%); overflow: hidden; }
 .tour-stage > svg { will-change: transform; position: absolute; left: 0.5rem; top: 1.45rem; width: calc(100% - 1rem); height: calc(100% - 1.95rem); } /* (under the chapter's name) */
 .tour-chap { position: absolute; left: 0.75rem; top: 0.55rem; z-index: 1; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: #6b8592; }
+.tour-wait { font-style: normal; text-transform: none; letter-spacing: 0.04em; color: #9fc3d1; animation: tourWait 1.4s ease-in-out infinite; }
+@keyframes tourWait { 50% { opacity: 0.45; } }
 .tour-big { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 4.2rem; height: 4.2rem; border-radius: 50%; display: grid; place-items: center;
   color: #0b151b; cursor: pointer; border: 1px solid rgba(20, 30, 38, 0.85);
   background: radial-gradient(circle at 34% 26%, #e9eef2 0%, #b4c1ca 20%, #7b8c98 55%, #4c5a64 84%, #343f47 100%);

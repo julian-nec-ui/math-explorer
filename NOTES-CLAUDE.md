@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 776) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 777) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 777 — Turul pornește direct cu Heart (fără altă voce la început, fără cuvânt repetat)
+- Julian: la How it works vorbea 2–3 s altă voce, apoi Heart, care repeta ultimul cuvânt.
+- Cauza (it. 776): până era gata vocea naturală vorbea vocea dispozitivului; când devenea gata, turul relua de la cuvântul atins — de aici vocea schimbată și cuvântul spus de două ori.
+- HowItWorks: vocea naturală aleasă, dar încă negata → nu se spune nimic, imaginea stă (narr.waiting: ceasul nu merge, nu se numără nici plasa de siguranță), în colțul imaginii „· getting the voice ready…” (pulsând); când e gata (kokoroListeners) cuvintele încep în ea, de la primul. Peste 6 s (conexiune lentă) sau dacă nu se poate încărca: vocea dispozitivului (narr.giveUp, pentru restul turului).
+- Verificat (Mac): ~1,8 s „getting the voice ready…”, apoi Heart de la primul cuvânt (0 → 1 → 2 → 3…), fără reluare. Setările de voce readuse la 1 / 1.
 
 ### Iterația 776 — Turul: vocea aleasă se aude imediat; Heart de cum e gata
 - Julian: Heart e implicită, dar vorbea altă voce; o voce aleasă din meniu se auzea abia „la următorul ciclu”.

@@ -50,6 +50,8 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
   const [t, setT] = useState(0);
   // (it. 776) a new voice chosen, or the natural voice just ready: the words said again, from the word reached, at once
   const [vrev, setVrev] = useState(0);
+  // (it. 777) waiting for the natural voice before the first words (shown in the picture's corner)
+  const [waiting, setWaiting] = useState(false);
   const sc = SCENES[i];
   const k = KEY0 + i;
   const words = wordsOf(sc.say);
@@ -62,7 +64,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
   // what the voice was given (from that word on), and whether it is done
   // (`voice`: whether the voice was on when it started — the place is read the same way until the next start; `best`:
   // the furthest word reached — never back, so turning the voice off (which stops its words at once) loses nothing)
-  const narr = useRef({ t0: 0, from: 0, lens: [] as number[], done: false, gen: 0, voice: false, best: -1, scene: -1, run: -1, wall: 0, free: false, stall: 0, lastR: -2, natural: false });
+  const narr = useRef({ t0: 0, from: 0, lens: [] as number[], done: false, gen: 0, voice: false, best: -1, scene: -1, run: -1, wall: 0, free: false, stall: 0, lastR: -2, natural: false, waiting: false, giveUp: false });
   // (it. 767, Julian) the word reached so far — the voice turned on again goes on from it; turned off, the green goes
   // on from where the voice was
   const reached = useRef(-1);
@@ -100,13 +102,26 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     nr.natural = !kokoroVoice() || kokoroState === 'ready';
     nr.scene = i;
     nr.run = run;
-    if (!on) { voiceHush(); return; }
-    if (nr.from >= words.length) { nr.done = true; return; }
+    nr.waiting = false;
+    setWaiting(false);
+    if (!on) { voiceHush(); return undefined; }
+    // (it. 777, Julian: the tour began in another voice for 2–3 s, then Heart came and said the last word again) the
+    // natural voice chosen but not ready yet: nothing is said (and the picture waits) until it is — then the words
+    // start in it from where they are. If it takes more than 6 s (a slow connection), the device's voice speaks instead
+    if (kokoroVoice() && kokoroState !== 'ready' && kokoroState !== 'failed' && !nr.giveUp) {
+      nr.waiting = true;
+      setWaiting(true);
+      void loadKokoro();
+      const id = window.setTimeout(() => { if (narr.current.gen === gen) { narr.current.giveUp = true; setVrev(v => v + 1); } }, 6000);
+      return () => window.clearTimeout(id);
+    }
+    if (nr.from >= words.length) { nr.done = true; return undefined; }
     const rest = words.slice(nr.from).join(' ');
     nr.lens = sayParts(rest).map(x => wordsOf(x).length);
     const { done } = voiceSay(rest, k);
     void done.then(() => { if (narr.current.gen === gen) narr.current.done = true; });
     if (pausedRef.current) voicePause();
+    return undefined;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, run, on, vrev]);
   // the clock: it runs while not paused; the scene ends after minMs and once its words are said (or read)
@@ -118,6 +133,8 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
       last = now;
       if (!pausedRef.current) {
         const n = narr.current;
+        // (waiting for the natural voice: the picture holds, nothing counts)
+        if (n.waiting) { raf = requestAnimationFrame(tick); return; }
         n.wall += dt;
         // (it. 769, Julian) with the voice the picture keeps pace with it: it may not pass the moment of a scene's `sync`
         // mark before the voice has reached that mark's word (it waits there); not before the voice has begun either.
@@ -157,7 +174,9 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     if (kokoroVoice()) void loadKokoro();
     const f = () => {
       const n = narr.current;
-      if (kokoroState === 'ready' && n.voice && !n.done && !n.natural && kokoroVoice()) setVrev(v => v + 1);
+      if (kokoroState === 'ready' && n.voice && !n.done && (n.waiting || !n.natural) && kokoroVoice()) setVrev(v => v + 1);
+      // (it failed: the device's voice at once)
+      if (kokoroState === 'failed' && n.waiting) setVrev(v => v + 1);
     };
     kokoroListeners.add(f);
     return () => { kokoroListeners.delete(f); };
@@ -215,7 +234,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
         </div>
         <div className="tour-main">
           <div className="tour-stage">
-            <span className="tour-chap">{sc.chapter + 1} · {CHAPTERS[sc.chapter]}</span>
+            <span className="tour-chap">{sc.chapter + 1} · {CHAPTERS[sc.chapter]}{waiting && on ? <em className="tour-wait"> · getting the voice ready…</em> : null}</span>
             <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Defs /><Visual t={t} /></svg>
             {/* (the end: straight to making an account) */}
             {ended && <button type="button" className="tour-cta" onClick={() => { close(); router.push('/signup'); }}>Create an account</button>}
