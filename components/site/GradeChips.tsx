@@ -83,7 +83,12 @@ export function GradeChips(): ReactElement {
       ? [{ x: 0, y: 0, w: hw, h: H, from: [-27.5, 0] }, { x: hw, y: 0, w: W - hw, h: H, from: [27.5, 0] }]
       : open === 1
         ? [{ x: 0, y: 0, w: W, h: hh, from: [0, -27.5] }, { x: 0, y: hh, w: W, h: H - hh, from: [0, 27.5] }]
-        : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
+        // (it. 787, Julian: on a phone Explore still flashed as its halves set off and after they met — the background too)
+        // a phone: two straight halves (right / left) coming along the same diagonals — no turned windows (a phone draws
+        // their slanted edges again and again); a tablet / desktop: the cut along the diagonal (it. 786)
+        : onPhone()
+          ? [{ x: hw, y: 0, w: W - hw, h: H, from: [30, -30] }, { x: 0, y: 0, w: hw, h: H, from: [-30, 30] }]
+          : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
@@ -142,8 +147,10 @@ export function GradeChips(): ReactElement {
     // at once and the panel shows as it is now
     const ro = new ResizeObserver(() => { const q = p.getBoundingClientRect(); if (Math.abs(q.width - W) > 1 || Math.abs(q.height - H) > 1) { anims.forEach(a => a.cancel()); end(true); } });
     ro.observe(p);
-    // (the frame is fixed: if the page is scrolled meanwhile, the halves go at once and the panel shows)
-    const onScroll = () => { const q = p.getBoundingClientRect(); if (Math.abs(q.top - r.top) > 1) { anims.forEach(a => a.cancel()); end(true); } };
+    // (it. 788, Julian: on a phone held upright Explore sometimes jerked as its halves met) the page may still settle a
+    // little meanwhile (the phone's own scroll after ours): the halves follow the panel where it is — before, any such
+    // move stopped them at once and the panel jumped in
+    const onScroll = () => { const q = p.getBoundingClientRect(); stage.style.left = `${q.left}px`; stage.style.top = `${q.top}px`; };
     window.addEventListener('scroll', onScroll, { passive: true });
     const stop = () => { ro.disconnect(); window.removeEventListener('scroll', onScroll); };
     void Promise.all(anims.map(a => a.finished)).then(() => { stop(); end(); }, () => { stop(); end(true); });
@@ -301,7 +308,7 @@ export function GradeChips(): ReactElement {
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60svh] text-[0.85rem] text-zinc-300`}
-          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards` } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
+          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards`, willChange: 'transform, opacity' } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none', willChange: 'transform, opacity' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside

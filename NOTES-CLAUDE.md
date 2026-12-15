@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 786) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 788) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,18 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 788 — Telefon vertical: închiderea panourilor fără pâlpâit; jumătățile urmăresc panoul
+- Julian: pe telefon vertical, Explore uneori smucește când jumătățile se întâlnesc (aleator); iar la o nouă apăsare (închidere) — la Learn, Explain, Explore — pâlpâie tot până dispare panoul.
+- Închiderea: animațiile gradeClose0/1/2 (și gradeOut) aveau filter: blur — un telefon îl redesenează la fiecare cadru, cu tot ce e sub el → pâlpâit. Scos blur-ul (doar mișcare, micșorare, estompare) și panoul pe stratul lui cât se închide (will-change).
+- Smucitura aleatoare: după alunecarea noastră, telefonul mai poate muta pagina cu câțiva pixeli în timpul intrării; până acum orice astfel de mișcare oprea brusc jumătățile și panoul apărea dintr-odată (smucitura). Acum jumătățile urmăresc panoul (cadrul se mută odată cu el la scroll).
+- Verificat (Mac, 375×812): Explore și Learn — deschis, apoi închis: fără filtru pe tot parcursul, pagina revine lin (512 → 36). Pe telefonul real — de verificat de Julian.
+
+### Iterația 787 — Telefon: Explore cu două jumătăți drepte pe diagonală (fără ferestre întoarse)
+- Julian: pe telefon (vertical / orizontal) Explore tot „flash” la plecarea jumătăților și după ce se unesc, și fundalul; Learn și Explain fără.
+- Cauza probabilă: ferestrele întoarse (it. 786) au margini oblice — un telefon le redesenează (și ce e sub ele) când apar, se mișcă și dispar; Learn și Explain au doar margini drepte.
+- GradeChips: pe telefon (onPhone) Explore = jumătatea dreaptă vine din dreapta-sus (+30%, −30%), cea stângă din stânga-jos (−30%, +30%) — aceleași diagonale, tăietură dreaptă, ca Learn; tabletă / desktop: tăietura pe diagonală (it. 786).
+- Verificat (Mac, 375×812): la jumătatea intrării — dreapta sus-dreapta, stânga jos-stânga (captură); apoi panoul real, cadrul scos. Pe telefonul real — de verificat de Julian.
 
 ### Iterația 786 — Telefon vertical: Explore fără pâlpâit (fără clip-path)
 - Julian: după it. 785 Learn și Explain sunt line pe telefonul vertical, dar la Explore pâlpâie (și fundalul).
