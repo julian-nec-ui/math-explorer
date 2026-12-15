@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 771) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 773) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,16 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 773 — Turul: Pause lângă Repeat, jos, pe toate ecranele
+- Julian: și pe desktop / tabletă Pause jos, lângă Repeat (e loc).
+- HowItWorks: Pause-ul de sus scos de tot; cel de jos (fost .tour-pause-bottom) e singurul, pe toate ecranele. tour.css: regulile pentru Pause-ul de sus scoase; vocea împinsă la dreapta în bara de sus pe toate ecranele. Sus: titlul, vocea, ✕; jos: Pause, Repeat, capitolele (pe telefon vertical capitolele pe rândul următor).
+- Verificat (Mac): desktop — Pause, Repeat, capitolele pe un rând; 812×375 — în coloana din dreapta, Pause și Repeat deasupra capitolelor. Setările de voce readuse la 1 / 1.
+
+### Iterația 772 — Turul pe telefon vertical: Pause și Repeat jos, deasupra capitolelor
+- Julian (după discuție — degetul mare ajunge jos, nu sus): Pause și Repeat împreună, pe un rând chiar deasupra capitolelor; sus doar titlul, vocea și ✕.
+- HowItWorks: un Pause și în banda de jos (.tour-pause-bottom, vizibil doar pe telefon vertical); Repeat-ul de sus și separatorul din it. 771 scoase. tour.css (portrait): Pause-ul de sus ascuns, vocea împinsă la dreapta; jos Pause și Repeat (2,4rem), capitolele pe rândul următor, pe toată lățimea. Telefon orizontal, tabletă, desktop: neschimbate (Pause sus, Repeat jos).
+- Verificat (Mac): 375×812 — sus titlul și vocea (237–325) cu ✕; jos Pause, Repeat, apoi capitolele; desktop — Pause sus, cel de jos ascuns. Setările de voce readuse la 1 / 1.
 
 ### Iterația 771 — Turul pe telefon vertical: Repeat lângă Pause, sus, mai mici
 - Julian: pe telefon (portrait) Repeat lângă Play, amândouă mai mici; pe tabletă / desktop e loc — rămân cum erau.
