@@ -91,7 +91,8 @@ export function GradeChips(): ReactElement {
     const anims: Animation[] = [];
     for (const pt of parts) {
       const win = document.createElement('div');
-      Object.assign(win.style, { position: 'absolute', left: `${pt.x}px`, top: `${pt.y}px`, width: `${pt.w}px`, height: `${pt.h}px`, overflow: 'hidden', ...(pt.clip ? { clipPath: pt.clip } : {}) });
+      // (it. 783: each part on a layer of its own from the start to the end — none is drawn anew as it moves or stops)
+      Object.assign(win.style, { position: 'absolute', left: `${pt.x}px`, top: `${pt.y}px`, width: `${pt.w}px`, height: `${pt.h}px`, overflow: 'hidden', willChange: 'translate, opacity', backfaceVisibility: 'hidden', ...(pt.clip ? { clipPath: pt.clip } : {}) });
       const copy = p.cloneNode(true) as HTMLElement;
       copy.removeAttribute('id');
       copy.removeAttribute('role');
@@ -105,9 +106,18 @@ export function GradeChips(): ReactElement {
     document.body.appendChild(stage);
     p.style.visibility = 'hidden';
     let done = false;
-    const end = () => { if (done) return; done = true; p.style.visibility = ''; stage.remove(); };
-    void Promise.all(anims.map(a => a.finished)).then(end, end);
-    return end;
+    // (it. 783, Julian: on a phone a flash as the halves met) the real panel shows first, under the halves that still cover
+    // it, and they go only two frames later — once it has been drawn: never a frame with neither
+    const end = (now = false) => {
+      if (done) return;
+      done = true;
+      p.style.visibility = '';
+      if (now) { stage.remove(); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.remove()));
+    };
+    for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
+    void Promise.all(anims.map(a => a.finished)).then(() => end(), () => end(true));
+    return () => end(true);
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward

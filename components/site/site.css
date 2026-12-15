@@ -300,7 +300,10 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
    at least the screen's width, so it spreads over it there too */
 @keyframes siteLogoIn { from { opacity: 0; scale: 0.96; } }
 .site-logo-full {
-  left: 50%; top: 52%;
+  /* (it. 783, Julian: on a phone the picture jerked up when the page moved — Learn glides it down) placed in the screen's
+     LARGE height (lvh, the one with the browser's bars hidden): when a phone's address bar slides away while the page
+     moves, % of the screen changed and the emblem jumped; lvh stays the same */
+  left: 50%; top: 52%; top: 52lvh;
   width: max(110vh, 95vw); aspect-ratio: 1;
   translate: -50% -50%; rotate: -16deg;
   /* (it. 588, Julian) clearer: no blur (it changed next to nothing — the emblem is vector), 20% (was 16%) */
@@ -310,11 +313,11 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
   animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
 }
-@media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; } }
+@media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; top: 54lvh; } }
 /* (it. 779, Julian — mock-up B5) a desktop / tablet held sideways: lower and a little to the left — the solids in the
    corners show more, the sphere clear of the sign in card. (A tablet held upright keeps the middle: there the emblem is
    much wider than the screen, and moved left its pyramid would go off it) */
-@media (width >= 48rem) and (height >= 36rem) and (orientation: landscape) { .site-logo-full { top: 57%; left: 44%; } }
+@media (width >= 48rem) and (height >= 36rem) and (orientation: landscape) { .site-logo-full { top: 57%; top: 57lvh; left: 44%; } }
 /* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): fainter — (it. 588) 15% (was 12%) */
 .site-logo-full.site-logo-soft { opacity: 0.15; }
 /* (it. 779, Julian) the solids' own layer: ~3× as bright as the emblem (0.62, 0.47 on the other tabs), a soft pale-blue light */

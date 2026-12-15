@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 782) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 783) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,12 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 783 — Telefon: fără smucitura emblemei și fără flash la întâlnirea jumătăților
+- Julian: pe telefon vertical imaginea „sare” puțin în sus, apoi un flash când jumătățile se întâlnesc (Learn); pe orizontal un fel de „coliziune” când se ating pe diagonală.
+- Cauze probabile (nu se văd în emulare): (1) la Learn pagina alunecă în jos pe telefon → bara de adresă a browserului se ascunde → înălțimea ecranului se schimbă → emblema (top în % din ecran) sărea; (2) la final copiile dispăreau în același cadru în care apărea panoul real — pe telefon un cadru gol / redesenat = flash; (3) părțile erau puse pe straturi proprii doar cât se mișcau.
+- site.css: .site-logo-full top în lvh (înălțimea mare a ecranului, fără bare) — 52lvh / 54lvh / 57lvh (cu % ca rezervă). GradeChips: fiecare parte pe stratul ei de la început (will-change, backface-visibility), animațiile cu fill both; la final panoul real apare sub părți, iar ele dispar abia după două cadre.
+- Verificat (Mac, 375×812): părțile 785 ms → 1751 ms, panoul real vizibil, copiile scoase 33 ms după; emblema top 422 px (52lvh). Pe un telefon real — de verificat de Julian.
 
 ### Iterația 782 — Explain și Explore intră și ele din două jumătăți care se întâlnesc
 - Julian: Explain ca Learn, dar pe verticală (de sus și de jos); Explore pe diagonală — partea de sus-dreapta din dreapta-sus (de unde venea), cealaltă din partea opusă; aceeași viteză.
