@@ -10,7 +10,7 @@
 // one circle (r 56) round the ring, clear of it. `simple` (a phone): fewer, bigger, thicker
 // parts — the fine ones (the formulas on the ring, the grids, the graph's label) can't be read that small.
 // Original artwork (no outside images); decorative only (aria-hidden)
-import { useId, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 
 const INF = 'M0 0C2.2-4.2 8.6-4.2 8.6 0C8.6 4.2 2.2 4.2 0 0C-2.2-4.2-8.6-4.2-8.6 0C-8.6 4.2-2.2 4.2 0 0Z';
 const MINUS = '#ff1a75';
@@ -44,6 +44,35 @@ const F = (n: string, d: string) => [
 ];
 // (it. 754, Julian) the dots between the formulas twice as big (a round bullet, 0.7em — the · was a speck), so the formulas
 // stand apart; `k`: the keys' prefix
+// (it. 780, Julian — mock-ups sphere-spin.html, login-sfera-2.html B) the full emblem's glass sphere: its parallels and
+// meridians on a real sphere (radius 10, the axis tilted 15° toward us and turned −18° in the picture, as the lines were),
+// turning slowly about its axis — one turn in SPHERE_S; the parts behind dotted and fainter, those in front solid, so a
+// line coming round to the front turns solid
+const SPHERE_S = 33;
+const SPH_TILT = (15 * Math.PI) / 180, SPH_ROLL = (-18 * Math.PI) / 180;
+const SPH_LATS = [-50, -25, 0, 25, 50], SPH_LONS = [0, 30, 60, 90, 120, 150];
+const sphPoint = (lat: number, lon: number): [number, number, number] => {
+  const cp = Math.cos(lat), x0 = 10 * cp * Math.sin(lon), y0 = -10 * Math.sin(lat), z0 = 10 * cp * Math.cos(lon);
+  const y1 = y0 * Math.cos(SPH_TILT) - z0 * Math.sin(SPH_TILT), z1 = y0 * Math.sin(SPH_TILT) + z0 * Math.cos(SPH_TILT);
+  return [x0 * Math.cos(SPH_ROLL) - y1 * Math.sin(SPH_ROLL), x0 * Math.sin(SPH_ROLL) + y1 * Math.cos(SPH_ROLL), z1];
+};
+// (the lines turned by `th`: what is in front, and what is behind, each one path)
+const sphereLines = (th: number): { front: string; back: string } => {
+  let front = '', back = '';
+  const add = (pts: [number, number, number][]) => {
+    let cur = '', side: boolean | null = null;
+    for (const [x, y, z] of pts) {
+      const f = z >= 0, xy = `${x.toFixed(2)} ${y.toFixed(2)}`;
+      if (f !== side) { if (cur) { if (side) front += cur; else back += cur; } cur = `M${xy}`; side = f; } else cur += `L${xy}`;
+    }
+    if (cur) { if (side) front += cur; else back += cur; }
+  };
+  const N = 72;
+  for (const la of SPH_LATS) add(Array.from({ length: N + 1 }, (_, i) => sphPoint((la * Math.PI) / 180, (i / N) * 2 * Math.PI + th)));
+  for (const lo of SPH_LONS) add(Array.from({ length: N + 1 }, (_, i) => sphPoint(-Math.PI / 2 + (i / N) * 2 * Math.PI, (lo * Math.PI) / 180 + th)));
+  return { front, back };
+};
+const SPH0 = sphereLines(0);
 const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? [<tspan key={`${k}${i}`} fontSize="0.7em">•</tspan>, part] : [part]));
 
 // (it. 779, Julian) 'solids': the glass cube, sphere and pyramid alone — the page shows them in a layer of their own, brighter
@@ -53,6 +82,26 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   // (it. 586, Julian) the ring's √ is drawn (a real radical, its bar over the 9 — the font's √ looked like a ✓): placed on
   // the hidden glyph's spot, measured in the browser (the font differs between systems); these numbers are Georgia's
   const ringRef = useRef<SVGTextElement>(null);
+  // (it. 780) the sphere turning: its two paths redrawn ~30 times a second; held while the tour window is open (as the
+  // ring) and not at all for someone who asked for less motion
+  const sphBack = useRef<SVGPathElement>(null), sphFront = useRef<SVGPathElement>(null);
+  useEffect(() => {
+    const b = sphBack.current, f = sphFront.current;
+    if (!b || !f || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0, th = 0, last = performance.now(), acc = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(100, now - last);
+      last = now;
+      if (!document.documentElement.classList.contains('tour-open')) {
+        th += ((dt / 1000) / SPHERE_S) * 2 * Math.PI;
+        acc += dt;
+        if (acc >= 33) { acc = 0; const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const [rad, setRad] = useState('translate(82.71 86.07) rotate(142.7)');
   // (it. 750, Julian) more formulas on the ring (3³ = 27, ln e = 1, e ≈ 2.718, π ≈ 3.1416): the letters as big as the ring
   // allows — measured in the browser (the font differs between systems) and made smaller until the ring just closes
@@ -130,20 +179,18 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     <>
       <ellipse cx="1" cy="11.2" rx="8" ry="1.6" fill={url('shd')} />
       <circle r="10" fill={url('lSph')} fillOpacity={s ? 0.35 : 0.34} />
-      <g clipPath={url('sc')} fill="none" stroke="#f5f3ff" strokeOpacity={s ? 0.45 : 0.51} strokeWidth={s ? 0.6 : 0.34}>
+      {s ? (
+      <g clipPath={url('sc')} fill="none" stroke="#f5f3ff" strokeOpacity={0.45} strokeWidth={0.6}>
         <ellipse rx="10" ry="2.6" transform="rotate(-18)" />
-        {s ? <ellipse rx="4.5" ry="10" transform="rotate(-18)" /> : (
-          <>
-            <ellipse rx="9.2" ry="2.3" transform="translate(0 -4.2) rotate(-18)" />
-            <ellipse rx="6.9" ry="1.8" transform="translate(0 -7.6) rotate(-18)" />
-            <ellipse rx="9.2" ry="2.3" transform="translate(0 4.2) rotate(-18)" />
-            <ellipse rx="6.9" ry="1.8" transform="translate(0 7.6) rotate(-18)" />
-            <ellipse rx="2.8" ry="10" transform="rotate(-18)" />
-            <ellipse rx="6.2" ry="10" transform="rotate(-18)" />
-            <ellipse rx="8.9" ry="10" transform="rotate(-18)" />
-          </>
-        )}
+        <ellipse rx="4.5" ry="10" transform="rotate(-18)" />
       </g>
+      ) : (
+        <>
+          {/* (it. 780) behind: dotted, fainter; in front: solid (set every frame while it turns — see the effect below) */}
+          <path ref={sphBack} d={SPH0.back} fill="none" stroke="#f5f3ff" strokeOpacity={0.3} strokeWidth={0.3} strokeDasharray=".55 .55" strokeLinecap="round" />
+          <path ref={sphFront} d={SPH0.front} fill="none" stroke="#f5f3ff" strokeOpacity={0.6} strokeWidth={0.36} strokeLinecap="round" />
+        </>
+      )}
       <circle r="10" fill="none" stroke="#ede9fe" strokeOpacity={s ? 0.75 : 0.85} strokeWidth={s ? 0.9 : 0.47} />
       <ellipse cx="-3.6" cy="-4.4" rx="2.6" ry="1.6" fill={url('hl')} transform="rotate(-30 -3.6 -4.4)" />
     </>

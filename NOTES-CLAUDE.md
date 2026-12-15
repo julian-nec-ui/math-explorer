@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 779) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 780) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,13 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 780 — Sfera de sticlă se rotește (liniile din spate punctate); inelul cu formule 5% mai repede
+- Julian (machete sphere-spin.html, login-sfera.html, login-sfera-2.html — varianta B, 33 s): la sferă liniile din spate punctate, cele din față continue, și sfera se rotește încet; apoi inelul cu 5% mai repede, sfera la noua viteză.
+- MathLogo: în emblema mare, paralelele (±50°, ±25°, ecuatorul) și 6 meridiane calculate pe o sferă reală (raza 10, axa înclinată 15° spre noi și rotită −18° în imagine, ca liniile de dinainte); două căi: în spate punctată (.55 .55, opacitate 0.3, 0.3), în față continuă (0.6, 0.36) — o linie care vine în față devine continuă. Se rotește în jurul axei: o tură în 33 s (SPHERE_S), redesenată ~30 / s (requestAnimationFrame), oprită cât e deschis turul (html.tour-open) și deloc pentru „reduce motion”. Emblema simplă: neschimbată.
+- site.css: inelul cu formule 104,3 s pe tură (era 109,5), pe telefon 91,4 s (era 96) — +5%.
+- Verificat (Mac): desktop și 375×812 — sfera se rotește (căile se schimbă), inelul 104,3 s / 91,4 s.
+- Hover-ul pe LEARN • EXPLAIN • EXPLORE (macheta tagline-hover.html, varianta B) nu e pus încă — de confirmat.
 
 ### Iterația 779 — Emblema: corpurile de sticlă mai în evidență, la aceeași distanță de cerc; emblema mai jos și spre stânga
 - Julian (machete B2–B5, făcute direct pe pagină): cubul, piramida și sfera mai în evidență, toate la aceeași distanță de cercul mare (referință: piramida); sfera mai mică și scoasă de sub cardul de Sign in; cubul mai aproape (apoi 2–3 px înapoi pe diagonală); fețele umbrite mai luminoase, cubul și sfera mai detaliate; emblema coborâtă și puțin spre stânga.
