@@ -353,6 +353,8 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.35), 0 1px 1px rgba(0, 0, 0, 0.7); }
 .site-how:active .site-how-w { filter: brightness(0.85); }
 .site-how:focus-visible { outline: 2px solid #9fc3d1; outline-offset: 4px; border-radius: 999px; }
+/* (it. 763) a phone: the button under the words beside the title, a little bigger (a finger) */
+.site-how.site-how-phone { font-size: 0.86rem; padding: 0.3em 0; filter: drop-shadow(0 0 6px rgb(5 15 25)) drop-shadow(0 1px 1px #000); }
 .site-grade-name { text-shadow: 0 0 6px rgb(5 15 25), 0 0 2px rgb(5 15 25), 0 1px 2px #000; }
 
 /* (it. 571, Julian) the tabs stay at the top while the page scrolls: their band (dark, a little see-through, the page

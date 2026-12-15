@@ -1,0 +1,92 @@
+/* (it. 763, Julian) "How it works" — the window. A phone first: it fills the screen; held sideways the picture on the
+   left; a tablet / desktop: a window in the middle. The words have their own band under the picture: never over it */
+.tour-back { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 1rem;
+  background: rgba(3, 8, 12, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: tourFade 0.35s ease-out both; }
+@keyframes tourFade { from { opacity: 0; } }
+@keyframes tourIn { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
+.tour-win { position: relative; display: flex; flex-direction: column; width: min(52rem, 100%); height: min(44rem, 100%);
+  border-radius: 1.1rem; border: 1px solid color-mix(in srgb, #22d3ee 40%, transparent);
+  background: linear-gradient(160deg, rgba(28, 52, 64, 0.97), rgba(14, 25, 31, 0.99));
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.12), 0 18px 40px rgba(0, 0, 0, 0.6); overflow: hidden; animation: tourIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tour-top { display: flex; align-items: center; gap: 0.55rem; padding: 0.7rem 3.5rem 0.6rem 1rem; font-weight: 800; font-size: 1.05rem; color: #e6eef4; flex-shrink: 0; }
+.tour-top-ic { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; color: #0b151b;
+  background: radial-gradient(circle at 34% 26%, #e9eef2 0%, #b4c1ca 20%, #7b8c98 55%, #4c5a64 84%, #343f47 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 3px rgba(0, 0, 0, 0.7); }
+.tour-top-ic svg { width: 58%; height: 58%; translate: 7% 0; }
+.tour-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0.9rem 0.9rem; gap: 0.6rem; }
+.tour-stage { position: relative; flex: 1; min-height: 0; border-radius: 0.8rem; border: 1px solid #1d2c33;
+  background: radial-gradient(ellipse at 50% 35%, #12222a, #0a1317 70%); overflow: hidden; }
+.tour-stage > svg { position: absolute; left: 0.5rem; top: 1.45rem; width: calc(100% - 1rem); height: calc(100% - 1.95rem); } /* (under the chapter's name) */
+.tour-chap { position: absolute; left: 0.75rem; top: 0.55rem; z-index: 1; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: #6b8592; }
+.tour-big { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 4.2rem; height: 4.2rem; border-radius: 50%; display: grid; place-items: center;
+  color: #0b151b; cursor: pointer; border: 1px solid rgba(20, 30, 38, 0.85);
+  background: radial-gradient(circle at 34% 26%, #e9eef2 0%, #b4c1ca 20%, #7b8c98 55%, #4c5a64 84%, #343f47 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(10, 19, 23, 0.55); animation: tourFade 0.25s both; }
+.tour-big svg { width: 50%; height: 50%; translate: 7% 0; }
+.tour-big:active { scale: 0.95; }
+.tour-side { display: flex; flex-direction: column; gap: 0.6rem; flex-shrink: 0; }
+.tour-strip { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 0.8rem; border: 1px solid #2a3d46; background: #0d181d; min-height: 3.3rem; }
+.tour-voice { flex-shrink: 0; padding-top: 0.1rem; }
+.tour-words { margin: 0; font-size: 1.02rem; line-height: 1.45; color: #d6e2ea; }
+.tour-words.tour-only { color: #7d8a96; font-size: 0.88rem; padding-top: 0.25rem; }
+/* (the words said: underlined in the app's metallic green; the word being said brighter) */
+.tour-said { text-decoration: underline; text-decoration-color: #86efa3; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.tour-now { color: #ffffff; text-shadow: 0 0 8px rgba(134, 239, 163, 0.45); }
+.tour-trans { display: flex; align-items: center; gap: 0.5rem; }
+.tour-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2.3rem; padding: 0 0.85rem; border-radius: 0.35rem; border: 1px solid;
+  font-weight: 900; font-size: 0.92rem; cursor: pointer; flex-shrink: 0; touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 rgba(0, 0, 0, 0.55); transition: filter 0.15s, translate 0.15s; }
+.tour-btn svg { width: 0.85rem; height: 0.85rem; }
+.tour-btn:hover { filter: brightness(1.25); }
+.tour-btn:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.tour-btn:disabled { opacity: 0.4; pointer-events: none; }
+.tour-pause { border-color: rgba(251, 191, 36, 0.7); background: linear-gradient(180deg, #6b5418, #4a3a10); color: #fef3c7; }
+.tour-play { border-color: rgba(74, 222, 128, 0.7); background: linear-gradient(180deg, #1f6b3a, #14492a); color: #d9ffe6; }
+.tour-again { border-color: rgba(34, 211, 238, 0.6); background: linear-gradient(180deg, #21414f, #152a33); color: #cffafe; }
+.tour-ring { animation: voiceBtnRing 1.6s ease-in-out infinite; }
+.tour-bar { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: flex-start; }
+.tour-part { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; padding: 0.55rem 0 0.1rem; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+.tour-part:disabled { cursor: default; opacity: 0.45; }
+.tour-part-bar { display: block; height: 5px; border-radius: 3px; background: #22313a; overflow: hidden; }
+.tour-part-bar i { display: block; height: 100%; background: linear-gradient(90deg, #0891b2, #22d3ee); border-radius: 3px; }
+.tour-part-w { font-size: 0.66rem; font-weight: 700; color: #7d8a96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.tour-part[aria-current] .tour-part-w { color: #a5f3fc; }
+.tour-part:not(:disabled):hover .tour-part-w { color: #e6eef4; }
+
+.tour-cta { position: absolute; left: 50%; bottom: 0.9rem; translate: -50% 0; padding: 0.6rem 1.3rem; border-radius: 0.55rem; font-weight: 900; font-size: 1rem;
+  color: #d9ffe6; border: 1px solid rgba(74, 222, 128, 0.75); background: linear-gradient(180deg, #23804a, #155a32); cursor: pointer; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 rgba(0, 0, 0, 0.55), 0 0 18px rgba(74, 222, 128, 0.3); animation: tourIn 0.5s both; transition: filter 0.15s, translate 0.15s; }
+.tour-cta:hover { filter: brightness(1.15); }
+.tour-cta:active { translate: -50% 2px; }
+
+/* a phone held upright: the whole screen, the safe areas kept; the buttons' words hidden (their drawings stay), the
+   chapters' names too (the picture's corner says which) */
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  .tour-back { padding: 0; }
+  .tour-win { width: 100%; height: 100dvh; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .tour-main { padding: 0 0.6rem 0.7rem; gap: 0.5rem; }
+  .tour-strip { flex-direction: column; gap: 0.4rem; min-height: 6.6rem; }
+  .tour-words { font-size: 1.05rem; }
+  .tour-btn { width: 2.8rem; height: 2.8rem; padding: 0; }
+  .tour-btn svg { width: 1rem; height: 1rem; }
+  .tour-btn-w, .tour-part-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tour-part { padding: 1rem 0; }
+}
+/* a phone held sideways: the whole screen; the picture on the left, the words and the buttons on the right */
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  .tour-back { padding: 0; }
+  .tour-win { width: 100%; height: 100dvh; border-radius: 0; border: 0; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .tour-top { padding: 0.45rem 3.2rem 0.4rem 0.8rem; font-size: 0.95rem; }
+  .tour-main { flex-direction: row; padding: 0 0.6rem 0.6rem; }
+  .tour-side { width: min(44%, 22rem); justify-content: space-between; }
+  .tour-strip { flex-direction: column; gap: 0.35rem; flex: 1; min-height: 0; overflow-y: auto; }
+  .tour-words { font-size: 0.98rem; }
+  .tour-trans { flex-wrap: wrap; }
+  .tour-btn-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tour-btn { width: 2.6rem; padding: 0; }
+  .tour-bar { flex-basis: 100%; }
+  .tour-part-w { font-size: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tour-back, .tour-win, .tour-big { animation: none; } }
+/* (the Repeat ring at the end, and the voice buttons' own ring — VoiceControls — which lives in the app's styles) */
+@keyframes voiceBtnRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: 0 0 0 4px rgba(34,211,238,0.4), 0 0 12px rgba(34,211,238,0.35); } }

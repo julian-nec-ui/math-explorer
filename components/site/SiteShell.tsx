@@ -11,6 +11,7 @@ import { MathLogo } from './MathLogo';
 import { TitleArc } from './TitleArc';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
+import { TourHost, openTour, prefetchTour } from './tour/TourHost';
 import './site.css';
 
 // (it. 615) set once the site's frame has been shown in this document: only its very first page may go back to Home
@@ -95,6 +96,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   }, []);
   return (
     <div className="site-bg relative isolate min-h-dvh text-zinc-100 overflow-x-clip">
+      <TourHost />
       {/* (it. 575, Julian) the Math Explorer emblem as the page's background: big, turned a little, faint (16%), its edges
           fading out — over the whole screen, on every size (it was a small emblem beside / under the title, it. 569–574).
           It takes no room and no clicks. (it. 576, Julian) on every tab: What we do, Explore math and Contact us fainter
@@ -112,7 +114,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
                 disc, shadows; under the pointer it lifts and its rim and disc light up (site.css .site-how). The tour itself
                 comes next. Narrower than lg (a tablet): the disc alone, so the tabs keep their room */}
             <i className="site-tagline-dot" aria-hidden="true" />
-            <button type="button" className="site-how" aria-label="How it works — a short tour">
+            <button type="button" className="site-how" aria-label="How it works — a short tour" onClick={openTour} onPointerEnter={prefetchTour} onFocus={prefetchTour}>
               <span className="site-how-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg></span>
               <span className="site-how-w max-lg:sr-only">How it works</span>
             </button>
@@ -141,6 +143,12 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.
             </p>
+            {/* (it. 763, Julian) a phone: the tour's button under these words (the row it sits in on a tablet / desktop is
+                hidden here) — before the sign in card, the first thing a visitor can press */}
+            <button type="button" className="site-how site-how-phone site-from-right md:hidden self-start mt-3" onClick={openTour} onPointerDown={prefetchTour}>
+              <span className="site-how-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg></span>
+              <span className="site-how-w">How it works</span>
+            </button>
             <GradeChips />
           </section>
           {/* (it. 756, Julian) a desktop: the card 15px wider, to the right (its left edge stays), and 10px higher */}

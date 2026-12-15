@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 762) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 764) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,27 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 764 — Turul „How it works”: toate scenele; butonul Create an account la final
+- Julian: restul pașilor, apoi commit.
+- scenes.tsx: piese comune — Defs (gradiente, strălucire, umbră, desenate o dată), Pointer (o mână-săgeată care merge din loc în loc și „apasă”: un cerc care se lărgește, se stinge la 1 s după ultima mișcare), Pill (buton / chip / card). Scenele (vorbite pentru un copil de ~13 ani):
+  2 Grades (~10,5 s): cele trei școli (Elementary 1–5 · + − × ÷, Middle 6–8 · ax + b = 0, High 9–12 · a² + b² = c²) pe un drum; mâna alege Elementary, apar clasele 1–5, alege 3, apar temele (Addition, Subtraction, Multiplication, Fractions).
+  3 Buttons (~17 s): tabul operației, apoi Learn / Show me / Try it / Test aprinse pe rând, cu câte o propoziție; apoi ‹ Roadmap („Back to your grades”) și Log out, care întreabă întâi („Log out now?” Stay / Log out, cu fundalul estompat).
+  4 Explain (~11,5 s): 63 − 28 pas cu pas (împrumutul: 6 tăiat → 5, 1 lângă 3), Back / Pause / Next / Again apăsate pe rând — un pas înapoi și iar înainte, „Paused”.
+  5 Voice (~11,5 s): balonul cu Aa, difuzorul și ▾; cuvintele subliniate pe rând; meniul de voci (Heart → Bella); Aa → doar voce (difuzorul cu arcuri); iar Aa → cuvintele înapoi; difuzorul → vocea oprită.
+  6 Account (~10,5 s): Create account completat (username sau email), ✓ Ready!, apoi How to use (busola) „in every grade, with examples”, la final „See you inside! · SHOW IT TO A PARENT · SIGN UP TOGETHER”.
+- HowItWorks: la final un buton verde „Create an account” peste imagine → închide turul și duce la /signup.
+- tour.css importat din TourHost (nu din fereastra încărcată la cerere: la o reîncărcare stilurile ei se pierdeau); imaginea sub numele capitolului (nu se mai suprapune pe orizontală).
+- Verificat (Mac, vocea oprită): fiecare scenă pe desktop; Buttons pe 375×812 și 812×375; finalul → Create an account → /signup. Setările de voce readuse la 1 / 1.
+
+### Iterația 763 — Turul „How it works”, pasul 1: fereastra, controalele, capitolele, scena de deschidere
+- Julian: întâi fereastra și controalele, gândit întâi pentru telefon (linkurile se trimit prin mesaj), apoi tabletă și desktop.
+- components/site/tour/: TourHost.tsx (ascultă „mx-tour-open”; HowItWorks încărcat doar la prima deschidere — next/dynamic, ssr false — sau la hover pe buton: pagina de start rămâne la fel de ușoară), HowItWorks.tsx (fereastra), scenes.tsx (scenele: SVG 480×360 desenat după ceasul scenei + textul vocii), tour.css.
+- Fereastra: vocea aplicației (VoiceControls cu Aa: 🔊, meniul de voci, doar voce), cuvintele subliniate verde metalic pe măsură ce sunt spuse (useVoiceProg, cheia 9100 + scena); Pause/Play (oprește ceasul și vocea; un Play mare peste imagine), Repeat (de la început; pulsează la final), capitolele ca părți ale barei de progres (Start · Grades · Buttons · Explain · Voice · Account; cele nefăcute estompate). O scenă ține minMs sau până termină vocea (fără voce: ~0,38 s/cuvânt + 1,5 s; cu voce, plasă de siguranță 2× + 4 s). Pagina ascunsă → pauză; Esc / ✕ / click în afară închid; pagina de dedesubt nu se derulează.
+- Telefon vertical: tot ecranul (safe areas), imaginea sus, banda cu textul sub ea (niciodată peste imagine), butoanele jos (doar desenele); orizontal (înălțime ≤ 500): imaginea în stânga, textul și butoanele în dreapta; tabletă / desktop: fereastră 52rem × 44rem în mijloc.
+- Scena 1 (Start, ~13,5 s): 47 + 38 cu transportul care sare → dreapta y = 2x + 1 desenată pe grafic → sferturi ¾ + ¼ = 1 → „Math Explorer · GRADES 1 TO 12 · STEP BY STEP · WITH A VOICE”. Vocea: „Numbers that move. A voice that explains every step. Pictures that show you why. From grade 1 all the way to grade 12, this is Math Explorer.”
+- Telefon: butonul „HOW IT WORKS” sub textul de lângă titlu (deasupra cardului de Sign in; rândul de sus e ascuns pe telefon).
+- Verificat (Mac): desktop, 375×812, 812×375, 768×1024 — se deschide, rulează, se termină; Pause oprește bara, Play o pornește; ✕ închide și pagina se poate derula din nou. Testat cu vocea oprită (noaptea); setările de voce readuse la 1 / 1.
 
 ### Iterația 762 — „How it works”: fără pâlpâit la hover; turul ca un trailer
 - Julian: pâlpâie fundalul discului de Play la hover, aleator.
