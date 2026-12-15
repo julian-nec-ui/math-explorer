@@ -29,9 +29,11 @@
 .tour-voice { flex-shrink: 0; padding-top: 0.1rem; }
 .tour-words { margin: 0; font-size: 1.02rem; line-height: 1.45; color: #d6e2ea; }
 .tour-words.tour-only { color: #7d8a96; font-size: 0.88rem; padding-top: 0.25rem; }
-/* (the words said: underlined in the app's metallic green; the word being said brighter) */
-.tour-said { text-decoration: underline; text-decoration-color: #86efa3; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.tour-now { color: #ffffff; text-shadow: 0 0 8px rgba(134, 239, 163, 0.45); }
+/* (it. 765, Julian) the words said turn green, as in the app's balloons (no underline) — and stay green; here a metallic
+   green: a light-to-deep gradient in the letters and a soft shadow under them. The word being said a touch brighter */
+.tour-said { background: linear-gradient(180deg, #c6f6d5 0%, #5eea94 40%, #4ade80 70%, #22c55e 100%); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: #4ade80; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65)); transition: filter 0.2s; }
+.tour-now { filter: brightness(1.18) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 6px rgba(74, 222, 128, 0.45)); }
 .tour-trans { display: flex; align-items: center; gap: 0.5rem; }
 .tour-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2.3rem; padding: 0 0.85rem; border-radius: 0.35rem; border: 1px solid;
   font-weight: 900; font-size: 0.92rem; cursor: pointer; flex-shrink: 0; touch-action: manipulation;

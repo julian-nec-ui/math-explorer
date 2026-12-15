@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 764) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 766) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,17 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 766 — Telefon îngust: „How to” în loc de „How it works”
+- Julian: unde rândul nu încape, doar iconița și „How to”.
+- SiteShell: rândul măsurat (ResizeObserver pe bara de sus, < 768 px): dacă e mai lat decât locul, data-short → butonul spune „How to” (aria-label rămâne „How it works — a short tour”), literele puțin mai apropiate (0.1em). Mărimea de 0.6rem (< 360 px) scoasă — 0.66rem peste tot pe telefon.
+- Verificat (Mac): 320 px — „HOW TO”, rândul 12–286 (din 308); 360 și 375 — „HOW IT WORKS” întreg; desktopul neschimbat.
+
+### Iterația 765 — „How it works” o singură dată (rândul de sus și pe telefon); cuvintele rostite verzi, ca în aplicație
+- Julian: butonul era în două locuri — scos cel de pe telefon de sub textul de lângă titlu (deasupra Learn · Explain · Explore); varianta 1: rândul LEARN • EXPLAIN • EXPLORE • ▶ HOW IT WORKS vizibil și pe telefon, mai mic, pe un rând (deasupra taburilor).
+- SiteShell: .site-tagline nu mai e `hidden md:inline-flex`: inline-flex, un rând, 0.6rem (< 360 px), 0.66rem, 0.72rem (≥ 400 px), 0.93rem pe md+; tracking 0.14em pe telefon; max-md:self-start. Cuvintele butonului ascunse doar pe tabletă (md:max-lg:sr-only). site.css: pe telefon butonul ia mărimea rândului, punctele 6px.
+- Turul: cuvintele spuse nu mai sunt subliniate — devin verzi și rămân verzi, ca în balonul aplicației, aici verde metalic (gradient #c6f6d5 → #5eea94 → #4ade80 → #22c55e în litere, o umbră fină; cuvântul de acum puțin mai luminos, cu o strălucire verde). Scena Voice: la fel (tourSaid în SVG).
+- Verificat (Mac): 375 și 360 lățime — rândul încape (12–344,5), fără scroll orizontal; turul se deschide din el; cu vocea pornită cuvintele se fac verzi pe rând; desktopul neschimbat (rândul centrat cu taburile). Setările de voce readuse la 1 / 1.
 
 ### Iterația 764 — Turul „How it works”: toate scenele; butonul Create an account la final
 - Julian: restul pașilor, apoi commit.

@@ -87,6 +87,26 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     void document.fonts?.ready.then(fit);
     return () => { ro.disconnect(); window.removeEventListener('resize', fit); };
   }, []);
+  // (it. 766, Julian) a phone too narrow for the whole row (LEARN • EXPLAIN • EXPLORE • ▶ HOW IT WORKS): the button
+  // says "How to" — measured, so it changes only where the row would not fit
+  const taglineRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const row = taglineRef.current;
+    const head = row?.parentElement;
+    if (!row || !head) return;
+    const fit = () => {
+      delete row.dataset.short;
+      if (window.innerWidth >= 768) return;
+      const cs = getComputedStyle(head);
+      const room = head.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      if (row.scrollWidth > room) row.dataset.short = '';
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(head);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 4);
@@ -108,15 +128,17 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
       <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
           {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
-          <span className="site-tagline hidden md:inline-flex items-center text-[0.93rem] font-semibold tracking-[0.2em] uppercase site-from-left">
+          {/* (it. 765, Julian — variant 1) on a phone too (was hidden there): the row with the tour's button, smaller, one line */}
+          <span ref={taglineRef} className="site-tagline inline-flex max-md:self-start items-center whitespace-nowrap text-[0.66rem] min-[400px]:text-[0.72rem] md:text-[0.93rem] font-semibold tracking-[0.14em] md:tracking-[0.2em] uppercase site-from-left">
             <span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span>
             {/* (it. 759, Julian) after Explore, one more glossy dot and the tour's button: a dark metal pill, a glossy play
                 disc, shadows; under the pointer it lifts and its rim and disc light up (site.css .site-how). The tour itself
-                comes next. Narrower than lg (a tablet): the disc alone, so the tabs keep their room */}
+                comes next. A tablet (md to lg): the disc alone, so the tabs keep their room; a phone: the words too (the row
+                is on its own line there, above the tabs) */}
             <i className="site-tagline-dot" aria-hidden="true" />
             <button type="button" className="site-how" aria-label="How it works — a short tour" onClick={openTour} onPointerEnter={prefetchTour} onFocus={prefetchTour}>
               <span className="site-how-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg></span>
-              <span className="site-how-w max-lg:sr-only">How it works</span>
+              <span className="site-how-w md:max-lg:sr-only"><span className="site-how-full">How it works</span><span className="site-how-short" aria-hidden="true">How to</span></span>
             </button>
           </span>
           {/* (it. 756, Julian) a desktop: the tabs centred over the sign-in card (15px wider to the right, below) — moved right
@@ -143,12 +165,6 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
               a voice, for grades 1 to 3.
             </p>
-            {/* (it. 763, Julian) a phone: the tour's button under these words (the row it sits in on a tablet / desktop is
-                hidden here) — before the sign in card, the first thing a visitor can press */}
-            <button type="button" className="site-how site-how-phone site-from-right md:hidden self-start mt-3" onClick={openTour} onPointerDown={prefetchTour}>
-              <span className="site-how-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg></span>
-              <span className="site-how-w">How it works</span>
-            </button>
             <GradeChips />
           </section>
           {/* (it. 756, Julian) a desktop: the card 15px wider, to the right (its left edge stays), and 10px higher */}

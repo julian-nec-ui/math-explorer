@@ -1,7 +1,7 @@
 "use client";
 
 // (it. 763, Julian) The "How it works" window: the scenes (scenes.tsx) one after another, the app's own voice with its
-// controls (🔊 on / off, the voice menu, Aa: the words or voice only), the words underlined as they are said, Pause /
+// controls (🔊 on / off, the voice menu, Aa: the words or voice only), the words turning green as they are said, Pause /
 // Play, Repeat, and the chapters as the progress bar's parts (pressed: that chapter). Made for a phone first (Julian:
 // links are shared by text message — opened on a phone): there it fills the screen, the picture on top, the words in
 // their own band under it (they can never cover the picture), the buttons at the bottom; held sideways the picture on
@@ -17,7 +17,7 @@ const KEY0 = 9100;
 // (the voice off: a scene lasts at least as long as its words take to read — about 0.38 s a word, and a moment more)
 const readMs = (s: string) => s.split(/\s+/).length * 380 + 1500;
 
-// The words of the scene, each one underlined (metallic green, as in the app's balloons) once the voice has said it
+// The words of the scene, each one turning green (metallic, as in the app's balloons) once the voice has said it (it. 765)
 function Words({ text, k }: { text: string; k: number }): ReactElement {
   const pg = useVoiceProg();
   const mine = !!pg && pg.key === k;

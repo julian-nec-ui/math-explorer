@@ -116,6 +116,7 @@ export const Defs = (): ReactElement => (
   <defs>
     <linearGradient id="tourTitle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4fbff" /><stop offset="0.55" stopColor="#a9d2e6" /><stop offset="1" stopColor="#6f9fbd" /></linearGradient>
     <linearGradient id="tourCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a2c35" /><stop offset="1" stopColor="#0f1b21" /></linearGradient>
+    <linearGradient id="tourSaid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a7f3c0" /><stop offset="0.34" stopColor="#4ade80" /><stop offset="0.68" stopColor="#22c55e" /><stop offset="1" stopColor="#16a34a" /></linearGradient>
     <filter id="tourGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     <filter id="tourShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" floodColor="#000" floodOpacity="0.7" /></filter>
   </defs>
@@ -333,8 +334,8 @@ function Voice({ t }: { t: number }): ReactElement {
       {ws.flatMap(w => {
         const i = n++;
         return [
-          <tspan key={i} fill={i === k ? '#fff' : undefined} textDecoration={i <= k ? 'underline' : undefined}
-            style={i <= k ? { textDecorationColor: '#86efa3', textDecorationThickness: 2 } : undefined}>{w}</tspan>,
+          // (it. 765) said: green, as in the app — no underline
+          <tspan key={i} fill={i <= k ? 'url(#tourSaid)' : undefined} fontWeight={i <= k ? 700 : undefined}>{w}</tspan>,
           ' ',
         ];
       })}
