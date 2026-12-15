@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 777) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 778) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,11 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 778 — Turul: vocea nouă continuă cu cuvântul următor (nu-l repetă pe ultimul)
+- Julian: la schimbarea vocii, vocea nouă repeta ultimul cuvânt.
+- HowItWorks: la o reluare în aceeași scenă (voce aleasă, vocea pornită / oprită, vocea naturală gata) narr.from = cuvântul atins + 1 (era cuvântul atins). Cuvintele deja verzi rămân verzi.
+- Verificat (Mac, Buttons): fără voce verde până la 10 → vocea pornită: rămâne 10, apoi 12, 13, 15… (înainte: coboară la 10 din 11 și repetă). Setările de voce readuse la 1 / 1.
 
 ### Iterația 777 — Turul pornește direct cu Heart (fără altă voce la început, fără cuvânt repetat)
 - Julian: la How it works vorbea 2–3 s altă voce, apoi Heart, care repeta ultimul cuvânt.

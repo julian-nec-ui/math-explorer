@@ -91,7 +91,8 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     const gen = ++nr.gen;
     const fresh = at.current.i !== i || at.current.run !== run;
     at.current = { i, run };
-    nr.from = fresh ? 0 : Math.max(0, reached.current);
+    // (it. 778, Julian: the new voice said the last word again) on from the NEXT word — the one reached was said (or read)
+    nr.from = fresh ? 0 : Math.max(0, reached.current + 1);
     nr.t0 = clock.current;
     nr.done = false;
     nr.lens = [];
