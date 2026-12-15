@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 789) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 790) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,10 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 790 — Barele roz pornesc de trei ori mai groase (necomis)
+- Julian: la coborâre, barele de sub „h” și „p” să pornească triple ca grosime și să ajungă la grosimea normală odată cu animația.
+- site.css siteCapDrop: scale 1 3 la început → 1 1 la 72% (când ajunge la bază), odată cu coborârea; transform-box fill-box, transform-origin sus (se subțiază spre muchia de sus — ajunge exact unde stă).
 
 ### Iterația 789 — Barele roz de la baza lui „h” și „p” coboară pe tijă
 - Julian: liniile roșii de la baza lui P și H (titlul, pe Home) să coboare animat de sus până la locul lor.
