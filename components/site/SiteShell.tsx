@@ -108,6 +108,14 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
           <span className="site-tagline hidden md:inline-flex items-center text-[0.93rem] font-semibold tracking-[0.2em] uppercase site-from-left">
             <span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span>
+            {/* (it. 759, Julian) after Explore, one more glossy dot and the tour's button: a dark metal pill, a glossy play
+                disc, shadows; under the pointer it lifts and its rim and disc light up (site.css .site-how). The tour itself
+                comes next. Narrower than lg (a tablet): the disc alone, so the tabs keep their room */}
+            <i className="site-tagline-dot" aria-hidden="true" />
+            <button type="button" className="site-how" aria-label="How it works — a short tour">
+              <span className="site-how-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg></span>
+              <span className="site-how-w max-lg:sr-only">How it works</span>
+            </button>
           </span>
           {/* (it. 756, Julian) a desktop: the tabs centred over the sign-in card (15px wider to the right, below) — moved right
               by half their width less half the card's from the column's right edge, as far as the screen allows */}

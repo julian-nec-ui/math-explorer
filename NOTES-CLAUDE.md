@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 758) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 762) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,28 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+### Iterația 762 — „How it works”: fără pâlpâit la hover; turul ca un trailer
+- Julian: pâlpâie fundalul discului de Play la hover, aleator.
+- Cauza: butonul însuși urca 1px la hover — la marginea lui de jos cursorul ieșea, butonul cobora, cursorul era iar pe el… (hover care pornește și se oprește întruna); plus discul scalat fără strat propriu.
+- site.css: butonul nu se mai mișcă; se mișcă discul și cuvintele din el (.site-how > * translate), discul pe stratul lui (will-change: scale, translate; backface-visibility: hidden).
+- Turul (Julian, de acord): ca un trailer — întâi ce e spectaculos (~10 s), apoi cum se folosește, pe capitole (Clasele · Butoanele · Explicația · Vocea · Contul), ~60 s de bază; vorbit pentru un copil de ~13 ani („tu”, propoziții scurte); contul la final („arată-le părinților”); gândit întâi pentru telefon.
+
+### Iterația 761 — „How it works”: discul cu 17% mai mic, metal mai închis
+- Julian: Play prea mare — disc și săgeată −17%, mai închis, „dark metalic”.
+- site.css .site-how-ic: 1.785em (era 2.15; săgeata rămâne 58% din disc), gradient #e9eef2→#343f47 (era #fff→#4f5f6a), săgeata #0b151b, luminile mai slabe.
+- Conținutul turului (Julian): fără Sign up / Forgot și fără taburile site-ului (se înțeleg singure); ce oferă aplicația: clasele 1–12 și ce e în fiecare, navigarea (Roadmap, înapoi, Logout cu avertisment), vocea (alegerea vocii, text + voce sau doar voce), Learn / Explain / Practice / Test, controalele explicației (pauză, înainte, înapoi, de la capăt).
+
+### Iterația 760 — „How it works” fără fundal; discul de Play mai mare
+- Julian: fără pastila din spate — doar cercul și scrisul, cu hover și efect de apăsare; săgeata Play prea mică.
+- site.css .site-how: fără fundal, margine sau umbră; discul 2.15em (era 1.6), argintiu lucios (lumină sus, umbră interioară jos, umbră dedesubt); săgeata un triunghi cu colțuri rotunjite, 58% din disc, cu o linie de lumină. Hover: urcă 1px, discul 1.06× cu strălucire, scrisul mai luminos; apăsat: coboară 1px, discul 0.95× și „împins” (umbră interioară sus), mai închis.
+- Verificat (Mac): desktop — un singur rând, aceeași înălțime ca taburile; 768 — doar discul (322–349), taburile 375–744 neschimbate.
+
+### Iterația 759 — Butonul „How it works” după LEARN • EXPLAIN • EXPLORE
+- Julian (după macheta tour.html): butonul turului imediat după Explore, cu încă un punct ca între celelalte; culoare mai închisă, metalică, umbre, hover.
+- SiteShell: în .site-tagline, după Explore: site-tagline-dot + <button class="site-how"> (disc de Play lucios + „How it works”). Încă nu deschide nimic — turul vine în iterațiile următoare.
+- site.css .site-how: pastilă gunmetal (gradient #3a4651→#161d24, margine #4a5a66, lumină sus, umbră jos), litere mari 0.78rem, tracking 0.14em, text metalic; hover: urcă 1px, margine mai deschisă, discul strălucește; active: coboară. Sub lg (< 1024): doar discul (cuvintele sr-only), ca taburile să-și păstreze locul.
+- Verificat (Mac): 1725 — butonul 609–750, taburile de la 999; 1024 — până la 483, taburile de la 554; 768 — doar discul (322–351), taburile 375–744 ca înainte. Telefon: sloganul e ascuns, deci și butonul — locul lui pe telefon rămâne de stabilit.
 
 ### Iterația 758 — Contact us: coloane egale; What we do, Explore math, Contact us până la capătul taburilor
 - Julian: Send us a message prea lat — coloane egale (cardurile din stânga mai late, formularul mai îngust); conținutul celor trei pagini mai lat, până la capătul din dreapta al tabului Contact us (simetrie, consecvență).
