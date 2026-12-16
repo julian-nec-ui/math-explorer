@@ -543,6 +543,19 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 812 — triunghiul din sferă mai alb
+- Julian: liniile punctate mai albe, mai deschise. MathLogo.tsx gradient `sRad`: #fff / #fff / #e6edf2 / #fff (era #fff / #e8eef3 / #a9b6bf / #f2f6f8). Verificat: stopurile aplicate. Backup $HOME/MathLogo.811.tsx.
+
+### Iterația 811 — triunghiul din sferă: puncte mai scurte, mai deschise, fără estompare, în relief
+- Julian: liniuțele prea lungi — mai scurte, golurile mai mari; mai deschise; să nu se estompeze în spate; mai în relief.
+- MathLogo.tsx: dash .45/1.05 (era 1/.7), grosime 0.66, opacitate mereu 1 (scos radOpacity); dedesubt o copie închisă (#0b1220, 0.75, +.18/.22) actualizată în același tick (`sphRadSh`) — relieful.
+- Verificat 375×812: triunghiul punctat se vede clar, cu umbră. Backup $HOME/MathLogo.810.tsx.
+
+### Iterația 810 — sfera: două raze perpendiculare și coarda dintre ele
+- Julian: în sfera care se învârte, două raze la 90° din centru (una spre vârf, una orizontală) și o dreaptă care le unește capetele; punctate, alb metalizat, se rotesc cu sfera. (Am confirmat: coardă, nu tangentă.)
+- MathLogo.tsx: `sphereRadii(th)` — raza spre pol (pe axă, stă pe loc) și raza pe ecuator (pornește orizontal la dreapta, lon 90° + th) + coarda; un singur path (`sphRad`), actualizat în același tick ca liniile sferei; opacitatea după cât e în față (0.6 în spate … 1 în față). Gradient `sRad` (userSpaceOnUse — o linie verticală n-are lățime pentru objectBoundingBox): alb → argintiu → alb. Punctat 1/0.7, grosime 0.62 (unități de sferă, raza 10).
+- Verificat 375×812: liniile punctate se văd, se rotesc. Backup $HOME/MathLogo.809.tsx.
+
 ### Iterația 809 — fundalul de pe pagina de login pâlpâia pe telefon (random)
 - Julian: pe telefon, pe login, imaginea din fundal (roata cu formule, sfera) pâlpâie aleator, fără să miști pagina.
 - Cauză (din cod): inelul cu formule se rotea ÎN svg-ul mare al emblemei (CSS rotate pe un <g> SVG — nu se compune pe GPU), deci la fiecare cadru se redesena tot stratul de ~900px (×3 pe un iPhone), cu drop-shadow 24px și mască radială; plus sfera (path d) de 30×/s în stratul solidelor (drop-shadow 10px). Pe telefon = textură uriașă refăcută continuu → pâlpâiri/tile-uri pierdute.

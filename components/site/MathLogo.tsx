@@ -72,7 +72,16 @@ const sphereLines = (th: number): { front: string; back: string } => {
   for (const lo of SPH_LONS) add(Array.from({ length: N + 1 }, (_, i) => sphPoint(-Math.PI / 2 + (i / N) * 2 * Math.PI, (lo * Math.PI) / 180 + th)));
   return { front, back };
 };
-const SPH0 = sphereLines(0);
+// (it. 810, Julian) two radii at a right angle and the line joining their ends, dotted, in white metal: one from the
+// centre up to the top (the pole, on the axis: it stays), the other along the equator (it starts level, to the right,
+// and turns with the sphere); `z`: how far in front the turning end is (−1 behind … 1 in front; it. 811: no longer used
+// to fade them — they stay bright all round)
+const sphereRadii = (th: number): { d: string; z: number } => {
+  const [px, py] = sphPoint(Math.PI / 2, 0), [ex, ey, ez] = sphPoint(0, Math.PI / 2 + th);
+  const f = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  return { d: `M${f(px, py)}L0 0L${f(ex, ey)}M${f(px, py)}L${f(ex, ey)}`, z: ez / 10 };
+};
+const SPH0 = sphereLines(0), RAD0 = sphereRadii(0);
 const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? [<tspan key={`${k}${i}`} fontSize="0.7em">•</tspan>, part] : [part]));
 
 // (it. 779, Julian) 'solids': the glass cube, sphere and pyramid alone — the page shows them in a layer of their own, brighter
@@ -89,7 +98,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   const ringRef = useRef<SVGTextElement>(null);
   // (it. 780) the sphere turning: its two paths redrawn ~30 times a second; held while the tour window is open (as the
   // ring) and not at all for someone who asked for less motion
-  const sphBack = useRef<SVGPathElement>(null), sphFront = useRef<SVGPathElement>(null);
+  const sphBack = useRef<SVGPathElement>(null), sphFront = useRef<SVGPathElement>(null), sphRad = useRef<SVGPathElement>(null), sphRadSh = useRef<SVGPathElement>(null);
   useEffect(() => {
     const b = sphBack.current, f = sphFront.current;
     if (!b || !f || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -105,7 +114,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
       if (!hold.contains('tour-open') && !hold.contains('site-moving')) {
         th += ((dt / 1000) / SPHERE_S) * 2 * Math.PI;
         acc += dt;
-        if (acc >= step) { acc = 0; const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); }
+        if (acc >= step) { acc = 0; const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); const r = sphRad.current; if (r) { const q = sphereRadii(th); r.setAttribute('d', q.d); sphRadSh.current?.setAttribute('d', q.d); } }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -199,6 +208,11 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           {/* (it. 780) behind: dotted, fainter; in front: solid (set every frame while it turns — see the effect below) */}
           <path ref={sphBack} d={SPH0.back} fill="none" stroke="#f5f3ff" strokeOpacity={0.3} strokeWidth={0.3} strokeDasharray=".55 .55" strokeLinecap="round" />
           <path ref={sphFront} d={SPH0.front} fill="none" stroke="#f5f3ff" strokeOpacity={0.6} strokeWidth={0.36} strokeLinecap="round" />
+          {/* (it. 810, Julian) the two radii and the line joining them: dotted, white metal, turning with the sphere */}
+          {/* (it. 811, Julian) shorter dashes with wider gaps, brighter, never faded, and in relief: a dark copy a hair
+              down and right under them */}
+          <path ref={sphRadSh} d={RAD0.d} fill="none" stroke="#0b1220" strokeOpacity={0.75} strokeWidth={0.7} strokeDasharray=".45 1.05" strokeLinecap="round" transform="translate(.18 .22)" />
+          <path ref={sphRad} d={RAD0.d} fill="none" stroke={url('sRad')} strokeWidth={0.66} strokeDasharray=".45 1.05" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
       <circle r="10" fill="none" stroke="#ede9fe" strokeOpacity={s ? 0.75 : 0.85} strokeWidth={s ? 0.9 : 0.47} />
@@ -235,6 +249,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
         <linearGradient id={id('pR')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a5b4fc" /><stop offset="1" stopColor="#4f46e5" /></linearGradient>
         <radialGradient id={id('hl')} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#fff" stopOpacity=".4" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
         <radialGradient id={id('shd')} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#000" stopOpacity=".4" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
+        {/* (it. 810) white metal for the sphere's radii (it. 812, Julian: whiter — the silver band light, #e6edf2, was #a9b6bf): in the sphere's own units (a vertical line has no width to stretch over) */}
+        <linearGradient id={id('sRad')} gradientUnits="userSpaceOnUse" x1="-10" y1="-10" x2="10" y2="10"><stop offset="0" stopColor="#ffffff" /><stop offset=".45" stopColor="#ffffff" /><stop offset=".62" stopColor="#e6edf2" /><stop offset="1" stopColor="#ffffff" /></linearGradient>
         <clipPath id={id('sc')}><circle cx="0" cy="0" r="10" /></clipPath>
         <marker id={id('ar')} viewBox="0 0 6 6" refX="5" refY="3" markerWidth={s ? 2.6 : 3.2} markerHeight={s ? 2.6 : 3.2} orient="auto"><path d="M0 0L6 3L0 6Z" fill="#cbd5e1" /></marker>
         {/* (it. 586, Julian) the formulas' circle: r 34.5 (was 33) — up against the thick ring, clear of the dotted one */}
