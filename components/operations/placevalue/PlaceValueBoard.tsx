@@ -7,6 +7,7 @@
 // every step's words in the balloon and read aloud (the page's explain timing: Pause / Prev / Next as on every board).
 // Drawn in one SVG (it scales with the board, nothing runs into the words under it)
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { barsTop } from '../../explorer/balloonPlace';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 
 // the two colours (variant A): tens a cool blue, ones a warm orange — each a little metal: light, colour, shade, edge
@@ -116,21 +117,33 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
   // (it. 823, Julian: responsive) as big as the board area allows — its width, and its height with room for the number
   // and the words under the picture (about 8rem) — never past 1000px (a big screen: one size, not a giant picture)
   // (a low board keeps less room under the picture: the balloon then finds its place beside it)
-  const byH = availableHeight ? ((availableHeight - Math.min(250, availableHeight * 0.3)) * VW) / VH : Infinity;
-  const w = Math.round(Math.max(280, Math.min(1000, (availableWidth ?? 640) - 16, byH)));
+  // (it. 828) How to use's bar at the screen's bottom: room left for it — on a phone held sideways (the board's size set
+  // by the height) the number at the bottom was under the bar, and the balloon under the number pushed up over it
+  const [barRoom, setBarRoom] = useState(0);
+  useEffect(() => {
+    const f = () => { const t = barsTop(); const v = Number.isFinite(t) ? Math.max(0, window.innerHeight - t) : 0; setBarRoom(b => (Math.abs(b - v) < 4 ? b : v)); };
+    f();
+    const id = window.setInterval(f, 500);
+    return () => window.clearInterval(id);
+  }, []);
+  const avH = availableHeight ? Math.max(200, availableHeight - (barRoom ? barRoom + 12 : 0)) : availableHeight;
+  const byH = avH ? ((avH - Math.min(250, avH * 0.3)) * VW) / VH : Infinity;
+  // (with How to use's bar it may be smaller: a phone held sideways had it at its smallest and the number still under the bar)
+  const w = Math.round(Math.max(barRoom ? 200 : 280, Math.min(1000, (availableWidth ?? 640) - 16, byH)));
   const cube = (s: Spot, i: number) => {
     const c = s.tens ? PV_TENS : PV_ONES;
     const style: CSSProperties = { transform: `translate(${s.x}px, ${s.y}px)`, opacity: s.show ? 1 : 0, transition: 'transform 1.1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s' };
     return (
-      <g key={i} style={style}>
+      <g key={i} data-tour-avoid style={style}>
         <rect width={C} height={C} rx={3} fill={`url(#pv${s.tens ? 't' : 'o'})`} stroke={c.edge} strokeWidth={1} style={{ transition: 'fill 0.9s, stroke 0.9s' }} />
         <rect x={2} y={1.2} width={C - 4} height={1.4} rx={0.7} fill="#fff" opacity={0.35} />
       </g>
     );
   };
   return (
-    // (pb: the balloon's room under the number)
-    <div className="flex flex-col items-center gap-2 pt-2 pb-28" style={{ width: w }}>
+    // (pb: the balloon's room under the number; data-say-left, it. 828: with no room there — How to use's bar at the
+    // bottom of a phone held sideways — the balloon may stand on the board's left, where the screen is empty)
+    <div data-say-left className="flex flex-col items-center gap-2 pt-2 pb-28" style={{ width: w }}>
       <svg data-pv-board viewBox={`0 0 ${VW} ${VH}`} width="100%" role="img" aria-label={`${n}: ${tens} tens and ${ones} ones`} style={{ display: 'block' }}>
         <defs>
           <linearGradient id="pvt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PV_TENS.light} /><stop offset=".6" stopColor={PV_TENS.mid} /><stop offset="1" stopColor={PV_TENS.dark} /></linearGradient>
@@ -140,13 +153,13 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
         {/* the two columns */}
         {[{ x: COL.tensX, label: 'TENS', c: PV_TENS }, { x: COL.onesX, label: 'ONES', c: PV_ONES }].map(col => (
           <g key={col.label}>
-            <rect data-pv-col={col.label} x={col.x} y={COL.y} width={COL.w} height={COL.h} rx={14} fill="#0f1a20" stroke="#22333b" />
+            <rect data-pv-col={col.label} data-tour-avoid x={col.x} y={COL.y} width={COL.w} height={COL.h} rx={14} fill="#0f1a20" stroke="#22333b" />
             <text x={col.x + COL.w / 2} y={COL.y + 24} textAnchor="middle" fontSize={G.label} fontWeight={700} letterSpacing="0.16em" fill={col.c.text}>{col.label}</text>
           </g>
         ))}
         {/* the welded bars of ten: a clear edge, dark grey seams between their ten cubes */}
         {Array.from({ length: welded }, (_, t) => (
-          <g key={`rod${t}`} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%', animation: 'pvRodIn 0.9s cubic-bezier(0.2, 1.15, 0.4, 1) both' }}>
+          <g key={`rod${t}`} data-tour-avoid style={{ transformBox: 'fill-box', transformOrigin: '50% 100%', animation: 'pvRodIn 0.9s cubic-bezier(0.2, 1.15, 0.4, 1) both' }}>
             <rect x={tensRodX(G, t, tens)} y={ROD.top} width={ROD.w} height={ROD.cell * 10} rx={3} fill="url(#pvbar)" stroke={PV_TENS.edge} strokeWidth={1.2} />
             {Array.from({ length: 9 }, (_, s) => <line key={s} x1={tensRodX(G, t, tens) + 1} x2={tensRodX(G, t, tens) + ROD.w - 1} y1={ROD.top + (s + 1) * ROD.cell} y2={ROD.top + (s + 1) * ROD.cell} stroke={SEAM} strokeWidth={1.4} />)}
           </g>
@@ -154,7 +167,7 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
         {spots.map(cube)}
       </svg>
       {/* the number, its digits in their columns' colours, and written out */}
-      <div ref={numRef} data-pv-num className="flex flex-col items-center gap-1 min-h-[5.5rem]" aria-live="polite">
+      <div ref={numRef} data-pv-num data-tour-avoid className="flex flex-col items-center gap-1 min-h-[5.5rem]" aria-live="polite">
         <div className="text-[2.6rem] sm:text-[3rem] font-black leading-none tracking-wide">
           <span style={{ color: PV_TENS.text, opacity: digits >= 1 ? 1 : 0, display: 'inline-block', translate: digits >= 1 ? '0 0' : '0 14px', transition: 'opacity 0.7s, translate 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}>{tens}</span>
           <span style={{ color: PV_ONES.text, opacity: digits >= 2 ? 1 : 0, display: 'inline-block', translate: digits >= 2 ? '0 0' : '0 14px', transition: 'opacity 0.7s, translate 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}>{ones}</span>

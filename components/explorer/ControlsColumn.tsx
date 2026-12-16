@@ -149,6 +149,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   }, [wholeOnly, activeOp, isAnimating]);
   const isFloat = numberTypes[activeOp] === 'float';
   // (it. 399, Julian: they do nothing in Probabilities — not there either)
+  // (it. 829) no switch row to sit on (Place value; both switches off, as in grade 1): held sideways the step delay keeps
+  // its own row, above the buttons — beside the missing row it stood over Explain to Me / New Numbers
+  const noSwitchRow = activeOp === 'placevalue' || bothOff;
   const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && !testing;
   const decSlot = (only: string) => showDec && !land && (
     <div className={`${only} col-span-2 grid transition-[grid-template-rows,margin-top] duration-500 ease-in-out ${isFloat ? 'grid-rows-[1fr] mt-0.5' : 'grid-rows-[0fr] -mt-2'}`} role="group" aria-label="Decimal places" aria-hidden={isFloat ? undefined : true} inert={!isFloat}>
@@ -264,7 +267,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
           (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
           sits on the first one's row, 1rem after it */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap`} style={{ ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
+      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 ${noSwitchRow ? 'land:h-[1.875rem]' : 'land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap'}`} style={{ ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
         {/* (Julian, it. 266) phone, upright or sideways: bigger, its drum 10px after it (not at the far end) */}
         <span className="text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
         <div className="relative desk:left-[6px]">

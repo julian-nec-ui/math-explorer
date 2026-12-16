@@ -53,7 +53,8 @@ export interface Act {
 // (`prep`, it. 453: made ready before the stop is looked for — what it shows put on the page; its return undoes it)
 // (it. 475) the problem as it is now, for a stop whose words depend on it (fractions: what they do)
 export const tourCtx: { p: (() => Problem) | null } = { p: null };
-export interface Stop { find: () => HTMLElement[]; kid: string; act?: (a: Act) => Promise<boolean>; intro?: (a: Act) => Promise<boolean>; self?: boolean; said?: boolean; prep?: () => () => void }
+// (`skip`, it. 828: left out when the tour starts if it says so — Place value's tabs stop, where no tabs are shown)
+export interface Stop { find: () => HTMLElement[]; kid: string; act?: (a: Act) => Promise<boolean>; intro?: (a: Act) => Promise<boolean>; self?: boolean; said?: boolean; prep?: () => () => void; skip?: () => boolean }
 
 // (a drum's arrows are on its right part: the upper half counts up, the lower half down)
 export const UP: [number, number] = [0.81, 0.3];

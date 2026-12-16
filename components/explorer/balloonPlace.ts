@@ -158,6 +158,19 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     tp = Math.max(...hit.map(o => o.bottom)) - pr.top + 10;
   }
   tp = Math.min(tp, floor);
+  // (it. 828) a board that allows it (data-say-left: Place value) — pushed up over what it speaks of by the bottom of the
+  // screen or a bar there: on the board's left instead, if the room there is empty; no arrow then
+  const leftOk = !free ? view.querySelector<HTMLElement>('[data-say-left]') : null;
+  if (leftOk) {
+    const aT = Math.min(...rs.map(r => r.top)), aB = Math.max(...rs.map(r => r.bottom));
+    if (pr.top + tp < aB - 2 && pr.top + tp + bh > aT + 2) {
+      const br = leftOk.getBoundingClientRect();
+      const ll = br.left - 12 - w;
+      const lt = Math.max(vr.top - pr.top + 4, Math.min((aT + aB) / 2 - pr.top - bh / 2, floor));
+      const busyThere = shown([...panel.querySelectorAll('button, [role="switch"], [role="spinbutton"], [data-drumbox]')].filter(e => !box.contains(e))).some(o => o.left < ll + w && o.right > ll && o.top < pr.top + lt + bh && o.bottom > pr.top + lt);
+      if (ll >= 6 && !busyThere) return { pos: { left: Math.round(ll - pr.left), top: Math.round(lt), px: Math.round(w / 2), side: false, py: 0, nop: true }, pr, bh };
+    }
+  }
   // (it. 495) pushed back up by the bottom of the screen onto what it should not cover: try beside it too
   const stillHits = obstacles.some(o => o.left < pr.left + left + w - 2 && o.right > pr.left + left + 2 && o.top < pr.top + tp + bh - 2 && o.bottom > pr.top + tp + 2);
   // (no room under them on a wide screen — it would cover digits: to their right instead, if it fits there)
@@ -207,10 +220,12 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     // then it covers a dimmed control rather than the thing explained)
     const avoid: { r: DOMRect | { left: number; right: number; top: number; bottom: number }; k: number }[] = shown([...panel.querySelectorAll('button, [role="switch"], [role="spinbutton"], [data-variant], [data-op-icon], [data-opline], [data-drumbox], nav[aria-label="Operations"]')].filter(e => !box.contains(e))).map(r => ({ r, k: 1 }));
     avoid.push(...rs.map(r => ({ r, k: 30 })));
+    // (it. 828) what a board asks the tour not to cover — Place value's cubes and columns (data-tour-avoid)
+    avoid.push(...shown([...panel.querySelectorAll('[data-tour-avoid]')].filter(e => !box.contains(e))).map(r => ({ r, k: 10 })));
     document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) avoid.push({ r, k: 60 }); });
     const cost = (l: number, t: number) => avoid.reduce((s, { r: o, k }) => s + k * Math.max(0, Math.min(l + w, o.right) - Math.max(l, o.left)) * Math.max(0, Math.min(t + bh, o.bottom) - Math.max(t, o.top)), 0);
     const cx = (ar.l + ar.r) / 2;
-    const tries: { l: number; t: number; side: boolean; up: boolean }[] = [];
+    const tries: { l: number; t: number; side: boolean; up: boolean; left?: boolean }[] = [];
     const shifts = [0, 1, 2, 3, 4, 6, 8, 10, 14, 18, -1, -2, -3, -4, -6];
     // (under what lies right under it too — the board's line under the numbers: it grows when digits are added, and
     // must not run in under the balloon then)
@@ -221,11 +236,22 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     const rightL = ar.r + 18, cy = (ar.t + ar.b) / 2;
     for (const d of [0, 1, 2, 3, 4, -1, -2, -3, -4]) tries.push({ l: rightL, t: cy - bh / 2 + d * 40, side: true, up: false });
     for (const d of shifts) tries.push({ l: cx - w / 2 + d * 40, t: above, side: false, up: true });
-    let best: { l: number; t: number; side: boolean; up: boolean; c: number } | null = null;
+    // (it. 828) last, to its left — no arrow then: only where everything else covers something (a phone held sideways,
+    // Place value: the board on the right, the room on its left empty)
+    const leftL = ar.l - 18 - w;
+    for (const d of [0, 1, 2, -1, -2, 3, -3]) tries.push({ l: leftL, t: cy - bh / 2 + d * 40, side: false, up: false, left: true });
+    let best: { l: number; t: number; side: boolean; up: boolean; c: number; left?: boolean } | null = null;
     for (const c0 of tries) {
       const l = Math.max(xMin, Math.min(xMax, c0.l)), t = Math.max(yMin, Math.min(yMax, c0.t));
       // (each kind only where it really is: to the right of it, under it, above it — clamping must not move it over)
       if (c0.side && l < ar.r + 6) continue;
+      if (c0.left) {
+        if (l + w > ar.l - 6) continue;
+        const c = cost(l, t);
+        if (!best || c < best.c) best = { l, t, side: false, up: false, c, left: true };
+        if (c === 0) break;
+        continue;
+      }
       if (!c0.side && !c0.up && t < ar.b + 4) continue;
       if (c0.up && t + bh > ar.t - 4) continue;
       // (it. 420, Julian: its arrow must point at it — under or above, the arrow's place has to be over what it speaks of)
@@ -243,6 +269,7 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     up = best.up;
     if (side) { px = 0; py = Math.round(Math.max(14, Math.min(bh - 14, cy - best.t))); }
     else { px = Math.round(Math.max(18, Math.min(w - 18, cx - best.l))); py = 0; }
+    if (best.left) return { pos: { left, top: Math.round(tp), px: Math.round(w / 2), side: false, py: 0, up: false, dock, nop: true }, pr, bh };
     // (Julian, it. 289 → it. 420) on a phone too it stands by what it speaks of, its arrow pointing at it — under,
     // beside or above, wherever it covers least — no longer docked at the top or bottom of the screen
   }
