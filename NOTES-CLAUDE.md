@@ -543,6 +543,13 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 827 — Place value: pasul 5, testele (necomis)
+- lib/testStore.ts: PV_STORE (chei math-explorer-placevalue-history / -unfinished), ca LINE_STORE. Lessons.tsx ProbTestFrame: op 'placevalue' → makePlace, PLACE_LEVELS, PV_STORE, hint „Type each answer as a number, or pick the right one.” MathExplorer: testContent fără „coming soon”. Testul: 10 întrebări, Beginner / Medium / Advanced / Pro, Show me how, rezultatul cu ✓/✗, istoricul pe ecranul de alegere. (Dialogul „Continue?” la test neterminat există doar la Probabilities — nici Slope nu-l are; progresul se salvează totuși.)
+- Telefon culcat, testele cu ceas propriu (Place value, Probabilities, Slope — `landFull` = !testOp): TestWindow pe toată lățimea sub comutator (ca Lessons); ControlsColumn land:hidden (ceasul „Time elapsed” stătea pe 0 la aceste teste); eticheta „X · TEST” ascunsă în land; în ProbTest nivelul + bara de progres + ceasul urcă în rândul cu « Back to Learning » (land:-mt-[2.5rem] ml-[12.75rem]). Addition & co. (testOp) neatinse — verificat: cadrul îngust și ceasul lor rămân.
+- ProbAsk în land: 3 coloane — imaginea | balonul | tastatura (graficul Slope e înalt: balonul ieșea complet sub ecran); imaginea se micșorează singură în land cât să încapă (useLayoutEffect → zoom ≤ 0.65, minim 0.4) — graficul cu rise/run după răspuns ieșea jos.
+- Verificat cu script (teste întregi, 3 greșite din 10, înainte și după fiecare răspuns): Place value 4 niveluri × 1719×1313, 768×1024, 375×812, 812×375 — 0 suprapuneri, nimic tăiat, scor 7/10 corect; Slope 4 niveluri pe 812×375 — curat după reparații (fracții incluse); Try it din lecțiile Place value pe 812×375 — 24/24 curat. tsc + eslint 0 erori.
+- Backup $HOME/{testStore.ts,Lessons.tsx,MathExplorer.tsx,ControlsColumn.tsx,TestWindow.tsx}.826 (probTry: .825).
+
 ### Iterația 826 — Lecțiile pe telefon culcat: pe toată lățimea, pe două coloane
 - Julian: „hai să facem propunerea ta” (macheta de la 825: imaginea stânga, cardul + tastatura dreapta).
 - TestWindow.tsx: Lessons + land (LAND = min-width 48rem și max-height 37.4375rem) → cadrul pe toată lățimea (x = GAP), sub comutatorul Learning·Lessons·Testing (stânga era goală în Lessons). Body land:p-3 land:gap-2. Cu o lecție deschisă, în land: „PLACE VALUE · LESSONS” și extra (Reset / How to use) ascunse — rândul îl iau titlul lecției și părțile; pe listă rămân.

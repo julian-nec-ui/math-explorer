@@ -131,8 +131,8 @@ export default function MathExplorer(): ReactElement {
     return () => window.clearTimeout(id);
   }, []);
   // (it. 822) Place value's tests come later: for now a word that they are coming
-  const testContent = activeOp === 'placevalue' ? <p className="py-2 text-[1rem] text-zinc-300">Tests for <b className="text-white">Place Value</b> are coming soon.</p>
-    : testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
+  // (it. 827) Place value's test too: ProbTestFrame with its own questions
+  const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
   const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
@@ -548,6 +548,7 @@ export default function MathExplorer(): ReactElement {
                 seeking={x.seeking}
                 testing={framed}
                 lessons={lessonsOn}
+                landFull={testing && !testOp}
                 under={!framed && activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
                 // (it. 728) Slope & Lines' own controls stay in the column when Explain to Me's band is up on the title's row
                 band={framed || (bandInline && activeOp !== 'lines') ? null : (
@@ -605,7 +606,7 @@ export default function MathExplorer(): ReactElement {
                 // is explained going through the answers at the end
                 lessonsOn ? <TestWindow key={`frame-lessons-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={lessonsContent} onBack={backFromFrame} backLabel={ls.open !== null ? 'Back to Lessons' : 'Back to Learning'} kind="Lessons"
                   extra={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? <div className="flex items-center gap-2"><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></div> : undefined} />
-                : <TestWindow key={`frame-test-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
+                : <TestWindow key={`frame-test-${activeOp}`} landFull={!testOp} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
               ) : (
               <DigitDrums.Provider value={drums}>
               <BoardView

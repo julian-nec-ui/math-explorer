@@ -131,7 +131,7 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
   return (
     // (pb: the balloon's room under the number)
     <div className="flex flex-col items-center gap-2 pt-2 pb-28" style={{ width: w }}>
-      <svg viewBox={`0 0 ${VW} ${VH}`} width="100%" role="img" aria-label={`${n}: ${tens} tens and ${ones} ones`} style={{ display: 'block' }}>
+      <svg data-pv-board viewBox={`0 0 ${VW} ${VH}`} width="100%" role="img" aria-label={`${n}: ${tens} tens and ${ones} ones`} style={{ display: 'block' }}>
         <defs>
           <linearGradient id="pvt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PV_TENS.light} /><stop offset=".6" stopColor={PV_TENS.mid} /><stop offset="1" stopColor={PV_TENS.dark} /></linearGradient>
           <linearGradient id="pvo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PV_ONES.light} /><stop offset=".6" stopColor={PV_ONES.mid} /><stop offset="1" stopColor={PV_ONES.dark} /></linearGradient>
@@ -140,7 +140,7 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
         {/* the two columns */}
         {[{ x: COL.tensX, label: 'TENS', c: PV_TENS }, { x: COL.onesX, label: 'ONES', c: PV_ONES }].map(col => (
           <g key={col.label}>
-            <rect x={col.x} y={COL.y} width={COL.w} height={COL.h} rx={14} fill="#0f1a20" stroke="#22333b" />
+            <rect data-pv-col={col.label} x={col.x} y={COL.y} width={COL.w} height={COL.h} rx={14} fill="#0f1a20" stroke="#22333b" />
             <text x={col.x + COL.w / 2} y={COL.y + 24} textAnchor="middle" fontSize={G.label} fontWeight={700} letterSpacing="0.16em" fill={col.c.text}>{col.label}</text>
           </g>
         ))}
@@ -154,7 +154,7 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
         {spots.map(cube)}
       </svg>
       {/* the number, its digits in their columns' colours, and written out */}
-      <div ref={numRef} className="flex flex-col items-center gap-1 min-h-[5.5rem]" aria-live="polite">
+      <div ref={numRef} data-pv-num className="flex flex-col items-center gap-1 min-h-[5.5rem]" aria-live="polite">
         <div className="text-[2.6rem] sm:text-[3rem] font-black leading-none tracking-wide">
           <span style={{ color: PV_TENS.text, opacity: digits >= 1 ? 1 : 0, display: 'inline-block', translate: digits >= 1 ? '0 0' : '0 14px', transition: 'opacity 0.7s, translate 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}>{tens}</span>
           <span style={{ color: PV_ONES.text, opacity: digits >= 2 ? 1 : 0, display: 'inline-block', translate: digits >= 2 ? '0 0' : '0 14px', transition: 'opacity 0.7s, translate 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}>{ones}</span>

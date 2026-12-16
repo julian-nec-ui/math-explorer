@@ -23,9 +23,9 @@ import { PROB_LESSONS } from './lessonsProb';
 import { LINE_LESSONS } from './lessonsLines';
 import { ProbTest, ProbTry, probShowPages, type Level, type Maker } from './probTry';
 import { LINE_LEVELS, makeLine } from './lineModel';
-import { makePlace } from './pvModel';
+import { PLACE_LEVELS, makePlace } from './pvModel';
 import { PLACE_LESSONS } from './lessonsPlace';
-import { LINE_STORE } from '../../lib/testStore';
+import { LINE_STORE, PV_STORE } from '../../lib/testStore';
 import { type LessonsState } from './useLessons';
 import { fracNodes } from '../math/inlineFrac';
 export { useLessons, type LessonsState } from './useLessons';
@@ -315,8 +315,10 @@ export { LeaveLessonDialog } from './testUi';
 export function ProbTestFrame({ onRun, op = 'probability' }: { onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; op?: string }): ReactElement {
   const [n, setN] = useState(0);
   const lines = op === 'lines';
-  const make = lines ? (makeLine as Maker) : undefined;
-  return <ProbTest onRun={onRun} make={make} levels={lines ? (LINE_LEVELS as Level[]) : undefined} store={lines ? LINE_STORE : undefined} hint={lines ? "Type each answer as a number: a whole number, or a fraction (top over bottom) when it needs one." : undefined} showMe={(kinds: readonly string[], lv: number, back: () => void) => (
+  // (it. 827) Place value: its own questions, levels and store
+  const place = op === 'placevalue';
+  const make = lines ? (makeLine as Maker) : place ? (makePlace as Maker) : undefined;
+  return <ProbTest onRun={onRun} make={make} levels={lines ? (LINE_LEVELS as Level[]) : place ? (PLACE_LEVELS as Level[]) : undefined} store={lines ? LINE_STORE : place ? PV_STORE : undefined} hint={lines ? "Type each answer as a number: a whole number, or a fraction (top over bottom) when it needs one." : place ? 'Type each answer as a number, or pick the right one.' : undefined} showMe={(kinds: readonly string[], lv: number, back: () => void) => (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.1em]" style={{ color: LESSON_COLOR }}>Show me how</span>

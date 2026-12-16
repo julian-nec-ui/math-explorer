@@ -92,3 +92,15 @@ export const LINE_STORE = {
   discard: (): void => { try { localStorage.removeItem(LINE_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 827) Place value's own test (ProbTest with pvModel's questions), its own keys
+const PV_HISTORY_KEY = 'math-explorer-placevalue-history';
+const PV_UNFINISHED_KEY = 'math-explorer-placevalue-unfinished';
+export const PV_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(PV_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(PV_HISTORY_KEY, JSON.stringify([r, ...PV_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(PV_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(PV_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(PV_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

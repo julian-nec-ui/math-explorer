@@ -56,11 +56,13 @@ function PlusMinus(): ReactElement {
 // use's row (m and b follow the Step delay); the buttons 15px under it (MathExplorer, data-band-col)
 const LINES_UP = 39;
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed' }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
   // (Julian) 'Time left' in a test with a timer (then `elapsed` is the time left)
   timeLabel?: string;
+  // (it. 827) a test with its own clock, on a phone held sideways: its frame takes the whole width — nothing here
+  landFull?: boolean;
   onTogglePause: () => void;
   canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; seeking: boolean;
   // Testing mode (Julian): no step delay and no Pause there, for now
@@ -171,7 +173,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
     </div>
   );
   return (
-    <div ref={colRef} data-controls className={`${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop - (activeOp === 'lines' && !land ? LINES_UP : 0) }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
+    <div ref={colRef} data-controls className={`${landFull ? 'land:hidden!' : ''} ${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop - (activeOp === 'lines' && !land ? LINES_UP : 0) }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,

@@ -44,7 +44,7 @@ const FIXED_GAP = 0.6;
 // (it. 326) Lessons: 20px wider again, to the left
 const MORE_LESSONS = 20 / 22;
 // `backLabel` (Julian, it. 314): "Back to Testing" while a test, its result or Show me how is open — back to the test's set-up
-export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', extra, enter = null, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; extra?: ReactNode; enter?: 'l' | 'r' | null; children?: ReactNode }): ReactElement {
+export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', extra, enter = null, landFull = false, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; extra?: ReactNode; enter?: 'l' | 'r' | null; landFull?: boolean; children?: ReactNode }): ReactElement {
   const markRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
@@ -122,7 +122,8 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       if (sw && sw.bottom <= p.top + panel.clientTop + t * rem) x = xCol;
       // (it. 826, Julian) Lessons on a phone held sideways: the whole width, under the mode switch — the room on the
       // left (the controls column's, empty in Lessons) is what a picture beside the words and the keys needs
-      if (kind === 'Lessons' && sw && sw.height > 0 && window.matchMedia(LAND).matches) {
+      // (it. 827) also a test with its own clock (Place value, Probabilities, Slope & Lines: `landFull`)
+      if ((kind === 'Lessons' || landFull) && sw && sw.height > 0 && window.matchMedia(LAND).matches) {
         x = GAP * rem;
         t = (sw.bottom - p.top - panel.clientTop) / rem + 0.4;
       }
@@ -136,7 +137,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
     ro.observe(panel);
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, [wide, panel, labels, label, kind]);
+  }, [wide, panel, labels, label, kind, landFull]);
   // gone when the animation ends (and in any case a little after it: no animation, a hidden tab)
   const leftRef = useRef(onLeft);
   useEffect(() => { leftRef.current = onLeft; });
@@ -171,7 +172,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
             </button>
           )}
           {/* (it. 826) sideways, an open lesson: its own title and parts take this row (the operation's name is above) */}
-          <div className={`text-xs font-black uppercase tracking-[0.2em] ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
+          <div className={`text-xs font-black uppercase tracking-[0.2em] ${(kind === 'Lessons' && backLabel === 'Back to Lessons') || landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
           {/* (it. 826) sideways, an open lesson: its parts take this row's right side — Reset / How to use stay on the list */}
           {extra && !leaving && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}

@@ -4,7 +4,7 @@
 // (a level, 10 questions, the results with the right answers). One question at a time: its picture, its words in the
 // balloon (read aloud, Voice only too), the answer typed as a fraction (numerator over denominator) on the keypad — or
 // a choice (impossible … certain), or a number (a prediction). 3/6 is as right as 1/2
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
@@ -145,6 +145,28 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
   // (it. 826) after the answer the picture can grow (the worked one): « Next » brought into view if it went under the
   // frame's edge (nothing moves where it shows)
   const ansRef = useRef<HTMLDivElement>(null);
+  // (it. 827) a phone held sideways: the picture a little smaller when it would go under the frame's edge (a graph
+  // with its worked rise / run is tall) — fitted to the room left, never below 0.4
+  const picRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = picRef.current;
+    if (!el) return;
+    const run = () => {
+      if (!window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches) { setFit(null); return; }
+      const was = el.style.zoom;
+      el.style.zoom = '';
+      const r = el.getBoundingClientRect(), box = el.parentElement?.getBoundingClientRect();
+      const pad = box ? box.height - r.height : 0;
+      const room = window.innerHeight - 6 - (box ? box.top : r.top) - pad;
+      el.style.zoom = was;
+      const z = r.height > room ? Math.max(0.4, (0.65 * room) / r.height) : null;
+      setFit(f => (f === z || (f !== null && z !== null && Math.abs(f - z) < 0.01) ? f : z));
+    };
+    run();
+    window.addEventListener('resize', run);
+    return () => window.removeEventListener('resize', run);
+  }, [res, q]);
   useEffect(() => {
     if (!res) return;
     const id = window.setTimeout(() => ansRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350);
@@ -157,10 +179,11 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
       {/* (it. 379) a phone held sideways is low: everything a little smaller there (the frame is too narrow for two columns) */}
       {/* (it. 826, Julian) sideways: two columns — the picture and the words left, the answer right (all in view) */}
       <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-[minmax(0,1fr)_auto] land:items-start land:gap-3">
-        <div className="flex flex-col gap-3 sm:gap-4 land:gap-2 min-w-0">
+        {/* (it. 827) and the picture beside the words: a graph is tall (Slope & Lines), the words went under the edge */}
+        <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-2 land:items-start land:gap-2 min-w-0">
           <div data-prob-pic data-try-board className="relative flex justify-center items-center min-h-[7rem] land:min-h-[4rem] py-2 land:pt-5 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
             <span className="hidden land:block absolute top-1 left-2 text-[0.68rem] text-zinc-500">{head}</span>
-            <div className="desk:[zoom:1.2] land:[zoom:0.65]">{res ? q.steps[at].pic : q.pic}</div>
+            <div ref={picRef} className="desk:[zoom:1.2] land:[zoom:0.65]" style={fit ? { zoom: fit } : undefined}>{res ? q.steps[at].pic : q.pic}</div>
           </div>
           <Balloon text={text} k={k + (res ? 1 : 0)} />
         </div>
@@ -314,12 +337,15 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
     );
   }
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <span className="text-[0.95rem] sm:text-[1.05rem] font-black uppercase tracking-[0.1em]" style={{ color: L.color }}>{L.label} test</span>
-        <span className="ml-auto text-sm font-bold tabular-nums text-zinc-400">{mmss(secs)}</span>
+    <div className="flex flex-col gap-3 land:gap-2">
+      {/* (it. 827) a phone held sideways: the level, the progress and the clock up in the frame's first row, beside
+          « Back to Learning » (the frame is low) */}
+      <div className="flex items-center gap-3 land:-mt-[2.5rem] land:ml-[12.75rem] land:h-8">
+        <span className="text-[0.95rem] sm:text-[1.05rem] land:text-[0.85rem] font-black uppercase tracking-[0.1em] whitespace-nowrap" style={{ color: L.color }}>{L.label} test</span>
+        <div className="hidden land:block flex-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / TEST_N) * 100}%`, background: L.color }} /></div>
+        <span className="ml-auto land:ml-0 text-sm font-bold tabular-nums text-zinc-400">{mmss(secs)}</span>
       </div>
-      <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / TEST_N) * 100}%`, background: L.color }} /></div>
+      <div className="land:hidden h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / TEST_N) * 100}%`, background: L.color }} /></div>
       <ProbAsk key={`${run}-${i}`} q={qs[i]} k={820_000 + (run % 50) * 100 + i * 2} head={<>Question {i + 1} of {TEST_N}</>} nextLabel={i + 1 < TEST_N ? 'Next »' : 'See results'}
         onNext={ok => {
           const m = [...marks, ok];
