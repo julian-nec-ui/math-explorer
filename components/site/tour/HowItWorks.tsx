@@ -243,7 +243,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
             into theirs (tour.css .tour-off). A phone held sideways: the line where the words were */}
         <div className={`tour-main ${showWords ? '' : 'tour-off'}`}>
           <div className="tour-pic">
-          <div className="tour-hint" aria-hidden={showWords}><p className="tour-words tour-only">Voice only — press Aa to see the words.</p></div>
+          <div className="tour-hint" aria-hidden={showWords}><p className="tour-words tour-only">Voice only — press <b className="tour-aa">Aa</b> to see the words.</p></div>
           <div className="tour-stage">
             <span className="tour-chap">{sc.chapter + 1} · {CHAPTERS[sc.chapter]}{waiting && on ? <em className="tour-wait"> · getting the voice ready…</em> : null}</span>
             <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Defs /><Visual t={t} /></svg>
@@ -255,7 +255,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
           </div>
           </div>
           <div className="tour-side">
-            <div className="tour-hint tour-hint-side" aria-hidden="true"><p className="tour-words tour-only">Voice only — press Aa to see the words.</p></div>
+            <div className="tour-hint tour-hint-side" aria-hidden="true"><p className="tour-words tour-only">Voice only — press <b className="tour-aa">Aa</b> to see the words.</p></div>
             <div className="tour-fold" aria-hidden={!showWords}>
               <div className="tour-fold-in">
                 <div className="tour-strip">

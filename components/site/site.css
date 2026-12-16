@@ -454,3 +454,7 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 104.3s linear infinite; }
 @media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-spin { animation-duration: 96s; } }
 @media (prefers-reduced-motion: reduce) { .site-ring-spin { animation: none; } }
+/* (it. 805, Julian: a flicker while moving the page on a phone) the ring holds still while the page moves (SiteShell
+   html.site-moving), and the big background keeps a layer of its own, so scrolling never repaints it */
+.site-moving .site-ring-spin { animation-play-state: paused; }
+.site-logo-full { will-change: transform; backface-visibility: hidden; }

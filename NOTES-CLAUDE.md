@@ -543,6 +543,31 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 808 — ✕-ul din colț acoperă marginea ferestrei și pe verticală
+- Julian (poză, desktop, ✕ de 44×40): sus ✕-ul vine în linie cu marginea, dar pe dreapta se vedea o fâșie din marginea ferestrei lângă el; a propus o jumătate de pixel pe diagonală / orizontală.
+- Măsurat (gpanel, turul, Privacy): geometric 0px diferență — fâșia vine din rotunjirea pe pixeli a ferestrelor centrate la .5px (ex. 307.5 / 723.5). globals.css: toate ✕-urile din colț (mx-corner, mx-card-close pe desktop, toate pe touch) cu 0.5px mai în afară pe diagonală: top/right −1px → −1.5px (cardurile: calc(−1.5px − padding)). Acum ✕ iese 0.5px peste marginea exterioară (verificat dTop/dRight = −0.5).
+- Julian: tot se vedea la How it works; doar la dreapta. CAUZA REALĂ acolo: `.tour-win` avea overflow: hidden — tăia ✕-ul la interiorul marginii de 1px, deci marginea rămânea vizibilă lângă el (sus se pierdea în luciul alb al ✕-ului). tour.css: `@supports (overflow-clip-margin: 1px) { .tour-win { overflow: clip; overflow-clip-margin: 1px } }` — tăietura ajunge la exteriorul marginii. globals.css: sus înapoi la −1px, doar dreapta −1.5px (toate ✕-urile din colț).
+- NEVERIFICAT vizual la nivel de pixel (capturile panoului sunt prea mici) — Julian confirmă pe ecranul lui. Safari fără overflow-clip-margin rămâne ca înainte.
+- ATENȚIE: în timpul testelor am apăsat Log out în explorer (nu întreabă când nu rulează nimic) — Julian a fost delogat din panou.
+- Backup $HOME/globals.807.css, $HOME/globals.808.css, $HOME/tour.807.css.
+
+### Iterația 807 — ✕-ul roșu din colț: fereastra turului tăiată rotund; roșul puțin mai deschis
+- Julian: pe telefon, în How it works („How to” pe telefon), ✕-ul roșu din dreapta sus are colțul rotund, dar fereastra (pe tot ecranul, border-radius 0) avea colțul drept — se vedea colțișorul de după curbă. Și ✕-ul roșu peste tot puțin mai deschis la culoare.
+- tour.css: pe telefon (vertical și orizontal) `.tour-win { border-radius: 0 1.1rem 0 0 }` — colțul tăiat ca al ✕-ului (17.6px, același). globals.css `.mx-close`: #42090f/#c5656a/#79161f → #520d14/#d27479/#8c1c26, luciul de sus 0.12→0.14 (toate ✕-urile: colț, carduri, baloane).
+- Verificat 375×812: fereastra 17.6px = ✕ 17.6px; gradientul nou aplicat. Backup $HOME/globals.805.css, $HOME/tour.806.css.
+
+### Iterația 806 — „Aa” alb metalic în linia „Voice only — press Aa…”
+- Julian: în How it works, „Aa” din „press Aa to see the words” alb metalizat, cu gradient.
+- HowItWorks.tsx: ambele linii (sub butoane și cea din coloana din dreapta pe telefon orizontal) au `<b className="tour-aa">Aa</b>`. tour.css `.tour-aa`: gradient alb → argintiu → alb (text clip), 800, umbră fină dedesubt.
+- Verificat în panou: gradientul aplicat (text transparent, background-clip text), „Aa” se vede alb strălucitor lângă textul gri. Backup $HOME/HowItWorks.805.tsx, $HOME/tour.805.css.
+
+### Iterația 805 — pâlpâire pe paginile site-ului (telefon, la mișcare)
+- Julian: pe telefon portrait, la Contact us, pâlpâie când mișc pagina; inițial și random; de verificat peste tot.
+- Găsit (măsurat în panou, 375×812): (1) fundalul mare `.site-logo-full` (≈900px, fixed, rotit, cu drop-shadow 24px și mask radial) se repictează la FIECARE cadru: inelul se rotește continuu (siteRingSpin) și sfera își schimbă `d` de ~30×/s → sub o pagină derulată, pe telefon = pâlpâire/tile-uri goale; (2) banda header-ului (`data-stuck`, cu backdrop blur) se aprindea/stingea la pragul de 4px — la bounce-ul telefonului de sus și pe pagini care se derulează puțin (Contact: 36–277px) a comutat de 16 ori într-o derulare scurtă.
+- SiteShell.tsx: histerezis (aprinsă >12px, stinsă ≤2px); `html.site-moving` pe scroll/touchmove, scos la 300ms după ultima mișcare. site.css: `.site-moving .site-ring-spin { animation-play-state: paused }`; `.site-logo-full { will-change: transform; backface-visibility: hidden }` (strat propriu). MathLogo.tsx: sfera nu se actualizează cu html.site-moving.
+- Verificat: în timpul derulării 2 actualizări `d` (înainte ~44), inelul „paused”, 0 comutări ale benzii la oscilații 0–12px; după 300ms totul repornește. Explorer: nimic animat continuu; Roadmap: doar animațiile de intrare. Fără erori de hidratare. NEVERIFICAT pe telefon real (panoul e Chrome de desktop). Atenție: în dev, Fast Refresh/compilarea poate da și ea „flash-uri” — de comparat cu `pnpm build && pnpm start`.
+- Backup $HOME/{SiteShell,MathLogo}.tsx.804, $HOME/site.css.804.
+
 ### Iterația 804 — firimitura sus în dreapta, în locul „‹ 7th Grade”
 - Julian: redundanță între firimitură și „‹ 7th Grade”; sub titlu părea înghesuită. Propus și acceptat (mostră în chat): în locul butonului, lângă cont; butonul dispare.
 - RoadmapButton.tsx: cu o clasă aleasă randează `.mx-crumbs-top` > GradePath (here/color din MathExplorer; ascuns în turul general); fără clasă: butonul Roadmap ca înainte. Title nu mai primește `crumb` (prop-ul și .mx-crumbs-slot rămân, nefolosite).

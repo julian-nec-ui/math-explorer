@@ -92,7 +92,9 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     const tick = (now: number) => {
       const dt = Math.min(100, now - last);
       last = now;
-      if (!document.documentElement.classList.contains('tour-open')) {
+      // (it. 805) and while the page is being moved (SiteShell: html.site-moving)
+      const hold = document.documentElement.classList;
+      if (!hold.contains('tour-open') && !hold.contains('site-moving')) {
         th += ((dt / 1000) / SPHERE_S) * 2 * Math.PI;
         acc += dt;
         if (acc >= 33) { acc = 0; const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); }

@@ -109,10 +109,25 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   }, []);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
-    const on = () => setStuck(window.scrollY > 4);
+    // (it. 805, Julian: a flicker while moving the page on a phone) the band comes at 12px down and goes only back at 2px —
+    // with one edge at 4px a phone's bounce at the top (and a page that scrolls only a little) switched it on and off
+    // again and again, its blur with it
+    const on = () => setStuck(s => (s ? window.scrollY > 2 : window.scrollY > 12));
     on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    // (it. 805) and while the page moves (a scroll, a finger on the screen) the emblem's turning ring and sphere hold
+    // still (html.site-moving, site.css / MathLogo): each of their frames repainted the whole big background — its glow
+    // and its fading edge — under a page being scrolled, the flicker on a phone; they go on 300ms after it stops
+    const root = document.documentElement;
+    let t = 0;
+    const moving = () => {
+      if (!root.classList.contains('site-moving')) root.classList.add('site-moving');
+      window.clearTimeout(t);
+      t = window.setTimeout(() => root.classList.remove('site-moving'), 300);
+    };
+    const scroll = () => { on(); moving(); };
+    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('touchmove', moving, { passive: true });
+    return () => { window.removeEventListener('scroll', scroll); window.removeEventListener('touchmove', moving); window.clearTimeout(t); root.classList.remove('site-moving'); };
   }, []);
   return (
     <div className="site-bg relative isolate min-h-dvh text-zinc-100 overflow-x-clip">
