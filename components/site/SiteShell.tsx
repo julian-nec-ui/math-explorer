@@ -139,6 +139,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
       <div aria-hidden="true" className={`site-logo-full pointer-events-none fixed -z-10 ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
         <MathLogo part="rest" className="relative block w-full h-auto" />
+        {/* (it. 809) the turning ring in a layer of its own, turned as a whole (site.css .site-ring-layer) */}
+        <MathLogo part="ring" className="site-ring-layer absolute inset-0 w-full h-auto" />
       </div>
       {/* (it. 779, Julian) the glass cube, sphere and pyramid in a layer of their own, brighter, with a soft light round them */}
       <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed -z-10 ${full ? 'site-logo-soft' : ''}`}>

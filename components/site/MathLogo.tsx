@@ -77,8 +77,13 @@ const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? 
 
 // (it. 779, Julian) 'solids': the glass cube, sphere and pyramid alone — the page shows them in a layer of their own, brighter
 // than the rest of the emblem (SiteShell, .site-logo-solids); 'rest' is then all but them and the tools
-export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'solids' }): ReactElement {
+export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'solids' | 'ring' }): ReactElement {
+  // (it. 809, Julian: the background flickered on a phone, at random) 'ring': the turning dotted circle and its formulas
+  // alone, in an svg of their own that the page turns as a whole (site.css .site-ring-layer) — the graphics card turns
+  // it, nothing is redrawn; before, the ring turned inside the big emblem and the whole emblem (its glow, its fading
+  // edge, every formula) was redrawn at every frame. 'rest' is then without it
   const showTools = part === 'all' || part === 'tools', showRest = part === 'all' || part === 'rest', showSolids = part === 'all' || part === 'solids';
+  const ringOnly = part === 'ring', showRing = part === 'all' || ringOnly;
   // (it. 586, Julian) the ring's √ is drawn (a real radical, its bar over the 9 — the font's √ looked like a ✓): placed on
   // the hidden glyph's spot, measured in the browser (the font differs between systems); these numbers are Georgia's
   const ringRef = useRef<SVGTextElement>(null);
@@ -89,6 +94,9 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     const b = sphBack.current, f = sphFront.current;
     if (!b || !f || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0, th = 0, last = performance.now(), acc = 0;
+    // (it. 809) on a touch screen 15 times a second (was 30): each step redraws the solids' layer — the sphere turns once in
+    // 33 s, so its lines move under half a degree a step and it still looks smooth
+    const step = window.matchMedia('(pointer: coarse)').matches ? 66 : 33;
     const tick = (now: number) => {
       const dt = Math.min(100, now - last);
       last = now;
@@ -97,7 +105,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
       if (!hold.contains('tour-open') && !hold.contains('site-moving')) {
         th += ((dt / 1000) / SPHERE_S) * 2 * Math.PI;
         acc += dt;
-        if (acc >= 33) { acc = 0; const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); }
+        if (acc >= step) { acc = 0; const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -269,12 +277,12 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <g transform="rotate(180 60 60)"><g transform="rotate(14 88 92)"><path d="M62 108 L112 108 L112 64 Z" fill={url('sq')} /><path d="M84 99.5 L103.5 99.5 L103.5 82 Z" fill="#0c1418" opacity={0.85} /><path d={SQUARE_TICKS} stroke="#1c0a02" strokeWidth={0.45} />{SQUARE_NUMS}</g></g>
             </>
           )}
-          {showRest && (
+          {showRest && <circle cx="60" cy="60" r="40" fill="rgba(8,20,24,.6)" stroke={url('rc')} strokeWidth={2.6} />}
+          {showRing && (
             <>
-          <circle cx="60" cy="60" r="40" fill="rgba(8,20,24,.6)" stroke={url('rc')} strokeWidth={2.6} />
           {/* (it. 746, Julian) the dotted circle and the formulas on it turn slowly clockwise (one turn in 90 s — site.css
               .site-ring-spin); the big ring and all the rest stay */}
-          <g className="site-ring-spin">
+          <g className={ringOnly ? undefined : 'site-ring-spin'}>
           <circle cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={0.9} strokeDasharray="2 4" />
           {/* (it. 586, Julian) the formulas: smaller (5, was 5.4), spaced to go round as before; the √ glyph hidden — drawn
               below as a real radical — and the 9 a hair up, under its bar. (it. 748, Julian) in the gap after 12 ÷ 3 = 4 the
@@ -288,6 +296,10 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           <text ref={ringRef} fontSize={ringFs} fontWeight={700} fill="#67e8f9" opacity={0.85} fontFamily="Georgia,serif" letterSpacing="0.091em"><textPath href={`#${id('rp')}`}>{D(`ax${T}+${T}b${T}=${T}0 · `, 'a')}{F('3', '4')}<tspan dx="0.03em" dy="0.114em">{`${T}+${T}`}</tspan>{F('1', '4')}<tspan dx="0.03em" dy="0.114em">{D(`${T}=${T}1 · `, 'b')}</tspan><tspan fillOpacity={0}>√</tspan><tspan dy="-0.026em">9</tspan><tspan dy="0.026em">{D(`${T}=${T}3 · 3${T}×${T}4${T}=${T}12 · 12${T}÷${T}3${T}=${T}4 · `, 'c')}<tspan fontSize="0.8em">V</tspan>{`${T}=`}{F('4', '3')}<tspan dx="0.16em" dy="0.114em">{D(`πr³ · 3³${T}=${T}27 · ln${T}e${T}=${T}1 · e${T}≈${T}2.718 · π${T}≈${T}3.1416 · a²${T}+${T}b²${T}=${T}c² ·`, 'd')}</tspan></tspan></textPath></text>
           <path d="M0.3 -2.1L1.1 -2.5L2.3 -0.1L3.5 -4.5L8.7 -4.1" transform={`${rad} scale(${(0.926 * ringFs / 5).toFixed(4)}) translate(0 0.421)`} fill="none" stroke="#67e8f9" strokeOpacity={0.85} strokeWidth={0.59} strokeLinecap="round" strokeLinejoin="round" />
           </g>
+            </>
+          )}
+          {showRest && (
+            <>
           {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}
           <text x="55.57" y="46" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="20" fill={url('pm')}>π</tspan><tspan fontSize="12.5" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="5.8" fill="#ef4444" dx="-0.2" dy="-7.2">2</tspan></text>
           {/* (it. 586, Julian) a 3 × 3 matrix in silver-white, right of r (down and right of it, clear of ² and of 3 × 4) */}

@@ -458,3 +458,12 @@ nav[data-noic] .site-tab-ic { display: none; }
    html.site-moving), and the big background keeps a layer of its own, so scrolling never repaints it */
 .site-moving .site-ring-spin { animation-play-state: paused; }
 .site-logo-full { will-change: transform; backface-visibility: hidden; }
+
+/* (it. 809, Julian: the background flickered on a phone) the ring with its formulas turned as one layer (MathLogo
+   part="ring"): the graphics card turns it, the emblem is not redrawn at every frame. Same pace as before; held while
+   the page moves and while the tour is open (tour.css: every animation in .site-logo-full) */
+@keyframes siteRingTurn { to { rotate: 360deg; } }
+.site-ring-layer { transform-origin: 50% 50%; animation: siteRingTurn 104.3s linear infinite; will-change: rotate; }
+@media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-layer { animation-duration: 96s; } }
+@media (prefers-reduced-motion: reduce) { .site-ring-layer { animation: none; } }
+.site-moving .site-ring-layer { animation-play-state: paused; }

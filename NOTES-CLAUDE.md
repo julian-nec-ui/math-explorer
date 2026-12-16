@@ -543,6 +543,13 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 809 — fundalul de pe pagina de login pâlpâia pe telefon (random)
+- Julian: pe telefon, pe login, imaginea din fundal (roata cu formule, sfera) pâlpâie aleator, fără să miști pagina.
+- Cauză (din cod): inelul cu formule se rotea ÎN svg-ul mare al emblemei (CSS rotate pe un <g> SVG — nu se compune pe GPU), deci la fiecare cadru se redesena tot stratul de ~900px (×3 pe un iPhone), cu drop-shadow 24px și mască radială; plus sfera (path d) de 30×/s în stratul solidelor (drop-shadow 10px). Pe telefon = textură uriașă refăcută continuu → pâlpâiri/tile-uri pierdute.
+- MathLogo.tsx: part 'ring' (doar cercul punctat + formulele, fără clasa site-ring-spin); 'rest' fără inel (cercul mare r=40 rămâne în rest). SiteShell.tsx: al treilea svg `site-ring-layer` (absolute inset-0) peste rest. site.css: `.site-ring-layer` rotit ca element (siteRingTurn, 104.3s / 96s pe telefon, will-change: rotate) — GPU-ul îl rotește, nimic redesenat; oprit la site-moving, reduced-motion; turul îl oprește (tour.css .site-logo-full *). Sfera: pe touch 15×/s (era 30).
+- Verificat: desktop/telefon arată la fel; animația rulează pe stratul inelului (rotate 13–20°), restul nu mai are textPath; telefon: 14 actualizări d/s. Fără backdrop-filter pe pagină. CONFIRMAT de Julian pe telefon („Bingo!”).
+- Backup $HOME/{MathLogo,SiteShell}.tsx.808, $HOME/site.css.808.
+
 ### Iterația 808 — ✕-ul din colț acoperă marginea ferestrei și pe verticală
 - Julian (poză, desktop, ✕ de 44×40): sus ✕-ul vine în linie cu marginea, dar pe dreapta se vedea o fâșie din marginea ferestrei lângă el; a propus o jumătate de pixel pe diagonală / orizontală.
 - Măsurat (gpanel, turul, Privacy): geometric 0px diferență — fâșia vine din rotunjirea pe pixeli a ferestrelor centrate la .5px (ex. 307.5 / 723.5). globals.css: toate ✕-urile din colț (mx-corner, mx-card-close pe desktop, toate pe touch) cu 0.5px mai în afară pe diagonală: top/right −1px → −1.5px (cardurile: calc(−1.5px − padding)). Acum ✕ iese 0.5px peste marginea exterioară (verificat dTop/dRight = −0.5).
