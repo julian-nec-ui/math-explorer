@@ -231,6 +231,19 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 .mx-crumb:focus-visible { outline: 2px solid #fff; outline-offset: 1px; border-radius: 4px; }
 .mx-crumb-road { --gr: linear-gradient(180deg, #f4fbff 0%, #a9d2e6 55%, #6f9fbd 100%); --gl: rgba(159, 195, 209, 0.5); }
 .mx-crumb-here { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* (it. 804, Julian) at the top right, before the user: a thin line after it */
+.mx-crumbs-top { display: flex; align-items: center; }
+.mx-crumbs-top::after { content: ""; width: 1px; height: 1.2rem; margin-left: 0.45rem; background: linear-gradient(180deg, transparent, #3a4a53 25%, #3a4a53 75%, transparent); }
+/* the topic itself is the page's title, right there on the left: up here only the way back, Roadmap › 7th Grade (on a
+   phone 7th) — with the topic too the row grew so wide that Explain to Me left the title's row for the controls column */
+.mx-crumbs-top .mx-crumb-tail { display: none; }
+/* (and "7th", the word Grade folded away, a little tighter: the row keeps room for Explain to Me beside the title) */
+.mx-crumbs-top .mx-crumb-word { display: none; }
+.mx-crumbs-top .mx-crumbs { letter-spacing: 0.08em; }
+.mx-crumb-ic { display: none; width: 15px; height: 15px; }
+/* a phone held upright: the road's picture for Roadmap — with the word the title shrank to half its size */
+@media (width < 48rem) and (orientation: portrait) { .mx-crumbs-top .mx-crumb-ic { display: block; } .mx-crumbs-top .mx-crumb-rw { display: none; } .mx-crumbs-top .mx-crumb::after { left: 3px; right: 3px; } }
+.mx-crumb-tail { display: contents; }
 /* a phone: smaller, "7th" (Grade folds away) */
 @media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-crumbs { font-size: 10.5px; letter-spacing: 0.08em; } .mx-crumbs > b { font-size: 12.5px; } }
 @media (width < 40rem) { .mx-crumb-word { display: none; } }

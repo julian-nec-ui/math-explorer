@@ -543,6 +543,14 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 804 — firimitura sus în dreapta, în locul „‹ 7th Grade”
+- Julian: redundanță între firimitură și „‹ 7th Grade”; sub titlu părea înghesuită. Propus și acceptat (mostră în chat): în locul butonului, lângă cont; butonul dispare.
+- RoadmapButton.tsx: cu o clasă aleasă randează `.mx-crumbs-top` > GradePath (here/color din MathExplorer; ascuns în turul general); fără clasă: butonul Roadmap ca înainte. Title nu mai primește `crumb` (prop-ul și .mx-crumbs-slot rămân, nefolosite).
+- globals.css: sus se arată doar drumul înapoi „Roadmap › 7th” (subiectul e titlul; „Grade” ascuns) — cu drumul întreg rândul de sus creștea atât încât banda Explain to Me trecea în coloana din stânga la 1440 (useHeaderBand: slot 384 + bandă 446 cu All steps + lead). Linie subțire după firimitură. Telefon vertical: pictograma drumului în loc de „Roadmap” (cu cuvântul titlul scădea la 13px; acum 20px).
+- useHeaderLayout.ts: pe ecran jos fără tab-uri grupul stă sus lângă titlu (k), nu pe rândul tab-urilor (coborâse un rând).
+- PageStyles.css: All steps ascuns și în layout-ul de telefon pe calculator (max-width 47.99rem / max-height 37.49rem) — la 812×375 cu mouse ieșea din bandă peste Step delay.
+- Verificat: 1440×900 (banda pe rândul titlului), 768×1024, 375×812, 812×375. Backup $HOME/{RoadmapButton,GradePath,MathExplorer}.tsx.803, $HOME/globals.css.803, $HOME/useHeaderLayout.803.ts.
+
 ### Iterația 803 — Learning: fereastra de pași doar la cerere („All steps”)
 - Julian (după machetă și propunerea mea): fereastra „Ready to explain…” nu mai stă deschisă în Learning (desktop, tabletă orizontal); se deschide doar din butonul „All steps”, nu singură la final.
 - AllStepsButton.tsx (nou): pastilă teal după Stop (ActionButtons `extra`), cu numărul de pași spuși (fără linia Done); estompată la 0; la final (linia „Done…”) strălucește de 2 ori (`key`=lungimea listei, .is-done); aria-expanded; apăsare = sw.toggleSteps.

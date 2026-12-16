@@ -33,7 +33,10 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
       // sideways): Take a Tour stands before them; the tabs on a row of their own: at the top right, by the title
       const nv = r.tabs.current, lead = nv?.querySelector<HTMLElement>('[data-tour-lead]');
       if (k && nv) {
-        const nr = nv.getBoundingClientRect(), same = window.innerWidth >= 768 && nr.top < hr.bottom - 4;
+        // (it. 804) held sideways (a low screen) with no tabs (a grade's topic: the breadcrumb at the top right): always at
+        // the top right, by the title — the empty tabs' row had slipped up beside the title and taken them down a row
+        const noTabs = !nv.querySelector('button[data-op]') && window.matchMedia('(max-height: 37.49rem)').matches;
+        const nr = nv.getBoundingClientRect(), same = !noTabs && window.innerWidth >= 768 && nr.top < hr.bottom - 4;
         // (kept laid out when not shown — invisible — so its width can always be measured)
         if (lead) { lead.style.visibility = same ? 'visible' : 'hidden'; lead.style.pointerEvents = same ? '' : 'none'; }
         // (with Explain to Me / New Numbers / Stop on the same row: room kept for it on the tabs' left, its real width)

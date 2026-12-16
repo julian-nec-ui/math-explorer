@@ -5,9 +5,10 @@
 // (an explanation, a test…): it asks first, as Log out does. Then the app fades out and the roadmap comes in
 import { type ReactElement } from 'react';
 import { askRoadmap } from './roadmapBack';
-import { gradeSuffix as suffix, useGrade } from '../roadmap/grades';
+import { GradePath } from './GradePath';
+import { useGrade } from '../roadmap/grades';
 
-export function RoadmapButton(): ReactElement {
+export function RoadmapButton({ here = '', color = '#a78bfa', hidden = false }: { here?: string; color?: string; hidden?: boolean }): ReactElement {
   const grade = useGrade();
   // (it. 707) the question, the going and the browser's Back: one place (roadmapBack.tsx)
   const press = () => askRoadmap();
@@ -16,11 +17,10 @@ export function RoadmapButton(): ReactElement {
       {/* (it. 673, Julian, macheta 1230033e) a grade chosen on the roadmap: "‹ 1st Grade" — back to it — in its school's
           colour (Elementary orange, Middle ruby, High sky): round and lit on the left (going back), straight on the right
           with only a faint sheen; on a phone held upright "‹ 1st" (the word folds away as Log out's). Styles: .mx-grade-back */}
+      {/* (it. 804, Julian) a grade chosen on the roadmap: the breadcrumb, Roadmap › 7th Grade › Slope & Lines, in the
+          place of "‹ 7th Grade" (it went to the same place); a thin line between it and the user */}
       {grade ? (
-        <button type="button" onClick={press} aria-label={`Back to ${grade}${suffix(grade)} Grade on the Roadmap`} title={`Back to ${grade}${suffix(grade)} Grade`} className={`mx-grade-back ${grade <= 5 ? 'is-el' : grade <= 8 ? 'is-mi' : 'is-hi'}`}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-          <span>{grade}<sup>{suffix(grade)}</sup><span data-roadmap-label>{'\u00a0'}Grade</span></span>
-        </button>
+        hidden ? null : <span className="mx-crumbs-top"><GradePath label={here} color={color} /></span>
       ) : (
       <button type="button" onClick={press} aria-label="Grades Roadmap" title="Grades Roadmap" className="mx-roadmap group">
         <span aria-hidden="true" className="mx-roadmap-plate">

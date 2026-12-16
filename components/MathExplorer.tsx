@@ -10,7 +10,6 @@ import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberVal
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
-import { GradePath } from './explorer/GradePath';
 import { RoadmapBack } from './explorer/roadmapBack';
 import { useSwipeOps } from './explorer/useSwipeOps';
 import { TOPIC_OPS, allowedOps, setTopic, useGrade, useTopic, type Topic } from './roadmap/grades';
@@ -484,7 +483,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} crumb={<GradePath label={activeConfig.label} color={activeConfig.color} hidden={general && tour} />} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
@@ -517,8 +516,8 @@ export default function MathExplorer(): ReactElement {
                 and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
                 row, a round key at the top right, by the title */}
             {/* (it. 536, Julian) Log out on every operation, before Take a Tour (in a test or a lesson: alone) */}
-            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><RoadmapButton /><UserBadge /><LogoutButton />{!framed && <TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>
-            <OperationTabs navRef={tabsRef} none={general && tour} all={general && tour} lead={<span className="flex items-center gap-4"><RoadmapButton /><UserBadge /><LogoutButton />{!framed && <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
+            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><RoadmapButton here={activeConfig.label} color={activeConfig.color} hidden={general && tour} /><UserBadge /><LogoutButton />{!framed && <TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>
+            <OperationTabs navRef={tabsRef} none={general && tour} all={general && tour} lead={<span className="flex items-center gap-4"><RoadmapButton here={activeConfig.label} color={activeConfig.color} hidden={general && tour} /><UserBadge /><LogoutButton />{!framed && <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}
