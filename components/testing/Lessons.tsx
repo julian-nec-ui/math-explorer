@@ -23,6 +23,8 @@ import { PROB_LESSONS } from './lessonsProb';
 import { LINE_LESSONS } from './lessonsLines';
 import { ProbTest, ProbTry, probShowPages, type Level, type Maker } from './probTry';
 import { LINE_LEVELS, makeLine } from './lineModel';
+import { makePlace } from './pvModel';
+import { PLACE_LESSONS } from './lessonsPlace';
 import { LINE_STORE } from '../../lib/testStore';
 import { type LessonsState } from './useLessons';
 import { fracNodes } from '../math/inlineFrac';
@@ -37,7 +39,7 @@ export { useLessons, type LessonsState } from './useLessons';
 // What is done is remembered (LESSONS_KEY): ✓ Learn, ✓ Show me.
 
 // the lessons of an operation (multiplication since it. 337, division and fractions since it. 338)
-export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : null);
+export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : op === 'placevalue' ? PLACE_LESSONS : null);
 
 // ——— Learn: the pictures one by one, each with its words ———
 export const LEARN_KEY = 700_000;
@@ -129,9 +131,10 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
   // (the balloon and « Back / Next » in view: on a phone held sideways they can be under the frame's edge — after the
   // picture has grown in)
   useEffect(() => {
+    // (it. 825) also when the announcement ends: the first page's balloon was left under the frame's edge
     const id = window.setTimeout(() => bottomRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 450);
     return () => window.clearTimeout(id);
-  }, [p]);
+  }, [p, introOn]);
   if (!page) return <></>;
   // (it. 591) the announcement, where the first picture will be: the lesson's number and title, its words in the balloon
   if (introOn && intro) return (
@@ -143,15 +146,16 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
       <div className="self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] py-[0.55rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] animate-[fadeSlow_0.9s_ease-in-out_both]" role="status" aria-live="polite">{intro.say}</div>
     </div>
   );
+  // (it. 826, Julian) a phone held sideways: two columns — the picture left, the balloon and the buttons right
   return (
-    <div className="flex flex-col gap-3 sm:gap-4">
+    <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-2 land:items-start land:gap-3">
       <div key={`pic${p}`} data-lesson-pic className="animate-dialog-in flex justify-center items-center min-h-[7rem] land:min-h-[5.5rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
         {/* (bigger where there is room: tablet / desktop) */}
         <div className="desk:[zoom:1.35] land:[zoom:0.8]"><CountCtx.Provider value={{ key, plain, voice: voiceOn && !lessonsTour.on, heard }}>{page.pic}</CountCtx.Provider></div>
       </div>
       <div ref={bottomRef} className="flex flex-col gap-3 sm:gap-4">
-      <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
-        <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
+      <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] land:pr-[0.68rem]! py-[0.55rem] max-sm:pb-[2.4rem] land:pb-[2.3rem] text-[1rem] sm:text-[1.15rem] land:text-[0.95rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
+        <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 land:top-auto! land:bottom-1 z-10" />
         <span key={`${p}${only ? "o" : silent ? "s" : "t"}`} className={`animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={auto && !last} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text)}</span>
       </div>
       {/* (on a phone held sideways the switch stands beside « Back / Next: one row, so the picture keeps more room) */}
@@ -215,12 +219,12 @@ export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number
 // the lessons inside the frame: the list, or one lesson (Learn / Show me)
 export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState; op: string; opLabel: string; onAddition?: () => void }): ReactElement {
   const list = lessonsOf(op) ?? LESSONS;
-  const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability', lines = op === 'lines';
+  const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability', lines = op === 'lines', place = op === 'placevalue';
   const anyTry = list.some(d => d.examples && !d.noTry);
   // (it. 324) the tour's Try it: a lesson with two digits and a carry / borrow
-  lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : prob ? 1 : 4;
-  lessonsTour.advanced = lines ? 'fraction slopes, y for any x, the slope from two points, flat lines and lines going down' : prob ? 'two things at once: or, and, trees, and trying it many times' : div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
-  lessonsTour.tryWord = div || frac || prob || lines ? 'box' : 'column';
+  lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : prob ? 1 : place ? 2 : 4;
+  lessonsTour.advanced = place ? '10 more and 10 less, trading ten ones for a ten, and one hundred' : lines ? 'fraction slopes, y for any x, the slope from two points, flat lines and lines going down' : prob ? 'two things at once: or, and, trees, and trying it many times' : div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
+  lessonsTour.tryWord = div || frac || prob || lines || place ? 'box' : 'column';
   const firstOpen = list.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || (ls.progress[d.id]?.show && (d.noTry || ls.progress[d.id]?.try)))));
   if (onAddition || !lessonsOf(op)) return (
     <div className="flex flex-col items-start gap-3 py-2">
@@ -230,7 +234,7 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   );
   if (ls.open === null) return (
     <div className="animate-demo-in flex flex-col gap-4">
-      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn {lines ? <>about slopes and straight lines</> : prob ? <>about probability</> : frac ? <>about fractions</> : <>to {sub ? 'subtract' : mul ? 'multiply' : div ? 'divide' : 'add'}</>} <b className="text-white">step by step</b>, from the very beginning. {list.some(d => d.examples) ? <>Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples{anyTry ? <>, then <b className="text-violet-300">Try it</b> yourself</> : null}.</> : <>Each lesson: <b className="text-violet-300">Learn</b>, with pictures, read aloud. Show me and Try it are coming next.</>}</p>
+      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn {place ? <>about tens and ones</> : lines ? <>about slopes and straight lines</> : prob ? <>about probability</> : frac ? <>about fractions</> : <>to {sub ? 'subtract' : mul ? 'multiply' : div ? 'divide' : 'add'}</>} <b className="text-white">step by step</b>, from the very beginning. {list.some(d => d.examples) ? <>Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples{anyTry ? <>, then <b className="text-violet-300">Try it</b> yourself</> : null}.</> : <>Each lesson: <b className="text-violet-300">Learn</b>, with pictures, read aloud. Show me and Try it are coming next.</>}</p>
       {(['basic', 'advanced'] as const).map(part => (
         <section key={part} className="flex flex-col gap-2">
           <h3 className="text-[0.8rem] font-black uppercase tracking-[0.18em]" style={{ color: part === 'basic' ? LESSON_COLOR : '#f0abfc' }}>{part === 'basic' ? 'Basic' : 'Advanced'}{part === 'advanced' && <span className="ml-2 normal-case tracking-normal font-semibold text-zinc-500">when Basic is done</span>}</h3>
@@ -265,17 +269,18 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
   const onShowDone = useCallback(() => mark(def.id, 'show'), [mark, def.id]);
   const tab = (on: boolean, n: number, label: string, go?: () => void, soon = false) => (
     <button type="button" data-lesson-tab={label} onClick={go} disabled={soon}
-      className={`${soon ? 'max-sm:hidden' : ''} flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full border text-[0.72rem] font-black uppercase tracking-wider transition-colors duration-200 ${on ? 'border-violet-400 bg-violet-500/30 text-white' : soon ? 'border-zinc-800 text-zinc-600 cursor-default' : 'border-zinc-700 text-zinc-300 cursor-pointer hover:bg-zinc-800/70'}`}>
-      <span className={`flex items-center justify-center w-6 h-6 rounded-full text-[0.75rem] ${on ? 'bg-violet-400 text-zinc-950' : 'bg-zinc-800'}`}>{n}</span>{label}{soon && <span className="normal-case tracking-normal font-semibold text-zinc-600">soon</span>}
+      className={`${soon ? 'max-sm:hidden' : ''} flex items-center gap-1.5 land:gap-1 h-8 land:h-7 pl-1 land:pl-2.5 pr-2.5 rounded-full border text-[0.72rem] land:text-[0.66rem] font-black uppercase tracking-wider transition-colors duration-200 ${on ? 'border-violet-400 bg-violet-500/30 text-white' : soon ? 'border-zinc-800 text-zinc-600 cursor-default' : 'border-zinc-700 text-zinc-300 cursor-pointer hover:bg-zinc-800/70'}`}>
+      <span className={`flex land:hidden items-center justify-center w-6 h-6 rounded-full text-[0.75rem] ${on ? 'bg-violet-400 text-zinc-950' : 'bg-zinc-800'}`}>{n}</span>{label}{soon && <span className="normal-case tracking-normal font-semibold text-zinc-600">soon</span>}
     </button>
   );
   const nextLabel = nextI >= 0 ? 'Next lesson »' : 'All lessons';
   const toNext = () => (nextI >= 0 ? openLesson(nextI) : close());
   return (
-    <div className="flex flex-col gap-3 sm:gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.1em]" style={{ color: LESSON_COLOR }}>Lesson {i + 1} · {def.title}</span>
-        <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-col gap-3 sm:gap-4 land:gap-2">
+      {/* (it. 826) sideways: the title and the three parts in one row (the title cut short if it must) */}
+      <div className="flex flex-wrap land:flex-nowrap items-center justify-between gap-x-4 land:gap-x-3 gap-y-2 land:-mt-[2.5rem] land:ml-[12rem] land:h-8">
+        <span className="text-[0.95rem] sm:text-[1.1rem] land:text-[0.8rem] land:truncate land:min-w-0 font-black uppercase tracking-[0.1em] land:tracking-[0.06em]" style={{ color: LESSON_COLOR }}>Lesson {i + 1} · {def.title}</span>
+        <div className="flex flex-wrap land:flex-nowrap land:shrink-0 items-center gap-1.5 land:gap-1">
           {tab(ls.part === 'learn', 1, 'Learn', () => { voiceHush(); setPart('learn'); setSeed(x => x + 1); })}
           {def.examples && tab(ls.part === 'show', 2, 'Show me', () => { voiceHush(); setPart('show'); setSeed(x => x + 1); })}
           {def.examples && !def.noTry && tab(ls.part === 'try', 3, 'Try it', () => { voiceHush(); setPart('try'); setSeed(x => x + 1); })}
@@ -284,13 +289,13 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
       {ls.part === 'learn' ? (
         <Learn key={`l${ls.seed}`} def={def} seed={ls.seed} endLabel={def.examples ? 'Show me »' : nextLabel} intro={{ head: `Lesson ${i + 1}`, title: def.title, say: `Lesson ${i + 1}: ${def.title}. Let's start!` }}
           onEnd={() => { mark(def.id, 'learn'); if (def.examples) { voiceHush(); setPart('show'); setSeed(x => x + 1); } else toNext(); }} />
-      ) : def.prob || def.line ? (
+      ) : def.prob || def.line || def.pv ? (
         // (it. 368) Probability: Show me = worked examples as Learn pages (the same voice, counting, Autoplay); Try it its own
         ls.part === 'show' ? (
-          <Learn key={`s${ls.seed}`} def={{ ...def, examples: undefined, pages: () => probShowPages(def.line ?? def.prob ?? [], def.plv ?? 1, 3, def.line ? makeLine : undefined) }} seed={ls.seed + 50} endLabel="Try it »" intro={{ head: 'Show me', title: def.title, say: "Let's watch some examples." }}
+          <Learn key={`s${ls.seed}`} def={{ ...def, examples: undefined, pages: () => probShowPages(def.line ?? def.pv ?? def.prob ?? [], def.plv ?? 1, 3, def.line ? makeLine : def.pv ? (makePlace as Maker) : undefined) }} seed={ls.seed + 50} endLabel="Try it »" intro={{ head: 'Show me', title: def.title, say: "Let's watch some examples." }}
             onEnd={() => { mark(def.id, 'show'); voiceHush(); setPart('try'); setSeed(x => x + 1); }} />
         ) : (
-          <ProbTry key={`t${ls.seed}`} kinds={def.line ?? def.prob ?? []} lv={def.plv ?? 1} make={def.line ? (makeLine as Maker) : undefined} onFinish={() => mark(def.id, 'try')} next={{ label: nextLabel, go: toNext }} />
+          <ProbTry key={`t${ls.seed}`} kinds={def.line ?? def.pv ?? def.prob ?? []} lv={def.plv ?? 1} make={def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : undefined} onFinish={() => mark(def.id, 'try')} next={{ label: nextLabel, go: toNext }} />
         )
       ) : (
         ls.part === 'show' ? (

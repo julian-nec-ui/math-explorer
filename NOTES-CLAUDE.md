@@ -543,6 +543,31 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 826 — Lecțiile pe telefon culcat: pe toată lățimea, pe două coloane
+- Julian: „hai să facem propunerea ta” (macheta de la 825: imaginea stânga, cardul + tastatura dreapta).
+- TestWindow.tsx: Lessons + land (LAND = min-width 48rem și max-height 37.4375rem) → cadrul pe toată lățimea (x = GAP), sub comutatorul Learning·Lessons·Testing (stânga era goală în Lessons). Body land:p-3 land:gap-2. Cu o lecție deschisă, în land: „PLACE VALUE · LESSONS” și extra (Reset / How to use) ascunse — rândul îl iau titlul lecției și părțile; pe listă rămân.
+- Lessons.tsx: rândul titlu + Learn/Show me/Try it urcă lângă „Back to Lessons” în land (-mt-[2.5rem] ml-[12rem], nowrap, titlul truncate, fără cerculețele cu număr); paginile Learn/Show me: grid 2 coloane (imaginea | balonul + Autoplay + Back/Next); balonul cu butoanele vocii jos în land (textul are toată lățimea).
+- probTry.tsx (ProbAsk, și Probabilities / Slope): land grid [1fr auto] — imaginea + balonul stânga, tastatura dreapta; „Exercise 1 of 3” mic în colțul imaginii în land; NumBox și tastatura puțin mai înguste; după răspuns « Next » adus în ecran (scrollIntoView nearest) — pe portret ieșea sub ecran la 3 lecții (imaginea rezolvată e mai înaltă).
+- pvPics PvStack: land:flex-row (tabelul lângă bare).
+- Verificat cu scriptul (8 lecții × Learn / Show me / Try it + răspuns dat) pe 812×375, 375×812, 768×1024, 1719×1313: 0 suprapuneri ale balonului, nimic tăiat (balon, imagine, tastatură, Next). Addition în land: Learn / Try it și lista arată bine (Reset/How to use ascunse doar cu lecția deschisă).
+- Backup $HOME/{Lessons,probTry,TestWindow}.tsx.825.
+
+### Iterația 825 — Place value: verificarea cardului cu vocea în lecții, pe toate dispozitivele
+- Julian: cardul cu vocea / textul să nu se suprapună peste nimic, mai ales pe telefon portret și landscape.
+- Verificat cu un script (la 700–800 ms, toate 8 lecțiile, Learn / Show me / Try it) pe 1719×1313, 768×1024, 375×812, 812×375: 0 suprapuneri peste imagine, butoane, text. În lecții cardul stă în pagină (nu plutește), sub imagine. Pe tablă (Explain) — plutitor, verificat la it. 823.
+- Landscape 812×375: cardul ieșea sub marginea cadrului (Learn la 4/8 lecții, Show me și Try it la toate), tastatura din Try it sub ecran. Cauza la Learn: scroll-ul automat (bottomRef.scrollIntoView) rula doar la schimbarea paginii, nu și după anunțul lecției. Reparat: Lessons.tsx deps [p, introOn] → balonul vizibil în toate 8 (0 tăieri); la imaginile înalte vârful lor iese puțin sus.
+- Încercat și în ProbAsk (Try it) un scroll la tastatură: textul + tastele intrau, dar se tăia imaginea (barele de numărat) → anulat. Soluția reală: landscape pe 2 coloane (imaginea stânga, cardul + tastatura dreapta; acum stânga ecranului e goală) — machetă propusă lui Julian.
+- Backup $HOME/Lessons.tsx.824, $HOME/probTry.tsx.824 (probTry readus la el).
+
+### Iterația 824 — Place value: pașii 3–4 (lecțiile, cu Learn / Show me / Try it)
+- Julian: pasul 3, Show me / Try it. În aplicație ele stau în lecții (Learn → Show me → Try it), deci s-au făcut împreună cu lecțiile.
+- components/testing/pvPics.tsx (nou): Blocks (bare de zece + cuburi, culorile tablei; `hundred`), Chart (TENS | ONES), PvNum (cifrele colorate), TensC/OnesC.
+- components/testing/pvModel.tsx (nou): makePlace(kind, rng, lv) → ProbQ (ca makeLine): count, tens, ones, build, order (capcana „6 ones and 5 tens”), expanded (40 + ? / ? + 7), digit (cât valorează cifra), compare (de la lv 2: aceleași zeci sau cifre inversate 68/86), tenMore (±10), regroup (3 tens 14 ones), hundred. PLACE_LEVELS (Beginner … Pro) pregătite pentru teste.
+- components/testing/lessonsPlace.tsx (nou): 8 lecții — Basic: Ten ones make a ten, Tens and ones, The tens digit first, Forty and seven, What is a digit worth?; Advanced: 10 more 10 less, Trade ones for a ten, One hundred.
+- lessonExamples LessonDef `pv?: string[]`; Lessons.tsx: lessonsOf + texte (place), Show me = probShowPages(…, makePlace), Try it = ProbTry make=makePlace. MathExplorer: Lessons nu mai e „coming soon”. PageStyles.css @keyframes pvPicIn.
+- Verificat: lista celor 8 lecții (desktop), Show me lecția 3 („Example 1 of 3”, tabel + număr), Try it lecția 3: 97 introdus → „Right!”; Try it pe 375×812 arată curat. Testing: încă „coming soon” (pasul 5 — PLACE_LEVELS + un PV_STORE în ProbTestFrame).
+- Backup $HOME/{Lessons,lessonExamples,MathExplorer}.tsx.823, $HOME/PageStyles.css.823.
+
 ### Iterația 823 — Place value: responsive pe toate ecranele
 - Julian: verifică pe toate dispozitivele.
 - PlaceValueBoard.tsx: mărimea după zona tablei — lățimea și înălțimea (rămâne loc sub număr pentru balon), max 1000px. Două forme: WIDE (600×440) și TALL pentru telefon vertical (360×480: 12 cuburi pe rând, cuburi 18, bare 14 lățime, pas 18) — pe telefon cuburile erau puncte. Un ecran jos (telefon orizontal) păstrează forma lată. Balonul ancorat sub număr (explainSay cu [numRef]; pb-28 sub număr) — pe telefon acoperea cuburile.

@@ -135,7 +135,7 @@ export default function MathExplorer(): ReactElement {
     : testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them

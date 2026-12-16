@@ -56,8 +56,8 @@ function Balloon({ text, k }: { text: ReactNode; k: number }): ReactElement {
   }, [k, voiceOn]);
   const again = () => { voiceHush(); voiceResume(); voiceSay(plain, k); };
   return (
-    <div data-prob-balloon className="relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]" role="status" aria-live="polite">
-      <VoiceControls words on={voiceOn} up onPicked={again} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
+    <div data-prob-balloon className="relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] land:pr-[0.68rem]! py-[0.55rem] max-sm:pb-[2.4rem] land:pb-[2.3rem] text-[1rem] sm:text-[1.15rem] land:text-[0.95rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]" role="status" aria-live="polite">
+      <VoiceControls words on={voiceOn} up onPicked={again} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 land:top-auto! land:bottom-1 z-10" />
       <span key={`${k}${only ? 'o' : 't'}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={k} say={again} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, k, voiceOn)) : text)}</span>
     </div>
   );
@@ -68,7 +68,7 @@ const KEY = 'flex items-center justify-center h-10 land:h-[1.85rem] rounded-md b
 function NumBox({ v, on, mark, onPick, label }: { v: string; on: boolean; mark?: 'ok' | 'bad'; onPick?: () => void; label: string }): ReactElement {
   return (
     <button type="button" aria-label={label} onClick={onPick}
-      className={`flex items-center justify-center min-w-[3.6rem] h-[2.9rem] land:h-[2.3rem] px-2 rounded-md border-2 text-[1.6rem] land:text-[1.3rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
+      className={`flex items-center justify-center min-w-[3.6rem] land:min-w-[2.8rem] h-[2.9rem] land:h-[2.3rem] px-2 rounded-md border-2 text-[1.6rem] land:text-[1.3rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
       {v || <span className={on ? 'animate-pulse text-amber-300' : 'text-zinc-600'}>?</span>}
     </button>
   );
@@ -128,7 +128,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
           <NumBox v={d} on={!done && box === 'd'} mark={mark} onPick={() => setBox('d')} label="Denominator" />
         </span>
       ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
-      <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 land:gap-1 w-[13.5rem] land:w-[11.5rem]">
+      <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 land:gap-1 w-[13.5rem] land:w-[10.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
         <button type="button" disabled={done || !ready} onClick={check} className={CHECK_BTN}>Check</button>
         {next}
@@ -142,19 +142,29 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
   const [res, setRes] = useState<{ ok: boolean; given: string } | null>(null);
   const at = q.answerStep ?? q.steps.length - 1;
   const why = q.steps[at].text;
+  // (it. 826) after the answer the picture can grow (the worked one): « Next » brought into view if it went under the
+  // frame's edge (nothing moves where it shows)
+  const ansRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!res) return;
+    const id = window.setTimeout(() => ansRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350);
+    return () => window.clearTimeout(id);
+  }, [res]);
   const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {res.given}. {why}</>;
   return (
     <div className="animate-demo-in flex flex-col gap-3 sm:gap-4">
-      <span className="text-sm text-zinc-400">{head}</span>
+      <span className="text-sm text-zinc-400 land:hidden">{head}</span>
       {/* (it. 379) a phone held sideways is low: everything a little smaller there (the frame is too narrow for two columns) */}
-      <div className="flex flex-col gap-3 sm:gap-4 land:gap-2">
+      {/* (it. 826, Julian) sideways: two columns — the picture and the words left, the answer right (all in view) */}
+      <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-[minmax(0,1fr)_auto] land:items-start land:gap-3">
         <div className="flex flex-col gap-3 sm:gap-4 land:gap-2 min-w-0">
-          <div data-prob-pic data-try-board className="flex justify-center items-center min-h-[7rem] land:min-h-[4rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
+          <div data-prob-pic data-try-board className="relative flex justify-center items-center min-h-[7rem] land:min-h-[4rem] py-2 land:pt-5 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
+            <span className="hidden land:block absolute top-1 left-2 text-[0.68rem] text-zinc-500">{head}</span>
             <div className="desk:[zoom:1.2] land:[zoom:0.65]">{res ? q.steps[at].pic : q.pic}</div>
           </div>
           <Balloon text={text} k={k + (res ? 1 : 0)} />
         </div>
-        <div className="flex flex-col items-center gap-3 land:gap-2">
+        <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2">
           <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })}
             next={res ? <button type="button" className={`${NEXT_BTN} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok); }}>{nextWords(nextLabel)}</button> : undefined} />
         </div>

@@ -15,6 +15,8 @@ import { createPortal } from 'react-dom';
 // - phone (narrower than md, the controls above): it fills the board area, 3px from its top, right and bottom, 2px
 //   left of it (the area's left padding is only 2px, more would be cut)
 const WIDE = '(min-width: 48rem)';
+// (it. 826) the `land` variant's query: a phone held sideways
+const LAND = '(min-width: 48rem) and (max-height: 37.4375rem)';
 const GAP = 0.1875; // rem: 3px nominal
 const LEFT_OUT = 0.4375; // rem: 7px nominal
 
@@ -118,6 +120,12 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       // (below the title, the switch and the tabs — a tablet held upright, a 1280px desktop: only the controls column's
       // room on its left)
       if (sw && sw.bottom <= p.top + panel.clientTop + t * rem) x = xCol;
+      // (it. 826, Julian) Lessons on a phone held sideways: the whole width, under the mode switch — the room on the
+      // left (the controls column's, empty in Lessons) is what a picture beside the words and the keys needs
+      if (kind === 'Lessons' && sw && sw.height > 0 && window.matchMedia(LAND).matches) {
+        x = GAP * rem;
+        t = (sw.bottom - p.top - panel.clientTop) / rem + 0.4;
+      }
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));
       setTop(prev => (Math.abs(prev - t) < 0.01 ? prev : t));
@@ -128,7 +136,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
     ro.observe(panel);
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, [wide, panel, labels, label]);
+  }, [wide, panel, labels, label, kind]);
   // gone when the animation ends (and in any case a little after it: no animation, a hidden tab)
   const leftRef = useRef(onLeft);
   useEffect(() => { leftRef.current = onLeft; });
@@ -149,7 +157,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
   const onEnd = (e: AnimationEvent<HTMLDivElement>) => { if (leaving && e.target === e.currentTarget) onLeft?.(); };
   const body = (
     <>
-      <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 flex flex-col gap-4 max-md:gap-2">
+      <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 land:p-3 flex flex-col gap-4 max-md:gap-2 land:gap-2">
         {/* (Julian, it. 277) the way back, clear: ← Back to Learning (asked first when a test or Show me how would stop) */}
         <div className="flex items-center gap-3 flex-wrap">
           {onBack && !leaving && (
@@ -162,9 +170,11 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
               {backLabel}
             </button>
           )}
-          <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color }}>{label} · {kind}</div>
+          {/* (it. 826) sideways, an open lesson: its own title and parts take this row (the operation's name is above) */}
+          <div className={`text-xs font-black uppercase tracking-[0.2em] ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
-          {extra && !leaving && <div className="ml-auto">{extra}</div>}
+          {/* (it. 826) sideways, an open lesson: its parts take this row's right side — Reset / How to use stay on the list */}
+          {extra && !leaving && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}
         </div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>
