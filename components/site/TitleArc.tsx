@@ -21,6 +21,13 @@ const EDGE = ['#0a8795', '#096d78', '#0b545e', '#0b414a', '#03252a'];
 
 type Geo = { x: number; y: number; w: number; h: number; base: number; fs: number; font: string; weight: string; L: number; sw: number; top: number; bot: number; oy: number; hh: number };
 
+// (it. 794) the pink bar's drop at one speed for h and p, landing together at CAP_LAND (see the bar below)
+const CAP_SPEED = 0.7 / 1.2, CAP_LAND = 2.45; // font sizes per second; seconds from the page's start
+const capTiming = (drop: number, fs: number) => {
+  const d = Math.min(CAP_LAND, Math.abs(drop) / fs / CAP_SPEED);
+  return { animationDuration: `${d.toFixed(3)}s`, animationDelay: `${(CAP_LAND - d).toFixed(3)}s` };
+};
+
 export function TitleArc({ ch, arc, ext = 0 }: { ch: 'h' | 'p'; arc: number; ext?: number }): ReactElement {
   const ref = useRef<HTMLSpanElement>(null);
   const [g, setG] = useState<Geo | null>(null);
@@ -99,8 +106,11 @@ export function TitleArc({ ch, arc, ext = 0 }: { ch: 'h' | 'p'; arc: number; ext
         {shape(`url(#${id}g)`)}
         {/* (it. 789, Julian) the pink bar comes down the stroke from its top and settles at its foot, with a small bounce
             (site.css .site-title-cap) — drawn over the letter now, so it is seen sliding down it */}
+        {/* (it. 794, Julian: both bars at the same speed, and both at the foot at the same time) the time is the drop over one
+            speed for both letters (0.7 font sizes in 1.2 s — the same easing), and each starts so it lands at 2.45 s: a
+            shorter stroke starts a little later */}
         <rect className="site-title-cap" x={L} y={bot} width={sw} height={CAP_H} fill={`url(#${id}c)`}
-          style={{ '--drop': `${(top - bot).toFixed(1)}px`, animationDelay: ch === 'p' ? '1.45s' : '1.25s' } as CSSProperties} />
+          style={{ '--drop': `${(top - bot).toFixed(1)}px`, ...capTiming(bot - top, g.fs) } as CSSProperties} />
       </svg>
     );
   }

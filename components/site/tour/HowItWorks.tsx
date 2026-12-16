@@ -91,8 +91,12 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
     const gen = ++nr.gen;
     const fresh = at.current.i !== i || at.current.run !== run;
     at.current = { i, run };
-    // (it. 778, Julian: the new voice said the last word again) on from the NEXT word — the one reached was said (or read)
-    nr.from = fresh ? 0 : Math.max(0, reached.current + 1);
+    // (it. 778, Julian: the new voice said the last word again) on from the NEXT word — the one reached was said.
+    // (it. 791, Julian: the tour began with "that move", not "Numbers that move") but coming from the silent reading
+    // (the voice was off — also for an instant as the tour opens, before the voice setting is read), the word reached is
+    // only the one being read: the voice starts WITH it
+    const wasVoice = nr.voice && nr.scene === i && nr.run === run;
+    nr.from = fresh ? 0 : Math.max(0, reached.current + (wasVoice ? 1 : 0));
     nr.t0 = clock.current;
     nr.done = false;
     nr.lens = [];

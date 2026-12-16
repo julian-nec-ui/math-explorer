@@ -104,3 +104,9 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .tour-back, .tour-win, .tour-big { animation: none; } }
 /* (the Repeat ring at the end, and the voice buttons' own ring — VoiceControls — which lives in the app's styles) */
 @keyframes voiceBtnRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: 0 0 0 4px rgba(34,211,238,0.4), 0 0 12px rgba(34,211,238,0.35); } }
+
+/* (it. 793, Julian) the buttons' name tips in the window's top bar open BELOW the button: above it they were outside
+   the window, which clips (overflow: hidden) — only their bottom 6px showed, like a hidden card's edge over the frame */
+/* (it. 795, Julian: below, it was hidden behind the words' panel — and still there) no name tips in the tour's top bar at
+   all: the buttons are self-evident (Aa, the speaker, the voice's name) and keep their aria-labels */
+.tour-top [role="tooltip"] { display: none !important; }

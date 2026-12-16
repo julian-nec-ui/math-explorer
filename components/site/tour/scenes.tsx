@@ -407,7 +407,8 @@ function Voice({ t }: { t: number }): ReactElement {
   );
 }
 
-// ——— 6 · Account: show it to a parent, make an account together (a username or an email); How to use in every grade ———
+// ——— 6 · Account: share it with a friend, sign up (a username or an email; the younger ones with a grown-up); How to use
+//     in every grade (it. 796, Julian: an invitation as apps make it, not "show it to your mom or dad"; "Happy learning!") ———
 function Account({ t }: { t: number }): ReactElement {
   const card = seg(t, 0, 600);
   const mail = 'ana.p@mail.com';
@@ -444,8 +445,8 @@ function Account({ t }: { t: number }): ReactElement {
       </g>
       {bye > 0 && (
         <g opacity={bye} textAnchor="middle">
-          <text x={240} y={162} fontSize={40} fontWeight={900} fill="url(#tourTitle)">See you inside!</text>
-          <text x={240} y={196} fontSize={16} fontWeight={700} fill="#9fc3d1" letterSpacing="0.1em">SHOW IT TO A PARENT · SIGN UP TOGETHER</text>
+          <text x={240} y={162} fontSize={40} fontWeight={900} fill="url(#tourTitle)">Happy learning!</text>
+          <text x={240} y={196} fontSize={14} fontWeight={700} fill="#9fc3d1" letterSpacing="0.1em">SHARE IT WITH A FRIEND · SIGN UP IN A MINUTE</text>
         </g>
       )}
       <Pointer t={t} keys={[{ at: 1000, x: 200, y: 330 }, { at: 1300, x: 150, y: 146 }, { at: 1350, x: 150, y: 146, tap: true }, { at: 3000, x: 150, y: 194 }, { at: 3100, x: 150, y: 194, tap: true }, { at: 4400, x: 140, y: 250 }, { at: 4600, x: 140, y: 250, tap: true }, { at: 5800, x: 380, y: 140 }, { at: 6000, x: 380, y: 140, tap: true }]} />
@@ -464,6 +465,6 @@ export const SCENES: Scene[] = [
     say: 'Every step is explained. Missed something? Press Pause. Go back a step, then forward again. You can hear it again as many times as you want.' },
   { chapter: 4, minMs: 11500, Visual: Voice, sync: [['The', 0], ['Pick', 2250], ['Press', 5950], ['again', 8350], ['speaker', 9750]],
     say: 'The words light up as I say them. Pick the voice you like best. Only want to listen? Press Aa to hide the words, and press it again to bring them back. The speaker turns my voice on or off.' },
-  { chapter: 5, minMs: 10500, Visual: Account, sync: [['Like', 0], ['username', 1300], ['Every', 5950], ['See', 8550]],
-    say: 'Like it? Show it to your mom or dad, and make an account together, with a username or an email. Every grade has its own How to use, with examples. See you inside!' },
+  { chapter: 5, minMs: 10500, Visual: Account, sync: [['Like', 0], ['username', 1300], ['Every', 5950], ['Happy', 8550]],
+    say: 'Like it? Share it with a friend. Sign up with a username or an email — younger students, ask a grown-up to help. Every grade has its own How to use, with examples. Happy learning!' },
 ];

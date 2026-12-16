@@ -66,8 +66,14 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
     if (!menu) { setFlip(false); setAt(null); return; }
     const r = box.current?.getBoundingClientRect();
     if (!r) return;
-    const roomUp = r.top - 12, roomDown = window.innerHeight - r.bottom - 12;
-    const upNow = up ? roomUp > 160 || roomUp >= roomDown : roomDown < 220 && roomUp > roomDown;
+    // (it. 793, Julian: on a phone the menu must open where it has room) the screen as seen — a phone's address bar or
+    // keyboard can hide part of the window — and the menu's full height (256 at most; it scrolls past that): it opens on
+    // its own side (`up`: upwards) if it fits there, else on the other side if it fits there, else where there is more room
+    const vv = window.visualViewport;
+    const seenTop = vv ? vv.offsetTop : 0, seenBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const roomUp = r.top - seenTop - 12, roomDown = seenBottom - r.bottom - 12;
+    const need = 256;
+    const upNow = up ? (roomUp >= need || (roomDown < need && roomUp >= roomDown)) : (roomDown < need && (roomUp >= need || roomUp > roomDown));
     setFlip(upNow);
     setAt({ r: Math.max(8, window.innerWidth - r.right), ...(upNow ? { b: window.innerHeight - r.top + 6 } : { t: r.bottom + 6 }), maxH: Math.min(256, upNow ? roomUp : roomDown) });
   }, [menu, up]);

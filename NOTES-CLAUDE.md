@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 790) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 792) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -543,7 +543,38 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
-### Iterația 790 — Barele roz pornesc de trei ori mai groase (necomis)
+### Iterația 796 — finalul turului: invitație + „Happy learning!”
+- Julian: „Show it to your mom or dad” nu e o invitație cum se face în industrie; nici „See you inside!”. Ales: varianta A + „Happy learning!”.
+- scenes.tsx (Account): vocea „Like it? Share it with a friend. Sign up with a username or an email — younger students, ask a grown-up to help. Every grade has its own How to use, with examples. Happy learning!”; sync 'See' → 'Happy' (8550); titlul „Happy learning!”; rândul „SHARE IT WITH A FRIEND · SIGN UP IN A MINUTE” (16 → 14 px, să încapă: 41–439 din 480).
+- Verificat în panou (desktop). Backup $HOME/scenes.795.tsx.
+
+### Iterația 795 — fără etichete de nume în bara turului 
+- Julian: după it. 793 eticheta (tooltip) de sub Aa / difuzor era ascunsă de panoul cu explicații, dar tot acolo; de ce nu e eliminată — pe tabletă și telefon.
+- tour.css: `.tour-top [role="tooltip"] { display: none !important; }` — nicio etichetă în bara turului, pe nicio mărime (butoanele au aria-label). Restul aplicației păstrează etichetele.
+- Verificat în it. 796: cele 3 etichete din `.tour-top` au display none. (Atenție: device_bash NU ajunge la localhost-ul lui Julian — curl dă 000 chiar cu serverul pornit; verifică doar din panou.) Backup $HOME/tour.794.css.
+
+### Iterația 794 — dungile roz din h și p: aceeași viteză, aceeași sosire 
+- Julian: cele două dungi să coboare cu aceeași viteză și să ajungă la bază în același timp, chiar dacă una are drum mai scurt. Înainte: h pornea la 1.25 s, p la 1.45 s, ambele 1.2 s (p ajungea cu 0.2 s mai târziu).
+- TitleArc.tsx `capTiming(drop, fs)`: durata = drumul / viteză (0.7 font-size în 1.2 s, aceeași curbă din site.css), delay = 2.45 s − durata → ambele aterizează la 2.45 s, cea mai scurtă pornește puțin mai târziu.
+- Verificat (80 px): h 56.1 px / 1.202 s, p 56.8 px / 1.217 s, ambele 46.7 px/s, sfârșit 2.45 s; la aceeași clipă aveau același rest (−0.045 px). Backup $HOME/TitleArc.793.tsx.
+
+### Iterația 793 — tooltip-urile din bara turului + meniul de voce pe telefon 
+- Julian: în How it works, sus-dreapta (Aa / difuzor) se vedea marginea unui „card" ascuns peste chenar. Era tooltip-ul butonului (Tip, deasupra butonului), tăiat de `.tour-win` (overflow hidden) — se vedeau doar ultimii ~6px. tour.css: `.tour-top [role="tooltip"]` se deschide DEDESUBT.
+- Julian: meniul de voce pe telefon să se deschidă unde are loc. VoiceControls: spațiul se măsoară pe ecranul văzut (visualViewport); înălțimea cerută 256. Se deschide pe partea lui (`up` = sus) dacă încape acolo, altfel pe cealaltă dacă încape, altfel unde e mai mult loc (cu maxHeight + scroll).
+- Verificat în panou (wrapper-ul mutat cu translateY): 375×812 — jos → sus (486–742), mijloc/sus → jos; 812×375 — mereu în ecran, pe partea mai largă. ExplainBalloon avea deja logica proprie (flip după loc). /explorer n-a putut fi testat: panoul nu mai e logat.
+- Backup: $HOME/tour.792.css, $HOME/VoiceControls.792.tsx.
+
+### Iterația 792 — Barele roz de la „h” și „p” se așază lin la bază 
+- Julian: coborârea să se amortizeze la bază, nu să vină brusc.
+- site.css siteCapDrop: o singură coborâre 0 → 100% cu cubic-bezier(0.45, 0, 0.15, 1) (ia viteză, apoi încetinește mult la final), 1,2 s (era 1,1 s, accelerând până la bază la 72% + ricoșeu 1,5 px); grosimea 3 → 1 tot pe drum; întârzierile neschimbate (h 1,25 s, p 1,45 s).
+- Verificat (panoul browser, animația oprită și măsurată): 56 px → la 40% −21, 60% −6,3, 80% −1,2, 95% −0,07, 100% 0; fără ricoșeu.
+
+### Iterația 791 — How it works pornea cu „that move” în loc de „Numbers that move” 
+- Cauza (măsurat cu un log temporar): la deschidere `on` (useVoiceOn) e întâi false, apoi true după ce se citește setarea. În prima clipă turul „citea în tăcere” (ceasul: cuvântul 0 atins imediat), apoi, cu vocea pornită, relua de la cuvântul atins + 1 (regula it. 778) → „Numbers” sărit.
+- HowItWorks: +1 doar când înainte vorbea vocea (`wasVoice`: altă voce, vocea naturală gata — it. 778 rămâne); din citirea în tăcere vocea pornește CU cuvântul atins (era doar citit, nu spus).
+- Verificat (panoul browser, voce pornită): „getting the voice ready…” ~1,8 s, apoi Numbers → that → move. → A voice… Setarea vocii din panou readusă (oprită). tsc curat, eslint 0 erori (21 avertismente).
+
+### Iterația 790 — Barele roz pornesc de trei ori mai groase 
 - Julian: la coborâre, barele de sub „h” și „p” să pornească triple ca grosime și să ajungă la grosimea normală odată cu animația.
 - site.css siteCapDrop: scale 1 3 la început → 1 1 la 72% (când ajunge la bază), odată cu coborârea; transform-box fill-box, transform-origin sus (se subțiază spre muchia de sus — ajunge exact unde stă).
 
