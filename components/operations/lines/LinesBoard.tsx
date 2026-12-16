@@ -26,6 +26,8 @@ const N = 40;
 // (it. 653, Julian) PL 66 → 96: room for a three-digit number on the y-axis (100, 150, 300) on a small graph
 const CELL = 25.2, PL = 96, PB = 48, PT = 62, PR = 72;
 const W = PL + N * CELL + PR, H = PT + N * CELL + PB;
+// (it. 802, Julian: too close to the Explain to Me buttons, it ran into them) the graph's top this far under their band
+const GAP_UNDER_BAND = 24;
 // (it. 633, Julian) each axis may have its own scale (Read graph: x 0…10 / 20 / 40, y 0…40 … 300), drawn on the same
 // square: NX, NY are the axes' ends, set for the board being drawn (setScale, at the top of its render)
 let NX = N, NY = N;
@@ -603,7 +605,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         // (the board's own top without the margin given it last time)
         const natural = top0 - offRef.current;
         // (held sideways the buttons stand at the left: the first row level with their top)
-        const shift = stacked ? Math.round(band.bottom + 10 - natural) : band ? Math.round(band.top - 4 - natural) : 0;
+        // (it. 802, Julian: the graph ran into the buttons) on a tablet further from them, 24px (a phone keeps 10)
+        const shift = stacked ? Math.round(band.bottom + (window.matchMedia('(min-width: 48rem)').matches ? GAP_UNDER_BAND : 10) - natural) : band ? Math.round(band.top - 4 - natural) : 0;
         offRef.current = shift;
         setOff(shift);
         // the room: as wide as the board area (never wider than the screen), as tall as the screen under the board
@@ -654,6 +657,17 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         // the graph's top (the y arrow's tip) on the Step delay drum's top edge
         setTip(Math.max(0, Math.round((dr.top - top0) / scale)));
       } else setTip(0);
+      // (it. 801, Julian: on a desktop the graph bigger — a little higher, lower, wider) its top up to just under the
+      // Explain to Me band when the band stands over it (on the title's row, lg up), else on the Step delay drum as
+      // before; its foot 4px above the board area's bottom (was 22). Set below, once its size is known
+      let topAt: number | null = null;
+      const bandH = document.querySelector('[data-band-head]');
+      const gb = graphRef.current?.getBoundingClientRect();
+      if (desk && wide && delay && bandH && gb && !bandH.closest('.invisible') && !bandH.classList.contains('invisible')) {
+        const br = bandH.getBoundingClientRect();
+        const dr = delay.getBoundingClientRect();
+        if (br.width && br.bottom < dr.top && br.left < gb.right && br.right > gb.left) topAt = Math.max(0, Math.round((br.bottom + GAP_UNDER_BAND - top0) / scale));
+      }
       setLift(up);
       // (it. 634, Julian) on a desktop m and b (their column's left edge) under How to use's left edge (How to use is 10px
       // further right in Slope & Lines, MathExplorer): the column slid sideways (a translate — nothing else moves)
@@ -677,6 +691,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const room = Math.min(availableWidth || el.parentElement?.getBoundingClientRect().width || 800, window.innerWidth - 24) - 8;
       const area = el.closest('.steps-scroll');
       const roomH = area ? (area.getBoundingClientRect().bottom - top0) / scale - up - 4 - 24 : Infinity;
+      // (it. 801) the room from that top to 4px above the area's bottom
+      const roomH2 = area && topAt !== null ? (area.getBoundingClientRect().bottom - top0) / scale - topAt - 4 : null;
       // (it. 653, Julian) as wide as the board area allows beside m / b (the steps window's width counted: opening it,
       // the graph gets smaller, animated — see the svg's transition); on a desktop never taller than the area
       // (it. 653) from the graph's left edge to the board area's right edge, read now: while the steps window slides
@@ -685,9 +701,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const gl = graphRef.current?.getBoundingClientRect().left, ar = area instanceof HTMLElement ? area.getBoundingClientRect().right : undefined;
       const besideW = gl !== undefined && ar !== undefined && ar > gl ? (ar - gl - 20) / scale : room - colW;
       const kk = desk
-        ? Math.max(0.3, Math.min(1, besideW / W, (roomH + 6) / H))
+        ? Math.max(0.3, Math.min(1.4, besideW / W, roomH2 !== null ? roomH2 / H : (roomH + 6) / H))
         : Math.max(0.25, Math.min(1, (wide ? besideW : room) / W));
       setK(kk);
+      // (the wrapper's margin is tip − 6k: the top lands on topAt)
+      if (topAt !== null) setTip(topAt + 6 * kk);
       // (it. 624) on a desktop the board area never scrolls while Slope & Lines is shown
       if (area instanceof HTMLElement) area.style.overflow = desk ? 'hidden' : '';
     };

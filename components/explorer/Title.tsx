@@ -31,7 +31,7 @@ const TITLE_3D: CSSProperties = {
 // `slotRef`: from lg up a slot as wide as the longest title (MULTIPLICATION), so the control band doesn't move between operations
 // `under`: what sits 20px under the name (on a phone 0.3125rem, Julian: everything below moves up), aligned with it on the left (the learning / testing switch, Julian): in the flow on
 // a phone; from desk up hanging under the title's row, so nothing else moves
-export function Title({ slotRef, titleRef, label, color, under, index = 0 }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode; index?: number }): ReactElement {
+export function Title({ slotRef, titleRef, label, color, under, crumb, index = 0 }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode; crumb?: ReactNode; index?: number }): ReactElement {
   // (Julian, it. 320 — model B) another operation: the old name slides OUT to one side while the new one slides IN from
   // the other, like a page turning, in the same 0.8s and ease as the board. A tab to the right: the new name comes from
   // the right, the old one leaves to the left; a tab to the left: the other way round. Not when the page opens (only
@@ -79,6 +79,9 @@ export function Title({ slotRef, titleRef, label, color, under, index = 0 }: { s
     {/* (it. 326) hanging under the title only from lg up, where the tabs share the title's row; narrower (a tablet held
         upright, a 1280px desktop) the tabs have a row of their own under the title, and the switch hanging there lay
         over them — there it stays in the flow, between the title and the tabs */}
+    {/* (it. 800, Julian) the breadcrumb (GradePath) under the name, on its left edge: in the gap over the switch where it
+        hangs (desk, lg up), in the flow elsewhere */}
+    {crumb && <div className={`mx-crumbs-slot ${EDGE_5}`}>{crumb}</div>}
     {under && <div className={`${EDGE_5} mt-5 max-md:mt-[0.3125rem] desk:lg:absolute desk:lg:mt-0 desk:lg:left-0 desk:lg:top-[calc(100%+1.25rem)] desk:lg:z-30`}>{under}</div>}
     </div>
   );

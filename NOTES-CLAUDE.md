@@ -543,6 +543,50 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 803 — Learning: fereastra de pași doar la cerere („All steps”)
+- Julian (după machetă și propunerea mea): fereastra „Ready to explain…” nu mai stă deschisă în Learning (desktop, tabletă orizontal); se deschide doar din butonul „All steps”, nu singură la final.
+- AllStepsButton.tsx (nou): pastilă teal după Stop (ActionButtons `extra`), cu numărul de pași spuși (fără linia Done); estompată la 0; la final (linia „Done…”) strălucește de 2 ori (`key`=lungimea listei, .is-done); aria-expanded; apăsare = sw.toggleSteps.
+- StepsWindow: prop `shut` → `.mx-steps-shut` (display none) cât e închisă — fără banda subțire; `noStepsWindow()` = true mereu (turul general nu mai arată fereastra). MathExplorer: la deschiderea paginii fereastra se închide o dată (saveSteps open:false).
+- PageStyles.css: stilul pastilei; ascunsă unde fereastra n-a existat (telefon, tabletă verticală — aceeași interogare ca it. 699). Testing (inFrame) neatins.
+- Verificat 1440×900: 0 → 1, 2, 3 … 20 pe parcurs; deschis: lista + graficul se strânge; › o închide, graficul revine (724 lat); la final glow, fereastra rămâne închisă; New Numbers → 0. 1024×768: pastila pe rândul ei sub New Numbers, graficul mai mare (fără fereastră). 375×812: fără pastilă, fără fereastră. Addition desktop OK.
+- Backup $HOME/{StepsWindow,ActionButtons,MathExplorer}.tsx.802, $HOME/PageStyles.css.802.
+
+### Iterația 802 — Slope & Lines: graficul mai jos de butoanele Explain to Me 
+- Julian: graficul se confunda cu banda Explain to Me — mai jos, pe desktop și tabletă.
+- LinesBoard.tsx: `GAP_UNDER_BAND = 24` — desktop: vârful svg-ului la 24px sub bandă (era 8 în it. 801); compact (tabletă touch, graficul sub bandă): 24px de la ≥48rem lățime (telefonul păstrează 10).
+- Verificat 1440×900: banda jos 141, svg sus 165, săgeata y la 169; graficul 724×688 (tot mai mare decât 704×670 de la început). Tableta touch: neemulabilă în panou. Backup $HOME/LinesBoard.801.tsx.
+
+### Iterația 801 — Slope & Lines: graficul mai mare pe desktop (parțial, necomis)
+- Julian: pe desktop graficul mai mare — mai sus, mai jos, mai spre dreapta; de văzut și tableta.
+- LinesBoard.tsx (fit, desk): vârful graficului urcă până la 8px sub banda Explain to Me când banda stă deasupra lui (`topAt`), baza la 4px de fundul zonei (era 22); k până la 1.4 (era 1). 1440×900: 704×670 → 740×704 (+5%).
+- LIMITA: graficul e PĂTRAT și limitat de înălțime → în dreapta rămân liberi ~150px (1440×900) / ~450px (1920×1080). Mai mare cu adevărat = grilă dreptunghiulară (celule mai late, W după loc) — propus lui Julian, neîncepută.
+- Tabletă: un iPad real (touch) folosește layout-ul compact (graficul sub/lângă controale, după loc) — nu pot emula touch ≥768px în panou. O fereastră desktop 768×1024 (mouse) taie graficul în dreapta (k minim 0.3) — PREEXISTENT, verificat cu backup-ul.
+- Backup $HOME/LinesBoard.800.tsx.
+
+### Iterația 800 — calea clasei devine firimitură (breadcrumb) în stânga, sub titlu 
+- Julian: „7th Grade › Slopes and lines” stătea în dreapta (în locul tab-urilor) — o firimitură stă în stânga. Machete în chat; ales stilul 1 (text metalic, fără pastile), „Roadmap” peste tot.
+- components/explorer/GradePath.tsx (nou): Roadmap › 7th Grade › Slope & Lines (sau numele topicului: Decimals, Negative numbers). Roadmap argintiu, clasa în culoarea școlii, subiectul în culoarea lui (pagina curentă, nu link). Roadmap și clasa → askRoadmap() (ca „‹ 7th Grade”; ceva în curs întreabă întâi). Hover: mai luminos, urcă 1 px, strălucire, linie care crește de la stânga.
+- Title.tsx: prop `crumb`, sub nume (`.mx-crumbs-slot`): desk+lg absolut în golul de deasupra comutatorului, altfel în flux. MathExplorer.tsx îl dă (ascuns în turul general). OperationTabs.tsx: scoasă calea din dreapta.
+- globals.css `.mx-crumbs`: telefon 10.5px; sub 40rem „Grade” dispare („7th”); subiectul lung se taie cu „…”.
+- Verificat: desktop 1719, tabletă 768×1024, telefon 375×812 și 812×375; Decimals arată „Decimals”. Butonul „‹ 7th Grade” din dreapta sus PĂSTRAT (Julian n-a răspuns dacă-l scoatem). (Observat, neatins: /explorer?grade=5&topic=… nu schimbă clasa din sesiune — roadmap-ul o setează înainte.)
+- GREȘEALĂ prinsă de Julian: pe desktop (lg) butoanele din dreapta sus (`lead` în OperationTabs: absolute right-full bottom-0 față de nav) stau pe rândul căii; fără cale nav-ul avea 0 px și ele urcau 15 px peste cadru. Reparat: un span gol, invizibil, `hidden lg:block land:block w-0`, cu înălțimea vechii căi (nav 21–50, butoanele 14–50 ca înainte, acum lipite de marginea din dreapta).
+- Backup $HOME/{Title,OperationTabs,MathExplorer}.799.tsx, $HOME/globals.799.css.
+
+### Iterația 799 — „Happy learning!” în culoarea apusului 
+- Julian a ales varianta B din mostrele din chat: gradient orizontal #fbbf24 → #fb923c → #f472b6 (`tourHappy` în Defs, scenes.tsx); restul titlurilor turului rămân argintii (`tourTitle`).
+- Verificat în panou (finalul turului). Backup $HOME/scenes.798.tsx.
+
+### Iterația 798 — turul: Aa (voice only) animat 
+- Julian (după macheta din chat): ca pe telefon portrait, și pe desktop și tabletă (portrait și landscape); animația cu ~0,1 s mai lentă decât în machetă (0,5 → 0,6 s).
+- HowItWorks.tsx: panoul cu cuvinte e mereu randat, într-un `.tour-fold` (grid 1fr ↔ 0fr, `.tour-fold-in` cu overflow hidden); stage-ul în `.tour-pic` cu `.tour-hint` deasupra („Voice only — press Aa…”, la dreapta, sub butoanele de sus). `.tour-off` pe .tour-main când cuvintele sunt ascunse.
+- tour.css: ascundere — panoul coboară și se estompează (0,6 s), imaginea crește în jos, apoi (0,5 s) linia se deschide și urcă de jos (tourHintIn). Arătare — linia urcă și dispare (tourHintOut), imaginea urcă, apoi (0,3 s) panoul se deschide și cuvintele urcă de jos. Gap-ul de lângă un fold închis e luat înapoi cu margin (var --tg). Telefon landscape: linia în coloana din dreapta (`.tour-hint-side`), în locul cuvintelor. reduced-motion: fără tranziții.
+- Verificat (măsurători la 100 ms + capturi): desktop, 375×812, 768×1024, 812×375. Backup $HOME/HowItWorks.797.tsx, $HOME/tour.797.css.
+
+### Iterația 797 — sfera și roata pe telefon 
+- Julian: pe telefon portrait sfera prea mare — 20% mai mică, puțin mai jos, sub How it works, să rămână loc pentru subtitlu. Pe landscape sfera dispărea (ieșea din ecran deasupra): roata mai mică, ~90–95% din ea în ecran, sfera vizibilă și mai mică.
+- MathLogo.tsx: sfera din stratul „solids" într-un `<g className="site-sphere">`. site.css: mutată în unitățile emblemei (rotită −16°, deci urmează mărimea ei). Portrait (<48rem): translate −0.56 1.94, scale 0.8 (375×812: sfera 222–314 × 34–133, sub How it works, deasupra subtitlului la 194). Landscape jos (height <36rem): emblema 160vh (inelul mare 106.7vh → ~94% vizibil), top 50lvh, left min(50%, 25.375rem); sfera translate −20.65 12.83, scale 0.65 — sus, între How it works și tab-uri (812×375: 348–403 × 14–73; 915×412 la fel).
+- Verificat în panou: 375×812, 812×375, 915×412. Desktop/tabletă neatinse. Backup $HOME/MathLogo.796.tsx, $HOME/site.796.css.
+
 ### Iterația 796 — finalul turului: invitație + „Happy learning!”
 - Julian: „Show it to your mom or dad” nu e o invitație cum se face în industrie; nici „See you inside!”. Ales: varianta A + „Happy learning!”.
 - scenes.tsx (Account): vocea „Like it? Share it with a friend. Sign up with a username or an email — younger students, ask a grown-up to help. Every grade has its own How to use, with examples. Happy learning!”; sync 'See' → 'Happy' (8550); titlul „Happy learning!”; rândul „SHARE IT WITH A FRIEND · SIGN UP IN A MINUTE” (16 → 14 px, să încapă: 41–439 din 480).

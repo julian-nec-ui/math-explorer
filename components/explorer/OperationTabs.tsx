@@ -5,7 +5,7 @@ import { runTabSnake } from '../site/tabSnake';
 import { SnakeLines, useSnake, useTabSlide } from '../ui/snakeTabs';
 import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
-import { TOPIC_OPS, gradeColor, gradeSuffix, useGrade, useTopic } from '../roadmap/grades';
+import { TOPIC_OPS, useGrade, useTopic } from '../roadmap/grades';
 
 // (it. 669) a swipe past the last tab to the first (1) or before the first to the last (−1): the snake goes round the
 // end (set by the swipe, MathExplorer, just before it chooses the tab)
@@ -67,16 +67,10 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}
       {lead && <span data-tour-lead className="hidden lg:flex land:flex invisible absolute right-full bottom-0 mr-3 w-max">{lead}</span>}
-      {path && (() => {
-        const op = OPERATIONS.find(o => o.id === activeOp);
-        return (
-          <span data-grade-path aria-label={`${grade}${gradeSuffix(grade)} Grade, ${op?.label ?? ''}`} className="col-span-full justify-self-end flex items-center gap-1.5 py-1.5 px-1 text-[11px] land:text-[13px] font-bold uppercase tracking-[0.12em] whitespace-nowrap">
-            <span style={{ color: gradeColor(grade) }}>{grade}<span className="lowercase">{gradeSuffix(grade)}</span> Grade</span>
-            <span aria-hidden="true" className="text-zinc-500">›</span>
-            <span style={{ color: op?.color }}>{op?.label}</span>
-          </span>
-        );
-      })()}
+      {/* (it. 800, Julian) the path is now a breadcrumb on the left, under the title (GradePath). Its row keeps its height
+          where the buttons at the top right (`lead`: ‹ 7th Grade, the user, Log out, Take a Tour) stand on it (lg up, and
+          held sideways) — without it they rose above the frame (Julian); no width, so they go to the right edge */}
+      {path && <span aria-hidden="true" className="hidden lg:block land:block w-0 overflow-hidden py-1.5 text-[11px] land:text-[13px] font-bold">{'\u00a0'}</span>}
       {ops.map(op => {
         const active = !none && activeOp === op.id;
         return (

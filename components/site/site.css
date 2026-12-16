@@ -320,6 +320,20 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
    corners show more, the sphere clear of the sign in card. (A tablet held upright keeps the middle: there the emblem is
    much wider than the screen, and moved left its pyramid would go off it) */
 @media (width >= 48rem) and (height >= 36rem) and (orientation: landscape) { .site-logo-full { top: 57%; top: 57lvh; left: 44%; } }
+/* (it. 797, Julian) the sphere on a phone. Moved in the emblem's own units (it is turned −16°: a move straight down on the
+   screen is (−0.28, 0.96) in them), so it follows the emblem's size. Held upright: 20% smaller and ~15 px lower, under
+   How it works, above the words under the title */
+.site-sphere { transform-box: fill-box; transform-origin: center; }
+@media (width < 48rem) and (orientation: portrait) { .site-logo-solids .site-sphere { translate: -0.56px 1.94px; scale: 0.8; } }
+/* held sideways (a low landscape screen): the emblem smaller, ~94% of its big ring on the screen (160 screen heights /
+   120 — the ring is 80 of the emblem's 120), in the middle; the sphere (off the screen above, before) brought down into
+   the top, between How it works and the tabs (clear of πr²), a third smaller */
+@media (orientation: landscape) and (height < 36rem) {
+  /* (its middle no further right than on an 812 px phone: on a wider one the sphere stays just after How it works and
+     clear of the tabs, which keep to the left) */
+  .site-logo-full { width: 160vh; top: 50%; top: 50lvh; left: min(50%, 25.375rem); }
+  .site-logo-solids .site-sphere { translate: -20.65px 12.83px; scale: 0.65; }
+}
 /* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): fainter — (it. 588) 15% (was 12%) */
 .site-logo-full.site-logo-soft { opacity: 0.15; }
 /* (it. 779, Julian) the solids' own layer: ~3× as bright as the emblem (0.62, 0.47 on the other tabs), a soft pale-blue light */

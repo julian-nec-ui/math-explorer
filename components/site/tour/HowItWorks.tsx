@@ -237,7 +237,13 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
           {/* (it. 768) the voice's controls at the top right: their menu opens downwards, all of it on the screen */}
           <VoiceControls on={on} words className="tour-voice" onPicked={() => setVrev(v => v + 1)} />
         </div>
-        <div className="tour-main">
+        {/* (it. 798, Julian) Aa — voice only: the words' panel slides down out of view and the picture grows after it, then
+            "Voice only — press Aa…" comes up under the buttons at the top and the picture gives way a little for it; Aa
+            again: the line goes up out of view, the picture rises to its place and draws back below, the words come up
+            into theirs (tour.css .tour-off). A phone held sideways: the line where the words were */}
+        <div className={`tour-main ${showWords ? '' : 'tour-off'}`}>
+          <div className="tour-pic">
+          <div className="tour-hint" aria-hidden={showWords}><p className="tour-words tour-only">Voice only — press Aa to see the words.</p></div>
           <div className="tour-stage">
             <span className="tour-chap">{sc.chapter + 1} · {CHAPTERS[sc.chapter]}{waiting && on ? <em className="tour-wait"> · getting the voice ready…</em> : null}</span>
             <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Defs /><Visual t={t} /></svg>
@@ -247,9 +253,15 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
               <svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg>
             </button>}
           </div>
+          </div>
           <div className="tour-side">
-            <div className="tour-strip">
-              {showWords ? <Words text={sc.say} upto={upto} /> : <p className="tour-words tour-only">Voice only — press Aa to see the words.</p>}
+            <div className="tour-hint tour-hint-side" aria-hidden="true"><p className="tour-words tour-only">Voice only — press Aa to see the words.</p></div>
+            <div className="tour-fold" aria-hidden={!showWords}>
+              <div className="tour-fold-in">
+                <div className="tour-strip">
+                  <Words text={sc.say} upto={upto} />
+                </div>
+              </div>
             </div>
             <div className="tour-trans">
               {/* (it. 772–773, Julian) Pause / Play here, beside Repeat, above (or beside) the chapters — on every screen */}

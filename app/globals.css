@@ -217,6 +217,24 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
    The st / nd / rd / th: a browser's minimum font size (Chrome's setting) would keep it as big as the digits, so it is
    made small by a scale, not by font-size, and raised to about 1.5px under the top edge; the room it no longer needs
    given back */
+/* (it. 800, Julian — mock-up style 1) the breadcrumb under the title (GradePath.tsx): metal letters, no pills */
+.mx-crumbs-slot { margin-top: 0.2rem; padding-left: 0.15rem; max-width: 100%; }
+@media (width >= 64rem) and (height >= 37.5rem) { .mx-crumbs-slot { position: absolute; left: 0; top: 100%; margin-top: -0.1rem; z-index: 31; } }
+.mx-crumbs { display: flex; align-items: center; min-width: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+.mx-crumbs > b { color: #52626b; font-size: 14px; margin: 0 2px; flex: none; }
+.mx-crumb, .mx-crumb-here { position: relative; padding: 3px 5px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.mx-crumb { flex: none; cursor: pointer; transition: translate 0.2s, filter 0.2s; }
+.mx-crumb > span, .mx-crumb-here > span { background: var(--gr); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mx-crumb::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gr); transform: scaleX(0); transform-origin: left; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.mx-crumb:hover { translate: 0 -1px; filter: brightness(1.25) drop-shadow(0 0 6px var(--gl)); }
+.mx-crumb:hover::after { transform: scaleX(1); }
+.mx-crumb:focus-visible { outline: 2px solid #fff; outline-offset: 1px; border-radius: 4px; }
+.mx-crumb-road { --gr: linear-gradient(180deg, #f4fbff 0%, #a9d2e6 55%, #6f9fbd 100%); --gl: rgba(159, 195, 209, 0.5); }
+.mx-crumb-here { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* a phone: smaller, "7th" (Grade folds away) */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-crumbs { font-size: 10.5px; letter-spacing: 0.08em; } .mx-crumbs > b { font-size: 12.5px; } }
+@media (width < 40rem) { .mx-crumb-word { display: none; } }
+
 .mx-grade-back {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 8px; border: 0; border-radius: 18px 3px 3px 18px;
   cursor: pointer; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);

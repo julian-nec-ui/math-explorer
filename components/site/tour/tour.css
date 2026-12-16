@@ -17,7 +17,7 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
   background: radial-gradient(circle at 34% 26%, #e9eef2 0%, #b4c1ca 20%, #7b8c98 55%, #4c5a64 84%, #343f47 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 3px rgba(0, 0, 0, 0.7); }
 .tour-top-ic svg { width: 58%; height: 58%; translate: 7% 0; }
-.tour-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0.9rem 0.9rem; gap: 0.6rem; }
+.tour-main { --tg: 0.6rem; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0.9rem 0.9rem; gap: var(--tg); }
 .tour-stage { position: relative; flex: 1; min-height: 0; border-radius: 0.8rem; border: 1px solid #1d2c33; contain: paint;
   background: radial-gradient(ellipse at 50% 35%, #12222a, #0a1317 70%); overflow: hidden; }
 .tour-stage > svg { will-change: transform; position: absolute; left: 0.5rem; top: 1.45rem; width: calc(100% - 1rem); height: calc(100% - 1.95rem); } /* (under the chapter's name) */
@@ -30,7 +30,7 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(10, 19, 23, 0.55); animation: tourFade 0.25s both; }
 .tour-big svg { width: 50%; height: 50%; translate: 7% 0; }
 .tour-big:active { scale: 0.95; }
-.tour-side { display: flex; flex-direction: column; gap: 0.6rem; flex-shrink: 0; }
+.tour-side { display: flex; flex-direction: column; gap: var(--tg); flex-shrink: 0; }
 .tour-strip { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 0.8rem; border: 1px solid #2a3d46; background: #0d181d; min-height: 3.3rem; }
 .tour-voice { flex-shrink: 0; padding-top: 0.1rem; }
 .tour-words { margin: 0; font-size: 1.02rem; line-height: 1.45; color: #d6e2ea; }
@@ -73,7 +73,7 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
 @media (max-width: 47.99rem) and (orientation: portrait) {
   .tour-back { padding: 0; }
   .tour-win { width: 100%; height: 100dvh; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-  .tour-main { padding: 0 0.6rem 0.7rem; gap: 0.5rem; }
+  .tour-main { --tg: 0.5rem; padding: 0 0.6rem 0.7rem; }
   .tour-strip { flex-direction: column; gap: 0.4rem; min-height: 6.6rem; }
   .tour-words { font-size: 1.05rem; }
   .tour-btn { height: 2.6rem; padding: 0 0.75rem; }
@@ -94,7 +94,10 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
   .tour-top { padding: 0.45rem 3.2rem 0.4rem 0.8rem; font-size: 0.95rem; }
   .tour-main { flex-direction: row; padding: 0 0.6rem 0.6rem; }
   .tour-side { width: min(44%, 22rem); justify-content: space-between; }
-  .tour-strip { flex-direction: column; gap: 0.35rem; flex: 1; min-height: 0; overflow-y: auto; }
+  .tour-fold { flex: 1; }
+  .tour-fold-in { display: flex; }
+  .tour-strip { flex-direction: column; gap: 0.35rem; flex: 1; box-sizing: border-box; overflow-y: auto; }
+  /* (it. 798) sideways the line takes the words' place in the right-hand column, the picture keeps its own (below) */
   .tour-words { font-size: 0.98rem; }
   .tour-trans { flex-wrap: wrap; }
   .tour-btn { padding: 0 0.7rem; }
@@ -110,3 +113,30 @@ html.tour-open .site-logo-full * { animation-play-state: paused !important; }
 /* (it. 795, Julian: below, it was hidden behind the words' panel — and still there) no name tips in the tour's top bar at
    all: the buttons are self-evident (Aa, the speaker, the voice's name) and keep their aria-labels */
 .tour-top [role="tooltip"] { display: none !important; }
+
+/* (it. 798, Julian) Aa — voice only, animated (0.6 s — the mock-up's 0.5 s and 0.1 s more, as Julian asked). Two folds,
+   each a grid row going 1fr ↔ 0fr: the words' panel (.tour-fold) and the line "Voice only — press Aa…" (.tour-hint,
+   right, under the buttons at the top). Hiding: the panel goes first, its words sliding down out of view while the
+   picture grows after it; then the line opens and comes up into place. Showing: the line goes up out of view first,
+   then the panel opens and its words come up from below. The gap beside a closed fold is taken back by its margin */
+.tour-pic { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tour-pic > .tour-stage { flex: 1; }
+.tour-hint { display: grid; grid-template-rows: 0fr; margin-bottom: 0; transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1), margin 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+.tour-hint > p.tour-only { min-height: 0; overflow: hidden; text-align: right; padding: 0 0.15rem; animation: tourHintOut 0.35s both; }
+.tour-off .tour-hint { grid-template-rows: 1fr; margin-bottom: 0.35rem; transition-delay: 0.5s; }
+.tour-off .tour-hint > p { animation: tourHintIn 0.45s 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes tourHintIn { from { opacity: 0; translate: 0 0.9rem; } }
+@keyframes tourHintOut { to { opacity: 0; translate: 0 -0.9rem; } }
+.tour-hint-side { display: none; }
+.tour-fold { display: grid; grid-template-rows: 1fr; margin-bottom: 0; transition: grid-template-rows 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s, margin 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s; }
+.tour-fold-in { min-height: 0; overflow: hidden; }
+.tour-fold .tour-strip { transition: opacity 0.35s 0.45s, translate 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s; }
+.tour-off .tour-fold { grid-template-rows: 0fr; margin-bottom: calc(-1 * var(--tg)); transition-delay: 0s; }
+.tour-off .tour-fold .tour-strip { opacity: 0; translate: 0 3rem; transition: opacity 0.35s, translate 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+@media (orientation: landscape) and (max-height: 31.25rem) {
+  .tour-pic > .tour-hint { display: none; }
+  .tour-side > .tour-hint-side { display: grid; }
+  .tour-side > .tour-hint-side > p { text-align: left; }
+  .tour-off .tour-fold { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tour-hint, .tour-fold, .tour-fold .tour-strip { transition: none !important; } .tour-hint > p { animation: none !important; } }

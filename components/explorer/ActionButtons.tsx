@@ -9,7 +9,7 @@ import { FitScale } from './ModeToggle';
 // (it. 430, Julian) the frame around a group of buttons (Explain to Me / New Numbers / Stop, and Pause / Prev / Next):
 // a deep teal edge with a faint light on top, on every size
 export const GROUP_BOX = 'bg-zinc-800/50 border border-[#2f6574]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_8px_rgba(0,0,0,0.35)]';
-export function ActionButtons({ wide, label, busy, explainDisabled, title, onExplain, onNew, onStop, locked = false, newLabel = 'New Numbers', player }: { player?: ReactNode; newLabel?: string; wide: boolean; label: string; busy: boolean; explainDisabled: boolean; title?: string; onExplain: () => void; onNew: () => void; onStop: () => void; locked?: boolean }): ReactElement {
+export function ActionButtons({ wide, label, busy, explainDisabled, title, onExplain, onNew, onStop, locked = false, newLabel = 'New Numbers', player, extra }: { extra?: ReactNode; player?: ReactNode; newLabel?: string; wide: boolean; label: string; busy: boolean; explainDisabled: boolean; title?: string; onExplain: () => void; onNew: () => void; onStop: () => void; locked?: boolean }): ReactElement {
   // In the column the buttons share its width, so they keep a small padding
   const pad = wide ? 'px-2' : 'px-2 sm:px-5 lg:px-4';
   // (it. 430: the words 12px from sm up too, as on a phone; Stop narrower so the band stays as wide)
@@ -64,6 +64,8 @@ export function ActionButtons({ wide, label, busy, explainDisabled, title, onExp
             >
               {fit('Stop')}
             </button>
+      {/* (it. 803) All steps, after Stop (AllStepsButton) */}
+      {extra}
     </>
   );
 }

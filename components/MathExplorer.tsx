@@ -10,6 +10,7 @@ import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberVal
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
+import { GradePath } from './explorer/GradePath';
 import { RoadmapBack } from './explorer/roadmapBack';
 import { useSwipeOps } from './explorer/useSwipeOps';
 import { TOPIC_OPS, allowedOps, setTopic, useGrade, useTopic, type Topic } from './roadmap/grades';
@@ -45,6 +46,7 @@ import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap,
 import { useProblem } from './explorer/useProblem';
 import { useStepDelay } from './explorer/useStepDelay';
 import { useStepsWindow } from './explorer/useStepsWindow';
+import { AllStepsButton } from './explorer/AllStepsButton';
 import { useBandGlide, useBoardNudge, useFrameScroll } from './explorer/pageMotion';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
@@ -319,6 +321,15 @@ export default function MathExplorer(): ReactElement {
   const nudge = useBoardNudge(viewRef, x.boardRun, framed, SLIDE_MS);
   const { viewWidth, viewHeight } = useViewSize(viewRef);
   const sw = useStepsWindow(tabsRef, viewWidth, framed);
+  // (it. 803, Julian) Learning's explanation window: closed when the page opens — All steps opens it (AllStepsButton)
+  const swShutOnce = useRef(false);
+  useEffect(() => {
+    if (swShutOnce.current) return;
+    swShutOnce.current = true;
+    if (sw.stepsUi.open) sw.saveSteps({ ...sw.stepsUi, open: false });
+  // (once)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { stepsUi, stepsExtra, frozenViewW, onNaturalWidth, closedCentred, smoothFit } = sw;
   // The width the boards lay themselves out for
   const boardViewW = frozenViewW ?? viewWidth;
@@ -390,6 +401,7 @@ export default function MathExplorer(): ReactElement {
       onStop={x.stopComputation}
       locked={grownLock}
       newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
+      extra={framed ? undefined : <AllStepsButton count={x.steps.filter(l => !l.startsWith('Done')).length} done={x.steps.some(l => l.startsWith('Done')) ? x.steps.length : 0} open={sw.stepsUi.open} onClick={sw.toggleSteps} />}
       player={isAnimating && !framed ? <PauseNav header compact isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />
         // (it. 453) the tour shows them here, as they are while it runs (they do nothing then)
         : tourPlayer && !framed ? <PauseNav header compact isAnimating seeking={false} paused={false} onTogglePause={() => {}} canPrev canNext onPrev={() => {}} onNext={() => {}} /> : undefined}
@@ -472,7 +484,7 @@ export default function MathExplorer(): ReactElement {
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
             <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} crumb={<GradePath label={activeConfig.label} color={activeConfig.color} hidden={general && tour} />} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
@@ -631,7 +643,7 @@ export default function MathExplorer(): ReactElement {
             )}
             {!framed && <PlayerBar top={activeOp === 'lines'} show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 465, Julian) Take a tour: the window hidden until the tour's stop about it */}
-            {!framed && <StepsWindow veiled={general && tour && !tourSteps} sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
+            {!framed && <StepsWindow shut={!sw.stepsUi.open} veiled={general && tour && !tourSteps} sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
             </div>
 
           </div>

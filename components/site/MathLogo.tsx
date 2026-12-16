@@ -315,7 +315,8 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
               little closer (and 2–3 px back along the diagonal), the sphere smaller (14.5, was 24) and moved left along the
               ring — out from under the sign in card */}
           <svg x="85.06" y="84.98" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
-          <svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg>
+          {/* (it. 797, Julian) in a group of its own, so a phone can move and shrink it (site.css .site-sphere) */}
+          <g className="site-sphere"><svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg></g>
           {/* (it. 587, Julian) the glass pyramid: left, halfway between × and the ruler, tilted 14° */}
           <svg x="2" y="68" width="21" height="21" viewBox="-13 -13 26 28" overflow="visible"><g transform="rotate(-14)">{pyramid}</g></svg>
             </>

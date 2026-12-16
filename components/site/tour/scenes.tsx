@@ -130,6 +130,8 @@ function Opening({ t }: { t: number }): ReactElement {
 export const Defs = (): ReactElement => (
   <defs>
     <linearGradient id="tourTitle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4fbff" /><stop offset="0.55" stopColor="#a9d2e6" /><stop offset="1" stopColor="#6f9fbd" /></linearGradient>
+    {/* (it. 799, Julian — variant B) "Happy learning!": a sunset, amber → orange → pink, left to right */}
+    <linearGradient id="tourHappy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fbbf24" /><stop offset="0.5" stopColor="#fb923c" /><stop offset="1" stopColor="#f472b6" /></linearGradient>
     <linearGradient id="tourCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a2c35" /><stop offset="1" stopColor="#0f1b21" /></linearGradient>
     <linearGradient id="tourSaid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a7f3c0" /><stop offset="0.34" stopColor="#4ade80" /><stop offset="0.68" stopColor="#22c55e" /><stop offset="1" stopColor="#16a34a" /></linearGradient>
     <filter id="tourGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
@@ -445,7 +447,7 @@ function Account({ t }: { t: number }): ReactElement {
       </g>
       {bye > 0 && (
         <g opacity={bye} textAnchor="middle">
-          <text x={240} y={162} fontSize={40} fontWeight={900} fill="url(#tourTitle)">Happy learning!</text>
+          <text x={240} y={162} fontSize={40} fontWeight={900} fill="url(#tourHappy)">Happy learning!</text>
           <text x={240} y={196} fontSize={14} fontWeight={700} fill="#9fc3d1" letterSpacing="0.1em">SHARE IT WITH A FRIEND · SIGN UP IN A MINUTE</text>
         </g>
       )}
