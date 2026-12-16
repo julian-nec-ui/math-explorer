@@ -105,7 +105,7 @@ export default function MathExplorer(): ReactElement {
   const { test, all: tests } = useTests(problem);
   // (it. 367, 369) Probability has its own test (ProbTestFrame), not the shared one
   // (it. 704) Slope & Lines too (the same test as Probabilities', with its own questions)
-  const testOp = activeOp !== 'probability' && activeOp !== 'lines';
+  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -130,7 +130,9 @@ export default function MathExplorer(): ReactElement {
     const id = window.setTimeout(preload, 2000);
     return () => window.clearTimeout(id);
   }, []);
-  const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
+  // (it. 822) Place value's tests come later: for now a word that they are coming
+  const testContent = activeOp === 'placevalue' ? <p className="py-2 text-[1rem] text-zinc-300">Tests for <b className="text-white">Place Value</b> are coming soon.</p>
+    : testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
   const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' ? undefined : () => problem.selectOp('addition')} /></Suspense>;

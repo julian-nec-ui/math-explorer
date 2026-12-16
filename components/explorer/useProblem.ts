@@ -30,14 +30,14 @@ const magnitude = (n: NumberData): number => Number(n.digits.join('') || '0') / 
 export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean; resetResult: (keepBoard?: boolean) => void }) {
   const [digitCounts, setDigitCounts] = useState<Record<MathOp, DigitCounts>>({
     // Every number starts with 1 digit (Julian); the drums go up to 12
-    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 }, lines: { n1: 1, n2: 1 },
+    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 }, placevalue: { n1: 2, n2: 1 }, lines: { n1: 1, n2: 1 },
   });
   // Decimal places chosen for each number when it's a float (0 to 4)
   const [decimalCounts, setDecimalCounts] = useState<Record<MathOp, DigitCounts>>({
-    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 }, lines: { n1: 2, n2: 2 },
+    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 }, placevalue: { n1: 2, n2: 1 }, lines: { n1: 2, n2: 2 },
   });
   const [numberTypes, setNumberTypes] = useState<Record<MathOp, NumberType>>({
-    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer', lines: 'integer',
+    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer', lines: 'integer', placevalue: 'integer',
   });
   const [activeOp, setActiveOp] = useState<MathOp>('addition');
   // (it. 667, Julian) grade 3 on the Grades Roadmap: its Fractions are First fractions (newFirstFraction)
@@ -134,7 +134,14 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
         a = asNumber(mm); b = asNumber(bb);
       }
     }
-    if (randomSigns.current && op !== 'lines' && op !== 'probability') {
+    // (it. 822, Julian) Place value, grade 1: a number from 10 to 99, never the same twice in a row (N2 unused)
+    if (op === 'placevalue') {
+      let v = 10;
+      for (let t = 0; t < 20; t++) { v = 10 + Math.floor(Math.random() * 90); if (`pv${v}` !== lastSlope.current) break; }
+      lastSlope.current = `pv${v}`;
+      a = asNumber(v); b = asNumber(0);
+    }
+    if (randomSigns.current && op !== 'lines' && op !== 'probability' && op !== 'placevalue') {
       let s1: 1 | -1 = Math.random() < 0.5 ? -1 : 1, s2: 1 | -1 = Math.random() < 0.5 ? -1 : 1;
       if (s1 === 1 && s2 === 1) { if (Math.random() < 0.5) s1 = -1; else s2 = -1; }
       a = { ...a, sign: s1 }; b = { ...b, sign: s2 };

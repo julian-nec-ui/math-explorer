@@ -543,6 +543,51 @@ Each iteration (N = the next number):
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
+### Iterația 823 — Place value: responsive pe toate ecranele
+- Julian: verifică pe toate dispozitivele.
+- PlaceValueBoard.tsx: mărimea după zona tablei — lățimea și înălțimea (rămâne loc sub număr pentru balon), max 1000px. Două forme: WIDE (600×440) și TALL pentru telefon vertical (360×480: 12 cuburi pe rând, cuburi 18, bare 14 lățime, pas 18) — pe telefon cuburile erau puncte. Un ecran jos (telefon orizontal) păstrează forma lată. Balonul ancorat sub număr (explainSay cu [numRef]; pb-28 sub număr) — pe telefon acoperea cuburile.
+- Verificat (măsurat + capturi): 1719×1313 (1000 lat), 1440×900, 1024×768, 768×1024 (fără suprapuneri cu coloana de control sau banda, fără scroll), 375×812 (TALL; balonul sub număr, cuburile libere), 812×375 (încape, dar mic).
+- Verificat cu un monitor (la 250ms, toată explicația, 53 / 47): caseta vocii (doar voce și cu cuvinte, Pause / Say it again / difuzor / Aa) nu atinge niciun cub, bară, cifră sau forma desfăcută — 375×812 în ambele moduri, 1440×900; la final bara Pause/Prev/Next jos, liberă.
+- PREEXISTENT (văzut și la Addition): fereastră 812×375 cu mouse — tamburul Step delay peste banda Explain to Me. Telefonul real (touch) nu se poate emula aici la lățimea asta.
+- Backup $HOME/PlaceValueBoard.822.tsx.
+
+### Iterația 822 — Place value, clasa 1: pasul 2 (tabla + Explain to Me)
+- Julian: Place value pentru clasa 1 — animație lentă, clară, armonioasă; până la 99 (100 = 10 zeci ca încheiere, mai târziu); varianta A din machetă (zeci albastru #56b8e8, unități portocaliu #f2a24a, bare cu margine clară și despărțituri gri închis #3a4550). Plan pe etape: 2 tabla+Explain ✓, 3 Show me/Try it, 4 Lessons, 5 teste (dificile: capcane de ordine, regrupare 3 tens 14 ones, valoarea cifrei, comparări apropiate, ±10), 6 Roadmap+How to use.
+- components/operations/placevalue/PlaceValueBoard.tsx (nou): un SVG 600×440 (se scalează, nimic nu se suprapune): grămada de cuburi sus, coloanele TENS | ONES; Explain: cuburile apar unul câte unul, câte 10 urcă în bară (130ms/cub) și se sudează (pvRodIn), unitățile trec în ONES, cifrele urcă în culorile coloanelor, apoi „4 tens + 7 ones = 40 + 7”. Pași cu say() ca ProbabilityBoard (explainGate/explainSay 'aside'/paced/pausableTimeout). În repaus: grămada și numărul.
+- Integrare: MathOp 'placevalue'; useProblem (N1 10–99, niciodată același de două ori); NAMES; registry (ultimul, culoare #56b8e8, icon #); ControlsColumn ca probability/lines (fără comutatoare); MathExplorer: testOp fără el, Testing → „coming soon”; Lessons → „coming soon” (implicit); GRADE_OPS[1] + Roadmap deschis (flag 1, 'placevalue'); PageStyles.css @keyframes pvRodIn.
+- Verificat pe o pagină de test temporară (/pvtest, ștearsă): 47 de la cap la „Done!”, ~12s pe zece (redus apoi: 1000+900ms). NEVERIFICAT în aplicație: panoul e delogat. How to use pentru Place value: încă nu (cade pe turul implicit).
+- Backup $HOME/*.821 (types.ts, useProblem.ts, shared.ts, registry.tsx, ControlsColumn.tsx, MathExplorer.tsx, grades.ts, roadmapScript.ts, PageStyles.css).
+
+### Iterația 821 — triunghiul din sferă #66d9ff
+- Gradient `sRad` #c2efff / #66d9ff / #4fc8f0 / #99e6ff; haloul .site-logo-rad în #66d9ff. Backup $HOME/MathLogo.820.tsx, $HOME/site.820.css.
+
+### Iterația 820 — triunghiul din sferă încă 15% mai subțire
+- MathLogo.tsx: liniile 0.39 → 0.33, umbra 0.42 → 0.36. Backup $HOME/MathLogo.819.tsx.
+
+### Iterația 819 — triunghiul din sferă încă 15% mai subțire
+- MathLogo.tsx: liniile 0.46 → 0.39, umbra 0.49 → 0.42. Backup $HOME/MathLogo.818.tsx.
+
+### Iterația 818 — triunghiul din sferă: 30% mai subțire, #ffffcc
+- MathLogo.tsx: liniile 0.66 → 0.46, umbra 0.7 → 0.49; gradient `sRad` #ffffee / #ffffcc / #f0f0b8 / #ffffdd. site.css: haloul .site-logo-rad în #ffffcc. Backup $HOME/MathLogo.817.tsx, $HOME/site.817.css.
+
+### Iterația 817 — triunghiul din sferă scos în evidență (strat propriu + halou)
+- Julian: linia punctată pierde strălucirea sub opacitatea stratului solidelor (0.62) și sub masca emblemei. Variantele 1+2 acceptate.
+- MathLogo.tsx: `radii` (umbra + liniile) scos din `sphere`; în 'all' rămâne în sferă, în 'solids' nu mai e; part 'rad' = doar triunghiul, în același `<g className="site-sphere"><svg …>` ca sfera, cu cercul r10 și umbra eliptică „goale” (fill none) ca grupul să aibă aceeași cutie (transform-box: fill-box pe telefon). Tick-ul rulează și când există doar sphRad.
+- SiteShell.tsx: al 4-lea strat `.site-logo-full.site-logo-rad`. site.css: opacitate 1, fără mască, halou galben (drop-shadow 1.5px .9 + 5px .45); regulile de telefon pentru .site-sphere aplicate și lui .site-logo-rad.
+- Verificat: desktop și 375×812 — cercul sferei identic în ambele straturi (797/28/193; 222.2/34.1/89), triunghiul se mișcă; pe telefon galben aprins, cu halou. Backup $HOME/{MathLogo,SiteShell}.tsx.816, $HOME/site.css.816.
+
+### Iterația 816 — triunghiul din sferă #ffff80
+- Julian a dat culoarea #ffff80. Gradient `sRad`: #ffffbf / #ffff80 / #f0f070 / #ffff99 (culoarea lui, cu un luciu abia vizibil). Backup $HOME/MathLogo.815.tsx.
+
+### Iterația 815 — triunghiul din sferă portocaliu aprins
+- Julian: bright orange. Gradient `sRad`: #ffd7a8 / #ff9a2e / #ff7a00 / #ffc078. Backup $HOME/MathLogo.814.tsx.
+
+### Iterația 814 — triunghiul din sferă în culoarea M-ului din „Math”
+- Julian: culoarea M-ului de la Math. Metalul cyan al jumătății de sus a titlului (site.css .site-title-in: #b6e5ea → #6cc5cf → #0e9cac): gradient `sRad` #b6e5ea / #6cc5cf / #0e9cac / #b6e5ea. Backup $HOME/MathLogo.813.tsx.
+
+### Iterația 813 — triunghiul din sferă galben
+- Julian: linia punctată galbenă. MathLogo.tsx gradient `sRad`: #fef9c3 / #fde047 / #eab308 / #fef08a (aur deschis, metalic); umbra rămâne. Verificat: stopurile aplicate. Backup $HOME/MathLogo.812.tsx.
+
 ### Iterația 812 — triunghiul din sferă mai alb
 - Julian: liniile punctate mai albe, mai deschise. MathLogo.tsx gradient `sRad`: #fff / #fff / #e6edf2 / #fff (era #fff / #e8eef3 / #a9b6bf / #f2f6f8). Verificat: stopurile aplicate. Backup $HOME/MathLogo.811.tsx.
 

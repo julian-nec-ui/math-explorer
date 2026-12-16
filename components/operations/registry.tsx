@@ -12,6 +12,7 @@ import type { FracOp } from './fractions/model';
 import { numberValue } from '../math/shared';
 import ProbabilityBoard from './probability/ProbabilityBoard';
 import LinesBoard from './lines/LinesBoard';
+import PlaceValueBoard from './placevalue/PlaceValueBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -109,4 +110,8 @@ export const OPERATIONS: OperationConfig[] = [
   { id: 'lines', label: 'Slope & Lines', short: 'Lines', icon: 'y', color: '#a78bfa', category: 'algebra', framed: true,
     board: c => <LinesBoard key={`lines-${c.lineMode}-${c.boardKey}`} {...props(c)} mode={c.lineMode} onMode={c.onLineMode} readSlope={c.readSlope} big={c.bigNumbers} onBig={c.onBigNumbers} dec={c.fracSlopes} onDec={c.onFracSlopes} stepDelay={c.stepDelay} setStepDelay={c.setStepDelay} />,
     blocked: c => (numberValue(c.num1) === 0 ? 'A slope of 0 is a flat line: choose an m of 1 or more.' : null) },
+  // (it. 822 — last, so the order of the others and the first tab stay as they were)
+  // (it. 822, Julian) grade 1: Place value — tens and ones, a number from 10 to 99 (N1) built with cubes and bars of ten
+  { id: 'placevalue', label: 'Place Value', short: 'Place', icon: '#', color: '#56b8e8', category: 'basic', framed: true,
+    board: c => <PlaceValueBoard key={`placevalue-${c.boardKey}`} {...props(c)} /> },
 ];

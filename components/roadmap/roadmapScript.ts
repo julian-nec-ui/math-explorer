@@ -17,7 +17,7 @@ const SCHOOLS = [
 // what each grade explores: [symbol, name, words, ready]
 const T = {
   // [symbol, name, words, ready, example]
-  1: [['+', 'Addition', 'Putting numbers together.', 1, '7 + 5 = 12', 'addition'], ['−', 'Subtraction', 'Taking away.', 1, '12 − 5 = 7', 'subtraction'], ['#', 'Place value', 'Tens and ones.', 0, '23 = 2 tens + 3 ones']],
+  1: [['+', 'Addition', 'Putting numbers together.', 1, '7 + 5 = 12', 'addition'], ['−', 'Subtraction', 'Taking away.', 1, '12 − 5 = 7', 'subtraction'], ['#', 'Place value', 'Tens and ones.', 1, '23 = 2 tens + 3 ones', 'placevalue']],
   2: [['+', 'Addition', 'Bigger numbers, with carrying.', 1, '48 + 37 = 85', 'addition'], ['−', 'Subtraction', 'Bigger numbers, with borrowing.', 1, '72 − 38 = 34', 'subtraction'], ['$', 'Money & time', 'Coins, dollars, clocks.', 0, '$1.25 + $0.50 = $1.75']],
   3: [['×', 'Multiplication', 'Times tables, equal groups.', 1, '6 × 7 = 42', 'multiplication'], ['÷', 'Division', 'Sharing into equal groups.', 1, '42 ÷ 6 = 7', 'division'], ['½', 'First fractions', 'Parts of a whole, the same denominator.', 1, '1/4 + 2/4 = 3/4', 'fractions']],
   4: [['×', 'Multiplication', 'Two-digit numbers, two rows.', 1, '23 × 14 = 322', 'multiplication'], ['÷', 'Division', 'Long division, remainders.', 1, '157 ÷ 6 = 26 r 1', 'division'], ['=', 'Equal fractions', 'Same amount, other numbers.', 0, '2/4 = 1/2'], ['.', 'Tenths & hundredths', 'What decimals mean.', 0, '0.7 = 7/10']],

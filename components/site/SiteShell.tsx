@@ -146,6 +146,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
       <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed -z-10 ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="solids" className="relative block w-full h-auto" />
       </div>
+      {/* (it. 817, Julian) the sphere's dotted triangle in a layer of its own, at full strength, with a soft glow */}
+      <div aria-hidden="true" className="site-logo-full site-logo-rad pointer-events-none fixed -z-10">
+        <MathLogo part="rad" className="relative block w-full h-auto" />
+      </div>
       <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
           {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
