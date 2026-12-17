@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 875) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 876) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 876 — Explain din centru spre margini; Explore pe diagonala adevărată și pe telefon
+- Julian (după mostra cu Learn / Explain / Explore A-B-C): Learn rămâne (de la margini spre centru); Explain invers — fiecare jumătate pornește peste linia din mijloc (sus +25%, jos −25%) și se deschide spre locul ei; Explore varianta B (aleasă de Claude, aprobată): tăietura colț la colț, cele două triunghiuri din colțurile lor — ca pe tabletă / desktop (786). Toate pe toate ecranele.
+- Pe telefon Explore folosea jumătăți drepte (787) din cauza sclipirii — care era glow-ul emblemei (875), acum scos pe telefon vertical; deci ferestrele rotite ale diagonalei și pe telefon.
+- Verificat (emulat): 375×812, 812×375, desktop — Learn de la margini, Explain ambele jumătăți pornesc din mijloc, Explore triunghiurile din dreapta-sus / stânga-jos; pagina nu se lățește (scrollWidth = lățimea ecranului tot timpul), panoul opac la final, fără erori. tsc 0, eslint 0 erori.
 
 ### Iterația 875 — Sclipirea Learn / Explain / Explore GĂSITĂ: glow-ul emblemei; animațiile vechi înapoi, testele scoase
 - Testele lui Julian (874, Samsung S26 Ultra, Chrome): fără sclipire cu ?gc=nofilter (emblema fără drop-shadow) și ?gc=nomask. Ales (Julian): fără glow, doar pe telefonul ținut vertical (site.css: @media (width < 48rem) and (orientation: portrait) — cele trei straturi ale emblemei filter: none); telefon culcat, tabletă, desktop: cu glow, ca înainte (pe telefonul culcat n-a sclipit niciodată). Diferența de aspect pe telefon: aproape nevăzută (emblema la 20%).

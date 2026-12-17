@@ -87,13 +87,13 @@ export function GradeChips(): ReactElement {
     const parts: Part[] = open === 0
       ? [{ x: 0, y: 0, w: hw + OV, h: H, from: [-27.5, 0] }, { x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [27.5, 0] }]
       : open === 1
-        ? [{ x: 0, y: 0, w: W, h: hh + OV, from: [0, -27.5] }, { x: 0, y: hh - OV, w: W, h: H - hh + OV, from: [0, 27.5] }]
-        // (it. 787, Julian: on a phone Explore still flashed as its halves set off and after they met — the background too)
-        // a phone: two straight halves (right / left) coming along the same diagonals — no turned windows (a phone draws
-        // their slanted edges again and again); a tablet / desktop: the cut along the diagonal (it. 786)
-        : onPhone()
-          ? [{ x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [30, -30] }, { x: 0, y: 0, w: hw + OV, h: H, from: [-30, 30] }]
-          : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
+        // (it. 876, Julian: Explain the other way — from the middle out: each half starts over the middle line (its top half
+        // a quarter of the panel lower, its bottom half as much higher) and opens out to its place; everywhere)
+        ? [{ x: 0, y: 0, w: W, h: hh + OV, from: [0, 25] }, { x: 0, y: hh - OV, w: W, h: H - hh + OV, from: [0, -25] }]
+        // (it. 876, Julian: Explore along a true diagonal on a phone too — the cut corner to corner, the two triangles from
+        // their corners, as on a tablet / desktop (it. 786). The straight halves of it. 787 were for a flash that was the
+        // emblem's glow (it. 875), now gone on a phone)
+        : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
