@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 871) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 872) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 872 — Learn / Explain / Explore: invers — jumătățile pornesc din mijloc și merg spre margini
+- Julian: reversul — din centru către extremități. Fiecare jumătate pornește din partea opusă locului ei, spre mijloc (cele două una peste alta acolo), și se duce la locul ei: Learn — stânga din dreapta, dreapta din stânga; Explain — sus de jos, jos de sus; Explore — pe aceeași diagonală, invers. Opacitatea 0 → 1 pe tot drumul (871), restul ca în 870. ?gc=inward: ca înainte (de la margini spre mijloc). Julian: doar pe telefon — și cum pe telefonul culcat nu a sclipit niciodată, doar pe telefonul ținut vertical; culcat, tabletă, desktop: ca înainte. Pe telefon: Julian.
 
 ### Iterația 871 — Learn / Explain / Explore: opacitatea jumătăților crește pe tot drumul, 1 abia la întâlnire
 - Julian: transparența crește odată cu animația, 100% când se împreunează (era 100% de la 45% din drum). Cadrele-cheie: (deplasat, 0) → (pe loc, 1), aceeași ușurare. Restul ca în 870. Pe telefon: Julian.

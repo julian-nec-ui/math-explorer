@@ -121,6 +121,13 @@ export function GradeChips(): ReactElement {
     // (it. 854, TEST — Julian: Explain doesn't flash, Learn and Explore do; theirs are the halves that come in sideways,
     // from off the screen's edges) ?gc=vert: Learn's and Explore's halves come straight up and down instead
     if (gcTest() === 'vert' && open !== 1) parts.forEach((pt, k) => { pt.from = [0, k === 0 ? -27.5 : 27.5]; });
+    // (it. 872, Julian: the other way round — from the middle out to the edges) each half starts from the opposite side of
+    // its place, towards the middle (the two over each other there), and moves out to where it belongs: Learn's left half
+    // from the right, its right half from the left; Explain's top half from below, its bottom half from above; Explore's
+    // along the same diagonal, the other way. (?gc=inward: as before, from the edges in)
+    // (Julian: only on a phone held upright — sideways, and on a tablet / desktop, it never flashed: there as before)
+    const upright = onPhone() && window.matchMedia('(orientation: portrait)').matches;
+    if (upright && gcTest() !== 'inward') parts.forEach(pt => { pt.from = [-pt.from[0], -pt.from[1]]; });
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
