@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 891) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 892) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -592,6 +592,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 892 — iconița PDF detaliată, în relief, pe toate butoanele de export
+- Julian: o iconiță PDF foarte detaliată, în relief, vizibilă, peste tot unde e PDF. ExportPdf.tsx PdfIcon (ICON = <PdfIcon />, 22 px, era 15 px de contur): foaie albă (gradient, margine stângă luminată, umbră jos), colțul îndoit cu umbră, trei rânduri gri, panglică roșie (capătul stâng îndoit în spate, dungă de lumină sus, „PDF” alb cu contur roșu închis — paint-order stroke), insignă verde rotundă cu luciu și săgeată albă în jos, drop-shadow. Gradientele cu id-uri unice (useId) — aceleași id-uri pe două iconițe se strică dacă una e ascunsă. Original, nu logo-ul Adobe.
+- Unde: toate butoanele PDF folosesc ICON — „Export PDF · All N lessons”, „Export PDF · This lesson” (fiecare lecție, toate operațiile), Export PDF din fereastră. Testele nu au încă export (pasul din plan).
+- Verificat: Division → Lessons (lista și lecția 1), fereastra Export; iconița mărită 200 / 64 / 32 / 22 px (captură trimisă). tsc 0, eslint 0 erori.
 
 ### Iterația 890–891 — Export PDF: Colour | Grey unit, cu efect de apăsare; se schimbă și trăgând
 - 890 (Julian: prea plat, nu știi care e apăsat; după o probă cu taste separate — „vreau împreună"): globals.css .mx-cg-tray / .mx-cg-key — o singură pastilă (rounded-full, overflow hidden), jumătatea neapăsată în relief (lumină sus, umbră jos, stinsă: saturate .45 brightness .72; hover .7 / .9), cea apăsată împinsă înăuntru (umbră adâncă sus în interior, textul 1 px mai jos, culori pline, bold); granița dintre ele 0.5 px rgba(0,0,0,.35) (Julian: mai discretă).

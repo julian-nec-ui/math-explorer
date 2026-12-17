@@ -10,7 +10,7 @@
 // (Probability, Slope & Lines, Place value, Money & Time); Show me's step-by-step examples and Try it come next.
 // How: the pages are laid out off the screen (the cards measured, then put on pages), each page drawn to a picture at
 // 300 dpi (html-to-image), and the pictures put into a PDF (pdfWrite)
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
@@ -216,7 +216,44 @@ function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }):
 
 // ——— the window ———
 type Phase = { at: 'idle' } | { at: 'run'; done: number; label: string } | { at: 'done' } | { at: 'error'; text: string };
-const ICON = <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M11.5 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v5" /><path d="M14 18h7M18 15l3 3-3 3" /></svg>;
+// (it. 892, Julian) a detailed PDF sign, in relief: a white sheet (a light edge on its left, a shade along its foot) with
+// its corner folded over (a shade under the fold), three grey lines of text, a red ribbon across it — PDF in white, a light
+// band on its top half, its left end folded behind the sheet — and a round green badge with a white arrow down (the
+// export). Its gradients get their own ids (useId): the same ids on two icons break when one of them is hidden
+function PdfIcon({ size = 22 }: { size?: number }): ReactElement {
+  const id = useId().replace(/:/g, '');
+  const g = (n: string) => `${n}${id}`;
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0 drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.6)]">
+      <defs>
+        <linearGradient id={g('s')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.6" stopColor="#eef1f4" /><stop offset="1" stopColor="#c6ced7" /></linearGradient>
+        <linearGradient id={g('f')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f7f9fb" /><stop offset="1" stopColor="#9aa4af" /></linearGradient>
+        <linearGradient id={g('r')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff6b60" /><stop offset="0.55" stopColor="#d6302a" /><stop offset="1" stopColor="#9a1714" /></linearGradient>
+        <linearGradient id={g('b')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5fd39a" /><stop offset="1" stopColor="#1d7a4c" /></linearGradient>
+      </defs>
+      {/* the sheet, its left edge lit, a shade at its foot */}
+      <path d="M5.6 1.2h8.9l5.4 5.4v14.2a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2V3.2a2 2 0 0 1 2-2z" fill={`url(#${g('s')})`} stroke="#58636e" strokeWidth="0.85" />
+      <path d="M4.5 3.4v17" stroke="rgba(255,255,255,0.9)" strokeWidth="0.7" strokeLinecap="round" />
+      <path d="M5.2 22.1h12.6" stroke="rgba(0,0,0,0.18)" strokeWidth="0.8" strokeLinecap="round" />
+      {/* the folded corner, a shade under it */}
+      <path d="M14.5 1.6 19.5 6.6 16.2 7.1z" fill="rgba(0,0,0,0.16)" />
+      <path d="M14.5 1.2v3.9a1.5 1.5 0 0 0 1.5 1.5h3.9" fill={`url(#${g('f')})`} stroke="#58636e" strokeWidth="0.85" strokeLinejoin="round" />
+      {/* lines of text */}
+      <path d="M6.6 4.6h5.4M6.6 7h7.8M6.6 9.4h9.6" stroke="#aab3bd" strokeWidth="1.1" strokeLinecap="round" />
+      {/* the ribbon: its left end folded behind the sheet, the band, a light top half, PDF */}
+      <path d="M0.9 12.3 2.6 11.2v2.2z" fill="#6e0f0c" />
+      <rect x="0.9" y="11.2" width="15.9" height="8" rx="1.3" fill={`url(#${g('r')})`} stroke="#6e0f0c" strokeWidth="0.6" />
+      <rect x="1.5" y="11.7" width="14.7" height="3.3" rx="1" fill="rgba(255,255,255,0.22)" />
+      <text x="8.85" y="17.55" textAnchor="middle" fontFamily="Arial Black, Arial, Helvetica, sans-serif" fontWeight="900" fontSize="6" letterSpacing="0.15"
+        fill="#ffffff" stroke="#7a1210" strokeWidth="0.55" paintOrder="stroke" strokeLinejoin="round">PDF</text>
+      {/* the export: a round green badge, a white arrow down */}
+      <circle cx="19.2" cy="18.6" r="4.3" fill={`url(#${g('b')})`} stroke="#0f4f30" strokeWidth="0.7" />
+      <path d="M16.4 16.9a3.6 3.6 0 0 1 5.6 0" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="0.6" strokeLinecap="round" />
+      <path d="M19.2 16.2v4.2m-1.8-1.8 1.8 1.8 1.8-1.8" fill="none" stroke="#ffffff" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+const ICON = <PdfIcon />;
 
 // (it. 879) a page drawn in grey: each pixel's brightness (Rec. 601 weights) in all three colours
 function toGrey(c: HTMLCanvasElement): void {
