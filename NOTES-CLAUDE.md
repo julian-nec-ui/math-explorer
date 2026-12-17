@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 866) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 867) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 867 — 866 anulat (jumătățile invizibile lăsate în pagină: taburile pâlpâiau tare, panoul tot sclipea)
+- Julian (telefon): 866 nu a rezolvat, iar taburile au început să pâlpâie puternic. GradeChips readus la 865: oprire la 0.5 px, pauză 25 ms, panoul întreg sub jumătăți, jumătățile scoase la 75 ms; fundalul oprit cât se deschide (863); testele s300 / s600 / s1000 rămân. Cea mai bună stare de până acum (862–863): taburile fără sclipire, panoul — rar, slab, partea de jos.
 
 ### Iterația 866 — Learn / Explain / Explore: jumătățile nu mai sunt scoase din pagină la final — doar invizibile, scoase la închidere
 - Testele lui Julian (865): s300 / s600 / s1000 — sclipirea vine mai târziu, exact când jumătățile sunt scoase, oricât de târziu. În stop95 au fost scoase cât panoul de sub ele era încă transparent — fără sclipire; în 857 și 858–865 erau scoase peste un panou opac — sclipire (emblema desenată un cadru peste partea de jos a cardului). Acum, la SHOW (75 ms după ce panoul e întreg): jumătățile primesc opacitate 0 (pe straturile lor — fără reconstrucție), rămân în pagină (pointer-events none) până la curățarea efectului: panoul se închide (după animația de închidere) sau se deschide altul (după fade-ul celui vechi). ResizeObserver oprit atunci; site-hold eliberat la 400 ms.
