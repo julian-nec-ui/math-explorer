@@ -13,7 +13,7 @@ import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 
 // (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
 // ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
-// them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=noclip (the halves' frame doesn't clip), ?gc=round (whole pixels only)
+// them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=clip (the halves' frame clips, as before it. 855; now it doesn't by default), ?gc=nobuffer (it. 855's dark card left out), ?gc=round (whole pixels only)
 const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -127,11 +127,24 @@ export function GradeChips(): ReactElement {
     const hr = host.getBoundingClientRect();
     const frame = document.createElement('div');
     frame.setAttribute('aria-hidden', 'true');
-    Object.assign(frame.style, { position: 'absolute', inset: '0', overflow: gcTest() === 'noclip' ? 'visible' : 'hidden', pointerEvents: 'none', zIndex: '40' });
+    Object.assign(frame.style, { position: 'absolute', inset: '0', // (it. 855: sideways nothing is cut — Learn's and Explore's halves crossed that cut as they came in from off the
+      // screen, and only those flashed; .site-bg's own overflow-x-clip still keeps the page from widening. Up and down
+      // they are cut at the page's foot, so the page never grows longer for a moment)
+      ...(gcTest() === 'clip' ? { overflow: 'hidden' } : { overflowX: 'visible', overflowY: 'clip' }), pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
     const rnd = gcTest() === 'round' ? Math.round : (v: number) => v;
     Object.assign(stage.style, { position: 'absolute', left: `${rnd(r.left - hr.left)}px`, top: `${rnd(r.top - hr.top)}px`, width: `${W}px`, height: `${H}px` });
     frame.appendChild(stage);
+    // (it. 855, Julian's idea — sketch "tampon") under the halves, on the panel's very place, a dark card of its colour and
+    // corners comes first (120 ms): the halves slide in over it, so whatever the phone draws wrong as they meet falls on
+    // it, never on the emblem behind; it goes with the halves, when the panel is whole under them. (?gc=nobuffer: without)
+    if (gcTest() !== 'nobuffer') {
+      const buf = document.createElement('div');
+      const cs = getComputedStyle(p);
+      Object.assign(buf.style, { position: 'absolute', inset: '0', background: cs.backgroundColor, borderRadius: cs.borderRadius, border: cs.border });
+      stage.appendChild(buf);
+      buf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
+    }
     const anims: Animation[] = [];
     for (const pt of parts) {
       const win = document.createElement('div');

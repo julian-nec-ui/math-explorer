@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 854) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 855) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 855 — Learn / Explain / Explore: cardul „tampon” sub jumătăți (ideea lui Julian) + fără tăietură laterală
+- Julian (teste 854): noclip și vert cele mai bune; Explore: sclipire doar foarte jos, aproape imperceptibilă. Ideea lui (schița „tampon”, aprobată): sub jumătăți, pe locul panoului, un card închis, de culoarea și colțurile panoului (copiate din stilul lui), apare întâi (120 ms); jumătățile vin peste el — ce greșește telefonul la întâlnire cade pe el, nu pe emblemă; pleacă odată cu jumătățile (150 ms după atingere, panoul întreg sub el). ?gc=nobuffer: fără.
+- Implicit acum: cadrul jumătăților nu taie pe orizontală (overflow-x: visible — ca noclip; .site-bg overflow-x-clip ține pagina de lățit), dar taie jos (overflow-y: clip — cu visible pagina creștea cât timp jumătatea de jos era sub ea: 1347 → 1441 px). ?gc=clip: ca înainte.
+- Verificat (emulat): 375×812 — toate trei, tamponul rgb(15, 29, 34) / 16 px, scrollWidth 375, înălțimea paginii neschimbată în animație; desktop — toate trei, fără erori. Pe telefon: Julian.
 
 ### Iterația 854 — TEST: de ce Explain nu sclipește și Learn / Explore da (wipe scos)
 - Julian (telefon, 852): Explain fără sclipire, Learn și Explore cu; taburile nu mai dispar (progres). ?gc=wipe (853): mult mai rău (masca redesenată la fiecare cadru) — scos.
