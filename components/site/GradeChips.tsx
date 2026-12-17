@@ -135,11 +135,9 @@ export function GradeChips(): ReactElement {
     const rnd = gcTest() === 'round' ? Math.round : (v: number) => v;
     Object.assign(stage.style, { position: 'absolute', left: `${rnd(r.left - hr.left)}px`, top: `${rnd(r.top - hr.top)}px`, width: `${W}px`, height: `${H}px` });
     frame.appendChild(stage);
-    // (it. 857, Julian — his experiment ?gc=stop95: halves stopped short never flashed; the flash was their touch — two
-    // copies of the panel side by side, or overlapping (OV), on the cut, over the emblem) the halves never touch now: no
-    // overlap, and they stop GAP px apart (1.5: hardly seen, the move is slowest there); at that very moment the halves
-    // fade out and the real panel fades in on their place (200 ms) — the gap fills with the panel itself; a letter seen
-    // doubled by a pixel for that instant reads as part of the move. (it. 855's dark card under them made it worse: gone)
+    // (it. 857, Julian — his experiment ?gc=stop95: halves stopped short never flashed) the halves never touch: no
+    // overlap, and they stop GAP px apart (1.5: hardly seen, the move is slowest there); what follows: end() (it. 858).
+    // (it. 855's dark card under them made it worse: gone)
     const GAP = 1.5;
     const anims: Animation[] = [];
     for (const pt of parts) {
@@ -189,12 +187,16 @@ export function GradeChips(): ReactElement {
       if (done) return;
       done = true;
       if (now) return;
-      // (the halves stopped GAP apart: they fade out as the panel fades in, 200 ms; then they go)
-      const CROSS = 200;
-      for (const a of anims) (a.effect as KeyframeEffect | null)?.target?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CROSS, easing: 'ease-in-out', fill: 'forwards' });
-      hold.cancel();
-      p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CROSS, easing: 'ease-in-out' });
-      gone = window.setTimeout(() => { stop(); remove(); }, CROSS + 30);
+      // (it. 858, Julian: with the cross-fade at the very moment they stopped, the flash came back — in his experiment
+      // (stop95) nothing flashed: the stop, then 1.5 s later the halves gone and the panel shown — one thing at a time) the
+      // halves stopped GAP apart, then: PAUSE ms of nothing (the phone done with their move); the real panel made whole at
+      // once, under them (nothing changes to the eye); SHOW ms later the halves go, the panel already there.
+      // (TEST: ?gc=p50 / p150 / p300 — other pauses, to find the shortest that never flashes)
+      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p150' ? 150 : t === 'p300' ? 300 : 100, SHOW = 100;
+      gone = window.setTimeout(() => {
+        hold.cancel();
+        gone = window.setTimeout(() => { stop(); remove(); }, SHOW);
+      }, PAUSE);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
