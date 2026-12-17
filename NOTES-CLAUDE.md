@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 860) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 861) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 861 — Learn / Explain / Explore: pauza 25 ms
+- Julian: 50 → 25 ms. ?gc=p50 (860) și ?gc=p100 (858–859) pentru comparație.
 
 ### Iterația 860 — Learn / Explain / Explore: pauza de după oprire 50 ms (era 100)
 - Julian: pauza 100 → 50 ms (cu jumătățile la 0.5 px). ?gc=p100 — cea de dinainte, pentru comparație; p150 / p300 rămân. (Notă: în 858 ?gc=p50, cu 1.5 px, adusese sclipirea — de verificat pe telefon.)
