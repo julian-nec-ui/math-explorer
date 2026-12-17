@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 862) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 863) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 863 — Learn / Explain / Explore: și fundalul stă pe loc cât se deschide panoul (cu jumătățile oprite scurt)
+- Julian (862: mult mai bine, sclipirea rară doar la partea de jos a cardului — unde emblema din spate se mișcă; două straturi animate unul peste altul): păstrăm jumătățile (0.5 px, 25 ms, 75 ms) și oprim animația fundalului. html.site-hold (ca în 848 / 850): de la apăsare (show și efectul de deschidere), prin alunecare și jumătăți, până la 400 ms după ce pleacă (cel mult 5 s) — cercul cu formule (CSS) și sfera (MathLogo) în pauză.
+- Verificat (emulat, 375×812): toate trei — site-hold de la ~10–30 ms după apăsare, cercul în pauză în toate cadrele cu jumătăți, eliberat după. Pe telefon: Julian.
 
 ### Iterația 862 — Learn / Explain / Explore: jumătățile pleacă la 75 ms după ce panoul e întreg (era 100)
 - Julian: SHOW 100 → 75 ms. Acum: oprire la 0.5 px, pauză 25 ms, panoul întreg sub ele, 75 ms, jumătățile pleacă.
