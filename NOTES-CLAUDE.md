@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 883) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 884) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -587,9 +587,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
 
+### Iterația 884 — Upload: Cancel în loc de Close; Roadmap pe telefon: cardul ales nu mai coboară apoi urcă
+- Upload (Slope & Lines): „Cancel” în stilul butonului Cancel din fereastra Export PDF (SHOW_ME), în locul lui Close roșu (883).
+- Roadmap, telefon vertical, pagina derulată: pickSchool — cât se strâng celelalte școli, body.style.minHeight ține înălțimea paginii (nimic nu e mutat forțat) și derularea scade, cadru cu cadru, exact cât a urcat cardul ales din cauza celor de deasupra (s0 − mutarea), timp de 1 s; apoi înălțimea e lăsată — dacă pagina nu mai poate sta atât de jos (Elementary: nimic deasupra), alunecă acolo în 450 ms în loc să sară.
+- Verificat (375×812, derulat 122 px): Middle — stă, apoi urcă 324 → 239, în jos total 2 px (rotunjiri); High — 526 → 239, 0 px în jos; Elementary — stă în timpul strângerii, apoi coboară lin 83 px (pași ≤ 12 px; înainte: salt de 83 px într-un cadru). Pagina sus (nederulată): neschimbat. tsc 0, eslint 0 erori.
+
 ### Iterația 883 — fereastra Upload (Slope & Lines): butonul Close lângă Choose file
 - Julian: un Close lângă Choose file, ca la celelalte ferestre. Butonul roșu al ferestrei de test (CLOSE + TIGHT + DIALOG_HOVER — se întunecă la hover), în stânga lui Choose file; închide ca ✕-ul din colț. Verificat pe desktop și telefon (încape pe un rând cu Choose file; după alegere, Close · Choose another · Draw — flex-wrap). tsc 0, eslint 0 erori.
-- Găsit, NEREPARAT (Julian n-a cerut încă): Roadmap pe telefon vertical, derulat în jos, Middle / High School — cardul ales coboară (324 → 379 px), apoi urcă (→ 244). Cauza: pickSchool strânge pe telefon și școlile de DEDESUBT; pagina devine mai scurtă decât derularea, browserul o mută forțat în sus (scrollY 117 → 0) și împinge conținutul în jos; apoi strângerea celor de deasupra îl urcă. Propunere: pe durata strângerii, pagina își păstrează înălțimea (min-height) și derularea scade cât s-au strâns cardurile de deasupra — cardul stă sau urcă, niciodată în jos.
+- Găsit (reparat în 884): Roadmap pe telefon vertical, derulat în jos, Middle / High School — cardul ales coboară (324 → 379 px), apoi urcă (→ 244). Cauza: pickSchool strânge pe telefon și școlile de DEDESUBT; pagina devine mai scurtă decât derularea, browserul o mută forțat în sus (scrollY 117 → 0) și împinge conținutul în jos; apoi strângerea celor de deasupra îl urcă. Propunere: pe durata strângerii, pagina își păstrează înălțimea (min-height) și derularea scade cât s-au strâns cardurile de deasupra — cardul stă sau urcă, niciodată în jos.
 
 ### Iterația 882 — Money & Time: comutatoarele în coloană, sub caseta Explain to Me, unul sub altul
 - Julian: Money | Time și Read clock | Read digital aliniate sub Explain to Me pe desktop, tabletă și telefon, unul sub altul, fără să schimbăm funcționarea și aspectul.

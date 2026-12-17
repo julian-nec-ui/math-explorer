@@ -203,6 +203,41 @@ function pickSchool(id, chosen = null) {
   school = id; grade = null;
   const phone = window.matchMedia(PHONE).matches;
   let folding = false;
+  // (it. 884, Julian: a phone held upright, the page scrolled down — the chosen card went down, then jumped up) the schools
+  // under it folding away made the page shorter than where it was scrolled to: the browser moved it up by force, pushing
+  // everything down. Now while they fold the page keeps its height, and it is scrolled back by as much as the schools
+  // above have folded: the chosen card stays where it is, or goes up — never down
+  const mineEl = root.querySelectorAll('.school')[SCHOOLS.findIndex(x => x.id === id)];
+  const s0 = window.scrollY;
+  const keep = phone && s0 > 0 && mineEl && [...root.querySelectorAll('.school')].some(e => e !== mineEl && !e.classList.contains('gone'));
+  if (keep) {
+    const top0 = mineEl.getBoundingClientRect().top + s0, body = document.body, t0 = performance.now();
+    body.style.minHeight = `${document.documentElement.scrollHeight}px`;
+    const follow = () => {
+      if (!alive) { body.style.minHeight = ''; return; }
+      const moved = top0 - (mineEl.getBoundingClientRect().top + window.scrollY);
+      window.scrollTo({ top: Math.max(0, s0 - Math.max(0, moved)), behavior: 'instant' });
+      if (performance.now() - t0 < 1000) { requestAnimationFrame(follow); return; }
+      // (the fold done: if the page, its own height again, can't stay scrolled this far — Elementary chosen, nothing
+      // above it folded — it glides there, 450 ms, instead of jumping; then the height is let go)
+      // (where it is now read first: letting the height go moves it at once)
+      const hold = body.style.minHeight, from = window.scrollY;
+      body.style.minHeight = '';
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (from <= max + 1) return;
+      body.style.minHeight = hold;
+      window.scrollTo({ top: from, behavior: 'instant' });
+      const g0 = performance.now();
+      const glide = () => {
+        if (!alive) { body.style.minHeight = ''; return; }
+        const k = Math.min(1, (performance.now() - g0) / 450), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+        window.scrollTo({ top: from + (max - from) * e, behavior: 'instant' });
+        if (k < 1) requestAnimationFrame(glide); else body.style.minHeight = '';
+      };
+      requestAnimationFrame(glide);
+    };
+    requestAnimationFrame(follow);
+  }
   root.querySelectorAll('.school').forEach((e, i) => {
     const mine = SCHOOLS[i].id === id;
     e.classList.toggle('on', mine);
