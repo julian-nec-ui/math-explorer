@@ -13,7 +13,9 @@ export const UP_MAX = 5;
 export const UP_RANGE = { m: [1, 40], b: [0, 40] } as const;
 // (each line its own colour, clear of one another on the dark graph — none of them Draw line's own red)
 export const UP_COLORS = ['#a78bfa', '#fbbf24', '#4ade80', '#38bdf8', '#fb923c'];
-const MAX_BYTES = 100_000;
+// (it. 879: said in the Upload window's rules too)
+export const UP_KB = 100;
+const MAX_BYTES = UP_KB * 1000;
 
 const WHOLE = /^\+?\d+$/;
 const NUMBERISH = /^[+-]?(\d+([.,]\d+)?|\d*\.\d+|\d+\/\d+)$/;
@@ -23,7 +25,7 @@ export function readLinesFile(name: string, text: string, bytes: number): UpRead
   const notes: UpNote[] = [];
   const fail = (t: string): UpRead => ({ lines: [], notes: [{ kind: 'error', text: t }], ok: false });
   if (!/\.(csv|txt)$/i.test(name)) return fail('Choose a .csv or .txt file.');
-  if (bytes > MAX_BYTES) return fail('The file is too big. A file of lines is only a few rows.');
+  if (bytes > MAX_BYTES) return fail(`The file is over ${UP_KB} KB, so it was not read. A file of lines is only a few rows.`);
   const rows = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
   const found: { m: number; b: number }[] = [];
   let first = true;

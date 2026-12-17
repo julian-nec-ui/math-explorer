@@ -218,6 +218,15 @@ function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }):
 type Phase = { at: 'idle' } | { at: 'run'; done: number; label: string } | { at: 'done' } | { at: 'error'; text: string };
 const ICON = <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M11.5 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v5" /><path d="M14 18h7M18 15l3 3-3 3" /></svg>;
 
+// (it. 879) a page drawn in grey: each pixel's brightness (Rec. 601 weights) in all three colours
+function toGrey(c: HTMLCanvasElement): void {
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = y; }
+  ctx.putImageData(img, 0, 0);
+}
+
 function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: number | null; opLabel: string; onClose: () => void }): ReactElement {
   const grade = useGrade();
   // (the lessons, their random numbers made once: what is measured is what is exported)
@@ -234,6 +243,8 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
   }, [list, at, opLabel, grade]);
   const [pages, setPages] = useState(0);
   const [phase, setPhase] = useState<Phase>({ at: 'idle' });
+  // (it. 879, Julian) A4 in colour or in grey (a black-and-white printer; a smaller file)
+  const [grey, setGrey] = useState(false);
   const host = useRef<HTMLDivElement | null>(null);
   const root = useRef<Root | null>(null);
   const stop = useRef(false);
@@ -273,6 +284,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         setPhase({ at: 'run', done: k, label: at === null ? `Exporting lesson ${li + 1} of ${lessonsN}…` : `Exporting page ${k + 1} of ${els.length}…` });
         freezeSvgs(els[k]);
         const c = await toCanvas(els[k], { pixelRatio: DPI_RATIO, backgroundColor: '#ffffff', fontEmbedCSS, width: PW, height: PH });
+        if (grey) toGrey(c);
         const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/jpeg', 0.92));
         if (!blob) throw new Error('A page could not be drawn.');
         out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]) });
@@ -309,7 +321,15 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{what}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{parts}</li>
           {tries && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Try it answers on the last {at === null ? 'pages' : 'page'}</li>}
-          <li className="pl-6 text-zinc-400">{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4 · colour</li>
+          <li className="pl-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-zinc-400">
+            <span>{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4 ·</span>
+            <span role="radiogroup" aria-label="Colours" className="inline-flex rounded-full border border-zinc-600 overflow-hidden text-[0.8rem]">
+              {([['Colour', false], ['Grey', true]] as const).map(([t, g]) => (
+                <button key={t} type="button" role="radio" aria-checked={grey === g} disabled={phase.at === 'run'} onClick={() => setGrey(g)}
+                  className={`px-3 py-0.5 cursor-pointer disabled:cursor-default ${grey === g ? 'bg-[#a78bfa] text-[#1b1e23] font-black' : 'text-zinc-400 hover:text-zinc-100'}`}>{t}</button>
+              ))}
+            </span>
+          </li>
         </ul>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">

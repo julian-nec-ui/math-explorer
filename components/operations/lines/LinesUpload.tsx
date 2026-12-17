@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import { createPortal } from 'react-dom';
 import { CloseX } from '@/components/ui/CloseX';
 import { DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from '../../testing/testUi';
-import { readLinesFile, setUploaded, useUploaded, UP_MAX, type UpRead } from './linesUploadStore';
+import { readLinesFile, setUploaded, useUploaded, UP_KB, UP_MAX, type UpRead } from './linesUploadStore';
 
 const M_C = '#22d3ee', B_C = '#f472b6';
 const Mm = ({ children }: { children: ReactNode }) => <span style={{ color: M_C }}>{children}</span>;
@@ -37,7 +37,7 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
   }, []);
   const pick = async (f: File | undefined) => {
     if (!f) return;
-    const text = f.size <= 100_000 ? await f.text() : '';
+    const text = f.size <= UP_KB * 1000 ? await f.text() : '';
     setGot({ file: f.name, r: readLinesFile(f.name, text, f.size) });
     if (input.current) input.current.value = '';
   };
@@ -51,10 +51,12 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
         <CloseX corner onClick={onClose} className="mx-corner-sm" />
         <h2 id="up-title" className="relative pr-11 text-[1.1rem] sm:text-[1.25rem] font-black leading-tight text-[#c4b5fd]">Upload lines from a file</h2>
         <p className="relative mt-2">A <b className="text-white">.csv</b> or <b className="text-white">.txt</b> file. Each line of the graph is two whole numbers: <b><Mm>m</Mm></b> (the slope) first, then <b><Bb>b</Bb></b> (where the line starts on the y-axis).</p>
-        <div className="relative mt-3 grid grid-cols-3 max-[26rem]:grid-cols-2 gap-2">
+        <div className="relative mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
           <Example n={1} title="With a first row" note="2 lines"><span className="text-zinc-400">m,b</span>{'\n'}<Mm>2</Mm>,<Bb>1</Bb>{'\n'}<Mm>3</Mm>,<Bb>5</Bb></Example>
           <Example n={2} title="Without it" note="3 lines"><Mm>1</Mm>,<Bb>4</Bb>{'\n'}<Mm>4</Mm>,<Bb>0</Bb>{'\n'}<Mm>2</Mm>,<Bb>10</Bb></Example>
           <Example n={3} title="Many on one row" note="2 lines: always in pairs, m then b"><span className="text-zinc-400">m,b,m,b</span>{'\n'}<Mm>2</Mm>,<Bb>1</Bb>,<Mm>5</Mm>,<Bb>3</Bb></Example>
+          {/* (it. 879, Julian) many on a row, without the first row, two rows */}
+          <Example n={4} title="Many on a row, no first row" note="4 lines"><Mm>2</Mm>,<Bb>1</Bb>,<Mm>5</Mm>,<Bb>3</Bb>{'\n'}<Mm>1</Mm>,<Bb>6</Bb>,<Mm>4</Mm>,<Bb>2</Bb></Example>
         </div>
         <ul className="relative mt-3 list-disc pl-5 space-y-0.5 text-zinc-300">
           <li><Mm>m</Mm>: a whole number from 1 to 40. <Bb>b</Bb>: from 0 to 40 (with <Bb>b</Bb> = 0 the line starts at the origin, like <span className="font-serif italic">y</span> = 2<span className="font-serif italic">x</span>).</li>
@@ -62,6 +64,7 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
           <li>Numbers on a row go in pairs. A number left alone at the end is not used.</li>
           <li>Commas, semicolons, spaces or tabs between numbers.</li>
           <li>At most {UP_MAX} lines are drawn.</li>
+          <li>Files up to <b className="text-white">{UP_KB} KB</b>. A bigger file is not read.</li>
         </ul>
         {/* what the file gave: green — all good, yellow — drawn, something left out, red — a mistake, nothing drawn */}
         {got && (
@@ -102,13 +105,14 @@ export function LinesUploadControls({ m, b, disabled, setLine, legend = false, c
   return (
     <div data-fit data-lines-up className={`${compact ? 'mt-0' : 'mt-3'} flex flex-col items-start gap-2`}>
       {!short && (
-        <button type="button" disabled={disabled} onClick={() => setOpen(true)} className={`inline-flex items-center gap-1.5 px-3 py-1 text-[0.72rem] font-black uppercase tracking-wider ${upBtn}`}>
-          {icon}Upload m &amp; b
+        // (it. 879, Julian: small letters, as in the equation — m in its cyan, b in its pink)
+        <button type="button" disabled={disabled} onClick={() => setOpen(true)} className={`inline-flex items-center gap-1.5 px-3 py-1 text-[0.8rem] font-black ${upBtn}`}>
+          {icon}Upload <Mm>m</Mm> and <Bb>b</Bb>
         </button>
       )}
       {up && (
         <div className="flex items-center gap-1" aria-label={`Lines from ${up.file}`}>
-          {short && <button type="button" disabled={disabled} onClick={() => setOpen(true)} aria-label="Upload m & b" title="Upload m & b" className={`flex items-center justify-center w-7 h-7 mr-0.5 ${upBtn}`}>{icon}</button>}
+          {short && <button type="button" disabled={disabled} onClick={() => setOpen(true)} aria-label="Upload m and b" title="Upload m and b" className={`flex items-center justify-center w-7 h-7 mr-0.5 ${upBtn}`}>{icon}</button>}
           <button type="button" className={`${arrow} ${short ? 'w-6!' : ''}`} disabled={disabled} onClick={() => go(-1)} aria-label="The line before">‹</button>
           <span className={`inline-flex items-center gap-1 whitespace-nowrap ${short ? 'min-w-[2.6rem]' : 'min-w-[2.9rem]'} justify-center text-[0.85rem] font-black text-zinc-200 tabular-nums`}>
             <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: at >= 0 ? up.lines[at].color : '#52525b' }} />

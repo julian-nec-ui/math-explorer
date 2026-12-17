@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 878) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 879) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -581,6 +581,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 879 — grades 1 to 12; Upload m and b; exemplul 4 + limita 100 KB; Export PDF Colour / Grey
+- Pagina de start: „…fractions, probabilities and more — … for grades 1 to 12.”; What we do: „Made for grades 1–12”. (Explore math: „Six operations, three grades” — neschimbat încă.)
+- Slope & Lines: butonul „Upload m and b” cu litere mici, m cyan (#22d3ee), b roz (#f472b6), ca în ecuație. Fereastra Upload: exemplul 4 „Many on a row, no first row” (2,1,5,3 / 1,6,4,2 — 4 lines), exemplele pe 2 coloane; regula „Files up to 100 KB. A bigger file is not read.” (UP_KB = 100 în linesUploadStore; eroarea spune limita).
+- Export PDF: Colour / Grey (radiogroup lângă „N pages · A4 ·”); Grey = fiecare pagină trecută în gri (toGrey, Rec. 601) înainte de JPEG.
+- Verificat: fereastra Upload (4 exemple 2×2, regula 100 KB), butonul; PDF Grey cu toate cele 15 lecții (52 pagini) — toate imaginile cu R = G = B. tsc 0, eslint 0 erori.
 
 ### Iterația 878 — NOTES: secțiunea permanentă „Repere” + R1 (sclipirea panourilor)
 - Julian: o secțiune de repere care nu se șterge niciodată, doar pentru schimbări mari / buguri grele (nu retușuri), ca să putem da backtrace la depanare. Adăugat „## Repere” înainte de Decisions, regula în §0b, primul reper R1: sclipirea Learn / Explain / Explore pe telefon — simptom, cauză (glow-ul emblemei + z-index negativ), soluție, animațiile finale, ce nu a ajutat, cum am găsit-o.

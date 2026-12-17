@@ -193,8 +193,9 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           <section className="site-from-left site-hero max-md:contents">
             <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]"><span className="site-title-in">Mat<TitleArc ch="h" arc={0.05} /><br />Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer</span></h1>
             <p className="site-lead site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed">
-              Addition, subtraction, multiplication, division, fractions and probabilities — explained step by step, with
-              a voice, for grades 1 to 3.
+              {/* (it. 879, Julian: grades 1 to 12) */}
+              Addition, subtraction, multiplication, division, fractions, probabilities and more — explained step by step,
+              with a voice, for grades 1 to 12.
             </p>
             <GradeChips />
           </section>
