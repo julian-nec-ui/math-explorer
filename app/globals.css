@@ -387,3 +387,22 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .mx-pdf-fill.mx-pdf-full::after { display: none; }
 @keyframes mxPdfPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
 @keyframes mxPdfSweep { from { left: -40px; } to { left: 100%; } }
+
+/* (it. 890, Julian) Export PDF's Colour | Grey: one toggle, the two halves joined (a thin seam between them), with a push:
+   the half not chosen stands out (light on its top edge, a shade at its foot, faded); the chosen one is pushed in (a deep
+   shade inside at the top, its words 1px lower, full colour, bold). Colour: RGB, muted (it. 889); Grey: dark metal */
+.mx-cg-tray { border-radius: 999px; overflow: hidden; border: 1px solid #0b0d10; background: #0d0f12;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 5px rgba(0, 0, 0, 0.5); }
+.mx-cg-key { position: relative; padding: 0.25rem 0.75rem; text-align: center; cursor: pointer;
+  color: #e8ecf1; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 4px rgba(0, 0, 0, 0.45);
+  filter: saturate(0.45) brightness(0.72); transition: box-shadow 0.15s, filter 0.2s, padding 0.15s; }
+/* (the seam between them barely there: half a pixel of shade, it. 890) */
+.mx-cg-key + .mx-cg-key { border-left: 0.5px solid rgba(0, 0, 0, 0.35); }
+.mx-cg-key:hover:not(:disabled):not(.is-on) { filter: saturate(0.7) brightness(0.9); }
+.mx-cg-key:disabled { cursor: default; }
+.mx-cg-key.is-on { font-weight: 900; filter: none; padding-top: calc(0.25rem + 1px); padding-bottom: calc(0.25rem - 1px);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.12); }
+.mx-cg-key.k-colour { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.1) 52%, rgba(0, 0, 0, 0.26) 100%),
+  linear-gradient(90deg, #9e3d4a 0%, #9e3d4a 8%, #3f7d5c 50%, #3d5f9c 92%, #3d5f9c 100%); }
+.mx-cg-key.k-grey { background-image: linear-gradient(180deg, #6a7078 0%, #454a51 48%, #2e3237 100%); }

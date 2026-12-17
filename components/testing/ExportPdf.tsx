@@ -245,6 +245,8 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
   const [phase, setPhase] = useState<Phase>({ at: 'idle' });
   // (it. 879, Julian) A4 in colour or in grey (a black-and-white printer; a smaller file)
   const [grey, setGrey] = useState(false);
+  const slide = useRef<{ x: number; id: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
   const host = useRef<HTMLDivElement | null>(null);
   const root = useRef<Root | null>(null);
   const stop = useRef(false);
@@ -333,16 +335,29 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
             <span className="mt-1 text-[1.5rem] leading-none font-black tabular-nums bg-linear-[180deg,#ffffff_0%,#d9dee5_55%,#a9b1bb_100%] bg-clip-text text-transparent [filter:drop-shadow(0_-1px_0_rgba(0,0,0,0.75))_drop-shadow(0_1px_0_rgba(255,255,255,0.18))]">{pages || '…'}</span>
             <span className="mt-1.5 text-[0.78rem] text-zinc-400">Format A4</span>
           </div>
-          <span role="radiogroup" aria-label="Colours" className="col-start-2 row-start-1 grid grid-cols-2 rounded-full border border-zinc-600 overflow-hidden text-[0.8rem]">
+          {/* (it. 890, Julian: too flat — which one is pressed?) two keys in a sunken tray (globals.css .mx-cg-*): the one not
+              chosen stands up (a key with its edge under it, faded); the chosen one is pressed in — down 2px, its edge
+              gone, a shade inside, its colours full, its letters bold */}
+          {/* (it. 891, Julian) it slides too: a finger (phone, tablet) or the mouse held down (desktop) drawn sideways over it —
+              to the right: Grey, to the left: Colour, as soon as it has moved 14px; a click still picks a half as before
+              (a slide does not also click) */}
+          <span role="radiogroup" aria-label="Colours" className="mx-cg-tray col-start-2 row-start-1 grid grid-cols-2 text-[0.8rem] touch-pan-y select-none"
+            onPointerDown={e => { if (phase.at === 'run') return; slide.current = { x: e.clientX, id: e.pointerId, moved: false }; }}
+            onPointerMove={e => {
+              const sl = slide.current;
+              if (!sl || sl.id !== e.pointerId) return;
+              const dx = e.clientX - sl.x;
+              if (Math.abs(dx) < 14) return;
+              if (!sl.moved) { sl.moved = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (none) */ } }
+              setGrey(dx > 0);
+              sl.x = e.clientX;
+            }}
+            onPointerUp={e => { const sl = slide.current; slide.current = null; if (sl?.moved) { dragged.current = true; window.setTimeout(() => { dragged.current = false; }, 0); } void e; }}
+            onPointerCancel={() => { slide.current = null; }}
+            onClickCapture={e => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}>
             {([['Colour', false], ['Grey', true]] as const).map(([t, g]) => (
               <button key={t} type="button" role="radio" aria-checked={grey === g} disabled={phase.at === 'run'} onClick={() => setGrey(g)}
-                // (it. 889, Julian) each half shows what it means: Colour RGB — red → green → blue, muted and darker, glossy (a light top half, a darker lower one), Grey a
-                // dark grey metal (light on top, shade below) with silvery white letters; the chosen one bright and bold, the other faded and plain
-                className={`px-3 py-0.5 text-center cursor-pointer disabled:cursor-default transition-[filter,opacity] duration-200 ${g
-                  ? 'bg-linear-[180deg,#5f656c_0%,#3e4349_48%,#2c3035_100%] text-[#eef1f4] [text-shadow:0_1px_1px_rgba(0,0,0,0.7)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-2px_3px_rgba(0,0,0,0.45)]'
-                  : 'bg-[linear-gradient(180deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.03)_48%,rgba(0,0,0,0.12)_52%,rgba(0,0,0,0.24)_100%),linear-gradient(90deg,#9e3d4a_0%,#9e3d4a_8%,#3f7d5c_50%,#3d5f9c_92%,#3d5f9c_100%)] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.65)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'} ${grey === g
-                  ? 'font-black'
-                  : 'opacity-45 saturate-50 hover:opacity-75'}`}>{t}</button>
+                className={`mx-cg-key ${g ? 'k-grey' : 'k-colour'} ${grey === g ? 'is-on' : ''}`}>{t}</button>
             ))}
           </span>
           {phase.at !== 'done' && (

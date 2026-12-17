@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 889) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 891) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -591,6 +591,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 890–891 — Export PDF: Colour | Grey unit, cu efect de apăsare; se schimbă și trăgând
+- 890 (Julian: prea plat, nu știi care e apăsat; după o probă cu taste separate — „vreau împreună"): globals.css .mx-cg-tray / .mx-cg-key — o singură pastilă (rounded-full, overflow hidden), jumătatea neapăsată în relief (lumină sus, umbră jos, stinsă: saturate .45 brightness .72; hover .7 / .9), cea apăsată împinsă înăuntru (umbră adâncă sus în interior, textul 1 px mai jos, culori pline, bold); granița dintre ele 0.5 px rgba(0,0,0,.35) (Julian: mai discretă).
+- 891 (Julian): se poate trage — degetul (telefon, tabletă) sau mouse-ul ținut apăsat (desktop): spre dreapta Grey, spre stânga Colour, după 14 px (pointer events pe radiogroup, setPointerCapture, touch-pan-y; clicul de după o tragere e oprit — onClickCapture); clicul simplu ca înainte.
+- Verificat (700×900): tras dreapta → Grey (clicul de la final ignorat), tras stânga (touch) → Colour, clic Grey / Colour. tsc 0, eslint 0 erori.
 
 ### Iterația 889 — butoanele Explain to Me · New Numbers · Stop · All steps; comutatorul de moduri; Export: Total pages, Format A4
 - Explain to Me / New Numbers / Stop (după probe pe ecran): PageStyles.css .mx-act (+ -ex / -new / -stop) — fiecare culoare mai închisă, gradient pe orizontală (mai luminos la mijloc) sub un luciu (jumătatea de sus luminoasă, cea de jos umbrită), text alb metalic gravat (text-shadow sus închis / jos lumină); Stop mai roșu (#e24a4a margine, #a82a2a → #4c0c0c). Hover: puțin mai închis + strălucire; apăsat: 1 px în jos; Explain dezactivat: gri ca înainte; New Numbers 60%, Stop 40%. --mx-gloss în :root.
