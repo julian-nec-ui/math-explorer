@@ -132,3 +132,14 @@ export function opExamples(list: { g: Group; dm?: boolean; sg?: boolean; inner?:
 }
 export const gd = (digits: number, carry: boolean, table = false): Group => ({ digits, carry, bd: 1, ...(table ? { table } : {}) });
 export const gf = (fk: NonNullable<Group['fk']>, fop: NonNullable<Group['fop']>): Group => ({ digits: 1, carry: fop === 'sub', fk, fop });
+
+// (it. 840) a lesson's Show me examples, new random ones each time (in the lesson; Try it takes 3 of them; its PDF)
+export function lessonQuestions(def: LessonDef): Question[] {
+  if (def.signed) { const used = new Set<string>(); return def.signed.map(x => signedExample(x.kind, x.g, x.fl, used)); }
+  if (def.subSigned) { const used = new Set<string>(); return def.subSigned.map(x => signedSubExample(x.kind, x.g, x.fl, used)); }
+  if (def.op === 'sub') return def.examples ? subExamples(def.examples) : [];
+  if (def.mulX) return mulSpecialExamples(def.mulX);
+  if (def.op === 'mul') return def.examples ? mulExamples(def.examples) : [];
+  if (def.op === 'div' || def.op === 'frac') return def.examples ? opExamples(def.examples, def.op) : [];
+  return def.examples ? makeExamples(def.examples) : [];
+}

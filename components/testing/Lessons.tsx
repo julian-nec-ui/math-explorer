@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { wakeHold } from '../explorer/wakeLock';
-import { makeExamples, type Question } from './additionModel';
+import { type Question } from './additionModel';
 import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
 import { type AdditionTest } from './useAdditionTest';
 import { TryIt } from './TryIt';
@@ -12,7 +12,7 @@ import { lessonsTour } from './lessonsTour';
 import { onHold } from '../explorer/logoutGuard';
 import { CountCtx, countTotalMs } from './lessonCount';
 import { SlideToggle, FitScale } from '../explorer/ModeToggle';
-import { type LessonDef, mulExamples, mulSpecialExamples, opExamples, signedExample, signedSubExample, subExamples } from './lessonExamples';
+import { type LessonDef, lessonQuestions } from './lessonExamples';
 import { LESSON_COLOR } from './lessonPics';
 import { LESSONS } from './lessonsAdd';
 import { SUB_LESSONS } from './lessonsSub';
@@ -288,15 +288,7 @@ export function Lesson({ ls, list, opLabel }: { ls: LessonsState; list: LessonDe
   const def = list[i];
   const nextI = list.findIndex((d, k) => k > i && !d.soon);
   // (new random ones each time: Show me's examples, and each round of Try it — 3 exercises)
-  const makeQs = useCallback((): Question[] => {
-    if (def.signed) { const used = new Set<string>(); return def.signed.map(x => signedExample(x.kind, x.g, x.fl, used)); }
-    if (def.subSigned) { const used = new Set<string>(); return def.subSigned.map(x => signedSubExample(x.kind, x.g, x.fl, used)); }
-    if (def.op === 'sub') return def.examples ? subExamples(def.examples) : [];
-    if (def.mulX) return mulSpecialExamples(def.mulX);
-    if (def.op === 'mul') return def.examples ? mulExamples(def.examples) : [];
-    if (def.op === 'div' || def.op === 'frac') return def.examples ? opExamples(def.examples, def.op) : [];
-    return def.examples ? makeExamples(def.examples) : [];
-  }, [def]);
+  const makeQs = useCallback((): Question[] => lessonQuestions(def), [def]);
   const examples = useMemo(() => makeQs(), [makeQs, ls.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const makeTry = useCallback(() => makeQs().slice(0, 3), [makeQs]);
   const { mark, setPart, setSeed, openLesson, close } = ls;

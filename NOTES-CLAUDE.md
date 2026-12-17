@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 839) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 842) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,22 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 842 — Pagina de start, Learn / Explain / Explore: fără sclipire când jumătățile se întâlnesc; Explore la 45° pe telefon
+- Julian (telefon): la panourile Learn / Explain / Explore (GradeChips), în clipa în care cele două jumătăți se ating, fundalul se vedea câteva milisecunde. Cauza probabilă: jumătățile se întâlneau cap la cap, cu marginile netezite (antialias) pe fundalul paginii la poziții fracționare, și aveau mărimea panoului rotunjită (până la 0.5 px pe lângă el). Acum: mărimea exactă a panoului (fără rotunjire) și fiecare jumătate trece 2 px dincolo de tăietură, sub cealaltă — la întâlnire marginea moale cade pe cealaltă jumătate, nu pe fundal.
+- Explore pe telefon: cele două jumătăți vin pe o diagonală adevărată de 45° (aceeași distanță pe orizontală și pe verticală: 30% din latura mai lungă a panoului); înainte 30% din lățime și 30% din înălțime — panoul fiind mai înalt decât lat, unghiul ieșea ~49°.
+- Verificat (emulat): 375×812 — Explore pornește la (+146.2, −146.2) px / (−146.2, +146.2) px, toate trei se termină exact pe panou, suprapunere 4 px la tăietură; 768×1024 — toate trei se deschid, fără erori. Sclipirea în sine nu se vede în emulator: Julian verifică pe telefon (comis doar GradeChips, ca să-l poată încerca).
+
+### Iterația 841 — Export PDF: Try it pe hârtie, răspunsurile la final
+- Julian (planul din 16 Dec: PDF-ul lecțiilor complet; apoi teste unice cu cod, testul gol, rezultatele). Fiecare lecție cu Try it primește partea TRY IT: operațiile pe coloană — 3 exerciții unul lângă altul, fiecare coloana / tabla goală, cum începe (primul pas al demo-ului: căsuțe goale pentru răspuns și transport); celelalte (Probability, Slope & Lines, Place value, Money & Time) — 3 întrebări (makeRound) cu desenul lor și locul răspunsului (o căsuță; fracție: două căsuțe cu linie; alegere: opțiunile cu un cerc).
+- Răspunsurile: la sfârșitul fișierului, de la o pagină nouă („Answers”, antetul spune Answers), lecție cu lecție: „Exercise 1: 47 + 38 = 85” (exprText = answerText(resultOf); cu semn: q.sx = q.sr; celelalte: q.answer). Fereastra: „Learn, Show me and Try it” și „Try it answers on the last page(s)”.
+- Desenul se micșorează și după locul lui (trei exerciții pe un rând: lățimea celulei), nu doar 400 × 240. JPEG 0.92 (era 0.86; Julian: imagini bune) — Slope & Lines toate: 52 pagini, ~18 MB.
+- Verificat: Fractions clasa 3 (31 pagini), Slope & Lines (52), pagini privite (exerciții, căsuțe, răspunsuri); Try it și Show me din aplicație merg ca înainte; telefon 375×812: fereastra încape. tsc 0, eslint 0 erori.
+
+### Iterația 840 — Export PDF: Show me pas cu pas la adunare, scădere, înmulțire, împărțire, fracții
+- pdfDemo.tsx: pașii lui Show me how (demoItemsOf — scos din Demo, același calcul: prima dată, greșeala de după primul exemplu) pe carduri de câte ≤ 6 pași, egale (7 = 4 + 3), numerotați în exemplu; lângă fiecare card coloana / tabla cum o lasă ultimul lui pas (DemoBoard: Column / DemoPane fără mișcare, nimic aprins); „Example n of N” pe primul card. Pașii „Press Check” lăsați afară. Loc în dreapta pentru eticheta „Carry” a rândului de transport (pr-14).
+- lessonQuestions(def) (lessonExamples): exemplele unei lecții, scoase din Lesson — aceleași pentru lecție, Try it și PDF.
+- Verificat: Addition (29 pagini; greșeala cu transportul uitat, în roșu), Multiplication clasa 3 (cu semn, tabla), Division (tabla împărțirii), Fractions (numitorul comun). Show me din aplicație merge ca înainte.
 
 ### Iterația 839 — Lessons: Export PDF (o lecție sau toate), cu text selectabil
 - Julian (machete): niciodată „print” — exportăm un fișier. Iconița: o filă cu săgeată în afară (Tabler file-export), peste tot. Lista de lecții: „Export PDF · All N lessons” în rândul de sus al ramei (MathExplorer `extra`, LessonsExportButton din Lessons, lazy). Lecția deschisă: „Export PDF · This lesson” lângă titlul lecției (cele trei părți rămân pe un rând pe telefon). Telefon / telefon culcat: doar iconița și „PDF”.

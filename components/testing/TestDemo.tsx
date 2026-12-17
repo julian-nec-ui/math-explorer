@@ -37,22 +37,25 @@ export const HINT_TEXT = 'Press Play to start the demo.';
 export const HINT_KEY = 999_999;
 // (it. 316, Lessons) the same demo inside a lesson: its own title and colour, and at the end More examples (new random
 // ones of the same kind) and the way on (Try it / the next lesson)
+// (it. 840) the steps of Show me how, every example's (what is told the first time only, where the mistake is shown):
+// for the demo, and for a lesson's Show me in its PDF
+export function demoItemsOf(qs: Question[], lesson: boolean): { q: Question; n: number; s: DemoStep }[] {
+  const isFloat = (q: Question) => q.da !== undefined;
+  const firstCarry = qs.findIndex(q => q.carry && !isFloat(q));
+  const firstFloat = qs.findIndex(isFloat);
+  // (the mistake: where forgetting the carry gives a wrong answer — not 1 digit, 8 + 7 is 15 either way)
+  const wrongShows = (q: Question) => q.op !== 'div' && q.op !== 'frac' && !isMul2(q) && q.carry && (q.op === 'mul' ? mulNoCarry(q.a, q.b) : q.op === 'sub' ? smallFromBig(q.a, q.b) : withoutCarry(q.a, q.b)) !== resultOf(q);
+  // (in a lesson the first example is worked out the right way first; the mistake comes after it)
+  const later = (n: number) => !lesson || n >= 1;
+  const mistakeInt = qs.findIndex((q, n) => wrongShows(q) && !isFloat(q) && later(n));
+  const mistakeFloat = qs.findIndex((q, n) => wrongShows(q) && isFloat(q) && later(n));
+  const firstGaps = qs.findIndex(q => gapsOf(q) > 0);
+  return qs.flatMap((q, n) => demoSteps(q, { first: n === 0, firstCarry: n === firstCarry, firstFloat: n === firstFloat, firstGaps: n === firstGaps, mistake: n === mistakeInt || n === mistakeFloat }).map(s => ({ q, n, s })));
+}
 export type DemoLesson = { title: string; color: string; onMore: () => void; next?: { label: string; go: () => void }; onDone?: () => void };
 export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): ReactElement {
   const qs = t.demo ?? [];
-  const [items] = useState(() => {
-    const isFloat = (q: Question) => q.da !== undefined;
-    const firstCarry = qs.findIndex(q => q.carry && !isFloat(q));
-    const firstFloat = qs.findIndex(isFloat);
-    // (the mistake: where forgetting the carry gives a wrong answer — not 1 digit, 8 + 7 is 15 either way)
-    const wrongShows = (q: Question) => q.op !== 'div' && q.op !== 'frac' && !isMul2(q) && q.carry && (q.op === 'mul' ? mulNoCarry(q.a, q.b) : q.op === 'sub' ? smallFromBig(q.a, q.b) : withoutCarry(q.a, q.b)) !== resultOf(q);
-    // (in a lesson the first example is worked out the right way first; the mistake comes after it)
-    const later = (n: number) => !lesson || n >= 1;
-    const mistakeInt = qs.findIndex((q, n) => wrongShows(q) && !isFloat(q) && later(n));
-    const mistakeFloat = qs.findIndex((q, n) => wrongShows(q) && isFloat(q) && later(n));
-    const firstGaps = qs.findIndex(q => gapsOf(q) > 0);
-    return qs.flatMap((q, n) => demoSteps(q, { first: n === 0, firstCarry: n === firstCarry, firstFloat: n === firstFloat, firstGaps: n === firstGaps, mistake: n === mistakeInt || n === mistakeFloat }).map(s => ({ q, n, s })));
-  });
+  const [items] = useState(() => demoItemsOf(qs, !!lesson));
   const [i, setI] = useState(0);
   // (it. 484, Julian) multiplication: the times table beside the column — what it shows is the last `tt` of this example up
   // to this step; a step that brings one, reached by going on (Play or »), presses the keys; any other way it is set at once

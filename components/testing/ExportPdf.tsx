@@ -16,27 +16,33 @@ import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from './testUi';
 import { type LessonDef, type Page } from './lessonExamples';
-import { probShowPages, type Maker } from './probTry';
+import { makeRound, probShowPages, type Maker } from './probTry';
 import { makeLine } from './lineModel';
 import { makePlace } from './pvModel';
 import { makeMt } from './mtModel';
 import { fracNodes } from '../math/inlineFrac';
+import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
 import { gradeSuffix, useGrade } from '../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage, type PdfWord } from '../../lib/pdfWrite';
 
 // ——— what goes in ———
-type Sec = { label: 'Learn' | 'Show me'; pages: Page[] };
+type Sec = { label: 'Learn' | 'Show me' | 'Try it'; pages: Page[]; demos?: DemoChunk[]; tries?: TryEx[] };
 type Doc = { lessons: { n: number; def: LessonDef; secs: Sec[] }[]; crumb: string; file: string; title: string };
 const sectionsOf = (def: LessonDef): Sec[] => {
   const out: Sec[] = [{ label: 'Learn', pages: def.pages?.() ?? [] }];
   const kinds = def.line ?? def.pv ?? def.mt ?? def.prob;
   if (def.examples && kinds) out.push({ label: 'Show me', pages: probShowPages(kinds, def.plv ?? 1, 3, def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : undefined) });
+  // (it. 840) the column's operations: Show me how's steps, a few to a card, beside the column as they leave it
+  else if (def.examples) out.push({ label: 'Show me', pages: [], demos: demoChunks(def) });
+  // (it. 841) Try it: 3 exercises to solve on the paper; their answers on the last pages
+  const make = def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : undefined;
+  if (def.examples && !def.noTry) out.push({ label: 'Try it', pages: [], tries: kinds ? tryProbs(makeRound(kinds, 3, def.plv ?? 1, undefined, make)) : tryCols(def) });
   return out;
 };
 const slug = (s: string): string => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const schoolOf = (g: number): string => (g <= 5 ? 'Elementary School' : g <= 8 ? 'Middle School' : 'High School');
-// (a page's own Show me: the examples of the four kinds made as pages)
-const hasShowPages = (d: LessonDef): boolean => !!d.examples && !!(d.line ?? d.pv ?? d.mt ?? d.prob);
+// (a lesson with a Show me: its examples, as pages or as worked columns)
+const hasShow = (d: LessonDef): boolean => !!d.examples && !d.soon;
 
 // ——— the A4 page: 794 × 1123 CSS pixels (96 a inch) ———
 const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = 28, GAP = 12;
@@ -103,13 +109,16 @@ function Pic({ children }: { children: ReactNode }): ReactElement {
     const el = ref.current;
     if (!el) return;
     // (and not taller than 240px: three cards a page, a lesson's pictures not spread over more paper than needed)
-    const z = Math.min(1, 400 / drawnWidth(el), 240 / el.getBoundingClientRect().height);
+    // (in a narrower place — three exercises side by side —: its width)
+    const room = Math.min(400, el.parentElement?.clientWidth ?? 400);
+    const z = Math.min(1, room / drawnWidth(el), 240 / el.getBoundingClientRect().height);
     if (z < 1) el.style.zoom = String(z);
   }, []);
   return <div ref={ref}>{children}</div>;
 }
 
-type Item = { kind: 'title'; li: number } | { kind: 'sec'; li: number; label: string } | { kind: 'step'; li: number; page: Page };
+type Item = { kind: 'title'; li: number } | { kind: 'sec'; li: number; label: string } | { kind: 'step'; li: number; page: Page } | { kind: 'demo'; li: number; c: DemoChunk }
+  | { kind: 'trycols'; li: number; xs: TryCol[] } | { kind: 'tryprob'; li: number; x: TryProb } | { kind: 'anstitle'; li: number } | { kind: 'ans'; li: number; lines: string[] };
 function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
   const l = doc.lessons[it.li];
   if (it.kind === 'title') return (
@@ -117,6 +126,17 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
       <div className="text-[13px] font-black uppercase tracking-[0.16em] text-violet-700">Lesson {l.n}</div>
       <div className="text-[26px] font-black leading-tight text-zinc-900">{l.def.title}</div>
       <div className="text-[14px] text-zinc-500">{fracNodes(l.def.sub)}</div>
+    </div>
+  );
+  if (it.kind === 'demo') return <DemoCard c={it.c} Pic={Pic} />;
+  if (it.kind === 'trycols') return <TryColsCard xs={it.xs} Pic={Pic} />;
+  if (it.kind === 'tryprob') return <TryProbCard x={it.x} Pic={Pic} />;
+  // (the answers, after every lesson: on the white paper, a lesson's under its name)
+  if (it.kind === 'anstitle') return <div className="pb-1"><div className="text-[26px] font-black leading-tight text-zinc-900">Answers</div><div className="text-[14px] text-zinc-500">Try it, lesson by lesson</div></div>;
+  if (it.kind === 'ans') return (
+    <div className="text-[14px] leading-[1.5] text-zinc-800">
+      <div className="font-black text-violet-700">Lesson {l.n} · {l.def.title}</div>
+      <div className="pl-3">{it.lines.map((t, i) => <div key={i}><span className="text-zinc-500">Exercise {i + 1}:</span> <b>{t}</b></div>)}</div>
     </div>
   );
   if (it.kind === 'sec') return <div className="pt-1 text-[12px] font-black uppercase tracking-[0.18em] text-sky-700">{it.label}</div>;
@@ -131,10 +151,20 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
 
 // the whole document, off the screen: first the cards in one column (to measure them), then put on pages
 function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }): ReactElement {
-  const items = useMemo(() => doc.lessons.flatMap((l, li): Item[] => [
-    { kind: 'title', li },
-    ...l.secs.flatMap((s): Item[] => (s.pages.length ? [{ kind: 'sec', li, label: s.label }, ...s.pages.map((page): Item => ({ kind: 'step', li, page }))] : [])),
-  ]), [doc]);
+  const items = useMemo(() => {
+    const out = doc.lessons.flatMap((l, li): Item[] => [
+      { kind: 'title', li },
+      ...l.secs.flatMap((s): Item[] => {
+        const cols = (s.tries ?? []).filter((x): x is TryCol => x.kind === 'col'), probs = (s.tries ?? []).filter((x): x is TryProb => x.kind === 'prob');
+        const body: Item[] = [...s.pages.map((page): Item => ({ kind: 'step', li, page })), ...(s.demos ?? []).map((c): Item => ({ kind: 'demo', li, c })),
+          ...(cols.length ? [{ kind: 'trycols', li, xs: cols } as Item] : []), ...probs.map((x): Item => ({ kind: 'tryprob', li, x }))];
+        return body.length ? [{ kind: 'sec', li, label: s.label }, ...body] : [];
+      }),
+    ]);
+    // (the answers last, from a page of their own)
+    const ans = doc.lessons.flatMap((l, li): Item[] => { const t = l.secs.find(s => s.tries?.length)?.tries ?? []; return t.length ? [{ kind: 'ans', li, lines: t.map(tryAnswer) }] : []; });
+    return ans.length ? [...out, { kind: 'anstitle', li: doc.lessons.length - 1 } as Item, ...ans] : out;
+  }, [doc]);
   const col = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<number[][] | null>(null);
   useEffect(() => {
@@ -150,7 +180,7 @@ function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }):
       const brk = () => { if (cur.length) out.push(cur); cur = []; used = 0; };
       items.forEach((it, i) => {
         const need = h[i] + (cur.length ? GAP : 0) + (it.kind === 'sec' && i + 1 < items.length ? h[i + 1] + GAP : 0);
-        if ((it.kind === 'title' && cur.length) || (cur.length && used + need > ROOM)) brk();
+        if (((it.kind === 'title' || it.kind === 'anstitle') && cur.length) || (cur.length && used + need > ROOM)) brk();
         used += h[i] + (cur.length ? GAP : 0);
         cur.push(i);
       });
@@ -165,11 +195,12 @@ function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }):
     <>
       {pages.map((pg, k) => {
         const l = doc.lessons[items[pg[0]].li];
+        const answers = items[pg[0]].kind === 'anstitle' || items[pg[0]].kind === 'ans';
         return (
           <div key={k} data-pdf-page={k} data-pdf-li={items[pg[0]].li} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
             <div className="flex items-start justify-between gap-4 border-b border-zinc-200 text-[11px] text-zinc-500" style={{ height: HEAD - 10, marginBottom: 10 }}>
               <span>{doc.crumb}</span>
-              <span className="font-bold text-violet-700">Lesson {l.n} · {l.def.title}</span>
+              <span className="font-bold text-violet-700">{answers ? 'Answers' : <>Lesson {l.n} · {l.def.title}</>}</span>
             </div>
             <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
             <div className="flex items-end justify-between text-[11px] text-zinc-400" style={{ height: FOOT }}>
@@ -242,7 +273,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         setPhase({ at: 'run', done: k, label: at === null ? `Exporting lesson ${li + 1} of ${lessonsN}…` : `Exporting page ${k + 1} of ${els.length}…` });
         freezeSvgs(els[k]);
         const c = await toCanvas(els[k], { pixelRatio: DPI_RATIO, backgroundColor: '#ffffff', fontEmbedCSS, width: PW, height: PH });
-        const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/jpeg', 0.86));
+        const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/jpeg', 0.92));
         if (!blob) throw new Error('A page could not be drawn.');
         out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]) });
       }
@@ -263,7 +294,8 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
   };
   const pct = phase.at === 'run' && pages ? Math.round((phase.done / pages) * 100) : phase.at === 'done' ? 100 : 0;
   const what = at === null ? `All ${lessonsN} lessons${list.some(d => d.part === 'advanced') ? ' (Basic + Advanced)' : ''}` : `Lesson ${at + 1} · ${list[at].title}`;
-  const parts = doc.lessons.some(x => hasShowPages(x.def)) ? 'Learn and Show me' : 'Learn';
+  const tries = doc.lessons.some(x => x.secs.some(s => s.tries?.length));
+  const parts = doc.lessons.some(x => hasShow(x.def)) ? (tries ? 'Learn, Show me and Try it' : 'Learn and Show me') : 'Learn';
   return createPortal(
     <div className="animate-backdrop-in fixed inset-0 z-[100] flex overflow-y-auto overscroll-contain p-4 max-sm:p-2 bg-black/60 backdrop-blur-[3px]" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="pdf-title" data-pdf-export
@@ -276,6 +308,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         <ul className="relative mt-3 space-y-0.5">
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{what}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{parts}</li>
+          {tries && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Try it answers on the last {at === null ? 'pages' : 'page'}</li>}
           <li className="pl-6 text-zinc-400">{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4 · colour</li>
         </ul>
         {phase.at === 'run' && (
