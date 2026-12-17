@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 865) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 866) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 866 — Learn / Explain / Explore: jumătățile nu mai sunt scoase din pagină la final — doar invizibile, scoase la închidere
+- Testele lui Julian (865): s300 / s600 / s1000 — sclipirea vine mai târziu, exact când jumătățile sunt scoase, oricât de târziu. În stop95 au fost scoase cât panoul de sub ele era încă transparent — fără sclipire; în 857 și 858–865 erau scoase peste un panou opac — sclipire (emblema desenată un cadru peste partea de jos a cardului). Acum, la SHOW (75 ms după ce panoul e întreg): jumătățile primesc opacitate 0 (pe straturile lor — fără reconstrucție), rămân în pagină (pointer-events none) până la curățarea efectului: panoul se închide (după animația de închidere) sau se deschide altul (după fade-ul celui vechi). ResizeObserver oprit atunci; site-hold eliberat la 400 ms.
+- Verificat (emulat, 375×812): toate trei — după deschidere un singur cadru de jumătăți, opacitate 0, panoul opac; schimbând între ele rămâne mereu unul; la închidere scos după animație; butoanele panoului (Close, Start learning) primesc atingerile. Pe telefon: Julian.
 
 ### Iterația 865 — TEST ?gc=s300 / s600 / s1000: jumătățile stau mai mult peste panoul întreg (room scos)
 - Julian (864: room nu ajută, chiar puțin mai rău — scos): prin partea de jos a cardului se văd √, ∞, graficul, integrala, parabola — stratul de bază al emblemei (20%, drop-shadow 24 px, mask, will-change). Deci nu panoul e „sub”: partea lui de jos nu e încă desenată de telefon când jumătățile pleacă (75 ms după ce e întreg) — pătrățelele de jos sunt desenate ultimele. În experimentul stop95 jumătățile au stat 1.5 s și nu a sclipit. Variante: SHOW 300 / 600 / 1000 ms (pauza 25 ms rămâne). Implicit: 75. Pe telefon: Julian.

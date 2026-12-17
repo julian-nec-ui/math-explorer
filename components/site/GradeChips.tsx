@@ -214,7 +214,17 @@ export function GradeChips(): ReactElement {
       const SHOW = t === 's300' ? 300 : t === 's600' ? 600 : t === 's1000' ? 1000 : 75;
       gone = window.setTimeout(() => {
         hold.cancel();
-        gone = window.setTimeout(() => { stop(); remove(); holdBg(400); }, SHOW);
+        // (it. 866, Julian — the tests s300 / s600 / s1000: the flash came exactly when the halves were taken out, however
+        // late; in stop95 they were taken out while the panel under them was still see-through, and nothing flashed. Taking
+        // them out of the page over an opaque panel made the phone draw the emblem over the card's lower part for a frame)
+        // they are no longer taken out here: made invisible (opacity 0 on their own layers — a change the graphics card
+        // makes without rebuilding anything), and left in the page until the panel closes or another one opens (the
+        // effect's clean-up: end(true)), when the panel is going away anyway
+        gone = window.setTimeout(() => {
+          stop();
+          for (const a of anims) (a.effect as KeyframeEffect | null)?.target?.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
+          holdBg(400);
+        }, SHOW);
       }, PAUSE);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
