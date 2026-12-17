@@ -909,6 +909,57 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   };
 
   // m, b and the equation; the graph (both layouts)
+  // (it. 838, Julian — mock-up A, then "2 points are enough") the file's line on the drums: two of its points, whole
+  // numbers, far apart but on the graph, each with dashed lines to both axes and its (x, y) beside it — no background, on
+  // the side where no line, no dashed line and not the other label is; its x and y on the axes in its colour (the axis'
+  // own numbers close to them hidden). Not while it is explained (the explanation draws its own check)
+  const upAt = !read && up ? up.lines.findIndex(l => l.m === m && l.b === b) : -1;
+  const upCol = upAt >= 0 && up ? up.lines[upAt].color : '';
+  const upPts: { x: number; y: number }[] = [];
+  if (upAt >= 0 && !run) {
+    const fits = (x: number) => x <= NX * 0.85 && b + m * x <= NY * 0.9;
+    const pair = ([[2, 6], [2, 5], [2, 4], [1, 4], [1, 3], [1, 2], [1]] as number[][]).find(p => p.every(fits));
+    for (const x of pair ?? []) upPts.push({ x, y: b + m * x });
+  }
+  const upFz = fs(14);
+  const upLabels: { x: number; y: number; t: string }[] = [];
+  if (upPts.length && up) {
+    const taken: Rect[] = upPts.flatMap(pt => [
+      { x1: X(pt.x) - fs(3), y1: Y(pt.y), x2: X(pt.x) + fs(3), y2: Y(0) },
+      { x1: X(0), y1: Y(pt.y) - fs(3), x2: X(pt.x), y2: Y(pt.y) + fs(3) },
+      { x1: X(pt.x) - fs(6), y1: Y(pt.y) - fs(6), x2: X(pt.x) + fs(6), y2: Y(pt.y) + fs(6) },
+    ]);
+    // (a line through a box: the line's y at the box's two sides, against the box's top and bottom)
+    const cuts = (bx: Rect) => up.lines.filter(l => {
+      const gx = (sx: number) => ((sx - X(0)) * NX) / (X(NX) - X(0));
+      const g1 = Math.max(0, gx(bx.x1)), g2 = Math.min(NX, gx(bx.x2));
+      if (g2 < g1) return false;
+      const ya = Y(l.b + l.m * g1), yb = Y(l.b + l.m * g2);
+      return Math.min(ya, yb) <= bx.y2 && Math.max(ya, yb) >= bx.y1;
+    }).length;
+    for (const pt of upPts) {
+      const t = `(${pt.x}, ${pt.y})`, w = t.length * upFz * 0.56, px = X(pt.x), py = Y(pt.y);
+      // (around the point, nearest first; then further out — lines crossing close by (y = x + 12 through (2, 14)); and if
+      // no place is free, the one crossed by fewest lines)
+      const tries: [number, number][] = [[fs(8), fs(18)], [-fs(8) - w, -fs(9)], [fs(8), -fs(9)], [-fs(8) - w, fs(18)], [fs(8), fs(32)], [-fs(8) - w, -fs(23)], [fs(14), fs(4)], [-fs(14) - w, fs(4)]];
+      // (then a wider ring of places, further and further out)
+      for (const rr of [24, 36, 50, 64]) for (const [ux, uy] of [[1, 1], [-1, -1], [1, -1], [-1, 1], [1, 0], [-1, 0], [0, 1], [0, -1]]) tries.push([ux >= 0 ? fs(rr * ux + (ux ? 0 : -w / fs(1) / 2)) : -fs(rr) - w, uy * fs(rr) + fs(5)]);
+      let pick: [number, number] = tries[0], pickBox: Rect | null = null, best = Infinity;
+      for (const [dx, dy] of tries) {
+        // (the text's whole box: from above the digits down to the tails of the brackets)
+        const bx = { x1: px + dx - fs(2), y1: py + dy - upFz * 0.8, x2: px + dx + w + fs(2), y2: py + dy + upFz * 0.24 };
+        const inside = bx.x1 > X(0) + fs(4) && bx.x2 < X(NX) + fs(30) && bx.y1 > Y(NY) - fs(10) && bx.y2 < Y(0) - fs(4);
+        const cost = (inside ? 0 : 100) + cuts(bx) * 10 + taken.filter(o => hit(bx, o)).length * 5 + Math.hypot(dx, dy) / fs(400);
+        if (cost < best) { best = cost; pick = [dx, dy]; pickBox = bx; }
+        if (cost < 1) break;
+      }
+      if (pickBox) taken.push(pickBox);
+      upLabels.push({ x: px + pick[0], y: py + pick[1], t });
+    }
+  }
+  // (the axis' own numbers too close to those of the points: hidden)
+  const nearUpX = (n: number) => upPts.some(pt => Math.abs(X(n) - X(pt.x)) < tf * 1.6);
+  const nearUpY = (n: number) => upPts.some(pt => Math.abs(Y(n) - Y(pt.y)) < tf * 1.2);
   const params = (
     <>
         <div data-fit className={rowCls}>{letter('m', C.m)}{slot('n1', mShown, m, C.m)}</div>
@@ -968,8 +1019,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           // the 50 too; y's numbers near b, and under the pinned x-axis, left out)
           <g fill={C.tick} fontSize={tf} fontWeight="700" fontFamily={SANS}>
             {/* (it. 727: not when the pinned rule shows them — both drawn, a hair apart, they looked smudged) */}
-            {!pinX && ticksX.map(n => <text key={`tx${n}`} x={X(n)} y={Y(0) + tf * 1.3} textAnchor="middle">{n}</text>)}
-            {ticksY.filter(n => !(bOn && (Math.abs(n - b) < ly * 0.6 || (n > b && Y(b) - Y(n) < tf * 2.4))) && Y(n) + tf * 0.5 < (pinX ? axisAt : Infinity) - fs(2)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
+            {!pinX && ticksX.filter(n => !nearUpX(n)).map(n => <text key={`tx${n}`} x={X(n)} y={Y(0) + tf * 1.3} textAnchor="middle">{n}</text>)}
+            {ticksY.filter(n => !nearUpY(n) && !(bOn && (Math.abs(n - b) < ly * 0.6 || (n > b && Y(b) - Y(n) < tf * 2.4))) && Y(n) + tf * 0.5 < (pinX ? axisAt : Infinity) - fs(2)).map(n => <text key={`ty${n}`} x={X(0) - tf * 0.5} y={Y(n) + tf * 0.36} textAnchor="end">{n}</text>)}
             {!pinX && <text x={X(0) - tf * 0.5} y={Y(0) + tf * 1.3} textAnchor="end">0</text>}
           </g>
         ) : (
@@ -1027,6 +1078,16 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
                 return <line key={`up${i}`} x1={X(0)} y1={Y(l.b)} x2={X(x2)} y2={Y(l.b + l.m * x2)} stroke={l.color} strokeWidth={zoomable ? fs(on ? 3 : 2) : on ? 4 : 2.5} strokeLinecap="round" style={{ opacity: on ? 0.95 : run ? 0.18 : 0.45, transition: 'opacity 400ms' }} />;
               })}
             </g>
+            {upPts.length > 0 && <g data-lines-up-pts>
+              {upPts.map(pt => <g key={`upp${pt.x}`}>
+                <line x1={X(pt.x)} y1={Y(0)} x2={X(pt.x)} y2={Y(pt.y)} stroke={upCol} strokeWidth={fs(1.4)} strokeDasharray={`${fs(5)} ${fs(4)}`} />
+                <line x1={X(0)} y1={Y(pt.y)} x2={X(pt.x)} y2={Y(pt.y)} stroke={upCol} strokeWidth={fs(1.4)} strokeDasharray={`${fs(5)} ${fs(4)}`} />
+                <circle cx={X(pt.x)} cy={Y(pt.y)} r={fs(4.5)} fill={upCol} stroke="#0d1117" strokeWidth={fs(1.5)} />
+                <text x={X(pt.x)} y={Y(0) + tf * 1.3} textAnchor="middle" fill={upCol} fontSize={tf} fontWeight={900} fontFamily={SANS}>{pt.x}</text>
+                <text x={X(0) - tf * 0.5} y={Y(pt.y) + tf * 0.36} textAnchor="end" fill={upCol} fontSize={tf} fontWeight={900} fontFamily={SANS}>{pt.y}</text>
+              </g>)}
+              {upLabels.map(l => <text key={l.t} x={l.x} y={l.y} fill={upCol} fontSize={upFz} fontWeight={800} fontFamily={SANS}>{l.t}</text>)}
+            </g>}
           </>}
           {/* the staircase: 1 to the right, m up */}
           {Array.from({ length: d.steps }, (_, i) => {

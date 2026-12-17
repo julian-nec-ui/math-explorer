@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 837) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 838) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,12 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 838 — Upload m & b: două puncte pe dreapta activă
+- Julian (varianta A): pe dreapta aleasă (cea groasă) două puncte, cu linii punctate până la ambele axe în culoarea dreptei, valorile x și y colorate pe axe și eticheta „(x, y)” fără fundal, care nu calcă pe nicio dreaptă, linie punctată sau pe cealaltă etichetă. Varianta B (același x pentru toate dreptele) — mai târziu.
+- LinesBoard: upPts — perechea de x din [2,6], [2,5], [2,4], [1,4], [1,3], [1,2], [1] care încape (x ≤ 85% din axa x, y ≤ 90% din axa y); doar când nu rulează explicația. Numerele proprii ale axelor prea aproape de cele ale punctelor: ascunse (nearUpX / nearUpY).
+- Eticheta: 8 locuri lângă punct, apoi un inel la 24 / 36 / 50 / 64 în 8 direcții; costul = afară din grafic 100 + drepte tăiate × 10 + locuri ocupate (ghidaje, puncte, prima etichetă) × 5 + distanța; se ia cel mai mic. Cutia textului: de deasupra cifrelor (0.8·font) până la coada parantezelor (0.24·font) — cu cutia veche (doar până la linia de bază) parantezele atingeau dreapta (ex. (2, 25) pe y = 3x + 19).
+- Verificat (geometric, cu cerneala textului): 375×812 — 35 de cazuri aleatoare (m 1…40 / b 0…40 și m 1…6 / b 0…19), 812×375 — 25, desktop — 25: nicio etichetă tăiată. Explain to Me: punctele dispar, la Stop revin. tsc 0, eslint 0 erori (21 avertismente, ca înainte).
 
 ### Iterația 837 — Slope & Lines, Draw line: Upload m & b (drepte dintr-un fișier)
 - Julian (mock-ups aprobate): un fișier .csv / .txt cu m și b — numere întregi, m 1…40, b 0…40 (ca tamburele; graficul e doar primul cadran, pante pozitive — 4 cadrane: clasa a 8-a, mai târziu). Primul rând "m,b" opțional (un rând doar cu cuvinte = numele coloanelor); fără el primul număr e m; mai multe perechi pe un rând (m,b,m,b); un număr rămas singur la capăt nu e folosit; virgulă / ; / spațiu / tab; maxim 5 drepte (Julian: 8 era prea mult — întâi 8, apoi 5).
