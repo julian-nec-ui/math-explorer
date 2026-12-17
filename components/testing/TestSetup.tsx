@@ -5,9 +5,25 @@ import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import { decimalsLabel, groupLabel, groupsOf, groupSize, LEVELS } from './additionModel';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 import { LABEL, PICKED_SEG, SHOW_ME, START_TEST, Stepper, TIGHT } from './testUi';
+import { useGrade, gradeSuffix } from '../roadmap/grades';
+
+// (it. 895, Julian — macheta de386fd5) the least time a timer should give, from the number of questions: seconds for one
+// question in the child's grade (1st 20 s, 2nd 15 s, 3rd 12 s, later 12 s; no grade 15 s — our estimate), more for the
+// harder levels (more digits, carries)
+const PER_Q: Record<number, number> = { 1: 20, 2: 15, 3: 12 };
+const LEVEL_X: Record<string, number> = { beginner: 1, medium: 1.5, advanced: 2, pro: 2.5 };
+const mmss = (sec: number) => `${Math.floor(sec / 60)} min${sec % 60 ? ` ${Math.round(sec % 60)} s` : ''}`;
 export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }): ReactElement {
   const groups = groupsOf(t.level, t.float, t.op);
   const retake = t.retakeOf !== null;
+  const grade = useGrade();
+  const count = groups.reduce((n, g) => n + groupSize(g), 0);
+  const perQ = (grade ? PER_Q[grade] ?? 12 : 15) * (LEVEL_X[t.level] ?? 1);
+  const least = Math.round(count * perQ);
+  const tooShort = t.timerOn && t.minutes * 60 < least;
+  // (it. 895) the child's own pace: the last (up to 3) tests of this level without a timer → a timer to start with
+  const own = t.history.filter(h => !h.timed && !h.timeUp && h.level === t.level).slice(0, 3);
+  const avg = own.length ? own.reduce((n, h) => n + h.ms, 0) / own.length / 1000 : null;
   return (
     // (Julian) back here from Show me how, a test or its result: it comes in from the left, wiping over to the right (1s)
     <div className={`${back ? 'animate-wipe-in ' : ''}flex flex-col gap-4 sm:gap-5`}>
@@ -130,6 +146,18 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
             <Stepper label="One minute more" onClick={() => t.setMinutes(t.minutes + 1)} disabled={!t.timerOn || t.minutes >= MAX_MINUTES}>+</Stepper>
           </div>
         </div>
+        {/* (it. 895) too little time for the grade: a warning (the parent can still start) */}
+        {tooShort && (
+          <p role="note" className="max-w-[30rem] rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-[0.8rem] leading-snug text-amber-100">
+            <b className="text-amber-300">Too little time{grade ? ` for ${grade}${gradeSuffix(grade)} Grade` : ''}.</b> For {count} questions we suggest at least <b className="text-amber-300">{mmss(least)}</b> — about {Math.round(perQ)} seconds each. You can still start.
+          </p>
+        )}
+        {/* (it. 895) the child's own pace (tests of this level without a timer): a timer to begin with */}
+        {t.timerOn && avg !== null && (
+          <p role="note" className="max-w-[30rem] rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-[0.8rem] leading-snug text-sky-100">
+            The last {own.length === 1 ? 'test' : `${own.length} tests`} without a timer took <b className="text-sky-300">{mmss(Math.round(avg))}</b>{own.length > 1 ? ' on average' : ''}. Try <b className="text-sky-300">{Math.ceil(avg / 60)} minutes</b>, then a little less each time.
+          </p>
+        )}
       </div>
       {/* (Julian) Show me how: an animated demo of the level picked — two additions solved step by step, with explanations */}
       <div className="flex flex-wrap items-stretch gap-1.5 sm:gap-2">

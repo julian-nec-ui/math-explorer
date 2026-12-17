@@ -56,13 +56,13 @@ function PlusMinus(): ReactElement {
 // use's row (m and b follow the Step delay); the buttons 15px under it (MathExplorer, data-band-col)
 const LINES_UP = 39;
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false, clockColor, clockBubble }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
   // (Julian) 'Time left' in a test with a timer (then `elapsed` is the time left)
   timeLabel?: string;
   // (it. 827) a test with its own clock, on a phone held sideways: its frame takes the whole width — nothing here
-  landFull?: boolean;
+  clockColor?: string; clockBubble?: ReactNode; landFull?: boolean;
   onTogglePause: () => void;
   canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; seeking: boolean;
   // Testing mode (Julian): no step delay and no Pause there, for now
@@ -113,6 +113,34 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (a phone held sideways, Julian: at the top, beside the board, all of it on the screen)
   const land = useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
   const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7;
+  // (it. 895, Julian: the clock sat in a different place after Lessons than after Learning — the column follows the
+  // board's line, measured or not depending on where we came from) in Testing the clock is placed by measuring: its
+  // label exactly 18px under Learning · Lessons · Testing (desktop / tablet), once nothing is moving any more
+  const timerBox = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!testing) return;
+    let tries = 0, id = 0;
+    const place = () => {
+      const box = timerBox.current, col = colRef.current;
+      const sw = [...document.querySelectorAll<HTMLElement>('button[aria-label*=" mode ("]')].find(b => b.offsetParent);
+      const lab = box?.querySelector('span');
+      if (!box || !col || !sw || !lab || !box.offsetParent) return;
+      // (a slide still running: measured again a little later)
+      const moving = (col.parentElement ?? col).getAnimations({ subtree: true }).some(a => a.playState === 'running');
+      if (moving && tries++ < 20) { id = window.setTimeout(place, 150); return; }
+      // (a tablet: the operation tabs are on a row of their own between the switch and the column — then 18px under them)
+      const tabs = document.querySelector<HTMLElement>('nav[aria-label="Operations"]'), tr = tabs?.offsetParent ? tabs.getBoundingClientRect() : null;
+      const cr = box.getBoundingClientRect(), sb = sw.getBoundingClientRect().bottom;
+      const above = tr && tr.left < cr.right && tr.right > cr.left && tr.top >= sb - 1 ? Math.max(sb, tr.bottom) : sb;
+      const d = above + 18 - lab.getBoundingClientRect().top;
+      if (Math.abs(d) >= 0.5) box.style.top = `${(parseFloat(box.style.top) || 0) + d}px`;
+    };
+    place();
+    const ro = new ResizeObserver(() => { tries = 0; window.clearTimeout(id); id = window.setTimeout(place, 50); });
+    if (colRef.current) ro.observe(colRef.current);
+    window.addEventListener('resize', place);
+    return () => { window.clearTimeout(id); ro.disconnect(); window.removeEventListener('resize', place); };
+  }, [testing, colTop, colRef]);
   // Learning ↔ Testing (Julian): the elapsed time, WHOLE | DECIMAL, NATURAL | + / − and the decimal places slide in
   // from the left one after the other (`cascade(i)`), like the rest of the page. Not when the page first opens: only
   // after a switch (`switched`); `key` remounts them on every switch, so the animation runs again. Measured layouts
@@ -185,8 +213,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {testing && <div key={`tp${modeKey}`} className={`flex md:hidden land:flex! land:justify-start items-center justify-center gap-2 ${cascade(0).className}`} style={cascade(0).style}>
         <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
         {/* the digits 10% smaller on a phone (Julian) */}
-        {/* (it. 894, Julian) on a phone no tenths: 00:00:00 */}
-        <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed, false)} label={`${timeLabel} ${formatElapsed(elapsed, false)}`} /></div>
+                <div className="relative"><div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} color={clockColor} /></div>{clockBubble}</div>
       </div>}
       {/* As wide as its widest row (on a phone too, Julian: FLOAT ends in line with the step delay's drum, not at the
           screen's edge) */}
@@ -201,12 +228,12 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) Its digits start at the same left edge as the title's first letter, INTEGER, STEP DELAY and Pause, and
           INTEGER / FLOAT are 10px further down than before (mb: 4px + 10px) */}
       <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative ${testing ? 'h-[2.6875rem] mb-[14px]' : 'h-0 -mb-2'}`}>
-        {/* (it. 894, Julian) 18px under Learning · Lessons · Testing (was ~25): the label lifted, the column's line unchanged */}
-        {testing && <div key={`td${modeKey}`} className={`absolute left-0 -top-[7.5px] flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
+        {/* (it. 894–895, Julian) 18px under Learning · Lessons · Testing: placed by measuring (timerBox, above) */}
+        {testing && <div ref={timerBox} key={`td${modeKey}`} className={`absolute left-0 flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
           <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
           {/* (fractions: the column stands beside the fractions' drums, so the digits are 15% smaller there, to end before
               them) */}
-          <div className={problem.activeOp !== 'fractions' ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
+          <div className="relative"><div className={problem.activeOp !== 'fractions' ? '' : '[zoom:0.85]'}><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} color={clockColor} /></div>{clockBubble}</div>
         </div>}
       </div>
       {/* How many digits each number has: now on the board, next to each number (see OperandDrum) */}

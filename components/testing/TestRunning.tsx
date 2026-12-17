@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import SevenSeg, { formatElapsed } from '../math/SevenSeg';
+import SevenSeg, { formatElapsed, timerColor } from '../math/SevenSeg';
+import { TimerBubble } from './TimerBubble';
 import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './additionModel';
 import { type AdditionTest } from './useAdditionTest';
 import { AnswerRow, CANCEL, CARRY, CarryRow, ChoicePill, Column, DIV_BOX, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NavButton, Num, PRIMARY, SFrac, START_TEST, Steady, TIGHT, colsFor, gapsOf, markColor, numFont, oneFont, opWord, signOf, widestOperand, zeroDelay, zeroShown } from './testUi';
@@ -11,6 +12,8 @@ export { CancelDialog, UnansweredDialog };
 
 export function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];
+  // (it. 895) the time shown: the time left counted in whole seconds up, or the time since the start
+  const shownMs = t.remaining !== null ? Math.ceil(t.remaining / 1000) * 1000 : t.elapsed;
   const dense = widestOperand(t.questions) >= 4;
   const [value, setValue] = useState('');
   const [last, setLast] = useState<{ n: number; q: Question; value: number; carry: string[] } | null>(null);
@@ -450,7 +453,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       <div className="md:hidden flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
           <span className={`${LABEL} whitespace-nowrap`}>{t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
-          <div className="[zoom:0.7]"><SevenSeg text={formatElapsed(t.remaining ?? t.elapsed, false)} label={`${t.remaining !== null ? 'Time left' : 'Elapsed time'} ${formatElapsed(t.remaining ?? t.elapsed, false)}`} /></div>
+          <div className="relative"><div className="[zoom:0.7]"><SevenSeg text={formatElapsed(shownMs)} label={`${t.remaining !== null ? 'Time left' : 'Elapsed time'} ${formatElapsed(shownMs)}`} color={t.remaining !== null && t.limit ? timerColor(t.remaining, t.limit) : undefined} /></div><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
         </div>
       </div>
       <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">

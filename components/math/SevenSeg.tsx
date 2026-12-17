@@ -90,14 +90,14 @@ function outline(bars: Bar[]): string {
 const PATHS = new Map<Bar[], string>();
 const pathOf = (bars: Bar[]) => { let d = PATHS.get(bars); if (d === undefined) { d = outline(bars); PATHS.set(bars, d); } return d; };
 
-function Glyph({ bars, w }: { bars: Bar[]; w: number }): ReactElement {
+function Glyph({ bars, w, color = SEG_ON }: { bars: Bar[]; w: number; color?: string }): ReactElement {
   return (
     <svg
       viewBox={`${-PAD} ${-PAD} ${w + 2 * PAD} ${H + 2 * PAD}`}
       style={{ width: `${((w + 2 * PAD) * K) / 16}rem`, height: `${((H + 2 * PAD) * K) / 16}rem`, margin: `${(-PAD * K) / 16}rem` }}
       aria-hidden="true"
     >
-      <path d={pathOf(bars)} fill={SEG_ON} fillRule="evenodd" />
+      <path d={pathOf(bars)} fill={color} fillRule="evenodd" style={{ transition: 'fill 0.6s linear' }} />
     </svg>
   );
 }
@@ -105,24 +105,35 @@ function Glyph({ bars, w }: { bars: Bar[]; w: number }): ReactElement {
 // The separator: two dots as thick as the bars, at 30% and 70% of the height
 const COLON: Bar[] = [[0, H * 0.3 - T_DOT / 2, T_DOT, H * 0.3 + T_DOT / 2], [0, H * 0.7 - T_DOT / 2, T_DOT, H * 0.7 + T_DOT / 2]];
 
-// "00:00:00:0" — hours, minutes, seconds, tenths of a second; (it. 894, Julian) `tenths: false` — "00:00:00", on phones
-export const formatElapsed = (ms: number, tenths = true): string => {
+// "00:00:00" — hours, minutes, seconds (it. 895, Julian: no tenths anywhere — they ran too fast and distracted);
+// `tenths: true` adds them back ("00:00:00:0") where a caller still wants them
+export const formatElapsed = (ms: number, tenths = false): string => {
   const t = Math.floor(ms / 100);
   const tt = t % 10, s = Math.floor(t / 10) % 60, m = Math.floor(t / 600) % 60, h = Math.min(99, Math.floor(t / 36000));
   const two = (n: number) => String(n).padStart(2, '0');
   return `${two(h)}:${two(m)}:${two(s)}${tenths ? `:${tt}` : ''}`;
 };
 
-export default function SevenSeg({ text, label }: { text: string; label: string }): ReactElement {
+// (it. 895, Julian) a timed test's clock: green (half the time left or more) → yellow (a quarter) → red (none), smoothly
+export function timerColor(left: number, limit: number): string {
+  const f = Math.max(0, Math.min(1, left / limit));
+  const G = [52, 211, 120], Y = [250, 204, 21], R = [239, 68, 68];
+  const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const c = f > 0.5 ? G : f > 0.25 ? mix(Y, G, (f - 0.25) / 0.25) : mix(R, Y, f / 0.25);
+  return `rgb(${c.join(', ')})`;
+}
+
+// `color`: the digits' colour (default the blue SEG_ON); its glow follows it
+export default function SevenSeg({ text, label, color }: { text: string; label: string; color?: string }): ReactElement {
   const chars = [...text];
   return (
-    <div role="timer" aria-label={label} className="flex items-center drop-shadow-[0_0_4px_rgba(88,199,254,0.45)]">
+    <div role="timer" aria-label={label} className={`flex items-center ${color ? '' : 'drop-shadow-[0_0_4px_rgba(88,199,254,0.45)]'}`} style={color ? { filter: `drop-shadow(0 0 4px color-mix(in srgb, ${color} 55%, transparent)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6))` } : undefined}>
       {chars.map((ch, i) => {
         // the space before this character: 3px next to a separator, DIGIT_GAP between two digits
         const before = i === 0 ? 0 : ch === ':' || chars[i - 1] === ':' ? COLON_GAP : DIGIT_GAP;
         return (
           <span key={i} className="flex" style={{ marginLeft: `${before / 16}rem` }}>
-            {ch === ':' ? <Glyph bars={COLON} w={T_DOT} /> : <Glyph bars={BARS[ch] ?? []} w={W} />}
+            {ch === ':' ? <Glyph bars={COLON} w={T_DOT} color={color} /> : <Glyph bars={BARS[ch] ?? []} w={W} color={color} />}
           </span>
         );
       })}

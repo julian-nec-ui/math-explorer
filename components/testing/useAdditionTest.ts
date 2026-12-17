@@ -12,7 +12,8 @@ import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgre
 //   numbers again; New Test: new numbers at random, same level.
 // The last results are kept in the browser (`history`, newest first, at most 10).
 export type Phase = 'setup' | 'running' | 'done';
-export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; choice?: boolean; float?: boolean; op?: Op; dm?: boolean; sg?: boolean };
+// (it. 895) `timed`: the test had a timer (its time says nothing about the child's own pace, so no suggestion uses it)
+export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; timed?: boolean; choice?: boolean; float?: boolean; op?: Op; dm?: boolean; sg?: boolean };
 // how the answer is given (Julian): written in the column, or picked from four (multiple choice)
 export type AnswerMode = 'write' | 'choice';
 
@@ -60,6 +61,15 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   useEffect(() => { const id = window.setTimeout(() => setHistory(readHistory(op)), 0); return () => window.clearTimeout(id); }, [op]);
   const startAt = useRef(0);
   const limit = timerOn ? minutes * 60_000 : null;
+  // (it. 895, Julian) a timed test: at 2:00 and 1:00 left, and at 0:00, a bubble over the clock — 5 s, or until it is
+  // clicked; the clock stands still while it shows and for 2 s after it closes; the one at 0:00 ends the test when it
+  // closes. `bubble`: the seconds left it tells (120, 60, 0) or null
+  const [bubble, setBubble] = useState<120 | 60 | 0 | null>(null);
+  const bubbleRef = useRef<120 | 60 | 0 | null>(null);
+  const bubbleTimer = useRef(0);
+  const resumeAt = useRef(0);
+  const pauseFrom = useRef(0);
+  const told = useRef(new Set<number>());
 
   const begin = useCallback((qs: Question[]) => {
     setQuestions(qs);
@@ -70,6 +80,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     setTimeUp(false);
     setReview(0);
     setLog([]);
+    told.current = new Set(); bubbleRef.current = null; setBubble(null); resumeAt.current = 0; pauseFrom.current = 0; window.clearTimeout(bubbleTimer.current);
     startAt.current = performance.now();
     setPhase('running');
   }, []);
@@ -79,6 +90,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     const final = limit !== null ? Math.min(ms, limit) : ms;
     setElapsed(final);
     setTimeUp(up);
+    window.clearTimeout(bubbleTimer.current); bubbleRef.current = null; setBubble(null);
     setPhase('done');
     setReview(0);
     const score = questions.filter((q, i) => isRight(q, given[i], carried[i])).length;
@@ -93,7 +105,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
       ...(up ? ["Time's up."] : []),
       `Done! Score ${score} / ${questions.length}`,
     ]);
-    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op !== 'add' ? { op } : {}), ...(questions[0]?.dm ? { dm: true } : {}), ...(questions[0]?.fs ? { sg: true } : {}) };
+    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(limit !== null ? { timed: true } : {}), ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op !== 'add' ? { op } : {}), ...(questions[0]?.dm ? { dm: true } : {}), ...(questions[0]?.fs ? { sg: true } : {}) };
     discardUnfinished();
     // (the other operations' results kept as they are: at most 10 of each)
     const all = [result, ...loadHistory()];
@@ -111,14 +123,45 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     // (it. 593) Log out asking: the clock stands still; the time asked doesn't count
     let heldAt = 0;
     const off = onHold(on => { if (on) heldAt = performance.now(); else if (heldAt) { startAt.current += performance.now() - heldAt; heldAt = 0; } });
+    const open = (sec: 120 | 60 | 0) => {
+      bubbleRef.current = sec; setBubble(sec);
+      window.clearTimeout(bubbleTimer.current);
+      bubbleTimer.current = window.setTimeout(() => closeRef.current(), 5000);
+    };
     const id = window.setInterval(() => {
       if (heldAt) return;
-      const ms = performance.now() - startAt.current;
-      if (limit !== null && ms >= limit) { window.clearInterval(id); finish(answersRef.current, carriesRef.current, true); return; }
+      const now = performance.now();
+      // (it. 895) a bubble showing, or the 2 s after it: the clock stands still (the time doesn't count)
+      if (bubbleRef.current !== null || now < resumeAt.current) { if (!pauseFrom.current) pauseFrom.current = now; return; }
+      if (pauseFrom.current) { startAt.current += now - pauseFrom.current; pauseFrom.current = 0; }
+      const ms = now - startAt.current;
+      if (limit !== null) {
+        for (const k of [120, 60] as const) {
+          if (limit > k * 1000 && limit - ms <= k * 1000 && !told.current.has(k)) {
+            told.current.add(k); startAt.current = now - (limit - k * 1000); setElapsed(limit - k * 1000); open(k); return;
+          }
+        }
+        if (ms >= limit) {
+          setElapsed(limit);
+          if (!told.current.has(0)) { told.current.add(0); open(0); }
+          return;
+        }
+      }
       setElapsed(ms);
     }, 100);
-    return () => { window.clearInterval(id); off(); };
+    return () => { window.clearInterval(id); off(); window.clearTimeout(bubbleTimer.current); };
   }, [phase, limit, finish]);
+  // the bubble closed (a click, or its 5 s): the clock goes on 2 s later; at 0:00 the test ends
+  const closeBubble = useCallback(() => {
+    const b = bubbleRef.current;
+    if (b === null) return;
+    window.clearTimeout(bubbleTimer.current);
+    bubbleRef.current = null; setBubble(null);
+    if (b === 0) { finish(answersRef.current, carriesRef.current, true); return; }
+    resumeAt.current = performance.now() + 2000;
+  }, [finish]);
+  const closeRef = useRef(closeBubble);
+  useEffect(() => { closeRef.current = closeBubble; }, [closeBubble]);
 
   // (a retake as multiple choice keeps the four answers it had, or gets them now; written, it has none)
   const start = () => {
@@ -212,7 +255,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
 
   return {
     pending, resume, discardPending,
-    setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp,
+    setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp, limit, bubble, closeBubble,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

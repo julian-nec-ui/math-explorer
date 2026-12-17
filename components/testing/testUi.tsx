@@ -6,25 +6,27 @@ import { decOf, fopOf, fracOf, isMul2, mul2Widths, resultOf, type Question } fro
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.
 
-// 3D push buttons (Julian), like Pause: a left-to-right gradient (darker edges, a light band a little right of the
+// (it. 895, Julian — the Export PDF look everywhere) every push button bevelled like the windows' Export PDF: a vertical light
+// over a horizontal gradient with darker edges and narrow lit bands, the colours darker than before (the same hues),
+// the words white metal, etched (a dark line above, a faint light one below). 3D push buttons (Julian), like Pause: a left-to-right gradient (darker edges, a light band a little right of the
 // middle), a light top edge, a dark bottom edge and a drop under it; pressed, it sinks 2px and its drop shrinks
-export const PUSH = 'whitespace-nowrap px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg border text-xs font-black uppercase tracking-[1px] sm:tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:pointer-events-none';
+export const PUSH = 'whitespace-nowrap px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg border text-xs font-black uppercase tracking-[1px] sm:tracking-[1.5px] text-[#eef1f3] text-shadow-[0_-1px_0_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:pointer-events-none';
 // (it. 352, Julian: a button that is off must not react at all) disabled: no hand, no hover glow, no press — pointer-events off
 // Start test and Finish (Julian): the same gradient made from his #1f7a1f (darker edges, a light band right of the middle)
-export const START_TEST = `${PUSH} border-[#114311] bg-linear-[90deg,#165516_0%,#1f7a1f_35%,#5e9f5e_55%,#1c6e1c_80%,#134a13_100%]`;
+export const START_TEST = `${PUSH} border-[#10301a] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#10301a_0%,#6fa57a_9%,#1f5a2a_22%,#1f5a2a_78%,#6fa57a_91%,#10301a_100%)]`;
 // (phone) the running test's three buttons, a little tighter
 export const TIGHT = 'max-sm:px-[0.3rem] max-sm:tracking-normal';
 // Cancel test: #c70050 (Julian)
-export const CANCEL = `${PUSH} border-[#6e002c] bg-linear-[90deg,#8f003a_0%,#c70050_35%,#ec4a85_55%,#b40048_80%,#800033_100%]`;
+export const CANCEL = `${PUSH} border-[#3d0c1d] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#3d0c1d_0%,#c06a87_9%,#7a1d3d_22%,#7a1d3d_78%,#c06a87_91%,#3d0c1d_100%)]`;
 // Check: the amber of Pause, the same push
-export const PRIMARY = `${PUSH} border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]`;
+export const PRIMARY = `${PUSH} border-[#4a3006] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#4a3006_0%,#d3aa5a_9%,#8a5d0b_22%,#8a5d0b_78%,#d3aa5a_91%,#4a3006_100%)]`;
 // Retake (Julian): the same gradient and 3D push made from his #e62e00
-export const RETAKE = `${PUSH} border-[#831a00] bg-linear-[90deg,#bd2600_0%,#e62e00_35%,#f06a45_55%,#d62b00_80%,#9f2000_100%]`;
+export const RETAKE = `${PUSH} border-[#4a1406] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#4a1406_0%,#d07a5f_9%,#8f2a10_22%,#8f2a10_78%,#d07a5f_91%,#4a1406_100%)]`;
 // New test (Julian): the same button as Retake — gradient, 3D push, size, white text — made from his #179c6d (was #1a9976, #168365, #18a070)
-export const NEW_TEST = `${PUSH} border-[#0d593e] bg-linear-[90deg,#138059_0%,#179c6d_35%,#5dba99_55%,#159165_80%,#106c4b_100%]`;
+export const NEW_TEST = `${PUSH} border-[#0a3126] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0a3126_0%,#64a892_9%,#155c47_22%,#155c47_78%,#64a892_91%,#0a3126_100%)]`;
 // The setup's picks (Julian): the one chosen — level, answers, timer — background and edge in his #99003d, the text white (before: #ed7e5f, #c1f1f1, #118888 / #cce6e6, #005c80 / #eef4f7, #b30047), its edge too
 // Play (a paused demo): the green of the explanations' Resume, the same 3D push
-export const RESUME = `${PUSH} border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]`;
+export const RESUME = `${PUSH} border-[#0e3a20] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0e3a20_0%,#6fb38b_9%,#1e6b3d_22%,#1e6b3d_78%,#6fb38b_91%,#0e3a20_100%)]`;
 // ▶ / ⏸, as on the explanations' Pause / Resume
 export const PlayPauseIcon = ({ play }: { play: boolean }) => (play
   ? <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
@@ -33,11 +35,11 @@ export const PlayPauseIcon = ({ play }: { play: boolean }) => (play
 // and the balloon 1.4s, digits lighting 1.2s, the answer digit growing 1.3s, the carry flights, the last carry coming
 // down) and every Show me how step 0.3s longer; the controls (switch, Pause, dialogs) keep their pace
 // Show me how: the blue of « » (the same 3D push)
-export const SHOW_ME = `${PUSH} border-[#12416e] bg-linear-[90deg,#1a5a96_0%,#2378c4_30%,#6aa8e0_55%,#2a82cc_78%,#185a94_100%]`;
+export const SHOW_ME = `${PUSH} border-[#0e2a45] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0e2a45_0%,#6f9cc8_9%,#1d4f7d_22%,#1d4f7d_78%,#6f9cc8_91%,#0e2a45_100%)]`;
 // (Show me how, the mistake) bold words in the red gradient of Close, as text (words already coloured keep their colour)
 export const ERR_BOLD = '[&_b:not([style])]:bg-linear-[90deg,#d42a2a_0%,#ff7a6b_50%,#e02a35_100%] [&_b:not([style])]:bg-clip-text [&_b:not([style])]:text-transparent';
 // Close in the dialogs (Julian): a red gradient, the same 3D push
-export const CLOSE = `${PUSH} border-[#7f1018] bg-linear-[90deg,#a3141f_0%,#d42a2a_35%,#ee6a5f_55%,#c4202a_80%,#8c111b_100%]`;
+export const CLOSE = `${PUSH} border-[#460b10] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#460b10_0%,#cf6f74_9%,#8a1a22_22%,#8a1a22_78%,#cf6f74_91%,#460b10_100%)]`;
 // (Julian) in the dialog, under the pointer they get a little darker (not lighter): more contrast with their white text —
 // a dark layer laid over the colour only, under the text (a filter would darken the white text too)
 // (it. 642, Julian, machete 1585631d varianta 2 „Luciu pe margini”) the windows' Yes / No: a darker jade and garnet,
@@ -65,7 +67,7 @@ export const opWord = (q: { op?: string }): string => (q.op === 'sub' ? 'minus' 
 export const NO_CARRY = '#ff0066';
 // « » beside "Question N / 18" (Julian): the Prev / Next buttons of the controls, without their text, in a lighter blue —
 // the same 3D push (gradient, light top edge, drop; pressed it sinks 2px)
-export const NAV = 'flex items-center justify-center w-10 h-7 rounded-lg border border-[#12416e] bg-linear-[90deg,#1a5a96_0%,#2378c4_30%,#6aa8e0_55%,#2a82cc_78%,#185a94_100%] text-white cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100';
+export const NAV = 'flex items-center justify-center w-10 h-7 rounded-lg border border-[#0e2a45] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0e2a45_0%,#6f9cc8_9%,#1d4f7d_22%,#1d4f7d_78%,#6f9cc8_91%,#0e2a45_100%)] text-[#eef1f3] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100';
 export const Chevrons = ({ dir }: { dir: 'prev' | 'next' }) => (
   <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
     <path d={dir === 'prev' ? 'M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5' : 'M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />

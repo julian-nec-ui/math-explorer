@@ -13,6 +13,8 @@ import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberVal
 import { createPortal } from 'react-dom';
 import { OPERATIONS } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
+import { timerColor } from './math/SevenSeg';
+import { TimerBubble } from './testing/TimerBubble';
 import { RoadmapBack } from './explorer/roadmapBack';
 import { useSwipeOps } from './explorer/useSwipeOps';
 import { TOPIC_OPS, allowedOps, setTopic, useGrade, useTopic, type Topic } from './roadmap/grades';
@@ -539,8 +541,12 @@ export default function MathExplorer(): ReactElement {
                 cell={cell}
                 timerGap={timerGap}
                 // (Julian) a test with a timer shows only the time left; without one the time from 0
-                elapsed={testing ? (testOp ? (test.remaining ?? test.elapsed) : 0) : framed ? 0 : x.elapsed}
+                // (it. 895) the time left counted in whole seconds up (5:00 at the start, 0:00 only at the end)
+                elapsed={testing ? (testOp ? (test.remaining !== null ? Math.ceil(test.remaining / 1000) * 1000 : test.elapsed) : 0) : framed ? 0 : x.elapsed}
                 timeLabel={testing && testOp && test.remaining !== null ? 'Time left' : 'Time elapsed'}
+                // (it. 895, Julian) a timed test: the clock green → yellow → red, and its bubbles (2:00, 1:00, 0:00)
+                clockColor={testing && testOp && test.remaining !== null && test.limit ? timerColor(test.remaining, test.limit) : undefined}
+                clockBubble={testing && testOp && test.phase === 'running' ? <TimerBubble sec={test.bubble} onClose={test.closeBubble} align="start" below /> : undefined}
                 problem={problem}
                 isAnimating={isAnimating}
                 paused={x.paused}

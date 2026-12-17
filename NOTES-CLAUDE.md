@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 894) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 895) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -592,6 +592,15 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 895 — test cronometrat (culori, baloane, minim pe clasă, sugestie); ceasul 00:00:00; butoanele teșite, mai închise
+- Macheta de386fd5. SevenSeg: `formatElapsed` fără zecimi implicit (00:00:00 peste tot); `color` + `timerColor(left, limit)` (verde ≥ ½, galben ¼, roșu 0, lin). Timpul rămas rotunjit în sus la secundă.
+- useAdditionTest: `bubble` (120 / 60 / 0), `closeBubble`, `limit`; balon la 2:00 (doar dacă limita > 2 min), 1:00, 0:00 — 5 s sau clic; ceasul oprit cât stă balonul + 2 s după; cel de la 0:00 termină testul când se închide. `TestResult.timed`.
+- components/testing/TimerBubble.tsx + .mx-tbubble (globals.css): roșu metalic, dungi înguste, text alb gravat; `align` start/end/center (săgeata pe mijlocul ceasului, --ax măsurat), `below` (coloana din stânga: sub ceas, ca să nu acopere Learning · Lessons · Testing).
+- TestSetup: avertisment „Too little time” — întrebări × s/întrebare (clasa 1: 20, 2: 15, 3: 12, ≥4: 12, fără clasă 15) × nivel (1 / 1.5 / 2 / 2.5); sugestie din ultimele ≤3 teste fără timer ale nivelului („Try N minutes, then a little less”).
+- ControlsColumn: în Testing ceasul așezat prin măsurare (timerBox): eticheta la 18 px sub comutator, sau sub rândul de tab-uri pe tabletă — înainte depindea de drum (Learning 18 px, Lessons 46 px: lineTop nemăsurat).
+- testUi: toate butoanele PUSH (Start test, Show me how, Cancel, Retake, New test, Resume, Close, Primary) și NAV în rețeta Export PDF (lumină verticală + gradient orizontal cu margini închise și dungi înguste), culori mai închise pe aceleași nuanțe, text #eef1f3 gravat.
+- Verificat: desktop (1 min: balon 0:00 sub ceas, ceas roșu, rezultatele), telefon 375×812 (setup cu avertisment, ceas verde, balon la dreapta, testul se termină), 844×390, 768×1024 (eticheta la 18 px sub tab-uri). tsc 0, eslint 0 erori.
 
 ### Iterația 894 — ceasul din Testing: 18 px sub comutator, colțuri mai rotunjite, fără zecimi pe telefon
 - Julian (macheta ad1cfbed, varianta A): SevenSeg ROUND 0.045 → 0.09 (~2 px, toate ceasurile); desktop / tabletă: „TIME ELAPSED” la 18 px sub Learning · Lessons · Testing (ControlsColumn, -top-[7.5px] pe eticheta absolută; linia coloanei neschimbată), format complet 00:00:00:0; telefon (ControlsColumn md:hidden, TestRunning md:hidden): `formatElapsed(ms, false)` → 00:00:00.
