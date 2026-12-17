@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 844) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 845) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 845 — Learn / Explain / Explore pe telefon: panoul vine dintr-o bucată (fără jumătăți)
+- Julian (telefon, după 844: sclipirea tot acolo; bănuiala lui — două animații care nu se înțeleg: pagina coboară și jumătățile se compun). Cauza cea mai probabilă: jumătățile sunt într-un strat fix pe ecran, iar după ce pagina alunecă în jos bara de adresă a telefonului se strânge și mută pagina sub ele — nu mai stau pe panou când acesta le ia locul (în emulator nu e bară, nu se vede).
+- Pe telefon (onPhone: tot ce nu e desktop / tabletă mare, vertical și culcat) fără jumătăți și fără strat fix: panoul adevărat vine el însuși, în pagină (se mișcă odată cu ea): Learn se deschide în lateral din mijloc (scale 0.55 → 1 pe x), Explain în sus și în jos din mijloc (pe y), Explore pe diagonala de 45° din dreapta-sus (30% din latura lungă); 1 s, se aprinde până la 45%. Tabletă / desktop: jumătățile, ca în 844.
+- Verificat (emulat): 375×812 și 812×375 — toate trei, niciun strat de jumătăți, pagina nu se lățește (scrollWidth = ecranul), panoul opac la final. Pe telefon: Julian.
 
 ### Iterația 844 — Learn / Explain / Explore: panoul adevărat desenat dinainte (transparent), fără stingerea unui strat cât ecranul
 - Julian (telefon, după 843): sclipirea a rămas, iar taburile Learn / Explain / Explore dispăreau și apăreau la întâmplare (mai ales la Explore). 843 stingea (opacity) cadrul jumătăților — un strat fix cât tot ecranul — pe un telefon asta făcea taburile să pâlpâie: scos. Jumătățile se scot acum la 100 ms după, fără stingere.

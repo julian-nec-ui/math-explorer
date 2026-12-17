@@ -73,6 +73,18 @@ export function GradeChips(): ReactElement {
   useLayoutEffect(() => {
     const p = panelRef.current;
     if (open === null || !go || !p) return;
+    // (it. 845, Julian: on his phone the flash as the halves met never went — the page glides down first, and the phone's
+    // address bar sliding away after it moves the page under the halves, which are fixed to the screen: they no longer
+    // lie on the panel when it takes their place) a phone: no halves any more — the real panel itself comes in, in one
+    // piece, in the page (it moves with the page, nothing to hand over): Learn opens out sideways from its middle (as its
+    // two halves met there), Explain up and down from its middle, Explore along a true 45° diagonal from the top right.
+    // A tablet / desktop keeps the halves (no bars that move the page)
+    if (onPhone()) {
+      const ms = quick(1000), d = Math.round(0.3 * Math.max(p.offsetWidth, p.offsetHeight));
+      const from = open === 0 ? { scale: '0.55 1' } : open === 1 ? { scale: '1 0.55' } : { translate: `${d}px ${-d}px` };
+      const a = p.animate([{ ...from, opacity: 0 }, { opacity: 1, offset: 0.45 }, { scale: '1 1', translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' });
+      return () => a.cancel();
+    }
     // (it. 842, Julian: on a phone, as the two halves met, the background showed for a moment along the cut) the halves'
     // own size is the panel's exact one (not rounded: they ended up to half a pixel off it), and each half reaches OV px
     // past the cut, under the other: where they meet, a moving edge is softened against the page's background — now
