@@ -73,21 +73,25 @@ export function GradeChips(): ReactElement {
   useLayoutEffect(() => {
     const p = panelRef.current;
     if (open === null || !go || !p) return;
-    const r = p.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
+    // (it. 842, Julian: on a phone, as the two halves met, the background showed for a moment along the cut) the halves'
+    // own size is the panel's exact one (not rounded: they ended up to half a pixel off it), and each half reaches OV px
+    // past the cut, under the other: where they meet, a moving edge is softened against the page's background — now
+    // against the other half
+    const r = p.getBoundingClientRect(), W = r.width, H = r.height, OV = 2;
     if (!W || !H) return;
     const hw = Math.floor(W / 2), hh = Math.floor(H / 2);
     // each part: the window it is seen through (x, y, w, h, or a diagonal cut) and where it comes from (% of the panel)
     // (`diag`: Explore's two triangles, cut along the diagonal top-left → bottom-right)
     type Part = { x: number; y: number; w: number; h: number; diag?: 'up' | 'down'; from: [number, number] };
     const parts: Part[] = open === 0
-      ? [{ x: 0, y: 0, w: hw, h: H, from: [-27.5, 0] }, { x: hw, y: 0, w: W - hw, h: H, from: [27.5, 0] }]
+      ? [{ x: 0, y: 0, w: hw + OV, h: H, from: [-27.5, 0] }, { x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [27.5, 0] }]
       : open === 1
-        ? [{ x: 0, y: 0, w: W, h: hh, from: [0, -27.5] }, { x: 0, y: hh, w: W, h: H - hh, from: [0, 27.5] }]
+        ? [{ x: 0, y: 0, w: W, h: hh + OV, from: [0, -27.5] }, { x: 0, y: hh - OV, w: W, h: H - hh + OV, from: [0, 27.5] }]
         // (it. 787, Julian: on a phone Explore still flashed as its halves set off and after they met — the background too)
         // a phone: two straight halves (right / left) coming along the same diagonals — no turned windows (a phone draws
         // their slanted edges again and again); a tablet / desktop: the cut along the diagonal (it. 786)
         : onPhone()
-          ? [{ x: hw, y: 0, w: W - hw, h: H, from: [30, -30] }, { x: 0, y: 0, w: hw, h: H, from: [-30, 30] }]
+          ? [{ x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [30, -30] }, { x: 0, y: 0, w: hw + OV, h: H, from: [-30, 30] }]
           : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
@@ -127,7 +131,10 @@ export function GradeChips(): ReactElement {
       win.appendChild(copy);
       stage.appendChild(win);
       // (the distance as a share of the whole panel, whatever the part's size)
-      const fx = `${((pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${((pt.from[1] / 100) * H).toFixed(1)}px`;
+      // (it. 842, Julian: on a phone Explore's halves didn't come at 45°) its two straight halves: as far across as down —
+      // the same share of the panel's longer side for both, so the path is a true 45° diagonal whatever the panel's shape
+      const d45 = open === 2 && !pt.diag ? (Math.abs(pt.from[0]) / 100) * Math.max(W, H) : 0;
+      const fx = `${(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
       anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     document.body.appendChild(frame);
