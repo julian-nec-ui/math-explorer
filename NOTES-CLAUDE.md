@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 848) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 849) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 849 — Learn / Explain / Explore: conținutul paginii un singur strat, stabil (sclipirea pe telefon)
+- Testele lui Julian (Samsung S26 Ultra, Chrome): fără sclipire la ?gc=nobg (fără emblemă) și ?gc=nohalves (fără jumătăți); cu sclipire la ?gc=norad și ?gc=nosphere — deci nu sfera, nu stratul triunghiului, ci jumătățile peste emblemă. 848 (emblema pe loc) scos.
+- Cauza: straturile emblemei sunt ținute separat de placa video, așa că tot ce e în pagină deasupra lor e pus în straturi grupate după cum crede browserul; venirea / plecarea jumătăților (și panoul devenit opac, cu will-change scos — 844) îl făcea să le regrupeze: cuvintele și cardurile redesenate, iar un cadru se vedea emblema prin ele (uneori și taburile). Acum conținutul paginii (SiteShell: .site-content) e tot timpul un strat al lui (will-change: opacity — nu devine bloc conținător pentru ce e fixed în el); panoul nu mai primește / pierde will-change (data-halves: doar opacitate 0).
+- Verificat (emulat, 375×812): toate trei, jumătățile exact pe panou, panoul opac la final, antetul lipit sus ca înainte. Variantele ?gc= rămân până confirmă Julian. Pe telefon: Julian.
 
 ### Iterația 848 — Learn / Explain / Explore: emblema stă pe loc cât se deschide un panou
 - Julian (Samsung S26 Ultra, Chrome): sclipirea a apărut odată cu stratul nou, cu glow, al triunghiului sferei (it. 817, 16 Dec); el crede că panoul compus din două jumătăți și sfera învârtită în același timp se desenează „în antiteză”. Sfera se redesenează ~15 ori pe secundă, iar cu ea straturile mari cu glow ale emblemei — chiar când jumătățile se pun împreună deasupra lor.
