@@ -258,8 +258,13 @@ export function GradeChips(): ReactElement {
     (async () => {
       const el = panelRef.current;
       if (el && onPhone()) {
+        // (the page needs room below it to glide so far: a little more at its foot, for the test)
+        if (gcTest() === 'room') document.body.style.paddingBottom = '96px';
         const r = el.getBoundingClientRect(), room = window.innerHeight;
-        const dy = r.bottom + 16 > room ? Math.min(r.bottom + 16 - room, r.top - 12) : r.top < 0 ? r.top - 12 : 0;
+        // (it. 864, TEST ?gc=room — the rare flash only at the card's lower part, the part a phone draws last, near the
+        // screen's foot / under its bar: the page glides further, so 80 px are left under the card, not 16)
+        const foot = gcTest() === 'room' ? 80 : 16;
+        const dy = r.bottom + foot > room ? Math.min(r.bottom + foot - room, r.top - 12) : r.top < 0 ? r.top - 12 : 0;
         // (it. 785, Julian: on a phone held upright the page jerked up and down before the panel came) the page glides by our
         // own steps (ease-in-out, as when the panel closes), not the browser's smooth scroll — which, while the address bar
         // slid away under it, overshot and came back

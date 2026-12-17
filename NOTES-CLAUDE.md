@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 863) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 864) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 864 — TEST ?gc=room: mai mult loc sub card după alunecare (80 px în loc de 16)
+- Julian (863: tot la partea de jos, chiar cu fundalul oprit; el: fundalul nu se poate vedea dacă opacitatea nu scade). Opacitățile nu scad (verificat cadru cu cadru); dar un strat poate lipsi un cadru fără opacitate: pătrățelele (tiles) încă nedesenate — Chrome pe Android arată atunci ce e dedesubt; partea de jos a cardului, lângă marginea de jos a ecranului / sub bara browserului, e desenată ultima. ?gc=room: pagina alunecă astfel încât sub card rămân 80 px (pagina primește 96 px în plus la capăt, ca să poată aluneca atât; vârful cardului tot la ≥ 12 px de sus). Verificat (emulat, 375×812): implicit 16 px sub card, room 80 px. Pe telefon: Julian.
 
 ### Iterația 863 — Learn / Explain / Explore: și fundalul stă pe loc cât se deschide panoul (cu jumătățile oprite scurt)
 - Julian (862: mult mai bine, sclipirea rară doar la partea de jos a cardului — unde emblema din spate se mișcă; două straturi animate unul peste altul): păstrăm jumătățile (0.5 px, 25 ms, 75 ms) și oprim animația fundalului. html.site-hold (ca în 848 / 850): de la apăsare (show și efectul de deschidere), prin alunecare și jumătăți, până la 400 ms după ce pleacă (cel mult 5 s) — cercul cu formule (CSS) și sfera (MathLogo) în pauză.
