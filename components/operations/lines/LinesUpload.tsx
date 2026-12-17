@@ -48,7 +48,7 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
         className="animate-dialog-in relative m-auto w-full max-w-[33rem] rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-5 text-zinc-200 text-[0.88rem] leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.5),0_1.5rem_3rem_rgba(0,0,0,0.6),0_0_0_1px_rgba(0,0,0,0.4)]">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl bg-linear-[180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_100%]" />
         {/* (Julian: 10% smaller than the other windows' ✕ — 40 × 36) */}
-        <CloseX corner onClick={onClose} className="mx-corner-sm" />
+        <CloseX corner onClick={onClose} />
         <h2 id="up-title" className="relative pr-11 text-[1.1rem] sm:text-[1.25rem] font-black leading-tight text-[#c4b5fd]">Upload lines from a file</h2>
         <p className="relative mt-2">A <b className="text-white">.csv</b> or <b className="text-white">.txt</b> file. Each line of the graph is two whole numbers: <b><Mm>m</Mm></b> (the slope) first, then <b><Bb>b</Bb></b> (where the line starts on the y-axis).</p>
         <div className="relative mt-3 grid grid-cols-2 gap-x-3 gap-y-2">

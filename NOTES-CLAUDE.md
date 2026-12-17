@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 892) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 893) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -592,6 +592,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 893 — ✕-ul din colț la fel în toate ferestrele aplicației
+- Julian: ✕-ul ferestrei Export PDF era mai mic; toate uniforme (recomandarea mea, aleasă). Scoase clasele mx-corner-sm (Upload, 40 × 36, it. 837) și mx-corner-xs (Export PDF, 32 × 29, it. 839) din LinesUpload.tsx, ExportPdf.tsx și globals.css → toate ferestrele din aplicație au ✕-ul de bază 44 × 40 pe desktop (dialogurile de confirmare, „You're logged out”, Upload, Export PDF); pe ecran tactil toate rămân 30 × 28. Site-ul (Grade, How it works) neatins: 43 × 39.
+- Verificat în cod (nicio altă regulă pentru aceste ferestre); în browser nu — panoul era delogat, Chrome deconectat. tsc 0, eslint 0 erori.
 
 ### Iterația 892 — iconița PDF detaliată, în relief, pe toate butoanele de export
 - Julian: o iconiță PDF foarte detaliată, în relief, vizibilă, peste tot unde e PDF. ExportPdf.tsx PdfIcon (ICON = <PdfIcon />, 22 px, era 15 px de contur): foaie albă (gradient, margine stângă luminată, umbră jos), colțul îndoit cu umbră, trei rânduri gri, panglică roșie (capătul stâng îndoit în spate, dungă de lumină sus, „PDF” alb cu contur roșu închis — paint-order stroke), insignă verde rotundă cu luciu și săgeată albă în jos, drop-shadow. Gradientele cu id-uri unice (useId) — aceleași id-uri pe două iconițe se strică dacă una e ascunsă. Original, nu logo-ul Adobe.

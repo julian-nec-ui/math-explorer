@@ -353,7 +353,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         className="animate-dialog-in relative m-auto w-full max-w-[27rem] rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-5 text-zinc-200 text-[0.9rem] leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.5),0_1.5rem_3rem_rgba(0,0,0,0.6),0_0_0_1px_rgba(0,0,0,0.4)]">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl bg-linear-[180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_100%]" />
         {/* (Julian: 20% smaller than the Upload window's ✕ — 32 × 29; a touch screen keeps its own) */}
-        <CloseX corner onClick={onClose} className="mx-corner-xs" />
+        <CloseX corner onClick={onClose} />
         <h2 id="pdf-title" className="relative pr-9 text-[1.1rem] sm:text-[1.2rem] font-black leading-tight text-[#c4b5fd]">{at === null ? 'Export lessons as PDF' : 'Export this lesson as PDF'}</h2>
         <div className="relative mt-1 text-[0.78rem] text-zinc-400">{doc.crumb}</div>
         <ul className="relative mt-3 space-y-0.5">
