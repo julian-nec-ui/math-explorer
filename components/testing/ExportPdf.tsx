@@ -14,7 +14,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElemen
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
-import { DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from './testUi';
+import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from './testUi';
 import { type LessonDef, type Page } from './lessonExamples';
 import { makeRound, probShowPages, type Maker } from './probTry';
 import { makeLine } from './lineModel';
@@ -346,12 +346,12 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
               <span className="block font-black text-green-300">Done</span>
               <span className="block truncate text-[0.78rem] text-zinc-400" title={doc.file}>Saved as {doc.file}</span>
             </span>
-            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={onClose}>Close</button>
+            <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Close</button>
           </div>
         ) : (
           <div className="relative mt-4 flex flex-wrap justify-end gap-1.5 sm:gap-2">
-            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={onClose}>Cancel</button>
-            <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
+            <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
+            <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
           </div>
         )}
       </div>

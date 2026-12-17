@@ -44,8 +44,10 @@ export const CLOSE = `${PUSH} border-[#7f1018] bg-linear-[90deg,#a3141f_0%,#d42a
 // metal with its sheen at the two edges (the middle, under the words, stays even), a light top and a darker bottom
 export const DIALOG_YES = `${PUSH} border-[#0f1c16] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#14251e_0%,#79a591_9%,#254c3b_22%,#254c3b_78%,#79a591_91%,#14251e_100%)]`;
 export const DIALOG_NO = `${PUSH} border-[#32070b] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#42090f_0%,#c5656a_9%,#79161f_22%,#79161f_78%,#c5656a_91%,#42090f_100%)]`;
-// (it. 885, Julian: #839696) a grey Cancel, bevelled like DIALOG_YES / DIALOG_NO (the Upload window)
-export const DIALOG_GREY = `${PUSH} border-[#4f5c5c] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#4f5c5c_0%,#839696_9%,#839696_91%,#4f5c5c_100%)]`;
+// (it. 885–886, Julian: #839696, #6b7a7a, #535f5f, #475252, #873131, #703131, #8a3d53, then #6e3142 — the same raspberry, darker, so the green main button leads; the ends darker) a grey Cancel, bevelled like DIALOG_YES / DIALOG_NO (the Upload window)
+export const DIALOG_CANCEL = `${PUSH} border-[#2c111b] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#2c111b_0%,#6e3142_11%,#6e3142_89%,#2c111b_100%)]`;
+// (it. 886, Julian: the side stripes that make it look bevelled, less bright — #79a591 → #557a69) Choose file and Export PDF
+export const DIALOG_YES_SOFT = `${PUSH} border-[#0f1c16] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#14251e_0%,#557a69_9%,#254c3b_22%,#254c3b_78%,#557a69_91%,#14251e_100%)]`;
 export const DIALOG_HOVER = "hover:brightness-100! relative isolate before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-black/0 before:transition-colors before:duration-150 hover:before:bg-black/25";
 export const PICKED_SEG = 'bg-[#99003d] text-white shadow-[inset_0_0_0_1px_#99003d]';
 // Wrong / right (Julian): his red #c80453 (also the wrong questions' background) and his green #00994c; a red ✗ only

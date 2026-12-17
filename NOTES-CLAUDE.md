@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 885) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 886) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -586,6 +586,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 886 — butoanele ferestrelor: principalul verde stins, renunțarea zmeuriu #6e3142
+- Julian (după probe în aplicație: #839696, #6b7a7a, #535f5f, #475252, #873131, #703131, #8a3d53 → #6e3142, aceeași nuanță ca #8a3d53, mai închisă, ca verdele să conducă): testUi — DIALOG_YES_SOFT (dungile laterale #79a591 → #557a69) pentru butonul principal; DIALOG_CANCEL (fost DIALOG_GREY) #6e3142, capetele #2c111b, pentru Cancel / No / Close-ul de după Done.
+- Unde: Upload (Choose file, Draw, Cancel); Export PDF (Export PDF, Cancel, Close după Done — Close rămâne Close: exportul e făcut, nimic de anulat); dialogurile de confirmare (dialogs.tsx: OK / Yes și No — folosite de test, Log out, Roadmap back). DIALOG_YES / DIALOG_NO rămân definite, nefolosite. Neatinse: Close roșu din Show me how (oprește o demonstrație), Cancel test (roșu, gravă).
+- Verificat: Upload și Export PDF în aplicație (capturi trimise); dialogurile — doar în cod (o apăsare de verificare pe Log out a delogat panoul: Log out din Lessons nu cere confirmare — Julian trebuie să se logheze din nou în panou). tsc 0, eslint 0 erori.
+- Roadmap (884, comis ce5a9b9): neschimbat, încă în cod.
 
 ### Iterația 885 — fereastra Upload: Cancel gri #839696, Choose file ca Export PDF
 - Julian (după mostre): Choose file / Choose another exact ca butonul Export PDF (DIALOG_YES + TIGHT + DIALOG_HOVER) cu semnul de încărcare; Cancel gri #839696, teșit la fel (testUi: DIALOG_GREY — margini #4f5c5c, aceeași lumină sus / umbră jos ca DIALOG_YES).
