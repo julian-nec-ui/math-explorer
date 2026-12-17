@@ -138,26 +138,27 @@ export function GradeChips(): ReactElement {
       anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     document.body.appendChild(frame);
-    p.style.visibility = 'hidden';
+    // (it. 844, Julian: the flash as the halves met stayed — and with it. 843 the tabs above flickered too) the real panel is
+    // no longer hidden (visibility: hidden — never drawn, so a phone drew it some frames late, the place empty meanwhile):
+    // it is see-through (data-halves, site.css), which a phone still draws and keeps ready; at the end it is simply made
+    // opaque under the halves, its own 0.3 s fade held off
+    p.dataset.halves = '';
     let done = false;
     // (it. 783, Julian: on a phone a flash as the halves met) the real panel shows first, under the halves that still cover
     // it, and they go only two frames later — once it has been drawn: never a frame with neither
-    // (it. 843, Julian: still, on his phone, the background for a moment as the halves met) two frames were not enough: a
-    // phone may draw the real panel — hidden all along, so never drawn — some frames later than asked, and for those the
-    // place showed empty. Now the halves (the same picture, exactly on it) stay 250 ms over the shown panel and then fade
-    // out in 150 ms: whenever the phone gets the panel drawn, it is there under them
+    // (the halves — the same picture, exactly on it — go 100 ms after: no fading of a layer the size of the screen, which
+    // on a phone made the tabs above flicker (it. 843))
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
       if (now) { stop(); remove(); }
       if (done) return;
       done = true;
-      p.style.visibility = '';
+      p.style.transition = 'none';
+      delete p.dataset.halves;
+      requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = ''; }));
       if (now) return;
-      gone = window.setTimeout(() => {
-        const fade = frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' });
-        void fade.finished.then(() => { stop(); remove(); }, () => { stop(); remove(); });
-      }, 250);
+      gone = window.setTimeout(() => { stop(); remove(); }, 100);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
