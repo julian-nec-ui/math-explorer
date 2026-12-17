@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 879) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 880) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -322,6 +322,11 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R2 — Controalele aliniate la caseta Explain to Me (it. 880, 17 Dec 2026)
+- Regula (Julian): controalele de sub / lângă caseta cu Explain to Me · New Numbers · Stop au marginile ei — stânga la stânga, dreapta la dreapta — pe telefon vertical în toate operațiile, și în coloana din stânga pe tabletă / desktop.
+- Unde: components/explorer/alignToBand.ts (useAlignToBand / BandWide — după caseta [data-band-col]); ControlsColumn: grila `phone:portrait:w-[calc(100%+0.375rem)]! -ml-[0.1875rem]`, caseta `phone:portrait:min-w-[calc(100%+0.375rem)]` (fără translate); MathExplorer .steps-scroll `phone:portrait:-ml/pl-[0.3125rem]`; LinesBoard: rândul compact (bandRowRef) doar pe telefon vertical.
+- Capcane găsite: getBoundingClientRect în timpul alunecării (data-enter) — scade translate-urile; părinte display: contents — măsoară poziția proprie fără margini; roțile m / b sunt desenate peste locuri (overlay scalat, mai lat cu ~5 px) — măsurate față de locul lor; o margine care dă lățime proprie face bucla de lățire (graficul +3 px, scroll 1 px).
+
 ### R1 — Sclipirea panourilor Learn / Explain / Explore pe telefon (it. 842–877, 17 Dec 2026)
 - Simptomul: pe pagina de start, la apăsarea Learn / Explain / Explore, cardul vine animat din două jumătăți; pe
   telefonul lui Julian (Samsung S26 Ultra, Chrome, ținut VERTICAL) apărea o sclipire scurtă — emblema din fundal (√, ∞,
@@ -581,6 +586,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 880 — controalele aliniate la marginile casetei Explain to Me / New Numbers / Stop
+- Julian (mostra aprobată): pe telefon, controalele de sub casetă la marginile ei — coloana stângă la marginea stângă, roțile din dreapta la marginea dreaptă; m și b mai mici (1.9 → 1.6rem), b lângă „=" ca m (justify-end gap-1.5).
+- Mecanism nou: components/explorer/alignToBand.ts — useAlignToBand(ref, on, when?): elementul ia lățimea casetei ([data-band-col] vizibil) și stă exact sub ea; marginile îl lasă fără lățime proprie în pagină (nimic nu se lățește); scade alunecările (translate) strămoșilor; se oprește la marginile a ceea ce taie board-ul; desenele puse peste locurile lui (roțile m / b, scalate) ținute înăuntru (măsurate față de locul lor — nu oscilează). BandWide.tsx: învelitoare cu hook-ul.
+- Slope & Lines: telefon vertical — rândul de controale (LinesBoard compact) aliniat (8 → 363 px la 375); culcat: ca înainte. Desktop / tabletă (coloana din stânga): Draw line | Read graph, Formula, Bigger numbers / Decimal în BandWide — exact cât caseta (erau 6 px mai înguste).
+- Toate operațiile, telefon vertical: grila comutatoarelor (ControlsColumn) cât caseta — Whole/Decimal de la marginea stângă, Natural/± până la cea dreaptă; Step delay, Classic, Equal decimals, Remainder/Decimals la fel. .steps-scroll pe telefon vertical cu 3 px mai la stânga (pl compensat), lățimea graficului Lines fără padding-ul lui (fără scroll de 1 px).
+- Neatinse: tastele de tip de la Probabilities (parte din tablă, centrate); Place value / Money & Time au doar Step delay (deja la margine).
+- Verificat (emulat): 375×812 Lines (stânga 8 = caseta, roțile până la 362/363), Addition, Multiplication, Division, Fractions, Probabilities; 812×375 Lines ca înainte; 768×1024 și 1280×800: comutatoarele = caseta (14.8–204.2 / 17.4–206.8); desktop lat: neschimbat; fără scroll orizontal. tsc 0, eslint 0 erori.
 
 ### Iterația 879 — grades 1 to 12; Upload m and b; exemplul 4 + limita 100 KB; Export PDF Colour / Grey
 - Pagina de start: „…fractions, probabilities and more — … for grades 1 to 12.”; What we do: „Made for grades 1–12”. (Explore math: „Six operations, three grades” — neschimbat încă.)

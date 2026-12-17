@@ -19,6 +19,7 @@ import { BigSwitch } from '../../ui/BigSwitch';
 import { FormulaChip } from '../../ui/FormulaChip';
 import { DigitDrums } from '../../math/OperandDrum';
 import { LinesUploadControls } from './LinesUpload';
+import { useAlignToBand } from '../../explorer/alignToBand';
 import { useUploaded } from './linesUploadStore';
 
 type Mode = 'draw' | 'read';
@@ -550,6 +551,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
 
   // (it. 645–646, Julian) every screen: changing Draw line ⇄ Read graph, what changes comes in animated — to Draw line from
   // the left, to Read graph from below (m, b and the equation; the graph; Bigger numbers)
+  const bandRowRef = useRef<HTMLDivElement>(null);
   const paramsRef = useRef<HTMLDivElement>(null), graphWrapRef = useRef<HTMLDivElement>(null), bigRef = useRef<HTMLDivElement>(null);
   // (it. 650) a new board starts in the desktop layout and turns compact a moment later (`compact`, set by `fit`): the
   // animation waits for the layout it is meant for, so it isn't run on elements about to be replaced
@@ -589,6 +591,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const [tip, setTip] = useState(0);
   const [compact, setCompact] = useState(false);
   const [side, setSide] = useState(false);
+  // (it. 880) the graph under the controls (not beside them): the controls at the Explain to Me box's edges
+  // (a phone held upright only: sideways the box is in the column beside the board)
+  useAlignToBand(bandRowRef, compact && !side, '(orientation: portrait) and (width < 48rem)');
   const [off, setOff] = useState(0);
   const offRef = useRef(0);
   const colRef = useRef<HTMLDivElement>(null);
@@ -624,7 +629,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         // (it. 653, Julian) as big as it can be: under the controls as wide as the board area (the page may scroll);
         // beside them (held sideways) as tall as the screen
         const area0 = el.closest('.steps-scroll');
-        const roomW = area0 instanceof HTMLElement ? area0.clientWidth - 4 : Math.min(availableWidth || 800, window.innerWidth - 16) - 8;
+        // (it. 880: its own side padding left out — on a phone held upright it grew by 3px, the board staying where it was)
+        const roomW = area0 instanceof HTMLElement ? area0.clientWidth - (parseFloat(getComputedStyle(area0).paddingLeft) || 0) - (parseFloat(getComputedStyle(area0).paddingRight) || 0) - 2 : Math.min(availableWidth || 800, window.innerWidth - 16) - 8;
         const roomH = window.innerHeight - 24;
         const PW = 360;
         const kSide = Math.min((roomW - PW - 24) / W, roomH / H);
@@ -790,9 +796,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   ) : <OperandDrum part={part} />);
   const letter = (v: 'm' | 'b', color: string) => (
     /* (the same width for "m =" and "b =": their drums one above the other) */
-    <span className="inline-flex w-[3.6rem] items-center justify-between">
-      <span className="font-serif italic font-black text-[1.9rem] leading-none" style={{ color }}>{v}</span>
-      <span className="font-serif font-black text-[1.6rem] leading-none text-zinc-200">=</span>
+    /* (it. 880, Julian: b too far from its "=" — b is narrower than m; the letters a little smaller) the letter right
+       against its "=" (the same 6px for m and b), the two pushed to the right: the drums still one above the other */
+    <span className="inline-flex w-[3.6rem] items-center justify-end gap-1.5">
+      <span className="font-serif italic font-black text-[1.6rem] leading-none" style={{ color }}>{v}</span>
+      <span className="font-serif font-black text-[1.5rem] leading-none text-zinc-200">=</span>
     </span>
   );
 
@@ -1207,7 +1215,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (it. 629, Julian) phone / tablet: Step delay over Draw line | Read graph (as wide), m, b and the equation at
     // their right (m on Step delay's line), 10px under the Explain to Me buttons; the graph under them or beside them
     <div ref={rootRef} data-say-room className={`relative mx-auto flex ${side ? 'flex-row items-start' : 'flex-col items-center'} gap-x-8 gap-y-3`} style={off ? { marginTop: off } : undefined}>
-      <div className="flex items-start gap-6 shrink-0">
+      {/* (it. 880, Julian) the two columns under the Explain to Me box, at its edges (alignToBand) */}
+      <div ref={bandRowRef} className="flex items-start justify-between gap-6 shrink-0">
         <div className="flex flex-col gap-2 w-[10.5rem]">
           <div className="flex items-center justify-between h-12">
             <span className="text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>

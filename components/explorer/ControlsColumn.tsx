@@ -190,7 +190,9 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* As wide as its widest row (on a phone too, Julian: FLOAT ends in line with the step delay's drum, not at the
           screen's edge) */}
       {/* (Julian) on a phone 4px lower: 5px between the elapsed time's digits and the step delay's drum, as between the drum and Pause / Prev / Next */}
-      <div ref={gridRef} className="relative grid w-max grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1" style={gridW !== null ? toRem({ width: gridW }) : undefined}>
+      {/* (it. 880, Julian) a phone held upright: the switches' grid exactly as wide as the Explain to Me box (in it, edge
+          to edge): the left switch starts at the box's left edge, the right one ends at its right edge */}
+      <div ref={gridRef} className="relative grid w-max phone:portrait:w-[calc(100%+0.375rem)]! phone:portrait:-ml-[0.1875rem] grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1" style={gridW !== null ? toRem({ width: gridW }) : undefined}>
       {/* Elapsed time (Julian), tablet / desktop: first, where INTEGER / FLOAT were (its top is what the column lines up
           with the line under the operands, data-colanchor), everything else under it. TIME ELAPSED over the digits, both
           centred on the buttons; placed absolutely in a row as tall as they are, so the timer (a little wider than the

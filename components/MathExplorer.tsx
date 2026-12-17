@@ -5,6 +5,7 @@
 // (useStepsWindow, StepsWindow), the header (Title, OperationTabs, ActionButtons), the controls (ControlsColumn), the
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
+import { BandWide } from './explorer/BandWide';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
@@ -555,7 +556,7 @@ export default function MathExplorer(): ReactElement {
                 // (it. 728) Slope & Lines' own controls stay in the column when Explain to Me's band is up on the title's row
                 band={framed || (bandInline && activeOp !== 'lines') ? null : (
                   <>
-                  {!bandInline && <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] phone:portrait:-translate-x-[0.1875rem] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
+                  {!bandInline && <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
                     {/* (it. 430, Julian: now in a frame on a phone too, like Pause / Prev / Next above) (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
                         Me under Pause's left edge, Stop ending under the Fractions tab, equal gaps between them; the board under it follows */}
                     <div className="grid grid-cols-3 desk:grid-cols-[1fr_auto] gap-2 phone:flex phone:justify-between">
@@ -565,24 +566,24 @@ export default function MathExplorer(): ReactElement {
                   {/* (it. 627, Julian) Slope & Lines: Draw line | Read graph in the column, 15px under the buttons, its left
                       edge on Step delay's (a phone keeps it on the board, under the equation) */}
                   {activeOp === 'lines' && (
-                    <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[7px] w-[11.45rem]">
+                    <BandWide className="hidden md:block mx-lines-desk-only col-span-2 mt-[7px] w-[11.45rem]">
                       <SlideToggle<'draw' | 'read'> value={problem.lineMode} options={['draw', 'read']} labels={[<FitScale key="d">Draw line</FitScale>, <FitScale key="r">Read graph</FitScale>]}
                         onChange={problem.chooseLineMode} disabled={isAnimating} ariaLabel="Draw the line from m and b, or read m and b off a graph" className="w-full" labelClass="text-[10px] tracking-wider" />
-                    </div>
+                    </BandWide>
                   )}
                   {/* (it. 651, Julian) Draw line: the general formula y = mx + b under Draw line | Read graph, as wide */}
                   {activeOp === 'lines' && problem.lineMode === 'draw' && (
-                    <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[4px] w-[11.45rem]">
+                    <BandWide className="hidden md:block mx-lines-desk-only col-span-2 mt-[4px] w-[11.45rem]">
                       <FormulaChip />
-                    </div>
+                    </BandWide>
                   )}
                   {/* (it. 633, Julian) Read graph: the Bigger numbers switch, 12px under Draw line | Read graph, as wide */}
                   {activeOp === 'lines' && problem.lineMode === 'read' && (
-                    <div data-enter className="hidden md:block mx-lines-desk-only col-span-2 mt-[4px] w-[11.45rem]">
+                    <BandWide className="hidden md:block mx-lines-desk-only col-span-2 mt-[4px] w-[11.45rem]">
                       <BigSwitch on={problem.bigNumbers} onChange={problem.chooseBigNumbers} disabled={isAnimating} />
                       {/* (it. 699, Julian) Decimal: a few lines with a fraction slope (m = 1/2, 1/4 …) */}
                       <BigSwitch on={problem.fracSlopes} onChange={problem.chooseFracSlopes} disabled={isAnimating} label="Decimal" title={problem.fracSlopes ? 'Decimal: on — slopes like a half, a quarter, one and a half' : 'Decimal: off — whole slopes only'} className="mt-[4px]" />
-                    </div>
+                    </BandWide>
                   )}
                   </>
                 )}
@@ -597,7 +598,7 @@ export default function MathExplorer(): ReactElement {
                 in testing: the test frame keeps 3px to the bottom, Julian; and in testing under md it reaches over the panel's
                 right padding (p-3 / sm:p-5), so the frame ends 3px from the panel's edge, like on desktop) and
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
-            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
+            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} />}
               {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
