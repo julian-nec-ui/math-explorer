@@ -42,7 +42,9 @@ export default function SignInPage() {
     // (it. 664) a new sign in starts on the whole roadmap: no grade from before
     try { sessionStorage.removeItem('mx-grade'); sessionStorage.removeItem('mx-grade-op'); sessionStorage.removeItem('mx-topic'); } catch { /* (no storage) */ }
     const page = document.querySelector<HTMLElement>('.site-bg');
-    if (page) { page.style.transition = 'opacity 0.6s ease, filter 0.6s ease'; page.style.opacity = '0'; page.style.filter = 'blur(3px)'; }
+    // (it. 897, Julian: a flash on phones) only its opacity: a filter (blur) over the whole page with the emblem's mask and
+    // glow inside made Chrome on Android redraw the layers — one frame of the emblem over the card (see Repere R1)
+    if (page) { page.style.transition = 'opacity 0.6s ease'; page.style.opacity = '0'; }
     await new Promise(r => setTimeout(r, 600));
     // (it. 662, Julian) to the Grades Roadmap first: a school, a grade, a topic — then the app
     router.push('/roadmap');

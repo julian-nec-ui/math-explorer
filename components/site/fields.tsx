@@ -70,8 +70,10 @@ export const SiteLink = ({ href, children, className = '' }: { href: string; chi
 );
 
 // Working: over the card, a ring of colours turning (another inside it, the other way) and what is being done
+// (it. 897, Julian: it flashed on phones just before the app) no backdrop blur: the page fading out under it (opacity)
+// made Chrome drop the blur at once — a flash; the dark plate is a little denser instead
 export const Working = ({ text }: { text: string }): ReactElement => (
-  <div role="status" className="absolute inset-0 z-10 rounded-[inherit] bg-[#0a1014]/85 backdrop-blur-[2px] flex flex-col items-center justify-center gap-4 site-swap">
+  <div role="status" className="absolute inset-0 z-10 rounded-[inherit] bg-[#0a1014]/90 flex flex-col items-center justify-center gap-4 site-swap">
     <div className="relative grid place-items-center">
       <div className="site-ring" />
       <div className="site-ring site-ring-in absolute !w-8 !h-8 opacity-70" />

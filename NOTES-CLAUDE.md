@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 896) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 897) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -349,6 +349,7 @@ mai facem, unde e în cod. Cele mai noi sus.
   (dreapta din dreapta-sus, stânga din stânga-jos); pe tabletă / desktop tăietura pe diagonală cu ferestre rotite. Pe
   telefon ferestrele rotite (diagonala adevărată) sclipesc la baza cardului (877) — NU le folosi pe telefon. La
   întâlnire: 25 ms → panoul real întreg sub ele → 75 ms → jumătățile scoase.
+- (it. 897) Același tip de sclipire la ieșirea din Sign in: filter: blur pe .site-bg și backdrop-blur pe Working — scoase.
 - Ce NU a ajutat (nu repeta): oprirea / pauza animației din fundal (848, 850, 863, 868, 870), fade pe tot cadrul (843 —
   taburile clipeau), panoul într-o bucată (845), buffer / card negru dedesubt (855 — mai rău), wipe (853 — mai rău),
   jumătăți invizibile păstrate (866 — taburile clipeau tare), oprirea la 95% / 1.5 px / 0.5 px (856–861), opacitate pe
@@ -592,6 +593,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 897 — Sign in pe telefon: fără sclipire între „Signing you in…” și Roadmap (necomis, de testat de Julian)
+- Julian: pe telefon (vertical și orizontal), după Sign in, fereastra Working clipește o dată înainte de Roadmap. Cauze probabile (ca în R1): `.site-bg` primea `filter: blur(3px)` la ieșire — un filtru peste toată pagina, cu masca și glow-ul emblemei înăuntru, forțează Chrome Android să recompună straturile; Working avea `backdrop-blur`, pe care Chrome îl abandonează brusc când un strămoș devine translucid. Acum: doar opacitate la ieșire (app/(site)/page.tsx), Working fără backdrop-blur, fond /90 (fields.tsx).
+- Nu se poate reproduce în emulator (ca R1) — de verificat pe telefonul lui Julian.
 
 ### Iterația 896 — Explain to Me · New Numbers · Stop · All steps teșite ca Yes / No
 - Macheta 8856e861 (aprobată). PageStyles.css .mx-act / .mx-allsteps (+ is-open): gradient orizontal cu muchie închisă (--d), dungă luminoasă la 5 px (--l), culoarea de la 12 px, mai luminos la mijloc — dungile cu lățime fixă; padding-inline ≥ 0.875rem. ActionButtons (telefon): FitScale pad 28 (14 px de fiecare parte), Stop w-16 (era 14), tracking 0.6px pe telefon (era 1.5) ca textul să nu scadă mult.
