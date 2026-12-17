@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 847) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 848) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 848 — Learn / Explain / Explore: emblema stă pe loc cât se deschide un panou
+- Julian (Samsung S26 Ultra, Chrome): sclipirea a apărut odată cu stratul nou, cu glow, al triunghiului sferei (it. 817, 16 Dec); el crede că panoul compus din două jumătăți și sfera învârtită în același timp se desenează „în antiteză”. Sfera se redesenează ~15 ori pe secundă, iar cu ea straturile mari cu glow ale emblemei — chiar când jumătățile se pun împreună deasupra lor.
+- Acum, de la apăsare (alunecarea paginii, jumătățile) până la 400 ms după ce jumătățile se duc (cel mult 5 s), emblema stă pe loc: cercul cu formule și sfera în pauză (html.site-hold — GradeChips holdBg; site.css și MathLogo îl tratează ca site-moving). Variantele ?gc= (847) rămân deocamdată, pentru comparație.
+- Verificat (emulat, 375×812): site-hold pornit la apăsare, cercul în pauză cât sunt jumătățile, oprit la ~400 ms după ele. Pe telefon: Julian.
 
 ### Iterația 847 — TEST (de scos): variante prin adresă, ca Julian să găsească pe telefon de unde vine sclipirea
 - Julian: după 846 nicio schimbare pe telefon. În emulator sclipirea nu se vede, deci trei variante alese prin adresa paginii de start (GradeChips, gcTest): ?gc=nohalves — panoul fără intrare (doar apare); ?gc=onepiece — panoul vine dintr-o bucată (ca în 845); ?gc=nojump — pagina sare jos dintr-odată în loc să alunece (jumătățile rămân). Plus fundalul (Samsung S26 Ultra, Chrome; Julian: „ca și cum fundalul e redesenat deasupra cardului și a titlului”, apărut de curând — bănuiala: straturile emblemei, mai ales cel nou al triunghiului sferei, it. 817, cu glow, redesenate la fiecare pas al sferei): ?gc=nobg — fără emblemă; ?gc=norad — fără stratul triunghiului; ?gc=nosphere — sfera nu se mai învârte (html[data-gc], SiteShell / MathLogo / site.css). Fără ?gc: ca în 846. După răspunsul lui Julian: reparația adevărată și scoaterea testului.

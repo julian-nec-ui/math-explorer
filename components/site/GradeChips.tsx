@@ -14,6 +14,17 @@ import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 // (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
 // ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
 // them on his phone, to tell what makes the background flash
+// (it. 848, Julian: the flash as the halves meet came with the emblem's new glowing layer, it. 817 — the sphere redrawn
+// ~15 times a second, and with it its big glowing layers, while the panel's halves were put together over them) while a
+// panel opens — the page gliding down, the halves coming in, until 400 ms after they go — the emblem holds still: its
+// turning ring and its sphere pause (html.site-hold: site.css, MathLogo), as they do while the page is scrolled
+let holdT = 0;
+const holdBg = (ms: number): void => {
+  const c = document.documentElement.classList;
+  c.add('site-hold');
+  window.clearTimeout(holdT);
+  holdT = window.setTimeout(() => c.remove('site-hold'), ms);
+};
 const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -177,8 +188,8 @@ export function GradeChips(): ReactElement {
       p.style.transition = 'none';
       delete p.dataset.halves;
       requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = ''; }));
-      if (now) return;
-      gone = window.setTimeout(() => { stop(); remove(); }, 100);
+      if (now) { holdBg(400); return; }
+      gone = window.setTimeout(() => { stop(); remove(); holdBg(400); }, 100);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
@@ -221,6 +232,8 @@ export function GradeChips(): ReactElement {
   useEffect(() => {
     if (open === null || go) return;
     let live = true;
+    // (it. 848: held from the press; let go 400 ms after the halves — at most 5 s)
+    holdBg(5000);
     (async () => {
       const el = panelRef.current;
       if (el && onPhone()) {
