@@ -162,8 +162,22 @@ export function GradeChips(): ReactElement {
   const [closing, setClosing] = useState(false);
   const closeMs = () => quick(onPhone() ? 700 : 550); // (it. 603: −100 ms on a phone / tablet, as all below)
   const closeId = useRef(0); // (a grade opened while one closes: that closing doesn't finish)
+  // (it. 836, Julian: "imaginea curentă dispare brusc") another tab pressed while a panel is open: the open one first
+  // fades out gently — a little smaller, a little blurred — and only then does the new one come in, as before
+  const [swapping, setSwapping] = useState(false);
+  const SWAP_MS = 380;
   const show = (i: number) => {
+    if (open !== null && open !== i && shown && !closingRef.current && !swapping) {
+      clearTimeout(timer.current);
+      setSwapping(true);
+      timer.current = setTimeout(() => open1(i), quick(SWAP_MS));
+      return;
+    }
+    open1(i);
+  };
+  const open1 = (i: number) => {
     clearTimeout(timer.current);
+    setSwapping(false);
     closeId.current++;
     closingRef.current = false;
     setClosing(false);
@@ -308,7 +322,7 @@ export function GradeChips(): ReactElement {
         // stacked in one grid cell, so it keeps one size whichever grade is open
         // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
         <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60svh] text-[0.85rem] text-zinc-300`}
-          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards`, willChange: 'transform, opacity' } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none', willChange: 'transform, opacity' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
+          style={swapping ? { opacity: 0, filter: 'blur(2px)', transform: 'scale(0.98)', transition: `opacity ${quick(SWAP_MS)}ms ease-in-out, filter ${quick(SWAP_MS)}ms ease-in-out, transform ${quick(SWAP_MS)}ms ease-in-out`, pointerEvents: 'none' } : leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards`, willChange: 'transform, opacity' } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none', willChange: 'transform, opacity' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside

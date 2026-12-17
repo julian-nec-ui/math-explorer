@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 835) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 836) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 836 — Pagina de start: panoul Learn / Explain / Explore pleacă blând când alegi altul
+- Julian: "imaginea curentă dispare brusc" când apeși alt tab dintre Learn, Explain, Explore. GradeChips.tsx: show(i) cu un panou deschis → `swapping`: panoul curent se estompează 380 ms (quick(); pe telefon mai scurt) — opacitate la 0, blur 2px, scale 0.98, ease-in-out — apoi open1(i) deschide noul panou cu animația lui de dinainte. (Prima variantă apela show() din timeout cu starea veche → bucla; acum open1.)
+- Verificat: desktop Learn → Explain (opacitate 1 → 0 în ~400 ms, apoi Explain intră), telefon Explain → Explore; tsc + eslint 0 erori.
 
 ### Iterația 835 — Verificarea celorlalte operații după schimbările comune din 832–834
 - Place value (cl. 1), Probabilities și Slope & Lines (cl. 7), pe desktop, 375×812, 812×375, 768×1024: grila nivelurilor (2 coloane pe telefon / tabletă, 4 pe desktop / landscape, nimic ieșit din cutii), un test întreg (Advanced / Pro, răspunsuri date, inclusiv fracții la Probabilities), Show me how, Try it la 2–3 lecții — curat.
