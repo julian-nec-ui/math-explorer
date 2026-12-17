@@ -13,7 +13,7 @@ import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 
 // (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
 // ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
-// them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=clip (the halves' frame clips, as before it. 855; now it doesn't by default), ?gc=nobuffer (it. 855's dark card left out), ?gc=round (whole pixels only)
+// them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=clip (the halves' frame clips, as before it. 855; now it doesn't by default), ?gc=round (whole pixels only)
 const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -90,7 +90,7 @@ export function GradeChips(): ReactElement {
     // own size is the panel's exact one (not rounded: they ended up to half a pixel off it), and each half reaches OV px
     // past the cut, under the other: where they meet, a moving edge is softened against the page's background — now
     // against the other half
-    const r = p.getBoundingClientRect(), W = r.width, H = r.height, OV = 2;
+    const r = p.getBoundingClientRect(), W = r.width, H = r.height, OV = 0;
     if (!W || !H) return;
     const hw = Math.floor(W / 2), hh = Math.floor(H / 2);
     // each part: the window it is seen through (x, y, w, h, or a diagonal cut) and where it comes from (% of the panel)
@@ -135,20 +135,12 @@ export function GradeChips(): ReactElement {
     const rnd = gcTest() === 'round' ? Math.round : (v: number) => v;
     Object.assign(stage.style, { position: 'absolute', left: `${rnd(r.left - hr.left)}px`, top: `${rnd(r.top - hr.top)}px`, width: `${W}px`, height: `${H}px` });
     frame.appendChild(stage);
-    // (it. 855, Julian's idea — sketch "tampon") under the halves, on the panel's very place, a dark card of its colour and
-    // corners comes first (120 ms): the halves slide in over it, so whatever the phone draws wrong as they meet falls on
-    // it, never on the emblem behind; it goes with the halves, when the panel is whole under them. (?gc=nobuffer: without)
-    // (it. 856, TEST ?gc=stop95 — Julian's experiment) the halves stop at 95% of their way, a few pixels apart, never
-    // touching, and stay there 1.5 s (no dark card under them, the panel see-through meanwhile); then they go and the
-    // panel fades in on its own: a flash as they stop → the animation's end; as they go → their removal; none → the touch
-    const stop95 = gcTest() === 'stop95';
-    if (gcTest() !== 'nobuffer' && !stop95) {
-      const buf = document.createElement('div');
-      const cs = getComputedStyle(p);
-      Object.assign(buf.style, { position: 'absolute', inset: '0', background: cs.backgroundColor, borderRadius: cs.borderRadius, border: cs.border });
-      stage.appendChild(buf);
-      buf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
-    }
+    // (it. 857, Julian — his experiment ?gc=stop95: halves stopped short never flashed; the flash was their touch — two
+    // copies of the panel side by side, or overlapping (OV), on the cut, over the emblem) the halves never touch now: no
+    // overlap, and they stop GAP px apart (1.5: hardly seen, the move is slowest there); at that very moment the halves
+    // fade out and the real panel fades in on their place (200 ms) — the gap fills with the panel itself; a letter seen
+    // doubled by a pixel for that instant reads as part of the move. (it. 855's dark card under them made it worse: gone)
+    const GAP = 1.5;
     const anims: Animation[] = [];
     for (const pt of parts) {
       const win = document.createElement('div');
@@ -161,7 +153,7 @@ export function GradeChips(): ReactElement {
       if (pt.diag) {
         // the window: turned by a about the panel's top-left corner, lying above the diagonal ('up') or below it ('down');
         // the copy: the window's turn undone, so it sits exactly on the panel (1 px of overlap along the cut)
-        const lift = pt.diag === 'up' ? -L + 1 : -1;
+        const lift = pt.diag === 'up' ? -L : 0;
         win.style.transformOrigin = '0 0';
         win.style.transform = `rotate(${deg.toFixed(4)}deg) translateY(${lift}px)`;
         copy.style.left = '0';
@@ -176,33 +168,33 @@ export function GradeChips(): ReactElement {
       // the same share of the panel's longer side for both, so the path is a true 45° diagonal whatever the panel's shape
       const d45 = open === 2 && !pt.diag ? (Math.abs(pt.from[0]) / 100) * Math.max(W, H) : 0;
       const fx = `${rnd(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${rnd(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
-      const last = stop95 ? `${(parseFloat(fx) * 0.05).toFixed(1)}px ${(parseFloat(fy) * 0.05).toFixed(1)}px` : '0 0';
+      // (where it stops: GAP / 2 short of its place, back along the way it came — the two halves GAP apart across the cut;
+      // a straight cut: across it; Explore's halves on a phone (a cut up and down, a 45° way): GAP / 2 across and as much
+      // down; the turned windows: along their way, which crosses the cut square)
+      const ux = Math.sign(parseFloat(fx)), uy = Math.sign(parseFloat(fy)), h2 = GAP / 2;
+      const [lx, ly] = pt.diag ? [(ux * h2) / Math.SQRT2, (uy * h2) / Math.SQRT2] : [ux * h2, uy * h2];
+      const last = `${lx.toFixed(2)}px ${ly.toFixed(2)}px`;
       anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: last, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     host.appendChild(frame);
-    // (it. 852, Julian and Claude — the flash came at the very moment the halves touched: whatever was done to the panel
-    // then — shown at once (783), later (843), see-through first (844), faded in (851) — made the phone's graphics card put
-    // the page's layers together anew over the emblem, and one frame came out wrong) now nothing happens at the touch:
-    // the real panel is a layer of its own from the start (will-change, kept while it is open — never taken away), see-
-    // through; in the last 12% of the halves' move it fades in under them (its own animation, on its own layer), so when
-    // they touch it is already there, whole; the halves go 150 ms later. A letter or a line may show doubled for an
-    // instant while the halves still slide over it — hardly seen
+    // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
+    // while the halves come)
     p.style.willChange = 'opacity';
-    const reveal = p.animate(stop95 ? [{ opacity: 0 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.88 }, { opacity: 1 }], { duration: ms, easing: 'linear', fill: 'both' });
+    const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms, fill: 'both' });
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
-      if (now) { stop(); remove(); reveal.cancel(); }
+      if (now) { stop(); remove(); hold.cancel(); }
       if (done) return;
       done = true;
       if (now) return;
-      // (its fade let go with them: it ends at 1, as the panel is — nothing changes; a later close or swap fades it its own way)
-      if (stop95) {
-        gone = window.setTimeout(() => { stop(); remove(); reveal.cancel(); p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }, 1500);
-        return;
-      }
-      gone = window.setTimeout(() => { stop(); remove(); reveal.cancel(); }, 150);
+      // (the halves stopped GAP apart: they fade out as the panel fades in, 200 ms; then they go)
+      const CROSS = 200;
+      for (const a of anims) (a.effect as KeyframeEffect | null)?.target?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CROSS, easing: 'ease-in-out', fill: 'forwards' });
+      hold.cancel();
+      p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CROSS, easing: 'ease-in-out' });
+      gone = window.setTimeout(() => { stop(); remove(); }, CROSS + 30);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 856) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 857) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 857 — Learn / Explain / Explore: jumătățile nu se mai ating — se opresc la 1.5 px, apoi trecere încrucișată cu panoul
+- Experimentul lui Julian (?gc=stop95): oprite înainte de atingere — fără sclipire, nici la oprire, nici la plecare. Deci sclipirea era chiar atingerea (două copii ale panoului lipite / suprapuse pe tăietură — OV 2 px — peste emblemă). Propunerea lui: oprire la 1–1.5 px, apoi trecerea mea.
+- Acum: fără suprapunere (OV 0; ferestrele întoarse de pe desktop fără 1 px peste); fiecare jumătate se oprește la GAP / 2 = 0.75 px de locul ei, înapoi pe drumul ei (tăietură dreaptă: peste ea; Explore pe telefon: 0.75 în lateral și 0.75 vertical, 45°; ferestrele întoarse: pe drumul lor, pătrat pe tăietură) — între ele 1.5 px. În clipa opririi: jumătățile se sting și panoul adevărat se aprinde pe locul lor, 200 ms; apoi jumătățile pleacă. Panoul: strat propriu de la început (will-change), transparent cât vin jumătățile. Tamponul (855) și stop95 scoase.
+- Verificat (emulat): 375×812 — Learn oprit la (−0.75, 0) / (175.75, 0) (cusătura la 175), Explain (0, −0.75) / (0, 243.75), Explore (175.75, −0.75) / (−0.75, 0.75); trecerea 0.99/0.01 → 0.37/0.63 → 0/1; jumătățile duse ~215 ms după oprire; desktop — toate trei fără erori. Pe telefon: Julian.
 
 ### Iterația 856 — TEST ?gc=stop95 (experimentul lui Julian): jumătățile se opresc la 95%, fără să se atingă
 - Julian (855: tamponul a făcut-o mai pronunțată; probabil renunțăm la jumătăți și revenim la intrarea veche — Learn diagonal stânga-sus, Explain de sus, Explore diagonal dreapta-sus, gradeIn0/1/2, it. 527–533). Înainte, experimentul: ?gc=stop95 — jumătățile ajung la 95% din drum (5–7 px între ele), rămân 1.5 s, fără tampon, panoul transparent; apoi pleacă și panoul se aprinde singur (300 ms). Sclipire la oprire → sfârșitul animației; la plecare → scoaterea lor; deloc → atingerea.
