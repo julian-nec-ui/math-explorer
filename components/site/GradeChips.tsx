@@ -11,6 +11,11 @@ import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
 import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 
+// (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
+// ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
+// them on his phone, to tell what makes the background flash
+const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
+
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f', 'Slope & Lines': '#a78bfa' } as const;
 // (it. 709, Julian) the three chips were Grade 1 · Grade 2 · Grade 3 (from before the Roadmap); now the page's own three
@@ -73,6 +78,14 @@ export function GradeChips(): ReactElement {
   useLayoutEffect(() => {
     const p = panelRef.current;
     if (open === null || !go || !p) return;
+    // (it. 847, TEST — to be taken out: Julian tries these on his phone to find where the flash comes from)
+    if (gcTest() === 'nohalves') return;
+    if (gcTest() === 'onepiece') {
+      const ms = quick(onPhone() ? 1000 : 1100), d = Math.round(0.3 * Math.max(p.offsetWidth, p.offsetHeight));
+      const from = open === 0 ? { scale: '0.55 1' } : open === 1 ? { scale: '1 0.55' } : { translate: `${d}px ${-d}px` };
+      const a = p.animate([{ ...from, opacity: 0 }, { opacity: 1, offset: 0.45 }, { scale: '1 1', translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' });
+      return () => a.cancel();
+    }
     // (it. 842, Julian: on a phone, as the two halves met, the background showed for a moment along the cut) the halves'
     // own size is the panel's exact one (not rounded: they ended up to half a pixel off it), and each half reaches OV px
     // past the cut, under the other: where they meet, a moving edge is softened against the page's background — now
@@ -216,7 +229,7 @@ export function GradeChips(): ReactElement {
         // (it. 785, Julian: on a phone held upright the page jerked up and down before the panel came) the page glides by our
         // own steps (ease-in-out, as when the panel closes), not the browser's smooth scroll — which, while the address bar
         // slid away under it, overshot and came back
-        if (Math.abs(dy) > 2) await glideScroll(window.scrollY + dy, quick(750));
+        if (Math.abs(dy) > 2) { if (gcTest() === 'nojump') window.scrollTo(0, window.scrollY + dy); else await glideScroll(window.scrollY + dy, quick(750)); }
       }
       if (!live) return;
       setGo(true);

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 846) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 847) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 847 — TEST (de scos): variante prin adresă, ca Julian să găsească pe telefon de unde vine sclipirea
+- Julian: după 846 nicio schimbare pe telefon. În emulator sclipirea nu se vede, deci trei variante alese prin adresa paginii de start (GradeChips, gcTest): ?gc=nohalves — panoul fără intrare (doar apare); ?gc=onepiece — panoul vine dintr-o bucată (ca în 845); ?gc=nojump — pagina sare jos dintr-odată în loc să alunece (jumătățile rămân). Fără ?gc: ca în 846. După răspunsul lui Julian: reparația adevărată și scoaterea testului.
 
 ### Iterația 846 — Learn / Explain / Explore: înapoi la jumătăți (Julian le vrea), dar în pagină, nu fixate pe ecran
 - Julian: păstrăm animația de dinainte (jumătățile). 845 (panoul dintr-o bucată pe telefon) scos. Cauza sclipirii (845): stratul jumătăților era fixat pe ecran; după alunecarea paginii, bara de adresă a telefonului mută pagina, panoul cu ea, jumătățile nu. Acum stratul e în pagină (absolute, cât toată pagina, overflow hidden, în .site-bg — care are deja overflow-x-clip): jumătățile se mișcă odată cu pagina și cu panoul; urmărirea scroll-ului (it. 788) nu mai trebuie. Rămân: suprapunerea de 2 px (842), 45° pe telefon (842), panoul transparent dar desenat sub ele și jumătățile scoase la 100 ms (844).
