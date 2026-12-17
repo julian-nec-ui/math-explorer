@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 895) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 896) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -592,6 +592,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 896 — Explain to Me · New Numbers · Stop · All steps teșite ca Yes / No
+- Macheta 8856e861 (aprobată). PageStyles.css .mx-act / .mx-allsteps (+ is-open): gradient orizontal cu muchie închisă (--d), dungă luminoasă la 5 px (--l), culoarea de la 12 px, mai luminos la mijloc — dungile cu lățime fixă; padding-inline ≥ 0.875rem. ActionButtons (telefon): FitScale pad 28 (14 px de fiecare parte), Stop w-16 (era 14), tracking 0.6px pe telefon (era 1.5) ca textul să nu scadă mult.
+- Verificat (textul față de margini, L/R): desktop 1322 și 1456×828 (inclusiv rândul de sus în explicație) 15 px; telefon 375×812 15 px, text scalat 0.92–0.97 (~11 px); 844×390 15 px. tsc 0, eslint 0 erori.
 
 ### Iterația 895 — test cronometrat (culori, baloane, minim pe clasă, sugestie); ceasul 00:00:00; butoanele teșite, mai închise
 - Macheta de386fd5. SevenSeg: `formatElapsed` fără zecimi implicit (00:00:00 peste tot); `color` + `timerColor(left, limit)` (verde ≥ ½, galben ¼, roșu 0, lin). Timpul rămas rotunjit în sus la secundă.

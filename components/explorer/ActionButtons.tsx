@@ -22,15 +22,17 @@ export function ActionButtons({ wide, label, busy, explainDisabled, title, onExp
   // the same size of button)
   // (it. 429, Julian: NEW NUMBERS was drawn smaller than the rest — 88% — to fit a third of the row) Stop is narrower
   // (3.5rem: STOP fits it at full size) and Explain to Me / New Numbers share the rest, so all three are 12px
-  const phoneBase = wide ? 'phone:text-xs! phone:font-black! phone:uppercase phone:tracking-[1.5px] phone:rounded-lg! phone:h-[1.9rem]! phone:px-1! phone:landscape:px-[0.375rem]!' : '';
+  const phoneBase = wide ? 'phone:text-xs! phone:font-black! phone:uppercase phone:tracking-[0.6px] phone:rounded-lg! phone:h-[1.9rem]! phone:px-1! phone:landscape:px-[0.375rem]!' : '';
   // (Explain to Me's words are a little longer: it takes 0.25rem of New Numbers' half)
-  const phone = wide ? `${phoneBase} phone:w-[calc((100%-1rem-3.5rem)/2+0.25rem)]` : '';
-  const phoneNew = wide ? `${phoneBase} phone:w-[calc((100%-1rem-3.5rem)/2-0.25rem)]` : '';
-  const phoneStop = wide ? `${phoneBase} phone:w-14` : '';
+  const phone = wide ? `${phoneBase} phone:w-[calc((100%-1rem-4rem)/2+0.25rem)]` : '';
+  const phoneNew = wide ? `${phoneBase} phone:w-[calc((100%-1rem-4rem)/2-0.25rem)]` : '';
+  // (it. 896, Julian — bevelled sides) Stop 4rem so its word keeps clear of the lit edges; the words 0.6px apart on phones
+  const phoneStop = wide ? `${phoneBase} phone:w-16` : '';
   // (upper case "EXPLAIN TO ME" is wider than "PAUSE": on the narrowest phones it is drawn a little smaller, only when it
   // doesn't fit — never wider than its button)
   // (it. 302: upright too — 6px of air each side of the text)
-  const fit = (t: string) => (wide ? <FitScale pad={12}>{t}</FitScale> : t);
+  // (it. 896) 14px of air each side: the words never reach the bevelled, lit edges
+  const fit = (t: string) => (wide ? <FitScale pad={28}>{t}</FitScale> : t);
   // (Julian) under the pointer the three get a little darker (their gradients darker), not lighter; the rest of the hover
   // (bigger, the glow) as before
   // (it. 889, Julian) their look in PageStyles.css .mx-act: each colour darker, a gradient across (lighter in the middle)
