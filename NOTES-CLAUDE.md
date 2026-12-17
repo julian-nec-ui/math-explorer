@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 876) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 877) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 877 — Explore pe telefon: înapoi la jumătățile drepte pe 45°
+- Julian (S26 Ultra): Learn și Explain din 876 perfecte, nimic de schimbat; Explore B (diagonala adevărată, ferestre rotite) sclipea jos, unde se vede cercul mare al emblemei. Pe telefon (onPhone) Explore revine la varianta A: două jumătăți drepte (dreapta din dreapta-sus, stânga din stânga-jos, drum la 45°, it. 787/842). Tabletă / desktop: tăietura pe diagonală, neschimbat.
+- Verificat (emulat 375×812): Explore — jumătățile drepte (pornesc la [321,−146] / [−146,146]), panoul opac la final, fără erori. tsc 0, eslint 0 erori.
 
 ### Iterația 876 — Explain din centru spre margini; Explore pe diagonala adevărată și pe telefon
 - Julian (după mostra cu Learn / Explain / Explore A-B-C): Learn rămâne (de la margini spre centru); Explain invers — fiecare jumătate pornește peste linia din mijloc (sus +25%, jos −25%) și se deschide spre locul ei; Explore varianta B (aleasă de Claude, aprobată): tăietura colț la colț, cele două triunghiuri din colțurile lor — ca pe tabletă / desktop (786). Toate pe toate ecranele.
