@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 851) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 852) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 852 — Learn / Explain / Explore: la atingerea jumătăților nu se mai întâmplă nimic (panoul deja acolo)
+- Julian + Claude: orice se făcea panoului exact la atingere (arătat dintr-odată 783, mai târziu 843, transparent 844, aprins 851) făcea placa video să recompună straturile paginii peste emblemă — un cadru greșit. Acum: panoul e de la început un strat al lui (will-change: opacity, păstrat cât e deschis — nu se mai ia), transparent; în ultimele 12% ale mișcării jumătăților se aprinde sub ele (animație proprie, liniară), așa că la atingere e deja întreg; jumătățile pleacă după 150 ms, iar aprinderea e lăsată atunci (rămâne 1 — nicio schimbare; închiderea / schimbul își fac fade-ul lor). data-halves (844) scos.
+- Verificat (emulat, 375×812): toate trei — opacitatea panoului 0 … 0, apoi ~0.38 și 1 la atingere; după: opac, fără animații rămase; închiderea se stinge ca înainte. Pe telefon: Julian. Dacă tot sclipește: pe telefon fără jumătăți (ca ?gc=nohalves).
 
 ### Iterația 851 — Learn / Explain / Explore: panoul se aprinde (160 ms) sub jumătăți, nu dintr-odată; 849 și 850 scoase
 - Julian: 850 (fundalul oprit) nu a rezolvat; sclipirea e exact în clipa în care jumătățile se ating. Ce știm: fără jumătăți (?gc=nohalves) nu sclipește — acolo panoul se aprinde treptat (tranziția lui de 0.3 s); cu jumătăți, la atingere panoul devenea opac dintr-odată (într-un singur cadru, redesenat în straturile paginii, peste emblemă). Acum la atingere panoul se aprinde treptat, 160 ms (animație pe stratul lui), sub jumătăți, care pleacă la 320 ms.

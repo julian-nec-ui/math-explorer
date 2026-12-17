@@ -158,32 +158,25 @@ export function GradeChips(): ReactElement {
       anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     host.appendChild(frame);
-    // (it. 844, Julian: the flash as the halves met stayed — and with it. 843 the tabs above flickered too) the real panel is
-    // no longer hidden (visibility: hidden — never drawn, so a phone drew it some frames late, the place empty meanwhile):
-    // it is see-through (data-halves, site.css), which a phone still draws and keeps ready; at the end it is simply made
-    // opaque under the halves, its own 0.3 s fade held off
-    p.dataset.halves = '';
+    // (it. 852, Julian and Claude — the flash came at the very moment the halves touched: whatever was done to the panel
+    // then — shown at once (783), later (843), see-through first (844), faded in (851) — made the phone's graphics card put
+    // the page's layers together anew over the emblem, and one frame came out wrong) now nothing happens at the touch:
+    // the real panel is a layer of its own from the start (will-change, kept while it is open — never taken away), see-
+    // through; in the last 12% of the halves' move it fades in under them (its own animation, on its own layer), so when
+    // they touch it is already there, whole; the halves go 150 ms later. A letter or a line may show doubled for an
+    // instant while the halves still slide over it — hardly seen
+    p.style.willChange = 'opacity';
+    const reveal = p.animate([{ opacity: 0 }, { opacity: 0, offset: 0.88 }, { opacity: 1 }], { duration: ms, easing: 'linear', fill: 'both' });
     let done = false;
-    // (it. 783, Julian: on a phone a flash as the halves met) the real panel shows first, under the halves that still cover
-    // it, and they go only two frames later — once it has been drawn: never a frame with neither
-    // (the halves — the same picture, exactly on it — go 100 ms after: no fading of a layer the size of the screen, which
-    // on a phone made the tabs above flicker (it. 843))
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
-      if (now) { stop(); remove(); }
+      if (now) { stop(); remove(); reveal.cancel(); }
       if (done) return;
       done = true;
-      p.style.transition = 'none';
-      delete p.dataset.halves;
-      requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = ''; }));
       if (now) return;
-      // (it. 851, Julian: still the flash at the very moment the halves touch — and none with ?gc=nohalves, where the panel
-      // fades in by its own 0.3 s) the panel no longer turns opaque at once under the halves: it fades in, 160 ms, as in
-      // nohalves — a fade the graphics card plays on a layer of the panel's own, instead of the page's layers drawn anew
-      // with it in a single frame; the halves stay over it until it is done
-      p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
-      gone = window.setTimeout(() => { stop(); remove(); }, 320);
+      // (its fade let go with them: it ends at 1, as the panel is — nothing changes; a later close or swap fades it its own way)
+      gone = window.setTimeout(() => { stop(); remove(); reveal.cancel(); }, 150);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go

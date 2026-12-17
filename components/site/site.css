@@ -244,9 +244,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 524, Julian) Grade chips and their panel (GradeChips.tsx) */
 .site-grade-f { transition: fill-opacity 0.2s, stroke-opacity 0.2s; }
 .site-gpanel { background: #0f1d22; border: 1px solid #2a4a52; transition: opacity 0.3s ease; }
-/* (it. 844) while its two halves come in, the real panel under them: see-through but drawn and kept ready (a phone drew a
-   hidden one late, and the place showed empty for a moment as the halves met) */
-.site-gpanel[data-halves] { opacity: 0 !important; transition: none !important; }
 /* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
    the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.
    (it. 533, Julian: it started too abruptly) eased in: starts slowly, speeds up, then settles */
