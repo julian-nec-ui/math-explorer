@@ -187,7 +187,8 @@ export function GradeChips(): ReactElement {
       const ux = Math.sign(parseFloat(fx)), uy = Math.sign(parseFloat(fy)), h2 = GAP / 2;
       const [lx, ly] = pt.diag ? [(ux * h2) / Math.SQRT2, (uy * h2) / Math.SQRT2] : [ux * h2, uy * h2];
       const last = `${lx.toFixed(2)}px ${ly.toFixed(2)}px`;
-      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: last, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
+      // (it. 871, Julian: the halves' opacity grows with their move, the whole way — 1 only when they meet; was 1 already at 45%)
+      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { translate: last, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     host.appendChild(frame);
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
