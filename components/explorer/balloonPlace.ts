@@ -219,13 +219,15 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     // (what it speaks of and the tour bar weigh most: on a phone there may be no place that covers nothing at all —
     // then it covers a dimmed control rather than the thing explained)
     const avoid: { r: DOMRect | { left: number; right: number; top: number; bottom: number }; k: number }[] = shown([...panel.querySelectorAll('button, [role="switch"], [role="spinbutton"], [data-variant], [data-op-icon], [data-opline], [data-drumbox], nav[aria-label="Operations"]')].filter(e => !box.contains(e))).map(r => ({ r, k: 1 }));
+    // (it. 833) nor the page's title (Money & Time's tour: the switch's balloon went over "MONEY & TIME")
+    avoid.push(...shown([...document.querySelectorAll('h1')]).map(r => ({ r, k: 1 })));
     avoid.push(...rs.map(r => ({ r, k: 30 })));
     // (it. 828) what a board asks the tour not to cover — Place value's cubes and columns (data-tour-avoid)
     avoid.push(...shown([...panel.querySelectorAll('[data-tour-avoid]')].filter(e => !box.contains(e))).map(r => ({ r, k: 10 })));
     document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) avoid.push({ r, k: 60 }); });
     const cost = (l: number, t: number) => avoid.reduce((s, { r: o, k }) => s + k * Math.max(0, Math.min(l + w, o.right) - Math.max(l, o.left)) * Math.max(0, Math.min(t + bh, o.bottom) - Math.max(t, o.top)), 0);
     const cx = (ar.l + ar.r) / 2;
-    const tries: { l: number; t: number; side: boolean; up: boolean; left?: boolean }[] = [];
+    const tries: { l: number; t: number; side: boolean; up: boolean; left?: boolean; far?: boolean }[] = [];
     const shifts = [0, 1, 2, 3, 4, 6, 8, 10, 14, 18, -1, -2, -3, -4, -6];
     // (under what lies right under it too — the board's line under the numbers: it grows when digits are added, and
     // must not run in under the balloon then)
@@ -235,6 +237,10 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     for (const dy of [0, 14, 28]) for (const d of shifts) tries.push({ l: cx - w / 2 + d * 40, t: below + dy, side: false, up: false });
     const rightL = ar.r + 18, cy = (ar.t + ar.b) / 2;
     for (const d of [0, 1, 2, 3, 4, -1, -2, -3, -4]) tries.push({ l: rightL, t: cy - bh / 2 + d * 40, side: true, up: false });
+    // (it. 833) still under it, a little further down — after the right, before above it: Money & Time's step delay,
+    // the coins beside it and the answer under them, the room under the drum empty a bit lower
+    // (only where it covers nothing at all: elsewhere — Place value on a phone — the old places stay)
+    for (const dy of [56, 90, 130]) for (const d of shifts) tries.push({ l: cx - w / 2 + d * 40, t: below + dy, side: false, up: false, far: true });
     for (const d of shifts) tries.push({ l: cx - w / 2 + d * 40, t: above, side: false, up: true });
     // (it. 828) last, to its left — no arrow then: only where everything else covers something (a phone held sideways,
     // Place value: the board on the right, the room on its left empty)
@@ -258,6 +264,7 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
       if (!c0.side && (cx < l + 16 || cx > l + w - 16)) continue;
       if (c0.side && (cy < t + 12 || cy > t + bh - 12)) continue;
       const c = cost(l, t);
+      if (c0.far && c > 0) continue;
       if (!best || c < best.c) best = { l, t, side: c0.side, up: c0.up, c };
       if (c === 0) break;
     }

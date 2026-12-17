@@ -6,7 +6,7 @@ import type { MathOp } from '../math/shared';
 
 export const GRADE_OPS: Record<number, MathOp[]> = {
   // (it. 822) grade 1: Place value too
-  1: ['addition', 'subtraction', 'placevalue'], 2: ['addition', 'subtraction'],
+  1: ['addition', 'subtraction', 'placevalue'], 2: ['addition', 'subtraction', 'moneytime'],
   // (it. 667) grade 3: First fractions — the Fractions tab, with easy fractions (useProblem)
   3: ['multiplication', 'division', 'fractions'], 4: ['multiplication', 'division'],
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet

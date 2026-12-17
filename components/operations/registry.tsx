@@ -13,6 +13,7 @@ import { numberValue } from '../math/shared';
 import ProbabilityBoard from './probability/ProbabilityBoard';
 import LinesBoard from './lines/LinesBoard';
 import PlaceValueBoard from './placevalue/PlaceValueBoard';
+import MoneyTimeBoard from './moneytime/MoneyTimeBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -114,4 +115,7 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 822, Julian) grade 1: Place value — tens and ones, a number from 10 to 99 (N1) built with cubes and bars of ten
   { id: 'placevalue', label: 'Place Value', short: 'Place', icon: '#', color: '#56b8e8', category: 'basic', framed: true,
     board: c => <PlaceValueBoard key={`placevalue-${c.boardKey}`} {...props(c)} /> },
+  // (it. 830, Julian) grade 2: Money & Time — coins and a dollar, a clock with hands, a digital clock (its own switch)
+  { id: 'moneytime', label: 'Money & Time', short: 'Money', icon: '$', color: '#e7c35a', category: 'basic', framed: true,
+    board: c => <MoneyTimeBoard key={`moneytime-${c.boardKey}`} {...props(c)} /> },
 ];

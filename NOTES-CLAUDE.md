@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 15 Dec 2026, after iteration 792) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 835) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -542,6 +542,49 @@ Each iteration (N = the next number):
 - planDraw: xc = treptele + 2 sau + 3 (după m și b, fix pentru linie). bLeft al plachetei +34px (nu mai atinge litera y a axei).
 - useProblem: New Numbers (Draw line) b ≤ min(15, 40 − 8m), m 1…4. Rotițele: neschimbate (până la 40).
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
+
+> Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 835 — Verificarea celorlalte operații după schimbările comune din 832–834
+- Place value (cl. 1), Probabilities și Slope & Lines (cl. 7), pe desktop, 375×812, 812×375, 768×1024: grila nivelurilor (2 coloane pe telefon / tabletă, 4 pe desktop / landscape, nimic ieșit din cutii), un test întreg (Advanced / Pro, răspunsuri date, inclusiv fracții la Probabilities), Show me how, Try it la 2–3 lecții — curat.
+- Găsit și reparat (vechi, nu din 832–834): pe tabletă portrait, graficul Slope & Lines (testul, Try it, Show me how și lecțiile) era mai lat decât coloana — ieșea din cadru în ambele părți. probTry (poza întrebării) și Lessons Learn (data-lesson-pic): poza micșorată cât să încapă (zoom = baza desk 1.2 / 1.35 · loc / lățime), măsurată cu tot cu cuvintele care ies din SVG (drawnWidth: numele axei, "notebooks", "miles") — și pe telefon "notebooks" era tăiat, acum se vede. Lecțiile Slope & Lines 1–15 trecute pe tabletă: nimic în afară.
+
+### Iterația 834 — Money & Time: pasul 6, verificarea completă
+- Tabla (Money, Read clock, Read digital) din nou pe desktop, 375×812, 812×375, 768×1024. Reparat: comutatorul Money | Time / Read clock | Read digital apăsat după o explicație lăsa balonul vechi ("Done! $0.97") ~2 s peste ceasul nou → Pills: explainClear(true) înainte de setMtMode. Apoi 0 suprapuneri (2 eșantioane tranzitorii la start în landscape).
+- Breadcrumbs: "ROADMAP › 2nd" fără suprapunere cu titlul; "2nd" deschide Roadmap pe clasa a 2-a cu Money & time marcat.
+- Lecții pe tabletă: Show me + Try it la 4, 7, 8, 12 — nimic ieșit din panou (telefon și landscape verificate complet la 831).
+- balloonPlace (comun): încercările "mai jos" (dy 56/90/130) acceptate DOAR unde nu acoperă nimic (`far`, cost 0) — altfel Place value pe telefon ajungea cu "Now the big button" 6px peste ultimul rând de cuburi. Comparat cu fișierul vechi (backup $HOME/balloonPlace.ts.832): Place value telefon, Step delay stătea și înainte peste butoanele estompate (aceeași poziție 98,63); New Numbers acum peste header estompat în loc de peste cuburi (mai bine). Tururile Money & Time desktop + telefon refăcute: neschimbate.
+- Addition tur desktop: curat. Testele altor operații: aceeași componentă (grid nivele, fără repetări) verificată pe Money & Time.
+
+### Iterația 833 — Money & Time: pasul 5, How to use
+- components/explorer/tours/mtStops.ts (nou), înregistrat în tourStops TOURS.moneytime. Opriri: tab-uri (skip când nu e tab-ul Money & Time), comutatorul Money | Time, monedele + răspunsul, Step delay, Explain to Me pe 41¢ până la Done (exemplul 813 = 41¢ și 7:45 PM; setExample cu N2 [0]), Time: ceasul + Read digital apăsat de mână, New Numbers.
+- Locul balonului: comutatorul vorbește și de monede (balonul în dreapta lor, nu peste butoane); pasul Time e ales în prep, exemplul pus în `intro`, ținta de la început = Read digital + afișajul (balonul stă o dată, sub afișaje); pe telefon pagina urcă la comutator (pb-64 al plăcii); pe telefon ținut drept Step delay și Explain to Me vorbesc și de răspuns ([data-mt-answer], nou pe plăcă) → balonul sub răspuns.
+- balloonPlace (comun, turul): h1 intră în ce evită balonul (k 1); după încercările din dreapta, încă încercări sub țintă mai jos (dy 56/90/130), înainte de "deasupra".
+- Verificat, tur complet cu monitor: desktop, 768×1024 — doar tranzitorii (≤2 s); 812×375 — tranzitorii (≤2 s); 375×812 — New Numbers stă peste comutatorul estompat (ca la Place value, regula it. 288) și "Now the big button" ~2,5 s peste header la început.
+
+### Iterația 832 — Money & Time: pasul 4, testele
+- lib/testStore.ts: MT_STORE (math-explorer-moneytime-history / -unfinished), ca PV_STORE. ProbTestFrame (Lessons.tsx): op moneytime → makeMt, MT_LEVELS, MT_STORE, hint "Type each answer as a number, or pick the right one." MathExplorer: scos "Tests … coming soon" (testOp exclude deja moneytime → landFull).
+- probTry makeRound (comun tuturor testelor / Try it): fără aceeași întrebare de două ori într-o rundă (cheie kind|answer, refăcută de max 6 ori, deterministă cu seed). Beginner dădea "a penny is 1¢" de două ori la rând.
+- probTry, alegerea nivelului (comun): grid auto-fit minmax(8.75rem) în loc de grid-cols-2 sm:grid-cols-4 — pe tabletă portrait (coloana testului îngustă) numele ieșeau din cutii; acum 2 coloane acolo și pe telefon, 4 pe desktop și landscape.
+- mtPics MtRow `big` (rânduri doar cu text/numere: 29¢ = $0.29) — în landscape "29¢" era minuscul.
+- Verificat: Beginner / Medium / Advanced / Pro rulate cap-coadă (răspunsuri date, inclusiv greșite), rezultate + Last results + Show me how, pe desktop, 375×812, 812×375, 768×1024 — nimic ieșit din ecran. Testul neterminat se salvează; reluarea automată există doar la Probability (la fel ca Place value / Lines).
+
+### Iterația 831 — Money & Time: pasul 3, lecțiile + pasul 24h pe tablă
+- Tabla: după AM/PM, un pas final violet (MIL_C #c4b5fd) cu ora în 24h (Military, data-mt-military) și cum se spune ("sixteen hundred hours", "zero seven zero five hours"); milRule: PM +12, 12 PM rămâne 12, 12 AM → 00, ora AM cu un 0 în față. Done din clock/digital adaugă "In 24-hour time: … hours."
+- Fișiere noi: components/testing/mtPics.tsx (CoinRow, ClockPic, DigiPic, MilPic, MtRow, text colorat), mtModel.tsx (makeMt, 19 tipuri, MT_LEVELS beginner→pro), lessonsMoneyTime.tsx (MT_LESSONS mt1–mt12; mt12 = 24-hour time, plv 3).
+- Lessons.tsx: op moneytime → MT_LESSONS, flag mt (tryAt 2, tryWord box, intro "about money and time"), def.mt cu makeMt la Show me / Try it. LessonDef are câmpul mt. MathExplorer: moneytime fără onAddition.
+- Verificat: tsc + eslint 0 erori (21 warnings); generator 19 tipuri × 4 niveluri × 300 rulări fără răspuns invalid / opțiuni duplicate (compilat cu tsc și rulat cu node, tsx nu merge în VM).
+- Reparat la verificare: (1) telefon portrait, pasul 24h — balonul acoperea afișajul 24h (nu avea loc sub el): locul afișajului e păstrat de la început (doar opacitate), pagina urcă înainte de pas (scrollBy), pb-64 pe telefon în modul Time; (2) MtRow: rândul de imagini rămâne pe o linie și se micșorează cu `zoom` după cea mai îngustă cutie din jur (cutia lecției e și ea zoom 1.35 pe desk); ceasuri / afișaje digitale ieșeau din panou pe tabletă; (3) eticheta "N minutes" din ceas trece deasupra centrului când acele arată în jos (nu mai e tăiată de ace), cu contur; (4) moreMoney: 7 nickels = 35¢ = quarter+dime (egal!) → doar 6 sau 8; (5) dollarForm capcana "$1.0" → "$1.3"; ampm 12:15 "just after noon"; (6) o singură monedă / 2–3 monede mai mari în lecții.
+- Verificat: tabla (Money, Read clock, Read digital) cu monitor de suprapunere: desktop, 375×812, 812×375, 768×1024 — 0 suprapuneri (3 eșantioane tranzitorii la start în landscape). Lecțiile: toate 12 × Learn / Show me / Try it (răspuns dat, inclusiv greșit) pe 375×812 și 812×375; Learn pe 768×1024; 4 lecții pe desktop — nimic ieșit din panou.
+
+### Iterația 830 — Money & Time, clasa 2: pasul 2, tabla cu Explain to Me
+- Plan (machete în chat, Julian: „hai să-i dăm drumul”): un subiect, Money & Time, cu comutator pe tablă Money | Time, iar Time: Read clock | Read digital (Julian: și ceasuri digitale — copiii le citesc azi). Pași: 1 machete ✓, 2 tabla ✓, 3 lecții, 4 teste, 5 How to use, 6 verificări.
+- components/operations/moneytime/mtMode.ts (nou): modul (money / clock / digital) în sessionStorage `mx-mt-mode`, useMtMode (useSyncExternalStore).
+- components/operations/moneytime/MoneyTimeBoard.tsx (nou): N1 (1–9998) → moneyOf (11¢–$1.99) și timeOf (din 5 în 5 minute, AM/PM). Money: monede desenate (dime cel mai mic, penny aramiu, bancnota $1), numărate de la cea mai mare, totalul parțial sub fiecare, apoi „N¢” și $N.NN. Read clock: acul scurt (oră, albastru), acul lung numărat din 5 în 5 (cifrele aprinse portocaliu, „N minutes” pe cadran), AM/PM din partea zilei (chip „in the afternoon”), ecranul digital se umple. Read digital: ecranul arată ora, acele se rotesc (scurtul la oră, lungul din 5 în 5, apoi scurtul puțin după oră). Citirea: „seven oh five”, „one forty-five”, „three o'clock”. Exportă CoinShape, ClockFace, Digital, coinsFor, timeOf, timeWords… pentru lecții.
+- Comutatorul pe tablă (pills, radiogroup), blocat cât rulează explicația; compact sub 560px (un rând). Balonul sub răspuns (pb-28), data-say-left; ceasul și monedele data-keep-clear și data-tour-avoid; loc pentru bara turului (barsTop), ca la Place value.
+- Integrare: MathOp 'moneytime'; useProblem (Records, regenerate fără repetare, fără semne); NAMES; registry (icon $, #e7c35a, framed); ControlsColumn (comutatoarele ascunse, noSwitchRow); MathExplorer (testOp, Testing „coming soon” deocamdată); GRADE_OPS[2]; roadmapScript clasa 2 „Money & time” flag 1 → moneytime. Breadcrumb „Roadmap › 2nd”.
+- Verificat cu monitor (balonul față de monede, sume, ceas, ecran digital, butoane, la 250 ms, 2 explicații întregi pe mod): 1719×1313, 768×1024, 375×812 — curat (doar 1–5 eșantioane cât se așază / derulează); 812×375 — după compact (cifrele rupte pe verticală, comutatorul pe 2 rânduri, ceasul sub ecran) — curat, la fel doar tranziții scurte.
+- Lessons: încă fallback-ul general; How to use: încă pașii Addition (pasul 5). Backup $HOME/*.829.
 
 ### Iterația 829 — Telefon culcat: Step delay nu mai stă peste Explain to Me / New Numbers
 - Cauza: în land rândul Step delay e absolut, pe rândul primului comutator (WHOLE | DECIMAL), la dreapta lui; când comutatoarele sunt ascunse (Place value; bothOff — ambele oprite, ca la clasa 1, Addition / Subtraction) rândul lipsea, iar Step delay ajungea pe rândul butoanelor (vechi, toate operațiile de clasa 1).

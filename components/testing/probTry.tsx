@@ -16,6 +16,15 @@ import { GOLD } from './probPics';
 import { onHold } from '../explorer/logoutGuard';
 import { fracNodes } from '../math/inlineFrac';
 
+// (it. 835) how wide a picture is drawn, words sticking out of its SVG included (a graph's axis name: "notebooks")
+const drawnWidth = (el: HTMLElement): number => {
+  const r = el.getBoundingClientRect();
+  let l = r.left, rt = r.right;
+  el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
+  // (centred in its box: the side that sticks out most counts on both sides)
+  return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
+};
+
 const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
 // (it. 380, Julian) Next / Finish / See results after an answer: blue #236bb3 — not the green of Check — in the same gradient
 // as the green buttons (darker edges, a light band in the middle)
@@ -32,9 +41,18 @@ const pickKinds = <K,>(kinds: K[], k: number, r = freshRng()): K[] => { const ou
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Maker = (kind: any, r: Rng, lv: number) => ProbQ;
 // (it. 492) with a seed: the same questions again (a test picked up after the page was closed)
-export const makeRound = (kinds: readonly string[], k: number, lv: number, seed?: number, make: Maker = makeProb): ProbQ[] => (seed === undefined
-  ? pickKinds([...kinds], k).map(kind => make(kind, freshRng(), lv))
-  : pickKinds([...kinds], k, rngOf(seed)).map((kind, j) => make(kind, rngOf(seed + 7919 * (j + 1)), lv)));
+// (it. 832) never the same question twice in a round (Money & Time's Beginner: "a penny is 1¢" twice in a row): a
+// question already asked is made again, a few times at most — with the same seed, the same round comes back
+export const makeRound = (kinds: readonly string[], k: number, lv: number, seed?: number, make: Maker = makeProb): ProbQ[] => {
+  const seen = new Set<string>();
+  const ks = seed === undefined ? pickKinds([...kinds], k) : pickKinds([...kinds], k, rngOf(seed));
+  return ks.map((kind, j) => {
+    let q = make(kind, seed === undefined ? freshRng() : rngOf(seed + 7919 * (j + 1)), lv);
+    for (let t = 1; t <= 6 && seen.has(`${q.kind}|${q.answer}`); t++) q = make(kind, seed === undefined ? freshRng() : rngOf(seed + 7919 * (j + 1) + 104729 * t), lv);
+    seen.add(`${q.kind}|${q.answer}`);
+    return q;
+  });
+};
 
 // Show me: a few examples, each worked out step by step — pages for Learn (its voice, counting, Autoplay, Voice only)
 export function probShowPages(kinds: readonly string[], lv: number, k = 3, make: Maker = makeProb): { text: ReactNode; pic: ReactNode }[] {
@@ -153,7 +171,18 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
     const el = picRef.current;
     if (!el) return;
     const run = () => {
-      if (!window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches) { setFit(null); return; }
+      // (it. 835) elsewhere: never wider than its box — a tablet upright, the test's column narrow beside the board, the
+      // graph (Slope & Lines) at its bigger desktop size went past the frame on both sides
+      if (!window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches) {
+        const was = el.style.zoom;
+        el.style.zoom = '';
+        const w = drawnWidth(el), room = (el.parentElement?.clientWidth ?? w) - 12;
+        const base = window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? 1.2 : 1;
+        el.style.zoom = was;
+        const z = w > room ? Math.max(0.4, (base * room) / w) : null;
+        setFit(f => (f === z || (f !== null && z !== null && Math.abs(f - z) < 0.01) ? f : z));
+        return;
+      }
       const was = el.style.zoom;
       el.style.zoom = '';
       const r = el.getBoundingClientRect(), box = el.parentElement?.getBoundingClientRect();
@@ -289,7 +318,8 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
   if (phase === 'setup') return (
     <div className="animate-demo-in flex flex-col items-start gap-4 py-1">
       <p className="text-[1rem] sm:text-[1.1rem] text-zinc-300 leading-relaxed">A test of <b className="text-white">{TEST_N} questions</b>. Choose a level, then press <b className="text-[#4ade80]">Start test</b>. {hint}</p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+      {/* (it. 832) as many columns as the panel has room for — 4 on a wide one, 2 in the test column beside the board (a tablet upright: the names ran out of their boxes) */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2 w-full">
         {levels.map((x, k) => (
           <button key={x.id} type="button" onClick={() => setLvl(k)} aria-pressed={k === lvl}
             className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border-2 text-left cursor-pointer transition-colors duration-200 ${k === lvl ? 'bg-white/[0.06]' : 'border-zinc-700 hover:border-zinc-500'}`} style={k === lvl ? { borderColor: x.color } : undefined}>

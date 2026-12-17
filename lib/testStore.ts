@@ -104,3 +104,15 @@ export const PV_STORE = {
   discard: (): void => { try { localStorage.removeItem(PV_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 832) Money & Time's test: its own history and unfinished test
+const MT_HISTORY_KEY = 'math-explorer-moneytime-history';
+const MT_UNFINISHED_KEY = 'math-explorer-moneytime-unfinished';
+export const MT_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(MT_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(MT_HISTORY_KEY, JSON.stringify([r, ...MT_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(MT_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(MT_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(MT_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};
