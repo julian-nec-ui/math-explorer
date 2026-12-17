@@ -195,7 +195,7 @@ export function GradeChips(): ReactElement {
       // once, under them (nothing changes to the eye); SHOW ms later the halves go, the panel already there.
       // (TEST: ?gc=p50 / p150 / p300 — other pauses, to find the shortest that never flashes)
       // (it. 860–861, Julian: the pause 25 ms; ?gc=p50 / p100 — the 50 of it. 860, the 100 of it. 858–859)
-      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p100' ? 100 : t === 'p150' ? 150 : t === 'p300' ? 300 : 25, SHOW = 100;
+      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p100' ? 100 : t === 'p150' ? 150 : t === 'p300' ? 300 : 25, SHOW = 75; // (it. 862, Julian: the halves go 75 ms after the panel is whole, was 100)
       gone = window.setTimeout(() => {
         hold.cancel();
         gone = window.setTimeout(() => { stop(); remove(); }, SHOW);
