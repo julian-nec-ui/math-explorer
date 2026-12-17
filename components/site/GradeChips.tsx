@@ -14,6 +14,18 @@ import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 // (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
 // ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
 // them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=clip (the halves' frame clips, as before it. 855; now it doesn't by default), ?gc=round (whole pixels only)
+// (it. 870, Julian: the flash comes the moment the card becomes whole, at random — maybe when the background's own
+// redraw falls on that very frame) the ring with the formulas is turned by the graphics card, nothing redrawn; but the
+// sphere is redrawn by the page ~15 times a second (MathLogo), and with it its big glowing layers. From the press until
+// 400 ms after the halves go, the sphere is not redrawn (html.site-calm — it just stands still that moment; nothing is
+// paused and restarted: the ring keeps turning, and the sphere simply goes on from where it is)
+let calmT = 0;
+const calm = (ms: number): void => {
+  const c = document.documentElement.classList;
+  c.add('site-calm');
+  window.clearTimeout(calmT);
+  calmT = window.setTimeout(() => c.remove('site-calm'), ms);
+};
 const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -186,7 +198,7 @@ export function GradeChips(): ReactElement {
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
-      if (now) { stop(); remove(); hold.cancel(); }
+      if (now) { stop(); remove(); hold.cancel(); calm(400); }
       if (done) return;
       done = true;
       if (now) return;
@@ -204,7 +216,7 @@ export function GradeChips(): ReactElement {
       const SHOW = t === 's300' ? 300 : t === 's600' ? 600 : t === 's1000' ? 1000 : 75;
       gone = window.setTimeout(() => {
         hold.cancel();
-        gone = window.setTimeout(() => { stop(); remove(); }, SHOW);
+        gone = window.setTimeout(() => { stop(); remove(); calm(400); }, SHOW);
       }, PAUSE);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
@@ -228,6 +240,7 @@ export function GradeChips(): ReactElement {
   const [swapping, setSwapping] = useState(false);
   const SWAP_MS = 380;
   const show = (i: number) => {
+    if (gcTest() !== 'nocalm') calm(5000);
     if (open !== null && open !== i && shown && !closingRef.current && !swapping) {
       clearTimeout(timer.current);
       setSwapping(true);
@@ -247,6 +260,7 @@ export function GradeChips(): ReactElement {
   };
   useEffect(() => {
     if (open === null || go) return;
+    if (gcTest() !== 'nocalm') calm(5000);
     let live = true;
     (async () => {
       const el = panelRef.current;
