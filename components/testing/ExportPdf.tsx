@@ -311,7 +311,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
   return createPortal(
     <div className="animate-backdrop-in fixed inset-0 z-[100] flex overflow-y-auto overscroll-contain p-4 max-sm:p-2 bg-black/60 backdrop-blur-[3px]" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="pdf-title" data-pdf-export
-        className="animate-dialog-in relative m-auto w-full max-w-[25rem] rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-5 text-zinc-200 text-[0.9rem] leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.5),0_1.5rem_3rem_rgba(0,0,0,0.6),0_0_0_1px_rgba(0,0,0,0.4)]">
+        className="animate-dialog-in relative m-auto w-full max-w-[27rem] rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-5 text-zinc-200 text-[0.9rem] leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.5),0_1.5rem_3rem_rgba(0,0,0,0.6),0_0_0_1px_rgba(0,0,0,0.4)]">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl bg-linear-[180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_100%]" />
         {/* (Julian: 20% smaller than the Upload window's ✕ — 32 × 29; a touch screen keeps its own) */}
         <CloseX corner onClick={onClose} className="mx-corner-xs" />
@@ -322,12 +322,18 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{parts}</li>
           {tries && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Try it answers on the last {at === null ? 'pages' : 'page'}</li>}
         </ul>
-        {/* (it. 888, Julian) the pages / A4 at the left (under the ✓), Colour | Grey at the right exactly as wide as Cancel ·
-            Export PDF under it, its two halves equal, Colour over Cancel; as far from the last line above as from the buttons
-            under it (24px each) */}
-        <div className="relative mt-6 mr-[5px] grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-6">
-          <span className="whitespace-nowrap text-zinc-400">{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4</span>
-          <span role="radiogroup" aria-label="Colours" className="grid grid-cols-2 rounded-full border border-zinc-600 overflow-hidden text-[0.8rem]">
+        {/* (it. 888, Julian) Colour | Grey exactly as wide as Cancel · Export PDF under it, its two halves equal, Colour over
+            Cancel; 24px from the last line above, 24px to the buttons. (it. 889, Julian) the two stand 10px from the window's
+            right edge and its bottom edge (the same both ways); at their left, Total pages — the number big, A4 under it.
+            While the pages are counted: "…" (a long "Counting the pages…" pushed them out of the window for a moment) */}
+        <div className={`relative mt-6 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-6 -mr-[6px] sm:-mr-[10px] ${phase.at === 'idle' ? '-mb-[6px] sm:-mb-[10px]' : ''}`}>
+          <div className="row-span-2 self-stretch flex flex-col justify-center min-w-0">
+            <span className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-zinc-500">Total pages</span>
+            {/* (it. 889, Julian) 25% smaller (2 → 1.5rem), etched metallic white; "Format A4", so it says what it is */}
+            <span className="mt-1 text-[1.5rem] leading-none font-black tabular-nums bg-linear-[180deg,#ffffff_0%,#d9dee5_55%,#a9b1bb_100%] bg-clip-text text-transparent [filter:drop-shadow(0_-1px_0_rgba(0,0,0,0.75))_drop-shadow(0_1px_0_rgba(255,255,255,0.18))]">{pages || '…'}</span>
+            <span className="mt-1.5 text-[0.78rem] text-zinc-400">Format A4</span>
+          </div>
+          <span role="radiogroup" aria-label="Colours" className="col-start-2 row-start-1 grid grid-cols-2 rounded-full border border-zinc-600 overflow-hidden text-[0.8rem]">
             {([['Colour', false], ['Grey', true]] as const).map(([t, g]) => (
               <button key={t} type="button" role="radio" aria-checked={grey === g} disabled={phase.at === 'run'} onClick={() => setGrey(g)}
                 // (it. 889, Julian) each half shows what it means: Colour RGB — red → green → blue, muted and darker, glossy (a light top half, a darker lower one), Grey a
@@ -340,7 +346,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
             ))}
           </span>
           {phase.at !== 'done' && (
-            <div className="col-start-2 flex justify-end gap-1.5 sm:gap-2">
+            <div className="col-start-2 row-start-2 flex justify-end gap-1.5 sm:gap-2">
               <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
               <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
             </div>
@@ -355,7 +361,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         {phase.at === 'done' && <div className="relative mt-4 mx-pdf-track"><div className="mx-pdf-fill mx-pdf-full" style={{ width: '100%' }} /></div>}
         {phase.at === 'error' && <div className="relative mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-red-300">{phase.text}</div>}
         {phase.at === 'done' && (
-          <div className="relative mt-6 mr-[5px] flex items-center gap-2.5" aria-live="polite">
+          <div className="relative mt-6 flex items-center gap-2.5" aria-live="polite">
             <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-green-400 bg-green-950 text-green-400 font-black" aria-hidden="true">✓</span>
             <span className="flex-1 min-w-0">
               <span className="block font-black text-green-300">Done</span>

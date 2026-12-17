@@ -297,18 +297,40 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
   [data-explain-box]:has([data-voice-only]) > div.absolute.flex-col > button svg { scale: 0.85; }
 }
 
+/* (it. 889, Julian) Explain to Me · New Numbers · Stop (ActionButtons): each colour darker, a gradient across it (lighter in
+   the middle, darker at the sides) under a gloss (a light upper half, a shaded lower one, the All steps button's recipe),
+   the words in etched metallic white; Stop redder. Under the pointer a little darker and a glow; pressed: 1px down */
+:root { --mx-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 46%, rgba(0, 0, 0, 0.08) 54%, rgba(0, 0, 0, 0.3) 100%); }
+.mx-act { color: #e8ecf1; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.22); border-color: var(--bd);
+  background-color: var(--b); background-image: var(--mx-gloss), linear-gradient(90deg, var(--e) 0%, var(--m) 18%, var(--t) 50%, var(--m) 82%, var(--e) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 3px 6px rgba(0, 0, 0, 0.45); }
+.mx-act:hover:not(:disabled) { filter: brightness(0.88); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 3px 14px var(--glow); }
+.mx-act:active:not(:disabled) { translate: 0 1px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4); }
+.mx-act-ex { --bd: #4a86e8; --t: #3466b8; --m: #22488e; --b: #14305e; --e: #152c55; --glow: rgba(74, 134, 232, 0.4); }
+.mx-act-new { --bd: #33b39e; --t: #2a7f70; --m: #1c5c51; --b: #0f3a33; --e: #103a33; --glow: rgba(51, 179, 158, 0.35); }
+.mx-act-stop { --bd: #e24a4a; --t: #a82a2a; --m: #7c1a1a; --b: #4c0c0c; --e: #4a0f0f; --glow: rgba(226, 74, 74, 0.4); }
+.mx-act-ex:disabled { background-image: none; background-color: #3f3f46; border-color: #52525b; color: #71717a; text-shadow: none; box-shadow: none; }
+.mx-act-new:disabled { opacity: 0.6; }
+.mx-act-stop:disabled { opacity: 0.4; }
+
 /* (it. 803, Julian) Learning's explanation window shows only while open (All steps opens it); the All steps button:
    a teal pill after Stop, the number of steps said in a bead; faint before the first; it glows twice when the
    explanation is done. None where the window never shows (a phone, a tablet held upright) */
 .mx-steps-shut { display: none !important; }
-.mx-allsteps { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2rem; padding: 0 0.55rem 0 0.8rem; border-radius: 999px;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; color: #b7f3ea; cursor: pointer;
-  border: 1px solid #1e958b; background: linear-gradient(180deg, #123532, #0b2220);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 3px rgba(0, 0, 0, 0.45); transition: filter 0.2s, scale 0.2s, opacity 0.2s; }
-.mx-allsteps:hover { filter: brightness(1.2); scale: 1.04; }
+.mx-allsteps { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2rem; padding: 0 0.75rem; border-radius: 0.75rem;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer; border: 1px solid #2aa89a;
+  background-color: #0c2a27; background-image: var(--mx-gloss), linear-gradient(90deg, #0c2a27 0%, #16443f 18%, #1f5c55 50%, #16443f 82%, #0c2a27 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 3px 6px rgba(0, 0, 0, 0.45); transition: filter 0.2s, scale 0.2s, opacity 0.2s; }
+/* (it. 889, Julian) the words: etched metallic white, a little gradient down them (white → silver) */
+.mx-allsteps > span { background-image: linear-gradient(180deg, #ffffff 0%, #d9dee5 55%, #a9b1bb 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.18)); }
+/* (it. 889, Julian) in the box under the controls (three rows): as wide as Explain to Me, its row to itself; in the
+   title's row: its sides as Stop's (0.75rem) */
+[data-band-col] .mx-allsteps { grid-column: 1 / -1; width: 100%; }
+.mx-allsteps:hover { filter: brightness(1.15); scale: 1.04; }
 .mx-allsteps i { font-style: normal; min-width: 1.15rem; padding: 0.05rem 0.3rem; border-radius: 999px; background: linear-gradient(180deg, #2ad4c6, #1e958b); color: #042a26; font-size: 0.68rem; text-align: center; }
 .mx-allsteps.is-empty { opacity: 0.55; }
-.mx-allsteps.is-open { border-color: #2ad4c6; background: linear-gradient(180deg, #1a4a45, #0f2d2a); }
+.mx-allsteps.is-open { border-color: #2ad4c6; background-image: var(--mx-gloss), linear-gradient(90deg, #103a35 0%, #1d5a53 18%, #277269 50%, #1d5a53 82%, #103a35 100%); }
 .mx-allsteps.is-done { animation: allStepsGlow 0.9s ease-in-out 0.3s 2; }
 @keyframes allStepsGlow { 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 3px rgba(42, 212, 198, 0.35), 0 0 16px rgba(42, 212, 198, 0.6); filter: brightness(1.3); } }
 @media (pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait) { .mx-allsteps { display: none; } }

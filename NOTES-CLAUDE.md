@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 888) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 889) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -322,6 +322,11 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R3 — Aspectul butoanelor și al ferestrelor (it. 885–889, 17 Dec 2026)
+- Ferestre (Upload, Export PDF, confirmări): butonul principal DIALOG_YES_SOFT (verde, dungi laterale stinse), renunțarea DIALOG_CANCEL zmeuriu #6e3142 (testUi); rândul de butoane la ~36–40 px de ce e deasupra; Export: comutatorul + butoanele la 11 px de dreapta și de jos.
+- Butoanele de acțiune (Explain to Me, New Numbers, Stop, All steps): PageStyles.css .mx-act / .mx-allsteps — culoare închisă + gradient + luciu, text alb metalic gravat; All steps cât Explain to Me în casetă.
+- Lecție: mostrele de butoane în vizualizator ies fără culoare (el își pune stilul pe <button>) — probele se fac pe ecranul aplicației (stiluri puse din JS pentru captură, apoi reîncărcare) sau în cod.
+
 ### R2 — Controalele aliniate la caseta Explain to Me (it. 880, 17 Dec 2026)
 - Regula (Julian): controalele de sub / lângă caseta cu Explain to Me · New Numbers · Stop au marginile ei — stânga la stânga, dreapta la dreapta — pe telefon vertical în toate operațiile, și în coloana din stânga pe tabletă / desktop.
 - Unde: components/explorer/alignToBand.ts (useAlignToBand / BandWide — după caseta [data-band-col]); ControlsColumn: grila `phone:portrait:w-[calc(100%+0.375rem)]! -ml-[0.1875rem]`, caseta `phone:portrait:min-w-[calc(100%+0.375rem)]` (fără translate); MathExplorer .steps-scroll `phone:portrait:-ml/pl-[0.3125rem]`; LinesBoard: rândul compact (bandRowRef) doar pe telefon vertical.
@@ -586,6 +591,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 889 — butoanele Explain to Me · New Numbers · Stop · All steps; comutatorul de moduri; Export: Total pages, Format A4
+- Explain to Me / New Numbers / Stop (după probe pe ecran): PageStyles.css .mx-act (+ -ex / -new / -stop) — fiecare culoare mai închisă, gradient pe orizontală (mai luminos la mijloc) sub un luciu (jumătatea de sus luminoasă, cea de jos umbrită), text alb metalic gravat (text-shadow sus închis / jos lumină); Stop mai roșu (#e24a4a margine, #a82a2a → #4c0c0c). Hover: puțin mai închis + strălucire; apăsat: 1 px în jos; Explain dezactivat: gri ca înainte; New Numbers 60%, Stop 40%. --mx-gloss în :root.
+- All steps: aceleași colțuri (0.75rem = rounded-xl), aceeași rețetă de gradient (verde-petrol), textul alb-argintiu cu gradient (background-clip: text) și gravat; în caseta de sub controale ([data-band-col]) pe un rând întreg, cât Explain to Me (28–191 la 820 px); conținut centrat, 41.5 px stânga = 41.5 px dreapta (varianta A a lui Julian); în rândul titlului marginile ca Stop (12 px) — ActionButtons: și Explain / New Numbers au acolo px-3 (erau px-5 / px-4).
+- Comutatorul Learning · Lessons · Testing: SlideToggle `square` — caseta rounded-[0.6rem], butonul care alunecă rounded-[0.42rem] (nu mai e pastilă); centrarea măsurată: textele exact pe mijlocul jumătăților.
+- Export PDF: glitch-ul „butoanele ies din fereastră, apoi revin” (reprodus pe telefon: „Counting the pages…”, lung și nowrap, împingea coloana din dreapta +23 px) — acum „…” cât se numără; Total pages în stânga (eticheta mică, numărul 1.5rem alb metalic gravat — cu 25% mai mic, „Format A4” dedesubt); Colour | Grey + butoanele în colțul din dreapta-jos, 11 px de marginea dreaptă = 11 px de cea de jos (măsurat desktop și telefon); fereastra 27rem.
+- Verificat: 820×640 (caseta în coloană, în timpul explicației), 1719 (rândul titlului: toate 12 px), 375×812 (butoanele, fereastra Export). tsc 0, eslint 0 erori.
 
 ### Iterația 888 — Export PDF: rândul paginilor și Colour | Grey reașezate; Colour în RGB stins, Grey gri metalic
 - Julian: „52 pages · A4" la stânga, sub ✓ (fără indentare, pe un rând); Colour | Grey în dreapta, exact cât Cancel · Export PDF dedesubt (o grilă cu 2 coloane: coloana din dreapta comună), marginea stângă a comutatorului deasupra lui Cancel, cele două jumătăți egale; 24 px de la ultimul rând (Try it answers…) la comutator și 24 px de la comutator la butoane (măsurat). Rândul Done · Saved as: mt-6, sub ele. Pe telefon încape.
