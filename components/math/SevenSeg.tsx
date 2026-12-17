@@ -13,7 +13,7 @@ const W = 180, H = 240, PAD = 12;
 // the walls (the bars) 22.68 thick: 30%, 10% and 10% more thinner than the first 40; the separator's dots and the 0's middle
 // rectangle stay as they were at 25.2 (Julian)
 const T = 22.68, T_DOT = 25.2;
-const ROUND = H * 0.045;           // corner rounding, outer and inner corners alike: about 1 board px (Julian), in grid units
+const ROUND = H * 0.09;            // corner rounding, outer and inner corners alike: about 2 board px (it. 894, Julian — variant A; was ~1 px), in grid units
 export const DIGIT_H = 22;          // board px
 const K = DIGIT_H / H;              // board px per grid unit
 const DIGIT_GAP = 3.75;             // board px between the two digits of a pair (3, then 0.75 more: Julian)
@@ -105,12 +105,12 @@ function Glyph({ bars, w }: { bars: Bar[]; w: number }): ReactElement {
 // The separator: two dots as thick as the bars, at 30% and 70% of the height
 const COLON: Bar[] = [[0, H * 0.3 - T_DOT / 2, T_DOT, H * 0.3 + T_DOT / 2], [0, H * 0.7 - T_DOT / 2, T_DOT, H * 0.7 + T_DOT / 2]];
 
-// "00:00:00:0" — hours, minutes, seconds, tenths of a second
-export const formatElapsed = (ms: number): string => {
+// "00:00:00:0" — hours, minutes, seconds, tenths of a second; (it. 894, Julian) `tenths: false` — "00:00:00", on phones
+export const formatElapsed = (ms: number, tenths = true): string => {
   const t = Math.floor(ms / 100);
-  const tenths = t % 10, s = Math.floor(t / 10) % 60, m = Math.floor(t / 600) % 60, h = Math.min(99, Math.floor(t / 36000));
+  const tt = t % 10, s = Math.floor(t / 10) % 60, m = Math.floor(t / 600) % 60, h = Math.min(99, Math.floor(t / 36000));
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${two(h)}:${two(m)}:${two(s)}:${tenths}`;
+  return `${two(h)}:${two(m)}:${two(s)}${tenths ? `:${tt}` : ''}`;
 };
 
 export default function SevenSeg({ text, label }: { text: string; label: string }): ReactElement {

@@ -185,7 +185,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {testing && <div key={`tp${modeKey}`} className={`flex md:hidden land:flex! land:justify-start items-center justify-center gap-2 ${cascade(0).className}`} style={cascade(0).style}>
         <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
         {/* the digits 10% smaller on a phone (Julian) */}
-        <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed)} label={`${timeLabel} ${formatElapsed(elapsed)}`} /></div>
+        {/* (it. 894, Julian) on a phone no tenths: 00:00:00 */}
+        <div className="[zoom:0.9]"><SevenSeg text={formatElapsed(elapsed, false)} label={`${timeLabel} ${formatElapsed(elapsed, false)}`} /></div>
       </div>}
       {/* As wide as its widest row (on a phone too, Julian: FLOAT ends in line with the step delay's drum, not at the
           screen's edge) */}
@@ -200,7 +201,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) Its digits start at the same left edge as the title's first letter, INTEGER, STEP DELAY and Pause, and
           INTEGER / FLOAT are 10px further down than before (mb: 4px + 10px) */}
       <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative ${testing ? 'h-[2.6875rem] mb-[14px]' : 'h-0 -mb-2'}`}>
-        {testing && <div key={`td${modeKey}`} className={`absolute left-0 top-0 flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
+        {/* (it. 894, Julian) 18px under Learning · Lessons · Testing (was ~25): the label lifted, the column's line unchanged */}
+        {testing && <div key={`td${modeKey}`} className={`absolute left-0 -top-[7.5px] flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
           <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
           {/* (fractions: the column stands beside the fractions' drums, so the digits are 15% smaller there, to end before
               them) */}

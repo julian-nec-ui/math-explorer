@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 893) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 894) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -592,6 +592,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 894 — ceasul din Testing: 18 px sub comutator, colțuri mai rotunjite, fără zecimi pe telefon
+- Julian (macheta ad1cfbed, varianta A): SevenSeg ROUND 0.045 → 0.09 (~2 px, toate ceasurile); desktop / tabletă: „TIME ELAPSED” la 18 px sub Learning · Lessons · Testing (ControlsColumn, -top-[7.5px] pe eticheta absolută; linia coloanei neschimbată), format complet 00:00:00:0; telefon (ControlsColumn md:hidden, TestRunning md:hidden): `formatElapsed(ms, false)` → 00:00:00.
+- Verificat: desktop 1322 — 130.5 → 148.5 (18 px). tsc 0, eslint 0 erori.
 
 ### Iterația 893 — ✕-ul din colț la fel în toate ferestrele aplicației
 - Julian: ✕-ul ferestrei Export PDF era mai mic; toate uniforme (recomandarea mea, aleasă). Scoase clasele mx-corner-sm (Upload, 40 × 36, it. 837) și mx-corner-xs (Export PDF, 32 × 29, it. 839) din LinesUpload.tsx, ExportPdf.tsx și globals.css → toate ferestrele din aplicație au ✕-ul de bază 44 × 40 pe desktop (dialogurile de confirmare, „You're logged out”, Upload, Export PDF); pe ecran tactil toate rămân 30 × 28. Site-ul (Grade, How it works) neatins: 43 × 39.
