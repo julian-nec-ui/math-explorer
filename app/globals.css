@@ -65,6 +65,11 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 /* (it. 595, Julian) the Grade 1 / 2 / 3 window's: 7% smaller than 46×42, the X 17px and bolder */
 .mx-close.mx-corner.mx-corner-grade { width: 43px; height: 39px; border-radius: 0 var(--win-r, 1rem) 0 0.95rem; }
 .mx-corner-grade svg { width: 17px; height: 17px; }
+/* (it. 837, Julian — mock-up) Slope & Lines' Upload window: 10% smaller than a window's ✕ (44 × 40 → 40 × 36), the X as it
+   is, centred; a touch screen keeps its own small plate (below) */
+@media not ((hover: none) and (pointer: coarse)) {
+  .mx-close.mx-corner.mx-corner-sm { width: 40px; height: 36px; border-radius: 0 var(--win-r, 1rem) 0 12.6px; }
+}
 .mx-corner-grade svg path { stroke-width: 2.7; }
 /* (it. 597, Julian) on phones (the `phone` variant's query: portrait or landscape) the plate 12% smaller — 38×34, its inner
    curve with it; the X stays 17px; hover / press the same */

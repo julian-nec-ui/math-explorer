@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 836) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 837) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,14 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 837 — Slope & Lines, Draw line: Upload m & b (drepte dintr-un fișier)
+- Julian (mock-ups aprobate): un fișier .csv / .txt cu m și b — numere întregi, m 1…40, b 0…40 (ca tamburele; graficul e doar primul cadran, pante pozitive — 4 cadrane: clasa a 8-a, mai târziu). Primul rând "m,b" opțional (un rând doar cu cuvinte = numele coloanelor); fără el primul număr e m; mai multe perechi pe un rând (m,b,m,b); un număr rămas singur la capăt nu e folosit; virgulă / ; / spațiu / tab; maxim 5 drepte (Julian: 8 era prea mult — întâi 8, apoi 5).
+- components/operations/lines/linesUploadStore.ts: readLinesFile (verde / galben: ce s-a lăsat deoparte și de ce, pe rând / roșu: un cuvânt în loc de număr → nimic desenat; fișier gol, altă extensie, > 100 KB), UP_COLORS (5 culori), store-ul (sesiunea paginii, nu supraviețuiește reîncărcării). NB: numele cu litera mică — pe Mac (fișiere fără diferență de majuscule) linesUpload.ts se bătea cu LinesUpload.tsx.
+- LinesUpload.tsx: fereastra (stilul ferestrelor TestDialog, CloseX corner + .mx-corner-sm 40×36 — globals.css, nu pe ecrane tactile, acolo rămâne placa mică), 3 exemple colorate (m cyan, b roz), regulile, raportul după Choose file, Draw N lines; controalele: desktop sub ecuație (buton, ‹ n/N › ✕, lista dreptelor clicabilă); compact (telefon / tabletă) în coloana din stânga sub Formula — cu fișier încărcat un singur rând: iconița ⬆, ‹ n/N ›, ✕ (graficul nu coboară).
+- LinesBoard: dreptele fișierului pe grafic (clipPath pe zona graficului), cea de pe tamburi groasă 0.95, celelalte 0.45, în timpul explicației doar celelalte, 0.18; axa y destul de înaltă pentru toate (max b + 8m); m și b puse pe tamburi prin DigitDrums.set (ca rotite de mână). New Numbers / tamburi: dreptele rămân, „– / N”. Read graph: nimic din toate astea.
+- Julian: b = 0 rămâne permis (dreapta prin origine, y = 2x — proporționalitate); spus în fereastră. Zecimale cu virgulă: în SUA se scrie 2.5, virgula e pentru mii — riscul „2,5” practic nu există.
+- Verificat: parser (11 cazuri, node), desktop (fereastra, ✕ 40×36 lipit, raport galben / roșu, Draw, legenda, Next, Explain to Me cu dreptele estompate), 375×812 și 812×375 (un rând de control, graficul la locul lui, fără scroll orizontal, explicația cu lupa). Găsit, vechi, nereparat: o fereastră de desktop îngustă (768 px, mouse) — graficul Slope & Lines iese ~70 px în dreapta (k minim 0.3); o tabletă adevărată (tactil) folosește layoutul compact și e bine. Încercat COMPACT până la 64rem — mai rău, revenit.
 
 ### Iterația 836 — Pagina de start: panoul Learn / Explain / Explore pleacă blând când alegi altul
 - Julian: "imaginea curentă dispare brusc" când apeși alt tab dintre Learn, Explain, Explore. GradeChips.tsx: show(i) cu un panou deschis → `swapping`: panoul curent se estompează 380 ms (quick(); pe telefon mai scurt) — opacitate la 0, blur 2px, scale 0.98, ease-in-out — apoi open1(i) deschide noul panou cu animația lui de dinainte. (Prima variantă apela show() din timeout cu starea veche → bucla; acum open1.)

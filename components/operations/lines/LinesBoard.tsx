@@ -12,11 +12,14 @@
 // never on an axis or its numbers, a line, a point or another label. Each sentence is said first, then what it says is
 // drawn. On a desktop the board stays put: m on the Step delay's line (centre on centre), the graph's top (the y
 // arrow's tip) level with the drums' top, sized so the board area never scrolls.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 import { BigSwitch } from '../../ui/BigSwitch';
 import { FormulaChip } from '../../ui/FormulaChip';
+import { DigitDrums } from '../../math/OperandDrum';
+import { LinesUploadControls } from './LinesUpload';
+import { useUploaded } from './linesUploadStore';
 
 type Mode = 'draw' | 'read';
 const value = (d: number[]) => Number(d.join('') || '0');
@@ -178,6 +181,11 @@ const Txt = ({ l }: { l: Label | null }) => (l ? <text x={l.x} y={l.y} fill={l.c
 export default function LinesBoard({ num1, num2, run, onStatus, onDone, availableWidth, mode = 'draw', onMode, stepDelay = 0, setStepDelay, readSlope = [1, 1], big = false, onBig, dec = false, onDec }: BoardProps & { dec?: boolean; onDec?: (on: boolean) => void; mode?: Mode; onMode?: (m: Mode) => void; stepDelay?: number; setStepDelay?: (v: number) => void; readSlope?: [number, number]; big?: boolean; onBig?: (on: boolean) => void }): ReactElement {
   const read = mode === 'read';
   const n1 = Math.max(1, value(num1.digits)), b = value(num2.digits);
+  // (it. 837) Draw line: a file's lines (Upload m & b) — all on the graph, the one on the drums bold; m and b put on the
+  // drums as if turned there
+  const up = useUploaded();
+  const drumsCtx = useContext(DigitDrums);
+  const setLine = (mm: number, bb: number) => { drumsCtx?.set('n1', mm); drumsCtx?.set('n2', bb); };
   // (it. 632) Read graph: the slope as rise / run (a fraction for the gentle ones); Draw line: the drum's whole number
   const [P, Q] = read && readSlope[0] === n1 ? readSlope : [n1, 1];
   const m = P / Q;
@@ -188,7 +196,10 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const phoneNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 47.99rem), (max-height: 37.49rem)').matches;
   const scaled = !read && !phoneNow;
   // (it. 727, Julian) a phone too: its axes follow the line (big numbers: bigger axes), the magnifier following the steps on them
-  const [nx, ny] = read ? readScale(m, b) : drawScale(m, b);
+  // (it. 837) a file's lines on the graph: the axes tall enough for all of them, not only the one on the drums
+  const upNeed = !read && up ? Math.max(...up.lines.map(l => l.b + l.m * 8)) : 0;
+  const [nx, ny0] = read ? readScale(m, b) : drawScale(m, b);
+  const ny = upNeed > ny0 ? (YD.find(n => n >= upNeed) ?? YD[YD.length - 1]) : ny0;
   setScale(nx, ny);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const d = useMemo(() => planDraw(m, b), [m, b, nx, ny]);
@@ -911,6 +922,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           <span className={`transition-opacity ${eqDim('x')}`}>{/* (it. 633, Julian) 2px between m and x */}<span className="ml-[2px]"><Var>x</Var></span> + </span>
           <span ref={eqBRef} className={`inline-block transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? <Tag l="b">{b}</Tag> : <Var>b</Var>}</span>
         </p>
+        {/* (it. 837) a desktop / tablet: under the equation, with the list of the file's lines */}
+        {!read && !compact && <LinesUploadControls m={m} b={b} disabled={run} setLine={setLine} legend />}
     </>
   );
   const graphEl = (
@@ -1002,6 +1015,19 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             {stage >= 7 && <Txt l={r.qL} />}
           </>}
         </> : <>
+          {/* (it. 837) a file's lines, each in its colour, cut at the plot's edges: the one on the drums bold, the others
+              faint; while it is explained only the others, fainter (the explanation draws its own) */}
+          {up && <>
+            <defs><clipPath id="lines-up-clip"><rect x={X(0)} y={Y(NY)} width={X(NX) - X(0)} height={Y(0) - Y(NY)} /></clipPath></defs>
+            <g clipPath="url(#lines-up-clip)" data-lines-up-graph>
+              {up.lines.map((l, i) => {
+                const on = l.m === m && l.b === b;
+                if (on && run) return null;
+                const x2 = Math.min(NX, (NY + 1 - l.b) / l.m);
+                return <line key={`up${i}`} x1={X(0)} y1={Y(l.b)} x2={X(x2)} y2={Y(l.b + l.m * x2)} stroke={l.color} strokeWidth={zoomable ? fs(on ? 3 : 2) : on ? 4 : 2.5} strokeLinecap="round" style={{ opacity: on ? 0.95 : run ? 0.18 : 0.45, transition: 'opacity 400ms' }} />;
+              })}
+            </g>
+          </>}
           {/* the staircase: 1 to the right, m up */}
           {Array.from({ length: d.steps }, (_, i) => {
             const s = i + 1, y0 = b + m * i;
@@ -1140,6 +1166,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
             {onDec && <BigSwitch on={dec} onChange={onDec} disabled={run} className="mx-big-compact mt-[4px]" label="Decimal" title={dec ? 'Decimal: on — slopes like a half, a quarter, one and a half' : 'Decimal: off — whole slopes only'} />}</div>}
           {/* (it. 651) Draw line: the general formula under the switch */}
           {!read && <FormulaChip />}
+          {/* (it. 837) a phone: Upload m & b in the room left under the formula (beside the equation, not under it: the
+              graph is not pushed down) */}
+          {!read && <LinesUploadControls m={m} b={b} disabled={run} setLine={setLine} compact />}
         </div>
         <div ref={paramsRef} className="flex flex-col shrink-0">{params}</div>
       </div>
