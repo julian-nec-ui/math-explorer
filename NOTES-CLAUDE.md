@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 880) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 881) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -586,6 +586,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 881 — verificările rămase: Place value, Money & Time
+- Place value (1st, deschis din Roadmap): pe telefon vertical doar Step delay, la marginea stângă a casetei (8 px) — în regulă.
+- Money & Time (2nd): comutatoarele de pe tablă (Money | Time, Read clock | Read digital) erau centrate, 10–349 px; acum useAlignToBand pe telefon vertical + justify-between: Money | Time de la marginea stângă (8), Read clock | Read digital până la cea dreaptă (362 — marginea zonei care taie tabla); doar Money: la stânga. Fără scroll orizontal. tsc 0, eslint 0 erori.
+- Rămas neatins: tastele Probabilities (centrate, în tabla mai îngustă decât caseta — ar trebui lărgită tabla).
 
 ### Iterația 880 — controalele aliniate la marginile casetei Explain to Me / New Numbers / Stop
 - Julian (mostra aprobată): pe telefon, controalele de sub casetă la marginile ei — coloana stângă la marginea stângă, roțile din dreapta la marginea dreaptă; m și b mai mici (1.9 → 1.6rem), b lângă „=" ca m (justify-end gap-1.5).

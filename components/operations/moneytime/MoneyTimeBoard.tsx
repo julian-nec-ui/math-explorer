@@ -10,6 +10,7 @@
 // Colours tie the two clocks: the hour blue (the short hand), the minutes orange (the long hand). New Numbers picks
 // the amount / the time from N1. Slow, every step's words in the balloon (under the answer, never over the picture)
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useAlignToBand } from '../../explorer/alignToBand';
 import { barsTop } from '../../explorer/balloonPlace';
 import { explainClear, explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { setMtMode, useMtMode, type MtMode } from './mtMode';
@@ -353,10 +354,14 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
   const time = mode !== 'money';
   // (a board under 560px — a phone, a phone held sideways: the switch smaller, in one row, the display smaller)
   const compact = w < 560;
+  // (it. 880, Julian) a phone held upright: the switches at the Explain to Me box's edges — Money | Time from its left
+  // edge, Read clock | Read digital to its right one
+  const pillsRef = useRef<HTMLDivElement>(null);
+  useAlignToBand(pillsRef, true, '(orientation: portrait) and (width < 48rem)');
   return (
     // (pb: the balloon's room under the answer; data-say-left: with no room there, it may stand on the board's left)
     <div data-say-left className={`flex flex-col items-center gap-3 pt-1 desk:pt-9 ${time && narrow ? 'pb-64' : 'pb-28'}`} style={{ width: w }}>
-      <div className={`flex ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center`}>
+      <div ref={pillsRef} className={`flex ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center phone:portrait:justify-between`}>
         <Pills small={compact} label="Money or time" opts={[['money', 'Money'], ['time', 'Time']]} value={time ? 'time' : 'money'} disabled={busy} onPick={x => { explainClear(true); setMtMode(x === 'money' ? 'money' : 'clock'); }} />
         {time && <Pills small={compact} label="Which clock to read" opts={[['clock', 'Read clock'], ['digital', 'Read digital']]} value={mode} disabled={busy} onPick={x => { explainClear(true); setMtMode(x as MtMode); }} />}
       </div>
