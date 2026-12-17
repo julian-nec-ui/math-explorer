@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 850) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 851) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 851 — Learn / Explain / Explore: panoul se aprinde (160 ms) sub jumătăți, nu dintr-odată; 849 și 850 scoase
+- Julian: 850 (fundalul oprit) nu a rezolvat; sclipirea e exact în clipa în care jumătățile se ating. Ce știm: fără jumătăți (?gc=nohalves) nu sclipește — acolo panoul se aprinde treptat (tranziția lui de 0.3 s); cu jumătăți, la atingere panoul devenea opac dintr-odată (într-un singur cadru, redesenat în straturile paginii, peste emblemă). Acum la atingere panoul se aprinde treptat, 160 ms (animație pe stratul lui), sub jumătăți, care pleacă la 320 ms.
+- 849 (conținutul paginii un strat, will-change) și 850 / 848 (fundalul oprit) nu au ajutat — scoase, ca pagina să fie ca în nohalves (fundalul se mișcă, conținut fără strat propriu). Variantele ?gc= rămân deocamdată.
+- Verificat (emulat, 375×812): toate trei — opacitatea panoului sub jumătăți 0 → 0.46 → 0.81 → 1, jumătățile duse ~330 ms după atingere. Pe telefon: Julian. Dacă nu ajută: pe telefon fără jumătăți (cum e nohalves, verificat curat de Julian) sau panoul dintr-o bucată.
 
 ### Iterația 850 — Learn / Explain / Explore: fundalul oprit complet cât se deschide panoul (848 readus, propunerea lui Julian)
 - Julian (849 nu a rezolvat): oprim animația din fundal cât se deschide panoul, jumătățile rămân. 848 readus — scos din greșeală în 849: testul ?gc=nosphere oprea doar sfera, cercul cu formule (stratul rotit, it. 809, tot din 16 Dec) se învârtea mai departe; doar ?gc=nobg (tot fundalul oprit) nu sclipea. Acum de la apăsare (și când întâi se stinge panoul deschis — show) până la 400 ms după jumătăți (cel mult 5 s): html.site-hold — cercul (CSS, animation-play-state) și sfera (MathLogo) stau. Stratul stabil al conținutului (849) rămâne.

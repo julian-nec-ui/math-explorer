@@ -14,17 +14,6 @@ import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 // (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
 // ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
 // them on his phone, to tell what makes the background flash
-// (it. 848, back in it. 850 — Julian: stop the background's motion while a panel opens) (it. 848: the flash as the halves meet came with the emblem's new glowing layer, it. 817 — the sphere redrawn
-// ~15 times a second, and with it its big glowing layers, while the panel's halves were put together over them) while a
-// panel opens — the page gliding down, the halves coming in, until 400 ms after they go — the emblem holds still: its
-// turning ring and its sphere pause (html.site-hold: site.css, MathLogo), as they do while the page is scrolled
-let holdT = 0;
-const holdBg = (ms: number): void => {
-  const c = document.documentElement.classList;
-  c.add('site-hold');
-  window.clearTimeout(holdT);
-  holdT = window.setTimeout(() => c.remove('site-hold'), ms);
-};
 const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -188,8 +177,13 @@ export function GradeChips(): ReactElement {
       p.style.transition = 'none';
       delete p.dataset.halves;
       requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = ''; }));
-      if (now) { holdBg(400); return; }
-      gone = window.setTimeout(() => { stop(); remove(); holdBg(400); }, 100);
+      if (now) return;
+      // (it. 851, Julian: still the flash at the very moment the halves touch — and none with ?gc=nohalves, where the panel
+      // fades in by its own 0.3 s) the panel no longer turns opaque at once under the halves: it fades in, 160 ms, as in
+      // nohalves — a fade the graphics card plays on a layer of the panel's own, instead of the page's layers drawn anew
+      // with it in a single frame; the halves stay over it until it is done
+      p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+      gone = window.setTimeout(() => { stop(); remove(); }, 320);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
@@ -212,8 +206,6 @@ export function GradeChips(): ReactElement {
   const [swapping, setSwapping] = useState(false);
   const SWAP_MS = 380;
   const show = (i: number) => {
-    // (it. 850, Julian: the background stopped from the press on — also while the open panel first fades away)
-    holdBg(5000);
     if (open !== null && open !== i && shown && !closingRef.current && !swapping) {
       clearTimeout(timer.current);
       setSwapping(true);
@@ -234,8 +226,6 @@ export function GradeChips(): ReactElement {
   useEffect(() => {
     if (open === null || go) return;
     let live = true;
-    // (it. 848: held from the press; let go 400 ms after the halves — at most 5 s)
-    holdBg(5000);
     (async () => {
       const el = panelRef.current;
       if (el && onPhone()) {

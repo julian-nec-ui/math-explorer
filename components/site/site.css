@@ -247,13 +247,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 844) while its two halves come in, the real panel under them: see-through but drawn and kept ready (a phone drew a
    hidden one late, and the place showed empty for a moment as the halves met) */
 .site-gpanel[data-halves] { opacity: 0 !important; transition: none !important; }
-/* (it. 849, Julian — his tests on the phone: no flash without the emblem behind the page (?gc=nobg) or without the halves
-   (?gc=nohalves); the sphere's turning was not it) the emblem's layers are kept apart by the graphics card, so everything
-   in the page over them was too, in layers it groups as it sees fit; the halves coming and going (and the panel turning
-   opaque) made it group them anew — the page's words and cards drawn again, and for a frame the emblem showed through,
-   the tabs too at times. Now the page's content is one layer of its own all the time (will-change: opacity — no
-   containing block for anything fixed in it): the halves come and go over it, it is never regrouped */
-.site-content { will-change: opacity; }
 /* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
    the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.
    (it. 533, Julian: it started too abruptly) eased in: starts slowly, speeds up, then settles */
@@ -480,8 +473,6 @@ nav[data-noic] .site-tab-ic { display: none; }
 @media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-layer { animation-duration: 96s; } }
 @media (prefers-reduced-motion: reduce) { .site-ring-layer { animation: none; } }
 .site-moving .site-ring-layer { animation-play-state: paused; }
-/* (it. 848 / 850) and while a Learn / Explain / Explore panel opens (GradeChips: html.site-hold) */
-.site-hold .site-ring-spin, .site-hold .site-ring-layer { animation-play-state: paused; }
 
 /* (it. 847, TEST — to be taken out) ?gc=nobg: no emblem behind the page; ?gc=norad: without the sphere's dotted triangle's
    own glowing layer (it. 817) */
