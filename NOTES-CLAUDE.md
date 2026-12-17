@@ -359,6 +359,7 @@ mai facem, unde e în cod. Cele mai noi sus.
   parametri de test, înainte de a umbla la animație; caută pe net devreme.
 
 ## Decisions (still valid — don't change without being asked)
+- (17 Dec 2026, Julian) Comutatoare (Colour | Grey etc.): fără hover pe opțiunea deja aleasă — hover doar pe cea care se poate alege.
 - (12 Dec 2026, it. 676–698) Site: Sign in / Sign up fields with realistic icons (FieldIcon: cyan user, gold horizontal key), hover 0.325 s, icon rises 8% and darkens ×0.77. Site tabs with icons (TabIcon: house / bulb / compass / envelope; silver when not chosen, the tab's palette when chosen; text of the chosen tab in the icon's gradient). Tab colours: Home #00cccc, What we do #b30047, Explore math #009900, Contact us #66b2ff. Title "Math Explorer" in cyan chrome (.site-title-in), "h" and "p" with gently arced strokes and a #b30047 3D foot (TitleArc). Tagline 0.93rem silver-cyan with bead dots. Phone drums grow 30%; every count drum turns with a finger. Roadmap stations: "1st Grade" + "Explore".
 
 - (it. 361, Julian) Small numbers → the rows of multiples; big ones (a denominator > 10 or the common denominator > 30,
@@ -596,6 +597,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 - 890 (Julian: prea plat, nu știi care e apăsat; după o probă cu taste separate — „vreau împreună"): globals.css .mx-cg-tray / .mx-cg-key — o singură pastilă (rounded-full, overflow hidden), jumătatea neapăsată în relief (lumină sus, umbră jos, stinsă: saturate .45 brightness .72; hover .7 / .9), cea apăsată împinsă înăuntru (umbră adâncă sus în interior, textul 1 px mai jos, culori pline, bold); granița dintre ele 0.5 px rgba(0,0,0,.35) (Julian: mai discretă).
 - 891 (Julian): se poate trage — degetul (telefon, tabletă) sau mouse-ul ținut apăsat (desktop): spre dreapta Grey, spre stânga Colour, după 14 px (pointer events pe radiogroup, setPointerCapture, touch-pan-y; clicul de după o tragere e oprit — onClickCapture); clicul simplu ca înainte.
 - Verificat (700×900): tras dreapta → Grey (clicul de la final ignorat), tras stânga (touch) → Colour, clic Grey / Colour. tsc 0, eslint 0 erori.
+- (după 891, încercat și anulat — Julian) FĂRĂ hover pe jumătatea aleasă: ar sugera o acțiune, iar un clic pe ea nu face nimic; hover doar pe jumătatea care se poate alege.
 
 ### Iterația 889 — butoanele Explain to Me · New Numbers · Stop · All steps; comutatorul de moduri; Export: Total pages, Format A4
 - Explain to Me / New Numbers / Stop (după probe pe ecran): PageStyles.css .mx-act (+ -ex / -new / -stop) — fiecare culoare mai închisă, gradient pe orizontală (mai luminos la mijloc) sub un luciu (jumătatea de sus luminoasă, cea de jos umbrită), text alb metalic gravat (text-shadow sus închis / jos lumină); Stop mai roșu (#e24a4a margine, #a82a2a → #4c0c0c). Hover: puțin mai închis + strălucire; apăsat: 1 px în jos; Explain dezactivat: gri ca înainte; New Numbers 60%, Stop 40%. --mx-gloss în :root.
