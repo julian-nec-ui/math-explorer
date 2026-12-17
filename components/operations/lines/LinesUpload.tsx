@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseX } from '@/components/ui/CloseX';
-import { DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from '../../testing/testUi';
+import { CLOSE, DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from '../../testing/testUi';
 import { readLinesFile, setUploaded, useUploaded, UP_KB, UP_MAX, type UpRead } from './linesUploadStore';
 
 const M_C = '#22d3ee', B_C = '#f472b6';
@@ -76,6 +76,8 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
         )}
         <input ref={input} type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={e => void pick(e.target.files?.[0])} />
         <div className="relative mt-4 flex flex-wrap justify-end gap-1.5 sm:gap-2">
+          {/* (it. 883, Julian) Close beside Choose file, as in the other windows (the test's: red, darker on hover) */}
+          <button type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Close</button>
           <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => input.current?.click()}>{got ? 'Choose another' : 'Choose file'}</button>
           {got?.r.ok && <button type="button" className={`${DIALOG_YES} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={() => onDraw(got.r, got.file)}>Draw {got.r.lines.length === 1 ? 'the line' : `${got.r.lines.length} lines`}</button>}
         </div>
