@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 849) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 850) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 850 — Learn / Explain / Explore: fundalul oprit complet cât se deschide panoul (848 readus, propunerea lui Julian)
+- Julian (849 nu a rezolvat): oprim animația din fundal cât se deschide panoul, jumătățile rămân. 848 readus — scos din greșeală în 849: testul ?gc=nosphere oprea doar sfera, cercul cu formule (stratul rotit, it. 809, tot din 16 Dec) se învârtea mai departe; doar ?gc=nobg (tot fundalul oprit) nu sclipea. Acum de la apăsare (și când întâi se stinge panoul deschis — show) până la 400 ms după jumătăți (cel mult 5 s): html.site-hold — cercul (CSS, animation-play-state) și sfera (MathLogo) stau. Stratul stabil al conținutului (849) rămâne.
+- Verificat (emulat, 375×812): toate trei — site-hold de la ~10 ms după apăsare până la ~400 ms după jumătăți; cercul în pauză în toate cadrele cu jumătăți. Pe telefon: Julian.
 
 ### Iterația 849 — Learn / Explain / Explore: conținutul paginii un singur strat, stabil (sclipirea pe telefon)
 - Testele lui Julian (Samsung S26 Ultra, Chrome): fără sclipire la ?gc=nobg (fără emblemă) și ?gc=nohalves (fără jumătăți); cu sclipire la ?gc=norad și ?gc=nosphere — deci nu sfera, nu stratul triunghiului, ci jumătățile peste emblemă. 848 (emblema pe loc) scos.
