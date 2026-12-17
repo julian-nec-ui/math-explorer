@@ -138,7 +138,9 @@ export function GradeChips(): ReactElement {
     // (it. 857, Julian — his experiment ?gc=stop95: halves stopped short never flashed) the halves never touch: no
     // overlap, and they stop GAP px apart (1.5: hardly seen, the move is slowest there); what follows: end() (it. 858).
     // (it. 855's dark card under them made it worse: gone)
-    const GAP = 1.5;
+    // (it. 859, Julian: 1.5 with the 100 ms pause is the best so far — the tabs never flash, the panel only very rarely;
+    // closer still: 0.5 px between the halves)
+    const GAP = 0.5;
     const anims: Animation[] = [];
     for (const pt of parts) {
       const win = document.createElement('div');

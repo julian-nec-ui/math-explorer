@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 858) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 859) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 859 — Learn / Explain / Explore: jumătățile se opresc la 0.5 px una de alta
+- Julian (telefon, 858): cea mai bună de până acum e cea implicită (oprire la 1.5 px, pauză 100 ms, panoul sub, jumătățile pleacă) — taburile nu mai sclipesc deloc, panoul doar foarte rar, slab, după multe încercări; p50 / p150 / p300 au adus sclipirea înapoi. Acum GAP 0.5 px (fiecare jumătate la 0.25 px de locul ei), restul la fel. Pe telefon: Julian.
 
 ### Iterația 858 — Learn / Explain / Explore: câte un lucru pe rând — oprire, pauză, panoul întreg sub jumătăți, apoi jumătățile pleacă
 - Julian (857: oprite la 1.5 px, tot sclipește — la trecerea încrucișată din clipa opririi). În experimentul fără sclipire (stop95) lucrurile erau despărțite în timp; acum la fel, dar scurt: jumătățile se opresc la 1.5 px; PAUSE 100 ms nimic; panoul devine întreg dintr-odată, sub ele (nevăzut); SHOW 100 ms; jumătățile pleacă. Trecerea încrucișată (857) scoasă. TEST: ?gc=p50 / p150 / p300 — alte pauze.
