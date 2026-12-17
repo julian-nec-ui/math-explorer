@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 855) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 856) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 856 — TEST ?gc=stop95 (experimentul lui Julian): jumătățile se opresc la 95%, fără să se atingă
+- Julian (855: tamponul a făcut-o mai pronunțată; probabil renunțăm la jumătăți și revenim la intrarea veche — Learn diagonal stânga-sus, Explain de sus, Explore diagonal dreapta-sus, gradeIn0/1/2, it. 527–533). Înainte, experimentul: ?gc=stop95 — jumătățile ajung la 95% din drum (5–7 px între ele), rămân 1.5 s, fără tampon, panoul transparent; apoi pleacă și panoul se aprinde singur (300 ms). Sclipire la oprire → sfârșitul animației; la plecare → scoaterea lor; deloc → atingerea.
+- Verificat (emulat, 375×812): Learn oprit la (−5, 0) / (178, 0) față de panou, Explain (0, −7) / (0, 248), Explore (180, −7) / (−7, 7); pleacă la ~1.6 s după oprire; panoul transparent cât sunt ele. Pe telefon: Julian.
 
 ### Iterația 855 — Learn / Explain / Explore: cardul „tampon” sub jumătăți (ideea lui Julian) + fără tăietură laterală
 - Julian (teste 854): noclip și vert cele mai bune; Explore: sclipire doar foarte jos, aproape imperceptibilă. Ideea lui (schița „tampon”, aprobată): sub jumătăți, pe locul panoului, un card închis, de culoarea și colțurile panoului (copiate din stilul lui), apare întâi (120 ms); jumătățile vin peste el — ce greșește telefonul la întâlnire cade pe el, nu pe emblemă; pleacă odată cu jumătățile (150 ms după atingere, panoul întreg sub el). ?gc=nobuffer: fără.

@@ -138,7 +138,11 @@ export function GradeChips(): ReactElement {
     // (it. 855, Julian's idea — sketch "tampon") under the halves, on the panel's very place, a dark card of its colour and
     // corners comes first (120 ms): the halves slide in over it, so whatever the phone draws wrong as they meet falls on
     // it, never on the emblem behind; it goes with the halves, when the panel is whole under them. (?gc=nobuffer: without)
-    if (gcTest() !== 'nobuffer') {
+    // (it. 856, TEST ?gc=stop95 — Julian's experiment) the halves stop at 95% of their way, a few pixels apart, never
+    // touching, and stay there 1.5 s (no dark card under them, the panel see-through meanwhile); then they go and the
+    // panel fades in on its own: a flash as they stop → the animation's end; as they go → their removal; none → the touch
+    const stop95 = gcTest() === 'stop95';
+    if (gcTest() !== 'nobuffer' && !stop95) {
       const buf = document.createElement('div');
       const cs = getComputedStyle(p);
       Object.assign(buf.style, { position: 'absolute', inset: '0', background: cs.backgroundColor, borderRadius: cs.borderRadius, border: cs.border });
@@ -172,7 +176,8 @@ export function GradeChips(): ReactElement {
       // the same share of the panel's longer side for both, so the path is a true 45° diagonal whatever the panel's shape
       const d45 = open === 2 && !pt.diag ? (Math.abs(pt.from[0]) / 100) * Math.max(W, H) : 0;
       const fx = `${rnd(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${rnd(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
-      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
+      const last = stop95 ? `${(parseFloat(fx) * 0.05).toFixed(1)}px ${(parseFloat(fy) * 0.05).toFixed(1)}px` : '0 0';
+      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: last, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     host.appendChild(frame);
     // (it. 852, Julian and Claude — the flash came at the very moment the halves touched: whatever was done to the panel
@@ -183,7 +188,7 @@ export function GradeChips(): ReactElement {
     // they touch it is already there, whole; the halves go 150 ms later. A letter or a line may show doubled for an
     // instant while the halves still slide over it — hardly seen
     p.style.willChange = 'opacity';
-    const reveal = p.animate([{ opacity: 0 }, { opacity: 0, offset: 0.88 }, { opacity: 1 }], { duration: ms, easing: 'linear', fill: 'both' });
+    const reveal = p.animate(stop95 ? [{ opacity: 0 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.88 }, { opacity: 1 }], { duration: ms, easing: 'linear', fill: 'both' });
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
@@ -193,6 +198,10 @@ export function GradeChips(): ReactElement {
       done = true;
       if (now) return;
       // (its fade let go with them: it ends at 1, as the panel is — nothing changes; a later close or swap fades it its own way)
+      if (stop95) {
+        gone = window.setTimeout(() => { stop(); remove(); reveal.cancel(); p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }, 1500);
+        return;
+      }
       gone = window.setTimeout(() => { stop(); remove(); reveal.cancel(); }, 150);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
