@@ -118,6 +118,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     // still (html.site-moving, site.css / MathLogo): each of their frames repainted the whole big background — its glow
     // and its fading edge — under a page being scrolled, the flicker on a phone; they go on 300ms after it stops
     const root = document.documentElement;
+    // (it. 847, TEST — to be taken out) ?gc=… on the address: html[data-gc] (site.css, MathLogo, GradeChips)
+    try { const gc = new URLSearchParams(window.location.search).get('gc'); if (gc) root.dataset.gc = gc; } catch { /* (none) */ }
     let t = 0;
     const moving = () => {
       if (!root.classList.contains('site-moving')) root.classList.add('site-moving');

@@ -473,3 +473,8 @@ nav[data-noic] .site-tab-ic { display: none; }
 @media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-layer { animation-duration: 96s; } }
 @media (prefers-reduced-motion: reduce) { .site-ring-layer { animation: none; } }
 .site-moving .site-ring-layer { animation-play-state: paused; }
+
+/* (it. 847, TEST — to be taken out) ?gc=nobg: no emblem behind the page; ?gc=norad: without the sphere's dotted triangle's
+   own glowing layer (it. 817) */
+html[data-gc="nobg"] .site-logo-full { display: none; }
+html[data-gc="norad"] .site-logo-rad { display: none; }
