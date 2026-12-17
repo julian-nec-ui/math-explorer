@@ -122,6 +122,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     try { const gc = new URLSearchParams(window.location.search).get('gc'); if (gc) root.dataset.gc = gc; } catch { /* (none) */ }
     let t = 0;
     const moving = () => {
+      // (it. 868) not for our own glides (GradeChips — html.site-glide): the emblem goes on turning through them
+      if (root.classList.contains('site-glide')) return;
       if (!root.classList.contains('site-moving')) root.classList.add('site-moving');
       window.clearTimeout(t);
       t = window.setTimeout(() => root.classList.remove('site-moving'), 300);

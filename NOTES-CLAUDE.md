@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 867) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 868) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 868 — Learn / Explain / Explore: animația fundalului nu mai e oprită / repornită în timpul deschiderii
+- Julian: sclipirea de la partea de jos a cardului apare în clipa în care animația fundalului pornește din nou. Fundalul (cercul cu formule, sfera) se oprea: de 863 (site-hold, până la 400 ms după jumătăți — de aceea s300 / s600 / s1000 mutau sclipirea mai târziu) și, din it. 805, la orice scroll (html.site-moving), inclusiv alunecarea noastră — repornea la 300 ms după ea, în mijlocul intrării panoului. Acum: site-hold (863) scos; alunecarea noastră (guideHand glideScroll) pune html.site-glide, pe care SiteShell îl lasă în pace — fundalul se învârte neîntrerupt cât se deschide panoul; scroll-ul făcut cu degetul îl oprește în continuare.
+- Verificat (emulat, 375×812): toate trei — pagina alunecă 0 → 512, niciun cadru cu site-moving; un scroll de mână îl pune ca înainte. Pe telefon: Julian.
 
 ### Iterația 867 — 866 anulat (jumătățile invizibile lăsate în pagină: taburile pâlpâiau tare, panoul tot sclipea)
 - Julian (telefon): 866 nu a rezolvat, iar taburile au început să pâlpâie puternic. GradeChips readus la 865: oprire la 0.5 px, pauză 25 ms, panoul întreg sub jumătăți, jumătățile scoase la 75 ms; fundalul oprit cât se deschide (863); testele s300 / s600 / s1000 rămân. Cea mai bună stare de până acum (862–863): taburile fără sclipire, panoul — rar, slab, partea de jos.

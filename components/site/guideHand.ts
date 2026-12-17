@@ -17,12 +17,17 @@ export function glideScroll(top: number, ms: number): Promise<void> {
   const to = Math.max(0, Math.min(max, top)), d = to - from;
   if (Math.abs(d) < 2) return Promise.resolve();
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // (it. 868, Julian: the flash at the card's lower part came as the emblem's animation started again — it pauses while
+  // the page is scrolled (html.site-moving, SiteShell) and went on 300 ms after our own glide, in the middle of a panel's
+  // entrance) our own glide doesn't pause it: html.site-glide while it moves, which SiteShell leaves alone
+  const root = document.documentElement;
+  root.classList.add('site-glide');
   return new Promise(res => {
     const t0 = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - t0) / ms);
       window.scrollTo({ top: from + d * ease(t), behavior: 'instant' });
-      if (t < 1) requestAnimationFrame(step); else res();
+      if (t < 1) requestAnimationFrame(step); else { requestAnimationFrame(() => root.classList.remove('site-glide')); res(); }
     };
     requestAnimationFrame(step);
   });
