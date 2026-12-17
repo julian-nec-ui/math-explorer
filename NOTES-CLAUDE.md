@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 842) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 843) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,10 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 843 — Learn / Explain / Explore: predarea de la jumătăți la panou, fără gol
+- Julian (după 842, pe telefon): sclipirea era la fel. Cauza mai probabilă: panoul adevărat stă ascuns (visibility: hidden) cât vin jumătățile, deci telefonul nu l-a desenat niciodată; la întâlnire era arătat și jumătățile luate după 2 cadre — un telefon îl poate desena mai târziu, iar câteva cadre locul rămânea gol (se vedea fundalul). Acum jumătățile (aceeași imagine, exact peste panou) mai stau 250 ms peste panoul arătat, apoi se sting în 150 ms; până se duc, urmează panoul la scroll. Oprit pe loc (end(true)): panoul arătat, jumătățile scoase imediat. Suprapunerea de 2 px și diagonala de 45° (842) rămân.
+- Verificat (emulat): 375×812 — panoul arătat la ~1.2 s (Learn ~1.6 s), jumătățile duse ~420 ms după; 768×1024 — apăsări rapide pe toate trei: niciun rest de jumătăți, ultimul panou vizibil. Pe telefon: Julian.
 
 ### Iterația 842 — Pagina de start, Learn / Explain / Explore: fără sclipire când jumătățile se întâlnesc; Explore la 45° pe telefon
 - Julian (telefon): la panourile Learn / Explain / Explore (GradeChips), în clipa în care cele două jumătăți se ating, fundalul se vedea câteva milisecunde. Cauza probabilă: jumătățile se întâlneau cap la cap, cu marginile netezite (antialias) pe fundalul paginii la poziții fracționare, și aveau mărimea panoului rotunjită (până la 0.5 px pe lângă el). Acum: mărimea exactă a panoului (fără rotunjire) și fiecare jumătate trece 2 px dincolo de tăietură, sub cealaltă — la întâlnire marginea moale cade pe cealaltă jumătate, nu pe fundal.

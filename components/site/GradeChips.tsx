@@ -142,12 +142,22 @@ export function GradeChips(): ReactElement {
     let done = false;
     // (it. 783, Julian: on a phone a flash as the halves met) the real panel shows first, under the halves that still cover
     // it, and they go only two frames later — once it has been drawn: never a frame with neither
+    // (it. 843, Julian: still, on his phone, the background for a moment as the halves met) two frames were not enough: a
+    // phone may draw the real panel — hidden all along, so never drawn — some frames later than asked, and for those the
+    // place showed empty. Now the halves (the same picture, exactly on it) stay 250 ms over the shown panel and then fade
+    // out in 150 ms: whenever the phone gets the panel drawn, it is there under them
+    let gone = 0;
+    const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
+      if (now) { stop(); remove(); }
       if (done) return;
       done = true;
       p.style.visibility = '';
-      if (now) { frame.remove(); return; }
-      requestAnimationFrame(() => requestAnimationFrame(() => frame.remove()));
+      if (now) return;
+      gone = window.setTimeout(() => {
+        const fade = frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' });
+        void fade.finished.then(() => { stop(); remove(); }, () => { stop(); remove(); });
+      }, 250);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
@@ -160,8 +170,9 @@ export function GradeChips(): ReactElement {
     const onScroll = () => { const q = p.getBoundingClientRect(); stage.style.left = `${q.left}px`; stage.style.top = `${q.top}px`; };
     window.addEventListener('scroll', onScroll, { passive: true });
     const stop = () => { ro.disconnect(); window.removeEventListener('scroll', onScroll); };
-    void Promise.all(anims.map(a => a.finished)).then(() => { stop(); end(); }, () => { stop(); end(true); });
-    return () => { stop(); end(true); };
+    // (the halves keep following the panel until they go: a scroll in their last 400 ms moves them with it)
+    void Promise.all(anims.map(a => a.finished)).then(() => end(), () => end(true));
+    return () => end(true);
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
