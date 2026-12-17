@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 884) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 885) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -586,6 +586,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 885 — fereastra Upload: Cancel gri #839696, Choose file ca Export PDF
+- Julian (după mostre): Choose file / Choose another exact ca butonul Export PDF (DIALOG_YES + TIGHT + DIALOG_HOVER) cu semnul de încărcare; Cancel gri #839696, teșit la fel (testUi: DIALOG_GREY — margini #4f5c5c, aceeași lumină sus / umbră jos ca DIALOG_YES).
+- Lecție: mostrele din vizualizator cu <button> ies FĂRĂ culoare (vizualizatorul își pune stilul pe butoane) — pentru mostre de butoane: <span> cu stil inline, sau captură din aplicație.
+- Verificat pe desktop (captură trimisă lui Julian). tsc 0, eslint 0 erori.
 
 ### Iterația 884 — Upload: Cancel în loc de Close; Roadmap pe telefon: cardul ales nu mai coboară apoi urcă
 - Upload (Slope & Lines): „Cancel” în stilul butonului Cancel din fereastra Export PDF (SHOW_ME), în locul lui Close roșu (883).

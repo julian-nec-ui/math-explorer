@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseX } from '@/components/ui/CloseX';
-import { DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from '../../testing/testUi';
+import { DIALOG_GREY, DIALOG_HOVER, DIALOG_YES, TIGHT } from '../../testing/testUi';
 import { readLinesFile, setUploaded, useUploaded, UP_KB, UP_MAX, type UpRead } from './linesUploadStore';
 
 const M_C = '#22d3ee', B_C = '#f472b6';
@@ -76,9 +76,10 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
         )}
         <input ref={input} type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={e => void pick(e.target.files?.[0])} />
         <div className="relative mt-4 flex flex-wrap justify-end gap-1.5 sm:gap-2">
-          {/* (it. 884, Julian) Cancel beside Choose file, as in the Export PDF window */}
-          <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={onClose}>Cancel</button>
-          <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => input.current?.click()}>{got ? 'Choose another' : 'Choose file'}</button>
+          {/* (it. 885, Julian) Cancel grey (#839696), bevelled; Choose file exactly like Export PDF (its colour, its hover),
+              with an upload sign as Export PDF has its own */}
+          <button type="button" className={`${DIALOG_GREY} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
+          <button type="button" className={`${DIALOG_YES} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5`} onClick={() => input.current?.click()}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></svg>{got ? 'Choose another' : 'Choose file'}</button>
           {got?.r.ok && <button type="button" className={`${DIALOG_YES} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={() => onDraw(got.r, got.file)}>Draw {got.r.lines.length === 1 ? 'the line' : `${got.r.lines.length} lines`}</button>}
         </div>
       </div>
