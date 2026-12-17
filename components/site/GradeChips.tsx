@@ -13,7 +13,7 @@ import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 
 // (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
 // ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
-// them on his phone, to tell what makes the background flash. (it. 853) ?gc=wipe: Julian's mask, edges in to the middle
+// them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=noclip (the halves' frame doesn't clip), ?gc=round (whole pixels only)
 const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -86,31 +86,6 @@ export function GradeChips(): ReactElement {
       const a = p.animate([{ ...from, opacity: 0 }, { opacity: 1, offset: 0.45 }, { scale: '1 1', translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' });
       return () => a.cancel();
     }
-    // (it. 853, Julian's idea — TEST ?gc=wipe, beside 852) no halves at all: the real panel stays where it is, whole, from the
-    // start; a mask over it clears from its edges in towards its middle — Learn from left and right, Explain from top and
-    // bottom, Explore from the top-right and bottom-left corners, along the 45° diagonal — with a soft edge, like two
-    // scrolls rolling towards each other. Nothing takes anything's place at the end: the mask stays on, fully clear, while
-    // the panel is open
-    if (gcTest() === 'wipe') {
-      const ms = quick(onPhone() ? 1000 : 1100), soft = 6;
-      const dir = open === 0 ? '90deg' : open === 1 ? '180deg' : 'to bottom left';
-      p.style.willChange = 'opacity';
-      const set = (k: number) => {
-        // (each side clears a% from its edge, up to the middle; the soft edge `soft`% wide, starting just outside the panel)
-        const a = k * (50 + soft) - soft;
-        const m = k >= 1 ? 'linear-gradient(#000, #000)' : `linear-gradient(${dir}, #000 0%, #000 ${a.toFixed(2)}%, transparent ${(a + soft).toFixed(2)}%, transparent ${(100 - a - soft).toFixed(2)}%, #000 ${(100 - a).toFixed(2)}%, #000 100%)`;
-        p.style.setProperty('-webkit-mask-image', m);
-        p.style.setProperty('mask-image', m);
-      };
-      // (the halves' easing: slow start, faster, settling — cubic-bezier(0.45, 0, 0.25, 1), near enough)
-      const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-      set(0);
-      const t0 = performance.now();
-      let raf = 0;
-      const tick = (now: number) => { const x = Math.min(1, (now - t0) / ms); set(ease(x)); if (x < 1) raf = requestAnimationFrame(tick); };
-      raf = requestAnimationFrame(tick);
-      return () => { cancelAnimationFrame(raf); set(1); };
-    }
     // (it. 842, Julian: on a phone, as the two halves met, the background showed for a moment along the cut) the halves'
     // own size is the panel's exact one (not rounded: they ended up to half a pixel off it), and each half reaches OV px
     // past the cut, under the other: where they meet, a moving edge is softened against the page's background — now
@@ -131,6 +106,9 @@ export function GradeChips(): ReactElement {
         : onPhone()
           ? [{ x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [30, -30] }, { x: 0, y: 0, w: hw + OV, h: H, from: [-30, 30] }]
           : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
+    // (it. 854, TEST — Julian: Explain doesn't flash, Learn and Explore do; theirs are the halves that come in sideways,
+    // from off the screen's edges) ?gc=vert: Learn's and Explore's halves come straight up and down instead
+    if (gcTest() === 'vert' && open !== 1) parts.forEach((pt, k) => { pt.from = [0, k === 0 ? -27.5 : 27.5]; });
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
@@ -149,9 +127,10 @@ export function GradeChips(): ReactElement {
     const hr = host.getBoundingClientRect();
     const frame = document.createElement('div');
     frame.setAttribute('aria-hidden', 'true');
-    Object.assign(frame.style, { position: 'absolute', inset: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '40' });
+    Object.assign(frame.style, { position: 'absolute', inset: '0', overflow: gcTest() === 'noclip' ? 'visible' : 'hidden', pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
-    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px` });
+    const rnd = gcTest() === 'round' ? Math.round : (v: number) => v;
+    Object.assign(stage.style, { position: 'absolute', left: `${rnd(r.left - hr.left)}px`, top: `${rnd(r.top - hr.top)}px`, width: `${W}px`, height: `${H}px` });
     frame.appendChild(stage);
     const anims: Animation[] = [];
     for (const pt of parts) {
@@ -179,7 +158,7 @@ export function GradeChips(): ReactElement {
       // (it. 842, Julian: on a phone Explore's halves didn't come at 45°) its two straight halves: as far across as down —
       // the same share of the panel's longer side for both, so the path is a true 45° diagonal whatever the panel's shape
       const d45 = open === 2 && !pt.diag ? (Math.abs(pt.from[0]) / 100) * Math.max(W, H) : 0;
-      const fx = `${(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
+      const fx = `${rnd(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${rnd(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
       anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     host.appendChild(frame);
