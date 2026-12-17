@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 872) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 873) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 873 — Emblema din fundal fără z-index negativ (găsit pe net, la cererea lui Julian)
+- Julian: să căutăm pe net. Găsite: un site al cărui fundal pâlpâia / dispărea pe Chrome pentru Android avea straturi cu z-index −1 într-un container isolate (+ overflow, + will-change și mask suprapuse) — github.com/ji2v111/jadwal/issues/18; altul a scăpat de pâlpâire ținând un z-index negativ departe de grupul „negativ” al rădăcinii, pe care Chrome îl compune ca un singur strat cât tot documentul, redesenat la orice schimbare (și mai puține straturi will-change) — github.com/n1khil69/n1khil69.github.io/pull/37. La noi: cele trei straturi ale emblemei — fixed -z-10 în .site-bg (relative isolate overflow-x-clip), cu will-change, mask, drop-shadow — exact acest tipar.
+- Acum (SiteShell): straturile emblemei la z-index 0 (nu −10), conținutul paginii (div-ul mx-auto) relative z-[1] — aceeași ordine pe ecran, fără strat negativ. ?gc=negz: ca înainte (state citit după montare). Jumătățile (z 40 în .site-bg) rămân deasupra conținutului.
+- Verificat (emulat, 375×812): emblema z 0 ×3, conținutul z 1 relative; pagina arată la fel; atingerile în panou ajung la el. Pe telefon: Julian.
 
 ### Iterația 872 — Learn / Explain / Explore: invers — jumătățile pornesc din mijloc și merg spre margini
 - Julian: reversul — din centru către extremități. Fiecare jumătate pornește din partea opusă locului ei, spre mijloc (cele două una peste alta acolo), și se duce la locul ei: Learn — stânga din dreapta, dreapta din stânga; Explain — sus de jos, jos de sus; Explore — pe aceeași diagonală, invers. Opacitatea 0 → 1 pe tot drumul (871), restul ca în 870. ?gc=inward: ca înainte (de la margini spre mijloc). Julian: doar pe telefon — și cum pe telefonul culcat nu a sclipit niciodată, doar pe telefonul ținut vertical; culcat, tabletă, desktop: ca înainte. Pe telefon: Julian.

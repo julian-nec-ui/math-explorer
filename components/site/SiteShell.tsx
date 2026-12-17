@@ -24,6 +24,9 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   const tab = tabOf(path);
   const accent = SITE_TABS[tab].color;
   const full = tab > 0;
+  // (it. 873, TEST — to be taken out) ?gc=negz: the emblem behind the page at z-index −10, as before
+  const [gcNeg, setGcNeg] = useState(false);
+  useEffect(() => { try { setGcNeg(new URLSearchParams(window.location.search).get('gc') === 'negz'); } catch { /* (none) */ } }, []);
   // (it. 571, Julian) the tabs stay at the top while the page scrolls under them; their band shows only once it has
   // scrolled (data-stuck), so the page at rest looks as before
   // (it. 577, Julian) a touch screen, not signed in: swipe between the tabs, round and round
@@ -133,6 +136,12 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     window.addEventListener('touchmove', moving, { passive: true });
     return () => { window.removeEventListener('scroll', scroll); window.removeEventListener('touchmove', moving); window.clearTimeout(t); root.classList.remove('site-moving'); };
   }, []);
+  // (it. 873, Julian asked to look it up — found: a site whose background flickered on Chrome for Android had z-index: -1
+  // layers inside an isolate container; another fixed it by keeping a negative z-index from joining the page's root
+  // "negative" group, which Chrome composites as one document-tall layer, re-drawn at any change) the emblem's three
+  // layers are no longer behind the page at z-index −10: they sit at z-index 0, the page's content over them at 1 —
+  // the same order on the screen, without a negative layer. (?gc=negz: as before)
+  const logoZ = gcNeg ? '-z-10' : 'z-0';
   return (
     <div className="site-bg relative isolate min-h-dvh text-zinc-100 overflow-x-clip">
       <TourHost />
@@ -140,21 +149,21 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           fading out — over the whole screen, on every size (it was a small emblem beside / under the title, it. 569–574).
           It takes no room and no clicks. (it. 576, Julian) on every tab: What we do, Explore math and Contact us fainter
           (12%, .site-logo-soft) — they have more words, in see-through cards */}
-      <div aria-hidden="true" className={`site-logo-full pointer-events-none fixed -z-10 ${full ? 'site-logo-soft' : ''}`}>
+      <div aria-hidden="true" className={`site-logo-full pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
         <MathLogo part="rest" className="relative block w-full h-auto" />
         {/* (it. 809) the turning ring in a layer of its own, turned as a whole (site.css .site-ring-layer) */}
         <MathLogo part="ring" className="site-ring-layer absolute inset-0 w-full h-auto" />
       </div>
       {/* (it. 779, Julian) the glass cube, sphere and pyramid in a layer of their own, brighter, with a soft light round them */}
-      <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed -z-10 ${full ? 'site-logo-soft' : ''}`}>
+      <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="solids" className="relative block w-full h-auto" />
       </div>
       {/* (it. 817, Julian) the sphere's dotted triangle in a layer of its own, at full strength, with a soft glow */}
-      <div aria-hidden="true" className="site-logo-full site-logo-rad pointer-events-none fixed -z-10">
+      <div aria-hidden="true" className={`site-logo-full site-logo-rad pointer-events-none fixed ${logoZ}`}>
         <MathLogo part="rad" className="relative block w-full h-auto" />
       </div>
-      <div className="mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10">
+      <div className={`mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10 ${logoZ === 'z-0' ? 'relative z-[1]' : ''}`}>
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
           {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
           {/* (it. 765, Julian — variant 1) on a phone too (was hidden there): the row with the tour's button, smaller, one line */}
