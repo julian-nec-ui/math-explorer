@@ -206,7 +206,12 @@ export function GradeChips(): ReactElement {
       // once, under them (nothing changes to the eye); SHOW ms later the halves go, the panel already there.
       // (TEST: ?gc=p50 / p150 / p300 — other pauses, to find the shortest that never flashes)
       // (it. 860–861, Julian: the pause 25 ms; ?gc=p50 / p100 — the 50 of it. 860, the 100 of it. 858–859)
-      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p100' ? 100 : t === 'p150' ? 150 : t === 'p300' ? 300 : 25, SHOW = 75; // (it. 862, Julian: the halves go 75 ms after the panel is whole, was 100)
+      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p100' ? 100 : t === 'p150' ? 150 : t === 'p300' ? 300 : 25;
+      // (it. 862, Julian: the halves go 75 ms after the panel is whole, was 100) (it. 865, TEST — what showed through at the
+      // card's lower part is the emblem itself (√, ∞, ∫, the graph, the parabola): the real panel's lower part not yet drawn
+      // by the phone when the halves went — in the experiment (stop95) they stayed 1.5 s and nothing flashed: ?gc=s300 /
+      // s600 / s1000, the halves kept that long over the whole panel)
+      const SHOW = t === 's300' ? 300 : t === 's600' ? 600 : t === 's1000' ? 1000 : 75;
       gone = window.setTimeout(() => {
         hold.cancel();
         gone = window.setTimeout(() => { stop(); remove(); holdBg(400); }, SHOW);
@@ -258,13 +263,8 @@ export function GradeChips(): ReactElement {
     (async () => {
       const el = panelRef.current;
       if (el && onPhone()) {
-        // (the page needs room below it to glide so far: a little more at its foot, for the test)
-        if (gcTest() === 'room') document.body.style.paddingBottom = '96px';
         const r = el.getBoundingClientRect(), room = window.innerHeight;
-        // (it. 864, TEST ?gc=room — the rare flash only at the card's lower part, the part a phone draws last, near the
-        // screen's foot / under its bar: the page glides further, so 80 px are left under the card, not 16)
-        const foot = gcTest() === 'room' ? 80 : 16;
-        const dy = r.bottom + foot > room ? Math.min(r.bottom + foot - room, r.top - 12) : r.top < 0 ? r.top - 12 : 0;
+        const dy = r.bottom + 16 > room ? Math.min(r.bottom + 16 - room, r.top - 12) : r.top < 0 ? r.top - 12 : 0;
         // (it. 785, Julian: on a phone held upright the page jerked up and down before the panel came) the page glides by our
         // own steps (ease-in-out, as when the panel closes), not the browser's smooth scroll — which, while the address bar
         // slid away under it, overshot and came back
