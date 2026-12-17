@@ -475,3 +475,12 @@ nav[data-noic] .site-tab-ic { display: none; }
    own glowing layer (it. 817) */
 html[data-gc="nobg"] .site-logo-full { display: none; }
 html[data-gc="norad"] .site-logo-rad { display: none; }
+
+/* (it. 874, TEST — to be taken out) the emblem's costly parts, one at a time (html[data-gc], SiteShell): ?gc=nowc — no
+   will-change / backface on its layers (fewer layers for the graphics card to hold); ?gc=nofilter — no glow (drop-shadow);
+   ?gc=nomask — no fading edge (mask); ?gc=promo — the page's content its own stable layer, contained (the fix suggested
+   for a hero that flickered on Chrome for Android) */
+html[data-gc="nowc"] .site-logo-full, html[data-gc="nowc"] .site-ring-layer { will-change: auto; backface-visibility: visible; }
+html[data-gc="nofilter"] .site-logo-full { filter: none !important; }
+html[data-gc="nomask"] .site-logo-full { -webkit-mask-image: none; mask-image: none; }
+html[data-gc="promo"] .site-bg > div.mx-auto { contain: layout paint; will-change: transform; }

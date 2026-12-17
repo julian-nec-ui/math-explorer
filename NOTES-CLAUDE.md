@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 873) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 874) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 874 — TEST: părțile scumpe ale emblemei, pe rând (?gc=nowc / nofilter / nomask / promo)
+- Julian (873, z-index pozitiv: tot apare; întreabă dacă să mărim z-index-ul): mărimea nu contează, doar ordinea și semnul. Din aceleași surse (prea multe straturi ținute de placa video → evacuate și redesenate = pâlpâire; will-change, mask, filtre suprapuse): ?gc=nowc — fără will-change / backface pe straturile emblemei; ?gc=nofilter — fără glow (drop-shadow); ?gc=nomask — fără marginea estompată; ?gc=promo — conținutul paginii strat stabil, contain: layout paint + will-change: transform (fixul propus în issue-ul jadwal). Implicit: 873. Pe telefon: Julian.
 
 ### Iterația 873 — Emblema din fundal fără z-index negativ (găsit pe net, la cererea lui Julian)
 - Julian: să căutăm pe net. Găsite: un site al cărui fundal pâlpâia / dispărea pe Chrome pentru Android avea straturi cu z-index −1 într-un container isolate (+ overflow, + will-change și mask suprapuse) — github.com/ji2v111/jadwal/issues/18; altul a scăpat de pâlpâire ținând un z-index negativ departe de grupul „negativ” al rădăcinii, pe care Chrome îl compune ca un singur strat cât tot documentul, redesenat la orice schimbare (și mai puține straturi will-change) — github.com/n1khil69/n1khil69.github.io/pull/37. La noi: cele trei straturi ale emblemei — fixed -z-10 în .site-bg (relative isolate overflow-x-clip), cu will-change, mask, drop-shadow — exact acest tipar.
