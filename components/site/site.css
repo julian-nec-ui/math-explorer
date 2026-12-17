@@ -471,16 +471,10 @@ nav[data-noic] .site-tab-ic { display: none; }
 @media (prefers-reduced-motion: reduce) { .site-ring-layer { animation: none; } }
 .site-moving .site-ring-layer { animation-play-state: paused; }
 
-/* (it. 847, TEST — to be taken out) ?gc=nobg: no emblem behind the page; ?gc=norad: without the sphere's dotted triangle's
-   own glowing layer (it. 817) */
-html[data-gc="nobg"] .site-logo-full { display: none; }
-html[data-gc="norad"] .site-logo-rad { display: none; }
-
-/* (it. 874, TEST — to be taken out) the emblem's costly parts, one at a time (html[data-gc], SiteShell): ?gc=nowc — no
-   will-change / backface on its layers (fewer layers for the graphics card to hold); ?gc=nofilter — no glow (drop-shadow);
-   ?gc=nomask — no fading edge (mask); ?gc=promo — the page's content its own stable layer, contained (the fix suggested
-   for a hero that flickered on Chrome for Android) */
-html[data-gc="nowc"] .site-logo-full, html[data-gc="nowc"] .site-ring-layer { will-change: auto; backface-visibility: visible; }
-html[data-gc="nofilter"] .site-logo-full { filter: none !important; }
-html[data-gc="nomask"] .site-logo-full { -webkit-mask-image: none; mask-image: none; }
-html[data-gc="promo"] .site-bg > div.mx-auto { contain: layout paint; will-change: transform; }
+/* (it. 875, Julian — his tests on the phone: the flash as the Learn / Explain / Explore panel's halves came and went was
+   the emblem's glow; without it (?gc=nofilter) nothing flashed) a phone held upright: the emblem's three layers without
+   their glow (drop-shadow) — the costliest thing the graphics card had to keep for them; at 20% (the solids at 62%) on a
+   small screen it hardly shows. A phone sideways, a tablet, a desktop: as before */
+@media (width < 48rem) and (orientation: portrait) {
+  .site-logo-full, .site-logo-full.site-logo-solids, .site-logo-full.site-logo-rad { filter: none; }
+}

@@ -116,7 +116,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
       last = now;
       // (it. 805) and while the page is being moved (SiteShell: html.site-moving)
       const hold = document.documentElement.classList;
-      if (!hold.contains('tour-open') && !hold.contains('site-moving') && !hold.contains('site-calm') && document.documentElement.dataset.gc !== 'nosphere') {
+      if (!hold.contains('tour-open') && !hold.contains('site-moving')) {
         th += ((dt / 1000) / SPHERE_S) * 2 * Math.PI;
         acc += dt;
         if (acc >= step) { acc = 0; if (f && b) { const l = sphereLines(th); f.setAttribute('d', l.front); b.setAttribute('d', l.back); } const r = sphRad.current; if (r) { const q = sphereRadii(th); r.setAttribute('d', q.d); sphRadSh.current?.setAttribute('d', q.d); } }

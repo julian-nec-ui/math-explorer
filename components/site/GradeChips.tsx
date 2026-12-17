@@ -11,22 +11,6 @@ import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
 import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 
-// (it. 847, TEST — to be taken out) the start page's address with ?gc=nohalves (the panel without its entrance),
-// ?gc=onepiece (the panel coming in whole) or ?gc=nojump (the page jumps down at once instead of gliding): Julian tries
-// them on his phone, to tell what makes the background flash. (it. 854) ?gc=vert (Learn's and Explore's halves come up and down, as Explain's — the one that doesn't flash), ?gc=clip (the halves' frame clips, as before it. 855; now it doesn't by default), ?gc=round (whole pixels only)
-// (it. 870, Julian: the flash comes the moment the card becomes whole, at random — maybe when the background's own
-// redraw falls on that very frame) the ring with the formulas is turned by the graphics card, nothing redrawn; but the
-// sphere is redrawn by the page ~15 times a second (MathLogo), and with it its big glowing layers. From the press until
-// 400 ms after the halves go, the sphere is not redrawn (html.site-calm — it just stands still that moment; nothing is
-// paused and restarted: the ring keeps turning, and the sphere simply goes on from where it is)
-let calmT = 0;
-const calm = (ms: number): void => {
-  const c = document.documentElement.classList;
-  c.add('site-calm');
-  window.clearTimeout(calmT);
-  calmT = window.setTimeout(() => c.remove('site-calm'), ms);
-};
-const gcTest = (): string => { try { return new URLSearchParams(window.location.search).get('gc') ?? ''; } catch { return ''; } };
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f', 'Slope & Lines': '#a78bfa' } as const;
@@ -90,14 +74,6 @@ export function GradeChips(): ReactElement {
   useLayoutEffect(() => {
     const p = panelRef.current;
     if (open === null || !go || !p) return;
-    // (it. 847, TEST — to be taken out: Julian tries these on his phone to find where the flash comes from)
-    if (gcTest() === 'nohalves') return;
-    if (gcTest() === 'onepiece') {
-      const ms = quick(onPhone() ? 1000 : 1100), d = Math.round(0.3 * Math.max(p.offsetWidth, p.offsetHeight));
-      const from = open === 0 ? { scale: '0.55 1' } : open === 1 ? { scale: '1 0.55' } : { translate: `${d}px ${-d}px` };
-      const a = p.animate([{ ...from, opacity: 0 }, { opacity: 1, offset: 0.45 }, { scale: '1 1', translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' });
-      return () => a.cancel();
-    }
     // (it. 842, Julian: on a phone, as the two halves met, the background showed for a moment along the cut) the halves'
     // own size is the panel's exact one (not rounded: they ended up to half a pixel off it), and each half reaches OV px
     // past the cut, under the other: where they meet, a moving edge is softened against the page's background — now
@@ -118,16 +94,6 @@ export function GradeChips(): ReactElement {
         : onPhone()
           ? [{ x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [30, -30] }, { x: 0, y: 0, w: hw + OV, h: H, from: [-30, 30] }]
           : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [30, -30] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-30, 30] }];
-    // (it. 854, TEST — Julian: Explain doesn't flash, Learn and Explore do; theirs are the halves that come in sideways,
-    // from off the screen's edges) ?gc=vert: Learn's and Explore's halves come straight up and down instead
-    if (gcTest() === 'vert' && open !== 1) parts.forEach((pt, k) => { pt.from = [0, k === 0 ? -27.5 : 27.5]; });
-    // (it. 872, Julian: the other way round — from the middle out to the edges) each half starts from the opposite side of
-    // its place, towards the middle (the two over each other there), and moves out to where it belongs: Learn's left half
-    // from the right, its right half from the left; Explain's top half from below, its bottom half from above; Explore's
-    // along the same diagonal, the other way. (?gc=inward: as before, from the edges in)
-    // (Julian: only on a phone held upright — sideways, and on a tablet / desktop, it never flashed: there as before)
-    const upright = onPhone() && window.matchMedia('(orientation: portrait)').matches;
-    if (upright && gcTest() !== 'inward') parts.forEach(pt => { pt.from = [-pt.from[0], -pt.from[1]]; });
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
@@ -149,18 +115,10 @@ export function GradeChips(): ReactElement {
     Object.assign(frame.style, { position: 'absolute', inset: '0', // (it. 855: sideways nothing is cut — Learn's and Explore's halves crossed that cut as they came in from off the
       // screen, and only those flashed; .site-bg's own overflow-x-clip still keeps the page from widening. Up and down
       // they are cut at the page's foot, so the page never grows longer for a moment)
-      ...(gcTest() === 'clip' ? { overflow: 'hidden' } : { overflowX: 'visible', overflowY: 'clip' }), pointerEvents: 'none', zIndex: '40' });
+      overflowX: 'visible', overflowY: 'clip', pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
-    const rnd = gcTest() === 'round' ? Math.round : (v: number) => v;
-    Object.assign(stage.style, { position: 'absolute', left: `${rnd(r.left - hr.left)}px`, top: `${rnd(r.top - hr.top)}px`, width: `${W}px`, height: `${H}px` });
+    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px` });
     frame.appendChild(stage);
-    // (it. 857, Julian — his experiment ?gc=stop95: halves stopped short never flashed) the halves never touch: no
-    // overlap, and they stop GAP px apart (1.5: hardly seen, the move is slowest there); what follows: end() (it. 858).
-    // (it. 855's dark card under them made it worse: gone)
-    // (it. 859, Julian: 1.5 with the 100 ms pause is the best so far — the tabs never flash, the panel only very rarely;
-    // closer still: 0.5 px between the halves)
-    // (it. 869, Julian: with the background no longer paused / restarted (868) — the halves go the whole way again, no stop short)
-    const GAP = 0;
     const anims: Animation[] = [];
     for (const pt of parts) {
       const win = document.createElement('div');
@@ -187,15 +145,9 @@ export function GradeChips(): ReactElement {
       // (it. 842, Julian: on a phone Explore's halves didn't come at 45°) its two straight halves: as far across as down —
       // the same share of the panel's longer side for both, so the path is a true 45° diagonal whatever the panel's shape
       const d45 = open === 2 && !pt.diag ? (Math.abs(pt.from[0]) / 100) * Math.max(W, H) : 0;
-      const fx = `${rnd(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${rnd(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
-      // (where it stops: GAP / 2 short of its place, back along the way it came — the two halves GAP apart across the cut;
-      // a straight cut: across it; Explore's halves on a phone (a cut up and down, a 45° way): GAP / 2 across and as much
-      // down; the turned windows: along their way, which crosses the cut square)
-      const ux = Math.sign(parseFloat(fx)), uy = Math.sign(parseFloat(fy)), h2 = GAP / 2;
-      const [lx, ly] = pt.diag ? [(ux * h2) / Math.SQRT2, (uy * h2) / Math.SQRT2] : [ux * h2, uy * h2];
-      const last = `${lx.toFixed(2)}px ${ly.toFixed(2)}px`;
-      // (it. 871, Julian: the halves' opacity grows with their move, the whole way — 1 only when they meet; was 1 already at 45%)
-      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { translate: last, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
+      const fx = `${(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
+      // (it. 875, Julian: the old animation back — fully there from 45% of the way, as before it. 871)
+      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
     }
     host.appendChild(frame);
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
@@ -206,26 +158,15 @@ export function GradeChips(): ReactElement {
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
-      if (now) { stop(); remove(); hold.cancel(); calm(400); }
+      if (now) { stop(); remove(); hold.cancel(); }
       if (done) return;
       done = true;
       if (now) return;
-      // (it. 858, Julian: with the cross-fade at the very moment they stopped, the flash came back — in his experiment
-      // (stop95) nothing flashed: the stop, then 1.5 s later the halves gone and the panel shown — one thing at a time) the
-      // halves stopped GAP apart, then: PAUSE ms of nothing (the phone done with their move); the real panel made whole at
-      // once, under them (nothing changes to the eye); SHOW ms later the halves go, the panel already there.
-      // (TEST: ?gc=p50 / p150 / p300 — other pauses, to find the shortest that never flashes)
-      // (it. 860–861, Julian: the pause 25 ms; ?gc=p50 / p100 — the 50 of it. 860, the 100 of it. 858–859)
-      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p100' ? 100 : t === 'p150' ? 150 : t === 'p300' ? 300 : 25;
-      // (it. 862, Julian: the halves go 75 ms after the panel is whole, was 100) (it. 865, TEST — what showed through at the
-      // card's lower part is the emblem itself (√, ∞, ∫, the graph, the parabola): the real panel's lower part not yet drawn
-      // by the phone when the halves went — in the experiment (stop95) they stayed 1.5 s and nothing flashed: ?gc=s300 /
-      // s600 / s1000, the halves kept that long over the whole panel)
-      const SHOW = t === 's300' ? 300 : t === 's600' ? 600 : t === 's1000' ? 1000 : 75;
+      // (when they meet: 25 ms, the real panel made whole under them, 75 ms, the halves go — it. 858–862)
       gone = window.setTimeout(() => {
         hold.cancel();
-        gone = window.setTimeout(() => { stop(); remove(); calm(400); }, SHOW);
-      }, PAUSE);
+        gone = window.setTimeout(() => { stop(); remove(); }, 75);
+      }, 25);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
@@ -248,7 +189,6 @@ export function GradeChips(): ReactElement {
   const [swapping, setSwapping] = useState(false);
   const SWAP_MS = 380;
   const show = (i: number) => {
-    if (gcTest() !== 'nocalm') calm(5000);
     if (open !== null && open !== i && shown && !closingRef.current && !swapping) {
       clearTimeout(timer.current);
       setSwapping(true);
@@ -268,7 +208,6 @@ export function GradeChips(): ReactElement {
   };
   useEffect(() => {
     if (open === null || go) return;
-    if (gcTest() !== 'nocalm') calm(5000);
     let live = true;
     (async () => {
       const el = panelRef.current;
@@ -278,7 +217,7 @@ export function GradeChips(): ReactElement {
         // (it. 785, Julian: on a phone held upright the page jerked up and down before the panel came) the page glides by our
         // own steps (ease-in-out, as when the panel closes), not the browser's smooth scroll — which, while the address bar
         // slid away under it, overshot and came back
-        if (Math.abs(dy) > 2) { if (gcTest() === 'nojump') window.scrollTo(0, window.scrollY + dy); else await glideScroll(window.scrollY + dy, quick(750)); }
+        if (Math.abs(dy) > 2) await glideScroll(window.scrollY + dy, quick(750));
       }
       if (!live) return;
       setGo(true);

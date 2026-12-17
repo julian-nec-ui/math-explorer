@@ -24,9 +24,6 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   const tab = tabOf(path);
   const accent = SITE_TABS[tab].color;
   const full = tab > 0;
-  // (it. 873, TEST — to be taken out) ?gc=negz: the emblem behind the page at z-index −10, as before
-  const [gcNeg, setGcNeg] = useState(false);
-  useEffect(() => { try { setGcNeg(new URLSearchParams(window.location.search).get('gc') === 'negz'); } catch { /* (none) */ } }, []);
   // (it. 571, Julian) the tabs stay at the top while the page scrolls under them; their band shows only once it has
   // scrolled (data-stuck), so the page at rest looks as before
   // (it. 577, Julian) a touch screen, not signed in: swipe between the tabs, round and round
@@ -121,12 +118,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     // still (html.site-moving, site.css / MathLogo): each of their frames repainted the whole big background — its glow
     // and its fading edge — under a page being scrolled, the flicker on a phone; they go on 300ms after it stops
     const root = document.documentElement;
-    // (it. 847, TEST — to be taken out) ?gc=… on the address: html[data-gc] (site.css, MathLogo, GradeChips)
-    try { const gc = new URLSearchParams(window.location.search).get('gc'); if (gc) root.dataset.gc = gc; } catch { /* (none) */ }
     let t = 0;
     const moving = () => {
-      // (it. 868) not for our own glides (GradeChips — html.site-glide): the emblem goes on turning through them
-      if (root.classList.contains('site-glide')) return;
       if (!root.classList.contains('site-moving')) root.classList.add('site-moving');
       window.clearTimeout(t);
       t = window.setTimeout(() => root.classList.remove('site-moving'), 300);
@@ -140,8 +133,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   // layers inside an isolate container; another fixed it by keeping a negative z-index from joining the page's root
   // "negative" group, which Chrome composites as one document-tall layer, re-drawn at any change) the emblem's three
   // layers are no longer behind the page at z-index −10: they sit at z-index 0, the page's content over them at 1 —
-  // the same order on the screen, without a negative layer. (?gc=negz: as before)
-  const logoZ = gcNeg ? '-z-10' : 'z-0';
+  // the same order on the screen, without a negative layer
+  const logoZ = 'z-0';
   return (
     <div className="site-bg relative isolate min-h-dvh text-zinc-100 overflow-x-clip">
       <TourHost />

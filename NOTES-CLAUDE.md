@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 874) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 875) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,11 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 875 — Sclipirea Learn / Explain / Explore GĂSITĂ: glow-ul emblemei; animațiile vechi înapoi, testele scoase
+- Testele lui Julian (874, Samsung S26 Ultra, Chrome): fără sclipire cu ?gc=nofilter (emblema fără drop-shadow) și ?gc=nomask. Ales (Julian): fără glow, doar pe telefonul ținut vertical (site.css: @media (width < 48rem) and (orientation: portrait) — cele trei straturi ale emblemei filter: none); telefon culcat, tabletă, desktop: cu glow, ca înainte (pe telefonul culcat n-a sclipit niciodată). Diferența de aspect pe telefon: aproape nevăzută (emblema la 20%).
+- Animațiile de dinainte înapoi (Julian): Learn din stânga și dreapta spre mijloc, Explain de sus și de jos, Explore pe diagonală (pe telefon jumătăți drepte, 45°) — inversul din 872 scos; opacitatea plină de la 45% din drum (871 scos). Rămân din încercări (nevăzute, inofensive): jumătățile în pagină (846), fără tăietură laterală (855), panoul transparent sub ele cu strat propriu, la întâlnire 25 ms → panoul întreg → 75 ms → jumătățile scoase (858–862), emblema la z 0 sub conținut la z 1 (873). Scoase: toate variantele ?gc (gcTest, html[data-gc], gcNeg), site-calm (870), site-glide (868 — alunecarea noastră oprește din nou fundalul, ca la orice scroll), site-hold.
+- Verificat (emulat): 375×812 — filtrele emblemei none ×3, toate trei panourile intră de la margini spre mijloc, panoul opac, fără erori; 812×375 și 768×1024 — cu drop-shadow, animațiile la fel. tsc 0, eslint 0 erori.
 
 ### Iterația 874 — TEST: părțile scumpe ale emblemei, pe rând (?gc=nowc / nofilter / nomask / promo)
 - Julian (873, z-index pozitiv: tot apare; întreabă dacă să mărim z-index-ul): mărimea nu contează, doar ordinea și semnul. Din aceleași surse (prea multe straturi ținute de placa video → evacuate și redesenate = pâlpâire; will-change, mask, filtre suprapuse): ?gc=nowc — fără will-change / backface pe straturile emblemei; ?gc=nofilter — fără glow (drop-shadow); ?gc=nomask — fără marginea estompată; ?gc=promo — conținutul paginii strat stabil, contain: layout paint + will-change: transform (fixul propus în issue-ul jadwal). Implicit: 873. Pe telefon: Julian.
