@@ -321,16 +321,31 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{what}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{parts}</li>
           {tries && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Try it answers on the last {at === null ? 'pages' : 'page'}</li>}
-          <li className="pl-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-zinc-400">
-            <span>{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4 ·</span>
-            <span role="radiogroup" aria-label="Colours" className="inline-flex rounded-full border border-zinc-600 overflow-hidden text-[0.8rem]">
-              {([['Colour', false], ['Grey', true]] as const).map(([t, g]) => (
-                <button key={t} type="button" role="radio" aria-checked={grey === g} disabled={phase.at === 'run'} onClick={() => setGrey(g)}
-                  className={`px-3 py-0.5 cursor-pointer disabled:cursor-default ${grey === g ? 'bg-[#a78bfa] text-[#1b1e23] font-black' : 'text-zinc-400 hover:text-zinc-100'}`}>{t}</button>
-              ))}
-            </span>
-          </li>
         </ul>
+        {/* (it. 888, Julian) the pages / A4 at the left (under the ✓), Colour | Grey at the right exactly as wide as Cancel ·
+            Export PDF under it, its two halves equal, Colour over Cancel; as far from the last line above as from the buttons
+            under it (24px each) */}
+        <div className="relative mt-6 mr-[5px] grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-6">
+          <span className="whitespace-nowrap text-zinc-400">{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4</span>
+          <span role="radiogroup" aria-label="Colours" className="grid grid-cols-2 rounded-full border border-zinc-600 overflow-hidden text-[0.8rem]">
+            {([['Colour', false], ['Grey', true]] as const).map(([t, g]) => (
+              <button key={t} type="button" role="radio" aria-checked={grey === g} disabled={phase.at === 'run'} onClick={() => setGrey(g)}
+                // (it. 889, Julian) each half shows what it means: Colour RGB — red → green → blue, muted and darker, glossy (a light top half, a darker lower one), Grey a
+                // dark grey metal (light on top, shade below) with silvery white letters; the chosen one bright and bold, the other faded and plain
+                className={`px-3 py-0.5 text-center cursor-pointer disabled:cursor-default transition-[filter,opacity] duration-200 ${g
+                  ? 'bg-linear-[180deg,#5f656c_0%,#3e4349_48%,#2c3035_100%] text-[#eef1f4] [text-shadow:0_1px_1px_rgba(0,0,0,0.7)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-2px_3px_rgba(0,0,0,0.45)]'
+                  : 'bg-[linear-gradient(180deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.03)_48%,rgba(0,0,0,0.12)_52%,rgba(0,0,0,0.24)_100%),linear-gradient(90deg,#9e3d4a_0%,#9e3d4a_8%,#3f7d5c_50%,#3d5f9c_92%,#3d5f9c_100%)] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.65)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'} ${grey === g
+                  ? 'font-black'
+                  : 'opacity-45 saturate-50 hover:opacity-75'}`}>{t}</button>
+            ))}
+          </span>
+          {phase.at !== 'done' && (
+            <div className="col-start-2 flex justify-end gap-1.5 sm:gap-2">
+              <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
+              <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
+            </div>
+          )}
+        </div>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">
             <div className="mx-pdf-track"><div className="mx-pdf-fill" style={{ width: `${pct}%` }} /></div>
@@ -339,20 +354,14 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         )}
         {phase.at === 'done' && <div className="relative mt-4 mx-pdf-track"><div className="mx-pdf-fill mx-pdf-full" style={{ width: '100%' }} /></div>}
         {phase.at === 'error' && <div className="relative mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-red-300">{phase.text}</div>}
-        {phase.at === 'done' ? (
-          <div className="relative mt-9 mr-[5px] flex items-center gap-2.5" aria-live="polite">
+        {phase.at === 'done' && (
+          <div className="relative mt-6 mr-[5px] flex items-center gap-2.5" aria-live="polite">
             <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-green-400 bg-green-950 text-green-400 font-black" aria-hidden="true">✓</span>
             <span className="flex-1 min-w-0">
               <span className="block font-black text-green-300">Done</span>
               <span className="block truncate text-[0.78rem] text-zinc-400" title={doc.file}>Saved as {doc.file}</span>
             </span>
             <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Close</button>
-          </div>
-        ) : (
-          <div className="relative mt-9 mr-[5px] flex flex-wrap justify-end gap-1.5 sm:gap-2">
-            {/* (it. 887, Julian) the buttons 20px further from what is above them (16 → 36), 5px in from the right */}
-            <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
-            <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
           </div>
         )}
       </div>

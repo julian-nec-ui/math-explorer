@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 887) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 888) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -586,6 +586,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 888 — Export PDF: rândul paginilor și Colour | Grey reașezate; Colour în RGB stins, Grey gri metalic
+- Julian: „52 pages · A4" la stânga, sub ✓ (fără indentare, pe un rând); Colour | Grey în dreapta, exact cât Cancel · Export PDF dedesubt (o grilă cu 2 coloane: coloana din dreapta comună), marginea stângă a comutatorului deasupra lui Cancel, cele două jumătăți egale; 24 px de la ultimul rând (Try it answers…) la comutator și 24 px de la comutator la butoane (măsurat). Rândul Done · Saved as: mt-6, sub ele. Pe telefon încape.
+- Comutatorul (după probe: violet, magenta→violet→cer, curcubeu, pastel, RGB vivid): fiecare jumătate arată ce înseamnă — Colour: RGB stins (#9e3d4a → #3f7d5c → #3d5f9c) cu luciu (jumătatea de sus mai luminoasă), text alb cu umbră; Grey: gri metalic închis (#5f656c → #3e4349 → #2c3035), lumină sus, umbră înăuntru, litere alb-argintii. Aleasă: plină, text îngroșat; cealaltă: opacity 45%, saturate 50%, hover 75%.
+- Verificat în aplicație (700×900, 375×812), capturi trimise. tsc 0, eslint 0 erori.
 
 ### Iterația 887 — butoanele ferestrelor mai departe de ce e deasupra (+20 px) și 5 px mai la stânga
 - Julian: Cancel / Export PDF prea aproape de Colour | Grey — în toate ferestrele. Export PDF: rândul de butoane și rândul Done · Saved as mt-4 → mt-9 (16 → 36 px), mr-[5px]; Upload: mt-4 → mt-9, mr-[5px]; dialogurile de confirmare (dialogs.tsx — testul, Log out, Back): mt-5 → mt-10 (20 → 40 px), mr-[5px].
