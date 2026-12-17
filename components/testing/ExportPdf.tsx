@@ -340,7 +340,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         {phase.at === 'done' && <div className="relative mt-4 mx-pdf-track"><div className="mx-pdf-fill mx-pdf-full" style={{ width: '100%' }} /></div>}
         {phase.at === 'error' && <div className="relative mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-red-300">{phase.text}</div>}
         {phase.at === 'done' ? (
-          <div className="relative mt-4 flex items-center gap-2.5" aria-live="polite">
+          <div className="relative mt-9 mr-[5px] flex items-center gap-2.5" aria-live="polite">
             <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-green-400 bg-green-950 text-green-400 font-black" aria-hidden="true">✓</span>
             <span className="flex-1 min-w-0">
               <span className="block font-black text-green-300">Done</span>
@@ -349,7 +349,8 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
             <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Close</button>
           </div>
         ) : (
-          <div className="relative mt-4 flex flex-wrap justify-end gap-1.5 sm:gap-2">
+          <div className="relative mt-9 mr-[5px] flex flex-wrap justify-end gap-1.5 sm:gap-2">
+            {/* (it. 887, Julian) the buttons 20px further from what is above them (16 → 36), 5px in from the right */}
             <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
             <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
           </div>

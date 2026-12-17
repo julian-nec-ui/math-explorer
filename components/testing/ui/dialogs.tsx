@@ -46,7 +46,8 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
           )}
         </div>
         <div id={`${id}-text`} className="relative">{children}</div>
-        <div className="relative mt-5 flex flex-wrap justify-end gap-1.5 sm:gap-2">
+        {/* (it. 887, Julian) the buttons 20px further from the text (20 → 40), 5px in from the right */}
+        <div className="relative mt-10 mr-[5px] flex flex-wrap justify-end gap-1.5 sm:gap-2">
           <button ref={okRef} type="button" className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
           {closeLabel && <button ref={closeRef} type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={close ?? onClose}>{closeLabel}</button>}
         </div>

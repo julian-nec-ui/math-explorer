@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 886) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 887) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -586,6 +586,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 887 — butoanele ferestrelor mai departe de ce e deasupra (+20 px) și 5 px mai la stânga
+- Julian: Cancel / Export PDF prea aproape de Colour | Grey — în toate ferestrele. Export PDF: rândul de butoane și rândul Done · Saved as mt-4 → mt-9 (16 → 36 px), mr-[5px]; Upload: mt-4 → mt-9, mr-[5px]; dialogurile de confirmare (dialogs.tsx — testul, Log out, Back): mt-5 → mt-10 (20 → 40 px), mr-[5px].
+- Ferestre cu role="dialog" în proiect: doar acestea trei + turul (HowItWorks, fără butoane de acțiune de acest fel).
+- Verificat (700×900): Export PDF — 36 px sub Colour | Grey, 26 px de la marginea dreaptă (era 21); Upload — 36 px sub ultima regulă; dialogul „Do you really want to leave this test?” (test pornit, apoi Yes) — 40 px sub text, 30 px de la dreapta. tsc 0, eslint 0 erori.
 
 ### Iterația 886 — butoanele ferestrelor: principalul verde stins, renunțarea zmeuriu #6e3142
 - Julian (după probe în aplicație: #839696, #6b7a7a, #535f5f, #475252, #873131, #703131, #8a3d53 → #6e3142, aceeași nuanță ca #8a3d53, mai închisă, ca verdele să conducă): testUi — DIALOG_YES_SOFT (dungile laterale #79a591 → #557a69) pentru butonul principal; DIALOG_CANCEL (fost DIALOG_GREY) #6e3142, capetele #2c111b, pentru Cancel / No / Close-ul de după Done.

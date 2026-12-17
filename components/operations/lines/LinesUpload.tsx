@@ -75,7 +75,7 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
           </div>
         )}
         <input ref={input} type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={e => void pick(e.target.files?.[0])} />
-        <div className="relative mt-4 flex flex-wrap justify-end gap-1.5 sm:gap-2">
+        <div className="relative mt-9 mr-[5px] flex flex-wrap justify-end gap-1.5 sm:gap-2">
           {/* (it. 885, Julian) Cancel grey (#839696), bevelled; Choose file exactly like Export PDF (its colour, its hover),
               with an upload sign as Export PDF has its own */}
           <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
