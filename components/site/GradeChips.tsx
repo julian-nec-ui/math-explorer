@@ -194,7 +194,8 @@ export function GradeChips(): ReactElement {
       // halves stopped GAP apart, then: PAUSE ms of nothing (the phone done with their move); the real panel made whole at
       // once, under them (nothing changes to the eye); SHOW ms later the halves go, the panel already there.
       // (TEST: ?gc=p50 / p150 / p300 — other pauses, to find the shortest that never flashes)
-      const t = gcTest(), PAUSE = t === 'p50' ? 50 : t === 'p150' ? 150 : t === 'p300' ? 300 : 100, SHOW = 100;
+      // (it. 860, Julian: the pause 50 ms; ?gc=p100 — the 100 of it. 858–859)
+      const t = gcTest(), PAUSE = t === 'p100' ? 100 : t === 'p150' ? 150 : t === 'p300' ? 300 : 50, SHOW = 100;
       gone = window.setTimeout(() => {
         hold.cancel();
         gone = window.setTimeout(() => { stop(); remove(); }, SHOW);
