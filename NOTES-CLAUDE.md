@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 881) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 882) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -586,6 +586,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 882 — Money & Time: comutatoarele în coloană, sub caseta Explain to Me, unul sub altul
+- Julian: Money | Time și Read clock | Read digital aliniate sub Explain to Me pe desktop, tabletă și telefon, unul sub altul, fără să schimbăm funcționarea și aspectul.
+- Comutatoarele mutate din tablă în components/operations/moneytime/MtSwitches.tsx (MtSwitch which="kind" | "clock"; același aspect; `fill`: cât lățimea dată, tastele după lungimea cuvântului, litere ca pe telefon — 0.66rem, px-1, tracking-wide — ca „Read digital" să încapă). MathExplorer: două sloturi BandWide (hidden md:block, w-[11.45rem]) sub casetă, ca la Slope & Lines; coloana arătată și când caseta e pe rândul titlului (bandInline) pentru moneytime. Tabla le păstrează doar sub md (telefon vertical, pe un rând la marginile casetei — 881).
+- Verificat: 1280×800 — ambele 17.4–206.8 = caseta, fără depășire; Money: doar primul; 768×1024 — 14.8–204.2 = caseta; 812×375 — 11–368 = caseta; 375×812 — pe tablă, 8 / 362; desktop lat — sub Step delay, 11.45rem ca Slope & Lines. tsc 0, eslint 0 erori.
 
 ### Iterația 881 — verificările rămase: Place value, Money & Time
 - Place value (1st, deschis din Roadmap): pe telefon vertical doar Step delay, la marginea stângă a casetei (8 px) — în regulă.

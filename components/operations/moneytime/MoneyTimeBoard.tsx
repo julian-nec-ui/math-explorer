@@ -12,8 +12,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { useAlignToBand } from '../../explorer/alignToBand';
 import { barsTop } from '../../explorer/balloonPlace';
-import { explainClear, explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { setMtMode, useMtMode, type MtMode } from './mtMode';
+import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { MtSwitch } from './MtSwitches';
+import { useMtMode } from './mtMode';
 
 export const HOUR_C = '#7dd3fc';
 export const MIN_C = '#fbbf6b';
@@ -172,19 +173,7 @@ export function Military({ c, show = true, big = true }: { c: Clock; show?: bool
   );
 }
 
-// ——— the switch on top: Money | Time, and for Time, Read clock | Read digital ———
-// (it. 834) a switch pressed after an explanation: its last words ("Done! $0.97") go at once — they were about the
-// other picture, and stood over the clock that came in its place
-function Pills({ opts, value, onPick, disabled, label, small = false }: { opts: [MtMode | 'time', string][]; value: string; onPick: (v: string) => void; disabled: boolean; label: string; small?: boolean }): ReactElement {
-  return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-full border border-zinc-700 bg-zinc-900/80 p-[3px] ${disabled ? 'opacity-50' : ''}`}>
-      {opts.map(([v, t]) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} disabled={disabled} onClick={() => onPick(v)}
-          className={`whitespace-nowrap rounded-full ${small ? 'px-2.5 py-[3px] text-[0.66rem]' : 'px-3 sm:px-4 py-[5px] text-[0.72rem] sm:text-[0.78rem]'} font-black uppercase tracking-wider transition-colors duration-200 ${value === v ? (v === 'money' ? 'bg-[#d4a017] text-[#1a1200]' : 'bg-sky-400 text-[#06243a]') : 'text-zinc-400 hover:text-zinc-100 cursor-pointer'} disabled:cursor-default`}>{t}</button>
-      ))}
-    </div>
-  );
-}
+// ——— the switch on top: Money | Time, and for Time, Read clock | Read digital — MtSwitches.tsx (it. 882) ———
 
 export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const mode = useMtMode();
@@ -361,9 +350,10 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
   return (
     // (pb: the balloon's room under the answer; data-say-left: with no room there, it may stand on the board's left)
     <div data-say-left className={`flex flex-col items-center gap-3 pt-1 desk:pt-9 ${time && narrow ? 'pb-64' : 'pb-28'}`} style={{ width: w }}>
-      <div ref={pillsRef} className={`flex ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center phone:portrait:justify-between`}>
-        <Pills small={compact} label="Money or time" opts={[['money', 'Money'], ['time', 'Time']]} value={time ? 'time' : 'money'} disabled={busy} onPick={x => { explainClear(true); setMtMode(x === 'money' ? 'money' : 'clock'); }} />
-        {time && <Pills small={compact} label="Which clock to read" opts={[['clock', 'Read clock'], ['digital', 'Read digital']]} value={mode} disabled={busy} onPick={x => { explainClear(true); setMtMode(x as MtMode); }} />}
+      {/* (it. 882) on the board only on a phone held upright (narrower than md); wider, in the controls column (MathExplorer) */}
+      <div ref={pillsRef} className={`flex md:hidden ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center phone:portrait:justify-between`}>
+        <MtSwitch which="kind" small={compact} disabled={busy} />
+        <MtSwitch which="clock" small={compact} disabled={busy} />
       </div>
       {!time ? (
         <>

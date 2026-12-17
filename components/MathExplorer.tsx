@@ -6,6 +6,8 @@
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
 import { BandWide } from './explorer/BandWide';
+import { MtSwitch } from './operations/moneytime/MtSwitches';
+import { useMtMode } from './operations/moneytime/mtMode';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
@@ -83,6 +85,7 @@ const OP_ENTER_MS = 1800; // (it. 733) the board's entrance 1.6 s (was 0.8), the
 export default function MathExplorer(): ReactElement {
   const x = useExplanation();
   const { isAnimating } = x;
+  const mtTime = useMtMode() !== 'money';
   const problem = useProblem({ isAnimating, resetResult: x.resetResult });
   const { activeOp, num1, num2, fracParts } = problem;
   const { stepDelay, setStepDelay } = useStepDelay();
@@ -554,7 +557,8 @@ export default function MathExplorer(): ReactElement {
                 landFull={testing && !testOp}
                 under={!framed && activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
                 // (it. 728) Slope & Lines' own controls stay in the column when Explain to Me's band is up on the title's row
-                band={framed || (bandInline && activeOp !== 'lines') ? null : (
+                // (it. 882: Money & Time's switches too)
+                band={framed || (bandInline && activeOp !== 'lines' && activeOp !== 'moneytime') ? null : (
                   <>
                   {!bandInline && <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
                     {/* (it. 430, Julian: now in a frame on a phone too, like Pause / Prev / Next above) (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
@@ -563,6 +567,18 @@ export default function MathExplorer(): ReactElement {
                       {actions(true)}
                     </div>
                   </div>}
+                  {/* (it. 882, Julian) Money & Time: Money | Time, then Read clock | Read digital, one under the other under the
+                      Explain to Me box, each as wide as it (a phone held upright keeps them on the board) */}
+                  {activeOp === 'moneytime' && (
+                    <BandWide className="hidden md:block col-span-2 mt-[7px] w-[11.45rem]">
+                      <MtSwitch which="kind" fill disabled={isAnimating} />
+                    </BandWide>
+                  )}
+                  {activeOp === 'moneytime' && mtTime && (
+                    <BandWide className="hidden md:block col-span-2 mt-[4px] w-[11.45rem]">
+                      <MtSwitch which="clock" fill disabled={isAnimating} />
+                    </BandWide>
+                  )}
                   {/* (it. 627, Julian) Slope & Lines: Draw line | Read graph in the column, 15px under the buttons, its left
                       edge on Step delay's (a phone keeps it on the board, under the equation) */}
                   {activeOp === 'lines' && (
