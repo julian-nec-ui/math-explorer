@@ -56,6 +56,7 @@ const loadLessons = () => import('./testing/Lessons');
 const loadTour = () => import('./explorer/HowToUse');
 const AdditionTestView = lazy(() => loadTests().then(m => ({ default: m.AdditionTestView })));
 const LessonsView = lazy(() => loadLessons().then(m => ({ default: m.LessonsView })));
+const LessonsExportButton = lazy(() => loadLessons().then(m => ({ default: m.LessonsExportButton })));
 const ProbTestFrame = lazy(() => loadLessons().then(m => ({ default: m.ProbTestFrame })));
 const HowToUseTour = lazy(() => loadTour().then(m => ({ default: m.HowToUseTour })));
 const preload = () => { void loadTests(); void loadLessons(); void loadTour(); };
@@ -606,7 +607,7 @@ export default function MathExplorer(): ReactElement {
                 // (Julian) no explanation window while testing — not on the right, not at the bottom: what is right or wrong
                 // is explained going through the answers at the end
                 lessonsOn ? <TestWindow key={`frame-lessons-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={lessonsContent} onBack={backFromFrame} backLabel={ls.open !== null ? 'Back to Lessons' : 'Back to Learning'} kind="Lessons"
-                  extra={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' ? <div className="flex items-center gap-2"><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></div> : undefined} />
+                  extra={<div className="flex items-center gap-2">{/* (it. 839) the list: Export PDF · All N lessons */}{ls.open === null && <Suspense fallback={null}><LessonsExportButton op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /></Suspense>}{(activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability') && <><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></>}</div>} />
                 : <TestWindow key={`frame-test-${activeOp}`} landFull={!testOp} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
               ) : (
               <DigitDrums.Provider value={drums}>

@@ -30,6 +30,7 @@ import { MT_LESSONS } from './lessonsMoneyTime';
 import { LINE_STORE, MT_STORE, PV_STORE } from '../../lib/testStore';
 import { type LessonsState } from './useLessons';
 import { fracNodes } from '../math/inlineFrac';
+import { ExportPdfButton } from './ExportPdf';
 
 // (it. 835) how wide a picture is drawn, words sticking out of its SVG included (a graph's axis name: "notebooks")
 const drawnWidth = (el: HTMLElement): number => {
@@ -51,6 +52,12 @@ export { useLessons, type LessonsState } from './useLessons';
 
 // the lessons of an operation (multiplication since it. 337, division and fractions since it. 338)
 export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : op === 'placevalue' ? PLACE_LESSONS : op === 'moneytime' ? MT_LESSONS : null);
+
+// (it. 839) the lessons' list: Export PDF · All N lessons (in the frame's top row)
+export function LessonsExportButton({ op, opLabel }: { op: string; opLabel: string }): ReactElement | null {
+  const list = lessonsOf(op);
+  return list ? <ExportPdfButton list={list} opLabel={opLabel} /> : null;
+}
 
 // ——— Learn: the pictures one by one, each with its words ———
 export const LEARN_KEY = 700_000;
@@ -273,10 +280,10 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
       ))}
     </div>
   );
-  return <Lesson ls={ls} list={list} />;
+  return <Lesson ls={ls} list={list} opLabel={opLabel} />;
 }
 
-export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): ReactElement {
+export function Lesson({ ls, list, opLabel }: { ls: LessonsState; list: LessonDef[]; opLabel: string }): ReactElement {
   const i = Math.min(ls.open ?? 0, list.length - 1);
   const def = list[i];
   const nextI = list.findIndex((d, k) => k > i && !d.soon);
@@ -307,7 +314,11 @@ export function Lesson({ ls, list }: { ls: LessonsState; list: LessonDef[] }): R
     <div className="flex flex-col gap-3 sm:gap-4 land:gap-2">
       {/* (it. 826) sideways: the title and the three parts in one row (the title cut short if it must) */}
       <div className="flex flex-wrap land:flex-nowrap items-center justify-between gap-x-4 land:gap-x-3 gap-y-2 land:-mt-[2.5rem] land:ml-[12rem] land:h-8">
-        <span className="text-[0.95rem] sm:text-[1.1rem] land:text-[0.8rem] land:truncate land:min-w-0 font-black uppercase tracking-[0.1em] land:tracking-[0.06em]" style={{ color: LESSON_COLOR }}>Lesson {i + 1} · {def.title}</span>
+        {/* (it. 839) Export PDF · This lesson, beside the lesson's title (the three parts keep their one row on a phone) */}
+        <span className="flex items-center gap-2.5 min-w-0">
+          <span className="min-w-0 text-[0.95rem] sm:text-[1.1rem] land:text-[0.8rem] land:truncate font-black uppercase tracking-[0.1em] land:tracking-[0.06em]" style={{ color: LESSON_COLOR }}>Lesson {i + 1} · {def.title}</span>
+          <ExportPdfButton list={list} at={i} opLabel={opLabel} />
+        </span>
         <div className="flex flex-wrap land:flex-nowrap land:shrink-0 items-center gap-1.5 land:gap-1">
           {tab(ls.part === 'learn', 1, 'Learn', () => { voiceHush(); setPart('learn'); setSeed(x => x + 1); })}
           {def.examples && tab(ls.part === 'show', 2, 'Show me', () => { voiceHush(); setPart('show'); setSeed(x => x + 1); })}

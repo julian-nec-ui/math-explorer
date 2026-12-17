@@ -1,0 +1,324 @@
+"use client";
+
+// (it. 839, Julian — mock-ups "Export PDF") Lessons as a PDF file. Never "print": the file is made here and downloaded.
+// Two buttons, each where what it exports is: on the lessons' list "Export PDF · All N lessons", in an open lesson
+// "Export PDF · This lesson" (a phone: the icon and "PDF"). A window says what goes in (the breadcrumb, the lessons, the
+// pages), Export PDF makes it with a pulsing bar ("Exporting lesson 4 of 15…"), then Done · Saved as <name> and Close —
+// to export again, the window is opened again.
+// The pages: A4, white paper; each picture with its words on a dark card, as in the lesson; a header (where it is in
+// the school, the lesson) and a footer (Page n of N). For now Learn, and Show me where its examples are pages
+// (Probability, Slope & Lines, Place value, Money & Time); Show me's step-by-step examples and Try it come next.
+// How: the pages are laid out off the screen (the cards measured, then put on pages), each page drawn to a picture at
+// 300 dpi (html-to-image), and the pictures put into a PDF (pdfWrite)
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { createRoot, type Root } from 'react-dom/client';
+import { CloseX } from '@/components/ui/CloseX';
+import { DIALOG_HOVER, DIALOG_YES, SHOW_ME, TIGHT } from './testUi';
+import { type LessonDef, type Page } from './lessonExamples';
+import { probShowPages, type Maker } from './probTry';
+import { makeLine } from './lineModel';
+import { makePlace } from './pvModel';
+import { makeMt } from './mtModel';
+import { fracNodes } from '../math/inlineFrac';
+import { gradeSuffix, useGrade } from '../roadmap/grades';
+import { A4_W, jpegPdf, type PdfPage, type PdfWord } from '../../lib/pdfWrite';
+
+// ——— what goes in ———
+type Sec = { label: 'Learn' | 'Show me'; pages: Page[] };
+type Doc = { lessons: { n: number; def: LessonDef; secs: Sec[] }[]; crumb: string; file: string; title: string };
+const sectionsOf = (def: LessonDef): Sec[] => {
+  const out: Sec[] = [{ label: 'Learn', pages: def.pages?.() ?? [] }];
+  const kinds = def.line ?? def.pv ?? def.mt ?? def.prob;
+  if (def.examples && kinds) out.push({ label: 'Show me', pages: probShowPages(kinds, def.plv ?? 1, 3, def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : undefined) });
+  return out;
+};
+const slug = (s: string): string => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const schoolOf = (g: number): string => (g <= 5 ? 'Elementary School' : g <= 8 ? 'Middle School' : 'High School');
+// (a page's own Show me: the examples of the four kinds made as pages)
+const hasShowPages = (d: LessonDef): boolean => !!d.examples && !!(d.line ?? d.pv ?? d.mt ?? d.prob);
+
+// ——— the A4 page: 794 × 1123 CSS pixels (96 a inch) ———
+const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = 28, GAP = 12;
+const ROOM = PH - 2 * PAD_Y - HEAD - FOOT;
+const DPI_RATIO = 300 / 96;
+
+// (Julian: the text selectable) a page's words, each where it is drawn — the graphs' numbers and labels too —, for the
+// PDF's invisible text over the picture: its box on the page (in points), its size, and how much Helvetica must be
+// stretched to cover it
+const pageWords = (el: HTMLElement): PdfWord[] => {
+  const pr = el.getBoundingClientRect(), f = A4_W / PW;
+  const ctx = document.createElement('canvas').getContext('2d');
+  const range = document.createRange();
+  const out: PdfWord[] = [];
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes: Node[] = [];
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) nodes.push(n);
+  nodes.forEach((n, ni) => {
+    const parent = n.parentElement, t = n.textContent ?? '';
+    if (!parent || !t.trim()) return;
+    const cs = getComputedStyle(parent);
+    if (cs.visibility === 'hidden' || cs.opacity === '0') return;
+    for (const m of t.matchAll(/\S+/g)) {
+      range.setStart(n, m.index);
+      range.setEnd(n, m.index + m[0].length);
+      const r = range.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const s = cs.textTransform === 'uppercase' ? m[0].toUpperCase() : m[0];
+      const size = r.height * 0.85 * f;
+      let tz = 100;
+      if (ctx) { ctx.font = `${size}px Helvetica, Arial, sans-serif`; const mw = ctx.measureText(s).width; if (mw > 0) tz = Math.max(20, Math.min(400, ((r.width * f) / mw) * 100)); }
+      // (a space after it only where the words have one: "m, the slope" copies as it is written, not "m , the slope")
+      const end = m.index + m[0].length;
+      const sp = end < t.length ? /\s/.test(t[end]) : /^\s/.test(nodes[ni + 1]?.textContent ?? ' ');
+      out.push({ x: (r.left - pr.left) * f, y: (r.bottom - pr.top - r.height * 0.2) * f, size, tz, s: sp ? `${s} ` : s });
+    }
+  });
+  return out;
+};
+
+// (html-to-image copies an <svg> whole, as it is written: what its parts look like by their classes (the page's styles)
+// and by its own <style> isn't in the drawn copy, and the motions in that <style> start over there — the points and
+// lines that come in with a motion were drawn invisible. So, before a page is drawn: each part's look, as it is now that
+// every motion has ended, written on the part itself, and the pictures' <style>s taken out)
+const SVG_LOOK = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'visibility', 'display', 'transform', 'transform-origin', 'transform-box', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'paint-order', 'filter'];
+const freezeSvgs = (page: HTMLElement): void => {
+  const parts = Array.from(page.querySelectorAll<SVGElement>('svg *')).filter(e => e.tagName.toLowerCase() !== 'style');
+  const looks = parts.map(e => { const cs = getComputedStyle(e); return SVG_LOOK.map(p => [p, cs.getPropertyValue(p)] as const); });
+  parts.forEach((e, i) => { looks[i].forEach(([p, v]) => { if (v) e.style.setProperty(p, v); }); e.style.setProperty('animation', 'none'); e.style.setProperty('transition', 'none'); });
+  page.querySelectorAll('svg style').forEach(st => st.remove());
+};
+
+// (how wide a picture is drawn, words sticking out of its SVG included — as Lessons' drawnWidth)
+const drawnWidth = (el: HTMLElement): number => {
+  const r = el.getBoundingClientRect();
+  let l = r.left, rt = r.right;
+  el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
+  return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
+};
+function Pic({ children }: { children: ReactNode }): ReactElement {
+  const ref = useRef<HTMLDivElement>(null);
+  // (never wider than its place on the card)
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // (and not taller than 240px: three cards a page, a lesson's pictures not spread over more paper than needed)
+    const z = Math.min(1, 400 / drawnWidth(el), 240 / el.getBoundingClientRect().height);
+    if (z < 1) el.style.zoom = String(z);
+  }, []);
+  return <div ref={ref}>{children}</div>;
+}
+
+type Item = { kind: 'title'; li: number } | { kind: 'sec'; li: number; label: string } | { kind: 'step'; li: number; page: Page };
+function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
+  const l = doc.lessons[it.li];
+  if (it.kind === 'title') return (
+    <div className="pb-1">
+      <div className="text-[13px] font-black uppercase tracking-[0.16em] text-violet-700">Lesson {l.n}</div>
+      <div className="text-[26px] font-black leading-tight text-zinc-900">{l.def.title}</div>
+      <div className="text-[14px] text-zinc-500">{fracNodes(l.def.sub)}</div>
+    </div>
+  );
+  if (it.kind === 'sec') return <div className="pt-1 text-[12px] font-black uppercase tracking-[0.18em] text-sky-700">{it.label}</div>;
+  // (the picture and its words on one dark card, as in the lesson; the words in the balloon's colours)
+  return (
+    <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3">
+      {it.page.pic && <div className="flex-none max-w-[400px] flex justify-center"><Pic>{it.page.pic}</Pic></div>}
+      <div className="flex-1 min-w-[220px] text-[15px] leading-[1.45] text-zinc-100 [&_b:not([style])]:text-[#00ccff] [text-wrap:pretty]">{fracNodes(it.page.text)}</div>
+    </div>
+  );
+}
+
+// the whole document, off the screen: first the cards in one column (to measure them), then put on pages
+function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }): ReactElement {
+  const items = useMemo(() => doc.lessons.flatMap((l, li): Item[] => [
+    { kind: 'title', li },
+    ...l.secs.flatMap((s): Item[] => (s.pages.length ? [{ kind: 'sec', li, label: s.label }, ...s.pages.map((page): Item => ({ kind: 'step', li, page }))] : [])),
+  ]), [doc]);
+  const col = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState<number[][] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      await document.fonts.ready;
+      await new Promise(r => window.setTimeout(r, 250));
+      if (!live || !col.current) return;
+      const h = Array.from(col.current.children).map(c => (c as HTMLElement).offsetHeight);
+      // (each lesson on a new page; a part's name kept with its first card; a card never split)
+      const out: number[][] = [];
+      let cur: number[] = [], used = 0;
+      const brk = () => { if (cur.length) out.push(cur); cur = []; used = 0; };
+      items.forEach((it, i) => {
+        const need = h[i] + (cur.length ? GAP : 0) + (it.kind === 'sec' && i + 1 < items.length ? h[i + 1] + GAP : 0);
+        if ((it.kind === 'title' && cur.length) || (cur.length && used + need > ROOM)) brk();
+        used += h[i] + (cur.length ? GAP : 0);
+        cur.push(i);
+      });
+      brk();
+      setPages(out);
+    })();
+    return () => { live = false; };
+  }, [items]);
+  useEffect(() => { if (pages) onLaid(pages.length); }, [pages, onLaid]);
+  if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.map((it, i) => <div key={i}><ItemView it={it} doc={doc} /></div>)}</div>;
+  return (
+    <>
+      {pages.map((pg, k) => {
+        const l = doc.lessons[items[pg[0]].li];
+        return (
+          <div key={k} data-pdf-page={k} data-pdf-li={items[pg[0]].li} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
+            <div className="flex items-start justify-between gap-4 border-b border-zinc-200 text-[11px] text-zinc-500" style={{ height: HEAD - 10, marginBottom: 10 }}>
+              <span>{doc.crumb}</span>
+              <span className="font-bold text-violet-700">Lesson {l.n} · {l.def.title}</span>
+            </div>
+            <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
+            <div className="flex items-end justify-between text-[11px] text-zinc-400" style={{ height: FOOT }}>
+              <span>Math Explorer</span>
+              <span>Page {k + 1} of {pages.length}</span>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+// ——— the window ———
+type Phase = { at: 'idle' } | { at: 'run'; done: number; label: string } | { at: 'done' } | { at: 'error'; text: string };
+const ICON = <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M11.5 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v5" /><path d="M14 18h7M18 15l3 3-3 3" /></svg>;
+
+function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: number | null; opLabel: string; onClose: () => void }): ReactElement {
+  const grade = useGrade();
+  // (the lessons, their random numbers made once: what is measured is what is exported)
+  const doc = useMemo((): Doc => {
+    const pick = at === null ? list.map((def, i) => ({ def, n: i + 1 })).filter(x => !x.def.soon) : [{ def: list[at], n: at + 1 }];
+    const g = grade ? `grade${grade}-` : '';
+    const file = at === null ? `${g}${slug(opLabel)}-all-lessons.pdf` : `${g}${slug(opLabel)}-lesson-${String(at + 1).padStart(2, '0')}-${slug(list[at].title)}.pdf`;
+    return {
+      lessons: pick.map(x => ({ ...x, secs: sectionsOf(x.def) })),
+      crumb: grade ? `${schoolOf(grade)} › ${grade}${gradeSuffix(grade)} grade › ${opLabel}` : opLabel,
+      file,
+      title: at === null ? `${opLabel} - all lessons` : `${opLabel} - Lesson ${at + 1}: ${list[at].title}`,
+    };
+  }, [list, at, opLabel, grade]);
+  const [pages, setPages] = useState(0);
+  const [phase, setPhase] = useState<Phase>({ at: 'idle' });
+  const host = useRef<HTMLDivElement | null>(null);
+  const root = useRef<Root | null>(null);
+  const stop = useRef(false);
+  // (laid out once, when the window opens: the pages counted before Export PDF is pressed)
+  useEffect(() => {
+    const el = document.createElement('div');
+    el.className = 'mx-pdf';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el);
+    host.current = el;
+    const r = createRoot(el);
+    root.current = r;
+    r.render(<PdfDoc doc={doc} onLaid={setPages} />);
+    return () => { stop.current = true; window.setTimeout(() => { r.unmount(); el.remove(); }, 0); };
+  }, [doc]);
+  const closeFn = useRef(onClose);
+  useEffect(() => { closeFn.current = onClose; });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeFn.current(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const lessonsN = doc.lessons.length;
+  const run = async () => {
+    const el = host.current;
+    if (!el || !pages || phase.at === 'run') return;
+    stop.current = false;
+    setPhase({ at: 'run', done: 0, label: at === null ? `Exporting lesson 1 of ${lessonsN}…` : `Exporting page 1 of ${pages}…` });
+    try {
+      const { toCanvas, getFontEmbedCSS } = await import('html-to-image');
+      const els = Array.from(el.querySelectorAll<HTMLElement>('[data-pdf-page]'));
+      const fontEmbedCSS = await getFontEmbedCSS(els[0]);
+      const out: PdfPage[] = [];
+      for (let k = 0; k < els.length; k++) {
+        if (stop.current) return;
+        const li = Number(els[k].dataset.pdfLi ?? 0);
+        setPhase({ at: 'run', done: k, label: at === null ? `Exporting lesson ${li + 1} of ${lessonsN}…` : `Exporting page ${k + 1} of ${els.length}…` });
+        freezeSvgs(els[k]);
+        const c = await toCanvas(els[k], { pixelRatio: DPI_RATIO, backgroundColor: '#ffffff', fontEmbedCSS, width: PW, height: PH });
+        const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/jpeg', 0.86));
+        if (!blob) throw new Error('A page could not be drawn.');
+        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]) });
+      }
+      if (stop.current) return;
+      setPhase({ at: 'run', done: els.length, label: 'Saving…' });
+      const url = URL.createObjectURL(jpegPdf(out, doc.title));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setPhase({ at: 'done' });
+    } catch {
+      if (!stop.current) setPhase({ at: 'error', text: "The PDF couldn't be made. Try again." });
+    }
+  };
+  const pct = phase.at === 'run' && pages ? Math.round((phase.done / pages) * 100) : phase.at === 'done' ? 100 : 0;
+  const what = at === null ? `All ${lessonsN} lessons${list.some(d => d.part === 'advanced') ? ' (Basic + Advanced)' : ''}` : `Lesson ${at + 1} · ${list[at].title}`;
+  const parts = doc.lessons.some(x => hasShowPages(x.def)) ? 'Learn and Show me' : 'Learn';
+  return createPortal(
+    <div className="animate-backdrop-in fixed inset-0 z-[100] flex overflow-y-auto overscroll-contain p-4 max-sm:p-2 bg-black/60 backdrop-blur-[3px]" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="pdf-title" data-pdf-export
+        className="animate-dialog-in relative m-auto w-full max-w-[25rem] rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-5 text-zinc-200 text-[0.9rem] leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(0,0,0,0.5),0_1.5rem_3rem_rgba(0,0,0,0.6),0_0_0_1px_rgba(0,0,0,0.4)]">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 rounded-t-2xl bg-linear-[180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_100%]" />
+        {/* (Julian: 20% smaller than the Upload window's ✕ — 32 × 29; a touch screen keeps its own) */}
+        <CloseX corner onClick={onClose} className="mx-corner-xs" />
+        <h2 id="pdf-title" className="relative pr-9 text-[1.1rem] sm:text-[1.2rem] font-black leading-tight text-[#c4b5fd]">{at === null ? 'Export lessons as PDF' : 'Export this lesson as PDF'}</h2>
+        <div className="relative mt-1 text-[0.78rem] text-zinc-400">{doc.crumb}</div>
+        <ul className="relative mt-3 space-y-0.5">
+          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{what}</li>
+          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{parts}</li>
+          <li className="pl-6 text-zinc-400">{pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Counting the pages…'} · A4 · colour</li>
+        </ul>
+        {phase.at === 'run' && (
+          <div className="relative mt-4" aria-live="polite">
+            <div className="mx-pdf-track"><div className="mx-pdf-fill" style={{ width: `${pct}%` }} /></div>
+            <div className="mt-1.5 flex justify-between text-[0.78rem] text-zinc-300"><span>{phase.label}</span><span className="tabular-nums">{pct}%</span></div>
+          </div>
+        )}
+        {phase.at === 'done' && <div className="relative mt-4 mx-pdf-track"><div className="mx-pdf-fill mx-pdf-full" style={{ width: '100%' }} /></div>}
+        {phase.at === 'error' && <div className="relative mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-red-300">{phase.text}</div>}
+        {phase.at === 'done' ? (
+          <div className="relative mt-4 flex items-center gap-2.5" aria-live="polite">
+            <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-green-400 bg-green-950 text-green-400 font-black" aria-hidden="true">✓</span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-black text-green-300">Done</span>
+              <span className="block truncate text-[0.78rem] text-zinc-400" title={doc.file}>Saved as {doc.file}</span>
+            </span>
+            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <div className="relative mt-4 flex flex-wrap justify-end gap-1.5 sm:gap-2">
+            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={onClose}>Cancel</button>
+            <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// ——— the button: on the list (`at` null — every lesson) or in a lesson (`at` its place) ———
+export function ExportPdfButton({ list, at = null, opLabel }: { list: LessonDef[]; at?: number | null; opLabel: string }): ReactElement {
+  const [open, setOpen] = useState(false);
+  const n = list.filter(d => !d.soon).length;
+  const full = at === null ? `All ${n} lessons` : 'This lesson';
+  return (
+    <>
+      <button type="button" data-pdf-button={at === null ? 'all' : 'one'} onClick={() => setOpen(true)} title={`Export PDF · ${full}`} aria-label={`Export PDF: ${full.toLowerCase()}`}
+        className="shrink-0 inline-flex items-center gap-1.5 h-8 land:h-7 px-3 land:px-2 rounded-full border border-[#a78bfa] bg-[#a78bfa]/10 text-[0.72rem] land:text-[0.66rem] font-black uppercase tracking-wider text-[#c4b5fd] whitespace-nowrap cursor-pointer hover:bg-[#a78bfa]/20">
+        {ICON}<span className="max-sm:hidden land:hidden">Export </span>PDF<span className="max-sm:hidden land:hidden"> · {full}</span>
+      </button>
+      {open && <ExportWindow list={list} at={at} opLabel={opLabel} onClose={() => setOpen(false)} />}
+    </>
+  );
+}

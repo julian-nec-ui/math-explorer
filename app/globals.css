@@ -69,6 +69,8 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
    is, centred; a touch screen keeps its own small plate (below) */
 @media not ((hover: none) and (pointer: coarse)) {
   .mx-close.mx-corner.mx-corner-sm { width: 40px; height: 36px; border-radius: 0 var(--win-r, 1rem) 0 12.6px; }
+  /* (it. 839, Julian — mock-up) the Export PDF window's: 20% smaller again, 32 × 29, the X as it is */
+  .mx-close.mx-corner.mx-corner-xs { width: 32px; height: 29px; border-radius: 0 var(--win-r, 1rem) 0 10px; }
 }
 .mx-corner-grade svg path { stroke-width: 2.7; }
 /* (it. 597, Julian) on phones (the `phone` variant's query: portrait or landscape) the plate 12% smaller — 38×34, its inner
@@ -373,3 +375,15 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 721, Julian) Take a Tour's words folded away (useHeaderLayout): their box goes too, or the button's gap stayed
    before the compass — on a phone, Slope & Lines (no avatar), Log out → compass was 17px, the others 8px */
 [data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none; }
+
+/* (it. 839, Julian — mock-up) Export PDF: the pages laid out off the screen, their motions jumped to their end (a picture
+   is drawn as it is when all has come in); the bar while the PDF is made — it pulses and a light runs over it; green when done */
+.mx-pdf { position: fixed; left: -30000px; top: 0; pointer-events: none; }
+.mx-pdf *, .mx-pdf *::before, .mx-pdf *::after { animation-delay: 0s !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+.mx-pdf-track { height: 12px; border-radius: 999px; background: #2a2a36; border: 1px solid #3a3a48; overflow: hidden; }
+.mx-pdf-fill { position: relative; height: 100%; border-radius: 999px; background: #8b6cf6; overflow: hidden; transition: width 0.35s ease; animation: mxPdfPulse 1.4s ease-in-out infinite; }
+.mx-pdf-fill::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.35); animation: mxPdfSweep 1.2s linear infinite; }
+.mx-pdf-fill.mx-pdf-full { animation: none; background: #4ade80; }
+.mx-pdf-fill.mx-pdf-full::after { display: none; }
+@keyframes mxPdfPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+@keyframes mxPdfSweep { from { left: -40px; } to { left: 100%; } }

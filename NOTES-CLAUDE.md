@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 838) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 16 Dec 2026, after iteration 839) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -544,6 +544,15 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 839 — Lessons: Export PDF (o lecție sau toate), cu text selectabil
+- Julian (machete): niciodată „print” — exportăm un fișier. Iconița: o filă cu săgeată în afară (Tabler file-export), peste tot. Lista de lecții: „Export PDF · All N lessons” în rândul de sus al ramei (MathExplorer `extra`, LessonsExportButton din Lessons, lazy). Lecția deschisă: „Export PDF · This lesson” lângă titlul lecției (cele trei părți rămân pe un rând pe telefon). Telefon / telefon culcat: doar iconița și „PDF”.
+- Fereastra (ExportPdf.tsx, stilul ferestrei Upload): titlul, breadcrumb-ul (Middle School › 7th grade › Slope & Lines, după clasa aleasă), ce intră (toate lecțiile / Lesson n · titlul; Learn [and Show me]), numărul exact de pagini (paginile se așază la deschidere). Export PDF → bara care pulsează, cu o lumină care trece, „Exporting lesson 4 of 15…” și procentul; la final bara verde, ✓ Done · Saved as <nume> și Close (fără Export again — fereastra se redeschide). Cancel oprește. ✕ 32 × 29 (.mx-corner-xs, doar pe ecrane fără touch; Julian: doar aici deocamdată, celelalte ferestre analizate mai târziu).
+- Numele: grade7-slope-and-lines-all-lessons.pdf / grade7-slope-and-lines-lesson-03-m-the-slope.pdf (fără clasă aleasă: fără „gradeN-”). Folderul nu-l spunem (îl alege browserul).
+- Paginile: A4 (794 × 1123 px), hârtie albă, fiecare desen cu cuvintele lui pe un card închis (ca în lecție), desenul ≤ 400 × 240 px (trei carduri pe pagină); antet (școala › clasa › operația, Lesson n · titlul), subsol (Math Explorer, Page n of N); fiecare lecție de la o pagină nouă; numele unei părți (LEARN / SHOW ME) ținut cu primul ei card. Conținut acum: Learn la toate operațiile; Show me unde exemplele sunt pagini (Probability, Slope & Lines, Place value, Money & Time). Urmează: Show me pas cu pas (adunare … fracții), apoi Try it cu răspunsurile la final.
+- Cum: paginile așezate în afara ecranului (.mx-pdf: mișcările sărite la capăt), fiecare desenată la 300 dpi cu html-to-image (dependință nouă, instalată de Julian pe Mac — shell-ul meu e Linux, nu instalez în node_modules), JPEG 0.86; lib/pdfWrite.ts scrie PDF-ul singur (fără bibliotecă). Text selectabil (Julian): peste imagine, cuvintele paginii ca text invizibil (Tr 3, Helvetica WinAnsi), fiecare la locul lui, întins (Tz) cât cuvântul desenat — se selectează, se copiază, se caută; − → -, y₂ → y2, ✓ ✗ lăsate afară; spațiu doar unde e în text („m, the slope”).
+- Capcană găsită: html-to-image copiază un <svg> întreg, cu <style>-ul lui — animațiile (lp-pop, lp-fade) porneau din nou în copie și punctele / ghidajele ieșeau invizibile. freezeSvgs: înainte de desen, aspectul fiecărei părți din SVG scris pe ea, animațiile oprite, <style>-urile scoase.
+- Verificat: Slope & Lines toate (36 pagini, ~10 MB, câteva secunde), o lecție (3 pagini, 0.8 MB), Addition clasa 1 (11 pagini); imaginile paginilor privite (puncte, trepte, triunghiul rise/run, fracții, coloane); structura PDF (xref, lungimi) și pdfinfo / pdftotext pe un PDF scris de pdfWrite: titlul și textul corecte. Telefon 375×812, 812×375, desktop: butoanele fără suprapuneri, fără scroll orizontal. tsc 0, eslint 0 erori (21 avertismente).
 
 ### Iterația 838 — Upload m & b: două puncte pe dreapta activă
 - Julian (varianta A): pe dreapta aleasă (cea groasă) două puncte, cu linii punctate până la ambele axe în culoarea dreptei, valorile x și y colorate pe axe și eticheta „(x, y)” fără fundal, care nu calcă pe nicio dreaptă, linie punctată sau pe cealaltă etichetă. Varianta B (același x pentru toate dreptele) — mai târziu.
