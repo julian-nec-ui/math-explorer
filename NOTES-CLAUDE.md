@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 877) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 878) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -32,6 +32,11 @@ where). The newest entries are in the Journal at the very bottom.
 8. Rebuilding the cloud copy (done 10 Dec, it. 571): stage ALL of components/, app/, lib/, claude-tools/, NOTES and
    next.config.ts (4 calls of ≤ 50 files; ~165 files), keep node_modules in uploads, copy claude-tools/build.js →
    /home/claude/appbuild/ and build_changes.py + shot.py → /home/claude/mxiter/, build once, then `prev` = this copy.
+
+### 0b. Repere (Julian, 17 Dec 2026)
+Secțiunea „Repere” (înainte de Decisions) e permanentă: nu se șterge și nu se mută în history. După orice schimbare
+mare (tab / pagină / fereastră nouă, animație nouă sau schimbată, arhitectură, bug greu — cauză + soluție) adaugă acolo
+un reper Rn; retușurile mărunte merg doar în Journal. Când depanezi ceva, caută întâi în Repere.
 
 ### 1. Julian and how to talk to him
 - **(Julian, 2 Dec 2026 — he was unhappy, and rightly: each small slip costs HIM time.) Think before handing over, not
@@ -311,6 +316,38 @@ Each iteration (N = the next number):
   Before moving it, copy what still counts into the map (§2), the Decisions or notes/reference.md.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
 
+## Repere (permanente — NU se șterg, NU se mută în notes/history-*; Julian, 17 Dec 2026)
+Aici intră numai schimbările mari, la care ne putem întoarce când depanăm ceva asemănător: un tab / o pagină / o fereastră
+nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
+(o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
+mai facem, unde e în cod. Cele mai noi sus.
+
+### R1 — Sclipirea panourilor Learn / Explain / Explore pe telefon (it. 842–877, 17 Dec 2026)
+- Simptomul: pe pagina de start, la apăsarea Learn / Explain / Explore, cardul vine animat din două jumătăți; pe
+  telefonul lui Julian (Samsung S26 Ultra, Chrome, ținut VERTICAL) apărea o sclipire scurtă — emblema din fundal (√, ∞,
+  ∫, graficul, parabola, cercul mare) desenată peste card un cadru, mai ales la baza cardului; uneori taburile clipeau.
+  În emulator (Claude) nu s-a văzut NICIODATĂ; pe telefonul culcat, tabletă, desktop nu apărea.
+- Cauza: stratul emblemei (.site-logo-full, fix pe tot ecranul) cu `filter: drop-shadow(24px)` (glow-ul) + mask +
+  will-change. Chrome pe Android ține asta ca strat scump în placa grafică; orice strat creat / scos (copiile jumătăților
+  din animație) îl făcea să recompună ecranul și, un cadru, emblema ieșea peste card. Agravant: emblema la z-index negativ
+  (−10) în .site-bg (relative isolate) — problemă cunoscută la Chrome.
+- Soluția: (1) fără glow pe telefonul vertical — site.css: `@media (width < 48rem) and (orientation: portrait)
+  { .site-logo-full… { filter: none } }` (it. 875; diferența vizuală aproape zero, emblema e la 20%); (2) emblema la
+  z-0 și conținutul la `relative z-[1]` în SiteShell.tsx, fără z-index negativ (it. 873).
+- Animațiile finale (GradeChips.tsx, useLayoutEffect cu `parts`): Learn — jumătăți stânga/dreapta de la margini spre
+  centru; Explain — din centru spre margini (sus +25%, jos −25%) (876); Explore — pe telefon două jumătăți DREPTE pe 45°
+  (dreapta din dreapta-sus, stânga din stânga-jos); pe tabletă / desktop tăietura pe diagonală cu ferestre rotite. Pe
+  telefon ferestrele rotite (diagonala adevărată) sclipesc la baza cardului (877) — NU le folosi pe telefon. La
+  întâlnire: 25 ms → panoul real întreg sub ele → 75 ms → jumătățile scoase.
+- Ce NU a ajutat (nu repeta): oprirea / pauza animației din fundal (848, 850, 863, 868, 870), fade pe tot cadrul (843 —
+  taburile clipeau), panoul într-o bucată (845), buffer / card negru dedesubt (855 — mai rău), wipe (853 — mai rău),
+  jumătăți invizibile păstrate (866 — taburile clipeau tare), oprirea la 95% / 1.5 px / 0.5 px (856–861), opacitate pe
+  tot drumul (871), animație inversă (872).
+- Cum am găsit-o: teste de izolare ?gc=… pe adresă, rulate de Julian pe telefon (nofilter și nomask au vindecat) +
+  căutare pe net („Chrome Android fixed layer filter flicker”, z-index negativ). Lecția: pentru o sclipire care apare
+  doar pe telefonul real, izolează straturile scumpe (filter, mask, backdrop, will-change, z-index negativ) cu
+  parametri de test, înainte de a umbla la animație; caută pe net devreme.
+
 ## Decisions (still valid — don't change without being asked)
 - (12 Dec 2026, it. 676–698) Site: Sign in / Sign up fields with realistic icons (FieldIcon: cyan user, gold horizontal key), hover 0.325 s, icon rises 8% and darkens ×0.77. Site tabs with icons (TabIcon: house / bulb / compass / envelope; silver when not chosen, the tab's palette when chosen; text of the chosen tab in the icon's gradient). Tab colours: Home #00cccc, What we do #b30047, Explore math #009900, Contact us #66b2ff. Title "Math Explorer" in cyan chrome (.site-title-in), "h" and "p" with gently arced strokes and a #b30047 3D foot (TitleArc). Tagline 0.93rem silver-cyan with bead dots. Phone drums grow 30%; every count drum turns with a finger. Roadmap stations: "1st Grade" + "Explore".
 
@@ -544,6 +581,9 @@ Each iteration (N = the next number):
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 878 — NOTES: secțiunea permanentă „Repere” + R1 (sclipirea panourilor)
+- Julian: o secțiune de repere care nu se șterge niciodată, doar pentru schimbări mari / buguri grele (nu retușuri), ca să putem da backtrace la depanare. Adăugat „## Repere” înainte de Decisions, regula în §0b, primul reper R1: sclipirea Learn / Explain / Explore pe telefon — simptom, cauză (glow-ul emblemei + z-index negativ), soluție, animațiile finale, ce nu a ajutat, cum am găsit-o.
 
 ### Iterația 877 — Explore pe telefon: înapoi la jumătățile drepte pe 45°
 - Julian (S26 Ultra): Learn și Explain din 876 perfecte, nimic de schimbat; Explore B (diagonala adevărată, ferestre rotite) sclipea jos, unde se vede cercul mare al emblemei. Pe telefon (onPhone) Explore revine la varianta A: două jumătăți drepte (dreapta din dreapta-sus, stânga din stânga-jos, drum la 45°, it. 787/842). Tabletă / desktop: tăietura pe diagonală, neschimbat.
