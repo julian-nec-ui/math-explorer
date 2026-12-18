@@ -13,7 +13,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   // (it. 674) grades 5–6: Decimals — the four operations with decimals; grade 7: Negative numbers — the four with signs
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
   6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios'], // (it. 910) Ratios
-  7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division'],
+  7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division', 'proportions'], // (it. 913) Proportions
 };
 
 // (it. 671) each grade's school colour (the roadmap's: Elementary orange, Middle ruby, High sky)

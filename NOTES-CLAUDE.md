@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 912) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 913) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 913 — Clasa a 7-a: Proportions (tabla, Lessons, Testing, How to use)
+- Machetă: artifact „Proportions board mock-up” (e8f59de0). Culori: x #F2B84B, y #EF7D6D, k / linia #3CC4B4 (PP_X / PP_Y / PP_K). Originea 0 în afara graficului (colțul stânga-jos), nu pe linie. Cuvintele din balon: doar verzi, fără subliniere (Julian — confirmat în cod, it. 291).
+- `components/operations/grade7/ProportionsBoard.tsx` (op `proportions`, tab „Proportions”, short „Prop.”, categoria algebra): N1 = k·10 + poveste (k 2–9; dolari/pound, mile/oră, pagini/zi). Tabel x / y / y ÷ x, puncte pe grafic, linia prin 0, y = kx. Trei forme: WIDE, TALL (telefon vertical, fs 13, eticheta 86), LOW (telefon orizontal: „x” / „y”, cifre mari, fără coordonate lângă puncte).
+- `ppPics.tsx`, `ppModel.tsx` (findK, missY, missX, isProp, graphK, equation, solve, unitRate; PP_LEVELS), `lessonsProportions.tsx` (8 lecții), `LessonDef.pp`, `PP_STORE`, `tours/ppStops.ts`; grades.ts (clasa 7), roadmapScript (gata).
+- Verificat cu măsurători (suprapuneri de text, text în afara tablei): desktop, tabletă, telefon vertical și orizontal — 0 suprapuneri. Lecția 4 și test Medium pe telefon. Retușuri (Julian): orizontal — mai puțin loc păstrat sub tablă (VH × 0.7 în calcul; balonul în stânga): 280 → 359px, textul ~9 → ~11px; tabletă — pt-5, 8px între taburi și tabel.
 
 ### Iterația 912 — Log out mai rapid (~4,2 s → ~2,5 s)
 - Mostră: artifact „Log out: a faster animation” (52bc0af7). Vălul 225→180 ms; „Logging you out…” 825+1350 → 500+600 ms; întunecarea 500→300; pauza sub văl 112→80 + 2 cadre + 250→150; ieșirea 675→420. Pauza (anti-sclipire R1) păstrată, scurtată.

@@ -17,6 +17,7 @@ import MoneyTimeBoard from './moneytime/MoneyTimeBoard';
 import EqualFractionsBoard from './grade4/EqualFractionsBoard';
 import TenthsBoard from './grade4/TenthsBoard';
 import RatiosBoard from './grade6/RatiosBoard';
+import ProportionsBoard from './grade7/ProportionsBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -130,4 +131,7 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 910, Julian — mock-up "Ratios board") grade 6: Ratios — groups, a ratio table, a double number line
   { id: 'ratios', label: 'Ratios', short: 'Ratios', icon: ':', color: '#5c9dff', category: 'basic', framed: true,
     board: c => <RatiosBoard key={`ratios-${c.boardKey}`} {...props(c)} /> },
+  // (it. 913, Julian — mock-up "Proportions board") grade 7: Proportions — a table, y ÷ x = k, a graph through 0, y = kx
+  { id: 'proportions', label: 'Proportions', short: 'Prop.', icon: '∝', color: '#3cc4b4', category: 'algebra', framed: true,
+    board: c => <ProportionsBoard key={`proportions-${c.boardKey}`} {...props(c)} /> },
 ];
