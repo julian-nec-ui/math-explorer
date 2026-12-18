@@ -14,7 +14,7 @@ import { TOPIC_LABEL, gradeSuffix, useGrade, useTopic } from '../roadmap/grades'
 
 // a colour as a metal: lighter on top, the colour in the middle, darker at the foot
 const metal = (c: string): CSSProperties => ({ '--gr': `linear-gradient(180deg, color-mix(in srgb, ${c} 30%, #fff) 0%, ${c} 58%, color-mix(in srgb, ${c} 70%, #000) 100%)`, '--gl': `color-mix(in srgb, ${c} 55%, transparent)` } as CSSProperties);
-const SCHOOL = (g: number) => (g <= 5 ? '#fb923c' : g <= 8 ? '#fb7185' : '#38bdf8');
+const SCHOOL = (g: number) => (g <= 5 ? '#ef964e' : g <= 8 ? '#fb7185' : '#38bdf8');
 
 export function GradePath({ label, color, hidden = false }: { label: string; color: string; hidden?: boolean }): ReactElement | null {
   const grade = useGrade();

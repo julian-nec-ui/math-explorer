@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 908) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 909) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 909 — Roadmap: titlul lângă pătrățel, OPEN în rândul lui, HERE pe margine, Elementary mai blând
+- Machetă: artifact „Roadmap topic cards: title beside the badge” (0719cc95), varianta B.
+- `.head` (flex): pătrățel · titlu (alb metalic gravat, 10px de pătrățel, flex:1) · OPEN/SOON (`.tags`, 15% mai mic). Titlul se rupe pe rânduri, nu mai poate intra sub OPEN (pastila stătea absolut în colț — se suprapunea la unele lățimi).
+- Fostul LAST → `.lastp` „HERE” (7,5px; Julian a ales după CURRENT / NOW): pe marginea de jos, dreapta, pe jumătate peste linie, culoarea inelului. `.topics` minmax(240px), gap 18px pe verticală; `.gr` min-width 150px.
+- Elementary: #fb923c → #ef964e (roadmapScript, grades.ts gradeColor, GradePath, GradeChips).
+- Verificat cu script (suprapuneri titlu/OPEN, HERE/exemplu/card vecin) la 1322px și pe telefon 375×812.
 
 ### Iterația 908 — Roadmap: cardurile de subiect (LAST, fracții, OPEN, apăsare, semne centrate)
 - Machetă: artifact „Roadmap topic cards” (bc96a33f). LAST pe marginea de sus (era jos, peste exemplu); `.ex:has(.fr)` padding 5px, fără margin negativ — fracția încape în căsuță; hover: OPEN se luminează; click: `.press` (cardul coboară 3px, 160 ms), apoi onOpen — același click al cardului.

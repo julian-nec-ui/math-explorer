@@ -17,7 +17,7 @@ const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#0099
 // (it. 709, Julian) the three chips were Grade 1 · Grade 2 · Grade 3 (from before the Roadmap); now the page's own three
 // words, LEARN · EXPLAIN · EXPLORE: what each part of the app does. The look, the panel and its ways of closing unchanged
 const ALL_OPS = Object.keys(OP);
-const SCHOOL = { 'Elementary · 1–5': '#fb923c', 'Middle · 6–8': '#f43f5e', 'High · 9–12': '#38bdf8' } as Record<string, string>;
+const SCHOOL = { 'Elementary · 1–5': '#ef964e', 'Middle · 6–8': '#f43f5e', 'High · 9–12': '#38bdf8' } as Record<string, string>;
 const TABS: { color: string; dark: string; title: string; rows: [string, string][]; tagsLabel: string; tags: Record<string, string>; exampleLabel: string; example: string; start: string }[] = [
   { color: '#22d3ee', dark: '#0891b2', title: 'Learn', rows: [
     ['What it is', 'Lessons that teach one idea at a time, from the very beginning.'],

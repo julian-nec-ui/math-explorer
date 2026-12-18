@@ -10,7 +10,7 @@ let alive = true;
 const timers = [];
 
 const SCHOOLS = [
-  { id: 'el', name: 'Elementary School', grades: [1, 2, 3, 4, 5], c: '#fb923c', ico: '🎒', text: 'Numbers, adding and taking away, times tables, sharing, first fractions.' },
+  { id: 'el', name: 'Elementary School', grades: [1, 2, 3, 4, 5], c: '#ef964e', ico: '🎒', text: 'Numbers, adding and taking away, times tables, sharing, first fractions.' },
   { id: 'mi', name: 'Middle School', grades: [6, 7, 8], c: '#f43f5e', ico: '🧭', text: 'Fractions and ratios, chance, slopes and lines, first equations.' },
   { id: 'hi', name: 'High School', grades: [9, 10, 11, 12], c: '#38bdf8', ico: '🎓', text: 'Algebra, functions, geometry, statistics — coming step by step.' },
 ];
@@ -363,11 +363,13 @@ function centerSign(b) {
 function showTopics(g, s, tv) {
   T[g].forEach((t, i) => {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
-    el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${frac(t[0])}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${frac(t[4])}</div>`;
+    // (it. 909, Julian) OPEN in the title's row (badge · title · OPEN: never over each other); LAST on the card's bottom edge
+    const isLast = !!lastOp && (t[6] ?? t[5]) === lastOp && g === start;
+    el.innerHTML = `${isLast ? '<span class="lastp">HERE</span>' : ''}<div class="head"><span class="s">${frac(t[0])}</span><h4>${t[1]}</h4><span class="tags">${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}</span></div><p>${t[2]}</p><div class="ex">${frac(t[4])}</div>`;
     // (it. 674) t[6]: a topic of several operations (decimals, negatives) — its tabs inside it
     // (it. 908, Julian) the card dips like a pressed button first, then the topic opens
     el.onclick = () => { if (!(t[3] && t[5]) || el.classList.contains('press')) return; el.classList.add('press'); window.setTimeout(() => { el.classList.remove('press'); onOpen(t[5], g, t[6] ?? null, onGuard); }, 160); };
-    if (lastOp && (t[6] ?? t[5]) === lastOp && g === start) el.classList.add('last');
+    if (isLast) el.classList.add('last');
     if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
     centerSign(el.querySelector('.s'));

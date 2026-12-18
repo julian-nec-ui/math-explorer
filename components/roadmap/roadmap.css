@@ -35,7 +35,7 @@
 @keyframes rm-ripple{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.9);opacity:0}}
 /* ---------- the grades of a school ---------- */
 .rm .grades{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;min-height:0}
-.rm .gr{position:relative;cursor:pointer;min-width:120px;flex:1;padding:14px 14px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#1a212c,#121820);
+.rm .gr{position:relative;cursor:pointer;min-width:150px;flex:1;padding:14px 14px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#1a212c,#121820);
   opacity:0;transform:translateY(14px) scale(.96);animation:rm-in .45s cubic-bezier(.2,1.1,.4,1) forwards;transition:border-color .25s,transform .25s,box-shadow .25s}
 .rm .gr:not(.on):hover{transform:translateY(-4px)!important;border-color:var(--c)}
 .rm .gr.on{cursor:default;border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 22px color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#1a212c),#121820)}
@@ -49,7 +49,7 @@
 .rm .gr .l{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-top:6px}
 .rm .gr .dots{display:flex;gap:4px;margin-top:8px}.gr .dots span{width:7px;height:7px;border-radius:50%;background:#334155}.gr .dots span.ok{background:var(--c);box-shadow:0 0 6px var(--c)}
 /* ---------- the topics of a grade ---------- */
-.rm .topics{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.rm .topics{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 12px} /* (it. 909) wider; room under for LAST */
 .rm .tp{position:relative;padding:14px;border-radius:16px;border:1px solid var(--line);background:#121820;opacity:0;transform:translateY(10px);animation:rm-in .4s forwards;cursor:pointer;transition:border-color .25s,transform .25s}
 .rm .tp:hover{border-color:var(--c);transform:translateY(-3px)!important}
 /* (it. 908, Julian) hovered, the card's OPEN lights softly; clicked, the card dips like a pressed button (.press — the
@@ -82,8 +82,11 @@
 @media(max-width:480px){.rm .top{flex-wrap:nowrap;gap:8px}.rm .brand{font-size:9px;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
 /* (it. 664) the topic opened last (back from the app): a soft ring of its school's colour and a small "LAST" */
 .rm .tp.last{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 30%,transparent),0 4px 0 #070a0e}
-/* (it. 908, Julian: it covered the example's fraction) on the card's top edge, where nothing is under it */
-.rm .tp.last::after{content:'LAST';position:absolute;left:14px;top:-8px;font-size:9px;font-weight:800;letter-spacing:.14em;padding:1px 6px;border-radius:6px;background:var(--c);color:#111}
+/* (it. 909, Julian) OPEN / SOON in the title's row (.head: badge · title · pill) — the title wraps, never runs under it;
+   15% smaller. LAST on the card's bottom edge at the right, half over the line, in the ring's colour, not cut */
+.rm .tp .tags{flex:none;align-self:flex-start;margin-top:-2px;display:flex}
+.rm .tp .tags .ready,.rm .tp .tags .soon{position:static;font-size:7.65px;padding:1.7px 6px;line-height:1.5}
+.rm .tp .lastp{position:absolute;right:18px;bottom:0;translate:0 50%;z-index:1;font-size:7.5px;font-weight:900;letter-spacing:.12em;line-height:1.5;padding:1px 7px;border-radius:999px;border:1px solid var(--c);color:#111;background:var(--c);box-shadow:0 0 0 3px #0b0e13}
 .rm .school:focus-visible,.rm .gr:focus-visible,.rm .tp:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 
 /* (it. 700, Julian) a school chosen: the other two in the background — faint, a little smaller, a touch blurred, still
@@ -155,3 +158,14 @@
 .rm .tp .s .g{display:inline-block}
 /* (it. 908) every badge on the same line (a fraction inside one moved its card's words down 3px) */
 .rm .tp .s{vertical-align:top}
+
+/* (it. 909, Julian — mock-up "title beside the badge", B) the topic's name beside its badge, 10px from it, centred on it,
+   in white metal, etched; long names wrap beside the badge, never under OPEN / LAST (the head keeps their room) */
+.rm .tp .head{display:flex;align-items:center;gap:10px;min-height:36px}
+.rm .tp .head h4{flex:1}
+.rm .tp .head h4{margin:0;font-size:16px;font-weight:900;line-height:1.15;letter-spacing:.01em;
+  background:linear-gradient(180deg,#ffffff 0%,#e9edf1 45%,#aab3bc 55%,#f1f4f7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -1px 0 rgba(0,0,0,.7)) drop-shadow(0 1px 0 rgba(255,255,255,.14))}
+.rm .tp .head .s{flex:none}
+.rm .tp .head + p{margin-top:10px}
+.rm .tp.dim .head h4{opacity:.7}

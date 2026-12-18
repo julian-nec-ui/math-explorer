@@ -17,7 +17,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
 };
 
 // (it. 671) each grade's school colour (the roadmap's: Elementary orange, Middle ruby, High sky)
-export const gradeColor = (g: number): string => (g <= 5 ? '#fb923c' : g <= 8 ? '#f43f5e' : '#38bdf8');
+export const gradeColor = (g: number): string => (g <= 5 ? '#ef964e' : g <= 8 ? '#f43f5e' : '#38bdf8');
 
 // (it. 673) 1st, 2nd, 3rd, 4th … 11th, 12th
 export const gradeSuffix = (g: number): string => { const t = g % 100; return t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[g % 10] ?? 'th'; };
