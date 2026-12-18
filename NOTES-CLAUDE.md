@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 903) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 904) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 904 — Tenths & Hundredths: Lessons, Testing, How to use
+- Julian: fără machetă, „în spiritul de până acum”, feature complet.
+- `components/testing/thPics.tsx` (Grid 10×10, PlaceChart, NumLine, Dec, TenthC, HundC), `thModel.tsx` (makeTh, TH_LEVELS; readTenths, readHund, digits, toFrac, fromFrac, line, addFrac, compare, money), `lessonsTenths.tsx` (8 lecții: 5 Basic, 3 Advanced), `LessonDef.th`, `TH_STORE`; Lessons.tsx / ProbTestFrame legate; MathExplorer: ambele subiecte de clasa 4 au acum testele lor (mesajul „coming soon” scos).
+- Tur How to use: `tours/thStops.ts` (Explain to Me pe 0.47).
+- Verificat pe telefon: lecția 4 (Learn), test Advanced (fracție); storage curățat.
 
 ### Iterația 903 — Equal Fractions: Lessons, Testing, How to use
 - Machetă: artifact „Equal Fractions lessons and tests mock-up” (c4026763), aprobată de Julian.

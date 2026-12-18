@@ -140,12 +140,11 @@ export default function MathExplorer(): ReactElement {
   // (it. 822) Place value's tests come later: for now a word that they are coming
   // (it. 827) Place value's test too: ProbTestFrame with its own questions
   // (it. 832) Money & Time's test too
-  // (it. 902) Tenths & Hundredths: its test comes later (it. 903: Equal Fractions has its own, ProbTestFrame)
-  const testContent = activeOp === 'tenths' ? <p className="py-2 text-[1rem] text-zinc-300">Tests for <b className="text-white">{OPERATIONS.find(o => o.id === activeOp)?.label}</b> are coming soon.</p>
-    : testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
+  // (it. 904) Equal Fractions and Tenths & Hundredths: their own tests (ProbTestFrame)
+  const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them
