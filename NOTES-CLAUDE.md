@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 909) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 910) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 910 — Clasa a 6-a: Ratios (tabla, Lessons, Testing, How to use)
+- Machetă: artifact „Ratios board mock-up” (6568b0ae). Culori Julian: bilele #005EEB (metal), stelele #35A111, textul / cifrele / axa albastră #5C9DFF, ×k nisipiu #E6D6A0 (RA_BLUE / RA_GREEN / RA_K în RatiosBoard.tsx).
+- `components/operations/grade6/RatiosBoard.tsx` (op `ratios`, tab „Ratios”, culoare #5c9dff): N1 = a·10 + b (1–9, a ≠ b); grupurile (4 lat / 2 telefon vertical), tabelul ×1…×4, axa dublă, forma simplă, partea din întreg, rata pe unitate. VH micșorat (262 / 384) ca tabla să fie mai mare.
+- `raPics.tsx`, `raModel.tsx` (read, scaleMiss, table, equalQ, simplify, part, unitRate, total; RA_LEVELS), `lessonsRatios.tsx` (8 lecții), `LessonDef.ra`, `RA_STORE`, `tours/raStops.ts`; grades.ts (clasa 6), roadmapScript (gata).
+- Verificat: desktop (tabla, începutul explicației), telefon vertical (tabla, lecția 5, test Pro). Neverificat: explicația completă, turul, tableta / orizontal.
 
 ### Iterația 909 — Roadmap: titlul lângă pătrățel, OPEN în rândul lui, HERE pe margine, Elementary mai blând
 - Machetă: artifact „Roadmap topic cards: title beside the badge” (0719cc95), varianta B.

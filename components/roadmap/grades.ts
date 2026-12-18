@@ -12,7 +12,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet
   // (it. 674) grades 5–6: Decimals — the four operations with decimals; grade 7: Negative numbers — the four with signs
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
-  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
+  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios'], // (it. 910) Ratios
   7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division'],
 };
 

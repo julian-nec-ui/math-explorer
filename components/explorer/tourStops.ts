@@ -13,6 +13,7 @@ import { pvStops } from './tours/pvStops';
 import { mtStops } from './tours/mtStops';
 import { efStops } from './tours/efStops';
 import { thStops } from './tours/thStops';
+import { raStops } from './tours/raStops';
 
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   probability: probStops(),
@@ -25,6 +26,8 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   equalfrac: efStops(),
   // (it. 904) Tenths & Hundredths' own tour
   tenths: thStops(),
+  // (it. 910) Ratios' own tour
+  ratios: raStops(),
   addition: [
     tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),

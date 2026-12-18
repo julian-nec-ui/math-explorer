@@ -31,7 +31,9 @@ import { EF_LEVELS, makeEf } from './efModel';
 import { EF_LESSONS } from './lessonsEqualFrac';
 import { TH_LEVELS, makeTh } from './thModel';
 import { TH_LESSONS } from './lessonsTenths';
-import { EF_STORE, TH_STORE, LINE_STORE, MT_STORE, PV_STORE } from '../../lib/testStore';
+import { RA_LEVELS, makeRa } from './raModel';
+import { RA_LESSONS } from './lessonsRatios';
+import { EF_STORE, TH_STORE, RA_STORE, LINE_STORE, MT_STORE, PV_STORE } from '../../lib/testStore';
 import { type LessonsState } from './useLessons';
 import { fracNodes } from '../math/inlineFrac';
 import { ExportPdfButton } from './ExportPdf';
@@ -55,7 +57,7 @@ export { useLessons, type LessonsState } from './useLessons';
 // What is done is remembered (LESSONS_KEY): ✓ Learn, ✓ Show me.
 
 // the lessons of an operation (multiplication since it. 337, division and fractions since it. 338)
-export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : op === 'placevalue' ? PLACE_LESSONS : op === 'moneytime' ? MT_LESSONS : op === 'equalfrac' ? EF_LESSONS : op === 'tenths' ? TH_LESSONS : null);
+export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : op === 'placevalue' ? PLACE_LESSONS : op === 'moneytime' ? MT_LESSONS : op === 'equalfrac' ? EF_LESSONS : op === 'tenths' ? TH_LESSONS : op === 'ratios' ? RA_LESSONS : null);
 
 // (it. 839) the lessons' list: Export PDF · All N lessons (in the frame's top row)
 export function LessonsExportButton({ op, opLabel }: { op: string; opLabel: string }): ReactElement | null {
@@ -258,12 +260,12 @@ export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number
 // the lessons inside the frame: the list, or one lesson (Learn / Show me)
 export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState; op: string; opLabel: string; onAddition?: () => void }): ReactElement {
   const list = lessonsOf(op) ?? LESSONS;
-  const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability', lines = op === 'lines', place = op === 'placevalue', mt = op === 'moneytime', ef = op === 'equalfrac', th = op === 'tenths';
+  const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability', lines = op === 'lines', place = op === 'placevalue', mt = op === 'moneytime', ef = op === 'equalfrac', th = op === 'tenths', ra = op === 'ratios';
   const anyTry = list.some(d => d.examples && !d.noTry);
   // (it. 324) the tour's Try it: a lesson with two digits and a carry / borrow
-  lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : prob ? 1 : place || mt || ef || th ? 2 : 4;
-  lessonsTour.advanced = th ? 'tenths as hundredths, comparing decimals, and money' : ef ? 'the simplest form, comparing fractions, and comparing with one half' : mt ? 'the fewest coins, making change, later and earlier, and 24-hour time' : place ? '10 more and 10 less, trading ten ones for a ten, and one hundred' : lines ? 'fraction slopes, y for any x, the slope from two points, flat lines and lines going down' : prob ? 'two things at once: or, and, trees, and trying it many times' : div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
-  lessonsTour.tryWord = div || frac || prob || lines || place || mt || ef || th ? 'box' : 'column';
+  lessonsTour.tryAt = sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : prob ? 1 : place || mt || ef || th || ra ? 2 : 4;
+  lessonsTour.advanced = ra ? 'the simplest form, the part of the whole, and the unit rate' : th ? 'tenths as hundredths, comparing decimals, and money' : ef ? 'the simplest form, comparing fractions, and comparing with one half' : mt ? 'the fewest coins, making change, later and earlier, and 24-hour time' : place ? '10 more and 10 less, trading ten ones for a ten, and one hundred' : lines ? 'fraction slopes, y for any x, the slope from two points, flat lines and lines going down' : prob ? 'two things at once: or, and, trees, and trying it many times' : div ? 'bigger numbers, and going on after the point' : frac ? 'harder denominators, multiplying and dividing fractions, and fractions with a minus' : 'decimal numbers, and numbers with a minus';
+  lessonsTour.tryWord = div || frac || prob || lines || place || mt || ef || th || ra ? 'box' : 'column';
   const firstOpen = list.findIndex(d => !d.soon && !(ls.progress[d.id]?.learn && (!d.examples || (ls.progress[d.id]?.show && (d.noTry || ls.progress[d.id]?.try)))));
   if (onAddition || !lessonsOf(op)) return (
     <div className="flex flex-col items-start gap-3 py-2">
@@ -273,7 +275,7 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   );
   if (ls.open === null) return (
     <div className="animate-demo-in flex flex-col gap-4">
-      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn {th ? <>about tenths and hundredths</> : ef ? <>about equal fractions</> : mt ? <>about money and time</> : place ? <>about tens and ones</> : lines ? <>about slopes and straight lines</> : prob ? <>about probability</> : frac ? <>about fractions</> : <>to {sub ? 'subtract' : mul ? 'multiply' : div ? 'divide' : 'add'}</>} <b className="text-white">step by step</b>, from the very beginning. {list.some(d => d.examples) ? <>Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples{anyTry ? <>, then <b className="text-violet-300">Try it</b> yourself</> : null}.</> : <>Each lesson: <b className="text-violet-300">Learn</b>, with pictures, read aloud. Show me and Try it are coming next.</>}</p>
+      <p className="text-[0.95rem] sm:text-[1.05rem] text-zinc-300 leading-relaxed">Learn {ra ? <>about ratios</> : th ? <>about tenths and hundredths</> : ef ? <>about equal fractions</> : mt ? <>about money and time</> : place ? <>about tens and ones</> : lines ? <>about slopes and straight lines</> : prob ? <>about probability</> : frac ? <>about fractions</> : <>to {sub ? 'subtract' : mul ? 'multiply' : div ? 'divide' : 'add'}</>} <b className="text-white">step by step</b>, from the very beginning. {list.some(d => d.examples) ? <>Each lesson: <b className="text-violet-300">Learn</b>, then <b className="text-violet-300">Show me</b> examples{anyTry ? <>, then <b className="text-violet-300">Try it</b> yourself</> : null}.</> : <>Each lesson: <b className="text-violet-300">Learn</b>, with pictures, read aloud. Show me and Try it are coming next.</>}</p>
       {(['basic', 'advanced'] as const).map(part => (
         <section key={part} className="flex flex-col gap-2">
           <h3 className="text-[0.8rem] font-black uppercase tracking-[0.18em]" style={{ color: part === 'basic' ? LESSON_COLOR : '#f0abfc' }}>{part === 'basic' ? 'Basic' : 'Advanced'}{part === 'advanced' && <span className="ml-2 normal-case tracking-normal font-semibold text-zinc-500">when Basic is done</span>}</h3>
@@ -324,13 +326,13 @@ export function Lesson({ ls, list, opLabel }: { ls: LessonsState; list: LessonDe
       {ls.part === 'learn' ? (
         <Learn key={`l${ls.seed}`} def={def} seed={ls.seed} endLabel={def.examples ? 'Show me »' : nextLabel} intro={{ head: `Lesson ${i + 1}`, title: def.title, say: `Lesson ${i + 1}: ${def.title}. Let's start!` }}
           onEnd={() => { mark(def.id, 'learn'); if (def.examples) { voiceHush(); setPart('show'); setSeed(x => x + 1); } else toNext(); }} />
-      ) : def.prob || def.line || def.pv || def.mt || def.ef || def.th ? (
+      ) : def.prob || def.line || def.pv || def.mt || def.ef || def.th || def.ra ? (
         // (it. 368) Probability: Show me = worked examples as Learn pages (the same voice, counting, Autoplay); Try it its own
         ls.part === 'show' ? (
-          <Learn key={`s${ls.seed}`} def={{ ...def, examples: undefined, pages: () => probShowPages(def.line ?? def.pv ?? def.mt ?? def.ef ?? def.th ?? def.prob ?? [], def.plv ?? 1, 3, def.line ? makeLine : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : def.ef ? (makeEf as Maker) : def.th ? (makeTh as Maker) : undefined) }} seed={ls.seed + 50} endLabel="Try it »" intro={{ head: 'Show me', title: def.title, say: "Let's watch some examples." }}
+          <Learn key={`s${ls.seed}`} def={{ ...def, examples: undefined, pages: () => probShowPages(def.line ?? def.pv ?? def.mt ?? def.ef ?? def.th ?? def.ra ?? def.prob ?? [], def.plv ?? 1, 3, def.line ? makeLine : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : def.ef ? (makeEf as Maker) : def.th ? (makeTh as Maker) : def.ra ? (makeRa as Maker) : undefined) }} seed={ls.seed + 50} endLabel="Try it »" intro={{ head: 'Show me', title: def.title, say: "Let's watch some examples." }}
             onEnd={() => { mark(def.id, 'show'); voiceHush(); setPart('try'); setSeed(x => x + 1); }} />
         ) : (
-          <ProbTry key={`t${ls.seed}`} kinds={def.line ?? def.pv ?? def.mt ?? def.ef ?? def.th ?? def.prob ?? []} lv={def.plv ?? 1} make={def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : def.ef ? (makeEf as Maker) : def.th ? (makeTh as Maker) : undefined} onFinish={() => mark(def.id, 'try')} next={{ label: nextLabel, go: toNext }} />
+          <ProbTry key={`t${ls.seed}`} kinds={def.line ?? def.pv ?? def.mt ?? def.ef ?? def.th ?? def.ra ?? def.prob ?? []} lv={def.plv ?? 1} make={def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : def.ef ? (makeEf as Maker) : def.th ? (makeTh as Maker) : def.ra ? (makeRa as Maker) : undefined} onFinish={() => mark(def.id, 'try')} next={{ label: nextLabel, go: toNext }} />
         )
       ) : (
         ls.part === 'show' ? (
@@ -358,8 +360,10 @@ export function ProbTestFrame({ onRun, op = 'probability' }: { onRun?: (r: { on:
   const ef = op === 'equalfrac';
   // (it. 904) Tenths & Hundredths too
   const th = op === 'tenths';
-  const make = lines ? (makeLine as Maker) : place ? (makePlace as Maker) : mt ? (makeMt as Maker) : ef ? (makeEf as Maker) : th ? (makeTh as Maker) : undefined;
-  return <ProbTest onRun={onRun} make={make} levels={lines ? (LINE_LEVELS as Level[]) : place ? (PLACE_LEVELS as Level[]) : mt ? (MT_LEVELS as Level[]) : ef ? (EF_LEVELS as Level[]) : th ? (TH_LEVELS as Level[]) : undefined} store={lines ? LINE_STORE : place ? PV_STORE : mt ? MT_STORE : ef ? EF_STORE : th ? TH_STORE : undefined} hint={lines ? "Type each answer as a number: a whole number, or a fraction (top over bottom) when it needs one." : place || mt ? 'Type each answer as a number, or pick the right one.' : ef || th ? 'Type each answer as a number, or a fraction (top over bottom), or pick the right one.' : undefined} showMe={(kinds: readonly string[], lv: number, back: () => void) => (
+  // (it. 910) Ratios too
+  const ra = op === 'ratios';
+  const make = lines ? (makeLine as Maker) : place ? (makePlace as Maker) : mt ? (makeMt as Maker) : ef ? (makeEf as Maker) : th ? (makeTh as Maker) : ra ? (makeRa as Maker) : undefined;
+  return <ProbTest onRun={onRun} make={make} levels={lines ? (LINE_LEVELS as Level[]) : place ? (PLACE_LEVELS as Level[]) : mt ? (MT_LEVELS as Level[]) : ef ? (EF_LEVELS as Level[]) : th ? (TH_LEVELS as Level[]) : ra ? (RA_LEVELS as Level[]) : undefined} store={lines ? LINE_STORE : place ? PV_STORE : mt ? MT_STORE : ef ? EF_STORE : th ? TH_STORE : ra ? RA_STORE : undefined} hint={lines ? "Type each answer as a number: a whole number, or a fraction (top over bottom) when it needs one." : place || mt ? 'Type each answer as a number, or pick the right one.' : ef || th || ra ? 'Type each answer as a number, or a fraction (top over bottom), or pick the right one.' : undefined} showMe={(kinds: readonly string[], lv: number, back: () => void) => (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.1em]" style={{ color: LESSON_COLOR }}>Show me how</span>

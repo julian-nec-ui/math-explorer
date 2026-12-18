@@ -140,3 +140,15 @@ export const TH_STORE = {
   discard: (): void => { try { localStorage.removeItem(TH_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 910) Ratios' test: its own history and unfinished test
+const RA_HISTORY_KEY = 'math-explorer-ratios-history';
+const RA_UNFINISHED_KEY = 'math-explorer-ratios-unfinished';
+export const RA_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(RA_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(RA_HISTORY_KEY, JSON.stringify([r, ...RA_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(RA_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(RA_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(RA_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

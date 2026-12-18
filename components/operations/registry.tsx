@@ -16,6 +16,7 @@ import PlaceValueBoard from './placevalue/PlaceValueBoard';
 import MoneyTimeBoard from './moneytime/MoneyTimeBoard';
 import EqualFractionsBoard from './grade4/EqualFractionsBoard';
 import TenthsBoard from './grade4/TenthsBoard';
+import RatiosBoard from './grade6/RatiosBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -126,4 +127,7 @@ export const OPERATIONS: OperationConfig[] = [
     board: c => <EqualFractionsBoard key={`equalfrac-${c.boardKey}`} {...props(c)} /> },
   { id: 'tenths', label: 'Tenths & Hundredths', short: 'Tenths', icon: '.', color: '#5fb3a6', category: 'basic', framed: true,
     board: c => <TenthsBoard key={`tenths-${c.boardKey}`} {...props(c)} /> },
+  // (it. 910, Julian — mock-up "Ratios board") grade 6: Ratios — groups, a ratio table, a double number line
+  { id: 'ratios', label: 'Ratios', short: 'Ratios', icon: ':', color: '#5c9dff', category: 'basic', framed: true,
+    board: c => <RatiosBoard key={`ratios-${c.boardKey}`} {...props(c)} /> },
 ];
