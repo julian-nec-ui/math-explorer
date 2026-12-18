@@ -106,7 +106,8 @@ export function makeEf(kind: EfKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const s = sign(2 * a, b), MORE = 'More than 1/2', LESS = 'Less than 1/2', EQ = 'Exactly 1/2';
       const v = s === '>' ? MORE : s === '<' ? LESS : EQ;
       return { kind, ask: <><Hl>Is <Fr n={a} d={b} /> more or less than one half?</Hl></>,
-        pic: <FracBar n={a} d={b} w={280} />,
+        // (it. 905, Julian) Advanced / Pro: the fraction only — the bar would show the answer; the steps still draw it
+        pic: lv >= 2 ? <EfRow><Fr n={a} d={b} big /></EfRow> : <FracBar n={a} d={b} w={280} />,
         ans: { t: 'choice', v, opts: [LESS, EQ, MORE] }, answer: `half of ${b} is ${b / 2}: ${a}/${b} is ${v.toLowerCase()}`,
         steps: b % 2 === 0 ? [
           { text: <>Half of the bottom: half of {b} is <PartC>{b / 2}</PartC>. So one half = <Fr n={b / 2} d={b} />.</>, pic: <FracBar n={a} d={b} w={280} half /> },

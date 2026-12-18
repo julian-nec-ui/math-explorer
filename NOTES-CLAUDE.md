@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 904) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 905) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 905 — Testele de clasa 4: la Advanced / Pro poza nu mai arată răspunsul
+- Julian: la Advanced și Pro copilul rezolvă singur. Tenths & Hundredths: toFrac / fromFrac (lv ≥ 2) arată doar numărul sau fracția, nu pătratul colorat. Equal Fractions: „half” (lv ≥ 2) doar fracția, fără bară. Pașii (Show me, explicația după răspuns) păstrează pozele. Beginner / Medium neschimbate.
 
 ### Iterația 904 — Tenths & Hundredths: Lessons, Testing, How to use
 - Julian: fără machetă, „în spiritul de până acum”, feature complet.

@@ -48,7 +48,8 @@ export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const tenthOnly = lv < 2 && r.int(0, 2) === 0;
       const t = r.int(1, 9), h = tenthOnly ? 0 : r.int(1, 9), v = t * 10 + h;
       return { kind, ask: <><Hl>Write <Dec t={t} h={tenthOnly ? undefined : h} /> as a fraction.</Hl></>,
-        pic: <Grid t={t} h={h} size={150} />,
+        // (it. 905, Julian) Advanced / Pro: no coloured square — it would show the answer; the steps still draw it
+        pic: lv >= 2 ? <ThRow><Dec t={t} h={tenthOnly ? undefined : h} big /></ThRow> : <Grid t={t} h={h} size={150} />,
         ans: tenthOnly ? { t: 'frac', n: t, d: 10 } : { t: 'frac', n: v, d: 100 }, answer: tenthOnly ? `0.${t} = ${t}/10` : `0.${t}${h} = ${v}/100`,
         steps: tenthOnly
           ? [{ text: <><Dec t={t} /> is <TenthC>{tw(t)}</TenthC>: <Ok>{t}/10</Ok>.</>, pic: <ThRow><Dec t={t} big /> = <Fr n={t} d={10} big color={false} /></ThRow> }]
@@ -63,7 +64,7 @@ export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const right = hundredths ? d2(v) : `0.${t}`;
       const wrong = (hundredths ? [`0.${h}${t}`, t === 0 ? `0.${h}` : `${t}.${h}`, `${v}.0`] : [`0.0${t}`, `${t}.0`]).filter(x => x !== right).slice(0, 2);
       return { kind, ask: <><Hl>Write <Fr n={hundredths ? v : t} d={hundredths ? 100 : 10} color={false} /> as a decimal.</Hl></>,
-        pic: <Grid t={t} h={h} size={150} />,
+        pic: lv >= 2 ? <ThRow><Fr n={hundredths ? v : t} d={hundredths ? 100 : 10} big color={false} /></ThRow> : <Grid t={t} h={h} size={150} />,
         ans: { t: 'choice', v: right, opts: opts(r, [right, ...wrong]) }, answer: `${hundredths ? `${v}/100` : `${t}/10`} = ${right}`,
         steps: [{ text: hundredths
           ? <>{v} hundredths are <TenthC>{tw(t)}</TenthC> and <HundC>{hw(h)}</HundC>. Two places after the point: <Ok>{right}</Ok>{t === 0 ? <> (a 0 keeps the tenths&apos; place)</> : null}.</>
