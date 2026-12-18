@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 898) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 899) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -594,10 +594,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
 
-### Iterația 898 — Sign in pe telefon: un văl peste schimbarea paginii (necomis, de testat de Julian)
+### Iterația 899 — Log out: fără clipire, cu 25% mai scurt
+- Julian: textul „You've been logged out” apărea/dispărea, iar spre final fundalul sclipea. Textul nu mai pulsează; cel nou se încrucișează peste cel vechi (fără gol). Fereastra fără backdrop-filter, aplicația se stinge doar prin opacitate. Sub văl, intrarea paginii de Sign in e terminată imediat (`an.finish()` pe animațiile finite, nu pe inelul care se rotește) — vălul se stinge peste o pagină liniștită. Toate duratele ×0,75 (rotația cercurilor neschimbată).
+
+### Iterația 898 — Sign in pe telefon: un văl peste schimbarea paginii 
 - Julian: după 897 tot clipea pe telefonul vertical (fereastra Working dispare, apoi o sclipire, apoi Roadmap). Acum pagina de start nu se mai stinge ea însăși: un văl închis (#0b0e13, fixed, z maxim, în <body> — ca la Log out) vine peste tot în 550 ms, rămâne peste schimbarea paginii, se retrage în 500 ms abia când `.rm` (Roadmap) există (+120 ms). Orice cadru intermediar e sub văl.
 
-### Iterația 897 — Sign in pe telefon: fără sclipire între „Signing you in…” și Roadmap (necomis, de testat de Julian)
+### Iterația 897 — Sign in pe telefon: fără sclipire între „Signing you in…” și Roadmap 
 - Julian: pe telefon (vertical și orizontal), după Sign in, fereastra Working clipește o dată înainte de Roadmap. Cauze probabile (ca în R1): `.site-bg` primea `filter: blur(3px)` la ieșire — un filtru peste toată pagina, cu masca și glow-ul emblemei înăuntru, forțează Chrome Android să recompună straturile; Working avea `backdrop-blur`, pe care Chrome îl abandonează brusc când un strămoș devine translucid. Acum: doar opacitate la ieșire (app/(site)/page.tsx), Working fără backdrop-blur, fond /90 (fields.tsx).
 - Nu se poate reproduce în emulator (ca R1) — de verificat pe telefonul lui Julian.
 

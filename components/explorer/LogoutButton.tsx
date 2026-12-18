@@ -19,10 +19,10 @@ const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 // (it. 585, Julian — variant C of the mock-up) after about a second the rings and words give way to a window: a green ✓,
 // "You're logged out" and the test-app note in an amber box (like "Under construction" on Forgot…). It stays until the
 // red ✕ (.mx-close, the same as every window's), a click outside it, or Escape — so the note is read, not timed out
-function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; loggedOut: () => void } {
+function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; loggedOut: () => Promise<void> } {
   const veil = document.createElement('div');
   veil.setAttribute('role', 'status');
-  veil.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:rgba(10,16,20,0.85);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:auto';
+  veil.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:rgba(10,16,20,0.9);opacity:0;pointer-events:auto';
   const ring = (size: string, extra: string) => {
     const r = document.createElement('div');
     r.style.cssText = `width:${size};height:${size};border-radius:50%;background:conic-gradient(from 0deg, transparent 0deg, #22d3ee 120deg, #a78bfa 220deg, #34d399 320deg, transparent 360deg);-webkit-mask:radial-gradient(circle, transparent 58%, #000 60%);mask:radial-gradient(circle, transparent 58%, #000 60%);filter:drop-shadow(0 0 8px rgba(34,211,238,0.6));${extra}`;
@@ -39,7 +39,6 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
   document.body.append(veil);
   outer.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 1000, iterations: Infinity });
   inner.animate([{ rotate: '360deg' }, { rotate: '0deg' }], { duration: 1600, iterations: Infinity });
-  text.animate([{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }], { duration: 1400, easing: 'ease-in-out', iterations: Infinity });
 
   // the window (the start site's card look, inline): ✓ in a dark disc, the title, the amber note, the red ✕ at the corner
   const card = document.createElement('div');
@@ -74,7 +73,7 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
   const showCard = () => new Promise<void>(done => {
     rings.remove(); text.remove();
     veil.append(card);
-    card.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(0.34, 1.35, 0.5, 1)', fill: 'forwards' });
+    card.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 262, easing: 'cubic-bezier(0.34, 1.35, 0.5, 1)', fill: 'forwards' });
     close.focus({ preventScroll: true });
     let shut = false;
     const finish = () => {
@@ -82,7 +81,7 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
       shut = true;
       veil.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', key, true);
-      card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.94)' }], { duration: 250, easing: 'ease-in', fill: 'forwards' });
+      card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.94)' }], { duration: 188, easing: 'ease-in', fill: 'forwards' });
       done();
     };
     const outside = (e: PointerEvent) => { if (!card.contains(e.target as Node)) finish(); };
@@ -95,7 +94,19 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
     document.addEventListener('keydown', key, true);
   });
   // (it. 590, Julian) a built-in account: no window — the rings keep turning and the words say it is done
-  const loggedOut = () => { text.textContent = 'You’ve been logged out'; };
+  // (it. 899, Julian: on Log out the words blinked — two lines, one after the other, gone and back) the words don't pulse
+  // any more and change once, softly: the old ones fade out, the new ones fade in; the rings keep turning till the end
+  // (it. 899, Julian: the words blinked) they change in place — the new words over the old, crossing, never a gap
+  const loggedOut = async () => {
+    const next = text.cloneNode() as HTMLParagraphElement;
+    next.textContent = 'You’ve been logged out';
+    next.style.position = 'absolute'; next.style.left = '0'; next.style.right = '0'; next.style.top = '0'; next.style.textAlign = 'center';
+    const box = document.createElement('div');
+    box.style.cssText = 'position:relative';
+    text.replaceWith(box); box.append(text, next);
+    text.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 225, easing: 'ease', fill: 'forwards' });
+    await next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 225, easing: 'ease', fill: 'forwards' }).finished.catch(() => {});
+  };
   return { veil, showCard, loggedOut };
 }
 
@@ -125,21 +136,25 @@ export function LogoutButton(): ReactElement {
     signOut();
     const { veil, showCard, loggedOut } = loggingOut();
     const ease = 'cubic-bezier(0.5, 0, 0.25, 1)';
-    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 225, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     // (it. 585) about a second of the rings, then the window — the rest waits until it is closed.
     // (it. 590, Julian) a built-in account (admin…): no window — "You've been logged out" for 2 s, then Home
-    await wait(1100);
-    if (builtIn) { loggedOut(); await wait(2000); }
+    await wait(825);
+    if (builtIn) { await loggedOut(); await wait(1350); }
     else await showCard();
     // the app fades out under it, the veil darkens to the page's own dark
     const app = document.querySelector<HTMLElement>('.explorer-in');
-    app?.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
-    await veil.animate([{ backgroundColor: 'rgba(10, 16, 20, 0.85)' }, { backgroundColor: 'rgba(10, 16, 20, 1)' }], { duration: 500, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    app?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 375, easing: 'ease-in', fill: 'forwards' });
+    await veil.animate([{ backgroundColor: 'rgba(10, 16, 20, 0.85)' }, { backgroundColor: 'rgba(10, 16, 20, 1)' }], { duration: 375, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     router.push('/');
     // the sign in page is there (or 3 s passed): its own entrance plays while the veil fades away slowly
     for (let t = 0; t < 3000 && !document.querySelector('.site-card'); t += 50) await wait(50);
-    await wait(150);
-    await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    await wait(112);
+    // (it. 899, Julian: a flicker of the background near the end) the sign in page's own entrance (the emblem fading in,
+    // the title and the card sliding) used to play while the veil faded off it — under the veil it's now done at once,
+    // so the veil leaves a page that's still; only the emblem's ring keeps turning
+    document.getAnimations().forEach(an => { const d = an.effect?.getComputedTiming().endTime; if (typeof d === 'number' && Number.isFinite(d) && !veil.contains((an.effect as KeyframeEffect).target as Node)) an.finish(); });
+    await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 675, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     veil.remove();
   };
   // (it. 593, Julian) something running: it all holds and Log out asks first — what stops, and that it can be done again
