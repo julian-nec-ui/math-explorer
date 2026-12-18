@@ -263,7 +263,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   const cellBox = (k: number) => (
     <>
     <input ref={el => { cellRefs.current[k] = el; }} readOnly={drop !== null || k >= writable} tabIndex={k >= writable ? -1 : undefined} value={cells[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
-      aria-label={k === 0 ? `${q.a} ${opWord(q)} ${q.b} equals, units` : `${q.a} ${opWord(q)} ${q.b} equals, ${['units', 'tens', 'hundreds', 'thousands'][k] ?? 'column ' + (k + 1)}`}
+      aria-label={k === 0 ? `${q.a} ${opWord(q)} ${q.b} equals, ones` : `${q.a} ${opWord(q)} ${q.b} equals, ${['ones', 'tens', 'hundreds', 'thousands'][k] ?? 'column ' + (k + 1)}`}
       onFocus={e => { e.currentTarget.select(); setFocusK(k); }}
       onBlur={() => setFocusK(f => (f === k ? null : f))}
       onChange={e => {
@@ -374,7 +374,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   ) : (
     <>
     <input ref={el => { pRefs.current[r][k] = el; }} value={pRows[r]?.[k] ?? ''} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={2}
-      aria-label={`${r === 0 ? 'First' : 'Second'} row, ${['units', 'tens', 'hundreds', 'thousands', 'ten thousands'][k] ?? 'column ' + (k + 1)}`}
+      aria-label={`${r === 0 ? 'First' : 'Second'} row, ${['ones', 'tens', 'hundreds', 'thousands', 'ten thousands'][k] ?? 'column ' + (k + 1)}`}
       onFocus={e => { e.currentTarget.select(); setFocusP(`${r}:${k}`); }}
       onBlur={() => setFocusP(f => (f === `${r}:${k}` ? null : f))}
       onChange={e => {

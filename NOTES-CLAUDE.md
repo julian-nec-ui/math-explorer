@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 913) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 914) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 914 — Verificarea explicațiilor pentru copii: corecturi în lecții
+- Julian: o verificare a tot ce explicăm copilului. Corectat: (1) „Multiplying by a fraction smaller than 1 makes a number smaller” (era fără „smaller than 1” — fals pentru 3/2); (2) „units” → „ones” în tot ce vede copilul (lecții Add/Sub/Mul/Div, Show me, Try it, numele locurilor, REMAINDER, aria-label) — ca în Place Value și în școala americană; (3) „:” → „÷” la împărțire (lecții Division / Fractions, titluri, imagini, Try it, Show me, testele); rapoartele și orele păstrează „:”; vocea citește ÷ „divided by”; (4) negativele: „the sign of the number farther from 0” (în loc de „the bigger one”, ambiguu la −7 + 3); (5) împărțirea fracțiilor: o pagină „how many halves fit in 3 pies? 6” înaintea regulii; (6) fraze greoaie rescrise (Equal Fractions, Fractions).
 
 ### Iterația 913 — Clasa a 7-a: Proportions (tabla, Lessons, Testing, How to use)
 - Machetă: artifact „Proportions board mock-up” (e8f59de0). Culori: x #F2B84B, y #EF7D6D, k / linia #3CC4B4 (PP_X / PP_Y / PP_K). Originea 0 în afara graficului (colțul stânga-jos), nu pe linie. Cuvintele din balon: doar verzi, fără subliniere (Julian — confirmat în cod, it. 291).

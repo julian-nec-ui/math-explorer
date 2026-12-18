@@ -22,7 +22,7 @@ const TIMES = '#f472b6';
 const CARRY = '#6be83f';
 const GOOD = '#4ade80';
 const BAD = '#ff5c93';
-const PLACES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions'];
+const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions'];
 const DECIMALS = ['tenths', 'hundredths', 'thousandths'];
 
 // one thing the child does: a digit of the answer in column k, a carry into column k (its box), or a choice
@@ -62,7 +62,7 @@ function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: b
       why: same ? <>Both numbers have a <b style={{ color: MINUS }}>minus</b>: the signs are the <b>same</b>.</> : <>One number has a <b style={{ color: MINUS }}>minus</b> and the other doesn&apos;t: the signs are <b>different</b>.</> });
     asks.push({ kind: 'choice', options: ['Add them', 'Subtract them'], expect: same ? 0 : 1,
       say: same ? <>Same signs! So, without their signs, do we <b>add</b> or <b>subtract</b> {A} and {B}?</> : <>Different signs! So, without their signs, do we <b>add</b> or <b>subtract</b> {A} and {B}?</>,
-      why: same ? <>Same signs: we <b>add</b> them, {A} + {B}, and keep the minus.</> : <>Different signs: we <b>subtract</b> the smaller from the bigger, {A} − {B}.</> });
+      why: same ? <>Same signs: we <b>add</b> them, {A} + {B}, and keep the minus.</> : <>Different signs: without the signs, we <b>subtract</b> the smaller from the bigger, {A} − {B}. The answer takes the sign of the one farther from 0.</> });
   }
   // (it. 337) multiplication by one digit: every digit of the top number × it, from the right; what is 10 or more
   // carries its tens up to the next digit (any carry, 1 to 8), and at the last digit the whole product is written
@@ -225,7 +225,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
   const [sayN, setSayN] = useState(0);
   const key = TRY_KEY + (round % 50) * 1000 + ex * 200 + (sayN % 200);
   const shown: { text: ReactNode; tone: 'ask' | 'bad' | 'good' } = note ?? (ask ? { text: ask.say, tone: 'ask' } : exDone
-    ? { text: <><b style={{ color: GOOD }}>✓ Correct!</b> <b>{q.op === 'div' ? `${q.a} : ${q.b} = ${divAnswer(q)}` : q.op === 'frac' ? `${fracExpr(q)} = ${fracAnswer(q)}` : `${q.sx ?? `${showOperand(q, 'a')} ${q.op === 'sub' ? '−' : q.op === 'mul' ? '×' : '+'} ${showOperand(q, 'b')}`} = ${q.sr ?? showNum(q, resultOf(q))}`}</b>. {exMiss === 0 ? 'Perfect, not a single mistake!' : 'Well done — you fixed every mistake.'}</>, tone: 'good' }
+    ? { text: <><b style={{ color: GOOD }}>✓ Correct!</b> <b>{q.op === 'div' ? `${q.a} ÷ ${q.b} = ${divAnswer(q)}` : q.op === 'frac' ? `${fracExpr(q)} = ${fracAnswer(q)}` : `${q.sx ?? `${showOperand(q, 'a')} ${q.op === 'sub' ? '−' : q.op === 'mul' ? '×' : '+'} ${showOperand(q, 'b')}`} = ${q.sr ?? showNum(q, resultOf(q))}`}</b>. {exMiss === 0 ? 'Perfect, not a single mistake!' : 'Well done — you fixed every mistake.'}</>, tone: 'good' }
     : { text: <>All done! You worked out <b>{score.done}</b> {word}{score.clean ? <>, <b>{score.clean}</b> of them with no mistake at all</> : null}. <b>Great job!</b></>, tone: 'good' });
   const plain = nodeText(shown.text);
   // say what the balloon shows, each time it changes

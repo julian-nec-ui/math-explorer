@@ -9,7 +9,7 @@ export const HUNDREDS = '#c084fc';
 export const TENTHS = '#2dd4bf';
 export const CARRY = '#6be83f';
 export const PLACE_COLORS = [UNITS, TENS, HUNDREDS];
-export const PLACE_NAMES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+export const PLACE_NAMES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
 export const LESSON_COLOR = '#a78bfa';
 
 export const U = ({ children }: { children: ReactNode }) => <b style={{ color: UNITS }}>{children}</b>;
@@ -309,7 +309,7 @@ export function Share({ n, k, shared = true, cAll, cEach, cRest }: { n: number; 
         ))}
       </div>
       {rest > 0 && <span className="flex items-center gap-1.5 text-[0.95rem] font-black" style={{ color: REM }}>left over: <span className="flex gap-[0.22rem]">{Array.from({ length: rest }, (_, i) => dot(REM, n + i))}</span></span>}
-      <span className="text-[1.45rem] font-black text-white">{n} <span style={{ color: DIVIDE }}>:</span> {k} = <span style={{ color: '#4ade80' }}>{each}</span>{rest > 0 && <> <span style={{ color: REM }}>r {rest}</span></>}</span>
+      <span className="text-[1.45rem] font-black text-white">{n} <span style={{ color: DIVIDE }}>÷</span> {k} = <span style={{ color: '#4ade80' }}>{each}</span>{rest > 0 && <> <span style={{ color: REM }}>r {rest}</span></>}</span>
     </div>
   );
 }
@@ -318,7 +318,7 @@ export function DivLine({ a, b, q = '', r, hi }: { a: string; b: string; q?: str
   return (
     <span className="flex items-center gap-[0.15rem] text-[1.9rem] font-black leading-none text-white">
       {a.split('').map((d, i) => <span key={i} className={`px-[0.12rem] rounded-md transition-colors duration-500 ${hi?.includes(i) ? 'bg-cyan-400/20 text-cyan-200' : ''}`}>{d}</span>)}
-      <span className="mx-1.5" style={{ color: DIVIDE }}>:</span>{b}<span className="mx-1.5 text-zinc-300">=</span>
+      <span className="mx-1.5" style={{ color: DIVIDE }}>÷</span>{b}<span className="mx-1.5 text-zinc-300">=</span>
       <span style={{ color: '#4ade80' }}>{q || '?'}</span>{r ? <span className="ml-2 text-[1.4rem]" style={{ color: REM }}>r {r}</span> : null}
     </span>
   );

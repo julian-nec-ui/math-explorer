@@ -27,7 +27,7 @@ export function DemoPane({ q, s, pops, cols, dense }: { q: Question; s: DemoStep
       <div className="font-mono font-black leading-[1.3] land:leading-[1.04] [--dfs:1.9rem] land:[--dfs:1.3rem] text-[#cbe1e7] tabular-nums" style={{ fontSize: `min(var(--dfs), calc((100cqw - 1rem) / ${(n * 0.72).toFixed(2)}))`, '--sq': '1.05em' } as unknown as CSSProperties}>
         <div className="flex items-center gap-x-[0.3em] whitespace-pre">
           <span data-demo-dividend className="pl-[1ch]">{A}{p.dz ? <span className="text-zinc-400">.{'0'.repeat(p.dz)}</span> : null}</span>
-          <span className="text-cyan-400">:</span><span>{q.b}</span><span className="text-cyan-400">=</span>
+          <span className="text-cyan-400">÷</span><span>{q.b}</span><span className="text-cyan-400">=</span>
           <span data-demo-answer className="inline-flex items-center gap-[0.12em]">
             {(p.qd ?? []).map((v, k) => <span key={k} className="contents">{demoBox(v, pops.has(`qd-${k}`), { 'data-demo-qd': String(k) })}</span>)}
             {q.dm ? (<>

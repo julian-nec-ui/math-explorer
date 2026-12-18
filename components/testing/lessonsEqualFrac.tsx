@@ -41,7 +41,7 @@ export const EF_LESSONS: LessonDef[] = [
   { id: 'ef6', examples: [], ef: ['simplify'], plv: 3, part: 'advanced', title: 'The simplest form', sub: 'The biggest number that divides both', pages: () => [
     { text: <>Take <Fr n={12} d={16} />. Both 12 and 16 can be divided by 2, by 4… The biggest is <CutC>4</CutC>.</>, pic: <EfRow><Fr n={12} d={16} big /></EfRow> },
     { text: <>12 ÷ <CutC>4</CutC> = <PartC>3</PartC> and 16 ÷ <CutC>4</CutC> = <PartC>4</PartC>. So <Fr n={12} d={16} /> = <Fr n={3} d={4} />.</>, pic: <EfRow><Fr n={12} d={16} big /> = <Fr n={3} d={4} big /></EfRow> },
-    { text: <>No number (but 1) divides both 3 and 4 any more: <Fr n={3} d={4} /> is the <b>simplest form</b>. The same amount, the smallest numbers.</>, pic: <FracBar n={3} d={4} w={300} /> },
+    { text: <>Only 1 divides both 3 and 4 now: <Fr n={3} d={4} /> is the <b>simplest form</b>. The same amount, the smallest numbers.</>, pic: <FracBar n={3} d={4} w={300} /> },
   ] },
   { id: 'ef7', examples: [], ef: ['compareSame', 'compareDiff'], plv: 3, part: 'advanced', title: 'Compare with the same bottom', sub: '2/3 or 3/4? Make them twelfths', pages: () => [
     { text: <>Which is bigger, <Fr n={2} d={3} /> or <Fr n={3} d={4} />? Their pieces are not the same size, so it is hard to tell.</>, pic: <EfStack><FracBar n={2} d={3} w={300} /><FracBar n={3} d={4} w={300} /></EfStack> },

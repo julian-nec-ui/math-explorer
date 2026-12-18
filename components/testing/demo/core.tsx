@@ -6,7 +6,7 @@ export type DemoStep = { text: ReactNode; dur: number; target: 'band' | 'zero' |
   // (it. 484, Julian) multiplication: the times table beside the column shows c (top) × r (left) from this step on; `look`:
   // the step that says so ("Let's look in the multiplication table") — the answer is awaited there
   tt?: { c: number; r: number; look?: boolean } };
-export const PLACES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions', 'trillions'];
+export const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions', 'ten billions', 'hundred billions', 'trillions'];
 export const DECIMALS = ['tenths', 'hundredths', 'thousandths', 'ten-thousandths'];
 export const placeName = (q: Question, k: number): string => { const p = k - decOf(q); return p >= 0 ? (PLACES[p] ?? 'next column') : (DECIMALS[-p - 1] ?? 'next column'); };
 // the digit of a number of the question in column k (on the question's footing: a missing decimal is a 0 there), or

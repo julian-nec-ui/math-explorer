@@ -9,7 +9,7 @@ import { type DemoStep, type DemoCtx, type Pane, paneStep } from './core';
 // the numerators added / subtracted, then simplified when it can be
 export function demoStepsFrac(q: Question, ctx: DemoCtx): DemoStep[] {
   const [n1, d1, n2, d2] = q.fr ?? [1, 2, 1, 4], fop = fopOf(q), fs = q.fs ?? [1, 1], sg = !!q.fs;
-  const sym = { add: '+', sub: '−', mul: '×', div: ':' }[fop];
+  const sym = { add: '+', sub: '−', mul: '×', div: '÷' }[fop];
   const word = { add: 'add', sub: 'subtract', mul: 'multiply', div: 'divide' }[fop];
   const g0 = (x: number, y: number): number => (y ? g0(y, Math.abs(x) % y) : Math.abs(x));
   const [rn, rd] = fracCalc([n1, d1, n2, d2], fop, q.fs);
@@ -42,7 +42,7 @@ export function demoStepsFrac(q: Question, ctx: DemoCtx): DemoStep[] {
       push({ dur: 5000, focus: '[data-demo-fracs]', text: <><b>Signs first</b>: {sgn(fs[0])} and {sgn(fs[1])} — {neg ? <>different signs give <b style={{ color: '#ff6b6b' }}>−</b></> : <>the same signs give <b style={{ color: '#6be83f' }}>+</b></>}. Then we work with the fractions without their signs.</> });
     }
     if (fop === 'div') {
-      add(<>{F(n1, d1)}{opS(':')}{F(n2, d2)}{eq}{F(n1, d1)}{opS('×')}{F(d2, n2, 'text-amber-300')}</>);
+      add(<>{F(n1, d1)}{opS('÷')}{F(n2, d2)}{eq}{F(n1, d1)}{opS('×')}{F(d2, n2, 'text-amber-300')}</>);
       push({ dur: 5600, focus: wk(), text: <>To <b>divide</b> by a fraction, turn it <b>upside down</b> and <b>multiply</b>: {n2}/{d2} becomes <b>{d2}/{n2}</b>. So {n1}/{d1} : {n2}/{d2} = {n1}/{d1} × {d2}/{n2}.</> });
     } else {
       push({ dur: 4200, focus: '[data-demo-fracs]', text: <>To <b>multiply</b> fractions we <b>don&apos;t need</b> a common denominator: <b>numerator × numerator</b> and <b>denominator × denominator</b>.</> });

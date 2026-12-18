@@ -9,7 +9,7 @@ import { type LessonDef, gd, rnd } from './lessonExamples';
 import { countWords } from './lessonCount';
 import { DIVIDE, DivLine, REM, Share, TableRow } from './lessonPics';
 
-const D = () => <b style={{ color: DIVIDE }}>:</b>;
+const D = () => <b style={{ color: DIVIDE }}>÷</b>; // (it. 914: ÷, the US sign — was ':')
 const R = ({ r }: { r: number }) => <b style={{ color: REM }}>r {r}</b>;
 // long division, digit by digit from the left: each step takes a number (the remainder before it with the next digit
 // brought down), its digit of the answer and what is left; `decs` steps go on after the point (a 0 brought down)
@@ -36,7 +36,7 @@ function DivWork({ a, b, upto, decs = 0, rest = false, bring = false }: { a: num
       <div className="flex flex-col items-center gap-1 text-[1.15rem] font-black">
         {shown.map((s, i) => (
           <span key={i} className={`rounded-lg px-2.5 py-0.5 transition-colors duration-500 ${i === shown.length - 1 ? 'bg-cyan-400/15 text-white' : 'text-zinc-400'}`}>
-            {s.take} <span style={{ color: DIVIDE }}>:</span> {b} = <span style={{ color: '#4ade80' }}>{s.q}</span>{s.r ? <span style={{ color: REM }}>, left {s.r}</span> : null}
+            {s.take} <span style={{ color: DIVIDE }}>÷</span> {b} = <span style={{ color: '#4ade80' }}>{s.q}</span>{s.r ? <span style={{ color: REM }}>, left {s.r}</span> : null}
           </span>
         ))}
         {bring && steps[upto + 1] && (
@@ -78,13 +78,13 @@ export const DIV_LESSONS: LessonDef[] = [
       { text: <>We write it after an <b style={{ color: REM }}>r</b>: <b>{n} <D /> {k} = {each} <R r={r} /></b>. Check: {k} × {each} = {k * each}, and {k * each} + {r} = {n}.</>, pic: <DivLine a={String(n)} b={String(k)} q={String(each)} r={r} /> },
     ];
   } },
-  { id: 'd4', part: 'basic', op: 'div', title: '2 digits : 1 digit', sub: 'Digit by digit, from the left', examples: [{ g: gd(2, false), inner: 'clean' }, { g: gd(2, false), inner: 'clean' }, { g: gd(2, false), inner: 'clean' }], pages: () => {
+  { id: 'd4', part: 'basic', op: 'div', title: '2 digits ÷ 1 digit', sub: 'Digit by digit, from the left', examples: [{ g: gd(2, false), inner: 'clean' }, { g: gd(2, false), inner: 'clean' }, { g: gd(2, false), inner: 'clean' }], pages: () => {
     const b = rnd(2, 4), qt = rnd(1, Math.floor(9 / b)), qu = rnd(1, Math.floor(9 / b)), q = qt * 10 + qu, a = q * b;
     const { steps } = longDiv(a, b);
     return [
       { text: <>Now <b>{a} <D /> {b}</b>. Dividing is the only one that starts on the <b>left</b>: the tens first.</>, pic: <DivLine a={String(a)} b={String(b)} /> },
       { text: <>The tens: {said(steps[0], b)}. Write <b>{steps[0].q}</b> in the answer.</>, pic: <DivWork a={a} b={b} upto={0} /> },
-      { text: <>Then the units: {said(steps[1], b)}. Write <b>{steps[1].q}</b> next to it.</>, pic: <DivWork a={a} b={b} upto={1} /> },
+      { text: <>Then the ones: {said(steps[1], b)}. Write <b>{steps[1].q}</b> next to it.</>, pic: <DivWork a={a} b={b} upto={1} /> },
       { text: <>Nothing is left over: {a} <D /> {b} = <b>{q}</b>. Check: {q} × {b} = {a}.</>, pic: <DivLine a={String(a)} b={String(b)} q={String(q)} /> },
     ];
   } },
@@ -98,16 +98,16 @@ export const DIV_LESSONS: LessonDef[] = [
       { text: <><b>Never forget</b> what was left over! It goes in front of the next digit, every time.</>, pic: <DivLine a={String(a)} b={String(b)} q={q} /> },
     ];
   } },
-  { id: 'd6', part: 'basic', op: 'div', title: 'A remainder at the end', sub: '2 digits : 1 digit, with remainder', examples: [{ g: gd(2, true) }, { g: gd(2, true) }, { g: gd(2, true) }], pages: () => {
+  { id: 'd6', part: 'basic', op: 'div', title: 'A remainder at the end', sub: '2 digits ÷ 1 digit, with remainder', examples: [{ g: gd(2, true) }, { g: gd(2, true) }, { g: gd(2, true) }], pages: () => {
     let a = 0, b = 0; do { b = rnd(3, 7); a = rnd(20, 99); } while (a % b === 0 || Math.floor(a / 10) < b);
     const { steps, q } = longDiv(a, b), r = steps[steps.length - 1].r;
     return [
       { text: <>Now <b>{a} <D /> {b}</b>, the same steps. The tens: {said(steps[0], b)}{steps[0].r ? <>, <b style={{ color: REM }}>{steps[0].r}</b> left over</> : null}.</>, pic: <DivWork a={a} b={b} upto={0} /> },
-      { text: <>{steps[0].r ? <>Bring down the {a % 10}: </> : <>Then the units: </>}{said(steps[1], b)}, and <b style={{ color: REM }}>{r}</b> is left over.</>, pic: <DivWork a={a} b={b} upto={1} /> },
+      { text: <>{steps[0].r ? <>Bring down the {a % 10}: </> : <>Then the ones: </>}{said(steps[1], b)}, and <b style={{ color: REM }}>{r}</b> is left over.</>, pic: <DivWork a={a} b={b} upto={1} /> },
       { text: <>There are no more digits to bring down, so the <b style={{ color: REM }}>{r}</b> is the remainder: {a} <D /> {b} = <b>{q}</b> <R r={r} />.</>, pic: <DivWork a={a} b={b} upto={1} rest /> },
     ];
   } },
-  { id: 'd7', part: 'advanced', op: 'div', title: 'Bigger numbers', sub: '3 and 4 digits : 1 digit', examples: [{ g: gd(3, false) }, { g: gd(3, true) }, { g: gd(4, false) }], pages: () => {
+  { id: 'd7', part: 'advanced', op: 'div', title: 'Bigger numbers', sub: '3 and 4 digits ÷ 1 digit', examples: [{ g: gd(3, false) }, { g: gd(3, true) }, { g: gd(4, false) }], pages: () => {
     let a = 0, b = 0; do { b = rnd(3, 8); a = b * rnd(Math.ceil(100 / b), 99); } while (Math.floor(a / 100) >= b || a % 10 === 0);
     const { steps, q } = longDiv(a, b), two = Math.floor(a / 10);
     return [
@@ -124,7 +124,7 @@ export const DIV_LESSONS: LessonDef[] = [
       { text: <>{a} <D /> {b} = {steps[0].q} <R r={r0} />. But we can <b>go on</b>: put a <b>point</b> in the answer, and a <b>0</b> next to the remainder.</>, pic: <DivWork a={a} b={b} upto={0} decs={3} bring /> },
       { text: <>The {r0} becomes <b>{steps[1].take}</b>: {said(steps[1], b)}. That digit goes <b>after the point</b>.</>, pic: <DivWork a={a} b={b} upto={1} decs={3} /> },
       { text: <>{steps.length > 2 ? <>Still something left? Another 0, and divide again. </> : null}Nothing left: {a} <D /> {b} = <b>{q}</b>.</>, pic: <DivWork a={a} b={b} upto={steps.length - 1} decs={3} /> },
-      { text: <>Sometimes it <b>never ends</b> (10 : 3 = 3.333…). Then we stop after <b>3 digits</b> after the point.</>, pic: <DivLine a="10" b="3" q="3.333" /> },
+      { text: <>Sometimes it <b>never ends</b> (10 ÷ 3 = 3.333…). Then we stop after <b>3 digits</b> after the point.</>, pic: <DivLine a="10" b="3" q="3.333" /> },
     ];
   } },
 ];

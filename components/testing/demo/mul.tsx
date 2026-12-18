@@ -100,7 +100,7 @@ export function demoStepsMul2(q: Question, ctx: DemoCtx): DemoStep[] {
   const push = (x: Parameters<typeof paneStep>[0]) => steps.push(paneStep(x, pane));
   const cell = (row: string, k: number) => `[data-demo-row="${row}"] [data-demo-cell="${k}"]`;
   push({ dur: ctx.first ? 4600 : 2800, focus: '[data-demo-row="p1"]', text: ctx.first
-    ? <>Let&apos;s multiply <b>{A} × {B}</b>. With a 2-digit number we write <b>two rows</b>: first {A} × <b>{u}</b> (the units of {B}), then {A} × <b>{z}</b> tens — and then we <b>add</b> the two rows.</>
+    ? <>Let&apos;s multiply <b>{A} × {B}</b>. With a 2-digit number we write <b>two rows</b>: first {A} × <b>{u}</b> (the ones of {B}), then {A} × <b>{z}</b> tens — and then we <b>add</b> the two rows.</>
     : <>{groupLabel(q)}: let&apos;s multiply <b>{A} × {B}</b> — two rows, then add them.</> });
   let looked = false;
   const row = (key: 'p1' | 'p2', m: number, shift: number) => {
@@ -124,7 +124,7 @@ export function demoStepsMul2(q: Question, ctx: DemoCtx): DemoStep[] {
   row('p1', u, 0);
   push({ dur: 2400, focus: '[data-demo-row="p1"]', text: <>The first row is <b>{P1}</b>.</> });
   pane.p2![0] = '0';
-  push({ dur: 4200, focus: cell('p2', 0), pop: ['p2-0'], text: <>Second row: <b>{A} × {z}</b>. The {z} is <b>{z} tens</b>, so first we write a <b>0</b> under the units — the row moves one place to the left.</> });
+  push({ dur: 4200, focus: cell('p2', 0), pop: ['p2-0'], text: <>Second row: <b>{A} × {z}</b>. The {z} is <b>{z} tens</b>, so first we write a <b>0</b> under the ones — the row moves one place to the left.</> });
   row('p2', z, 1);
   push({ dur: 2600, focus: '[data-demo-row="p2"]', text: <>The second row is <b>{P2}</b> ({A} × {z * 10}).</> });
   push({ dur: 3000, focus: cell('sum', 0), text: <>Now <b>add the two rows</b>, column by column: <b>{P1} + {P2}</b>.</> });

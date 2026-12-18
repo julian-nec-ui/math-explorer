@@ -18,7 +18,7 @@ export const SUB_LESSONS: LessonDef[] = [
     const r = a - b;
     return [
       { text: <>Now <b>{a} − {b}</b>. Two digits: we subtract <b>column by column</b>, starting on the right.</>, pic: <MiniColumn a={String(a)} b={String(b)} sign="−" /> },
-      { text: <>First the <U>units</U>: {a % 10} − {b % 10} = <U>{(a % 10) - (b % 10)}</U>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={pad(String(r % 10), 2)} hi={0} sign="−" /> },
+      { text: <>First the <U>ones</U>: {a % 10} − {b % 10} = <U>{(a % 10) - (b % 10)}</U>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={pad(String(r % 10), 2)} hi={0} sign="−" /> },
       { text: <>Then the <T>tens</T>: {Math.floor(a / 10)} − {Math.floor(b / 10)} = <T>{Math.floor(a / 10) - Math.floor(b / 10)}</T>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r).padStart(2, ' ')} hi={1} sign="−" /> },
       { text: <>Every top digit was <b>bigger</b> than the one under it, so <b>no borrowing</b>: {a} − {b} = <b>{r}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} sign="−" /> },
     ];
@@ -27,19 +27,19 @@ export const SUB_LESSONS: LessonDef[] = [
     const [a, b] = borrowPair(), r = a - b, at = Math.floor(a / 10), au = a % 10;
     const wrong = (at - Math.floor(b / 10)) * 10 + Math.abs(au - (b % 10));
     return [
-      { text: <>Now <b>{a} − {b}</b>. The <U>units</U>: {au} − {b % 10}? <b>{au}</b> is <b>smaller</b> than {b % 10}: we can&apos;t take it away!</>, pic: <MiniColumn a={String(a)} b={String(b)} hi={0} sign="−" /> },
-      { text: <>So we <b style={{ color: '#ff6b6b' }}>borrow</b> 1 ten from the <T>tens</T>: the {at} tens become <b style={{ color: '#ff6b6b' }}>{at - 1}</b>, and the {au} units become <b style={{ color: '#ff6b6b' }}>{au + 10}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} fix={{ 1: String(at - 1), 0: String(au + 10) }} hi={0} sign="−" /> },
+      { text: <>Now <b>{a} − {b}</b>. The <U>ones</U>: {au} − {b % 10}? <b>{au}</b> is <b>smaller</b> than {b % 10}: we can&apos;t take it away!</>, pic: <MiniColumn a={String(a)} b={String(b)} hi={0} sign="−" /> },
+      { text: <>So we <b style={{ color: '#ff6b6b' }}>borrow</b> 1 ten from the <T>tens</T>: the {at} tens become <b style={{ color: '#ff6b6b' }}>{at - 1}</b>, and the {au} ones become <b style={{ color: '#ff6b6b' }}>{au + 10}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} fix={{ 1: String(at - 1), 0: String(au + 10) }} hi={0} sign="−" /> },
       { text: <>Now it works: {au + 10} − {b % 10} = <U>{r % 10}</U>. Then the tens: {at - 1} − {Math.floor(b / 10)} = <T>{Math.floor(r / 10)}</T>. So {a} − {b} = <b>{r}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} fix={{ 1: String(at - 1), 0: String(au + 10) }} sign="−" /> },
       { text: <><b>Never turn the digits round!</b> Taking {au} from {b % 10} instead would give {wrong}, and that is wrong.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} fix={{ 1: String(at - 1), 0: String(au + 10) }} sign="−" colors={false} /> },
     ];
   } },
-  { id: 's4', part: 'basic', op: 'sub', title: '3 digits', sub: 'Units, tens and hundreds', examples: [{ g: g(3, false) }, { g: g(3, true) }, { g: g(3, true) }], pages: () => {
+  { id: 's4', part: 'basic', op: 'sub', title: '3 digits', sub: 'Ones, tens and hundreds', examples: [{ g: g(3, false) }, { g: g(3, true) }, { g: g(3, true) }], pages: () => {
     const h = rnd(4, 9), u = rnd(0, 4), b1 = rnd(1, h - 2), b2 = rnd(1, 9), b3 = rnd(u + 1, 9);
     const a = h * 100 + u, b = b1 * 100 + b2 * 10 + b3, r = a - b;
     return [
-      { text: <>Three digits: <U>units</U>, <T>tens</T> and <H>hundreds</H>. The same steps, just <b>one more column</b>.</>, pic: <MiniColumn a={String(a).padStart(3, '0')} b={String(b)} sign="−" /> },
+      { text: <>Three digits: <U>ones</U>, <T>tens</T> and <H>hundreds</H>. The same steps, just <b>one more column</b>.</>, pic: <MiniColumn a={String(a).padStart(3, '0')} b={String(b)} sign="−" /> },
       { text: <>You can borrow in <b>any column</b>, always from the column on its <b>left</b>.</>, pic: <MiniColumn a={String(a).padStart(3, '0')} b={String(b)} hi={0} sign="−" /> },
-      { text: <>And if that column has a <b>0</b>? It borrows first from the next one: the {h} hundreds become <b style={{ color: '#ff6b6b' }}>{h - 1}</b>, the 0 tens become <b style={{ color: '#ff6b6b' }}>9</b>, and the units get <b style={{ color: '#ff6b6b' }}>{u + 10}</b>.</>, pic: <MiniColumn a={String(a).padStart(3, '0')} b={String(b)} fix={{ 2: String(h - 1), 1: '9', 0: String(u + 10) }} sign="−" /> },
+      { text: <>And if that column has a <b>0</b>? It borrows first from the next one: the {h} hundreds become <b style={{ color: '#ff6b6b' }}>{h - 1}</b>, the 0 tens become <b style={{ color: '#ff6b6b' }}>9</b>, and the ones get <b style={{ color: '#ff6b6b' }}>{u + 10}</b>.</>, pic: <MiniColumn a={String(a).padStart(3, '0')} b={String(b)} fix={{ 2: String(h - 1), 1: '9', 0: String(u + 10) }} sign="−" /> },
       { text: <>Then column by column, as always: {a} − {b} = <b>{r}</b>.</>, pic: <MiniColumn a={String(a).padStart(3, '0')} b={String(b)} s={String(r).padStart(3, ' ')} fix={{ 2: String(h - 1), 1: '9', 0: String(u + 10) }} sign="−" /> },
     ];
   } },

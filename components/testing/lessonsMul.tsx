@@ -68,7 +68,7 @@ export const MUL_LESSONS: LessonDef[] = [
     const b = rnd(2, 3), at = rnd(1, Math.floor(9 / b)), au = rnd(1, Math.floor(9 / b)), a = at * 10 + au, r = a * b;
     return [
       { text: <>Now <b>{a} <X /> {b}</b>. We multiply <b>every digit</b> of {a} by {b}, starting on the <b>right</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} sign="×" /> },
-      { text: <>First the <U>units</U>: {au} <X /> {b} = <U>{au * b}</U>. Write it under the units.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={pad(String(au * b), 2)} hi={0} sign="×" /> },
+      { text: <>First the <U>ones</U>: {au} <X /> {b} = <U>{au * b}</U>. Write it under the ones.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={pad(String(au * b), 2)} hi={0} sign="×" /> },
       { text: <>Then the <T>tens</T>: {at} <X /> {b} = <T>{at * b}</T>. Write it under the tens.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} hi={1} sign="×" /> },
       { text: <>Every answer was smaller than 10, so <b>no carry</b>: {a} <X /> {b} = <b>{r}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} sign="×" /> },
     ];
@@ -77,7 +77,7 @@ export const MUL_LESSONS: LessonDef[] = [
     let a = 0, b = 0; do { b = rnd(3, 9); a = rnd(2, 9) * 10 + rnd(2, 9); } while ((a % 10) * b < 10 || a * b > 999);
     const au = a % 10, at = Math.floor(a / 10), p1 = au * b, c1 = Math.floor(p1 / 10), r = a * b;
     return [
-      { text: <>Now <b>{a} <X /> {b}</b>. The <U>units</U> first: {au} <X /> {b} = <b>{p1}</b>. That&apos;s <b>10 or more</b>!</>, pic: <MiniColumn a={String(a)} b={String(b)} hi={0} sign="×" /> },
+      { text: <>Now <b>{a} <X /> {b}</b>. The <U>ones</U> first: {au} <X /> {b} = <b>{p1}</b>. That&apos;s <b>10 or more</b>!</>, pic: <MiniColumn a={String(a)} b={String(b)} hi={0} sign="×" /> },
       { text: <>Write only its <b>last digit</b>, <U>{p1 % 10}</U>, and <C>carry</C> the <C>{c1}</C> up to the tens, in the green box.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={pad(String(p1 % 10), String(r).length)} carry={mulCarryRow(a, b)} hi={0} sign="×" /> },
       { text: <>Then the <T>tens</T>: {at} <X /> {b} = {at * b}, and <b>add the carry</b>: {at * b} + <C>{c1}</C> = <b>{at * b + c1}</b>. It&apos;s the last digit, so write it all: {a} <X /> {b} = <b>{r}</b>.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} carry={mulCarryRow(a, b)} hi={1} sign="×" /> },
       { text: <><b>Never forget the carry!</b> Without it, {at} <X /> {b} would give {at * b} and the answer {at * b}{p1 % 10}, and that is wrong.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} carry={mulCarryRow(a, b)} sign="×" colors={false} /> },
@@ -86,7 +86,7 @@ export const MUL_LESSONS: LessonDef[] = [
   { id: 'm5', part: 'basic', op: 'mul', title: 'Bigger numbers × 1 digit', sub: '3 and 4 digits', examples: [{ g: gm(3, true) }, { g: gm(3, true) }, { g: gm(4, true) }], pages: () => {
     const b = rnd(3, 9), a = rnd(2, 9) * 100 + rnd(1, 9) * 10 + rnd(2, 9), r = a * b;
     return [
-      { text: <>Bigger numbers, the <b>same steps</b>: <U>units</U>, <T>tens</T>, <H>hundreds</H>, each one <X /> {b}, from the right.</>, pic: <MiniColumn a={String(a)} b={String(b)} sign="×" /> },
+      { text: <>Bigger numbers, the <b>same steps</b>: <U>ones</U>, <T>tens</T>, <H>hundreds</H>, each one <X /> {b}, from the right.</>, pic: <MiniColumn a={String(a)} b={String(b)} sign="×" /> },
       { text: <>After each digit, the <C>carry</C> goes up to the next column, and is <b>added</b> to the next answer.</>, pic: <MiniColumn a={String(a)} b={String(b)} s={mulPartial(a, b, 1)} carry={mulCarryRow(a, b)} hi={1} sign="×" /> },
       { text: <>At the last digit, write the whole answer: {a} <X /> {b} = <b>{r}</b>. Go slowly, one digit at a time!</>, pic: <MiniColumn a={String(a)} b={String(b)} s={String(r)} carry={mulCarryRow(a, b)} sign="×" /> },
     ];
@@ -95,7 +95,7 @@ export const MUL_LESSONS: LessonDef[] = [
     const a = rnd(12, 49), bu = rnd(2, 9), bt = rnd(1, 4), b = bt * 10 + bu, p1 = a * bu, p2 = a * bt * 10, r = a * b;
     return [
       { text: <>Now <b>{a} <X /> {b}</b>: {b} has <b>two digits</b>. We make <b>two rows</b>, one for each digit of {b}, then add them.</>, pic: <MulColumn a={String(a)} b={String(b)} /> },
-      { text: <>Row 1: {a} <X /> the <U>units</U> of {b}, <U>{bu}</U>: {a} <X /> {bu} = <b>{p1}</b>.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1)]} hi={0} /> },
+      { text: <>Row 1: {a} <X /> the <U>ones</U> of {b}, <U>{bu}</U>: {a} <X /> {bu} = <b>{p1}</b>.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1)]} hi={0} /> },
       { text: <>Row 2: {a} <X /> the <T>tens</T>, <T>{bt}</T>. They are tens, so first we write a <b>0</b> at the end, then {a} <X /> {bt} = {a * bt}: the row is <b>{p2}</b>.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1), String(p2)]} hi={1} zero /> },
       { text: <>Now <b>add the two rows</b>: {p1} + {p2} = <b>{r}</b>. So {a} <X /> {b} = <b>{r}</b>.</>, pic: <MulColumn a={String(a)} b={String(b)} rows={[String(p1), String(p2)]} s={String(r)} /> },
     ];

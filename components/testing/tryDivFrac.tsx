@@ -15,7 +15,7 @@ export type NumAsk = { kind: 'num'; id: string; expect: number; say: ReactNode; 
 export type ChoiceAsk = { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode; id?: string };
 const DIVIDE = '#fbbf24', REM = '#ffb84d', MINUS = '#ff6b9a', GOOD = '#4ade80', TOP2 = '#f472b6';
 const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
-const D = () => <b style={{ color: DIVIDE }}>:</b>;
+const D = () => <b style={{ color: DIVIDE }}>÷</b>;
 
 // ——— division ———
 // the steps: `take` the number divided at that step, `q` its digit of the answer, `r` what is left, `dec` after the
@@ -82,7 +82,7 @@ export function DivBoard({ q, st }: { q: Question; st: BoardState }): ReactEleme
   return (
     <div data-try-board className="flex flex-col items-start gap-2 select-none">
       <div className="flex flex-wrap items-center gap-x-[0.35rem] gap-y-1 text-[1.75rem] font-black leading-none text-zinc-100">
-        <span>{q.a}</span><span style={{ color: DIVIDE }}>:</span><span>{b}</span><span className="text-zinc-300">=</span>
+        <span>{q.a}</span><span style={{ color: DIVIDE }}>÷</span><span>{b}</span><span className="text-zinc-300">=</span>
         <span className="inline-flex items-center gap-[0.2rem]">
           {steps.map((s, i) => (
             <span key={i} className="contents">
@@ -97,7 +97,7 @@ export function DivBoard({ q, st }: { q: Question; st: BoardState }): ReactEleme
         {steps.map((s, i) => seen(st, `q${i}`) && (
           <span key={i} className={`animate-text-in flex flex-wrap items-center gap-x-[0.35rem] gap-y-1 rounded-lg px-2 py-0.5 ${st.cur === `q${i}` || st.cur === `l${i}` || (st.cur === 'rem' && i === steps.length - 1) ? 'bg-cyan-400/15 text-white' : ''}`}>
             {i > 0 && <span className="text-zinc-500 text-[0.95rem]"><span style={{ color: REM }}>{steps[i - 1].r}</span> and {s.down} →</span>}
-            <span>{s.take}</span><span style={{ color: DIVIDE }}>:</span><span>{b}</span>=
+            <span>{s.take}</span><span style={{ color: DIVIDE }}>÷</span><span>{b}</span>=
             {box(st, `q${i}`, s.q, { small: true, color: GOOD })}
             {s.r && i < steps.length - 1 && seen(st, `l${i}`) ? <><span className="text-zinc-500 text-[0.95rem]">left</span>{box(st, `l${i}`, s.r, { small: true, color: REM })}</> : null}
           </span>
@@ -175,7 +175,7 @@ export function planFrac(q: Question): FracPlan {
     const addThem = Math.sign(s1) === Math.sign(s2);
     asks.push({ kind: 'choice', id: 'how', options: ['Add the numerators', 'Subtract the numerators'], expect: addThem ? 0 : 1,
       say: <>{lead}As numerators with their signs: <b>{s1 < 0 ? '−' : ''}{m1}</b> and <b>{s2 < 0 ? '−' : ''}{m2}</b>{fop === 'sub' ? <> (subtracting is adding the opposite)</> : null}. Same signs or different: do we <b>add</b> or <b>subtract</b> {m1} and {m2}?</>,
-      why: addThem ? <>Same signs: we <b>add</b> them and keep the sign.</> : <>Different signs: we take the <b>smaller</b> from the <b>bigger</b>.</> });
+      why: addThem ? <>Same signs: we <b>add</b> them and keep the sign.</> : <>Different signs: without the signs, we take the <b>smaller</b> from the <b>bigger</b>; the answer takes the sign of the one farther from 0.</> });
     asks.push({ kind: 'num', id: 'T', expect: T, say: addThem ? <><b>{m1} + {m2}</b> = ?</> : <><b>{Math.max(m1, m2)} − {Math.min(m1, m2)}</b> = ?</>, why: addThem ? <>{m1} + {m2} = <b>{T}</b>.</> : <>{Math.max(m1, m2)} − {Math.min(m1, m2)} = <b>{T}</b>.</> });
     asks.push({ kind: 'choice', id: 'sign', options: ['+  no minus', '−  minus'], expect: neg ? 1 : 0,
       say: <>Which sign does the answer get?</>,
@@ -219,7 +219,7 @@ function F({ n, d, c = '#e4e4e7', sign }: { n: ReactNode; d: ReactNode; c?: stri
 export function FracBoard({ q, st }: { q: Question; st: BoardState }): ReactElement {
   const [n1, d1, n2, d2] = q.fr ?? [1, 2, 1, 4], fop = fopOf(q), fs = q.fs ?? [1, 1];
   const p = planFrac(q);
-  const sym = { add: '+', sub: '−', mul: '×', div: ':' }[fop];
+  const sym = { add: '+', sub: '−', mul: '×', div: '÷' }[fop];
   const signVal = st.vals.sign;
   const resSign = signVal === 1 ? '−' : '';
   const row = 'flex flex-wrap items-center gap-x-[0.45rem] gap-y-2 text-[1.6rem] font-black text-zinc-300';

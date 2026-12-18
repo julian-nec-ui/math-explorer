@@ -373,7 +373,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           })}
           {/* The result: with a remainder or with decimals (Julian), side by side */}
           {([
-            ['remainder', 'REMAINDER', 'Stop at the units: the quotient is a whole number and what is left over is the remainder'],
+            ['remainder', 'REMAINDER', 'Stop at the ones: the quotient is a whole number and what is left over is the remainder'],
             ['decimals', 'DECIMALS', 'Go on after the decimal point: the quotient gets up to 3 decimal places'],
           ] as [DivisionResult, string, string][]).map(([r, label, hint]) => {
             const active = effectiveDivisionResult === r;

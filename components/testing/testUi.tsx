@@ -354,7 +354,7 @@ export const DivLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: Reac
     <div className="flex flex-wrap items-center gap-x-[0.3em] gap-y-2 font-mono font-black leading-none text-[#cbe1e7] tabular-nums"
       style={{ fontSize: `min(2rem, calc((100cqw - 1rem - ${pad}) / ${(n * 0.95).toFixed(2)}))`, '--sq': '1.05em' } as unknown as CSSProperties}>
       <span className="font-sans">{q.a}</span>
-      <span className="text-cyan-400">:</span>
+      <span className="text-cyan-400">÷</span>
       <span className="font-sans">{q.b}</span>
       <span className="text-cyan-400">=</span>
       {answer}

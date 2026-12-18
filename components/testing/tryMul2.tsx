@@ -9,7 +9,7 @@ import { type Question } from './additionModel';
 import { NumBox, type BoardState, type NumAsk } from './tryDivFrac';
 
 const TIMES = '#f472b6', CARRY = '#6be83f';
-const PLACES = ['units', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
+const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
 const digitOf = (n: number, k: number): number | null => { const s = String(n); return k < s.length ? Number(s[s.length - 1 - k]) : null; };
 const X = () => <b style={{ color: TIMES }}>×</b>;
 const K = ({ children }: { children: ReactNode }) => <b style={{ color: CARRY }}>{children}</b>;
@@ -41,10 +41,10 @@ export function planMul2(q: Question): NumAsk[] {
   const u = q.b % 10, z = Math.floor(q.b / 10), A = String(q.a);
   const P1 = q.a * u, P2 = q.a * z * 10, R = q.a * q.b;
   const asks: NumAsk[] = [];
-  rowAsks(q, u, 'p1', 0, asks, <>Let&apos;s multiply <b>{A} <X /> {q.b}</b>: two rows, then add them. <b>First row</b>: {A} <X /> <b>{u}</b> (the units of {q.b}), from the right. </>);
+  rowAsks(q, u, 'p1', 0, asks, <>Let&apos;s multiply <b>{A} <X /> {q.b}</b>: two rows, then add them. <b>First row</b>: {A} <X /> <b>{u}</b> (the ones of {q.b}), from the right. </>);
   asks.push({ kind: 'num', id: 'p2-0', expect: 0,
-    say: <><b>Second row</b>: {A} <X /> <b>{z}</b>. That {z} is <b>{z} tens</b>, so the row moves one place to the left: what do we write under the <b>units</b> first?</>,
-    why: <>We multiply by <b>tens</b>: the units place stays empty, so we write a <b>0</b> there.</> });
+    say: <><b>Second row</b>: {A} <X /> <b>{z}</b>. That {z} is <b>{z} tens</b>, so the row moves one place to the left: what do we write under the <b>ones</b> first?</>,
+    why: <>We multiply by <b>tens</b>: the ones place stays empty, so we write a <b>0</b> there.</> });
   rowAsks(q, z, 'p2', 1, asks, <>Now {A} <X /> <b>{z}</b>, from the right, written from the tens. </>);
   const len = String(R).length;
   let c = 0;
@@ -53,7 +53,7 @@ export function planMul2(q: Question): NumAsk[] {
     const expr = `${x} + ${y}${c ? ` + ${c}` : ''}`;
     asks.push({ kind: 'num', id: `s-${k}`, expect: s % 10,
       say: k === 0
-        ? <>Both rows are ready. Now <b>add them</b>: {P1} + {P2}, column by column. The <b>units</b>: <b>{expr}</b> = ?</>
+        ? <>Both rows are ready. Now <b>add them</b>: {P1} + {P2}, column by column. The <b>ones</b>: <b>{expr}</b> = ?</>
         : <>The <b>{PLACES[k] ?? 'next column'}</b>: <b>{expr}</b>{c ? <> (the last {c} is the <K>carry</K>)</> : null} = ? Write the {s >= 10 ? 'last digit' : 'answer'}.</>,
       why: s >= 10 ? <>{expr} = <b>{s}</b>: write <b>{s % 10}</b>{k < len - 1 ? <> and carry <K>1</K></> : null}.</> : <>{expr} = <b>{s}</b>.</> });
     c = s >= 10 ? 1 : 0;
