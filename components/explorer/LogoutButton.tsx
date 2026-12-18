@@ -134,9 +134,10 @@ export function LogoutButton(): ReactElement {
     if (builtIn) { await loggedOut(); await wait(1350); }
     else await showCard();
     // the app fades out under it, the veil darkens to the page's own dark
-    const app = document.querySelector<HTMLElement>('.explorer-in');
-    app?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 375, easing: 'ease-in', fill: 'forwards' });
-    await veil.animate([{ backgroundColor: 'rgba(10, 16, 20, 0.85)' }, { backgroundColor: 'rgba(10, 16, 20, 1)' }], { duration: 375, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    // (it. 901, Julian: the Roadmap lit up a little at the end, then went) the darkening began at 0.85 while the veil
+    // stood at 0.9 (it. 899) — one step brighter first. Now from where it is, a little slower, and the app under it isn't
+    // faded on its own (a second layer changing under the veil): the veil alone hides it, softly
+    await veil.animate([{ backgroundColor: 'rgba(10, 16, 20, 0.9)' }, { backgroundColor: 'rgba(10, 16, 20, 1)' }], { duration: 500, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     router.push('/');
     // the sign in page is there (or 3 s passed): its own entrance plays while the veil fades away slowly
     for (let t = 0; t < 3000 && !document.querySelector('.site-card'); t += 50) await wait(50);
@@ -145,6 +146,11 @@ export function LogoutButton(): ReactElement {
     // the title and the card sliding) used to play while the veil faded off it — under the veil it's now done at once,
     // so the veil leaves a page that's still; only the emblem's ring keeps turning
     document.getAnimations().forEach(an => { const d = an.effect?.getComputedTiming().endTime; if (typeof d === 'number' && Number.isFinite(d) && !veil.contains((an.effect as KeyframeEffect).target as Node)) an.finish(); });
+    // (it. 901, Julian: a small glitch on a phone held upright, just before the start page) the page's heavy layers (the
+    // emblem's mask, glow and filter — Repere R1) are drawn for the first time while still hidden: two frames and a short
+    // rest under the veil, so Chrome on Android has them ready before the veil starts to lift
+    await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    await wait(250);
     await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 675, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     veil.remove();
   };

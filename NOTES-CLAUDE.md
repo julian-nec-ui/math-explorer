@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 900) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 901) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -593,6 +593,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 901 — Log out: fără luminare la final pe telefon
+- Julian: înainte de pagina de start, Roadmap-ul se lumina puțin, apoi dispărea. Cauza: întunecarea finală pornea de la 0.85, dar vălul era la 0.9 (it. 899) → un pas mai luminos. Acum 0.9 → 1 în 500 ms; aplicația nu se mai stinge separat sub văl.
+- Sub văl, după ce pagina de start e gata: 2 cadre + 250 ms ca straturile grele ale emblemei (R1) să fie desenate înainte ca vălul să se ridice.
 
 ### Iterația 900 — Log out cu un singur text; serverul de dev deschis de pe telefon
 - Log out: un singur text, „Logging you out…”, de la început până la sfârșit (Julian a ales din două variante).
