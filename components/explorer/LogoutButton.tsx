@@ -127,21 +127,22 @@ export function LogoutButton(): ReactElement {
     signOut();
     const { veil, showCard, loggedOut } = loggingOut();
     const ease = 'cubic-bezier(0.5, 0, 0.25, 1)';
-    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 225, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     // (it. 585) about a second of the rings, then the window — the rest waits until it is closed.
     // (it. 590, Julian) a built-in account (admin…): no window — "You've been logged out" for 2 s, then Home
-    await wait(825);
-    if (builtIn) { await loggedOut(); await wait(1350); }
+    // (it. 912, Julian: quicker — ~4.2 s → ~2.4 s) the rings 0.5 s, then (a built-in account) 0.6 s more
+    await wait(500);
+    if (builtIn) { await loggedOut(); await wait(600); }
     else await showCard();
     // the app fades out under it, the veil darkens to the page's own dark
     // (it. 901, Julian: the Roadmap lit up a little at the end, then went) the darkening began at 0.85 while the veil
     // stood at 0.9 (it. 899) — one step brighter first. Now from where it is, a little slower, and the app under it isn't
     // faded on its own (a second layer changing under the veil): the veil alone hides it, softly
-    await veil.animate([{ backgroundColor: 'rgba(10, 16, 20, 0.9)' }, { backgroundColor: 'rgba(10, 16, 20, 1)' }], { duration: 500, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    await veil.animate([{ backgroundColor: 'rgba(10, 16, 20, 0.9)' }, { backgroundColor: 'rgba(10, 16, 20, 1)' }], { duration: 300, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     router.push('/');
     // the sign in page is there (or 3 s passed): its own entrance plays while the veil fades away slowly
     for (let t = 0; t < 3000 && !document.querySelector('.site-card'); t += 50) await wait(50);
-    await wait(112);
+    await wait(80);
     // (it. 899, Julian: a flicker of the background near the end) the sign in page's own entrance (the emblem fading in,
     // the title and the card sliding) used to play while the veil faded off it — under the veil it's now done at once,
     // so the veil leaves a page that's still; only the emblem's ring keeps turning
@@ -150,8 +151,8 @@ export function LogoutButton(): ReactElement {
     // emblem's mask, glow and filter — Repere R1) are drawn for the first time while still hidden: two frames and a short
     // rest under the veil, so Chrome on Android has them ready before the veil starts to lift
     await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-    await wait(250);
-    await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 675, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    await wait(150);
+    await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: ease, fill: 'forwards' }).finished.catch(() => {});
     veil.remove();
   };
   // (it. 593, Julian) something running: it all holds and Log out asks first — what stops, and that it can be done again

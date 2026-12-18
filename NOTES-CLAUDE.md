@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 911) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 912) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 912 — Log out mai rapid (~4,2 s → ~2,5 s)
+- Mostră: artifact „Log out: a faster animation” (52bc0af7). Vălul 225→180 ms; „Logging you out…” 825+1350 → 500+600 ms; întunecarea 500→300; pauza sub văl 112→80 + 2 cadre + 250→150; ieșirea 675→420. Pauza (anti-sclipire R1) păstrată, scurtată.
+- Verificat cadru cu cadru pe telefon 375×812, tabletă 768×1024, desktop 1456×828: ~2,5–2,6 s, vălul nu coboară și nu revine niciodată (0 „dips”), pagina de Sign in sub el. Sesiunea admin refăcută după fiecare test.
 
 ### Iterația 911 — GitHub Actions: avertismentul Node 20
 - Avertismentul „Node.js 20 is deprecated … actions/upload-artifact@v4” venea din `actions/upload-pages-artifact@v3` (folosește upload-artifact v4). nextjs.yml: `upload-pages-artifact@v5` (upload-artifact v7, Node 24). Build-ul folosea deja Node 22; package.json `engines` nu are legătură.
