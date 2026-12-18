@@ -103,7 +103,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
     }
     // (it. 504, Julian: short pieces, each with what it shows) the numbers lit, then the divisor, then the first digit
     const settle = async (): Promise<boolean> => { const heard = await explainSpoken(); if (!alive) return false; return wait(heard ? 300 : 1300); };
-    await say(`We divide by ${divText}, taking the digits of N1 from left to right.`, `${dividendText} ÷ ${divText}.`,
+    await say(`We divide by ${divText}, one digit at a time, from left to right.`, `${dividendText} ÷ ${divText}.`,
       () => setHl(new Set([...D.map((_, c) => `D:${c}`), 'V'])));
     if (!(await settle())) return;
     explainAdd(`How many times does ${divText} fit?`);
@@ -297,7 +297,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
         for (let c = pStart; c <= k; c++) sProd.cells[c] = { value: prodAt(c), id: id('p') };
         rowsLocal.push(sTop, sProd);
         pushRows();
-        await say(`We take ${cur} and ${prod} aside and subtract them there.`, `Take away ${cur} − ${prod} on the side.`);
+        await say(`Now we work out ${cur} − ${prod} on the side.`, `Now ${cur} − ${prod}, on the side.`);
         if (!(await wait(80))) return;
         sTop.y = SY; sTop.dx = DX;
         sProd.y = SY + cl0 + 16; sProd.dx = DX;
@@ -339,7 +339,7 @@ export function runDivision({ run, setChips, num1, num2, method, result, layout,
             if (md > 0) {
               sTop.crossed = { ...sTop.crossed, [c]: String(md - 1) };
               pushRows();
-              { const nm = colName(); await say(`${nm}${md} lent 1 to the column on the right, so it is now ${md - 1}.`, `${nm}${md} gave 1 away. Now it is ${md - 1}.`); }
+              { const nm = colName(); await say(`We borrowed 1 from ${nm}${md}, so it is now ${md - 1}.`, `We borrowed 1 from the ${md}. Now it is ${md - 1}.`); }
               if (!(await wait(1000))) return;
             }
           }

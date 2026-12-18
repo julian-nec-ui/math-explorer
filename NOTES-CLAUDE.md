@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 914) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 915) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 915 — Explain to Me pe tablele mari: frazele pentru copii
+- Addition / Subtraction: transportul cu motivul („12 is 10 or more: we write the 2 here and carry 1 ten to the next column”); un singur termen, „borrow” („We borrowed 1 ten from this 6…”, „…we can’t take 7 away. So we borrow 1 ten from the left”) în loc de „lent 1 to the column on the right” și săgeți; „Write 2 under the line”.
+- Multiplication: „4 × 3: 3 groups of 4, that is 4 added 3 times”; „: write” în loc de „→ write”.
+- Division: „one digit at a time, from left to right” (era „taking the digits of N1”), „we work out 12 − 8 on the side”, „We borrowed 1 from…”.
+- Fractions: „So we can put them together in one fraction: the numerators on top, the same 12 at the bottom.”
+- Doar textele; neverificat în browser (explicația se oprește când panoul nu e la vedere).
 
 ### Iterația 914 — Verificarea explicațiilor pentru copii: corecturi în lecții
 - Julian: o verificare a tot ce explicăm copilului. Corectat: (1) „Multiplying by a fraction smaller than 1 makes a number smaller” (era fără „smaller than 1” — fals pentru 3/2); (2) „units” → „ones” în tot ce vede copilul (lecții Add/Sub/Mul/Div, Show me, Try it, numele locurilor, REMAINDER, aria-label) — ca în Place Value și în școala americană; (3) „:” → „÷” la împărțire (lecții Division / Fractions, titluri, imagini, Try it, Show me, testele); rapoartele și orele păstrează „:”; vocea citește ÷ „divided by”; (4) negativele: „the sign of the number farther from 0” (în loc de „the bigger one”, ambiguu la −7 + 3); (5) împărțirea fracțiilor: o pagină „how many halves fit in 3 pies? 6” înaintea regulii; (6) fraze greoaie rescrise (Equal Fractions, Fractions).

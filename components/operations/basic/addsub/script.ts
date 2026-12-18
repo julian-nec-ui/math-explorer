@@ -394,7 +394,8 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
           setHop(null);
           if (t > 0) {
             setCrossed(prev => ({ ...prev, [col]: String(t - 1) }));
-            await say(`${t} lent 1 to the column on the right, so it is now ${t - 1}.`, `${t} gave 1 away. Now it is ${t - 1}.`);
+            // (it. 915, Julian: one word for it, as in the lessons — "borrow")
+            await say(`We borrowed 1 ten from this ${t}, so it is now ${t - 1}.`, `We borrowed 1 from the ${t}. Now it is ${t - 1}.`);
             if (!(await wait(1000))) return;
           }
         }
@@ -446,8 +447,9 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         const x = c.left + c.width / 2, y = c.top + c.height / 2;
         // (Julian, it. 268) the sum stays where it was worked out (its 1 now green): said what happens to it, then, once
         // the words are over, it splits — the digit written, the 1 up to the next column
-        await say(`${t + btm + carry} goes on the result row: ${digit} is written, the 1 is carried`,
-          `${t + btm + carry} has two digits. We write ${digit} and carry the 1 to the top.`, undefined,
+        // (it. 915, Julian: the why, for a child) 10 or more: one ten goes to the next column
+        await say(`${t + btm + carry} is 10 or more: we write the ${digit} here and carry 1 ten to the next column.`,
+          `${t + btm + carry} is 10 or more. We write ${digit} and carry 1 ten to the next column.`, undefined,
           () => { setExpr(null); setSumChip({ x, y, text: String(t + btm + carry), lead: 1, kind: 'carry', splitting: false }); });
         undoExtra(async () => { setSumChip(sc => (sc ? { ...sc, splitting: true } : sc)); await sleep(450); });
         await explainGate();
@@ -481,7 +483,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         const from = topRefs.current[col + 1]!.getBoundingClientRect(), to = topRefs.current[col]!.getBoundingClientRect();
         // (just above the digit, so the digit itself stays readable)
         const x = to.left + to.width / 2, y = to.top - 16;
-        await say(`${left} is less than ${btm} → borrow 10 from the left: ${t - carry} becomes ${t - carry + 10}`, `${t - carry} is less than ${btm}. Borrow 10 from the left!`);
+        await say(`${left} is smaller than ${btm}: we can’t take ${btm} away. So we borrow 1 ten from the left, and ${t - carry} becomes ${t - carry + 10}.`, `${t - carry} is smaller than ${btm}, so we can’t take it away. We borrow 1 ten from the left: ${t - carry} becomes ${t - carry + 10}.`);
         setHop({ x0: from.left + from.width / 2, y0: from.top + from.height / 2, x1: x, y1: y, value: 10, kind: 'borrow', key: `h${runId}-${col}` });
         // backwards: the ten goes back to the digit on the left
         undoExtra(async (before) => {
@@ -520,7 +522,7 @@ export function runAddSub({ run, num1, num2, op, setView, row1Ref, row2Ref, setS
         if (!(await wait(900))) return;
       } else {
         // (it. 268) the calculation's result becomes the written digit, in the same moment as its words
-        await say(`Write ${digit}${next && !subtract ? ', carry 1' : ''}`, `Write ${digit} under the line.`, undefined, () => {
+        await say(`Write ${digit} under the line${next && !subtract ? ', carry 1' : ''}.`, `Write ${digit} under the line.`, undefined, () => {
           setExpr(null);
           res[col] = { value: digit, id: `r${runId}-${col}` };
           setResult({ ...res });

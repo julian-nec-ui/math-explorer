@@ -196,7 +196,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
 
     // One fraction with a long line: the numerators with their signs on top, the common denominator below
     setLine2({ t1: false, t2: false, den: false });
-    await say(`Now both fractions have the denominator ${D}. We write them as ONE fraction: a long line, the numerators with their signs above it, the denominator ${D} under it.`, `Now both have the denominator ${D}. Write them as one fraction.`);
+    await say(`Now both fractions have the denominator ${D}. So we can put them together in one fraction: the numerators on top, the same ${D} at the bottom.`, `Now both have the denominator ${D}. Write them as one fraction.`);
     if (!(await wait(700))) return;
     if (!(await jump(k1 > 1 ? 'n1x' : 'n1', 't1', Math.abs(a1), () => setLine2({ t1: true, t2: false, den: false })))) return;
     if (!(await jump(k2 > 1 ? 'n2x' : 'n2', 't2', Math.abs(a2), () => setLine2({ t1: true, t2: true, den: false })))) return;

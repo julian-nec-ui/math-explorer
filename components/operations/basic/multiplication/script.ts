@@ -155,7 +155,8 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
       const prod = (BigInt(num1.digits.join('') || '0') * BigInt(num2.digits.join('') || '0')).toString();
       const strip = { term: tA, count, result: formatNumber(prod, num1.decimalCount + num2.decimalCount) };
       // (it. 507, Julian: words first, then what they show) the repeated addition once its words are said
-      await say(`${tA} × ${tB} = ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, `Let's take our example: ${tA} × ${tB} means ${tA} added ${tB} time${count > 1 ? 's' : ''}.`);
+      // (it. 915, Julian: clearer for a child) groups first, then the adding
+      await say(`${tA} × ${tB}: ${tB} group${count > 1 ? 's' : ''} of ${tA}, that is ${tA} added ${tB} time${count > 1 ? 's' : ''}.`, `Let's take our example: ${tA} × ${tB} means ${tA} added ${tB} time${count > 1 ? 's' : ''}.`);
       if (!(await settle())) return;
       explainStrip(strip);
       if (!(await rawWait(stripMs(strip)))) return;
@@ -250,7 +251,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         // anew with its words, never already found)
         tab0()?.reset(true);
         tab0()?.open(false);
-        await say(`${d} × ${a(j)}${carry ? ` + ${carry}` : ''} = ${p} → write ${digit}${next ? `, carry ${next}` : ''}`,
+        await say(`${d} × ${a(j)}${carry ? ` + ${carry}` : ''} = ${p}: write ${digit}${next ? `, carry ${next}` : ''}`,
           `Now ${d} × ${a(j)}.`, () => { setHl1(j); moveIncoming('top', i + j); });
         if (!(await settle())) return;
         // (it. 506, Julian: words first, then what they show — never the other way round) the table: its words said
@@ -426,7 +427,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
         const v = (i: number) => parts[i][col].value;
         const L0 = lay();
         const cx = L0.x(col) + L0.cell / 2, cy = L0.ySum + L0.cell / 2;
-        await say(`${columnIntro(col, nCols)}: ${expr || '0'} = ${total} → write ${digit}${next ? `, carry ${next}` : ''}`, `${columnIntro(col, nCols)}.`, () => {
+        await say(`${columnIntro(col, nCols)}: ${expr || '0'} = ${total}: write ${digit}${next ? `, carry ${next}` : ''}`, `${columnIntro(col, nCols)}.`, () => {
           enterCol();
           if (real.length) setColAdd({ col, top: real[0], bottom: real[0], plus: [], label: null });
         });
