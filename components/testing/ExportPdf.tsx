@@ -220,11 +220,12 @@ type Phase = { at: 'idle' } | { at: 'run'; done: number; label: string } | { at:
 // its corner folded over (a shade under the fold), three grey lines of text, a red ribbon across it — PDF in white, a light
 // band on its top half, its left end folded behind the sheet — and a round green badge with a white arrow down (the
 // export). Its gradients get their own ids (useId): the same ids on two icons break when one of them is hidden
-function PdfIcon({ size = 22 }: { size?: number }): ReactElement {
+// (it. 906, Julian) 27px — the button only 1px taller: 2px of the icon each side hang over its line (-my-[2px])
+function PdfIcon({ size = 27 }: { size?: number }): ReactElement {
   const id = useId().replace(/:/g, '');
   const g = (n: string) => `${n}${id}`;
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0 drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.6)]">
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0 -my-[2px] drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.6)]">
       <defs>
         <linearGradient id={g('s')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.6" stopColor="#eef1f4" /><stop offset="1" stopColor="#c6ced7" /></linearGradient>
         <linearGradient id={g('f')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f7f9fb" /><stop offset="1" stopColor="#9aa4af" /></linearGradient>
@@ -239,7 +240,9 @@ function PdfIcon({ size = 22 }: { size?: number }): ReactElement {
       <path d="M14.5 1.6 19.5 6.6 16.2 7.1z" fill="rgba(0,0,0,0.16)" />
       <path d="M14.5 1.2v3.9a1.5 1.5 0 0 0 1.5 1.5h3.9" fill={`url(#${g('f')})`} stroke="#58636e" strokeWidth="0.85" strokeLinejoin="round" />
       {/* lines of text */}
-      <path d="M6.6 4.6h5.4M6.6 7h7.8M6.6 9.4h9.6" stroke="#aab3bd" strokeWidth="1.1" strokeLinecap="round" />
+      {/* (it. 906, Julian: bigger and more detailed) four lines of text, a word lit in blue */}
+      <path d="M6.6 4.2h5.4M6.6 6.2h7.6M6.6 8.2h10.2M6.6 10.2h6" stroke="#9aa5b1" strokeWidth="0.9" strokeLinecap="round" />
+      <path d="M15.8 9.6h2.2" stroke="#5aa9e6" strokeWidth="0.9" strokeLinecap="round" />
       {/* the ribbon: its left end folded behind the sheet, the band, a light top half, PDF */}
       <path d="M0.9 12.3 2.6 11.2v2.2z" fill="#6e0f0c" />
       <rect x="0.9" y="11.2" width="15.9" height="8" rx="1.3" fill={`url(#${g('r')})`} stroke="#6e0f0c" strokeWidth="0.6" />
