@@ -74,6 +74,11 @@ function rimSlabs(W: number, H: number): Slab[] {
   });
 }
 
+// (it. 918) the arrows' chevron: thick, deep teal-black, etched into the button (the gradient is defined once, below)
+const Chevron = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 40" aria-hidden="true"><path d={d} fill="none" stroke="url(#site-car-chev)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
 const ord = (g: number) => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] ?? 'th');
 
 function Carousel({ s }: { s: School }): ReactElement {
@@ -82,8 +87,8 @@ function Carousel({ s }: { s: School }): ReactElement {
   const [flip, setFlip] = useState(-1);
   const [anim, setAnim] = useState(true);
   const [w, setW] = useState(300);
-  // (it. 917) a phone sideways (short screen): the cards 240px tall, so one fits under the tabs
-  const [h, setH] = useState(300);
+  // (it. 917) the cards 350px tall (room for 5 topics on the back); a phone sideways (short screen): 240px, so one fits under the tabs
+  const [h, setH] = useState(350);
   const posRef = useRef(0);
   posRef.current = pos;
   const stage = useRef<HTMLDivElement>(null);
@@ -91,10 +96,12 @@ function Carousel({ s }: { s: School }): ReactElement {
   const moved = useRef(false);
   const wheelT = useRef(0);
   const clamp = (v: number) => Math.max(-0.35, Math.min(n - 1 + 0.35, v));
-  const step = w * 0.62;
+  // (it. 918, Julian) a wide screen (≥ 900px: a computer, a tablet sideways): a wider arc, up to 3 cards each side
+  const [wide, setWide] = useState(false);
+  const step = w * (wide ? 1 : 0.62), lim = wide ? 3.5 : 2.5;
   const go = useCallback((i: number) => { setAnim(true); setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
   useEffect(() => {
-    const fit = () => { setW(Math.min(300, window.innerWidth * 0.78)); setH(window.innerHeight < 500 ? 240 : 300); };
+    const fit = () => { setW(Math.min(300, window.innerWidth * 0.78)); setH(window.innerHeight < 500 ? 240 : 350); setWide(window.innerWidth >= 900); };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -121,7 +128,7 @@ function Carousel({ s }: { s: School }): ReactElement {
   return (
     <section className="site-car" style={{ '--c': s.c } as CSSProperties}>
       <h2 className="site-car-h"><span className="site-car-sw" aria-hidden="true" />{s.name}<small>Grades {s.span}</small></h2>
-      <div ref={stage} className="site-car-stage" style={{ height: h + 50 }} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
+      <div ref={stage} className={`site-car-stage${h < 300 ? ' site-car-short' : ''}`} style={{ height: h + 50 }} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
         onKeyDown={e => { if (e.key === 'ArrowLeft') go(k - 1); if (e.key === 'ArrowRight') go(k + 1); }}
         onPointerDown={e => {
           if ((e.target as Element).closest('button')) return;
@@ -152,12 +159,12 @@ function Carousel({ s }: { s: School }): ReactElement {
           const more = g.topics?.some(x => !x[2]);
           const style = {
             transition: anim ? undefined : 'none',
-            transform: `translateX(${(o * step).toFixed(1)}px) translateZ(${(-a * 190).toFixed(1)}px) rotateX(-12deg) rotateY(${(-o * 42 + (flip === i ? 180 : 0)).toFixed(2)}deg)`,
-            '--op': a > 2.5 ? 0 : Math.max(0, 1 - a * 0.22).toFixed(3),
+            transform: `translateX(${(o * step).toFixed(1)}px) translateZ(${(-a * 190).toFixed(1)}px) rotateX(-12deg) rotateY(${(-o * (wide ? 34 : 42) + (flip === i ? 180 : 0)).toFixed(2)}deg)`,
+            '--op': a > lim ? 0 : Math.max(0, 1 - a * (wide ? 0.17 : 0.22)).toFixed(3),
             '--br': (1 - Math.min(a, 3) * 0.18).toFixed(3),
             height: h,
             zIndex: 100 - Math.round(a * 10),
-            pointerEvents: a > 2.5 ? 'none' : 'auto',
+            pointerEvents: a > lim ? 'none' : 'auto',
           } as CSSProperties;
           return (
             <div key={g.g} className="site-car-card" style={style} aria-hidden={i !== k || undefined}
@@ -189,16 +196,26 @@ function Carousel({ s }: { s: School }): ReactElement {
             </div>
           );
         })}
-        <button type="button" className="site-car-arr left-1" aria-label="Previous grade" disabled={k === 0} onClick={() => go(k - 1)}>‹</button>
-        <button type="button" className="site-car-arr right-1" aria-label="Next grade" disabled={k === n - 1} onClick={() => go(k + 1)}>›</button>
       </div>
-      <div className="site-car-dots">
-        {s.grades.map((g, i) => <button key={g.g} type="button" aria-label={`Grade ${g.g}`} aria-current={i === k || undefined} onClick={() => go(i)} />)}
+      {/* (it. 918, Julian) the arrows under the carousel, either side of the dots — never over the cards; on a phone too */}
+      <div className="site-car-nav">
+        <button type="button" className="site-car-arr" data-dir="prev" aria-label="Previous grade" disabled={k === 0} onClick={() => go(k - 1)}><Chevron d="M16 8 L6 20 L16 32" /></button>
+        <div className="site-car-dots">
+          {s.grades.map((g, i) => <button key={g.g} type="button" aria-label={`Grade ${g.g}`} aria-current={i === k || undefined} onClick={() => go(i)} />)}
+        </div>
+        <button type="button" className="site-car-arr" data-dir="next" aria-label="Next grade" disabled={k === n - 1} onClick={() => go(k + 1)}><Chevron d="M8 8 L18 20 L8 32" /></button>
       </div>
     </section>
   );
 }
 
 export function GradeCarousels(): ReactElement {
-  return <div className="flex flex-col gap-6">{SCHOOLS.map(s => <Carousel key={s.name} s={s} />)}</div>;
+  return (
+    <div className="flex flex-col gap-6">
+      <svg width="0" height="0" className="absolute" aria-hidden="true"><defs>
+        <linearGradient id="site-car-chev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d3a44" /><stop offset=".45" stopColor="#06222a" /><stop offset=".55" stopColor="#02161b" /><stop offset="1" stopColor="#0a2f38" /></linearGradient>
+      </defs></svg>
+      {SCHOOLS.map(s => <Carousel key={s.name} s={s} />)}
+    </div>
+  );
 }

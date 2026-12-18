@@ -533,13 +533,35 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-list small { font-size: 12px; color: #94a3b8; }
 .site-car-sg { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 900;
   background: color-mix(in srgb, var(--c) 22%, transparent); color: color-mix(in srgb, var(--c) 70%, white); }
-.site-car-arr { position: absolute; top: calc(50% - 22px); z-index: 200; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #334155;
-  background: rgba(18, 24, 32, 0.8); color: #e2e8f0; font-size: 22px; font-weight: 900; line-height: 1; }
-.site-car-arr:disabled { opacity: 0.35; }
-@media (width < 40rem) { .site-car-arr { display: none; } } /* a phone: a finger slides them, the dots under them */
-.site-car-arr:not(:disabled):hover { border-color: var(--c); }
+/* (it. 918, Julian) round raised turquoise buttons, a push when pressed; a quiet hover, no glow */
+.site-car-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 4px; }
+.site-car-arr { width: 50px; height: 50px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid #0b5f68;
+  background: radial-gradient(circle at 50% 28%, #7fe3ec 0%, #22b3c2 35%, #0a8291 65%, #065560 100%);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(0, 0, 0, 0.35), 0 5px 0 #04363c, 0 10px 16px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.2s, opacity 0.3s; }
+.site-car-arr svg { width: 20px; height: 31px; transition: transform 0.2s; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35)) drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.55)); }
+.site-car-arr:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px) scale(1.03);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.65), inset 0 -4px 6px rgba(0, 0, 0, 0.32), 0 6px 0 #04363c, 0 12px 18px rgba(0, 0, 0, 0.55); }
+.site-car-arr[data-dir="prev"]:hover:not(:disabled) svg { transform: translateX(-1px); }
+.site-car-arr[data-dir="next"]:hover:not(:disabled) svg { transform: translateX(1px); }
+.site-car-arr:active:not(:disabled) { transform: translateY(4px) scale(1);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.4), 0 1px 0 #04363c, 0 3px 6px rgba(0, 0, 0, 0.5); }
+.site-car-arr:disabled { opacity: 0.3; filter: grayscale(0.6); }
+@media (width < 40rem) { .site-car-arr { width: 44px; height: 44px; } .site-car-arr svg { width: 18px; height: 28px; } .site-car-nav { gap: 12px; } }
 .site-car-dots { display: flex; justify-content: center; gap: 4px; }
 .site-car-dots button { width: 24px; height: 24px; display: grid; place-items: center; }
 .site-car-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #334155; }
 .site-car-dots button[aria-current]::before { background: var(--c); }
 @media (prefers-reduced-motion: reduce) { .site-car-card { transition: none; } }
+/* (it. 918) a short screen (phone sideways): the 240px cards with tighter type, so all of a card fits */
+.site-car-short .site-car-face { padding: 13px 15px 11px; gap: 5px; }
+.site-car-short .site-car-g { font-size: 27px; }
+.site-car-short .site-car-t { font-size: 13px; line-height: 1.3; }
+.site-car-short .site-car-chips { gap: 4px; }
+.site-car-short .site-car-chips li { font-size: 11.5px; padding: 2px 8px; }
+.site-car-short .site-car-stat b { font-size: 17px; }
+.site-car-short .site-car-stat { font-size: 12px; }
+.site-car-short .site-car-list { gap: 4px; font-size: 12px; }
+.site-car-short .site-car-list small { font-size: 11px; }
+.site-car-short .site-car-sg { width: 20px; height: 20px; border-radius: 6px; }
+.site-car-short .site-car-hint { display: none; } /* the page's lede says "tap one" */

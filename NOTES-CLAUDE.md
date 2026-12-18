@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 917) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 918) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 918 — butoanele caruselului sub el, arc mai larg
+- GradeCarousel: săgețile ies de pe carduri, în .site-car-nav sub carusel (◀ buline ▶), pe toate ecranele (și telefon). Butoane rotunde 50px (44 pe telefon), turcoaz lucios în relief, chevron gros teal-negru gravat (#site-car-chev), push la apăsare, hover discret (−1px, 3%, fără glow).
+- ≥ 900px lățime: arc mai larg (pas w·1, rotateY 34°, până la 3 carduri pe o parte). Cardurile au 350px (spatele clasei a 7-a cu 5 subiecte încape); ecran scund: 240px + .site-car-short (tipografie strânsă, fără hint) — spatele clasei a 7-a se derulează ~11px acolo.
 
 ### Iterația 917 — cardurile caruselului groase, ca piese de domino
 - GradeCarousel: fețele la translateZ(13px), muchia = conturul dreptunghiului rotunjit tăiat în plăci (laturi întregi + 8 bucăți pe colț, R 18, T 26), fiecare rotateX(90) și luminată după direcție (--lit) — urmează colțurile la rotire. Opacity / brightness pe fețe și plăci (pe card ar turti 3D-ul). rotateX(-12) rotateY(−o·42), translateZ −a·190, perspective 900; întoarcerea 0.95 s cubic-bezier(.45,.05,.25,1). Ecran scund (<500px, telefon landscape): carduri de 240px.
