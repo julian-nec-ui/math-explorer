@@ -138,7 +138,7 @@ jobs:
           echo "stylesheet ok: $css"
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5 # (it. 911) v5 uses upload-artifact v7, on Node 24 — v3 used upload-artifact v4 (Node 20, deprecated)
         with:
           path: ./out
 

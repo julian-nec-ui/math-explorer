@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 910) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 911) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 911 — GitHub Actions: avertismentul Node 20
+- Avertismentul „Node.js 20 is deprecated … actions/upload-artifact@v4” venea din `actions/upload-pages-artifact@v3` (folosește upload-artifact v4). nextjs.yml: `upload-pages-artifact@v5` (upload-artifact v7, Node 24). Build-ul folosea deja Node 22; package.json `engines` nu are legătură.
 
 ### Iterația 910 — Clasa a 6-a: Ratios (tabla, Lessons, Testing, How to use)
 - Machetă: artifact „Ratios board mock-up” (6568b0ae). Culori Julian: bilele #005EEB (metal), stelele #35A111, textul / cifrele / axa albastră #5C9DFF, ×k nisipiu #E6D6A0 (RA_BLUE / RA_GREEN / RA_K în RatiosBoard.tsx).
