@@ -41,13 +41,21 @@ export default function SignInPage() {
     try { sessionStorage.setItem('mx-welcome', user); } catch { /* (storage off: no greeting) */ }
     // (it. 664) a new sign in starts on the whole roadmap: no grade from before
     try { sessionStorage.removeItem('mx-grade'); sessionStorage.removeItem('mx-grade-op'); sessionStorage.removeItem('mx-topic'); } catch { /* (no storage) */ }
-    const page = document.querySelector<HTMLElement>('.site-bg');
-    // (it. 897, Julian: a flash on phones) only its opacity: a filter (blur) over the whole page with the emblem's mask and
-    // glow inside made Chrome on Android redraw the layers — one frame of the emblem over the card (see Repere R1)
-    if (page) { page.style.transition = 'opacity 0.6s ease'; page.style.opacity = '0'; }
-    await new Promise(r => setTimeout(r, 600));
+    // (it. 898, Julian: still a flicker on a phone held upright, between "Signing you in…" and the Roadmap) the page is not
+    // faded itself any more (fading the page with the emblem's heavy layers inside made Chrome on Android redraw them, and
+    // the change of page showed a frame in between): a dark veil over everything comes in, stays across the change of
+    // page (it lives in <body>, as Log out's), and leaves only once the Roadmap is there — nothing in between is seen
+    const veil = document.createElement('div');
+    veil.setAttribute('aria-hidden', 'true');
+    veil.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b0e13;opacity:0;pointer-events:none';
+    document.body.append(veil);
+    await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 550, easing: 'ease', fill: 'forwards' }).finished.catch(() => {});
     // (it. 662, Julian) to the Grades Roadmap first: a school, a grade, a topic — then the app
     router.push('/roadmap');
+    for (let t = 0; t < 3000 && !document.querySelector('.rm'); t += 50) await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 120));
+    await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease', fill: 'forwards' }).finished.catch(() => {});
+    veil.remove();
   };
   return (
     <form onSubmit={submit} noValidate>
