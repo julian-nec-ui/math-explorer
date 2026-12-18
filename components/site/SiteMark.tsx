@@ -34,7 +34,12 @@ export function SiteMark(): ReactElement {
   return (
     <Link href="/" aria-label="Math Explorer — Home" className="site-mark"
       onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); void leavePage(router, '/', 1); }}>
-      <span className="site-mark-word max-md:hidden" aria-hidden="true">Mat<span className="site-mark-c site-mark-h">h</span> Ex<span className="site-mark-c site-mark-p">p</span>lorer</span>
+      {/* (it. 919, Julian) the red bars as on Home: thin, at the very foot — drawn on a copy of the word laid over it with no
+          filter, so the metal's 3D edge doesn't show under them */}
+      <span className="site-mark-stack max-md:hidden" aria-hidden="true">
+        <span className="site-mark-word">Math Explorer</span>
+        <span className="site-mark-word site-mark-ov">Mat<span className="site-mark-c site-mark-h">h</span> Ex<span className="site-mark-c site-mark-p">p</span>lorer</span>
+      </span>
       <span className="md:hidden"><Monogram /></span>
     </Link>
   );

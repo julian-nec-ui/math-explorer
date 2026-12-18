@@ -79,6 +79,16 @@ const Chevron = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 40" aria-hidden="true"><path d={d} fill="none" stroke="url(#site-car-chev)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
+// (it. 920, Julian: the ↻ looked like a reload) a card turning over: one face, the other, an arrow going round
+const FlipIcon = () => (
+  <svg className="site-car-fi" viewBox="0 0 20 16" aria-hidden="true">
+    <rect x="1.5" y="3" width="7" height="10" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <rect x="11.5" y="3" width="7" height="10" rx="1.5" fill="currentColor" opacity=".55" />
+    <path d="M5 1.6 C8 0 12 0 15 1.6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M13.4 0.4 L15.3 1.7 L13.6 3.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const ord = (g: number) => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] ?? 'th');
 
 function Carousel({ s }: { s: School }): ReactElement {
@@ -86,9 +96,10 @@ function Carousel({ s }: { s: School }): ReactElement {
   const [pos, setPos] = useState(0);
   const [flip, setFlip] = useState(-1);
   const [anim, setAnim] = useState(true);
-  const [w, setW] = useState(300);
-  // (it. 917) the cards 350px tall (room for 5 topics on the back); a phone sideways (short screen): 240px, so one fits under the tabs
-  const [h, setH] = useState(350);
+  const [w, setW] = useState(330);
+  // (it. 917) a phone sideways (short screen): 240px cards, so one fits under the tabs. (it. 920, Julian) 330 × 390 (84vw on a
+  // phone; 440 under 360px wide): every front and back fits, the hint at the foot included
+  const [h, setH] = useState(390);
   const posRef = useRef(0);
   posRef.current = pos;
   const stage = useRef<HTMLDivElement>(null);
@@ -101,7 +112,7 @@ function Carousel({ s }: { s: School }): ReactElement {
   const step = w * (wide ? 1 : 0.62), lim = wide ? 3.5 : 2.5;
   const go = useCallback((i: number) => { setAnim(true); setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
   useEffect(() => {
-    const fit = () => { setW(Math.min(300, window.innerWidth * 0.78)); setH(window.innerHeight < 500 ? 240 : 350); setWide(window.innerWidth >= 900); };
+    const fit = () => { setW(Math.min(330, window.innerWidth * 0.84)); setH(window.innerHeight < 500 ? 240 : window.innerWidth < 360 ? 440 : 390); setWide(window.innerWidth >= 900); };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -159,7 +170,7 @@ function Carousel({ s }: { s: School }): ReactElement {
           const more = g.topics?.some(x => !x[2]);
           const style = {
             transition: anim ? undefined : 'none',
-            transform: `translateX(${(o * step).toFixed(1)}px) translateZ(${(-a * 190).toFixed(1)}px) rotateX(-12deg) rotateY(${(-o * (wide ? 34 : 42) + (flip === i ? 180 : 0)).toFixed(2)}deg)`,
+            transform: `translateX(${(o * step).toFixed(1)}px) translateZ(${(-a * 190).toFixed(1)}px) rotateX(-4deg) rotateY(${(-o * (wide ? 34 : 42) + (flip === i ? 180 : 0)).toFixed(2)}deg)`,
             '--op': a > lim ? 0 : Math.max(0, 1 - a * (wide ? 0.17 : 0.22)).toFixed(3),
             '--br': (1 - Math.min(a, 3) * 0.18).toFixed(3),
             height: h,
@@ -178,7 +189,7 @@ function Carousel({ s }: { s: School }): ReactElement {
                   <>
                     <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}>{t[0]} {t[1]}</li>)}</ul>
                     <div className="site-car-stat"><span><b>{g.topics.length}</b>topics</span><span><b>{lessons}{more ? '+' : ''}</b>lessons</span><span><b>4</b>test levels</span></div>
-                    <p className="site-car-hint">Tap for what you&apos;ll learn ↻</p>
+                    <p className="site-car-hint"><FlipIcon />Tap the card to turn it over</p>
                   </>
                 ) : <span className="site-car-soon">Coming soon</span>}
               </div>
@@ -190,7 +201,7 @@ function Carousel({ s }: { s: School }): ReactElement {
                       <li key={t[1]}><span className="site-car-sg">{t[0]}</span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
                     ))}
                   </ul>
-                  <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) ↻</p>
+                  <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <FlipIcon />tap to turn back</p>
                 </div>
               )}
             </div>
