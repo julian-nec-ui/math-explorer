@@ -8,6 +8,8 @@
 // which gives the same bytes). A fingerprint can't be turned back into the password.
 // (it. 594, Julian) the test accounts' password: 123 (all four) — test only; to change before real use.
 
+import { pbkdf2Sha256 } from './pbkdf2';
+
 export interface Account { username: string; email: string; salt: string; hash: string }
 
 const ITERATIONS = 150_000;
@@ -25,6 +27,8 @@ const bytes = (h: string) => new Uint8Array(h.match(/../g)?.map(x => parseInt(x,
 
 // The fingerprint of `password` with `salt` (hex)
 export async function fingerprint(password: string, salt: string): Promise<string> {
+  // (it. 900) no Web Crypto on a page that isn't secure (http://<IP>:3000 from a phone): the same PBKDF2 in plain JS
+  if (!globalThis.crypto?.subtle) return hex(pbkdf2Sha256(new TextEncoder().encode(password), bytes(salt), ITERATIONS).buffer as ArrayBuffer);
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations: ITERATIONS }, key, 256);
   return hex(bits);

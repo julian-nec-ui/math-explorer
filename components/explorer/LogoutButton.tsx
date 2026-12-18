@@ -33,7 +33,7 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
   const outer = ring('3.4rem', ''), inner = ring('2rem', 'position:absolute;opacity:0.7');
   rings.append(outer, inner);
   const text = document.createElement('p');
-  text.textContent = 'You are being logged out…';
+  text.textContent = 'Logging you out…'; // (it. 900, Julian) one line, start to end
   text.style.cssText = 'margin:0;font-size:0.9rem;color:#a5f3fc;font-family:inherit';
   veil.append(rings, text);
   document.body.append(veil);
@@ -96,17 +96,8 @@ function loggingOut(): { veil: HTMLDivElement; showCard: () => Promise<void>; lo
   // (it. 590, Julian) a built-in account: no window — the rings keep turning and the words say it is done
   // (it. 899, Julian: on Log out the words blinked — two lines, one after the other, gone and back) the words don't pulse
   // any more and change once, softly: the old ones fade out, the new ones fade in; the rings keep turning till the end
-  // (it. 899, Julian: the words blinked) they change in place — the new words over the old, crossing, never a gap
-  const loggedOut = async () => {
-    const next = text.cloneNode() as HTMLParagraphElement;
-    next.textContent = 'You’ve been logged out';
-    next.style.position = 'absolute'; next.style.left = '0'; next.style.right = '0'; next.style.top = '0'; next.style.textAlign = 'center';
-    const box = document.createElement('div');
-    box.style.cssText = 'position:relative';
-    text.replaceWith(box); box.append(text, next);
-    text.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 225, easing: 'ease', fill: 'forwards' });
-    await next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 225, easing: 'ease', fill: 'forwards' }).finished.catch(() => {});
-  };
+  // (it. 900, Julian) the words stay as they are: only "Logging you out…", from start to end
+  const loggedOut = async () => { /* (nothing changes) */ };
   return { veil, showCard, loggedOut };
 }
 

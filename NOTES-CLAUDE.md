@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 899) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 900) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -593,6 +593,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 900 — Log out cu un singur text; serverul de dev deschis de pe telefon
+- Log out: un singur text, „Logging you out…”, de la început până la sfârșit (Julian a ales din două variante).
+- `next.config.ts`: `allowedDevOrigins` (192.168.*.*, 10.*.*.*, 172.16.*.*, *.local) — `pnpm dev` deschis de pe telefon la http://<IP Mac>:3000. Doar pentru dev; după schimbare, serverul se repornește.
+- `lib/pbkdf2.ts` (nou): PBKDF2-HMAC-SHA256 în JS simplu. Pe http://<IP> (pagină nesigură) `crypto.subtle` lipsește → Sign in cădea la `importKey`. `fingerprint()` folosește varianta JS doar când nu există Web Crypto; verificat identic cu Node `pbkdf2Sync` (3 cazuri), ~0,25 s pe Mac.
+- Atenție: telefonul deschide de obicei site-ul publicat (GitHub Actions), nu serverul local — schimbările necomise/neîmpinse nu apar acolo.
 
 ### Iterația 899 — Log out: fără clipire, cu 25% mai scurt
 - Julian: textul „You've been logged out” apărea/dispărea, iar spre final fundalul sclipea. Textul nu mai pulsează; cel nou se încrucișează peste cel vechi (fără gol). Fereastra fără backdrop-filter, aplicația se stinge doar prin opacitate. Sub văl, intrarea paginii de Sign in e terminată imediat (`an.finish()` pe animațiile finite, nu pe inelul care se rotește) — vălul se stinge peste o pagină liniștită. Toate duratele ×0,75 (rotația cercurilor neschimbată).
