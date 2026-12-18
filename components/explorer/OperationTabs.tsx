@@ -102,8 +102,10 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
             {/* (it. 627, Julian) below lg the short name (Add., Subtr. …): seven full names don't fit a phone or a tablet */}
             {/* (it. 663) a grade's few tabs (3 at most): room for the full names everywhere */}
             {ops.length <= 3 ? <span className="relative max-w-full truncate">{op.label}</span> : <>
-            <span className="relative max-w-full truncate lg:hidden">{op.short ?? op.label}</span>
-            <span className="relative max-w-full truncate hidden lg:inline">{op.label}</span></>}
+            {/* (it. 903) eleven tabs (Take a Tour, grade 4's two new ones): their full names didn't fit beside the title even on
+                a 1456px desktop — the header's buttons went over the title; the short names up to 2xl (1536px) */}
+            <span className={`relative max-w-full truncate ${ops.length > 9 ? '2xl:hidden' : 'lg:hidden'}`}>{op.short ?? op.label}</span>
+            <span className={`relative max-w-full truncate hidden ${ops.length > 9 ? '2xl:inline' : 'lg:inline'}`}>{op.label}</span></>}
             {!op.board && <span className="relative hidden sm:inline text-[8px] font-bold uppercase tracking-wider px-1 py-px rounded bg-zinc-800 text-zinc-500 border border-zinc-700">Soon</span>}
           </button>
         );

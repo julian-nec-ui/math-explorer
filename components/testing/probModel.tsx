@@ -16,7 +16,8 @@ export const PROB_KINDS: { k: ProbKind; label: string }[] = [
   { k: 'or', label: 'Or' }, { k: 'and', label: 'And' }, { k: 'tree', label: 'Tree' }, { k: 'exp', label: 'Experiment' }, { k: 'predict', label: 'Predict' },
 ];
 export const LIKELY = ['impossible', 'unlikely', 'even', 'likely', 'certain'] as const;
-export type Ans = { t: 'frac'; n: number; d: number } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number; about?: boolean };
+// (it. 903) `exact`: only this very fraction counts (Equal Fractions' simplest form — an equal one is not the answer)
+export type Ans = { t: 'frac'; n: number; d: number; exact?: boolean } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number; about?: boolean };
 export type Step = { text: ReactNode; pic: ReactNode };
 // (`answerStep`: the step that gives the answer — Try it's reason — when more steps follow it; else the last one)
 export interface ProbQ { kind: ProbKind | string; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[]; answerStep?: number }
@@ -32,7 +33,7 @@ export function rngOf(seed: number): Rng {
 export const freshRng = (): Rng => rngOf(Math.floor(Math.random() * 2 ** 31));
 
 // is the fraction typed (n/d) the answer? (3/6 and 1/2 both are)
-export const fracRight = (n: number, d: number, a: { n: number; d: number }): boolean => d > 0 && n * a.d === d * a.n;
+export const fracRight = (n: number, d: number, a: { n: number; d: number; exact?: boolean }): boolean => d > 0 && (a.exact ? n === a.n && d === a.d : n * a.d === d * a.n);
 
 // (it. 376, Julian: more varied) six colours to choose from
 const PALETTE: Cn[] = ['green', 'red', 'blue', 'yellow', 'purple', 'orange'];

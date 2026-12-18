@@ -116,3 +116,15 @@ export const MT_STORE = {
   discard: (): void => { try { localStorage.removeItem(MT_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 903) Equal Fractions' test: its own history and unfinished test
+const EF_HISTORY_KEY = 'math-explorer-equalfrac-history';
+const EF_UNFINISHED_KEY = 'math-explorer-equalfrac-unfinished';
+export const EF_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(EF_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(EF_HISTORY_KEY, JSON.stringify([r, ...EF_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(EF_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(EF_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(EF_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

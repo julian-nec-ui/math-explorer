@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 902) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 903) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,15 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 903 — Equal Fractions: Lessons, Testing, How to use
+- Machetă: artifact „Equal Fractions lessons and tests mock-up” (c4026763), aprobată de Julian.
+- `components/testing/efPics.tsx` (FracBar, Fr, PartC, CutC, EfRow, EfStack), `efModel.tsx` (makeEf, EF_LEVELS; tipuri missNum, missDen, equalQ, divide, simplify, compareSame, compareDiff, half), `lessonsEqualFrac.tsx` (8 lecții: 5 Basic, 3 Advanced), `LessonDef.ef`, `EF_STORE` (lib/testStore.ts), Lessons.tsx / ProbTestFrame legate ca Money & Time; MathExplorer: Equal Fractions folosește ProbTestFrame (Tenths & Hundredths rămâne „coming soon”).
+- `Ans.frac.exact` + `fracRight`: la „simplest form” doar fracția exactă e corectă (înainte 15/20 ar fi trecut ca egală).
+- Tur How to use: `tours/efStops.ts` (tabs, tabla, step delay, Explain to Me pe 2/3 ×4, New Numbers).
+- New Numbers la Equal Fractions: fracția de start e simplificată (nu 3/6).
+- OperationTabs: cu peste 9 taburi (Take a Tour: 11), numele scurte până la 2xl (1536px) — pe 1456px butoanele din header acopereau titlul.
+- Verificat: listă lecții, Learn, Show me (telefon), test Pro (alegere + fracție) pe desktop și telefon; storage curățat după test.
 
 ### Iterația 902 — Clasa a 4-a: Equal Fractions și Tenths & Hundredths (Explore)
 - Machetă: artifact „Grade 4 boards mock-up” (5be135be), culori mai blânde (Julian): portocaliu #ec683c (la jumătate), cyan #7fbfcc, teal #5fb3a6, lavandă #9a8cc8, ghidaj #e6d6a0 — în `components/operations/grade4/boardSize.ts` (G4_*), plus `useBoardWidth` / `isTall` (ca la Place Value).

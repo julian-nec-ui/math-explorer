@@ -155,7 +155,10 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       let v = 1;
       for (let t = 0; t < 20; t++) {
         if (op === 'tenths') v = 1 + Math.floor(Math.random() * 99);
-        else { const bb = 2 + Math.floor(Math.random() * 5), aa = 1 + Math.floor(Math.random() * (bb - 1)), kk = 2 + Math.floor(Math.random() * 4); v = aa * 100 + bb * 10 + kk; }
+        else { const bb = 2 + Math.floor(Math.random() * 5), kk = 2 + Math.floor(Math.random() * 4);
+        // (it. 903: a fraction in its simplest form — 3/6 = ? starts from a fraction that is itself 1/2)
+        let aa = 1 + Math.floor(Math.random() * (bb - 1));
+        while ([2, 3].some(p => aa % p === 0 && bb % p === 0)) aa = 1 + Math.floor(Math.random() * (bb - 1)); v = aa * 100 + bb * 10 + kk; }
         if (`${op}${v}` !== lastSlope.current) break;
       }
       lastSlope.current = `${op}${v}`;
