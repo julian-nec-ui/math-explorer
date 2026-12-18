@@ -14,6 +14,8 @@ import ProbabilityBoard from './probability/ProbabilityBoard';
 import LinesBoard from './lines/LinesBoard';
 import PlaceValueBoard from './placevalue/PlaceValueBoard';
 import MoneyTimeBoard from './moneytime/MoneyTimeBoard';
+import EqualFractionsBoard from './grade4/EqualFractionsBoard';
+import TenthsBoard from './grade4/TenthsBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -118,4 +120,10 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 830, Julian) grade 2: Money & Time — coins and a dollar, a clock with hands, a digital clock (its own switch)
   { id: 'moneytime', label: 'Money & Time', short: 'Money', icon: '$', color: '#e7c35a', category: 'basic', framed: true,
     board: c => <MoneyTimeBoard key={`moneytime-${c.boardKey}`} {...props(c)} /> },
+  // (it. 902, Julian — mock-up, softer colours) grade 4: Equal Fractions (a/b = (a×k)/(b×k), bars cut into pieces) and
+  // Tenths & Hundredths (a 10 × 10 square, a place chart, the number line)
+  { id: 'equalfrac', label: 'Equal Fractions', short: 'Equal', icon: '=', color: '#ec683c', category: 'fractions', framed: true,
+    board: c => <EqualFractionsBoard key={`equalfrac-${c.boardKey}`} {...props(c)} /> },
+  { id: 'tenths', label: 'Tenths & Hundredths', short: 'Tenths', icon: '.', color: '#5fb3a6', category: 'basic', framed: true,
+    board: c => <TenthsBoard key={`tenths-${c.boardKey}`} {...props(c)} /> },
 ];

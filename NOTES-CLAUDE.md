@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 901) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 902) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -350,6 +350,8 @@ mai facem, unde e în cod. Cele mai noi sus.
   telefon ferestrele rotite (diagonala adevărată) sclipesc la baza cardului (877) — NU le folosi pe telefon. La
   întâlnire: 25 ms → panoul real întreg sub ele → 75 ms → jumătățile scoase.
 - (it. 897) Același tip de sclipire la ieșirea din Sign in: filter: blur pe .site-bg și backdrop-blur pe Working — scoase.
+- (it. 898–901, confirmat de Julian pe telefon) Sign in și Log out fără sclipire. Rețeta pentru orice trecere între pagini: un văl opac în <body> (supraviețuiește schimbării de pagină) acoperă tot; pagina veche NU se stinge ea însăși (fără opacity/filter pe straturi grele); după ce pagina nouă există, animațiile ei de intrare sunt terminate (`finish()`, nu cele infinite), 2 cadre + 250 ms ca straturile grele să fie desenate, abia apoi vălul se ridică. Fără backdrop-filter pe văl. Atenție la keyframes: prima valoare trebuie să fie exact starea curentă (0.85 vs 0.9 a dat o luminare).
+- Testarea pe telefon: serverul local la http://<IP Mac>:3000 (allowedDevOrigins în next.config.ts; PBKDF2 în JS când lipsește crypto.subtle). Altfel telefonul vede site-ul publicat, adică ultimul push.
 - Ce NU a ajutat (nu repeta): oprirea / pauza animației din fundal (848, 850, 863, 868, 870), fade pe tot cadrul (843 —
   taburile clipeau), panoul într-o bucată (845), buffer / card negru dedesubt (855 — mai rău), wipe (853 — mai rău),
   jumătăți invizibile păstrate (866 — taburile clipeau tare), oprirea la 95% / 1.5 px / 0.5 px (856–861), opacitate pe
@@ -594,7 +596,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
 
-### Iterația 901 — Log out: fără luminare la final pe telefon
+### Iterația 902 — Clasa a 4-a: Equal Fractions și Tenths & Hundredths (Explore)
+- Machetă: artifact „Grade 4 boards mock-up” (5be135be), culori mai blânde (Julian): portocaliu #ec683c (la jumătate), cyan #7fbfcc, teal #5fb3a6, lavandă #9a8cc8, ghidaj #e6d6a0 — în `components/operations/grade4/boardSize.ts` (G4_*), plus `useBoardWidth` / `isTall` (ca la Place Value).
+- `EqualFractionsBoard.tsx` (op `equalfrac`, tab „Equal Fractions”, short „Equal”, culoare #ec683c, categoria fractions): N1 = a·100 + b·10 + k (b 2…6, k 2…5); bara a/b, aceeași bară tăiată în k (linii cyan), numărarea bucăților, linia punctată „just as long”, ecuația cu fracții puse una peste alta (a×k / b×k). Numere nevalide → 2/3, ×4.
+- `TenthsBoard.tsx` (op `tenths`, „Tenths & Hundredths”, short „Tenths”, #5fb3a6): N1 = sutimile 1…99 (0.01–0.99, decis implicit — Julian n-a răspuns la întrebare); pătrat 10×10 (coloane = zecimi teal, pătrățele = sutimi lavandă), tabel Ones · Tenths · Hundredths, axa 0…1 cu marcaj, „t/10 + h/100 = v/100”. Forma lată e joasă (VH 268: tabelul și axa lângă pătrat) ca pe telefonul orizontal să fie mai mare; etichetele axei doar 0 / 0.5 / 1 sub 520px.
+- Legat în: types.ts, registry, grades.ts (clasa 4), roadmapScript (gata), useProblem (generare), ControlsColumn (fără comutatoare / drumuri), tours/shared NAMES, MathExplorer (Testing: „coming soon”; Lessons: mesajul general „coming soon”). Keyframes efCutIn / thFillIn în PageStyles.css.
+- Verificat: desktop 1456×828, tabletă 768×1024, telefon 375×812, orizontal 844×390 (în repaus și în timpul explicației; pane-ul ascuns pune explicația pe pauză, așa că finalul nu a fost văzut integral).
+
+### Iterația 901 — Log out: fără luminare la final pe telefon (confirmat de Julian pe telefon)
 - Julian: înainte de pagina de start, Roadmap-ul se lumina puțin, apoi dispărea. Cauza: întunecarea finală pornea de la 0.85, dar vălul era la 0.9 (it. 899) → un pas mai luminos. Acum 0.9 → 1 în 500 ms; aplicația nu se mai stinge separat sub văl.
 - Sub văl, după ce pagina de start e gata: 2 cadre + 250 ms ca straturile grele ale emblemei (R1) să fie desenate înainte ca vălul să se ridice.
 

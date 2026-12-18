@@ -30,14 +30,14 @@ const magnitude = (n: NumberData): number => Number(n.digits.join('') || '0') / 
 export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean; resetResult: (keepBoard?: boolean) => void }) {
   const [digitCounts, setDigitCounts] = useState<Record<MathOp, DigitCounts>>({
     // Every number starts with 1 digit (Julian); the drums go up to 12
-    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 }, placevalue: { n1: 2, n2: 1 }, moneytime: { n1: 4, n2: 1 }, lines: { n1: 1, n2: 1 },
+    addition: { n1: 1, n2: 1 }, subtraction: { n1: 1, n2: 1 }, multiplication: { n1: 1, n2: 1 }, division: { n1: 1, n2: 1 }, fractions: { n1: 1, n2: 1 }, probability: { n1: 1, n2: 1 }, placevalue: { n1: 2, n2: 1 }, equalfrac: { n1: 3, n2: 1 }, tenths: { n1: 2, n2: 1 }, moneytime: { n1: 4, n2: 1 }, lines: { n1: 1, n2: 1 },
   });
   // Decimal places chosen for each number when it's a float (0 to 4)
   const [decimalCounts, setDecimalCounts] = useState<Record<MathOp, DigitCounts>>({
-    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 }, placevalue: { n1: 2, n2: 1 }, moneytime: { n1: 4, n2: 1 }, lines: { n1: 2, n2: 2 },
+    addition: { n1: 2, n2: 2 }, subtraction: { n1: 2, n2: 2 }, multiplication: { n1: 2, n2: 2 }, division: { n1: 2, n2: 2 }, fractions: { n1: 2, n2: 2 }, probability: { n1: 2, n2: 2 }, placevalue: { n1: 2, n2: 1 }, equalfrac: { n1: 3, n2: 1 }, tenths: { n1: 2, n2: 1 }, moneytime: { n1: 4, n2: 1 }, lines: { n1: 2, n2: 2 },
   });
   const [numberTypes, setNumberTypes] = useState<Record<MathOp, NumberType>>({
-    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer', lines: 'integer', placevalue: 'integer', moneytime: 'integer',
+    addition: 'integer', subtraction: 'integer', multiplication: 'integer', division: 'integer', fractions: 'integer', probability: 'integer', lines: 'integer', placevalue: 'integer', equalfrac: 'integer', tenths: 'integer', moneytime: 'integer',
   });
   const [activeOp, setActiveOp] = useState<MathOp>('addition');
   // (it. 667, Julian) grade 3 on the Grades Roadmap: its Fractions are First fractions (newFirstFraction)
@@ -149,7 +149,19 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
       lastSlope.current = `mt${v}`;
       a = asNumber(v); b = asNumber(0);
     }
-    if (randomSigns.current && op !== 'lines' && op !== 'probability' && op !== 'placevalue' && op !== 'moneytime') {
+    // (it. 902, Julian) grade 4: Equal Fractions — N1 = a·100 + b·10 + k (a/b with b 2…6, k 2…5); Tenths & Hundredths —
+    // N1 = the hundredths of a decimal 0.01…0.99. Never the same twice in a row (N2 unused)
+    if (op === 'equalfrac' || op === 'tenths') {
+      let v = 1;
+      for (let t = 0; t < 20; t++) {
+        if (op === 'tenths') v = 1 + Math.floor(Math.random() * 99);
+        else { const bb = 2 + Math.floor(Math.random() * 5), aa = 1 + Math.floor(Math.random() * (bb - 1)), kk = 2 + Math.floor(Math.random() * 4); v = aa * 100 + bb * 10 + kk; }
+        if (`${op}${v}` !== lastSlope.current) break;
+      }
+      lastSlope.current = `${op}${v}`;
+      a = asNumber(v); b = asNumber(0);
+    }
+    if (randomSigns.current && op !== 'lines' && op !== 'probability' && op !== 'placevalue' && op !== 'moneytime' && op !== 'equalfrac' && op !== 'tenths') {
       let s1: 1 | -1 = Math.random() < 0.5 ? -1 : 1, s2: 1 | -1 = Math.random() < 0.5 ? -1 : 1;
       if (s1 === 1 && s2 === 1) { if (Math.random() < 0.5) s1 = -1; else s2 = -1; }
       a = { ...a, sign: s1 }; b = { ...b, sign: s2 };

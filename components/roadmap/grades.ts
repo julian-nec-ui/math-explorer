@@ -8,7 +8,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   // (it. 822) grade 1: Place value too
   1: ['addition', 'subtraction', 'placevalue'], 2: ['addition', 'subtraction', 'moneytime'],
   // (it. 667) grade 3: First fractions — the Fractions tab, with easy fractions (useProblem)
-  3: ['multiplication', 'division', 'fractions'], 4: ['multiplication', 'division'],
+  3: ['multiplication', 'division', 'fractions'], 4: ['multiplication', 'division', 'equalfrac', 'tenths'], // (it. 902) Equal Fractions, Tenths & Hundredths
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet
   // (it. 674) grades 5–6: Decimals — the four operations with decimals; grade 7: Negative numbers — the four with signs
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
