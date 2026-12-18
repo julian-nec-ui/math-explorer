@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 907) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 908) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 908 — Roadmap: cardurile de subiect (LAST, fracții, OPEN, apăsare, semne centrate)
+- Machetă: artifact „Roadmap topic cards” (bc96a33f). LAST pe marginea de sus (era jos, peste exemplu); `.ex:has(.fr)` padding 5px, fără margin negativ — fracția încape în căsuță; hover: OPEN se luminează; click: `.press` (cardul coboară 3px, 160 ms), apoi onOpen — același click al cardului.
+- `centerSign` (roadmapScript): semnul din pătrățel măsurat cu canvas (actualBoundingBox) și mutat în centru (punctul de la Decimals era 5,4px jos; y, ∠, σ… și operatorii ~1,6px). `.s{vertical-align:top}` — cardurile cu fracție în pătrățel aveau textul 3px mai jos.
 
 ### Iterația 907 — Roadmap: st / nd / rd / th vizibile la grade
 - Julian: terminațiile nu se vedeau. `.rm .gr .n` are culoarea ca fundal decupat pe text (background-clip:text, line-height:1); `<sup>` ridicat ieșea din cutia rândului, fără fundal → transparent. roadmap.css: `sup`-ul are propriul gradient clip-text. Toate gradele 1–12; verificat la Middle School.

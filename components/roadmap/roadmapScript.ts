@@ -345,15 +345,32 @@ function pickGrade(g) {
 // the denominator (roadmap.css .fr); the words for a screen reader stay as they were (aria-label on the card)
 const frac = str => str === '/' ? '<span class="fr" aria-hidden="true"><i>a</i><i>b</i></span>'
   : str.replace(/½/g, '1/2').replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><i>$2</i></span>');
+// (it. 908, Julian: the decimal's dot sat at the bottom of its square) a sign drawn at the middle of its badge: its
+// drawn shape measured (canvas), the text moved by the difference — a dot, y, ∠, σ … all centred
+function centerSign(b) {
+  if (!b || b.querySelector('.fr')) return;
+  const txt = b.textContent;
+  b.innerHTML = `<span class="g">${txt}</span>`;
+  const gEl = b.firstChild, cs = getComputedStyle(b), c = document.createElement('canvas').getContext('2d');
+  if (!c) return;
+  c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const m = c.measureText(txt), r = b.getBoundingClientRect(), t = gEl.getBoundingClientRect();
+  const base = t.top + (t.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  const dy = (base - m.actualBoundingBoxAscent + base + m.actualBoundingBoxDescent) / 2 - (r.top + r.height / 2);
+  const dx = (t.left + (t.width - m.width) / 2 + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2) - (r.left + r.width / 2);
+  if (Math.abs(dy) > 0.4 || Math.abs(dx) > 0.4) gEl.style.translate = `${-dx.toFixed(1)}px ${-dy.toFixed(1)}px`;
+}
 function showTopics(g, s, tv) {
   T[g].forEach((t, i) => {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
     el.innerHTML = `${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}<span class="s">${frac(t[0])}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="ex">${frac(t[4])}</div>`;
     // (it. 674) t[6]: a topic of several operations (decimals, negatives) — its tabs inside it
-    el.onclick = () => { if (t[3] && t[5]) onOpen(t[5], g, t[6] ?? null, onGuard); };
+    // (it. 908, Julian) the card dips like a pressed button first, then the topic opens
+    el.onclick = () => { if (!(t[3] && t[5]) || el.classList.contains('press')) return; el.classList.add('press'); window.setTimeout(() => { el.classList.remove('press'); onOpen(t[5], g, t[6] ?? null, onGuard); }, 160); };
     if (lastOp && (t[6] ?? t[5]) === lastOp && g === start) el.classList.add('last');
     if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
+    centerSign(el.querySelector('.s'));
     enter(el, i, tv);
   });
   topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
