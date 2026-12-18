@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { GradeChips } from './GradeChips';
 import { MathLogo } from './MathLogo';
+import { SiteMark } from './SiteMark';
 import { TitleArc } from './TitleArc';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
@@ -106,7 +107,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     ro.observe(head);
     void document.fonts?.ready.then(fit);
     return () => ro.disconnect();
-  }, []);
+  }, [full]);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     // (it. 805, Julian: a flicker while moving the page on a phone) the band comes at 12px down and goes only back at 2px —
@@ -161,7 +162,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
           {/* (it. 765, Julian — variant 1) on a phone too (was hidden there): the row with the tour's button, smaller, one line */}
           <span ref={taglineRef} className="site-tagline inline-flex max-md:self-start items-center whitespace-nowrap text-[0.66rem] min-[400px]:text-[0.72rem] md:text-[0.93rem] font-semibold tracking-[0.14em] md:tracking-[0.2em] uppercase site-from-left">
-            <span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span>
+            {/* (it. 916, Julian) the other tabs: the app's name in place of the three words (SiteMark) */}
+            {full ? <SiteMark /> : <><span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span></>}
             {/* (it. 759, Julian) after Explore, one more glossy dot and the tour's button: a dark metal pill, a glossy play
                 disc, shadows; under the pointer it lifts and its rim and disc light up (site.css .site-how). The tour itself
                 comes next. A tablet (md to lg): the disc alone, so the tabs keep their room; a phone: the words too (the row

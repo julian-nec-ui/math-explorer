@@ -1,0 +1,204 @@
+"use client";
+
+// (it. 916, Julian — mock-up f8ed0a5a) Explore math: one 3D carousel per school (Elementary 1–5, Middle 6–8, High 9–12).
+// The grade in front, the others turned away to the sides. Two fingers on a trackpad, a finger on a phone or a mouse
+// drag: the cards follow, then settle on the nearest grade; the arrows, the dots, a click on a side card, the ← → keys
+// too. A tap on the card in front turns it over: what each topic teaches and how many lessons it has.
+// The lesson counts are the app's (components/testing/lessons*.tsx); 0: the topic uses the operations' own lessons
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+
+type Topic = [sign: string, name: string, lessons: number];
+type Grade = { g: number; text: string; topics: Topic[] | null };
+type School = { name: string; span: string; c: string; grades: Grade[] };
+
+const ABOUT: Record<string, string> = {
+  'Addition': 'Putting numbers together, carrying when a column goes over 9.',
+  'Subtraction': 'Taking away, borrowing from the next column.',
+  'Place value': 'Tens and ones: what each digit is worth.',
+  'Money & time': 'Coins, dollars and reading clocks.',
+  'Multiplication': 'Times tables and equal groups, then two rows.',
+  'Division': 'Sharing into equal groups, long division, remainders.',
+  'First fractions': 'Parts of a whole with the same denominator.',
+  'Equal fractions': 'The same amount written with other numbers.',
+  'Tenths & hundredths': 'What decimals mean, on a grid.',
+  'Fractions': 'Adding, subtracting, multiplying and dividing fractions.',
+  'Decimals': '+ − × ÷ with decimals.',
+  'Ratios': 'Rates and ratios with marbles and tables.',
+  'Probability': 'Chance, experiments and outcomes.',
+  'Negative numbers': '+ − × ÷ below zero.',
+  'Slope & Lines': 'y = mx + b: draw a line, read a graph.',
+  'Proportions': 'y = kx: a line through 0.',
+};
+
+const SCHOOLS: School[] = [
+  { name: 'Elementary School', span: '1–5', c: '#ef964e', grades: [
+    { g: 1, text: 'Numbers to 100, adding and taking away.', topics: [['+', 'Addition', 10], ['−', 'Subtraction', 8], ['#', 'Place value', 8]] },
+    { g: 2, text: 'Bigger numbers, carrying and borrowing, money and clocks.', topics: [['+', 'Addition', 10], ['−', 'Subtraction', 8], ['$', 'Money & time', 12]] },
+    { g: 3, text: 'Times tables, sharing, first fractions.', topics: [['×', 'Multiplication', 9], ['÷', 'Division', 8], ['½', 'First fractions', 10]] },
+    { g: 4, text: 'Two-digit multiplying, long division, equal fractions, decimals.', topics: [['×', 'Multiplication', 9], ['÷', 'Division', 8], ['=', 'Equal fractions', 8], ['.', 'Tenths & hundredths', 8]] },
+    { g: 5, text: 'Fractions with any denominator, decimals with all four operations.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0]] },
+  ] },
+  { name: 'Middle School', span: '6–8', c: '#f43f5e', grades: [
+    { g: 6, text: 'Dividing fractions, longer decimals, ratios and rates.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8]] },
+    { g: 7, text: 'Negative numbers, probability, slopes and proportions.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8]] },
+    { g: 8, text: 'Equations, Pythagoras, functions.', topics: null },
+  ] },
+  { name: 'High School', span: '9–12', c: '#38bdf8', grades: [
+    { g: 9, text: 'Functions and inequalities.', topics: null },
+    { g: 10, text: 'Geometry and proofs.', topics: null },
+    { g: 11, text: 'Quadratics and exponentials.', topics: null },
+    { g: 12, text: 'Statistics and trigonometry.', topics: null },
+  ] },
+];
+
+// (it. 917, Julian) the cards are thick, like dominoes: the faces T/2 in front of / behind the middle, and the rim — the
+// rounded rectangle's outline cut into short slabs (each side whole, each corner K pieces), every slab square to the
+// faces and lit by where it faces (top bright, bottom dark) — so the rim follows the corners as a card turns
+const RIM_T = 26, RIM_R = 18, RIM_K = 8;
+type Slab = { x: number; y: number; l: number; th: number; lit: number };
+function rimSlabs(W: number, H: number): Slab[] {
+  const R = RIM_R, K = RIM_K, segs: [number, number, number, number][] = [];
+  const arc = (cx: number, cy: number, a0: number) => {
+    for (let k = 0; k < K; k++) {
+      const a = a0 + (k * Math.PI) / 2 / K, b = a + Math.PI / 2 / K;
+      segs.push([cx + R * Math.cos(a), cy + R * Math.sin(a), cx + R * Math.cos(b), cy + R * Math.sin(b)]);
+    }
+  };
+  segs.push([R, 0, W - R, 0]); arc(W - R, R, -Math.PI / 2);
+  segs.push([W, R, W, H - R]); arc(W - R, H - R, 0);
+  segs.push([W - R, H, R, H]); arc(R, H - R, Math.PI / 2);
+  segs.push([0, H - R, 0, R]); arc(R, R, Math.PI);
+  return segs.map(([x1, y1, x2, y2]) => {
+    const l = Math.hypot(x2 - x1, y2 - y1) + 1.2, th = Math.atan2(y2 - y1, x2 - x1);
+    return { x: (x1 + x2) / 2 - l / 2, y: (y1 + y2) / 2 - RIM_T / 2, l, th, lit: 0.62 + 0.4 * Math.cos(th) + 0.12 * Math.sin(th) };
+  });
+}
+
+const ord = (g: number) => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] ?? 'th');
+
+function Carousel({ s }: { s: School }): ReactElement {
+  const n = s.grades.length;
+  const [pos, setPos] = useState(0);
+  const [flip, setFlip] = useState(-1);
+  const [anim, setAnim] = useState(true);
+  const [w, setW] = useState(300);
+  // (it. 917) a phone sideways (short screen): the cards 240px tall, so one fits under the tabs
+  const [h, setH] = useState(300);
+  const posRef = useRef(0);
+  posRef.current = pos;
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; p0: number; id: number } | null>(null);
+  const moved = useRef(false);
+  const wheelT = useRef(0);
+  const clamp = (v: number) => Math.max(-0.35, Math.min(n - 1 + 0.35, v));
+  const step = w * 0.62;
+  const go = useCallback((i: number) => { setAnim(true); setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
+  useEffect(() => {
+    const fit = () => { setW(Math.min(300, window.innerWidth * 0.78)); setH(window.innerHeight < 500 ? 240 : 300); };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  // the trackpad: a sideways two-finger swipe moves the cards with it, they settle 140ms after it stops (a vertical one
+  // scrolls the page as usual). Not passive: a sideways swipe mustn't also take the browser back / forward
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      setAnim(false); setFlip(-1);
+      setPos(p => clamp(p + e.deltaX / step));
+      window.clearTimeout(wheelT.current);
+      wheelT.current = window.setTimeout(() => go(Math.round(posRef.current)), 140);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => { el.removeEventListener('wheel', wheel); window.clearTimeout(wheelT.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, go]);
+  const k = Math.round(pos);
+  const slabs = rimSlabs(w, h);
+  return (
+    <section className="site-car" style={{ '--c': s.c } as CSSProperties}>
+      <h2 className="site-car-h"><span className="site-car-sw" aria-hidden="true" />{s.name}<small>Grades {s.span}</small></h2>
+      <div ref={stage} className="site-car-stage" style={{ height: h + 50 }} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
+        onKeyDown={e => { if (e.key === 'ArrowLeft') go(k - 1); if (e.key === 'ArrowRight') go(k + 1); }}
+        onPointerDown={e => {
+          if ((e.target as Element).closest('button')) return;
+          drag.current = { x: e.clientX, p0: posRef.current, id: e.pointerId };
+          moved.current = false;
+        }}
+        onPointerMove={e => {
+          const d = drag.current;
+          if (!d || d.id !== e.pointerId) return;
+          const dx = e.clientX - d.x;
+          if (!moved.current && Math.abs(dx) > 6) {
+            moved.current = true; setAnim(false); setFlip(-1);
+            try { stage.current?.setPointerCapture(e.pointerId); } catch { /* the pointer already gone */ }
+          }
+          if (moved.current) setPos(clamp(d.p0 - dx / step));
+        }}
+        onPointerUp={() => {
+          const d = drag.current;
+          drag.current = null;
+          if (!d || !moved.current) return;
+          const v = posRef.current - d.p0;
+          go(Math.abs(v) > 0.15 ? Math.round(d.p0 + Math.sign(v) * Math.max(1, Math.round(Math.abs(v)))) : Math.round(d.p0));
+        }}
+        onPointerCancel={() => { if (drag.current && moved.current) go(Math.round(posRef.current)); drag.current = null; }}>
+        {s.grades.map((g, i) => {
+          const o = i - pos, a = Math.abs(o);
+          const lessons = g.topics?.reduce((t, x) => t + x[2], 0) ?? 0;
+          const more = g.topics?.some(x => !x[2]);
+          const style = {
+            transition: anim ? undefined : 'none',
+            transform: `translateX(${(o * step).toFixed(1)}px) translateZ(${(-a * 190).toFixed(1)}px) rotateX(-12deg) rotateY(${(-o * 42 + (flip === i ? 180 : 0)).toFixed(2)}deg)`,
+            '--op': a > 2.5 ? 0 : Math.max(0, 1 - a * 0.22).toFixed(3),
+            '--br': (1 - Math.min(a, 3) * 0.18).toFixed(3),
+            height: h,
+            zIndex: 100 - Math.round(a * 10),
+            pointerEvents: a > 2.5 ? 'none' : 'auto',
+          } as CSSProperties;
+          return (
+            <div key={g.g} className="site-car-card" style={style} aria-hidden={i !== k || undefined}
+              onClick={() => { if (moved.current) return; if (i !== k) { go(i); return; } if (g.topics) setFlip(f => (f === i ? -1 : i)); }}>
+              {slabs.map((b, j) => <i key={j} className="site-car-rim" style={{ width: b.l, height: RIM_T, transform: `translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px) rotateZ(${b.th.toFixed(4)}rad) rotateX(90deg)`, '--lit': b.lit.toFixed(3) } as CSSProperties} />)}
+              <div className="site-car-face">
+                <p className="site-car-lv">{s.name.split(' ')[0]} · Level {i + 1}</p>
+                <p className="site-car-g">{g.g}<sup>{ord(g.g)}</sup> Grade</p>
+                <p className="site-car-t">{g.text}</p>
+                {g.topics ? (
+                  <>
+                    <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}>{t[0]} {t[1]}</li>)}</ul>
+                    <div className="site-car-stat"><span><b>{g.topics.length}</b>topics</span><span><b>{lessons}{more ? '+' : ''}</b>lessons</span><span><b>4</b>test levels</span></div>
+                    <p className="site-car-hint">Tap for what you&apos;ll learn ↻</p>
+                  </>
+                ) : <span className="site-car-soon">Coming soon</span>}
+              </div>
+              {g.topics && (
+                <div className="site-car-face site-car-back">
+                  <p className="site-car-lv">{g.g}{ord(g.g)} grade · what you&apos;ll learn</p>
+                  <ul className="site-car-list">
+                    {g.topics.map(t => (
+                      <li key={t[1]}><span className="site-car-sg">{t[0]}</span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
+                    ))}
+                  </ul>
+                  <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) ↻</p>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <button type="button" className="site-car-arr left-1" aria-label="Previous grade" disabled={k === 0} onClick={() => go(k - 1)}>‹</button>
+        <button type="button" className="site-car-arr right-1" aria-label="Next grade" disabled={k === n - 1} onClick={() => go(k + 1)}>›</button>
+      </div>
+      <div className="site-car-dots">
+        {s.grades.map((g, i) => <button key={g.g} type="button" aria-label={`Grade ${g.g}`} aria-current={i === k || undefined} onClick={() => go(i)} />)}
+      </div>
+    </section>
+  );
+}
+
+export function GradeCarousels(): ReactElement {
+  return <div className="flex flex-col gap-6">{SCHOOLS.map(s => <Carousel key={s.name} s={s} />)}</div>;
+}

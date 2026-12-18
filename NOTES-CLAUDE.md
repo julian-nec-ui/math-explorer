@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 915) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 917) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -595,6 +595,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 917 — cardurile caruselului groase, ca piese de domino
+- GradeCarousel: fețele la translateZ(13px), muchia = conturul dreptunghiului rotunjit tăiat în plăci (laturi întregi + 8 bucăți pe colț, R 18, T 26), fiecare rotateX(90) și luminată după direcție (--lit) — urmează colțurile la rotire. Opacity / brightness pe fețe și plăci (pe card ar turti 3D-ul). rotateX(-12) rotateY(−o·42), translateZ −a·190, perspective 900; întoarcerea 0.95 s cubic-bezier(.45,.05,.25,1). Ecran scund (<500px, telefon landscape): carduri de 240px.
+
+### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
+- components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
+- components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
 
 ### Iterația 915 — Explain to Me pe tablele mari: frazele pentru copii
 - Addition / Subtraction: transportul cu motivul („12 is 10 or more: we write the 2 here and carry 1 ten to the next column”); un singur termen, „borrow” („We borrowed 1 ten from this 6…”, „…we can’t take 7 away. So we borrow 1 ten from the left”) în loc de „lent 1 to the column on the right” și săgeți; „Write 2 under the line”.
