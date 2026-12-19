@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 951) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 952) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -480,6 +480,16 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
+
+### 952 — Volume: cube & pyramid, build animations, radicals
+- Volume now has 5 tabs: Cylinder, Cone, Sphere, Cube (#a78bfa), Pyramid (#e6b85c, square base). Ex. n/6 (5 = cube, 6 = pyramid).
+- VolSpin draws polyhedra for t 3–4 (faces, hidden edges dashed, green #70DB70 Pythagoras triangle). Cube start turn X24° Y34° (`turnStart`); "Back to the start" goes there.
+- volPlay.tsx `VolBuild`: "How it is built" ways per shape, ▶ Build it / Stop, Voice + words / Words only / Voice only; every spoken word is highlighted (onboundary + timer fallback); the next step waits for both the animation and the voice.
+- volBuild.tsx `BuildStrip`: 3 static frames per shape, used on the first lesson page of each shape (lessons PDF).
+- Radicals step by step (`rootLines`): √72 = √(36·2) = √36·√2 = √(6²)·√2 = 6·√2 ≈ 6·1.414 ≈ 8.49; "No square inside n" when nothing to pull out.
+- Lessons: vo9 The cube, vo10 The pyramid (10 lessons, PDF 35 pages, 0 outside). Tests: kinds cube, pyramid, slant.
+- Board 40% bigger on desktop/tablet; new spin/top/side icons; PDF label sizes (`lr`), h on the left for flat shapes.
+- Checked: 320, 375, 844×390, 768×1024, 1024×768, 1440×900 — all 5 tabs, 0 overflow, gap ≥13px (9 in landscape).
 
 ### Iterația 701 — Roadmap: aceeași regulă la clase; „‹ All grades”; rândul cu calea fix sus (commit bb7d2ad)
 - pickGrade: clasele nealese `.away`. Telefon: se estompează / încețoșează / micșorează (380 ms), apoi `.gone`, iar clasa aleasă alunecă la locul nou (FLIP 420 ms), temele intră sub ea. Desktop / tabletă lată: rămân, estompate (filter opacity .35 blur 1px grayscale, scale .95), apăsabile.

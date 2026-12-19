@@ -14,7 +14,8 @@ export const Fr = ({ children }: { children: ReactNode }): ReactElement => {
   return <span className="inline-flex flex-col items-center align-middle leading-none text-[0.8em] mx-[0.08em] not-italic" aria-label={`${a}/${b}`}><span className="border-b-2 border-current px-[0.2em] pb-[2px]">{a}</span><span className="px-[0.2em] pt-[2px]">{b}</span></span>;
 };
 export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3cc4b4';
-export type VolT = 0 | 1 | 2;
+// (it. 951) 3 cube, 4 square pyramid (drawn by VolSpin)
+export type VolT = 0 | 1 | 2 | 3 | 4;
 export type VolFigProps = {
   t: VolT; r: number; h: number; id: string;
   fill?: number; disk?: boolean; cyl?: boolean; pour?: number; narrow?: boolean;
@@ -23,6 +24,8 @@ export type VolFigProps = {
   px?: number;
   // fill a box of a fixed height (the board: no jump when the cone comes in beside the cylinder)
   fit?: boolean;
+  // the words' least size, as a share of the picture (lessons, tests, PDF: their pictures can be shown small)
+  lr?: number;
 };
 
 // "45π", "40/3 π"
@@ -33,7 +36,7 @@ export const cylV = (r: number, h: number) => r * r * h;
 export const coneV = (r: number, h: number) => (r * r * h) / 3;
 export const sphV = (r: number) => (4 * r ** 3) / 3;
 
-export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour = 0, narrow = false, labels = true, rl, hl, dia = false, px = 300, fit = false }: VolFigProps): ReactElement {
+export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour = 0, narrow = false, labels = true, rl, hl, dia = false, px = 300, fit = false, lr = 0.052 }: VolFigProps): ReactElement {
   const U = Math.min(46, 250 / Math.max(h, 2 * r), 150 / r), cx = 165, base = 305, R = r * U, H = (t === 2 ? 2 * r : h) * U, top = base - H, e = R * 0.32;
   const withCone = t === 1 && cyl;
   const kx = withCone ? (narrow ? cx + R * 0.35 : cx + R + 120) : cx, kb = withCone ? (narrow ? top - e - 10 : top + H * 0.62) : base;
@@ -43,8 +46,8 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
   let x0 = cx - R * 1.15, x1 = Math.max(cx + R * 1.15, labels ? cx + 95 : 0), y0 = top - e;
   if (withCone) { const m = Math.max(kR + 4, kH * 0.62); x0 = Math.min(x0, kx - m); x1 = Math.max(x1, kx + m); y0 = Math.min(y0, kb - kH / 2 - m); }
   const pad = 12, vx = x0 - pad, vy = y0 - pad, vw = x1 - x0 + 2 * pad, vh = y1 - y0 + 2 * pad;
-  const k = Math.max(1, vw / px), fs = 15 * k;
-  const lab = (x: number, y: number, s: string, key: string) => <text key={key} x={x} y={y} fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round' }}>{s}</text>;
+  const k = Math.max(1, vw / px), fs = Math.max(15 * k, Math.max(vw, vh) * lr);
+  const lab = (x: number, y: number, s: string, key: string, end = false) => <text key={key} x={x} y={y} textAnchor={end ? 'end' : undefined} fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round' }}>{s}</text>;
   const G = (s: string) => `${id}-${s}`;
   const showGlass = t === 0 || cyl;
   const dash = (x1_: number, y1_: number, x2: number, y2: number, op: number, da = '5 5', c = '#e0f2fe', sw = 1.5, key?: string) => <line key={key} x1={x1_} y1={y1_} x2={x2} y2={y2} stroke={c} strokeWidth={sw} strokeDasharray={da} opacity={op} />;
@@ -106,11 +109,11 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
         </g>
       )}
       {labels && t !== 2 && !(t === 1 && cyl) && [
-        lab(cx + 7, hy, hl ?? `h = ${h}`, 'h'),
+        (H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')),
         dia ? dash(cx - R, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl') : <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />,
         lab(dia ? cx - 22 : cx + R / 2 - 17, base - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r'),
       ]}
-      {labels && t === 1 && cyl && [lab(cx + 7, hy, hl ?? `h = ${h}`, 'h'), <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />, lab(cx + R / 2 - 17, base - 9, rl ?? `r = ${r}`, 'r')]}
+      {labels && t === 1 && cyl && [(H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')), <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />, lab(cx + R / 2 - 17, base - 9, rl ?? `r = ${r}`, 'r')]}
       {labels && t === 2 && [lab(dia ? cx - 22 : cx + R / 2 - 17, sc - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r'), ...(cyl ? [lab(cx + 7, top + 18 * k, hl ?? `h = 2r = ${2 * r}`, 'h')] : [])]}
     </svg>
   );

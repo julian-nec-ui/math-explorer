@@ -32,7 +32,7 @@ const ABOUT: Record<string, string> = {
   'Equations': 'Solving for x on a balance: the same to both sides.',
   'Functions': 'A machine with a rule: tables, graphs, linear or not.',
   'Systems of Equations': 'Two lines and the point on both: graph, substitution, elimination.',
-  Volume: 'How much cylinders, cones and spheres hold: πr²h, a third of it, 4/3 πr³.',
+  Volume: 'How much cylinders, cones, spheres, cubes and pyramids hold — turn them in 3D, see how they are built.',
 };
 
 const SCHOOLS: School[] = [

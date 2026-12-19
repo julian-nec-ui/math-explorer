@@ -11,13 +11,25 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { type VolT } from './volGeo';
 
 export const VO_TRI = '#70DB70';
-const COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8']];
+export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0']];
+const COL = VO_COL;
 const N = 56, DIST = 1400;
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 export type Turn = { ax: number; ay: number; az: number };
 export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
+// (Julian) the cube first comes in a little from above, a corner towards you
+export const turnStart = (t: VolT): Turn => (t === 3 ? { ax: (24 * Math.PI) / 180, ay: (34 * Math.PI) / 180, az: 0 } : TURN0);
+// a frame of "How it is built": glass faces, lines, a flat figure in light, dots
+export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
+export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; c?: string; w?: number; closed?: boolean; ring?: boolean }[]; flat?: { p: V3[] }[]; dots?: V3[] };
+// the sizes in drawing units: the radius / half-side, the height
+export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: number; A: number } {
+  if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
+  if (t === 4) { const u = Math.min(40, 260 / Math.max(h, a * 1.05)); return { R: 0, A: (a * u) / 2, H: h * u }; }
+  const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r); return { R: r * u, A: 0, H: (t === 2 ? 2 * r : h) * u };
+}
 
-export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: number; h: number; px?: number; turn: Turn; onTurn: (t: Turn) => void }): ReactElement {
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame }: { t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null }): ReactElement {
   const { ax, ay, az } = turn;
   const rot = (p: V3): V3 => {
     let [x, y, z] = p;
@@ -28,10 +40,10 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
   };
   const pr = (p: V3): V3 => { const q = rot(p), k = DIST / (DIST - q[2]); return [q[0] * k, -q[1] * k, q[2]]; };
   const seen = (n: V3) => rot(n)[2] > 0;
-  const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r), R = r * u, H = (t === 2 ? 2 * r : h) * u;
+  const { R, H, A } = dims(t, r, h, a);
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
-  const base = Math.hypot(R, H / 2) * 1.08, ext = base / (1 - 40 / Math.max(120, px)), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
+  const base = Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08, ext = base / (1 - 40 / Math.max(120, px)), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
   let key = 0;
@@ -57,6 +69,56 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
   const corner = (c: V3, s: number) => { const P = [[c[0], c[1] + s, c[2]], [c[0] + s, c[1] + s, c[2]], [c[0] + s, c[1], c[2]]] as V3[]; out.push(<polyline key={key++} points={pts(P)} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />); };
   const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
 
+  const Lt: V3 = [-0.45, 0.6, 0.65];
+  const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
+    const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
+    const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
+    out.push(<polygon key={key++} points={pts(f.p)} fill={f.c ?? c0} fillOpacity={op} stroke="none" />);
+  });
+  if (frame) {
+    // ——— a frame of "How it is built" ———
+    glass(frame.faces ?? []);
+    (frame.lines ?? []).forEach(L => curve(L.p, i => { if (L.front) return L.front(i); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed));
+    (frame.flat ?? []).forEach(F => out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55} stroke="#fff" strokeWidth={2 * k} strokeLinejoin="round" />));
+    (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" />); });
+  } else if (t >= 3) {
+    // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
+    const V: V3[] = t === 3 ? [[-A, -A, -A], [A, -A, -A], [A, -A, A], [-A, -A, A], [-A, A, -A], [A, A, -A], [A, A, A], [-A, A, A]] : [[-A, -H / 2, -A], [A, -H / 2, -A], [A, -H / 2, A], [-A, -H / 2, A], [0, H / 2, 0]];
+    const FI = t === 3 ? [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] : [[0, 1, 2, 3], [0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0]];
+    const cen = V.reduce((s, p) => [s[0] + p[0] / V.length, s[1] + p[1] / V.length, s[2] + p[2] / V.length] as V3, [0, 0, 0] as V3);
+    const faces = FI.map(ix => {
+      const p = ix.map(i => V[i]), u1 = p[1].map((v, j) => v - p[0][j]), v1 = p[2].map((v, j) => v - p[0][j]);
+      let n: V3 = [u1[1] * v1[2] - u1[2] * v1[1], u1[2] * v1[0] - u1[0] * v1[2], u1[0] * v1[1] - u1[1] * v1[0]];
+      const L = Math.hypot(...n); n = n.map(v => v / L) as V3;
+      const c = p.reduce((s, q) => s.map((v, j) => v + q[j] / p.length) as V3, [0, 0, 0] as V3);
+      if (n[0] * (c[0] - cen[0]) + n[1] * (c[1] - cen[1]) + n[2] * (c[2] - cen[2]) < 0) n = n.map(v => -v) as V3;
+      return { ix, p, n };
+    });
+    glass(faces);
+    const E = new Map<string, { v: number[]; f: number[] }>();
+    faces.forEach((f, fi) => f.ix.forEach((v, j) => { const w = f.ix[(j + 1) % f.ix.length], kk = `${Math.min(v, w)}-${Math.max(v, w)}`; if (!E.has(kk)) E.set(kk, { v: [v, w], f: [] }); E.get(kk)!.f.push(fi); }));
+    // (Julian) the cube's edge that is also the triangle's side a: only the green line there, never two lines on top of each other
+    E.forEach(e => { if (t === 3 && e.v.includes(2) && e.v.includes(6)) return; const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, 2.2, false); });
+    if (t === 3) {
+      // the bottom diagonal d, the vertical edge a, the long diagonal D: a right triangle
+      const P0 = V[0], P2 = V[2], P6 = V[6];
+      tri(P0, P2, seen([0, -1, 0])); tri(P2, P6, seen(faces[3].n) || seen(faces[4].n)); tri(P0, P6);
+      const s = A * 0.22, d: V3 = [-Math.SQRT1_2, 0, -Math.SQRT1_2];
+      out.push(<polyline key={key++} points={pts([[P2[0], P2[1] + s, P2[2]], [P2[0] + d[0] * s, P2[1] + s, P2[2] + d[2] * s], [P2[0] + d[0] * s, P2[1], P2[2] + d[2] * s]])} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />);
+      if (len(P0, P2) > 40) away(P0, P2, P6, 'd');
+      if (len(P2, P6) > 40) away(P2, P6, P0, `a = ${a}`);
+      if (len(P0, P6) > 40) away(P0, P6, P2, 'D');
+    } else {
+      // the height (top → centre of the base), the line to the middle of a side, the slanted height s
+      const T0 = V[4], O: V3 = [0, -H / 2, 0], M: V3 = [A, -H / 2, 0];
+      tri(T0, O); tri(O, M, seen([0, -1, 0])); tri(T0, M, seen(faces[2].n));
+      corner(O, Math.min(A, H) * 0.18);
+      if (len(T0, O) > 50) away(T0, O, M, `h = ${h}`);
+      if (len(O, M) > 40) away(O, M, T0, `a/2 = ${a / 2}`);
+      if (len(T0, M) > 50) away(T0, M, O, 's');
+      if (len(V[2], V[3]) > 40) away(V[2], V[3], O, `a = ${a}`);
+    }
+  } else {
   // the glass faces, back ones first; light from the top left
   type F = { p: V3[]; n: V3; cap?: boolean };
   const F: F[] = [];
@@ -71,12 +133,7 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
     const M = 18, P = (th: number, f: number): V3 => [R * Math.cos(th) * Math.cos(f), R * Math.sin(th), R * Math.cos(th) * Math.sin(f)];
     for (let j = 0; j < M; j++) for (let i = 0; i < N / 2; i++) { const t1 = -Math.PI / 2 + (j / M) * Math.PI, t2 = -Math.PI / 2 + ((j + 1) / M) * Math.PI, a = (i / (N / 2)) * 2 * Math.PI, b = ((i + 1) / (N / 2)) * 2 * Math.PI, tm = (t1 + t2) / 2, fm = (a + b) / 2; F.push({ p: [P(t1, a), P(t1, b), P(t2, b), P(t2, a)], n: [Math.cos(tm) * Math.cos(fm), Math.sin(tm), Math.cos(tm) * Math.sin(fm)] }); }
   }
-  const Lt: V3 = [-0.45, 0.6, 0.65];
-  F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((a, b) => a.z - b.z).forEach(({ f, rn }) => {
-    const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
-    const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06) * (f.cap ? 1 : 0.35 + 0.65 * edge);
-    out.push(<polygon key={key++} points={pts(f.p)} fill={c0} fillOpacity={op} stroke="none" />);
-  });
+  glass(F);
 
   if (t !== 2) {
     const sl = Math.atan2(R, H);
@@ -108,6 +165,8 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
     if (len(T, E) > 50) away(T, E, O, 'D');
   }
 
+  }
+
   // dragging; inertia after letting go
   const ref = useRef<SVGSVGElement>(null);
   const live = useRef({ turn, onTurn });
@@ -115,10 +174,10 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
   const [, setTick] = useState(0);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || still) return;
     const P = new Map<number, [number, number]>();
     let last: [number, number, number] | null = null, twist: number | null = null, vx = 0, vy = 0, raf = 0;
-    const set = (d: Partial<Turn>) => live.current.onTurn({ ...live.current.turn, ...d });
+    const set = (d: Partial<Turn>) => live.current.onTurn?.({ ...live.current.turn, ...d });
     const glide = () => { if (P.size || (Math.abs(vx) < 1e-4 && Math.abs(vy) < 1e-4)) return; const c = live.current.turn; set({ ax: c.ax + vx, ay: c.ay + vy }); vx *= 0.94; vy *= 0.94; raf = requestAnimationFrame(glide); };
     const down = (e: PointerEvent) => { el.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY, performance.now()]; vx = vy = 0; cancelAnimationFrame(raf); };
     const move = (e: PointerEvent) => {
@@ -135,11 +194,11 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     setTick(1);
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
-  }, []);
+  }, [still]);
 
   return (
-    <svg ref={ref} data-vo-spin viewBox={`${-ext} ${-ext} ${2 * ext} ${2 * ext}`} className="block w-full h-full touch-none cursor-grab active:cursor-grabbing select-none" role="img" aria-label={`${t === 0 ? 'cylinder' : t === 1 ? 'cone' : 'sphere'}: drag to turn it`}>
-      <ellipse cx={0} cy={Math.min(ext - 12 * k, Math.max(R, H / 2) + 14 * k)} rx={R * 1.15} ry={R * 0.22} fill="#000" opacity={0.35} />
+    <svg ref={ref} data-vo-spin viewBox={`${-ext} ${-ext} ${2 * ext} ${2 * ext}`} className={`block w-full h-full select-none ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
+      <ellipse cx={0} cy={Math.min(ext - 12 * k, Math.max(t >= 3 ? A * 1.3 : R, H / 2) + 14 * k)} rx={(t >= 3 ? A * 1.25 : R) * 1.15} ry={(t >= 3 ? A * 1.25 : R) * 0.22} fill="#000" opacity={0.35} />
       {out}
     </svg>
   );
@@ -147,8 +206,13 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
 
 // (Julian: the sliders and buttons of the mock-up were missing on the board) X / Y / Z sliders, back to the start, spin
 // slowly (around the axis picked: its own Y, X, or Z facing you), look from the top / the side
+// (Julian) bigger, detailed icons on the buttons
+const IcSpin = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4" fill="none" stroke="currentColor" strokeWidth="1.6" opacity=".45" /><path d="M4.2 9.6A9 4 0 0 1 19.8 9.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><path d="M19.8 9.6l.4-3.4M19.8 9.6l-3.3-.9" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><path d="M12 4v16" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2 2" /><circle cx="12" cy="12" r="1.8" fill="currentColor" /></svg>;
+const IcStop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" /></svg>;
+const IcTop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.2Q12 1 19 6.2Q12 11.4 5 6.2Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="6.2" r="1.9" fill="currentColor" /><path d="M12 10.2v4.3m-2.2-2.1 2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><ellipse cx="12" cy="19" rx="7" ry="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="19" r="1" fill="currentColor" /></svg>;
+const IcSide = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12Q5 7.5 8.5 12Q5 16.5 1.5 12Z" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5" cy="12" r="1.4" fill="currentColor" /><path d="M9.6 12h2.6m-1.3-1.3 1.4 1.3-1.4 1.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M14 6.5v11M22 6.5v11" stroke="currentColor" strokeWidth="1.8" /><ellipse cx="18" cy="6.5" rx="4" ry="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M14 17.5a4 1.6 0 0 0 8 0" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
 const wrapDeg = (a: number) => Math.round(((((a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
-export function VolSpinControls({ turn, onTurn, small = false, wide = false }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean }): ReactElement {
+export function VolSpinControls({ turn, onTurn, small = false, wide = false, start = TURN0 }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; start?: Turn }): ReactElement {
   const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
@@ -159,6 +223,7 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false }: {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [spin]);
+  const ic = small ? 18 : 24;
   const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-1.5 text-[0.75rem]'}`;
   const on = 'border-[#38bdf8]! text-white translate-y-[2px] shadow-[0_1px_0_#38bdf8]!';
   const row = (k: 'ax' | 'ay' | 'az', name: string) => (
@@ -174,10 +239,10 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false }: {
       <div className={`grid items-center gap-x-2 gap-y-1 ${wide ? 'grid-cols-[auto_1fr_2.8rem_auto_1fr_2.8rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
       <div className={`flex flex-wrap items-center justify-center gap-1.5 ${wide ? 'gap-y-2' : ''}`}>
       <div className="flex flex-wrap justify-center gap-1.5">
-        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(TURN0); }}>↺ Back to the start</button>
-        <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}>{spin ? '❚❚ Stop' : '⟳ Spin slowly'}</button>
-        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}>⊙ From the top</button>
-        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: 0, az: 0 }); }}>▭ From the side</button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(start); }}>↺ Back to the start</button>
+        <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}><span className="inline-flex items-center gap-1.5">{spin ? <IcStop s={ic} /> : <IcSpin s={ic} />}{spin ? 'Stop' : 'Spin slowly'}</span></button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />From the top</span></button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: 0, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />From the side</span></button>
       </div>
       {wide && <span className="mx-2 h-5 w-px bg-slate-600" aria-hidden="true" />}
       <div className="flex flex-wrap items-center justify-center gap-1.5">
