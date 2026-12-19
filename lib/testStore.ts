@@ -176,3 +176,27 @@ export const PY_STORE = {
   discard: (): void => { try { localStorage.removeItem(PY_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 945) Functions' test: its own history and unfinished test
+const FN_HISTORY_KEY = 'math-explorer-functions-history';
+const FN_UNFINISHED_KEY = 'math-explorer-functions-unfinished';
+export const FN_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(FN_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(FN_HISTORY_KEY, JSON.stringify([r, ...FN_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(FN_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(FN_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(FN_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};
+
+// (it. 946) Equations' test: its own history and unfinished test
+const EQ_HISTORY_KEY = 'math-explorer-equations-history';
+const EQ_UNFINISHED_KEY = 'math-explorer-equations-unfinished';
+export const EQ_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(EQ_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(EQ_HISTORY_KEY, JSON.stringify([r, ...EQ_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(EQ_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(EQ_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(EQ_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

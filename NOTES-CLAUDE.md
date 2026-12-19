@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 944) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 946) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterațiile 945–946 — Clasa a 8-a: Functions și Equations (tabla, Lessons, Testing, How to use)
+- Machete: artifact „Functions board mock-up” (27d5769c) și „Equations board mock-up” (570a6b3d); copii în public/mock-functions.html, public/mock-equations.html (necomise).
+- Functions (`grade8/fnGeo.tsx`, `FunctionsBoard.tsx`; op `functions`, „Func.”, f, #3cc4b4): N1 = regula (0–3: 2x + 1, 3x − 2, −x + 4, x²). Mașina = placă 3D turcoaz cu regula; bila aurie x intră (fnIn), bila mov f(x) iese (fnOut); tabelul (FTable), graficul (FGraph, clipPath, linia / parabola), „linear / nonlinear”. Culori: x #F2B84B, f(x) #A78BFA, regula #3CC4B4. Forme: lată (2 coloane), înaltă (o coloană), joasă (telefon orizontal: mașină ×0.6, tabel `small`; la x² tabelul trece sub ambele coloane).
+- Equations (`grade8/eqGeo.tsx` `Balance`, `EquationsBoard.tsx`; op `equations`, „Equ.”, x, #a78bfa): N1 = ecuația (0–3: 2x+3=11, 3x+2=14, 4x+1=13, 2x+5=13). Balanța: cutii x mov, greutăți aurii; −b doar stânga → se înclină (tilt 1 = stânga sus), −b și dreapta → echilibru; grupuri punctate; o cutie: x; verificarea. Scalată după lățime (scale = (w − 24)/640).
+- Modele: fnModel (evaluate, table, isFunc, graph, linear, slope, yint, rule), eqModel (balance, addOne, mulOne, twoStep, minus, check, both, story); câte 8 lecții; `LessonDef.fn/eq`, FN_STORE / EQ_STORE, tours fnStops / eqStops; grades.ts 8: equations, pythagoras, functions; roadmap și carusel: toate trei OPEN.
+- Verificat: ambele table pe desktop, tabletă, telefon 375 / 320, orizontal 844×390 (0 elemente în afara tablei, fără scroll orizontal); Explain to Me pornit pe Functions (bilele trec prin mașină); Show me la Functions lecția 5. Neverificat: turul How to use, testele, Explain to Me complet la Equations.
 
 ### Iterația 944 — Explore math: banda dintre săgeți se poate glisa
 - `.site-car-nav` are `data-no-swipe` (nu mai schimbă tabul site-ului) și handler-e de pointer: deget / creion — mișcă tamburul ca pe carduri (pos = p0 − dx/step, aceeași rotunjire); mouse — tragi punctul curent (pos = p0 + dx/DOT_PITCH, 28px = un card), la eliberare merge la cel mai apropiat. Click-ul de după o tragere e ignorat (navMoved). CSS: touch-action pan-y, user-select none, cursor grab pe punctul curent.

@@ -19,6 +19,8 @@ import TenthsBoard from './grade4/TenthsBoard';
 import RatiosBoard from './grade6/RatiosBoard';
 import ProportionsBoard from './grade7/ProportionsBoard';
 import PythagorasBoard from './grade8/PythagorasBoard';
+import FunctionsBoard from './grade8/FunctionsBoard';
+import EquationsBoard from './grade8/EquationsBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -138,4 +140,10 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 943, Julian — mock-up "Pythagoras board") grade 8: Pythagoras — squares on the sides of a right triangle, a² + b² = c²
   { id: 'pythagoras', label: 'Pythagoras', short: 'Pyth.', icon: '△', color: '#ef7d6d', category: 'algebra', framed: true,
     board: c => <PythagorasBoard key={`pythagoras-${c.boardKey}`} {...props(c)} /> },
+  // (it. 945–946, Julian — mock-ups "Functions board", "Equations board") grade 8: the function machine and its graph;
+  // an equation as a balance
+  { id: 'functions', label: 'Functions', short: 'Func.', icon: 'f', color: '#3cc4b4', category: 'algebra', framed: true,
+    board: c => <FunctionsBoard key={`functions-${c.boardKey}`} {...props(c)} /> },
+  { id: 'equations', label: 'Equations', short: 'Equ.', icon: 'x', color: '#a78bfa', category: 'algebra', framed: true,
+    board: c => <EquationsBoard key={`equations-${c.boardKey}`} {...props(c)} /> },
 ];

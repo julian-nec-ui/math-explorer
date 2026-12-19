@@ -83,7 +83,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (it. 436) fractions keep that top: centred on its four drums the column ran into the lower ones on a tablet
   // (probability: no drums, its own default place)
   // (it. 439, Julian) fractions too: NATURAL's top on the first drum's top, the step delay's top on the second's
-  const followLine = problem.activeOp !== 'probability' && problem.activeOp !== 'placevalue' && problem.activeOp !== 'moneytime' && problem.activeOp !== 'equalfrac' && problem.activeOp !== 'tenths' && problem.activeOp !== 'ratios' && problem.activeOp !== 'proportions' && problem.activeOp !== 'pythagoras';
+  const followLine = problem.activeOp !== 'probability' && problem.activeOp !== 'placevalue' && problem.activeOp !== 'moneytime' && problem.activeOp !== 'equalfrac' && problem.activeOp !== 'tenths' && problem.activeOp !== 'ratios' && problem.activeOp !== 'proportions' && problem.activeOp !== 'pythagoras' && problem.activeOp !== 'functions' && problem.activeOp !== 'equations';
   // (it. 438) extra room (nominal px) above NATURAL | + / − and above the step delay, so each lines up with its own
   // part of the board (null: none)
   const sdEl = useRef<HTMLDivElement | null>(null);
@@ -179,8 +179,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (it. 399, Julian: they do nothing in Probabilities — not there either)
   // (it. 829) no switch row to sit on (Place value; both switches off, as in grade 1): held sideways the step delay keeps
   // its own row, above the buttons — beside the missing row it stood over Explain to Me / New Numbers
-  const noSwitchRow = activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || bothOff;
-  const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && !testing;
+  const noSwitchRow = activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || bothOff;
+  const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && !testing;
   const decSlot = (only: string) => showDec && !land && (
     <div className={`${only} col-span-2 grid transition-[grid-template-rows,margin-top] duration-500 ease-in-out ${isFloat ? 'grid-rows-[1fr] mt-0.5' : 'grid-rows-[0fr] -mt-2'}`} role="group" aria-label="Decimal places" aria-hidden={isFloat ? undefined : true} inert={!isFloat}>
       <div className="min-h-0 overflow-hidden">
@@ -259,7 +259,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           />
         </div>
       )}
-      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || bothOff ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || bothOff ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}
@@ -276,7 +276,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {decSlot('max-md:hidden!')}
       {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
           signs that can be changed. Not in a test: tests are natural numbers */}
-      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || bothOff ? 'hidden!' : activeOp === 'probability' || naturalOnly ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
+      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || bothOff ? 'hidden!' : activeOp === 'probability' || naturalOnly ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
         <SlideToggle<SignMode>
           value={problem.signMode}
           options={['natural', 'integer']}
