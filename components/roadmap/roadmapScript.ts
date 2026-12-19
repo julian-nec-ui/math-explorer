@@ -190,8 +190,6 @@ function renderCrumbs() {
 const IN3D = ['perspective(700px) translateY(-40px) rotateX(-35deg) rotateZ(5deg)', 'perspective(700px) translateX(90px) rotateY(-50deg) translateZ(-60px)', 'perspective(700px) translateY(50px) rotateX(40deg) rotateZ(-6deg)', 'perspective(700px) translateX(-90px) rotateY(55deg) rotateZ(-4deg)'];
 const INFLAT = ['translateY(-20px) rotate(3deg)', 'translateX(40px)', 'translateY(24px)', 'translateX(-40px) rotate(-3deg)'];
 const pickIn = () => (window.matchMedia('(max-width: 767.98px)').matches ? INFLAT : IN3D)[Math.floor(Math.random() * 4)];
-const VARIANTS = { length: 1, 0: '' }; // (kept for the old call sites: each one now asks pickIn)
-let turn = 0;
 // (it. 732, Julian) the grades of a school and the topics of a grade come in slower and smoother: longer, more spaced
 // out, no overshoot (was 560 ms, 70–80 ms apart, cubic-bezier(.2,1.05,.35,1))
 const SMOOTH = 'cubic-bezier(.37,0,.63,1)';
@@ -211,7 +209,6 @@ const gradeName = g => `${g}${ordSuffix(g)} Grade`;
 // the three back. Each school's grades come in their own way
 // (it. 717, Julian) each school's grades from their own side, clearly: Elementary from the left, Middle down the diagonal
 // from the top right, High up the diagonal from the bottom right (Middle's mirror), twice as far as before, a little smaller
-const SCHOOL_ENTER = { el: 'translateX(-90px) scale(.94)', mi: 'translate(80px, -70px) scale(.9)', hi: 'translate(80px, 70px) scale(.9)' };
 // (it. 731, Julian) a phone only (was ≤ 820px, a tablet held upright too): the other schools / grades fold away
 const PHONE = '(max-width: 767.98px)';
 const backBtn = document.createElement('button');
