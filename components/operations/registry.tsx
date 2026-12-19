@@ -18,6 +18,7 @@ import EqualFractionsBoard from './grade4/EqualFractionsBoard';
 import TenthsBoard from './grade4/TenthsBoard';
 import RatiosBoard from './grade6/RatiosBoard';
 import ProportionsBoard from './grade7/ProportionsBoard';
+import PythagorasBoard from './grade8/PythagorasBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -134,4 +135,7 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 913, Julian — mock-up "Proportions board") grade 7: Proportions — a table, y ÷ x = k, a graph through 0, y = kx
   { id: 'proportions', label: 'Proportions', short: 'Prop.', icon: '∝', color: '#3cc4b4', category: 'algebra', framed: true,
     board: c => <ProportionsBoard key={`proportions-${c.boardKey}`} {...props(c)} /> },
+  // (it. 943, Julian — mock-up "Pythagoras board") grade 8: Pythagoras — squares on the sides of a right triangle, a² + b² = c²
+  { id: 'pythagoras', label: 'Pythagoras', short: 'Pyth.', icon: '△', color: '#ef7d6d', category: 'algebra', framed: true,
+    board: c => <PythagorasBoard key={`pythagoras-${c.boardKey}`} {...props(c)} /> },
 ];

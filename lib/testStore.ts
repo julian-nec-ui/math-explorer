@@ -164,3 +164,15 @@ export const PP_STORE = {
   discard: (): void => { try { localStorage.removeItem(PP_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 943) Pythagoras' test: its own history and unfinished test
+const PY_HISTORY_KEY = 'math-explorer-pythagoras-history';
+const PY_UNFINISHED_KEY = 'math-explorer-pythagoras-unfinished';
+export const PY_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(PY_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(PY_HISTORY_KEY, JSON.stringify([r, ...PY_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(PY_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(PY_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(PY_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

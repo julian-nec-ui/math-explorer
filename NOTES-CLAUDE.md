@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 942) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 943) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterația 943 — Clasa a 8-a: Pythagoras (tabla, Lessons, Testing, How to use)
+- Machetă: artifact „Pythagoras board mock-up” (19b5b3da; copie în public/mock-pythagoras.html, necomisă). Culori: a #F2B84B, b #3CC4B4, c #EF7D6D (PY_A / PY_B / PY_C). Radicalul desenat (componenta `Rad` din pyGeo: SVG + bară) — √ din font în Georgia italic arăta ca un checkmark (Julian). Folosește-l peste tot unde apare un radical.
+- `components/operations/grade8/pyGeo.tsx` (`PyFigure`: triunghiul cu pătratele pe laturi ca plăci 3D; stage 1–7; pătrățelele lui a² și b² zboară în c²; etichetele a/b ascunse cât timp pătratele lor sunt pline), `PythagorasBoard.tsx` (op `pythagoras`, tab „Pythagoras”, short „Pyth.”, △, #ef7d6d, algebra): N1 = indexul tripletului (0–3: 3·4·5, 6·8·10, 5·12·13, 8·15·17). Două forme: lată (calculul în dreapta) și înaltă (telefon vertical / tabletă: calculul dedesubt, formula mare pe rând propriu).
+- `pyPics.tsx` (PyFig, PyTri, PyLadder, PyGrid, PySquare), `pyModel.tsx` (square, root, sumSq, findC, findLeg, isRight, ladder, distance; PY_LEVELS), `lessonsPythagoras.tsx` (8 lecții), `LessonDef.py`, `PY_STORE`, `tours/pyStops.ts`; grades.ts (8: ['pythagoras']), roadmapScript (Pythagoras OPEN), GradeCarousel (clasa a 8-a: Pythagoras, 8 lecții).
+- Verificat: desktop (Explain to Me complet, lecția 4 Learn + Show me), tabletă, telefon 375 / 320, orizontal 844×390 — fără depășiri. Urmează: Functions, apoi Equations (macheta întâi).
 
 ### Iterația 915 — Explain to Me pe tablele mari: frazele pentru copii
 - Addition / Subtraction: transportul cu motivul („12 is 10 or more: we write the 2 here and carry 1 ten to the next column”); un singur termen, „borrow” („We borrowed 1 ten from this 6…”, „…we can’t take 7 away. So we borrow 1 ten from the left”) în loc de „lent 1 to the column on the right” și săgeți; „Write 2 under the line”.

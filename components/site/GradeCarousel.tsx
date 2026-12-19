@@ -28,6 +28,7 @@ const ABOUT: Record<string, string> = {
   'Negative numbers': '+ − × ÷ below zero.',
   'Slope & Lines': 'y = mx + b: draw a line, read a graph.',
   'Proportions': 'y = kx: a line through 0.',
+  'Pythagoras': 'Right triangles: the squares on the sides, a² + b² = c².',
 };
 
 const SCHOOLS: School[] = [
@@ -41,7 +42,7 @@ const SCHOOLS: School[] = [
   { name: 'Middle School', span: '6–8', c: '#f43f5e', grades: [
     { g: 6, text: 'Dividing fractions, longer decimals, ratios and rates.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8]] },
     { g: 7, text: 'Negative numbers, probability, slopes and proportions.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8]] },
-    { g: 8, text: 'Equations, Pythagoras, functions.', topics: null },
+    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['△', 'Pythagoras', 8]] },
   ] },
   { name: 'High School', span: '9–12', c: '#38bdf8', grades: [
     { g: 9, text: 'Functions and inequalities.', topics: null },
