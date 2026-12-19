@@ -176,10 +176,39 @@ function Carousel({ s }: { s: School }): ReactElement {
     raf.current = requestAnimationFrame(f);
     return () => cancelAnimationFrame(raf.current);
   }, [pos, paint]);
-  useLayoutEffect(() => { paint(); }, [paint, h, flip]);
+  useLayoutEffect(() => { paint(); });
+  // (it. 922, Julian: not so tall on a phone upright) there each school's cards are as tall as its fullest face needs
+  // (the sum of a face's rows, measured untransformed) — at least 300px; Middle School's back with 5 topics sets its own
+  const [fitH, setFitH] = useState(0);
+  const narrow = w < 300 && h >= 300;
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el || !narrow) { setFitH(0); return; }
+    const measure = () => {
+      let mx = 0;
+      el.querySelectorAll<HTMLElement>('.site-car-face').forEach(f => {
+        const cs = getComputedStyle(f);
+        let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + (f.children.length - 1) * (parseFloat(cs.rowGap) || 0) + 10;
+        for (const ch of Array.from(f.children)) used += (ch as HTMLElement).offsetHeight;
+        mx = Math.max(mx, used);
+      });
+      setFitH(Math.max(300, Math.ceil(mx)));
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+  }, [narrow, w]);
+  const ch = narrow && fitH ? fitH : h;
+  const slabs = rimSlabs(w, ch);
   const go = useCallback((i: number) => { live.current = false; setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
   useEffect(() => {
-    const fit = () => { setW(Math.min(330, window.innerWidth * 0.84)); setH(window.innerHeight < 500 ? 240 : window.innerWidth < 360 ? 440 : 390); setWide(window.innerWidth >= 900); };
+    const fit = () => {
+      const iw = window.innerWidth, ih = window.innerHeight;
+      // (it. 922, Julian) a phone upright: narrower cards (68vw) so the next ones show at the sides — taller to hold the text
+      const phone = iw < 640 && ih >= 500;
+      setW(phone ? iw * 0.68 : Math.min(330, iw * 0.84));
+      setH(ih < 500 ? 240 : phone ? (iw < 360 ? 470 : 420) : 390);
+      setWide(iw >= 900);
+    };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -202,11 +231,11 @@ function Carousel({ s }: { s: School }): ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, go]);
   const k = Math.round(pos);
-  const slabs = rimSlabs(w, h);
+  
   return (
     <section className="site-car" style={{ '--c': s.c } as CSSProperties}>
       <h2 className="site-car-h"><span className="site-car-sw" aria-hidden="true" />{s.name}<small>Grades {s.span}</small></h2>
-      <div ref={stage} className={`site-car-stage${h < 300 ? ' site-car-short' : ''}`} style={{ height: h + 50 }} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
+      <div ref={stage} className={`site-car-stage${h < 300 ? ' site-car-short' : ''}${w < 300 && h >= 300 ? ' site-car-narrow' : ''}`} style={{ height: ch + 50, '--cw': `${w}px` } as CSSProperties} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
         onKeyDown={e => { if (e.key === 'ArrowLeft') go(k - 1); if (e.key === 'ArrowRight') go(k + 1); }}
         onPointerDown={e => {
           if ((e.target as Element).closest('button')) return;
@@ -250,7 +279,7 @@ function Carousel({ s }: { s: School }): ReactElement {
             </div>
           );
           return (
-            <div key={g.g} className="site-car-card" style={{ height: h }} aria-hidden={i !== k || undefined}
+            <div key={g.g} className="site-car-card" style={{ height: ch }} aria-hidden={i !== k || undefined}
               onClick={() => { if (moved.current) return; if (i !== k) { go(i); return; } if (g.topics) setFlip(f => (f === i ? -1 : i)); }}>
               <div className="site-car-flip" style={{ transform: `rotateY(${flip === i ? 180 : 0}deg)` }}>
                 {slabs.map((b, j) => (

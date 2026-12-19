@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 921) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 922) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -615,6 +615,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 922 — caruselul pe telefon portrait: carduri înguste, înălțime pe măsură
+- GradeCarousel: telefon portrait (lățime < 640, înălțime ≥ 500): cardurile 68vw (se văd vecinii pe tambur; --cw pe stage dă lățimea în CSS), tipografie strânsă (.site-car-narrow), înălțimea fiecărei școli = fața / spatele cel mai plin (suma rândurilor cu offsetHeight, netransformat, + 10px), minim 300 — acum Elementary 371, Middle 409, High 300. Desktop / tabletă / landscape neschimbate. paint() rulează după fiecare render.
 
 ### Iterația 921 — caruselul ca un carusel adevărat (tambur), carduri care se îndoaie
 - GradeCarousel: cardurile pe un tambur (rotateX −4°, translateZ(−Rr) rotateY(o·D) translateZ(Rr); D 36° lat / 44°; Rr = (w/2)/tan(D/2)·1.14 — spațiu între ele). În afara centrului se îndoaie spre exterior (BEND 34° la un pas): fața din față desenată de NS=9 ori, fiecare copie decupată (clip-path) la o bandă verticală și pusă pe arc (bendP); plăcile muchiei la fel (sus/jos tăiate în 10). Mișcarea: requestAnimationFrame (paint scrie direct pe elemente; React nu mai pune transform), ease-in-out 0.75–1.3 s; întoarcerea rămâne CSS pe .site-car-flip. Cardurile laterale mai luminoase (--br 0.06/pas, --op 0.09/0.12, --sh 0.28); muchiile stânga/dreapta la fel de luminoase (--lit = 0.72 + 0.34·cosθ, fără termenul lateral).
