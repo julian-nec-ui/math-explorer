@@ -11,7 +11,7 @@ const num = () => one('[data-vo-num]');
 export const voStops = (): Stop[] => [
   { ...tabsStop('volume', 'First, the tabs on top. Now we are in Volume: how much a cylinder, a cone and a sphere hold.'), skip: () => !byText(/^Volume$/) },
   { find: () => els(board()),
-    kid: 'Here is the shape, see-through, with its radius and height. Beside it, the formulas.',
+    kid: 'Here is the shape, see-through, with its radius and height. With it, the formulas.',
     act: async a => {
       a.light(els(board()));
       if (!(await a.point(board(), 0.3, 0.5))) return false;
