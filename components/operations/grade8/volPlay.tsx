@@ -6,6 +6,8 @@
 // → square → cube; lift a shrinking square, stack thinner layers (pyramid). With voice and words (or one of them); every
 // word turns green as the voice says it (onboundary; a steady timer when the voice doesn't report). The next step only
 // once the animation is done and the voice has finished its sentence. The frames are drawn by VolSpin (`frame`)
+import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../../explorer/voice';
+import { VoiceControls } from '../../explorer/VoiceControls';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { type VolT } from './volGeo';
 import { VO_COL, dims, type BFace, type BFrame, type V3 } from './VolSpin';
@@ -89,16 +91,14 @@ export function waysOf(t: VolT, r: number, h: number, a: number): Record<string,
   };
 }
 
-// what the voice says for a word (symbols read out)
-const SPOKEN = (w: string) => w.replace(/·/g, 'times').replace(/π/g, 'pi').replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/^1\/3$/, 'one third').replace(/^2\/3$/, 'two thirds').replace(/^=$/, 'equals').replace(/^≈$/, 'about').replace(/^→$/, 'then');
-type Mode = 'both' | 'text' | 'voice';
+let sayN = 0;
 
 export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: number; h: number; a: number; onFrame: (f: BFrame | null) => void; small?: boolean }): ReactElement {
   const ways = waysOf(t, r, h, a), names = Object.keys(ways);
   const [way, setWay] = useState(names[0]);
-  const [mode, setMode] = useState<Mode>('both');
+  const voiceOn = useVoiceOn(), only = useVoiceOnly() && voiceOn, pg = useVoiceProg();
   const [playing, setPlaying] = useState(false);
-  const [caption, setCaption] = useState<{ words: string[]; said: number } | null>(null);
+  const [caption, setCaption] = useState<{ words: string[]; said: number; key: number } | null>(null);
   const live = useRef({ onFrame });
   live.current = { onFrame };
   const stopRef = useRef<() => void>(() => {});
@@ -109,26 +109,18 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
   const play = () => {
     const steps = ways[names.includes(way) ? way : names[0]];
     let si = 0, t0 = performance.now(), raf = 0, speaking = false, timer = 0, alive = true;
-    const voiced = mode !== 'text' && typeof window !== 'undefined' && 'speechSynthesis' in window;
+    // (Julian) the app's own voice: the 🔊 / Aa / voice menu, the same as everywhere else
+    const voiced = voiceOn && voiceAllowed();
     const startStep = (i: number) => {
       si = i; t0 = performance.now();
       const words = steps[i][1].split(/\s+/).filter(Boolean);
-      setCaption({ words, said: -1 });
+      const key = 70000 + ++sayN;
+      setCaption({ words, said: -1, key });
       window.clearInterval(timer);
-      const byTimer = (ms: number) => { let k = -1; timer = window.setInterval(() => { k++; setCaption(c => (c ? { ...c, said: k } : c)); if (k >= words.length - 1) window.clearInterval(timer); }, ms); };
-      if (!voiced) { byTimer(330); return; }
-      speechSynthesis.cancel();
-      let spoken = '';
-      const at = words.map(w => { const st = spoken.length; spoken += SPOKEN(w) + ' '; return st; });
-      const u = new SpeechSynthesisUtterance(spoken);
-      u.lang = 'en-US'; u.rate = 0.95;
-      let got = false;
+      if (!voiced) { let k = -1; timer = window.setInterval(() => { k++; setCaption(c => (c ? { ...c, said: k } : c)); if (k >= words.length - 1) window.clearInterval(timer); }, 330); return; }
       speaking = true;
-      u.onboundary = e => { if (e.name && e.name !== 'word') return; got = true; let k = 0; while (k + 1 < at.length && at[k + 1] <= e.charIndex) k++; setCaption(c => (c ? { ...c, said: k } : c)); };
-      u.onend = u.onerror = () => { speaking = false; window.clearInterval(timer); setCaption(c => (c ? { ...c, said: words.length - 1 } : c)); };
-      u.onstart = () => { window.setTimeout(() => { if (!got && alive) byTimer(380); }, 700); };
-      speechSynthesis.speak(u);
-      window.setTimeout(() => { if (!speechSynthesis.speaking) speaking = false; }, 1500);
+      voiceHush(); voiceResume();
+      void voiceSay(steps[i][1], key).done.then(() => { speaking = false; });
     };
     const tick = () => {
       if (!alive) return;
@@ -144,7 +136,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
     };
     const stop = (keepWords = false) => {
       alive = false; cancelAnimationFrame(raf); window.clearInterval(timer);
-      if (voiced) speechSynthesis.cancel();
+      if (voiced) voiceHush();
       live.current.onFrame(null); setPlaying(false);
       if (!keepWords) setCaption(null);
     };
@@ -153,6 +145,8 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
     startStep(0);
     raf = requestAnimationFrame(tick);
   };
+  // the word being said: from the voice when it speaks, else from the timer
+  const saidAt = (c: { said: number; key: number; words: string[] }) => (voiceOn && pg && pg.key === c.key ? (Number.isFinite(pg.w) ? pg.w : c.words.length - 1) : c.said);
 
   const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-1.5 text-[0.75rem]'}`;
   const on = 'border-[#38bdf8]! text-white translate-y-[2px] shadow-[0_1px_0_#38bdf8]!';
@@ -162,13 +156,11 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
         <span className={`font-bold text-slate-400 ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
         {names.map(n => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} onClick={() => setWay(n)}>{n}</button>)}
         <button type="button" data-vo-build-go className={`${btn} border-[#14b8a6]! bg-[linear-gradient(180deg,#5eead4,#14b8a6)]! text-[#06231f]! shadow-[0_3px_0_#0b5f56]!`} onClick={() => (playing ? stopRef.current() : play())}>{playing ? '⏹ Stop' : '▶ Build it'}</button>
-        <select aria-label="Voice and words" value={mode} disabled={playing} onChange={e => setMode(e.target.value as Mode)} className={`${btn} pr-1`}>
-          <option value="both">Voice + words</option><option value="text">Words only</option><option value="voice">Voice only</option>
-        </select>
+<VoiceControls words on={voiceOn} />
       </div>
-      {caption && mode !== 'voice' && (
+      {caption && !only && (
         <p aria-live="polite" className={`max-w-[40rem] rounded-xl border border-[#2b3a48] bg-[linear-gradient(180deg,#1b2530,#121922)] px-3.5 py-2 text-center font-bold text-slate-200 text-balance ${small ? 'text-[0.8rem]' : 'text-[1rem]'}`}>
-          {caption.words.map((w, i) => <span key={i} className="transition-colors duration-150" style={{ color: i <= caption.said ? '#86efac' : undefined, textShadow: i === caption.said ? '0 0 10px rgba(134,239,172,.45)' : undefined }}>{w}{i < caption.words.length - 1 ? ' ' : ''}</span>)}
+          {caption.words.map((w, i) => <span key={i} className="transition-colors duration-150" style={{ color: i <= saidAt(caption) ? '#86efac' : undefined, textShadow: i === saidAt(caption) ? '0 0 10px rgba(134,239,172,.45)' : undefined }}>{w}{i < caption.words.length - 1 ? ' ' : ''}</span>)}
         </p>
       )}
     </div>

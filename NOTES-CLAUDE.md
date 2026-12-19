@@ -490,6 +490,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Lessons: vo9 The cube, vo10 The pyramid (10 lessons, PDF 35 pages, 0 outside). Tests: kinds cube, pyramid, slant.
 - Board 40% bigger on desktop/tablet; new spin/top/side icons; PDF label sizes (`lr`), h on the left for flat shapes.
 - Checked: 320, 375, 844×390, 768×1024, 1024×768, 1440×900 — all 5 tabs, 0 overflow, gap ≥13px (9 in landscape).
+- Pyramid start turn X20° Y25° (read from Julian's mock); "Back to the start" goes there.
+- `Rad` (pyGeo): the √ hook is a stretched wrapper with the SVG filling it (non-scaling stroke) — it covers the whole height of what is under it (√(4²), √(16·2)), everywhere.
+- VolBuild uses the app's voice: VoiceControls (🔊, Aa, ▾ voices), voiceSay + useVoiceProg for the green word; no own select.
+- X/Y/Z degrees sit ~6px from their slider (text-left, -ml-0.5), wider columns between the groups.
 
 ### Iterația 701 — Roadmap: aceeași regulă la clase; „‹ All grades”; rândul cu calea fix sus (commit bb7d2ad)
 - pickGrade: clasele nealese `.away`. Telefon: se estompează / încețoșează / micșorează (380 ms), apoi `.gone`, iar clasa aleasă alunecă la locul nou (FLIP 420 ms), temele intră sub ea. Desktop / tabletă lată: rămân, estompate (filter opacity .35 blur 1px grayscale, scale .95), apăsabile.

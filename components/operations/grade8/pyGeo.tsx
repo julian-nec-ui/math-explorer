@@ -13,9 +13,12 @@ export const hyp = (a: number, b: number): number => Math.hypot(a, b);
 // bar over the number
 export const Rad = ({ children }: { children: ReactNode }): ReactElement => (
   <span className="inline-flex items-stretch whitespace-nowrap not-italic" style={{ verticalAlign: '-0.12em' }}>
-    <svg viewBox="0 0 62 120" preserveAspectRatio="none" style={{ width: '0.62em', height: 'auto', flex: 'none', overflow: 'visible' }} aria-hidden="true">
-      <path d="M2 70 L14 62 L30 112 L58 3.5 L64 3.5" fill="none" stroke="currentColor" strokeWidth={7.5} strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
+    {/* (Julian) the sign runs down the whole height of what is under it — a wrapper stretched by the row, the drawing filling it */}
+    <span style={{ position: 'relative', width: '0.62em', flex: 'none', alignSelf: 'stretch' }} aria-hidden="true">
+      <svg viewBox="0 0 62 120" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
+        <path d="M2 70 L14 62 L30 112 L58 3.5 L64 3.5" fill="none" stroke="currentColor" strokeWidth={7.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.075em' }} />
+      </svg>
+    </span>
     <span style={{ borderTop: '0.075em solid currentColor', padding: '0.1em 0.12em 0 0.06em', lineHeight: 1 }}>{children}</span>
     <span className="sr-only">square root of {children}</span>
   </span>
