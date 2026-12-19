@@ -112,7 +112,7 @@ const FlipIcon = () => (
 
 const ord = (g: number) => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] ?? 'th');
 
-function Carousel({ s }: { s: School }): ReactElement {
+function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
   const n = s.grades.length;
   const [pos, setPos] = useState(0);
   const [flip, setFlip] = useState(-1);
@@ -234,7 +234,7 @@ function Carousel({ s }: { s: School }): ReactElement {
   
   return (
     <section className="site-car" style={{ '--c': s.c } as CSSProperties}>
-      <h2 className="site-car-h"><span className="site-car-sw" aria-hidden="true" />{s.name}<small>Grades {s.span}</small></h2>
+      <h2 className="site-car-h"><span className={`site-car-sw${focus ? ' site-car-sw-on' : ''}`} aria-hidden="true" />{s.name}<small>Grades {s.span}</small></h2>
       <div ref={stage} className={`site-car-stage${h < 300 ? ' site-car-short' : ''}${w < 300 && h >= 300 ? ' site-car-narrow' : ''}`} style={{ height: ch + (narrow ? 26 : 50), '--cw': `${w}px` } as CSSProperties} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
         onKeyDown={e => { if (e.key === 'ArrowLeft') go(k - 1); if (e.key === 'ArrowRight') go(k + 1); }}
         onPointerDown={e => {
@@ -316,13 +316,59 @@ function Carousel({ s }: { s: School }): ReactElement {
   );
 }
 
+// (it. 927, Julian) the school whose carousel is in focus: its square pulses softly from within. Elementary first; once a
+// carousel has scrolled up under the tabs, the next one's turn; at the very bottom of the page, the last
+function useFocusedSchool(n: number): [number, React.RefObject<HTMLDivElement | null>] {
+  const [on, setOn] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pick = () => {
+      const el = box.current;
+      if (!el) return;
+      const head = document.querySelector<HTMLElement>('[data-site-header]')?.getBoundingClientRect().bottom ?? 0;
+      const stages = [...el.querySelectorAll<HTMLElement>('.site-car-stage')];
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let i = stages.findIndex(st => st.getBoundingClientRect().top + st.offsetHeight * 0.5 > head);
+      if (i < 0 || atEnd) i = n - 1;
+      setOn(i);
+    };
+    pick();
+    // (the page slides in when it opens: measured again once it has settled)
+    const t1 = window.setTimeout(pick, 700), t2 = window.setTimeout(pick, 1800);
+    window.addEventListener('scroll', pick, { passive: true });
+    window.addEventListener('resize', pick);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.removeEventListener('scroll', pick); window.removeEventListener('resize', pick); };
+  }, [n]);
+  // (it. 928, Julian) room under the last carousel, so High School's title can scroll up to the background set square's
+  // middle — between its 3 and its 4 (found in the emblem: the topmost "3" and "4" side by side); 22% down as a fallback
+  useEffect(() => {
+    const fit = () => {
+      const el = box.current, h2 = el?.querySelectorAll<HTMLElement>('.site-car-h')[n - 1];
+      if (!el || !h2) return;
+      const nums = [...document.querySelectorAll<SVGTextElement>('.site-logo-full text')].map(t => ({ c: t.textContent?.trim(), r: t.getBoundingClientRect() }));
+      let target = window.innerHeight * 0.22;
+      for (const a of nums) if (a.c === '3') { const b = nums.find(x => x.c === '4' && Math.abs(x.r.top - a.r.top) < 24 && x.r.left > a.r.left && x.r.left - a.r.left < 160); if (b) { const y = (a.r.top + a.r.bottom + b.r.top + b.r.bottom) / 4; if (y < target * 2 && y > 40) { target = y; break; } } }
+      el.style.paddingBottom = '0px';
+      const docH = document.documentElement.scrollHeight, top = h2.getBoundingClientRect().top + window.scrollY;
+      const need = top + h2.offsetHeight / 2 + window.innerHeight - target - docH; // (the title's middle on the line)
+      el.style.paddingBottom = `${Math.max(40, Math.ceil(need))}px`;
+    };
+    // (the page slides in when it opens: measured once it has settled)
+    const t = window.setTimeout(fit, 900), t2 = window.setTimeout(fit, 2000);
+    window.addEventListener('resize', fit);
+    return () => { window.clearTimeout(t); window.clearTimeout(t2); window.removeEventListener('resize', fit); };
+  }, [n]);
+  return [on, box];
+}
+
 export function GradeCarousels(): ReactElement {
+  const [on, box] = useFocusedSchool(SCHOOLS.length);
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={box} className="flex flex-col gap-6 pb-10">
       <svg width="0" height="0" className="absolute" aria-hidden="true"><defs>
         <linearGradient id="site-car-chev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d3a44" /><stop offset=".45" stopColor="#06222a" /><stop offset=".55" stopColor="#02161b" /><stop offset="1" stopColor="#0a2f38" /></linearGradient>
       </defs></svg>
-      {SCHOOLS.map(s => <Carousel key={s.name} s={s} />)}
+      {SCHOOLS.map((s, i) => <Carousel key={s.name} s={s} focus={i === on} />)}
     </div>
   );
 }

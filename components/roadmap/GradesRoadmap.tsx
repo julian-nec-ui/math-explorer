@@ -40,7 +40,7 @@ export function GradesRoadmap(): ReactElement {
       <WelcomeGlide />
       <div className="wrap">
         <div className="top">
-          <span className="brand">LEARN · EXPLAIN · EXPLORE</span>
+          <span className="brand"><span className="bw">Learn</span><i className="bd" aria-hidden="true" /><span className="bw">Explain</span><i className="bd" aria-hidden="true" /><span className="bw">Explore</span></span>
           <span className="ml-auto flex items-center gap-3 phone:gap-2"><UserBadge /><LogoutButton /></span>
         </div>
         <h1>Roadmap</h1>

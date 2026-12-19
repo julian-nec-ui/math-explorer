@@ -131,7 +131,7 @@
 .site-btn {
   height: 2.75rem; border-radius: 0.6rem; font-weight: 700; font-size: 1rem; cursor: pointer; color: #042f2e;
   background: linear-gradient(180deg, #5eead4 0%, #14b8a6 55%, #0f766e 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 3px 0 #064e3b, 0 6px 14px rgba(20, 184, 166, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 3px 0 #064e3b, 0 8px 20px rgba(20, 184, 166, 0.14); /* (it. 929, Julian) the glow under it softer, spread wider */
   transition: translate 0.1s, box-shadow 0.1s, filter 0.2s;
 }
 .site-btn:hover { filter: brightness(0.82) saturate(1.2); } /* (it. 527, Julian) more marked: clearly darker */
@@ -602,3 +602,8 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-g { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28)); }
 .site-car-lv, .site-car-stat b, .site-car-list b { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.16); }
 .site-car-chips li, .site-car-hint { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.12); }
+/* (it. 927, Julian) the focused school's square: a slow, soft pulse of light from within (2.8 s), nothing else moving */
+@keyframes siteSwPulse { 0%, 100% { filter: brightness(1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 6px color-mix(in srgb, var(--c) 35%, transparent); }
+  50% { filter: brightness(1.35); box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 16px 3px color-mix(in srgb, var(--c) 60%, transparent); } }
+.site-car-sw-on { animation: siteSwPulse 3.75s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .site-car-sw-on { animation: none; } }

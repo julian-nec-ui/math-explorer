@@ -32,6 +32,9 @@ const T = {
   12: [['σ', 'Statistics', 'Mean, spread, data.', 0, 'mean of 2, 4, 9 = 5'], ['sin', 'Trigonometry', 'Angles and waves.', 0, 'sin 30° = ½']],
 };
 const road = root.querySelector('#road'), gradesEl = root.querySelector('#grades'), topicsEl = root.querySelector('#topics'), crumbs = root.querySelector('#crumbs');
+// (it. 931, Julian) "Choose a grade." above the grades (it was under them, where the topics come)
+const gradeHint = document.createElement('div'); gradeHint.className = 'hint gh'; gradeHint.hidden = true; gradesEl.before(gradeHint);
+const setHint = on => { gradeHint.hidden = !on; gradeHint.textContent = on ? 'Choose a grade.' : ''; };
 let school = null, grade = null;
 // (it. 707, Julian) Back — the browser's or the phone's — steps up the breadcrumb as "‹ All grades" / "‹ All schools"
 // do: a grade → its school → all the schools; there Back is the browser's own again. While a school or a grade is
@@ -79,6 +82,17 @@ function placeCards() {
     const topH = Math.max(...[0, 2].map(pl => cardEls[order[pl]]?.offsetHeight ?? 0));
     const mid = cardEls[order[1]];
     if (mid) mid.style.top = `${topH + RIM + GAP}px`;
+  }
+  // (it. 932, Julian) three faint formulas round the middle place (left, right, and a little under on the left) — they fade
+  // away once a school is chosen (its grades come there)
+  if (!stacked()) {
+    const mid = cardEls[order[1]];
+    if (mid) {
+      const mx = mid.offsetLeft, my = parseFloat(mid.style.top) || 0, mw = mid.offsetWidth, mh = mid.offsetHeight;
+      const marks = road.querySelectorAll('.rm-deco');
+      const at = [[mx - 280, my + mh * 0.58], [mx + mw + 50, my + mh * 0.3], [mx - 170, my + mh + 52], [mx + mw + 170 - (marks[3]?.offsetWidth || 0), my + mh + 52]];
+      marks.forEach((m, i) => { if (at[i]) { m.style.left = `${Math.max(4, at[i][0])}px`; m.style.top = `${at[i][1]}px`; } });
+    }
   }
   // (one under the other: always Elementary, Middle, High — it. 739, Julian: a phone never reorders them, nothing chosen
   // neither; an upright tablet: the chosen one last, above its grades, the others in their order)
@@ -136,6 +150,8 @@ function drawRoad() {
   });
   placeCards();
   roadPath();
+  road.insertAdjacentHTML('beforeend', ['A = ½ · b · h', '2³ = 8', 'π ≈ 3.14159', 'e ≈ 2.71828'].map(f => `<span class="rm-deco" aria-hidden="true">${f}</span>`).join(''));
+  placeCards();
   // the three big balls: they travel the road (see travel)
   road.insertAdjacentHTML('beforeend', `<div class="ball" data-i="0"></div>`);
 }
@@ -273,7 +289,7 @@ function pickSchool(id, chosen = null) {
   root.classList.toggle('rm-picked', true);
   root.classList.remove('rm-grade');
   const s = SCHOOLS.find(x => x.id === id);
-  gradesEl.innerHTML = ''; topicsEl.innerHTML = '';
+  gradesEl.innerHTML = ''; topicsEl.innerHTML = ''; setHint(false);
   renderCrumbs();
   // (on a phone the grades come once the other schools have folded away; elsewhere once the schools have moved, it. 737)
   const moved = folding ? 0 : moveSchools(id);
@@ -299,23 +315,23 @@ function showGrades(s, gv, chosen = null) {
     el.onclick = () => { if (grade !== g) pickGrade(g); }; key(el, gradeName(g));
     if (chosen) el.classList.add(g === chosen ? 'on' : 'away', ...(g !== chosen && phone ? ['gone'] : []));
     gradesEl.appendChild(el);
-    if (opens || el.classList.contains('gone')) { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; } else enter(el, k++, gv);
+    if (el.classList.contains('gone')) { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; }
+    // (it. 933, Julian) Elementary: no more flat circle reveal — its grades fold down out of the school card one after the
+    // other, hinged at the top like cards dealt onto the table (flat on a phone)
+    else if (opens) { el.style.transformOrigin = '50% 0'; enter(el, k++, phone ? 'translateY(-24px) scale(.96)' : 'perspective(900px) translateY(-30px) rotateX(-95deg) translateZ(20px)', 140, 1150); }
+    else enter(el, k++, gv);
   });
   // (it. 733, Julian) Elementary's grades open out of its card: a circle from under the school's middle spreads over them
   // all, in 1.6 s (about as long as the others take, one after the other); Middle and High come as before
-  if (opens) {
-    const sc = root.querySelector('.school.on')?.getBoundingClientRect(), gb = gradesEl.getBoundingClientRect();
-    const x = sc && gb.width ? `${Math.min(100, Math.max(0, (sc.left + sc.width / 2 - gb.left) / gb.width * 100)).toFixed(2)}%` : '50%';
-    gradesEl.animate([{ clipPath: `circle(0 at ${x} 0)`, opacity: 0.3 }, { clipPath: `circle(150% at ${x} 0)`, opacity: 1 }], { duration: 1600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'backwards' });
-  }
   if (chosen) {
+    setHint(false);
     grade = chosen;
     root.classList.add('rm-grade');
     renderCrumbs();
     guard();
     const tv = pickIn();
     timers.push(window.setTimeout(() => { if (alive && grade === chosen) showTopics(chosen, s, tv); }, 500));
-  } else topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
+  } else setHint(true);
   // a narrow station (a phone): the name a little smaller, so it stays inside
   requestAnimationFrame(() => gradesEl.querySelectorAll('.n.t').forEach(n => {
     const room = n.parentElement.clientWidth - 28;
@@ -327,6 +343,7 @@ function showGrades(s, gv, chosen = null) {
 // shrink away and the chosen one glides to its new place (wider, first), its topics coming under it; on a computer or
 // a tablet they stay, faint, still there to be chosen. "‹ All grades" brings them back
 function pickGrade(g) {
+  setHint(false);
   const tv = pickIn();
   grade = g;
   const s = SCHOOLS.find(x => x.id === school);
@@ -396,6 +413,7 @@ function showTopics(g, s, tv) {
 }
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
 function reset() {
+  setHint(false);
   school = null; grade = null;
   root.classList.remove('rm-picked', 'rm-grade');
   // (it. 741, Julian) a computer / a tablet: no new entrance — the grades and topics fade out, the chosen school's ring
@@ -462,5 +480,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); cancelAnimationFrame(moveRaf); window.removeEventListener('resize', onResize); };
+return () => { gradeHint.remove(); crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); cancelAnimationFrame(moveRaf); window.removeEventListener('resize', onResize); };
 }
