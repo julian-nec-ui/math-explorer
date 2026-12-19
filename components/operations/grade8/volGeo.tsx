@@ -5,8 +5,14 @@
 // (Julian picked them from "cone and sphere colours", ec939a8a). Only the hidden edges dashed (the back half of a circle,
 // the axis, the radius, the diagonal). h beside the axis, halfway between the diagonal's crossing and the back edge; r over
 // the middle of one radius. The water fills the cylinder (cone poured in: a third). Used by the board, lessons and test
-import { type ReactElement } from 'react';
+import { type ReactElement, type ReactNode } from 'react';
+import { nodeText } from '../../testing/demo/said';
 
+// (it. 951, Julian) a fraction written 1 over 3 (not ⅓); the children stay the text "1/3", so the voice still reads it
+export const Fr = ({ children }: { children: ReactNode }): ReactElement => {
+  const [a, b] = nodeText(children).split('/');
+  return <span className="inline-flex flex-col items-center align-middle leading-none text-[0.8em] mx-[0.08em] not-italic" aria-label={`${a}/${b}`}><span className="border-b-2 border-current px-[0.2em] pb-[2px]">{a}</span><span className="px-[0.2em] pt-[2px]">{b}</span></span>;
+};
 export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3cc4b4';
 export type VolT = 0 | 1 | 2;
 export type VolFigProps = {

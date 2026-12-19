@@ -91,41 +91,41 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       const off = { fill: 0, disk: false, cyl: false, pour: 0 };
       // ——— example 1: the cylinder, the cone, the sphere ———
       setS({ ex: 0, t: 0, ...off, f: 0 });
-      await say(`Volume is how much a shape holds. Example 1: a cylinder, a circle on the bottom, the same circle on top. Here r = ${a.r} and h = ${a.h}.`);
+      await say(`Volume tells how much a shape can hold. Example 1: a cylinder, like a can. Its radius is r = ${a.r} and its height is h = ${a.h}.`);
       if (!alive || !(await wait(1400))) return;
-      await say(`The bottom is a circle: its area is π times r squared, ${a.r * a.r}π, about ${about(Math.PI * a.r * a.r)}.`, false, () => set({ disk: true, f: 1 }));
+      await say(`Start with the circle at the bottom. Its area is π · r · r = ${a.r * a.r}π, about ${about(Math.PI * a.r * a.r)}.`, false, () => set({ disk: true, f: 1 }));
       if (!alive || !(await wait(1500))) return;
-      await say(`Fill it up, layer by layer, ${a.h} high: V = πr²h = ${piText(cylV(a.r, a.h))}, about ${about(Math.PI * cylV(a.r, a.h))}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
+      await say(`Now stack that circle up, ${a.h} layers high. Volume = base area · height = ${piText(cylV(a.r, a.h))}, about ${about(Math.PI * cylV(a.r, a.h))}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
       if (!alive || !(await wait(1600))) return;
-      await say('Now a cone: a circle at the bottom and a point on top. The same circle and the same height as the cylinder. How much does it hold?', false, () => setS({ ex: 0, t: 1, ...off, f: 4 }));
+      await say('Now a cone, like an ice-cream cone: the same circle at the bottom and the same height. How much water fits in it?', false, () => setS({ ex: 0, t: 1, ...off, f: 4 }));
       if (!alive || !(await wait(1400))) return;
-      await say('Pour one full cone into the cylinder… it fills only a third.', false, () => set({ cyl: true, pour: -70, fill: 1 / 3, f: 5 }));
+      await say('Pour one full cone into the cylinder… it fills only one third of it.', false, () => set({ cyl: true, pour: -70, fill: 1 / 3, f: 5 }));
       if (!alive || !(await wait(1600))) return;
-      await say(`Three cones fill the cylinder. So the cone is one third: V = ⅓πr²h = ${piText(cylV(a.r, a.h), 3)}.`, false, () => set({ pour: 0, fill: 1, f: 7 }));
+      await say(`It takes 3 cones to fill the cylinder. So a cone holds 1/3 of the cylinder: ${piText(cylV(a.r, a.h), 3)}.`, false, () => set({ pour: 0, fill: 1, f: 7 }));
       if (!alive || !(await wait(1600))) return;
-      await say(`A sphere is a ball: every point is ${a.r} from the centre. It fits in a cylinder ${2 * a.r} high: h is 2r.`, false, () => setS({ ex: 0, t: 2, ...off, cyl: true, f: 9 }));
+      await say(`Now a sphere, a ball. Every point on it is ${a.r} from the centre. It fits exactly in a cylinder ${2 * a.r} high, that is 2r.`, false, () => setS({ ex: 0, t: 2, ...off, cyl: true, f: 9 }));
       if (!alive || !(await wait(1500))) return;
-      await say(`The sphere takes two thirds of that cylinder: two thirds of πr² times 2r, that is 4/3 πr³ = ${piText(4 * a.r ** 3, 3)}, about ${about(Math.PI * sphV(a.r))}.`, false, () => set({ f: 11 }));
+      await say(`The ball fills 2/3 of that cylinder. That gives V = 4/3 · π · r³ = ${piText(4 * a.r ** 3, 3)}, about ${about(Math.PI * sphV(a.r))}.`, false, () => set({ f: 11 }));
       if (!alive || !(await wait(1800))) return;
       // ——— example 2: a cylinder ———
       setS({ ex: 1, t: 0, ...off, f: 0 });
-      await say(`Example 2: a cylinder with r = ${b.r} and h = ${b.h}. The base: ${b.r * b.r}π.`, false, () => set({ disk: true, f: 1 }));
+      await say(`Example 2: another cylinder, r = ${b.r} and h = ${b.h}. The circle at the bottom: ${b.r * b.r}π.`, false, () => set({ disk: true, f: 1 }));
       if (!alive || !(await wait(1500))) return;
-      await say(`Times the height ${b.h}: V = ${piText(cylV(b.r, b.h))}, about ${about(Math.PI * cylV(b.r, b.h))}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
+      await say(`Stack it ${b.h} high: ${b.r * b.r}π · ${b.h} = ${piText(cylV(b.r, b.h))}, about ${about(Math.PI * cylV(b.r, b.h))}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
       if (!alive || !(await wait(1700))) return;
       // ——— example 3: a cone ———
       setS({ ex: 2, t: 1, ...off, f: 0 });
-      await say(`Example 3: a cone with r = ${c.r} and h = ${c.h}. The cylinder with the same base and height holds ${piText(cylV(c.r, c.h))}.`, false, () => set({ f: 1 }));
+      await say(`Example 3: a cone with r = ${c.r} and h = ${c.h}. A cylinder with the same circle and height would hold ${piText(cylV(c.r, c.h))}.`, false, () => set({ f: 1 }));
       if (!alive || !(await wait(1500))) return;
-      await say(`The cone is a third of that: V = ${piText(cylV(c.r, c.h), 3)}, about ${about(Math.PI * coneV(c.r, c.h))}.`, false, () => set({ f: 3 }));
+      await say(`The cone holds 1/3 of that: ${piText(cylV(c.r, c.h), 3)}, about ${about(Math.PI * coneV(c.r, c.h))}.`, false, () => set({ f: 3 }));
       if (!alive || !(await wait(1700))) return;
       // ——— example 4: a sphere ———
       setS({ ex: 3, t: 2, ...off, f: 0 });
-      await say(`Example 4: a sphere with r = ${d.r}. It holds two thirds of a cylinder ${2 * d.r} high: V = 4/3 πr³.`, false, () => set({ f: 2 }));
+      await say(`Example 4: a ball with r = ${d.r}. It fills 2/3 of a cylinder ${2 * d.r} high, so V = 4/3 · π · r³.`, false, () => set({ f: 2 }));
       if (!alive || !(await wait(1500))) return;
-      await say(`${d.r} cubed is ${d.r ** 3}. 4/3 of it, times π: ${piText(4 * d.r ** 3, 3)}, about ${about(Math.PI * sphV(d.r))}.`, false, () => set({ f: 3 }));
+      await say(`r³ = ${d.r} · ${d.r} · ${d.r} = ${d.r ** 3}. Then 4/3 · ${d.r ** 3} · π = ${piText(4 * d.r ** 3, 3)}, about ${about(Math.PI * sphV(d.r))}.`, false, () => set({ f: 3 }));
       if (!alive || !(await wait(1800))) return;
-      await say('Done! Cylinder: πr²h. Cone: a third of it. Sphere: 4/3 πr³.', true);
+      await say('Done! Cylinder: base area · height. Cone: 1/3 of the cylinder. Sphere: 4/3 · π · r³.', true);
       onDone();
     })();
     return () => { alive = false; };

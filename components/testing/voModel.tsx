@@ -10,7 +10,7 @@ import { VO_CO, VO_CY, VO_SP, VolFig, coneV, cylV, piText, sphV, type VolT } fro
 export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story';
 const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)] [box-decoration-break:clone]">{children}</span>;
 const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
-const W = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.2rem] font-bold italic text-zinc-100" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
+const W = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.2rem] font-bold text-zinc-100" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{children}</span>;
 export const Fig = ({ t, r, h, w = 220, ...p }: { t: VolT; r: number; h: number; rl?: string; hl?: string; dia?: boolean; disk?: boolean; cyl?: boolean; fill?: number; w?: number }) => {
   return <span className="inline-block max-w-full" style={{ width: w }}><VolFig t={t} r={r} h={h} id={`vq${t}-${r}-${h}-${w}-${p.dia ? 1 : 0}${p.cyl ? 1 : 0}${p.disk ? 1 : 0}`} px={w} narrow {...p} /></span>;
 };
@@ -44,7 +44,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
       return { kind, ask: third ? <>The cylinder holds {vc}π. A cone with the same base and height: <Hl>{QQ}</Hl></> : <><Hl>The volume of this cone: {QQ}</Hl></>,
         pic: <Fig t={1} r={R} h={h} cyl={third} w={third ? 260 : 200} />,
         ans: { t: 'num', v: coneV(R, h) }, answer: piText(coneV(R, h)),
-        steps: [{ text: third ? <>A cone is a third of its cylinder: {vc}π ÷ 3 = <Ok>{coneV(R, h)}</Ok>π.</> : <>V = ⅓πr²h = ⅓·π·{R}²·{h} = {vc}π ÷ 3 = <Ok>{coneV(R, h)}</Ok>π.</>, pic: <Fig t={1} r={R} h={h} /> }] };
+        steps: [{ text: third ? <>A cone is a third of its cylinder: {vc}π ÷ 3 = <Ok>{coneV(R, h)}</Ok>π.</> : <>V = 1/3πr²h = 1/3·π·{R}²·{h} = {vc}π ÷ 3 = <Ok>{coneV(R, h)}</Ok>π.</>, pic: <Fig t={1} r={R} h={h} /> }] };
     }
     case 'sphere': {
       const R = r.pick(big ? [3, 6, 9] : [3, 6]), dia = big && r.int(0, 1) === 1;
@@ -57,7 +57,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const V = cone ? coneV(R, h) : cylV(R, h);
       return { kind, ask: <>This {cone ? 'cone' : 'cylinder'} holds {V}π and its radius is {R}. <Hl>What is its height?</Hl></>, pic: <Fig t={cone ? 1 : 0} r={R} h={h} hl="h = ?" />,
         ans: { t: 'num', v: h }, answer: `h = ${h}`,
-        steps: [{ text: cone ? <>⅓·π·{R}²·h = {V}π, so {R * R}h = {3 * V} and h = {3 * V} ÷ {R * R} = <Ok>{h}</Ok>.</> : <>π·{R}²·h = {V}π, so {R * R}h = {V} and h = {V} ÷ {R * R} = <Ok>{h}</Ok>.</>, pic: <Fig t={cone ? 1 : 0} r={R} h={h} /> }] };
+        steps: [{ text: cone ? <>1/3·π·{R}²·h = {V}π, so {R * R}h = {3 * V} and h = {3 * V} ÷ {R * R} = <Ok>{h}</Ok>.</> : <>π·{R}²·h = {V}π, so {R * R}h = {V} and h = {V} ÷ {R * R} = <Ok>{h}</Ok>.</>, pic: <Fig t={cone ? 1 : 0} r={R} h={h} /> }] };
     }
     case 'compare': {
       for (;;) {
@@ -68,7 +68,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
         const pic = <span className="inline-flex flex-wrap items-end justify-center gap-2"><span className="inline-flex flex-col items-center"><Fig t={0} r={a.r} h={a.h} w={120} /><b style={{ color: VO_CY }}>Cylinder</b></span><span className="inline-flex flex-col items-center"><Fig t={1} r={b.r} h={b.h} w={110} /><b style={{ color: VO_CO }}>Cone</b></span><span className="inline-flex flex-col items-center"><Fig t={2} r={c} h={2 * c} w={110} /><b style={{ color: VO_SP }}>Sphere</b></span></span>;
         return { kind, ask: <><Hl>Which one holds the most?</Hl></>, pic,
           ans: { t: 'choice', v: win, opts: [...NAMES] }, answer: win,
-          steps: [{ text: <>Cylinder {a.r}²·{a.h} = {piText(v[0])}; cone ⅓·{b.r}²·{b.h} = {piText(v[1])}; sphere 4/3·{c}³ = {piText(4 * c ** 3, 3)}. The most: <Ok>{win}</Ok>.</>, pic }] };
+          steps: [{ text: <>Cylinder {a.r}²·{a.h} = {piText(v[0])}; cone 1/3·{b.r}²·{b.h} = {piText(v[1])}; sphere 4/3·{c}³ = {piText(4 * c ** 3, 3)}. The most: <Ok>{win}</Ok>.</>, pic }] };
       }
     }
     case 'story': {
@@ -84,7 +84,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
         do { R = r.int(2, 4); h = r.int(6, 12); } while ((R * R * h) % 3);
         return { kind, ask: <>A paper cup is a cone, radius {R} cm, height {h} cm. <Hl>How much water fits? {QQ} cm³</Hl></>, pic: <Fig t={1} r={R} h={h} />,
           ans: { t: 'num', v: coneV(R, h) }, answer: `${piText(coneV(R, h))} cm³`,
-          steps: [{ text: <>V = ⅓·π·{R}²·{h} = {cylV(R, h)}π ÷ 3 = <Ok>{coneV(R, h)}</Ok>π cm³.</>, pic: <W>{piText(coneV(R, h))} cm³</W> }] };
+          steps: [{ text: <>V = 1/3·π·{R}²·{h} = {cylV(R, h)}π ÷ 3 = <Ok>{coneV(R, h)}</Ok>π cm³.</>, pic: <W>{piText(coneV(R, h))} cm³</W> }] };
       }
       const R = r.pick([3, 6]);
       return { kind, ask: <>A ball has a radius of {R} cm. <Hl>How much air is inside? {QQ} cm³</Hl></>, pic: <Fig t={2} r={R} h={2 * R} w={180} />,
