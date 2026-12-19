@@ -200,3 +200,15 @@ export const EQ_STORE = {
   discard: (): void => { try { localStorage.removeItem(EQ_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+
+// (it. 949) Systems' test: its own history and unfinished test
+const SY_HISTORY_KEY = 'math-explorer-systems-history';
+const SY_UNFINISHED_KEY = 'math-explorer-systems-unfinished';
+export const SY_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(SY_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(SY_HISTORY_KEY, JSON.stringify([r, ...SY_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(SY_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(SY_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(SY_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

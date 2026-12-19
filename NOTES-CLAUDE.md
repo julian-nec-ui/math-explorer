@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 948) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 949) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterația 949 — Clasa a 8-a: Systems of Equations (tabla, Lessons, Testing, How to use, PDF)
+- Machetă: artifact „Systems of Equations board mock-up” (8500b80b; copie public/mock-systems.html, necomisă). Culori: linia 1 #F2B84B, linia 2 #3CC4B4, punctul / soluția #F472B6.
+- `grade8/sysGeo.tsx` (makeSys(r, 'one' | 'none' | 'many'): soluție întreagă pe grafic, pante diferite −3…3; paralele; aceeași dreaptă scrisă ×k), `SysCard` (card 3D, `small` / `tiny`), `SGraph` (dreptele desenate, bila care pulsează). `SystemsBoard.tsx` (op `systems`, „Syst.”, ∩, #f472b6): N1 = seed 1–999 (useProblem: valori noi la fiecare New Numbers). Explain to Me (Julian: 3–4 exemple, random): 1. o soluție în trei feluri (Graph, Substitution, Elimination — pastilele se aprind), 2. încă una (graf + verificare), 3. paralele (none), 4. aceeași dreaptă (infinitely many). Forme: lată, înaltă (VH 420), joasă (telefon orizontal: carduri `tiny`).
+- `syModel` (read, check, count, countEq, substX, substY, elim, story), `lessonsSystems` (8 lecții, 3–4 exemple fiecare), LessonDef.sy, SY_STORE, tours/syStops, MAKERS (ExportPdf) ['sy', makeSy]; grades 8, roadmap, carusel.
+- Verificat: Explain complet (4 exemple), 6000 de întrebări + 1000 de seturi pentru tablă (calcule corecte), desktop / tabletă / 375 / 320 / 844×390 fără depășiri, PDF lecții (20 p.) și test (6 p., nimic în afara paginii).
+- Plan clasa a 8-a (Julian, unul câte unul, ca acesta): Volume, Exponents & Scientific Notation, Roots & Irrational Numbers, Transformations, Angles, Scatter Plots, Functions partea 2 (comparare, rata și startul dintr-o poveste, descrierea graficelor).
 
 ### Iterațiile 947–948 — Exporturi PDF la toate subiectele: lecții și rezultatele testelor
 - 947, lecții: `ExportPdf.sectionsOf` folosește tabela `MAKERS` (line, pv, mt, ef, th, ra, pp, py, fn, eq, prob) — Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions, Equations își pun acum Show me / Try it din modelul lor (înainte cădeau pe exemplele în coloană). Verificat pe toate cele 18 subiecte: Learn + Show me + Try it + răspunsuri. Când adaugi un subiect nou cu `LessonDef.xx`, adaugă-l și în MAKERS.

@@ -21,6 +21,7 @@ import ProportionsBoard from './grade7/ProportionsBoard';
 import PythagorasBoard from './grade8/PythagorasBoard';
 import FunctionsBoard from './grade8/FunctionsBoard';
 import EquationsBoard from './grade8/EquationsBoard';
+import SystemsBoard from './grade8/SystemsBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -146,4 +147,7 @@ export const OPERATIONS: OperationConfig[] = [
     board: c => <FunctionsBoard key={`functions-${c.boardKey}`} {...props(c)} /> },
   { id: 'equations', label: 'Equations', short: 'Equ.', icon: 'x', color: '#a78bfa', category: 'algebra', framed: true,
     board: c => <EquationsBoard key={`equations-${c.boardKey}`} {...props(c)} /> },
+  // (it. 949, Julian — mock-up "Systems of Equations board") grade 8: two lines, their crossing point; three ways to solve
+  { id: 'systems', label: 'Systems of Equations', short: 'Syst.', icon: '∩', color: '#f472b6', category: 'algebra', framed: true,
+    board: c => <SystemsBoard key={`systems-${c.boardKey}`} {...props(c)} /> },
 ];

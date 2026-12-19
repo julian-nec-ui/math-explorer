@@ -55,7 +55,7 @@ export function signedSubExample(kind: 'sb' | 'nn' | 'mn', g: Group, fl: Level |
 
 // ——— the lessons ———
 export type Page = { text: ReactNode; pic?: ReactNode };
-export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; mulX?: MulKind[]; soon?: boolean; noTry?: boolean; prob?: ProbKind[]; plv?: number; line?: string[]; pv?: string[]; mt?: string[]; ef?: string[]; th?: string[]; ra?: string[]; pp?: string[]; py?: string[]; fn?: string[]; eq?: string[] };
+export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; mulX?: MulKind[]; soon?: boolean; noTry?: boolean; prob?: ProbKind[]; plv?: number; line?: string[]; pv?: string[]; mt?: string[]; ef?: string[]; th?: string[]; ra?: string[]; pp?: string[]; py?: string[]; fn?: string[]; eq?: string[]; sy?: string[] };
 // (`line`, it. 704: a Slope & Lines lesson's Show me / Try it — questions of these kinds, see lineModel)
 // (`pv`, it. 824: a Place value lesson's Show me / Try it — questions of these kinds, see pvModel)
 // (`prob`, it. 368: a Probability lesson's Show me / Try it — worked examples and exercises of these kinds, see probModel)

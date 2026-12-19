@@ -14,7 +14,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
   6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios'], // (it. 910) Ratios
   7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division', 'proportions'], // (it. 913) Proportions
-  8: ['equations', 'pythagoras', 'functions'], // (it. 943, 945–946)
+  8: ['equations', 'pythagoras', 'functions', 'systems'], // (it. 943, 945–946, 949)
 };
 
 // (it. 671) each grade's school colour (the roadmap's: Elementary orange, Middle ruby, High sky)
