@@ -89,10 +89,15 @@ function rimSlabs(W: number, H: number): Slab[] {
 const NS = 9, BEND = (34 * Math.PI) / 180, FACE_Z = 13;
 // a piece whose centre is u from the card's middle, ax = (the card's middle − the piece's own transform origin), laid on
 // the bend's arc (radius W/φ): moved to the middle, pushed out to the radius, turned by its angle, pulled back
+// (it. 942, Julian: the text glitched now and then as a card settled in front) was translateZ(−W/φ) rotateY translateZ(+W/φ):
+// near the front φ → 0, so the radius ran to tens of thousands of px and the float error shook the strips apart, then
+// it snapped to no transform at φ < 0.004. Now the same placement written out exactly — one translate3d + rotateY,
+// continuous all the way to 0 (no jump, no huge numbers)
 const bendP = (ax: number, u: number, phi: number, W: number): string => {
-  if (phi < 0.004) return '';
-  const rho = W / phi;
-  return `translateX(${ax.toFixed(2)}px) translateZ(${(-rho).toFixed(1)}px) rotateY(${(u / rho).toFixed(4)}rad) translateZ(${rho.toFixed(1)}px) translateX(${(-(ax + u)).toFixed(2)}px) `;
+  const th = (u * phi) / W, q = ax + u;
+  const s = Math.abs(th) < 1e-6 ? 1 : Math.sin(th) / th, c = Math.abs(th) < 1e-6 ? th / 2 : (1 - Math.cos(th)) / th;
+  const x = ax + u * s - q * Math.cos(th), z = q * Math.sin(th) - u * c;
+  return `translate3d(${x.toFixed(3)}px,0,${z.toFixed(3)}px) rotateY(${th.toFixed(5)}rad) `;
 };
 
 // (it. 918) the arrows' chevron: thick, deep teal-black, etched into the button (the gradient is defined once, below)
@@ -273,7 +278,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
                 <>
                   <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}>{t[0]} {t[1]}</li>)}</ul>
                   <div className="site-car-stat"><span><b>{g.topics.length}</b>topics</span><span><b>{lessons}{more ? '+' : ''}</b>lessons</span><span><b>4</b>test levels</span></div>
-                  <p className="site-car-hint"><FlipIcon />Tap the card to turn it over</p>
+                  <p className="site-car-hint"><span className="site-car-hk"><FlipIcon />Tap the card to turn it over</span></p>
                 </>
               ) : <span className="site-car-soon">Coming soon</span>}
             </div>
@@ -296,7 +301,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
                         <li key={t[1]}><span className="site-car-sg">{t[0]}</span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
                       ))}
                     </ul>
-                    <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <FlipIcon />tap to turn back</p>
+                    <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <span className="site-car-hk"><FlipIcon />tap to turn back</span></p>
                   </div>
                 )}
               </div>

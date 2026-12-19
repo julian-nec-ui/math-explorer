@@ -577,6 +577,8 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-short .site-car-list small { font-size: 11px; }
 .site-car-short .site-car-sg { width: 20px; height: 20px; border-radius: 6px; }
 .site-car-fi { width: 28px; height: 22px; flex: none; }
+/* (it. 941, Julian) the icon and its words stay on one line — the words used to wrap under the icon on narrower faces */
+.site-car-hk { display: inline-flex; align-items: center; gap: inherit; white-space: nowrap; }
 .site-car-short .site-car-hint { display: none; } /* the page's lede says "tap one" */
 /* (it. 922, Julian) a phone upright: narrow cards, the type a touch tighter so they needn't be so tall */
 .site-car-narrow .site-car-face { padding: 15px 14px 13px; gap: 6px; }
@@ -607,3 +609,5 @@ nav[data-noic] .site-tab-ic { display: none; }
   50% { filter: brightness(1.35); box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 16px 3px color-mix(in srgb, var(--c) 60%, transparent); } }
 .site-car-sw-on { animation: siteSwPulse 3.75s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .site-car-sw-on { animation: none; } }
+/* (it. 941) the smallest phones (< 360px): the icon line still fits on one line */
+@media (max-width: 359.98px) { .site-car-narrow .site-car-hint { font-size: 10.5px; letter-spacing: 0.02em; gap: 4px; } .site-car-narrow .site-car-fi { width: 20px; height: 16px; } }
