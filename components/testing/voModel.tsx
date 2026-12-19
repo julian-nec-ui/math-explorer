@@ -1,4 +1,5 @@
 "use client";
+import { Rad } from '../operations/grade8/pyGeo';
 
 // (it. 950) Volume's questions (grade 8, 8.G.9) for Show me, Try it and the test (`make = makeVo`). The answer is the
 // number in front of π (exact, whole numbers). From easy to tough: the base's area; a cylinder; the diameter instead of the
@@ -101,7 +102,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
         ans: { t: 'num', v: s }, answer: `s = ${s}`,
         steps: [
           { text: <>From the centre to the middle of a side is a/2 = {p}. The height, that line and s make a right triangle.</>, pic: <Fig3 t={4} a={a} h={h} /> },
-          { text: <>s² = h² + (a/2)² = {h * h} + {p * p} = {s * s}, so s = √{s * s} = <Ok>{s}</Ok>.</>, pic: <W>s² = {h}² + {p}² = {s * s}</W> },
+          { text: <>s² = h² + (a/2)² = {h * h} + {p * p} = {s * s}, so s is the square root of {s * s}: <Ok>{s}</Ok>.</>, pic: <W><span>s² = {h}² + {p}² = {s * s}</span><span>s = <Rad>{s * s}</Rad> = {s}</span></W> },
         ], answerStep: 1 };
     }
     case 'story': {

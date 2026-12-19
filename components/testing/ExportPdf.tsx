@@ -30,6 +30,7 @@ import { makeEq } from './eqModel';
 import { makeSy } from './syModel';
 import { makeVo } from './voModel';
 import { fracNodes } from '../math/inlineFrac';
+import { radText } from '../operations/grade8/pyGeo';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
 import { gradeSuffix, useGrade } from '../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage, type PdfWord } from '../../lib/pdfWrite';
@@ -149,7 +150,7 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
   if (it.kind === 'ans') return (
     <div className="text-[14px] leading-[1.5] text-zinc-800">
       <div className="font-black text-violet-700">Lesson {l.n} · {l.def.title}</div>
-      <div className="pl-3">{it.lines.map((t, i) => <div key={i}><span className="text-zinc-500">Exercise {i + 1}:</span> <b>{t}</b></div>)}</div>
+      <div className="pl-3">{it.lines.map((t, i) => <div key={i}><span className="text-zinc-500">Exercise {i + 1}:</span> <b>{radText(t)}</b></div>)}</div>
     </div>
   );
   if (it.kind === 'sec') return <div className="pt-1 text-[12px] font-black uppercase tracking-[0.18em] text-sky-700">{it.label}</div>;

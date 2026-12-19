@@ -24,6 +24,20 @@ export const Rad = ({ children }: { children: ReactNode }): ReactElement => (
   </span>
 );
 
+// a line of plain text with its √25 / √(9 + 16) drawn as real root signs, the bar over the whole number or bracket
+export function radText(s: string): ReactNode {
+  const out: ReactNode[] = [];
+  let rest = s, k = 0;
+  for (let m = rest.match(/√(\([^()]*\)|[0-9.]+)/); m && m.index !== undefined; m = rest.match(/√(\([^()]*\)|[0-9.]+)/)) {
+    if (m.index) out.push(rest.slice(0, m.index));
+    const inner = m[1].startsWith('(') ? m[1].slice(1, -1) : m[1];
+    out.push(<Rad key={k++}>{inner}</Rad>);
+    rest = rest.slice(m.index + m[0].length);
+  }
+  if (rest) out.push(rest);
+  return out.length === 1 ? out[0] : <>{out}</>;
+}
+
 // stage: 1 the triangle, 2 + its sides' names, 3 + the square on a, 4 + on b, 5 + on c (empty), 6 the little squares
 // moved into c², 7 c known
 export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: number; b: number; stage?: number; fs?: number; cLabel?: boolean; id?: string }): ReactElement {

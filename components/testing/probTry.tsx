@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
+import { radText } from '../operations/grade8/pyGeo';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
 import { LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
 import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './probModel';
@@ -373,7 +374,7 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
             <li key={k} className="flex items-start gap-2 text-[0.92rem] leading-snug text-zinc-300">
               <b className="shrink-0 w-5 text-right text-zinc-500">{k + 1}.</b>
               <b className="shrink-0" style={{ color: marks[k] ? RIGHT_C : WRONG_C }}>{marks[k] ? '✓' : '✗'}</b>
-              <span>{q.answer}</span>
+              <span>{radText(q.answer)}</span>
             </li>
           ))}
         </ol>
