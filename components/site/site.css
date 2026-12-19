@@ -513,11 +513,15 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-stage:active { cursor: grabbing; }
 .site-car-stage:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; border-radius: 16px; }
 .site-car-card { position: absolute; left: 50%; top: 22px; width: min(330px, 84vw); height: 390px; margin-left: calc(min(330px, 84vw) / -2);
-  transform-style: preserve-3d; transition: transform 0.95s cubic-bezier(0.45, 0.05, 0.25, 1); cursor: pointer; }
+  transform-style: preserve-3d; cursor: pointer; }
+/* (it. 921) the drum is moved frame by frame (GradeCarousel paint); only the turn-over is a CSS transition */
+.site-car-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.95s cubic-bezier(0.45, 0.05, 0.25, 1); }
+
 /* (it. 917) opacity / brightness on the faces and the rim, not on the card: either on the card would flatten its 3D */
-.site-car-face, .site-car-rim { opacity: var(--op, 1); transition: opacity 0.6s, filter 0.6s; }
+.site-car-face, .site-car-rim { opacity: var(--op, 1); } /* (it. 921: no transition — painted every frame) */
 .site-car-face { filter: brightness(var(--br, 1)); transform: translateZ(13px); }
 .site-car-back { transform: rotateY(180deg) translateZ(13px); }
+.site-car-face.site-car-strip { filter: brightness(calc(var(--br, 1) * var(--sh, 1))); }
 .site-car-rim { position: absolute; left: 0; top: 0; display: block; pointer-events: none; filter: brightness(calc(var(--lit, 1) * var(--br, 1)));
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, #06080b), color-mix(in srgb, var(--c) 70%, #2a3440) 30%, color-mix(in srgb, var(--c) 55%, #141a22) 55%, color-mix(in srgb, var(--c) 70%, #2a3440) 75%, color-mix(in srgb, var(--c) 30%, #05070a)); }
 .site-car-face { position: absolute; inset: 0; border-radius: 18px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px;
@@ -560,7 +564,7 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-dots button { width: 24px; height: 24px; display: grid; place-items: center; }
 .site-car-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #334155; }
 .site-car-dots button[aria-current]::before { background: var(--c); }
-@media (prefers-reduced-motion: reduce) { .site-car-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .site-car-flip { transition: none; } }
 /* (it. 918) a short screen (phone sideways): the 240px cards with tighter type, so all of a card fits */
 .site-car-short .site-car-face { padding: 13px 15px 11px; gap: 5px; }
 .site-car-short .site-car-g { font-size: 27px; }

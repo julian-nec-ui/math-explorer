@@ -5,7 +5,7 @@
 // drag: the cards follow, then settle on the nearest grade; the arrows, the dots, a click on a side card, the ← → keys
 // too. A tap on the card in front turns it over: what each topic teaches and how many lessons it has.
 // The lesson counts are the app's (components/testing/lessons*.tsx); 0: the topic uses the operations' own lessons
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 
 type Topic = [sign: string, name: string, lessons: number];
 type Grade = { g: number; text: string; topics: Topic[] | null };
@@ -55,7 +55,7 @@ const SCHOOLS: School[] = [
 // rounded rectangle's outline cut into short slabs (each side whole, each corner K pieces), every slab square to the
 // faces and lit by where it faces (top bright, bottom dark) — so the rim follows the corners as a card turns
 const RIM_T = 26, RIM_R = 18, RIM_K = 8;
-type Slab = { x: number; y: number; l: number; th: number; lit: number };
+type Slab = { x: number; y: number; l: number; th: number; lit: number; xc: number };
 function rimSlabs(W: number, H: number): Slab[] {
   const R = RIM_R, K = RIM_K, segs: [number, number, number, number][] = [];
   const arc = (cx: number, cy: number, a0: number) => {
@@ -64,15 +64,36 @@ function rimSlabs(W: number, H: number): Slab[] {
       segs.push([cx + R * Math.cos(a), cy + R * Math.sin(a), cx + R * Math.cos(b), cy + R * Math.sin(b)]);
     }
   };
-  segs.push([R, 0, W - R, 0]); arc(W - R, R, -Math.PI / 2);
-  segs.push([W, R, W, H - R]); arc(W - R, H - R, 0);
-  segs.push([W - R, H, R, H]); arc(R, H - R, Math.PI / 2);
-  segs.push([0, H - R, 0, R]); arc(R, R, Math.PI);
+  // (it. 921) the top and bottom in 10 pieces each, so they can bend with the card
+  const side = (x1: number, y1: number, x2: number, y2: number, n = 1) => {
+    for (let k = 0; k < n; k++) segs.push([x1 + ((x2 - x1) * k) / n, y1 + ((y2 - y1) * k) / n, x1 + ((x2 - x1) * (k + 1)) / n, y1 + ((y2 - y1) * (k + 1)) / n]);
+  };
+  side(R, 0, W - R, 0, 10); arc(W - R, R, -Math.PI / 2);
+  side(W, R, W, H - R); arc(W - R, H - R, 0);
+  side(W - R, H, R, H, 10); arc(R, H - R, Math.PI / 2);
+  side(0, H - R, 0, R); arc(R, R, Math.PI);
   return segs.map(([x1, y1, x2, y2]) => {
     const l = Math.hypot(x2 - x1, y2 - y1) + 1.2, th = Math.atan2(y2 - y1, x2 - x1);
-    return { x: (x1 + x2) / 2 - l / 2, y: (y1 + y2) / 2 - RIM_T / 2, l, th, lit: 0.62 + 0.4 * Math.cos(th) + 0.12 * Math.sin(th) };
+    // (it. 921, Julian: the left card's edge was brighter than the right one's) lit from above only: top bright, bottom dark,
+    // both sides alike
+    return { x: (x1 + x2) / 2 - l / 2, y: (y1 + y2) / 2 - RIM_T / 2, l, th, lit: 0.72 + 0.34 * Math.cos(th), xc: (x1 + x2) / 2 };
   });
 }
+
+// (it. 921, Julian — mock-up f8ed0a5a) the cards ride a drum, like horses on a carousel: card i stands at angle (i − pos)·D
+// round a vertical axis Rr behind the front (a gap between cards: Rr is 14% more than they need to touch). Off the front
+// they bend outward like a piece of the drum (BEND at a full step away), and straighten as they reach the front. The
+// bend: the front face is drawn NS times, each copy clipped to one vertical strip and turned onto the curve; the rim's
+// slabs follow the same curve. Moved frame by frame (requestAnimationFrame), not by CSS transitions — a transition can't
+// bend; the turn-over is still CSS, on the inner .site-car-flip
+const NS = 9, BEND = (34 * Math.PI) / 180, FACE_Z = 13;
+// a piece whose centre is u from the card's middle, ax = (the card's middle − the piece's own transform origin), laid on
+// the bend's arc (radius W/φ): moved to the middle, pushed out to the radius, turned by its angle, pulled back
+const bendP = (ax: number, u: number, phi: number, W: number): string => {
+  if (phi < 0.004) return '';
+  const rho = W / phi;
+  return `translateX(${ax.toFixed(2)}px) translateZ(${(-rho).toFixed(1)}px) rotateY(${(u / rho).toFixed(4)}rad) translateZ(${rho.toFixed(1)}px) translateX(${(-(ax + u)).toFixed(2)}px) `;
+};
 
 // (it. 918) the arrows' chevron: thick, deep teal-black, etched into the button (the gradient is defined once, below)
 const Chevron = ({ d }: { d: string }) => (
@@ -95,22 +116,68 @@ function Carousel({ s }: { s: School }): ReactElement {
   const n = s.grades.length;
   const [pos, setPos] = useState(0);
   const [flip, setFlip] = useState(-1);
-  const [anim, setAnim] = useState(true);
   const [w, setW] = useState(330);
   // (it. 917) a phone sideways (short screen): 240px cards, so one fits under the tabs. (it. 920, Julian) 330 × 390 (84vw on a
   // phone; 440 under 360px wide): every front and back fits, the hint at the foot included
   const [h, setH] = useState(390);
+  // (it. 918) a wide screen (≥ 900px: a computer, a tablet sideways): a narrower angle between cards, more of them seen
+  const [wide, setWide] = useState(false);
   const posRef = useRef(0);
   posRef.current = pos;
+  const vis = useRef(0); // where the drum is drawn now (moves toward pos)
+  const raf = useRef(0);
+  const live = useRef(false); // a finger / trackpad is moving it: drawn straight at pos, no easing
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; p0: number; id: number } | null>(null);
   const moved = useRef(false);
   const wheelT = useRef(0);
   const clamp = (v: number) => Math.max(-0.35, Math.min(n - 1 + 0.35, v));
-  // (it. 918, Julian) a wide screen (≥ 900px: a computer, a tablet sideways): a wider arc, up to 3 cards each side
-  const [wide, setWide] = useState(false);
-  const step = w * (wide ? 1 : 0.62), lim = wide ? 3.5 : 2.5;
-  const go = useCallback((i: number) => { setAnim(true); setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
+  const D = wide ? 36 : 44, lim = wide ? 3.2 : 2.6;
+  const Rr = (w / 2) / Math.tan((D * Math.PI) / 360) * 1.14;
+  const step = w * (wide ? 1 : 0.62); // px of finger travel for one card
+  const flipRef = useRef(flip);
+  flipRef.current = flip;
+  // every card's place on the drum, its bend, light and opacity — written straight to the elements
+  const paint = useCallback(() => {
+    const el = stage.current;
+    if (!el) return;
+    const v = vis.current;
+    el.querySelectorAll<HTMLElement>('.site-car-card').forEach((card, i) => {
+      const o = i - v, a = Math.abs(o), off = a > lim;
+      card.style.transform = `rotateX(-4deg) translateZ(${(-Rr).toFixed(1)}px) rotateY(${(o * D).toFixed(3)}deg) translateZ(${Rr.toFixed(1)}px)`;
+      card.style.setProperty('--op', off ? '0' : Math.max(0, 1 - a * (wide ? 0.09 : 0.12)).toFixed(3));
+      card.style.setProperty('--br', (1 - Math.min(a, 3) * 0.06).toFixed(3));
+      card.style.zIndex = String(100 - Math.round(a * 10));
+      card.style.pointerEvents = off ? 'none' : 'auto';
+      card.style.visibility = a > lim + 0.5 ? 'hidden' : 'visible';
+      const phi = BEND * Math.min(1, a);
+      card.querySelectorAll<HTMLElement>('[data-u]').forEach(f => {
+        const u = Number(f.dataset.u);
+        f.style.transform = `${bendP(0, u, phi, w)}translateZ(${FACE_Z}px)`;
+        f.style.setProperty('--sh', (1 - 0.28 * Math.abs(u / w) * (phi / BEND)).toFixed(3));
+      });
+      card.querySelectorAll<HTMLElement>('[data-xc]').forEach(r => {
+        r.style.transform = bendP(w / 2 - Number(r.dataset.l) / 2, Number(r.dataset.xc) - w / 2, phi, w) + (r.dataset.base ?? '');
+      });
+    });
+  }, [D, Rr, lim, w, wide]);
+  // the drum eases to pos (an ease-in-out, 0.75–1.3 s by how far)
+  useEffect(() => {
+    cancelAnimationFrame(raf.current);
+    if (live.current) { vis.current = pos; paint(); return; }
+    const a = vis.current, b = pos, t0 = performance.now(), dur = Math.min(1300, 750 + 250 * Math.abs(b - a));
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const f = (now: number) => {
+      const t = Math.min(1, (now - t0) / dur);
+      vis.current = a + (b - a) * ease(t);
+      paint();
+      if (t < 1) raf.current = requestAnimationFrame(f);
+    };
+    raf.current = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(raf.current);
+  }, [pos, paint]);
+  useLayoutEffect(() => { paint(); }, [paint, h, flip]);
+  const go = useCallback((i: number) => { live.current = false; setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
   useEffect(() => {
     const fit = () => { setW(Math.min(330, window.innerWidth * 0.84)); setH(window.innerHeight < 500 ? 240 : window.innerWidth < 360 ? 440 : 390); setWide(window.innerWidth >= 900); };
     fit();
@@ -125,7 +192,7 @@ function Carousel({ s }: { s: School }): ReactElement {
     const wheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      setAnim(false); setFlip(-1);
+      live.current = true; setFlip(-1);
       setPos(p => clamp(p + e.deltaX / step));
       window.clearTimeout(wheelT.current);
       wheelT.current = window.setTimeout(() => go(Math.round(posRef.current)), 140);
@@ -151,7 +218,7 @@ function Carousel({ s }: { s: School }): ReactElement {
           if (!d || d.id !== e.pointerId) return;
           const dx = e.clientX - d.x;
           if (!moved.current && Math.abs(dx) > 6) {
-            moved.current = true; setAnim(false); setFlip(-1);
+            moved.current = true; live.current = true; setFlip(-1);
             try { stage.current?.setPointerCapture(e.pointerId); } catch { /* the pointer already gone */ }
           }
           if (moved.current) setPos(clamp(d.p0 - dx / step));
@@ -165,45 +232,45 @@ function Carousel({ s }: { s: School }): ReactElement {
         }}
         onPointerCancel={() => { if (drag.current && moved.current) go(Math.round(posRef.current)); drag.current = null; }}>
         {s.grades.map((g, i) => {
-          const o = i - pos, a = Math.abs(o);
           const lessons = g.topics?.reduce((t, x) => t + x[2], 0) ?? 0;
           const more = g.topics?.some(x => !x[2]);
-          const style = {
-            transition: anim ? undefined : 'none',
-            transform: `translateX(${(o * step).toFixed(1)}px) translateZ(${(-a * 190).toFixed(1)}px) rotateX(-4deg) rotateY(${(-o * (wide ? 34 : 42) + (flip === i ? 180 : 0)).toFixed(2)}deg)`,
-            '--op': a > lim ? 0 : Math.max(0, 1 - a * (wide ? 0.17 : 0.22)).toFixed(3),
-            '--br': (1 - Math.min(a, 3) * 0.18).toFixed(3),
-            height: h,
-            zIndex: 100 - Math.round(a * 10),
-            pointerEvents: a > lim ? 'none' : 'auto',
-          } as CSSProperties;
+          const front = (j: number) => (
+            <div key={j} className="site-car-face site-car-strip" data-u={((j + 0.5) * w / NS - w / 2).toFixed(2)} aria-hidden={j > 0 || undefined}
+              style={{ clipPath: `inset(0 calc(${((NS - 1 - j) * 100) / NS}% - 0.6px) 0 calc(${(j * 100) / NS}% - 0.6px))` }}>
+              <p className="site-car-lv">{s.name.split(' ')[0]} · Level {i + 1}</p>
+              <p className="site-car-g">{g.g}<sup>{ord(g.g)}</sup> Grade</p>
+              <p className="site-car-t">{g.text}</p>
+              {g.topics ? (
+                <>
+                  <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}>{t[0]} {t[1]}</li>)}</ul>
+                  <div className="site-car-stat"><span><b>{g.topics.length}</b>topics</span><span><b>{lessons}{more ? '+' : ''}</b>lessons</span><span><b>4</b>test levels</span></div>
+                  <p className="site-car-hint"><FlipIcon />Tap the card to turn it over</p>
+                </>
+              ) : <span className="site-car-soon">Coming soon</span>}
+            </div>
+          );
           return (
-            <div key={g.g} className="site-car-card" style={style} aria-hidden={i !== k || undefined}
+            <div key={g.g} className="site-car-card" style={{ height: h }} aria-hidden={i !== k || undefined}
               onClick={() => { if (moved.current) return; if (i !== k) { go(i); return; } if (g.topics) setFlip(f => (f === i ? -1 : i)); }}>
-              {slabs.map((b, j) => <i key={j} className="site-car-rim" style={{ width: b.l, height: RIM_T, transform: `translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px) rotateZ(${b.th.toFixed(4)}rad) rotateX(90deg)`, '--lit': b.lit.toFixed(3) } as CSSProperties} />)}
-              <div className="site-car-face">
-                <p className="site-car-lv">{s.name.split(' ')[0]} · Level {i + 1}</p>
-                <p className="site-car-g">{g.g}<sup>{ord(g.g)}</sup> Grade</p>
-                <p className="site-car-t">{g.text}</p>
-                {g.topics ? (
-                  <>
-                    <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}>{t[0]} {t[1]}</li>)}</ul>
-                    <div className="site-car-stat"><span><b>{g.topics.length}</b>topics</span><span><b>{lessons}{more ? '+' : ''}</b>lessons</span><span><b>4</b>test levels</span></div>
-                    <p className="site-car-hint"><FlipIcon />Tap the card to turn it over</p>
-                  </>
-                ) : <span className="site-car-soon">Coming soon</span>}
+              <div className="site-car-flip" style={{ transform: `rotateY(${flip === i ? 180 : 0}deg)` }}>
+                {slabs.map((b, j) => (
+                  <i key={j} className="site-car-rim" data-xc={b.xc.toFixed(2)} data-l={b.l.toFixed(2)}
+                    data-base={`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px) rotateZ(${b.th.toFixed(4)}rad) rotateX(90deg)`}
+                    style={{ width: b.l, height: RIM_T, '--lit': b.lit.toFixed(3) } as CSSProperties} />
+                ))}
+                {Array.from({ length: NS }, (_, j) => front(j))}
+                {g.topics && (
+                  <div className="site-car-face site-car-back">
+                    <p className="site-car-lv">{g.g}{ord(g.g)} grade · what you&apos;ll learn</p>
+                    <ul className="site-car-list">
+                      {g.topics.map(t => (
+                        <li key={t[1]}><span className="site-car-sg">{t[0]}</span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
+                      ))}
+                    </ul>
+                    <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <FlipIcon />tap to turn back</p>
+                  </div>
+                )}
               </div>
-              {g.topics && (
-                <div className="site-car-face site-car-back">
-                  <p className="site-car-lv">{g.g}{ord(g.g)} grade · what you&apos;ll learn</p>
-                  <ul className="site-car-list">
-                    {g.topics.map(t => (
-                      <li key={t[1]}><span className="site-car-sg">{t[0]}</span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
-                    ))}
-                  </ul>
-                  <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <FlipIcon />tap to turn back</p>
-                </div>
-              )}
             </div>
           );
         })}
