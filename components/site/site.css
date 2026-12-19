@@ -588,3 +588,13 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-narrow .site-car-list small { font-size: 11.5px; }
 .site-car-narrow .site-car-hint { font-size: 12px; gap: 5px; }
 .site-car-narrow .site-car-fi { width: 24px; height: 19px; }
+/* (it. 923, Julian) a phone upright: Explore math's first carousel higher, so its arrows show without scrolling — less room
+   above the title's block, under it, and around the cards */
+@media (width < 40rem) and (orientation: portrait) {
+  [data-site-main]:has(.site-explore) { margin-top: 0.85rem; }
+  .site-explore > header { margin-bottom: 1rem; }
+  .site-explore > header p { margin-top: 0.4rem; line-height: 1.45; }
+  .site-explore .site-car-h { margin-bottom: 0; }
+  .site-explore .site-car-narrow .site-car-card { top: 10px; }
+  .site-explore .site-car + .site-car { margin-top: -0.25rem; }
+}

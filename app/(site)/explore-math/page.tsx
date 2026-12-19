@@ -8,7 +8,7 @@ const C = '#009900';
 
 export default function ExploreMathPage() {
   return (
-    <div style={{ '--c': C } as CSSProperties}>
+    <div className="site-explore" style={{ '--c': C } as CSSProperties}>
       <PageHead c={C} title="Explore math" lede="Grades 1 to 12, school by school — slide through the grades, tap one to see what it teaches." />
       <GradeCarousels />
     </div>

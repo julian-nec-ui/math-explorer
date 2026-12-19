@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 922) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 923) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -615,6 +615,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 923 — Explore math pe telefon portrait: primul carusel mai sus
+- site.css @media (width < 40rem) and (orientation: portrait), pe `.site-explore` (clasa din explore-math/page.tsx): main mt 0.85rem (`[data-site-main]:has(.site-explore)`), header mb 1rem, lede mai aproape, cardurile la top 10px, stage-ul ch + 26 (GradeCarousel, `narrow`). Săgețile primului carusel la ~638–682px (erau 710–754) la 375×812 — se văd fără scroll. Celelalte pagini / ecrane neschimbate.
 
 ### Iterația 922 — caruselul pe telefon portrait: carduri înguste, înălțime pe măsură
 - GradeCarousel: telefon portrait (lățime < 640, înălțime ≥ 500): cardurile 68vw (se văd vecinii pe tambur; --cw pe stage dă lățimea în CSS), tipografie strânsă (.site-car-narrow), înălțimea fiecărei școli = fața / spatele cel mai plin (suma rândurilor cu offsetHeight, netransformat, + 10px), minim 300 — acum Elementary 371, Middle 409, High 300. Desktop / tabletă / landscape neschimbate. paint() rulează după fiecare render.

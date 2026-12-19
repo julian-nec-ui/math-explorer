@@ -235,7 +235,7 @@ function Carousel({ s }: { s: School }): ReactElement {
   return (
     <section className="site-car" style={{ '--c': s.c } as CSSProperties}>
       <h2 className="site-car-h"><span className="site-car-sw" aria-hidden="true" />{s.name}<small>Grades {s.span}</small></h2>
-      <div ref={stage} className={`site-car-stage${h < 300 ? ' site-car-short' : ''}${w < 300 && h >= 300 ? ' site-car-narrow' : ''}`} style={{ height: ch + 50, '--cw': `${w}px` } as CSSProperties} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
+      <div ref={stage} className={`site-car-stage${h < 300 ? ' site-car-short' : ''}${w < 300 && h >= 300 ? ' site-car-narrow' : ''}`} style={{ height: ch + (narrow ? 26 : 50), '--cw': `${w}px` } as CSSProperties} data-no-swipe tabIndex={0} role="group" aria-roledescription="carousel" aria-label={`${s.name} grades`}
         onKeyDown={e => { if (e.key === 'ArrowLeft') go(k - 1); if (e.key === 'ArrowRight') go(k + 1); }}
         onPointerDown={e => {
           if ((e.target as Element).closest('button')) return;
