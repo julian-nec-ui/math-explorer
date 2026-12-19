@@ -148,7 +148,7 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
 // (Julian: the sliders and buttons of the mock-up were missing on the board) X / Y / Z sliders, back to the start, spin
 // slowly (around the axis picked: its own Y, X, or Z facing you), look from the top / the side
 const wrapDeg = (a: number) => Math.round(((((a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
-export function VolSpinControls({ turn, onTurn, small = false }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean }): ReactElement {
+export function VolSpinControls({ turn, onTurn, small = false, wide = false }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean }): ReactElement {
   const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
@@ -170,16 +170,20 @@ export function VolSpinControls({ turn, onTurn, small = false }: { turn: Turn; o
   );
   return (
     <div data-vo-controls className={`w-full flex flex-col gap-2 ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <div className="grid grid-cols-[auto_1fr_2.8rem] items-center gap-x-2 gap-y-1">{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
+      {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
+      <div className={`grid items-center gap-x-2 gap-y-1 ${wide ? 'grid-cols-[auto_1fr_2.8rem_auto_1fr_2.8rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
+      <div className={`flex flex-wrap items-center justify-center gap-1.5 ${wide ? 'gap-y-2' : ''}`}>
       <div className="flex flex-wrap justify-center gap-1.5">
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(TURN0); }}>↺ Back to the start</button>
         <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}>{spin ? '❚❚ Stop' : '⟳ Spin slowly'}</button>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}>⊙ From the top</button>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: 0, az: 0 }); }}>▭ From the side</button>
       </div>
+      {wide && <span className="mx-2 h-5 w-px bg-slate-600" aria-hidden="true" />}
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <span className="font-bold text-slate-400">Spin around:</span>
         {([['y', 'its axis (Y)'], ['x', 'X'], ['z', 'Z (facing you)']] as const).map(([a, n]) => <button key={a} type="button" className={`${btn} ${spin === a ? on : ''}`} onClick={() => setSpin(s => (s === a ? null : a))}>{n}</button>)}
+      </div>
       </div>
     </div>
   );

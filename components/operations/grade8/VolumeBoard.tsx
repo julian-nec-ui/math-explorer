@@ -5,7 +5,7 @@
 // story — the cylinder (the base, then filled layer by layer), the cone poured into it (a third), the sphere in a cylinder
 // 2r high (two thirds); 2. another cylinder; 3. another cone; 4. another sphere. Three 3D tabs (Cylinder, Cone, Sphere)
 // over the shape, the formulas beside it (under it on a phone held upright), line by line
-import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/probModel';
@@ -32,7 +32,12 @@ const Fr = ({ a, b }: { a: ReactNode; b: ReactNode }) => <span className="inline
 const D = () => <span className="text-[#7dd3fc] font-black">·</span>;
 const Q = () => <span className="text-zinc-500">=</span>;
 const Ok = ({ children }: { children: ReactNode }) => <span className="text-[#86efac]">{children}</span>;
-const M = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-wrap items-center justify-center gap-x-[0.4em] gap-y-1 align-middle">{children}</span>;
+// (Julian) an equation breaks only at "=": each piece from one "=" to the next stays on one line
+const M = ({ children }: { children: ReactNode }) => {
+  const parts: ReactNode[][] = [[]];
+  Children.toArray(children).forEach(c => { if (isValidElement(c) && c.type === Q && parts[parts.length - 1].length) parts.push([]); parts[parts.length - 1].push(c); });
+  return <span className="inline-flex flex-wrap items-center justify-center gap-x-[0.4em] gap-y-1 align-middle">{parts.map((p, i) => <span key={i} className="inline-flex items-center gap-x-[0.4em] whitespace-nowrap">{p}</span>)}</span>;
+};
 // "112π", "112/3 π" as 112 over 3
 const Pi = ({ n, d = 1 }: { n: number; d?: number }) => { const g = gcd(n, d), a = n / g, b = d / g; return b === 1 ? <>{a}π</> : <><Fr a={a} b={b} /> π</>; };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -153,17 +158,16 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           })}
           <span className={`ml-1 whitespace-nowrap px-1 font-black uppercase tracking-[0.12em] text-[#bae6fd] ${low ? 'text-[0.5rem]' : 'text-[0.6rem]'}`}>Ex. {S.ex + 1}/4</span>
         </div>
-        <div className={`grid items-center gap-3 ${tall ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'}`}>
+        <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'}`}>
           <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 520 }}>
           <div className="w-full" style={{ height: figH }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} px={figH} turn={turn} onTurn={setTurn} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit />}
           </div>
-            {S.sel && !run && <VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} />}
           </div>
-          <div ref={numRef} data-vo-num aria-live="polite" className={`flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall ? `items-center text-center ${w > 420 ? 'text-[1.02rem]' : 'text-[0.84rem]'}` : low ? 'text-[0.66rem] gap-1' : 'text-[1.05rem] gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+          <div ref={numRef} data-vo-num aria-live="polite" className={`flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${w > 420 ? 'text-[1.02rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.9rem] gap-2' : 'text-[1.05rem] gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
             {L.map((x, i) => (
-              <span key={`${S.ex}-${i}`} className={`text-balance transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} rounded-lg border border-white/10 bg-[#0b0f14] px-2 py-0.5 shadow-[0_3px_0_#05070a] ${low ? 'text-[0.8rem]' : tall ? (w > 420 ? 'text-[1.15rem]' : 'text-[0.95rem]') : 'text-[1.25rem]'} font-bold text-white` : ''}`}
+              <span key={`${S.ex}-${i}`} className={`${tall && w < 420 ? 'text-balance' : 'whitespace-nowrap'} transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} rounded-lg border border-white/10 bg-[#0b0f14] px-2 py-0.5 shadow-[0_3px_0_#05070a] ${low ? 'text-[0.8rem]' : tall ? (w > 420 ? 'text-[1.15rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1.05rem]' : 'text-[1.25rem]'} font-bold text-white` : ''}`}
                 style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)' }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em]" style={{ color: x.kc ?? '#bae6fd' }}>{x.k}:</span>}{x.l}</>}
@@ -171,6 +175,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
             ))}
           </div>
         </div>
+        {S.sel && !run && <div className="mt-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} /></div>}
       </div>
     </div>
   );
