@@ -95,7 +95,7 @@ export default function SystemsBoard({ num1, run, onStatus, onDone, availableWid
   };
   const head: Partial<Record<W, string>> = { g: 'Graph', s1: 'Substitution', e1: 'Elimination' };
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-4 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
       <div data-sy-board data-tour-avoid className={`w-full grid items-center gap-3 rounded-[1.3rem] border border-[#2a1c22] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] p-3 shadow-[0_2px_0_#3a1c26,0_4px_0_#2a121a,0_6px_0_#1c0c12,0_18px_34px_rgba(0,0,0,0.5)] ${tall ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2' : 'grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]'}`}>
         <div className="flex flex-col gap-2.5 min-w-0">
           <span className={`self-center whitespace-nowrap rounded-full border border-[#f472b6]/50 px-3 py-0.5 ${low ? 'text-[0.55rem]' : 'text-[0.7rem]'} font-black uppercase tracking-[0.14em] text-[#fbcfe8]`}>Example {S.ex + 1} of 4</span>

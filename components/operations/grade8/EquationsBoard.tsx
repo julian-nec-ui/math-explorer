@@ -59,7 +59,7 @@ export default function EquationsBoard({ num1, run, onStatus, onDone, availableW
   ];
   const scale = Math.min(1, (w - 24) / 640);
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-4 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
       <div data-eq-board data-tour-avoid className="w-full rounded-[1.3rem] border border-[#2a1c22] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] px-3 pb-4 pt-3 shadow-[0_2px_0_#3a1c26,0_4px_0_#2a121a,0_6px_0_#1c0c12,0_18px_34px_rgba(0,0,0,0.5)]">
         <div className="text-center text-[1.7rem] sm:text-[2.1rem] [text-shadow:0_2px_0_rgba(0,0,0,0.6)]">
           {st.eq === 0 ? <EqText a={a} b={b} c={c} /> : st.eq === 1 ? <EqText a={a} b={0} c={c - b} /> : <EqText a={1} b={0} c={x} />}

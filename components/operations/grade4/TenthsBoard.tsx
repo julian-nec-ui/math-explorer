@@ -97,7 +97,7 @@ export default function TenthsBoard({ num1, run, onStatus, onDone, availableWidt
   }
   const mx = G.lx + (G.lw * v) / 100;
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-2 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-2 desk:pt-[52px] pb-28" style={{ width: w }}>
       <svg data-th-board viewBox={`0 0 ${G.VW} ${G.VH}`} width="100%" role="img" aria-label={`${s} = ${t} tenths and ${h} hundredths`} style={{ display: 'block' }}>
         <defs>
           <linearGradient id="tht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={G4_TENTH.light} /><stop offset=".55" stopColor={G4_TENTH.mid} /><stop offset="1" stopColor={G4_TENTH.dark} /></linearGradient>

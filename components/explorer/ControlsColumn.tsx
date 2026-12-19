@@ -55,6 +55,7 @@ function PlusMinus(): ReactElement {
 // (it. 625 / 627, Julian) Slope & Lines: Step delay and the buttons under it higher — Step delay 15px under How to
 // use's row (m and b follow the Step delay); the buttons 15px under it (MathExplorer, data-band-col)
 const LINES_UP = 39;
+const CARD_UP = 29;
 
 export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false, clockColor, clockBubble }: {
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
@@ -112,7 +113,10 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (fractions: where it always was, 7px lower like the others — Julian)
   // (a phone held sideways, Julian: at the top, beside the board, all of it on the screen)
   const land = useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
-  const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7;
+  // (it. 951, Julian) the topics with a board card (Place Value … Volume): on a wide screen Step delay goes up and the
+  // card down (each board: desk:pt-[52px]), the two on one line, halfway between where they were
+  const cardOp = ['placevalue', 'moneytime', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume'].includes(problem.activeOp);
+  const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7 - (cardOp && !testing && !lessons ? CARD_UP : 0);
   // (it. 895, Julian: the clock sat in a different place after Lessons than after Learning — the column follows the
   // board's line, measured or not depending on where we came from) in Testing the clock is placed by measuring: its
   // label exactly 18px under Learning · Lessons · Testing (desktop / tablet), once nothing is moving any more

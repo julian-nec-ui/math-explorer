@@ -67,7 +67,7 @@ export default function PythagorasBoard({ num1, run, onStatus, onDone, available
   );
   const fs = tall ? 'text-[1.05rem]' : low ? 'text-[0.85rem]' : 'text-[1.2rem] lg:text-[1.35rem]';
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-4 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
       <div data-py-board data-tour-avoid className={`w-full grid items-center gap-2 rounded-[1.3rem] border border-[#2a1c22] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] p-3 shadow-[0_2px_0_#3a1c26,0_4px_0_#2a121a,0_6px_0_#1c0c12,0_18px_34px_rgba(0,0,0,0.5)] ${tall ? 'grid-cols-1' : 'grid-cols-[1.35fr_1fr]'}`}>
         <div className={tall ? 'mx-auto w-[92%]' : ''}><PyFigure a={a} b={b} stage={stage} id="pyb" /></div>
         <div ref={numRef} data-py-num aria-live="polite" className={`flex ${tall ? 'flex-row flex-wrap justify-center gap-x-3.5 gap-y-1 text-center' : 'flex-col gap-2'} ${fs} font-bold italic leading-tight text-zinc-100`} style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>

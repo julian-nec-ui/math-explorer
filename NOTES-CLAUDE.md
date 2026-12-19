@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 950) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 951) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,16 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterația 951 — Volume: cilindru de sticlă gol; tab-urile apăsabile; tablele cu card aliniate cu Step delay
+- Julian: cilindrul arăta ca un corp solid (tabla pornea plină de apă opacă). Acum: tabla pornește cu cilindrul gol; apa transparentă (opacity .45, suprafața .35 cu margine), muchiile din față redesenate peste apă, baza colorată .55 — sticlă, ca la con (sage) și sferă (rose). Macheta actualizată la fel (1466ad8a).
+- Formulele încă neexplicate nu se mai văd deloc (erau estompate la .12 — „text umbrit”, confuz).
+- Tab-urile Cylinder / Cone / Sphere sunt butoane: când nu rulează Explain, arată corpul ales singur, cu formulele lui (`sel`).
+- Tabla mai mare (Julian): figura cât încape — desktop până la 440px (w·0.44), tabletă 300–320, telefon orizontal 210 (cardul ia toată lățimea de lângă butoane), telefon vertical 300 când alegi un tab (pagina poate face scroll), în Explain după înălțime (loc pentru balon). Umbra 3D de sub card: 5 trepte, roșu mai deschis (#9b3a4c → #3d1520), marginea #5a2a36. „Ex. 1/4” fără chenar.
+- Formulele (machetă „Volume: the formulas, clearer”, e0a7f748): litere drepte (Inter, nu Georgia italic), fracții 1 supra 3 (`Fr`), punct albastru între factori (`D`), „=” gri, rezultatul verde, `text-balance` (un rând lung se rupe în două jumătăți, niciodată un cuvânt singur). Fiecare corp: ce e (head), legătura cu cilindrul (⅓ / ⅔), formula mare în casetă, „So:” cu numerele.
+- `grade8/VolSpin.tsx` (machetă „Volume: turn the shapes”, efa5fa87): corpul în 3D adevărat, apucat și rotit — tragere stânga/dreapta = în jurul axei lui (de sus, ca o roată), sus/jos = X, două degete / Shift = Z; inerție. Fețe de sticlă sortate spate→față, fără contur (contururile făceau o „pată” văzute din profil; fețele din profil mai transparente). Muchii / margini: pline văzute, punctate ascunse, recalculate la fiecare rotire. Triunghiul h – r – D în **#70DB70** (Julian: doar culoarea, subțire 1.5, fără linie închisă dedesubt), unghiul drept marcat; diametrul alb doar până în centru (nu sub raza verde); cilindrul: diametrul de sus și de jos, D de la vârful lui h la capătul lui r; conul: D = latura (plină când se vede); sfera: h = r în sus, D vârf → lateral. Etichetele în afara triunghiului (`away`), ascunse când linia lor e prea scurtă. Apare când alegi un tab (nu în Explain, unde rămâne VolFig cu apa / turnarea).
+- Pitagora pentru D (doar la tab ales): „Pythagoras: D² = h² + r² = …”, „So: D = √… ≈ …” (sfera: √18 = 3√2), radicalul desenat (`Rad` din pyGeo).
+- Desktop / tabletă (desk), toate subiectele cu card (Place Value, Money & Time, Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions, Equations, Systems, Volume): cardul coboară (`desk:pt-[52px]` pe rădăcina fiecărei table) și Step delay urcă (ControlsColumn `CARD_UP` = 29 din colTop, nu la Testing / Lessons) — amândouă la y = 180 (era card 136–164 lipit de bara How to use, Step delay 209). Măsurat pe toate 11. Telefonul (vertical / orizontal) neschimbat.
 
 ### Iterația 950 — Clasa a 8-a: Volume (cilindru, con, sferă — tabla, Lessons, Testing, How to use, PDF)
 - Machete: artifact „Volume board mock-up” (1466ad8a; copie public/mock-volume.html) și „Volume: cone and sphere colours” (ec939a8a; public/mock-volume-colours.html) — necomise. Culori (Julian): cilindrul sticlă albastră #38BDF8 (neschimbat, „cel mai bun”), conul **sage glass** #6FBF8E (marginea #BFE8CD), sfera **rose glass** #F472B6 (marginea #FBCFE8), apa turnată din con #3CC4B4. Corpuri transparente (fill-opacity ~.3), umbră sub ele, fără strălucire.

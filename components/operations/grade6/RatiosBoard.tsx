@@ -110,7 +110,7 @@ export default function RatiosBoard({ num1, run, onStatus, onDone, availableWidt
   const T = [['', '×1', '×2', '×3', '×4'], ['blue', a, a * 2, a * 3, a * 4], ['green', b, b * 2, b * 3, b * 4]] as const;
   const rate = Number.isInteger((a * 100) / b) ? String(+(a / b).toFixed(2)) : `${a}/${b}`;
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-2 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-2 desk:pt-[52px] pb-28" style={{ width: w }}>
       <svg data-ra-board viewBox={`0 0 ${G.VW} ${G.VH}`} width="100%" role="img" aria-label={`${a} to ${b}`} style={{ display: 'block' }}>
         <RaDefs />
         {Array.from({ length: G.groups }, (_, k) => (

@@ -143,7 +143,7 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
   return (
     // (pb: the balloon's room under the number; data-say-left, it. 828: with no room there — How to use's bar at the
     // bottom of a phone held sideways — the balloon may stand on the board's left, where the screen is empty)
-    <div data-say-left className="flex flex-col items-center gap-2 pt-2 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-2 desk:pt-[52px] pb-28" style={{ width: w }}>
       <svg data-pv-board viewBox={`0 0 ${VW} ${VH}`} width="100%" role="img" aria-label={`${n}: ${tens} tens and ${ones} ones`} style={{ display: 'block' }}>
         <defs>
           <linearGradient id="pvt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PV_TENS.light} /><stop offset=".6" stopColor={PV_TENS.mid} /><stop offset="1" stopColor={PV_TENS.dark} /></linearGradient>

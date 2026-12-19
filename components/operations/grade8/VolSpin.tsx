@@ -1,0 +1,146 @@
+"use client";
+
+// (it. 951, Julian — mock-up "Volume: turn the shapes", efa5fa87) The shape in real 3D, to grab and turn: dragging left /
+// right turns it around its own axis (from the top it turns like a wheel), up / down around the side axis; two fingers
+// twisting (or Shift + drag) around the axis that points at you. Let go while moving: it keeps turning a little. Glass
+// faces sorted back to front; the rims and the side's outline split into seen (solid) and hidden (dashed) pieces again
+// at every turn. The right triangle h – r – D in green #70DB70 (Julian: only that colour, thin, sharp — no dark line
+// under it); the white diameter stops where the green radius starts (never two lines on top of each other). The labels
+// outside the triangle; a label whose line points at you (too short to read) is left out
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { type VolT } from './volGeo';
+
+export const VO_TRI = '#70DB70';
+const COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8']];
+const N = 56, DIST = 1400;
+type V3 = [number, number, number];
+export type Turn = { ax: number; ay: number; az: number };
+export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
+
+export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: number; h: number; px?: number; turn: Turn; onTurn: (t: Turn) => void }): ReactElement {
+  const { ax, ay, az } = turn;
+  const rot = (p: V3): V3 => {
+    let [x, y, z] = p;
+    let c = Math.cos(ay), s = Math.sin(ay);[x, z] = [x * c + z * s, -x * s + z * c];
+    c = Math.cos(ax); s = Math.sin(ax);[y, z] = [y * c - z * s, y * s + z * c];
+    c = Math.cos(az); s = Math.sin(az);[x, y] = [x * c - y * s, x * s + y * c];
+    return [x, y, z];
+  };
+  const pr = (p: V3): V3 => { const q = rot(p), k = DIST / (DIST - q[2]); return [q[0] * k, -q[1] * k, q[2]]; };
+  const seen = (n: V3) => rot(n)[2] > 0;
+  const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r), R = r * u, H = (t === 2 ? 2 * r : h) * u;
+  // (the words keep the same size on the screen whatever the shape's size)
+  // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
+  const base = Math.hypot(R, H / 2) * 1.08, ext = base / (1 - 40 / Math.max(120, px)), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
+  const [c0, c1] = COL[t];
+  const out: ReactElement[] = [];
+  let key = 0;
+  const pts = (ps: V3[]) => ps.map(p => pr(p)).map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  // a 3D curve, cut in seen (solid) and hidden (dashed) pieces
+  const curve = (ps: V3[], front: (i: number) => boolean, col: string, w: number, closed = true) => {
+    const n = closed ? ps.length : ps.length - 1;
+    let cur: V3[] = [], cf: boolean | null = null;
+    const flush = () => { if (cur.length > 1) out.push(<polyline key={key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : w * 0.75) * k} strokeDasharray={cf ? undefined : `${5 * k} ${5 * k}`} opacity={cf ? 1 : 0.7} strokeLinecap="round" />); cur = []; };
+    for (let i = 0; i < n; i++) { const f = front(i), a = pr(ps[i]), b = pr(ps[(i + 1) % ps.length]); if (f !== cf) { flush(); cf = f; } if (!cur.length) cur.push(a); cur.push(b); }
+    flush();
+  };
+  const tri = (a: V3, b: V3, front = false) => { const p = pr(a), q = pr(b); out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={VO_TRI} strokeWidth={1.5 * k} strokeDasharray={front ? undefined : `${5 * k} ${4 * k}`} />); };
+  const len = (a: V3, b: V3) => { const p = pr(a), q = pr(b); return Math.hypot(p[0] - q[0], p[1] - q[1]) / k; };
+  // a label beside the line p–q, on the side away from o, far enough for its width
+  const away = (a: V3, b: V3, o: V3, s: string) => {
+    const p = pr(a), q = pr(b), oo = pr(o), m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], L = Math.hypot(q[1] - p[1], q[0] - p[0]) || 1;
+    let ux = -(q[1] - p[1]) / L, uy = (q[0] - p[0]) / L;
+    if (ux * (oo[0] - m[0]) + uy * (oo[1] - m[1]) > 0) { ux = -ux; uy = -uy; }
+    const d = (8 + Math.abs(ux) * s.length * 4.4 + Math.abs(uy) * 9) * k;
+    out.push(<text key={key++} x={m[0] + ux * d} y={m[1] + uy * d} textAnchor="middle" dominantBaseline="middle" fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>);
+  };
+  const corner = (c: V3, s: number) => { const P = [[c[0], c[1] + s, c[2]], [c[0] + s, c[1] + s, c[2]], [c[0] + s, c[1], c[2]]] as V3[]; out.push(<polyline key={key++} points={pts(P)} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />); };
+  const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
+
+  // the glass faces, back ones first; light from the top left
+  type F = { p: V3[]; n: V3; cap?: boolean };
+  const F: F[] = [];
+  if (t === 0) {
+    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, b = ((i + 1) / N) * 2 * Math.PI; F.push({ p: [[R * Math.cos(a), -H / 2, R * Math.sin(a)], [R * Math.cos(b), -H / 2, R * Math.sin(b)], [R * Math.cos(b), H / 2, R * Math.sin(b)], [R * Math.cos(a), H / 2, R * Math.sin(a)]], n: [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)] }); }
+    F.push({ p: circ(H / 2, R), n: [0, 1, 0], cap: true }, { p: circ(-H / 2, R), n: [0, -1, 0], cap: true });
+  } else if (t === 1) {
+    const sl = Math.atan2(R, H);
+    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, b = ((i + 1) / N) * 2 * Math.PI, m = (a + b) / 2; F.push({ p: [[R * Math.cos(a), -H / 2, R * Math.sin(a)], [R * Math.cos(b), -H / 2, R * Math.sin(b)], [0, H / 2, 0]], n: [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)] }); }
+    F.push({ p: circ(-H / 2, R), n: [0, -1, 0], cap: true });
+  } else {
+    const M = 18, P = (th: number, f: number): V3 => [R * Math.cos(th) * Math.cos(f), R * Math.sin(th), R * Math.cos(th) * Math.sin(f)];
+    for (let j = 0; j < M; j++) for (let i = 0; i < N / 2; i++) { const t1 = -Math.PI / 2 + (j / M) * Math.PI, t2 = -Math.PI / 2 + ((j + 1) / M) * Math.PI, a = (i / (N / 2)) * 2 * Math.PI, b = ((i + 1) / (N / 2)) * 2 * Math.PI, tm = (t1 + t2) / 2, fm = (a + b) / 2; F.push({ p: [P(t1, a), P(t1, b), P(t2, b), P(t2, a)], n: [Math.cos(tm) * Math.cos(fm), Math.sin(tm), Math.cos(tm) * Math.sin(fm)] }); }
+  }
+  const Lt: V3 = [-0.45, 0.6, 0.65];
+  F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((a, b) => a.z - b.z).forEach(({ f, rn }) => {
+    const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
+    const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06) * (f.cap ? 1 : 0.35 + 0.65 * edge);
+    out.push(<polygon key={key++} points={pts(f.p)} fill={c0} fillOpacity={op} stroke="none" />);
+  });
+
+  if (t !== 2) {
+    const sl = Math.atan2(R, H);
+    const sideN = (i: number): V3 => { const m = ((i + 0.5) / N) * 2 * Math.PI; return t === 0 ? [Math.cos(m), 0, Math.sin(m)] : [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)]; };
+    curve(circ(-H / 2, R), i => seen(sideN(i)) || seen([0, -1, 0]), c1, 2.2);
+    if (t === 0) curve(circ(H / 2, R), i => seen(sideN(i)) || seen([0, 1, 0]), c1, 2.2);
+    for (let i = 0; i < N; i++) { if (seen(sideN(i)) !== seen(sideN((i + 1) % N))) { const a = ((i + 1) / N) * 2 * Math.PI; curve([[R * Math.cos(a), -H / 2, R * Math.sin(a)], t === 0 ? [R * Math.cos(a), H / 2, R * Math.sin(a)] : [0, H / 2, 0]], () => true, c1, 2.2, false); } }
+    // the diameters (on a face: solid when that face is seen), the white one only up to the centre
+    curve([[-R, -H / 2, 0], [0, -H / 2, 0]], () => seen([0, -1, 0]), '#fff', 1.6, false);
+    if (t === 0) curve([[-R, H / 2, 0], [R, H / 2, 0]], () => seen([0, 1, 0]), '#fff', 1.6, false);
+    const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R, -H / 2, 0];
+    tri(B, T); tri(B, E); tri(T, E, t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))));
+    corner(B, Math.min(R, H) * 0.12);
+    if (len(T, E) > 50) away(T, E, B, 'D');
+    if (len(B, T) > 60) away(B, T, E, `h = ${h}`);
+    if (len(B, E) > 45) away(B, E, T, `r = ${r}`);
+  } else {
+    const c = pr([0, 0, 0]);
+    out.push(<circle key={key++} cx={c[0]} cy={c[1]} r={(R * DIST) / (DIST - rot([0, 0, 0])[2])} fill="none" stroke={c1} strokeWidth={2.2 * k} />);
+    const eq = circ(0, R), mer: V3[] = [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [0, R * Math.sin(a), R * Math.cos(a)]; });
+    const mid = (ps: V3[], i: number): V3 => ps[i].map((v, j) => (v + ps[(i + 1) % N][j]) / 2 / R) as V3;
+    curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
+    curve([[-R, 0, 0], [0, 0, 0]], () => false, '#fff', 1.6, false);
+    const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R, 0, 0];
+    tri(O, E); tri(O, T); tri(T, E);
+    corner(O, R * 0.12);
+    if (len(O, E) > 45) away(O, E, T, `r = ${r}`);
+    if (len(O, T) > 45) away(O, T, E, `h = r = ${r}`);
+    if (len(T, E) > 50) away(T, E, O, 'D');
+  }
+
+  // dragging; inertia after letting go
+  const ref = useRef<SVGSVGElement>(null);
+  const live = useRef({ turn, onTurn });
+  live.current = { turn, onTurn };
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const P = new Map<number, [number, number]>();
+    let last: [number, number, number] | null = null, twist: number | null = null, vx = 0, vy = 0, raf = 0;
+    const set = (d: Partial<Turn>) => live.current.onTurn({ ...live.current.turn, ...d });
+    const glide = () => { if (P.size || (Math.abs(vx) < 1e-4 && Math.abs(vy) < 1e-4)) return; const c = live.current.turn; set({ ax: c.ax + vx, ay: c.ay + vy }); vx *= 0.94; vy *= 0.94; raf = requestAnimationFrame(glide); };
+    const down = (e: PointerEvent) => { el.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY, performance.now()]; vx = vy = 0; cancelAnimationFrame(raf); };
+    const move = (e: PointerEvent) => {
+      if (!P.has(e.pointerId) || !last) return;
+      P.set(e.pointerId, [e.clientX, e.clientY]);
+      const c = live.current.turn;
+      if (P.size === 2) { const [a, b] = [...P.values()], ang = Math.atan2(b[1] - a[1], b[0] - a[0]); if (twist !== null) set({ az: c.az + ang - twist }); twist = ang; return; }
+      const dx = e.clientX - last[0], dy = e.clientY - last[1], dt = Math.max(1, performance.now() - last[2]);
+      last = [e.clientX, e.clientY, performance.now()];
+      if (e.shiftKey) set({ az: c.az + dx * 0.01 });
+      else { set({ ay: c.ay + dx * 0.01, ax: c.ax + dy * 0.01 }); vy = ((dx * 0.01) / dt) * 16; vx = ((dy * 0.01) / dt) * 16; }
+    };
+    const up = (e: PointerEvent) => { P.delete(e.pointerId); twist = null; if (!P.size) raf = requestAnimationFrame(glide); };
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    setTick(1);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+  }, []);
+
+  return (
+    <svg ref={ref} data-vo-spin viewBox={`${-ext} ${-ext} ${2 * ext} ${2 * ext}`} className="block w-full h-full touch-none cursor-grab active:cursor-grabbing select-none" role="img" aria-label={`${t === 0 ? 'cylinder' : t === 1 ? 'cone' : 'sphere'}: drag to turn it`}>
+      <ellipse cx={0} cy={Math.min(ext - 12 * k, Math.max(R, H / 2) + 14 * k)} rx={R * 1.15} ry={R * 0.22} fill="#000" opacity={0.35} />
+      {out}
+    </svg>
+  );
+}

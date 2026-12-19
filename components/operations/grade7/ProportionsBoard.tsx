@@ -115,7 +115,7 @@ export default function ProportionsBoard({ num1, run, onStatus, onDone, availabl
   ];
   return (
         // (pt-5, it. 913: a tablet — a little room between the tabs and the table, it touched them)
-    <div data-say-left className="flex flex-col items-center gap-2 pt-5 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-5 desk:pt-[52px] pb-28" style={{ width: w }}>
       <svg data-pp-board viewBox={`0 0 ${G.VW} ${G.VH}`} width="100%" role="img" aria-label={`y = ${k}x`} style={{ display: 'block' }}>
         <g data-tour-avoid>
           {rows.map(([name, val, c, on], ri) => (

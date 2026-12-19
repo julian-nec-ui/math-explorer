@@ -73,11 +73,13 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
       {/* the water (blue in the cylinder, teal from the cones) */}
       {t !== 2 && (
         <g clipPath={`url(#${G('cl')})`} opacity={fill > 0 ? 1 : 0} style={{ transition: 'opacity .4s' }}>
-          <rect x={cx - R} y={top} width={2 * R} height={H + e + 2} fill={`url(#${G(t === 1 ? 'w' : 'c')})`} style={{ transform: `translateY(${(1 - fill) * H}px)`, transition: tr() }} />
+          <rect x={cx - R} y={top} width={2 * R} height={H + e + 2} fill={`url(#${G(t === 1 ? 'w' : 'c')})`} opacity={0.45} style={{ transform: `translateY(${(1 - fill) * H}px)`, transition: tr() }} />
         </g>
       )}
-      {t !== 2 && fill > 0 && <ellipse cx={cx} cy={base} rx={R} ry={e} fill={t === 1 ? '#5eead4' : '#7dd3fc'} opacity={0.9} style={{ transform: `translateY(${-fill * H}px)`, transition: tr() }} />}
-      {t === 0 && disk && <ellipse cx={cx} cy={base} rx={R} ry={e} fill="#38bdf8" stroke="#e0f2fe" strokeWidth={2} />}
+      {t !== 2 && fill > 0 && <ellipse cx={cx} cy={base} rx={R} ry={e} fill={t === 1 ? '#5eead4' : '#7dd3fc'} opacity={0.35} stroke={t === 1 ? '#99f6e4' : '#bae6fd'} strokeWidth={1.4} style={{ transform: `translateY(${-fill * H}px)`, transition: tr() }} />}
+      {/* (Julian: hollow glass, not a solid) the front edges again, over the water */}
+      {showGlass && t !== 2 && <g><path d={`M${cx - R} ${top} V${base} A${R} ${e} 0 0 0 ${cx + R} ${base} V${top}`} fill="none" stroke="#7dd3fc" strokeWidth={2} /><ellipse cx={cx} cy={top} rx={R} ry={e} fill="none" stroke="#7dd3fc" strokeWidth={2} /></g>}
+      {t === 0 && disk && <ellipse cx={cx} cy={base} rx={R} ry={e} fill="#38bdf8" fillOpacity={0.55} stroke="#e0f2fe" strokeWidth={2} />}
       {/* the cone: sage glass; beside the cylinder (or above it on a narrow screen) when it is poured in */}
       {t === 1 && (
         <g filter={`url(#${G('sh')})`} style={{ transform: `rotate(${pour}deg)`, transformBox: 'view-box', transformOrigin: `${kx}px ${kb - kH / 2}px`, transition: tr(600) }}>

@@ -60,7 +60,7 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
 
   const bl = 'absolute top-1/2 -mt-[21px] grid h-[42px] w-[42px] place-items-center rounded-full text-[1.05rem] font-extrabold opacity-0';
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-4 pb-28" style={{ width: w }}>
+    <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
       <style>{CSS}</style>
       <div data-fn-board data-tour-avoid className={`w-full grid items-center gap-3 rounded-[1.3rem] border border-[#2a1c22] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] p-3 shadow-[0_2px_0_#3a1c26,0_4px_0_#2a121a,0_6px_0_#1c0c12,0_18px_34px_rgba(0,0,0,0.5)] ${tall ? 'grid-cols-1' : 'grid-cols-2'}`}>
         <div className="flex flex-col items-center gap-2 min-w-0">

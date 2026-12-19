@@ -349,7 +349,7 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
   useAlignToBand(pillsRef, true, '(orientation: portrait) and (width < 48rem)');
   return (
     // (pb: the balloon's room under the answer; data-say-left: with no room there, it may stand on the board's left)
-    <div data-say-left className={`flex flex-col items-center gap-3 pt-1 desk:pt-9 ${time && narrow ? 'pb-64' : 'pb-28'}`} style={{ width: w }}>
+    <div data-say-left className={`flex flex-col items-center gap-3 pt-1 desk:pt-[52px] ${time && narrow ? 'pb-64' : 'pb-28'}`} style={{ width: w }}>
       {/* (it. 882) on the board only on a phone held upright (narrower than md); wider, in the controls column (MathExplorer) */}
       <div ref={pillsRef} className={`flex md:hidden ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center phone:portrait:justify-between`}>
         <MtSwitch which="kind" small={compact} disabled={busy} />
