@@ -10,7 +10,7 @@ let alive = true;
 const timers = [];
 
 const SCHOOLS = [
-  { id: 'el', name: 'Elementary School', grades: [1, 2, 3, 4, 5], c: '#ef964e', ico: '🎒', text: 'Numbers, adding and taking away, times tables, sharing, first fractions.' },
+  { id: 'el', name: 'Elementary School', grades: [1, 2, 3, 4, 5], c: '#f5c542', ico: '🎒', text: 'Numbers, adding and taking away, times tables, sharing, first fractions.' },
   { id: 'mi', name: 'Middle School', grades: [6, 7, 8], c: '#f43f5e', ico: '🧭', text: 'Fractions and ratios, chance, slopes and lines, first equations.' },
   { id: 'hi', name: 'High School', grades: [9, 10, 11, 12], c: '#38bdf8', ico: '🎓', text: 'Algebra, functions, geometry, statistics — coming step by step.' },
 ];
@@ -63,6 +63,7 @@ const orderFor = id => {
 };
 let order = [0, 1, 2];
 const POS = [[0.02, 0.0], [0.4, 0.52], [0.71, 0.0]];
+const RIM = 18, GAP = 120, HALF = 13, CLEAR = 17; // the cards' 3D edge, the room for the road, the road's half width, the least gap to a card
 const stacked = () => window.innerWidth < 768;
 let cardEls = [];
 // where each card goes (its place in `order`), the road's height, and the road through the cards' corners
@@ -70,8 +71,15 @@ function placeCards() {
   const W = road.clientWidth;
   // (it. 740, Julian: the road on an upright tablet too) a narrow road (< 900px): the three cards narrower, side by side
   // with room between them (left edge, middle, right edge), so the road passes between them and over none
-  const narrow = !stacked() && W < 900, cw = narrow ? Math.min(250, Math.floor((W - 40) / 3)) : 250;
-  order.forEach((si, place) => { const el = cardEls[si]; if (!el) return; el.style.width = stacked() ? '' : `${cw}px`; el.style.left = `${narrow ? [0, (W - cw) / 2, W - cw][place] : Math.min(POS[place][0] * W, W - 252)}px`; el.style.top = `${POS[place][1] * 372}px`; el.style.order = String(stacked() ? (place === 1 && school && !window.matchMedia(PHONE).matches ? 3 : si) : place); });
+  const narrow = !stacked() && W < 1060, cw = narrow ? Math.min(340, Math.floor((W - 40) / 3)) : 340;
+  order.forEach((si, place) => { const el = cardEls[si]; if (!el) return; el.style.width = stacked() ? '' : `${cw}px`; el.style.left = `${narrow ? [0, (W - cw) / 2, W - cw][place] : Math.min(POS[place][0] * W, W - cw - 2)}px`; el.style.top = '0px'; el.style.order = String(stacked() ? (place === 1 && school && !window.matchMedia(PHONE).matches ? 3 : si) : place); });
+  // (it. 925, Julian — mock-up 36a407c3) the middle place under the road: the top two cards' bottom (with their 3D edge,
+  // RIM 18px) + room for the road to swing between them (GAP)
+  if (!stacked()) {
+    const topH = Math.max(...[0, 2].map(pl => cardEls[order[pl]]?.offsetHeight ?? 0));
+    const mid = cardEls[order[1]];
+    if (mid) mid.style.top = `${topH + RIM + GAP}px`;
+  }
   // (one under the other: always Elementary, Middle, High — it. 739, Julian: a phone never reorders them, nothing chosen
   // neither; an upright tablet: the chosen one last, above its grades, the others in their order)
 }
@@ -83,20 +91,21 @@ function roadPath() {
   const cards = order.map(si => { const el = cardEls[si]; return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; });
   // (it. 668, Julian: the grades came over Middle School) a narrower window wraps the cards' words, so a card grows
   // taller than the road's 372px: the road grows with it (its card's bottom + room for its ring and the road)
-  const H = Math.max(372, Math.ceil(Math.max(...cards.map(c => c.y + c.h)) + 30));
+  const H = Math.ceil(Math.max(...cards.map(c => c.y + c.h)) + RIM + 34);
   road.style.height = `${H}px`;
-  // (Julian) the road passes ~1.5px from three card corners: under the left one's bottom right, over the middle one's top
-  // left, under the right one's bottom left. Its edge is 13px from its middle; a card's corner is rounded (20px), so the
-  // middle line goes through a point k px out from the box corner along the diagonal (k·√2 + 20·(1 − 1/√2) = 13 + 1.5)
-  const k = (13 + 1.5 - 20 * (1 - Math.SQRT1_2)) / Math.SQRT2;
+  // (it. 925, Julian — mock-up 36a407c3) the road's shape, worked out from the cards so it fits any width: in from the left
+  // in a straight climb, a smooth rise to just under the left card's right corner, down to just over the middle card (its
+  // right half), up again to just under the right card, and a gentle curve down at the end. At its highs / low it is
+  // level, CLEAR px from the cards (their 3D edge counted), so it never comes nearer than that
   const [E, M, Hc] = cards;
-  const r2 = Math.SQRT1_2;
+  const yTop = E.y + E.h + RIM + HALF + CLEAR, yDip = M.y - HALF - CLEAR, yUp = Hc.y + Hc.h + RIM + HALF + CLEAR + 3;
   const P = [
-    { p: [-30, H - 18], t: null },
-    { p: [E.x + E.w + k, E.y + E.h + k], t: [0.86, -0.51] },
-    { p: [M.x - k, M.y - k], t: [0.86, -0.51] },
-    { p: [Hc.x - k, Hc.y + Hc.h + k], t: [r2, r2] },
-    { p: [W + 30, Math.min(H - 30, Hc.y + Hc.h + 70)], t: null },
+    { p: [-30, Math.min(H - 16, yDip + 150)], t: null },
+    { p: [E.x + E.w * 0.42, (yTop + Math.min(H - 16, yDip + 150)) / 2 + 22], t: [0.8, -0.6] },
+    { p: [E.x + E.w + 24, yTop], t: [1, 0] },
+    { p: [M.x + M.w * 0.72, yDip], t: [1, 0] },
+    { p: [Math.max(M.x + M.w + 40, Hc.x + Hc.w * 0.42), yUp], t: [1, 0] },
+    { p: [W + 30, yUp + 20], t: null },
   ];
   // a smooth line through them (cubic Hermite as Bézier curves; at the ends the direction comes from the neighbour)
   const dirOf = i => { const q = P[i].t; if (q) return q; const a = P[Math.max(0, i - 1)].p, c = P[Math.min(P.length - 1, i + 1)].p; const dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
@@ -148,9 +157,14 @@ function moveSchools(id) {
     });
     return MOVE_MS;
   }
+  const was = order.slice();
   order = next;
   road.classList.add('moving');
   placeCards();
+  // (it. 925, Julian) the cards that change place turn as they go — one of four turns, at random (back to straight)
+  const TURNS = ['rotateY(-55deg)', 'rotateX(40deg)', 'rotateY(50deg) rotateZ(4deg)', 'rotateX(-35deg) rotateY(-20deg)'];
+  const turnT = TURNS[Math.floor(Math.random() * 4)];
+  cardEls.forEach((e, i) => { if (was.indexOf(i) !== next.indexOf(i)) e.animate([{ transform: 'perspective(1000px)' }, { transform: `perspective(1000px) ${turnT} scale(.94)`, offset: 0.5 }, { transform: 'perspective(1000px)' }], { duration: MOVE_MS, easing: 'cubic-bezier(.37,0,.63,1)' }); });
   const t0 = performance.now();
   cancelAnimationFrame(moveRaf);
   const step = now => { if (!alive) return; roadPath(); if (now - t0 < MOVE_MS + 80) moveRaf = requestAnimationFrame(step); else road.classList.remove('moving'); };
@@ -171,12 +185,18 @@ function renderCrumbs() {
 }
 // (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
 // diagonal, growing or shrinking — in turn, so it never feels the same
-const VARIANTS = ['translateX(-44px)', 'translateY(34px)', 'translateX(44px) rotate(1deg)', 'scale(.82)', 'translate(-34px, -26px)', 'translateY(-30px)', 'scale(1.14)', 'translate(34px, 26px)'];
+// (it. 925, Julian) four ways in, one picked at random each time: dealt from above, slid in from the right horizon, risen
+// from below, swung in from the left — in 3D on a computer / a tablet, gentler (flat, smaller) on a phone
+const IN3D = ['perspective(700px) translateY(-40px) rotateX(-35deg) rotateZ(5deg)', 'perspective(700px) translateX(90px) rotateY(-50deg) translateZ(-60px)', 'perspective(700px) translateY(50px) rotateX(40deg) rotateZ(-6deg)', 'perspective(700px) translateX(-90px) rotateY(55deg) rotateZ(-4deg)'];
+const INFLAT = ['translateY(-20px) rotate(3deg)', 'translateX(40px)', 'translateY(24px)', 'translateX(-40px) rotate(-3deg)'];
+const pickIn = () => (window.matchMedia('(max-width: 767.98px)').matches ? INFLAT : IN3D)[Math.floor(Math.random() * 4)];
+const VARIANTS = { length: 1, 0: '' }; // (kept for the old call sites: each one now asks pickIn)
 let turn = 0;
 // (it. 732, Julian) the grades of a school and the topics of a grade come in slower and smoother: longer, more spaced
 // out, no overshoot (was 560 ms, 70–80 ms apart, cubic-bezier(.2,1.05,.35,1))
-const SMOOTH = 'cubic-bezier(.35,.1,.25,1)';
-const enter = (el, i, from, step = 180, duration = 1200, easing = SMOOTH) => {
+const SMOOTH = 'cubic-bezier(.37,0,.63,1)';
+const enter = (el, i, from, step = 90, duration = 1100, easing = SMOOTH) => {
+  from = from || pickIn();
   // a "SOON" topic (dim) ends a little faded — it comes in like the others instead of being there from the start
   const o = el.classList.contains('dim') ? 0.72 : 1;
   el.style.animation = 'none'; el.style.opacity = String(o); el.style.transform = 'none';
@@ -199,7 +219,7 @@ backBtn.type = 'button'; backBtn.className = 'rm-back'; backBtn.innerHTML = '<sp
 backBtn.onclick = () => { if (grade && school) pickSchool(school); else reset(); };
 function pickSchool(id, chosen = null) {
   [gradesEl, topicsEl].forEach(e => e.getAnimations().forEach(x => x.cancel())); // (a reset's fade still going, it. 741)
-  const gv = SCHOOL_ENTER[id] ?? VARIANTS[turn++ % VARIANTS.length];
+  const gv = pickIn();
   school = id; grade = null;
   const phone = window.matchMedia(PHONE).matches;
   let folding = false;
@@ -296,13 +316,13 @@ function showGrades(s, gv, chosen = null) {
     root.classList.add('rm-grade');
     renderCrumbs();
     guard();
-    const tv = VARIANTS[turn++ % VARIANTS.length];
+    const tv = pickIn();
     timers.push(window.setTimeout(() => { if (alive && grade === chosen) showTopics(chosen, s, tv); }, 500));
   } else topicsEl.innerHTML = `<div class="hint">Choose a grade.</div>`;
   // a narrow station (a phone): the name a little smaller, so it stays inside
   requestAnimationFrame(() => gradesEl.querySelectorAll('.n.t').forEach(n => {
     const room = n.parentElement.clientWidth - 28;
-    for (let f = 24; n.scrollWidth > room && f > 12; f--) n.style.fontSize = `${f - 1}px`;
+    for (let f = 28; n.scrollWidth > room && f > 12; f--) n.style.fontSize = `${f - 1}px`;
   }));
   gradesEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -310,7 +330,7 @@ function showGrades(s, gv, chosen = null) {
 // shrink away and the chosen one glides to its new place (wider, first), its topics coming under it; on a computer or
 // a tablet they stay, faint, still there to be chosen. "‹ All grades" brings them back
 function pickGrade(g) {
-  const tv = VARIANTS[turn++ % VARIANTS.length];
+  const tv = pickIn();
   grade = g;
   const s = SCHOOLS.find(x => x.id === school);
   const phone = window.matchMedia(PHONE).matches;

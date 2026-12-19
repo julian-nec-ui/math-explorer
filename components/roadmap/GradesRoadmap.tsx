@@ -43,8 +43,8 @@ export function GradesRoadmap(): ReactElement {
           <span className="brand">LEARN · EXPLAIN · EXPLORE</span>
           <span className="ml-auto flex items-center gap-3 phone:gap-2"><UserBadge /><LogoutButton /></span>
         </div>
-        <h1>Grades Roadmap</h1>
-        <p className="sub">Choose your school, then your grade — and start exploring.</p>
+        <h1>Roadmap</h1>
+        <p className="sub">Choose your school, then your grade</p>
         <div className="crumbs" id="crumbs" />
         <div className="road" id="road" />
         <div className="grades" id="grades" />

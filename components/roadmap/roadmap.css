@@ -169,3 +169,64 @@
 .rm .tp .head .s{flex:none}
 .rm .tp .head + p{margin-top:10px}
 .rm .tp.dim .head h4{opacity:.7}
+
+/* ======== (it. 925, Julian — mock-up 36a407c3) the Roadmap redone: background B, carved titles, 3D cards ======== */
+/* background B (static): faint chalk-drawn math in the shadows, soft patches of the schools' colours */
+.rm{position:relative;isolation:isolate;background:radial-gradient(90% 60% at 20% 10%,rgba(245,197,66,.09),transparent 60%),radial-gradient(80% 60% at 85% 30%,rgba(56,189,248,.10),transparent 60%),radial-gradient(90% 70% at 50% 110%,rgba(244,63,94,.10),transparent 60%),linear-gradient(180deg,#10151d,#080b10)}
+.rm::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20900%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28226%2C232%2C240%2C.07%29%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22160%22%20r%3D%2270%22%2F%3E%3Cpath%20d%3D%22M150%20160%20L220%20160%20M150%20160%20L150%2090%22%2F%3E%3Cpath%20d%3D%22M80%20700%20L230%20700%20L80%20600%20Z%22%2F%3E%3Cpath%20d%3D%22M900%20120%20q60%20-80%20120%200%20t120%200%22%2F%3E%3Cpath%20d%3D%22M980%20640%20h140%20M1050%20570%20v140%22%2F%3E%3Crect%20x%3D%22560%22%20y%3D%22740%22%20width%3D%22110%22%20height%3D%22110%22%2F%3E%3Cpath%20d%3D%22M600%2090%20l40%200%20l-20%2034%20z%22%2F%3E%3Ccircle%20cx%3D%221080%22%20cy%3D%22420%22%20r%3D%2240%22%2F%3E%3Cpath%20d%3D%22M40%20400%20c80%20-60%20160%2060%20240%200%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28226%2C232%2C240%2C.08%29%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2238%22%20font-style%3D%22italic%22%3E%3Ctext%20x%3D%22330%22%20y%3D%22140%22%3Ea%C2%B2%20%2B%20b%C2%B2%20%3D%20c%C2%B2%3C%2Ftext%3E%3Ctext%20x%3D%22760%22%20y%3D%22300%22%3E%CF%80%20r%C2%B2%3C%2Ftext%3E%3Ctext%20x%3D%22230%22%20y%3D%22520%22%3Ey%20%3D%20mx%20%2B%20b%3C%2Ftext%3E%3Ctext%20x%3D%22820%22%20y%3D%22820%22%3E%C2%BD%20%2B%20%C2%BC%20%3D%20%C2%BE%3C%2Ftext%3E%3Ctext%20x%3D%22420%22%20y%3D%22860%22%3E%E2%88%9A16%20%3D%204%3C%2Ftext%3E%3Ctext%20x%3D%22960%22%20y%3D%22540%22%3E%E2%88%91%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%22860%22%3E3%20%C3%97%204%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/cover no-repeat}
+/* the title and the line under it: white metal running into steel blue, carved into the page (a dark cut on top, a light
+   lip below), a soft blue light round them */
+.rm h1,.rm .sub,.rm .crumbs .cr-title,.rm .crumbs .root .cr{background:linear-gradient(176deg,#ffffff 6%,#dfeef9 26%,#9cc2e2 50%,#5f93c0 74%,#83b0d6 90%,#c9def0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -2px 0 rgba(0,0,0,.9)) drop-shadow(-1px -1px 1px rgba(0,0,0,.7)) drop-shadow(0 2px 0 rgba(205,228,247,.6)) drop-shadow(1px 1px 1px rgba(255,255,255,.3)) drop-shadow(0 0 24px rgba(56,189,248,.28))}
+.rm h1{font-size:clamp(44px,7vw,78px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 6px}
+.rm .sub,.rm .crumbs .cr-title,.rm .crumbs .root .cr{background-image:linear-gradient(176deg,#ffffff 8%,#d9e9f6 38%,#7fabd2 74%,#aecbe3 100%)}
+.rm .sub{font-size:clamp(18px,2.4vw,24px);font-weight:800;margin:0 0 4px}
+/* the breadcrumb: bigger, words not steps — Roadmap in the same metal, the school / grade in its own colour */
+.rm .crumbs{margin-top:14px;min-height:44px}
+.rm .crumbs .path{filter:none;gap:12px;padding:2px 0 6px}
+.rm .cr,.rm .cr.first,.rm .cr.cur{clip-path:none;border-radius:0;margin:0;padding:0;font-size:clamp(18px,2.4vw,26px);font-weight:900;letter-spacing:0;text-shadow:none;transition:filter .2s,translate .1s;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#fff) 0%,var(--c) 50%,color-mix(in srgb,var(--c) 65%,#000) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -1px 0 rgba(0,0,0,.75)) drop-shadow(0 1px 0 rgba(255,255,255,.2)) drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+.rm .cr + .cr::before,.rm .crumbs .root + .cr::before{content:"›";margin-right:12px;-webkit-text-fill-color:#64748b;color:#64748b}
+.rm .crumbs .cr-title{padding:0;font-size:clamp(18px,2.4vw,26px);font-weight:900}
+.rm b.cr:hover{filter:brightness(1.2) drop-shadow(0 -1px 0 rgba(0,0,0,.75))}
+.rm .crumbs{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* the road a little further from the breadcrumb */
+.rm .road{margin-top:34px}
+/* the school cards: bigger, a thick edge in their colour (lit from above), deeper shadow; hover: up 5.5px, a touch darker */
+.rm .school{width:340px;padding:22px 22px 20px;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 20%,#1b2230),#10151d 75%);border:1px solid color-mix(in srgb,var(--c) 50%,#2a3340);translate:0 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.4),0 2px 0 color-mix(in srgb,var(--c) 70%,#000),0 4px 0 color-mix(in srgb,var(--c) 62%,#000),0 6px 0 color-mix(in srgb,var(--c) 54%,#000),0 8px 0 color-mix(in srgb,var(--c) 46%,#000),0 10px 0 color-mix(in srgb,var(--c) 38%,#000),0 12px 0 color-mix(in srgb,var(--c) 31%,#000),0 14px 0 color-mix(in srgb,var(--c) 24%,#000),0 16px 0 color-mix(in srgb,var(--c) 18%,#000),0 18px 0 #05070a,0 30px 34px rgba(0,0,0,.7),0 0 34px color-mix(in srgb,var(--c) 22%,transparent)}
+.rm .road .school{transition:left 1.2s cubic-bezier(.45,0,.25,1),top 1.2s cubic-bezier(.45,0,.25,1),translate .2s,filter .2s,border-color .3s}
+.rm .road:not(.moving) .school{transition:translate .2s,filter .2s,border-color .3s}
+.rm .school:not(.on):hover{transform:none!important;translate:0 -5.5px;filter:brightness(.88);border-color:color-mix(in srgb,var(--c) 50%,#2a3340)}
+.rm .school.on{outline:2px solid color-mix(in srgb,var(--c) 70%,transparent);outline-offset:3px;border-color:color-mix(in srgb,var(--c) 70%,#2a3340)}
+.rm .school .ico{width:58px;height:58px;font-size:30px;box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.35),0 4px 0 color-mix(in srgb,var(--c) 40%,#000),0 8px 14px rgba(0,0,0,.5)}
+.rm .school h3{margin:14px 0 2px;font-size:clamp(20px,2.2vw,27px);background:linear-gradient(172deg,#ffffff 0%,#f1f5f8 22%,#d9e1e8 48%,#c4ced7 72%,#e3e9ee 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -1px 0 rgba(0,0,0,.55)) drop-shadow(0 1px 0 #9aa6b1) drop-shadow(0 1px 0 #66717c) drop-shadow(0 1px 0 #333b44) drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.rm .school .g{font-size:13px;letter-spacing:.16em;color:color-mix(in srgb,var(--c) 75%,white)}
+.rm .school p{font-size:15px;color:#cbd5e1}
+/* the ball a little bigger */
+.rm .ball{width:22px;height:22px;margin:-11px 0 0 -11px}
+/* the grade tiles and the topic cards: the same 3D edge in the school's colour; hover: up 4.5px, a touch darker */
+.rm .gr,.rm .tp{translate:0 0;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 18%,#1b2230),#10151d 80%);border:1px solid color-mix(in srgb,var(--c) 45%,#2a3340);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 color-mix(in srgb,var(--c) 62%,#000),0 4px 0 color-mix(in srgb,var(--c) 50%,#000),0 6px 0 color-mix(in srgb,var(--c) 38%,#000),0 8px 0 color-mix(in srgb,var(--c) 27%,#000),0 10px 0 color-mix(in srgb,var(--c) 17%,#000),0 12px 0 #05070a,0 20px 24px rgba(0,0,0,.6);
+  transition:translate .2s ease,filter .2s ease,border-color .25s}
+.rm .gr{margin-bottom:12px;padding:16px 16px 14px}
+.rm .gr:not(.on):hover,.rm .tp:hover{transform:none!important;translate:0 -4.5px;filter:brightness(.88);border-color:color-mix(in srgb,var(--c) 45%,#2a3340)}
+.rm .gr.on{box-shadow:0 0 0 2px #e5edf5,inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 color-mix(in srgb,var(--c) 62%,#000),0 4px 0 color-mix(in srgb,var(--c) 50%,#000),0 6px 0 color-mix(in srgb,var(--c) 38%,#000),0 8px 0 color-mix(in srgb,var(--c) 27%,#000),0 10px 0 color-mix(in srgb,var(--c) 17%,#000),0 12px 0 #05070a,0 20px 24px rgba(0,0,0,.6);background:linear-gradient(170deg,color-mix(in srgb,var(--c) 22%,#1d2531),#121820 80%)}
+.rm .gr .n.t{font-size:28px}
+.rm .topics{margin-top:22px;gap:26px 16px}
+.rm .tp.dim{background:repeating-linear-gradient(135deg,#121820 0 10px,#141b24 10px 20px);box-shadow:0 6px 0 #070a0e,0 14px 18px rgba(0,0,0,.5)}
+.rm .tp.press{translate:0 3px;transform:none!important}
+.rm .tp.last{box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 30%,transparent),0 2px 0 color-mix(in srgb,var(--c) 62%,#000),0 4px 0 color-mix(in srgb,var(--c) 50%,#000),0 6px 0 color-mix(in srgb,var(--c) 38%,#000),0 8px 0 color-mix(in srgb,var(--c) 27%,#000),0 10px 0 color-mix(in srgb,var(--c) 17%,#000),0 12px 0 #05070a}
+.rm .tp .lastp{bottom:-6px}
+@media(max-width:767.98px){.rm .school{width:100%}.rm .crumbs .path{gap:8px}.rm .cr + .cr::before{margin-right:8px}}
+@media (prefers-reduced-motion: reduce){.rm .school,.rm .gr,.rm .tp{transition:none}}
+/* (it. 925) a phone: the breadcrumb smaller, so school and grade fit whole; it stays on top while the page scrolls, on a
+   dark band so it never reads over the cards */
+@media(max-width:767.98px){
+  .rm .crumbs{background:linear-gradient(180deg,rgba(9,12,17,.94) 72%,rgba(9,12,17,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .rm .cr,.rm .cr.first,.rm .cr.cur,.rm .crumbs .cr-title{font-size:16px}
+  .rm .crumbs .path{gap:6px}.rm .cr + .cr::before,.rm .crumbs .root + .cr::before{margin-right:6px}
+}
+@media(max-width:380px){.rm .cr,.rm .cr.first,.rm .cr.cur{font-size:14.5px}}

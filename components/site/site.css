@@ -598,3 +598,7 @@ nav[data-noic] .site-tab-ic { display: none; }
   .site-explore .site-car-narrow .site-car-card { top: 10px; }
   .site-explore .site-car + .site-car { margin-top: -0.25rem; }
 }
+/* (it. 924, Julian) carved letters on the carousel cards, their colours as before: a thin cut round the letters only */
+.site-car-g { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28)); }
+.site-car-lv, .site-car-stat b, .site-car-list b { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.16); }
+.site-car-chips li, .site-car-hint { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.12); }

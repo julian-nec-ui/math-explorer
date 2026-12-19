@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 923) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 17 Dec 2026, after iteration 925) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -615,6 +615,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Desktop / tabletă: fără lupă (axele alese după linie, it. 725); o linie care pornește sus (b = 20, aleasă pe rotițe) stă în treimea de sus — axele încep de la 0.
 
 > Money & Time (clasa 2), plan în 6 pași: 1 mock-up ✓, 2 tabla ✓ (830), 3 lecții + pasul 24h ✓ (831), 4 teste ✓ (832), 5 How to use ✓ (833), 6 verificări complete ✓ (834). 830–835 comise.
+
+### Iterația 925 — Roadmap refăcut (macheta 36a407c3) + Explore math: arc mai mare, litere gravate (924)
+- Explore math (924): GradeCarousel D 27° pe ecran lat (era 36), lim 4.2; literele cardurilor gravate fin (drop-shadow / text-shadow subțiri), culorile neschimbate.
+- Roadmap (925): fundal B static (gradient + SVG cu formule „cu cretă” în .rm::before, data URL); „Roadmap” titlu mare + „Choose your school, then your grade”, gradient alb→albastru-oțel, gravate (tăietură închisă sus, buză luminoasă jos). Breadcrumb mare, cuvinte (nu săgeți): Roadmap în metal, școala / clasa în culoarea ei, „›” între; pe telefon 16px pe bandă închisă (sticky). Elementary galben #f5c542 (doar în roadmapScript SCHOOLS).
+- Cardurile școlilor 340px, muchie 3D 18px în culoarea lor; hover translate −5.5px + brightness .88 (translate, nu transform — transform-ul e al animațiilor). La mutare se rotesc (4 rotiri la întâmplare, Web Animations). Clasele / subiectele: aceeași muchie 3D, hover −4.5px; intră cu una din 4 animații la întâmplare (pickIn: IN3D pe ecran mare, INFLAT pe telefon), 1.1 s, 90 ms între ele.
+- Drumul calculat din carduri (roadPath): din stânga drept, urcă lin până sub colțul din dreapta al cardului stâng (yTop), coboară peste cardul din mijloc la 72% (yDip), urcă sub cardul drept (yUp), coboară ușor la capăt; la extreme e orizontal, la CLEAR 17px de carduri (cu muchia RIM 18 și jumătatea drumului 13). Cardul din mijloc stă la înălțimea cardurilor de sus + RIM + GAP 120. Verificat 17–21px la 1724 și 768, în toate ordinile. Bila 22px, aceeași călătorie lentă cu cercuri.
 
 ### Iterația 923 — Explore math pe telefon portrait: primul carusel mai sus
 - site.css @media (width < 40rem) and (orientation: portrait), pe `.site-explore` (clasa din explore-math/page.tsx): main mt 0.85rem (`[data-site-main]:has(.site-explore)`), header mb 1rem, lede mai aproape, cardurile la top 10px, stage-ul ch + 26 (GradeCarousel, `narrow`). Săgețile primului carusel la ~638–682px (erau 710–754) la 375×812 — se văd fără scroll. Celelalte pagini / ecrane neschimbate.

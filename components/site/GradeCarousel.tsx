@@ -132,7 +132,7 @@ function Carousel({ s }: { s: School }): ReactElement {
   const moved = useRef(false);
   const wheelT = useRef(0);
   const clamp = (v: number) => Math.max(-0.35, Math.min(n - 1 + 0.35, v));
-  const D = wide ? 36 : 44, lim = wide ? 3.2 : 2.6;
+  const D = wide ? 27 : 44, lim = wide ? 4.2 : 2.6; // (it. 924, Julian) a wide screen: a bigger ring (27° a card), more of it seen
   const Rr = (w / 2) / Math.tan((D * Math.PI) / 360) * 1.14;
   const step = w * (wide ? 1 : 0.62); // px of finger travel for one card
   const flipRef = useRef(flip);
