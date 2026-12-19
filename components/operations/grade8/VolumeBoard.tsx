@@ -10,7 +10,7 @@ import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausable
 import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
-import { TURN0, VO_TRI, VolSpin, type Turn } from './VolSpin';
+import { TURN0, VO_TRI, VolSpin, VolSpinControls, type Turn } from './VolSpin';
 import { Rad } from './pyGeo';
 
 type Ex = { r: number; h: number };
@@ -154,9 +154,12 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           <span className={`ml-1 whitespace-nowrap px-1 font-black uppercase tracking-[0.12em] text-[#bae6fd] ${low ? 'text-[0.5rem]' : 'text-[0.6rem]'}`}>Ex. {S.ex + 1}/4</span>
         </div>
         <div className={`grid items-center gap-3 ${tall ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'}`}>
-          <div className="min-w-0 mx-auto w-full" style={{ maxWidth: tall ? w : low ? 300 : 520, height: figH }}>
+          <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 520 }}>
+          <div className="w-full" style={{ height: figH }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} px={figH} turn={turn} onTurn={setTurn} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit />}
+          </div>
+            {S.sel && !run && <VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} />}
           </div>
           <div ref={numRef} data-vo-num aria-live="polite" className={`flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall ? `items-center text-center ${w > 420 ? 'text-[1.02rem]' : 'text-[0.84rem]'}` : low ? 'text-[0.66rem] gap-1' : 'text-[1.05rem] gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
             {L.map((x, i) => (

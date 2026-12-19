@@ -144,3 +144,43 @@ export function VolSpin({ t, r, h, px = 300, turn, onTurn }: { t: VolT; r: numbe
     </svg>
   );
 }
+
+// (Julian: the sliders and buttons of the mock-up were missing on the board) X / Y / Z sliders, back to the start, spin
+// slowly (around the axis picked: its own Y, X, or Z facing you), look from the top / the side
+const wrapDeg = (a: number) => Math.round(((((a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
+export function VolSpinControls({ turn, onTurn, small = false }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean }): ReactElement {
+  const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
+  const live = useRef({ turn, onTurn });
+  live.current = { turn, onTurn };
+  useEffect(() => {
+    if (!spin) return;
+    let raf = 0;
+    const step = () => { const c = live.current.turn, d = 0.004; live.current.onTurn(spin === 'x' ? { ...c, ax: c.ax + d } : spin === 'z' ? { ...c, az: c.az + d } : { ...c, ay: c.ay + d }); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [spin]);
+  const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-1.5 text-[0.75rem]'}`;
+  const on = 'border-[#38bdf8]! text-white translate-y-[2px] shadow-[0_1px_0_#38bdf8]!';
+  const row = (k: 'ax' | 'ay' | 'az', name: string) => (
+    <label key={k} className="contents">
+      <span className="font-black text-[#bae6fd]">{name}</span>
+      <input type="range" min={-180} max={180} value={wrapDeg(turn[k])} aria-label={`turn around ${name}`} className="w-full accent-[#38bdf8] cursor-pointer" onChange={e => { setSpin(null); onTurn({ ...turn, [k]: (+e.target.value * Math.PI) / 180 }); }} />
+      <span className="text-right text-slate-400 tabular-nums">{wrapDeg(turn[k])}°</span>
+    </label>
+  );
+  return (
+    <div data-vo-controls className={`w-full flex flex-col gap-2 ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <div className="grid grid-cols-[auto_1fr_2.8rem] items-center gap-x-2 gap-y-1">{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
+      <div className="flex flex-wrap justify-center gap-1.5">
+        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(TURN0); }}>↺ Back to the start</button>
+        <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}>{spin ? '❚❚ Stop' : '⟳ Spin slowly'}</button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}>⊙ From the top</button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: 0, az: 0 }); }}>▭ From the side</button>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <span className="font-bold text-slate-400">Spin around:</span>
+        {([['y', 'its axis (Y)'], ['x', 'X'], ['z', 'Z (facing you)']] as const).map(([a, n]) => <button key={a} type="button" className={`${btn} ${spin === a ? on : ''}`} onClick={() => setSpin(s => (s === a ? null : a))}>{n}</button>)}
+      </div>
+    </div>
+  );
+}
