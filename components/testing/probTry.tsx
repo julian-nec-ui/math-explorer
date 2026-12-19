@@ -10,6 +10,7 @@ import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
 import { LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
 import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './probModel';
+import { TestPdfButton, type TestRun } from './TestPdf';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
 import type { Rng } from './probModel';
 import { GOLD } from './probPics';
@@ -156,7 +157,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
 }
 
 // ——— one question: picture, words, answer; then right / not quite, with the reason ———
-export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean) => void; nextLabel: string }): ReactElement {
+export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean, given: string) => void; nextLabel: string }): ReactElement {
   const [res, setRes] = useState<{ ok: boolean; given: string } | null>(null);
   const at = q.answerStep ?? q.steps.length - 1;
   const why = q.steps[at].text;
@@ -218,7 +219,7 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
         </div>
         <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2">
           <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })}
-            next={res ? <button type="button" className={`${NEXT_BTN} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok); }}>{nextWords(nextLabel)}</button> : undefined} />
+            next={res ? <button type="button" className={`${NEXT_BTN} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}>{nextWords(nextLabel)}</button> : undefined} />
         </div>
       </div>
     </div>
@@ -259,7 +260,7 @@ export const PROB_LEVELS: Level[] = [
 ];
 const TEST_N = 10;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore }): ReactElement {
+export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, opLabel = 'Probabilities', hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore; opLabel?: string }): ReactElement {
   const [lvl, setLvl] = useState(0);
   const [phase, setPhase] = useState<'setup' | 'run' | 'done' | 'show'>('setup');
   const [run, setRun] = useState(0);
@@ -269,6 +270,10 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
   const qs = useMemo(() => makeRound(L.kinds, TEST_N, L.lv, seed, make), [L, seed, make]);
   const [i, setI] = useState(0);
   const [marks, setMarks] = useState<boolean[]>([]);
+  // (it. 948) the answers given (for the results' PDF) and whether the test was stopped before its end
+  const [givens, setGivens] = useState<string[]>([]);
+  const [stopped, setStopped] = useState(false);
+  const [endAt, setEndAt] = useState(0);
   const [t0, setT0] = useState(0);
   const [now, setNow] = useState(0);
   // (it. 492) the last results, as the other tests show them
@@ -308,10 +313,10 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
     const k = u ? levels.findIndex(x => x.id === u.level) : -1;
     if (!u || k < 0 || u.index >= TEST_N) { store.resume.want = false; return; }
     // (the flag is taken in the timer: React's strict mode mounts twice in development, the first one is cancelled)
-    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
+    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setGivens([]); setStopped(false); setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
     return () => window.clearTimeout(id);
   }, []);
-  const start = () => { voiceHush(); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setT0(Date.now()); setNow(Date.now()); setPhase('run'); };
+  const start = () => { voiceHush(); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); setStopped(false); setT0(Date.now()); setNow(Date.now()); setPhase('run'); };
   const toSetup = () => { voiceHush(); store.discard(); setPhase('setup'); };
   const secs = Math.max(0, Math.round((now - t0) / 1000));
   if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); setPhase('setup'); })}</>;
@@ -344,14 +349,27 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
       )}
     </div>
   );
+  // (it. 948, Julian) Stop test: the test ends here with what was answered (none answered: back to the set-up, nothing kept)
+  const stopNow = () => {
+    voiceHush();
+    if (!marks.length) { toSetup(); return; }
+    store.discard();
+    store.saveResult({ at: Date.now(), level: L.id, score: marks.filter(Boolean).length, total: TEST_N, ms: Date.now() - t0 });
+    setStopped(true); setEndAt(Date.now()); setNow(Date.now()); setPhase('done');
+  };
+  // (it. 948) the results for the PDF: every question, the answered ones with the answer given
+  const ansText = (a: ProbQ['ans']): string => (a.t === 'num' ? String(a.v).replace('-', '−') : a.t === 'choice' ? a.v : `${a.n}/${a.d}`);
+  const results = (): TestRun => ({ op: opLabel, level: { label: L.label, color: L.color, what: L.what }, total: TEST_N, ms: (endAt || now) - t0, at: endAt || now, stopped, hist: store.loadHistory().filter(h => h.level === L.id),
+    rows: qs.map((q, k) => { const at = q.answerStep ?? q.steps.length - 1; return { ask: q.ask, pic: q.pic, given: k < marks.length ? (givens[k] ?? '') : null, right: ansText(q.ans), ok: !!marks[k], why: q.steps[at].text, whyPic: q.steps[at].pic }; }) });
   if (phase === 'done') {
     const score = marks.filter(Boolean).length;
     return (
       <div className="animate-demo-in flex flex-col items-start gap-4 py-1">
         <span className="animate-pop-in text-[1.8rem] sm:text-[2.2rem] font-black leading-none" style={{ color: score >= 8 ? RIGHT_C : score >= 5 ? GOLD : WRONG_C }}>{score} / {TEST_N} <span className="text-[1rem] text-zinc-400">· {Math.round((score / TEST_N) * 100)}% · {mmss(secs)}</span></span>
         <p className="text-[1rem] text-zinc-200">{score === TEST_N ? 'Perfect!' : score >= 8 ? 'Very good!' : score >= 5 ? 'Good — look at the ones that went wrong.' : 'Keep practising: the lessons show how.'} <span className="text-zinc-400">Level: <b style={{ color: L.color }}>{L.label}</b></span></p>
+        {stopped && <p className="text-[0.9rem] text-[#fca5a5]">Stopped after {marks.length} of {TEST_N}: the others count as not answered.</p>}
         <ol className="flex flex-col gap-1.5 w-full">
-          {qs.map((q, k) => (
+          {qs.slice(0, stopped ? marks.length : TEST_N).map((q, k) => (
             <li key={k} className="flex items-start gap-2 text-[0.92rem] leading-snug text-zinc-300">
               <b className="shrink-0 w-5 text-right text-zinc-500">{k + 1}.</b>
               <b className="shrink-0" style={{ color: marks[k] ? RIGHT_C : WRONG_C }}>{marks[k] ? '✓' : '✗'}</b>
@@ -362,6 +380,7 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           <button type="button" className={`${NEW_TEST} ${TIGHT}`} onClick={toSetup}>New test</button>
           <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={start}>Again</button>
+          {marks.length > 0 && <TestPdfButton run={results} opLabel={opLabel} />}
         </div>
       </div>
     );
@@ -377,15 +396,20 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
       </div>
       <div className="land:hidden h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / TEST_N) * 100}%`, background: L.color }} /></div>
       <ProbAsk key={`${run}-${i}`} q={qs[i]} k={820_000 + (run % 50) * 100 + i * 2} head={<>Question {i + 1} of {TEST_N}</>} nextLabel={i + 1 < TEST_N ? 'Next »' : 'See results'}
-        onNext={ok => {
+        onNext={(ok, given) => {
           const m = [...marks, ok];
           setMarks(m);
+          setGivens(gv => [...gv.slice(0, i), given]);
           if (i + 1 < TEST_N) { setI(x => x + 1); return; }
           // (it. 492) finished: kept in the last results, and no longer a test under way
           store.discard();
           store.saveResult({ at: Date.now(), level: L.id, score: m.filter(Boolean).length, total: TEST_N, ms: Date.now() - t0 });
-          setNow(Date.now()); setPhase('done');
+          setStopped(false); setEndAt(Date.now()); setNow(Date.now()); setPhase('done');
         }} />
+      {/* (it. 948, Julian) Stop test: ends it here, with the answers so far (their results can be exported) */}
+      <div className="flex justify-end">
+        <button type="button" data-stop-test onClick={stopNow} className="text-[0.75rem] font-black uppercase tracking-wider text-zinc-400 hover:text-[#fca5a5] border border-zinc-700 hover:border-[#fca5a5]/60 rounded-full px-3 py-1 cursor-pointer">Stop test</button>
+      </div>
     </div>
   );
 }

@@ -71,7 +71,7 @@ export function makeFn(kind: FnKind, r: Rng = freshRng(), lv = 1): ProbQ {
         steps: [{ text: <>On the y-axis, x = 0: f(0) = {putIn(f, 0)} = <Ok>{neg(f.b!)}</Ok>.</>, pic: <Gr r={f} /> }] };
     }
     case 'rule': {
-      const f = linRule(r.int(2, 5), r.int(1, 6)), right = `f(x) = ${f.t}`, w1 = f.m === f.b ? linRule(f.m!, f.b! + 2) : linRule(f.b!, f.m!), w2 = linRule(f.m! + 1, f.b! - 1);
+      const f = linRule(r.int(2, 5), r.int(1, 6)), right = `f(x) = ${f.t}`, w1 = f.m === f.b ? linRule(f.m!, f.b! + 2) : linRule(f.b!, f.m!), w2 = linRule(f.m!, f.b! + 1);
       return { kind, ask: <><Hl>Which rule makes this table?</Hl></>, pic: <FTable r={f} />,
         ans: { t: 'choice', v: right, opts: r.shuffle([right, `f(x) = ${w1.t}`, `f(x) = ${w2.t}`]) }, answer: `slope ${f.m}, f(0) = ${f.b}`,
         steps: [

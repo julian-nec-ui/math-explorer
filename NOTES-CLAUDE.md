@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 946) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 948) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterațiile 947–948 — Exporturi PDF la toate subiectele: lecții și rezultatele testelor
+- 947, lecții: `ExportPdf.sectionsOf` folosește tabela `MAKERS` (line, pv, mt, ef, th, ra, pp, py, fn, eq, prob) — Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions, Equations își pun acum Show me / Try it din modelul lor (înainte cădeau pe exemplele în coloană). Verificat pe toate cele 18 subiecte: Learn + Show me + Try it + răspunsuri. Când adaugi un subiect nou cu `LessonDef.xx`, adaugă-l și în MAKERS.
+- 948, teste: `components/testing/TestPdf.tsx` (machetă 4fc1beb2): `TestPdfButton` + fereastra (All / Missed, Colour / Grey, paginile numărate) + paginile A4 (card cu scorul, nivel, timp, dată, elev; fiecare întrebare cu desenul, răspunsul dat ✓ / tăiat / „Not answered” și cel corect; „How to solve the ones you missed”; istoricul nivelului). Refolosește din ExportPdf (exportate acum): PW/PH/…, Pic, pageWords, freezeSvgs, toGrey, PdfIcon, slug, schoolOf.
+- ProbTest (probTry): butonul **Stop test** (cu 0 răspunsuri: înapoi la set-up, nimic păstrat; altfel salvează rezultatul și arată rezultatele „Stopped after N”); `ProbAsk.onNext(ok, given)` păstrează răspunsurile date (`givens`); exportul doar cu ≥ 1 răspuns. `opLabel` vine din MathExplorer → ProbTestFrame → ProbTest.
+- Testele în coloană (TestDone): butonul lângă Retake / New test când `t.answered > 0` (Finish test = oprirea); rândurile din `exprText` / `answerText(resultOf)`; la rezultat corect dar transport greșit, explicația o spune.
+- Verificat automat (iframe, un răspuns, Stop / Finish, fereastra, paginile, nimic în afara paginii): toate cele 16 teste. Istoricul de probă șters după.
 
 ### Iterațiile 945–946 — Clasa a 8-a: Functions și Equations (tabla, Lessons, Testing, How to use)
 - Machete: artifact „Functions board mock-up” (27d5769c) și „Equations board mock-up” (570a6b3d); copii în public/mock-functions.html, public/mock-equations.html (necomise).

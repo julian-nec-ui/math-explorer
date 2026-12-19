@@ -4,6 +4,24 @@ import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
 import { carriesOf, carryRight, carryText, decOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './additionModel';
 import { ResultChart } from './ResultChart';
+import { TestPdfButton, type TestRun } from './TestPdf';
+import { LEVELS, exprText, type Op } from './additionModel';
+
+// (it. 948) the column test's results for the PDF: each question as a line, the answer given and the right one
+const OP_LABEL: Record<Op, string> = { add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division', frac: 'Fractions' };
+const columnRun = (t: AdditionTest): TestRun => {
+  const L = LEVELS.find(x => x.id === t.level) ?? LEVELS[0];
+  const line = (s: string) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{s.replace(' : ', ' ÷ ')} = ?</b>;
+  return {
+    op: OP_LABEL[t.op], level: { label: L.label, color: L.color }, total: t.questions.length, ms: t.elapsed, at: Date.now(), stopped: t.answered < t.questions.length, timeUp: t.timeUp,
+    hist: t.history.filter(h => h.level === t.level).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
+    rows: t.questions.map((q, i) => {
+      const g = t.answers[i], ok = isRight(q, g, t.carries[i]), res = answerRight(q, g);
+      return { ask: line(exprText(q)), given: g === null || g === undefined ? null : answerText(q, g), right: answerText(q, resultOf(q)), ok,
+        why: <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{answerText(q, resultOf(q))}</b>{res && !ok ? <>. The result was right, but the {q.op === 'sub' ? 'borrows' : isMul2(q) ? 'partial rows' : 'carries'} were not: {carryText(q, t.carries[i])}.</> : '.'}</> };
+    }),
+  };
+};
 import { type AdditionTest } from './useAdditionTest';
 import { ANS, CarryRow, Column, DivLine, Fit, FracLine, Mul2Column, NEW_TEST, NavButton, Num, RETAKE, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
 // the question squares' rows: as few as fit `per` a row, the squares shared out evenly (the first rows one more when it
@@ -157,6 +175,8 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
         <button type="button" className={RETAKE} onClick={t.retake}>Retake</button>
         {/* (Julian) both go back to the setup: Retake with the same additions, New test with everything free (the level too) */}
         <button type="button" className={NEW_TEST} onClick={t.newTest}>New test</button>
+        {/* (it. 948, Julian) the results as a PDF — a finished test, or one ended early with Finish test; not an empty one */}
+        {t.answered > 0 && <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} />}
       </div>
       {/* (Julian) the result as a 3D ring: correct and wrong answers, the score in the middle */}
       <ResultChart score={t.score} total={t.questions.length} />

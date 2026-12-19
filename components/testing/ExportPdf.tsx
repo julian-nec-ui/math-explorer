@@ -20,6 +20,13 @@ import { makeRound, probShowPages, type Maker } from './probTry';
 import { makeLine } from './lineModel';
 import { makePlace } from './pvModel';
 import { makeMt } from './mtModel';
+import { makeEf } from './efModel';
+import { makeTh } from './thModel';
+import { makeRa } from './raModel';
+import { makePp } from './ppModel';
+import { makePy } from './pyModel';
+import { makeFn } from './fnModel';
+import { makeEq } from './eqModel';
 import { fracNodes } from '../math/inlineFrac';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
 import { gradeSuffix, useGrade } from '../roadmap/grades';
@@ -28,31 +35,35 @@ import { A4_W, jpegPdf, type PdfPage, type PdfWord } from '../../lib/pdfWrite';
 // ——— what goes in ———
 type Sec = { label: 'Learn' | 'Show me' | 'Try it'; pages: Page[]; demos?: DemoChunk[]; tries?: TryEx[] };
 type Doc = { lessons: { n: number; def: LessonDef; secs: Sec[] }[]; crumb: string; file: string; title: string };
+// (it. 947, Julian: every export for every topic) the topics whose Show me / Try it are questions (probTry): their kinds
+// and their maker — Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions and Equations were missing here
+// (their PDF fell through to the column operations' worked examples)
+const MAKERS: [keyof LessonDef, Maker | undefined][] = [['line', makeLine as Maker], ['pv', makePlace as Maker], ['mt', makeMt as Maker], ['ef', makeEf as Maker], ['th', makeTh as Maker], ['ra', makeRa as Maker], ['pp', makePp as Maker], ['py', makePy as Maker], ['fn', makeFn as Maker], ['eq', makeEq as Maker], ['prob', undefined]];
 const sectionsOf = (def: LessonDef): Sec[] => {
   const out: Sec[] = [{ label: 'Learn', pages: def.pages?.() ?? [] }];
-  const kinds = def.line ?? def.pv ?? def.mt ?? def.prob;
-  if (def.examples && kinds) out.push({ label: 'Show me', pages: probShowPages(kinds, def.plv ?? 1, 3, def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : undefined) });
+  const hit = MAKERS.find(([k]) => Array.isArray(def[k]));
+  const kinds = hit ? (def[hit[0]] as string[]) : undefined, make = hit?.[1];
+  if (def.examples && kinds) out.push({ label: 'Show me', pages: probShowPages(kinds, def.plv ?? 1, 3, make) });
   // (it. 840) the column's operations: Show me how's steps, a few to a card, beside the column as they leave it
   else if (def.examples) out.push({ label: 'Show me', pages: [], demos: demoChunks(def) });
   // (it. 841) Try it: 3 exercises to solve on the paper; their answers on the last pages
-  const make = def.line ? (makeLine as Maker) : def.pv ? (makePlace as Maker) : def.mt ? (makeMt as Maker) : undefined;
   if (def.examples && !def.noTry) out.push({ label: 'Try it', pages: [], tries: kinds ? tryProbs(makeRound(kinds, 3, def.plv ?? 1, undefined, make)) : tryCols(def) });
   return out;
 };
-const slug = (s: string): string => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const schoolOf = (g: number): string => (g <= 5 ? 'Elementary School' : g <= 8 ? 'Middle School' : 'High School');
+export const slug = (s: string): string => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const schoolOf = (g: number): string => (g <= 5 ? 'Elementary School' : g <= 8 ? 'Middle School' : 'High School');
 // (a lesson with a Show me: its examples, as pages or as worked columns)
 const hasShow = (d: LessonDef): boolean => !!d.examples && !d.soon;
 
 // ——— the A4 page: 794 × 1123 CSS pixels (96 a inch) ———
-const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = 28, GAP = 12;
-const ROOM = PH - 2 * PAD_Y - HEAD - FOOT;
-const DPI_RATIO = 300 / 96;
+export const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = 28, GAP = 12;
+export const ROOM = PH - 2 * PAD_Y - HEAD - FOOT;
+export const DPI_RATIO = 300 / 96;
 
 // (Julian: the text selectable) a page's words, each where it is drawn — the graphs' numbers and labels too —, for the
 // PDF's invisible text over the picture: its box on the page (in points), its size, and how much Helvetica must be
 // stretched to cover it
-const pageWords = (el: HTMLElement): PdfWord[] => {
+export const pageWords = (el: HTMLElement): PdfWord[] => {
   const pr = el.getBoundingClientRect(), f = A4_W / PW;
   const ctx = document.createElement('canvas').getContext('2d');
   const range = document.createRange();
@@ -88,7 +99,7 @@ const pageWords = (el: HTMLElement): PdfWord[] => {
 // lines that come in with a motion were drawn invisible. So, before a page is drawn: each part's look, as it is now that
 // every motion has ended, written on the part itself, and the pictures' <style>s taken out)
 const SVG_LOOK = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'visibility', 'display', 'transform', 'transform-origin', 'transform-box', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'paint-order', 'filter'];
-const freezeSvgs = (page: HTMLElement): void => {
+export const freezeSvgs = (page: HTMLElement): void => {
   const parts = Array.from(page.querySelectorAll<SVGElement>('svg *')).filter(e => e.tagName.toLowerCase() !== 'style');
   const looks = parts.map(e => { const cs = getComputedStyle(e); return SVG_LOOK.map(p => [p, cs.getPropertyValue(p)] as const); });
   parts.forEach((e, i) => { looks[i].forEach(([p, v]) => { if (v) e.style.setProperty(p, v); }); e.style.setProperty('animation', 'none'); e.style.setProperty('transition', 'none'); });
@@ -102,7 +113,7 @@ const drawnWidth = (el: HTMLElement): number => {
   el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
   return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
 };
-function Pic({ children }: { children: ReactNode }): ReactElement {
+export function Pic({ children }: { children: ReactNode }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   // (never wider than its place on the card)
   useLayoutEffect(() => {
@@ -221,7 +232,7 @@ type Phase = { at: 'idle' } | { at: 'run'; done: number; label: string } | { at:
 // band on its top half, its left end folded behind the sheet — and a round green badge with a white arrow down (the
 // export). Its gradients get their own ids (useId): the same ids on two icons break when one of them is hidden
 // (it. 906, Julian) 27px — the button only 1px taller: 2px of the icon each side hang over its line (-my-[2px])
-function PdfIcon({ size = 27 }: { size?: number }): ReactElement {
+export function PdfIcon({ size = 27 }: { size?: number }): ReactElement {
   const id = useId().replace(/:/g, '');
   const g = (n: string) => `${n}${id}`;
   return (
@@ -259,7 +270,7 @@ function PdfIcon({ size = 27 }: { size?: number }): ReactElement {
 const ICON = <PdfIcon />;
 
 // (it. 879) a page drawn in grey: each pixel's brightness (Rec. 601 weights) in all three colours
-function toGrey(c: HTMLCanvasElement): void {
+export function toGrey(c: HTMLCanvasElement): void {
   const ctx = c.getContext('2d');
   if (!ctx) return;
   const img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
