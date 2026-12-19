@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 949) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 950) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,15 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterația 950 — Clasa a 8-a: Volume (cilindru, con, sferă — tabla, Lessons, Testing, How to use, PDF)
+- Machete: artifact „Volume board mock-up” (1466ad8a; copie public/mock-volume.html) și „Volume: cone and sphere colours” (ec939a8a; public/mock-volume-colours.html) — necomise. Culori (Julian): cilindrul sticlă albastră #38BDF8 (neschimbat, „cel mai bun”), conul **sage glass** #6FBF8E (marginea #BFE8CD), sfera **rose glass** #F472B6 (marginea #FBCFE8), apa turnată din con #3CC4B4. Corpuri transparente (fill-opacity ~.3), umbră sub ele, fără strălucire.
+- Reguli de desen (Julian): punctate DOAR muchiile ascunse — jumătatea din spate a cercurilor, axa (înălțimea), raza, diametrul, diagonala cilindrului; muchiile din față pline. Eticheta h lângă axă, la jumătatea dintre încrucișarea diagonalei cu axa și muchia din spate a bazei (nu pe încrucișare); r deasupra mijlocului unei raze (linia razei punctată, albă), la aceeași distanță de linie ca h. Sfera: raza punctată, „h = 2r = …” sus. Pe tablă: h urcă deasupra suprafeței apei dacă ar sta pe ea; h ținut deasupra lui r la corpuri scunde.
+- `grade8/volGeo.tsx`: `VolFig` (t 0 cilindru / 1 con / 2 sferă; fill = apa, disk = baza colorată, cyl = conul lângă cilindru / sfera în cilindrul 2r, pour = conul înclinat −70°, narrow = conul deasupra cilindrului, dia = diametrul, rl / hl = alte etichete, px = lățimea afișată → mărimea literelor, fit = umple o cutie de înălțime fixă). viewBox calculat (ca getBBox din machetă). piText / cylV / coneV / sphV.
+- `VolumeBoard.tsx` (op `volume`, „Vol.”, ◉, #38bdf8): N1 = seed 1–999. Taburi 3D Cylinder / Cone / Sphere + „Ex. n/4”; figura într-o cutie de înălțime fixă (270 / înalt 250 / jos 170 — nu sare tabla când apare conul); formulele rând cu rând (cele nedezvăluite estompate), V = … în casete. Explain (4 exemple): 1. cilindrul (baza, umplut), conul turnat (o treime), sfera în cilindrul 2r (două treimi); 2. alt cilindru; 3. alt con (h ∈ 3, 6, 9); 4. altă sferă.
+- `voModel` (base, cyl, diam, third, cone, sphere, findH, compare, story — răspunsul = numărul din fața lui π, întreg), `lessonsVolume` (8 lecții, 3–4 exemple), LessonDef.vo, VO_STORE, tours/voStops, MAKERS ['vo', makeVo]; grades 8, roadmap (◉ Volume OPEN), carusel.
+- Verificat: tsc, lint (baseline 21 warnings), 6000 de întrebări (0 probleme: răspuns întreg > 0, fără NaN), 999 seed-uri; tabla pe desktop (Explain: cilindru, con turnat, sferă), 375, 320 (rândul de taburi se împachetează), 844×390; lecția 4 Learn și test Pro pe telefon. Neverificat: turul How to use complet, PDF-urile Volume.
+- Rămas din plan: Exponents & Scientific Notation, Roots & Irrational Numbers, Transformations, Angles, Scatter Plots, Functions partea 2.
 
 ### Iterația 949 — Clasa a 8-a: Systems of Equations (tabla, Lessons, Testing, How to use, PDF)
 - Machetă: artifact „Systems of Equations board mock-up” (8500b80b; copie public/mock-systems.html, necomisă). Culori: linia 1 #F2B84B, linia 2 #3CC4B4, punctul / soluția #F472B6.

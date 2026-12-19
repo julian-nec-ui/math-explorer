@@ -212,3 +212,14 @@ export const SY_STORE = {
   discard: (): void => { try { localStorage.removeItem(SY_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+// (it. 950) Volume
+const VO_HISTORY_KEY = 'math-explorer-volume-history';
+const VO_UNFINISHED_KEY = 'math-explorer-volume-unfinished';
+export const VO_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(VO_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(VO_HISTORY_KEY, JSON.stringify([r, ...VO_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(VO_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(VO_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(VO_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

@@ -19,6 +19,7 @@ import { pyStops } from './tours/pyStops';
 import { fnStops } from './tours/fnStops';
 import { eqStops } from './tours/eqStops';
 import { syStops } from './tours/syStops';
+import { voStops } from './tours/voStops';
 
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   probability: probStops(),
@@ -41,6 +42,8 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   functions: fnStops(),
   equations: eqStops(),
   systems: syStops(),
+  // (it. 950) Volume's own tour
+  volume: voStops(),
   addition: [
     tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),

@@ -1,0 +1,109 @@
+"use client";
+
+// (it. 950, Julian — mock-up "Volume board", 1466ad8a) Volume of cylinders, cones and spheres, grade 8 (8.G.9). The shapes
+// drawn round and see-through: the cylinder blue glass (Julian: the best one), the cone sage glass, the sphere rose glass
+// (Julian picked them from "cone and sphere colours", ec939a8a). Only the hidden edges dashed (the back half of a circle,
+// the axis, the radius, the diagonal). h beside the axis, halfway between the diagonal's crossing and the back edge; r over
+// the middle of one radius. The water fills the cylinder (cone poured in: a third). Used by the board, lessons and test
+import { type ReactElement } from 'react';
+
+export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3cc4b4';
+export type VolT = 0 | 1 | 2;
+export type VolFigProps = {
+  t: VolT; r: number; h: number; id: string;
+  fill?: number; disk?: boolean; cyl?: boolean; pour?: number; narrow?: boolean;
+  labels?: boolean; rl?: string; hl?: string; dia?: boolean;
+  // the width it is shown at, in px: the words keep the same size whatever the shape's size
+  px?: number;
+  // fill a box of a fixed height (the board: no jump when the cone comes in beside the cylinder)
+  fit?: boolean;
+};
+
+// "45π", "40/3 π"
+export const piText = (num: number, den = 1): string => { const g = gcd(Math.abs(num), den), a = num / g, b = den / g; return b === 1 ? `${a}π` : `${a}/${b} π`; };
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+export const about = (v: number): string => String(Math.round(v * 10) / 10);
+export const cylV = (r: number, h: number) => r * r * h;
+export const coneV = (r: number, h: number) => (r * r * h) / 3;
+export const sphV = (r: number) => (4 * r ** 3) / 3;
+
+export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour = 0, narrow = false, labels = true, rl, hl, dia = false, px = 300, fit = false }: VolFigProps): ReactElement {
+  const U = Math.min(46, 250 / Math.max(h, 2 * r), 150 / r), cx = 165, base = 305, R = r * U, H = (t === 2 ? 2 * r : h) * U, top = base - H, e = R * 0.32;
+  const withCone = t === 1 && cyl;
+  const kx = withCone ? (narrow ? cx + R * 0.35 : cx + R + 120) : cx, kb = withCone ? (narrow ? top - e - 10 : top + H * 0.62) : base;
+  const kR = withCone ? R * 0.55 : R, kH = withCone ? H * 0.55 : H, ke = kR * 0.32;
+  // the box round it all (what the mock-up measured with getBBox)
+  const y1 = base + 8 + e * 1.1;
+  let x0 = cx - R * 1.15, x1 = Math.max(cx + R * 1.15, labels ? cx + 95 : 0), y0 = top - e;
+  if (withCone) { const m = Math.max(kR + 4, kH * 0.62); x0 = Math.min(x0, kx - m); x1 = Math.max(x1, kx + m); y0 = Math.min(y0, kb - kH / 2 - m); }
+  const pad = 12, vx = x0 - pad, vy = y0 - pad, vw = x1 - x0 + 2 * pad, vh = y1 - y0 + 2 * pad;
+  const k = Math.max(1, vw / px), fs = 15 * k;
+  const lab = (x: number, y: number, s: string, key: string) => <text key={key} x={x} y={y} fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round' }}>{s}</text>;
+  const G = (s: string) => `${id}-${s}`;
+  const showGlass = t === 0 || cyl;
+  const dash = (x1_: number, y1_: number, x2: number, y2: number, op: number, da = '5 5', c = '#e0f2fe', sw = 1.5, key?: string) => <line key={key} x1={x1_} y1={y1_} x2={x2} y2={y2} stroke={c} strokeWidth={sw} strokeDasharray={da} opacity={op} />;
+  const sc = base - r * U;
+  const yh = ((top + base) / 2 + (base - e)) / 2;
+  // (the water's surface in the way of h: h just above it)
+  // (a short shape with big words: h kept clear above r)
+  const lv = base - fill * H, h0 = Math.min(yh + 5, base - 9 - fs * 1.25), hy = fill > 0 && fill < 1 && Math.abs(lv - h0) < 24 * k ? lv - 16 * k : h0;
+  const tr = (ms = 900) => `transform ${ms}ms cubic-bezier(.3,.8,.3,1)`;
+  return (
+    <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} className={`block w-full ${fit ? 'h-full' : 'h-auto'}`} role="img" aria-label={t === 0 ? 'cylinder' : t === 1 ? 'cone' : 'sphere'}>
+      <defs>
+        <linearGradient id={G('c')} x1="0" x2="1"><stop offset="0" stopColor="#0c4a6e" /><stop offset=".35" stopColor="#38bdf8" /><stop offset=".6" stopColor="#7dd3fc" /><stop offset="1" stopColor="#0c4a6e" /></linearGradient>
+        <linearGradient id={G('o')} x1="0" x2="1"><stop offset="0" stopColor="#1f4a32" /><stop offset=".42" stopColor="#6fbf8e" /><stop offset=".62" stopColor="#bfe8cd" /><stop offset="1" stopColor="#1f4a32" /></linearGradient>
+        <radialGradient id={G('s')} cx=".36" cy=".3" r=".75"><stop offset="0" stopColor="#fbcfe8" /><stop offset=".5" stopColor="#f472b6" /><stop offset="1" stopColor="#6b1d3f" /></radialGradient>
+        <linearGradient id={G('w')} x1="0" x2="1"><stop offset="0" stopColor="#0f5249" /><stop offset=".45" stopColor="#3cc4b4" /><stop offset="1" stopColor="#0f5249" /></linearGradient>
+        <clipPath id={G('cl')}><rect x={cx - R} y={top} width={2 * R} height={H} /><ellipse cx={cx} cy={base} rx={R} ry={e} /></clipPath>
+        <filter id={G('sh')} x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" floodOpacity=".55" /></filter>
+      </defs>
+      <ellipse cx={cx} cy={base + 8} rx={R * 1.15} ry={e * 1.1} fill="#000" opacity={0.35} />
+      {/* the cylinder: blue glass */}
+      <g opacity={showGlass ? (t === 2 ? 0.9 : 1) : 0} style={{ transition: 'opacity .6s' }}>
+        <rect x={cx - R} y={top} width={2 * R} height={H} fill={`url(#${G('c')})`} opacity={0.28} />
+        <ellipse cx={cx} cy={base} rx={R} ry={e} fill="#0c4a6e" opacity={0.5} />
+        <path d={`M${cx - R} ${top} V${base} A${R} ${e} 0 0 0 ${cx + R} ${base} V${top}`} fill="none" stroke="#7dd3fc" strokeWidth={2} />
+        <path d={`M${cx - R} ${base} A${R} ${e} 0 0 1 ${cx + R} ${base}`} fill="none" stroke="#7dd3fc" strokeWidth={1.6} strokeDasharray="5 5" opacity={0.85} />
+        {t !== 2 && dash(cx, top, cx, base, 0.75)}
+        {t !== 2 && dash(cx - R, base, cx + R, base, 0.55, '4 5', '#e0f2fe', 1.3)}
+        {t !== 2 && dash(cx - R, base, cx + R, top, 0.45, '4 6', '#e0f2fe', 1.3)}
+        <ellipse cx={cx} cy={top} rx={R} ry={e} fill="rgba(125,211,252,.12)" stroke="#7dd3fc" strokeWidth={2} />
+      </g>
+      {/* the water (blue in the cylinder, teal from the cones) */}
+      {t !== 2 && (
+        <g clipPath={`url(#${G('cl')})`} opacity={fill > 0 ? 1 : 0} style={{ transition: 'opacity .4s' }}>
+          <rect x={cx - R} y={top} width={2 * R} height={H + e + 2} fill={`url(#${G(t === 1 ? 'w' : 'c')})`} style={{ transform: `translateY(${(1 - fill) * H}px)`, transition: tr() }} />
+        </g>
+      )}
+      {t !== 2 && fill > 0 && <ellipse cx={cx} cy={base} rx={R} ry={e} fill={t === 1 ? '#5eead4' : '#7dd3fc'} opacity={0.9} style={{ transform: `translateY(${-fill * H}px)`, transition: tr() }} />}
+      {t === 0 && disk && <ellipse cx={cx} cy={base} rx={R} ry={e} fill="#38bdf8" stroke="#e0f2fe" strokeWidth={2} />}
+      {/* the cone: sage glass; beside the cylinder (or above it on a narrow screen) when it is poured in */}
+      {t === 1 && (
+        <g filter={`url(#${G('sh')})`} style={{ transform: `rotate(${pour}deg)`, transformBox: 'view-box', transformOrigin: `${kx}px ${kb - kH / 2}px`, transition: tr(600) }}>
+          <path d={`M${kx - kR} ${kb} L${kx} ${kb - kH} L${kx + kR} ${kb} A${kR} ${ke} 0 0 1 ${kx - kR} ${kb}`} fill={`url(#${G('o')})`} fillOpacity={0.32} stroke="#bfe8cd" strokeWidth={2} />
+          <path d={`M${kx - kR} ${kb} A${kR} ${ke} 0 0 1 ${kx + kR} ${kb}`} fill="none" stroke="#bfe8cd" strokeWidth={1.5} strokeDasharray="4 4" opacity={0.8} />
+          {dash(kx, kb - kH, kx, kb, 0.8, '4 4', '#fff', 1.4)}
+          {dash(kx, kb, kx + kR, kb, 0.8, '4 4', '#fff', 1.4)}
+        </g>
+      )}
+      {/* the sphere: rose glass, in a cylinder 2r high */}
+      {t === 2 && (
+        <g>
+          <circle cx={cx} cy={sc} r={R} fill={`url(#${G('s')})`} fillOpacity={0.3} stroke="#fbcfe8" strokeWidth={1.8} filter={`url(#${G('sh')})`} />
+          <path d={`M${cx - R} ${sc} A${R} ${e} 0 0 0 ${cx + R} ${sc}`} fill="none" stroke="#fbcfe8" strokeWidth={1.6} opacity={0.85} />
+          <path d={`M${cx - R} ${sc} A${R} ${e} 0 0 1 ${cx + R} ${sc}`} fill="none" stroke="#fbcfe8" strokeWidth={1.4} strokeDasharray="5 5" opacity={0.65} />
+          {dash(cx, sc - R, cx, sc + R, 0.6, '4 5', '#fbcfe8', 1.3)}
+          {dia ? dash(cx - R, sc, cx + R, sc, 0.9, '5 5', '#fff', 1.8) : dash(cx, sc, cx + R, sc, 0.9, '5 5', '#fff', 1.8)}
+        </g>
+      )}
+      {labels && t !== 2 && !(t === 1 && cyl) && [
+        lab(cx + 7, hy, hl ?? `h = ${h}`, 'h'),
+        dia ? dash(cx - R, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl') : <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />,
+        lab(dia ? cx - 22 : cx + R / 2 - 17, base - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r'),
+      ]}
+      {labels && t === 1 && cyl && [lab(cx + 7, hy, hl ?? `h = ${h}`, 'h'), <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />, lab(cx + R / 2 - 17, base - 9, rl ?? `r = ${r}`, 'r')]}
+      {labels && t === 2 && [lab(dia ? cx - 22 : cx + R / 2 - 17, sc - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r'), ...(cyl ? [lab(cx + 7, top + 18 * k, hl ?? `h = 2r = ${2 * r}`, 'h')] : [])]}
+    </svg>
+  );
+}

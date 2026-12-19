@@ -22,6 +22,7 @@ import PythagorasBoard from './grade8/PythagorasBoard';
 import FunctionsBoard from './grade8/FunctionsBoard';
 import EquationsBoard from './grade8/EquationsBoard';
 import SystemsBoard from './grade8/SystemsBoard';
+import VolumeBoard from './grade8/VolumeBoard';
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
@@ -150,4 +151,7 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 949, Julian — mock-up "Systems of Equations board") grade 8: two lines, their crossing point; three ways to solve
   { id: 'systems', label: 'Systems of Equations', short: 'Syst.', icon: '∩', color: '#f472b6', category: 'algebra', framed: true,
     board: c => <SystemsBoard key={`systems-${c.boardKey}`} {...props(c)} /> },
+  // (it. 950, Julian — mock-up "Volume board") grade 8: the volume of a cylinder, a cone (a third) and a sphere
+  { id: 'volume', label: 'Volume', short: 'Vol.', icon: '◉', color: '#38bdf8', category: 'algebra', framed: true,
+    board: c => <VolumeBoard key={`volume-${c.boardKey}`} {...props(c)} /> },
 ];

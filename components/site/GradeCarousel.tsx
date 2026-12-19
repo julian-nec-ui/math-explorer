@@ -32,6 +32,7 @@ const ABOUT: Record<string, string> = {
   'Equations': 'Solving for x on a balance: the same to both sides.',
   'Functions': 'A machine with a rule: tables, graphs, linear or not.',
   'Systems of Equations': 'Two lines and the point on both: graph, substitution, elimination.',
+  Volume: 'How much cylinders, cones and spheres hold: πr²h, a third of it, 4/3 πr³.',
 };
 
 const SCHOOLS: School[] = [
@@ -45,7 +46,7 @@ const SCHOOLS: School[] = [
   { name: 'Middle School', span: '6–8', c: '#f43f5e', grades: [
     { g: 6, text: 'Dividing fractions, longer decimals, ratios and rates.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8]] },
     { g: 7, text: 'Negative numbers, probability, slopes and proportions.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8]] },
-    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 8], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8]] },
+    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 8], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8], ['◉', 'Volume', 8]] },
   ] },
   { name: 'High School', span: '9–12', c: '#38bdf8', grades: [
     { g: 9, text: 'Functions and inequalities.', topics: null },
