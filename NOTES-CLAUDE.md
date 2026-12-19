@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 943) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 944) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -657,6 +657,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### Iterația 916 — numele aplicației pe toate taburile, Explore math pe carusele
 - components/site/SiteMark.tsx: pe What we do / Explore math / Contact us, în locul LEARN • EXPLAIN • EXPLORE (butonul tururului rămâne). md+: "Math Explorer" mic în metalul titlului, barele roșii la piciorul h (dreapta) și p (măsurate cu canvas: h stem 0.39–0.575em, p 0.04–0.225em); telefon: monograma ME (SVG), piciorul stâng al M-ului și bara de jos a E-ului roșii, rotunjite, fără verde sub ele. Clic: Home (leavePage).
 - components/site/GradeCarousel.tsx + site.css .site-car-*: trei carusele 3D (Elementary 1–5, Middle 6–8, High 9–12). Trackpad (wheel deltaX, se așază după 140 ms), drag cu degetul / mouse-ul (live, apoi snap), săgeți (ascunse sub 40rem), buline, ← →. Tap pe cardul din față: se întoarce (spate: subiecte, lecții, ce înveți). data-no-swipe pe stage (altfel useSwipeTabs schimba tabul). Numărul de lecții e scris de mână din lessons*.tsx — de actualizat când apar lecții noi.
+
+### Iterația 944 — Explore math: banda dintre săgeți se poate glisa
+- `.site-car-nav` are `data-no-swipe` (nu mai schimbă tabul site-ului) și handler-e de pointer: deget / creion — mișcă tamburul ca pe carduri (pos = p0 − dx/step, aceeași rotunjire); mouse — tragi punctul curent (pos = p0 + dx/DOT_PITCH, 28px = un card), la eliberare merge la cel mai apropiat. Click-ul de după o tragere e ignorat (navMoved). CSS: touch-action pan-y, user-select none, cursor grab pe punctul curent.
 
 ### Iterația 943 — Clasa a 8-a: Pythagoras (tabla, Lessons, Testing, How to use)
 - Machetă: artifact „Pythagoras board mock-up” (19b5b3da; copie în public/mock-pythagoras.html, necomisă). Culori: a #F2B84B, b #3CC4B4, c #EF7D6D (PY_A / PY_B / PY_C). Radicalul desenat (componenta `Rad` din pyGeo: SVG + bară) — √ din font în Georgia italic arăta ca un checkmark (Julian). Folosește-l peste tot unde apare un radical.

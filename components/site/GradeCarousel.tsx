@@ -87,6 +87,7 @@ function rimSlabs(W: number, H: number): Slab[] {
 // bend: the front face is drawn NS times, each copy clipped to one vertical strip and turned onto the curve; the rim's
 // slabs follow the same curve. Moved frame by frame (requestAnimationFrame), not by CSS transitions — a transition can't
 // bend; the turn-over is still CSS, on the inner .site-car-flip
+const DOT_PITCH = 28; // (a dot 24px + the 4px gap: dragging the current dot one pitch = one card)
 const NS = 9, BEND = (34 * Math.PI) / 180, FACE_Z = 13;
 // a piece whose centre is u from the card's middle, ax = (the card's middle − the piece's own transform origin), laid on
 // the bend's arc (radius W/φ): moved to the middle, pushed out to the radius, turned by its angle, pulled back
@@ -137,6 +138,8 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
   const drag = useRef<{ x: number; p0: number; id: number } | null>(null);
   const moved = useRef(false);
   const wheelT = useRef(0);
+  const navDrag = useRef<{ x: number; p0: number; id: number; mouse: boolean } | null>(null);
+  const navMoved = useRef(false);
   const clamp = (v: number) => Math.max(-0.35, Math.min(n - 1 + 0.35, v));
   const D = wide ? 27 : 44, lim = wide ? 4.2 : 2.6; // (it. 924, Julian) a wide screen: a bigger ring (27° a card), more of it seen
   const Rr = (w / 2) / Math.tan((D * Math.PI) / 360) * 1.14;
@@ -311,10 +314,37 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
         })}
       </div>
       {/* (it. 918, Julian) the arrows under the carousel, either side of the dots — never over the cards; on a phone too */}
-      <div className="site-car-nav">
+      {/* (it. 944, Julian) the strip between the arrows swipes too: on a phone / tablet a finger moves the cards as on the
+          cards themselves (data-no-swipe: it no longer turns the site's page); with a mouse the current dot can be dragged
+          to another dot. Dots still go where they are clicked */}
+      <div className="site-car-nav" data-no-swipe
+        onPointerDown={e => {
+          if ((e.target as Element).closest('.site-car-arr')) return;
+          navDrag.current = { x: e.clientX, p0: posRef.current, id: e.pointerId, mouse: e.pointerType === 'mouse' };
+          navMoved.current = false;
+        }}
+        onPointerMove={e => {
+          const d = navDrag.current;
+          if (!d || d.id !== e.pointerId) return;
+          const dx = e.clientX - d.x;
+          if (!navMoved.current && Math.abs(dx) > 6) {
+            navMoved.current = true; live.current = true; setFlip(-1);
+            try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* the pointer already gone */ }
+          }
+          if (navMoved.current) setPos(clamp(d.mouse ? d.p0 + dx / DOT_PITCH : d.p0 - dx / step));
+        }}
+        onPointerUp={() => {
+          const d = navDrag.current;
+          navDrag.current = null;
+          if (!d || !navMoved.current) return;
+          const v = posRef.current - d.p0;
+          go(d.mouse ? Math.round(posRef.current) : Math.abs(v) > 0.15 ? Math.round(d.p0 + Math.sign(v) * Math.max(1, Math.round(Math.abs(v)))) : Math.round(d.p0));
+          window.setTimeout(() => { navMoved.current = false; }, 0);
+        }}
+        onPointerCancel={() => { const d = navDrag.current; navDrag.current = null; if (d && navMoved.current) go(Math.round(posRef.current)); navMoved.current = false; }}>
         <button type="button" className="site-car-arr" data-dir="prev" aria-label="Previous grade" disabled={k === 0} onClick={() => go(k - 1)}><Chevron d="M16 8 L6 20 L16 32" /></button>
         <div className="site-car-dots">
-          {s.grades.map((g, i) => <button key={g.g} type="button" aria-label={`Grade ${g.g}`} aria-current={i === k || undefined} onClick={() => go(i)} />)}
+          {s.grades.map((g, i) => <button key={g.g} type="button" aria-label={`Grade ${g.g}`} aria-current={i === k || undefined} onClick={() => { if (!navMoved.current) go(i); }} />)}
         </div>
         <button type="button" className="site-car-arr" data-dir="next" aria-label="Next grade" disabled={k === n - 1} onClick={() => go(k + 1)}><Chevron d="M8 8 L18 20 L8 32" /></button>
       </div>
