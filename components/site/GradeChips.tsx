@@ -124,7 +124,9 @@ export function GradeChips(): ReactElement {
       // they are cut at the page's foot, so the page never grows longer for a moment)
       overflowX: 'visible', overflowY: 'clip', pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
-    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px`, perspective: `${Math.round(Math.max(W, H) * 1.6)}px` });
+    // (it. 953 fix 2) a phone: NO perspective at all — Safari sorts 3D layers in depth across the page (a tilted half's far
+    // side, behind z = 0, went behind the background's own layers: the flicker and the background showing through)
+    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px`, ...(onPhone() ? {} : { perspective: `${Math.round(Math.max(W, H) * 1.6)}px` }) });
     frame.appendChild(stage);
     const anims: Animation[] = [];
     for (const pt of parts) {
@@ -201,7 +203,11 @@ export function GradeChips(): ReactElement {
         const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
         // (it. 953 fix) flat from 80% on: a plain 2D move, and nothing at all at the end — the same picture as the real
         // panel when they swap, no resampling flash
-        frames.push({ offset: x, transform: k === 24 ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
+        // (a phone: the tilt drawn in 2D only — the half squeezed toward its cut by cos(tilt), across the cut — a plain 2D
+        // matrix, nothing in depth: what a phone showed without flicker before the 3D)
+        const cutA = (Math.atan2(q.u[1], q.u[0]) * 180) / Math.PI;
+        const tilt2d = `rotate(${cutA.toFixed(3)}deg) scaleY(${Math.cos((tl * Math.PI) / 180).toFixed(4)}) rotate(${(-cutA).toFixed(3)}deg)`;
+        frames.push({ offset: x, transform: k === 24 ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : q.flat3d ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ${tilt2d}` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
         if (q.flat3d) edgeFrames.push({ offset: x, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side > 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
       }
       const dur = Math.round(ms * 1.3);
