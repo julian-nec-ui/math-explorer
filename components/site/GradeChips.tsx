@@ -49,7 +49,10 @@ const SEAMS = [112, 222];
 // exactly as wide as its box — on a phone as wide as the panel it opens (the same 26rem / full width)
 const VB = '2.7 0 329.6 40';
 // (it. 953, Julian) on a phone the three chips stand 2–3 px apart (the outer two moved out 2.5 units each)
-const GAP = ['phone:-translate-x-[2.5px]', '', 'phone:translate-x-[2.5px]'];
+// (it. 953 fix: 2.5 was eaten by the 2.6-wide borders — they touched) 5.5 units out: ~3 px clear between the borders;
+// the outer names move with their chips
+const GAP = ['phone:-translate-x-[5.5px]', '', 'phone:translate-x-[5.5px]'];
+const GAP_NAME = ['phone:-ml-[6px]', '', 'phone:ml-[6px]'];
 const CUTS = ['0%', '33.16%', '66.54%', '100%']; // where each chip's click area starts and ends (the seams at 112, 222)
 const LABEL_X = ['18.62%', '51.4%', '82.27%'];
 
@@ -380,7 +383,7 @@ export function GradeChips(): ReactElement {
           </button>
         ))}
         {TABS.map((gr, i) => (
-          <span key={gr.title} aria-hidden="true" className="site-grade-name pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-bold"
+          <span key={gr.title} aria-hidden="true" className={`${GAP_NAME[i]} site-grade-name pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-bold`}
             style={{ left: LABEL_X[i], color: `color-mix(in srgb, ${gr.color} 30%, white)` }}>{gr.title}</span>
         ))}
       </div>
