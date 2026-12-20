@@ -205,10 +205,19 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const avH = availableHeight ?? 800;
   // (a phone held upright, a shape picked by hand: as big as the width allows — the page may scroll a little; while
   // explaining, it keeps to the screen's height, for the balloon under it)
-  const figH = Math.round(tall && !phone ? Math.min(460, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(260, Math.min(620, w * 0.48)));
+  const figH = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(260, Math.min(806, w * 0.64))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
   const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t) : linesOf(S.ex, e);
   // (Julian) the tabs work by hand too, when nothing is being explained
   const pick = (t: VolT) => { if (!run) { setFrame(null); setS({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true }); setTurn(turnStart(t)); } };
+  const phoneSel = phone && !!S.sel && !run;
+  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} /></div>;
+  const line = (x: (typeof L)[number], i: number) => (
+              <span key={`${S.ex}-${i}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1.1rem]' : 'text-[1.5rem]'} font-bold text-white` : ''}`}
+                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}) }}>
+                {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
+                  : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em]" style={{ color: x.kc ?? '#bae6fd' }}>{x.k}:</span>}{x.l}</>}
+              </span>
+  );
   return (
     <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
       <div data-vo-board data-tour-avoid className={`w-full rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
@@ -220,25 +229,23 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           })}
           <span className={`ml-1 whitespace-nowrap px-1 font-black uppercase tracking-[0.12em] text-[#bae6fd] ${low ? 'text-[0.5rem]' : 'text-[0.6rem]'}`}>Ex. {S.ex + 1}/{NEX}</span>
         </div>
-        <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'}`}>
-          <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 760 }}>
+        <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]'}`}>
+          <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990 }}>
           <div className="w-full" style={{ height: figH }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} />
               : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit />}
           </div>
+          {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
+              the voice — the picture first; the formulas below, to scroll to */}
+          {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
+          {phoneSel && <div className="w-full mt-1">{ctrls}</div>}
           </div>
           <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : 'text-[1.25rem] gap-2.5'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-            {L.map((x, i) => (
-              <span key={`${S.ex}-${i}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1.1rem]' : 'text-[1.5rem]'} font-bold text-white` : ''}`}
-                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}) }}>
-                {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
-                  : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em]" style={{ color: x.kc ?? '#bae6fd' }}>{x.k}:</span>}{x.l}</>}
-              </span>
-            ))}
+            {L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}
           </div>
         </div>
-        {S.sel && !run && <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} /></div>}
+        {S.sel && !run && !phoneSel && ctrls}
       </div>
     </div>
   );

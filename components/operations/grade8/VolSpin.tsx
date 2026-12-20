@@ -31,6 +31,21 @@ export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: 
   const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r); return { R: r * u, A: 0, H: (t === 2 ? 2 * r : h) * u };
 }
 
+// (it. 953, Julian: on a phone, once tipped, the shape couldn't be turned back) a drag turns the shape about the SCREEN's
+// axes, whatever its position: the turn so far (Rz·Rx·Ry, as rot() applies it) gets the new small turn in front, and is
+// read back into X, Y, Z. So any position is reachable and every drag can be undone by dragging back
+type M3 = number[][];
+const mul = (a: M3, b: M3): M3 => a.map(r => [0, 1, 2].map(j => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+const mRx = (v: number): M3 => { const c = Math.cos(v), s = Math.sin(v); return [[1, 0, 0], [0, c, -s], [0, s, c]]; };
+const mRy = (v: number): M3 => { const c = Math.cos(v), s = Math.sin(v); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+const mRz = (v: number): M3 => { const c = Math.cos(v), s = Math.sin(v); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
+export function screenTurn(t: Turn, dX: number, dY: number, dZ = 0): Turn {
+  const m = mul(mRz(dZ), mul(mRx(dX), mul(mRy(dY), mul(mRz(t.az), mul(mRx(t.ax), mRy(t.ay))))));
+  const ax = Math.asin(Math.max(-1, Math.min(1, m[2][1])));
+  if (Math.abs(Math.cos(ax)) < 1e-6) return { ax, ay: t.ay, az: Math.atan2(m[1][0], m[0][0]) - t.ay };
+  return { ax, ay: Math.atan2(-m[2][0], m[2][2]), az: Math.atan2(-m[0][1], m[1][1]) };
+}
+
 export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame }: { t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null }): ReactElement {
   const { ax, ay, az } = turn;
   const rot = (p: V3): V3 => {
@@ -174,32 +189,39 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
   const [, setTick] = useState(0);
+  const [zoom, setZoom] = useState(1);
   useEffect(() => {
     const el = ref.current;
     if (!el || still) return;
     const P = new Map<number, [number, number]>();
-    let last: [number, number, number] | null = null, twist: number | null = null, vx = 0, vy = 0, raf = 0;
-    const set = (d: Partial<Turn>) => live.current.onTurn?.({ ...live.current.turn, ...d });
-    const glide = () => { if (P.size || (Math.abs(vx) < 1e-4 && Math.abs(vy) < 1e-4)) return; const c = live.current.turn; set({ ax: c.ax + vx, ay: c.ay + vy }); vx *= 0.94; vy *= 0.94; raf = requestAnimationFrame(glide); };
+    let last: [number, number, number] | null = null, twist: number | null = null, spread: number | null = null, vx = 0, vy = 0, raf = 0;
+    const glide = () => { if (P.size || (Math.abs(vx) < 1e-4 && Math.abs(vy) < 1e-4)) return; live.current.onTurn?.(screenTurn(live.current.turn, vx, vy)); vx *= 0.94; vy *= 0.94; raf = requestAnimationFrame(glide); };
     const down = (e: PointerEvent) => { el.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY, performance.now()]; vx = vy = 0; cancelAnimationFrame(raf); };
     const move = (e: PointerEvent) => {
       if (!P.has(e.pointerId) || !last) return;
       P.set(e.pointerId, [e.clientX, e.clientY]);
       const c = live.current.turn;
-      if (P.size === 2) { const [a, b] = [...P.values()], ang = Math.atan2(b[1] - a[1], b[0] - a[0]); if (twist !== null) set({ az: c.az + ang - twist }); twist = ang; return; }
+      // (two fingers: twisting turns it about the axis that points at you; spreading / pinching zooms it, 1 to 1.15 —
+      // it. 953, Julian: a little, never out of its frame)
+      if (P.size === 2) {
+        const [a, b] = [...P.values()], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (twist !== null) live.current.onTurn?.(screenTurn(c, 0, 0, ang - twist));
+        const sp = spread; if (sp) setZoom(z => Math.max(1, Math.min(1.15, z * (d / sp))));
+        twist = ang; spread = d; return;
+      }
       const dx = e.clientX - last[0], dy = e.clientY - last[1], dt = Math.max(1, performance.now() - last[2]);
       last = [e.clientX, e.clientY, performance.now()];
-      if (e.shiftKey) set({ az: c.az + dx * 0.01 });
-      else { set({ ay: c.ay + dx * 0.01, ax: c.ax + dy * 0.01 }); vy = ((dx * 0.01) / dt) * 16; vx = ((dy * 0.01) / dt) * 16; }
+      if (e.shiftKey) live.current.onTurn?.(screenTurn(c, 0, 0, dx * 0.01));
+      else { live.current.onTurn?.(screenTurn(c, dy * 0.01, dx * 0.01)); vy = ((dx * 0.01) / dt) * 16; vx = ((dy * 0.01) / dt) * 16; }
     };
-    const up = (e: PointerEvent) => { P.delete(e.pointerId); twist = null; if (!P.size) raf = requestAnimationFrame(glide); };
+    const up = (e: PointerEvent) => { P.delete(e.pointerId); twist = null; spread = null; if (P.size === 1) { const [q] = [...P.values()]; last = [q[0], q[1], performance.now()]; } if (!P.size) raf = requestAnimationFrame(glide); };
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     setTick(1);
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
   }, [still]);
 
   return (
-    <svg ref={ref} data-vo-spin viewBox={`${-ext} ${-ext} ${2 * ext} ${2 * ext}`} className={`block w-full h-full select-none ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
+    <svg ref={ref} data-vo-spin viewBox={`${-ext / zoom} ${-ext / zoom} ${(2 * ext) / zoom} ${(2 * ext) / zoom}`} className={`block w-full h-full select-none ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
       <ellipse cx={0} cy={Math.min(ext - 12 * k, Math.max(t >= 3 ? A * 1.3 : R, H / 2) + 14 * k)} rx={(t >= 3 ? A * 1.25 : R) * 1.15} ry={(t >= 3 ? A * 1.25 : R) * 0.22} fill="#000" opacity={0.35} />
       {out}
     </svg>
