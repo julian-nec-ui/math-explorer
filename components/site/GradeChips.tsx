@@ -175,26 +175,13 @@ export function GradeChips(): ReactElement {
       // (a phone: the strip lies in the page, on the far side of the cut from its part, and only its height changes)
       const side = Math.sign(-uy * cx + ux * cy) || 1;
       Object.assign(edge.style, { position: 'absolute', left: `${cut.x0}px`, top: `${cut.y0}px`, width: `${cut.len.toFixed(1)}px`, height: `${T}px`, transformOrigin: '0 0',
-        transform: flat3d ? `rotate(${cut.ang.toFixed(4)}deg)${side < 0 ? ' translateY(-100%)' : ''}` : `rotate(${cut.ang.toFixed(4)}deg) rotateX(90deg)`,
+        transform: flat3d ? `rotate(${cut.ang.toFixed(4)}deg)${side > 0 ? ' translateY(-100%)' : ''}` : `rotate(${cut.ang.toFixed(4)}deg) rotateX(90deg)`,
         background: 'linear-gradient(180deg, #4a8aa0, #22414e)', border: '1px solid #67a8bd', boxSizing: 'border-box', willChange: 'transform, opacity', backfaceVisibility: 'hidden' });
       Object.assign(pt, { side, flat3d, T });
-      // (it. 953 fix 3, Julian: a random glitch again on Learn / Explore) a phone: NO extra layers — each part is again
-      // one layer, its window (as in the flicker-free version): the window itself moves and tips, about the hinge; the
-      // edge a plain child inside it, on the part along its cut (no layer of its own). Two panel-sized layers per part
-      // (slab + window) and a third for the edge were too many for the graphics card (it. 874: layers dropped and
-      // redrawn = the flash)
-      if (flat3d) {
-        win.style.transformOrigin = `${(hx - pt.x).toFixed(1)}px ${(hy - pt.y).toFixed(1)}px`;
-        win.style.willChange = 'transform';
-        Object.assign(edge.style, { left: `${cut.x0 - pt.x}px`, top: `${cut.y0 - pt.y}px`, willChange: 'auto', backfaceVisibility: 'visible' });
-        win.appendChild(edge);
-        stage.appendChild(win);
-      } else {
-        slab.appendChild(win);
-        slab.appendChild(edge);
-        stage.appendChild(slab);
-      }
-      (pt as Part & { slab?: HTMLElement; edge?: HTMLElement; tilt?: number; u?: [number, number] }).slab = flat3d ? win : slab;
+      slab.appendChild(win);
+      slab.appendChild(edge);
+      stage.appendChild(slab);
+      (pt as Part & { slab?: HTMLElement; edge?: HTMLElement; tilt?: number; u?: [number, number] }).slab = slab;
       Object.assign(pt, { edge, tilt, u: [ux, uy] });
       // (the distance as a share of the whole panel, whatever the part's size)
       // (it. 842, Julian: on a phone Explore's halves didn't come at 45°) its two straight halves: as far across as down —
@@ -215,17 +202,8 @@ export function GradeChips(): ReactElement {
       const rot = q.edge.style.transform.split(' ')[0];
       for (let k = 0; k <= 24; k++) {
         const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
-        let dx = fxN * (1 - (mainX ? m : arc));
-        const dy = fyN * (1 - (mainX ? arc : m));
+        const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
         const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
-        // (it. 953 fix 4, Julian: the glitch only on Learn and Explore — the two whose halves come SIDEWAYS) on a phone a half
-        // never goes past the screen's side: its outer edge, pulled in by the tilt (cos), may go at most to the screen's
-        // edge — a layer reaching off the screen sideways is what flashed (it. 855); Explain moves up / down, inside
-        if (q.flat3d && dx) {
-          const inward = pt.w * (1 - Math.cos((tl * Math.PI) / 180));
-          const room = dx < 0 ? r.left : window.innerWidth - r.right;
-          dx = Math.sign(dx) * Math.min(Math.abs(dx), Math.max(0, room - 1) + inward);
-        }
         // (it. 953 fix) flat from 80% on: a plain 2D move, and nothing at all at the end — the same picture as the real
         // panel when they swap, no resampling flash
         // (a phone: the tilt drawn in 2D only — the half squeezed toward its cut by cos(tilt), across the cut — a plain 2D
@@ -233,7 +211,7 @@ export function GradeChips(): ReactElement {
         const cutA = (Math.atan2(q.u[1], q.u[0]) * 180) / Math.PI;
         const tilt2d = `rotate(${cutA.toFixed(3)}deg) scaleY(${Math.cos((tl * Math.PI) / 180).toFixed(4)}) rotate(${(-cutA).toFixed(3)}deg)`;
         frames.push({ offset: x, transform: k === 24 ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : q.flat3d ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ${tilt2d}` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
-        if (q.flat3d) edgeFrames.push({ offset: x, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side < 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
+        if (q.flat3d) edgeFrames.push({ offset: x, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side > 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
       }
       const dur = Math.round(ms * 1.3);
       anims.push(q.slab.animate(frames, { duration: dur, easing: 'linear', fill: 'backwards' }));
