@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 958 — Volume: trei animații noi la schimbarea tabului — VolumeBoard.tsx — NOTES-CLAUDE.md
 - 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament — linesFx.ts, useRoadmapEntry.ts — NOTES-CLAUDE.md
 - 956 — Curățenie după refactor; NOTES: 15 iterații + Repere + index — api.ts — NOTES-CLAUDE.md
 - 955 — Volume's badge: a drawn sphere — – — NOTES-CLAUDE.md

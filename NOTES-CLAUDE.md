@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 957) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 958) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -514,6 +514,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 958 — Volume: trei animații noi la schimbarea tabului
+- Julian: pe lângă cele trei de acum (½ tură, ridicare, pagina întoarsă), încă trei, la întâmplare, fără să se repete tabul precedent: 3 = o rotire într-o parte și înapoi (±52°, sin(2πe)), 4 = aceeași în cealaltă parte, 5 = înclinare ~35° în spațiu și înapoi (ax, plus puțin ay / az), 1,9–1,7 s. Figura: 6 moduri (pickFresh(…, 6)); liniile rămân 3.
+- VolumeBoard.tsx: enter.v e acum număr; animația CSS (voFigRise / voFigFlip) doar pentru v 1 și 2. Pentru 0 și 3–5 figura se mișcă prin setTurn (ca rotirea de la 0).
+- Verificat: Desktop (1456-ish), 375×812, 768×1024: toate cele cinci tab-uri, forțat 3 / 4 / 5 (Math.random), X/Y/Z urmează și revin la start; overflow orizontal nu; zero erori. Apoi: telefon culcat 844×390, clicuri rapide pe tab-uri în timpul animației (ultimul tab ajunge exact la startul lui), Explain to Me pornește fără erori. Nu s-a verificat cu vocea pornită.
 
 ### 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament
 - `operations/lines/linesFx.ts` (nou, mutat ca atare din LinesBoard): flyValue (valoarea zboară din plachetă în ecuație), useViewBoxGlide (lupa: vb, zoomRef, zoomTo), aroundView(k, x1, y0, y1). LinesBoard 1109 → 1051.

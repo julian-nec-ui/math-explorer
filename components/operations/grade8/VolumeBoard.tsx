@@ -227,22 +227,25 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
   // for a phone); its lines come one after the other
-  const [enter, setEnter] = useState<{ n: number; v: 0 | 1 | 2; lv: 0 | 1 | 2 }>({ n: 0, v: 1, lv: 0 });
+  // (it. 958, Julian) the figure has 6 ways now: 0 half a turn in, 1 rise, 2 page-turn (as before), 3 a swing one way
+  // and back, 4 the other way and back, 5 a tilt of about 35° in space and back; the lines keep their 3
+  const [enter, setEnter] = useState<{ n: number; v: number; lv: 0 | 1 | 2 }>({ n: 0, v: 1, lv: 0 });
   const spinIn = useRef(0);
   // (it. 953, Julian) never the same way twice in a row: not the one this tab had last time, nor the one just played
   const lastFig = useRef<{ tab: number[]; prev: number }>({ tab: [-1, -1, -1, -1, -1], prev: -1 });
   const lastLine = useRef<{ tab: number[]; prev: number }>({ tab: [-1, -1, -1, -1, -1], prev: -1 });
-  const pickFresh = (m: { tab: number[]; prev: number }, tab: number): 0 | 1 | 2 => {
-    let ok = [0, 1, 2].filter(x => x !== m.tab[tab] && x !== m.prev);
-    if (!ok.length) ok = [0, 1, 2].filter(x => x !== m.prev);
-    const x = ok[Math.floor(Math.random() * ok.length)] as 0 | 1 | 2;
+  const pickFresh = (m: { tab: number[]; prev: number }, tab: number, ways = 3): number => {
+    const all = Array.from({ length: ways }, (_, i) => i);
+    let ok = all.filter(x => x !== m.tab[tab] && x !== m.prev);
+    if (!ok.length) ok = all.filter(x => x !== m.prev);
+    const x = ok[Math.floor(Math.random() * ok.length)];
     m.tab[tab] = x; m.prev = x;
     return x;
   };
   const pick = (t: VolT) => {
     if (run) return;
     setFrame(null); setS({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
-    const v = pickFresh(lastFig.current, t), st = turnStart(t), lv = pickFresh(lastLine.current, t);
+    const v = pickFresh(lastFig.current, t, 6), st = turnStart(t), lv = pickFresh(lastLine.current, t) as 0 | 1 | 2;
     // (the lines too, at random: round the right corner, the left one, or down from the top edge)
     setEnter(o => ({ n: o.n + 1, v, lv }));
     cancelAnimationFrame(spinIn.current);
@@ -251,7 +254,22 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       // (one half turn, in and out smoothly — never more)
       const step = () => { const x = Math.min(1, (performance.now() - t0) / D), e2 = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; setTurn({ ...st, ay: st.ay + Math.PI * (1 - e2) }); if (x < 1) spinIn.current = requestAnimationFrame(step); };
       step();
-    } else setTurn(st);
+    } else if (v <= 2) setTurn(st);
+    else {
+      // (it. 958) the swings and the tilt: the figure turns in its own way and comes back to where it started
+      const t0 = performance.now(), D = v === 5 ? 1700 : 1900;
+      const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const SWING = 0.9, TILT = 0.61;
+      const step = () => {
+        const x = Math.min(1, (performance.now() - t0) / D), e = ease(x);
+        let next: Turn = { ...st };
+        if (v === 3 || v === 4) next = { ...st, ay: st.ay + (v === 3 ? 1 : -1) * SWING * Math.sin(2 * Math.PI * e) };
+        else { const k = Math.sin(Math.PI * e); next = { ax: st.ax + TILT * k, ay: st.ay + 0.3 * k, az: 0.35 * k }; }
+        setTurn(next);
+        if (x < 1) spinIn.current = requestAnimationFrame(step); else setTurn(st);
+      };
+      step();
+    }
   };
   useEffect(() => () => cancelAnimationFrame(spinIn.current), []);
   // (the formulas' room keeps the height of the longest shape seen at this width: nothing under it jumps)
@@ -287,7 +305,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         </div>
         <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990 }}>
-          <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && enter.v ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
+          <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} />
               : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit />}
