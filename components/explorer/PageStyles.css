@@ -359,8 +359,14 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 @keyframes voFigRise { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
 @keyframes voFigFlip { 0% { opacity: 0; transform: scaleX(0.3) skewY(-5deg); } 50% { opacity: 1; } 100% { transform: none; } }
 /* (it. 953, Julian) the lines come like a carousel: from the right, on a curve, settling in the middle */
-@keyframes voLineIn { from { opacity: 0; transform: translateX(90px) rotate(4deg) scale(0.92); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
-/* (its rise on its own timing: with the slide it draws one smooth curve, no stop, no going back) */
-@keyframes voLineUp { from { translate: 0 -18px; } to { translate: 0 0; } }
+/* (it. 953, Julian: as if it came round a corner, the corner 30–40 px in from the right edge) a short way in from the
+   right, squeezed as if turned away, unfolding as it vaults up into place — one smooth move */
+@keyframes voLineIn { from { opacity: 0; transform: translateX(38px) scaleX(0.6) rotate(3deg); transform-origin: 100% 50%; } 30% { opacity: 1; } to { opacity: 1; transform: none; transform-origin: 100% 50%; } }
+/* (its rise on its own timing: from a little below, in an arc) */
+@keyframes voLineUp { from { translate: 0 16px; } to { translate: 0 0; } }
+/* (the mirror: round the left corner) and (from above, round the top edge — no higher than the shape tabs) */
+@keyframes voLineInL { from { opacity: 0; transform: translateX(-38px) scaleX(0.6) rotate(-3deg); transform-origin: 0 50%; } 30% { opacity: 1; } to { opacity: 1; transform: none; transform-origin: 0 50%; } }
+@keyframes voLineInT { from { opacity: 0; transform: translateY(-30px) scaleY(0.4) rotate(-1.5deg); transform-origin: 50% 0; } 30% { opacity: 1; } to { opacity: 1; transform: none; transform-origin: 50% 0; } }
+@keyframes voLineSide { from { translate: 14px 0; } to { translate: 0 0; } }
 /* the build row's buttons come out of the background, from above */
 @keyframes voChipIn { from { opacity: 0; transform: translateY(-14px) scale(0.9); } }

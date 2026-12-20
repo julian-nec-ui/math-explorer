@@ -227,13 +227,24 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
   // for a phone); its lines come one after the other
-  const [enter, setEnter] = useState<{ n: number; v: 0 | 1 | 2 }>({ n: 0, v: 1 });
+  const [enter, setEnter] = useState<{ n: number; v: 0 | 1 | 2; lv: 0 | 1 | 2 }>({ n: 0, v: 1, lv: 0 });
   const spinIn = useRef(0);
+  // (it. 953, Julian) never the same way twice in a row: not the one this tab had last time, nor the one just played
+  const lastFig = useRef<{ tab: number[]; prev: number }>({ tab: [-1, -1, -1, -1, -1], prev: -1 });
+  const lastLine = useRef<{ tab: number[]; prev: number }>({ tab: [-1, -1, -1, -1, -1], prev: -1 });
+  const pickFresh = (m: { tab: number[]; prev: number }, tab: number): 0 | 1 | 2 => {
+    let ok = [0, 1, 2].filter(x => x !== m.tab[tab] && x !== m.prev);
+    if (!ok.length) ok = [0, 1, 2].filter(x => x !== m.prev);
+    const x = ok[Math.floor(Math.random() * ok.length)] as 0 | 1 | 2;
+    m.tab[tab] = x; m.prev = x;
+    return x;
+  };
   const pick = (t: VolT) => {
     if (run) return;
     setFrame(null); setS({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
-    const v = Math.floor(Math.random() * 3) as 0 | 1 | 2, st = turnStart(t);
-    setEnter(o => ({ n: o.n + 1, v }));
+    const v = pickFresh(lastFig.current, t), st = turnStart(t), lv = pickFresh(lastLine.current, t);
+    // (the lines too, at random: round the right corner, the left one, or down from the top edge)
+    setEnter(o => ({ n: o.n + 1, v, lv }));
     cancelAnimationFrame(spinIn.current);
     if (v === 0) {
       const t0 = performance.now(), D = 1500;
@@ -249,9 +260,12 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) setNumMin(hh); }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
   const phoneSel = phone && !!S.sel && !run;
   const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} /></div>;
+  // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
+  // (a soft start, gathering pace, then settling — 1.5 s)
+  const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
               <span key={`${S.ex}-${i}-${enter.n}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
-                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `voLineIn 1.1s ${(0.2 + i * 0.13).toFixed(2)}s cubic-bezier(.22,.7,.3,1) both, voLineUp 1.1s ${(0.2 + i * 0.13).toFixed(2)}s cubic-bezier(.6,0,.4,1) both` } : {}) }}>
+                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
               </span>
@@ -279,7 +293,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
           {phoneSel && <div className="w-full mt-1">{ctrls}</div>}
           </div>
-          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}) }}>
+          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
             {L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}
           </div>
         </div>
