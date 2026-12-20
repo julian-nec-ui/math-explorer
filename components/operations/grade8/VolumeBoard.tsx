@@ -6,14 +6,14 @@
 // 2r high (two thirds); 2. another cylinder; 3. another cone; 4. another sphere; (it. 951) 5. a cube; 6. a square pyramid.
 // Five 3D tabs over the shape (a tab picked by hand: the shape to turn, its controls, "How it is built" animated with
 // voice), the formulas beside it (under it on a phone held upright), line by line
-import { Children, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
 import { TURN0, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
 import { VolBuild } from './volPlay';
-import { Rad } from './pyGeo';
+import { Rad, radText } from './pyGeo';
 
 // (it. 951) six examples: 1. cylinder → cone → sphere, 2. a cylinder, 3. a cone, 4. a sphere, 5. a cube (a), 6. a square
 // pyramid (a even, h below a — Julian: not tall over a small base)
@@ -28,6 +28,7 @@ export const examplesOf = (seed: number): Ex[] => {
 };
 // (it. 953, Julian) the Volume line in a raised 3D box, tinted in the shape's colour, sharp (little blur)
 const box3 = (c: string) => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5c)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 16%, #222c39), color-mix(in srgb, ${c} 8%, #131a23))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 color-mix(in srgb, ${c} 40%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` });
+// (it. 953, Julian: a shape picked, the board 5–6 px under the Explain to Me band and all on the screen, no scrolling)
 const NEX = 6;
 // (sel: a tab picked by hand — that shape alone, with its formulas)
 type St = { ex: number; t: VolT; fill: number; disk: boolean; cyl: boolean; pour: number; f: number; sel?: boolean };
@@ -61,7 +62,10 @@ function rootLines(n: number, v: string): Line[] {
   if (k === 1) return [{ k: `No square inside ${n}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{n}</Rad> <AP /> <Ok>{val.toFixed(2)}</Ok></M> }];
   const sm = Math.sqrt(m);
   return [
-    { k: `${n} = ${k * k} · ${m}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{n}</Rad> <Q /> <Rad>{k * k} · {m}</Rad> <Q /> <Rad>{k * k}</Rad> <D /> <Rad>{m}</Rad> <Q /> <Rad>{k}²</Rad> <D /> <Rad>{m}</Rad> <Q /> {k} <D /> <Rad>{m}</Rad></M> },
+    // (it. 953, Julian: each on ONE line where there is room) the chain in two shorter lines: split the number, then pull
+    // the square out
+    { k: `${n} = ${k * k} · ${m}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{n}</Rad> <Q /> <Rad>{k * k} · {m}</Rad> <Q /> <Rad>{k * k}</Rad> <D /> <Rad>{m}</Rad></M> },
+    { k: `√${k * k} = √(${k}²) = ${k}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{k}²</Rad> <D /> <Rad>{m}</Rad> <Q /> {k} <D /> <Rad>{m}</Rad></M> },
     { k: `√${m} ≈ ${sm.toFixed(3)}`, kc: VO_TRI, l: <M>{v} <Q /> {k} <D /> <Rad>{m}</Rad> <AP /> {k} <D /> {sm.toFixed(3)} <AP /> <Ok>{val.toFixed(2)}</Ok></M> },
   ];
 }
@@ -205,33 +209,67 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const avH = availableHeight ?? 800;
   // (a phone held upright, a shape picked by hand: as big as the width allows — the page may scroll a little; while
   // explaining, it keeps to the screen's height, for the balloon under it)
-  const figH = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(260, Math.min(806, w * 0.64))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  // (the picture's most on a computer, a shape picked: what the scrolling area leaves once the rest of the board is counted —
+  // measured, so it fits whatever the screen)
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [figMax, setFigMax] = useState(9999);
+  const figH = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  useLayoutEffect(() => {
+    const el = rootRef.current, sc = el?.closest('.steps-scroll') as HTMLElement | null;
+    if (!el || !sc || !S.sel || run || tall || low) { if (figMax !== 9999) setFigMax(9999); return; }
+    // (the rest of the board = all but the row of the picture and the formulas — the taller of the two sets that row)
+    const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH;
+    const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
+    if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
+  }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
   const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t) : linesOf(S.ex, e);
   // (Julian) the tabs work by hand too, when nothing is being explained
-  const pick = (t: VolT) => { if (!run) { setFrame(null); setS({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true }); setTurn(turnStart(t)); } };
+  // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
+  // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
+  // for a phone); its lines come one after the other
+  const [enter, setEnter] = useState<{ n: number; v: 0 | 1 | 2 }>({ n: 0, v: 1 });
+  const spinIn = useRef(0);
+  const pick = (t: VolT) => {
+    if (run) return;
+    setFrame(null); setS({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
+    const v = Math.floor(Math.random() * 3) as 0 | 1 | 2, st = turnStart(t);
+    setEnter(o => ({ n: o.n + 1, v }));
+    cancelAnimationFrame(spinIn.current);
+    if (v === 0) {
+      const t0 = performance.now(), D = 1500;
+      // (one half turn, in and out smoothly — never more)
+      const step = () => { const x = Math.min(1, (performance.now() - t0) / D), e2 = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; setTurn({ ...st, ay: st.ay + Math.PI * (1 - e2) }); if (x < 1) spinIn.current = requestAnimationFrame(step); };
+      step();
+    } else setTurn(st);
+  };
+  useEffect(() => () => cancelAnimationFrame(spinIn.current), []);
+  // (the formulas' room keeps the height of the longest shape seen at this width: nothing under it jumps)
+  const [numMin, setNumMin] = useState(0);
+  useEffect(() => { setNumMin(0); }, [w]);
+  useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) setNumMin(hh); }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
   const phoneSel = phone && !!S.sel && !run;
   const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} /></div>;
   const line = (x: (typeof L)[number], i: number) => (
-              <span key={`${S.ex}-${i}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1.1rem]' : 'text-[1.5rem]'} font-bold text-white` : ''}`}
-                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}) }}>
+              <span key={`${S.ex}-${i}-${enter.n}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
+                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `voLineIn 1.1s ${(0.2 + i * 0.13).toFixed(2)}s cubic-bezier(.22,.7,.3,1) both, voLineUp 1.1s ${(0.2 + i * 0.13).toFixed(2)}s cubic-bezier(.6,0,.4,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
-                  : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em]" style={{ color: x.kc ?? '#bae6fd' }}>{x.k}:</span>}{x.l}</>}
+                  : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
               </span>
   );
   return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
+    <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 pt-4 ${S.sel && !run ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${S.sel && !run ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
       <div data-vo-board data-tour-avoid className={`w-full rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2" style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
-            return <button key={t} type="button" onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[1rem] px-5 py-2' : 'text-[0.8rem] px-3.5 py-1.5'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
-              style={on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-5px) rotateX(0deg) scale(1.1)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }}>{t}</button>;
+            return <button key={t} type="button" onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
+              style={on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }}>{t}</button>;
           })}
           <span className={`ml-1 whitespace-nowrap px-1 font-black uppercase tracking-[0.12em] text-[#bae6fd] ${low ? 'text-[0.5rem]' : 'text-[0.6rem]'}`}>Ex. {S.ex + 1}/{NEX}</span>
         </div>
-        <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]'}`}>
+        <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990 }}>
-          <div className="w-full" style={{ height: figH }}>
+          <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && enter.v ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} />
               : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit />}
@@ -241,7 +279,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
           {phoneSel && <div className="w-full mt-1">{ctrls}</div>}
           </div>
-          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : 'text-[1.25rem] gap-2.5'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}) }}>
             {L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}
           </div>
         </div>

@@ -352,6 +352,15 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 /* (it. 953, Julian) Volume's picked shape tab: comes forward on a soft arc, then settles */
 @keyframes voTabArc {
   0% { transform: rotateX(28deg) translateY(0) scale(1); }
-  50% { transform: rotateX(-4deg) translateY(-8px) scale(1.115); }
-  100% { transform: rotateX(0) translateY(-5px) scale(1.1); }
+  50% { transform: rotateX(-4deg) translateY(-6px) scale(1.06); }
+  100% { transform: rotateX(0) translateY(-3px) scale(1.04); }
 }
+/* (it. 953, Julian) Volume: a new shape comes in (2D only — fine on a phone); its lines one after the other */
+@keyframes voFigRise { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
+@keyframes voFigFlip { 0% { opacity: 0; transform: scaleX(0.3) skewY(-5deg); } 50% { opacity: 1; } 100% { transform: none; } }
+/* (it. 953, Julian) the lines come like a carousel: from the right, on a curve, settling in the middle */
+@keyframes voLineIn { from { opacity: 0; transform: translateX(90px) rotate(4deg) scale(0.92); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+/* (its rise on its own timing: with the slide it draws one smooth curve, no stop, no going back) */
+@keyframes voLineUp { from { translate: 0 -18px; } to { translate: 0 0; } }
+/* the build row's buttons come out of the background, from above */
+@keyframes voChipIn { from { opacity: 0; transform: translateY(-14px) scale(0.9); } }

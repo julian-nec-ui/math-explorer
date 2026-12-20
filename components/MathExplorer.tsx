@@ -493,7 +493,9 @@ export default function MathExplorer(): ReactElement {
                 From lg up: title, control band and tabs on one row while they fit (`bandInline`, measured above).
                 Otherwise (narrower desktop, tablet, phone): title and tabs here, and the control band in the controls column.
                 (Julian, it. 278) tablet / desktop: their tops in line, 0.625rem under the panel's top edge */}
-            <div ref={headerRef} className={`relative shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
+            {/* (it. 953, Julian) the header above what scrolls under it: the board slid OVER the Explain to Me band (its tabs and
+                boxes are layers of their own); now it goes under the band */}
+            <div ref={headerRef} className={`relative z-20 shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
             <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} index={OPERATIONS.indexOf(activeConfig)} under={<div className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)

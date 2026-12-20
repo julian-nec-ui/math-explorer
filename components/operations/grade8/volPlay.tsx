@@ -148,13 +148,13 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
   // the word being said: from the voice when it speaks, else from the timer
   const saidAt = (c: { said: number; key: number; words: string[] }) => (voiceOn && pg && pg.key === c.key ? (Number.isFinite(pg.w) ? pg.w : c.words.length - 1) : c.said);
 
-  const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-1.5 text-[0.75rem]'}`;
+  const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-[4.75px] text-[0.75rem]'}`;
   const on = 'border-[#38bdf8]! text-white translate-y-[2px] shadow-[0_1px_0_#38bdf8]!';
   return (
     <div data-vo-build className="w-full flex flex-col items-center gap-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <span className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
-        {names.map(n => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} onClick={() => setWay(n)}>{n}</button>)}
+        {names.map((n, i) => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
         <button type="button" data-vo-build-go className={`${btn} border-[#14b8a6]! bg-[linear-gradient(180deg,#5eead4,#14b8a6)]! text-[#06231f]! shadow-[0_3px_0_#0b5f56]!`} onClick={() => (playing ? stopRef.current() : play())}>{playing ? '⏹ Stop' : '▶ Build it'}</button>
 <VoiceControls words on={voiceOn} />
       </div>

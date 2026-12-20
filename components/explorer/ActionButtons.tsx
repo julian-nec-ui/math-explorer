@@ -8,7 +8,8 @@ import { FitScale } from './ModeToggle';
 // `locked` (Julian, phone): a digit or a digit-count drum is grown to be turned, so all three are off for now
 // (it. 430, Julian) the frame around a group of buttons (Explain to Me / New Numbers / Stop, and Pause / Prev / Next):
 // a deep teal edge with a faint light on top, on every size
-export const GROUP_BOX = 'bg-zinc-800/50 border border-[#2f6574]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_8px_rgba(0,0,0,0.35)]';
+// (it. 953, Julian) opaque, the same colour it showed over the page (was zinc-800 at 50%): what scrolls under it stays hidden
+export const GROUP_BOX = 'bg-[#1f2026] border border-[#2f6574]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_8px_rgba(0,0,0,0.35)]';
 export function ActionButtons({ wide, label, busy, explainDisabled, title, onExplain, onNew, onStop, locked = false, newLabel = 'New Numbers', player, extra }: { extra?: ReactNode; player?: ReactNode; newLabel?: string; wide: boolean; label: string; busy: boolean; explainDisabled: boolean; title?: string; onExplain: () => void; onNew: () => void; onStop: () => void; locked?: boolean }): ReactElement {
   // In the column the buttons share its width, so they keep a small padding
   // (it. 889, Julian) in the title's row all of them with Stop's sides (12px from sm up), All steps too (PageStyles.css)

@@ -247,8 +247,8 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [spin]);
-  const ic = small ? 18 : 24;
-  const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-1.5 text-[0.75rem]'}`;
+  const ic = small ? 18 : 21;
+  const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-[4.75px] text-[0.75rem]'}`;
   const on = 'border-[#38bdf8]! text-white translate-y-[2px] shadow-[0_1px_0_#38bdf8]!';
   const row = (k: 'ax' | 'ay' | 'az', name: string) => (
     <label key={k} className="contents">
