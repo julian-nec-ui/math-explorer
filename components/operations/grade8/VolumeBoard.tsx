@@ -26,6 +26,8 @@ export const examplesOf = (seed: number): Ex[] => {
   const pa = g.pick([4, 6, 8]);
   return [a, b, { r: g.int(2, 5), h: g.pick([3, 6, 9]), a: 4 }, { r: g.int(2, 5), h: 0, a: 4 }, { r: 0, h: 0, a: g.int(2, 6) }, { r: 0, h: g.int(3, pa - 1), a: pa }];
 };
+// (it. 953, Julian) the Volume line in a raised 3D box, tinted in the shape's colour, sharp (little blur)
+const box3 = (c: string) => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5c)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 16%, #222c39), color-mix(in srgb, ${c} 8%, #131a23))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 color-mix(in srgb, ${c} 40%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` });
 const NEX = 6;
 // (sel: a tab picked by hand — that shape alone, with its formulas)
 type St = { ex: number; t: VolT; fill: number; disk: boolean; cyl: boolean; pour: number; f: number; sel?: boolean };
@@ -213,8 +215,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2" style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
-            return <button key={t} type="button" onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color] duration-[750ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[1rem] px-5 py-2' : 'text-[0.8rem] px-3.5 py-1.5'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
-              style={on ? { borderColor: c, transform: 'translateY(-3px) rotateX(0deg) scale(1.07)', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 50%, #1b2330), #141a22)`, boxShadow: `0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 rgba(0,0,0,.55), 0 12px 18px rgba(0,0,0,.5)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 10px rgba(0,0,0,.4)' }}>{t}</button>;
+            return <button key={t} type="button" onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[1rem] px-5 py-2' : 'text-[0.8rem] px-3.5 py-1.5'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
+              style={on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-5px) rotateX(0deg) scale(1.1)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }}>{t}</button>;
           })}
           <span className={`ml-1 whitespace-nowrap px-1 font-black uppercase tracking-[0.12em] text-[#bae6fd] ${low ? 'text-[0.5rem]' : 'text-[0.6rem]'}`}>Ex. {S.ex + 1}/{NEX}</span>
         </div>
@@ -228,8 +230,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           </div>
           <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : 'text-[1.25rem] gap-2.5'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
             {L.map((x, i) => (
-              <span key={`${S.ex}-${i}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} rounded-lg border border-white/10 bg-[#0b0f14] px-2 py-0.5 shadow-[0_3px_0_#05070a] ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1.1rem]' : 'text-[1.5rem]'} font-bold text-white` : ''}`}
-                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)' }}>
+              <span key={`${S.ex}-${i}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1.1rem]' : 'text-[1.5rem]'} font-bold text-white` : ''}`}
+                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em]" style={{ color: x.kc ?? '#bae6fd' }}>{x.k}:</span>}{x.l}</>}
               </span>

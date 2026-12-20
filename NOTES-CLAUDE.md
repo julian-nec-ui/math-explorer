@@ -490,9 +490,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Lessons: vo9 The cube, vo10 The pyramid (10 lessons, PDF 35 pages, 0 outside). Tests: kinds cube, pyramid, slant.
 - Board 40% bigger on desktop/tablet; new spin/top/side icons; PDF label sizes (`lr`), h on the left for flat shapes.
 - Checked: 320, 375, 844×390, 768×1024, 1024×768, 1440×900 — all 5 tabs, 0 overflow, gap ≥13px (9 in landscape).
-- Pyramid start turn X24° Y34°, the same as the cube and as in the mock (X20/Y25 was a turned state, wrong); "Back to the start" goes there.
+- Pyramid start turn X8.92° Y-30.26° — read exactly (React state) from Julian's turn in the app; "Back to the start" goes there.
 - `radText` (pyGeo): plain answer strings (Pythagoras test answers, PDF answer pages) draw √25 / √(9 + 16) with `Rad`. Balloon prose keeps words ("the square root of 25") — Rad inside markSaid text breaks the voice.
-- Volume tabs: the picked one rises into relief (translateY -3px, scale 1.07, its colour's shadow), 750 ms ease-out; the others stay tilted.
+- Volume tabs (it. 953, mock-volume-tabs.html): the picked one comes forward on a soft arc (`voTabArc` in PageStyles.css, 1.2 s), rounder (1.1rem), flat tint of its colour (no bright top), stepped shadows with little blur; the others stay tilted.
+- The Volume line's box (`box3`): taller and wider, raised 3D in the shape's colour, sharp shadows.
 - `Rad` (pyGeo): the √ hook is a stretched wrapper with the SVG filling it (non-scaling stroke) — it covers the whole height of what is under it (√(4²), √(16·2)), everywhere.
 - VolBuild uses the app's voice: VoiceControls (🔊, Aa, ▾ voices), voiceSay + useVoiceProg for the green word; no own select.
 - X/Y/Z degrees sit ~6px from their slider (text-left, -ml-0.5), wider columns between the groups.

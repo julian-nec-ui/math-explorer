@@ -19,8 +19,8 @@ export type Turn = { ax: number; ay: number; az: number };
 export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
 // (Julian) the cube first comes in a little from above, a corner towards you
 const deg = (x: number, y: number): Turn => ({ ax: (x * Math.PI) / 180, ay: (y * Math.PI) / 180, az: 0 });
-// the start turn (also "Back to the start"): cube X24° Y34°, pyramid the same X24° Y34°, as in the mock
-export const turnStart = (t: VolT): Turn => (t === 3 ? deg(24, 34) : t === 4 ? deg(24, 34) : TURN0);
+// the start turn (also "Back to the start"): cube X24° Y34°, pyramid X8.92° Y-30.26°, read exactly from Julian's turn in the app
+export const turnStart = (t: VolT): Turn => (t === 3 ? deg(24, 34) : t === 4 ? deg(8.92, -30.26) : TURN0);
 // a frame of "How it is built": glass faces, lines, a flat figure in light, dots
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
 export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; c?: string; w?: number; closed?: boolean; ring?: boolean }[]; flat?: { p: V3[] }[]; dots?: V3[] };

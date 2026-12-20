@@ -349,3 +349,9 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 /* (it. 902) Equal Fractions / Tenths & Hundredths: a cut, a number or a square coming in */
 @keyframes efCutIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes thFillIn { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+/* (it. 953, Julian) Volume's picked shape tab: comes forward on a soft arc, then settles */
+@keyframes voTabArc {
+  0% { transform: rotateX(28deg) translateY(0) scale(1); }
+  50% { transform: rotateX(-4deg) translateY(-8px) scale(1.115); }
+  100% { transform: rotateX(0) translateY(-5px) scale(1.1); }
+}
