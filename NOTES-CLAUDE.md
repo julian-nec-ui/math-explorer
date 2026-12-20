@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 952) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 955) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -480,6 +480,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 5 iterations (older ones: notes/history-*.md)
+
+### 955 — Volume's badge: a drawn sphere
+- Julian (mock-ups in chat): the Volume sign (◉ looked like a thick black dot, differs per device font) → an SVG sphere tilted 30°: outline + equator + meridian, front solid, back dotted thin, no fill, in the badge's ink (black on grade 8's red, like x △ f ∩).
+- Kept '⬡' as the data key (roadmapScript T[8], GradeCarousel SCHOOLS, registry); drawn as SVG by `SPHERE` + frac() in roadmapScript (centerSign skips `.sph`) and `Sign` in GradeCarousel (chips + back of the card). registry's icon isn't shown anywhere.
+- Checked: Explore math carousel, 8th grade card (chip). Carousel checked 375×812, 768×1024, 844×390, 1440×900 (sign inside its chip, no overflow). Roadmap not checked (signed out in the pane).
 
 ### 952 — Volume: cube & pyramid, build animations, radicals
 - Volume now has 5 tabs: Cylinder, Cone, Sphere, Cube (#a78bfa), Pyramid (#e6b85c, square base). Ex. n/6 (5 = cube, 6 = pyramid).

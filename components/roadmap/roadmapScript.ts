@@ -25,7 +25,7 @@ const T = {
   6: [['/', 'Fractions', 'Dividing fractions too.', 1, '3/4 ÷ 1/2 = 3/2', 'fractions'], ['.', 'Decimals', '+ − × ÷ with longer decimals.', 1, '12.75 + 8.125 = 20.875', 'addition', 'decimals'], [':', 'Ratios', 'Rates and ratios.', 1, '3 : 4 = 6 : 8', 'ratios']],
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions
   7: [['/', 'Fractions', 'All four operations, signs too.', 1, '−3/4 + 1/2 = −1/4', 'fractions'], ['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['±', 'Negative numbers', '+ − × ÷ below zero, whole or decimal.', 1, '−7 + 12 = 5', 'addition', 'negatives'], ['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['∝', 'Proportions', 'y = kx: a line through 0.', 1, 'y = 3x', 'proportions']],
-  8: [['x', 'Equations', 'Solving for x, like a balance.', 1, '2x + 3 = 11 → x = 4', 'equations'], ['△', 'Pythagoras', 'Right triangles: a² + b² = c².', 1, '3² + 4² = 5²', 'pythagoras'], ['f', 'Functions', 'Input, output, graphs.', 1, 'f(x) = x² → f(3) = 9', 'functions'], ['∩', 'Systems of Equations', 'Two lines, one point on both.', 1, 'y = 2x + 1, y = −x + 7 → (2, 5)', 'systems'], ['◉', 'Volume', 'Cylinders, cones, spheres, cubes and pyramids: how much they hold.', 1, 'V = πr²h', 'volume']],
+  8: [['x', 'Equations', 'Solving for x, like a balance.', 1, '2x + 3 = 11 → x = 4', 'equations'], ['△', 'Pythagoras', 'Right triangles: a² + b² = c².', 1, '3² + 4² = 5²', 'pythagoras'], ['f', 'Functions', 'Input, output, graphs.', 1, 'f(x) = x² → f(3) = 9', 'functions'], ['∩', 'Systems of Equations', 'Two lines, one point on both.', 1, 'y = 2x + 1, y = −x + 7 → (2, 5)', 'systems'], ['⬡', 'Volume', 'Cylinders, cones, spheres, cubes and pyramids: how much they hold.', 1, 'V = πr²h', 'volume']],
   9: [['f', 'Functions', 'What a function is, its graph.', 0, 'f(x) = 2x − 1'], ['≤', 'Inequalities', 'More than, less than.', 0, '2x + 1 > 7']],
   10: [['∠', 'Geometry', 'Angles, triangles, circles.', 0, 'Area of a circle = πr²'], ['≅', 'Proofs', 'Why it must be so.', 0, 'Two triangles, same sides']],
   11: [['x²', 'Quadratics', 'Parabolas and their roots.', 0, 'x² − 5x + 6 = 0'], ['e', 'Exponentials', 'Growing fast.', 0, '2¹⁰ = 1024']],
@@ -377,12 +377,14 @@ function pickGrade(g) {
 }
 // (it. 751, Julian) fractions with a horizontal bar, never a slash: 1/4, ½, the Fractions badge's "/" — the numerator over
 // the denominator (roadmap.css .fr); the words for a screen reader stay as they were (aria-label on the card)
-const frac = str => str === '/' ? '<span class="fr" aria-hidden="true"><i>a</i><i>b</i></span>'
+// (it. 955, Julian) Volume's badge: a sphere tilted 30°, equator + meridian (front solid, back dotted), in the badge's ink
+const SPHERE = '<svg class="sph" viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2"/><g transform="rotate(-30 12 12)" fill="none" stroke="currentColor"><path d="M2.4 12 A9.6 3.5 0 0 1 21.6 12" stroke-width=".8" stroke-dasharray="1.3 1.3"/><path d="M2.4 12 A9.6 3.5 0 0 0 21.6 12" stroke-width="1.4"/><path d="M12 2.4 A3.5 9.6 0 0 0 12 21.6" stroke-width=".8" stroke-dasharray="1.3 1.3"/><path d="M12 2.4 A3.5 9.6 0 0 1 12 21.6" stroke-width="1.4"/></g></svg>';
+const frac = str => str === '⬡' ? SPHERE : str === '/' ? '<span class="fr" aria-hidden="true"><i>a</i><i>b</i></span>'
   : str.replace(/½/g, '1/2').replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><i>$2</i></span>');
 // (it. 908, Julian: the decimal's dot sat at the bottom of its square) a sign drawn at the middle of its badge: its
 // drawn shape measured (canvas), the text moved by the difference — a dot, y, ∠, σ … all centred
 function centerSign(b) {
-  if (!b || b.querySelector('.fr')) return;
+  if (!b || b.querySelector('.fr, .sph')) return;
   const txt = b.textContent;
   b.innerHTML = `<span class="g">${txt}</span>`;
   const gEl = b.firstChild, cs = getComputedStyle(b), c = document.createElement('canvas').getContext('2d');

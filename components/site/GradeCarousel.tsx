@@ -35,6 +35,22 @@ const ABOUT: Record<string, string> = {
   Volume: 'How much cylinders, cones, spheres, cubes and pyramids hold — turn them in 3D, see how they are built.',
 };
 
+// (it. 955, Julian) Volume's sign: a sphere tilted 30°, equator + meridian (front solid, back dotted)
+function Sign({ s }: { s: string }) {
+  if (s !== '⬡') return <>{s}</>;
+  return (
+    <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-0.2em' }}>
+      <circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <g transform="rotate(-30 12 12)" fill="none" stroke="currentColor">
+        <path d="M2.4 12 A9.6 3.5 0 0 1 21.6 12" strokeWidth=".8" strokeDasharray="1.3 1.3" />
+        <path d="M2.4 12 A9.6 3.5 0 0 0 21.6 12" strokeWidth="1.4" />
+        <path d="M12 2.4 A3.5 9.6 0 0 0 12 21.6" strokeWidth=".8" strokeDasharray="1.3 1.3" />
+        <path d="M12 2.4 A3.5 9.6 0 0 1 12 21.6" strokeWidth="1.4" />
+      </g>
+    </svg>
+  );
+}
+
 const SCHOOLS: School[] = [
   { name: 'Elementary School', span: '1–5', c: '#ef964e', grades: [
     { g: 1, text: 'Numbers to 100, adding and taking away.', topics: [['+', 'Addition', 10], ['−', 'Subtraction', 8], ['#', 'Place value', 8]] },
@@ -46,7 +62,7 @@ const SCHOOLS: School[] = [
   { name: 'Middle School', span: '6–8', c: '#f43f5e', grades: [
     { g: 6, text: 'Dividing fractions, longer decimals, ratios and rates.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8]] },
     { g: 7, text: 'Negative numbers, probability, slopes and proportions.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8]] },
-    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 8], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8], ['◉', 'Volume', 8]] },
+    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 8], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8], ['⬡', 'Volume', 8]] },
   ] },
   { name: 'High School', span: '9–12', c: '#38bdf8', grades: [
     { g: 9, text: 'Functions and inequalities.', topics: null },
@@ -284,7 +300,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
               <p className="site-car-t">{g.text}</p>
               {g.topics ? (
                 <>
-                  <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}>{t[0]} {t[1]}</li>)}</ul>
+                  <ul className="site-car-chips">{g.topics.map(t => <li key={t[1]}><Sign s={t[0]} /> {t[1]}</li>)}</ul>
                   <div className="site-car-stat"><span><b>{g.topics.length}</b>topics</span><span><b>{lessons}{more ? '+' : ''}</b>lessons</span><span><b>4</b>test levels</span></div>
                   <p className="site-car-hint"><span className="site-car-hk"><FlipIcon />Tap the card to turn it over</span></p>
                 </>
@@ -306,7 +322,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
                     <p className="site-car-lv">{g.g}{ord(g.g)} grade · what you&apos;ll learn</p>
                     <ul className="site-car-list">
                       {g.topics.map(t => (
-                        <li key={t[1]}><span className="site-car-sg">{t[0]}</span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
+                        <li key={t[1]}><span className="site-car-sg"><Sign s={t[0]} /></span><span><b>{t[1]}</b>{t[2] ? ` · ${t[2]} lessons` : ' · the operations’ lessons'}<br /><small>{ABOUT[t[1]]}</small></span></li>
                       ))}
                     </ul>
                     <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <span className="site-car-hk"><FlipIcon />tap to turn back</span></p>

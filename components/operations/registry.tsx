@@ -180,6 +180,6 @@ export const OPERATIONS: OperationConfig[] = [
   { id: 'systems', label: 'Systems of Equations', short: 'Syst.', icon: '∩', color: '#f472b6', category: 'algebra', framed: true,
     board: c => <SystemsBoard key={`systems-${c.boardKey}`} {...props(c)} /> },
   // (it. 950, Julian — mock-up "Volume board") grade 8: the volume of a cylinder, a cone (a third) and a sphere
-  { id: 'volume', label: 'Volume', short: 'Vol.', icon: '◉', color: '#38bdf8', category: 'algebra', framed: true,
+  { id: 'volume', label: 'Volume', short: 'Vol.', icon: '⬡', color: '#38bdf8', category: 'algebra', framed: true,
     board: c => <VolumeBoard key={`volume-${c.boardKey}`} {...props(c)} /> },
 ];
