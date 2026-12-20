@@ -8,8 +8,8 @@
 // the keypad fills it, then it is checked): the common denominator, each numerator made bigger, the numerators added / subtracted (or
 // numerator × numerator, denominator × denominator; for : the second turned round), the sign, and the answer made simpler.
 import { type ReactElement, type ReactNode } from 'react';
-import { fopOf, type Question } from './additionModel';
-import { Multiples, PrimeChip, PrimeRows, primeFactors, primesNeeded } from './lessonPics';
+import { fopOf, type Question } from './model/additionModel';
+import { Multiples, PrimeChip, PrimeRows, primeFactors, primesNeeded } from './pics/lessonPics';
 
 export type NumAsk = { kind: 'num'; id: string; expect: number; say: ReactNode; why: ReactNode };
 export type ChoiceAsk = { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode; id?: string };

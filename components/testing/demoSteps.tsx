@@ -1,6 +1,6 @@
 "use client";
 
-import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, showNum, showOperand, type Question } from './additionModel';
+import { carryBoxes, columnsOf, withoutCarry, decOf, groupLabel, isMul2, showNum, showOperand, type Question } from './model/additionModel';
 import { CARRY, NO_CARRY, RIGHT, WRONG, gapsOf } from './testUi';
 import { type DemoStep, placeName, digitAt, type DemoCtx } from './demo/core';
 import { demoStepsSub } from './demo/sub';

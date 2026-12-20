@@ -10,9 +10,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
-import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from './additionModel';
+import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from './model/additionModel';
 import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
-import { lessonsTour } from './lessonsTour';
+import { lessonsTour } from './lessons/lessonsTour';
 import { DivBoard, divAnswer, fracAnswer, FracBoard, fracExpr, planDiv, planFrac, type NumAsk } from './tryDivFrac';
 import { isMul2Try, Mul2Board, planMul2 } from './tryMul2';
 import { fracNodes } from '../math/inlineFrac';

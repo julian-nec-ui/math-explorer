@@ -1,6 +1,6 @@
 // How to use for Lessons (moved out of HowToUse.tsx, it. 335 — unchanged)
 
-import { lessonsTour } from '../testing/lessonsTour';
+import { lessonsTour } from '../testing/lessons/lessonsTour';
 import { all, one, byText, els, type Act, type Stop } from './tourHelpers';
 
 // ---------------------------------------------------------------------------------------------------------------------

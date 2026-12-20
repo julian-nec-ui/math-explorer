@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom';
 import { explainClear, explainCurrentKey, explainRetarget, explainSpoken, explainTour, explainWhenShown, pauseAll, readMs, resumeAll, setAway, voiceCtl } from '../math/shared';
 import type { Problem } from './useProblem';
 import { getProg, prepareTourVoice, savedVoiceOn, sentences } from './voice';
-import { lessonsTour } from '../testing/lessonsTour';
+import { lessonsTour } from '../testing/lessons/lessonsTour';
 import { type Act, type Stop, TOUR_SPOKEN_MS, tourCtx } from './tourHelpers';
 import { GENERAL_STOPS, STOPS, TOURS } from './tourStops';
 import { balloonHold } from './ExplainBalloon';

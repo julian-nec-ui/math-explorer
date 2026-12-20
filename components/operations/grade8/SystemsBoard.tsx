@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isTall, useBoardWidth } from '../grade4/boardSize';
-import { rngOf } from '../../testing/probModel';
+import { rngOf } from '../../testing/model/probModel';
 import { SGraph, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from './sysGeo';
 
 export const examplesOf = (seed: number): Sys[] => { const r = rngOf(Math.max(1, Math.round(seed)) * 7919); return [makeSys(r, 'one'), makeSys(r, 'one'), makeSys(r, 'none'), makeSys(r, 'many')]; };

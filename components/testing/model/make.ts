@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { FLOAT_DECIMALS, gcd, fracCalc, hasCarry, hasBorrow, type Level, type Group, type Op, type Question } from '../additionModel';
+import { FLOAT_DECIMALS, gcd, fracCalc, hasCarry, hasBorrow, type Level, type Group, type Op, type Question } from './additionModel';
 
 export const randInt = (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1));
 // a number with exactly `digits` digits (1 digit: 1–9, never 0)

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from 'react';
-import { decOf, type Question } from '../additionModel';
+import { decOf, type Question } from '../model/additionModel';
 export type DemoStep = { text: ReactNode; dur: number; target: 'band' | 'zero' | 'point' | 'check' | 'column' | 'pane'; pane?: Pane; focus?: string; band?: number; zeros: number; cells: string[]; carry: string[]; pop?: string[]; press?: boolean; wrong?: boolean; drop?: boolean; carryUp?: number; marks: string[]; err?: boolean; signedDone?: boolean;
   // (it. 484, Julian) multiplication: the times table beside the column shows c (top) × r (left) from this step on; `look`:
   // the step that says so ("Let's look in the multiplication table") — the answer is awaited there

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { voiceHush } from '../explorer/voice';
-import { lessonsTour } from './lessonsTour';
+import { lessonsTour } from './lessons/lessonsTour';
 // ——— what is done (remembered) ———
 export const LESSONS_KEY = 'math-explorer-lessons';
 export type Progress = Record<string, { learn?: boolean; show?: boolean; try?: boolean }>;

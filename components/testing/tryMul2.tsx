@@ -5,7 +5,7 @@
 // the second number, from the right; what is carried kept in mind, the last carry written in front), the second row
 // (× the tens: a 0 under the units first, then the same), then the two rows added column by column.
 import { type ReactElement, type ReactNode } from 'react';
-import { type Question } from './additionModel';
+import { type Question } from './model/additionModel';
 import { NumBox, type BoardState, type NumAsk } from './tryDivFrac';
 
 const TIMES = '#f472b6', CARRY = '#6be83f';

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { decOf, fopOf, fracOf, isMul2, mul2Widths, resultOf, type Question } from './additionModel';
+import { decOf, fopOf, fracOf, isMul2, mul2Widths, resultOf, type Question } from './model/additionModel';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.

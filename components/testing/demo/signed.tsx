@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from 'react';
-import { showOperand, type Question } from '../additionModel';
+import { showOperand, type Question } from '../model/additionModel';
 import { RIGHT } from '../testUi';
 import { type DemoStep, type DemoCtx } from './core';
 import { demoSteps } from '../demoSteps';

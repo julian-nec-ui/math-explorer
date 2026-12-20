@@ -3,7 +3,7 @@
 // (it. 494, refactor) Show me how's balloon pointer(s) — where they stand under what a step speaks of — and the balloon
 // (or Play) brought into view; moved out of TestDemo.tsx unchanged
 import { useLayoutEffect, useState, type RefObject } from 'react';
-import { columnsOf, type Question } from '../additionModel';
+import { columnsOf, type Question } from '../model/additionModel';
 import type { DemoStep } from './core';
 
   // (xs: where its pointers stand, from the balloon's left; big: several, twice the size — see place)

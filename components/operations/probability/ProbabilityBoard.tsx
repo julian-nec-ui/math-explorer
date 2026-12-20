@@ -7,8 +7,8 @@
 // run, and it keeps its problem
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { PROB_KINDS, type ProbKind, makeProb, rngOf } from '../../testing/probModel';
-import { CountCtx, countTotalMs } from '../../testing/lessonCount';
+import { PROB_KINDS, type ProbKind, makeProb, rngOf } from '../../testing/model/probModel';
+import { CountCtx, countTotalMs } from '../../testing/lessons/lessonCount';
 import { nodeText } from '../../testing/TestDemo';
 
 // the kind chosen last (the board is remade for each run and each new problem: it stays)

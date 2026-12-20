@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onHold } from '../explorer/logoutGuard';
-import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, exprText, type Level, type Op, type Question } from './additionModel';
+import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, exprText, type Level, type Op, type Question } from './model/additionModel';
 import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgress, type UnfinishedTest } from '../../lib/testStore';
 
 // The addition test's state (Julian):

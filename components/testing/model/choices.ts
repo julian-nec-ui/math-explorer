@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, resultOf, decOf, type FOp, type Op } from '../additionModel';
+import { fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, resultOf, decOf, type FOp, type Op } from './additionModel';
 
 // Multiple choice (Julian): 4 answers, 3 of them wrong — wrong the way a child gets it wrong: the carry forgotten,
 // a ten or a unit too many or too few, the digits turned round

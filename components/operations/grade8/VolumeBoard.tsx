@@ -9,7 +9,7 @@
 import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isTall, useBoardWidth } from '../grade4/boardSize';
-import { rngOf } from '../../testing/probModel';
+import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
 import { TURN0, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
 import { VolBuild } from './volPlay';

@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode } from 'react';
-import { Multiples, PrimeRows, primeFactors, primesNeeded } from '../lessonPics';
-import { fopOf, fracCalc, groupLabel, type Question } from '../additionModel';
+import { Multiples, PrimeRows, primeFactors, primesNeeded } from '../pics/lessonPics';
+import { fopOf, fracCalc, groupLabel, type Question } from '../model/additionModel';
 import { Frac, RIGHT, Signed } from '../testUi';
 import { type DemoStep, type DemoCtx, type Pane, paneStep } from './core';
 // Fractions: the same denominator — only the numerators; else the common denominator (multiples), each fraction amplified,

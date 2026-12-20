@@ -10,11 +10,11 @@ import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { radText } from '../operations/grade8/pyGeo';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
 import { LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
-import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './probModel';
-import { TestPdfButton, type TestRun } from './TestPdf';
+import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './model/probModel';
+import { TestPdfButton, type TestRun } from './pdf/TestPdf';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
-import type { Rng } from './probModel';
-import { GOLD } from './probPics';
+import type { Rng } from './model/probModel';
+import { GOLD } from './pics/probPics';
 import { onHold } from '../explorer/logoutGuard';
 import { fracNodes } from '../math/inlineFrac';
 

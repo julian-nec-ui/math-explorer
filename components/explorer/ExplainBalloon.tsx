@@ -15,7 +15,7 @@ import { bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners
 import { SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
 import { AddStrip } from './AddStrip';
 // (it. 451, Julian) a colour's name in the words written in its colour ("P (blue)", "the green arrow")
-import { colorOf, keepP } from '../testing/probPics';
+import { colorOf, keepP } from '../testing/pics/probPics';
 
 // (it. 494, refactor) where it goes — Pos, barsTop, placeBalloon — is in ./balloonPlace.ts
 import { barsTop, placeBalloon, type Pos } from './balloonPlace';

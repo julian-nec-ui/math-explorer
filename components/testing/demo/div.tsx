@@ -1,6 +1,6 @@
 "use client";
 
-import { answerText, groupLabel, resultOf, type Question } from '../additionModel';
+import { answerText, groupLabel, resultOf, type Question } from '../model/additionModel';
 import { RIGHT } from '../testUi';
 import { type DemoStep, type DemoCtx, type Pane, paneStep } from './core';
 // Division: as at school — how many times the divisor fits, the multiplication written under, the subtraction, the next

@@ -3,7 +3,7 @@
 // (it. 494, refactor) Show me how's moving parts — the last carry coming down, a carry flying up, the lit column's
 // flash, the answer's digits fitted to their boxes — moved out of TestDemo.tsx unchanged
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { type Question } from '../additionModel';
+import { type Question } from '../model/additionModel';
 import { BAND_WAIT, markColor } from '../testUi';
 import type { DemoStep } from './core';
 

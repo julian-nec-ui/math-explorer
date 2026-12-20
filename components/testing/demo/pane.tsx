@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactElement } from 'react';
-import { mul2Widths, type Question } from '../additionModel';
+import { mul2Widths, type Question } from '../model/additionModel';
 import { AnswerRow, Frac, FracLine, Mul2Column } from '../testUi';
 import { type DemoStep } from './core';
 // the board of a step (× 2 digits, division, fractions)

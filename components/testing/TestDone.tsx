@@ -2,10 +2,10 @@
 
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
-import { carriesOf, carryRight, carryText, decOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './additionModel';
+import { carriesOf, carryRight, carryText, decOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './model/additionModel';
 import { ResultChart } from './ResultChart';
-import { TestPdfButton, type TestRun } from './TestPdf';
-import { LEVELS, exprText, type Op } from './additionModel';
+import { TestPdfButton, type TestRun } from './pdf/TestPdf';
+import { LEVELS, exprText, type Op } from './model/additionModel';
 
 // (it. 948) the column test's results for the PDF: each question as a line, the answer given and the right one
 const OP_LABEL: Record<Op, string> = { add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division', frac: 'Fractions' };

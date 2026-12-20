@@ -1,6 +1,6 @@
 "use client";
 
-import { carryBoxes, columnsOf, groupLabel, mul2Widths, mulNoCarry, partialsOf, resultOf, type Question } from '../additionModel';
+import { carryBoxes, columnsOf, groupLabel, mul2Widths, mulNoCarry, partialsOf, resultOf, type Question } from '../model/additionModel';
 import { CARRY, NO_CARRY, RIGHT, WRONG } from '../testUi';
 import { type DemoStep, placeName, digitAt, type DemoCtx, type Pane, paneStep } from './core';
 // (× 1 digit) the multiplication of column k: its digit × the second number, + the carry from the column before

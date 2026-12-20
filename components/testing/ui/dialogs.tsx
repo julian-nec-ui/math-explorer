@@ -3,7 +3,7 @@
 // (it. 494, refactor) the test's dialogs, moved out of testUi.tsx unchanged
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { LEVELS } from '../additionModel';
+import { LEVELS } from '../model/additionModel';
 import { type AdditionTest } from '../useAdditionTest';
 import { discardProbUnfinished, loadProbUnfinished, type ProbUnfinished } from '../../../lib/testStore';
 import { DIALOG_YES_SOFT, DIALOG_CANCEL, TIGHT, DIALOG_HOVER, Fit } from '../testUi';

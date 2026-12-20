@@ -1,6 +1,6 @@
 "use client";
 
-import { carriesOf, carryBoxes, columnsOf, decOf, groupLabel, resultOf, smallFromBig, showNum, showOperand, type Question } from '../additionModel';
+import { carriesOf, carryBoxes, columnsOf, decOf, groupLabel, resultOf, smallFromBig, showNum, showOperand, type Question } from '../model/additionModel';
 import { BORROW, NO_CARRY, RIGHT, WRONG, gapsOf } from '../testUi';
 import { type DemoStep, placeName, digitAt, type DemoCtx } from './core';
 // (subtraction, it. 307) each column: its top digit t, bottom digit u (none: 0), the 1 it lent to the column on its

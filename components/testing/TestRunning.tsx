@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import SevenSeg, { formatElapsed, timerColor } from '../math/SevenSeg';
 import { TimerBubble } from './TimerBubble';
-import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './additionModel';
+import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
 import { AnswerRow, CANCEL, CARRY, CarryRow, ChoicePill, Column, DIV_BOX, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NavButton, Num, PRIMARY, SFrac, START_TEST, Steady, TIGHT, colsFor, gapsOf, markColor, numFont, oneFont, opWord, signOf, widestOperand, zeroDelay, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog / CancelDialog: ./ui/dialogs.tsx

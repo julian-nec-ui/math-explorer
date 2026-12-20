@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { groupsOf, groupSize, fopOf, gcd, fracCalc, resultOf, isMul2, partialsOf, mul2Widths, decOf, columnsOf, carriesOf, hasCarry, type Level, type Group, type Op, type Question } from '../additionModel';
+import { groupsOf, groupSize, fopOf, gcd, fracCalc, resultOf, isMul2, partialsOf, mul2Widths, decOf, columnsOf, carriesOf, hasCarry, type Level, type Group, type Op, type Question } from './additionModel';
 import { makeQuestion } from './make';
 import { smallFromBig, makeChoices } from './choices';
 

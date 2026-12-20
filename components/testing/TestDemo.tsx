@@ -6,7 +6,7 @@ import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/
 import { setAway } from '../math/timing';
 import { wakeHold } from '../explorer/wakeLock';
 import { TimesTable, useDeskLayout, type TimesApi } from '../explorer/TimesTable';
-import { carryBoxes, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './additionModel';
+import { carryBoxes, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './model/additionModel';
 import { ResultChart } from './ResultChart';
 import { FitScale, SlideToggle } from '../explorer/ModeToggle';
 import { type AdditionTest } from './useAdditionTest';
@@ -16,7 +16,7 @@ import { useDemoMotion } from './demo/useDemoMotion';
 import { DemoPane, DemoStep, demoCell, demoSteps, digitAt, mulCol, placeName, subCols, subExpr } from './demoSteps';
 import { AnswerRow, BAND_WAIT, BORROW, CARRY, CLOSE, CarryRow, Chevrons, Column, DIALOG_HOVER, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, PRIMARY, PlayPauseIcon, RESUME, RIGHT, SHOW_ME, START_TEST, Steady, TIGHT, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
 import { CloseX } from '@/components/ui/CloseX';
-import { lessonsTour } from './lessonsTour';
+import { lessonsTour } from './lessons/lessonsTour';
 import { onHold } from '../explorer/logoutGuard';
 import { fracNodes } from '../math/inlineFrac';
 export const MOVE_EXTRA = 1500;

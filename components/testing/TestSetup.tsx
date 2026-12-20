@@ -2,7 +2,7 @@
 
 import { type ReactElement } from 'react';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
-import { decimalsLabel, groupLabel, groupsOf, groupSize, LEVELS } from './additionModel';
+import { decimalsLabel, groupLabel, groupsOf, groupSize, LEVELS } from './model/additionModel';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 import { LABEL, PICKED_SEG, SHOW_ME, START_TEST, Stepper, TIGHT } from './testUi';
 import { useGrade, gradeSuffix } from '../roadmap/grades';

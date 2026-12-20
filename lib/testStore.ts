@@ -4,7 +4,7 @@
 // GET /api/tests/unfinished, POST /api/tests/result — into a database, keeping localStorage as the offline buffer.
 // Only this file changes then.
 import type { AnswerMode, TestResult } from '../components/testing/useAdditionTest';
-import type { Level, Question } from '../components/testing/additionModel';
+import type { Level, Question } from '../components/testing/model/additionModel';
 
 const HISTORY_KEY = 'math-explorer-test-history';
 const UNFINISHED_KEY = 'math-explorer-test-unfinished';

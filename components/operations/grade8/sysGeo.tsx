@@ -5,7 +5,7 @@
 // equations as 3D cards (line 1 gold, line 2 teal), the graph with both lines and the crossing point (a pink ball).
 // Used by the board, the lessons and the test
 import { type ReactElement, type ReactNode } from 'react';
-import { type Rng } from '../../testing/probModel';
+import { type Rng } from '../../testing/model/probModel';
 
 export const SY_A = '#f2b84b', SY_B = '#3cc4b4', SY_P = '#f472b6';
 export type Sys = { m1: number; b1: number; m2: number; b2: number; kind: 'one' | 'none' | 'many'; x: number; y: number; k?: number };
