@@ -119,7 +119,7 @@ export function GradeChips(): ReactElement {
       // they are cut at the page's foot, so the page never grows longer for a moment)
       overflowX: 'visible', overflowY: 'clip', pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
-    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px` });
+    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px`, perspective: `${Math.round(Math.max(W, H) * 1.6)}px` });
     frame.appendChild(stage);
     const anims: Animation[] = [];
     for (const pt of parts) {
@@ -142,20 +142,61 @@ export function GradeChips(): ReactElement {
         copy.style.transform = `translateY(${-lift}px) rotate(${(-deg).toFixed(4)}deg)`;
       }
       win.appendChild(copy);
-      stage.appendChild(win);
+      // (it. 953, Julian — mock-home-biscuit.html) each part a biscuit's slab: it holds the window and a thick edge standing
+      // out toward you along the cut; the slab turns on the cut (its hinge) and moves — the window itself only fades in
+      const slab = document.createElement('div');
+      Object.assign(slab.style, { position: 'absolute', left: '0', top: '0', width: `${W}px`, height: `${H}px`, transformStyle: 'preserve-3d', willChange: 'transform', pointerEvents: 'none' });
+      // the cut: a line from (x0, y0) at angle ang, len long; its middle is the hinge
+      const cut = pt.diag ? { x0: 0, y0: 0, ang: deg, len: Math.hypot(W, H) }
+        : open === 1 ? { x0: 0, y0: hh, ang: 0, len: W }
+        : { x0: hw, y0: 0, ang: 90, len: H };
+      const ux = Math.cos((cut.ang * Math.PI) / 180), uy = Math.sin((cut.ang * Math.PI) / 180);
+      const hx = cut.x0 + (ux * cut.len) / 2, hy = cut.y0 + (uy * cut.len) / 2;
+      slab.style.transformOrigin = `${hx.toFixed(1)}px ${hy.toFixed(1)}px`;
+      // the part's middle, from the hinge: its far side tips away from you (the turn's sign from u × c)
+      const cx = (pt.diag ? (pt.diag === 'up' ? W * 0.66 : W * 0.33) : pt.x + pt.w / 2) - hx, cy = (pt.diag ? (pt.diag === 'up' ? H * 0.33 : H * 0.66) : pt.y + pt.h / 2) - hy;
+      const tilt = -Math.sign(ux * cy - uy * cx || 1) * 62;
+      const edge = document.createElement('div');
+      const T = Math.max(10, Math.min(18, Math.round(Math.min(W, H) * 0.035)));
+      Object.assign(edge.style, { position: 'absolute', left: `${cut.x0}px`, top: `${cut.y0}px`, width: `${cut.len.toFixed(1)}px`, height: `${T}px`, transformOrigin: '0 0', transform: `rotate(${cut.ang.toFixed(4)}deg) rotateX(90deg)`,
+        background: 'linear-gradient(180deg, #4a8aa0, #22414e)', border: '1px solid #67a8bd', boxSizing: 'border-box' });
+      slab.appendChild(win);
+      slab.appendChild(edge);
+      stage.appendChild(slab);
+      (pt as Part & { slab?: HTMLElement; edge?: HTMLElement; tilt?: number; u?: [number, number] }).slab = slab;
+      Object.assign(pt, { edge, tilt, u: [ux, uy] });
       // (the distance as a share of the whole panel, whatever the part's size)
       // (it. 842, Julian: on a phone Explore's halves didn't come at 45°) its two straight halves: as far across as down —
       // the same share of the panel's longer side for both, so the path is a true 45° diagonal whatever the panel's shape
       const d45 = open === 2 && !pt.diag ? (Math.abs(pt.from[0]) / 100) * Math.max(W, H) : 0;
       const fx = `${(d45 ? Math.sign(pt.from[0]) * d45 : (pt.from[0] / 100) * W).toFixed(1)}px`, fy = `${(d45 ? Math.sign(pt.from[1]) * d45 : (pt.from[1] / 100) * H).toFixed(1)}px`;
       // (it. 875, Julian: the old animation back — fully there from 45% of the way, as before it. 871)
-      anims.push(win.animate([{ translate: `${fx} ${fy}`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'backwards' }));
+      // (it. 953, Julian) one smooth move each, no stop: the slide over the whole time (the second part on an arc: its
+      // sideways share eases out sooner); the tilt ends at 80% — flat before they touch, no glitch; the thick edge fades
+      // as the part lies flat. All sampled on a plain timeline (linear), so the curves are exactly these
+      const q = pt as Part & { slab: HTMLElement; edge: HTMLElement; tilt: number; u: [number, number] };
+      const second = parts.indexOf(pt) === 1;
+      const ease = (x: number) => 1 - Math.pow(1 - x, 3), easeArc = (x: number) => 1 - Math.pow(1 - x, 4.5), io = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const fxN = parseFloat(fx), fyN = parseFloat(fy);
+      // (the arc: across the slide, the share of the move that is NOT the main direction eases out faster)
+      const mainX = Math.abs(fxN) >= Math.abs(fyN);
+      const frames: Keyframe[] = [];
+      for (let k = 0; k <= 24; k++) {
+        const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
+        const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
+        const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
+        frames.push({ offset: x, transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
+      }
+      const dur = Math.round(ms * 1.3);
+      anims.push(q.slab.animate(frames, { duration: dur, easing: 'linear', fill: 'backwards' }));
+      anims.push(win.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: dur, fill: 'backwards' }));
+      anims.push(q.edge.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur, fill: 'both' }));
     }
     host.appendChild(frame);
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
     // while the halves come)
     p.style.willChange = 'opacity';
-    const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms, fill: 'both' });
+    const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(ms * 1.3), fill: 'both' });
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };

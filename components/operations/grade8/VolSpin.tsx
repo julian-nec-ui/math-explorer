@@ -240,17 +240,19 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
     <div data-vo-controls className={`w-full flex flex-col gap-2 ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
       <div className={`grid items-center gap-x-2 gap-y-1 ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
-      <div className={`flex flex-wrap items-center justify-center gap-1.5 ${wide ? 'gap-y-2' : ''}`}>
-      <div className="flex flex-wrap justify-center gap-1.5">
+      <div className={`flex flex-wrap items-center justify-center gap-1.5 ${wide ? 'gap-y-2' : 'flex-col gap-2.5'}`}>
+      {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
+          below in three equal columns, the same width as the rows above */}
+      <div className={wide ? 'flex flex-wrap justify-center gap-1.5' : 'grid w-full max-w-[22rem] grid-cols-2 gap-1.5 [&>button]:py-2 [&>button]:text-[0.72rem] [&>button]:justify-center [&>button]:flex'}>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(start); }}>↺ Back to the start</button>
         <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}><span className="inline-flex items-center gap-1.5">{spin ? <IcStop s={ic} /> : <IcSpin s={ic} />}{spin ? 'Stop' : 'Spin slowly'}</span></button>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />From the top</span></button>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: 0, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />From the side</span></button>
       </div>
       {wide && <span className="mx-2 h-5 w-px bg-slate-600" aria-hidden="true" />}
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <span className="font-bold text-slate-400">Spin around:</span>
-        {([['y', 'its axis (Y)'], ['x', 'X'], ['z', 'Z (facing you)']] as const).map(([a, n]) => <button key={a} type="button" className={`${btn} ${spin === a ? on : ''}`} onClick={() => setSpin(s => (s === a ? null : a))}>{n}</button>)}
+      <div className={wide ? 'flex flex-wrap items-center justify-center gap-1.5' : 'grid w-full max-w-[22rem] grid-cols-3 gap-1.5 [&>button]:py-2 [&>button]:text-[0.72rem]'}>
+        <span className={`font-bold text-slate-400 ${wide ? '' : 'col-span-3 text-center'}`}>Spin around:</span>
+        {([['y', 'its axis (Y)'], ['x', 'X'], ['z', wide ? 'Z (facing you)' : 'Z (to you)']] as const).map(([a, n]) => <button key={a} type="button" className={`${btn} ${spin === a ? on : ''} ${!wide ? 'whitespace-nowrap px-1!' : ''} ${!wide && a === 'x' ? 'text-[0.9rem]! py-1.5!' : ''}`} onClick={() => setSpin(s => (s === a ? null : a))}>{n}</button>)}
       </div>
       </div>
     </div>

@@ -153,7 +153,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
   return (
     <div data-vo-build className="w-full flex flex-col items-center gap-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <span className={`font-bold text-slate-400 ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
+        <span className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
         {names.map(n => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} onClick={() => setWay(n)}>{n}</button>)}
         <button type="button" data-vo-build-go className={`${btn} border-[#14b8a6]! bg-[linear-gradient(180deg,#5eead4,#14b8a6)]! text-[#06231f]! shadow-[0_3px_0_#0b5f56]!`} onClick={() => (playing ? stopRef.current() : play())}>{playing ? '⏹ Stop' : '▶ Build it'}</button>
 <VoiceControls words on={voiceOn} />

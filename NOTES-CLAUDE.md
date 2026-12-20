@@ -494,6 +494,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 - `radText` (pyGeo): plain answer strings (Pythagoras test answers, PDF answer pages) draw √25 / √(9 + 16) with `Rad`. Balloon prose keeps words ("the square root of 25") — Rad inside markSaid text breaks the voice.
 - Volume tabs (it. 953, mock-volume-tabs.html): the picked one comes forward on a soft arc (`voTabArc` in PageStyles.css, 1.2 s), rounder (1.1rem), flat tint of its colour (no bright top), stepped shadows with little blur; the others stay tilted.
 - The Volume line's box (`box3`): taller and wider, raised 3D in the shape's colour, sharp shadows.
+- Phone / tablet portrait (VolSpinControls `!wide`): the four view buttons in 2 equal columns, bigger; "Spin around:" on its own line, then Y / X / Z in 3 equal columns ("Z (to you)" on a phone, X bigger); "How it is built:" on its own line.
+- Home Learn / Explain / Explore panels (GradeChips, mock-home-biscuit.html): each part is a biscuit slab — a window + a thick edge (rotateX 90 strip along the cut) in a preserve-3d slab hinged on the cut. Keyframes sampled (25, linear): slide eased in-out, the second part on an arc (its cross share eases out sooner), tilt 62° → 0 by 80% (flat before they touch), the edge fades out by 80%. Duration ms × 1.3. Phone Explore keeps straight halves. Checked 375 px: no page widening, clean finish.
+- mock-tagline-biscuit.html: a header-words biscuit idea Julian liked — kept as a mock only.
 - `Rad` (pyGeo): the √ hook is a stretched wrapper with the SVG filling it (non-scaling stroke) — it covers the whole height of what is under it (√(4²), √(16·2)), everywhere.
 - VolBuild uses the app's voice: VoiceControls (🔊, Aa, ▾ voices), voiceSay + useVoiceProg for the green word; no own select.
 - X/Y/Z degrees sit ~6px from their slider (text-left, -ml-0.5), wider columns between the groups.
