@@ -150,7 +150,11 @@ export function GradeChips(): ReactElement {
       // (it. 953, Julian — mock-home-biscuit.html) each part a biscuit's slab: it holds the window and a thick edge standing
       // out toward you along the cut; the slab turns on the cut (its hinge) and moves — the window itself only fades in
       const slab = document.createElement('div');
-      Object.assign(slab.style, { position: 'absolute', left: '0', top: '0', width: `${W}px`, height: `${H}px`, transformStyle: 'preserve-3d', willChange: 'transform', pointerEvents: 'none' });
+      // (it. 953 fix, Julian: the flicker and the background were back on phones) a phone: the slab flat (no preserve-3d — no
+      // sorting in depth each frame), its edge a flat strip that shrinks as it lies down; a computer: the real 3D edge.
+      // Every layer its own from the start to the end, never drawn anew (as in it. 783)
+      const flat3d = onPhone();
+      Object.assign(slab.style, { position: 'absolute', left: '0', top: '0', width: `${W}px`, height: `${H}px`, transformStyle: flat3d ? 'flat' : 'preserve-3d', willChange: 'transform', backfaceVisibility: 'hidden', pointerEvents: 'none' });
       // the cut: a line from (x0, y0) at angle ang, len long; its middle is the hinge
       const cut = pt.diag ? { x0: 0, y0: 0, ang: deg, len: Math.hypot(W, H) }
         : open === 1 ? { x0: 0, y0: hh, ang: 0, len: W }
@@ -163,8 +167,12 @@ export function GradeChips(): ReactElement {
       const tilt = -Math.sign(ux * cy - uy * cx || 1) * 62;
       const edge = document.createElement('div');
       const T = Math.max(10, Math.min(18, Math.round(Math.min(W, H) * 0.035)));
-      Object.assign(edge.style, { position: 'absolute', left: `${cut.x0}px`, top: `${cut.y0}px`, width: `${cut.len.toFixed(1)}px`, height: `${T}px`, transformOrigin: '0 0', transform: `rotate(${cut.ang.toFixed(4)}deg) rotateX(90deg)`,
-        background: 'linear-gradient(180deg, #4a8aa0, #22414e)', border: '1px solid #67a8bd', boxSizing: 'border-box' });
+      // (a phone: the strip lies in the page, on the far side of the cut from its part, and only its height changes)
+      const side = Math.sign(-uy * cx + ux * cy) || 1;
+      Object.assign(edge.style, { position: 'absolute', left: `${cut.x0}px`, top: `${cut.y0}px`, width: `${cut.len.toFixed(1)}px`, height: `${T}px`, transformOrigin: '0 0',
+        transform: flat3d ? `rotate(${cut.ang.toFixed(4)}deg)${side > 0 ? ' translateY(-100%)' : ''}` : `rotate(${cut.ang.toFixed(4)}deg) rotateX(90deg)`,
+        background: 'linear-gradient(180deg, #4a8aa0, #22414e)', border: '1px solid #67a8bd', boxSizing: 'border-box', willChange: 'transform, opacity', backfaceVisibility: 'hidden' });
+      Object.assign(pt, { side, flat3d, T });
       slab.appendChild(win);
       slab.appendChild(edge);
       stage.appendChild(slab);
@@ -179,23 +187,29 @@ export function GradeChips(): ReactElement {
       // (it. 953, Julian) one smooth move each, no stop: the slide over the whole time (the second part on an arc: its
       // sideways share eases out sooner); the tilt ends at 80% — flat before they touch, no glitch; the thick edge fades
       // as the part lies flat. All sampled on a plain timeline (linear), so the curves are exactly these
-      const q = pt as Part & { slab: HTMLElement; edge: HTMLElement; tilt: number; u: [number, number] };
+      const q = pt as Part & { slab: HTMLElement; edge: HTMLElement; tilt: number; u: [number, number]; side: number; flat3d: boolean };
       const second = parts.indexOf(pt) === 1;
       const ease = (x: number) => 1 - Math.pow(1 - x, 3), easeArc = (x: number) => 1 - Math.pow(1 - x, 4.5), io = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
       const fxN = parseFloat(fx), fyN = parseFloat(fy);
-      // (the arc: across the slide, the share of the move that is NOT the main direction eases out faster)
+      // (the arc: across the slide, the share of the move that is NOT the main direction eases out sooner)
       const mainX = Math.abs(fxN) >= Math.abs(fyN);
-      const frames: Keyframe[] = [];
+      const frames: Keyframe[] = [], edgeFrames: Keyframe[] = [];
+      const rot = q.edge.style.transform.split(' ')[0];
       for (let k = 0; k <= 24; k++) {
         const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
         const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
         const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
-        frames.push({ offset: x, transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
+        // (it. 953 fix) flat from 80% on: a plain 2D move, and nothing at all at the end — the same picture as the real
+        // panel when they swap, no resampling flash
+        frames.push({ offset: x, transform: k === 24 ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
+        if (q.flat3d) edgeFrames.push({ offset: x, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side > 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
       }
       const dur = Math.round(ms * 1.3);
       anims.push(q.slab.animate(frames, { duration: dur, easing: 'linear', fill: 'backwards' }));
-      anims.push(win.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: dur, fill: 'backwards' }));
-      anims.push(q.edge.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur, fill: 'both' }));
+      // (no fade on the window: a see-through layer inside the moving one made a phone redraw it every frame — they come
+      // from off their place, tilted, as in the mock)
+      anims.push(q.flat3d ? q.edge.animate(edgeFrames, { duration: dur, easing: 'linear', fill: 'both' })
+        : q.edge.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur, fill: 'both' }));
     }
     host.appendChild(frame);
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
