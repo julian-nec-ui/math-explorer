@@ -48,6 +48,8 @@ const SEAMS = [112, 222];
 // (it. 602, Julian) the box is cut to the chips themselves (x 2.7 … 332.3, the strokes included: VB), so the row is
 // exactly as wide as its box — on a phone as wide as the panel it opens (the same 26rem / full width)
 const VB = '2.7 0 329.6 40';
+// (it. 953, Julian) on a phone the three chips stand 2–3 px apart (the outer two moved out 2.5 units each)
+const GAP = ['phone:-translate-x-[2.5px]', '', 'phone:translate-x-[2.5px]'];
 const CUTS = ['0%', '33.16%', '66.54%', '100%']; // where each chip's click area starts and ends (the seams at 112, 222)
 const LABEL_X = ['18.62%', '51.4%', '82.27%'];
 
@@ -355,15 +357,15 @@ export function GradeChips(): ReactElement {
           <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
           {PATHS.map((d, i) => (
             // (it. 527, Julian) hover: the grade's colour clearly darker; pressed: darker still
-            <path key={i} d={d} className="site-grade-f" fill={hover === i ? TABS[i].dark : TABS[i].color} stroke={TABS[i].color} strokeWidth="2.6"
+            <path key={i} d={d} className={`site-grade-f ${GAP[i]}`} fill={hover === i ? TABS[i].dark : TABS[i].color} stroke={TABS[i].color} strokeWidth="2.6"
               fillOpacity={hover === i ? (down === i ? 0.75 : 0.55) : sel === i ? 0.38 : 0.14} strokeOpacity={sel === i || hover === i ? 0.9 : 0.7} />
           ))}
           {/* the shared borders: this grade's colour on the left melting into the next one's on the right */}
-          <g filter="url(#grade-seam)" fill="none" strokeWidth="4">
+          <g filter="url(#grade-seam)" fill="none" strokeWidth="4" className="phone:hidden">
             {SEAMS.map((x, i) => (
               <g key={x}>
-                <path d={`M${x - 2.1},1 A${R},${R} 0 0 1 ${x - 2.1},39`} stroke={TABS[i].color} />
-                <path d={`M${x + 2.1},1 A${R},${R} 0 0 1 ${x + 2.1},39`} stroke={TABS[i + 1].color} />
+                <path className={GAP[i]} d={`M${x - 2.1},1 A${R},${R} 0 0 1 ${x - 2.1},39`} stroke={TABS[i].color} />
+                <path className={GAP[i + 1]} d={`M${x + 2.1},1 A${R},${R} 0 0 1 ${x + 2.1},39`} stroke={TABS[i + 1].color} />
               </g>
             ))}
           </g>
