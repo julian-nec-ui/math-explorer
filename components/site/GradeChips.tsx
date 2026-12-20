@@ -94,7 +94,9 @@ export function GradeChips(): ReactElement {
       : open === 1
         // (it. 876, Julian: Explain the other way — from the middle out: each half starts over the middle line (its top half
         // a quarter of the panel lower, its bottom half as much higher) and opens out to its place; everywhere)
-        ? [{ x: 0, y: 0, w: W, h: hh + OV, from: [0, 25] }, { x: 0, y: hh - OV, w: W, h: H - hh + OV, from: [0, -25] }]
+        // (it. 953, Julian) like Learn's, up and down: the top half from above, tipped, coming down; the bottom half from
+        // below, tipped the other way, coming up; they meet in the middle
+        ? [{ x: 0, y: 0, w: W, h: hh + OV, from: [0, -30] }, { x: 0, y: hh - OV, w: W, h: H - hh + OV, from: [0, 30] }]
         // (it. 877, Julian: the true diagonal of it. 876 flashed on his phone at the panel's foot (the big circle showing) —
         // a phone keeps Explore's two straight halves coming at 45° (it. 787, 842), a tablet / desktop the cut along the
         // diagonal (it. 786))
