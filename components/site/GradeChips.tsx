@@ -166,9 +166,9 @@ export function GradeChips(): ReactElement {
       slab.style.transformOrigin = `${hx.toFixed(1)}px ${hy.toFixed(1)}px`;
       // the part's middle, from the hinge: its far side tips away from you (the turn's sign from u × c)
       const cx = (pt.diag ? (pt.diag === 'up' ? W * 0.66 : W * 0.33) : pt.x + pt.w / 2) - hx, cy = (pt.diag ? (pt.diag === 'up' ? H * 0.33 : H * 0.66) : pt.y + pt.h / 2) - hy;
-      const tilt = -Math.sign(ux * cy - uy * cx || 1) * 62;
+      const tilt = -Math.sign(ux * cy - uy * cx || 1) * 74; // (it. 953, Julian: more 3D — was 62°)
       const edge = document.createElement('div');
-      const T = Math.max(10, Math.min(18, Math.round(Math.min(W, H) * 0.035)));
+      const T = Math.round(Math.max(10, Math.min(18, Math.min(W, H) * 0.035)) * (onPhone() ? 1.6 : 1.2));
       // (a phone: the strip lies in the page, on the far side of the cut from its part, and only its height changes)
       const side = Math.sign(-uy * cx + ux * cy) || 1;
       Object.assign(edge.style, { position: 'absolute', left: `${cut.x0}px`, top: `${cut.y0}px`, width: `${cut.len.toFixed(1)}px`, height: `${T}px`, transformOrigin: '0 0',
@@ -206,7 +206,9 @@ export function GradeChips(): ReactElement {
         // (a phone: the tilt drawn in 2D only — the half squeezed toward its cut by cos(tilt), across the cut — a plain 2D
         // matrix, nothing in depth: what a phone showed without flicker before the 3D)
         const cutA = (Math.atan2(q.u[1], q.u[0]) * 180) / Math.PI;
-        const tilt2d = `rotate(${cutA.toFixed(3)}deg) scaleY(${Math.cos((tl * Math.PI) / 180).toFixed(4)}) rotate(${(-cutA).toFixed(3)}deg)`;
+        // (it. 953, Julian: more 3D) plus a lean along the cut, as a tipped slab looks from the front — still a 2D matrix
+        const sk = (q.side * 18 * Math.sin((tl * Math.PI) / 180)).toFixed(3);
+        const tilt2d = `rotate(${cutA.toFixed(3)}deg) skewX(${sk}deg) scaleY(${Math.cos((tl * Math.PI) / 180).toFixed(4)}) rotate(${(-cutA).toFixed(3)}deg)`;
         frames.push({ offset: x, transform: k === 24 ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : q.flat3d ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ${tilt2d}` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
         if (q.flat3d) edgeFrames.push({ offset: x, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side > 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
       }
