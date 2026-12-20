@@ -2,27 +2,55 @@
 // (MathExplorer) only knows this list. To add an operation, write its board and add a line here; to move one to
 // another category, change its `category`.
 
-import type { ReactElement } from 'react';
+import { lazy, type ReactElement } from 'react';
 import type { BoardProps, FracPart, FractionParts, MathOp, NumberData } from '../math/shared';
+import { hasZeroDenominator, type FracOp } from './fractions/model';
+// (the three first operations stay in the page itself: the page opens on them, and multiplication / division are
+// measured by their frame as they mount — exactly as before)
 import AddSubBoard from './basic/AddSubBoard';
 import MultiplicationBoard from './basic/MultiplicationBoard';
 import DivisionBoard, { type DivisionMethod, type DivisionResult } from './basic/DivisionBoard';
-import FractionBoard, { hasZeroDenominator } from './fractions/FractionBoard';
-import type { FracOp } from './fractions/model';
 import { numberValue } from '../math/shared';
-import ProbabilityBoard from './probability/ProbabilityBoard';
-import LinesBoard from './lines/LinesBoard';
-import PlaceValueBoard from './placevalue/PlaceValueBoard';
-import MoneyTimeBoard from './moneytime/MoneyTimeBoard';
-import EqualFractionsBoard from './grade4/EqualFractionsBoard';
-import TenthsBoard from './grade4/TenthsBoard';
-import RatiosBoard from './grade6/RatiosBoard';
-import ProportionsBoard from './grade7/ProportionsBoard';
-import PythagorasBoard from './grade8/PythagorasBoard';
-import FunctionsBoard from './grade8/FunctionsBoard';
-import EquationsBoard from './grade8/EquationsBoard';
-import SystemsBoard from './grade8/SystemsBoard';
-import VolumeBoard from './grade8/VolumeBoard';
+
+// (refactor, it. 954) each board is fetched only when its topic is opened (the page starts with less to read); once
+// the page is idle they are all fetched anyway (preloadBoards), so switching topics doesn't wait
+const B = {
+  ProbabilityBoard: () => import('./probability/ProbabilityBoard'),
+  LinesBoard: () => import('./lines/LinesBoard'),
+  PlaceValueBoard: () => import('./placevalue/PlaceValueBoard'),
+  MoneyTimeBoard: () => import('./moneytime/MoneyTimeBoard'),
+  EqualFractionsBoard: () => import('./grade4/EqualFractionsBoard'),
+  TenthsBoard: () => import('./grade4/TenthsBoard'),
+  RatiosBoard: () => import('./grade6/RatiosBoard'),
+  ProportionsBoard: () => import('./grade7/ProportionsBoard'),
+  PythagorasBoard: () => import('./grade8/PythagorasBoard'),
+  FunctionsBoard: () => import('./grade8/FunctionsBoard'),
+  EquationsBoard: () => import('./grade8/EquationsBoard'),
+  SystemsBoard: () => import('./grade8/SystemsBoard'),
+  VolumeBoard: () => import('./grade8/VolumeBoard'),
+  FractionBoard: () => import('./fractions/FractionBoard'),
+};
+const ProbabilityBoard = lazy(B.ProbabilityBoard);
+const LinesBoard = lazy(B.LinesBoard);
+const PlaceValueBoard = lazy(B.PlaceValueBoard);
+const MoneyTimeBoard = lazy(B.MoneyTimeBoard);
+const EqualFractionsBoard = lazy(B.EqualFractionsBoard);
+const TenthsBoard = lazy(B.TenthsBoard);
+const RatiosBoard = lazy(B.RatiosBoard);
+const ProportionsBoard = lazy(B.ProportionsBoard);
+const PythagorasBoard = lazy(B.PythagorasBoard);
+const FunctionsBoard = lazy(B.FunctionsBoard);
+const EquationsBoard = lazy(B.EquationsBoard);
+const SystemsBoard = lazy(B.SystemsBoard);
+const VolumeBoard = lazy(B.VolumeBoard);
+const FractionBoard = lazy(B.FractionBoard);
+export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
+// (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard' };
+export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
+if (typeof window !== 'undefined') {
+  try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
+}
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 

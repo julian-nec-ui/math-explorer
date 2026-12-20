@@ -11,7 +11,7 @@ import { useMtMode } from './operations/moneytime/mtMode';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
-import { OPERATIONS } from './operations/registry';
+import { OPERATIONS, preloadBoards } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
 import { timerColor } from './math/SevenSeg';
 import { TimerBubble } from './testing/TimerBubble';
@@ -64,7 +64,7 @@ const LessonsView = lazy(() => loadLessons().then(m => ({ default: m.LessonsView
 const LessonsExportButton = lazy(() => loadLessons().then(m => ({ default: m.LessonsExportButton })));
 const ProbTestFrame = lazy(() => loadLessons().then(m => ({ default: m.ProbTestFrame })));
 const HowToUseTour = lazy(() => loadTour().then(m => ({ default: m.HowToUseTour })));
-const preload = () => { void loadTests(); void loadLessons(); void loadTour(); };
+const preload = () => { void loadTests(); void loadLessons(); void loadTour(); preloadBoards(); };
 
 // (it. 255) the board's slide away from the controls: one slow, gentle move (ease-in-out), not a jump
 const SLIDE_MS = 1600; // (it. 258: was 1000 — Julian: still too fast)
@@ -640,7 +640,7 @@ export default function MathExplorer(): ReactElement {
               <BoardView
                 activeOp={activeOp}
                 framed={!!activeConfig.framed}
-                board={board}
+                board={board && <Suspense fallback={null}>{board}</Suspense>}
                 boardViewW={boardViewW}
                 viewHeight={viewHeight}
                 smoothFit={smoothFit}

@@ -13,3 +13,6 @@ out/
 # secrets (never committed)
 .env
 .env*.local
+
+# old copies kept locally, not part of the app
+claude-tools/.prev/
