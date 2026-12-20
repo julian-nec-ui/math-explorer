@@ -215,8 +215,17 @@ export function GradeChips(): ReactElement {
       const rot = q.edge.style.transform.split(' ')[0];
       for (let k = 0; k <= 24; k++) {
         const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
-        const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
+        let dx = fxN * (1 - (mainX ? m : arc));
+        const dy = fyN * (1 - (mainX ? arc : m));
         const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
+        // (it. 953 fix 4, Julian: the glitch only on Learn and Explore — the two whose halves come SIDEWAYS) on a phone a half
+        // never goes past the screen's side: its outer edge, pulled in by the tilt (cos), may go at most to the screen's
+        // edge — a layer reaching off the screen sideways is what flashed (it. 855); Explain moves up / down, inside
+        if (q.flat3d && dx) {
+          const inward = pt.w * (1 - Math.cos((tl * Math.PI) / 180));
+          const room = dx < 0 ? r.left : window.innerWidth - r.right;
+          dx = Math.sign(dx) * Math.min(Math.abs(dx), Math.max(0, room - 1) + inward);
+        }
         // (it. 953 fix) flat from 80% on: a plain 2D move, and nothing at all at the end — the same picture as the real
         // panel when they swap, no resampling flash
         // (a phone: the tilt drawn in 2D only — the half squeezed toward its cut by cos(tilt), across the cut — a plain 2D
