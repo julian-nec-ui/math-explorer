@@ -497,7 +497,8 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Phone / tablet portrait (VolSpinControls `!wide`): the four view buttons in 2 equal columns, bigger; "Spin around:" on its own line, then Y / X / Z in 3 equal columns ("Z (to you)" on a phone, X bigger); "How it is built:" on its own line.
 - Home Learn / Explain / Explore panels (GradeChips, mock-home-biscuit.html): each part is a biscuit slab — a window + a thick edge (rotateX 90 strip along the cut) in a preserve-3d slab hinged on the cut. Keyframes sampled (25, linear): slide eased in-out, the second part on an arc (its cross share eases out sooner), tilt 62° → 0 by 80% (flat before they touch), the edge fades out by 80%. Duration ms × 1.3. Phone Explore keeps straight halves. Checked 375 px: no page widening, clean finish.
 - mock-tagline-biscuit.html: a header-words biscuit idea Julian liked — kept as a mock only.
-- Roadmap (after login) on a phone / narrow tablet: the stacked school cards 21 px apart (their 18 px 3D edge + 3 px clear; 12 px let the edge sit on the next card).
+- Roadmap (after login) on a phone / narrow tablet: the stacked school cards 22.5 px apart (their 18 px 3D edge + 4.5 px clear; 12 px let the edge sit on the next card).
+- Roadmap, a grade picked on a phone: the page scrolls only enough for the FIRST topic to show whole (16 px above the foot), not at all if it shows; desk keeps scrollIntoView nearest.
 - Home Learn / Explain / Explore chips on a phone (`phone:` variant): the outer two moved out 5.5 units (`GAP`, names with `GAP_NAME`), the blurred seam hidden — measured 3.1 px clear between the borders (2.5 was eaten by the 2.6 borders); desk keeps them joined.
 - `Rad` (pyGeo): the √ hook is a stretched wrapper with the SVG filling it (non-scaling stroke) — it covers the whole height of what is under it (√(4²), √(16·2)), everywhere.
 - VolBuild uses the app's voice: VoiceControls (🔊, Aa, ▾ voices), voiceSay + useVoiceProg for the green word; no own select.

@@ -409,7 +409,15 @@ function showTopics(g, s, tv) {
     centerSign(el.querySelector('.s'));
     enter(el, i, tv);
   });
-  topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // (it. 953, Julian: on a phone the page went up further than needed) just enough for the FIRST topic to show whole —
+  // its bottom 16 px above the screen's foot; never further up, and not at all when it already shows
+  const first = topicsEl.firstElementChild;
+  if (window.matchMedia(PHONE).matches && first) {
+    // (measured without its entrance move: the list's own top + the card's place in it)
+    const bottom = topicsEl.getBoundingClientRect().top + (first.offsetTop - topicsEl.offsetTop) + first.offsetHeight;
+    const foot = (window.visualViewport?.height ?? window.innerHeight) - 16;
+    if (bottom > foot) window.scrollBy({ top: bottom - foot, behavior: 'smooth' });
+  } else topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
 function reset() {

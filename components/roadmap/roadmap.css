@@ -71,8 +71,8 @@
 /* (it. 738, Julian) "Choose a grade." in metallic white: a light silver gradient, a soft sheen */
 .rm .hint{margin-top:14px;font-size:12.5px;font-weight:700;letter-spacing:.02em;width:max-content;background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 45%,#94a3b8 55%,#cbd5e1 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 .rm .note{margin-top:26px;border-top:1px dashed #263040;padding-top:14px;color:#94a3b8;font-size:13px;line-height:1.55}
-/* (it. 953, Julian) one under the other: 3 px clear under each card's 18 px 3D edge (12 let the edge sit on the next card) */
-@media(max-width:767.98px){.rm .road{height:auto;display:flex;flex-direction:column;gap:21px}.rm .road svg{display:none}.rm .school{position:relative;left:auto!important;top:auto!important;width:100%}.rm h1{font-size:34px}}
+/* (it. 953, Julian) one under the other: 4.5 px clear under each card's 18 px 3D edge (12 let the edge sit on the next card) */
+@media(max-width:767.98px){.rm .road{height:auto;display:flex;flex-direction:column;gap:22.5px}.rm .road svg{display:none}.rm .school{position:relative;left:auto!important;top:auto!important;width:100%}.rm h1{font-size:34px}}
 .rm .hs-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 6px;font-size:13px;color:#9aa3ad}
 .rm .hs-pick button{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid #39424d;background:#161b22;color:#e4e7eb;font:700 11.5px inherit;cursor:pointer}
 .rm .hs-pick button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
