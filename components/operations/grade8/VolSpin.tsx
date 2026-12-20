@@ -265,7 +265,7 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
       <div className={`flex flex-wrap items-center justify-center gap-1.5 ${wide ? 'gap-y-2' : 'flex-col gap-2.5'}`}>
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
           below in three equal columns, the same width as the rows above */}
-      <div className={wide ? 'flex flex-wrap justify-center gap-1.5' : 'grid w-full max-w-[22rem] grid-cols-2 gap-1.5 [&>button]:py-2 [&>button]:text-[0.72rem] [&>button]:justify-center [&>button]:flex'}>
+      <div className={wide ? 'flex flex-wrap justify-center gap-1.5' : 'grid w-full max-w-[22rem] grid-cols-2 gap-1.5 [&>button]:py-2 [&>button]:text-[0.72rem] max-[350px]:[&>button]:text-[0.64rem] [&>button]:whitespace-nowrap [&>button]:px-1.5 [&>button]:justify-center [&>button]:flex'}>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(start); }}>↺ Back to the start</button>
         <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}><span className="inline-flex items-center gap-1.5">{spin ? <IcStop s={ic} /> : <IcSpin s={ic} />}{spin ? 'Stop' : 'Spin slowly'}</span></button>
         <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />From the top</span></button>

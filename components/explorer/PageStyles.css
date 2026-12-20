@@ -370,3 +370,4 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 @keyframes voLineSide { from { translate: 14px 0; } to { translate: 0 0; } }
 /* the build row's buttons come out of the background, from above */
 @keyframes voChipIn { from { opacity: 0; transform: translateY(-14px) scale(0.9); } }
+@keyframes voExIn { 0% { opacity: 0; } 40% { opacity: 0; } 100% { opacity: 1; } }
