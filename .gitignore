@@ -16,3 +16,8 @@ out/
 
 # old copies kept locally, not part of the app
 claude-tools/.prev/
+
+# (it. 956) Claude's test helper copies and TypeScript's build cache — made again on every run
+public/__claude-tests.js
+claude-tools/.served-copy.js
+tsconfig.tsbuildinfo

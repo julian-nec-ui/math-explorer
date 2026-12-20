@@ -1,0 +1,379 @@
+# Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
+
+- 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament — linesFx.ts, useRoadmapEntry.ts — NOTES-CLAUDE.md
+- 956 — Curățenie după refactor; NOTES: 15 iterații + Repere + index — api.ts — NOTES-CLAUDE.md
+- 955 — Volume's badge: a drawn sphere — – — NOTES-CLAUDE.md
+- 952 — Volume: cube & pyramid, build animations, radicals — volPlay.tsx, volBuild.tsx, PageStyles.css, linesGeo.tsx — NOTES-CLAUDE.md
+- 951 — Volume: cilindru de sticlă gol; tab-urile apăsabile; tablele cu card aliniate cu Step delay — VolSpin.tsx — NOTES-CLAUDE.md
+- 950 — Clasa a 8-a: Volume (cilindru, con, sferă — tabla, Lessons, Testing, How to use, PDF) — volGeo.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
+- 949 — Clasa a 8-a: Systems of Equations (tabla, Lessons, Testing, How to use, PDF) — sysGeo.tsx, SystemsBoard.tsx — NOTES-CLAUDE.md
+- 947–948 — Exporturi PDF la toate subiectele: lecții și rezultatele testelor — TestPdf.tsx — NOTES-CLAUDE.md
+- 945–946 — Clasa a 8-a: Functions și Equations (tabla, Lessons, Testing, How to use) — fnGeo.tsx, FunctionsBoard.tsx, eqGeo.tsx, EquationsBoard.tsx, grades.ts — NOTES-CLAUDE.md
+- 944 — Explore math: banda dintre săgeți se poate glisa — – — NOTES-CLAUDE.md
+- 943 — Clasa a 8-a: Pythagoras (tabla, Lessons, Testing, How to use) — pyGeo.tsx, PythagorasBoard.tsx, pyPics.tsx, pyModel.tsx, lessonsPythagoras.tsx, pyStops.ts — NOTES-CLAUDE.md
+- 925 — Roadmap refăcut (macheta 36a407c3) + Explore math: arc mai mare, litere gravate (924) — – — NOTES-CLAUDE.md
+- 923 — Explore math pe telefon portrait: primul carusel mai sus — site.css, page.tsx — NOTES-CLAUDE.md
+- 922 — caruselul pe telefon portrait: carduri înguste, înălțime pe măsură — – — NOTES-CLAUDE.md
+- 921 — caruselul ca un carusel adevărat (tambur), carduri care se îndoaie — – — NOTES-CLAUDE.md
+- 920 — tablele caruselului aproape drepte și mai mari — site.css — NOTES-CLAUDE.md
+- 919 — titlul mic: bare ca pe Home, metal mai fin — – — NOTES-CLAUDE.md
+- 918 — butoanele caruselului sub el, arc mai larg — – — notes/history-701-918.md
+- 917 — cardurile caruselului groase, ca piese de domino — – — notes/history-701-918.md
+- 916 — numele aplicației pe toate taburile, Explore math pe carusele — SiteMark.tsx, GradeCarousel.tsx, site.css — notes/history-701-918.md
+- 915 — Explain to Me pe tablele mari: frazele pentru copii — – — notes/history-701-918.md
+- 914 — Verificarea explicațiilor pentru copii: corecturi în lecții — – — notes/history-701-918.md
+- 913 — Clasa a 7-a: Proportions (tabla, Lessons, Testing, How to use) — ProportionsBoard.tsx, ppPics.tsx, ppModel.tsx, lessonsProportions.tsx, ppStops.ts, grades.ts — notes/history-701-918.md
+- 912 — Log out mai rapid (~4,2 s → ~2,5 s) — – — notes/history-701-918.md
+- 911 — GitHub Actions: avertismentul Node 20 — – — notes/history-701-918.md
+- 910 — Clasa a 6-a: Ratios (tabla, Lessons, Testing, How to use) — RatiosBoard.tsx, raPics.tsx, raModel.tsx, lessonsRatios.tsx, raStops.ts, grades.ts — notes/history-701-918.md
+- 909 — Roadmap: titlul lângă pătrățel, OPEN în rândul lui, HERE pe margine, Elementary mai blând — grades.ts — notes/history-701-918.md
+- 908 — Roadmap: cardurile de subiect (LAST, fracții, OPEN, apăsare, semne centrate) — – — notes/history-701-918.md
+- 907 — Roadmap: st / nd / rd / th vizibile la grade — roadmap.css — notes/history-701-918.md
+- 906 — Butoanele teșite: teșitura fixă, textul departe de margini; PDF mai mare; Retake prună — testUi.tsx, globals.css — notes/history-701-918.md
+- 905 — Testele de clasa 4: la Advanced / Pro poza nu mai arată răspunsul — – — notes/history-701-918.md
+- 904 — Tenths & Hundredths: Lessons, Testing, How to use — thPics.tsx, thModel.tsx, lessonsTenths.tsx, Lessons.tsx, thStops.ts — notes/history-701-918.md
+- 903 — Equal Fractions: Lessons, Testing, How to use — efPics.tsx, efModel.tsx, lessonsEqualFrac.tsx, testStore.ts, Lessons.tsx, efStops.ts — notes/history-701-918.md
+- 902 — Clasa a 4-a: Equal Fractions și Tenths & Hundredths (Explore) — boardSize.ts, EqualFractionsBoard.tsx, TenthsBoard.tsx, types.ts, grades.ts, PageStyles.css — notes/history-701-918.md
+- 901 — Log out: fără luminare la final pe telefon (confirmat de Julian pe telefon) — – — notes/history-701-918.md
+- 900 — Log out cu un singur text; serverul de dev deschis de pe telefon — next.config.ts, pbkdf2.ts — notes/history-701-918.md
+- 899 — Log out: fără clipire, cu 25% mai scurt — – — notes/history-701-918.md
+- 898 — Sign in pe telefon: un văl peste schimbarea paginii — – — notes/history-701-918.md
+- 897 — Sign in pe telefon: fără sclipire între „Signing you in…” și Roadmap — page.tsx, fields.tsx — notes/history-701-918.md
+- 896 — Explain to Me · New Numbers · Stop · All steps teșite ca Yes / No — PageStyles.css — notes/history-701-918.md
+- 895 — test cronometrat (culori, baloane, minim pe clasă, sugestie); ceasul 00:00:00; butoanele teșite, mai închise — TimerBubble.tsx, globals.css — notes/history-701-918.md
+- 894 — ceasul din Testing: 18 px sub comutator, colțuri mai rotunjite, fără zecimi pe telefon — – — notes/history-701-918.md
+- 893 — ✕-ul din colț la fel în toate ferestrele aplicației — LinesUpload.tsx, ExportPdf.tsx, globals.css — notes/history-701-918.md
+- 892 — iconița PDF detaliată, în relief, pe toate butoanele de export — ExportPdf.tsx — notes/history-701-918.md
+- 890–891 — Export PDF: Colour | Grey unit, cu efect de apăsare; se schimbă și trăgând — globals.css — notes/history-701-918.md
+- 889 — butoanele Explain to Me · New Numbers · Stop · All steps; comutatorul de moduri; Export: Total pages, Format A4 — PageStyles.css — notes/history-701-918.md
+- 888 — Export PDF: rândul paginilor și Colour | Grey reașezate; Colour în RGB stins, Grey gri metalic — – — notes/history-701-918.md
+- 887 — butoanele ferestrelor mai departe de ce e deasupra (+20 px) și 5 px mai la stânga — dialogs.tsx — notes/history-701-918.md
+- 886 — butoanele ferestrelor: principalul verde stins, renunțarea zmeuriu #6e3142 — dialogs.tsx — notes/history-701-918.md
+- 885 — fereastra Upload: Cancel gri #839696, Choose file ca Export PDF — – — notes/history-701-918.md
+- 884 — Upload: Cancel în loc de Close; Roadmap pe telefon: cardul ales nu mai coboară apoi urcă — – — notes/history-701-918.md
+- 883 — fereastra Upload (Slope & Lines): butonul Close lângă Choose file — – — notes/history-701-918.md
+- 882 — Money & Time: comutatoarele în coloană, sub caseta Explain to Me, unul sub altul — MtSwitches.tsx — notes/history-701-918.md
+- 881 — verificările rămase: Place value, Money & Time — – — notes/history-701-918.md
+- 880 — controalele aliniate la marginile casetei Explain to Me / New Numbers / Stop — alignToBand.ts, BandWide.tsx — notes/history-701-918.md
+- 879 — grades 1 to 12; Upload m and b; exemplul 4 + limita 100 KB; Export PDF Colour / Grey — – — notes/history-701-918.md
+- 878 — NOTES: secțiunea permanentă „Repere” + R1 (sclipirea panourilor) — – — notes/history-701-918.md
+- 877 — Explore pe telefon: înapoi la jumătățile drepte pe 45° — – — notes/history-701-918.md
+- 876 — Explain din centru spre margini; Explore pe diagonala adevărată și pe telefon — – — notes/history-701-918.md
+- 875 — Sclipirea Learn / Explain / Explore GĂSITĂ: glow-ul emblemei; animațiile vechi înapoi, testele scoase — site.css — notes/history-701-918.md
+- 874 — TEST: părțile scumpe ale emblemei, pe rând (?gc=nowc / nofilter / nomask / promo) — – — notes/history-701-918.md
+- 873 — Emblema din fundal fără z-index negativ (găsit pe net, la cererea lui Julian) — – — notes/history-701-918.md
+- 872 — Learn / Explain / Explore: invers — jumătățile pornesc din mijloc și merg spre margini — – — notes/history-701-918.md
+- 871 — Learn / Explain / Explore: opacitatea jumătăților crește pe tot drumul, 1 abia la întâlnire — – — notes/history-701-918.md
+- 870 — Learn / Explain / Explore: sfera nu se redesenează cât se deschide panoul (cercul se învârte mai departe) — – — notes/history-701-918.md
+- 869 — Learn / Explain / Explore: jumătățile merg până la capăt (GAP 0) — – — notes/history-701-918.md
+- 868 — Learn / Explain / Explore: animația fundalului nu mai e oprită / repornită în timpul deschiderii — – — notes/history-701-918.md
+- 867 — 866 anulat (jumătățile invizibile lăsate în pagină: taburile pâlpâiau tare, panoul tot sclipea) — – — notes/history-701-918.md
+- 866 — Learn / Explain / Explore: jumătățile nu mai sunt scoase din pagină la final — doar invizibile, scoase la închidere — – — notes/history-701-918.md
+- 865 — TEST ?gc=s300 / s600 / s1000: jumătățile stau mai mult peste panoul întreg (room scos) — – — notes/history-701-918.md
+- 864 — TEST ?gc=room: mai mult loc sub card după alunecare (80 px în loc de 16) — – — notes/history-701-918.md
+- 863 — Learn / Explain / Explore: și fundalul stă pe loc cât se deschide panoul (cu jumătățile oprite scurt) — – — notes/history-701-918.md
+- 862 — Learn / Explain / Explore: jumătățile pleacă la 75 ms după ce panoul e întreg (era 100) — – — notes/history-701-918.md
+- 861 — Learn / Explain / Explore: pauza 25 ms — – — notes/history-701-918.md
+- 860 — Learn / Explain / Explore: pauza de după oprire 50 ms (era 100) — – — notes/history-701-918.md
+- 859 — Learn / Explain / Explore: jumătățile se opresc la 0.5 px una de alta — – — notes/history-701-918.md
+- 858 — Learn / Explain / Explore: câte un lucru pe rând — oprire, pauză, panoul întreg sub jumătăți, apoi jumătățile pleacă — – — notes/history-701-918.md
+- 857 — Learn / Explain / Explore: jumătățile nu se mai ating — se opresc la 1.5 px, apoi trecere încrucișată cu panoul — – — notes/history-701-918.md
+- 856 — TEST ?gc=stop95 (experimentul lui Julian): jumătățile se opresc la 95%, fără să se atingă — – — notes/history-701-918.md
+- 855 — Learn / Explain / Explore: cardul „tampon” sub jumătăți (ideea lui Julian) + fără tăietură laterală — – — notes/history-701-918.md
+- 854 — TEST: de ce Explain nu sclipește și Learn / Explore da (wipe scos) — – — notes/history-701-918.md
+- 853 — TEST ?gc=wipe (ideea lui Julian), lângă 852: panoul pe loc, o mască care se retrage de la margini spre mijloc — – — notes/history-701-918.md
+- 852 — Learn / Explain / Explore: la atingerea jumătăților nu se mai întâmplă nimic (panoul deja acolo) — – — notes/history-701-918.md
+- 851 — Learn / Explain / Explore: panoul se aprinde (160 ms) sub jumătăți, nu dintr-odată; 849 și 850 scoase — – — notes/history-701-918.md
+- 850 — Learn / Explain / Explore: fundalul oprit complet cât se deschide panoul (848 readus, propunerea lui Julian) — – — notes/history-701-918.md
+- 849 — Learn / Explain / Explore: conținutul paginii un singur strat, stabil (sclipirea pe telefon) — – — notes/history-701-918.md
+- 848 — Learn / Explain / Explore: emblema stă pe loc cât se deschide un panou — site.css — notes/history-701-918.md
+- 847 — TEST (de scos): variante prin adresă, ca Julian să găsească pe telefon de unde vine sclipirea — site.css — notes/history-701-918.md
+- 846 — Learn / Explain / Explore: înapoi la jumătăți (Julian le vrea), dar în pagină, nu fixate pe ecran — – — notes/history-701-918.md
+- 845 — Learn / Explain / Explore pe telefon: panoul vine dintr-o bucată (fără jumătăți) — – — notes/history-701-918.md
+- 844 — Learn / Explain / Explore: panoul adevărat desenat dinainte (transparent), fără stingerea unui strat cât ecranul — – — notes/history-701-918.md
+- 843 — Learn / Explain / Explore: predarea de la jumătăți la panou, fără gol — – — notes/history-701-918.md
+- 842 — Pagina de start, Learn / Explain / Explore: fără sclipire când jumătățile se întâlnesc; Explore la 45° pe telefon — – — notes/history-701-918.md
+- 841 — Export PDF: Try it pe hârtie, răspunsurile la final — – — notes/history-701-918.md
+- 840 — Export PDF: Show me pas cu pas la adunare, scădere, înmulțire, împărțire, fracții — pdfDemo.tsx — notes/history-701-918.md
+- 839 — Lessons: Export PDF (o lecție sau toate), cu text selectabil — ExportPdf.tsx, pdfWrite.ts — notes/history-701-918.md
+- 838 — Upload m & b: două puncte pe dreapta activă — – — notes/history-701-918.md
+- 837 — Slope & Lines, Draw line: Upload m & b (drepte dintr-un fișier) — linesUploadStore.ts, linesUpload.ts, LinesUpload.tsx, globals.css — notes/history-701-918.md
+- 836 — Pagina de start: panoul Learn / Explain / Explore pleacă blând când alegi altul — GradeChips.tsx — notes/history-701-918.md
+- 835 — Verificarea celorlalte operații după schimbările comune din 832–834 — – — notes/history-701-918.md
+- 834 — Money & Time: pasul 6, verificarea completă — balloonPlace.ts — notes/history-701-918.md
+- 833 — Money & Time: pasul 5, How to use — mtStops.ts — notes/history-701-918.md
+- 832 — Money & Time: pasul 4, testele — testStore.ts, Lessons.tsx — notes/history-701-918.md
+- 831 — Money & Time: pasul 3, lecțiile + pasul 24h pe tablă — mtPics.tsx, mtModel.tsx, lessonsMoneyTime.tsx, Lessons.tsx — notes/history-701-918.md
+- 830 — Money & Time, clasa 2: pasul 2, tabla cu Explain to Me — mtMode.ts, MoneyTimeBoard.tsx — notes/history-701-918.md
+- 829 — Telefon culcat: Step delay nu mai stă peste Explain to Me / New Numbers — ControlsColumn.tsx — notes/history-701-918.md
+- 828 — Place value: pasul 6, turul How to use — pvStops.ts, tourStops.ts, PlaceValueBoard.tsx, balloonPlace.ts, tourHelpers.ts, HowToUse.tsx — notes/history-701-918.md
+- 827 — Place value: pasul 5, testele — testStore.ts, Lessons.tsx, MathExplorer.tsx, ControlsColumn.tsx, TestWindow.tsx — notes/history-701-918.md
+- 826 — Lecțiile pe telefon culcat: pe toată lățimea, pe două coloane — TestWindow.tsx, Lessons.tsx, probTry.tsx — notes/history-701-918.md
+- 825 — Place value: verificarea cardului cu vocea în lecții, pe toate dispozitivele — Lessons.tsx, probTry.tsx — notes/history-701-918.md
+- 824 — Place value: pașii 3–4 (lecțiile, cu Learn / Show me / Try it) — pvPics.tsx, pvModel.tsx, lessonsPlace.tsx, Lessons.tsx, PageStyles.css — notes/history-701-918.md
+- 823 — Place value: responsive pe toate ecranele — PlaceValueBoard.tsx, PlaceValueBoard.822.tsx — notes/history-701-918.md
+- 822 — Place value, clasa 1: pasul 2 (tabla + Explain to Me) — PlaceValueBoard.tsx, PageStyles.css, types.ts, useProblem.ts, shared.ts, registry.tsx — notes/history-701-918.md
+- 821 — triunghiul din sferă #66d9ff — MathLogo.820.tsx, site.820.css — notes/history-701-918.md
+- 820 — triunghiul din sferă încă 15% mai subțire — MathLogo.tsx, MathLogo.819.tsx — notes/history-701-918.md
+- 819 — triunghiul din sferă încă 15% mai subțire — MathLogo.tsx, MathLogo.818.tsx — notes/history-701-918.md
+- 818 — triunghiul din sferă: 30% mai subțire, #ffffcc — MathLogo.tsx, site.css, MathLogo.817.tsx, site.817.css — notes/history-701-918.md
+- 817 — triunghiul din sferă scos în evidență (strat propriu + halou) — MathLogo.tsx, SiteShell.tsx, site.css — notes/history-701-918.md
+- 816 — triunghiul din sferă #ffff80 — MathLogo.815.tsx — notes/history-701-918.md
+- 815 — triunghiul din sferă portocaliu aprins — MathLogo.814.tsx — notes/history-701-918.md
+- 814 — triunghiul din sferă în culoarea M-ului din „Math” — site.css, MathLogo.813.tsx — notes/history-701-918.md
+- 813 — triunghiul din sferă galben — MathLogo.tsx, MathLogo.812.tsx — notes/history-701-918.md
+- 812 — triunghiul din sferă mai alb — MathLogo.tsx, MathLogo.811.tsx — notes/history-701-918.md
+- 811 — triunghiul din sferă: puncte mai scurte, mai deschise, fără estompare, în relief — MathLogo.tsx, MathLogo.810.tsx — notes/history-701-918.md
+- 810 — sfera: două raze perpendiculare și coarda dintre ele — MathLogo.tsx, MathLogo.809.tsx — notes/history-701-918.md
+- 809 — fundalul de pe pagina de login pâlpâia pe telefon (random) — MathLogo.tsx, SiteShell.tsx, site.css, tour.css — notes/history-701-918.md
+- 808 — ✕-ul din colț acoperă marginea ferestrei și pe verticală — globals.css, tour.css, globals.807.css, globals.808.css, tour.807.css — notes/history-701-918.md
+- 807 — ✕-ul roșu din colț: fereastra turului tăiată rotund; roșul puțin mai deschis — tour.css, globals.css, globals.805.css, tour.806.css — notes/history-701-918.md
+- 806 — „Aa” alb metalic în linia „Voice only — press Aa…” — HowItWorks.tsx, tour.css, HowItWorks.805.tsx, tour.805.css — notes/history-701-918.md
+- 805 — pâlpâire pe paginile site-ului (telefon, la mișcare) — SiteShell.tsx, site.css, MathLogo.tsx — notes/history-701-918.md
+- 804 — firimitura sus în dreapta, în locul „‹ 7th Grade” — RoadmapButton.tsx, globals.css, useHeaderLayout.ts, PageStyles.css, useHeaderLayout.803.ts — notes/history-701-918.md
+- 803 — Learning: fereastra de pași doar la cerere („All steps”) — AllStepsButton.tsx, PageStyles.css — notes/history-701-918.md
+- 802 — Slope & Lines: graficul mai jos de butoanele Explain to Me — LinesBoard.tsx, LinesBoard.801.tsx — notes/history-701-918.md
+- 801 — Slope & Lines: graficul mai mare pe desktop (parțial, necomis) — LinesBoard.tsx, LinesBoard.800.tsx — notes/history-701-918.md
+- 800 — calea clasei devine firimitură (breadcrumb) în stânga, sub titlu — GradePath.tsx, Title.tsx, MathExplorer.tsx, OperationTabs.tsx, globals.css, .799.tsx — notes/history-701-918.md
+- 799 — „Happy learning!” în culoarea apusului — scenes.tsx, scenes.798.tsx — notes/history-701-918.md
+- 798 — turul: Aa (voice only) animat — HowItWorks.tsx, tour.css, HowItWorks.797.tsx, tour.797.css — notes/history-701-918.md
+- 797 — sfera și roata pe telefon — MathLogo.tsx, site.css, MathLogo.796.tsx, site.796.css — notes/history-701-918.md
+- 796 — finalul turului: invitație + „Happy learning!” — scenes.tsx, scenes.795.tsx — notes/history-701-918.md
+- 795 — fără etichete de nume în bara turului — tour.css, tour.794.css — notes/history-701-918.md
+- 794 — dungile roz din h și p: aceeași viteză, aceeași sosire — TitleArc.tsx, site.css, TitleArc.793.tsx — notes/history-701-918.md
+- 793 — tooltip-urile din bara turului + meniul de voce pe telefon — tour.css, tour.792.css, VoiceControls.792.tsx — notes/history-701-918.md
+- 792 — Barele roz de la „h” și „p” se așază lin la bază — site.css — notes/history-701-918.md
+- 791 — How it works pornea cu „that move” în loc de „Numbers that move” — – — notes/history-701-918.md
+- 790 — Barele roz pornesc de trei ori mai groase — site.css — notes/history-701-918.md
+- 789 — Barele roz de la baza lui „h” și „p” coboară pe tijă — site.css — notes/history-701-918.md
+- 788 — Telefon vertical: închiderea panourilor fără pâlpâit; jumătățile urmăresc panoul — – — notes/history-701-918.md
+- 787 — Telefon: Explore cu două jumătăți drepte pe diagonală (fără ferestre întoarse) — – — notes/history-701-918.md
+- 786 — Telefon vertical: Explore fără pâlpâit (fără clip-path) — – — notes/history-701-918.md
+- 785 — Telefon vertical: pagina nu mai sare sus-jos la deschiderea panourilor — – — notes/history-701-918.md
+- 784 — Telefon: panoul nu-și mai schimbă înălțimea sub intrare; inelul pe telefon 96 s — site.css — notes/history-701-918.md
+- 783 — Telefon: fără smucitura emblemei și fără flash la întâlnirea jumătăților — site.css — notes/history-701-918.md
+- 782 — Explain și Explore intră și ele din două jumătăți care se întâlnesc — site.css — notes/history-701-918.md
+- 781 — Panoul Learn vine din ambele părți și se întâlnește la mijloc — – — notes/history-701-918.md
+- 780 — Sfera de sticlă se rotește (liniile din spate punctate); inelul cu formule 5% mai repede — site.css — notes/history-701-918.md
+- 779 — Emblema: corpurile de sticlă mai în evidență, la aceeași distanță de cerc; emblema mai jos și spre stânga — site.css — notes/history-701-918.md
+- 778 — Turul: vocea nouă continuă cu cuvântul următor (nu-l repetă pe ultimul) — – — notes/history-701-918.md
+- 777 — Turul pornește direct cu Heart (fără altă voce la început, fără cuvânt repetat) — – — notes/history-701-918.md
+- 776 — Turul: vocea aleasă se aude imediat; Heart de cum e gata — – — notes/history-701-918.md
+- 775 — Telefon: panoul Learn crește din cuvântul Learn (fără clip-path) — fără pâlpâit — site.css — notes/history-701-918.md
+- 774 — Telefon: butonul Learn nu mai pâlpâie la deschidere — – — notes/history-701-918.md
+- 773 — Turul: Pause lângă Repeat, jos, pe toate ecranele — tour.css — notes/history-701-918.md
+- 772 — Turul pe telefon vertical: Pause și Repeat jos, deasupra capitolelor — tour.css — notes/history-701-918.md
+- 771 — Turul pe telefon vertical: Repeat lângă Pause, sus, mai mici — tour.css — notes/history-701-918.md
+- 770 — Turul: plasa de siguranță a vocii 2,5 s (era 4 s) — – — notes/history-701-918.md
+- 769 — Turul: imaginea merge în pasul vocii — scenes.tsx — notes/history-701-918.md
+- 768 — Turul: Pause sus lângă titlu, cu cuvânt; controalele vocii sus-dreapta; fără pâlpâit — – — notes/history-701-918.md
+- 767 — Turul: cuvintele se fac verzi și cu vocea oprită; vocea pornită reia de la cuvântul atins — – — notes/history-701-918.md
+- 766 — Telefon îngust: „How to” în loc de „How it works” — – — notes/history-701-918.md
+- 765 — „How it works” o singură dată (rândul de sus și pe telefon); cuvintele rostite verzi, ca în aplicație — site.css — notes/history-701-918.md
+- 764 — Turul „How it works”: toate scenele; butonul Create an account la final — scenes.tsx, tour.css — notes/history-701-918.md
+- 763 — Turul „How it works”, pasul 1: fereastra, controalele, capitolele, scena de deschidere — TourHost.tsx, HowItWorks.tsx, scenes.tsx, tour.css — notes/history-701-918.md
+- 762 — „How it works”: fără pâlpâit la hover; turul ca un trailer — site.css — notes/history-701-918.md
+- 761 — „How it works”: discul cu 17% mai mic, metal mai închis — site.css — notes/history-701-918.md
+- 760 — „How it works” fără fundal; discul de Play mai mare — site.css — notes/history-701-918.md
+- 759 — Butonul „How it works” după LEARN • EXPLAIN • EXPLORE — site.css — notes/history-701-918.md
+- 758 — Contact us: coloane egale; What we do, Explore math, Contact us până la capătul taburilor — page.tsx — notes/history-701-918.md
+- 757 — Sign in: „Enter your username …” (era „Type your username …”) — page.tsx — notes/history-701-918.md
+- 756 — Pagina de start: cardul de Sign in mai lat și mai sus, taburile mai mici, centrate deasupra lui — site.css — notes/history-701-918.md
+- 755 — Inelul: a² + b² = c² (Pitagora); inelul se închide corect — – — notes/history-701-918.md
+- 754 — Inelul: punctele dintre formule de 2× mai mari — – — notes/history-701-918.md
+- 753 — Inelul: fracțiile mai mari; 4 pe 3 mai aproape de = — – — notes/history-701-918.md
+- 752 — Fracțiile cu bară orizontală (etapa 2: lecții, explicații, tur, teste) — inlineFrac.tsx — notes/history-701-918.md
+- 751 — Fracțiile cu bară orizontală (etapa 1: ce se vede, fără voce) — roadmap.css — notes/history-701-918.md
+- 750 — Inelul cu formule: 3³ = 27, ln e = 1, e ≈ 2.718, π ≈ 3.1416; rotirea desktop / tabletă 109,5 s — site.css — notes/history-701-918.md
+- 749 — Inelul cu formule: V mai mic, 4 pe 3 cu bară, spații subțiri la = — – — notes/history-701-918.md
+- 748 — Fundalul: volumul sferei pe inelul cu formule — – — notes/history-701-918.md
+- 747 — Fundalul: inelul mai încet (desktop / tabletă 105 s, telefon 96 s) — site.css — notes/history-701-918.md
+- 746 — Fundalul site-ului: inelul cu formule se rotește încet — site.css — notes/history-701-918.md
+- 745 — Slope & Lines, telefon: cutia cu vocea mai mică; ținut orizontal în dreapta graficului — PageStyles.css — notes/history-701-918.md
+- 744 — Slope & Lines, telefon: verificarea — x și y pe axe; cutia ocolește linia punctată și pe telefoane mai scunde — – — notes/history-701-918.md
+- 743 — Slope & Lines, telefon: cutia cu vocea nu mai stă peste linia punctată a verificării — – — notes/history-701-918.md
+- 742 — Slope & Lines pe telefon: cutia cu vocea în grafic; ținut orizontal tot graficul în ecran — – — notes/history-701-918.md
+- 741 — Roadmap: înapoi la „Roadmap” fără intrare nouă — școlile alunecă la locurile lor — – — notes/history-701-918.md
+- 740 — Roadmap: drumul, bila și mutarea școlilor și pe tableta verticală — roadmap.css — notes/history-701-918.md
+- 739 — Roadmap pe telefon: ordinea școlilor mereu Elementary / Middle / High — – — notes/history-701-918.md
+- 738 — Roadmap: „Choose a grade.” alb metalic — roadmap.css — notes/history-701-918.md
+- 737 — Roadmap: școala aleasă coboară în locul din mijloc, deasupra claselor ei; ordinea păstrată — – — notes/history-701-918.md
+- 736 — Roadmap: clasa aleasă cu chenar alb-argintiu (varianta C) — roadmap.css — notes/history-701-918.md
+- 735 — Roadmap: înapoi direct în starea finală; clasa aleasă plină cu culoarea școlii — – — notes/history-701-918.md
+- 734 — Roadmap pe telefon: înapoi din aplicație fără „glitch” la clase — – — notes/history-701-918.md
+- 733 — „Se deschide din buton”: Learn, What we do, Addition, Elementary — site.css — notes/history-701-918.md
+- 732 — Roadmap: clasele unei școli și subiectele unei clase intră mai încet și mai lin — – — notes/history-701-918.md
+- 731 — Roadmap: școlile și clasele neselectate arată normal (fără blur / estompare) — roadmap.css — notes/history-701-918.md
+- 730 — Draw line pe telefon: lupa se apropie mult și se depărtează puțin; New Numbers b ≤ 15; punctul de verificare la 2–3 după trepte — – — notes/history-701-918.md
+- 729 — telefon vertical (Read graph): balonul sub grafic, placheta cu coordonatele într-un loc liber — – — notes/history-701-918.md
+- 728 — Lines: comutatoarele echilibrate, gri când nu se pot folosi; reapărute pe desktopul lat — globals.css, ModeToggle.tsx — notes/history-701-918.md
+- 727 — Draw line pe telefon: axele se adaptează și ele; numere mari arătate frumos peste tot — – — notes/history-701-918.md
+- 726 — Draw line: numerele alese de aplicație nu mai sunt extreme — – — notes/history-701-918.md
+- 725 — Draw line pe desktop / tabletă: axele alese după linie, desenul umple graficul — – — notes/history-701-918.md
+- 724 — Draw line: linia desenată încet, roșie; punctul de verificare altul decât cele 4, desenat animat — – — notes/history-701-918.md
+- 723 — demonstrația pantei: „m = 3” (cea mai abruptă) în stânga liniei ei — – — notes/history-701-918.md
+- 722 — Slope & Lines: vârfurile săgeților axelor de două ori mai mari — – — notes/history-701-918.md
+- 721 — antetul pe telefon: spații egale când avatarul e ascuns; titlul lung nu mai intră sub butoane — – — notes/history-701-918.md
+- 720 — „șarpele” de pe tab-urile operațiilor cu 30% mai rapid — – — notes/history-701-918.md
+- 719 — Roadmap: fără „‹ All schools / All grades”; la început doar cuvântul „Roadmap” — – — notes/history-701-918.md
+- 718 — Roadmap: breadcrumb în trepte-săgeată; pasul curent nu mai face nimic — roadmap.css — notes/history-701-918.md
+- 717 — Roadmap: fiecare școală din direcția ei; Lines: comutatoare la stânga, balonul în grafic, întâi spus apoi arătat — globals.css — notes/history-701-918.md
+- 716 — panoul Learn / Explain / Explore pe telefon: la capătul lui se derulează pagina — GradeChips.tsx — notes/history-701-918.md
+- 715 — coada lui „g” din Start learning / explaining / exploring era tăiată — – — notes/history-701-918.md
+- 714 — butoanele Start …: +1.5 px stânga și dreapta — site.css — notes/history-701-918.md
+- 713 — butoanele Start …: spațiul pe toate laturile la jumătate (de probă) — site.css — notes/history-701-918.md
+- 712 — butoanele Start …: același spațiu pe toate cele 4 laturi — site.css — notes/history-701-918.md
+- 711 — butoanele Start …: spațiul stânga / dreapta la jumătate — site.css — notes/history-701-918.md
+- 710 — butoanele Start learning / explaining / exploring: același spațiu stânga-dreapta — site.css — notes/history-701-918.md
+- 709 — pagina de Sign in: Grade 1 · 2 · 3 → Learn · Explain · Explore — GradeChips.tsx — notes/history-701-918.md
+- 708 — cheia din câmpul Password cu 17% mai mică — site.css — notes/history-701-918.md
+- 707 — Back (browser / telefon) urcă pe breadcrumb; întreabă numai pe pagina operației — roadmapBack.tsx, roadmapScript.ts — notes/history-701-918.md
+- 706 — Log out / alt mod / altă operație: întreabă și la Show me how de la Probability și Slope & Lines — – — notes/history-701-918.md
+- 705 — Roadmap: un clic pe școala / clasa deja aleasă nu face nimic — roadmapScript.ts, roadmap.css — notes/history-701-918.md
+- 704 — Slope & Lines: Show me, Try it, Testing, How to use (etapele 2–4) (commit bb7d2ad) — lineModel.tsx, probTry.tsx — notes/history-701-918.md
+- 703 — Slope & Lines: Lessons, etapa 1 (Learn la toate cele 15 lecții) (commit bb7d2ad) — linePics.tsx, lessonsLines.tsx, Lessons.tsx — notes/history-701-918.md
+- 702 — butoanele din antet de aceeași mărime (commit bb7d2ad) — globals.css — notes/history-701-918.md
+- 701 — Roadmap: aceeași regulă la clase; „‹ All grades”; rândul cu calea fix sus (commit bb7d2ad) — – — notes/history-701-918.md
+- 700 — Roadmap: școala aleasă rămâne, celelalte în fundal; „‹ All schools” (necomis) — roadmapScript.ts — notes/history-395-424.md
+- 699 — fără fereastra de explicații pe telefon / tabletă verticală; Slope & Lines: etichete, pante, Decimal, 4 puncte (necomis) — PageStyles.css, StepsWindow.tsx — notes/history-395-424.md
+- 698 — Grades Roadmap: „1st Grade” în locul cifrei, „Explore” dedesubt — roadmapScript.ts — notes/history-395-424.md
+- 697 — rotițele pe telefon: cresc 30% (nu 50%), toate se rotesc cu degetul — OperandDrum.tsx — notes/history-395-424.md
+- 696 — muchia de sub barele arcuite: #b30047, cu gradient, 4 px — – — notes/history-395-424.md
+- 695 — roșul #ff0066 ca muchie 3D sub barele arcuite (nu în literă) — – — notes/history-395-424.md
+- 694 — bara de la baza lui „h” și „p”: #ff0066 — – — notes/history-395-424.md
+- 693 — „h” și „p” din titlu cu bara arcuită ușor, bară #0c9892 la bază — TitleArc.tsx, site.css, TitleP.tsx — notes/history-395-424.md
+- 692 — coada lui „p” încă 10% mai scurtă — – — notes/history-395-424.md
+- 691 — coada lui „p” cu 10% mai scurtă — – — notes/history-395-424.md
+- 690 — coada lui „p” doar ~20% mai lungă — – — notes/history-395-424.md
+- 689 — coada lui „p” din titlu mai lungă (~35%) — TitleP.tsx, site.css — notes/history-395-424.md
+- 688 — „Math” din titlu un pic mai închis — – — notes/history-395-424.md
+- 687 — Home: titlul în cyan, tagline-ul mai mare — – — notes/history-395-424.md
+- 686 — What we do: #b30047 (cerut de Julian) — page.tsx — notes/history-395-424.md
+- 685 — What we do mai blând — – — notes/history-395-424.md
+- 684 — iconițe pe taburile site-ului; Contact us în azur (necomis) — TabIcon.tsx — notes/history-395-424.md
+- 683 — cheița în sync cu silueta — – — notes/history-395-424.md
+- 682 — hover-ul câmpurilor cu 75 ms mai lent — – — notes/history-395-424.md
+- 681 — hover-ul din 680 mai rapid; cheia nu mai sare — – — notes/history-395-424.md
+- 680 — Sign in: hover „iese din spate / din asfalt” (necomis, de verificat de Julian) — site.css — notes/history-395-424.md
+- 679 — Sign in: trecerea la hover gradată; spațiu înainte de „…” (branch `grade-topics`, necomis) — site.css — notes/history-395-424.md
+- 678 — Sign in: „?” pe cheia de la Forgot your password; placeholder-e gri-cyan (branch `grade-topics`, necomis) — site.css — notes/history-395-424.md
+- 677 — silueta din câmp: la hover doar mai închisă, clară (branch `grade-topics`, necomis) — site.css — notes/history-395-424.md
+- 676 — Sign in / Sign up: iconițe realiste în câmpuri (branch `grade-topics`, necomis) — FieldIcon.tsx, fields.tsx, site.css — notes/history-395-424.md
+- 675 — 0-urile adăugate: roșu mat punctat, 0 alb metalic (branch `grade-topics`, necomis) — globals.css — notes/history-395-424.md
+- 674 — zecimale, fracții și numere negative pe clase (branch `grade-topics`, necomis) — grades.ts — notes/history-395-424.md
+- 673 — butonul înapoi la clasă: „‹ 1st Grade” (branch `grades-roadmap`, necomis) — grades.ts — notes/history-395-424.md
+- 672 — șarpele tab-urilor de pe pagina de start cu ~30% mai rapid (branch `grades-roadmap`, necomis) — tabSnake.ts — notes/history-395-424.md
+- 671 — de pe Roadmap: calea în loc de tab-uri; clasele 1–4 fără DECIMAL (branch `grades-roadmap`) — – — notes/history-395-424.md
+- 670 — șarpele tab-urilor mai rapid (branch `grades-roadmap`) — – — notes/history-395-424.md
+- 669 — tab-urile aplicației: conturul-șarpe și swipe în cerc (branch `grades-roadmap`) — tabSnake.ts, globals.css, site.css — notes/history-395-424.md
+- 668 — clasele nu mai intră peste Middle School (branch `grades-roadmap`) — – — notes/history-395-424.md
+- 667 — First fractions la clasa 3 (branch `grades-roadmap`) — problem.ts — notes/history-395-424.md
+- 666 — Slope & Lines la clasa 7 (branch `grades-roadmap`) — – — notes/history-395-424.md
+- 665 — tab-uri puține la dreapta, Roadmap din tastatură (branch `grades-roadmap`) — – — notes/history-395-424.md
+- 664 — înapoi pe Roadmap: alegerea de dinainte (branch `grades-roadmap`) — – — notes/history-395-424.md
+- 663 — tab-urile clasei, buton Roadmap (branch `grades-roadmap`) — grades.ts — notes/history-395-424.md
+- 662 — Grades Roadmap (branch `grades-roadmap`) — page.tsx, GradesRoadmap.tsx, roadmapScript.ts, roadmap.css — notes/history-395-424.md
+- 661 — Read graph: panta m cu pasul intermediar (rise / run) (Julian) — – — notes/history-395-424.md
+- 660 — Read graph: y pentru un x, calculat pas cu pas pe grafic (Julian) — – — notes/history-395-424.md
+- 659 — vocea citea „4: 6” ca „4 divided by 6” (Julian) — voice.ts — notes/history-395-424.md
+- 658 — Draw line pe telefon: lupa ține în cadru toate punctele; retragerea nu mai merge până la tot graficul (Julian) — – — notes/history-395-424.md
+- 657 — demonstrația pantei: cuvintele odată cu imaginea (Julian) — – — notes/history-395-424.md
+- 656 — b pe axa y: numărul la locul cifrelor, cu un *b* mic deasupra (Julian) — – — notes/history-395-424.md
+- 655 — lupa cu axele ținute pe loc; mesajul de login greșit (Julian) — page.tsx — notes/history-395-424.md
+- 654 — 0 la origine mereu, fără banda neagră pe rigla x, demonstrația pantei m = 1 → 2 → 3 (Julian) — – — notes/history-395-424.md
+- 653 — graficul cât mai mare pe toate ecranele; se strânge / crește odată cu fereastra explicației (Julian) — – — notes/history-395-424.md
+- 652 — Draw line: calculul fiecărui punct pe grafic; pe telefon linia e trasă sub lupă, apoi lupa se retrage (Julian) — – — notes/history-395-424.md
+- 651 — Draw line: plăcuța „Formula y = mx + b”, m / b deasupra coeficienților, lupa pe telefon (Julian, macheta 929f7d80) — FormulaChip.tsx, globals.css — notes/history-395-424.md
+- 394 — How to use: mâna arată fiecare lucru când vocea îl spune (Julian: „animația nu corespunde cu vocea … peste tot la toate”) — tourHelpers.ts, HowToUse.tsx, tourStops.ts, lessonStops.ts — notes/history-365-394.md
+- 393 — One colour: înapoi la întrebare; fără „Done” la Say it again; „a jar” în loc de „a bag” (Julian) — probModel.tsx, ProbabilityBoard.tsx, ExplainBalloon.tsx — notes/history-365-394.md
+- 392 — One colour animat: sacul rămâne, fracțiile alunecă lângă el (Julian: „slide către dreapta, pui fracția … smooth și nice”) — ProbabilityBoard.tsx, probModel.tsx — notes/history-365-394.md
+- 391 — One colour fără simplificare (Julian: „le lăsăm așa cum sunt, că tot acolo ajungem”) — probModel.tsx — notes/history-365-394.md
+- 390 — simplificarea spusă: „3/6 → simplified by 3: 1/2” (Julian: „4/10 = 2/5 e confuzant, să arătăm simplificarea cu 2”) — lessonsFrac.tsx, probPics.tsx, script.ts — notes/history-365-394.md
+- 389 — Pause înaintea lui Say it again (Julian: „mi se pare mai logic”) — VoiceControls.tsx — notes/history-365-394.md
+- 388 — arce de sunet din difuzor; Voice only pe un rând pe tabletă/desktop (Julian: „cercuri din ce în ce mai mari … A, e mai natural”) — VoiceControls.tsx, ExplainBalloon.tsx — notes/history-365-394.md
+- 387 — VU-metrul lipit de difuzor, cutia Voice only compactă și animată (Julian) — VoiceControls.tsx, ExplainBalloon.tsx — notes/history-365-394.md
+- 386 — egalizatorul devine VU-metru digital (Julian: „ca un V-metru digital, liniile să apară una după alta, 5 sau 6”) — VoiceControls.tsx — notes/history-365-394.md
+- 385 — fără chenar în jurul egalizatorului (Julian: „granița … I don't think we need it, s-o eliminăm de peste tot”) — VoiceControls.tsx — notes/history-365-394.md
+- 384 — egalizatorul: 5 bare, mai mic, dispare în liniște (Julian) — – — notes/history-365-394.md
+- 383 — egalizatorul mai mic, barele după voce (Julian: „semnalele după voce … mai mic, peste tot”) — – — notes/history-365-394.md
+- 382 — Voice only: un egalizator în locul difuzorului cu unde (Julian: „graphic equalizer, volumetru”) — – — notes/history-365-394.md
+- 381 — cerința evidențiată în întrebare (Julian: „highlight un pic cerința”) — – — notes/history-365-394.md
+- 380 — Check și Next la fel, Next albastru #236bb3, chevroane duble (Julian) — – — notes/history-365-394.md
+- 379 — Probabilities pe telefon: nimic suprapus (Julian: „portrait și landscape, să nu se suprapună”) — – — notes/history-365-394.md
+- 378 — One colour: toate culorile, apoi suma = 1 (Julian) — – — notes/history-365-394.md
+- 377 — bilele se grupează pe rânduri când se numără o culoare (Julian: „una sub alta, nu spread random”) — – — notes/history-365-394.md
+- 376 — problemele de probabilitate mai variate (Julian: „mai randomizat, să nu se repete”) — – — notes/history-365-394.md
+- 375 — întrebările spun acțiunea, apoi notația (Julian: „What is P (blue)? … de ce nu mai explicit?”) — – — notes/history-365-394.md
+- 374 — „P (…)” cu spațiu după P (Julian: „P este foarte aproape de paranteză”) — – — notes/history-365-394.md
+- 373 — tabla Probabilities: intrare mai lentă; rândul de 4 la jumătate sub cel de 5 (Julian) — – — notes/history-365-394.md
+- 372 — tabla Probabilities: o singură lățime, aliniată cu How to use, intrare lină (Julian) — – — notes/history-365-394.md
+- 371 — tabul se numește „Probabilities”; tastele de tip lipite, de aceeași lățime (Julian) — – — notes/history-365-394.md
+- 370 — tipurile de problemă din Learning ca taste radio (Julian: „unul lângă altul … ca la butoanele radio”) — – — notes/history-365-394.md
+- 369 — Probability: tabla din Learning cu Explain to Me (ultima etapă) — – — notes/history-365-394.md
+- 368 — Probability: Show me, Try it și testul (Julian: „continuă cu toate până la sfârșit”) — probPics.tsx, probModel.tsx, probTry.tsx — notes/history-365-394.md
+- 367 — tabul Probability (clasa a 7-a SUA) + 9 lecții Learn (Julian) — lessonsProb.tsx — notes/history-365-394.md
+- 366 — Pause în Voice only; felia luată colorată abia după numărare (Julian) — VoiceControls.tsx — notes/history-365-394.md
+- 365 — fără „bottom/top” la fracții; Voice only și în Explain to Me (Julian) — script.ts — notes/history-365-394.md
+- 364 — fracțiile mici numărate pe desen: feliile plăcintei 1, 2, 3… (Julian: „1 pe 5: 1, 2, 3, 4, 5, luăm una, highlight”) — lessonPics.tsx — notes/history-335-364.md
+- 363 — ultima pagină din Learn spune ce să apeși: „Press Show me…” (Julian: „pe ce apăsăm? Nu se spune”) — Lessons.tsx — notes/history-335-364.md
+- 362 — feliile mici numerotate la amplificare (Julian: „1, 2, 3, 4, cu culori contrastante”) — lessonPics.tsx — notes/history-335-364.md
+- 361 — numitorul comun prin factori primi pentru numere mari; amplificarea × k/k; numărarea în pas cu vocea — voice.ts — notes/history-335-364.md
+- 360 — testul de fracții: operațiile cresc cu nivelul (Julian) — – — notes/history-335-364.md
+- 359 — numitorul comun: „cel mai mic număr în care încap exact amândoi” (Julian) — – — notes/history-335-364.md
+- 358 — rezultatul mai mare decât un întreg, ca număr mixt (Julian: „26/7 = 3 și ceva”) — – — notes/history-335-364.md
+- 357 — numitorul comun explicat pas cu pas: rândurile de multipli (Julian: „nu e clar ce se întâmplă”) — – — notes/history-335-364.md
+- 356 — fracțiile cu „numerator / denominator” (Julian) — lessonsFrac.tsx, tryDivFrac.tsx, demoSteps.tsx — notes/history-335-364.md
+- 355 — Reset progress pe rândul cu How to use (Julian: „jos nu se vede”) — LessonsReset.tsx — notes/history-335-364.md
+- 354 — Reset progress în lista de lecții (Julian) — – — notes/history-335-364.md
+- 353 — « Back / Next » din Learn au hover când sunt active (Julian) — Lessons.tsx — notes/history-335-364.md
+- 352 — un buton oprit nu mai reacționează deloc (Julian) — – — notes/history-335-364.md
+- 351 — pe Autoplay, « Back și Next » sunt oprite (Julian) — – — notes/history-335-364.md
+- 350 — balonul la Aa se strânge / se lărgește lin, nu mai dispare și reapare (Julian) — VoiceControls.tsx — notes/history-335-364.md
+- 349 — numărarea peste tot în desenele de bază + balonul la Aa mai lent (Julian) — – — notes/history-335-364.md
+- 348 — numărarea la „Units and tens”, Autoplay în Learn, pătrățele mai rare (Julian) — lessonCount.tsx — notes/history-335-364.md
+- 347 — balonul crește lin când apeși Aa (Julian: „se deschide brusc”) — VoiceControls.tsx — notes/history-335-364.md
+- 346 — „interzis” în roșu pe butoanele balonului (Julian) — – — notes/history-335-364.md
+- 345 — meniul vocilor se poate derula; vocile care nu merg nu mai apar (Julian) — – — notes/history-335-364.md
+- 344 — „Voice only”: cuvintele din balon ascunse, doar vocea (Julian: copiii de clasa 1 citesc greu) — VoiceControls.tsx, Lessons.tsx, TestDemo.tsx, TryIt.tsx — notes/history-335-364.md
+- 343 — Learn / Show me / Try it pe card sunt butoane (Julian: „copilul e tentat să apese pe ele”) — Lessons.tsx — notes/history-335-364.md
+- 342 — cardurile din Lessons mai înalte, mai aerisite (Julian; toate operațiile) — Lessons.tsx — notes/history-335-364.md
+- 341 — intrarea în Lessons / Testing pornește lent (Julian: „la început e prea brusc”) — – — notes/history-335-364.md
+- 340 — NOTES reorganizat (Julian: „devine prea mare”) — – — notes/history-335-364.md
+- 339 — Try it pentru împărțire și fracții, plus How to use pentru ele (Julian: „pasul următor”) — tryDivFrac.tsx, TryIt.tsx — notes/history-335-364.md
+- 338 — Lessons pentru împărțire și fracții, împreună (Julian: „problemele comune le rezolvăm o dată”) — lessonsDiv.tsx, lessonsFrac.tsx — notes/history-335-364.md
+- 337 — Lessons pentru înmulțire (Julian: „în același spirit ca adunarea și scăderea”) — lessonsMul.tsx — notes/history-335-364.md
+- 336 — ferestrele Lessons / Testing pornesc lin (Julian: „prea brusc”) — – — notes/history-335-364.md
+- 335 — refactorizare: ExplainBalloon și HowToUse împărțite, fără nicio schimbare de comportament (Julian) — ExplainBalloon.tsx, voice.ts, VoiceControls.tsx, HowToUse.tsx, tourHelpers.ts, tourStops.ts — notes/history-335-364.md
+- 334 — alunecarea ferestrei mai lentă și mai lină (Julian: „un pic cam bruscă”) — – — notes/history-302-334.md
+- 333 — preventiv pentru telefoane lente: încărcare la nevoie (Julian) — HowToUseButton.tsx — notes/history-302-334.md
+- 332 — refactorizare: MathExplorer mai ușor (components/explorer/usePageModes.ts) — usePageModes.ts — notes/history-302-334.md
+- 331 — refactorizare: Lessons.tsx împărțit; vocea pe useSyncExternalStore — Lessons.tsx, lessonPics.tsx, lessonExamples.tsx, lessonsAdd.tsx, lessonsSub.tsx, useLessons.tsx — notes/history-302-334.md
+- 330 — refactorizare: AdditionTest.tsx împărțit + testele salvate (Julian: „mai repede, aceeași calitate”) — AdditionTest.tsx, testUi.tsx, TestSetup.tsx, TestRunning.tsx, TestDone.tsx, demoSteps.tsx — notes/history-302-334.md
+- 329 — ferestrele Lessons / Testing animate la schimbarea operației (Julian) — – — notes/history-302-334.md
+- 328 — Whole / Decimal în set-up-ul testului; telefonul fără coloană în Testing (Julian: varianta 1) — – — notes/history-302-334.md
+- 327 — Testing și Lessons: aceeași fereastră peste tot (Julian) — – — notes/history-302-334.md
+- 326 — Lessons cu 20px mai lată la stânga; tabletă: comutatorul nu mai stă peste taburi (Julian) — – — notes/history-302-334.md
+- 325 — fereastra Lessons: aceeași lățime, nu mai acoperă comutatorul (Julian) — – — notes/history-302-334.md
+- 324 — Lessons pentru scădere (Julian: „la fel”) — Lessons.tsx — notes/history-302-334.md
+- 323 — How to use pentru Lessons (Julian) — lessonsTour.ts — notes/history-302-334.md
+- 322 — Try it (Julian: copilul face singur pașii) — TryIt.tsx — notes/history-302-334.md
+- 321 — Lessons 9 (numere cu minus) și 10 (zecimale cu +/−) (Julian) — – — notes/history-302-334.md
+- 320 — numele: modelul B (Julian) + Addition animat și el — – — notes/history-302-334.md
+- 319 — numele operației alunecă dintr-o parte (Julian: it. 318 „prea searbădă”) — – — notes/history-302-334.md
+- 318 — numele operației animat, în pas cu tabla (Julian) — – — notes/history-302-334.md
+- 317 — taburile operațiilor animate (Julian; cerut în 10 minute) — – — notes/history-302-334.md
+- 316 — Lessons (Julian): adunarea predată de la zero — Lessons.tsx — notes/history-302-334.md
+- 315 — Show me how vorbește (Julian) — – — notes/history-302-334.md
+- 314 — „Back to Testing” în test / rezultat / Show me how (Julian) — – — notes/history-302-334.md
+- 313 — fracții: × și :, și semne + / − în test și Show me how (Julian) — – — notes/history-302-334.md
+- 312 — Show me how pentru înmulțire, împărțire, fracții (Julian: detaliat, fără suprapuneri pe telefon/tabletă) — – — notes/history-302-334.md
+- 311 — testul de fracții (Julian: „hai să terminăm cu fracțiile”, excelent pe telefon și tabletă) — – — notes/history-302-334.md
+- 310 — împărțirea verificată pe tabletă / telefon (Julian a întrebat) — – — notes/history-302-334.md
+- 309 — testul de împărțire (pasul 4a; urmează 4b Show me how cu explicații; 3b/3c înmulțire rămân de făcut) — – — notes/history-302-334.md
+- 308 — testul de înmulțire, întregi (pasul 3a; urmează 3b zecimale, 3c Show me how) — additionModel.ts — notes/history-302-334.md
+- 307 — Show me how pentru scădere (pasul 2; Julian: pașii 2, 3, 4 cu oprire după fiecare — 3 = înmulțire, 4 = împărțire) — AdditionTest.tsx — notes/history-302-334.md
+- 306 — împărțire în landscape: metodele pe un singur rând; turul verificat pe telefon (Julian) — – — notes/history-302-334.md
+- 305 — telefon (portrait + landscape): Explain/New/Stop deasupra, Pause/Prev/Next dedesubt (Julian) — – — notes/history-302-334.md
+- 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
+- 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
+- 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
