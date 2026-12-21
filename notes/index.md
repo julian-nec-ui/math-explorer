@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 989 — ⚠ VERY IMPORTANT (reper R12) — PDF-uri exportate (lecții și teste): ștampila contului pe fiecare pagină + cod de export + QR — exportStamp.ts, .d.ts, PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, accounts.ts — NOTES-CLAUDE.md
 - 988 — Roadmap: click pe școala aleasă, cu o clasă deschisă → înapoi la toate clasele școlii — roadmapScript.ts, roadmap.css — NOTES-CLAUDE.md
 - 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — NOTES-CLAUDE.md
 - 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase — MathExplorer.tsx, AllStepsButton.tsx, PageStyles.css — NOTES-CLAUDE.md

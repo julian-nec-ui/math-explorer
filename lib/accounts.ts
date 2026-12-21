@@ -49,6 +49,8 @@ const localAccounts = (): Account[] => {
   try { const v = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '[]') as unknown; return Array.isArray(v) ? v.filter(isAccount) : []; } catch { return []; }
 };
 const allAccounts = (): readonly Account[] => [...ACCOUNTS, ...localAccounts()];
+// (it. 989) an account by its username (the exported PDFs' stamp: whose they are)
+export const accountOf = (username: string): Account | undefined => allAccounts().find(a => a.username === username);
 
 // Username or email (any case) and password → the account's username, or null
 export async function signIn(id: string, password: string): Promise<string | null> {

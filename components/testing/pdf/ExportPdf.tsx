@@ -34,6 +34,9 @@ import { radText } from '../../operations/grade8/pyGeo';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage, type PdfWord } from '../../../lib/pdfWrite';
+import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
+import { signedIn } from '../../../lib/accounts';
+import { PdfStampFoot, STAMP_FOOT } from './PdfStamp';
 
 // ——— what goes in ———
 type Sec = { label: 'Learn' | 'Show me' | 'Try it'; pages: Page[]; demos?: DemoChunk[]; tries?: TryEx[] };
@@ -59,7 +62,8 @@ export const schoolOf = (g: number): string => (g <= 5 ? 'Elementary School' : g
 const hasShow = (d: LessonDef): boolean => !!d.examples && !d.soon;
 
 // ——— the A4 page: 794 × 1123 CSS pixels (96 a inch) ———
-export const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = 28, GAP = 12;
+// (it. 989) FOOT: the stamp's room (PdfStampFoot: whose, when, the export code, the QR code) — was 28
+export const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = STAMP_FOOT, GAP = 12;
 export const ROOM = PH - 2 * PAD_Y - HEAD - FOOT;
 export const DPI_RATIO = 300 / 96;
 
@@ -164,7 +168,7 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
 }
 
 // the whole document, off the screen: first the cards in one column (to measure them), then put on pages
-function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }): ReactElement {
+function PdfDoc({ doc, onLaid, stamp = null }: { doc: Doc; onLaid: (pages: number) => void; stamp?: Stamp | null }): ReactElement {
   const items = useMemo(() => {
     const out = doc.lessons.flatMap((l, li): Item[] => [
       { kind: 'title', li },
@@ -217,10 +221,7 @@ function PdfDoc({ doc, onLaid }: { doc: Doc; onLaid: (pages: number) => void }):
               <span className="font-bold text-violet-700">{answers ? 'Answers' : <>Lesson {l.n} · {l.def.title}</>}</span>
             </div>
             <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
-            <div className="flex items-end justify-between text-[11px] text-zinc-400" style={{ height: FOOT }}>
-              <span>Math Explorer</span>
-              <span>Page {k + 1} of {pages.length}</span>
-            </div>
+            <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
           </div>
         );
       })}
@@ -330,6 +331,10 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
     stop.current = false;
     setPhase({ at: 'run', done: 0, label: at === null ? `Exporting lesson 1 of ${lessonsN}…` : `Exporting page 1 of ${pages}…` });
     try {
+      // (it. 989) the stamp at the moment of the export: whose, when, its code — on every page
+      const st = makeStamp();
+      root.current?.render(<PdfDoc doc={doc} onLaid={setPages} stamp={st} />);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const { toCanvas, getFontEmbedCSS } = await import('html-to-image');
       const els = Array.from(el.querySelectorAll<HTMLElement>('[data-pdf-page]'));
       const fontEmbedCSS = await getFontEmbedCSS(els[0]);
@@ -355,6 +360,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      logExport({ code: st.code, user: signedIn() ?? 'guest', what: doc.title, at: new Date().toISOString(), pages: els.length });
       setPhase({ at: 'done' });
     } catch {
       if (!stop.current) setPhase({ at: 'error', text: "The PDF couldn't be made. Try again." });

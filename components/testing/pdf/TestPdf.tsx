@@ -12,9 +12,12 @@ import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../testUi';
-import { DPI_RATIO, FOOT, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, freezeSvgs, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
+import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, freezeSvgs, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
+import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
+import { signedIn } from '../../../lib/accounts';
+import { PdfStampFoot } from './PdfStamp';
 
 export type TestRow = { ask: ReactNode; pic?: ReactNode; given: string | null; right: string; ok: boolean; why?: ReactNode; whyPic?: ReactNode };
 export type TestRun = { op: string; level: { label: string; color: string; what?: string }; total: number; ms: number; at: number; stopped: boolean; timeUp?: boolean; rows: TestRow[]; hist: { at: number; score: number; total: number; ms: number }[] };
@@ -68,7 +71,7 @@ function ItemView({ it, r, crumb }: { it: Item; r: TestRun; crumb: string }): Re
   );
 }
 
-function TestDoc({ r, onlyMissed, crumb, onLaid }: { r: TestRun; onlyMissed: boolean; crumb: string; onLaid: (n: number) => void }): ReactElement {
+function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; onlyMissed: boolean; crumb: string; onLaid: (n: number) => void; stamp?: Stamp | null }): ReactElement {
   const items = useMemo((): Item[] => {
     const idx = r.rows.map((_, i) => i).filter(i => !onlyMissed || !r.rows[i].ok);
     const missed = r.rows.map((_, i) => i).filter(i => !r.rows[i].ok);
@@ -109,7 +112,7 @@ function TestDoc({ r, onlyMissed, crumb, onLaid }: { r: TestRun; onlyMissed: boo
             <span>{crumb}</span><span className="font-bold text-violet-700">Test results · {r.level.label}</span>
           </div>
           <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} r={r} crumb={crumb} />)}</div>
-          <div className="flex items-end justify-between text-[11px] text-zinc-400" style={{ height: FOOT }}><span>Math Explorer</span><span>Page {k + 1} of {pages.length}</span></div>
+          <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
         </div>
       ))}
     </>
@@ -151,6 +154,10 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
     stop.current = false;
     setPhase({ at: 'run', done: 0, label: `Exporting page 1 of ${pages}…` });
     try {
+      // (it. 989) the stamp at the moment of the export: whose, when, its code — on every page
+      const st = makeStamp();
+      root.current?.render(<TestDoc r={r} onlyMissed={onlyMissed} crumb={crumb} onLaid={setPages} stamp={st} />);
+      await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
       const { toCanvas, getFontEmbedCSS } = await import('html-to-image');
       const els = Array.from(el.querySelectorAll<HTMLElement>('[data-pdf-page]'));
       const fontEmbedCSS = await getFontEmbedCSS(els[0]);
@@ -171,6 +178,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
       a.href = url; a.download = file;
       document.body.appendChild(a); a.click(); a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      logExport({ code: st.code, user: signedIn() ?? 'guest', what: `${opLabel} - test results (${r.level.label})`, at: new Date().toISOString(), pages: els.length });
       setPhase({ at: 'done' });
     } catch {
       if (!stop.current) setPhase({ at: 'error', text: "The PDF couldn't be made. Try again." });
