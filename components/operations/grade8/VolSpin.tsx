@@ -48,7 +48,11 @@ export function screenTurn(t: Turn, dX: number, dY: number, dZ = 0): Turn {
   return { ax, ay: Math.atan2(-m[2][0], m[2][2]), az: Math.atan2(-m[0][1], m[1][1]) };
 }
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame }: { t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null }): ReactElement {
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show }: { t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number> }): ReactElement {
+  // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
+  // its label once it is whole); none given: all shown
+  const sv = (key: string) => (show ? show[key] ?? 0 : 1);
+  const mix = (p: V3, q: V3, f: number): V3 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
   const { ax, ay, az } = turn;
   const rot = (p: V3): V3 => {
     let [x, y, z] = p;
@@ -117,25 +121,28 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const E = new Map<string, { v: number[]; f: number[] }>();
     faces.forEach((f, fi) => f.ix.forEach((v, j) => { const w = f.ix[(j + 1) % f.ix.length], kk = `${Math.min(v, w)}-${Math.max(v, w)}`; if (!E.has(kk)) E.set(kk, { v: [v, w], f: [] }); E.get(kk)!.f.push(fi); }));
     // (Julian) the cube's edge that is also the triangle's side a: only the green line there, never two lines on top of each other
-    E.forEach(e => { if (t === 3 && e.v.includes(2) && e.v.includes(6)) return; const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, 2.2, false); });
+    E.forEach(e => { if (t === 3 && e.v.includes(2) && e.v.includes(6) && sv('a') >= 1) return; const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, 2.2, false); });
     if (t === 3) {
       // the bottom diagonal d, the vertical edge a, the long diagonal D: a right triangle
       const P0 = V[0], P2 = V[2], P6 = V[6];
-      tri(P0, P2, seen([0, -1, 0])); tri(P2, P6, seen(faces[3].n) || seen(faces[4].n)); tri(P0, P6);
+      if (sv('d') > 0) tri(P0, mix(P0, P2, sv('d')), seen([0, -1, 0]));
+      if (sv('a') > 0) tri(P6, mix(P6, P2, sv('a')), seen(faces[3].n) || seen(faces[4].n));
+      if (sv('D') > 0) tri(P6, mix(P6, P0, sv('D')));
       const s = A * 0.22, d: V3 = [-Math.SQRT1_2, 0, -Math.SQRT1_2];
-      out.push(<polyline key={key++} points={pts([[P2[0], P2[1] + s, P2[2]], [P2[0] + d[0] * s, P2[1] + s, P2[2] + d[2] * s], [P2[0] + d[0] * s, P2[1], P2[2] + d[2] * s]])} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />);
-      if (len(P0, P2) > 40) away(P0, P2, P6, 'd');
-      if (len(P2, P6) > 40) away(P2, P6, P0, `a = ${a}`);
-      if (len(P0, P6) > 40) away(P0, P6, P2, 'D');
+      if (sv('d') >= 1 && sv('a') >= 1) out.push(<polyline key={key++} points={pts([[P2[0], P2[1] + s, P2[2]], [P2[0] + d[0] * s, P2[1] + s, P2[2] + d[2] * s], [P2[0] + d[0] * s, P2[1], P2[2] + d[2] * s]])} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />);
+      if (len(P0, P2) > 40 && sv('d') >= 1) away(P0, P2, P6, 'd');
+      if (len(P2, P6) > 40 && sv('a') >= 1) away(P2, P6, P0, `a = ${a}`);
+      if (len(P0, P6) > 40 && sv('D') >= 1) away(P0, P6, P2, 'D');
     } else {
       // the height (top → centre of the base), the line to the middle of a side, the slanted height s
       const T0 = V[4], O: V3 = [0, -H / 2, 0], M: V3 = [A, -H / 2, 0];
-      tri(T0, O); tri(O, M, seen([0, -1, 0])); tri(T0, M, seen(faces[2].n));
-      corner(O, Math.min(A, H) * 0.18);
-      if (len(T0, O) > 50) away(T0, O, M, `h = ${h}`);
-      if (len(O, M) > 40) away(O, M, T0, `a/2 = ${a / 2}`);
-      if (len(T0, M) > 50) away(T0, M, O, 's');
-      if (len(V[2], V[3]) > 40) away(V[2], V[3], O, `a = ${a}`);
+      if (sv('h') > 0) tri(T0, mix(T0, O, sv('h')));
+      if (sv('s') > 0) { tri(O, mix(O, M, sv('s')), seen([0, -1, 0])); tri(T0, mix(T0, M, sv('s')), seen(faces[2].n)); }
+      if (sv('h') >= 1 && sv('s') >= 1) corner(O, Math.min(A, H) * 0.18);
+      if (len(T0, O) > 50 && sv('h') >= 1) away(T0, O, M, `h = ${h}`);
+      if (len(O, M) > 40 && sv('s') >= 1) away(O, M, T0, `a/2 = ${a / 2}`);
+      if (len(T0, M) > 50 && sv('s') >= 1) away(T0, M, O, 's');
+      if (len(V[2], V[3]) > 40 && sv('a') >= 1) away(V[2], V[3], O, `a = ${a}`);
     }
   } else {
   // the glass faces, back ones first; light from the top left

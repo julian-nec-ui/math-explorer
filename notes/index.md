@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită — – — NOTES-CLAUDE.md
 - 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede — – — NOTES-CLAUDE.md
 - 960 — Volume: tabla la fel de mare în Explain; tab-urile pleacă / revin; Stop activ după Done — boardHold.ts — NOTES-CLAUDE.md
 - 959 — Volume: Explain to Me și New Numbers rămân pe corpul ales — VolumeBoard.tsx — NOTES-CLAUDE.md

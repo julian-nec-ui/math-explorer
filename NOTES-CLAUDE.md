@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 961) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 962) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -514,6 +514,12 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită
+- Julian: liniile (h, r, …) apăreau toate de la început / după explicație, fără legătură cu vocea. Acum în explicație nimic nu e desenat la început; propozițiile care numesc o linie sunt separate („Its height is h = 6: …”, „Its radius is r = 4: …”), iar linia se desenează animat (de sus în jos / din centru spre margine, 0,9 s) la LEAD 1 s după ce propoziția începe (onShow + pausableTimeout — nu după ce se termină: fără voce citirea e lentă), eticheta apare când linia e întreagă.
+- VolFig (volGeo) prop `show` (h, r, d — diagonala / diametrul, ch / cr — cilindrul de lângă con) prin `dg` (linie punctată crescătoare) și `labO`; VolSpin prop `show` în modul still (cub: a, d, D; piramidă: h, s, a). Fără `show` (lecții, PDF, tabul ales) totul apare ca înainte. VolumeBoard: `reveal` + drawIn (instant când « » caută — seek.active; oprit pe Pause — pauseState).
+- Ce numește fiecare: cilindru h, r; con h, r, apoi cilindrul alăturat (ch, cr); sferă r, apoi h = 2r cu cilindrul; cub a; piramidă a, h. Diagonala / D / s nu sunt spuse în explicație, deci nu se desenează acolo.
+- Verificat (vocea oprită, desktop): la toate 5, eticheta liniei apare la ~2 s după ce începe propoziția care o numește (ex. con: „Its height” 12,9 s → h 14,9 s; „Its radius” 27,5 → 29,3), fără erori.
 
 ### 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede
 - Cauza nesincronizării: desenul pornea odată cu cererea către voce; Heart are nevoie de o clipă (ready) → desenul o lua înainte. volPlay play(): `drawAt` = momentul în care vocea chiar se aude (voiceSay(...).ready) + LEAD 900 ms; fără voce: după 900 ms de cuvinte; pasul următor doar când desenul (+350 ms) și propoziția s-au terminat (`si === i` pe promisiuni — unei propoziții vechi nu-i mai e permis să schimbe pasul nou).

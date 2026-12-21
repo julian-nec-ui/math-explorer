@@ -36,7 +36,11 @@ export const cylV = (r: number, h: number) => r * r * h;
 export const coneV = (r: number, h: number) => (r * r * h) / 3;
 export const sphV = (r: number) => (4 * r ** 3) / 3;
 
-export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour = 0, narrow = false, labels = true, rl, hl, dia = false, px = 300, fit = false, lr = 0.052 }: VolFigProps): ReactElement {
+export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour = 0, narrow = false, labels = true, rl, hl, dia = false, px = 300, fit = false, lr = 0.052, show }: VolFigProps & { show?: Record<string, number> }): ReactElement {
+  // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far (0 … 1) the height (h), the
+  // radius (r) and the other lines (d: the diagonal, the diameter) are drawn; a label once its line is whole
+  const sv = (key: string) => (show ? show[key] ?? 0 : 1);
+  const op = (key: string) => (sv(key) >= 1 ? 1 : 0);
   const U = Math.min(46, 250 / Math.max(h, 2 * r), 150 / r), cx = 165, base = 305, R = r * U, H = (t === 2 ? 2 * r : h) * U, top = base - H, e = R * 0.32;
   const withCone = t === 1 && cyl;
   const kx = withCone ? (narrow ? cx + R * 0.35 : cx + R + 120) : cx, kb = withCone ? (narrow ? top - e - 10 : top + H * 0.62) : base;
@@ -56,6 +60,9 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
   // (the water's surface in the way of h: h just above it)
   // (a short shape with big words: h kept clear above r)
   const lv = base - fill * H, h0 = Math.min(yh + 5, base - 9 - fs * 1.25), hy = fill > 0 && fill < 1 && Math.abs(lv - h0) < 24 * k ? lv - 16 * k : h0;
+  // a dashed line drawn from (x1, y1) as far as `key` says
+  const dg = (key: string, x1_: number, y1_: number, x2: number, y2: number, o: number, da = '5 5', c = '#e0f2fe', sw = 1.5, kk?: string) => (sv(key) > 0 ? dash(x1_, y1_, x1_ + (x2 - x1_) * sv(key), y1_ + (y2 - y1_) * sv(key), o, da, c, sw, kk) : null);
+  const labO = (key: string, el: ReactElement) => <g key={el.key ?? key} opacity={op(key)} style={{ transition: 'opacity .5s' }}>{el}</g>;
   const tr = (ms = 900) => `transform ${ms}ms cubic-bezier(.3,.8,.3,1)`;
   return (
     <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} className={`block w-full ${fit ? 'h-full' : 'h-auto'}`} role="img" aria-label={t === 0 ? 'cylinder' : t === 1 ? 'cone' : 'sphere'}>
@@ -74,9 +81,9 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
         <ellipse cx={cx} cy={base} rx={R} ry={e} fill="#0c4a6e" opacity={0.5} />
         <path d={`M${cx - R} ${top} V${base} A${R} ${e} 0 0 0 ${cx + R} ${base} V${top}`} fill="none" stroke="#7dd3fc" strokeWidth={2} />
         <path d={`M${cx - R} ${base} A${R} ${e} 0 0 1 ${cx + R} ${base}`} fill="none" stroke="#7dd3fc" strokeWidth={1.6} strokeDasharray="5 5" opacity={0.85} />
-        {t !== 2 && dash(cx, top, cx, base, 0.75)}
-        {t !== 2 && dash(cx - R, base, cx + R, base, 0.55, '4 5', '#e0f2fe', 1.3)}
-        {t !== 2 && dash(cx - R, base, cx + R, top, 0.45, '4 6', '#e0f2fe', 1.3)}
+        {t !== 2 && dg(t === 1 && cyl ? 'ch' : 'h', cx, top, cx, base, 0.75)}
+        {t !== 2 && dg('d', cx - R, base, cx + R, base, 0.55, '4 5', '#e0f2fe', 1.3)}
+        {t !== 2 && dg('d', cx - R, base, cx + R, top, 0.45, '4 6', '#e0f2fe', 1.3)}
         <ellipse cx={cx} cy={top} rx={R} ry={e} fill="rgba(125,211,252,.12)" stroke="#7dd3fc" strokeWidth={2} />
       </g>
       {/* the water (blue in the cylinder, teal from the cones) */}
@@ -94,8 +101,8 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
         <g filter={`url(#${G('sh')})`} style={{ transform: `rotate(${pour}deg)`, transformBox: 'view-box', transformOrigin: `${kx}px ${kb - kH / 2}px`, transition: tr(600) }}>
           <path d={`M${kx - kR} ${kb} L${kx} ${kb - kH} L${kx + kR} ${kb} A${kR} ${ke} 0 0 1 ${kx - kR} ${kb}`} fill={`url(#${G('o')})`} fillOpacity={0.32} stroke="#bfe8cd" strokeWidth={2} />
           <path d={`M${kx - kR} ${kb} A${kR} ${ke} 0 0 1 ${kx + kR} ${kb}`} fill="none" stroke="#bfe8cd" strokeWidth={1.5} strokeDasharray="4 4" opacity={0.8} />
-          {dash(kx, kb - kH, kx, kb, 0.8, '4 4', '#fff', 1.4)}
-          {dash(kx, kb, kx + kR, kb, 0.8, '4 4', '#fff', 1.4)}
+          {dg('h', kx, kb - kH, kx, kb, 0.8, '4 4', '#fff', 1.4)}
+          {dg('r', kx, kb, kx + kR, kb, 0.8, '4 4', '#fff', 1.4)}
         </g>
       )}
       {/* the sphere: rose glass, in a cylinder 2r high */}
@@ -104,17 +111,17 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
           <circle cx={cx} cy={sc} r={R} fill={`url(#${G('s')})`} fillOpacity={0.3} stroke="#fbcfe8" strokeWidth={1.8} filter={`url(#${G('sh')})`} />
           <path d={`M${cx - R} ${sc} A${R} ${e} 0 0 0 ${cx + R} ${sc}`} fill="none" stroke="#fbcfe8" strokeWidth={1.6} opacity={0.85} />
           <path d={`M${cx - R} ${sc} A${R} ${e} 0 0 1 ${cx + R} ${sc}`} fill="none" stroke="#fbcfe8" strokeWidth={1.4} strokeDasharray="5 5" opacity={0.65} />
-          {dash(cx, sc - R, cx, sc + R, 0.6, '4 5', '#fbcfe8', 1.3)}
-          {dia ? dash(cx - R, sc, cx + R, sc, 0.9, '5 5', '#fff', 1.8) : dash(cx, sc, cx + R, sc, 0.9, '5 5', '#fff', 1.8)}
+          {dg(cyl ? 'h' : 'd', cx, sc - R, cx, sc + R, 0.6, '4 5', '#fbcfe8', 1.3)}
+          {dia ? dg('r', cx - R, sc, cx + R, sc, 0.9, '5 5', '#fff', 1.8) : dg('r', cx, sc, cx + R, sc, 0.9, '5 5', '#fff', 1.8)}
         </g>
       )}
       {labels && t !== 2 && !(t === 1 && cyl) && [
-        (H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')),
-        dia ? dash(cx - R, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl') : <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />,
-        lab(dia ? cx - 22 : cx + R / 2 - 17, base - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r'),
+        labO('h', H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')),
+        dia ? dg('r', cx - R, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl') : dg('r', cx, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl'),
+        labO('r', lab(dia ? cx - 22 : cx + R / 2 - 17, base - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r')),
       ]}
-      {labels && t === 1 && cyl && [(H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')), <line key="rl" x1={cx} y1={base} x2={cx + R} y2={base} stroke="#fff" strokeWidth={1.8} strokeDasharray="5 5" opacity={0.9} />, lab(cx + R / 2 - 17, base - 9, rl ?? `r = ${r}`, 'r')]}
-      {labels && t === 2 && [lab(dia ? cx - 22 : cx + R / 2 - 17, sc - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r'), ...(cyl ? [lab(cx + 7, top + 18 * k, hl ?? `h = 2r = ${2 * r}`, 'h')] : [])]}
+      {labels && t === 1 && cyl && [labO('ch', H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')), dg('cr', cx, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl'), labO('cr', lab(cx + R / 2 - 17, base - 9, rl ?? `r = ${r}`, 'r'))]}
+      {labels && t === 2 && [labO('r', lab(dia ? cx - 22 : cx + R / 2 - 17, sc - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r')), ...(cyl ? [labO('h', lab(cx + 7, top + 18 * k, hl ?? `h = 2r = ${2 * r}`, 'h'))] : [])]}
     </svg>
   );
 }

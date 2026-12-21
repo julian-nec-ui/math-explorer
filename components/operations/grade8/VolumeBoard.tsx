@@ -12,6 +12,7 @@ import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
+import { pauseState, seek } from '../../math/timing';
 import { VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
 import { VolBuild } from './volPlay';
 import { Rad, radText } from './pyGeo';
@@ -151,9 +152,33 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const numRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<St>) => setS(s => ({ ...s, ...p }));
 
+  // (it. 962, Julian) Explain to Me: each line drawn (from its top / its centre outwards) right after the voice names it
+  const [reveal, setReveal] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!run) return;
     let alive = true;
+    const drawIn = (key: string, ms = 900) => new Promise<void>(done => {
+      // (no time while « / » seeks; held while paused)
+      if (seek.active) { setReveal(o => ({ ...o, [key]: 1 })); done(); return; }
+      let t0 = performance.now(), last = t0;
+      const step = () => {
+        if (!alive) { done(); return; }
+        const now = performance.now();
+        if (pauseState.paused) t0 += now - last;
+        last = now;
+        const x = Math.min(1, (now - t0) / ms), e2 = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+        setReveal(o => ({ ...o, [key]: x >= 1 ? 1 : e2 }));
+        if (x < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+    // a sentence that names a line: said, then (once the voice is under way) the line drawn
+    // (the drawing starts LEAD ms after the sentence starts — its words name the line first —, not after it ends)
+    const LEAD = 1000;
+    const drawSoon = (keys: string[], then?: () => void) => {
+      pausableTimeout(() => { void (async () => { for (const k of keys) { if (!alive) return; await drawIn(k); } then?.(); })(); }, seek.active ? 0 : LEAD);
+    };
+    const name = (text: string, ...keys: string[]) => say(text, false, () => drawSoon(keys));
     const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     (async () => {
@@ -166,8 +191,12 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       if (t === 0) {
         const { r: R, h: Hh } = e0, v = cylV(R, Hh);
         go({});
-        await say(`This is a cylinder, like a can. Its radius is r = ${R} and its height is h = ${Hh}. Volume tells how much it can hold.`);
-        if (!alive || !(await wait(1400))) return;
+        await say('This is a cylinder, like a can. Volume tells how much it can hold.');
+        if (!alive || !(await wait(900))) return;
+        await name(`Its height is h = ${Hh}: from the bottom circle up to the top one.`, 'h');
+        if (!alive || !(await wait(900))) return;
+        await name(`Its radius is r = ${R}: from the centre of the circle out to its edge.`, 'r');
+        if (!alive || !(await wait(1100))) return;
         await say(`Start with the circle at the bottom. Its area is π · r · r = ${R * R}π, about ${about(Math.PI * R * R)}.`, false, () => set({ disk: true, f: 1 }));
         if (!alive || !(await wait(1500))) return;
         await say(`Now stack that circle up, ${Hh} layers high. Volume = base area · height = ${piText(v)}, about ${about(Math.PI * v)}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
@@ -176,10 +205,14 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       } else if (t === 1) {
         const { r: R, h: Hh } = e0, v = cylV(R, Hh);
         go({});
-        await say(`This is a cone, like an ice-cream cone. Its radius is r = ${R} and its height is h = ${Hh}. How much water fits in it?`);
-        if (!alive || !(await wait(1400))) return;
-        await say(`Next to it, a cylinder with the same circle and the same height. It holds ${piText(v)}.`, false, () => set({ cyl: true, f: 1 }));
-        if (!alive || !(await wait(1500))) return;
+        await say('This is a cone, like an ice-cream cone. How much water fits in it?');
+        if (!alive || !(await wait(900))) return;
+        await name(`Its height is h = ${Hh}: from the point at the top straight down to the base.`, 'h');
+        if (!alive || !(await wait(900))) return;
+        await name(`Its radius is r = ${R}: from the centre of the base out to its edge.`, 'r');
+        if (!alive || !(await wait(1100))) return;
+        await say(`Next to it, a cylinder with the same circle and the same height. It holds ${piText(v)}.`, false, () => { set({ cyl: true, f: 1 }); drawSoon(['ch', 'cr']); });
+        if (!alive || !(await wait(900))) return;
         await say('Pour one full cone into the cylinder… it fills only one third of it.', false, () => set({ cyl: true, pour: -70, fill: 1 / 3, f: 1 }));
         if (!alive || !(await wait(1600))) return;
         await say(`It takes 3 cones to fill the cylinder. So a cone holds 1/3 of the cylinder: ${piText(v, 3)}, about ${about(Math.PI * coneV(R, Hh))}.`, false, () => set({ cyl: true, pour: 0, fill: 1, f: 3 }));
@@ -188,10 +221,12 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       } else if (t === 2) {
         const R = e0.r;
         go({});
-        await say(`This is a sphere, a ball. Every point on it is r = ${R} from the centre.`);
-        if (!alive || !(await wait(1400))) return;
-        await say(`It fits exactly in a cylinder ${2 * R} high, that is 2r.`, false, () => set({ cyl: true, f: 1 }));
-        if (!alive || !(await wait(1500))) return;
+        await say('This is a sphere, a ball.');
+        if (!alive || !(await wait(900))) return;
+        await name(`Every point on it is the same distance from the centre: the radius, r = ${R}.`, 'r');
+        if (!alive || !(await wait(1100))) return;
+        await say(`It fits exactly in a cylinder ${2 * R} high, that is 2r.`, false, () => { set({ cyl: true, f: 1 }); drawSoon(['h']); });
+        if (!alive || !(await wait(900))) return;
         await say('The ball fills 2/3 of that cylinder. That gives V = 4/3 · π · r³.', false, () => set({ cyl: true, f: 2 }));
         if (!alive || !(await wait(1500))) return;
         await say(`r³ = ${R} · ${R} · ${R} = ${R ** 3}. Then 4/3 · ${R ** 3} · π = ${piText(4 * R ** 3, 3)}, about ${about(Math.PI * sphV(R))}.`, false, () => set({ cyl: true, f: 3 }));
@@ -200,7 +235,9 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       } else if (t === 3) {
         const q = e0.a;
         go({});
-        await say(`This is a cube. Six equal squares, every edge a = ${q}. It is a square lifted up as high as it is wide.`, false, () => set({ f: 1 }));
+        await say('This is a cube: six equal squares.', false, () => set({ f: 0 }));
+        if (!alive || !(await wait(900))) return;
+        await say(`Every edge is the same: a = ${q}. It is a square lifted up as high as it is wide.`, false, () => drawSoon(['a'], () => set({ f: 1 })));
         if (!alive || !(await wait(1500))) return;
         await say(`So V = a · a · a = a³ = ${q} · ${q} · ${q} = ${q ** 3}.`, false, () => set({ f: 3 }));
         if (!alive || !(await wait(1800))) return;
@@ -208,7 +245,13 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       } else {
         const p5 = e0, vv = (p5.a * p5.a * p5.h) / 3;
         go({});
-        await say(`This is a pyramid with a square base, a = ${p5.a}, and height h = ${p5.h}. Three of them fill the box with the same base and height.`, false, () => set({ f: 1 }));
+        await say('This is a pyramid with a square base.');
+        if (!alive || !(await wait(900))) return;
+        await name(`Each side of the base is a = ${p5.a}.`, 'a');
+        if (!alive || !(await wait(900))) return;
+        await name(`Its height is h = ${p5.h}: from the top straight down to the middle of the base.`, 'h');
+        if (!alive || !(await wait(1100))) return;
+        await say('Three pyramids like it fill the box with the same base and height.', false, () => set({ f: 1 }));
         if (!alive || !(await wait(1500))) return;
         await say(`So V = 1/3 · a² · h = 1/3 · ${p5.a * p5.a} · ${p5.h} = ${Number.isInteger(vv) ? vv : `${p5.a * p5.a * p5.h}/3, about ${about(vv)}`}.`, false, () => set({ f: 3 }));
         if (!alive || !(await wait(1800))) return;
@@ -359,8 +402,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990 }}>
           <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} />
-              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still />
-              : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit />}
+              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still show={reveal} />
+              : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
               the voice — the picture first; the formulas below, to scroll to */}
