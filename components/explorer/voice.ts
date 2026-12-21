@@ -78,7 +78,24 @@ export const loadKokoroSoon = (): void => {
   const go = () => { void loadKokoro(); };
   if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 3000 }); else window.setTimeout(go, 2500);
 };
-export const kokoroSupported = (): boolean => typeof navigator !== 'undefined' && 'gpu' in navigator;
+// (it. 963, Julian — his wife's iPhone 18 Pro, Safari) on an iPhone / iPad every browser is Safari underneath (Apple
+// allows only its engine), and Safari closes a page that takes too much memory: the natural voice (fp32 on the GPU,
+// ~300 MB at work) made the page go white and load again, over and over. So there: the device's own voice by default;
+// the natural voice only when chosen, in its small form (q8, on the CPU); and if the page died while it loaded, it is not
+// tried again by itself (the guard below)
+export const isIOS = (): boolean => typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const GUARD_KEY = 'math-explorer-kokoro-loading', BLOCK_KEY = 'math-explorer-kokoro-blocked';
+// (the page was closed while the natural voice was loading: remembered, and said once)
+export let kokoroCrashed = false;
+if (typeof window !== 'undefined') {
+  try { if (localStorage.getItem(GUARD_KEY)) { localStorage.removeItem(GUARD_KEY); localStorage.setItem(BLOCK_KEY, '1'); kokoroCrashed = true; } } catch { /* storage unavailable */ }
+}
+const kokoroBlocked = (): boolean => { try { return localStorage.getItem(BLOCK_KEY) === '1'; } catch { return false; } };
+// can make it at all: WebGPU, or (iPhone / iPad) the small form on the CPU
+export const kokoroSupported = (): boolean => typeof navigator !== 'undefined' && ('gpu' in navigator || isIOS());
+// the natural voice by itself (no choice made): not on an iPhone / iPad, not after a page died loading it
+const kokoroDefault = (): boolean => typeof navigator !== 'undefined' && 'gpu' in navigator && !isIOS() && !kokoroBlocked();
+const kokoroOpts = (): { dtype: string; device: string } => (isIOS() ? { dtype: 'q8', device: 'wasm' } : { dtype: 'fp32', device: 'webgpu' });
 // (Julian: no console noise) the voice engine (onnxruntime) prints harmless warnings when it starts — "Some nodes were
 // not assigned to the preferred execution providers…": they are left out of the console; everything else shows
 let quieted = false;
@@ -102,9 +119,9 @@ self.onmessage = async e => {
   const m = e.data;
   if (m.type === 'load') {
     try {
-      if (!('gpu' in navigator)) throw new Error('no WebGPU');
+      if (m.device === 'webgpu' && !('gpu' in navigator)) throw new Error('no WebGPU');
       const { KokoroTTS } = await import(m.url);
-      tts = await KokoroTTS.from_pretrained(m.model, { dtype: 'fp32', device: 'webgpu' });
+      tts = await KokoroTTS.from_pretrained(m.model, { dtype: m.dtype, device: m.device });
       await tts.generate('Hello.', { voice: 'af_heart' });
       self.postMessage({ type: 'ready' });
     } catch (err) { self.postMessage({ type: 'fail', msg: String(err) }); }
@@ -138,29 +155,38 @@ const workerTts = (): Promise<KTts> => new Promise((resolve, reject) => {
     else if (m.type === 'audio' && m.id !== undefined) { const f = jobs.get(m.id); jobs.delete(m.id); f?.(m.blob ?? null); }
   };
   w.onerror = () => { if (!ready) { w.terminate(); reject(new Error('worker error')); } };
-  w.postMessage({ type: 'load', url: KOKORO_URL, model: KOKORO_MODEL });
+  w.postMessage({ type: 'load', url: KOKORO_URL, model: KOKORO_MODEL, ...kokoroOpts() });
 });
+// (chosen by hand in the menu: a new try, even where it failed before)
+export const unblockKokoro = (): void => { try { localStorage.removeItem(BLOCK_KEY); } catch { /* storage unavailable */ } };
 export const loadKokoro = (): Promise<KTts | null> => {
   kokoroLoading ??= (async () => {
     quietOnnx();
     setKokoroState('loading');
+    // (the guard: set while it loads; still there at the next page load = the page died loading it)
+    // (only on an iPhone / iPad: elsewhere a tab closed while it loads is just closed)
+    const guard = (on: boolean) => { if (!isIOS()) return; try { if (on) localStorage.setItem(GUARD_KEY, String(Date.now())); else localStorage.removeItem(GUARD_KEY); } catch { /* storage unavailable */ } };
+    guard(true);
     try {
       if (!kokoroSupported()) throw new Error('no WebGPU');
       try {
         kokoro = await workerTts();
+        guard(false);
         setKokoroState('ready');
         return kokoro;
       } catch { /* made on the page instead (below) */ }
       const m = (await import(/* webpackIgnore: true */ KOKORO_URL)) as { KokoroTTS: { from_pretrained: (id: string, o: { dtype: string; device: string }) => Promise<KTts> } };
       // (only with WebGPU: measured on Julian's Mac, a sentence takes ~0.6 s there, 6–8 s without it — too slow to keep up)
       if (!kokoroSupported()) throw new Error('no WebGPU');
-      const k = await m.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: 'fp32', device: 'webgpu' });
+      const k = await m.KokoroTTS.from_pretrained(KOKORO_MODEL, kokoroOpts());
       // (the first sentence takes a few seconds more: made once now, not during the explanation)
       await k.generate('Hello.', { voice: 'af_heart' });
       kokoro = k;
+      guard(false);
       setKokoroState('ready');
       return kokoro;
     } catch {
+      guard(false);
       kokoroLoading = null;
       setKokoroState('failed');
       return null;
@@ -170,11 +196,11 @@ export const loadKokoro = (): Promise<KTts | null> => {
 };
 const chosenVoice = (): string | null => { try { return localStorage.getItem(VOICE_NAME_KEY); } catch { return null; } };
 // (no choice made yet: the natural voice by default where the device can make it — nothing for a child to set)
-export const kokoroVoice = (): string | null => { const c = chosenVoice(); return c?.startsWith('kokoro:') ? c.slice(7) : !c && kokoroSupported() ? 'af_heart' : null; };
+export const kokoroVoice = (): string | null => { const c = chosenVoice(); return c?.startsWith('kokoro:') ? c.slice(7) : !c && kokoroDefault() ? 'af_heart' : null; };
 // (Julian, it. 257) every page load starts with Heart: a voice chosen in the menu lasts until the page is loaded again
 // (without WebGPU: the best browser voice, as before)
 if (typeof window !== 'undefined') {
-  try { if (kokoroSupported()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); else localStorage.removeItem(VOICE_NAME_KEY); } catch { /* storage unavailable */ }
+  try { if (kokoroDefault()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); else localStorage.removeItem(VOICE_NAME_KEY); } catch { /* storage unavailable */ }
   if ('speechSynthesis' in window) pickVoice();
 }
 // (Julian, it. 283) How to use always speaks, and always with Heart: the voice turned on (not saved: the tour puts it
@@ -182,10 +208,10 @@ if (typeof window !== 'undefined') {
 // so no sentence is said in another voice first. Without WebGPU: the best browser voice, at once
 export const prepareTourVoice = async (maxMs = 15000): Promise<void> => {
   if (typeof window === 'undefined') return;
-  try { if (kokoroSupported()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); } catch { /* storage unavailable */ }
+  try { if (kokoroDefault()) localStorage.setItem(VOICE_NAME_KEY, 'kokoro:af_heart'); } catch { /* storage unavailable */ }
   if ('speechSynthesis' in window) pickVoice();
   window.dispatchEvent(new CustomEvent('mx-voice', { detail: { on: true } }));
-  if (kokoroSupported()) await Promise.race([loadKokoro(), new Promise(r => { window.setTimeout(r, maxMs); })]);
+  if (kokoroDefault()) await Promise.race([loadKokoro(), new Promise(r => { window.setTimeout(r, maxMs); })]);
 };
 // (the voice as the child left it, on / off: what 🔊 saved)
 export const savedVoiceOn = (): boolean => { try { return localStorage.getItem(VOICE_KEY) === '1'; } catch { return false; } };

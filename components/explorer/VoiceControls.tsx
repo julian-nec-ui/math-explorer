@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type R
 
 import { createPortal } from 'react-dom';
 import { pauseState } from '../math/timing';
-import { bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
+import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
 // (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
@@ -104,7 +104,7 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
       return;
     }
     try { localStorage.setItem(VOICE_NAME_KEY, name); } catch { /* storage unavailable */ }
-    if (kok) void loadKokoro(); else pickVoice();
+    if (kok) { unblockKokoro(); void loadKokoro(); } else pickVoice();
     setMenu(false);
     if (!on) setVoiceOn(true); else onPicked?.();
   };
@@ -148,6 +148,29 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
         document.body,
       )}
     </div>
+  );
+}
+
+// (it. 963, Julian) a slow connection, or an iPhone making the small natural voice: while the voice chosen is still
+// loading and the voice is on, a note at the top of the screen says so (the device's own voice speaks meanwhile); and
+// once, after the page was closed while it loaded (too big for this device), that the device's voice is used now
+export function VoiceLoadingNote(): ReactElement | null {
+  const on = useVoiceOn();
+  const [kState, setKState] = useState(kokoroState);
+  useEffect(() => { const f = () => setKState(kokoroState); kokoroListeners.add(f); return () => { kokoroListeners.delete(f); }; }, []);
+  const [crash, setCrash] = useState(false);
+  useEffect(() => { if (!kokoroCrashed) return; setCrash(true); const id = window.setTimeout(() => setCrash(false), 6000); return () => window.clearTimeout(id); }, []);
+  // (shown only if it takes more than a moment: from the browser's cache it is ready in a second, no note then)
+  const want = on && kState === 'loading' && !!kokoroVoice();
+  const [loading, setLoading] = useState(false);
+  useEffect(() => { if (!want) { setLoading(false); return; } const id = window.setTimeout(() => setLoading(true), 1500); return () => window.clearTimeout(id); }, [want]);
+  if (!loading && !crash) return null;
+  return createPortal(
+    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[320] -translate-x-1/2 max-w-[calc(100vw-1.5rem)] rounded-full border border-cyan-400/40 bg-[#0f1a21]/95 px-3.5 py-1.5 text-center text-[0.78rem] font-semibold text-cyan-100 shadow-[0_6px_18px_rgba(0,0,0,0.45)]" style={{ animation: 'voChipIn .5s cubic-bezier(.3,.6,.2,1) both' }}>
+      {loading ? <span className="inline-flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full border-2 border-cyan-300 border-t-transparent animate-spin" aria-hidden="true" />Loading the voice… the device&apos;s voice speaks meanwhile</span>
+        : <>The natural voice is too big for this device — using the device&apos;s own voice.</>}
+    </div>,
+    document.body,
   );
 }
 

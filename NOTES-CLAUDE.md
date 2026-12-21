@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 962) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 963) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -326,6 +326,11 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R11 — iPhone: pagina albă / reîncărcată la vocea naturală (it. 963, 20 Dec 2026)
+- Simptom: pe iPhone (Safari; orice browser pe iOS e WebKit) la Explain to Me / schimbarea vocii ecranul se albea cu adresa, apoi pagina își revenea — în buclă. Cauza: modelul Kokoro fp32 pe WebGPU (~300 MB în memorie) → iOS închide pagina (limită de memorie) și o reîncarcă.
+- Soluția: pe iOS vocea dispozitivului e implicită; Heart doar din meniu, q8 pe CPU; garda din localStorage oprește bucla. Unde: components/explorer/voice.ts (isIOS, kokoroDefault, kokoroOpts, GUARD_KEY / BLOCK_KEY), VoiceControls.tsx (VoiceLoadingNote).
+- Nu mai face: nu încărca automat modele mari pe iOS; testează pe iPhone real (emulatorul nu are limita de memorie).
+
 ### R10 — Un subiect nou (clasa 1–8): rețeta folosită de la Place value la Volume (it. 822–835, 902–913, 943–952)
 - Pașii, fiecare o iterație: (1) machetă în chat → (2) tabla `operations/.../XxxBoard.tsx` cu Explain to Me (voce, cuvinte verzi, Pause / « »), înregistrată în `operations/registry.tsx` (lazy prin `B`) → (3) lecțiile `testing/lessons/lessonsXxx.tsx` (Learn / Show me / Try it) + pozele `testing/pics/xxPics.tsx` → (4) testele: `testing/model/xxModel.tsx` (Maker, niveluri Beginner…Pro, la Advanced / Pro poza nu arată răspunsul — it. 905) + store propriu în lib/testStore.ts → (5) How to use (`explorer/tours/xxStops.ts`) → (6) verificare pe toate ecranele + PDF. Apoi: grades.ts, roadmapScript T[g] (OPEN), GradeCarousel SCHOOLS (numărul lecțiilor).
 - Tablele cu card (Place Value … Volume) au pe desk `desk:pt-[52px]` și ControlsColumn `CARD_UP` (it. 951) — un subiect nou cu card face la fel.
@@ -514,6 +519,12 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 963 — iPhone / iPad: vocea dispozitivului implicit; Heart mic la cerere; protecție anti-buclă; „Loading the voice…”
+- Julian (soția, iPhone 18 Pro, Safari): la Explain to Me ecran alb cu adresa, apoi își revine; la schimbarea vocii iar. Cauza: Kokoro fp32 pe WebGPU (~300 MB în lucru) → Safari închide pagina pentru memorie și o reîncarcă. Pe iPhone TOATE browserele sunt Safari (WebKit), deci și Chrome.
+- voice.ts: `isIOS()`; `kokoroDefault()` (Heart de la sine doar cu WebGPU, nu pe iOS, nu după un crash); pe iOS Heart doar ales din meniu, varianta mică `kokoroOpts()` = q8 pe CPU (wasm), în Worker și pe pagină; gardă `math-explorer-kokoro-loading` (doar pe iOS) pusă cât se încarcă — găsită la pornire = pagina a murit → `math-explorer-kokoro-blocked`, `kokoroCrashed`; aleasă din nou din meniu → `unblockKokoro()`.
+- VoiceControls `VoiceLoadingNote` (montat în MathExplorer): sus pe ecran „Loading the voice… the device's voice speaks meanwhile” dacă vocea aleasă se încarcă mai mult de 1,5 s (internet slab, iPhone); o dată după crash: „The natural voice is too big for this device — using the device's own voice.”
+- Verificat pe desktop: Heart rămâne implicit, nota nu apare când vine din cache; garda simulată → blocat + nota, vocea dispozitivului; curățat după. Pe iPhone real nu se poate verifica de aici (Julian).
 
 ### 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită
 - Julian: liniile (h, r, …) apăreau toate de la început / după explicație, fără legătură cu vocea. Acum în explicație nimic nu e desenat la început; propozițiile care numesc o linie sunt separate („Its height is h = 6: …”, „Its radius is r = 4: …”), iar linia se desenează animat (de sus în jos / din centru spre margine, 0,9 s) la LEAD 1 s după ce propoziția începe (onShow + pausableTimeout — nu după ce se termină: fără voce citirea e lentă), eticheta apare când linia e întreagă.

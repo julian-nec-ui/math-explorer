@@ -20,6 +20,7 @@ import { useSwipeOps } from './explorer/useSwipeOps';
 import { TOPIC_OPS, useGrade, useTopic } from './roadmap/grades';
 import { useRoadmapEntry } from './explorer/useRoadmapEntry';
 import { setBoardHold, useBoardHold } from './explorer/boardHold';
+import { VoiceLoadingNote } from './explorer/VoiceControls';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
@@ -444,6 +445,8 @@ export default function MathExplorer(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col md:flex-row font-sans">
+      {/* (it. 963) "Loading the voice…" while the chosen natural voice is still on its way */}
+      <VoiceLoadingNote />
       {/* min-h-dvh, not min-h-screen (Julian's phone): on a real phone 100vh is the height with the browser's address bar
           hidden, taller than what is shown; the panel (min-h-dvh) was centred in it, leaving a dark gap above it. And on a
           phone / tablet the panel starts at the top (justify-start) */}
