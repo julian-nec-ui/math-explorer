@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil — guideHand.ts — NOTES-CLAUDE.md
+- 967 — Panourile Learn/Explain/Explore: pâlpâire la baza panoului pe Samsung — GradeChips.tsx — NOTES-CLAUDE.md
 - 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie — volPlay.tsx — NOTES-CLAUDE.md
 - 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față — – — NOTES-CLAUDE.md
 - 964 — Volume: piramida pe orice bază (carusel), Raise the sides pe rând și cu loc, umbra după formă, butoanele Build it / Stop închise — pyrBases.ts, PyrCarousel.tsx — NOTES-CLAUDE.md

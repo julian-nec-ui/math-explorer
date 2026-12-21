@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 966) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 968) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,15 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil
+- `guideHand.ts`: mâna spre câmp 1200 ms (era 1100; −100 ms pe telefon/tabletă ca toate), bula „You have to log in first” după încă 75 ms, `FIELD_TOP` 150 (era 96) → pagina coboară mai puțin și cuvintele „Sign in” se văd deasupra câmpului.
+- tsc/eslint curate. Netestat vizual: sesiunea e logată ca admin (Start duce la roadmap); de verificat de Julian deslogat, pe S26 (bula poate acoperi parțial titlul dacă e îngust).
+
+### 967 — Panourile Learn/Explain/Explore: pâlpâire la baza panoului pe Samsung
+- Cauză probabilă: panoul real stătea la opacity 0 sub jumătăți → Chrome Android nu-l raster-iza; la arătare îl desena pe benzi (lățime ecran × ~¼ înălțime), iar jumătățile plecau după 100 ms → ultima bandă lipsea o clipă (fundalul se vedea).
+- `GradeChips.tsx`: `hold` la opacity 0.001 (invizibil, dar desenat tot timpul); după întâlnire, jumătățile mai stau 2 frame-uri + 250 ms.
+- tsc/eslint curate; verificat 375×812: toate trei se deschid, frame-ul dispare, panoul opacity 1. Test real: Julian pe S26.
 
 ### 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie
 - `volPlay.tsx` (`data-vo-build-go`): ambele etichete în aceeași celulă de grid (`gridArea 1/1`, cea nefolosită `invisible`) → lățime identică (81 px verificat), vecinii nu se mută.

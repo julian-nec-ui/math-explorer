@@ -224,7 +224,9 @@ export function GradeChips(): ReactElement {
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
     // while the halves come)
     p.style.willChange = 'opacity';
-    const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(ms * 1.3), fill: 'both' });
+    // (it. 967, Julian: on a Samsung the panel's foot flashed the background, now and then, as the halves met) at 0 a phone
+    // never drew the real panel, so it drew it only when shown, a strip at a time; at 0.001 (unseen) it is drawn all along
+    const hold = p.animate([{ opacity: 0.001 }, { opacity: 0.001 }], { duration: Math.round(ms * 1.3), fill: 'both' });
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
@@ -234,9 +236,10 @@ export function GradeChips(): ReactElement {
       done = true;
       if (now) return;
       // (when they meet: 25 ms, the real panel made whole under them, 75 ms, the halves go — it. 858–862)
+      // (it. 967) the halves stay on it until the phone has shown the real panel: two frames, then 250 ms
       gone = window.setTimeout(() => {
         hold.cancel();
-        gone = window.setTimeout(() => { stop(); remove(); }, 75);
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (frame.isConnected) gone = window.setTimeout(() => { stop(); remove(); }, 250); }));
       }, 25);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });

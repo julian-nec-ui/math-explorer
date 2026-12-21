@@ -77,10 +77,11 @@ export async function guideToField(from: DOMRect, field: HTMLInputElement, text:
   }
   const fr = field.getBoundingClientRect();
   const ex = fr.left + 10, ey = fr.top + fr.height / 2 - size * 0.15;
-  await hand.animate([{ transform: at(sx, sy), opacity: 1 }, { transform: at(ex, ey), opacity: 1 }], { duration: quick(1100), easing: EASE, fill: 'forwards' }).finished;
+  await hand.animate([{ transform: at(sx, sy), opacity: 1 }, { transform: at(ex, ey), opacity: 1 }], { duration: quick(1200), easing: EASE, fill: 'forwards' }).finished; // (it. 968, Julian) 100 ms slower
   // it presses the field
   hand.animate([{ transform: at(ex, ey) }, { transform: at(ex, ey + 3, 0.9) }, { transform: at(ex, ey) }], { duration: 300, fill: 'forwards' });
   field.focus({ preventScroll: true });
+  await wait(75); // (it. 968, Julian) the words come 75 ms later
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   const tx = Math.max(8, Math.min(window.innerWidth - tw - 8, fr.left + fr.width / 2 - tw / 2)), ty = fr.top - th - 10;
   tip.animate([{ transform: `translate(${tx}px, ${ty + 8}px)`, opacity: 0 }, { transform: `translate(${tx}px, ${ty}px)`, opacity: 1 }], { duration: 400, easing: EASE, fill: 'forwards' });
@@ -95,7 +96,8 @@ export async function guideToField(from: DOMRect, field: HTMLInputElement, text:
 }
 
 // (it. 564) a phone: the field's top this far from the screen's top once the page has glided (the words go above it)
-const FIELD_TOP = 96;
+// (it. 968, Julian) 150 (was 96): the page glides a little less, so the word Sign in shows above the field
+const FIELD_TOP = 150;
 // (it. 564) Room under the page so it can glide up over the keyboard: the page's <main> keeps its height (the grade
 // panel going away doesn't shorten it — the browser would jump) plus some empty room at its foot. When the keyboard
 // goes down again, the page glides back gently and the room is taken away
