@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 972) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 973) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 973 — iPhone/iPad: nimic nu pornește înaintea vocii; spinner „Getting the voice ready…”
+- `voice.ts`: așteptarea vocii auzite (it. 972) are un store `waiting` (`useVoiceWaiting`); pe iOS se așteaptă până la 15 s (`HEARD_MAX_IOS_MS`), pe celelalte 6 s, apoi animația merge fără voce (să nu rămână blocată).
+- `VoiceControls.tsx` `VoiceWaitNote` (montat în MathExplorer lângă VoiceLoadingNote): pastilă sus-centru cu inel care se rotește + punct pulsând, apare doar dacă așteptarea trece de 350 ms.
+- Verificat pe desktop cu sunet întârziat artificial 2,5 s (click real pe Explain to Me): spinnerul apare ~2,2 s, desenul așteaptă, apoi pornesc vocea și animația. Setările vocii restaurate ('1','1', kokoro:af_heart). Pe iPhone/S26 de testat de Julian.
 
 ### 972 — Volume pe telefon portret: fereastra până aproape de margini + bară de derulare; vocea iPhone sincronizată
 - `VolumeBoard.tsx`: pe telefon (`phone`) cardul `data-vo-board` primește margini negative măsurate (`reach`): stânga la 8 px (linia lui „Step delay”), dreapta la `HINT_STRIP`=20 px de margine; lățimea tablei/FitBoard neschimbată; figura folosește lățimea nouă (max 330). Verificat 375×812: L8 R20 W347 (era L21 R49 W305), fără overflow; desktop neschimbat.

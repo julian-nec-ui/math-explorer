@@ -398,8 +398,15 @@ const READY_MAX_MS = 3000;
 // first, so `ready` came at once — but Safari starts speaking only a while later. Now `ready` is the moment the first
 // sentence is really HEARD (its utterance's start / the natural voice's sound playing); a voice that never starts lets
 // things go on after HEARD_MAX_MS, so nothing stays stuck
-const HEARD_MAX_MS = 6000;
+// (it. 973, Julian: on an iPhone / iPad nothing moves before the voice — however long it takes; a "Getting the voice
+// ready" spinner meanwhile) an Apple device waits longer (15 s) before going on without it; the others 6 s
+const HEARD_MAX_MS = 6000, HEARD_MAX_IOS_MS = 15000;
 let heard: { gen: number; res: () => void } | null = null;
+// waiting for the voice to be heard: what the spinner (VoiceWaitNote) shows
+let waiting = false;
+const waitSubs = new Set<() => void>();
+const setWaiting = (v: boolean) => { if (waiting !== v) { waiting = v; waitSubs.forEach(f => f()); } };
+export const useVoiceWaiting = (): boolean => useSyncExternalStore(f => { waitSubs.add(f); return () => { waitSubs.delete(f); }; }, () => waiting, () => false);
 const heardNow = (gen: number) => { if (heard && heard.gen === gen) { const h = heard; heard = null; h.res(); } };
 // (it. 259) how long a new balloon may still find its place; after that it stays (see measure)
 export const SETTLE_MS = 1300;
@@ -423,9 +430,10 @@ export const speak = (text: string, key = -1): Promise<void> => {
   void made.then(() => { if (gen === sayGen) window.setTimeout(() => { void playNext(gen); }, SAY_START_MS); });
   // (it. 972) ready = the first sentence is heard (or HEARD_MAX_MS, or a newer speak / hush took its place)
   heard?.res();
+  setWaiting(true);
   return new Promise<void>(r => {
-    const t = window.setTimeout(() => { if (heard?.gen === gen) heard = null; r(); }, HEARD_MAX_MS);
-    heard = { gen, res: () => { window.clearTimeout(t); r(); } };
+    const t = window.setTimeout(() => { if (heard?.gen === gen) { heard = null; setWaiting(false); } r(); }, isIOS() ? HEARD_MAX_IOS_MS : HEARD_MAX_MS);
+    heard = { gen, res: () => { window.clearTimeout(t); setWaiting(false); r(); } };
   });
 };
 export const speakMore = (text: string) => {

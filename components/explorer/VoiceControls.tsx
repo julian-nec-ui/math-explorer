@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type R
 
 import { createPortal } from 'react-dom';
 import { pauseState } from '../math/timing';
-import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
+import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, useVoiceWaiting, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
 // (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
@@ -169,6 +169,26 @@ export function VoiceLoadingNote(): ReactElement | null {
     <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[320] -translate-x-1/2 max-w-[calc(100vw-1.5rem)] rounded-full border border-cyan-400/40 bg-[#0f1a21]/95 px-3.5 py-1.5 text-center text-[0.78rem] font-semibold text-cyan-100 shadow-[0_6px_18px_rgba(0,0,0,0.45)]" style={{ animation: 'voChipIn .5s cubic-bezier(.3,.6,.2,1) both' }}>
       {loading ? <span className="inline-flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full border-2 border-cyan-300 border-t-transparent animate-spin" aria-hidden="true" />Loading the voice… the device&apos;s voice speaks meanwhile</span>
         : <>The natural voice is too big for this device — using the device&apos;s own voice.</>}
+    </div>,
+    document.body,
+  );
+}
+
+// (it. 973, Julian) while a voice that should speak isn't heard yet — the drawing waits for it — a spinner in the middle
+// of the screen's top: "Getting the voice ready…". Only if it takes more than a moment (no flash when it starts at once)
+export function VoiceWaitNote(): ReactElement | null {
+  const want = useVoiceWaiting();
+  const [show, setShow] = useState(false);
+  useEffect(() => { if (!want) { setShow(false); return; } const id = window.setTimeout(() => setShow(true), 350); return () => window.clearTimeout(id); }, [want]);
+  if (!show) return null;
+  return createPortal(
+    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[321] -translate-x-1/2 flex items-center gap-2.5 rounded-full border border-cyan-400/45 bg-[linear-gradient(180deg,#14232c,#0b151b)]/95 py-1.5 pl-2 pr-4 text-[0.8rem] font-semibold text-cyan-50 shadow-[0_8px_22px_rgba(0,0,0,0.5),0_0_18px_rgba(34,211,238,0.18)]" style={{ animation: 'voChipIn .45s cubic-bezier(.3,.6,.2,1) both' }}>
+      <span aria-hidden="true" className="relative inline-block h-6 w-6">
+        <span className="absolute inset-0 rounded-full border-[3px] border-cyan-300/20" />
+        <span className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-cyan-300 border-r-cyan-300/60 animate-spin" />
+        <span className="absolute inset-[7px] rounded-full bg-cyan-300/80 animate-pulse" />
+      </span>
+      Getting the voice ready…
     </div>,
     document.body,
   );
