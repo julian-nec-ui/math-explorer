@@ -287,9 +287,11 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn }: { t: 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <span className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
         {names.map((n, i) => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
-        {/* (it. 964, Julian) dark, matte metal (was a bright teal); Stop black with a white square */}
-        <button type="button" data-vo-build-go className={`${btn} inline-flex items-center gap-1.5 hover:brightness-[0.88] ${playing ? 'border-[#2b2f36]! bg-[linear-gradient(180deg,#1a1d22,#08090b)]! text-slate-100!' : 'border-[#4b5563]! bg-[linear-gradient(180deg,#3b4350_0%,#272e38_48%,#1b2129_52%,#232a33_100%)]! text-slate-200! shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_#0a0d11]!'}`} onClick={() => (playing ? stopRef.current() : play())}>
-          {playing ? <><span aria-hidden="true" className="inline-block h-[0.6rem] w-[0.6rem] rounded-[2px] bg-slate-100" />Stop</> : <><span aria-hidden="true">▶</span>Build it</>}
+        {/* (it. 966, Julian) Build it = dark matte metal; Stop = black key raised on a red edge (half height), pressed = all black, flat.
+            Both labels share one grid cell, so the button keeps the same width in both states. */}
+        <button type="button" data-vo-build-go className={`${btn} inline-grid items-center justify-items-center hover:brightness-[0.88] ${playing ? 'border-[#5a2a36]! bg-[linear-gradient(180deg,#2e2a2e_0%,#171316_48%,#0a0708_52%,#140d10_100%)]! text-slate-100! -translate-y-[2px]! shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_6px_rgba(0,0,0,0.5)]! active:border-[#16181c]! active:bg-[linear-gradient(180deg,#0a0b0d,#000)]! active:translate-y-[2px]! active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#000]!' : 'border-[#4b5563]! bg-[linear-gradient(180deg,#3b4350_0%,#272e38_48%,#1b2129_52%,#232a33_100%)]! text-slate-200! shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_#0a0d11]!'}`} onClick={() => (playing ? stopRef.current() : play())}>
+          <span style={{ gridArea: '1/1' }} aria-hidden={playing} className={`inline-flex items-center gap-1.5 ${playing ? 'invisible' : ''}`}><span aria-hidden="true">▶</span>Build it</span>
+          <span style={{ gridArea: '1/1' }} aria-hidden={!playing} className={`inline-flex items-center gap-1.5 ${playing ? '' : 'invisible'}`}><span aria-hidden="true" className="inline-block h-[0.6rem] w-[0.6rem] rounded-[2px] bg-slate-100" />Stop</span>
         </button>
 <VoiceControls words on={voiceOn} />
       </div>

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 965) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 966) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie
+- `volPlay.tsx` (`data-vo-build-go`): ambele etichete în aceeași celulă de grid (`gridArea 1/1`, cea nefolosită `invisible`) → lățime identică (81 px verificat), vecinii nu se mută.
+- Build it = metal mat închis (neschimbat). Stop = negru ridicat la jumătate (`-translate-y-[2px]`, muchie roșie `#9b3a4c/#6c2637`, pătrat alb). Apăsat (`active:`) = muchia roșie dispare, totul negru, apăsat 2px; la release oprește build-ul și revine la Build it. Hover brightness .88.
+- tsc + eslint curate; verificat în browser (lățime egală, Stop↔Build it).
 
 ### 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față
 - Julian: cât fețele stau întinse piramida e mai mică; cu fiecare față ridicată (pe rând, în cerc) se mărește lin, până la mărimea ei — nu mai mică de atât.
