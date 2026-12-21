@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate) — VolSpin.tsx — NOTES-CLAUDE.md
 - 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche — GradeChips.tsx — NOTES-CLAUDE.md
 - 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului — GradeChips.tsx — NOTES-CLAUDE.md
 - 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie — PageScrollHint.tsx, VolSpin.tsx — NOTES-CLAUDE.md

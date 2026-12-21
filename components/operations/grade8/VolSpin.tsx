@@ -7,7 +7,7 @@
 // at every turn. The right triangle h – r – D in green #70DB70 (Julian: only that colour, thin, sharp — no dark line
 // under it); the white diameter stops where the green radius starts (never two lines on top of each other). The labels
 // outside the triangle; a label whose line points at you (too short to read) is left out
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { type PyrBase } from './pyrBases';
 import { type VolT } from './volGeo';
 
@@ -30,7 +30,7 @@ export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) =
 // the sizes in drawing units: the radius / half-side, the height
 export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: number; A: number } {
   if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
-  // (it. 974, Julian: the pyramid — and the cone — came out very flat; and small: ~80% of their box — VolSpin's ext) drawn at least 1.25× as tall as their base is wide
+  // (it. 974, Julian: the pyramid — and the cone — came out very flat; drawn at least 1.25× as tall as their base is wide
   // (the numbers on them stay the real ones); the shape then fills ~80% of its box's height
   if (t === 4) { const u = Math.min(40, 260 / Math.max(h, a * 1.05)); return { R: 0, A: (a * u) / 2, H: Math.max(h * u, 1.25 * a * u) }; }
   const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r); return { R: r * u, A: 0, H: t === 2 ? 2 * r * u : t === 1 ? Math.max(h * u, 2.5 * r * u) : h * u };
@@ -87,7 +87,34 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
   // (it. 964) a build frame that reaches further (sides lying flat): the box made bigger to hold it
-  const base = Math.max(Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08, (frame?.reach ?? 0) * 1.04), ext = (base / (1 - 40 / Math.max(120, px))) * (frame?.reach ? 1 : t === 4 ? 0.8 : t === 1 ? 0.9 : 1), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
+  // (it. 977, Julian) the shape fills 85% of its box — the bigger of its width / height reaches 85%, the other in
+  // proportion (never stretched) —, measured on the shape as it starts (turnStart), so it keeps its size while turned;
+  // worked out again for new numbers or another shape. A build frame that reaches further (sides lying flat) may only
+  // make it smaller (its reach must fit too)
+  const st = turnStart(t);
+  const rotAt = (p: V3, tu: Turn): V3 => {
+    let [x, y, z] = p;
+    let c = Math.cos(tu.ay), s2 = Math.sin(tu.ay);[x, z] = [x * c + z * s2, -x * s2 + z * c];
+    c = Math.cos(tu.ax); s2 = Math.sin(tu.ax);[y, z] = [y * c - z * s2, y * s2 + z * c];
+    c = Math.cos(tu.az); s2 = Math.sin(tu.az);[x, y] = [x * c - y * s2, x * s2 + y * c];
+    return [x, y, z];
+  };
+  const ring = (rr: number, y: number, n = 48): V3[] => [...Array(n)].map((_, i) => [rr * Math.cos((i / n) * 2 * Math.PI), y, rr * Math.sin((i / n) * 2 * Math.PI)] as V3);
+  const shapePts: V3[] = t === 3 ? [-1, 1].flatMap(y => [[-A, y * A, -A], [A, y * A, -A], [A, y * A, A], [-A, y * A, A]] as V3[])
+    : t === 4 ? [...pyrPts(pb, a, A).map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]]
+    : t === 2 ? [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].flatMap(f => ring(R * Math.sqrt(1 - f * f), R * f)).concat([[0, R, 0], [0, -R, 0]])
+    : t === 1 ? [...ring(R, -H / 2), [0, H / 2, 0]] : [...ring(R, -H / 2), ...ring(R, H / 2)];
+  let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+  for (const p0 of shapePts) { const q = rotAt(p0, st), kk = DIST / (DIST - q[2]); const X = q[0] * kk, Y = -q[1] * kk; bx0 = Math.min(bx0, X); bx1 = Math.max(bx1, X); by0 = Math.min(by0, Y); by1 = Math.max(by1, Y); }
+  const [box, setBox] = useState<[number, number]>([px, px]);
+  const bw = Math.max(1, box[0]), bh = Math.max(1, box[1]);
+  // (a frame's reach is measured against the pyramid's own size — volPlay's NORM —: at NORM the size is the fitted
+  // one, so the picture zooms back smoothly into it as the last side comes up)
+  const fitS = Math.min((0.85 * bw) / Math.max(1, bx1 - bx0), (0.85 * bh) / Math.max(1, by1 - by0));
+  const norm = (Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08) / 1.04;
+  const sc = frame?.reach ? fitS * Math.min(1, norm / frame.reach) : fitS;
+  const vbW = bw / sc, vbH = bh / sc, vbX = (bx0 + bx1) / 2 - vbW / 2, vbY = (by0 + by1) / 2 - vbH * 0.47;
+  const k = 1 / sc, fs = (px < 320 ? 12.5 : 15) * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
   let key = 0;
@@ -229,6 +256,14 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
 
   // dragging; inertia after letting go
   const ref = useRef<SVGSVGElement>(null);
+  // (it. 977) the box's own size (the shape is fitted to it)
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const m = () => { const w = el.clientWidth, h = el.clientHeight; if (w && h) setBox(b => (Math.abs(b[0] - w) < 1 && Math.abs(b[1] - h) < 1 ? b : [w, h])); };
+    m();
+    const ro = new ResizeObserver(m); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
   const [, setTick] = useState(0);
@@ -270,10 +305,10 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     : t === 4 ? [...pyrPts(pb, a, A).map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]]
     : t === 2 ? [...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), 0, R * Math.sin((i / 32) * 2 * Math.PI)] as V3)
     : [...[...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), -H / 2, R * Math.sin((i / 32) * 2 * Math.PI)] as V3), ...(t === 0 ? [...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), H / 2, R * Math.sin((i / 32) * 2 * Math.PI)] as V3) : [[0, H / 2, 0] as V3])];
-  const floorY = Math.min(ext - 12 * k, Math.max(t >= 3 ? A * 1.3 : R, H / 2) + 14 * k);
+  const floorY = Math.min(vbY + vbH - 12 * k, by1 + 12 * k);
   const shadow = hull(foot.map(p => { const q = rot(p); return [q[0] * 1.08, floorY + q[2] * 0.22] as [number, number]; })).map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
   return (
-    <svg ref={ref} data-vo-spin viewBox={`${-ext / zoom} ${-ext / zoom} ${(2 * ext) / zoom} ${(2 * ext) / zoom}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
+    <svg ref={ref} data-vo-spin viewBox={`${(vbX + (vbW - vbW / zoom) / 2).toFixed(2)} ${(vbY + (vbH - vbH / zoom) / 2).toFixed(2)} ${(vbW / zoom).toFixed(2)} ${(vbH / zoom).toFixed(2)}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
       <polygon points={shadow} fill="#000" opacity={0.32} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
       {out}
     </svg>

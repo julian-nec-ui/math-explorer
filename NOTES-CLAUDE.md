@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 976) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 977) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate)
+- Julian: figura la 85% din înălțime și lățime; am convenit „contain”: dimensiunea mai mare a figurii = 85% din cutie, cealaltă proporțional (nu se deformează), recalculat la numere noi / altă figură, fix la rotire.
+- `VolSpin.tsx`: viewBox nu mai e pătrat din raza sferei care o cuprinde; măsoară cutia svg-ului (ResizeObserver, `box`), proiectează vârfurile figurii la poziția de start (`turnStart`, `rotAt`, perspectivă `DIST`) → bbox → `fitS` = min(0.85·W/bw, 0.85·H/bh); centrat orizontal, vertical la 47% (loc pentru umbră); `k = 1/sc` (grosimi/etichete constante pe ecran); `floorY` sub bbox. Factorii ×0.8/×0.9 din 974 scoși (înălțimea mărită din `dims` rămâne). Build cu `reach` (Raise the sides): `sc = fitS · min(1, NORM/reach)` → revine lin la mărimea finală (măsurat: 380 → 646 → 380, fără salt la final).
+- Măsurat: telefon 375×812 (cutie 321×295) toate 5 la 85% pe înălțime; desktop (694×806) fiecare la 85% pe dimensiunea care limitează, și după New Numbers. Fără overflow. La rotire figura poate depăși puțin cutia (overflow vizibil, ca înainte).
 
 ### 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche
 - Julian: 975 a rezolvat pâlpâirea în portret, dar (1) schimbase și landscape-ul, (2) jumătățile se opreau la margine, iar la Explore cea din dreapta „se clătina” (dx blocat, dy mergea mai departe).
