@@ -340,15 +340,16 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
   const row = (k: 'ax' | 'ay' | 'az', name: string) => (
     <label key={k} className="contents">
       <span className="font-black text-[#bae6fd]">{name}</span>
-      <input type="range" min={-180} max={180} value={wrapDeg(turn[k])} aria-label={`turn around ${name}`} className="w-full accent-[#38bdf8] cursor-pointer" onChange={e => { setSpin(null); onTurn({ ...turn, [k]: (+e.target.value * Math.PI) / 180 }); }} />
+      <input type="range" min={-180} max={180} value={wrapDeg(turn[k])} aria-label={`turn around ${name}`} className={`w-full accent-[#38bdf8] cursor-pointer ${wide ? '' : 'h-8'}`} onChange={e => { setSpin(null); onTurn({ ...turn, [k]: (+e.target.value * Math.PI) / 180 }); }} />
       {/* (Julian) the degrees 6px from their own slider, well away from the next letter */}
       <span className="-ml-0.5 text-left text-slate-400 tabular-nums">{wrapDeg(turn[k])}°</span>
     </label>
   );
   return (
-    <div data-vo-controls className={`w-full flex flex-col gap-2 ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div data-vo-controls className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
-      <div className={`grid items-center gap-x-2 gap-y-1 ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
+      {/* (it. 985, Julian) a phone: each slider a 32px finger target (the bar and knob as before), the same 18px of room between the text above, X, Y, Z and the buttons below */}
+      <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
       <div className={`flex flex-wrap items-center justify-center gap-1.5 ${wide ? 'gap-y-2' : 'flex-col gap-2.5'}`}>
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
           below in three equal columns, the same width as the rows above */}
