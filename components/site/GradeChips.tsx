@@ -76,19 +76,19 @@ function revealStart(panel: HTMLElement): void {
     const vh = window.visualViewport?.height ?? window.innerHeight;
     const outer = Math.max(0, Math.min(b0.bottom - inner + 20 - vh, document.documentElement.scrollHeight - vh - window.scrollY));
     if (inner < 2 && outer < 2) { off(); return; }
+    // (it. 983) the button and its glow on layers of their own now, while the page glides — not when the pulse starts
+    btn.classList.add('site-start-prep');
     const i0 = box?.scrollTop ?? 0, y0 = window.scrollY, ms = 1400, t0 = performance.now();
     const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const step = (now: number) => {
-      if (stopped || !btn.isConnected) { off(); return; }
+      if (stopped || !btn.isConnected) { off(); btn.classList.remove('site-start-prep'); return; }
       const f = ease(Math.min(1, (now - t0) / ms));
       if (box && inner) box.scrollTop = i0 + inner * f;
       if (outer) window.scrollTo(0, y0 + outer * f);
       if (f < 1) { requestAnimationFrame(step); return; }
       off();
-      btn.classList.remove('site-start-pulse');
-      void btn.offsetWidth;
       btn.classList.add('site-start-pulse');
-      btn.addEventListener('animationend', () => btn.classList.remove('site-start-pulse'), { once: true });
+      btn.addEventListener('animationend', () => btn.classList.remove('site-start-pulse', 'site-start-prep'), { once: true });
     };
     requestAnimationFrame(step);
   }, 300);

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 982) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 983) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă
+- Cauza probabilă a flash-ului (Julian, telefon): la pornirea pulsului butonul devenea strat nou (scale) și `box-shadow` animat îl repicta la fiecare cadru — telefonul îl desena din nou exact atunci.
+- `site.css`: aura e acum un `::after` separat cu umbra fixă (10px, 45%), care doar își schimbă opacitatea; butonul crește 1 → 1.12 → 1 (ease in-out, 1,2 s, înapoi la fel). `.site-start-prep` (will-change pe buton și pe aură) se pune la începutul derulării, deci straturile există înainte de puls; se scoate la final sau la întrerupere (`GradeChips.tsx` `revealStart`).
+- Verificat 375×812: prep în timpul derulării, puls 1,2 s, apoi curat; la jumătate butonul e cu 12% mai mare, cu o aură moale.
 
 ### 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume
 - Machetă aleasă de Julian: „C+D — mai difuz, mai închis”. `app/globals.css` `.explorer-panel-bg` pe `[data-panel]` din `MathExplorer.tsx` (fereastra care ține tot, toate modurile; înlocuiește `bg-linear-to-br from-[#191a23]…`): teal sus-stânga (0.09), violet sus-dreapta (0.08), ocean `rgba(9,32,62,.5)` din colțul jos-dreapta (elipsă 120%×95%, difuz), peste gradientul vechi 135° #191a23→#111219. Fără `background-attachment: fixed` (telefoanele repictează la derulare). Tablele/figurile/textele stau pe cardurile lor, neatinse.
