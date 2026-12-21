@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 998) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 999) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -556,6 +556,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes
+`components/site/useSmoothKeyboard.ts` (SiteShell, every `.site-card` field): a tap focuses the field itself — for that instant moved 2000px up, so the browser finds nothing to jump to —, then the page glides (0.52 s) the card up under the tabs; leaving, it glides back. Body padding gives the room. Emulated 375×812 only (no keyboard there): to confirm on the real phone.
+
 ### 998 — the pointing hand moves smoothly
 Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `WandPointer`: the 'tap' replayed at every small shift, a CSS transition restarted by every new spot, a lost text node sent it to the line's start. Now one rAF critically damped spring (behind a sliding aim) moves hand and light, follows the board's scrolling at once, the tap is gone, a lost word is found again by its text, mirroring has a margin.
 
@@ -639,8 +642,4 @@ Flicker fix (Julian: the window shook up and down): the dock had the balloon's `
 ### 985 — Volume pe telefon: sliderele X/Y/Z distanțate egal, ținte mai mari pentru deget
 - `VolSpin.tsx` (`VolSpinControls`, nu și pe cardul lat): fiecare slider are 32 px zonă de atingere (`h-8`; bara și bulina arată la fel), `gap-y-0.5` între rânduri, `gap-[10px]` sub ele; `VolumeBoard.tsx`: învelișul controalelor pe telefon `marginTop: -10`.
 - Rezultat măsurat 375×812 (Cylinder și Pyramid): text → X 18 px, X → Y 18, Y → Z 18, Z → butoane 18 (înainte: 24 / 4 / 4 / 8); un rând nou la fiecare 34 px (era 20).
-
-### 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei
-- Julian: flash-ul a dispărut (983 bun), creșterea prea mare. `site.css` `siteStartPulse` scale → `var(--pulse-s, 1.1)`; `GradeChips.tsx` `revealStart` setează `--pulse-s` pe buton = 1 + 10% din lățimea medie a celor trei butoane Start / lățimea lui → Start learning / explaining / exploring cresc toate cu același număr de pixeli. Aura neschimbată.
-- Verificat 375×812: learning 113 px → ×1.1074, explaining 129 px → ×1.0941, exploring 122 px → ×1.0995 — toate +12,1 px.
 

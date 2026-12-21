@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes — useSmoothKeyboard.ts — NOTES-CLAUDE.md
 - 998 — the pointing hand moves smoothly — – — NOTES-CLAUDE.md
 - 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții — WandPointer.tsx, wandWords.ts, VoiceDock.tsx, TriFly.tsx, inlineFrac.tsx, voStops.ts — NOTES-CLAUDE.md
 - 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat — VoiceControls.tsx, PageStyles.css, ExplainBalloon.tsx, TriFly.tsx, PdfStamp.tsx, volPlay.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — NOTES-CLAUDE.md
 - 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase — MathExplorer.tsx, AllStepsButton.tsx, PageStyles.css — NOTES-CLAUDE.md
 - 985 — Volume pe telefon: sliderele X/Y/Z distanțate egal, ținte mai mari pentru deget — VolSpin.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
-- 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei — site.css, GradeChips.tsx — NOTES-CLAUDE.md
+- 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei — site.css, GradeChips.tsx — notes/history-981-.md
 - 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — notes/history-981-.md
 - 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — notes/history-981-.md
 - 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls — GradeChips.tsx, site.css — notes/history-981-.md

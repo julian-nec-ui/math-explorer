@@ -12,6 +12,7 @@ import { SiteMark } from './SiteMark';
 import { TitleArc } from './TitleArc';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
+import { useSmoothKeyboard } from './useSmoothKeyboard';
 import { TourHost, openTour, prefetchTour } from './tour/TourHost';
 import './site.css';
 
@@ -29,6 +30,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   // scrolled (data-stuck), so the page at rest looks as before
   // (it. 577, Julian) a touch screen, not signed in: swipe between the tabs, round and round
   useSwipeTabs();
+  // (it. 999) a phone held upright: no jump when its keyboard comes or goes
+  useSmoothKeyboard();
   // (it. 615, Julian) the page loaded anew (a refresh, or opened straight) on What we do, Explore math or Contact us: it
   // starts on Home. Only for the document's own first page — a move inside the site (a tab, a swipe) is left alone
   const router = useRouter();
