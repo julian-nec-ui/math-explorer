@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei — site.css, GradeChips.tsx — NOTES-CLAUDE.md
 - 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — NOTES-CLAUDE.md
 - 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — NOTES-CLAUDE.md
 - 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls — GradeChips.tsx, site.css — NOTES-CLAUDE.md

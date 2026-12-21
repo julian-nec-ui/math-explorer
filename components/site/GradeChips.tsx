@@ -87,6 +87,10 @@ function revealStart(panel: HTMLElement): void {
       if (outer) window.scrollTo(0, y0 + outer * f);
       if (f < 1) { requestAnimationFrame(step); return; }
       off();
+      // (it. 984, Julian) the same growth in pixels for Start learning / explaining / exploring: 10% of their mean width
+      const ws = [...panel.querySelectorAll<HTMLElement>('.site-start')].map(b => b.offsetWidth).filter(Boolean);
+      const mean = ws.length ? ws.reduce((x, y) => x + y, 0) / ws.length : btn.offsetWidth;
+      btn.style.setProperty('--pulse-s', (1 + (0.1 * mean) / Math.max(1, btn.offsetWidth)).toFixed(4));
       btn.classList.add('site-start-pulse');
       btn.addEventListener('animationend', () => btn.classList.remove('site-start-pulse', 'site-start-prep'), { once: true });
     };

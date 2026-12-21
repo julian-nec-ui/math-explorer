@@ -282,7 +282,8 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   box-shadow: 0 0 10px 1px color-mix(in srgb, var(--g) 45%, transparent); }
 .site-start-prep { will-change: scale; }
 .site-start-prep::after { will-change: opacity; }
-@keyframes siteStartPulse { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+/* (it. 984, Julian) ~10%, the same number of pixels for all three buttons: --pulse-s set per button (GradeChips) */
+@keyframes siteStartPulse { 0%, 100% { scale: 1; } 50% { scale: var(--pulse-s, 1.1); } }
 @keyframes siteStartGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .site-start-pulse { animation: siteStartPulse 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
 .site-start-pulse::after { animation: siteStartGlow 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
