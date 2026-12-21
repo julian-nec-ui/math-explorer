@@ -6,9 +6,12 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { PYR_BASES } from './pyrBases';
 
-const Nav = ({ dir, onClick, small }: { dir: -1 | 1; onClick: () => void; small: boolean }) => (
-  <button type="button" data-nav onClick={onClick} aria-label={dir < 0 ? 'Previous base' : 'Next base'}
-    className={`absolute top-1/2 z-20 -translate-y-1/2 ${dir < 0 ? 'left-0' : 'right-0'} ${small ? 'h-8 w-8' : 'h-9 w-9'} grid place-items-center rounded-full cursor-pointer border border-[#7a3343] bg-[radial-gradient(circle_at_38%_30%,#b5677a_0%,#8a3f50_45%,#5c2532_100%)] text-[#fde7ec] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_3px_0_#3a1620,0_5px_6px_rgba(0,0,0,0.4)] transition-[transform,box-shadow,filter] duration-150 hover:brightness-[0.88] hover:-translate-y-[calc(50%+1px)] active:-translate-y-[calc(50%-2px)] active:shadow-[inset_0_2px_3px_rgba(0,0,0,0.35),0_1px_0_#3a1620]`}>
+// (it. 993, Julian: "exactly as the Explore math carousel") the arrows under the cards, beside a row of dots, as on Explore
+// math: ‹ the base before, › the next (the same way as there); the row has two ends — at each its arrow goes grey. The
+// dots: a click picks one; the row of dots can be grabbed and drawn (a finger, the mouse) — the cards follow
+const Nav = ({ dir, onClick, small, off }: { dir: -1 | 1; onClick: () => void; small: boolean; off: boolean }) => (
+  <button type="button" data-nav onClick={onClick} disabled={off} aria-label={dir < 0 ? 'Previous base' : 'Next base'}
+    className={`relative flex-none ${small ? 'h-8 w-8' : 'h-9 w-9'} grid place-items-center rounded-full cursor-pointer border border-[#7a3343] bg-[radial-gradient(circle_at_38%_30%,#b5677a_0%,#8a3f50_45%,#5c2532_100%)] text-[#fde7ec] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_3px_0_#3a1620,0_5px_6px_rgba(0,0,0,0.4)] transition-[transform,box-shadow,filter,opacity] duration-150 enabled:hover:brightness-[0.88] enabled:hover:-translate-y-px enabled:active:translate-y-[2px] enabled:active:shadow-[inset_0_2px_3px_rgba(0,0,0,0.35),0_1px_0_#3a1620] disabled:cursor-default disabled:opacity-35 disabled:grayscale`}>
     <svg viewBox="0 0 24 24" className={small ? 'h-5 w-5' : 'h-6 w-6'} aria-hidden="true"><path d={dir < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
   </button>
 );
@@ -17,7 +20,7 @@ const Nav = ({ dir, onClick, small }: { dir: -1 | 1; onClick: () => void; small:
 // swipe on a trackpad turns them too; a deeper arc (the side cards turn more, sink back and drop along a curve); the word
 // "base" under the picked card
 export function PyrCarousel({ ix, onPick, small = false }: { ix: number; onPick: (i: number) => void; small?: boolean }): ReactElement {
-  const n = PYR_BASES.length, go = (i: number) => onPick((i + n) % n);
+  const n = PYR_BASES.length, go = (i: number) => { const j = Math.max(0, Math.min(n - 1, i)); if (j !== ix) onPick(j); };
   const W = small ? 74 : 96, Hh = small ? 78 : 100, step = small ? 80 : 104;
   const drag = useRef<{ x: number; id: number; moved: boolean } | null>(null);
   const [dx, setDx] = useState(0);
@@ -48,16 +51,21 @@ export function PyrCarousel({ ix, onPick, small = false }: { ix: number; onPick:
     if (k) go(ix + k);
   };
   const dragging = dx !== 0;
+  // (the dots drawn under a finger / the mouse: the one under it is picked, the cards follow)
+  const dots = useRef(false);
+  const pickDot = (e: React.PointerEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    go(Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * (n - 1)));
+  };
   return (
-    <div ref={box} data-vo-bases data-no-swipe className="relative mx-auto mb-2 w-full max-w-[40rem] select-none" style={{ height: Hh + (small ? 30 : 34), touchAction: 'pan-y' }}
-      onPointerDown={e => { if ((e.target as HTMLElement).closest('[data-nav]')) return; drag.current = { x: e.clientX, id: e.pointerId, moved: false }; }}
-      onPointerMove={e => { const d = drag.current; if (!d || d.id !== e.pointerId) return; const m = e.clientX - d.x; if (!d.moved && Math.abs(m) > 6) { d.moved = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } if (d.moved) setDx(Math.max(-step * 2.5, Math.min(step * 2.5, m))); }}
+    <div ref={box} data-vo-bases data-no-swipe className="relative mx-auto mb-2 w-full max-w-[40rem] select-none" style={{ height: Hh + (small ? 30 : 34) + (small ? 40 : 46), touchAction: 'pan-y' }}
+      onPointerDown={e => { if ((e.target as HTMLElement).closest('[data-nav], [data-dots]')) return; drag.current = { x: e.clientX, id: e.pointerId, moved: false }; }}
+      onPointerMove={e => { const d = drag.current; if (!d || d.id !== e.pointerId) return; const m = e.clientX - d.x; if (!d.moved && Math.abs(m) > 6) { d.moved = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } } if (d.moved) setDx(Math.max(-step * Math.min(2.5, n - 1 - ixRef.current + 0.3), Math.min(step * Math.min(2.5, ixRef.current + 0.3), m))); }}
       onPointerUp={end} onPointerCancel={end}
       onClickCapture={e => { if (Math.abs(dx) > 6 || drag.current?.moved) { e.stopPropagation(); e.preventDefault(); } }}>
-      <Nav dir={-1} onClick={() => go(ix - 1)} small={small} />
-      <div className="absolute inset-y-0 overflow-hidden" style={{ left: small ? 36 : 42, right: small ? 36 : 42, perspective: 640 }}>
+      <div className="absolute top-0 inset-x-0 overflow-hidden" style={{ height: Hh + (small ? 30 : 34), perspective: 640 }}>
         {PYR_BASES.map((b, i) => {
-          let o0 = i - ix; if (o0 > n / 2) o0 -= n; if (o0 < -n / 2) o0 += n;
+          const o0 = i - ix; // (it. 992: a row with two ends — no wrapping round)
           const o = o0 + dx / step, a = Math.abs(o), on = o0 === 0;
           const P = b.pts(6), far = Math.max(...P.flatMap(q => [Math.abs(q[0]), Math.abs(q[1])])), s = (small ? 26 : 33) / far;
           return (
@@ -74,7 +82,16 @@ export function PyrCarousel({ ix, onPick, small = false }: { ix: number; onPick:
       </div>
       {/* the word under the picked card: what this row picks */}
       <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 -translate-x-1/2 font-extrabold uppercase tracking-[0.18em] text-[#e6b85c] transition-opacity duration-300 ${small ? 'text-[0.55rem]' : 'text-[0.62rem]'}`} style={{ top: Hh + (small ? 14 : 16), opacity: dragging ? 0.35 : 1 }}>base</span>
-      <Nav dir={1} onClick={() => go(ix + 1)} small={small} />
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3" style={{ height: (small ? 40 : 46) }}>
+        <Nav dir={-1} onClick={() => go(ix - 1)} small={small} off={ix <= 0} />
+        <span data-dots role="group" aria-label="Bases" className="relative flex items-center gap-2 px-2 py-2 cursor-grab active:cursor-grabbing touch-none"
+          onPointerDown={e => { dots.current = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } pickDot(e); }}
+          onPointerMove={e => { if (dots.current) pickDot(e); }}
+          onPointerUp={() => { dots.current = false; }} onPointerCancel={() => { dots.current = false; }}>
+          {PYR_BASES.map((b, i) => <span key={b.id} aria-hidden="true" className="block rounded-full transition-[width,background-color,box-shadow] duration-300" style={{ width: i === ix ? 18 : 8, height: 8, background: i === ix ? '#e6b85c' : '#4b5563', boxShadow: i === ix ? '0 0 8px rgba(230,184,92,.55)' : 'none' }} />)}
+        </span>
+        <Nav dir={1} onClick={() => go(ix + 1)} small={small} off={ix >= n - 1} />
+      </div>
     </div>
   );
 }
