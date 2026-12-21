@@ -11,7 +11,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainAddTaken, explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
-import { unblockKokoro, bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY } from './voice';
+import { unblockKokoro, bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY, voiceDone } from './voice';
 import { ROUND, SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
 import { AddStrip } from './AddStrip';
 import { VoiceDock } from './VoiceDock';
@@ -497,13 +497,21 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
   // (the size it has when Aa is pressed: where the glide starts from)
   const toggleWords = () => { keepSize(); setVoiceOnly(!hideWords); };
   useEffect(() => { window.dispatchEvent(new CustomEvent('mx-silent', { detail: { silent } })); }, [silent, say?.key]);
+  const [replay, setReplay] = useState<number | null>(null);
+  const replayNo = useRef(0);
   useEffect(() => {
     const onPaused = (e: Event) => setMutePaused(!!(e as CustomEvent<{ paused: boolean }>).detail?.paused);
     window.addEventListener('mx-silent-paused', onPaused);
     return () => window.removeEventListener('mx-silent-paused', onPaused);
   }, []);
   // (it. 393, Julian: "nu vreau să auzim it's done") said again without the "Done!" in front of the last step's result
-  const sayAgain = () => { if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text.replace(/^Done!\s*/, ''), say.key); };
+  const sayAgain = () => {
+    if (!say) return; hush(); spoken.current = say.key; spokenParts.current = say.parts.length; void speak(say.text.replace(/^Done!\s*/, ''), say.key);
+    // (it. 1000, Julian) Summary is away while it is said again, back once it has been said
+    const n = ++replayNo.current;
+    setReplay(say.key);
+    void voiceDone().then(() => { if (n === replayNo.current) setReplay(null); });
+  };
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
   if (!say || !panel) return null;
   const small = mini && !away && !silent;
@@ -557,7 +565,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
                 : !hideWords && <div className="max-h-[30vh] overflow-y-auto text-[0.95rem] leading-snug max-w-[21rem]">{words}</div>}
               {!away && !silent && <div className="flex justify-center"><VoiceOnly noSpeaker row k={say.key} say={sayAgain} /></div>}
               <div className="relative min-h-8">
-                {steps && steps.length > 1 && <Summary key="sum" steps={steps} onEnter={onBtnEnter} ready={/^Done/.test(say.text)} />}
+                {steps && steps.length > 1 && <Summary key="sum" steps={steps} onEnter={onBtnEnter} ready={/^Done/.test(say.text)} away={replay === say.key} />}
                 <div ref={menuBox} className="absolute right-0 top-0.5 flex items-center gap-1">
                   <SpeakerToggle k={say.key} on={voice} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
                   <WordsToggle hidden={hideWords} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />
@@ -626,7 +634,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
         )}
         {/* (it. 987, Julian) the last balloon: Summary opens the whole worked solution, numbered, the result in gold (it
             scrolls in the balloon when long); only in Learning, only here — no copy, no export */}
-        {!small && !away && !silent && steps && /^Done/.test(say.text) && steps.length > 1 && <Summary key={`sum${say.key}`} steps={steps} onEnter={onBtnEnter} />}
+        {!small && !away && !silent && steps && /^Done/.test(say.text) && steps.length > 1 && <Summary key={`sum${say.key}`} steps={steps} onEnter={onBtnEnter} away={replay === say.key} />}
         {/* (it. 996) open: the fold button sits on the balloon's top-left corner, half outside it — over no word */}
         {!small && !away && !silent && <span className="absolute -top-3 -left-3 z-10 rounded-full bg-[#14232c] shadow-[0_2px_6px_rgba(0,0,0,0.5)]">{foldBtn}</span>}
         {/* 🔊 read aloud: on / off */}
@@ -681,11 +689,12 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
 }
 
 // (it. 987) the Summary in the last balloon: a button (the dark cyan metal, its sides soft) and the steps, opening smoothly
-function Summary({ steps, onEnter, ready = true }: { steps: string[]; onEnter: () => void; ready?: boolean }): ReactElement {
+function Summary({ steps, onEnter, ready = true, away = false }: { steps: string[]; onEnter: () => void; ready?: boolean; away?: boolean }): ReactElement {
   const [open, setOpen] = useState(false);
+  if (away && open) setOpen(false);
   const lines = steps.map(l => l.replace(/^Step \d+:\s*/, ''));
   return (
-    <div className="mt-2.5 pr-7 text-[0.78em] [[data-voice-dock]_&]:mt-0 [[data-voice-dock]_&]:pr-0">
+    <div className={`mt-2.5 pr-7 text-[0.78em] [[data-voice-dock]_&]:mt-0 [[data-voice-dock]_&]:pr-0 ${away ? 'invisible' : ''}`}>
       <button type="button" onMouseEnter={onEnter} onClick={() => setOpen(o => !o)} disabled={!ready} aria-expanded={open && ready} title={ready ? undefined : 'When the explanation ends'} className="mx-summary-btn">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="2.6" cy="4" r="1.1" fill="currentColor" /><circle cx="2.6" cy="8" r="1.1" fill="currentColor" /><circle cx="2.6" cy="12" r="1.1" fill="currentColor" /></svg>
         {open && ready ? 'Hide summary' : 'Summary'}

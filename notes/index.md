@@ -14,7 +14,7 @@
 - 988 — Roadmap: click pe școala aleasă, cu o clasă deschisă → înapoi la toate clasele școlii — roadmapScript.ts, roadmap.css — NOTES-CLAUDE.md
 - 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — NOTES-CLAUDE.md
 - 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase — MathExplorer.tsx, AllStepsButton.tsx, PageStyles.css — NOTES-CLAUDE.md
-- 985 — Volume pe telefon: sliderele X/Y/Z distanțate egal, ținte mai mari pentru deget — VolSpin.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
+- 985 — Volume pe telefon: sliderele X/Y/Z distanțate egal, ținte mai mari pentru deget — VolSpin.tsx, VolumeBoard.tsx — notes/history-981-.md
 - 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei — site.css, GradeChips.tsx — notes/history-981-.md
 - 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — notes/history-981-.md
 - 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — notes/history-981-.md
@@ -419,3 +419,4 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1000 — Say it again: Summary is away until it has been said — voice.ts — NOTES-CLAUDE.md

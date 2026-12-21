@@ -462,6 +462,8 @@ export const voiceSay = (text: string, key: number): { ready: Promise<void>; don
   return { ready, done };
 };
 export const voiceHush = (): void => hush();
+// (it. 1000) resolved once what is being said has ended (or was hushed)
+export const voiceDone = (): Promise<void> => (!queue.length && !playing ? Promise.resolve() : new Promise<void>(r => { doneWaiters.push(r); }));
 export const voicePause = (): void => voiceCtl.pause();
 export const voiceResume = (): void => voiceCtl.resume();
 export const sayParts = (text: string): string[] => sentences(text);
