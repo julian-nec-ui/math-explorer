@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 977) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 978) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,10 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou
+- Machetă aprobată de Julian. `tour.css`: `.tour-play` verde, `.tour-again` cyan, `.tour-pause` chihlimbar, `.tour-exit` garnetul ✕-ului (`.mx-close`): margini închise, câte o bandă verticală luminată pe fiecare parte (9% / 91%), culoarea la mijloc, lumină sus; `.tour-metal` hover mai închis (0.82), apăsat cu umbră interioară; rândul `.tour-trans > .tour-btn` coborât 2 px.
+- `HowItWorks.tsx`: buton Exit (✕ + „Exit”) după Repeat, `onClick={close}` (ca ✕-ul din colț). Verificat 375×812: Play/Repeat/Exit pe un rând, Exit închide fereastra.
 
 ### 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate)
 - Julian: figura la 85% din înălțime și lățime; am convenit „contain”: dimensiunea mai mare a figurii = 85% din cutie, cealaltă proporțional (nu se deformează), recalculat la numere noi / altă figură, fix la rotire.

@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou — tour.css, HowItWorks.tsx — NOTES-CLAUDE.md
 - 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate) — VolSpin.tsx — NOTES-CLAUDE.md
 - 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche — GradeChips.tsx — NOTES-CLAUDE.md
 - 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului — GradeChips.tsx — NOTES-CLAUDE.md
