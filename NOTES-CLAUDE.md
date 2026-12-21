@@ -310,12 +310,12 @@ Each iteration (N = the next number):
   journal of the LAST 5 iterations only.
 - `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
   steps window, Prev/Next, phone layouts, …). Grep it when you work on one of these parts.
-- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md` (filling up) — the old journal, unchanged.
+- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md`, `notes/history-701-918.md`, `notes/history-919-980.md` — the old journal, unchanged.
   Open only to find why something was decided.
 - **Rotation (Julian, 19 Dec 2026, it. 956):** the new entry goes at the TOP of the Journal; the Journal keeps the last
   **15** iterations. When one leaves it: (1) if it changed structure, fixed a hard bug or added a real feature, write /
   extend a Repere entry (cause + fix + where in code); (2) move it unchanged to the current `notes/history-*.md`
-  (newest file: notes/history-701-918.md, then start history-919-…); (3) add its line to `notes/index.md`
+  (newest file: notes/history-919-980.md; then start history-981-…); (3) add its line to `notes/index.md`
   (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
   To debug: Repere first, then grep notes/index.md, then open the iteration in history.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
@@ -325,6 +325,21 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R13 — Volume (clasa a 8-a): tabla 3D, How it is built, piramidele pe 7 baze, triunghiurile Pitagora (it. 950–995)
+- Fișiere: `components/operations/grade8/` — `VolumeBoard.tsx` (tabla: taburi, formule `linesOf`, Explain to Me), `volGeo.tsx`
+  (`VolFig`: desenul 2D din explicație la cilindru/con/sferă — apa, conul turnat; lecții/teste/PDF), `VolSpin.tsx` (corpul 3D
+  care se rotește: `turnStart`, `dims`, umbra după formă, `show` = ce linie e desenată cât, `anchors` pentru TriFly),
+  `volPlay.tsx` (How it is built: pașii, vocea întâi — desenul la LEAD după ce vocea SE AUDE), `pyrBases.ts` (cele 7 baze,
+  `view` per bază = unghiul/proporțiile alese de Julian în machete, `pyrRad`), `PyrCarousel.tsx` (caruselul bazelor, ca
+  Explore math), `TriFly.tsx` (triunghiul care iese la linia lui de formulă și se întoarce).
+- Reguli Julian: figura 85% din cutie, „contain” (977); în Explain tabla păstrează mărimile din repaus (960, `mem`); fiecare
+  linie desenată după ce vocea o numește (962); piramida apare rotită ca liniile h, R, e, r, s să nu se suprapună, linii
+  subțiri, etichete care își caută locul (993); la orice calcul Pitagora triunghiul iese lent (1,5 s) la rândul lui, stă cât
+  vorbește vocea, revine (993–994); pe telefon vertical cardul până la margini (972), în landscape la Explain figura stânga
+  (sticky), formulele dreapta (995). Fără `pb` (lecții/teste) piramida e desenată ca înainte (pătrat).
+- Capcane: `turnStart(t, pb)` peste tot unde se pornește/revine (animateIn primește baza nouă explicit); `dims(…, pb)` și în
+  volPlay, altfel Build it sare; un balon ținut pe ecran acoperea rândul țintă pe telefon → `roomUnder` urcă pagina întâi.
 
 ### R12 — ⚠ VERY IMPORTANT CHANGE: ștampila contului pe fiecare pagină PDF exportată (it. 989, 21 Dec 2026)
 - De ce (Julian, decizie de business): exportul PDF (lecții + teste) e util clientului, dar e o scurgere de venit (PDF-urile se copiază și se dau mai departe). Nu există lacăt pentru PDF (o parolă se dă și ea mai departe) → descurajare: fiecare pagină spune al cui e.
@@ -418,6 +433,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Soluția: (1) fără glow pe telefonul vertical — site.css: `@media (width < 48rem) and (orientation: portrait)
   { .site-logo-full… { filter: none } }` (it. 875; diferența vizuală aproape zero, emblema e la 20%); (2) emblema la
   z-0 și conținutul la `relative z-[1]` în SiteShell.tsx, fără z-index negativ (it. 873).
+- Revenit în it. 967–976 (Learn/Explore, doar telefon VERTICAL, niciodată Explain/landscape): încercări fără efect sau mai
+  rele — opacity 0.001 + hold (967, înrăutățit), „încălzirea” jumătăților (970), 3 părți (971), clamp pe dx (975, oprea
+  jumătățile). Ce a rămas: cadrul jumătăților doar cât panoul ±40% (969, nu înălțimea paginii) și, pe telefon vertical,
+  jumătatea ținută mai înclinată cât timp i-ar ieși marginea din ecran (976, `GradeChips.tsx`, `upright`); cadrul apare
+  în 300 ms (979). Julian: „a rezolvat”.
 - Animațiile finale (GradeChips.tsx, useLayoutEffect cu `parts`): Learn — jumătăți stânga/dreapta de la margini spre
   centru; Explain — din centru spre margini (sus +25%, jos −25%) (876); Explore — pe telefon două jumătăți DREPTE pe 45°
   (dreapta din dreapta-sus, stânga din stânga-jos); pe tabletă / desktop tăietura pe diagonală cu ferestre rotite. Pe
@@ -606,258 +626,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 - `GradeChips.tsx` `revealStart(panel)`: apelat când jumătățile pleacă (panoul întreg). Așteaptă 300 ms, apoi derulează lin (1,4 s, ease in-out) zona care se derulează din panou (`.overflow-y-auto`) și, dacă trebuie, pagina, până când butonul Start (`.site-start` fără tabindex −1) se vede întreg (12 px sub el în panou, 20 px față de ecran). La final butonul pulsează o dată (`site.css` `.site-start-pulse`: scale 1.08 + aură în culoarea lui, 0,9 s).
 - Nimic dacă butonul se vede deja (desktop: nicio derulare, niciun puls). O atingere / rotiță / tastă / click în timpul așteptării sau al derulării oprește tot (control predat utilizatorului).
 - Verificat 375×812: Learn derulează până la buton (jos la 783 din 812) și pulsează; întrerupt cu rotița în mijlocul derulării → se oprește, fără puls; desktop: nimic.
-
-### 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus
-- `VolumeBoard.tsx`: pe telefon rândurile de taburi au distanța verticală cât cea orizontală (`gap-y-1.5`, era `gap-y-5`). Un efect (`tabsRef`, `data-vo-tab`) măsoară dacă eticheta „Ex. n of 6” a tabului ales (±30 px în jurul centrului) cade peste Pyramid (rândul 2) → `pyrDown` → Pyramid coboară animat 14 px (margin-top .6s). Cone/Sphere: coboară; Cylinder/Cube: rămâne sus; Pyramid ales: sus.
-- Cutia cu tot conținutul: `pt-3` pe telefon (era `pt-4`) → 4 px mai sus, 12 px sub Step delay.
-- Verificat 375×812: cone/sphere distanță 23 px (eticheta 280, Pyramid 284 — fără suprapunere), cube/cylinder 9–11 px, pyramid 4 px; desktop neatins (taburile pe un rând).
-
-### 979 — Panourile Learn/Explain/Explore pe telefon: apar lin; Explore vertical pe arce ca un carusel
-- `GradeChips.tsx`: pe telefon (vertical și culcat) tot grupul jumătăților (`frame`) se estompează 0→1 în 300 ms (o singură opacitate, pe stratul lui), apoi mișcarea continuă ca înainte.
-- Explore pe telefon vertical: ambele jumătăți pe arc (`easeArc` și pentru prima) — întâi se așază pe verticală, apoi alunecă lateral spre centru, simetric, ca două roți care se rotesc una spre alta. Learn/Explain neschimbate.
-- Verificat 375×812: Explore 59,−58 → 55,−16 → 0,0 (arc, ambele simetric), în ecran 2–373; Learn/Explain ca înainte; opacitatea 0 → 0.74 → 1 în primele ~300 ms.
-
-### 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou
-- Machetă aprobată de Julian. `tour.css`: `.tour-play` verde, `.tour-again` cyan, `.tour-pause` chihlimbar, `.tour-exit` garnetul ✕-ului (`.mx-close`): margini închise, câte o bandă verticală luminată pe fiecare parte (9% / 91%), culoarea la mijloc, lumină sus; `.tour-metal` hover mai închis (0.82), apăsat cu umbră interioară; rândul `.tour-trans > .tour-btn` coborât 2 px.
-- `HowItWorks.tsx`: buton Exit (✕ + „Exit”) după Repeat, `onClick={close}` (ca ✕-ul din colț). Verificat 375×812: Play/Repeat/Exit pe un rând, Exit închide fereastra.
-
-### 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate)
-- Julian: figura la 85% din înălțime și lățime; am convenit „contain”: dimensiunea mai mare a figurii = 85% din cutie, cealaltă proporțional (nu se deformează), recalculat la numere noi / altă figură, fix la rotire.
-- `VolSpin.tsx`: viewBox nu mai e pătrat din raza sferei care o cuprinde; măsoară cutia svg-ului (ResizeObserver, `box`), proiectează vârfurile figurii la poziția de start (`turnStart`, `rotAt`, perspectivă `DIST`) → bbox → `fitS` = min(0.85·W/bw, 0.85·H/bh); centrat orizontal, vertical la 47% (loc pentru umbră); `k = 1/sc` (grosimi/etichete constante pe ecran); `floorY` sub bbox. Factorii ×0.8/×0.9 din 974 scoși (înălțimea mărită din `dims` rămâne). Build cu `reach` (Raise the sides): `sc = fitS · min(1, NORM/reach)` → revine lin la mărimea finală (măsurat: 380 → 646 → 380, fără salt la final).
-- Măsurat: telefon 375×812 (cutie 321×295) toate 5 la 85% pe înălțime; desktop (694×806) fiecare la 85% pe dimensiunea care limitează, și după New Numbers. Fără overflow. La rotire figura poate depăși puțin cutia (overflow vizibil, ca înainte).
-
-### 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche
-- Julian: 975 a rezolvat pâlpâirea în portret, dar (1) schimbase și landscape-ul, (2) jumătățile se opreau la margine, iar la Explore cea din dreapta „se clătina” (dx blocat, dy mergea mai departe).
-- `GradeChips.tsx`: clamp-ul pe `dx` scos; traseul și timpii sunt cei originali. Doar pe telefon ținut vertical (`upright` = onPhone && innerHeight > innerWidth) jumătatea rămâne mai înclinată (strânsă spre tăietură) cât timp mai are drum, exact cât să nu-i iasă marginea din ecran: `tl = max(tl, acos(1 − (|dx| − room)/latura))`.
-- Verificat 375×812: traseul translației identic cu cel vechi (−96 → 0 lin, Explore 45° + arcul celei de-a doua), ferestrele între 2 și 373 px. 844×390: ca înainte (ies din ecran −61 px, cum era, fără pâlpâire acolo).
-
-### 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului
-- Indiciu Julian: apare doar pe telefon ținut VERTICAL, doar la Learn/Explore (jumătăți din lateral), niciodată la Explain (sus/jos) și niciodată în landscape (acolo panoul e mult mai îngust decât ecranul). Singurul lucru comun: în portret panoul e aproape cât ecranul, deci jumătățile porneau DINCOLO de marginea stânga/dreapta a ecranului (minL −85 px).
-- `GradeChips.tsx`: varianta în 3 părți din 971 scoasă (2 jumătăți ca înainte). În fiecare cadru `dx` e limitat (clamp) ca marginea exterioară a jumătății (îngustată de înclinare, `cosT`) să stea la 2 px în ecran (`scrW` = clientWidth). Verificat 375×812: Learn/Explore min 2, max 373 (în ecran), Explain neschimbat. Efect vizual: jumătățile se „desfac” de la marginile ecranului spre mijloc, în loc să intre din afara lui. Desktop/tabletă: loc destul, nimic schimbat.
-- Glitch-ul „la plecare” (închidere): gradeClose0/2 nu ies din ecran (scale .9 compensează translate ±1.25rem) — de urmărit dacă persistă.
-
-### 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie
-- `PageScrollHint.tsx`: la intrare (după 400 ms) bara subțire (6 px) apare centrată vertical pe ecran ~1,8 s, apoi se stinge; la derulare / atingere în bandă / tragere devine lată (`HINT_STRIP-5`=15 px, la 3 px de margine → ~2 px de muchia roșie a cutiei) și urmărește poziția paginii.
-- `VolSpin.tsx` `dims`: piramida desenată cel puțin 1,25× cât latura bazei, conul cel puțin 2,5×r (numerele rămân cele reale); `ext` ×0,8 (piramidă) / ×0,9 (con), dar nu când un frame are `reach` (Raise the sides). Măsurat 375×812: piramida ocupă 79% din înălțimea cutiei (era 64%), conul 78% (era 70%); desktop fără overflow.
-
-### 973 — iPhone/iPad: nimic nu pornește înaintea vocii; spinner „Getting the voice ready…”
-- `voice.ts`: așteptarea vocii auzite (it. 972) are un store `waiting` (`useVoiceWaiting`); pe iOS se așteaptă până la 15 s (`HEARD_MAX_IOS_MS`), pe celelalte 6 s, apoi animația merge fără voce (să nu rămână blocată).
-- `VoiceControls.tsx` `VoiceWaitNote` (montat în MathExplorer lângă VoiceLoadingNote): pastilă sus-centru cu inel care se rotește + punct pulsând, apare doar dacă așteptarea trece de 350 ms.
-- Verificat pe desktop cu sunet întârziat artificial 2,5 s (click real pe Explain to Me): spinnerul apare ~2,2 s, desenul așteaptă, apoi pornesc vocea și animația. Setările vocii restaurate ('1','1', kokoro:af_heart). Pe iPhone/S26 de testat de Julian.
-
-### 972 — Volume pe telefon portret: fereastra până aproape de margini + bară de derulare; vocea iPhone sincronizată
-- `VolumeBoard.tsx`: pe telefon (`phone`) cardul `data-vo-board` primește margini negative măsurate (`reach`): stânga la 8 px (linia lui „Step delay”), dreapta la `HINT_STRIP`=20 px de margine; lățimea tablei/FitBoard neschimbată; figura folosește lățimea nouă (max 330). Verificat 375×812: L8 R20 W347 (era L21 R49 W305), fără overflow; desktop neschimbat.
-- `explorer/PageScrollHint.tsx` (nou, portal): pe telefon, o atingere în banda din dreapta sau derularea paginii arată o bară verticală (6 px, la 6 px de margine), care se poate trage; dispare după 1,3 s.
-- `voice.ts`: `speak()`/`voiceSay().ready` = momentul în care prima propoziție chiar SE AUDE (`u.onstart` / `audio.play()`), nu „sunet gata”; vocea telefonului nu are sunet de făcut, deci pe iPhone `ready` venea imediat și animația pornea înaintea vocii. Dacă vocea nu pornește deloc, după `HEARD_MAX_MS`=6 s animația merge oricum (nu rămâne blocată); `hush` / un nou `speak` rezolvă promisiunea veche.
-
-### 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE”
-- `GradeChips.tsx`: încălzirea din 970 scoasă (n-a ajutat). Pe telefon Learn și Explore au 3 părți: stânga/dreapta doar sus 70% (`footY`), jos o bucată lată (30%) care vine de jos, ca jumătatea de jos de la Explain (care nu pâlpâie niciodată). Tăietura verticală are lungimea `footY`. Desktop/tabletă neschimbat. Verificat 375×812: 3 părți, se întâlnesc, cadrul dispare.
-- `PyrCarousel.tsx`: cardurile urmăresc degetul/mouse-ul la tragere (pas = lățimea unui card la eliberare, `touch-action: pan-y`, captură pointer, click blocat după tragere), trackpad: swipe lateral (wheel deltaX, un card per swipe, pauză 450 ms); arc: rotateY 40°, translateZ −110·a, coboară a²·4px, rotateZ 3°/card; „BASE” auriu sub cardul ales. Butoanele ‹ › au `data-nav`. Verificat 375×812 (wheel → Rectangle, drag → următorul) și desktop (fără overflow).
-
-### 970 — Pâlpâirea la baza ecranului: jumătățile se „încălzesc” (desenate complet) înainte să intre
-- Indiciu Julian: apare la Learn și Explore, niciodată la Explain. Diferența: Learn/Explore pornesc jumătățile din AFARA ecranului (telefonul nu le-a desenat; dalele de jos vin târziu și se vede ce e dedesubt), Explain le pornește deasupra panoului (deja desenate).
-- `GradeChips.tsx`: animațiile (+ `hold`) sunt puse pe pauză la capăt; cadrul stă la opacity 0.01 (0 nu se desenează) cu jumătățile în locul final, 2 frame-uri + 60 ms, apoi `currentTime=0` și pornesc. Întârziere ≈ 100 ms; `dead` la cleanup.
-- Verificat 375×812: warm-up 0.01 → animă → cadrul dispare, panou opac, toate 3 + repetat. Test real: S26.
-
-### 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii
-- It. 967 a înrăutățit (Julian, S26) → anulată în `GradeChips.tsx` (opacity 0.001 și întârzierea de 250 ms scoase).
-- Cauză nouă probabilă: `frame` (care ține jumătățile) era `inset:0` în `.site-bg` = înălțimea întregii pagini (1354 px pe 375×812), un strat uriaș pe care telefonul îl desenează în dale; dalele de jos vin târziu → fundalul „sare în față” în ~25–30% de jos, aleatoriu.
-- Acum cadrul e doar panoul + 40% din latura lungă sus/jos (722 px pe 375×812), tăiat la marginile paginii; `stage` repoziționat relativ la el. Verificat: panoul în cadru, cadrul dispare, panou opacity 1, toate 3.
-- De testat de Julian pe S26.
-
-### 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil
-- `guideHand.ts`: mâna spre câmp 1200 ms (era 1100; −100 ms pe telefon/tabletă ca toate), bula „You have to log in first” după încă 75 ms, `FIELD_TOP` 150 (era 96) → pagina coboară mai puțin și cuvintele „Sign in” se văd deasupra câmpului.
-- tsc/eslint curate. Netestat vizual: sesiunea e logată ca admin (Start duce la roadmap); de verificat de Julian deslogat, pe S26 (bula poate acoperi parțial titlul dacă e îngust).
-
-### 967 — Panourile Learn/Explain/Explore: pâlpâire la baza panoului pe Samsung
-- Cauză probabilă: panoul real stătea la opacity 0 sub jumătăți → Chrome Android nu-l raster-iza; la arătare îl desena pe benzi (lățime ecran × ~¼ înălțime), iar jumătățile plecau după 100 ms → ultima bandă lipsea o clipă (fundalul se vedea).
-- `GradeChips.tsx`: `hold` la opacity 0.001 (invizibil, dar desenat tot timpul); după întâlnire, jumătățile mai stau 2 frame-uri + 250 ms.
-- tsc/eslint curate; verificat 375×812: toate trei se deschid, frame-ul dispare, panoul opacity 1. Test real: Julian pe S26.
-
-### 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie
-- `volPlay.tsx` (`data-vo-build-go`): ambele etichete în aceeași celulă de grid (`gridArea 1/1`, cea nefolosită `invisible`) → lățime identică (81 px verificat), vecinii nu se mută.
-- Build it = metal mat închis (neschimbat). Stop = negru ridicat la jumătate (`-translate-y-[2px]`, muchie roșie `#9b3a4c/#6c2637`, pătrat alb). Apăsat (`active:`) = muchia roșie dispare, totul negru, apăsat 2px; la release oprește build-ul și revine la Build it. Hover brightness .88.
-- tsc + eslint curate; verificat în browser (lățime egală, Stop↔Build it).
-
-### 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față
-- Julian: cât fețele stau întinse piramida e mai mică; cu fiecare față ridicată (pe rând, în cerc) se mărește lin, până la mărimea ei — nu mai mică de atât.
-- volPlay `reachAt(x)`: camera = NORM (piramida) + (top − NORM)·(1 − media ridicării fețelor), top = min(1,7 × NORM, cât ajung fețele întinse), cel puțin cât ajunge cea mai departe față încă întinsă / 1,8 (poate trece în locul lăsat de formule — svg overflow visible). Pasul 1: camera se deschide treptat de la NORM la top (fără salt la apăsare). Coloana figurii doar se mută la mijloc (fără scale, it. 964 avea până la 1,7×).
-- Măsurat (pentagon): viewBox 292 → 499 (pasul 1, treptat) → 482, 455, 428 … 294 pe măsură ce se ridică fețele → 294 la final; fără erori.
-
-### 964 — Volume: piramida pe orice bază (carusel), Raise the sides pe rând și cu loc, umbra după formă, butoanele Build it / Stop închise
-- Machete în chat (2 versiuni, aprobate). `grade8/pyrBases.ts`: PYR_BASES (pătrat, dreptunghi a × (a−2), romb d₁ = a+2 / d₂ = a, paralelogram, triunghi, pentagon / hexagon regulat cu latura a/2+1), area / how / rule / say / edges, pyrVol = 1/3·B·h (o zecimală), baza aleasă ținută în modul (pyrBaseIx). `PyrCarousel.tsx`: cardurile pe tambur (ca Explore math), ‹ › roșu stins cu gradient rotund, săgeată mare, apăsare + hover; swipe; data-no-swipe. Apare doar la tabul Pyramid, în repaus.
-- VolSpin: `pb` (pyrPts: colțurile la scara pătratului, micșorate dacă bat mai departe), fețele / muchiile pe n laturi; la alte baze: h + etichetele bazei (rombul: diagonalele). Umbra (`hull` peste toate colțurile rotite, văzute de sus, turtite pe podea, blur) — rotundă la cilindru / con / sferă, cu colțuri la cub / piramidă, se rotește cu corpul.
-- volPlay (piramida generalizată): Raise the sides (primul), Carve it out of a box (prismă cu aceeași bază, n bucăți), Lift a shrinking base, Stack thinner layers. Raise: fețele se ridică PE RÂND, în ordinea dreapta → spate → stânga → față după rotirea de la apăsare (`view` = turn, `ORDER`); la final muchiile din spate desenate punctat, treptat. Frame `wide` + `reach` → VolSpin își mărește cutia, VolumeBoard mută figura la mijlocul tablei și o mărește (wideT, măsurat), formulele alunecă la dreapta (wideNum), grila overflow-x: clip.
-- Build it: metal închis mat; Stop: negru cu pătrat alb. Explain to Me pe bază ≠ pătrat: „Its base is … Its area: B = … = …” (desenează etichetele bazei), h, 1/3 · B · h. Lecțiile / testele / PDF rămân pe pătrat.
-
-### 963 — iPhone / iPad: vocea dispozitivului implicit; Heart mic la cerere; protecție anti-buclă; „Loading the voice…”
-- Julian (soția, iPhone 18 Pro, Safari): la Explain to Me ecran alb cu adresa, apoi își revine; la schimbarea vocii iar. Cauza: Kokoro fp32 pe WebGPU (~300 MB în lucru) → Safari închide pagina pentru memorie și o reîncarcă. Pe iPhone TOATE browserele sunt Safari (WebKit), deci și Chrome.
-- voice.ts: `isIOS()`; `kokoroDefault()` (Heart de la sine doar cu WebGPU, nu pe iOS, nu după un crash); pe iOS Heart doar ales din meniu, varianta mică `kokoroOpts()` = q8 pe CPU (wasm), în Worker și pe pagină; gardă `math-explorer-kokoro-loading` (doar pe iOS) pusă cât se încarcă — găsită la pornire = pagina a murit → `math-explorer-kokoro-blocked`, `kokoroCrashed`; aleasă din nou din meniu → `unblockKokoro()`.
-- VoiceControls `VoiceLoadingNote` (montat în MathExplorer): sus pe ecran „Loading the voice… the device's voice speaks meanwhile” dacă vocea aleasă se încarcă mai mult de 1,5 s (internet slab, iPhone); o dată după crash: „The natural voice is too big for this device — using the device's own voice.”
-- Verificat pe desktop: Heart rămâne implicit, nota nu apare când vine din cache; garda simulată → blocat + nota, vocea dispozitivului; curățat după. Pe iPhone real nu se poate verifica de aici (Julian).
-
-### 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită
-- Julian: liniile (h, r, …) apăreau toate de la început / după explicație, fără legătură cu vocea. Acum în explicație nimic nu e desenat la început; propozițiile care numesc o linie sunt separate („Its height is h = 6: …”, „Its radius is r = 4: …”), iar linia se desenează animat (de sus în jos / din centru spre margine, 0,9 s) la LEAD 1 s după ce propoziția începe (onShow + pausableTimeout — nu după ce se termină: fără voce citirea e lentă), eticheta apare când linia e întreagă.
-- VolFig (volGeo) prop `show` (h, r, d — diagonala / diametrul, ch / cr — cilindrul de lângă con) prin `dg` (linie punctată crescătoare) și `labO`; VolSpin prop `show` în modul still (cub: a, d, D; piramidă: h, s, a). Fără `show` (lecții, PDF, tabul ales) totul apare ca înainte. VolumeBoard: `reveal` + drawIn (instant când « » caută — seek.active; oprit pe Pause — pauseState).
-- Ce numește fiecare: cilindru h, r; con h, r, apoi cilindrul alăturat (ch, cr); sferă r, apoi h = 2r cu cilindrul; cub a; piramidă a, h. Diagonala / D / s nu sunt spuse în explicație, deci nu se desenează acolo.
-- Verificat (vocea oprită, desktop): la toate 5, eticheta liniei apare la ~2 s după ce începe propoziția care o numește (ex. con: „Its height” 12,9 s → h 14,9 s; „Its radius” 27,5 → 29,3), fără erori.
-
-### 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede
-- Cauza nesincronizării: desenul pornea odată cu cererea către voce; Heart are nevoie de o clipă (ready) → desenul o lua înainte. volPlay play(): `drawAt` = momentul în care vocea chiar se aude (voiceSay(...).ready) + LEAD 900 ms; fără voce: după 900 ms de cuvinte; pasul următor doar când desenul (+350 ms) și propoziția s-au terminat (`si === i` pe promisiuni — unei propoziții vechi nu-i mai e permis să schimbe pasul nou).
-- Nimic brusc: helperii `part` / `dr` (o linie desenată treptat pe lungimea ei; închisă doar întreagă), `fd` (fețe care apar / dispar), `sub` (o bucată din 0…1); VolSpin: `o` pe linii / figura plată, `dotO` pe puncte, `nn` pe linii (normalele fețelor pe care le unește → punctată când ambele sunt în spate). Fiecare pas pornește exact de unde s-a oprit cel dinainte.
-- Noi: piramidă „Raise the sides” (pătratul, cele 4 triunghiuri basculate pe laturi — `flap`, unghi PHI = atan2(H, −A) — până se întâlnesc în vârf), „Carve it out of a box” (cutia cu aceeași bază și înălțime, liniile din mijlocul capacului la colțuri, cele 4 bucăți — `piece`, câte 5 fețe — ies în afară: 2/3; rămâne piramida 1/3); sferă „Cylinder less two cones” (Arhimede: cilindrul 2r, două conuri cu vârful la mijloc ies — 2/3·πr³ —, ce rămâne = 4/3·πr³, se transformă în sferă). Bazele hexagon etc. = punctul 3 (caruselul de baze), încă de făcut.
-
-### 960 — Volume: tabla la fel de mare în Explain; tab-urile pleacă / revin; Stop activ după Done
-- Julian: la Explain to Me fereastra se strângea (alt layout, figura mai mică, fără comenzi). Acum: `lay` = layout-ul de repaus și în explicație; figura (mem.fig) și cardul (minHeight = mem.card) păstrează mărimile măsurate în repaus la aceeași lățime; numMin (spațiul formulelor) ținut peste refacerea tablei (mem.num; resetat doar când se schimbă lățimea — înainte efectul [w] îl reseta și la montare).
-- Tab-urile (tabGo): în explicație celelalte se strâng la 0 spre partea lor (max-width / padding / margin −gap / opacity, translateX ±60 + rotateY), cel ales rămâne singur la mijloc; la tabla refăcută în repaus după o explicație (`fromRun`, setat la montarea celei care explică — noua tablă e făcută ÎNAINTE ca vechea să dispară) revin în 1,2 s. Tabla refăcută (New Numbers, Stop) → `animateIn(lastTab)`: una din cele 6 intrări, fără să apese tabul. `back` / `wasSeen` citite o dată în useState (în development efectul rulează de 2 ori).
-- După „Done!” totul rămâne (un tab la mijloc) până la Stop: `explorer/boardHold.ts` (setBoardHold / useBoardHold); ActionButtons `stopOn`; MathExplorer onStop: ținut și fără explicație → resetResult() (tabla refăcută în repaus). Tabla demontată → hold false.
-- Verificat (vocea oprită): desktop (card 1007 = 1007, tabul ales centrat), 375×812, 768×1024, 844×390 — cardul aceeași înălțime în repaus / explicație / după Stop, tab-urile 0 în explicație și înapoi după Stop, tabul ales păstrat, New Numbers păstrează tabul și schimbă numerele, Stop activ după Done, fără scroll orizontal, fără erori.
-
-### 959 — Volume: Explain to Me și New Numbers rămân pe corpul ales
-- Bug (Julian): pe Cone / Sphere / Cube / Pyramid, Explain to Me și New Numbers săreau pe Cylinder (butonul apăsat) și explicau de la cilindru. Cauza: tabla e făcută din nou (key boardKey) la Explain, New Numbers, Stop, « » — starea pornea mereu de la t 0; iar scriptul explica toate cele 6 exemple, începând cu cilindrul.
-- Soluția (VolumeBoard.tsx): `lastTab` la nivel de modul (ca lastMode la Lines) + `tabState(t)`; starea și rotirea (turnStart) pornesc din el; pick() îl setează. Explain to Me explică DOAR corpul de pe tablă, cu numerele pe care le arată (exs[0] pentru cilindru / con / sferă, exs[4] cub, exs[5] piramidă): cilindru (cercul, stivuit), con (cilindrul alături, turnat 1/3, 3 conuri), sferă (în cilindrul 2r, 2/3 → 4/3πr³), cub, piramidă; fiecare se termină cu „Done! …”. `St.one` → liniile doar ale corpului (linesOf(t + 1)).
-- Turul (voStops): „It explains the shape that is on the board, step by step.”
-
-### 958 — Volume: trei animații noi la schimbarea tabului
-- Julian: pe lângă cele trei de acum (½ tură, ridicare, pagina întoarsă), încă trei, la întâmplare, fără să se repete tabul precedent: 3 = o rotire într-o parte și înapoi (±52°, sin(2πe)), 4 = aceeași în cealaltă parte, 5 = înclinare ~35° în spațiu și înapoi (ax, plus puțin ay / az), 1,9–1,7 s. Figura: 6 moduri (pickFresh(…, 6)); liniile rămân 3.
-- VolumeBoard.tsx: enter.v e acum număr; animația CSS (voFigRise / voFigFlip) doar pentru v 1 și 2. Pentru 0 și 3–5 figura se mișcă prin setTurn (ca rotirea de la 0).
-- Verificat: Desktop (1456-ish), 375×812, 768×1024: toate cele cinci tab-uri, forțat 3 / 4 / 5 (Math.random), X/Y/Z urmează și revin la start; overflow orizontal nu; zero erori. Apoi: telefon culcat 844×390, clicuri rapide pe tab-uri în timpul animației (ultimul tab ajunge exact la startul lui), Explain to Me pornește fără erori. Nu s-a verificat cu vocea pornită.
-
-### 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament
-- `operations/lines/linesFx.ts` (nou, mutat ca atare din LinesBoard): flyValue (valoarea zboară din plachetă în ecuație), useViewBoxGlide (lupa: vb, zoomRef, zoomTo), aroundView(k, x1, y0, y1). LinesBoard 1109 → 1051.
-- `explorer/useRoadmapEntry.ts` (nou, din MathExplorer): ?op / grade / topic → presetTopic; partea care nu e a clasei → prima a clasei. MathExplorer 684 → 657.
-- Ce a rămas în cele două e legat strâns de starea lor — de tăiat mai departe doar cu un motiv (risc mare, câștig mic).
-- Verificat: tsc, eslint 0; Slope & Lines deschis din adresă (?op=lines&grade=7), Draw line pe telefon (lupa urmează pașii, demonstrația pantei), Read graph (b = 27 ajuns în ecuație, lupa), fără erori; Roadmap › Middle › 8th: sfera pe insigna Volume.
-
-### 956 — Curățenie după refactor; NOTES: 15 iterații + Repere + index
-- Din git (rămân pe disc, în .gitignore): public/__claude-tests.js (ajungea pe site-ul publicat), claude-tools/.served-copy.js, tsconfig.tsbuildinfo. pnpm-workplace.yaml (nume greșit, necitit de pnpm) unit în pnpm-workspace.yaml și scos. lib/api.ts + server/ lăsate (Julian).
-- NOTES: jurnalul avea 232 de intrări → ultimele 15; celelalte 217 mutate neschimbate în notes/history-701-918.md; Repere noi R5–R10 (Slope & Lines, Roadmap, fundalul, turul How it works, Export PDF, rețeta unui subiect nou); notes/index.md (375 de iterații, un rând fiecare, făcut de claude-tools/make_index.py); regula de rotație nouă în §8; harta §2 cu folderele de după refactor; §7 fără „Last iteration: 698”.
-
-### 955 — Volume's badge: a drawn sphere
-- Julian (mock-ups in chat): the Volume sign (◉ looked like a thick black dot, differs per device font) → an SVG sphere tilted 30°: outline + equator + meridian, front solid, back dotted thin, no fill, in the badge's ink (black on grade 8's red, like x △ f ∩).
-- Kept '⬡' as the data key (roadmapScript T[8], GradeCarousel SCHOOLS, registry); drawn as SVG by `SPHERE` + frac() in roadmapScript (centerSign skips `.sph`) and `Sign` in GradeCarousel (chips + back of the card). registry's icon isn't shown anywhere.
-- Checked: Explore math carousel, 8th grade card (chip). Carousel checked 375×812, 768×1024, 844×390, 1440×900 (sign inside its chip, no overflow). Roadmap not checked (signed out in the pane).
-
-### 952 — Volume: cube & pyramid, build animations, radicals
-- Volume now has 5 tabs: Cylinder, Cone, Sphere, Cube (#a78bfa), Pyramid (#e6b85c, square base). Ex. n/6 (5 = cube, 6 = pyramid).
-- VolSpin draws polyhedra for t 3–4 (faces, hidden edges dashed, green #70DB70 Pythagoras triangle). Cube start turn X24° Y34° (`turnStart`); "Back to the start" goes there.
-- volPlay.tsx `VolBuild`: "How it is built" ways per shape, ▶ Build it / Stop, Voice + words / Words only / Voice only; every spoken word is highlighted (onboundary + timer fallback); the next step waits for both the animation and the voice.
-- volBuild.tsx `BuildStrip`: 3 static frames per shape, used on the first lesson page of each shape (lessons PDF).
-- Radicals step by step (`rootLines`): √72 = √(36·2) = √36·√2 = √(6²)·√2 = 6·√2 ≈ 6·1.414 ≈ 8.49; "No square inside n" when nothing to pull out.
-- Lessons: vo9 The cube, vo10 The pyramid (10 lessons, PDF 35 pages, 0 outside). Tests: kinds cube, pyramid, slant.
-- Board 40% bigger on desktop/tablet; new spin/top/side icons; PDF label sizes (`lr`), h on the left for flat shapes.
-- Checked: 320, 375, 844×390, 768×1024, 1024×768, 1440×900 — all 5 tabs, 0 overflow, gap ≥13px (9 in landscape).
-- Pyramid start turn X8.92° Y-30.26° — read exactly (React state) from Julian's turn in the app; "Back to the start" goes there.
-- `radText` (pyGeo): plain answer strings (Pythagoras test answers, PDF answer pages) draw √25 / √(9 + 16) with `Rad`. Balloon prose keeps words ("the square root of 25") — Rad inside markSaid text breaks the voice.
-- Volume tabs (it. 953, mock-volume-tabs.html): the picked one comes forward on a soft arc (`voTabArc` in PageStyles.css, 1.2 s), rounder (1.1rem), flat tint of its colour (no bright top), stepped shadows with little blur; the others stay tilted.
-- The Volume line's box (`box3`): taller and wider, raised 3D in the shape's colour, sharp shadows.
-- Phone / tablet portrait (VolSpinControls `!wide`): the four view buttons in 2 equal columns, bigger; "Spin around:" on its own line, then Y / X / Z in 3 equal columns ("Z (to you)" on a phone, X bigger); "How it is built:" on its own line.
-- Home Learn / Explain / Explore panels (GradeChips, mock-home-biscuit.html): each part is a biscuit slab — a window + a thick edge (rotateX 90 strip along the cut) in a preserve-3d slab hinged on the cut. Keyframes sampled (25, linear): slide eased in-out, the second part on an arc (its cross share eases out sooner), tilt 62° → 0 by 80% (flat before they touch), the edge fades out by 80%. Duration ms × 1.3. Phone Explore keeps straight halves. Checked 375 px: no page widening, clean finish.
-- Fix (Julian: flicker / background back on phones after the biscuit 3D): as in it. 783–788 — each layer its own from the start (will-change, backface hidden); no fade on the windows (a see-through layer inside the moving one); the slab ends FLAT (2D translate from 80%, transform none at the end) so the swap with the real panel has no resampling flash; on a phone (onPhone) the slab is flat (no preserve-3d), its edge a flat strip on the far side of the cut whose scaleY = |sin tilt|. Desktop keeps the real 3D edge. To be checked on a real phone by Julian.
-- Fix 2 (still flickering on his phone — Chrome / Firefox): on a phone NOTHING 3D any more — no perspective on the stage, no rotate3d: the tilt drawn in 2D (rotate(cut) scaleY(cos tilt) rotate(−cut), about the hinge), the edge a flat strip. Only 2D moves, like the version that never flickered. Desktop keeps the real 3D. Julian tests on Chrome / Firefox (not Safari).
-- Fix 2 confirmed by Julian (no flicker). Then more 3D: tilt 74° (was 62), phone adds skewX along the cut = side·18°·sin(tilt) (still 2D), edge thicker (×1.6 phone, ×1.2 desktop).
-- The stronger tilt brought the phone flicker back (skew / 74° squeeze, both still 2D) — the phone is back exactly at 1cda249 (62°, no skew, edge ×1); desktop keeps 74° and edge ×1.2. Any more phone 3D: one change at a time, Julian checks each.
-- Explain's halves now come TOWARD each other (Julian: the middle-out way looked odd): the top half from above (from [0, −30]), tipped, coming down; the bottom half from below ([0, 30]), tipped the other way, coming up — like Learn's, up and down. Learn and Explore unchanged; phones still 2D only.
-- Explain and Explore come from 60% less far (from ±12 instead of ±30; Learn unchanged).
-- Fix 3 (a random glitch again on Learn / Explore on his phone): not a bigger z (it. 874: the size of z-index doesn't matter) — too many layers: each part had 3 on a phone (a panel-sized slab + the window + the edge). Now a phone has ONE layer per part again: the window itself moves and tips about the hinge, the edge a plain child inside it on the part along the cut. Checked 375 px: 2 layers in the frame, 0 3D, clean finish. The emblem's no-glow (portrait) and no negative z (it. 873–875) are still in place.
-- Fix 4 (glitch only on Learn and Explore — the halves coming SIDEWAYS; Explain fine): on a phone a half never goes past the screen's side — its dx is limited to the room beside the panel + what the tilt pulls its outer edge in (w·(1−cos)). Checked frame by frame at 375: halves within 1…374 px. Phone side moves shorter; desktop unchanged (cf. it. 855).
-- Fix 3 and 4 ROLLED BACK (Julian: the glitch on Learn / Explore came with them and stayed): GradeChips is again the code of 40c3684 (confirmed no flicker: slab + window + edge, 2D on a phone), only with Explain from ±12 (toward each other) and Explore from ±12. Lesson: on his phone, 40c3684's structure works — don't change the layers.
-- Volume board bigger on a computer: figH min(806, w·0.64) (was 620 / 0.48), grid 1.7fr / 1fr, figure column up to 990 — the shape ~30% bigger at 1280 / 1440 / 1024×768 (tablet portrait: limited by its width). Formulas break at "=".
-- VolSpin drag about the SCREEN's axes (`screenTurn`: Rz(dZ)·Rx(dX)·Ry(dY)·M, read back to X/Y/Z; checked numerically): any position reachable, dragging back undoes. Two fingers: twist (Z) + pinch zoom 1…1.15 (viewBox / zoom).
-- Phone (`phoneSel`): under the picture its description (L[0]), then sliders, buttons, How it is built + voice; the formulas after. Tablet / desktop order unchanged.
-- Checked: 320 / 375 / 844×390 / 768×1024 / 1024×768 / 1280×800 / 1440×900 — Cylinder and Pyramid: 0 overflow.
-- Volume, it. 953 cont.: formulas one line each on desk/tablet (grid 1.1fr / 1fr, fonts 1.1 / 1.3rem, 1 / 1.15 at w<1150, 0.95 / 1 at w<1000; radical chain split in two short lines; the green labels drawn with `radText`); figure height measured to fit the scrolling area (`figMax`: clientHeight − the rest of the board, rest = board − the picture/formula row), board 12 px under the Explain to Me band (desk:pt-[26px]) — no scroll at 1920/1440/1280 (1366×768 Cube 30 px; 1024×768 stacked, scrolls).
-- Tabs smaller (active scale 1.04, desk 0.85rem); wide buttons py 4.75px, icons 21; MathExplorer header z-20 (the board went over the band); GROUP_BOX opaque #1f2026.
-- Tab change animation: shape spin (half a turn, 1.5 s, ease in-out) / rise / page-turn (1.3 s), picked at random; formula lines like a carousel — voLineIn (x, rotate, scale) + voLineUp (y) on different easings = one smooth curve, no overshoot, 0.13 s apart; build chips voChipIn from above. Phone: 2D only. Formula room keeps the tallest height seen (tall / low / stacked only).
-- Formula lines, final: all as one block (the last two later, `lineDelay`), 1.4 s, soft start; three ways at random — round the right corner (38 px in, squeezed, vaulting up), its mirror from the left, or down from the top edge (30 px, no higher than the tabs) — the formula panel clipped on that side; `pickFresh`: never the same way as this tab last time nor the one just played (figure ways too).
-- Checked 320 / 375 / 844×390 / 768×1024 / 1024×768 / 1280×800 / 1440×900 / 1920×1080, all 5 tabs: 0 overflow, no NaN, page width OK; no scroll from 1280×800 up (768×1024 and 1024×768 scroll, stacked).
-- "Example n of 6" (which Explain to Me example) moved from the right of the tab row to right UNDER the picked tab, as a child of the tab (absolute, top-full) — it comes exactly with the tab's arc, no fade of its own; "Ex. n of 6" on phone / low. Tab row gap-y-5 pb-4 for it.
-- Phone 4-button grid: nowrap, 0.64rem under 350 px (Back to the start no longer wraps at 320).
-- Checked 320 / 360 / 375 / 414 / 844×390 / 768×1024 / 1024×768 / 1280×800 / 1440×900, all 5 tabs: 0 overflow, the label over no other button, no control buttons overlapping, page width OK.
-- Refactor it. 954 (Julian: everything must look and work exactly as before): (1) claude-tools/.prev out of git (kept on disk, .gitignore); (2) the boards fetched on demand — registry `B` + React.lazy for every board but AddSub / Multiplication / Division (they stay in the page: the page opens on them and FitBoard measures them as they mount); the opening topic's board fetched at once at module load (`preloadBoard`, from ?op= / mx-grade-op), all the rest on idle with the tests / lessons / tour (`preloadBoards` in MathExplorer `preload`); the board wrapped in <Suspense fallback={null}>. Dev explorer/page.js 8.5 MB → 4.75 MB. Checked: 14 lazy topics + division at 1440 and 375, board position / width identical to before (heights differ only with the random numbers). A production build can't run in this sandbox (no Linux SWC).
-- Refactor it. 954, steps 3–4: (3) Slope & Lines' geometry, scales, label placer, plans and small text pieces moved as they were to `operations/lines/linesGeo.tsx` (NX / NY stay live: setScale lives there; lastMode / lastBig / lastDec stay in LinesBoard, which assigns them) — LinesBoard 1,258 → 1,109 lines; (4) components/testing regrouped: `lessons/` (lessons*, lessonExamples, lessonCount), `model/` (the topic *Model files, beside make / choices / tests), `pics/` (*Pics, lessonPics, linePics), `pdf/` (ExportPdf, TestPdf, pdfDemo); every import rewritten by a script (relative and @/ paths), git mv (history kept). Lint 21 → 19 warnings.
-- Final check after the refactor: all 18 topics at 768×1024, 1024×768, 844×390 (plus 1440 / 375 for the lazy ones before) — boards load and lay out as before, page never wider; Lessons + PDF (Equations 13 pages, Volume 33 pages, pictures drawn, no NaN), Testing opens.
-- mock-tagline-biscuit.html: a header-words biscuit idea Julian liked — kept as a mock only.
-- Roadmap (after login) on a phone / narrow tablet: the stacked school cards 22.5 px apart (their 18 px 3D edge + 4.5 px clear; 12 px let the edge sit on the next card).
-- Roadmap, a grade picked on a phone: the page goes up until the grade card's lower part shows under the sticky crumbs bar (its bottom 40 px below the bar as measured before the header shrinks — ~80 px in practice), the first topic right under it, whole; the school card off the top. Desk keeps scrollIntoView nearest.
-- Home Learn / Explain / Explore chips on a phone (`phone:` variant): the outer two moved out 5.5 units (`GAP`, names with `GAP_NAME`), the blurred seam hidden — measured 3.1 px clear between the borders (2.5 was eaten by the 2.6 borders); desk keeps them joined.
-- `Rad` (pyGeo): the √ hook is a stretched wrapper with the SVG filling it (non-scaling stroke) — it covers the whole height of what is under it (√(4²), √(16·2)), everywhere.
-- VolBuild uses the app's voice: VoiceControls (🔊, Aa, ▾ voices), voiceSay + useVoiceProg for the green word; no own select.
-- X/Y/Z degrees sit ~6px from their slider (text-left, -ml-0.5), wider columns between the groups.
-
-### Iterația 951 — Volume: cilindru de sticlă gol; tab-urile apăsabile; tablele cu card aliniate cu Step delay
-- Julian: cilindrul arăta ca un corp solid (tabla pornea plină de apă opacă). Acum: tabla pornește cu cilindrul gol; apa transparentă (opacity .45, suprafața .35 cu margine), muchiile din față redesenate peste apă, baza colorată .55 — sticlă, ca la con (sage) și sferă (rose). Macheta actualizată la fel (1466ad8a).
-- Formulele încă neexplicate nu se mai văd deloc (erau estompate la .12 — „text umbrit”, confuz).
-- Tab-urile Cylinder / Cone / Sphere sunt butoane: când nu rulează Explain, arată corpul ales singur, cu formulele lui (`sel`).
-- Tabla mai mare (Julian): figura cât încape — desktop până la 440px (w·0.44), tabletă 300–320, telefon orizontal 210 (cardul ia toată lățimea de lângă butoane), telefon vertical 300 când alegi un tab (pagina poate face scroll), în Explain după înălțime (loc pentru balon). Umbra 3D de sub card: 5 trepte, roșu mai deschis (#9b3a4c → #3d1520), marginea #5a2a36. „Ex. 1/4” fără chenar.
-- Formulele (machetă „Volume: the formulas, clearer”, e0a7f748): litere drepte (Inter, nu Georgia italic), fracții 1 supra 3 (`Fr`), punct albastru între factori (`D`), „=” gri, rezultatul verde, `text-balance` (un rând lung se rupe în două jumătăți, niciodată un cuvânt singur). Fiecare corp: ce e (head), legătura cu cilindrul (⅓ / ⅔), formula mare în casetă, „So:” cu numerele.
-- `grade8/VolSpin.tsx` (machetă „Volume: turn the shapes”, efa5fa87): corpul în 3D adevărat, apucat și rotit — tragere stânga/dreapta = în jurul axei lui (de sus, ca o roată), sus/jos = X, două degete / Shift = Z; inerție. Fețe de sticlă sortate spate→față, fără contur (contururile făceau o „pată” văzute din profil; fețele din profil mai transparente). Muchii / margini: pline văzute, punctate ascunse, recalculate la fiecare rotire. Triunghiul h – r – D în **#70DB70** (Julian: doar culoarea, subțire 1.5, fără linie închisă dedesubt), unghiul drept marcat; diametrul alb doar până în centru (nu sub raza verde); cilindrul: diametrul de sus și de jos, D de la vârful lui h la capătul lui r; conul: D = latura (plină când se vede); sfera: h = r în sus, D vârf → lateral. Etichetele în afara triunghiului (`away`), ascunse când linia lor e prea scurtă. Apare când alegi un tab (nu în Explain, unde rămâne VolFig cu apa / turnarea).
-- Explicațiile (Julian: simple, intuitive): Explain spune „like a can”, „like an ice-cream cone”, „stack that circle up”, „it takes 3 cones”, „the ball fills 2/3”; formulele cu „·” (π · r · r), fără ⅓. Lecții / Show me: în imagini fracția 1 supra 3 (`Fr` din volGeo — copiii ei rămân textul „1/3”, ca vocea să-l citească); în balon (text) rămâne „1/3” scris simplu — `markSaid` taie textul în cuvinte colorate și un `Fr` acolo apărea gol („-”). Casetele W: Inter drept, nu Georgia italic.
-- `VolSpinControls` (sub corp, doar la tab ales, nu în Explain): glisoare X / Y / Z (grade), ↺ Back to the start, ⟳ Spin slowly / ❚❚ Stop (0.004 rad pe cadru), ⊙ From the top, ▭ From the side, Spin around: Y / X / Z. Verificat 375, 320, 844×390, 768×1024, 1440×900: fără depășiri laterale (pe telefon pagina face scroll vertical).
-- Formulele (Julian): o ecuație se rupe DOAR la „=” (`M` grupează bucățile dintre „=” în span-uri nowrap). Desktop / tabletă / orizontal: fiecare explicație pe un rând (nowrap); unde nu încap lângă figură (card < 800px, telefon orizontal, tablet orizontal 1024×768) formulele trec sub figură, pe toată lățimea. Font 0.9rem / caseta 1.05rem când cardul < 1000px.
-- Comenzile pe card întins (desktop): X, Y, Z alături, apoi butoanele pe un rând — Back / Spin / Top / Side | Spin around Y X Z; tabletă și telefon: glisoare unul sub altul, butoane grupate pe două rânduri. Comenzile sub tot cardul (nu doar sub figură).
-- Pitagora pentru D (doar la tab ales): „Pythagoras: D² = h² + r² = …”, „So: D = √… ≈ …” (sfera: √18 = 3√2), radicalul desenat (`Rad` din pyGeo).
-- Desktop / tabletă (desk), toate subiectele cu card (Place Value, Money & Time, Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions, Equations, Systems, Volume): cardul coboară (`desk:pt-[52px]` pe rădăcina fiecărei table) și Step delay urcă (ControlsColumn `CARD_UP` = 29 din colTop, nu la Testing / Lessons) — amândouă la y = 180 (era card 136–164 lipit de bara How to use, Step delay 209). Măsurat pe toate 11. Telefonul (vertical / orizontal) neschimbat.
-
-### Iterația 950 — Clasa a 8-a: Volume (cilindru, con, sferă — tabla, Lessons, Testing, How to use, PDF)
-- Machete: artifact „Volume board mock-up” (1466ad8a; copie public/mock-volume.html) și „Volume: cone and sphere colours” (ec939a8a; public/mock-volume-colours.html) — necomise. Culori (Julian): cilindrul sticlă albastră #38BDF8 (neschimbat, „cel mai bun”), conul **sage glass** #6FBF8E (marginea #BFE8CD), sfera **rose glass** #F472B6 (marginea #FBCFE8), apa turnată din con #3CC4B4. Corpuri transparente (fill-opacity ~.3), umbră sub ele, fără strălucire.
-- Reguli de desen (Julian): punctate DOAR muchiile ascunse — jumătatea din spate a cercurilor, axa (înălțimea), raza, diametrul, diagonala cilindrului; muchiile din față pline. Eticheta h lângă axă, la jumătatea dintre încrucișarea diagonalei cu axa și muchia din spate a bazei (nu pe încrucișare); r deasupra mijlocului unei raze (linia razei punctată, albă), la aceeași distanță de linie ca h. Sfera: raza punctată, „h = 2r = …” sus. Pe tablă: h urcă deasupra suprafeței apei dacă ar sta pe ea; h ținut deasupra lui r la corpuri scunde.
-- `grade8/volGeo.tsx`: `VolFig` (t 0 cilindru / 1 con / 2 sferă; fill = apa, disk = baza colorată, cyl = conul lângă cilindru / sfera în cilindrul 2r, pour = conul înclinat −70°, narrow = conul deasupra cilindrului, dia = diametrul, rl / hl = alte etichete, px = lățimea afișată → mărimea literelor, fit = umple o cutie de înălțime fixă). viewBox calculat (ca getBBox din machetă). piText / cylV / coneV / sphV.
-- `VolumeBoard.tsx` (op `volume`, „Vol.”, ◉, #38bdf8): N1 = seed 1–999. Taburi 3D Cylinder / Cone / Sphere + „Ex. n/4”; figura într-o cutie de înălțime fixă (270 / înalt 250 / jos 170 — nu sare tabla când apare conul); formulele rând cu rând (cele nedezvăluite estompate), V = … în casete. Explain (4 exemple): 1. cilindrul (baza, umplut), conul turnat (o treime), sfera în cilindrul 2r (două treimi); 2. alt cilindru; 3. alt con (h ∈ 3, 6, 9); 4. altă sferă.
-- `voModel` (base, cyl, diam, third, cone, sphere, findH, compare, story — răspunsul = numărul din fața lui π, întreg), `lessonsVolume` (8 lecții, 3–4 exemple), LessonDef.vo, VO_STORE, tours/voStops, MAKERS ['vo', makeVo]; grades 8, roadmap (◉ Volume OPEN), carusel.
-- Verificat: tsc, lint (baseline 21 warnings), 6000 de întrebări (0 probleme: răspuns întreg > 0, fără NaN), 999 seed-uri; tabla pe desktop (Explain: cilindru, con turnat, sferă), 375, 320 (rândul de taburi se împachetează), 844×390; lecția 4 Learn și test Pro pe telefon. Verificat apoi (950b): tableta 768×1024, turul How to use până la capăt (4 opriri, Explain cu 4 exemple), PDF lecții (26 p., nimic în afara paginii) și PDF rezultate test oprit (7 p.); textul turului „Beside it” → „With it” (pe telefon / tabletă formulele sunt dedesubt).
-- Rămas din plan: Exponents & Scientific Notation, Roots & Irrational Numbers, Transformations, Angles, Scatter Plots, Functions partea 2.
-
-### Iterația 949 — Clasa a 8-a: Systems of Equations (tabla, Lessons, Testing, How to use, PDF)
-- Machetă: artifact „Systems of Equations board mock-up” (8500b80b; copie public/mock-systems.html, necomisă). Culori: linia 1 #F2B84B, linia 2 #3CC4B4, punctul / soluția #F472B6.
-- `grade8/sysGeo.tsx` (makeSys(r, 'one' | 'none' | 'many'): soluție întreagă pe grafic, pante diferite −3…3; paralele; aceeași dreaptă scrisă ×k), `SysCard` (card 3D, `small` / `tiny`), `SGraph` (dreptele desenate, bila care pulsează). `SystemsBoard.tsx` (op `systems`, „Syst.”, ∩, #f472b6): N1 = seed 1–999 (useProblem: valori noi la fiecare New Numbers). Explain to Me (Julian: 3–4 exemple, random): 1. o soluție în trei feluri (Graph, Substitution, Elimination — pastilele se aprind), 2. încă una (graf + verificare), 3. paralele (none), 4. aceeași dreaptă (infinitely many). Forme: lată, înaltă (VH 420), joasă (telefon orizontal: carduri `tiny`).
-- `syModel` (read, check, count, countEq, substX, substY, elim, story), `lessonsSystems` (8 lecții, 3–4 exemple fiecare), LessonDef.sy, SY_STORE, tours/syStops, MAKERS (ExportPdf) ['sy', makeSy]; grades 8, roadmap, carusel.
-- Verificat: Explain complet (4 exemple), 6000 de întrebări + 1000 de seturi pentru tablă (calcule corecte), desktop / tabletă / 375 / 320 / 844×390 fără depășiri, PDF lecții (20 p.) și test (6 p., nimic în afara paginii).
-- Plan clasa a 8-a (Julian, unul câte unul, ca acesta): Volume, Exponents & Scientific Notation, Roots & Irrational Numbers, Transformations, Angles, Scatter Plots, Functions partea 2 (comparare, rata și startul dintr-o poveste, descrierea graficelor).
-
-### Iterațiile 947–948 — Exporturi PDF la toate subiectele: lecții și rezultatele testelor
-- 947, lecții: `ExportPdf.sectionsOf` folosește tabela `MAKERS` (line, pv, mt, ef, th, ra, pp, py, fn, eq, prob) — Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions, Equations își pun acum Show me / Try it din modelul lor (înainte cădeau pe exemplele în coloană). Verificat pe toate cele 18 subiecte: Learn + Show me + Try it + răspunsuri. Când adaugi un subiect nou cu `LessonDef.xx`, adaugă-l și în MAKERS.
-- 948, teste: `components/testing/TestPdf.tsx` (machetă 4fc1beb2): `TestPdfButton` + fereastra (All / Missed, Colour / Grey, paginile numărate) + paginile A4 (card cu scorul, nivel, timp, dată, elev; fiecare întrebare cu desenul, răspunsul dat ✓ / tăiat / „Not answered” și cel corect; „How to solve the ones you missed”; istoricul nivelului). Refolosește din ExportPdf (exportate acum): PW/PH/…, Pic, pageWords, freezeSvgs, toGrey, PdfIcon, slug, schoolOf.
-- ProbTest (probTry): butonul **Stop test** (cu 0 răspunsuri: înapoi la set-up, nimic păstrat; altfel salvează rezultatul și arată rezultatele „Stopped after N”); `ProbAsk.onNext(ok, given)` păstrează răspunsurile date (`givens`); exportul doar cu ≥ 1 răspuns. `opLabel` vine din MathExplorer → ProbTestFrame → ProbTest.
-- Testele în coloană (TestDone): butonul lângă Retake / New test când `t.answered > 0` (Finish test = oprirea); rândurile din `exprText` / `answerText(resultOf)`; la rezultat corect dar transport greșit, explicația o spune.
-- Verificat automat (iframe, un răspuns, Stop / Finish, fereastra, paginile, nimic în afara paginii): toate cele 16 teste. Istoricul de probă șters după.
-
-### Iterațiile 945–946 — Clasa a 8-a: Functions și Equations (tabla, Lessons, Testing, How to use)
-- Machete: artifact „Functions board mock-up” (27d5769c) și „Equations board mock-up” (570a6b3d); copii în public/mock-functions.html, public/mock-equations.html (necomise).
-- Functions (`grade8/fnGeo.tsx`, `FunctionsBoard.tsx`; op `functions`, „Func.”, f, #3cc4b4): N1 = regula (0–3: 2x + 1, 3x − 2, −x + 4, x²). Mașina = placă 3D turcoaz cu regula; bila aurie x intră (fnIn), bila mov f(x) iese (fnOut); tabelul (FTable), graficul (FGraph, clipPath, linia / parabola), „linear / nonlinear”. Culori: x #F2B84B, f(x) #A78BFA, regula #3CC4B4. Forme: lată (2 coloane), înaltă (o coloană), joasă (telefon orizontal: mașină ×0.6, tabel `small`; la x² tabelul trece sub ambele coloane).
-- Equations (`grade8/eqGeo.tsx` `Balance`, `EquationsBoard.tsx`; op `equations`, „Equ.”, x, #a78bfa): N1 = ecuația (0–3: 2x+3=11, 3x+2=14, 4x+1=13, 2x+5=13). Balanța: cutii x mov, greutăți aurii; −b doar stânga → se înclină (tilt 1 = stânga sus), −b și dreapta → echilibru; grupuri punctate; o cutie: x; verificarea. Scalată după lățime (scale = (w − 24)/640).
-- Modele: fnModel (evaluate, table, isFunc, graph, linear, slope, yint, rule), eqModel (balance, addOne, mulOne, twoStep, minus, check, both, story); câte 8 lecții; `LessonDef.fn/eq`, FN_STORE / EQ_STORE, tours fnStops / eqStops; grades.ts 8: equations, pythagoras, functions; roadmap și carusel: toate trei OPEN.
-- Verificat: ambele table pe desktop, tabletă, telefon 375 / 320, orizontal 844×390 (0 elemente în afara tablei, fără scroll orizontal); Explain to Me pornit pe Functions (bilele trec prin mașină); Show me la Functions lecția 5. Neverificat: turul How to use, testele, Explain to Me complet la Equations.
-
-### Iterația 944 — Explore math: banda dintre săgeți se poate glisa
-- `.site-car-nav` are `data-no-swipe` (nu mai schimbă tabul site-ului) și handler-e de pointer: deget / creion — mișcă tamburul ca pe carduri (pos = p0 − dx/step, aceeași rotunjire); mouse — tragi punctul curent (pos = p0 + dx/DOT_PITCH, 28px = un card), la eliberare merge la cel mai apropiat. Click-ul de după o tragere e ignorat (navMoved). CSS: touch-action pan-y, user-select none, cursor grab pe punctul curent.
-
-### Iterația 943 — Clasa a 8-a: Pythagoras (tabla, Lessons, Testing, How to use)
-- Machetă: artifact „Pythagoras board mock-up” (19b5b3da; copie în public/mock-pythagoras.html, necomisă). Culori: a #F2B84B, b #3CC4B4, c #EF7D6D (PY_A / PY_B / PY_C). Radicalul desenat (componenta `Rad` din pyGeo: SVG + bară) — √ din font în Georgia italic arăta ca un checkmark (Julian). Folosește-l peste tot unde apare un radical.
-- `components/operations/grade8/pyGeo.tsx` (`PyFigure`: triunghiul cu pătratele pe laturi ca plăci 3D; stage 1–7; pătrățelele lui a² și b² zboară în c²; etichetele a/b ascunse cât timp pătratele lor sunt pline), `PythagorasBoard.tsx` (op `pythagoras`, tab „Pythagoras”, short „Pyth.”, △, #ef7d6d, algebra): N1 = indexul tripletului (0–3: 3·4·5, 6·8·10, 5·12·13, 8·15·17). Două forme: lată (calculul în dreapta) și înaltă (telefon vertical / tabletă: calculul dedesubt, formula mare pe rând propriu).
-- `pyPics.tsx` (PyFig, PyTri, PyLadder, PyGrid, PySquare), `pyModel.tsx` (square, root, sumSq, findC, findLeg, isRight, ladder, distance; PY_LEVELS), `lessonsPythagoras.tsx` (8 lecții), `LessonDef.py`, `PY_STORE`, `tours/pyStops.ts`; grades.ts (8: ['pythagoras']), roadmapScript (Pythagoras OPEN), GradeCarousel (clasa a 8-a: Pythagoras, 8 lecții).
-- Verificat: desktop (Explain to Me complet, lecția 4 Learn + Show me), tabletă, telefon 375 / 320, orizontal 844×390 — fără depășiri. Urmează: Functions, apoi Equations (macheta întâi).
-
-### Iterația 925 — Roadmap refăcut (macheta 36a407c3) + Explore math: arc mai mare, litere gravate (924)
-- Explore math (924): GradeCarousel D 27° pe ecran lat (era 36), lim 4.2; literele cardurilor gravate fin (drop-shadow / text-shadow subțiri), culorile neschimbate.
-- Roadmap (925): fundal B static (gradient + SVG cu formule „cu cretă” în .rm::before, data URL); „Roadmap” titlu mare + „Choose your school, then your grade”, gradient alb→albastru-oțel, gravate (tăietură închisă sus, buză luminoasă jos). Breadcrumb mare, cuvinte (nu săgeți): Roadmap în metal, școala / clasa în culoarea ei, „›” între; pe telefon 16px pe bandă închisă (sticky). Elementary galben #f5c542 (doar în roadmapScript SCHOOLS).
-- Cardurile școlilor 340px, muchie 3D 18px în culoarea lor; hover translate −5.5px + brightness .88 (translate, nu transform — transform-ul e al animațiilor). La mutare se rotesc (4 rotiri la întâmplare, Web Animations). Clasele / subiectele: aceeași muchie 3D, hover −4.5px; intră cu una din 4 animații la întâmplare (pickIn: IN3D pe ecran mare, INFLAT pe telefon), 1.1 s, 90 ms între ele.
-- Drumul calculat din carduri (roadPath): din stânga drept, urcă lin până sub colțul din dreapta al cardului stâng (yTop), coboară peste cardul din mijloc la 72% (yDip), urcă sub cardul drept (yUp), coboară ușor la capăt; la extreme e orizontal, la CLEAR 17px de carduri (cu muchia RIM 18 și jumătatea drumului 13). Cardul din mijloc stă la înălțimea cardurilor de sus + RIM + GAP 120. Verificat 17–21px la 1724 și 768, în toate ordinile. Bila 22px, aceeași călătorie lentă cu cercuri.
-
-### Iterația 923 — Explore math pe telefon portrait: primul carusel mai sus
-- site.css @media (width < 40rem) and (orientation: portrait), pe `.site-explore` (clasa din explore-math/page.tsx): main mt 0.85rem (`[data-site-main]:has(.site-explore)`), header mb 1rem, lede mai aproape, cardurile la top 10px, stage-ul ch + 26 (GradeCarousel, `narrow`). Săgețile primului carusel la ~638–682px (erau 710–754) la 375×812 — se văd fără scroll. Celelalte pagini / ecrane neschimbate.
-
-### Iterația 922 — caruselul pe telefon portrait: carduri înguste, înălțime pe măsură
-- GradeCarousel: telefon portrait (lățime < 640, înălțime ≥ 500): cardurile 68vw (se văd vecinii pe tambur; --cw pe stage dă lățimea în CSS), tipografie strânsă (.site-car-narrow), înălțimea fiecărei școli = fața / spatele cel mai plin (suma rândurilor cu offsetHeight, netransformat, + 10px), minim 300 — acum Elementary 371, Middle 409, High 300. Desktop / tabletă / landscape neschimbate. paint() rulează după fiecare render.
-
-### Iterația 921 — caruselul ca un carusel adevărat (tambur), carduri care se îndoaie
-- GradeCarousel: cardurile pe un tambur (rotateX −4°, translateZ(−Rr) rotateY(o·D) translateZ(Rr); D 36° lat / 44°; Rr = (w/2)/tan(D/2)·1.14 — spațiu între ele). În afara centrului se îndoaie spre exterior (BEND 34° la un pas): fața din față desenată de NS=9 ori, fiecare copie decupată (clip-path) la o bandă verticală și pusă pe arc (bendP); plăcile muchiei la fel (sus/jos tăiate în 10). Mișcarea: requestAnimationFrame (paint scrie direct pe elemente; React nu mai pune transform), ease-in-out 0.75–1.3 s; întoarcerea rămâne CSS pe .site-car-flip. Cardurile laterale mai luminoase (--br 0.06/pas, --op 0.09/0.12, --sh 0.28); muchiile stânga/dreapta la fel de luminoase (--lit = 0.72 + 0.34·cosθ, fără termenul lateral).
-- Verificat: 1696, 768×1024, 844×390, 375×812, 320×640 — fără overflow, fără suprapuneri, fără scroll lateral; drag + flip pe telefon.
-
-### Iterația 920 — tablele caruselului aproape drepte și mai mari
-- GradeCarousel: rotateX −4° (era −12°: trapez, fața părea că iese din muchie); carduri min(330px, 84vw) × 390px (440 sub 360px lățime, 240 pe ecran scund) — toate fețele și spatele încap (măsurat la 1536, 1024×768, 768×1024, 844×390, 375×812, 320×640). Hint-ul: iconița FlipIcon (un card care se întoarce, 28×22) în loc de ↻ (părea reload), 12.5px; spatele: „· tap to turn back”. Pătratul școlii 15px, gradient + umbră.
-- Bug găsit: pe telefon apăreau și „Math Explorer” și ME — `.site-mark-stack { display: inline-block }` din site.css bătea `max-md:hidden`; acum ascuns printr-un @media în site.css.
-
-### Iterația 919 — titlul mic: bare ca pe Home, metal mai fin
-- SiteMark: barele roșii subțiri (0.05em), fix la piciorul h-ului / capătul p-ului, pe o copie fără filtru a cuvântului (nimic sub ele); gradientul B, luminos și uniform (fără dunga de la mijloc). Macheta: artifact 3347481b.
 

@@ -15,46 +15,46 @@
 - 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — NOTES-CLAUDE.md
 - 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — NOTES-CLAUDE.md
 - 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls — GradeChips.tsx, site.css — NOTES-CLAUDE.md
-- 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus — VolumeBoard.tsx — NOTES-CLAUDE.md
-- 979 — Panourile Learn/Explain/Explore pe telefon: apar lin; Explore vertical pe arce ca un carusel — GradeChips.tsx — NOTES-CLAUDE.md
-- 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou — tour.css, HowItWorks.tsx — NOTES-CLAUDE.md
-- 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate) — VolSpin.tsx — NOTES-CLAUDE.md
-- 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche — GradeChips.tsx — NOTES-CLAUDE.md
-- 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului — GradeChips.tsx — NOTES-CLAUDE.md
-- 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie — PageScrollHint.tsx, VolSpin.tsx — NOTES-CLAUDE.md
-- 973 — iPhone/iPad: nimic nu pornește înaintea vocii; spinner „Getting the voice ready…” — voice.ts, VoiceControls.tsx — NOTES-CLAUDE.md
-- 972 — Volume pe telefon portret: fereastra până aproape de margini + bară de derulare; vocea iPhone sincronizată — VolumeBoard.tsx, PageScrollHint.tsx, voice.ts — NOTES-CLAUDE.md
-- 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE” — GradeChips.tsx, PyrCarousel.tsx — NOTES-CLAUDE.md
-- 970 — Pâlpâirea la baza ecranului: jumătățile se „încălzesc” (desenate complet) înainte să intre — GradeChips.tsx — NOTES-CLAUDE.md
-- 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii — GradeChips.tsx — NOTES-CLAUDE.md
-- 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil — guideHand.ts — NOTES-CLAUDE.md
-- 967 — Panourile Learn/Explain/Explore: pâlpâire la baza panoului pe Samsung — GradeChips.tsx — NOTES-CLAUDE.md
-- 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie — volPlay.tsx — NOTES-CLAUDE.md
-- 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față — – — NOTES-CLAUDE.md
-- 964 — Volume: piramida pe orice bază (carusel), Raise the sides pe rând și cu loc, umbra după formă, butoanele Build it / Stop închise — pyrBases.ts, PyrCarousel.tsx — NOTES-CLAUDE.md
-- 963 — iPhone / iPad: vocea dispozitivului implicit; Heart mic la cerere; protecție anti-buclă; „Loading the voice…” — voice.ts — NOTES-CLAUDE.md
-- 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită — – — NOTES-CLAUDE.md
-- 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede — – — NOTES-CLAUDE.md
-- 960 — Volume: tabla la fel de mare în Explain; tab-urile pleacă / revin; Stop activ după Done — boardHold.ts — NOTES-CLAUDE.md
-- 959 — Volume: Explain to Me și New Numbers rămân pe corpul ales — VolumeBoard.tsx — NOTES-CLAUDE.md
-- 958 — Volume: trei animații noi la schimbarea tabului — VolumeBoard.tsx — NOTES-CLAUDE.md
-- 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament — linesFx.ts, useRoadmapEntry.ts — NOTES-CLAUDE.md
-- 956 — Curățenie după refactor; NOTES: 15 iterații + Repere + index — api.ts — NOTES-CLAUDE.md
-- 955 — Volume's badge: a drawn sphere — – — NOTES-CLAUDE.md
-- 952 — Volume: cube & pyramid, build animations, radicals — volPlay.tsx, volBuild.tsx, PageStyles.css, linesGeo.tsx — NOTES-CLAUDE.md
-- 951 — Volume: cilindru de sticlă gol; tab-urile apăsabile; tablele cu card aliniate cu Step delay — VolSpin.tsx — NOTES-CLAUDE.md
-- 950 — Clasa a 8-a: Volume (cilindru, con, sferă — tabla, Lessons, Testing, How to use, PDF) — volGeo.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
-- 949 — Clasa a 8-a: Systems of Equations (tabla, Lessons, Testing, How to use, PDF) — sysGeo.tsx, SystemsBoard.tsx — NOTES-CLAUDE.md
-- 947–948 — Exporturi PDF la toate subiectele: lecții și rezultatele testelor — TestPdf.tsx — NOTES-CLAUDE.md
-- 945–946 — Clasa a 8-a: Functions și Equations (tabla, Lessons, Testing, How to use) — fnGeo.tsx, FunctionsBoard.tsx, eqGeo.tsx, EquationsBoard.tsx, grades.ts — NOTES-CLAUDE.md
-- 944 — Explore math: banda dintre săgeți se poate glisa — – — NOTES-CLAUDE.md
-- 943 — Clasa a 8-a: Pythagoras (tabla, Lessons, Testing, How to use) — pyGeo.tsx, PythagorasBoard.tsx, pyPics.tsx, pyModel.tsx, lessonsPythagoras.tsx, pyStops.ts — NOTES-CLAUDE.md
-- 925 — Roadmap refăcut (macheta 36a407c3) + Explore math: arc mai mare, litere gravate (924) — – — NOTES-CLAUDE.md
-- 923 — Explore math pe telefon portrait: primul carusel mai sus — site.css, page.tsx — NOTES-CLAUDE.md
-- 922 — caruselul pe telefon portrait: carduri înguste, înălțime pe măsură — – — NOTES-CLAUDE.md
-- 921 — caruselul ca un carusel adevărat (tambur), carduri care se îndoaie — – — NOTES-CLAUDE.md
-- 920 — tablele caruselului aproape drepte și mai mari — site.css — NOTES-CLAUDE.md
-- 919 — titlul mic: bare ca pe Home, metal mai fin — – — NOTES-CLAUDE.md
+- 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus — VolumeBoard.tsx — notes/history-919-980.md
+- 979 — Panourile Learn/Explain/Explore pe telefon: apar lin; Explore vertical pe arce ca un carusel — GradeChips.tsx — notes/history-919-980.md
+- 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou — tour.css, HowItWorks.tsx — notes/history-919-980.md
+- 977 — Volume: toate cele 5 figuri ocupă 85% din cutia lor (proporții păstrate) — VolSpin.tsx — notes/history-919-980.md
+- 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche — GradeChips.tsx — notes/history-919-980.md
+- 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului — GradeChips.tsx — notes/history-919-980.md
+- 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie — PageScrollHint.tsx, VolSpin.tsx — notes/history-919-980.md
+- 973 — iPhone/iPad: nimic nu pornește înaintea vocii; spinner „Getting the voice ready…” — voice.ts, VoiceControls.tsx — notes/history-919-980.md
+- 972 — Volume pe telefon portret: fereastra până aproape de margini + bară de derulare; vocea iPhone sincronizată — VolumeBoard.tsx, PageScrollHint.tsx, voice.ts — notes/history-919-980.md
+- 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE” — GradeChips.tsx, PyrCarousel.tsx — notes/history-919-980.md
+- 970 — Pâlpâirea la baza ecranului: jumătățile se „încălzesc” (desenate complet) înainte să intre — GradeChips.tsx — notes/history-919-980.md
+- 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii — GradeChips.tsx — notes/history-919-980.md
+- 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil — guideHand.ts — notes/history-919-980.md
+- 967 — Panourile Learn/Explain/Explore: pâlpâire la baza panoului pe Samsung — GradeChips.tsx — notes/history-919-980.md
+- 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie — volPlay.tsx — notes/history-919-980.md
+- 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față — – — notes/history-919-980.md
+- 964 — Volume: piramida pe orice bază (carusel), Raise the sides pe rând și cu loc, umbra după formă, butoanele Build it / Stop închise — pyrBases.ts, PyrCarousel.tsx — notes/history-919-980.md
+- 963 — iPhone / iPad: vocea dispozitivului implicit; Heart mic la cerere; protecție anti-buclă; „Loading the voice…” — voice.ts — notes/history-919-980.md
+- 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită — – — notes/history-919-980.md
+- 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede — – — notes/history-919-980.md
+- 960 — Volume: tabla la fel de mare în Explain; tab-urile pleacă / revin; Stop activ după Done — boardHold.ts — notes/history-919-980.md
+- 959 — Volume: Explain to Me și New Numbers rămân pe corpul ales — VolumeBoard.tsx — notes/history-919-980.md
+- 958 — Volume: trei animații noi la schimbarea tabului — VolumeBoard.tsx — notes/history-919-980.md
+- 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament — linesFx.ts, useRoadmapEntry.ts — notes/history-919-980.md
+- 956 — Curățenie după refactor; NOTES: 15 iterații + Repere + index — api.ts — notes/history-919-980.md
+- 955 — Volume's badge: a drawn sphere — – — notes/history-919-980.md
+- 952 — Volume: cube & pyramid, build animations, radicals — volPlay.tsx, volBuild.tsx, PageStyles.css, linesGeo.tsx — notes/history-919-980.md
+- 951 — Volume: cilindru de sticlă gol; tab-urile apăsabile; tablele cu card aliniate cu Step delay — VolSpin.tsx — notes/history-919-980.md
+- 950 — Clasa a 8-a: Volume (cilindru, con, sferă — tabla, Lessons, Testing, How to use, PDF) — volGeo.tsx, VolumeBoard.tsx — notes/history-919-980.md
+- 949 — Clasa a 8-a: Systems of Equations (tabla, Lessons, Testing, How to use, PDF) — sysGeo.tsx, SystemsBoard.tsx — notes/history-919-980.md
+- 947–948 — Exporturi PDF la toate subiectele: lecții și rezultatele testelor — TestPdf.tsx — notes/history-919-980.md
+- 945–946 — Clasa a 8-a: Functions și Equations (tabla, Lessons, Testing, How to use) — fnGeo.tsx, FunctionsBoard.tsx, eqGeo.tsx, EquationsBoard.tsx, grades.ts — notes/history-919-980.md
+- 944 — Explore math: banda dintre săgeți se poate glisa — – — notes/history-919-980.md
+- 943 — Clasa a 8-a: Pythagoras (tabla, Lessons, Testing, How to use) — pyGeo.tsx, PythagorasBoard.tsx, pyPics.tsx, pyModel.tsx, lessonsPythagoras.tsx, pyStops.ts — notes/history-919-980.md
+- 925 — Roadmap refăcut (macheta 36a407c3) + Explore math: arc mai mare, litere gravate (924) — – — notes/history-919-980.md
+- 923 — Explore math pe telefon portrait: primul carusel mai sus — site.css, page.tsx — notes/history-919-980.md
+- 922 — caruselul pe telefon portrait: carduri înguste, înălțime pe măsură — – — notes/history-919-980.md
+- 921 — caruselul ca un carusel adevărat (tambur), carduri care se îndoaie — – — notes/history-919-980.md
+- 920 — tablele caruselului aproape drepte și mai mari — site.css — notes/history-919-980.md
+- 919 — titlul mic: bare ca pe Home, metal mai fin — – — notes/history-919-980.md
 - 918 — butoanele caruselului sub el, arc mai larg — – — notes/history-701-918.md
 - 917 — cardurile caruselului groase, ca piese de domino — – — notes/history-701-918.md
 - 916 — numele aplicației pe toate taburile, Explore math pe carusele — SiteMark.tsx, GradeCarousel.tsx, site.css — notes/history-701-918.md
