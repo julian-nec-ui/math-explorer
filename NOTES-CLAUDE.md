@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1000) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1001) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -556,6 +556,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays
+- Cause of the flash: `interactiveWidget: resizes-content` (app/layout.tsx, needed by the tests) shrank the page under the keyboard — the emblem is sized in vh, so it shrank at once, and the low page could count as landscape. `app/(site)/layout.tsx` has its own viewport: `resizes-visual`. Do not put it back.
+- `useSmoothKeyboard.ts` rewritten: glide first, focus after (Android; iOS focuses inside the tap), so the browser never scrolls by itself. Title + fields + button centred between the tabs and the keyboard (45% of the screen until measured), same place from any scroll and for either field; no move between fields; back when the keyboard goes. Late frames slow the glide, never a jump. Room = padding on `.site-bg` with its background size held.
+- 999's faults: the target differed for the password, room was on <body> (black strip). Checked 375×812 emulated (no keyboard there); real phone to confirm.
+
 ### 1000 — Say it again: Summary is away until it has been said
 Julian: pressing Say it again, Summary disappears and comes back when the replay ends (`voiceDone` in voice.ts; `Summary away` in ExplainBalloon — invisible, its place kept, the list closed).
 
@@ -635,10 +640,4 @@ Flicker fix (Julian: the window shook up and down): the dock had the balloon's `
 - `ExplainBalloon.tsx`: prop `steps` (din `MathExplorer`, `x.steps`; nu în tur); când balonul spune „Done…” → componenta `Summary`: buton `.mx-summary-btn` + listă `.mx-summary` (pași numerotați, „Step N:” scos, rezultatul cu ✓ auriu), se deschide lin (grid-rows 0fr→1fr), max `min(14rem, 40vh)` cu derulare; deschis, balonul se lărgește (`:has(.mx-summary.is-open)` width auto, max 26rem). Stiluri în `PageStyles.css`.
 - Ca butonul să poată fi apăsat, balonul „Done!” NU mai dispare la finalul explicației în Learning: `explain.ts` `explainKeepDone` / `explainHoldsDone`, `useExplanation` `end()` nu mai apelează `explainFadeAway` când îl ține; turul îl lasă să plece ca înainte (`MathExplorer`: `explainKeepDone(!tour)`). Îl închid New Numbers / Stop / Explain / alt tab (`explainClear` din `resetResult`).
 - Verificat desktop (Equations): balonul rămâne cu Summary, lista are toți cei 7 pași, se lărgește la 416 px; New Numbers îl închide. Netestat pe telefon (explicație lungă, ~85 s fără voce).
-
-### 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase
-- Decizia lui Julian (de acord): balonul cu voce/text + « » spun și reiau fiecare pas; fereastra nu mai aducea nimic, iar pe telefon/tabletă verticală nici nu exista.
-- `MathExplorer.tsx`: fără `AllStepsButton` (prop `extra` al ActionButtons) și fără `<StepsWindow>` în Learning; scoase și starea `tourSteps` (evenimentul `mx-tour-steps`). `useStepsWindow` rămâne (fereastra mereu închisă → aceeași așezare a tablei ca înainte). `components/explorer/AllStepsButton.tsx` șters; `PageStyles.css`: toate regulile `.mx-allsteps` + `@keyframes allStepsGlow` scoase. Testing (TestWindow / StepsWindow în cadrul testului) neatins.
-- Efect vizibil: pe desktop, fără All steps, Explain / New Numbers / Stop încap pe rândul titlului (nu mai cad în coloana din stânga). Verificat: Volume și Equations, explicație completă fără erori noi.
-- Urmează (it. 987, după machetă): buton „Summary” în ultimul balon („Done!…”).
 
