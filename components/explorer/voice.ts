@@ -354,7 +354,7 @@ const playNext = async (gen: number) => {
       if (!window.speechSynthesis.paused) setProg({ key, s, w: wordAt(Math.min(0.98, (performance.now() - t0) / est)) });
       requestAnimationFrame(tick);
     };
-    u.onstart = () => { t0 = performance.now(); requestAnimationFrame(tick); };
+    u.onstart = () => { heardNow(gen); t0 = performance.now(); requestAnimationFrame(tick); };
     u.onboundary = e => {
       if (gen !== sayGen || (e.name && e.name !== 'word')) return;
       real = true;
@@ -383,7 +383,7 @@ const playNext = async (gen: number) => {
       }
       requestAnimationFrame(follow);
     };
-    a.play().then(() => requestAnimationFrame(follow)).catch(() => { audioEl = null; const u = utter(it.text); bounds(u); u.onend = next; window.speechSynthesis.speak(u); });
+    a.play().then(() => { heardNow(gen); requestAnimationFrame(follow); }).catch(() => { audioEl = null; const u = utter(it.text); bounds(u); u.onend = next; window.speechSynthesis.speak(u); });
     return;
   }
   const u = utter(it.text);
@@ -394,6 +394,13 @@ const playNext = async (gen: number) => {
 // (Julian, it. 258) the balloon and the voice come together: speak() says when the first sentence's sound is ready (the
 // natural voice makes it first; at most READY_MAX_MS), the balloon shows then and the voice starts SAY_START_MS later
 const READY_MAX_MS = 3000;
+// (it. 972, Julian: on an iPhone the drawing ran ahead and the voice came late) the phone's own voice has no sound to make
+// first, so `ready` came at once — but Safari starts speaking only a while later. Now `ready` is the moment the first
+// sentence is really HEARD (its utterance's start / the natural voice's sound playing); a voice that never starts lets
+// things go on after HEARD_MAX_MS, so nothing stays stuck
+const HEARD_MAX_MS = 6000;
+let heard: { gen: number; res: () => void } | null = null;
+const heardNow = (gen: number) => { if (heard && heard.gen === gen) { const h = heard; heard = null; h.res(); } };
 // (it. 259) how long a new balloon may still find its place; after that it stays (see measure)
 export const SETTLE_MS = 1300;
 export const speak = (text: string, key = -1): Promise<void> => {
@@ -412,9 +419,14 @@ export const speak = (text: string, key = -1): Promise<void> => {
   playing = true;
   explainSpeaking(true);
   const first = queue[0]?.audio;
-  const ready = first ? Promise.race([first.then(() => undefined), new Promise<void>(r => { window.setTimeout(r, READY_MAX_MS); })]) : Promise.resolve();
-  void ready.then(() => { if (gen === sayGen) window.setTimeout(() => { void playNext(gen); }, SAY_START_MS); });
-  return ready;
+  const made = first ? Promise.race([first.then(() => undefined), new Promise<void>(r => { window.setTimeout(r, READY_MAX_MS); })]) : Promise.resolve();
+  void made.then(() => { if (gen === sayGen) window.setTimeout(() => { void playNext(gen); }, SAY_START_MS); });
+  // (it. 972) ready = the first sentence is heard (or HEARD_MAX_MS, or a newer speak / hush took its place)
+  heard?.res();
+  return new Promise<void>(r => {
+    const t = window.setTimeout(() => { if (heard?.gen === gen) heard = null; r(); }, HEARD_MAX_MS);
+    heard = { gen, res: () => { window.clearTimeout(t); r(); } };
+  });
 };
 export const speakMore = (text: string) => {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -426,7 +438,7 @@ export const speakMore = (text: string) => {
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };
-export const hush = () => { setProg(null); sayGen++; queue = []; playing = false; doneWaiters.splice(0).forEach(f => f()); vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+export const hush = () => { const h = heard; heard = null; h?.res(); setProg(null); sayGen++; queue = []; playing = false; doneWaiters.splice(0).forEach(f => f()); vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
 seekStartHooks.add(hush);
 pauseHooks.add(hush);
 

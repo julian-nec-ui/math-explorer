@@ -1,0 +1,53 @@
+"use client";
+
+// (it. 972, Julian) a phone held upright: the board reaches almost to the screen's right edge, leaving a strip of ~20 px
+// where a finger can still move the page. A touch there (or the page moving) shows a scroll bar in that strip — a little
+// in from the screen's edge — telling that the page can be moved; its thumb can be dragged too. It fades a moment after.
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
+
+export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
+const INSET = 6; // the bar's distance from the screen's edge
+
+export function PageScrollHint(): ReactElement | null {
+  const [on, setOn] = useState(false);
+  const [geo, setGeo] = useState({ top: 0, h: 0, can: false });
+  const hide = useRef(0);
+  const drag = useRef<{ y: number; s: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const measure = () => {
+      const H = window.innerHeight, S = document.documentElement.scrollHeight;
+      const can = S > H + 4, track = H - 16, h = Math.max(40, (track * H) / S);
+      setGeo({ can, h, top: 8 + ((track - h) * window.scrollY) / Math.max(1, S - H) });
+    };
+    const show = () => { measure(); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };
+    // a touch in the right-hand strip, or the page moving
+    const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t && t.clientX >= window.innerWidth - HINT_STRIP - 8) show(); };
+    measure();
+    window.addEventListener('scroll', show, { passive: true });
+    window.addEventListener('touchstart', touch, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => { window.removeEventListener('scroll', show); window.removeEventListener('touchstart', touch); window.removeEventListener('resize', measure); window.clearTimeout(hide.current); };
+  }, []);
+  if (!mounted || !geo.can) return null;
+  const move = (y: number) => {
+    const d = drag.current; if (!d) return;
+    const H = window.innerHeight, S = document.documentElement.scrollHeight, track = H - 16;
+    window.scrollTo({ top: d.s + ((y - d.y) * (S - H)) / Math.max(1, track - geo.h) });
+  };
+  return createPortal(
+    <div aria-hidden="true" className="fixed z-[60] w-[6px] rounded-full transition-opacity duration-300"
+      style={{ right: INSET, top: geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
+        background: 'linear-gradient(90deg, #9aa6b4, #d8dee6 45%, #7c8794)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5)' }}
+      onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: window.scrollY }; window.clearTimeout(hide.current); }}
+      onPointerMove={e => move(e.clientY)}
+      onPointerUp={() => { drag.current = null; hide.current = window.setTimeout(() => setOn(false), 1300); }}
+      onPointerCancel={() => { drag.current = null; setOn(false); }}>
+      {/* a wider, unseen grip for a finger */}
+      <span className="absolute inset-y-0 -left-[10px] -right-[6px]" />
+    </div>,
+    document.body,
+  );
+}

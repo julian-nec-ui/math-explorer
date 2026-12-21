@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 971) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 972) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 972 — Volume pe telefon portret: fereastra până aproape de margini + bară de derulare; vocea iPhone sincronizată
+- `VolumeBoard.tsx`: pe telefon (`phone`) cardul `data-vo-board` primește margini negative măsurate (`reach`): stânga la 8 px (linia lui „Step delay”), dreapta la `HINT_STRIP`=20 px de margine; lățimea tablei/FitBoard neschimbată; figura folosește lățimea nouă (max 330). Verificat 375×812: L8 R20 W347 (era L21 R49 W305), fără overflow; desktop neschimbat.
+- `explorer/PageScrollHint.tsx` (nou, portal): pe telefon, o atingere în banda din dreapta sau derularea paginii arată o bară verticală (6 px, la 6 px de margine), care se poate trage; dispare după 1,3 s.
+- `voice.ts`: `speak()`/`voiceSay().ready` = momentul în care prima propoziție chiar SE AUDE (`u.onstart` / `audio.play()`), nu „sunet gata”; vocea telefonului nu are sunet de făcut, deci pe iPhone `ready` venea imediat și animația pornea înaintea vocii. Dacă vocea nu pornește deloc, după `HEARD_MAX_MS`=6 s animația merge oricum (nu rămâne blocată); `hush` / un nou `speak` rezolvă promisiunea veche.
 
 ### 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE”
 - `GradeChips.tsx`: încălzirea din 970 scoasă (n-a ajutat). Pe telefon Learn și Explore au 3 părți: stânga/dreapta doar sus 70% (`footY`), jos o bucată lată (30%) care vine de jos, ca jumătatea de jos de la Explain (care nu pâlpâie niciodată). Tăietura verticală are lungimea `footY`. Desktop/tabletă neschimbat. Verificat 375×812: 3 părți, se întâlnesc, cadrul dispare.

@@ -17,6 +17,7 @@ import { PyrCarousel } from './PyrCarousel';
 import { pauseState, seek } from '../../math/timing';
 import { VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
 import { VolBuild } from './volPlay';
+import { HINT_STRIP, PageScrollHint } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
 
 // (it. 951) six examples: 1. cylinder → cone → sphere, 2. a cylinder, 3. a cone, 4. a sphere, 5. a cube (a), 6. a square
@@ -151,6 +152,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // (Julian, it. 951: the board 40% bigger on desktop and tablet, the phone as it is) a wide screen / a tablet held
   // upright: all the width there is (up to 1500px on desktop); a phone: as before
   const phone = tall && (availableWidth ?? 0) < 420;
+  // (it. 972) the card's reach to the screen's edges on a phone (see below)
+  const [reach, setReach] = useState<[number, number]>([0, 0]);
   const w = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1500, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
   // (it. 951, Julian) a tab picked by hand: the shape in real 3D, to grab and turn
   const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab));
@@ -300,7 +303,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // measured, so it fits whatever the screen)
   const rootRef = useRef<HTMLDivElement>(null);
   const [figMax, setFigMax] = useState(9999);
-  const figH0 = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  const figH0 = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(330, (w + reach[0] + reach[1]) * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
   const figH = run && mem.w === w && mem.fig ? mem.fig : figH0;
   // (it. 960) the layout of the board at rest, kept while explaining
   const lay = (S.sel && !run) || !!run;
@@ -406,6 +409,21 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const wideNum: CSSProperties = { transition: 'transform 1s cubic-bezier(.45,0,.25,1), opacity .7s', ...(wide && !tall ? { transform: 'translateX(70%)', opacity: 0, pointerEvents: 'none' } : {}) };
   // (it. 960) the sizes at rest, for the explanation
   const cardRef = useRef<HTMLDivElement>(null);
+  // (it. 972, Julian) a phone held upright: the card reaches out to the screen — its left edge on the line where "Step
+  // delay" starts (8 px), its right edge HINT_STRIP px from the screen's edge (a finger can still move the page there, and
+  // a scroll bar shows). Negative margins on the card only: the board's own width (and its fit) stays as it was
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!phone || !el) { setReach(r => (r[0] || r[1] ? [0, 0] : r)); return; }
+    const fit = () => {
+      const r = el.getBoundingClientRect(), k = el.offsetWidth ? r.width / el.offsetWidth : 1;
+      const L = Math.max(0, Math.round((r.left - 8) / k)), R = Math.max(0, Math.round((window.innerWidth - HINT_STRIP - r.right) / k));
+      setReach(p => (p[0] === L && p[1] === R ? p : [L, R]));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [phone, w]);
   useLayoutEffect(() => { if (S.sel && !run && cardRef.current) { mem.w = w; mem.fig = figH; mem.card = cardRef.current.offsetHeight; } });
   // (the formulas' room keeps the height of the longest shape seen at this width: nothing under it jumps)
   // (it. 960: kept across the board being made again at the same width — Stop / New Numbers don't shrink it)
@@ -427,7 +445,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   );
   return (
     <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 pt-4 ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
-      <div ref={cardRef} style={{ minHeight: run && mem.w === w && mem.card ? mem.card : undefined }} data-vo-board data-tour-avoid className={`w-full rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
+      {phone && <PageScrollHint />}
+      <div ref={cardRef} style={{ minHeight: run && mem.w === w && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div className="flex flex-wrap items-center justify-center gap-1.5 gap-y-5 mb-2 pb-4" style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
@@ -443,7 +462,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
         {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4); }} />}
         <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid items-center gap-3 ${tall || (low && lay) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
-          <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990, position: 'relative', zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
+          <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: 'relative', zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} />
               : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still show={reveal} pb={pb} />
