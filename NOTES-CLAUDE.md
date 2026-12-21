@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 980) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 981) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls
+- `GradeChips.tsx` `revealStart(panel)`: apelat când jumătățile pleacă (panoul întreg). Așteaptă 300 ms, apoi derulează lin (1,4 s, ease in-out) zona care se derulează din panou (`.overflow-y-auto`) și, dacă trebuie, pagina, până când butonul Start (`.site-start` fără tabindex −1) se vede întreg (12 px sub el în panou, 20 px față de ecran). La final butonul pulsează o dată (`site.css` `.site-start-pulse`: scale 1.08 + aură în culoarea lui, 0,9 s).
+- Nimic dacă butonul se vede deja (desktop: nicio derulare, niciun puls). O atingere / rotiță / tastă / click în timpul așteptării sau al derulării oprește tot (control predat utilizatorului).
+- Verificat 375×812: Learn derulează până la buton (jos la 783 din 812) și pulsează; întrerupt cu rotița în mijlocul derulării → se oprește, fără puls; desktop: nimic.
 
 ### 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus
 - `VolumeBoard.tsx`: pe telefon rândurile de taburi au distanța verticală cât cea orizontală (`gap-y-1.5`, era `gap-y-5`). Un efect (`tabsRef`, `data-vo-tab`) măsoară dacă eticheta „Ex. n of 6” a tabului ales (±30 px în jurul centrului) cade peste Pyramid (rândul 2) → `pyrDown` → Pyramid coboară animat 14 px (margin-top .6s). Cone/Sphere: coboară; Cylinder/Cube: rămâne sus; Pyramid ales: sus.

@@ -56,6 +56,44 @@ const GAP_NAME = ['phone:-ml-[6px]', '', 'phone:ml-[6px]'];
 const CUTS = ['0%', '33.16%', '66.54%', '100%']; // where each chip's click area starts and ends (the seams at 112, 222)
 const LABEL_X = ['18.62%', '51.4%', '82.27%'];
 
+
+// (it. 981, Julian) once a grade's panel has come in and settled: 300 ms, then the page — and the panel's own scrolling
+// part — glide down slowly until its Start button shows whole (a child doesn't know to scroll to it), and the button
+// pulses once. Nothing moves if it already shows; a touch, a wheel, a key or a click meanwhile hands the page back at once
+function revealStart(panel: HTMLElement): void {
+  const btn = panel.querySelector<HTMLElement>('.site-start:not([tabindex="-1"])');
+  if (!btn) return;
+  let stopped = false;
+  const halt = () => { stopped = true; off(); };
+  const evs = ['touchstart', 'wheel', 'pointerdown', 'keydown'] as const;
+  const off = () => evs.forEach(e => window.removeEventListener(e, halt, true));
+  evs.forEach(e => window.addEventListener(e, halt, { capture: true, passive: true }));
+  window.setTimeout(() => {
+    if (stopped || !btn.isConnected) { off(); return; }
+    const box = btn.closest<HTMLElement>('.overflow-y-auto');
+    const b0 = btn.getBoundingClientRect();
+    const inner = box ? Math.max(0, Math.min(b0.bottom + 12 - box.getBoundingClientRect().bottom, box.scrollHeight - box.clientHeight - box.scrollTop)) : 0;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    const outer = Math.max(0, Math.min(b0.bottom - inner + 20 - vh, document.documentElement.scrollHeight - vh - window.scrollY));
+    if (inner < 2 && outer < 2) { off(); return; }
+    const i0 = box?.scrollTop ?? 0, y0 = window.scrollY, ms = 1400, t0 = performance.now();
+    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const step = (now: number) => {
+      if (stopped || !btn.isConnected) { off(); return; }
+      const f = ease(Math.min(1, (now - t0) / ms));
+      if (box && inner) box.scrollTop = i0 + inner * f;
+      if (outer) window.scrollTo(0, y0 + outer * f);
+      if (f < 1) { requestAnimationFrame(step); return; }
+      off();
+      btn.classList.remove('site-start-pulse');
+      void btn.offsetWidth;
+      btn.classList.add('site-start-pulse');
+      btn.addEventListener('animationend', () => btn.classList.remove('site-start-pulse'), { once: true });
+    };
+    requestAnimationFrame(step);
+  }, 300);
+}
+
 export function GradeChips(): ReactElement {
   const router = useRouter();
   // (it. 560) the path without the site's base path: on GitHub Pages the address starts with the repo's name, so
@@ -256,7 +294,7 @@ export function GradeChips(): ReactElement {
       // (when they meet: 25 ms, the real panel made whole under them, 75 ms, the halves go — it. 858–862)
       gone = window.setTimeout(() => {
         hold.cancel();
-        gone = window.setTimeout(() => { stop(); remove(); }, 75);
+        gone = window.setTimeout(() => { stop(); remove(); revealStart(p); }, 75);
       }, 25);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
