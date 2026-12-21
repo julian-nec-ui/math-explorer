@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Learn • Explain • Explore — biscuit</title>
+<style>
+body{margin:0;background:radial-gradient(120% 80% at 30% 0%,#13202b,#070b10);color:#e2e8f0;font-family:Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:36px;padding:60px 16px}
+h3{margin:0;font-size:12px;color:#64748b;letter-spacing:.1em;text-transform:uppercase}
+.tag{display:inline-flex;align-items:center;font-weight:600;letter-spacing:.2em;text-transform:uppercase;perspective:500px;filter:drop-shadow(0 0 6px rgb(5 15 25)) drop-shadow(0 1px 1px #000)}
+.big{font-size:2.2rem}.small{font-size:.93rem}
+.w{position:relative;display:inline-block;transform-style:preserve-3d}
+.w .ghost{visibility:hidden}
+.half{position:absolute;inset:0;background:linear-gradient(180deg,#fff 0%,#d9eef3 40%,#8fb4c0 62%,#e6f3f6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.top{clip-path:inset(0 0 50% 0)} .bot{clip-path:inset(50% 0 0 0)}
+.go .top{animation:topIn 1.3s cubic-bezier(.3,.7,.25,1) both}
+.go .bot{animation:botIn 1.3s cubic-bezier(.3,.7,.25,1) both}
+/* the two halves come from front and back, tilted like two biscuit halves, meet and close into one */
+@keyframes topIn{0%{opacity:0;transform:translate3d(-1.4em,-.55em,60px) rotateX(55deg) rotateY(-25deg)}55%{opacity:1}85%{transform:translate3d(0,-.03em,0) rotateX(-4deg)}100%{transform:none}}
+@keyframes botIn{0%{opacity:0;transform:translate3d(1.4em,.55em,-60px) rotateX(-55deg) rotateY(25deg)}55%{opacity:1}85%{transform:translate3d(0,.03em,0) rotateX(4deg)}100%{transform:none}}
+/* the moment they close: a soft click of light across the seam */
+.seam{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#e6f3f6,transparent);opacity:0}
+.go .seam{animation:seam .5s 1.05s ease-out both}
+@keyframes seam{0%{opacity:0;transform:scaleX(.2)}40%{opacity:.9}100%{opacity:0;transform:scaleX(1.05)}}
+.dot{display:inline-block;width:.24em;height:.24em;border-radius:50%;margin:0 .55em 0 .35em;background:radial-gradient(circle at 35% 30%,#fff,#a9c7d1 55%,#5d7c88);box-shadow:0 1px 1px rgba(0,0,0,.8)}
+.go .dot{animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.2)}}
+button{font:800 13px Inter,system-ui;color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);border:1px solid #334155;border-radius:.6rem;padding:8px 16px;box-shadow:0 3px 0 #0a0e13;cursor:pointer}
+</style></head><body>
+<h3>Large, to see it well</h3>
+<div class="tag big" id="a"></div>
+<h3>Real size, as in the header</h3>
+<div class="tag small" id="b"></div>
+<button id="again">↻ Play again</button>
+<script>
+const W=['Learn','Explain','Explore'];
+function build(el){el.className=el.className.replace(' go','');el.innerHTML=W.map((w,i)=>`<span class="w" style="--i:${i}"><span class="ghost">${w}</span><span class="half top" style="animation-delay:${i*.22}s">${w}</span><span class="half bot" style="animation-delay:${i*.22}s">${w}</span><span class="seam" style="animation-delay:${1.05+i*.22}s"></span></span>`).join('<i class="dot" style="animation-delay:'+'X'+'"></i>');
+ el.querySelectorAll('.dot').forEach((d,i)=>d.style.animationDelay=(1.1+i*.22)+'s');void el.offsetWidth;el.classList.add('go');}
+const play=()=>{build(a);build(b)};play();again.onclick=play;
+</script></body></html>

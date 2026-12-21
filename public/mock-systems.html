@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Systems of Equations board mock-up</title>
+<style>
+:root{--a:#f2b84b;--b:#3cc4b4;--p:#f472b6;--ink:#e4e7eb;--mut:#94a3b8}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;background:linear-gradient(180deg,#fff,#fda4af 60%,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.sub{color:var(--mut);margin:4px 0 16px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid #3a2730;background:linear-gradient(180deg,#2a1b22,#1a1116);color:#fecdd3;font:800 13px Inter;padding:7px 12px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #0a0608}
+.chip.on{border-color:#f43f5e;color:#fff;background:linear-gradient(180deg,#4a1d2a,#2a1018);box-shadow:0 3px 0 #5b1324,0 0 0 3px rgba(244,63,94,.15)}
+.btn{border:0;border-radius:12px;padding:9px 16px;font:800 14px Inter;cursor:pointer;color:#06231f;background:linear-gradient(180deg,#5eead4,#14b8a6);box-shadow:0 4px 0 #0b5f56}
+.btn.ghost{color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13}
+.sp{flex:1}
+.board{border-radius:22px;border:1px solid #2a1c22;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 2px 0 #3a1c26,0 4px 0 #2a121a,0 6px 0 #1c0c12,0 22px 40px rgba(0,0,0,.55);display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;align-items:center}
+.cards{display:flex;flex-direction:column;gap:14px;perspective:900px}
+.card{position:relative;border-radius:16px;padding:14px 16px;font:700 italic 24px Georgia,serif;color:#fff;text-align:center;opacity:0;transform:rotateY(-80deg) translateX(-40px);transition:transform .9s cubic-bezier(.2,1,.3,1),opacity .5s;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.card.on{opacity:1;transform:none}
+.card.a{background:linear-gradient(180deg,#6b4a12,#3a2708);border:1px solid var(--a);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #8a6418,0 4px 0 #6e4f12,0 6px 0 #533b0d,0 8px 0 #2a1d06,0 16px 22px rgba(0,0,0,.55)}
+.card.b{background:linear-gradient(180deg,#155a53,#0b2f2b);border:1px solid var(--b);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #1f7f75,0 4px 0 #18665e,0 6px 0 #124d47,0 8px 0 #082320,0 16px 22px rgba(0,0,0,.55)}
+.card small{display:block;font:800 10px Inter;letter-spacing:.16em;color:rgba(255,255,255,.6);font-style:normal;margin-bottom:4px}
+.sol{border-radius:16px;padding:12px;text-align:center;font:700 italic 22px Georgia,serif;background:linear-gradient(180deg,#4a1d3a,#24101c);border:1px solid var(--p);box-shadow:0 2px 0 #7a2d5c,0 4px 0 #5a2044,0 6px 0 #2a0f20,0 16px 22px rgba(0,0,0,.55);opacity:0;transform:scale(.7) rotateX(60deg);transition:.8s cubic-bezier(.2,1.3,.3,1)}
+.sol.on{opacity:1;transform:none}
+.work{font:700 italic 16px Georgia,serif;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;min-height:5.5em}
+.work div{opacity:0;transform:translateY(6px);transition:.5s}.work div.on{opacity:1;transform:none}
+svg{width:100%;height:auto;display:block}
+.say{margin:14px auto 0;max-width:760px;min-height:58px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#1b2530,#121922);border:1px solid #2b3a48;font-size:16px;font-weight:600}
+.say b{color:#86efac}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:50%;background:#334155}.dots i.on{background:#f43f5e;transform:scale(1.25)}
+@keyframes pulse{0%,100%{r:9}50%{r:13}}
+.pt{animation:pulse 1.6s ease-in-out infinite}
+@media (max-width:760px){.board{grid-template-columns:1fr;padding:10px}.cards{flex-direction:row;flex-wrap:wrap;justify-content:center}.card{font-size:20px;flex:1 1 140px}}
+.mt{display:flex;gap:4px;justify-content:center}.mt span{padding:4px 10px;border-radius:999px;border:1px solid #334155;font:800 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;transition:.3s}
+.mt span.on{background:linear-gradient(180deg,#4a1d3a,#24101c);border-color:#f472b6;color:#fff;box-shadow:0 3px 0 #500724;transform:translateY(-2px)}
+.work .h{color:#fbcfe8;font-style:normal;font:800 11px Inter;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Systems of Equations</h1>
+  <p class="sub">8th grade · Middle School — two lines, one point that is on both.</p>
+  <div class="bar">
+    <span style="color:var(--mut);font-weight:700;font-size:13px">System:</span>
+    <button class="chip on" data-s="0">one solution</button>
+    <button class="chip" data-s="1">another one</button>
+    <button class="chip" data-s="2">parallel: none</button>
+    <button class="chip" data-s="3">same line: infinitely many</button>
+    <button class="btn ghost" id="rnd">🎲 New numbers</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="back">‹ Back</button>
+    <button class="btn ghost" id="next">Next ›</button>
+    <button class="btn" id="play">▶ Explain to me</button>
+  </div>
+  <div class="board">
+    <div class="cards">
+      <div class="card a" id="ca"><small>LINE 1</small><span id="ta"></span></div>
+      <div class="card b" id="cb"><small>LINE 2</small><span id="tb"></span></div>
+      <div class="sol" id="sol"></div>
+      <div class="mt" id="mt"><span data-m="0">Graph</span><span data-m="1">Substitution</span><span data-m="2">Elimination</span></div>
+      <div class="work" id="work"></div>
+    </div>
+    <svg id="g" viewBox="0 0 420 380"></svg>
+  </div>
+  <div class="say" id="say"></div>
+  <div class="dots" id="dots"></div>
+</div>
+<script>
+const S=[[2,1,-1,7],[1,2,-2,8],[2,1,2,-3],[1,2,'same']];
+let k=0,step=0,timer=0;const $=id=>document.getElementById(id);
+const co=m=>m===1?'':m===-1?'−':m<0?'−'+(-m):String(m),tail=b=>b===0?'':` ${b<0?'−':'+'} ${Math.abs(b)}`,n=v=>v<0?'−'+(-v):String(v);
+const eq=(m,b)=>`y = ${co(m)}x${tail(b)}`;
+function sys(){const s=S[k];const [m1,b1]=s;const [m2,b2]=s[2]==='same'?[2*m1/2,b1]:[s[2],s[3]];const same=s[2]==='same';return{m1,b1,m2,b2,same,par:!same&&m1===m2,x:(!same&&m1!==m2)?(b2-b1)/(m1-m2):null}}
+function e2(Y){const s=S[k];return s[2]==='same'?`2y = ${co(2*Y.m1)}x${tail(2*Y.b1)}`:eq(Y.m2,Y.b2)}
+function graph(st){const Y=sys(),W=420,H=380,L=34,T=10,R=W-10,B=H-28,xl=-1,xh=7,yl=-4,yh=12;const X=x=>L+(x-xl)/(xh-xl)*(R-L),Yp=y=>B-(y-yl)/(yh-yl)*(B-T);let s=`<defs><clipPath id="c"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="10"/></clipPath><radialGradient id="pg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd6ec"/><stop offset=".55" stop-color="#f472b6"/><stop offset="1" stop-color="#9d174d"/></radialGradient></defs><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="10" fill="#0d151b" stroke="#22333b"/>`;
+ for(let x=xl;x<=xh;x++)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${B}" stroke="${x?'#1c2a33':'#3b4a56'}"/><text x="${X(x)}" y="${B+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">${x<0?'−'+(-x):x}</text>`;
+ for(let y=yl;y<=yh;y++)s+=`<line y1="${Yp(y)}" y2="${Yp(y)}" x1="${L}" x2="${R}" stroke="${y?'#1c2a33':'#3b4a56'}"/>`+(y%2===0?`<text x="${L-6}" y="${Yp(y)+4}" text-anchor="end" font-size="11" font-weight="700" fill="#94a3b8">${y<0?'−'+(-y):y}</text>`:'');
+ const line=(m,b,c,on,w)=>`<line clip-path="url(#c)" x1="${X(xl)}" y1="${Yp(m*xl+b)}" x2="${X(xh)}" y2="${Yp(m*xh+b)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${on?0:1}" style="transition:stroke-dashoffset 1.3s ease;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))"/>`;
+ s+=line(Y.m1,Y.b1,'#f2b84b',st>=1,Y.same?9:4)+line(Y.m2,Y.b2,'#3cc4b4',st>=2,4);
+ if(Y.x!==null&&st>=3){const y=Y.m1*Y.x+Y.b1;s+=`<circle cx="${X(Y.x)}" cy="${Yp(y)+2}" r="10" fill="#000" opacity=".5"/><circle class="pt" cx="${X(Y.x)}" cy="${Yp(y)}" r="9" fill="url(#pg)" stroke="#500724"/><text x="${X(Y.x)+14}" y="${Yp(y)-12}" font-size="15" font-weight="800" fill="#fbcfe8" style="paint-order:stroke;stroke:#0b0f14;stroke-width:4px">(${Y.x}, ${y})</text>`}
+ $('g').innerHTML=s}
+function steps(){const Y=sys();if(Y.same)return[{say:`Two equations: ${eq(Y.m1,Y.b1)} and ${e2(Y)}.`,st:0,c:2,w:0},{say:'Draw the first line.',st:1,c:2,w:0},{say:`Draw the second… it lands exactly on the first! ${e2(Y)} is the same as ${eq(Y.m1,Y.b1)}.`,st:2,c:2,w:1},{say:'Every point of the line is on both: <b>infinitely many solutions</b>.',st:2,c:2,w:1,sol:'infinitely many'}];
+ if(Y.par)return[{say:`Two equations: ${eq(Y.m1,Y.b1)} and ${eq(Y.m2,Y.b2)}.`,st:0,c:2,w:0},{say:'Draw the first line.',st:1,c:2,w:0},{say:'Draw the second. Same slope, '+Y.m1+': the lines are <b>parallel</b>.',st:2,c:2,w:0},{say:'Parallel lines never meet: <b>no solution</b>.',st:2,c:2,w:0,sol:'no solution'}];
+ const y=Y.m1*Y.x+Y.b1;return[
+ {say:`A <b>system</b>: two equations at the same time. Which x and y make both true? We solve it three ways.`,st:0,c:2,m:-1,w:[]},
+ {say:`<b>1. Graph.</b> Draw the first line: ${eq(Y.m1,Y.b1)}.`,st:1,c:2,m:0,w:[]},
+ {say:`Draw the second: ${eq(Y.m2,Y.b2)}.`,st:2,c:2,m:0,w:[]},
+ {say:`They cross at one point: (${n(Y.x)}, ${n(y)}). It is on both lines.`,st:3,c:2,m:0,w:['g']},
+ {say:`<b>2. Substitution.</b> The first says y = ${co(Y.m1)}x${tail(Y.b1)}. Put that in place of y in the second.`,st:3,c:2,m:1,w:['s1']},
+ {say:`Solve it: x = ${n(Y.x)}. Then y = ${n(y)}. The same point!`,st:3,c:2,m:1,w:['s1','s2','s3']},
+ {say:`<b>3. Elimination.</b> Take the second equation from the first: the y's cancel out.`,st:3,c:2,m:2,w:['e1']},
+ {say:`So x = ${n(Y.x)}, and y = ${n(y)}. Three ways, one answer: <b>(${n(Y.x)}, ${n(y)})</b>.`,st:3,c:2,m:2,w:['e1','e2','e3'],sol:`(${n(Y.x)}, ${n(y)})`}]}
+function render(){const S2=steps(),st=S2[step],Y=sys();graph(st.st);$('ta').textContent=eq(Y.m1,Y.b1);$('tb').textContent=e2(Y);$('ca').classList.toggle('on',st.c>=1);$('cb').classList.toggle('on',st.c>=2);
+ $('sol').classList.toggle('on',!!st.sol);$('sol').innerHTML=st.sol?`solution: ${st.sol}`:'';
+ const y0=Y.x!==null?Y.m1*Y.x+Y.b1:0,X=Y.x!==null?(Y.x<0?'('+n(Y.x)+')':Y.x):'';
+ const L={g:[`the lines cross at (${n(Y.x)}, ${n(y0)})`],
+  s1:[`${co(Y.m1)}x${tail(Y.b1)} = ${co(Y.m2)}x${tail(Y.b2)}`],
+  s2:Y.m1-Y.m2===1?[]:[`${co(Y.m1-Y.m2)}x = ${n(Y.b2-Y.b1)}`],
+  s3:[`x = ${n(Y.x)},  y = ${Y.m1===1?'':Y.m1===-1?'−':n(Y.m1)+'·'}${X}${tail(Y.b1)} = ${n(y0)}`],
+  e1:[`y − y = (${co(Y.m1)}x${tail(Y.b1)}) − (${co(Y.m2)}x${tail(Y.b2)})`],
+  e2:[`0 = ${co(Y.m1-Y.m2)}x${tail(Y.b1-Y.b2)}`],
+  e3:[`x = ${n(Y.x)},  y = ${n(y0)}`]};
+ const H={g:'Graph',s1:'Substitution',e1:'Elimination'};
+ let W=[];if(Y.x!==null){(st.w||[]).forEach(k=>{if(H[k])W.push(`<div class="h on">${H[k]}</div>`);(L[k]||[]).forEach(s=>W.push(`<div class="on">${s}</div>`))})}else if(Y.same&&step>=2)W=[`<div class="on">${e2(Y)} → ${eq(Y.m1,Y.b1)}</div>`];
+ $('work').innerHTML=W.join('');document.querySelectorAll('#mt span').forEach(s=>s.classList.toggle('on',+s.dataset.m===st.m));document.getElementById('mt').style.visibility=Y.x!==null?'visible':'hidden';$('say').innerHTML=st.say;$('dots').innerHTML=S2.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}
+function go(s){step=Math.max(0,Math.min(steps().length-1,s));render()}
+function stop(){clearTimeout(timer);timer=0;$('play').textContent='▶ Explain to me'}
+$('next').onclick=()=>{stop();go(step+1)};$('back').onclick=()=>{stop();go(step-1)};
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='❚❚ Pause';go(0);const t=()=>{if(step<steps().length-1)timer=setTimeout(()=>{go(step+1);t()},2800);else stop()};t()};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));k=+c.dataset.s;stop();go(0)});
+// New numbers: a random system — the solution (x, y) whole and on the graph, two different slopes; now and then
+// parallel lines or the same line
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+document.getElementById('rnd').onclick=()=>{const kind=Math.random();let s;
+ if(kind<0.7){const x=R(1,5),y=R(1,9);let m1,m2;do{m1=R(-3,3);m2=R(-3,3)}while(!m1||!m2||m1===m2||Math.abs(y-m1*x)>9||Math.abs(y-m2*x)>9);s=[m1,y-m1*x,m2,y-m2*x]}
+ else if(kind<0.85){const m=R(1,3)*(Math.random()<.5?-1:1),b=R(-2,4);s=[m,b,m,b+R(2,4)*(Math.random()<.5?-1:1)]}
+ else{s=[R(1,2),R(1,4),'same']}
+ S[4]=s;k=4;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));stop();go(0)};
+go(0);
+</script>
+</body>
+</html>

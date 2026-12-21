@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functions board mock-up</title>
+<style>
+:root{--x:#f2b84b;--y:#a78bfa;--f:#3cc4b4;--bg:#0b0f14;--ink:#e4e7eb;--mut:#94a3b8}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#fda4af 60%,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.sub{color:var(--mut);margin:4px 0 16px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid #3a2730;background:linear-gradient(180deg,#2a1b22,#1a1116);color:#fecdd3;font:800 13px Georgia,serif;font-style:italic;padding:7px 12px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #0a0608,inset 0 1px 0 rgba(255,255,255,.08)}
+.chip.on{border-color:#f43f5e;color:#fff;background:linear-gradient(180deg,#4a1d2a,#2a1018);box-shadow:0 3px 0 #5b1324,0 0 0 3px rgba(244,63,94,.15)}
+.btn{border:0;border-radius:12px;padding:9px 16px;font:800 14px inherit;cursor:pointer;color:#06231f;background:linear-gradient(180deg,#5eead4,#14b8a6);box-shadow:0 4px 0 #0b5f56,inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.ghost{color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13,inset 0 1px 0 rgba(255,255,255,.1)}
+.sp{flex:1}
+.board{position:relative;border-radius:22px;border:1px solid #2a1c22;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 2px 0 #3a1c26,0 4px 0 #2a121a,0 6px 0 #1c0c12,0 22px 40px rgba(0,0,0,.55);display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
+/* the machine */
+.mach{position:relative;height:210px;perspective:800px}
+.box{position:absolute;left:50%;top:50%;width:200px;height:96px;margin:-48px 0 0 -100px;z-index:1;transform:rotateX(10deg)}
+.face{position:absolute;border-radius:10px;display:grid;place-items:center}
+.front{inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:linear-gradient(180deg,#25695f,#103a35);border:1px solid #5eead4;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -6px 14px rgba(0,0,0,.35),0 2px 0 #1f7f75,0 4px 0 #1a6b63,0 6px 0 #155a53,0 8px 0 #104842,0 10px 0 #0b3632,0 12px 0 #05100f,0 22px 26px rgba(0,0,0,.6);font:700 italic 22px Georgia,serif;color:#e6fffb;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.top{left:0;right:0;top:0;height:60px;background:linear-gradient(180deg,#3cc4b4,#1f7f75);transform:rotateX(90deg) translateZ(30px);transform-origin:top;border-radius:10px 10px 0 0}
+.side{top:0;bottom:0;right:0;width:60px;background:linear-gradient(90deg,#14504a,#0b2f2b);transform:rotateY(90deg) translateZ(30px);transform-origin:right}
+.gear{position:absolute;right:10px;top:8px;width:20px;height:20px;border-radius:50%;border:3px dashed #9ff3e7;opacity:.6;animation:spin 4s linear infinite paused}
+.run .gear{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chute{position:absolute;z-index:0;top:50%;height:16px;margin-top:-8px;background:linear-gradient(180deg,#2a3441,#161d27);border-radius:8px;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.chute.in{left:2%;width:32%}.chute.out{right:2%;width:32%}
+.ball{position:absolute;z-index:0;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center;font:800 18px Inter,sans-serif;color:#1a1204;opacity:0;transition:left 1s cubic-bezier(.45,0,.25,1),opacity .3s,transform .4s}
+.ball.x{background:radial-gradient(circle at 35% 30%,#ffe7a8,#f2b84b 55%,#9c6a12);box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.25)}
+.ball.y{background:radial-gradient(circle at 35% 30%,#e9dcff,#a78bfa 55%,#5b3fb0);color:#140a2a;box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.25)}
+.lab{position:absolute;bottom:4px;font:800 12px Inter;letter-spacing:.12em;color:var(--mut)}
+/* the table */
+table{border-collapse:separate;border-spacing:4px;margin:6px auto 0}
+td{min-width:46px;height:36px;text-align:center;border-radius:9px;font:800 17px Inter;background:#0f1a20;border:1px solid #22333b;transition:opacity .4s,transform .5s}
+td.h{background:#141b24;font:800 italic 14px Georgia,serif;min-width:58px}
+td.off{opacity:0;transform:perspective(300px) rotateX(-70deg)}
+.rx td{color:var(--x)}.ry td{color:var(--y)}
+svg{width:100%;height:auto;display:block}
+.eq{margin-top:10px;text-align:center;font:700 italic clamp(20px,2.6vw,28px) Georgia,serif;transition:opacity .6s}
+.say{margin:14px auto 0;max-width:760px;min-height:58px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#1b2530,#121922);border:1px solid #2b3a48;font-size:16px;font-weight:600}
+.say b{color:#86efac}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#334155}.dots i.on{background:#f43f5e;transform:scale(1.25)}
+@media (max-width:760px){.board{grid-template-columns:1fr;padding:10px}.mach{height:160px}.box{transform:rotateX(10deg) scale(.82)}.front{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Functions</h1>
+  <p class="sub">8th grade · Middle School — a function is a machine: one input in, exactly one output out.</p>
+  <div class="bar">
+    <span style="color:var(--mut);font-weight:700;font-size:13px">Rule:</span>
+    <button class="chip on" data-f="lin">f(x) = 2x + 1</button>
+    <button class="chip" data-f="lin2">f(x) = 3x − 2</button>
+    <button class="chip" data-f="neg">f(x) = −x + 4</button>
+    <button class="chip" data-f="sq">f(x) = x²</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="back">‹ Back</button>
+    <button class="btn ghost" id="next">Next ›</button>
+    <button class="btn" id="play">▶ Explain to me</button>
+  </div>
+  <div class="board">
+    <div>
+      <div class="mach" id="mach">
+        <div class="chute in"></div><div class="chute out"></div>
+        <div class="box"><div class="face front" id="rule"></div></div>
+        <div class="ball x" id="bx"></div><div class="ball y" id="by"></div>
+        <span class="lab" style="left:4%">INPUT x</span><span class="lab" style="right:4%">OUTPUT f(x)</span>
+      </div>
+      <table id="tab"></table>
+    </div>
+    <div><svg id="g" viewBox="0 0 320 300"></svg><div class="eq" id="eq"></div></div>
+  </div>
+  <div class="say" id="say"></div>
+  <div class="dots" id="dots"></div>
+</div>
+<script>
+const F={lin:{t:'f(x) = 2x + 1',f:x=>2*x+1,xs:[0,1,2,3],lin:true,m:2,b:1},lin2:{t:'f(x) = 3x − 2',f:x=>3*x-2,xs:[0,1,2,3],lin:true,m:3,b:-2},neg:{t:'f(x) = −x + 4',f:x=>-x+4,xs:[0,1,2,3],lin:true,m:-1,b:4},sq:{t:'f(x) = x²',f:x=>x*x,xs:[-2,-1,0,1,2],lin:false}};
+let K='lin',step=0,shown=0,timer=0,flying=0;
+const $=id=>document.getElementById(id);
+const fmt=s=>s.replace(/x/g,'<i style="color:var(--x)">x</i>').replace('f(','<span style="color:var(--f)">f</span>(');
+function graph(n,curve){const P=F[K],ys=P.xs.map(P.f),lo=Math.min(0,...ys)-1,hi=Math.max(...ys)+1,xl=Math.min(0,...P.xs)-1,xh=Math.max(...P.xs)+1;
+ const W=320,H=300,L=30,T=10,R=W-10,B=H-26,X=x=>L+(x-xl)/(xh-xl)*(R-L),Y=y=>B-(y-lo)/(hi-lo)*(B-T);let s='';
+ s+=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="10" fill="#0d151b" stroke="#22333b"/>`;
+ for(let x=Math.ceil(xl);x<=xh;x++)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${B}" stroke="${x===0?'#3b4a56':'#1c2a33'}"/><text x="${X(x)}" y="${B+16}" text-anchor="middle" font-size="11" font-weight="700" fill="#f2b84b">${x}</text>`;
+ for(let y=Math.ceil(lo);y<=hi;y++)s+=`<line y1="${Y(y)}" y2="${Y(y)}" x1="${L}" x2="${R}" stroke="${y===0?'#3b4a56':'#1c2a33'}"/>`+(y%2===0||hi-lo<10?`<text x="${L-6}" y="${Y(y)+4}" text-anchor="end" font-size="11" font-weight="700" fill="#a78bfa">${y}</text>`:'');
+ if(curve){let d='';const a=xl+.3,b=xh-.3;for(let i=0;i<=60;i++){const x=a+(b-a)*i/60,y=P.f(x);if(y<lo||y>hi)continue;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+  s+=`<path d="${d}" fill="none" stroke="#3cc4b4" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.4s" fill="freeze"/></path>`}
+ P.xs.slice(0,n).forEach(x=>{s+=`<circle cx="${X(x)}" cy="${Y(P.f(x))+2}" r="8" fill="#000" opacity=".5"/><circle cx="${X(x)}" cy="${Y(P.f(x))}" r="7.5" fill="url(#pg)" stroke="#2e1d66"/>`});
+ $('g').innerHTML=`<defs><radialGradient id="pg" cx=".35" cy=".3"><stop offset="0" stop-color="#e9dcff"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b3fb0"/></radialGradient></defs>`+s}
+function table(n){const P=F[K];$('tab').innerHTML=`<tr class="rx"><td class="h">x</td>${P.xs.map((x,i)=>`<td class="${i<n?'':'off'}">${x}</td>`).join('')}</tr><tr class="ry"><td class="h" style="color:var(--f)">f(x)</td>${P.xs.map((x,i)=>`<td class="${i<n?'':'off'}">${P.f(x)}</td>`).join('')}</tr>`}
+function fly(x){const bx=$('bx'),by=$('by'),P=F[K];bx.textContent=x;by.textContent=P.f(x);
+ bx.style.transition='none';bx.style.left='8%';bx.style.opacity=1;by.style.opacity=0;by.style.transition='none';by.style.left='50%';bx.offsetWidth;
+ bx.style.transition='';by.style.transition='';$('mach').classList.add('run');
+ setTimeout(()=>{bx.style.left='50%';bx.style.transform='scale(.4)'},50);
+ setTimeout(()=>{bx.style.opacity=0;bx.style.transform='';by.style.opacity=1;by.style.left='92%'},1000);
+ setTimeout(()=>$('mach').classList.remove('run'),1900)}
+const STEPS=()=>{const P=F[K],n=P.xs.length;return[
+ {say:`A <b>function</b> is like a machine with a rule: ${P.t.replace('f(x) = ','')}. You put a number in, one number comes out.`,n:0},
+ ...P.xs.map((x,i)=>({say:`In goes ${x}: f(${x}) = ${P.t.split('= ')[1].replace(/x/g,`(${x})`).replace(/(\d)\(/g,'$1·(')} = <b>${P.f(x)}</b>.`,n:i+1,fly:x})),
+ {say:`Every input has exactly <b>one</b> output. Each pair (x, f(x)) is a point on the graph.`,n,pts:true},
+ {say:P.lin?`The points lie on a straight line: a <b>linear</b> function. Slope ${P.m}, it crosses the y-axis at ${P.b}.`:`The points make a curve, not a line: a <b>nonlinear</b> function.`,n,pts:true,curve:true,eq:true}]};
+function render(){const S=STEPS(),st=S[step];table(st.n);graph(st.pts?st.n:st.n,!!st.curve);$('say').innerHTML=st.say;$('rule').innerHTML=fmt(F[K].t)+'<span class="gear"></span>';
+ $('eq').innerHTML=st.eq?(F[K].lin?`y = <span style="color:var(--f)">${F[K].m}</span><i style="color:var(--x)">x</i> ${F[K].b<0?'−':'+'} ${Math.abs(F[K].b)} · <span style="font-size:.7em;color:#86efac;font-style:normal">linear</span>`:`y = <i style="color:var(--x)">x</i>² · <span style="font-size:.7em;color:#fca5a5;font-style:normal">nonlinear</span>`):'&nbsp;';
+ if(st.fly!==undefined)fly(st.fly);
+ $('dots').innerHTML=S.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}
+function go(s){step=Math.max(0,Math.min(STEPS().length-1,s));render()}
+function stop(){clearTimeout(timer);timer=0;$('play').textContent='▶ Explain to me'}
+$('next').onclick=()=>{stop();go(step+1)};$('back').onclick=()=>{stop();go(step-1)};
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='❚❚ Pause';go(0);const t=()=>{if(step<STEPS().length-1)timer=setTimeout(()=>{go(step+1);t()},2700);else stop()};t()};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));K=c.dataset.f;stop();go(0)});
+go(0);
+</script>
+</body>
+</html>

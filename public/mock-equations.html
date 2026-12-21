@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equations board mock-up</title>
+<style>
+:root{--x:#a78bfa;--n:#f2b84b;--ok:#3cc4b4;--ink:#e4e7eb;--mut:#94a3b8}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;background:linear-gradient(180deg,#fff,#fda4af 60%,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.sub{color:var(--mut);margin:4px 0 16px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid #3a2730;background:linear-gradient(180deg,#2a1b22,#1a1116);color:#fecdd3;font:800 italic 13px Georgia,serif;padding:7px 12px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #0a0608}
+.chip.on{border-color:#f43f5e;color:#fff;background:linear-gradient(180deg,#4a1d2a,#2a1018);box-shadow:0 3px 0 #5b1324,0 0 0 3px rgba(244,63,94,.15)}
+.btn{border:0;border-radius:12px;padding:9px 16px;font:800 14px inherit;cursor:pointer;color:#06231f;background:linear-gradient(180deg,#5eead4,#14b8a6);box-shadow:0 4px 0 #0b5f56,inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.ghost{color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13}
+.sp{flex:1}
+.board{border-radius:22px;border:1px solid #2a1c22;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 2px 0 #3a1c26,0 4px 0 #2a121a,0 6px 0 #1c0c12,0 22px 40px rgba(0,0,0,.55);padding:14px 16px 18px}
+.eqline{text-align:center;font:700 italic clamp(24px,3.4vw,38px) Georgia,serif;min-height:1.5em;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.eqline .x{color:var(--x)}.eqline .n{color:var(--n)}
+.work{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 italic clamp(15px,1.8vw,19px) Georgia,serif;color:#cbd5e1;min-height:4.6em}
+.work div{opacity:0;transform:translateY(6px);transition:.5s}.work div.on{opacity:1;transform:none}
+.work .op{color:#fca5a5;font-style:normal;font-size:.8em;margin-left:.6em}
+/* the balance */
+.scale{position:relative;height:300px;max-width:640px;margin:0 auto}
+.post{position:absolute;left:50%;bottom:20px;width:18px;margin-left:-9px;height:190px;background:linear-gradient(90deg,#6b7280,#d1d5db 45%,#4b5563);border-radius:6px;box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.base{position:absolute;left:50%;bottom:6px;width:180px;margin-left:-90px;height:22px;border-radius:10px;background:linear-gradient(180deg,#9ca3af,#4b5563);box-shadow:0 4px 0 #1f2937,0 12px 20px rgba(0,0,0,.5)}
+.beam{position:absolute;left:8%;right:8%;top:84px;height:14px;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+.bar2{position:absolute;inset:0;border-radius:8px;background:linear-gradient(180deg,#e5e7eb,#9ca3af 50%,#4b5563);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.pivot{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f43f5e 50%,#7f1d1d);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.hang{position:absolute;top:7px;width:0;transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+.hang.l{left:12%}.hang.r{right:12%}
+.rope{position:absolute;left:-1px;top:0;width:2px;height:70px;background:#94a3b8}
+.rope.b{transform:rotate(18deg);transform-origin:top}.rope.c{transform:rotate(-18deg);transform-origin:top}
+.pan{position:absolute;top:66px;left:-90px;width:180px;height:18px;border-radius:0 0 90px 90px/0 0 18px 18px;background:linear-gradient(180deg,#d1d5db,#6b7280);box-shadow:0 8px 14px rgba(0,0,0,.5)}
+.load{position:absolute;bottom:16px;flex-wrap:wrap-reverse;left:6px;right:6px;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-items:flex-end;gap:3px}
+.xb{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;font:800 italic 17px Georgia,serif;color:#fff;background:linear-gradient(160deg,#c4b5fd,#7c3aed 60%,#4c1d95);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #2e1065,0 5px 8px rgba(0,0,0,.5);transition:opacity .5s,transform .6s}
+.u{width:18px;height:18px;border-radius:5px;background:linear-gradient(160deg,#ffe7a8,#f2b84b 60%,#9c6a12);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #5c3d07,0 3px 5px rgba(0,0,0,.5);transition:opacity .5s,transform .6s}
+.gone{opacity:0;transform:translateY(-40px) scale(.6)}
+.grp{outline:2px dashed rgba(60,196,180,.8);outline-offset:3px;border-radius:6px;display:inline-grid;grid-template-columns:repeat(var(--gc,2),18px);gap:3px;padding:2px;margin:0 5px;align-content:end}
+.say{margin:14px auto 0;max-width:760px;min-height:58px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#1b2530,#121922);border:1px solid #2b3a48;font-size:16px;font-weight:600}
+.say b{color:#86efac}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:50%;background:#334155}.dots i.on{background:#f43f5e;transform:scale(1.25)}
+@media (max-width:760px){.scale{height:250px;transform:scale(.82);transform-origin:top center;margin-bottom:-45px}.hang.l{left:4%}.hang.r{right:4%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Equations</h1>
+  <p class="sub">8th grade · Middle School — an equation is a balance: do the same to both sides and it stays level.</p>
+  <div class="bar">
+    <span style="color:var(--mut);font-weight:700;font-size:13px">Solve:</span>
+    <button class="chip on" data-e="2,3,11">2x + 3 = 11</button>
+    <button class="chip" data-e="3,2,14">3x + 2 = 14</button>
+    <button class="chip" data-e="4,1,13">4x + 1 = 13</button>
+    <button class="chip" data-e="2,5,13">2x + 5 = 13</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="back">‹ Back</button>
+    <button class="btn ghost" id="next">Next ›</button>
+    <button class="btn" id="play">▶ Explain to me</button>
+  </div>
+  <div class="board">
+    <div class="eqline" id="eq"></div>
+    <div class="scale">
+      <div class="post"></div><div class="base"></div>
+      <div class="beam" id="beam"><div class="bar2"></div><div class="pivot"></div>
+        <div class="hang l" id="hl"><div class="rope b"></div><div class="rope c"></div><div class="rope"></div><div class="pan"><div class="load" id="L"></div></div></div>
+        <div class="hang r" id="hr"><div class="rope b"></div><div class="rope c"></div><div class="rope"></div><div class="pan"><div class="load" id="R"></div></div></div>
+      </div>
+    </div>
+    <div class="work" id="work"></div>
+  </div>
+  <div class="say" id="say"></div>
+  <div class="dots" id="dots"></div>
+</div>
+<script>
+let a=2,b=3,c=11,step=0,timer=0;const $=id=>document.getElementById(id);
+const E=(l,r)=>`<span>${l}</span> = <span>${r}</span>`;
+const X=k=>`${k===1?'':`<span class="n">${k}</span>`}<span class="x">x</span>`,N=v=>`<span class="n">${v}</span>`;
+function steps(){const x=(c-b)/a;return[
+ {say:`An equation is a <b>balance</b>. Left: ${a} boxes of x and ${b} little weights. Right: ${c} little weights. It is level: both sides weigh the same.`,eq:E(`${X(a)} + ${N(b)}`,N(c)),rm:0,tilt:0,w:0},
+ {say:`To find x, get the boxes alone. Take ${b} weights off the left…`,eq:E(`${X(a)} + ${N(b)}`,N(c)),rm:1,tilt:1,w:1},
+ {say:`…and ${b} off the right too. Same on both sides: level again!`,eq:E(X(a),N(c-b)),rm:2,tilt:0,w:2},
+ {say:`Now ${a} boxes weigh ${c-b}. Share both sides into ${a} equal groups.`,eq:E(X(a),N(c-b)),rm:2,tilt:0,grp:true,w:3},
+ {say:`One box weighs ${x}: <b>x = ${x}</b>.`,eq:E(X(1),N(x)),rm:2,tilt:0,one:true,w:4},
+ {say:`Check: ${a} × ${x} + ${b} = ${a*x+b}. ✓ The answer is right.`,eq:E(X(1),N(x)),rm:2,tilt:0,one:true,w:5}]}
+function draw(st){const x=(c-b)/a;let L='',R='';
+ for(let i=0;i<a;i++)L+=`<div class="xb ${st.one&&i>0?'gone':''}">x</div>`;
+ for(let i=0;i<b;i++)L+=`<div class="u ${st.rm>=1?'gone':''}"></div>`;
+ if(st.grp){R=Array.from({length:a},()=>`<span class="grp" style="--gc:${x>4?3:2}">${'<div class="u"></div>'.repeat(x)}</span>`).join('')}
+ else{for(let i=0;i<c-b;i++)R+=`<div class="u ${st.one&&i>=x?'gone':''}"></div>`;for(let i=0;i<b;i++)R+=`<div class="u ${st.rm>=2?'gone':''}"></div>`}
+ $('L').innerHTML=L;$('R').innerHTML=R;
+ const t=st.tilt*7;$('beam').style.transform=`rotate(${t}deg)`;$('hl').style.transform=`rotate(${-t}deg)`;$('hr').style.transform=`rotate(${-t}deg)`}
+function render(){const S=steps(),st=S[step],x=(c-b)/a;draw(st);$('eq').innerHTML=st.eq;$('say').innerHTML=st.say;
+ const W=[`${a}x + ${b} = ${c}`,`${a}x + ${b} − ${b} = ${c} − ${b}<span class="op">−${b} on both sides</span>`,`${a}x = ${c-b}`,`${a}x ÷ ${a} = ${c-b} ÷ ${a}<span class="op">÷${a} on both sides</span>`,`x = ${x}`];
+ $('work').innerHTML=W.map((w,i)=>`<div class="${i<st.w?'on':''}">${w}</div>`).join('');
+ $('dots').innerHTML=S.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}
+function go(s){step=Math.max(0,Math.min(steps().length-1,s));render()}
+function stop(){clearTimeout(timer);timer=0;$('play').textContent='▶ Explain to me'}
+$('next').onclick=()=>{stop();go(step+1)};$('back').onclick=()=>{stop();go(step-1)};
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='❚❚ Pause';go(0);const t=()=>{if(step<steps().length-1)timer=setTimeout(()=>{go(step+1);t()},3000);else stop()};t()};
+document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));[a,b,c]=ch.dataset.e.split(',').map(Number);stop();go(0)});
+go(0);
+</script>
+</body>
+</html>

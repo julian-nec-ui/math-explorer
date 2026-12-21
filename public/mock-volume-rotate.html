@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volume: turn the shapes</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:#e4e7eb;font:15px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+h1{margin:0 0 4px;font-size:26px;font-weight:900}
+.note{color:#94a3b8;margin:0 0 14px;font-size:13px}
+.card{border-radius:18px;border:1px solid #5a2a36;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 3px 0 #9b3a4c,0 6px 0 #843042,0 9px 0 #6c2637,0 12px 0 #541d2b,0 15px 0 #3d1520,0 30px 48px rgba(0,0,0,.55);padding:14px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.tab{border:1px solid #334155;border-radius:10px;padding:7px 14px;font:900 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--c);transform:translateY(3px);box-shadow:0 1px 0 var(--c),0 3px 0 rgba(0,0,0,.5);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#1b2330),#141a22)}
+svg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none;cursor:grab;user-select:none}
+svg:active{cursor:grabbing}
+.py{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:4px 0 2px;font:700 17px Inter;text-wrap:balance}
+.py .k{color:#fde68a;font-weight:900;margin-right:4px}.py .d{color:#7dd3fc;font-weight:900}.py .ok{color:#86efac}
+.rad{display:inline-flex;align-items:stretch;vertical-align:-0.25em;line-height:1.1}.rad svg{width:.75em;height:auto;max-height:none;cursor:auto}.rad span{border-top:2px solid currentColor;padding:1px .15em 0}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:8px;font:800 12px Inter;color:#bae6fd}
+.ctl input{width:100%;accent-color:#38bdf8}
+.ctl output{color:#94a3b8;font-weight:700;min-width:3.5em;text-align:right}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.btn.on{box-shadow:0 1px 0 #38bdf8,inset 0 0 0 1px #38bdf8;color:#fff;transform:translateY(3px)}
+.btn{border:0;border-radius:10px;padding:8px 14px;font:800 13px Inter;color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13;cursor:pointer}
+</style></head><body><div class="wrap">
+<h1>Turn the shapes</h1>
+<p class="note">Grab the shape and drag (left / right always turns it around its own axis — from the top it turns like a wheel): left / right turns it around the up-down axis (Y), up / down around the side axis (X). The Z slider (or two fingers twisting, or Shift + drag) turns it around the axis that points at you. Hidden edges stay dashed while it turns. Let go while moving and it keeps spinning a little.</p>
+<div class="card">
+  <div class="tabs"><span class="tab on" style="--c:#38bdf8" data-t="0">Cylinder</span><span class="tab" style="--c:#6fbf8e" data-t="1">Cone</span><span class="tab" style="--c:#f472b6" data-t="2">Sphere</span></div>
+  <svg id="s" viewBox="-200 -190 400 380"></svg>
+  <div class="bar" id="pal"><span style="font:800 12px Inter;color:#94a3b8;align-self:center">Triangle colour:</span></div>
+  <div id="py" class="py"></div>
+  <div class="ctl">
+    <span>X</span><input id="rx" type="range" min="-180" max="180" value="20"><output id="ox"></output>
+    <span>Y</span><input id="ry" type="range" min="-180" max="180" value="0"><output id="oy"></output>
+    <span>Z</span><input id="rz" type="range" min="-180" max="180" value="0"><output id="oz"></output>
+  </div>
+  <div class="bar"><button class="btn" id="reset">↺ Back to the start</button><button class="btn" id="spin">⟳ Spin slowly</button><button class="btn" id="top">⊙ Look from the top</button><button class="btn" id="side">▭ Look from the side</button></div>
+  <div class="bar"><span style="font:800 12px Inter;color:#94a3b8;align-self:center">Spin around:</span><button class="btn ax on" data-a="y">its own axis (Y)</button><button class="btn ax" data-a="x">X</button><button class="btn ax" data-a="z">Z (facing you)</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), S=$('s');
+let T=0, r=3, h=5;
+let ax=20*Math.PI/180, ay=0, az=0, vx=0, vy=0, spin=false, spinAx='y';
+const COL=[['#38bdf8','#7dd3fc'],['#6fbf8e','#bfe8cd'],['#f472b6','#fbcfe8']];
+// rotation: R = Rz · Rx · Ry (Y first, so dragging sideways always turns around the shape's own axis)
+function rot(p){let [x,y,z]=p;
+  let c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];
+  c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];
+  c=Math.cos(az);s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];
+  return [x,y,z];}
+const U=()=>Math.min(40,280/Math.max(h,2*r),150/r);
+// projection: a little perspective; y up on screen
+const D=1400;function pr(p){const k=D/(D-p[2]);return [p[0]*k,-p[1]*k,p[2]];}
+const N=56;
+function mesh(){const u=U(),R=r*u,H=(T===2?2*r:h)*u,F=[];// faces: {pts:[3d], n:[3d]}
+  if(T===0){for(let i=0;i<N;i++){const a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI;F.push({p:[[R*Math.cos(a),-H/2,R*Math.sin(a)],[R*Math.cos(b),-H/2,R*Math.sin(b)],[R*Math.cos(b),H/2,R*Math.sin(b)],[R*Math.cos(a),H/2,R*Math.sin(a)]],n:[Math.cos((a+b)/2),0,Math.sin((a+b)/2)],side:i});}
+    F.push({p:[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI;return[R*Math.cos(a),H/2,R*Math.sin(a)]}),n:[0,1,0],cap:1});
+    F.push({p:[...Array(N)].map((_,i)=>{const a=-i/N*2*Math.PI;return[R*Math.cos(a),-H/2,R*Math.sin(a)]}),n:[0,-1,0],cap:-1});}
+  if(T===1){const sl=Math.atan2(R,H);for(let i=0;i<N;i++){const a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI,m=(a+b)/2;F.push({p:[[R*Math.cos(a),-H/2,R*Math.sin(a)],[R*Math.cos(b),-H/2,R*Math.sin(b)],[0,H/2,0]],n:[Math.cos(m)*Math.cos(sl),Math.sin(sl),Math.sin(m)*Math.cos(sl)],side:i});}
+    F.push({p:[...Array(N)].map((_,i)=>{const a=-i/N*2*Math.PI;return[R*Math.cos(a),-H/2,R*Math.sin(a)]}),n:[0,-1,0],cap:-1});}
+  if(T===2){const M=18;for(let j=0;j<M;j++)for(let i=0;i<N/2;i++){const t1=-Math.PI/2+j/M*Math.PI,t2=-Math.PI/2+(j+1)/M*Math.PI,a=i/(N/2)*2*Math.PI,b=(i+1)/(N/2)*2*Math.PI;const P=(t,f)=>[R*Math.cos(t)*Math.cos(f),R*Math.sin(t),R*Math.cos(t)*Math.sin(f)];const tm=(t1+t2)/2,fm=(a+b)/2;F.push({p:[P(t1,a),P(t1,b),P(t2,b),P(t2,a)],n:[Math.cos(tm)*Math.cos(fm),Math.sin(tm),Math.cos(tm)*Math.sin(fm)]});}}
+  return {F,R,H};}
+// a 3D curve split in front (solid) and back (dashed) pieces; `front(i)` says if piece i is seen
+function curve(pts,front,col,w,closed=true){let out='',cur=[],cf=null;const n=closed?pts.length:pts.length-1;
+  const flush=()=>{if(cur.length>1)out+=`<polyline points="${cur.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${cf?w:w*0.75}" ${cf?'':'stroke-dasharray="5 5" opacity=".7"'} stroke-linecap="round"/>`;cur=[];};
+  for(let i=0;i<n;i++){const f=front(i),a=pr(rot(pts[i])),b=pr(rot(pts[(i+1)%pts.length]));if(f!==cf){flush();cf=f;}if(!cur.length)cur.push(a);cur.push(b);}flush();return out;}
+const seen=n=>rot(n)[2]>0;
+// the triangle's lines (Julian: #70DB70, only the colour, sharp — no dark line under it)
+let GOLD='#70DB70';
+function tri(a,b,front){const p=pr(rot(a)),q=pr(rot(b)),xy=`x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"`;
+  return `<line ${xy} stroke="${GOLD}" stroke-width="1.5" stroke-linecap="butt" ${front?'':'stroke-dasharray="5 4"'}/>`;}
+// a small square at a right angle: corner c, along the unit directions u and v
+function rightMark(c,u,v,s){const P=[c,[c[0]+u[0]*s,c[1]+u[1]*s,c[2]+u[2]*s],[c[0]+u[0]*s+v[0]*s,c[1]+u[1]*s+v[1]*s,c[2]+u[2]*s+v[2]*s],[c[0]+v[0]*s,c[1]+v[1]*s,c[2]+v[2]*s]].map(p=>pr(rot(p)));return `<polyline points="${P.slice(1).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${GOLD}" stroke-width="1.3"/>`;}
+function draw(){const {F,R,H}=mesh(),[c0,c1]=COL[T];let g='';
+  // the shadow on the "floor"
+  g+=`<ellipse cx="0" cy="${Math.min(170,H/2+R*0.5+20)}" rx="${R*1.2}" ry="${R*0.25}" fill="#000" opacity=".35"/>`;
+  // glass faces: back ones first, light from the top left
+  const L=[-0.45,0.6,0.65];const fs=F.map(f=>{const rn=rot(f.n),z=f.p.reduce((s,p)=>s+rot(p)[2],0)/f.p.length;return{f,rn,z};}).sort((a,b)=>a.z-b.z);
+  for(const {f,rn} of fs){const lit=Math.max(0,rn[0]*L[0]+rn[1]*L[1]+rn[2]*L[2]),front=rn[2]>0;const edge=Math.min(1,Math.abs(rn[2])*3),op=(f.cap?0.16:front?0.12+lit*0.22:0.06)*(f.cap?1:0.35+0.65*edge);
+    g+=`<polygon points="${f.p.map(p=>pr(rot(p))).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${c0}" fill-opacity="${op.toFixed(3)}" stroke="none"/>`;}
+  const circ=(y,rr)=>[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI;return[rr*Math.cos(a),y,rr*Math.sin(a)]});
+  if(T===0||T===1){// the bottom rim: a piece is seen if the side next to it or the bottom faces us
+    const bot=circ(-H/2,R);
+    const sideN=i=>{const m=(i+.5)/N*2*Math.PI;return T===0?[Math.cos(m),0,Math.sin(m)]:[Math.cos(m)*Math.cos(Math.atan2(R,H)),Math.sin(Math.atan2(R,H)),Math.sin(m)*Math.cos(Math.atan2(R,H))];};
+    g+=curve(bot,i=>seen(sideN(i))||seen([0,-1,0]),c1,2.2);
+    if(T===0)g+=curve(circ(H/2,R),i=>seen(sideN(i))||seen([0,1,0]),c1,2.2);
+    // the outline down the side: where a side face turns away
+    for(let i=0;i<N;i++){const a=seen(sideN(i)),b=seen(sideN((i+1)%N));if(a!==b){const ang=(i+1)/N*2*Math.PI,top=T===0?[R*Math.cos(ang),H/2,R*Math.sin(ang)]:[0,H/2,0];g+=curve([[R*Math.cos(ang),-H/2,R*Math.sin(ang)],top],()=>true,c1,2.2,false);}}
+    // (Julian) the diameter at the bottom (on a face: solid when that face is seen, dashed when hidden); the cylinder: the same at the top (parallel), and the line from the
+    // top of the height to the end of the radius at the bottom
+    g+=curve([[-R,-H/2,0],[0,-H/2,0]],()=>seen([0,-1,0]),'#fff',1.6,false);
+    if(T===0)g+=curve([[-R,H/2,0],[R,H/2,0]],()=>seen([0,1,0]),'#fff',1.6,false);
+    // (Julian) the right triangle h – r – D in gold, drawn last, over everything: dashed inside, solid on a face we see
+    g+=tri([0,-H/2,0],[0,H/2,0],false)+tri([0,-H/2,0],[R,-H/2,0],false)+tri([0,H/2,0],[R,-H/2,0],T===1&&(seen(sideN(0))||seen(sideN(N-1))));
+    // (the labels at the middle of their line; one whose line points at you, too short to read, is left out)
+    const len=(a,b)=>{const p=pr(rot(a)),q=pr(rot(b));return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+    // (Julian) the right angle between h and r, and l (Pythagoras) beside the slanted line, outside the triangle
+    g+=rightMark([0,-H/2,0],[0,1,0],[1,0,0],Math.min(R,H)*0.12);
+    {const a=pr(rot([0,H/2,0])),b=pr(rot([R,-H/2,0])),o=pr(rot([0,-H/2,0]));if(len([0,H/2,0],[R,-H/2,0])>50){const q=away(a,b,o,'D');g+=labC(q[0],q[1],'D');}}
+    {const o=pr(rot([0,-H/2,0])),tp=pr(rot([0,H/2,0])),sd=pr(rot([R,-H/2,0]));
+     if(len([0,-H/2,0],[0,H/2,0])>60){const s='h = '+h,q=away(o,tp,sd,s);g+=labC(q[0],q[1],s);}
+     if(len([0,-H/2,0],[R,-H/2,0])>45){const s='r = '+r,q=away(o,sd,tp,s);g+=labC(q[0],q[1],s);}}}
+  if(T===2){// the outline is always a circle; the equator and a meridian split front / back
+    const c=pr(rot([0,0,0]));g+=`<circle cx="${c[0]}" cy="${c[1]}" r="${R*D/(D-rot([0,0,0])[2])}" fill="none" stroke="${c1}" stroke-width="2.2"/>`;
+    const eq=circ(0,R),mer=[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI;return[0,R*Math.sin(a),R*Math.cos(a)]});
+    g+=curve(eq,i=>seen(eq[i].map(v=>v/R).map((v,k)=>(v+eq[(i+1)%N][k]/R)/2)),c1,1.8)+curve(mer,i=>seen(mer[i].map((v,k)=>(v+mer[(i+1)%N][k])/2/R)),c1,1.4);
+    g+=curve([[-R,0,0],[0,0,0]],()=>false,'#fff',1.6,false);
+    g+=tri([0,0,0],[R,0,0],false)+tri([0,0,0],[0,R,0],false)+tri([0,R,0],[R,0,0],false);
+    const len=(a,b)=>{const p=pr(rot(a)),q=pr(rot(b));return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+    const rr=pr(rot([R/2,0,0])),hh=pr(rot([0,R/2,0]));// (Julian: the triangle top – centre – side; the words outside it: r under its line, h on the other side of its line)
+    const c0=pr(rot([0,0,0])),tp=pr(rot([0,R,0])),sd=pr(rot([R,0,0]));
+    if(len([0,0,0],[R,0,0])>45){const s='r = '+r,p=away(c0,sd,tp,s);g+=labC(p[0],p[1],s);}
+    if(len([0,0,0],[0,R,0])>45){const s='h = r = '+r,p=away(c0,tp,sd,s);g+=labC(p[0],p[1],s);}
+    g+=rightMark([0,0,0],[0,1,0],[1,0,0],R*0.12);
+    if(len([0,R,0],[R,0,0])>50){const q=away(tp,sd,c0,'D');g+=labC(q[0],q[1],'D');}}
+  S.innerHTML=g;
+  // (Julian) Pythagoras for the slanted line D (was l: it looked like I or 1): h, r and D make a right triangle
+  const hh=T===2?r:h, sq=hh*hh+r*r, root=Math.sqrt(sq), exact=Number.isInteger(root);
+  const R2=x=>`<span class="rad"><svg viewBox="0 0 12 24" preserveAspectRatio="none"><path d="M1 14 L4 12 L7 22 L11.5 1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>${x}</span></span>`;
+  const what=T===0?'the line from the top of h to the end of r':T===1?'the slanted side of the cone':'the line from the top to the side';
+  $('py').innerHTML=`<span><span class="k" style="color:${GOLD}">Pythagoras:</span>${what}</span><span>D² = h² + r² = ${hh}² + ${r}² = ${hh*hh} + ${r*r} = ${sq}</span><span>D = ${R2(sq)} ${exact?`= <span class="ok">${root}</span>`:T===2?`= ${r}${R2(2)} ≈ <span class="ok">${root.toFixed(2)}</span>`:`≈ <span class="ok">${root.toFixed(2)}</span>`}</span>`;
+  $('ox').textContent=Math.round(ax*180/Math.PI)+'°';$('oy').textContent=Math.round(ay*180/Math.PI)+'°';$('oz').textContent=Math.round(az*180/Math.PI)+'°';
+  $('rx').value=wrapD(ax);$('ry').value=wrapD(ay);$('rz').value=wrapD(az);}
+const wrapD=a=>{let d=a*180/Math.PI;d=((d+180)%360+360)%360-180;return Math.round(d)};
+const away=(p,q,o,s)=>{const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],nx=-(q[1]-p[1]),ny=q[0]-p[0],L=Math.hypot(nx,ny)||1;let ux=nx/L,uy=ny/L;const ox=o[0]-m[0],oy=o[1]-m[1];if(ux*ox+uy*oy>0){ux=-ux;uy=-uy;}const hw=s.length*4.4,dd=8+Math.abs(ux)*hw+Math.abs(uy)*9;return [m[0]+ux*dd,m[1]+uy*dd];};
+const labC=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:#0b0f14;stroke-width:4px;stroke-linejoin:round;font-family:Inter,system-ui">${s}</text>`;
+const lab=(x,y,s)=>`<text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:#0b0f14;stroke-width:4px;stroke-linejoin:round;font-family:Inter,system-ui">${s}</text>`;
+// dragging: one finger / mouse turns around X and Y; Shift or two fingers twisting turn around Z
+const P=new Map();let last=null,twist=null;
+S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY,performance.now()];vx=vy=0;spin=false;});
+S.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2){const [a,b]=[...P.values()],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(twist!==null)az+=ang-twist;twist=ang;draw();return;}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1],dt=Math.max(1,performance.now()-last[2]);last=[e.clientX,e.clientY,performance.now()];
+  if(e.shiftKey){az+=dx*0.01;}else{ay+=dx*0.01;ax+=dy*0.01;vy=dx*0.01/dt*16;vx=dy*0.01/dt*16;}draw();});
+const up=e=>{P.delete(e.pointerId);twist=null;};S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+function tick(){if(!P.size&&(Math.abs(vx)>1e-4||Math.abs(vy)>1e-4||spin)){if(spin){if(spinAx==='x')ax+=0.004;else if(spinAx==='z')az+=0.004;else ay+=0.004;}else{ax+=vx;ay+=vy;vx*=0.94;vy*=0.94;}draw();}requestAnimationFrame(tick);}tick();
+['x','y','z'].forEach(k=>$('r'+k).oninput=e=>{const v=+e.target.value*Math.PI/180;if(k==='x')ax=v;if(k==='y')ay=v;if(k==='z')az=v;vx=vy=0;spin=false;draw();});
+$('reset').onclick=()=>{ax=20*Math.PI/180;ay=az=0;vx=vy=0;spin=false;draw();};
+$('spin').onclick=()=>{spin=!spin;vx=vy=0;$('spin').textContent=spin?'❚❚ Stop spinning':'⟳ Spin slowly';};
+document.querySelectorAll('.ax').forEach(b=>b.onclick=()=>{spinAx=b.dataset.a;document.querySelectorAll('.ax').forEach(x=>x.classList.toggle('on',x===b));spin=true;$('spin').textContent='❚❚ Stop spinning';});
+// from the top: dragging left / right turns it around its own axis, like a wheel seen from above
+$('top').onclick=()=>{ax=Math.PI/2-0.05;az=0;vx=vy=0;draw();};$('side').onclick=()=>{ax=0;az=0;vx=vy=0;draw();};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));T=+t.dataset.t;draw();});
+// (Julian: the yellow didn't fit) a few colours to try for the triangle
+const PAL=[['Green 70DB70','#70DB70'],['Lavender','#c4b5fd'],['Ice white','#e2e8f0'],['Mint','#5eead4'],['Peach','#fdba74'],['Lime','#bef264'],['Coral','#fb7185'],['Gold','#fbbf24']];
+$('pal').insertAdjacentHTML('beforeend',PAL.map(([n,c],i)=>`<button class="btn pc ${i===0?'on':''}" data-c="${c}" style="--c:${c}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};margin-right:6px;vertical-align:-1px"></span>${n}</button>`).join(''));
+document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{GOLD=b.dataset.c;document.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===b));draw();});
+draw();
+</script></body></html>

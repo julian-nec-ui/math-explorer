@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Explorer: title on every tab, grades carousel</title>
+<meta name="claude:search" content="A mock-up for a math learning site: the Math Explorer title kept on every tab, as a small wordmark on desktop and an ME monogram with red bands on phones, and an Explore math page with three 3D carousels of grade cards, one each for elementary, middle and high school, showing each grade's topics and lessons.">
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--ink:#e4e4e7;--mut:#94a3b8;--red:#e11d48}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 30% 0,#16212b,#0b0e13 60%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:32px;line-height:1.05;margin:6px 0 6px}
+h2{font-size:22px;margin:30px 0 8px}
+.note{color:var(--mut);margin:0 0 12px;max-width:76ch}
+/* the metal title */
+.wm{font-weight:900;letter-spacing:-.01em;line-height:.95;background:linear-gradient(180deg,#d9edf5 0%,#8fc1d6 45%,#3e7a93 70%,#b6dbe8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55));position:relative;display:inline-block}
+.wm i{font-style:normal;position:relative}
+.wm i::after{content:"";position:absolute;left:var(--l,0);width:var(--w,.18em);height:var(--h,.16em);top:var(--t,.02em);background:linear-gradient(180deg,#ff6b81,#e11d48 60%,#9f1239);border-radius:2px;box-shadow:0 0 6px #e11d4888}
+/* a page frame */
+.frame{border:1px solid #27272a;border-radius:18px;background:radial-gradient(120% 80% at 50% 0,#141a22,#0b0e13);padding:14px 18px 22px;position:relative;overflow:hidden}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{font-size:12px;letter-spacing:.32em;font-weight:700;color:#cbd5e1}
+.nav{display:flex;gap:16px;font-weight:700;font-size:15px;color:#e2e8f0;flex-wrap:wrap}
+.nav span{padding:6px 10px;border-radius:10px}
+.nav .on{border:1px solid #4ade80;color:#86efac}
+.ptitle{font-weight:900;font-size:46px;margin:14px 0 4px;background:linear-gradient(180deg,#bbf7d0,#4ade80 55%,#166534);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ph{max-width:390px;border-radius:30px;border:2px solid #2a2f37;padding:12px 12px 18px;margin-top:10px}
+.mono{font-weight:900;font-size:30px;line-height:1;position:relative;display:inline-block;width:auto}
+.fi{width:28px;height:22px;flex:none}
+.sw{width:15px;height:15px;border-radius:5px;flex:none;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--c) 45%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 60%,#000) 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1.5px 2px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.6),0 0 8px color-mix(in srgb,var(--c) 45%,transparent)}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.25,1)}
+.face.strip{filter:brightness(calc(var(--br,1)*var(--sh,1)))}
+/* carved letters on the carousel cards, the colours as before: the letters' own fill untouched, only a thin cut drawn
+   around them (dark just above, light just below) */
+.card .g{filter:drop-shadow(0 -1px 0 rgba(0,0,0,.55)) drop-shadow(0 1px 0 rgba(255,255,255,.28))}
+.card .lv,.card .stat b,.card .back b{text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.16)}
+.card .chip,.card .hint{text-shadow:0 -1px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12)}
+</style></head><body><main>
+<h1>Math Explorer on every tab · Explore math by school</h1>
+
+<h2>1 · The title on every tab</h2>
+<p class="note">On Home the big title stays as it is. On <b>What we do</b>, <b>Explore math</b> and <b>Contact us</b>, <b>Math Explorer</b> shows as a small metal wordmark at the top left, in the same look with its two red bands. Clicking it takes you Home. On a phone there is no room for both words, so it becomes <b>ME</b>: a red band on the M's first upright and along the E's bottom bar.</p>
+<div class="frame">
+ <div class="hdr">
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+   <span class="wm" style="font-size:28px">Mat<i style="--l:.02em;--t:-.05em;--w:.14em;--h:.13em">h</i> Ex<i style="--l:.03em;--t:.12em;--w:.14em;--h:.13em">p</i>lorer</span>
+   <span class="tag">LEARN • EXPLAIN • EXPLORE</span>
+  </div>
+  <div class="nav"><span>⌂ Home</span><span>💡 What we do</span><span class="on">🧭 Explore math</span><span>✉ Contact us</span></div>
+ </div>
+ <div class="ptitle">Explore math</div>
+ <p class="note" style="margin:0">Desktop and tablet: the wordmark at the top left, on every tab but Home.</p>
+</div>
+
+<div class="ph frame">
+ <div class="hdr" style="flex-wrap:nowrap">
+  <svg viewBox="0 0 92 48" width="78" height="40" aria-label="ME">
+   <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9edf5"/><stop offset=".45" stop-color="#8fc1d6"/><stop offset=".7" stop-color="#3e7a93"/><stop offset="1" stop-color="#b6dbe8"/></linearGradient>
+   <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b81"/><stop offset=".6" stop-color="#e11d48"/><stop offset="1" stop-color="#9f1239"/></linearGradient></defs>
+   <!-- M -->
+   <path d="M10 4h2l12 22L36 4h10v42h-9V20L27 38h-6L10 19z" fill="url(#mg)"/>
+   <rect x="1.5" y="3.5" width="10" height="43" rx="3.5" fill="url(#rg)"/>
+   <rect x="3" y="6" width="1.6" height="37" rx=".8" fill="#ffd1da" opacity=".45"/>
+   <!-- E -->
+   <path d="M54 4h34v8H63v9h22v8H63v10H54z" fill="url(#mg)"/>
+   <rect x="53.5" y="37.5" width="35" height="9" rx="3.5" fill="url(#rg)"/>
+   <rect x="56" y="39" width="30" height="1.5" rx=".75" fill="#ffd1da" opacity=".45"/>
+  </svg>
+  <div class="nav" style="gap:6px;font-size:13px"><span>⌂</span><span>About</span><span class="on">Explore</span><span>Contact</span></div>
+ </div>
+ <div class="ptitle" style="font-size:34px">Explore math</div>
+ <p class="note" style="margin:0">Phone: the ME monogram before the tabs. The red band runs down the M's first upright and along the E's bottom bar.</p>
+</div>
+
+<h2>2 · Explore math: one carousel per school</h2>
+<p class="note">Three carousels: <b>Elementary School</b> (grades 1–5), <b>Middle School</b> (6–8) and <b>High School</b> (9–12). The grade in front is big and clear. The others turn away to the sides in 3D. Slide them with two fingers on the trackpad or a finger on the phone: the cards follow your fingers and settle on the nearest grade. Arrows, dots and a click on a side card work too. Tap the card in front to flip it and see what each topic teaches. Each card says what the grade learns: its topics, how many lessons, and the tests. Grades still being made say “coming soon”.</p>
+<style>
+.school{margin:22px 0 8px}
+.school h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}
+.school h3 small{font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.08em}
+.stage{position:relative;height:440px;perspective:900px;touch-action:pan-y;user-select:none;outline:none}
+.card{position:absolute;left:50%;top:10px;width:min(330px,84vw);height:390px;margin-left:calc(min(330px,84vw)/-2);border-radius:20px;padding:18px 18px 16px;border:1px solid color-mix(in srgb,var(--c) 45%,#27272a);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#161d27),#0f141b 70%);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+ transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .6s,filter .6s;cursor:pointer;display:flex;flex-direction:column;gap:8px;backface-visibility:hidden}
+.card .g{font-weight:900;font-size:34px;line-height:1;background:linear-gradient(180deg,#fff,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .g sup{font-size:.5em;vertical-align:.6em}
+.card .lv{font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:color-mix(in srgb,var(--c) 70%,white);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.stat{display:flex;gap:14px;margin-top:auto;font-size:13px;color:#cbd5e1}
+.stat b{font-size:20px;display:block;color:#fff}
+.soon{margin-top:auto;font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--mut);border:1px dashed #334155;border-radius:999px;padding:4px 10px;align-self:flex-start}
+.navrow{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
+.navrow .dots{margin:0}
+.navrow .arr:first-child{--nudge:-1px}.navrow .arr:last-child{--nudge:1px}
+.arr{width:50px;height:50px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;flex:none;
+ border:1px solid #0b5f68;background:radial-gradient(circle at 50% 28%,#7fe3ec 0%,#22b3c2 35%,#0a8291 65%,#065560 100%);
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.6),inset 0 -4px 6px rgba(0,0,0,.35),0 5px 0 #04363c,0 10px 16px rgba(0,0,0,.55);
+ transition:transform .18s ease,box-shadow .18s ease,filter .2s,opacity .3s}
+.arr svg{width:20px;height:31px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 -1px 1px rgba(0,0,0,.55))}
+.arr:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px) scale(1.03);box-shadow:inset 0 2px 1px rgba(255,255,255,.65),inset 0 -4px 6px rgba(0,0,0,.32),0 6px 0 #04363c,0 12px 18px rgba(0,0,0,.55)}
+.arr:hover:not(:disabled) svg{transform:translateX(var(--nudge,0))}.arr svg{transition:transform .2s}
+.arr:active:not(:disabled){transform:translateY(4px) scale(1);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -2px 4px rgba(0,0,0,.4),0 1px 0 #04363c,0 3px 6px rgba(0,0,0,.5)}
+.arr:disabled{opacity:.3;cursor:default;filter:grayscale(.6)}
+@media (max-width:639px){.arr{width:44px;height:44px}.arr svg{width:18px;height:28px}.navrow{gap:12px}}
+.arr:focus-visible,.stage:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.card{transform-style:preserve-3d;padding:0;background:none;border:none;box-shadow:none}
+.face{position:absolute;inset:0;border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid color-mix(in srgb,var(--c) 45%,#27272a);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#161d27),#0f141b 70%);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.back{transform:rotateY(180deg);overflow:auto}
+.back ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.3}
+.back li{display:flex;gap:8px}.back small{color:#94a3b8;font-size:12px}
+.sg{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:900;background:color-mix(in srgb,var(--c) 22%,transparent);color:color-mix(in srgb,var(--c) 70%,white)}
+.hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:color-mix(in srgb,var(--c) 60%,#94a3b8)}
+.stat{margin-top:0}
+.stage{cursor:grab}.stage:active{cursor:grabbing}
+
+/* domino thickness */
+.card{--T:26px;--R:18px;transition:transform .95s cubic-bezier(.45,.05,.25,1)}
+.face,.ed{transition:opacity .6s,filter .6s}
+.face{border-radius:var(--R)}
+.front{transform:translateZ(calc(var(--T)/2))}
+.back{transform:rotateY(180deg) translateZ(calc(var(--T)/2))}
+.ed{position:absolute;left:0;top:0;display:block;pointer-events:none;backface-visibility:visible;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--c) 35%,#06080b),color-mix(in srgb,var(--c) 70%,#2a3440) 30%,color-mix(in srgb,var(--c) 55%,#141a22) 55%,color-mix(in srgb,var(--c) 70%,#2a3440) 75%,color-mix(in srgb,var(--c) 30%,#05070a));
+ filter:brightness(calc(var(--lit,1)*var(--br,1)));opacity:var(--op)}
+.face{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)}
+.card{--br:1;--op:1}
+.face{filter:brightness(var(--br));opacity:var(--op)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:4px}.dots i{width:8px;height:8px;border-radius:50%;background:#334155;cursor:pointer}.dots i.on{background:var(--c)}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="chv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d1d8"/><stop offset=".45" stop-color="#8b96a0"/><stop offset=".55" stop-color="#4b5560"/><stop offset="1" stop-color="#9aa5ae"/></linearGradient><linearGradient id="chvA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3a44"/><stop offset=".45" stop-color="#06222a"/><stop offset=".55" stop-color="#02161b"/><stop offset="1" stop-color="#0a2f38"/></linearGradient><linearGradient id="chvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f1f5f8"/><stop offset=".55" stop-color="#c3ccd3"/><stop offset="1" stop-color="#ffffff"/></linearGradient><linearGradient id="chvC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f5c84b"/><stop offset=".55" stop-color="#b8860b"/><stop offset="1" stop-color="#ffe08a"/></linearGradient><linearGradient id="chvD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9e4"/><stop offset=".45" stop-color="#ff5c8a"/><stop offset=".55" stop-color="#b30047"/><stop offset="1" stop-color="#ff9ab8"/></linearGradient></defs></svg><h3 style="margin:18px 0 6px">Arrow colours: pick one</h3><div style="display:flex;flex-wrap:wrap;gap:28px 40px;padding:14px 0 22px"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="display:flex;gap:14px"><button class="arr" style="--g:url(#chvA)"><svg viewBox="0 0 24 40"><path d="M16 8 L6 20 L16 32" fill="none" stroke="url(#chvA)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arr" style="--g:url(#chvA)"><svg viewBox="0 0 24 40"><path d="M8 8 L18 20 L8 32" fill="none" stroke="url(#chvA)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><small style="color:#cbd5e1;font-weight:700">A · deep teal-black, etched in</small></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="display:flex;gap:14px"><button class="arr" style="--g:url(#chvB)"><svg viewBox="0 0 24 40"><path d="M16 8 L6 20 L16 32" fill="none" stroke="url(#chvB)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arr" style="--g:url(#chvB)"><svg viewBox="0 0 24 40"><path d="M8 8 L18 20 L8 32" fill="none" stroke="url(#chvB)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><small style="color:#cbd5e1;font-weight:700">B · bright white silver</small></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="display:flex;gap:14px"><button class="arr" style="--g:url(#chvC)"><svg viewBox="0 0 24 40"><path d="M16 8 L6 20 L16 32" fill="none" stroke="url(#chvC)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arr" style="--g:url(#chvC)"><svg viewBox="0 0 24 40"><path d="M8 8 L18 20 L8 32" fill="none" stroke="url(#chvC)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><small style="color:#cbd5e1;font-weight:700">C · polished gold</small></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="display:flex;gap:14px"><button class="arr" style="--g:url(#chvD)"><svg viewBox="0 0 24 40"><path d="M16 8 L6 20 L16 32" fill="none" stroke="url(#chvD)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arr" style="--g:url(#chvD)"><svg viewBox="0 0 24 40"><path d="M8 8 L18 20 L8 32" fill="none" stroke="url(#chvD)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><small style="color:#cbd5e1;font-weight:700">D · raspberry (the title's red)</small></div></div><div id="schools"></div>
+<p class="note" style="margin-top:18px">The lesson counts are the real ones from the app. Grade 5 Decimals and grade 7 Negative numbers use the four operations' own lessons. On a phone the same carousels are one card wide, with the next ones peeking in at the sides.</p>
+</main>
+<script>{
+const D={'Addition':'Putting numbers together, carrying when a column goes over 9.','Subtraction':'Taking away, borrowing from the next column.','Place value':'Tens and ones: what each digit is worth.','Money & time':'Coins, dollars and reading clocks.','Multiplication':'Times tables and equal groups, then two rows.','Division':'Sharing into equal groups, long division, remainders.','First fractions':'Parts of a whole with the same denominator.','Equal fractions':'The same amount written with other numbers.','Tenths & hundredths':'What decimals mean, on a grid.','Fractions':'Adding, subtracting, multiplying and dividing fractions.','Decimals':'+ − × ÷ with decimals.','Ratios':'Rates and ratios with marbles and tables.','Probability':'Chance, experiments and outcomes.','Negative numbers':'+ − × ÷ below zero.','Slope & Lines':'y = mx + b: draw a line, read a graph.','Proportions':'y = kx: a line through 0.'};
+const S=[
+ {n:'Elementary School',g:'1–5',c:'#ef964e',grades:[
+  [1,'Numbers to 100, adding and taking away.',[['+','Addition',10],['−','Subtraction',8],['#','Place value',8]]],
+  [2,'Bigger numbers, carrying and borrowing, money and clocks.',[['+','Addition',10],['−','Subtraction',8],['$','Money & time',12]]],
+  [3,'Times tables, sharing, first fractions.',[['×','Multiplication',9],['÷','Division',8],['½','First fractions',10]]],
+  [4,'Two-digit multiplying, long division, equal fractions, decimals.',[['×','Multiplication',9],['÷','Division',8],['=','Equal fractions',8],['.','Tenths & hundredths',8]]],
+  [5,'Fractions with any denominator, decimals with all four operations.',[['/','Fractions',10],['.','Decimals',0]]]]},
+ {n:'Middle School',g:'6–8',c:'#f43f5e',grades:[
+  [6,'Dividing fractions, longer decimals, ratios and rates.',[['/','Fractions',10],['.','Decimals',0],[':','Ratios',8]]],
+  [7,'Negative numbers, probability, slopes and proportions.',[['/','Fractions',10],['P','Probability',9],['±','Negative numbers',0],['y','Slope & Lines',15],['∝','Proportions',8]]],
+  [8,'Equations, Pythagoras, functions.',null]]},
+ {n:'High School',g:'9–12',c:'#38bdf8',grades:[[9,'Functions and inequalities.',null],[10,'Geometry and proofs.',null],[11,'Quadratics and exponentials.',null],[12,'Statistics and trigonometry.',null]]}];
+const ord=g=>g%100>=11&&g%100<=13?'th':(['th','st','nd','rd'][g%10]||'th');
+const root=document.getElementById('schools');
+S.forEach(s=>{
+ const wrap=document.createElement('section');wrap.className='school';wrap.style.setProperty('--c',s.c);
+ wrap.innerHTML=`<h3><span class="sw"></span>${s.n}<small>GRADES ${s.g}</small></h3><div class="stage" tabindex="0" aria-label="${s.n} grades"></div><div class="dots"></div>`;
+ root.appendChild(wrap);
+ const stage=wrap.querySelector('.stage'),dots=wrap.querySelector('.dots');let pos=0,flip=-1,anim=true;
+ const NS=9,N=s.grades.length,clamp=v=>Math.max(-.35,Math.min(N-1+.35,v));
+ const cards=s.grades.map(([g,txt,tp],i)=>{const el=document.createElement('div');el.className='card';el.style.setProperty('--c',s.c);
+  const lessons=tp?tp.reduce((a,t)=>a+t[2],0):0;
+  el.innerHTML=`<div class="face front"><div class="lv">${s.n.split(' ')[0].toUpperCase()} · LEVEL ${i+1}</div><div class="g">${g}<sup>${ord(g)}</sup> Grade</div><div style="font-size:14px;color:#cbd5e1">${txt}</div>`+
+   (tp?`<div class="chips">${tp.map(t=>`<span class="chip">${t[0]} ${t[1]}</span>`).join('')}</div><div class="stat"><span><b>${tp.length}</b>topics</span><span><b>${lessons}${tp.some(t=>!t[2])?'+':''}</b>lessons</span><span><b>4</b>test levels</span></div><div class="hint"><svg class="fi" viewBox="0 0 20 16" aria-hidden="true"><rect x="1.5" y="3" width="7" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="11.5" y="3" width="7" height="10" rx="1.5" fill="currentColor" opacity=".55"/><path d="M5 1.6 C8 0 12 0 15 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.4 0.4 L15.3 1.7 L13.6 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Tap the card to turn it over</div>`:`<span class="soon">COMING SOON</span>`)+`</div>`+
+   (tp?`<div class="face back"><div class="lv">${g}${ord(g).toUpperCase()} GRADE · WHAT YOU'LL LEARN</div><ul>${tp.map(t=>`<li><span class="sg">${t[0]}</span><span><b>${t[1]}</b>${t[2]?` · ${t[2]} lessons`:' · uses the operations\u2019 lessons'}<br><small>${D[t[1]]}</small></span></li>`).join('')}</ul><div class="hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <svg class="fi" viewBox="0 0 20 16" aria-hidden="true"><rect x="1.5" y="3" width="7" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="11.5" y="3" width="7" height="10" rx="1.5" fill="currentColor" opacity=".55"/><path d="M5 1.6 C8 0 12 0 15 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.4 0.4 L15.3 1.7 L13.6 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> tap to turn back</div></div>`:'');
+  {const fl=document.createElement('div');fl.className='flip';while(el.firstChild)fl.appendChild(el.firstChild);el.appendChild(fl);
+   const fr=fl.querySelector('.front');el._strips=[];
+   for(let j=0;j<NS;j++){const c=fr.cloneNode(true);c.classList.add('strip');if(j)c.setAttribute('aria-hidden','true');
+    const pad=0.6;c.style.clipPath=`inset(0 calc(${(NS-1-j)*100/NS}% - ${pad}px) 0 calc(${j*100/NS}% - ${pad}px))`;fl.appendChild(c);el._strips.push(c)}
+   fr.remove()}
+  el.addEventListener('click',()=>{if(moved)return;const k=Math.round(pos);if(i!==k){go(i);return}if(tp){flip=flip===i?-1:i;draw()}});
+  stage.appendChild(el);return el});
+ // the rim: the rounded rectangle's outline cut into short slabs (the sides whole, each corner 8 pieces), every slab
+ // standing square to the faces, lit by its direction (top bright, bottom dark) — so the rim follows the curves
+ function rim(){const W=Math.min(330,innerWidth*.84),H=390,R=18,T=26,K=8;
+  cards.forEach(el=>{el.querySelectorAll('.ed').forEach(e=>e.remove());const segs=[];const fl=el.querySelector('.flip');el._slabs=[];
+   const side=(x1,y1,x2,y2,n=1)=>{for(let k=0;k<n;k++)segs.push([x1+(x2-x1)*k/n,y1+(y2-y1)*k/n,x1+(x2-x1)*(k+1)/n,y1+(y2-y1)*(k+1)/n])};
+   const arc=(cx,cy,a0)=>{for(let k=0;k<K;k++){const a=a0+k*Math.PI/2/K,b=a+Math.PI/2/K;segs.push([cx+R*Math.cos(a),cy+R*Math.sin(a),cx+R*Math.cos(b),cy+R*Math.sin(b)])}};
+   side(R,0,W-R,0,10);arc(W-R,R,-Math.PI/2);side(W,R,W,H-R);arc(W-R,H-R,0);side(W-R,H,R,H,10);arc(R,H-R,Math.PI/2);side(0,H-R,0,R);arc(R,R,Math.PI);
+   for(const[x1,y1,x2,y2] of segs){const L=Math.hypot(x2-x1,y2-y1)+1.2,th=Math.atan2(y2-y1,x2-x1),nx=Math.sin(th),ny=-Math.cos(th);
+    const e=document.createElement('i');e.className='ed';e.style.width=L+'px';e.style.height=T+'px';
+    e._base=`translate(${(x1+x2)/2-L/2}px,${(y1+y2)/2-T/2}px) rotateZ(${th}rad) rotateX(90deg)`;e._xc=(x1+x2)/2;e._L=L;e.style.transform=e._base;
+    e.style.setProperty('--lit',(0.72+0.34*(-ny)).toFixed(3));fl.prepend(e);el._slabs.push(e)}})}
+ rim();addEventListener('resize',rim);
+ cards.forEach((_,i)=>{const d=document.createElement('i');d.addEventListener('click',()=>go(i));dots.appendChild(d)});
+ const L=document.createElement('button');L.className='arr';L.innerHTML=`<svg viewBox="0 0 24 40" aria-hidden="true"><path d="M16 8 L6 20 L16 32" fill="none" stroke="url(#chvA)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 8 L6 20 L16 32" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.4)"/></svg>`;L.setAttribute('aria-label','Previous grade');
+ const R=document.createElement('button');R.className='arr';R.innerHTML=`<svg viewBox="0 0 24 40" aria-hidden="true"><path d="M8 8 L18 20 L8 32" fill="none" stroke="url(#chvA)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8 L18 20 L8 32" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.4)"/></svg>`;R.setAttribute('aria-label','Next grade');
+ dots.before(L);dots.after(R);const nav=document.createElement('div');nav.className='navrow';dots.parentNode.insertBefore(nav,L);nav.append(L,dots,R);L.onclick=e=>{e.stopPropagation();go(Math.round(pos)-1)};R.onclick=e=>{e.stopPropagation();go(Math.round(pos)+1)};
+ stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')L.click();if(e.key==='ArrowRight')R.click()});
+ let vis=0,raf=0;
+ // the cards ride round the drum frame by frame (not by CSS transitions): each frame works out every card's place on the
+ // ring and how much it bends, so a card coming in straightens out exactly as it reaches the front
+ function go(i){flip=-1;pos=Math.max(0,Math.min(N-1,i));cancelAnimationFrame(raf);const a=vis,b=pos,t0=performance.now(),dur=Math.min(1300,750+250*Math.abs(b-a));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const f=now=>{const t=Math.min(1,(now-t0)/dur);vis=a+(b-a)*ease(t);draw();if(t<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+ const wide=()=>innerWidth>=900;
+ const step=()=>Math.min(330,innerWidth*.84)*(wide()?1.0:.62);
+ // finger / mouse drag: cards follow the pointer, then snap
+ let sx=null,p0=0,moved=false;
+ stage.addEventListener('pointerdown',e=>{if(e.target.closest('.arr'))return;sx=e.clientX;p0=pos;moved=false;anim=false});
+ addEventListener('pointermove',e=>{if(sx===null)return;const d=e.clientX-sx;if(Math.abs(d)>6){moved=true;flip=-1}pos=clamp(p0-d/step());cancelAnimationFrame(raf);vis=pos;draw()});
+ addEventListener('pointerup',()=>{if(sx===null)return;sx=null;const v=pos-p0;go(Math.abs(v)>.15?Math.round(p0+Math.sign(v)*Math.max(1,Math.round(Math.abs(v)))):Math.round(p0));setTimeout(()=>moved=false,0)});
+ // trackpad two-finger swipe: same live slide, snaps when the swipe stops
+ let wt;stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();anim=false;flip=-1;pos=clamp(pos+e.deltaX/step());cancelAnimationFrame(raf);vis=pos;draw();clearTimeout(wt);wt=setTimeout(()=>go(Math.round(pos)),140)},{passive:false});
+ const BEND=34*Math.PI/180;
+ function bendP(ax,u,phi,W){if(phi<0.004)return'';const rho=W/phi,t=u/rho;return`translateX(${ax}px) translateZ(${-rho}px) rotateY(${t}rad) translateZ(${rho}px) translateX(${-(ax+u)}px) `}
+ function draw(){const w=Math.min(330,innerWidth*.84);cards.forEach((el,i)=>{const o=i-vis,a=Math.abs(o);el.style.transition='none';
+  const D=wide()?27:44,Rr=(w/2)/Math.tan(D*Math.PI/360)*1.14;el.style.transform=`rotateX(-4deg) translateZ(${-Rr}px) rotateY(${o*D}deg) translateZ(${Rr}px)`;
+  const fl=el.querySelector('.flip');if(fl)fl.style.transform=`rotateY(${flip===i?180:0}deg)`;
+  const phi=BEND*Math.min(1,a);
+  (el._strips||[]).forEach((c,j)=>{const u=(j+.5)*w/NS-w/2;c.style.transform=bendP(0,u,phi,w)+'translateZ(13px)';c.style.setProperty('--sh',(1-0.14*Math.abs(u/w)*phi/BEND*2).toFixed(3))});
+  (el._slabs||[]).forEach(e=>{e.style.transform=bendP(w/2-e._L/2,e._xc-w/2,phi,w)+e._base});
+  const lim=wide()?4.2:2.6;el.style.setProperty('--op',a>lim?0:Math.max(0,1-a*(wide()?.09:.12)));el.style.zIndex=100-Math.round(a*10);el.style.setProperty('--br',(1-Math.min(a,3)*.06).toFixed(3));el.style.pointerEvents=a>lim?'none':'auto'});
+  const k=Math.round(pos);[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k));L.disabled=k===0;R.disabled=k===N-1}
+ draw();addEventListener('resize',draw);
+});
+}</script></body></html>

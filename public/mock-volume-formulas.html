@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volume: the formulas, clearer</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:#e4e7eb;font:15px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0 0 4px;font-size:26px;font-weight:900}
+.note{color:#94a3b8;margin:0 0 16px;font-size:13px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border-radius:18px;border:1px solid #5a2a36;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 3px 0 #9b3a4c,0 6px 0 #843042,0 9px 0 #6c2637,0 12px 0 #541d2b,0 15px 0 #3d1520,0 30px 48px rgba(0,0,0,.55);padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.line{text-wrap:balance;font-size:16px;font-weight:600;color:#e2e8f0}
+.k{color:#bae6fd;font-weight:800;margin-right:6px}
+.head b{font-weight:900}.head span{color:#a1a1aa;font-weight:600}
+.math{display:inline-flex;align-items:center;gap:.45em;flex-wrap:wrap;font-weight:700;font-variant-numeric:tabular-nums}
+.big{align-self:flex-start;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0b0f14;box-shadow:0 3px 0 #05070a;font-size:20px;color:#fff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.82em;vertical-align:middle;margin:0 .05em}
+.fr i{font-style:normal;padding:0 .2em}.fr i:first-child{border-bottom:2px solid currentColor;padding-bottom:2px}.fr i:last-child{padding-top:2px}
+.dot{color:#7dd3fc;font-weight:900}
+.eq{color:#94a3b8}
+.ans{color:#86efac}
+@media(max-width:860px){.row{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Volume: the formulas, clearer</h1>
+<p class="note">Plain letters (no handwriting), each line on one line; if one is too long it breaks in two even halves (never one word alone). Fractions written 1 over 3; a dot between the things we multiply, with room around them. Example: r = 4, h = 7.</p>
+<div class="row" id="row"></div>
+</div>
+<script>
+const F=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`, d=`<span class="dot">·</span>`, e=`<span class="eq">=</span>`;
+const M=(...p)=>`<span class="math">${p.join(' ')}</span>`;
+const r=4,h=7;
+const cards=[
+ ['#38bdf8','Cylinder','two equal circles, straight sides',[
+   ['Base area',M('B',e,'π',d,'r²',e,'π',d,`${r}²`,e,`${r*r}π`,`<span class="eq">≈</span>`,'50.3')],
+   ['Volume',M('V',e,'base area',d,'height',e,'π',d,'r²',d,'h'),1],
+   ['So',M('V',e,`${r*r}π`,d,h,e,`<span class="ans">${r*r*h}π</span>`,`<span class="eq">≈</span>`,'351.9')]]],
+ ['#6fbf8e','Cone','a circle at the bottom, a point on top',[
+   ['Same base and height',M(F(1,3),'of the cylinder',`(${r*r*h}π)`)],
+   ['Volume',M('V',e,F(1,3),d,'cylinder',e,F(1,3),d,'π',d,'r²',d,'h'),1],
+   ['So',M('V',e,F(1,3),d,`${r*r*h}π`,e,`<span class="ans">${F(r*r*h,3)} π</span>`,`<span class="eq">≈</span>`,'117.3')]]],
+ ['#f472b6','Sphere',`a ball: every point ${r} from the centre`,[
+   ['In a cylinder 2r high',M(F(2,3),'of it',`(${2*r**3}π)`)],
+   ['Volume',M('V',e,F(2,3),d,'π',d,'r²',d,'2r',e,F(4,3),d,'π',d,'r³'),1],
+   ['So',M('V',e,F(4,3),d,'π',d,`${r}³`,e,`<span class="ans">${F(4*r**3,3)} π</span>`,`<span class="eq">≈</span>`,'268.1')]]]];
+document.getElementById('row').innerHTML=cards.map(([c,n,w,L])=>`<div class="card"><div class="line head"><b style="color:${c}">${n}:</b> <span>${w}</span></div>${L.map(([k,m,big])=>`<div class="line ${big?'big':''}"><span class="k">${k}:</span>${m}</div>`).join('')}</div>`).join('');
+</script></body></html>

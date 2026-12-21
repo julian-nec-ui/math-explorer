@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volume board mock-up</title>
+<style>
+:root{--cy:#38bdf8;--co:#6fbf8e;--sp:#f472b6;--w:#3cc4b4;--ink:#e4e7eb;--mut:#94a3b8}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:900;background:linear-gradient(180deg,#fff,#fda4af 60%,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.sub{color:var(--mut);margin:4px 0 16px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{border:0;border-radius:12px;padding:9px 16px;font:800 14px Inter;cursor:pointer;color:#06231f;background:linear-gradient(180deg,#5eead4,#14b8a6);box-shadow:0 4px 0 #0b5f56}
+.btn.ghost{color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13}
+.sp{flex:1}
+.app{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:start;margin-top:48px}
+.side{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.sd{display:flex;align-items:center;gap:8px;font:800 10px Inter;letter-spacing:.12em;color:#7dd3fc;text-transform:uppercase}
+.sd i{font-style:normal;display:inline-grid;place-items:center;width:46px;height:30px;border-radius:9px;background:linear-gradient(180deg,#2b3646,#151c26);box-shadow:0 3px 0 #0a0e13,inset 0 0 0 1px #3b82f6;color:#fff;font:900 16px Inter}
+.note{font-size:11px;color:#64748b;line-height:1.35}
+@media (max-width:760px){.app{grid-template-columns:1fr;margin-top:16px}.side{flex-direction:row;padding:0}}
+.board{border-radius:22px;border:1px solid #2a1c22;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 2px 0 #3a1c26,0 4px 0 #2a121a,0 6px 0 #1c0c12,0 22px 40px rgba(0,0,0,.55);padding:14px 16px 16px}
+/* the three tabs: 3D keys, the chosen one pressed and lit */
+.tabs{display:flex;justify-content:center;gap:10px;perspective:700px;margin-bottom:8px}
+.tab{padding:8px 16px;border-radius:12px;font:900 13px Inter;letter-spacing:.1em;text-transform:uppercase;color:#cbd5e1;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 2px 0 #384556,0 4px 0 #222b37,0 6px 0 #0c1016,0 10px 14px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.2,1.2,.3,1),box-shadow .3s,color .3s;transform:rotateX(18deg)}
+.tab.on{transform:rotateX(0) translateY(3px);box-shadow:0 1px 0 var(--c),0 3px 0 rgba(0,0,0,.5),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 1px var(--c);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#1b2330),#141a22)}
+.stage{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:center}
+svg{width:100%;height:auto;display:block;overflow:visible;max-height:380px}
+.f{display:flex;flex-direction:column;gap:6px;font:700 italic clamp(17px,2vw,21px)/1.25 Georgia,serif}
+.f div{opacity:0;transform:translateY(8px) perspective(500px) rotateX(-40deg);transition:.6s cubic-bezier(.2,1,.3,1)}.f div.on{opacity:1;transform:none}
+.big{margin-top:4px;padding:8px 12px;border-radius:14px;font-style:normal;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.35)}
+.say{margin:14px auto 0;max-width:760px;min-height:58px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#1b2530,#121922);border:1px solid #2b3a48;font-size:16px;font-weight:600}
+.say b{color:#86efac}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:50%;background:#334155}.dots i.on{background:#f43f5e;transform:scale(1.25)}
+.water{transition:y 1s cubic-bezier(.45,0,.25,1),height 1s cubic-bezier(.45,0,.25,1)}
+.lvl{transition:cy 1s cubic-bezier(.45,0,.25,1)}
+@media (max-width:760px){.stage{grid-template-columns:1fr}.tab{padding:7px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Volume</h1>
+  <p class="sub">8th grade · Middle School — cylinders, cones and spheres: how much they hold.</p>
+  <div class="bar">
+    <button class="btn ghost" id="rnd">🎲 New numbers</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="back">‹ Back</button>
+    <button class="btn ghost" id="next">Next ›</button>
+    <button class="btn" id="play">▶ Explain to me</button>
+  </div>
+  <div class="app"><div class="side"><span class="sd">Step delay <i>0</i></span><span class="note">aligned with the top of the board</span></div>
+  <div class="main"><div class="board">
+    <div class="tabs"><span class="tab" style="--c:#38bdf8" data-t="0">Cylinder</span><span class="tab" style="--c:#6fbf8e" data-t="1">Cone</span><span class="tab" style="--c:#f472b6" data-t="2">Sphere</span></div>
+    <div class="stage">
+      <svg id="g" viewBox="0 0 440 340"></svg>
+      <div class="f" id="f"></div>
+    </div>
+  </div>
+  <div class="say" id="say"></div>
+  <div class="dots" id="dots"></div></div></div>
+</div>
+<script>
+let r=3,h=5,step=0,timer=0;const $=id=>document.getElementById(id);
+const P=v=>Math.round(v*10)/10;
+// the shapes, drawn round: an ellipse for each circle, a gradient across the side
+function draw(s){const t=s.t,narrow=($('g').clientWidth||400)<420,U=Math.min(46,250/Math.max(h,2*r),150/r),cx=165,base=305,R=r*U,H=(t===2?2*r:h)*U,top=base-H,e=R*0.32;let g='';
+ const defs=`<defs>
+ <linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset=".35" stop-color="#38bdf8"/><stop offset=".6" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0c4a6e"/></linearGradient>
+ <linearGradient id="go" x1="0" x2="1"><stop offset="0" stop-color="#1f4a32"/><stop offset=".42" stop-color="#6fbf8e"/><stop offset=".62" stop-color="#bfe8cd"/><stop offset="1" stop-color="#1f4a32"/></linearGradient>
+ <radialGradient id="gs" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fbcfe8"/><stop offset=".5" stop-color="#f472b6"/><stop offset="1" stop-color="#6b1d3f"/></radialGradient>
+ <linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#0f5249"/><stop offset=".45" stop-color="#3cc4b4"/><stop offset="1" stop-color="#0f5249"/></linearGradient>
+ <clipPath id="cl"><rect x="${cx-R}" y="${top}" width="${2*R}" height="${H}"/><ellipse cx="${cx}" cy="${base}" rx="${R}" ry="${e}"/></clipPath>
+ <filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".55"/></filter></defs>`;
+ g+=`<ellipse cx="${cx}" cy="${base+8}" rx="${R*1.15}" ry="${e*1.1}" fill="#000" opacity=".35"/>`;
+ const glass=(op)=>`<g opacity="${op}"><rect x="${cx-R}" y="${top}" width="${2*R}" height="${H}" fill="url(#gc)" opacity=".28"/><ellipse cx="${cx}" cy="${base}" rx="${R}" ry="${e}" fill="#0c4a6e" opacity=".5"/>
+  <path d="M${cx-R} ${top} V${base} A${R} ${e} 0 0 0 ${cx+R} ${base} V${top}" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+  <path d="M${cx-R} ${base} A${R} ${e} 0 0 1 ${cx+R} ${base}" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="5 5" opacity=".85"/>
+  <line x1="${cx}" y1="${top}" x2="${cx}" y2="${base}" stroke="#e0f2fe" stroke-width="1.5" stroke-dasharray="5 5" opacity=".75"/>
+  <line x1="${cx-R}" y1="${base}" x2="${cx+R}" y2="${base}" stroke="#e0f2fe" stroke-width="1.3" stroke-dasharray="4 5" opacity=".55"/>
+  <line x1="${cx-R}" y1="${base}" x2="${cx+R}" y2="${top}" stroke="#e0f2fe" stroke-width="1.3" stroke-dasharray="4 6" opacity=".45"/><ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${e}" fill="rgba(125,211,252,.12)" stroke="#7dd3fc" stroke-width="2"/></g>`;
+ if(t===0){const lv=base-H*s.fill;g+=glass(1);if(s.fill>0)g+=`<g clip-path="url(#cl)"><rect class="water" x="${cx-R}" y="${lv}" width="${2*R}" height="${base-lv+e}" fill="url(#gc)" opacity=".42"/></g><ellipse class="lvl" cx="${cx}" cy="${lv}" rx="${R}" ry="${e}" fill="#7dd3fc" opacity=".35" stroke="#bae6fd" stroke-width="1.4"/>`;
+  if(s.disk){g+=`<ellipse cx="${cx}" cy="${base}" rx="${R}" ry="${e}" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>`}}
+ if(t===1){const lv=base-H*s.fill;g+=glass(s.cyl?1:0);g+=`<g clip-path="url(#cl)"><rect class="water" x="${cx-R}" y="${lv}" width="${2*R}" height="${base-lv+e}" fill="url(#gw)" opacity="${s.fill>0?.45:0}"/></g>${s.fill>0?`<ellipse class="lvl" cx="${cx}" cy="${lv}" rx="${R}" ry="${e}" fill="#5eead4" opacity=".35" stroke="#99f6e4" stroke-width="1.4"/>`:''}`;
+  const kx=s.cyl?(narrow?cx+R*.35:cx+R+120):cx,kb=s.cyl?(narrow?top-e-10:top+H*.62):base,kR=s.cyl?R*.55:R,kH=s.cyl?H*.55:H,ke=kR*.32;
+  g+=`<g transform="${s.pour?`rotate(${s.pour} ${kx} ${kb-kH/2})`:''}" style="transition:transform .6s" filter="url(#sh)"><path d="M${kx-kR} ${kb} L${kx} ${kb-kH} L${kx+kR} ${kb} A${kR} ${ke} 0 0 1 ${kx-kR} ${kb}" fill="url(#go)" fill-opacity=".32" stroke="#bfe8cd" stroke-width="2"/><path d="M${kx-kR} ${kb} A${kR} ${ke} 0 0 1 ${kx+kR} ${kb}" fill="none" stroke="#bfe8cd" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/><line x1="${kx}" y1="${kb-kH}" x2="${kx}" y2="${kb}" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 4" opacity=".8"/><line x1="${kx}" y1="${kb}" x2="${kx+kR}" y2="${kb}" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 4" opacity=".8"/></g>`}
+ if(t===2){g+=glass(s.cyl?0.9:0);const sc=base-r*U;g+=`<circle cx="${cx}" cy="${sc}" r="${R}" fill="url(#gs)" fill-opacity=".3" stroke="#fbcfe8" stroke-width="1.8" filter="url(#sh)"/><path d="M${cx-R} ${sc} A${R} ${e} 0 0 0 ${cx+R} ${sc}" fill="none" stroke="#fbcfe8" stroke-width="1.6" opacity=".85"/><path d="M${cx-R} ${sc} A${R} ${e} 0 0 1 ${cx+R} ${sc}" fill="none" stroke="#fbcfe8" stroke-width="1.4" stroke-dasharray="5 5" opacity=".65"/><line x1="${cx}" y1="${sc-R}" x2="${cx}" y2="${sc+R}" stroke="#fbcfe8" stroke-width="1.3" stroke-dasharray="4 5" opacity=".6"/><line x1="${cx}" y1="${sc}" x2="${cx+R}" y2="${sc}" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 5" opacity=".9"/><text x="${cx+R/2}" y="${sc-8}" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#2e1d66;stroke-width:3px">r = ${r}</text>`}
+ if(t===0||(t===1&&s.cyl))g+=`<path d="M${cx-R} ${top} V${base} A${R} ${e} 0 0 0 ${cx+R} ${base} V${top}" fill="none" stroke="#7dd3fc" stroke-width="2"/><ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${e}" fill="none" stroke="#7dd3fc" stroke-width="2"/>`;
+ // the measures: on the dashed axis, inside the shape
+ const lab=(x,y,s2)=>`<text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:#0b0f14;stroke-width:4px;stroke-linejoin:round">${s2}</text>`;
+ // (Julian: in the middle it sat where the diagonal crosses the axis — lower, beside the axis only)
+ if(t===0||t===1){const yh=((top+base)/2+(base-e))/2;g+=lab(cx+7,yh+5,`h = ${h}`);
+  // (Julian) r on the bottom, at the middle of one radius — not where the height meets the diameter
+  g+=`<line x1="${cx}" y1="${base}" x2="${cx+R}" y2="${base}" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 5" opacity=".9"/>`+lab(cx+R/2-17,base-9,`r = ${r}`)}
+ if(t===2&&s.cyl)g+=lab(cx+7,top+18,`h = 2r = ${2*r}`);
+ $('g').innerHTML=defs+g;const bb=$('g').getBBox(),pad=12;$('g').setAttribute('viewBox',`${bb.x-pad} ${bb.y-pad} ${bb.width+2*pad} ${bb.height+2*pad}`);const k=Math.max(1,(bb.width+2*pad)/Math.max(1,$('g').clientWidth));$('g').querySelectorAll('text').forEach(x=>{x.setAttribute('font-size',15*k);x.style.strokeWidth=4*k+'px'})}
+const fx=(a)=>a.map(([h2,cl],i)=>`<div class="${cl||''}">${h2}</div>`);
+function steps(){const b=P(Math.PI*r*r),vc=P(Math.PI*r*r*h),vk=P(Math.PI*r*r*h/3),vs=P(4/3*Math.PI*r**3);return[
+ {t:0,say:`A <b>cylinder</b>: a circle on the bottom, the same circle on top, straight sides. Here r = ${r}, h = ${h}.`,s:{fill:0,disk:0},f:0},
+ {t:0,say:`The bottom is a circle: its area is πr² = π·${r}² = ${r*r}π ≈ ${b}.`,s:{fill:0,disk:1},f:1},
+ {t:0,say:`Fill it up, layer by layer, ${h} layers high: V = πr²h = ${r*r}π·${h} = <b>${r*r*h}π ≈ ${vc}</b>.`,s:{fill:1,disk:0},f:3},
+ {t:1,say:`A <b>cone</b> with the same circle and the same height. How much does it hold?`,s:{fill:0,cyl:0},f:4},
+ {t:1,say:`Pour one full cone into the cylinder… it fills only a third.`,s:{fill:1/3,cyl:1,pour:-70},f:4},
+ {t:1,say:`Three cones fill the cylinder. So the cone is one third: V = ⅓πr²h = <b>${r*r*h/3===Math.round(r*r*h/3)?r*r*h/3:`${r*r*h}/3`}π ≈ ${vk}</b>.`,s:{fill:1,cyl:1,pour:0},f:6},
+ {t:2,say:`A <b>sphere</b> with radius ${r}. It fits in a cylinder ${2*r} high (h = 2r).`,s:{cyl:1},f:7},
+ {t:2,say:`The sphere takes two thirds of that cylinder: V = ⅔·πr²·2r = <b>4/3·πr³ ≈ ${vs}</b>.`,s:{cyl:1},f:9}]}
+function render(){const S=steps(),st=S[step],b=P(Math.PI*r*r),vc=P(Math.PI*r*r*h),vk=P(Math.PI*r*r*h/3),vs=P(4/3*Math.PI*r**3);draw({t:st.t,...st.s});
+ document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',+e.dataset.t===st.t));
+ const L=[[`<span style="color:#38bdf8">Cylinder</span>`],[`base = πr² = ${r*r}π ≈ ${b}`],[`V = πr²h`],[`= ${r*r}π · ${h} ≈ ${vc}`],[`<span style="color:#6fbf8e">Cone</span> = ⅓ of the cylinder`],[`V = ⅓πr²h`],[`≈ ${vc} ÷ 3 ≈ ${vk}`],[`<span style="color:#f472b6">Sphere</span> = ⅔ of a cylinder 2r high`],[`V = 4/3 πr³`],[`= 4/3 · π · ${r}³ ≈ ${vs}`]];
+ $('f').innerHTML=L.map((l,i)=>`<div class="${i<=st.f?'on':''} ${[2,5,8].includes(i)?'big':''}">${l}</div>`).join('');$('say').innerHTML=st.say;$('dots').innerHTML=S.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}
+function go(s){step=Math.max(0,Math.min(steps().length-1,s));render()}
+function stop(){clearTimeout(timer);timer=0;$('play').textContent='▶ Explain to me'}
+$('next').onclick=()=>{stop();go(step+1)};$('back').onclick=()=>{stop();go(step-1)};
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='❚❚ Pause';go(0);const t=()=>{if(step<steps().length-1)timer=setTimeout(()=>{go(step+1);t()},3000);else stop()};t()};
+document.querySelectorAll('.tab').forEach(e=>e.onclick=()=>{stop();go(steps().findIndex(s=>s.t===+e.dataset.t))});
+$('rnd').onclick=()=>{r=2+Math.floor(Math.random()*3);h=3+Math.floor(Math.random()*5);stop();go(0)};
+go(0);
+</script>
+</body>
+</html>

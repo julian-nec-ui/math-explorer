@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volume: turn the shapes</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a2230,#0b0f14 60%) fixed;color:#e4e7eb;font:15px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+h1{margin:0 0 4px;font-size:26px;font-weight:900}
+.note{color:#94a3b8;margin:0 0 14px;font-size:13px}
+.card{border-radius:18px;border:1px solid #5a2a36;background:linear-gradient(160deg,#141a22,#0d1117 70%);box-shadow:0 3px 0 #9b3a4c,0 6px 0 #843042,0 9px 0 #6c2637,0 12px 0 #541d2b,0 15px 0 #3d1520,0 30px 48px rgba(0,0,0,.55);padding:14px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+/* (Julian) the tabs with a bevelled edge, still 3D keys */
+.tab{border:1px solid #334155;border-radius:10px;padding:7px 14px;font:900 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--c);transform:translateY(3px);box-shadow:0 1px 0 var(--c),0 3px 0 rgba(0,0,0,.5);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#1b2330),#141a22)}
+svg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none;cursor:grab;user-select:none}
+svg:active{cursor:grabbing}
+.py{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:4px 0 2px;font:700 17px Inter;text-wrap:balance}
+.py .eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.35em;row-gap:2px}.py .kk{font-weight:900;margin-right:2px}.py .seg{white-space:nowrap}.py .note{font-size:.82em;color:#94a3b8;font-weight:600}
+.cap{min-height:3.2em;margin:4px auto 6px;max-width:640px;padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#1b2530,#121922);border:1px solid #2b3a48;font:700 16px/1.45 Inter,system-ui;text-align:center;color:#e2e8f0;transition:opacity .3s}
+.cap:empty{opacity:0}.cap b{color:inherit;font-weight:900}
+.cap .w{transition:color .15s}.cap .w.said{color:#86efac}.cap .w.now{text-shadow:0 0 10px rgba(134,239,172,.45)}
+.cap.voice-only{opacity:0;height:0;min-height:0;padding:0;border:0}
+.btn.go{background:linear-gradient(180deg,#5eead4,#14b8a6);color:#06231f;box-shadow:0 4px 0 #0b5f56}
+.py .k{color:#fde68a;font-weight:900;margin-right:4px}.py .d{color:#7dd3fc;font-weight:900}.py .ok{color:#86efac}
+.rad{display:inline-flex;align-items:stretch;vertical-align:-0.25em;line-height:1.1}.rad svg{width:.75em;height:auto;max-height:none;cursor:auto}.rad span{border-top:2px solid currentColor;padding:1px .15em 0}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:8px;font:800 12px Inter;color:#bae6fd}
+.ctl input{width:100%;accent-color:#38bdf8}
+.ctl output{color:#94a3b8;font-weight:700;min-width:3.5em;text-align:right}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.btn.on{box-shadow:0 1px 0 #38bdf8,inset 0 0 0 1px #38bdf8;color:#fff;transform:translateY(3px)}
+.btn .ic{display:inline-block!important;width:26px!important;height:26px!important;max-height:none!important;flex:none;margin-right:8px;cursor:inherit}
+#spin,#top,#side{display:inline-flex;align-items:center}
+.btn{border:0;border-radius:10px;padding:8px 14px;font:800 13px Inter;color:#e2e8f0;background:linear-gradient(180deg,#273241,#161d27);box-shadow:0 4px 0 #0a0e13;cursor:pointer}
+</style></head><body><div class="wrap">
+<h1>Volume: turn the shapes</h1>
+<p class="note">Grab the shape and drag (left / right always turns it around its own axis — from the top it turns like a wheel): left / right turns it around the up-down axis (Y), up / down around the side axis (X). The Z slider (or two fingers twisting, or Shift + drag) turns it around the axis that points at you. Hidden edges stay dashed while it turns. Let go while moving and it keeps spinning a little.</p>
+<div class="card">
+  <div class="tabs"><span class="tab on" style="--c:#38bdf8" data-t="0">Cylinder</span><span class="tab" style="--c:#6fbf8e" data-t="1">Cone</span><span class="tab" style="--c:#f472b6" data-t="2">Sphere</span><span class="tab" style="--c:#a78bfa" data-t="3">Cube</span><span class="tab" style="--c:#e6b85c" data-t="4">Pyramid</span></div>
+  <svg id="s" viewBox="-200 -190 400 380"></svg>
+  <div class="bar" id="pal"><span style="font:800 12px Inter;color:#94a3b8;align-self:center">Colour (cube / pyramid):</span></div>
+  <div class="bar" id="exs"></div>
+  <div class="bar" id="build"></div>
+  <div id="cap" class="cap" aria-live="polite"></div>
+  <div id="py" class="py"></div>
+  <div class="ctl">
+    <span>X</span><input id="rx" type="range" min="-180" max="180" value="20"><output id="ox"></output>
+    <span>Y</span><input id="ry" type="range" min="-180" max="180" value="0"><output id="oy"></output>
+    <span>Z</span><input id="rz" type="range" min="-180" max="180" value="0"><output id="oz"></output>
+  </div>
+  <div class="bar"><button class="btn" id="reset">↺ Back to the start</button><button class="btn" id="spin">⟳ Spin slowly</button><button class="btn" id="top">⊙ Look from the top</button><button class="btn" id="side">▭ Look from the side</button></div>
+  <div class="bar"><span style="font:800 12px Inter;color:#94a3b8;align-self:center">Spin around:</span><button class="btn ax on" data-a="y">its own axis (Y)</button><button class="btn ax" data-a="x">X</button><button class="btn ax" data-a="z">Z (facing you)</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), S=$('s');
+let T=3, r=3, h=5, a=4, pa=6, ph=5;
+let ax=20*Math.PI/180, ay=0, az=0, vx=0, vy=0, spin=false, spinAx='y';
+const COL=[['#38bdf8','#7dd3fc'],['#6fbf8e','#bfe8cd'],['#f472b6','#fbcfe8'],['#a78bfa','#ddd6fe'],['#e6b85c','#f6dca0']];
+// rotation: R = Rz · Rx · Ry (Y first, so dragging sideways always turns around the shape's own axis)
+function rot(p){let [x,y,z]=p;
+  let c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];
+  c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];
+  c=Math.cos(az);s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];
+  return [x,y,z];}
+const U=()=>Math.min(40,280/Math.max(h,2*r),150/r);
+// projection: a little perspective; y up on screen
+const D=1400;function pr(p){const k=D/(D-p[2]);return [p[0]*k,-p[1]*k,p[2]];}
+const N=56;
+function mesh(){const u=U(),R=r*u,H=(T===2?2*r:h)*u,F=[];// faces: {pts:[3d], n:[3d]}
+  if(T===0){for(let i=0;i<N;i++){const a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI;F.push({p:[[R*Math.cos(a),-H/2,R*Math.sin(a)],[R*Math.cos(b),-H/2,R*Math.sin(b)],[R*Math.cos(b),H/2,R*Math.sin(b)],[R*Math.cos(a),H/2,R*Math.sin(a)]],n:[Math.cos((a+b)/2),0,Math.sin((a+b)/2)],side:i});}
+    F.push({p:[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI;return[R*Math.cos(a),H/2,R*Math.sin(a)]}),n:[0,1,0],cap:1});
+    F.push({p:[...Array(N)].map((_,i)=>{const a=-i/N*2*Math.PI;return[R*Math.cos(a),-H/2,R*Math.sin(a)]}),n:[0,-1,0],cap:-1});}
+  if(T===1){const sl=Math.atan2(R,H);for(let i=0;i<N;i++){const a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI,m=(a+b)/2;F.push({p:[[R*Math.cos(a),-H/2,R*Math.sin(a)],[R*Math.cos(b),-H/2,R*Math.sin(b)],[0,H/2,0]],n:[Math.cos(m)*Math.cos(sl),Math.sin(sl),Math.sin(m)*Math.cos(sl)],side:i});}
+    F.push({p:[...Array(N)].map((_,i)=>{const a=-i/N*2*Math.PI;return[R*Math.cos(a),-H/2,R*Math.sin(a)]}),n:[0,-1,0],cap:-1});}
+  if(T===2){const M=18;for(let j=0;j<M;j++)for(let i=0;i<N/2;i++){const t1=-Math.PI/2+j/M*Math.PI,t2=-Math.PI/2+(j+1)/M*Math.PI,a=i/(N/2)*2*Math.PI,b=(i+1)/(N/2)*2*Math.PI;const P=(t,f)=>[R*Math.cos(t)*Math.cos(f),R*Math.sin(t),R*Math.cos(t)*Math.sin(f)];const tm=(t1+t2)/2,fm=(a+b)/2;F.push({p:[P(t1,a),P(t1,b),P(t2,b),P(t2,a)],n:[Math.cos(tm)*Math.cos(fm),Math.sin(tm),Math.cos(tm)*Math.sin(fm)]});}}
+  return {F,R,H};}
+// a 3D curve split in front (solid) and back (dashed) pieces; `front(i)` says if piece i is seen
+function curve(pts,front,col,w,closed=true){let out='',cur=[],cf=null;const n=closed?pts.length:pts.length-1;
+  const flush=()=>{if(cur.length>1)out+=`<polyline points="${cur.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${cf?w:w*0.75}" ${cf?'':'stroke-dasharray="5 5" opacity=".7"'} stroke-linecap="round"/>`;cur=[];};
+  for(let i=0;i<n;i++){const f=front(i),a=pr(rot(pts[i])),b=pr(rot(pts[(i+1)%pts.length]));if(f!==cf){flush();cf=f;}if(!cur.length)cur.push(a);cur.push(b);}flush();return out;}
+const seen=n=>rot(n)[2]>0;
+// the triangle's lines (Julian: #70DB70, only the colour, sharp — no dark line under it)
+const GOLD='#70DB70';
+function tri(a,b,front){const p=pr(rot(a)),q=pr(rot(b)),xy=`x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"`;
+  return `<line ${xy} stroke="${GOLD}" stroke-width="1.5" stroke-linecap="butt" ${front?'':'stroke-dasharray="5 4"'}/>`;}
+// a small square at a right angle: corner c, along the unit directions u and v
+function rightMark(c,u,v,s){const P=[c,[c[0]+u[0]*s,c[1]+u[1]*s,c[2]+u[2]*s],[c[0]+u[0]*s+v[0]*s,c[1]+u[1]*s+v[1]*s,c[2]+u[2]*s+v[2]*s],[c[0]+v[0]*s,c[1]+v[1]*s,c[2]+v[2]*s]].map(p=>pr(rot(p)));return `<polyline points="${P.slice(1).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${GOLD}" stroke-width="1.3"/>`;}
+function draw(){if(BUILD)return drawBuild();if(T>=3)return drawPoly();const {F,R,H}=mesh(),[c0,c1]=COL[T];let g='';
+  // the shadow on the "floor"
+  g+=`<ellipse cx="0" cy="${Math.min(170,H/2+R*0.5+20)}" rx="${R*1.2}" ry="${R*0.25}" fill="#000" opacity=".35"/>`;
+  // glass faces: back ones first, light from the top left
+  const L=[-0.45,0.6,0.65];const fs=F.map(f=>{const rn=rot(f.n),z=f.p.reduce((s,p)=>s+rot(p)[2],0)/f.p.length;return{f,rn,z};}).sort((a,b)=>a.z-b.z);
+  for(const {f,rn} of fs){const lit=Math.max(0,rn[0]*L[0]+rn[1]*L[1]+rn[2]*L[2]),front=rn[2]>0;const edge=Math.min(1,Math.abs(rn[2])*3),op=(f.cap?0.16:front?0.12+lit*0.22:0.06)*(f.cap?1:0.35+0.65*edge);
+    g+=`<polygon points="${f.p.map(p=>pr(rot(p))).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${c0}" fill-opacity="${op.toFixed(3)}" stroke="none"/>`;}
+  const circ=(y,rr)=>[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI;return[rr*Math.cos(a),y,rr*Math.sin(a)]});
+  if(T===0||T===1){// the bottom rim: a piece is seen if the side next to it or the bottom faces us
+    const bot=circ(-H/2,R);
+    const sideN=i=>{const m=(i+.5)/N*2*Math.PI;return T===0?[Math.cos(m),0,Math.sin(m)]:[Math.cos(m)*Math.cos(Math.atan2(R,H)),Math.sin(Math.atan2(R,H)),Math.sin(m)*Math.cos(Math.atan2(R,H))];};
+    g+=curve(bot,i=>seen(sideN(i))||seen([0,-1,0]),c1,2.2);
+    if(T===0)g+=curve(circ(H/2,R),i=>seen(sideN(i))||seen([0,1,0]),c1,2.2);
+    // the outline down the side: where a side face turns away
+    for(let i=0;i<N;i++){const a=seen(sideN(i)),b=seen(sideN((i+1)%N));if(a!==b){const ang=(i+1)/N*2*Math.PI,top=T===0?[R*Math.cos(ang),H/2,R*Math.sin(ang)]:[0,H/2,0];g+=curve([[R*Math.cos(ang),-H/2,R*Math.sin(ang)],top],()=>true,c1,2.2,false);}}
+    // (Julian) the diameter at the bottom (on a face: solid when that face is seen, dashed when hidden); the cylinder: the same at the top (parallel), and the line from the
+    // top of the height to the end of the radius at the bottom
+    g+=curve([[-R,-H/2,0],[0,-H/2,0]],()=>seen([0,-1,0]),'#fff',1.6,false);
+    if(T===0)g+=curve([[-R,H/2,0],[R,H/2,0]],()=>seen([0,1,0]),'#fff',1.6,false);
+    // (Julian) the right triangle h – r – D in gold, drawn last, over everything: dashed inside, solid on a face we see
+    g+=tri([0,-H/2,0],[0,H/2,0],false)+tri([0,-H/2,0],[R,-H/2,0],false)+tri([0,H/2,0],[R,-H/2,0],T===1&&(seen(sideN(0))||seen(sideN(N-1))));
+    // (the labels at the middle of their line; one whose line points at you, too short to read, is left out)
+    const len=(a,b)=>{const p=pr(rot(a)),q=pr(rot(b));return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+    // (Julian) the right angle between h and r, and l (Pythagoras) beside the slanted line, outside the triangle
+    g+=rightMark([0,-H/2,0],[0,1,0],[1,0,0],Math.min(R,H)*0.12);
+    {const a=pr(rot([0,H/2,0])),b=pr(rot([R,-H/2,0])),o=pr(rot([0,-H/2,0]));if(len([0,H/2,0],[R,-H/2,0])>50){const q=away(a,b,o,'D');g+=labC(q[0],q[1],'D');}}
+    {const o=pr(rot([0,-H/2,0])),tp=pr(rot([0,H/2,0])),sd=pr(rot([R,-H/2,0]));
+     if(len([0,-H/2,0],[0,H/2,0])>60){const s='h = '+h,q=away(o,tp,sd,s);g+=labC(q[0],q[1],s);}
+     if(len([0,-H/2,0],[R,-H/2,0])>45){const s='r = '+r,q=away(o,sd,tp,s);g+=labC(q[0],q[1],s);}}}
+  if(T===2){// the outline is always a circle; the equator and a meridian split front / back
+    const c=pr(rot([0,0,0]));g+=`<circle cx="${c[0]}" cy="${c[1]}" r="${R*D/(D-rot([0,0,0])[2])}" fill="none" stroke="${c1}" stroke-width="2.2"/>`;
+    const eq=circ(0,R),mer=[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI;return[0,R*Math.sin(a),R*Math.cos(a)]});
+    g+=curve(eq,i=>seen(eq[i].map(v=>v/R).map((v,k)=>(v+eq[(i+1)%N][k]/R)/2)),c1,1.8)+curve(mer,i=>seen(mer[i].map((v,k)=>(v+mer[(i+1)%N][k])/2/R)),c1,1.4);
+    g+=curve([[-R,0,0],[0,0,0]],()=>false,'#fff',1.6,false);
+    g+=tri([0,0,0],[R,0,0],false)+tri([0,0,0],[0,R,0],false)+tri([0,R,0],[R,0,0],false);
+    const len=(a,b)=>{const p=pr(rot(a)),q=pr(rot(b));return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+    const rr=pr(rot([R/2,0,0])),hh=pr(rot([0,R/2,0]));// (Julian: the triangle top – centre – side; the words outside it: r under its line, h on the other side of its line)
+    const c0=pr(rot([0,0,0])),tp=pr(rot([0,R,0])),sd=pr(rot([R,0,0]));
+    if(len([0,0,0],[R,0,0])>45){const s='r = '+r,p=away(c0,sd,tp,s);g+=labC(p[0],p[1],s);}
+    if(len([0,0,0],[0,R,0])>45){const s='h = r = '+r,p=away(c0,tp,sd,s);g+=labC(p[0],p[1],s);}
+    g+=rightMark([0,0,0],[0,1,0],[1,0,0],R*0.12);
+    if(len([0,R,0],[R,0,0])>50){const q=away(tp,sd,c0,'D');g+=labC(q[0],q[1],'D');}}
+  S.innerHTML=g;
+  // (Julian) Pythagoras for the slanted line D (was l: it looked like I or 1): h, r and D make a right triangle
+  const hh=T===2?r:h, sq=hh*hh+r*r, root=Math.sqrt(sq), exact=Number.isInteger(root);
+  const R2=x=>`<span class="rad"><svg viewBox="0 0 12 24" preserveAspectRatio="none"><path d="M1 14 L4 12 L7 22 L11.5 1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>${x}</span></span>`;
+  const what=T===0?'the line from the top of h to the end of r':T===1?'the slanted side of the cone':'the line from the top to the side';
+  const B=r*r,VC=r*r*h;
+  const vol=T===0?HEAD('Cylinder',COL[0][0],'a circle lifted straight up, h high')+EQ(`B = π · r² = π · ${r}² = ${B}π`,'Base area')+EQ(`V = B · h = π · r² · h = ${B}π · ${h} = <span class="ok">${VC}π</span> ≈ ${(Math.PI*VC).toFixed(1)}`,'Volume')
+   :T===1?HEAD('Cone',COL[1][0],'3 cones fill the cylinder with the same base and height')+EQ(`V = ${F3()} · cylinder = ${F3()} · π · r² · h = ${F3()} · ${B}π · ${h} = <span class="ok">${VC%3?`${FR(VC,3)} π`:`${VC/3}π`}</span> ≈ ${(Math.PI*VC/3).toFixed(1)}`,'Volume')
+   :HEAD('Sphere',COL[2][0],'it fills 2/3 of a cylinder 2r high')+EQ(`V = ${FR(2,3)} · π · r² · 2r = ${FR(4,3)} · π · r³ = ${FR(4,3)} · π · ${r}³ = ${FR(4,3)} · ${r**3}π = <span class="ok">${(4*r**3)%3?`${FR(4*r**3,3)} π`:`${4*r**3/3}π`}</span> ≈ ${(4/3*Math.PI*r**3).toFixed(1)}`,'Volume');
+  $('py').innerHTML=vol+HEAD('Pythagoras',GOLD,what)+EQ(`D² = h² + r² = ${hh}² + ${r}² = ${hh*hh} + ${r*r} = ${sq}`,'So')+radSteps(sq,'D');
+  $('ox').textContent=Math.round(ax*180/Math.PI)+'°';$('oy').textContent=Math.round(ay*180/Math.PI)+'°';$('oz').textContent=Math.round(az*180/Math.PI)+'°';
+  $('rx').value=wrapD(ax);$('ry').value=wrapD(ay);$('rz').value=wrapD(az);}
+// ——— cube and square pyramid: corners, faces (outward normals), edges between two faces ———
+function poly(){const sa=T===3?a:pa,u=Math.min(40,260/Math.max(T===3?a*1.35:Math.max(ph,pa*1.05),1)),A=sa*u/2,H=(T===3?a:ph)*u;let V,F;
+  if(T===3){V=[[-A,-A,-A],[A,-A,-A],[A,-A,A],[-A,-A,A],[-A,A,-A],[A,A,-A],[A,A,A],[-A,A,A]];F=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]];}
+  else{V=[[-A,-H/2,-A],[A,-H/2,-A],[A,-H/2,A],[-A,-H/2,A],[0,H/2,0]];F=[[0,1,2,3],[0,4,1],[1,4,2],[2,4,3],[3,4,0]];}
+  const cen=V.reduce((s,p)=>[s[0]+p[0]/V.length,s[1]+p[1]/V.length,s[2]+p[2]/V.length],[0,0,0]);
+  const faces=F.map(ix=>{const p=ix.map(i=>V[i]),a1=p[1].map((v,k)=>v-p[0][k]),b1=p[2].map((v,k)=>v-p[0][k]);let n=[a1[1]*b1[2]-a1[2]*b1[1],a1[2]*b1[0]-a1[0]*b1[2],a1[0]*b1[1]-a1[1]*b1[0]];const L=Math.hypot(...n);n=n.map(v=>v/L);const c=p.reduce((s,q)=>s.map((v,k)=>v+q[k]/p.length),[0,0,0]);if(n[0]*(c[0]-cen[0])+n[1]*(c[1]-cen[1])+n[2]*(c[2]-cen[2])<0)n=n.map(v=>-v);return{ix,p,n};});
+  const E=new Map();faces.forEach((f,fi)=>f.ix.forEach((v,k)=>{const w=f.ix[(k+1)%f.ix.length],key=Math.min(v,w)+'-'+Math.max(v,w);(E.get(key)||E.set(key,{v:[v,w],f:[]}).get(key)).f.push(fi);}));
+  return{V,faces,E:[...E.values()],A,H};}
+function drawPoly(){const {V,faces,E,A,H}=poly(),[c0,c1]=COL[T];let g='';const len=(a1,b1)=>{const p=pr(rot(a1)),q=pr(rot(b1));return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+  const yb=T===3?-A:-H/2;g+=`<ellipse cx="0" cy="${Math.min(170,(T===3?A:H/2)+A*0.6+24)}" rx="${A*1.7}" ry="${A*0.35}" fill="#000" opacity=".35"/>`;
+  const Lt=[-0.45,0.6,0.65];
+  faces.map(f=>({f,rn:rot(f.n),z:f.p.reduce((s,p)=>s+rot(p)[2],0)/f.p.length})).sort((x,y)=>x.z-y.z).forEach(({f,rn})=>{const lit=Math.max(0,rn[0]*Lt[0]+rn[1]*Lt[1]+rn[2]*Lt[2]),op=rn[2]>0?0.12+lit*0.24:0.06;
+    g+=`<polygon points="${f.p.map(p=>pr(rot(p))).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${c0}" fill-opacity="${op.toFixed(3)}" stroke="none"/>`;});
+  // edges: solid if one of its two faces is seen, else dashed
+  // (the cube's edge that is also the triangle's side a: only the green line there, never two lines on top of each other)
+  E.forEach(e=>{if(T===3&&e.v.includes(2)&&e.v.includes(6))return;const vis=e.f.some(fi=>seen(faces[fi].n));g+=curve([V[e.v[0]],V[e.v[1]]],()=>vis,c1,2.2,false);});
+  let pyth='';
+  if(T===3){// the bottom face's diagonal d, the vertical edge a, the space diagonal D: a right triangle
+    const P0=V[0],P2=V[2],P6=V[6];g+=tri(P0,P2,seen([0,-1,0]))+tri(P2,P6,seen(faces[3].n)||seen(faces[4].n))+tri(P0,P6,false)+rightMark(P2,[0,1,0],[-1/Math.SQRT2,0,-1/Math.SQRT2],A*0.22);
+    const o=pr(rot(P6)),p0=pr(rot(P0)),p2=pr(rot(P2));
+    if(len(P0,P2)>40){const q=away(p0,p2,o,'d');g+=labC(q[0],q[1],'d');}
+    if(len(P2,P6)>40){const s='a = '+a,q=away(p2,o,p0,s);g+=labC(q[0],q[1],s);}
+    if(len(P0,P6)>40){const q=away(p0,o,p2,'D');g+=labC(q[0],q[1],'D');}
+    const d2=2*a*a,D2=3*a*a;
+    pyth=HEAD('Cube',COL[3][0],`a square lifted up as high as it is wide, every edge a = ${a}`)+EQ(`V = a · a · a = a³ = ${a}³ = <span class="ok">${a**3}</span>`,'Volume')
+      +HEAD('Pythagoras',GOLD,'the bottom diagonal d, then the long diagonal D')+EQ(`d² = a² + a² = ${a*a} + ${a*a} = ${d2}`,'Bottom')+radSteps(d2,'d')+EQ(`D² = a² + d² = ${a*a} + ${d2} = ${D2}`,'Long')+radSteps(D2,'D');
+  }else{// the height (top → centre of the base), the line to the middle of a side, the slanted height s
+    const T0=V[4],O=[0,-H/2,0],M=[A,-H/2,0];g+=tri(T0,O,false)+tri(O,M,seen([0,-1,0]))+tri(T0,M,seen(faces[2].n))+rightMark(O,[0,1,0],[1,0,0],Math.min(A,H)*0.18);
+    // a base side, for "a"
+    const t0=pr(rot(T0)),o=pr(rot(O)),m=pr(rot(M));
+    if(len(T0,O)>50){const s='h = '+ph,q=away(t0,o,m,s);g+=labC(q[0],q[1],s);}
+    if(len(O,M)>40){const s=`a/2 = ${pa/2}`,q=away(o,m,t0,s);g+=labC(q[0],q[1],s);}
+    if(len(T0,M)>50){const q=away(t0,m,o,'s');g+=labC(q[0],q[1],'s');}
+    {const b0=pr(rot(V[2])),b1=pr(rot(V[3])),c=pr(rot([0,-H/2,0]));if(len(V[2],V[3])>40){const s='a = '+pa,q=away(b0,b1,c,s);g+=labC(q[0],q[1],s);}}
+    const s2=ph*ph+(pa/2)**2,vol=pa*pa*ph/3;
+    pyth=HEAD('Pyramid',COL[4][0],`a square base (a = ${pa}) shrinking to a point h = ${ph} up; 3 of them fill the box with the same base and height`)
+      +EQ(`V = ${F3()} · box = ${F3()} · a² · h = ${F3()} · ${pa*pa} · ${ph} = <span class="ok">${Number.isInteger(vol)?vol:`${pa*pa*ph}/3`}</span>${Number.isInteger(vol)?'':` ≈ ${vol.toFixed(1)}`}`,'Volume')
+      +HEAD('Pythagoras',GOLD,'the slanted height s, down the middle of a side')+EQ(`s² = h² + (a/2)² = ${ph*ph} + ${(pa/2)**2} = ${s2}`,'So')+radSteps(s2,'s');
+  }
+  S.innerHTML=g;$('py').innerHTML=pyth;
+  $('ox').textContent=Math.round(ax*180/Math.PI)+'°';$('oy').textContent=Math.round(ay*180/Math.PI)+'°';$('oz').textContent=Math.round(az*180/Math.PI)+'°';
+  $('rx').value=wrapD(ax);$('ry').value=wrapD(ay);$('rz').value=wrapD(az);}
+// (Julian) an equation breaks only at "=": each piece between two "=" stays on one line
+// (Julian) an equation breaks only at "=": each piece between two "=" stays on one line; its name sits on the same line
+const EQ=(s,k='',kc='#bae6fd')=>`<span class="eq">${s.split(' = ').map((x,i)=>`<span class="seg">${i?'= ':(k?`<span class="kk" style="color:${kc}">${k}:</span> `:'')}${x}</span>`).join(' ')}</span>`;
+const HEAD=(name,c,what)=>`<span class="eq"><span class="seg"><span class="kk" style="color:${c}">${name}:</span></span> <span>${what}</span></span>`;
+// (Julian) a square root worked out so the child sees where it comes from: √18 = √(9 · 2) = √9 · √2 = √(3²) · √2 = 3 · √2 ≈ 3 · 1.414 ≈ 4.24
+function radSteps(n,v){let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;const m=n/(k*k),val=Math.sqrt(n);
+  if(m===1)return EQ(`${v} = ${R2(n)} = ${R2(`${k}²`)} = <span class="ok">${k}</span>`,'The root',GOLD);
+  if(k===1)return EQ(`${v} = ${R2(n)} ≈ <span class="ok">${val.toFixed(2)}</span>`,`No square inside ${n}`,GOLD);
+  const sm=Math.sqrt(m);
+  return EQ(`${v} = ${R2(n)} = ${R2(`${k*k} · ${m}`)} = ${R2(k*k)} · ${R2(m)} = ${R2(`${k}²`)} · ${R2(m)} = ${k} · ${R2(m)}`,`${n} = ${k*k} · ${m}`,GOLD)
+    +EQ(`${v} = ${k} · ${R2(m)} ≈ ${k} · ${sm.toFixed(3)} ≈ <span class="ok">${val.toFixed(2)}</span>`,`${R2(m)} ≈ ${sm.toFixed(3)}`,GOLD);}
+const FR=(a,b)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.8em;vertical-align:middle"><span style="border-bottom:2px solid currentColor;padding:0 .2em 2px">${a}</span><span style="padding:2px .2em 0">${b}</span></span>`;
+const F3=()=>`<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.8em;vertical-align:middle"><span style="border-bottom:2px solid currentColor;padding:0 .2em 2px">1</span><span style="padding:2px .2em 0">3</span></span>`;
+const R2=x=>`<span class="rad"><svg viewBox="0 0 12 24" preserveAspectRatio="none"><path d="M1 14 L4 12 L7 22 L11.5 1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>${x}</span></span>`;
+const wrapD=a=>{let d=a*180/Math.PI;d=((d+180)%360+360)%360-180;return Math.round(d)};
+const away=(p,q,o,s)=>{const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],nx=-(q[1]-p[1]),ny=q[0]-p[0],L=Math.hypot(nx,ny)||1;let ux=nx/L,uy=ny/L;const ox=o[0]-m[0],oy=o[1]-m[1];if(ux*ox+uy*oy>0){ux=-ux;uy=-uy;}const hw=s.length*4.4,dd=8+Math.abs(ux)*hw+Math.abs(uy)*9;return [m[0]+ux*dd,m[1]+uy*dd];};
+const labC=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:#0b0f14;stroke-width:4px;stroke-linejoin:round;font-family:Inter,system-ui">${s}</text>`;
+const lab=(x,y,s)=>`<text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:#0b0f14;stroke-width:4px;stroke-linejoin:round;font-family:Inter,system-ui">${s}</text>`;
+// dragging: one finger / mouse turns around X and Y; Shift or two fingers twisting turn around Z
+const P=new Map();let last=null,twist=null;
+S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY,performance.now()];vx=vy=0;spin=false;});
+S.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2){const [a,b]=[...P.values()],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(twist!==null)az+=ang-twist;twist=ang;draw();return;}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1],dt=Math.max(1,performance.now()-last[2]);last=[e.clientX,e.clientY,performance.now()];
+  if(e.shiftKey){az+=dx*0.01;}else{ay+=dx*0.01;ax+=dy*0.01;vy=dx*0.01/dt*16;vx=dy*0.01/dt*16;}draw();});
+const up=e=>{P.delete(e.pointerId);twist=null;};S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+function tick(){if(!P.size&&(Math.abs(vx)>1e-4||Math.abs(vy)>1e-4||spin)){if(spin){if(spinAx==='x')ax+=0.004;else if(spinAx==='z')az+=0.004;else ay+=0.004;}else{ax+=vx;ay+=vy;vx*=0.94;vy*=0.94;}draw();}requestAnimationFrame(tick);}tick();
+['x','y','z'].forEach(k=>$('r'+k).oninput=e=>{const v=+e.target.value*Math.PI/180;if(k==='x')ax=v;if(k==='y')ay=v;if(k==='z')az=v;vx=vy=0;spin=false;draw();});
+// (Julian) back to the start = the position the shape first comes in (the cube: X 24°, Y 34°)
+const START=()=>T===3?[24,34,0]:[20,0,0];
+$('reset').onclick=()=>{[ax,ay,az]=START().map(d=>d*Math.PI/180);vx=vy=0;spin=false;spinLabel();draw();};
+// (Julian) bigger, detailed icons on the buttons
+const IC={
+ spin:`<svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><path d="M4.2 9.6A9 4 0 0 1 19.8 9.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.8 9.6l.4-3.4M19.8 9.6l-3.3-.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 4v16" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>`,
+ stop:`<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>`,
+ top:`<svg class="ic" viewBox="0 0 24 24"><path d="M3 6.5c2.6-3 6-3 9 0 3-3 6.4-3 9 0" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".0"/><path d="M5 6.2Q12 1 19 6.2Q12 11.4 5 6.2Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6.2" r="1.9" fill="currentColor"/><path d="M12 10.2v4.3m-2.2-2.1 2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12" cy="19" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>`,
+ side:`<svg class="ic" viewBox="0 0 24 24"><path d="M1.5 12Q5 7.5 8.5 12Q5 16.5 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5" cy="12" r="1.4" fill="currentColor"/><path d="M9.6 12h2.6m-1.3-1.3 1.4 1.3-1.4 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 6.5v11M22 6.5v11" stroke="currentColor" stroke-width="1.8"/><ellipse cx="18" cy="6.5" rx="4" ry="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 17.5a4 1.6 0 0 0 8 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`};
+$('spin').innerHTML=IC.spin+'Spin slowly';$('top').innerHTML=IC.top+'Look from the top';$('side').innerHTML=IC.side+'Look from the side';
+const spinLabel=()=>{$('spin').innerHTML=spin?IC.stop+'Stop spinning':IC.spin+'Spin slowly';};
+$('spin').onclick=()=>{spin=!spin;vx=vy=0;spinLabel();};
+document.querySelectorAll('.ax').forEach(b=>b.onclick=()=>{spinAx=b.dataset.a;document.querySelectorAll('.ax').forEach(x=>x.classList.toggle('on',x===b));spin=true;spinLabel();});
+// from the top: dragging left / right turns it around its own axis, like a wheel seen from above
+$('top').onclick=()=>{ax=Math.PI/2-0.05;az=0;vx=vy=0;draw();};$('side').onclick=()=>{ax=0;az=0;vx=vy=0;draw();};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));T=+t.dataset.t;draw();});
+// cube / pyramid: a few glass colours to pick from (like the cylinder's, the cone's, the sphere's)
+const PAL=[['Violet','#a78bfa','#ddd6fe'],['Sand','#e6b85c','#f6dca0'],['Teal','#3cc4b4','#a7f3eb'],['Coral','#ef7d6d','#fbc4bc'],['Indigo','#818cf8','#c7d2fe']];
+$('pal').insertAdjacentHTML('beforeend',PAL.map(([n,c,l])=>`<button class="btn pc" data-c="${c}" data-l="${l}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};margin-right:6px;vertical-align:-1px"></span>${n}</button>`).join(''));
+document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{if(T<3)return;COL[T]=[b.dataset.c,b.dataset.l];document.querySelectorAll('.tab')[T].style.setProperty('--c',b.dataset.c);draw();});
+// several sizes to try (and new random ones)
+const EXS=[[2,3],[3,4],[4,6],[5,8],[6,4]], EXP=[[4,3],[6,4],[6,5],[8,6],[10,7]];
+function exBar(){$('exs').innerHTML=`<span style="font:800 12px Inter;color:#94a3b8;align-self:center">Examples:</span>`+(T===4?EXP:EXS).map(([x,y],i)=>`<button class="btn ex" data-i="${i}">${T===3?`a = ${x}`:T===4?`a = ${x}, h = ${y}`:`r = ${Math.min(x,5)}, h = ${y}`}</button>`).join('')+`<button class="btn ex" data-i="r">🎲 New numbers</button>`;
+  document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{let x,y;if(T===4){if(b.dataset.i==='r'){x=2*(2+Math.floor(Math.random()*4));y=3+Math.floor(Math.random()*Math.min(5,x-1));}else[x,y]=EXP[+b.dataset.i];pa=x;ph=y;draw();return;}if(b.dataset.i==='r'){x=2+Math.floor(Math.random()*5);y=3+Math.floor(Math.random()*6);}else[x,y]=EXS[+b.dataset.i];a=x;r=Math.min(x,5);h=y;draw();});}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{exBar();if(T===3){ax=24*Math.PI/180;ay=34*Math.PI/180;az=0;draw();}}));exBar();
+if(T===3){ax=24*Math.PI/180;ay=34*Math.PI/180;az=0;}
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',+x.dataset.t===T));
+
+// ——— (Julian) how each shape is built: a flat figure (2D) moved or turned into a solid (3D), animated, with voice and words ———
+let BUILD=null, buildMode='both';
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+// pieces to draw: glass faces of a frustum (r0 at y0 → r1 at y1, turned th), a square frustum, a flat figure in light
+function frus(r0,r1,y0,y1,th=2*Math.PI,n=48){const F=[];for(let i=0;i<n;i++){const a=i/n*th,b=(i+1)/n*th,m=(a+b)/2,dy=y1-y0,dr=r0-r1,L=Math.hypot(dy,dr)||1;F.push({p:[[r0*Math.cos(a),y0,r0*Math.sin(a)],[r0*Math.cos(b),y0,r0*Math.sin(b)],[r1*Math.cos(b),y1,r1*Math.sin(b)],[r1*Math.cos(a),y1,r1*Math.sin(a)]],n:[Math.cos(m)*dy/L,dr/L,Math.sin(m)*dy/L]});}return F;}
+function sqf(s0,s1,y0,y1){const c=[[-1,-1],[1,-1],[1,1],[-1,1]],F=[];for(let i=0;i<4;i++){const [x0,z0]=c[i],[x1,z1]=c[(i+1)%4],mx=(x0+x1)/2,mz=(z0+z1)/2,dy=y1-y0,dr=s0-s1,L=Math.hypot(dy,dr)||1;F.push({p:[[x0*s0,y0,z0*s0],[x1*s0,y0,z1*s0],[x1*s1,y1,z1*s1],[x0*s1,y1,z0*s1]],n:[mx*dy/L,dr/L,mz*dy/L]});}return F;}
+const circ3=(r0,y,th=2*Math.PI,n=48,c=false)=>{const p=[...Array(n+1)].map((_,i)=>[r0*Math.cos(i/n*th),y,r0*Math.sin(i/n*th)]);return c?[[0,y,0],...p]:p;};
+const sq3=(s,y)=>[[-s,y,-s],[s,y,-s],[s,y,s],[-s,y,s]];
+function drawBuild(){const fr=BUILD.frame(BUILD.t),[c0,c1]=COL[T];let g='';const Lt=[-0.45,0.6,0.65];
+  g+=`<ellipse cx="0" cy="170" rx="120" ry="22" fill="#000" opacity=".3"/>`;
+  (fr.faces||[]).map(f=>({f,rn:rot(f.n),z:f.p.reduce((s,p)=>s+rot(p)[2],0)/f.p.length})).sort((x,y)=>x.z-y.z).forEach(({f,rn})=>{const lit=Math.max(0,rn[0]*Lt[0]+rn[1]*Lt[1]+rn[2]*Lt[2]),front=rn[2]>0,op=(front?0.12+lit*0.24:0.06)*(f.o??1);
+    g+=`<polygon points="${f.p.map(p=>pr(rot(p))).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${f.c||c0}" fill-opacity="${op.toFixed(3)}" stroke="none"/>`;});
+  (fr.lines||[]).forEach(L=>{g+=curve(L.p,i=>L.front?L.front(i):true,L.c||c1,L.w||2.2,!!L.closed);});
+  (fr.flat||[]).forEach(F=>{const P=F.p.map(p=>pr(rot(p)));g+=`<polygon points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${F.c||'#fde68a'}" fill-opacity="${F.o??.55}" stroke="${F.s||'#fff'}" stroke-width="2.2" stroke-linejoin="round"/>`;});
+  (fr.dots||[]).forEach(d=>{const q=pr(rot(d));g+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#fff"/>`;});
+  S.innerHTML=g;}
+// a rim: a circle at height y, its back half dashed (seen if the side there, or the cap, faces you)
+const rim=(r0,y,cap)=>({p:circ3(r0,y,2*Math.PI,48).slice(0,48),closed:true,front:i=>{const m=(i+.5)/48*2*Math.PI;return seen([Math.cos(m),0,Math.sin(m)])||(cap!==undefined&&seen([0,cap,0]));}});
+// the ways each shape can be built: steps of [seconds, words, frame(t)]
+function WAYS(){const {R,H}=mesh(),u=U();const P=poly(),A=P.A,PH=P.H,lo=-H/2;const LT='#fde68a';
+  const cyl=(hh,o=1)=>frus(R,R,lo,lo+hh).map(f=>({...f,o}));
+  return {
+   0:{'Lift a circle':[
+      [2.5,`Start with a <b>circle</b> on the floor: radius r = ${r}.`,x=>({flat:[{p:circ3(R*ease(x),lo,2*Math.PI,48,true),c:LT}]})],
+      [4.5,`Lift it <b>straight up</b>. Every layer is the same circle, stacked on the one below.`,x=>{const hh=H*ease(x);return{faces:cyl(hh),lines:[rim(R,lo,-1)],flat:[{p:circ3(R,lo+hh,2*Math.PI,48,true),c:LT}]}}],
+      [3.5,`At height h = ${h} it stops: a <b>cylinder</b>. Volume = base area · height = π · r² · h.`,x=>({faces:cyl(H),lines:[rim(R,lo,-1),rim(R,lo+H,1)]})]],
+     'Spin a rectangle':[
+      [2.5,`Take a <b>rectangle</b>, r = ${r} wide and h = ${h} tall, standing on the axis.`,x=>({flat:[{p:[[0,lo,0],[R,lo,0],[R,lo+H*ease(x),0],[0,lo+H*ease(x),0]],c:LT}],lines:[{p:[[0,lo-10,0],[0,lo+H+16,0]],c:'#fff',w:1.4,front:()=>false}]})],
+      [5,`Turn it <b>once around the axis</b>. Its outer edge draws the curved side…`,x=>{const th=2*Math.PI*ease(x);return{faces:frus(R,R,lo,lo+H,th,Math.max(2,Math.round(48*ease(x)))),flat:[{p:[[0,lo,0],[R*Math.cos(th),lo,R*Math.sin(th)],[R*Math.cos(th),lo+H,R*Math.sin(th)],[0,lo+H,0]],c:LT}],lines:[{p:[[0,lo-10,0],[0,lo+H+16,0]],c:'#fff',w:1.4,front:()=>false}]}}],
+      [3,`…and the turn is a <b>cylinder</b>.`,x=>({faces:cyl(H),lines:[rim(R,lo,-1),rim(R,lo+H,1)]})]]},
+   1:{'Lift a shrinking circle':[
+      [2.5,`Start with the base: a <b>circle</b>, r = ${r}.`,x=>({flat:[{p:circ3(R*ease(x),lo,2*Math.PI,48,true),c:LT}]})],
+      [5,`Lift it, and make it <b>smaller</b> as it rises, evenly, until it is just a point.`,x=>{const k=ease(x),hh=H*k,rr=R*(1-k);return{faces:frus(R,rr,lo,lo+hh),lines:[rim(R,lo,-1)],flat:rr>1?[{p:circ3(rr,lo+hh,2*Math.PI,48,true),c:LT}]:[],dots:rr<=1?[[0,lo+hh,0]]:[]}}],
+      [3,`That is a <b>cone</b>.`,x=>({faces:frus(R,0,lo,lo+H),lines:[rim(R,lo,-1)]})]],
+     'Spin a triangle':[
+      [2.5,`Take a right <b>triangle</b>: r = ${r} along the floor, h = ${h} up the axis.`,x=>({flat:[{p:[[0,lo,0],[R*ease(x),lo,0],[0,lo+H*ease(x),0]],c:LT}]})],
+      [5,`Turn it <b>once around the axis</b>…`,x=>{const th=2*Math.PI*ease(x);return{faces:frus(R,0,lo,lo+H,th,Math.max(2,Math.round(48*ease(x)))),flat:[{p:[[0,lo,0],[R*Math.cos(th),lo,R*Math.sin(th)],[0,lo+H,0]],c:LT}]}}],
+      [3,`…and the slanted side draws a <b>cone</b>.`,x=>({faces:frus(R,0,lo,lo+H),lines:[rim(R,lo,-1)]})]],
+     'Cut it out of a cylinder':[
+      [3,`Start with a <b>cylinder</b> with the same base and the same height.`,x=>({faces:cyl(H).map(f=>({...f,c:COL[0][0]})),lines:[rim(R,lo,-1),rim(R,lo+H,1)].map(l=>({...l,c:COL[0][1]}))})],
+      [5,`Carve away everything around the cone… <b>2/3</b> of the cylinder goes.`,x=>{const k=ease(x);return{faces:[...cyl(H).map(f=>({...f,c:COL[0][0],o:1-k})),...frus(R,0,lo,lo+H).map(f=>({...f,o:k}))],lines:[rim(R,lo,-1),{...rim(R,lo+H,1),c:COL[0][1],w:2.2*(1-k)+.01}]}}],
+      [3.5,`What is left is the <b>cone</b>: <b>1/3</b> of the cylinder. V = 1/3 · π · r² · h.`,x=>({faces:frus(R,0,lo,lo+H),lines:[rim(R,lo,-1),{...rim(R,lo+H,1),c:'#ffffff',w:1}]})]]},
+   2:{'Grow and shrink a circle':[
+      [2.5,`Start with a single <b>point</b> at the bottom of the ball.`,x=>({dots:[[0,-R,0]]})],
+      [7,`Move a <b>circle</b> up: it grows to the full radius r = ${r} at the middle, then shrinks back to a point at the top.`,x=>{const y=-R+2*R*ease(x),n=24,F=[];for(let i=0;i<n;i++){const y0=-R+(y+R)*i/n,y1=-R+(y+R)*(i+1)/n;F.push(...frus(Math.sqrt(Math.max(0,R*R-y0*y0)),Math.sqrt(Math.max(0,R*R-y1*y1)),y0,y1,2*Math.PI,32));}const rr=Math.sqrt(Math.max(0,R*R-y*y));return{faces:F,flat:rr>1?[{p:circ3(rr,y,2*Math.PI,48,true),c:LT}]:[]}}],
+      [3,`Every layer is a circle: together they make a <b>sphere</b>.`,x=>{const F=[];for(let i=0;i<24;i++){const y0=-R+2*R*i/24,y1=-R+2*R*(i+1)/24;F.push(...frus(Math.sqrt(Math.max(0,R*R-y0*y0)),Math.sqrt(Math.max(0,R*R-y1*y1)),y0,y1,2*Math.PI,32));}return{faces:F,lines:[rim(R,0)]}}]],
+     'Spin a half circle':[
+      [2.5,`Take <b>half a circle</b>, standing on the axis.`,x=>({flat:[{p:[...Array(25)].map((_,i)=>{const a=-Math.PI/2+Math.PI*i/24*ease(x);return[R*Math.cos(a),R*Math.sin(a),0]}),c:LT}]})],
+      [5,`Turn it <b>once around the axis</b>…`,x=>{const th=2*Math.PI*ease(x),F=[];for(let i=0;i<18;i++){const y0=-R+2*R*i/18,y1=-R+2*R*(i+1)/18;F.push(...frus(Math.sqrt(Math.max(0,R*R-y0*y0)),Math.sqrt(Math.max(0,R*R-y1*y1)),y0,y1,th,Math.max(2,Math.round(32*ease(x)))));}return{faces:F,flat:[{p:[...Array(25)].map((_,i)=>{const a=-Math.PI/2+Math.PI*i/24;return[R*Math.cos(a)*Math.cos(th),R*Math.sin(a),R*Math.cos(a)*Math.sin(th)]}),c:LT}]}}],
+      [3,`…and the curve draws a <b>sphere</b>.`,x=>{const F=[];for(let i=0;i<24;i++){const y0=-R+2*R*i/24,y1=-R+2*R*(i+1)/24;F.push(...frus(Math.sqrt(Math.max(0,R*R-y0*y0)),Math.sqrt(Math.max(0,R*R-y1*y1)),y0,y1,2*Math.PI,32));}return{faces:F,lines:[rim(R,0)]}}]]},
+   3:{'Point → line → square → cube':[
+      [3,`Start with a <b>point</b>, and slide it a distance a = ${a}: a <b>line</b>.`,x=>{const k=ease(x);return{dots:[[-A,-A,A]],lines:[{p:[[-A,-A,A],[-A+2*A*k,-A,A]],c:LT,w:4}]}}],
+      [3.5,`Slide the line back, a = ${a} again: a <b>square</b>, the base.`,x=>{const z=A-2*A*ease(x);return{flat:[{p:[[-A,-A,A],[A,-A,A],[A,-A,z],[-A,-A,z]],c:LT}]}}],
+      [4,`Lift the square <b>straight up</b>, a = ${a} once more…`,x=>{const y=-A+2*A*ease(x);return{faces:sqf(A,A,-A,y),flat:[{p:sq3(A,y),c:LT}],lines:[{p:sq3(A,-A),closed:true}]}}],
+      [3.5,`…a <b>cube</b>: three moves of a, so V = a · a · a = a³ = ${a**3}.`,x=>({faces:[...sqf(A,A,-A,A),{p:sq3(A,A),n:[0,1,0]},{p:sq3(A,-A),n:[0,-1,0]}],lines:[{p:sq3(A,-A),closed:true},{p:sq3(A,A),closed:true},...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,k])=>({p:[[i*A,-A,k*A],[i*A,A,k*A]]}))]})]]},
+   4:{'Lift a shrinking square':[
+      [2.5,`Start with the base: a <b>square</b>, side a = ${pa}.`,x=>({flat:[{p:sq3(A*ease(x),-PH/2),c:LT}]})],
+      [5,`Lift it and make it <b>smaller</b> as it rises, evenly, until it is a point: the top.`,x=>{const k=ease(x),y=-PH/2+PH*k,s=A*(1-k);return{faces:sqf(A,s,-PH/2,y),lines:[{p:sq3(A,-PH/2),closed:true}],flat:s>1?[{p:sq3(s,y),c:LT}]:[],dots:s<=1?[[0,y,0]]:[]}}],
+      [3.5,`A <b>pyramid</b>: 1/3 of a box with the same base and height. V = 1/3 · a² · h.`,x=>({faces:sqf(A,0,-PH/2,PH/2),lines:[{p:sq3(A,-PH/2),closed:true}]})]],
+     'Stack thinner layers':[
+      [6,`Stack <b>square layers</b>, each one a little smaller than the one below…`,x=>{const n=6,shown=Math.ceil(ease(x)*n),F=[];for(let i=0;i<shown;i++){const s=A*(1-(i+.5)/n),y0=-PH/2+PH*i/n,y1=-PH/2+PH*(i+1)/n;F.push(...sqf(s,s,y0,y1),{p:sq3(s,y1),n:[0,1,0]});}return{faces:F}}],
+      [4,`…make the layers thinner and thinner, and the steps become the smooth <b>pyramid</b>.`,x=>{const n=Math.round(6+ease(x)*30),F=[];if(x>.92)return{faces:sqf(A,0,-PH/2,PH/2),lines:[{p:sq3(A,-PH/2),closed:true}]};for(let i=0;i<n;i++){const s=A*(1-(i+.5)/n),y0=-PH/2+PH*i/n,y1=-PH/2+PH*(i+1)/n;F.push(...sqf(s,s,y0,y1),{p:sq3(s,y1),n:[0,1,0]});}return{faces:F}}]]}};}
+let wayName=null;
+function buildBar(){const W=WAYS()[T],names=Object.keys(W);if(!names.includes(wayName))wayName=names[0];
+  $('build').innerHTML=`<span style="font:800 12px Inter;color:#94a3b8;align-self:center">How it is built:</span>`+names.map(n=>`<button class="btn way ${n===wayName?'on':''}" data-n="${n}">${n}</button>`).join('')+`<button class="btn go" id="go">▶ Build it</button><select id="mode" class="btn" style="padding:7px 8px"><option value="both">Voice + words</option><option value="text">Words only</option><option value="voice">Voice only</option></select>`;
+  $('mode').value=buildMode;$('mode').onchange=e=>{buildMode=e.target.value;};
+  document.querySelectorAll('.way').forEach(b=>b.onclick=()=>{wayName=b.dataset.n;buildBar();});
+  $('go').onclick=()=>BUILD?stopBuild():playBuild();}
+// (Julian) every word turns green as the voice says it: the words are wrapped one by one, the voice reports where it
+// is (onboundary) and the word there lights up; with words only (or a voice that doesn't report), a steady timer does it
+const SPOKEN=w=>w.replace(/·/g,'times').replace(/π/g,'pi').replace(/²/g,' squared').replace(/³/g,' cubed').replace(/^1\/3$/,'one third').replace(/^2\/3$/,'two thirds').replace(/^=$/,'equals').replace(/^→$/,'so').replace(/^≈$/,'about');
+let sayTimer=0,speaking=false;
+function wrapWords(el){const ws=[];const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(pc=>{if(!pc)return;if(/^\s+$/.test(pc)){f.appendChild(document.createTextNode(pc));return;}const s=document.createElement('span');s.className='w';s.textContent=pc;ws.push(s);f.appendChild(s);});c.replaceWith(f);}else walk(c);});};walk(el);return ws;}
+function say(txt){clearInterval(sayTimer);if('speechSynthesis' in window)speechSynthesis.cancel();const cap=$('cap');const ws=wrapWords(cap);
+  const mark=k=>ws.forEach((s,j)=>{s.classList.toggle('said',j<=k);s.classList.toggle('now',j===k);});
+  // the spoken text, and where each word starts in it
+  let spoken='';const at=ws.map(s=>{const st=spoken.length;spoken+=SPOKEN(s.textContent)+' ';return st;});
+  const byTimer=(msPer)=>{let k=-1;sayTimer=setInterval(()=>{k++;mark(k);if(k>=ws.length-1)clearInterval(sayTimer);},msPer);};
+  if(buildMode==='text'||!('speechSynthesis' in window)){byTimer(330);return;}
+  const u=new SpeechSynthesisUtterance(spoken);u.lang='en-US';u.rate=.95;let got=false;speaking=true;setTimeout(()=>{if(!speechSynthesis.speaking)speaking=false;},1500);
+  u.onboundary=e=>{if(e.name&&e.name!=='word')return;got=true;let k=0;while(k+1<at.length&&at[k+1]<=e.charIndex)k++;mark(k);};
+  u.onend=u.onerror=()=>{speaking=false;clearInterval(sayTimer);mark(ws.length-1);};
+  u.onstart=()=>{setTimeout(()=>{if(!got)byTimer(380);},700);};
+  speechSynthesis.speak(u);}
+function playBuild(){const steps=WAYS()[T][wayName];let si=0,t0=performance.now();spin=false;vx=vy=0;$('go').textContent='⏹ Stop';
+  const start=i=>{si=i;t0=performance.now();const [,txt]=steps[i];$('cap').innerHTML=txt;$('cap').classList.toggle('voice-only',buildMode==='voice');say(txt);};
+  BUILD={t:0,frame:x=>steps[si][2](x)};start(0);
+  const tick=()=>{if(!BUILD)return;const [sec,txt]=steps[si],need=Math.max(sec,txt.replace(/<[^>]+>/g,'').split(/\s+/).length*0.36)*1000,x=Math.min(1,(performance.now()-t0)/(sec*1000));BUILD.t=x;BUILD.frame=xx=>steps[si][2](xx);draw();
+    const voiced=buildMode!=='text'&&('speechSynthesis' in window);if(voiced?(performance.now()-t0>=sec*1000+300&&!speaking):(performance.now()-t0>=need+400)){if(si<steps.length-1)start(si+1);else{setTimeout(()=>{if(BUILD){stopBuild(true);}},1800);BUILD.done=true;return;}}requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);}
+function stopBuild(keep){BUILD=null;clearInterval(sayTimer);if('speechSynthesis' in window)speechSynthesis.cancel();if(!keep)$('cap').innerHTML='';const g=$('go');if(g)g.textContent='▶ Build it';draw();}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(BUILD)stopBuild();$('cap').innerHTML='';buildBar();}));buildBar();
+draw();
+</script></body></html>

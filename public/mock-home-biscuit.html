@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home tabs — biscuit</title>
+<style>
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 30% 0%,#13202b,#070b10);font-family:Inter,system-ui,sans-serif;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 16px}
+.tabs{display:flex;gap:8px;align-items:center}
+button{font:800 14px Inter,system-ui;color:#e2e8f0;border-radius:999px;padding:7px 20px;border:1px solid #2dd4bf;background:linear-gradient(180deg,#1c3440,#14232c);cursor:pointer}
+.scene{perspective:900px;perspective-origin:50% 40%;width:340px;height:330px;position:relative;margin-top:200px;margin-bottom:120px}
+.half{position:absolute;left:0;right:0;height:50%;transform-style:preserve-3d}
+.top{top:0;transform-origin:50% 100%}.bot{top:50%;transform-origin:50% 0}
+.face{position:absolute;inset:0;overflow:hidden;background:linear-gradient(170deg,#1b2a36,#111a22);border:1px solid #2b4a57}
+.top .face{border-radius:16px 16px 0 0;border-bottom:none}.bot .face{border-radius:0 0 16px 16px;border-top:none}
+.card{position:absolute;left:0;right:0;height:330px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.45;box-sizing:border-box}
+.bot .card{top:-165px}
+.card h4{margin:0 0 6px;color:#22d3ee;font-size:16px}
+.chip{display:inline-block;border:1px solid #334155;border-radius:6px;padding:1px 7px;margin:2px;font-size:11px}
+/* the slab's thickness: a strip standing out of the face along the cut (top half: its lower edge, bottom half: its upper edge) */
+.edge{position:absolute;left:0;right:0;height:18px;background:linear-gradient(180deg,#4a8aa0,#22414e);border:1px solid #67a8bd}
+.top .edge{bottom:0;transform-origin:50% 100%;transform:rotateX(-90deg)}
+.bot .edge{top:0;transform-origin:50% 0;transform:rotateX(90deg)}
+/* one smooth move each, no stop: the slide over the whole time; the tilt ends a little earlier (flat before they touch);
+   the bottom half's arc = its sideways part easing out faster than its rise. The thick edge fades as the half lies flat */
+.go .top{animation:slideTop 1.6s cubic-bezier(.4,0,.2,1) both,tiltTop 1.35s cubic-bezier(.4,0,.2,1) both}
+.go .bot{animation:riseBot 1.6s cubic-bezier(.4,0,.2,1) both,tiltBot 1.35s cubic-bezier(.4,0,.2,1) both}
+.go .arc{animation:arcX 1.6s cubic-bezier(.2,.6,.3,1) both}
+.go .edge{animation:edgeGo 1.3s ease-in both}
+@keyframes slideTop{from{translate:0 -190px}}
+@keyframes tiltTop{from{rotate:x 65deg}}
+@keyframes riseBot{from{translate:0 200px}}
+@keyframes tiltBot{from{rotate:x -65deg}}
+@keyframes arcX{from{translate:130px 0}}
+@keyframes edgeGo{0%{opacity:1}60%{opacity:1}100%{opacity:0}}
+.arc{position:absolute;inset:0;transform-style:preserve-3d}
+.shadow{position:absolute;inset:0;border-radius:16px;box-shadow:0 18px 28px rgba(0,0,0,.55);opacity:0}
+.go .shadow{animation:sh .5s 1.25s ease-out both}@keyframes sh{to{opacity:1}}
+.note{font-size:12px;color:#64748b}
+</style></head><body>
+<div class="tabs"><button id="go">Learn</button><button id="slow">Slow ×3</button></div>
+<div class="scene" id="s"></div>
+<div class="note">Press Learn to replay</div>
+<script>
+const card=`<h4>Learn</h4><div>What it is</div><div>Lessons that teach one idea at a time, from the very beginning.</div><br><div>How a lesson goes</div><div>Learn: read it and hear it. Show me: worked examples, step by step. Try it: your turn, with a hint when you need one.</div><br><div>Lessons in</div><span class="chip">Addition</span><span class="chip">Subtraction</span><span class="chip">Multiplication</span><span class="chip">Division</span><span class="chip">Fractions</span><br><br><span class="chip" style="border-color:#2dd4bf;color:#5eead4">Start learning</span>`;
+let k=1;
+function play(){s.className='scene';s.innerHTML=`<div class="shadow"></div><div class="arc"><div class="half bot"><div class="face"><div class="card">${card}</div></div><div class="edge"></div></div></div><div class="half top"><div class="face"><div class="card">${card}</div></div><div class="edge"></div></div>`;void s.offsetWidth;s.classList.add('go');document.getAnimations().forEach(a=>a.updatePlaybackRate(1/k));}
+play();go.onclick=()=>{k=1;play()};slow.onclick=()=>{k=3;play()};
+</script></body></html>
