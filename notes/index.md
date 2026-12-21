@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față — – — NOTES-CLAUDE.md
+- 964 — Volume: piramida pe orice bază (carusel), Raise the sides pe rând și cu loc, umbra după formă, butoanele Build it / Stop închise — pyrBases.ts, PyrCarousel.tsx — NOTES-CLAUDE.md
 - 963 — iPhone / iPad: vocea dispozitivului implicit; Heart mic la cerere; protecție anti-buclă; „Loading the voice…” — voice.ts — NOTES-CLAUDE.md
 - 962 — Volume, Explain to Me: fiecare linie desenată imediat după ce e numită — – — NOTES-CLAUDE.md
 - 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede — – — NOTES-CLAUDE.md

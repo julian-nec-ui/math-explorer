@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 963) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 965) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,17 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 965 — Raise the sides: piramida mică cu fețele întinse, crește pe măsură ce se ridică fiecare față
+- Julian: cât fețele stau întinse piramida e mai mică; cu fiecare față ridicată (pe rând, în cerc) se mărește lin, până la mărimea ei — nu mai mică de atât.
+- volPlay `reachAt(x)`: camera = NORM (piramida) + (top − NORM)·(1 − media ridicării fețelor), top = min(1,7 × NORM, cât ajung fețele întinse), cel puțin cât ajunge cea mai departe față încă întinsă / 1,8 (poate trece în locul lăsat de formule — svg overflow visible). Pasul 1: camera se deschide treptat de la NORM la top (fără salt la apăsare). Coloana figurii doar se mută la mijloc (fără scale, it. 964 avea până la 1,7×).
+- Măsurat (pentagon): viewBox 292 → 499 (pasul 1, treptat) → 482, 455, 428 … 294 pe măsură ce se ridică fețele → 294 la final; fără erori.
+
+### 964 — Volume: piramida pe orice bază (carusel), Raise the sides pe rând și cu loc, umbra după formă, butoanele Build it / Stop închise
+- Machete în chat (2 versiuni, aprobate). `grade8/pyrBases.ts`: PYR_BASES (pătrat, dreptunghi a × (a−2), romb d₁ = a+2 / d₂ = a, paralelogram, triunghi, pentagon / hexagon regulat cu latura a/2+1), area / how / rule / say / edges, pyrVol = 1/3·B·h (o zecimală), baza aleasă ținută în modul (pyrBaseIx). `PyrCarousel.tsx`: cardurile pe tambur (ca Explore math), ‹ › roșu stins cu gradient rotund, săgeată mare, apăsare + hover; swipe; data-no-swipe. Apare doar la tabul Pyramid, în repaus.
+- VolSpin: `pb` (pyrPts: colțurile la scara pătratului, micșorate dacă bat mai departe), fețele / muchiile pe n laturi; la alte baze: h + etichetele bazei (rombul: diagonalele). Umbra (`hull` peste toate colțurile rotite, văzute de sus, turtite pe podea, blur) — rotundă la cilindru / con / sferă, cu colțuri la cub / piramidă, se rotește cu corpul.
+- volPlay (piramida generalizată): Raise the sides (primul), Carve it out of a box (prismă cu aceeași bază, n bucăți), Lift a shrinking base, Stack thinner layers. Raise: fețele se ridică PE RÂND, în ordinea dreapta → spate → stânga → față după rotirea de la apăsare (`view` = turn, `ORDER`); la final muchiile din spate desenate punctat, treptat. Frame `wide` + `reach` → VolSpin își mărește cutia, VolumeBoard mută figura la mijlocul tablei și o mărește (wideT, măsurat), formulele alunecă la dreapta (wideNum), grila overflow-x: clip.
+- Build it: metal închis mat; Stop: negru cu pătrat alb. Explain to Me pe bază ≠ pătrat: „Its base is … Its area: B = … = …” (desenează etichetele bazei), h, 1/3 · B · h. Lecțiile / testele / PDF rămân pe pătrat.
 
 ### 963 — iPhone / iPad: vocea dispozitivului implicit; Heart mic la cerere; protecție anti-buclă; „Loading the voice…”
 - Julian (soția, iPhone 18 Pro, Safari): la Explain to Me ecran alb cu adresa, apoi își revine; la schimbarea vocii iar. Cauza: Kokoro fp32 pe WebGPU (~300 MB în lucru) → Safari închide pagina pentru memorie și o reîncarcă. Pe iPhone TOATE browserele sunt Safari (WebKit), deci și Chrome.

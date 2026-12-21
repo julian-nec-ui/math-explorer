@@ -10,7 +10,8 @@ import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceR
 import { VoiceControls } from '../../explorer/VoiceControls';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { type VolT } from './volGeo';
-import { VO_COL, dims, type BFace, type BFrame, type V3 } from './VolSpin';
+import { VO_COL, dims, pyrPts, type BFace, type BFrame, type Turn, type V3 } from './VolSpin';
+import { type PyrBase } from './pyrBases';
 
 const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 const frus = (r0: number, r1: number, y0: number, y1: number, th = 2 * Math.PI, n = 48): BFace[] => {
@@ -72,7 +73,7 @@ const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 // the outward direction of the square's i-th side (from corner i to corner i + 1)
 const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
 
-export function waysOf(t: VolT, r: number, h: number, a: number): Record<string, Step[]> {
+export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
   const { R, H, A } = dims(t, r, h, a), lo = -H / 2;
   const cyl = (hh: number): BFace[] => frus(R, R, lo, lo + hh);
   if (t === 0) return {
@@ -133,54 +134,89 @@ export function waysOf(t: VolT, r: number, h: number, a: number): Record<string,
         [3.5, `…a cube: three moves of a, so V = a · a · a = a³ = ${a ** 3}.`, x => ({ faces: [...sqf(A, A, -A, A), ...top(sub(x, 0, 0.6))], flat: [{ p: sq(A, A), o: 1 - sub(x, 0, 0.6) }], lines: [...edges, ...topE.flatMap(l => dr(l, ease(sub(x, 0, 0.5)))), ...vert.flatMap(l => dr(l, ease(sub(x, 0.3, 0.9))))] })]],
     };
   }
-  // ——— the pyramid ———
-  const P: V3 = [0, lo + H, 0], B = (i: number): V3 => [CORN[i % 4][0] * A, lo, CORN[i % 4][1] * A], T = (i: number): V3 => [CORN[i % 4][0] * A, lo + H, CORN[i % 4][1] * A];
-  const L0 = Math.hypot(H, A), sideN = (d: V3): V3 => [(d[0] * H) / L0, A / L0, (d[2] * H) / L0];
-  const pyr = (o = 1): BFace[] => fd([...sqf(A, 0, lo, -lo), { p: sq(A, lo), n: DOWN }], o);
-  const baseE: Ln[] = SIDE.map((d, i) => ({ p: [B(i), B(i + 1)], nn: [DOWN, sideN(d)] }));
-  const slant: Ln[] = [0, 1, 2, 3].map(i => ({ p: [P, B(i)], nn: [sideN(SIDE[(i + 3) % 4]), sideN(SIDE[i])] }));
-  const outline: Ln = { p: sq(A, lo), closed: true };
-  // (it. 961, Julian) a box with the same base and height, and the four pieces around the pyramid (each: a side of the
-  // box, a quarter of its top, a side of the pyramid, two triangles to its neighbours)
-  const BOX = VO_COL[3][0], BOXL = VO_COL[3][1], ctr: V3 = [0, 0, 0];
-  const boxF = (o: number): BFace[] => fd(tint([...SIDE.map((_, i) => face([B(i), B(i + 1), T(i + 1), T(i)], ctr)), { p: sq(A, lo + H), n: UP }, { p: sq(A, lo), n: DOWN }], BOX), o);
+  // ——— the pyramid (it. 964: on any base — PyrBase; the sides rise one by one, round the base as it is seen) ———
+  const bp = pyrPts(pb, a, A), n = bp.length;
+  const P: V3 = [0, lo + H, 0], B = (i: number): V3 => [bp[i % n][0], lo, bp[i % n][1]], T = (i: number): V3 => [bp[i % n][0], lo + H, bp[i % n][1]];
+  const at = (k: number, y: number): V3[] => bp.map(q => [q[0] * k, y, q[1] * k] as V3);
+  // the outward direction of side i (from corner i to corner i + 1), on the floor
+  const OUT: V3[] = bp.map((q, i) => { const w = bp[(i + 1) % n], ex = w[0] - q[0], ez = w[1] - q[1], L = Math.hypot(ex, ez) || 1; let d: V3 = [ez / L, 0, -ex / L]; if (d[0] * (q[0] + w[0]) + d[2] * (q[1] + w[1]) < 0) d = [-d[0], 0, -d[2]]; return d; });
+  const ring = (k0: number, k1: number, y0: number, y1: number): BFace[] => bp.map((_, i) => face([[bp[i][0] * k0, y0, bp[i][1] * k0], [bp[(i + 1) % n][0] * k0, y0, bp[(i + 1) % n][1] * k0], [bp[(i + 1) % n][0] * k1, y1, bp[(i + 1) % n][1] * k1], [bp[i][0] * k1, y1, bp[i][1] * k1]], [0, (y0 + y1) / 2 - 0.01, 0]));
+  const SN: V3[] = bp.map((_, i) => face([B(i), B(i + 1), P], [0, lo + H / 3, 0]).n);
+  const pyr = (o = 1): BFace[] => fd([...bp.map((_, i) => face([B(i), B(i + 1), P], [0, lo + H / 3, 0])), { p: at(1, lo), n: DOWN }], o);
+  const baseE: Ln[] = bp.map((_, i) => ({ p: [B(i), B(i + 1)], nn: [DOWN, SN[i]] }));
+  const slant: Ln[] = bp.map((_, i) => ({ p: [P, B(i)], nn: [SN[(i + n - 1) % n], SN[i]] }));
+  const outline: Ln = { p: at(1, lo), closed: true };
+  // which way each thing faces on the screen now (the turn when Build it was pressed): seen or behind, and its place
+  // round the base going right → back → left → front
+  const tr = (v: V3): V3 => { const { ax, ay, az } = view; let [x, y, z] = v; let c = Math.cos(ay), s = Math.sin(ay);[x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(ax); s = Math.sin(ax);[y, z] = [y * c - z * s, y * s + z * c]; c = Math.cos(az); s = Math.sin(az);[x, y] = [x * c - y * s, x * s + y * c]; return [x, y, z]; };
+  const seenN = (v: V3) => tr(v)[2] > 0;
+  const ORDER = OUT.map((d, i) => { const q = tr(d); return { i, ang: (Math.atan2(-q[2], q[0]) + 2 * Math.PI) % (2 * Math.PI) }; }).sort((u, v) => u.ang - v.ang).map(o => o.i);
+  const rank = (i: number) => ORDER.indexOf(i);
+  const backE = (l: Ln) => !(l.nn ?? []).some(seenN);
+  const BOX = VO_COL[3][0], BOXL = VO_COL[3][1];
+  const boxF = (o: number): BFace[] => fd(tint([...ring(1, 1, lo, lo + H), { p: at(1, lo + H), n: UP }, { p: at(1, lo), n: DOWN }], BOX), o);
   const boxE: Ln[] = [
-    ...SIDE.map((d, i) => ({ p: [T(i), T(i + 1)], nn: [UP, d], c: BOXL })),
-    ...SIDE.map((d, i) => ({ p: [B(i), B(i + 1)], nn: [DOWN, d], c: BOXL })),
-    ...[0, 1, 2, 3].map(i => ({ p: [T(i), B(i)], nn: [SIDE[(i + 3) % 4], SIDE[i]], c: BOXL })),
+    ...bp.map((_, i) => ({ p: [T(i), T(i + 1)] as V3[], nn: [UP, OUT[i]], c: BOXL })),
+    ...bp.map((_, i) => ({ p: [B(i), B(i + 1)] as V3[], nn: [DOWN, OUT[i]], c: BOXL })),
+    ...bp.map((_, i) => ({ p: [T(i), B(i)] as V3[], nn: [OUT[(i + n - 1) % n], OUT[i]], c: BOXL })),
   ];
   const piece = (i: number, off: number, o: number): BFace[] => {
-    const d = SIDE[i], mv = (q: V3): V3 => [q[0] + d[0] * off, q[1], q[2] + d[2] * off];
-    const c: V3 = [d[0] * A * 0.7, lo + H * 0.7, d[2] * A * 0.7];
+    const d = OUT[i], mv = (q: V3): V3 => [q[0] + d[0] * off, q[1], q[2] + d[2] * off];
+    const m = [(bp[i][0] + bp[(i + 1) % n][0]) / 2, (bp[i][1] + bp[(i + 1) % n][1]) / 2], c: V3 = [m[0] * 0.8, lo + H * 0.7, m[1] * 0.8];
     return fd(tint([[B(i), B(i + 1), T(i + 1), T(i)], [T(i), T(i + 1), P], [B(i), B(i + 1), P], [B(i), T(i), P], [B(i + 1), T(i + 1), P]].map(q => face(q.map(mv), mv(c))), BOX), o);
   };
-  // a side standing up: hinged on the base's i-th side, its point going from the floor (outside) up to the top
-  const PHI = Math.atan2(H, -A);
-  const flap = (i: number, th: number): V3[] => { const d = SIDE[i], m: V3 = [d[0] * A, lo, d[2] * A], c = Math.cos(th) * L0, s = Math.sin(th) * L0; return [B(i), B(i + 1), [m[0] + d[0] * c, lo + s, m[2] + d[2] * c]]; };
+  // a side standing up: hinged on side i, its point going from the floor (outside) up to the top
+  const flap = (i: number, x: number): V3[] => {
+    const q = bp[i], w = bp[(i + 1) % n], ex = w[0] - q[0], ez = w[1] - q[1], L = Math.hypot(ex, ez) || 1, ux = ex / L, uz = ez / L, tt = -q[0] * ux - q[1] * uz;
+    const F: V3 = [q[0] + ux * tt, lo, q[1] + uz * tt], dist = Math.hypot(F[0], F[2]) || 0.01, d = OUT[i], Ls = Math.hypot(H, dist), th = Math.atan2(H, -dist) * x;
+    return [B(i), B(i + 1), [F[0] + d[0] * Ls * Math.cos(th), lo + Ls * Math.sin(th), F[2] + d[2] * Ls * Math.cos(th)]];
+  };
+  // (it. 964) how far the sides reach lying flat (from the centre): the picture makes room for it
+  const REACH = Math.max(...bp.map((q, i) => { const w = bp[(i + 1) % n], ex = w[0] - q[0], ez = w[1] - q[1], L = Math.hypot(ex, ez) || 1, tt = -(q[0] * ex + q[1] * ez) / L, fx = q[0] + (ex / L) * tt, fz = q[1] + (ez / L) * tt, dist = Math.hypot(fx, fz); return Math.max(dist + Math.hypot(H, dist), Math.hypot(q[0], q[1])); }));
+  const BOXR = Math.max(...bp.map(q => Math.hypot(q[0], q[1]))) + A * 1.15;
+  const W1 = (f: BFrame, r: number): BFrame => ({ ...f, wide: true, reach: r });
+  // (it. 965, Julian) the picture zooms back in as the sides come up: the room needed is how far the sides still lying
+  // reach — it shrinks with each side that rises, smoothly —, never more than 1.7 × the pyramid's own size (it would
+  // look too small) and never less than the pyramid itself
+  const NORM = (Math.hypot(A * Math.SQRT2, H / 2) * 1.08) / 1.04, CAP = NORM * 1.7;
+  const tipAt = (i: number, x: number) => { const v = flap(i, x)[2]; return Math.max(Math.hypot(v[0], v[2]), Math.abs(v[1])); };
+  // (zooming in a little with every side that rises — not all at the end with the last one; a side still lying may reach
+  // past the picture's own box into the room the formulas left, up to 1.8 × it)
+  const reachAt = (x: number) => {
+    const ps = bp.map((_, i) => { const s0 = rank(i) * GAPF; return ease(sub(x, s0, s0 + RISE)); });
+    const mean = ps.reduce((u, v) => u + v, 0) / n, far = Math.max(...ps.map((p, i) => tipAt(i, p)));
+    const top = Math.min(CAP, REACH);
+    return Math.min(top, Math.max(NORM, NORM + (top - NORM) * (1 - mean), far / 1.8));
+  };
+  const RISE = 0.3, GAPF = n > 1 ? (1 - RISE) / (n - 1) : 0;
+  const what = pb ? pb.say(a) : `a square, side a = ${a}`, word = pb ? pb.name.toLowerCase() : 'square';
   return {
-    'Lift a shrinking square': [
-      [2.5, `Start with the base: a square, side a = ${a}.`, x => ({ flat: [{ p: sq(A * ease(x), lo) }] })],
-      [5, 'Lift it and make it smaller as it rises, evenly, until it is a point: the top.', x => { const kk = ease(x), y = lo + H * kk, s = A * (1 - kk); return { faces: sqf(A, s, lo, y), lines: dr(outline, sub(x, 0, 0.3)), flat: s > 1 ? [{ p: sq(s, y) }] : [], dots: s <= 1 ? [[0, y, 0]] : [] }; }],
-      [3.5, 'A pyramid: 1/3 of a box with the same base and height. V = 1/3 · a² · h.', x => ({ faces: pyr(), lines: [...baseE, ...slant.flatMap(l => dr(l, ease(sub(x, 0, 0.7))))], dots: [P], dotO: 1 - sub(x, 0, 0.5) })]],
     'Raise the sides': [
-      [3, `Start with the base: a square, side a = ${a}.`, x => ({ flat: [{ p: sq(A * ease(x), lo) }] })],
-      [6.5, 'On each side of the square stands a triangle. Tip all four up together, until their points meet at the top.', x => { const th = PHI * ease(sub(x, 0.15, 1)), o = ease(sub(x, 0, 0.2)); return { flat: [{ p: sq(A, lo) }], faces: fd(SIDE.map((_, i) => face(flap(i, th), [0, lo + 1, 0])), o), lines: SIDE.map((_, i) => ({ p: flap(i, th), closed: true, o, c: VO_COL[4][1] })) }; }],
-      [3.5, `They meet in one point, h = ${h} above the base: a pyramid. V = 1/3 · a² · h.`, x => ({ faces: pyr(), flat: [{ p: sq(A, lo), o: 1 - sub(x, 0, 0.6) }], lines: [...baseE, ...slant] })]],
+      [3, `Start with the base: ${what}.`, x => W1({ flat: [{ p: at(ease(x), lo) }] }, NORM + (Math.min(CAP, REACH) - NORM) * ease(sub(x, 0, 0.6)))],
+      [Math.max(6, n * 1.6), `On each side of the ${word} stands a triangle. Tip them up one by one, round the base, until their points meet at the top.`, x => { const L: Ln[] = []; const F: BFace[] = []; bp.forEach((_, i) => { const k = rank(i), s0 = k * GAPF, o = ease(sub(x, s0 - 0.04, s0 + 0.03)); if (o <= 0) return; const v = flap(i, ease(sub(x, s0, s0 + RISE))); F.push(...fd([face(v, [0, lo + 1, 0])], o)); L.push({ p: v, closed: true, o, c: VO_COL[4][1] }); }); return W1({ flat: [{ p: at(1, lo) }], faces: F, lines: L }, reachAt(x)); }],
+      [3.5, `They meet in one point, h = ${h} above the base. The edges at the back are dotted: a pyramid. V = 1/3 · B · h.`, x => W1({ faces: pyr(), flat: [{ p: at(1, lo), o: 1 - sub(x, 0, 0.5) }], lines: [...baseE, ...slant].flatMap(l => (backE(l) ? dr(l, ease(sub(x, 0.15, 0.85))) : [l])) }, NORM)]],
     'Carve it out of a box': [
-      [4, `Start with a box with the same square base, a = ${a}, and the same height, h = ${h}.`, x => ({ faces: boxF(ease(sub(x, 0, 0.7))), lines: boxE.flatMap(l => dr(l, ease(sub(x, 0, 0.8)))) })],
-      [4.5, 'Mark the middle of the top, and draw a line from it down to each corner of the base.', x => ({ faces: boxF(1), lines: [...boxE, ...slant.flatMap((l, i) => dr({ ...l, c: '#fde68a', nn: undefined }, ease(sub(x, i * 0.15, 0.55 + i * 0.15))))], dots: [P], dotO: ease(sub(x, 0, 0.15)) })],
-      [6.5, 'Now cut away the four pieces around the pyramid and take them out. Together they are 2/3 of the box.', x => { const kk = ease(sub(x, 0.15, 1)); return { faces: [...[0, 1, 2, 3].flatMap(i => piece(i, kk * A * 1.1, 1 - sub(x, 0.7, 1))), ...pyr(ease(sub(x, 0, 0.4)))], lines: [...boxE.map(l => ({ ...l, o: 1 - sub(x, 0, 0.3) })), ...baseE, ...slant], dots: [P], dotO: 1 - sub(x, 0, 0.3) }; }],
-      [3.5, 'What is left is the pyramid: 1/3 of the box. V = 1/3 · a² · h.', () => ({ faces: pyr(), lines: [...baseE, ...slant] })]],
+      [4, `Start with a box with the same base, ${what}, and the same height, h = ${h}.`, x => ({ faces: boxF(ease(sub(x, 0, 0.7))), lines: boxE.flatMap(l => dr(l, ease(sub(x, 0, 0.8)))) })],
+      [4.5, 'Mark the middle of the top, and draw a line from it down to each corner of the base.', x => ({ faces: boxF(1), lines: [...boxE, ...slant.flatMap((l, i) => dr({ ...l, c: '#fde68a', nn: undefined }, ease(sub(x, (i / n) * 0.5, 0.45 + (i / n) * 0.5))))], dots: [P], dotO: ease(sub(x, 0, 0.15)) })],
+      [6.5, `Now cut away the ${n} pieces around the pyramid and take them out. Together they are 2/3 of the box.`, x => { const kk = ease(sub(x, 0.15, 1)); return W1({ faces: [...bp.flatMap((_, i) => piece(i, kk * A * 1.1, 1 - sub(x, 0.7, 1))), ...pyr(ease(sub(x, 0, 0.4)))], lines: [...boxE.map(l => ({ ...l, o: 1 - sub(x, 0, 0.3) })), ...baseE, ...slant], dots: [P], dotO: 1 - sub(x, 0, 0.3) }, Math.min(CAP, BOXR)); }],
+      [3.5, 'What is left is the pyramid: 1/3 of the box. V = 1/3 · B · h.', () => ({ faces: pyr(), lines: [...baseE, ...slant] })]],
+    'Lift a shrinking base': [
+      [2.5, `Start with the base: ${what}.`, x => ({ flat: [{ p: at(ease(x), lo) }] })],
+      [5, 'Lift it and make it smaller as it rises, evenly, until it is a point: the top.', x => { const kk = ease(x), y = lo + H * kk, k = 1 - kk; return { faces: ring(1, k, lo, y), lines: dr(outline, sub(x, 0, 0.3)), flat: k > 0.03 ? [{ p: at(k, y) }] : [], dots: k <= 0.03 ? [[0, y, 0]] : [] }; }],
+      [3.5, 'A pyramid: 1/3 of a box with the same base and height. V = 1/3 · B · h.', x => ({ faces: pyr(), lines: [...baseE, ...slant.flatMap(l => dr(l, ease(sub(x, 0, 0.7))))], dots: [P], dotO: 1 - sub(x, 0, 0.5) })]],
     'Stack thinner layers': [
-      [6, 'Stack square layers, each one a little smaller than the one below…', x => { const n = 6, F: BFace[] = []; for (let i = 0; i < n; i++) { const o = Math.min(1, Math.max(0, ease(x) * n - i)); if (o <= 0) break; const s = A * (1 - (i + 0.5) / n), y0 = lo + (H * i) / n, y1 = lo + (H * (i + 1)) / n; F.push(...fd([...sqf(s, s, y0, y1), { p: sq(s, y1), n: UP }], o)); } return { faces: F }; }],
-      [5, '…make the layers thinner and thinner, and the steps become the smooth pyramid.', x => { const k = ease(sub(x, 0.7, 1)), n = Math.round(6 + ease(Math.min(1, x / 0.7)) * 30), F: BFace[] = []; for (let i = 0; i < n; i++) { const s = A * (1 - (i + 0.5) / n), y0 = lo + (H * i) / n, y1 = lo + (H * (i + 1)) / n; F.push(...sqf(s, s, y0, y1), { p: sq(s, y1), n: UP }); } return { faces: [...fd(F, 1 - k), ...pyr(k)], lines: dr(outline, k) }; }]],
+      [6, 'Stack layers of the same shape, each one a little smaller than the one below…', x => { const m = 6, F: BFace[] = []; for (let i = 0; i < m; i++) { const o = Math.min(1, Math.max(0, ease(x) * m - i)); if (o <= 0) break; const k = 1 - (i + 0.5) / m, y0 = lo + (H * i) / m, y1 = lo + (H * (i + 1)) / m; F.push(...fd([...ring(k, k, y0, y1), { p: at(k, y1), n: UP }], o)); } return { faces: F }; }],
+      [5, '…make the layers thinner and thinner, and the steps become the smooth pyramid.', x => { const k2 = ease(sub(x, 0.7, 1)), m = Math.round(6 + ease(Math.min(1, x / 0.7)) * 30), F: BFace[] = []; for (let i = 0; i < m; i++) { const k = 1 - (i + 0.5) / m, y0 = lo + (H * i) / m, y1 = lo + (H * (i + 1)) / m; F.push(...ring(k, k, y0, y1), { p: at(k, y1), n: UP }); } return { faces: [...fd(F, 1 - k2), ...pyr(k2)], lines: dr(outline, k2) }; }]],
   };
 }
 
 let sayN = 0;
 
-export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: number; h: number; a: number; onFrame: (f: BFrame | null) => void; small?: boolean }): ReactElement {
-  const ways = waysOf(t, r, h, a), names = Object.keys(ways);
+export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn }: { t: VolT; r: number; h: number; a: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn }): ReactElement {
+  // (it. 964) the pyramid's base, and the turn the shape has when Build it is pressed (which side is right, back, …)
+  const viewRef = useRef(turn);
+  viewRef.current = turn;
+  const ways = waysOf(t, r, h, a, pb), names = Object.keys(ways);
   const [way, setWay] = useState(names[0]);
   const voiceOn = useVoiceOn(), only = useVoiceOnly() && voiceOn, pg = useVoiceProg();
   const [playing, setPlaying] = useState(false);
@@ -190,10 +226,10 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
   const stopRef = useRef<() => void>(() => {});
   useEffect(() => { if (!names.includes(way)) setWay(names[0]); }, [t, names, way]);
   // a new shape or new numbers: stop
-  useEffect(() => () => stopRef.current(), [t, r, h, a]);
+  useEffect(() => () => stopRef.current(), [t, r, h, a, pb]);
 
   const play = () => {
-    const steps = ways[names.includes(way) ? way : names[0]];
+    const steps = waysOf(t, r, h, a, pb, viewRef.current)[names.includes(way) ? way : names[0]];
     // (it. 961, Julian: the drawing came before the voice) each step: the voice starts first; the drawing starts
     // LEAD ms after the voice is really heard (Heart needs a moment to make its sound) — or, without the voice, after
     // the first words; the next step only once both the drawing and the sentence are finished
@@ -251,7 +287,10 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <span className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
         {names.map((n, i) => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
-        <button type="button" data-vo-build-go className={`${btn} border-[#14b8a6]! bg-[linear-gradient(180deg,#5eead4,#14b8a6)]! text-[#06231f]! shadow-[0_3px_0_#0b5f56]!`} onClick={() => (playing ? stopRef.current() : play())}>{playing ? '⏹ Stop' : '▶ Build it'}</button>
+        {/* (it. 964, Julian) dark, matte metal (was a bright teal); Stop black with a white square */}
+        <button type="button" data-vo-build-go className={`${btn} inline-flex items-center gap-1.5 hover:brightness-[0.88] ${playing ? 'border-[#2b2f36]! bg-[linear-gradient(180deg,#1a1d22,#08090b)]! text-slate-100!' : 'border-[#4b5563]! bg-[linear-gradient(180deg,#3b4350_0%,#272e38_48%,#1b2129_52%,#232a33_100%)]! text-slate-200! shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_#0a0d11]!'}`} onClick={() => (playing ? stopRef.current() : play())}>
+          {playing ? <><span aria-hidden="true" className="inline-block h-[0.6rem] w-[0.6rem] rounded-[2px] bg-slate-100" />Stop</> : <><span aria-hidden="true">▶</span>Build it</>}
+        </button>
 <VoiceControls words on={voiceOn} />
       </div>
       {caption && !only && (

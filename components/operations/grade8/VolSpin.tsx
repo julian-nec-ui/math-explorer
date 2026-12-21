@@ -8,6 +8,7 @@
 // under it); the white diameter stops where the green radius starts (never two lines on top of each other). The labels
 // outside the triangle; a label whose line points at you (too short to read) is left out
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { type PyrBase } from './pyrBases';
 import { type VolT } from './volGeo';
 
 export const VO_TRI = '#70DB70';
@@ -25,7 +26,7 @@ export const turnStart = (t: VolT): Turn => (t === 3 ? deg(24, 34) : t === 4 ? d
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
 // (it. 961) `o`: how much it shows (fading in / out); a line's `nn`: the normals of the faces it joins — seen if one of
 // them faces us, dashed otherwise
-export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number };
+export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
 // the sizes in drawing units: the radius / half-side, the height
 export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: number; A: number } {
   if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
@@ -48,7 +49,24 @@ export function screenTurn(t: Turn, dX: number, dY: number, dZ = 0): Turn {
   return { ax, ay: Math.atan2(-m[2][0], m[2][2]), az: Math.atan2(-m[0][1], m[1][1]) };
 }
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show }: { t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number> }): ReactElement {
+// (it. 964) a pyramid base's corners in drawing units: like the square's (its half side = A), shrunk if it reaches further
+export function pyrPts(pb: PyrBase | undefined, a: number, A: number): [number, number][] {
+  if (!pb) return [[-A, -A], [A, -A], [A, A], [-A, A]];
+  const P = pb.pts(a), u = A / (a / 2), far = Math.max(...P.map(q => Math.hypot(q[0], q[1]))), f = Math.min(1, (a / 2) * Math.SQRT2 * 1.06 / far);
+  return P.map(q => [q[0] * u * f, q[1] * u * f]);
+}
+
+// the convex hull of points on a plane (monotone chain)
+function hull(P: [number, number][]): [number, number][] {
+  const p = [...P].sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+  const cr = (o: number[], u: number[], v: number[]) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]);
+  const lo: [number, number][] = [], up: [number, number][] = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of [...p].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return [...lo.slice(0, -1), ...up.slice(0, -1)];
+}
+
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb }: { pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number> }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
@@ -66,7 +84,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const { R, H, A } = dims(t, r, h, a);
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
-  const base = Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08, ext = base / (1 - 40 / Math.max(120, px)), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
+  // (it. 964) a build frame that reaches further (sides lying flat): the box made bigger to hold it
+  const base = Math.max(Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08, (frame?.reach ?? 0) * 1.04), ext = base / (1 - 40 / Math.max(120, px)), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
   let key = 0;
@@ -106,8 +125,11 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
-    const V: V3[] = t === 3 ? [[-A, -A, -A], [A, -A, -A], [A, -A, A], [-A, -A, A], [-A, A, -A], [A, A, -A], [A, A, A], [-A, A, A]] : [[-A, -H / 2, -A], [A, -H / 2, -A], [A, -H / 2, A], [-A, -H / 2, A], [0, H / 2, 0]];
-    const FI = t === 3 ? [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] : [[0, 1, 2, 3], [0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0]];
+    // (it. 964) the pyramid on any base: its corners (real lengths) scaled like the square's, a little smaller if wider
+    const bp = t === 4 ? pyrPts(pb, a, A) : [];
+    const nb = bp.length;
+    const V: V3[] = t === 3 ? [[-A, -A, -A], [A, -A, -A], [A, -A, A], [-A, -A, A], [-A, A, -A], [A, A, -A], [A, A, A], [-A, A, A]] : [...bp.map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]];
+    const FI = t === 3 ? [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] : [[...Array(nb).keys()], ...[...Array(nb).keys()].map(i => [i, nb, (i + 1) % nb])];
     const cen = V.reduce((s, p) => [s[0] + p[0] / V.length, s[1] + p[1] / V.length, s[2] + p[2] / V.length] as V3, [0, 0, 0] as V3);
     const faces = FI.map(ix => {
       const p = ix.map(i => V[i]), u1 = p[1].map((v, j) => v - p[0][j]), v1 = p[2].map((v, j) => v - p[0][j]);
@@ -133,6 +155,16 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       if (len(P0, P2) > 40 && sv('d') >= 1) away(P0, P2, P6, 'd');
       if (len(P2, P6) > 40 && sv('a') >= 1) away(P2, P6, P0, `a = ${a}`);
       if (len(P0, P6) > 40 && sv('D') >= 1) away(P0, P6, P2, 'D');
+    } else if (pb && pb.id !== 'square') {
+      // (it. 964) another base: the height, and the base's own lengths on its sides (a rhombus: its diagonals)
+      const T0 = V[nb], O: V3 = [0, -H / 2, 0];
+      if (sv('h') > 0) tri(T0, mix(T0, O, sv('h')));
+      if (len(T0, O) > 50 && sv('h') >= 1) away(T0, O, V[0], `h = ${h}`);
+      if (pb.id === 'rhombus' && sv('a') > 0) {
+        tri(V[1], mix(V[1], V[3], sv('a')), seen([0, -1, 0])); tri(V[0], mix(V[0], V[2], sv('a')), seen([0, -1, 0]));
+        if (sv('a') >= 1) { away(V[1], O, V[0], `d₁ = ${a + 2}`); away(V[2], O, V[1], `d₂ = ${a}`); }
+      }
+      if (sv('a') >= 1) pb.edges(a).forEach(([i, txt]) => { if (len(V[i], V[(i + 1) % nb]) > 40) away(V[i], V[(i + 1) % nb], O, txt); });
     } else {
       // the height (top → centre of the base), the line to the middle of a side, the slanted height s
       const T0 = V[4], O: V3 = [0, -H / 2, 0], M: V3 = [A, -H / 2, 0];
@@ -229,9 +261,18 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
   }, [still]);
 
+  // (it. 964, Julian) the shadow has the shape's footprint, not always an ellipse: every corner (circles as many points)
+  // turned as the shape is, seen from above (its x and depth), squashed onto the floor under it — a cylinder's or a
+  // cone's is round, a cube's or a pyramid's has its corners, and it turns with the shape
+  const foot: V3[] = t === 3 ? [-1, 1].flatMap(y => [[-A, y * A, -A], [A, y * A, -A], [A, y * A, A], [-A, y * A, A]] as V3[])
+    : t === 4 ? [...pyrPts(pb, a, A).map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]]
+    : t === 2 ? [...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), 0, R * Math.sin((i / 32) * 2 * Math.PI)] as V3)
+    : [...[...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), -H / 2, R * Math.sin((i / 32) * 2 * Math.PI)] as V3), ...(t === 0 ? [...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), H / 2, R * Math.sin((i / 32) * 2 * Math.PI)] as V3) : [[0, H / 2, 0] as V3])];
+  const floorY = Math.min(ext - 12 * k, Math.max(t >= 3 ? A * 1.3 : R, H / 2) + 14 * k);
+  const shadow = hull(foot.map(p => { const q = rot(p); return [q[0] * 1.08, floorY + q[2] * 0.22] as [number, number]; })).map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
   return (
-    <svg ref={ref} data-vo-spin viewBox={`${-ext / zoom} ${-ext / zoom} ${(2 * ext) / zoom} ${(2 * ext) / zoom}`} className={`block w-full h-full select-none ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
-      <ellipse cx={0} cy={Math.min(ext - 12 * k, Math.max(t >= 3 ? A * 1.3 : R, H / 2) + 14 * k)} rx={(t >= 3 ? A * 1.25 : R) * 1.15} ry={(t >= 3 ? A * 1.25 : R) * 0.22} fill="#000" opacity={0.35} />
+    <svg ref={ref} data-vo-spin viewBox={`${-ext / zoom} ${-ext / zoom} ${(2 * ext) / zoom} ${(2 * ext) / zoom}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
+      <polygon points={shadow} fill="#000" opacity={0.32} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
       {out}
     </svg>
   );

@@ -12,6 +12,8 @@ import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
+import { PYR_BASES, pyrBaseIx, pyrVol, setPyrBaseIx, type PyrBase } from './pyrBases';
+import { PyrCarousel } from './PyrCarousel';
 import { pauseState, seek } from '../../math/timing';
 import { VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
 import { VolBuild } from './volPlay';
@@ -71,7 +73,7 @@ function rootLines(n: number, v: string): Line[] {
     { k: `√${m} ≈ ${sm.toFixed(3)}`, kc: VO_TRI, l: <M>{v} <Q /> {k} <D /> <Rad>{m}</Rad> <AP /> {k} <D /> {sm.toFixed(3)} <AP /> <Ok>{val.toFixed(2)}</Ok></M> },
   ];
 }
-function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0): Line[] {
+function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: PyrBase = PYR_BASES[0]): Line[] {
   if (ex >= 4) {
     const cube = ex === 4, vol = (a * a * h) / 3;
     const L: Line[] = cube ? [
@@ -79,13 +81,19 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0): Line
       { k: 'A square lifted up', l: <M>base a² <D /> height a</M> },
       { k: 'Volume', l: <M>V <Q /> a <D /> a <D /> a <Q /> a³</M>, big: true },
       { k: 'So', l: <M>V <Q /> {a}³ <Q /> {a} <D /> {a} <D /> {a} <Q /> <Ok>{a ** 3}</Ok></M> },
-    ] : [
+    ] : pb.id === 'square' ? [
       { head: 'Pyramid', c: VO_COL[4][0], l: 'a square base, shrinking to a point at the top' },
       { k: 'Same base and height', l: <M><Fr a={1} b={3} /> of the box ({a * a} <D /> {h} <Q /> {a * a * h})</M> },
       { k: 'Volume', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> box <Q /> <Fr a={1} b={3} /> <D /> a² <D /> h</M>, big: true },
       { k: 'So', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {a * a} <D /> {h} <Q /> <Ok>{Number.isInteger(vol) ? vol : <Fr a={a * a * h} b={3} />}</Ok>{Number.isInteger(vol) ? null : <> <AP /> {vol.toFixed(1)}</>}</M> },
+    ] : [
+      // (it. 964) any other base: B first, then V = 1/3 · B · h
+      { head: `${pb.name} pyramid`, c: VO_COL[4][0], l: `base: ${pb.say(a).split(':')[0].replace(/^an? /, '')}` },
+      { k: 'Base area', l: <M>B <Q /> {pb.rule} <Q /> {pb.how(a)} <Q /> {pb.area(a)}</M> },
+      { k: 'Volume', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> B <D /> h</M>, big: true },
+      { k: 'So', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {pb.area(a)} <D /> {h} <Q /> <Ok>{pyrVol(pb, a, h)}</Ok></M> },
     ];
-    if (!withPy) return L;
+    if (!withPy || (!cube && pb.id !== 'square')) return L;
     if (cube) {
       const d2 = 2 * a * a, D2 = 3 * a * a;
       return [...L, { k: 'Bottom diagonal', kc: VO_TRI, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...rootLines(d2, 'd'),
@@ -149,6 +157,9 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // (it. 951) "How it is built": the frame being drawn (null: the shape itself)
   const [frame, setFrame] = useState<BFrame | null>(null);
   const [S, setS] = useState<St>(() => tabState(lastTab));
+  // (it. 964) the pyramid's base (kept when the board is made again)
+  const [pbIx, setPbIx] = useState(pyrBaseIx);
+  const pb = PYR_BASES[pbIx];
   const numRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<St>) => setS(s => ({ ...s, ...p }));
 
@@ -242,6 +253,21 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         await say(`So V = a · a · a = a³ = ${q} · ${q} · ${q} = ${q ** 3}.`, false, () => set({ f: 3 }));
         if (!alive || !(await wait(1800))) return;
         await say('Done! A cube holds a · a · a = a³.', true);
+      } else if (pb.id !== 'square') {
+        // (it. 964) a pyramid on another base: B first, then 1/3 · B · h
+        const A0 = e0.a, H0 = e0.h, BA = pb.area(A0);
+        go({});
+        await say(`This is a pyramid with a ${pb.name.toLowerCase()} base.`);
+        if (!alive || !(await wait(900))) return;
+        await say(`Its base is ${pb.say(A0)}. Its area: B = ${pb.rule} = ${pb.how(A0)} = ${BA}.`, false, () => drawSoon(['a'], () => set({ f: 1 })));
+        if (!alive || !(await wait(900))) return;
+        await name(`Its height is h = ${H0}: from the top straight down to the middle of the base.`, 'h');
+        if (!alive || !(await wait(1100))) return;
+        await say('Three pyramids like it fill the prism with the same base and height. So V = 1/3 · B · h.', false, () => set({ f: 2 }));
+        if (!alive || !(await wait(1500))) return;
+        await say(`V = 1/3 · ${BA} · ${H0} = ${pyrVol(pb, A0, H0)}.`, false, () => set({ f: 3 }));
+        if (!alive || !(await wait(1800))) return;
+        await say('Done! Every pyramid holds 1/3 of its prism: 1/3 · B · h.', true);
       } else {
         const p5 = e0, vv = (p5.a * p5.a * p5.h) / 3;
         go({});
@@ -286,7 +312,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
-  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e);
+  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, false, S.t, pb);
   // (Julian) the tabs work by hand too, when nothing is being explained
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
@@ -362,6 +388,22 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const tabGo = (i: number, on: boolean): CSSProperties => (gone && !on
     ? { transition: TAB_T, maxWidth: 0, paddingLeft: 0, paddingRight: 0, borderWidth: 0, marginLeft: '-0.375rem', opacity: 0, overflow: 'hidden', transform: `translateX(${i < S.t ? -60 : 60}px) rotateY(${i < S.t ? 60 : -60}deg)`, pointerEvents: 'none' }
     : { transition: TAB_T, maxWidth: '14rem' });
+  // (it. 964, Julian) while a build needs room (the pyramid's sides lying flat, the pieces taken out of the box): the
+  // formulas slide out to the right, the picture moves to the middle of the board
+  const wide = !!frame?.wide;
+  const gridRef = useRef<HTMLDivElement>(null), figColRef = useRef<HTMLDivElement>(null);
+  const [wideT, setWideT] = useState('none');
+  useLayoutEffect(() => {
+    const g = gridRef.current, f = figColRef.current;
+    if (!wide || !g || !f) { setWideT('none'); return; }
+    const gr = g.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    const cur = new DOMMatrix(getComputedStyle(f).transform === 'none' ? undefined : getComputedStyle(f).transform);
+    const fx = fr.left - cur.e, fw = fr.width / (cur.a || 1);
+    // (it. 965: no growing here — the picture itself zooms back in as the sides rise; only moved to the middle)
+    const dx = gr.left + gr.width / 2 - (fx + fw / 2), sc = 1;
+    setWideT(Math.abs(dx) < 2 && sc < 1.02 ? 'none' : `translateX(${dx.toFixed(0)}px) scale(${sc.toFixed(3)})`);
+  }, [wide, w]);
+  const wideNum: CSSProperties = { transition: 'transform 1s cubic-bezier(.45,0,.25,1), opacity .7s', ...(wide && !tall ? { transform: 'translateX(70%)', opacity: 0, pointerEvents: 'none' } : {}) };
   // (it. 960) the sizes at rest, for the explanation
   const cardRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (S.sel && !run && cardRef.current) { mem.w = w; mem.fig = figH; mem.card = cardRef.current.offsetHeight; } });
@@ -372,7 +414,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   useEffect(() => { if (numW.current !== w) { numW.current = w; setNumMin(0); mem.num = 0; } }, [w]);
   useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) { setNumMin(hh); mem.numW = w; mem.num = hh; } }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
   const phoneSel = phone && !!S.sel && !run;
-  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} /></div>;
+  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} /></div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
@@ -398,11 +440,13 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
             )}</button>;
           })}
         </div>
-        <div className={`grid items-center gap-3 ${tall || (low && lay) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
-          <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990 }}>
+        {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
+        {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4); }} />}
+        <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid items-center gap-3 ${tall || (low && lay) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
+          <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990, position: 'relative', zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
-            {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} />
-              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still show={reveal} />
+            {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} />
+              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still show={reveal} pb={pb} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
@@ -410,7 +454,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
           {phoneSel && <div className="w-full mt-1">{ctrls}</div>}
           </div>
-          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
+          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
             {L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}
           </div>
         </div>
