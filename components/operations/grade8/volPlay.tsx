@@ -36,7 +36,9 @@ const ball = (R: number, top: number, th = 2 * Math.PI, nn = 32, layers = 22): B
 const rim = (r: number, y: number) => ({ p: circ(r, y).slice(0, 48), closed: true, ring: true });
 const axis = (lo: number, hi: number) => ({ p: [[0, lo - 10, 0], [0, hi + 16, 0]] as V3[], c: '#ffffff', w: 1.3, front: () => false });
 
-type Step = [number, string, (x: number) => BFrame];
+// (it. 996) a step's drawing gets how far it is (x, 0 … 1) and how many of its words have been said (w) — what a word
+// names is drawn when that word is said
+type Step = [number, string, (x: number, w: number) => BFrame];
 type Ln = NonNullable<BFrame['lines']>[number];
 // (it. 961, Julian: nothing may pop up) the part of a path drawn so far (0 … 1 of its length); a closed path is closed
 // only once it is drawn whole
@@ -190,18 +192,42 @@ export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, v
   };
   const RISE = 0.3, GAPF = n > 1 ? (1 - RISE) / (n - 1) : 0;
   const what = pb ? pb.say(a) : `a square, side a = ${a}`, word = pb ? pb.name.toLowerCase() : 'square';
+  // (it. 996, Julian: "when you say d₁, put how long it is on the picture, then d₂") the base's numbers as the voice says
+  // them: each one's line (a rhombus: its diagonal) drawn in 0.7 s from the moment its name is said, its number beside it
+  const said: Record<string, number> = {};
+  const numbersOn = (text: string, w: number, keepO = 1): Pick<BFrame, 'lines' | 'labels'> => {
+    const ws = text.split(/\s+/), now = performance.now(), cue = (nm: string) => ws.findIndex((x, i) => x.replace(/[^\wₐ-ₜ₀-₉]/g, '') === nm && ws[i + 1] === '=');
+    const prog = (nm: string) => { const c = cue(nm); if (c < 0 || w < c) return 0; said[nm] ??= now; return Math.min(1, (now - said[nm]) / 700); };
+    const lines: Ln[] = [], labels: NonNullable<BFrame['labels']> = [];
+    if (pb?.id === 'rhombus') {
+      ([['d₁', 1, 3, a + 2], ['d₂', 0, 2, a]] as const).forEach(([nm, i, j, len]) => {
+        const x = prog(nm); if (!x) return;
+        const P1 = B(i), P2 = B(j);
+        lines.push(...dr({ p: [P1, P2], c: '#fde68a', w: 2, front: () => true }, ease(x)));
+        const mid: V3 = [(P1[0] * 0.35 + P2[0] * 0.65), lo, (P1[2] * 0.35 + P2[2] * 0.65)];
+        labels.push({ p: [mid[0], lo + A * 0.12, mid[2]], s: `${nm} = ${len}`, o: sub(x, 0.6, 1) * keepO });
+      });
+    } else (pb ? pb.edges(a) : [[2, `a = ${a}`] as [number, string]]).forEach(([i, txt]) => {
+      const nm = txt.split(' ')[0], x = prog(nm); if (!x) return;
+      const P1 = B(i), P2 = B(i + 1), d = OUT[i];
+      lines.push(...dr({ p: [P1, P2], c: '#fde68a', w: 3, front: () => true }, ease(x)));
+      labels.push({ p: [(P1[0] + P2[0]) / 2 + d[0] * A * 0.32, lo, (P1[2] + P2[2]) / 2 + d[2] * A * 0.32], s: txt, o: sub(x, 0.6, 1) * keepO });
+    });
+    return { lines, labels };
+  };
+  const startT = `Start with the base: ${what}.`, boxT = `Start with a box with the same base, ${what}, and the same height, h = ${h}.`;
   return {
     'Raise the sides': [
-      [3, `Start with the base: ${what}.`, x => W1({ flat: [{ p: at(ease(x), lo) }] }, NORM + (Math.min(CAP, REACH) - NORM) * ease(sub(x, 0, 0.6)))],
+      [4, startT, (x, w) => W1({ flat: [{ p: at(ease(sub(x, 0, 0.5)), lo) }], ...numbersOn(startT, w) }, NORM + (Math.min(CAP, REACH) - NORM) * ease(sub(x, 0, 0.6)))],
       [Math.max(6, n * 1.6), `On each side of the ${word} stands a triangle. Tip them up one by one, round the base, until their points meet at the top.`, x => { const L: Ln[] = []; const F: BFace[] = []; bp.forEach((_, i) => { const k = rank(i), s0 = k * GAPF, o = ease(sub(x, s0 - 0.04, s0 + 0.03)); if (o <= 0) return; const v = flap(i, ease(sub(x, s0, s0 + RISE))); F.push(...fd([face(v, [0, lo + 1, 0])], o)); L.push({ p: v, closed: true, o, c: VO_COL[4][1] }); }); return W1({ flat: [{ p: at(1, lo) }], faces: F, lines: L }, reachAt(x)); }],
       [3.5, `They meet in one point, h = ${h} above the base. The edges at the back are dotted: a pyramid. V = 1/3 · B · h.`, x => W1({ faces: pyr(), flat: [{ p: at(1, lo), o: 1 - sub(x, 0, 0.5) }], lines: [...baseE, ...slant].flatMap(l => (backE(l) ? dr(l, ease(sub(x, 0.15, 0.85))) : [l])) }, NORM)]],
     'Carve it out of a box': [
-      [4, `Start with a box with the same base, ${what}, and the same height, h = ${h}.`, x => ({ faces: boxF(ease(sub(x, 0, 0.7))), lines: boxE.flatMap(l => dr(l, ease(sub(x, 0, 0.8)))) })],
+      [4.5, boxT, (x, w) => { const nb = numbersOn(boxT, w); return { faces: boxF(ease(sub(x, 0, 0.7))), lines: [...boxE.flatMap(l => dr(l, ease(sub(x, 0, 0.8)))), ...(nb.lines ?? [])], labels: nb.labels }; }],
       [4.5, 'Mark the middle of the top, and draw a line from it down to each corner of the base.', x => ({ faces: boxF(1), lines: [...boxE, ...slant.flatMap((l, i) => dr({ ...l, c: '#fde68a', nn: undefined }, ease(sub(x, (i / n) * 0.5, 0.45 + (i / n) * 0.5))))], dots: [P], dotO: ease(sub(x, 0, 0.15)) })],
       [6.5, `Now cut away the ${n} pieces around the pyramid and take them out. Together they are 2/3 of the box.`, x => { const kk = ease(sub(x, 0.15, 1)); return W1({ faces: [...bp.flatMap((_, i) => piece(i, kk * A * 1.1, 1 - sub(x, 0.7, 1))), ...pyr(ease(sub(x, 0, 0.4)))], lines: [...boxE.map(l => ({ ...l, o: 1 - sub(x, 0, 0.3) })), ...baseE, ...slant], dots: [P], dotO: 1 - sub(x, 0, 0.3) }, Math.min(CAP, BOXR)); }],
       [3.5, 'What is left is the pyramid: 1/3 of the box. V = 1/3 · B · h.', () => ({ faces: pyr(), lines: [...baseE, ...slant] })]],
     'Lift a shrinking base': [
-      [2.5, `Start with the base: ${what}.`, x => ({ flat: [{ p: at(ease(x), lo) }] })],
+      [4, startT, (x, w) => ({ flat: [{ p: at(ease(sub(x, 0, 0.5)), lo) }], ...numbersOn(startT, w) })],
       [5, 'Lift it and make it smaller as it rises, evenly, until it is a point: the top.', x => { const kk = ease(x), y = lo + H * kk, k = 1 - kk; return { faces: ring(1, k, lo, y), lines: dr(outline, sub(x, 0, 0.3)), flat: k > 0.03 ? [{ p: at(k, y) }] : [], dots: k <= 0.03 ? [[0, y, 0]] : [] }; }],
       [3.5, 'A pyramid: 1/3 of a box with the same base and height. V = 1/3 · B · h.', x => ({ faces: pyr(), lines: [...baseE, ...slant.flatMap(l => dr(l, ease(sub(x, 0, 0.7))))], dots: [P], dotO: 1 - sub(x, 0, 0.5) })]],
     'Stack thinner layers': [
@@ -212,7 +238,9 @@ export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, v
 
 let sayN = 0;
 
-export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn }: { t: VolT; r: number; h: number; a: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn }): ReactElement {
+// (it. 996, Julian) `onHome`: Build it first brings the shape back to its start (as Back to the start does) — it is built
+// as seen from there — and gives that turn
+export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome }: { t: VolT; r: number; h: number; a: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn; onHome?: () => Promise<Turn> }): ReactElement {
   // (it. 964) the pyramid's base, and the turn the shape has when Build it is pressed (which side is right, back, …)
   const viewRef = useRef(turn);
   viewRef.current = turn;
@@ -228,36 +256,46 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn }: { t: 
   // a new shape or new numbers: stop
   useEffect(() => () => stopRef.current(), [t, r, h, a, pb]);
 
-  const play = () => {
-    const steps = waysOf(t, r, h, a, pb, viewRef.current)[names.includes(way) ? way : names[0]];
+  const pgRef = useRef(pg);
+  pgRef.current = pg;
+  const go = () => {
+    let cancelled = false;
+    stopRef.current = () => { cancelled = true; setPlaying(false); };
+    setPlaying(true);
+    void (onHome ? onHome() : Promise.resolve(viewRef.current)).then(v => { if (!cancelled) play(v ?? viewRef.current); });
+  };
+  const play = (view?: Turn) => {
+    const steps = waysOf(t, r, h, a, pb, view)[names.includes(way) ? way : names[0]];
     // (it. 961, Julian: the drawing came before the voice) each step: the voice starts first; the drawing starts
     // LEAD ms after the voice is really heard (Heart needs a moment to make its sound) — or, without the voice, after
     // the first words; the next step only once both the drawing and the sentence are finished
     const LEAD = 900, LEAD_WORDS = 900, WORD = 330;
-    let si = 0, t0 = performance.now(), drawAt = Infinity, raf = 0, speaking = false, timer = 0, alive = true;
+    let si = 0, t0 = performance.now(), drawAt = Infinity, raf = 0, speaking = false, timer = 0, alive = true, saidK = -1, heardAt = Infinity, key = 0;
     // (Julian) the app's own voice: the 🔊 / Aa / voice menu, the same as everywhere else
     const voiced = voiceOn && voiceAllowed();
     const startStep = (i: number) => {
       si = i; t0 = performance.now(); drawAt = Infinity;
       const words = steps[i][1].split(/\s+/).filter(Boolean);
-      const key = 70000 + ++sayN;
+      key = 70000 + ++sayN; saidK = -1; heardAt = Infinity;
       setCaption({ words, said: -1, key });
       window.clearInterval(timer);
       if (!voiced) {
         drawAt = t0 + LEAD_WORDS;
-        let k = -1; timer = window.setInterval(() => { k++; setCaption(c => (c ? { ...c, said: k } : c)); if (k >= words.length - 1) window.clearInterval(timer); }, WORD);
+        let k = -1; timer = window.setInterval(() => { k++; saidK = k; setCaption(c => (c ? { ...c, said: k } : c)); if (k >= words.length - 1) window.clearInterval(timer); }, WORD);
         return;
       }
       speaking = true;
       voiceHush(); voiceResume();
       const said = voiceSay(steps[i][1], key);
-      void said.ready.then(() => { if (alive && si === i) drawAt = performance.now() + LEAD; });
+      void said.ready.then(() => { if (alive && si === i) { heardAt = performance.now(); drawAt = heardAt + LEAD; } });
       void said.done.then(() => { if (si === i) speaking = false; });
     };
     const tick = () => {
       if (!alive) return;
       const [sec, txt] = steps[si], now = performance.now(), el = now - drawAt, x = el <= 0 ? 0 : Math.min(1, el / (sec * 1000));
-      live.current.onFrame(steps[si][2](x));
+      // (how many words are said: from the voice's own word marks, else guessed from the time since it was heard)
+      const p = pgRef.current, w = !voiced ? saidK : p && p.key === key ? (Number.isFinite(p.w) ? p.w : Infinity) : now > heardAt ? (now - heardAt) / 380 : -1;
+      live.current.onFrame(steps[si][2](x, w));
       const drawn = x >= 1 && el >= sec * 1000 + 350;
       const next = voiced ? drawn && !speaking : drawn && now - t0 >= txt.split(/\s+/).length * WORD + 500;
       if (next) {
@@ -273,6 +311,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn }: { t: 
       if (!keepWords) setCaption(null);
     };
     stopRef.current = () => stop();
+    if (!alive) return;
     setPlaying(true);
     startStep(0);
     raf = requestAnimationFrame(tick);
@@ -289,7 +328,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn }: { t: 
         {names.map((n, i) => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
         {/* (it. 966, Julian) Build it = dark matte metal; Stop = black key raised on a red edge (half height), pressed = all black, flat.
             Both labels share one grid cell, so the button keeps the same width in both states. */}
-        <button type="button" data-vo-build-go className={`${btn} inline-grid items-center justify-items-center hover:brightness-[0.88] ${playing ? 'border-[#5a2a36]! bg-[linear-gradient(180deg,#2e2a2e_0%,#171316_48%,#0a0708_52%,#140d10_100%)]! text-slate-100! -translate-y-[2px]! shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_6px_rgba(0,0,0,0.5)]! active:border-[#16181c]! active:bg-[linear-gradient(180deg,#0a0b0d,#000)]! active:translate-y-[2px]! active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#000]!' : 'border-[#4b5563]! bg-[linear-gradient(180deg,#3b4350_0%,#272e38_48%,#1b2129_52%,#232a33_100%)]! text-slate-200! shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_#0a0d11]!'}`} onClick={() => (playing ? stopRef.current() : play())}>
+        <button type="button" data-vo-build-go className={`${btn} inline-grid items-center justify-items-center hover:brightness-[0.88] ${playing ? 'border-[#5a2a36]! bg-[linear-gradient(180deg,#2e2a2e_0%,#171316_48%,#0a0708_52%,#140d10_100%)]! text-slate-100! -translate-y-[2px]! shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_6px_rgba(0,0,0,0.5)]! active:border-[#16181c]! active:bg-[linear-gradient(180deg,#0a0b0d,#000)]! active:translate-y-[2px]! active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#000]!' : 'border-[#4b5563]! bg-[linear-gradient(180deg,#3b4350_0%,#272e38_48%,#1b2129_52%,#232a33_100%)]! text-slate-200! shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_#0a0d11]!'}`} onClick={() => (playing ? stopRef.current() : go())}>
           <span style={{ gridArea: '1/1' }} aria-hidden={playing} className={`inline-flex items-center gap-1.5 ${playing ? 'invisible' : ''}`}><span aria-hidden="true">▶</span>Build it</span>
           <span style={{ gridArea: '1/1' }} aria-hidden={!playing} className={`inline-flex items-center gap-1.5 ${playing ? '' : 'invisible'}`}><span aria-hidden="true" className="inline-block h-[0.6rem] w-[0.6rem] rounded-[2px] bg-slate-100" />Stop</span>
         </button>

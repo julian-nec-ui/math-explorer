@@ -32,6 +32,12 @@ const fracString = (str: string, key: { k: number }): ReactNode => {
   return out;
 };
 
+// (it. 997) a whole line of a summary: also "6 · 4 / 2" (the product over 2)
+export function fracLine(line: string): ReactNode {
+  const parts = line.split(/((?:[\w₁₂]+ · )?[\w₁₂]+ \/ \d+)/);
+  return fracNodes(parts.map((t, i) => { const m = i % 2 ? t.match(/^(.+) \/ (\d+)$/) : null; return m ? <InlineFrac key={`l${i}`} n={m[1]} d={m[2]} /> : t; }));
+}
+
 // every fraction in a piece of text (strings and the elements around them — <b>, the words' said-marks …) drawn
 export function fracNodes(node: ReactNode): ReactNode {
   const key = { k: 0 };

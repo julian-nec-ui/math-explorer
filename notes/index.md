@@ -1,5 +1,8 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 998 — the pointing hand moves smoothly — – — NOTES-CLAUDE.md
+- 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții — WandPointer.tsx, wandWords.ts, VoiceDock.tsx, TriFly.tsx, inlineFrac.tsx, voStops.ts — NOTES-CLAUDE.md
+- 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat — VoiceControls.tsx, PageStyles.css, ExplainBalloon.tsx, TriFly.tsx, PdfStamp.tsx, volPlay.tsx — NOTES-CLAUDE.md
 - 995 — Volume pe telefon landscape, Explain to Me: figura în stânga (rămâne pe ecran), formulele în dreapta — – — NOTES-CLAUDE.md
 - 994 — Volume: triunghiul care „iese” la formula lui și la cilindru, con, sferă, cub — TriFly.tsx — NOTES-CLAUDE.md
 - 993 — Volume / piramide: liniile din interior (h, R, e, r, s) pe toate cele 7 baze + triunghiul care „iese” la formula lui — pyrBases.ts, VolSpin.tsx, TriFly.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
@@ -12,9 +15,9 @@
 - 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase — MathExplorer.tsx, AllStepsButton.tsx, PageStyles.css — NOTES-CLAUDE.md
 - 985 — Volume pe telefon: sliderele X/Y/Z distanțate egal, ținte mai mari pentru deget — VolSpin.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
 - 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei — site.css, GradeChips.tsx — NOTES-CLAUDE.md
-- 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — NOTES-CLAUDE.md
-- 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — NOTES-CLAUDE.md
-- 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls — GradeChips.tsx, site.css — NOTES-CLAUDE.md
+- 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — notes/history-981-.md
+- 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — notes/history-981-.md
+- 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls — GradeChips.tsx, site.css — notes/history-981-.md
 - 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus — VolumeBoard.tsx — notes/history-919-980.md
 - 979 — Panourile Learn/Explain/Explore pe telefon: apar lin; Explore vertical pe arce ca un carusel — GradeChips.tsx — notes/history-919-980.md
 - 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou — tour.css, HowItWorks.tsx — notes/history-919-980.md

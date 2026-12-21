@@ -50,6 +50,7 @@ export function roomUnder(el: Element | null | undefined, room: number): boolean
   while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight)) p = p.parentElement;
   const by = Math.min(need, Math.max(0, r.top - 80));
   if (by < 4) return false;
+  document.body.dataset.pageHeld = String(performance.now() + 2500); // (the triangle comes a moment later: see WandPointer)
   (p ?? window).scrollBy({ top: by, behavior: 'smooth' });
   return true;
 }
@@ -63,6 +64,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     const { kind, hh, bb, labels: [n0, n1, n2], cols: [c0, c1, c] } = o.spec;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('data-tri-fly', ''); // (while it is out, the page is its to scroll: see WandPointer)
     svg.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:58;overflow:visible');
     const mk = <K extends keyof SVGElementTagNameMap>(tag: K, at: Record<string, string | number>): SVGElementTagNameMap[K] => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, String(v))); svg.appendChild(e); return e; };
     const glow = mk('polygon', { fill: c, 'fill-opacity': 0.18 });
@@ -70,7 +72,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     const lb = mk('line', { stroke: c1, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
     const lc = mk('line', { stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
     const ra = mk('polyline', { fill: 'none', stroke: c0, 'stroke-width': 1.2 });
-    const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
+    const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
     const th = txt(n0, '#fff'), tb = txt(n1, '#fff'), tc = txt(n2, '#fff');
     document.body.appendChild(svg);
     const slot0 = o.slot(), row = slot0?.closest<HTMLElement>('[data-vo-line]') ?? null;
@@ -91,9 +93,16 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       if (!P) return null;
       return P.map(p => [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]);
     };
-    // (it lands a little bigger than the small one it covers, reaching out to the left of it — its words fit round it)
-    const tgt = (): number[][] | null => { const s = o.slot(); if (!s) return null; const r = s.getBoundingClientRect(), w = r.width * 1.5, hg = r.height * 1.3; return flat(r.right - w, r.top + (r.height - hg) / 2, w - 4, hg, hh, bb); };
-    const finish = () => { svg.remove(); if (slot0) slot0.style.opacity = ''; if (row) row.style.backgroundColor = ''; busy = false; done(); };
+    // (it. 996, Julian: "bigger while it stays there"; it. 997: and over no word) it lands big — about 92 × 66 px —: the
+    // little one's place in the line grows to that size, the words making room, and grows back as it leaves
+    const room = (on: boolean) => { if (!slot0) return; slot0.style.width = on ? '92px' : '2.2em'; slot0.style.height = on ? '66px' : '1.7em'; };
+    const tgt = (): number[][] | null => {
+      const s = o.slot(); if (!s) return null;
+      const r = s.getBoundingClientRect();
+      return flat(r.left + 2, r.top + 4, r.width - 8, r.height - 22, hh, bb);
+    };
+    if (slot0) { slot0.style.transition = 'width .8s cubic-bezier(.45,0,.25,1), height .8s cubic-bezier(.45,0,.25,1), opacity .3s'; room(true); }
+    const finish = () => { svg.remove(); if (slot0) { slot0.style.opacity = ''; slot0.style.width = '2.2em'; slot0.style.height = '1.7em'; } if (row) row.style.backgroundColor = ''; busy = false; done(); };
     let phase = 0, t = 0, last = performance.now();
     const step = (now: number) => {
       if (!o.alive() || seek.active) { finish(); return; }
@@ -101,7 +110,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       last = now;
       let u: number;
       if (phase === 0) { u = ease(Math.min(1, t / OUT_MS)); if (t >= OUT_MS) { phase = 1; t = 0; } }
-      else if (phase === 1) { u = 1; if (held && t >= MIN_HOLD_MS) { phase = 2; t = 0; } }
+      else if (phase === 1) { u = 1; if (held && t >= MIN_HOLD_MS) { phase = 2; t = 0; room(false); } }
       else { u = 1 - ease(Math.min(1, t / BACK_MS)); if (t >= BACK_MS) { finish(); return; } }
       const G = tgt(), S = src() ?? G;
       if (G && S) {

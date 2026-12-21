@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 995) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 998) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -90,6 +90,15 @@ un reper Rn; retușurile mărunte merg doar în Journal. Când depanezi ceva, ca
    glide in requestAnimationFrame — otherwise the glide jumps or feeds back on itself.
 5. A component that draws on its first measurement: make its imperative setup (refs, lines) depend on that measurement
    (it. 477: the table's lines were never made at the default size → clicks did nothing).
+
+### 1c. ⚠ IMPORTANT (21 Dec 2026, it. 996–998) — explaining with the pointing hand (Volume now; the model for the other lessons)
+- Instead of the balloon that moved around: a small hand with a wand points at the word being said, and the voice box
+  (`VoiceDock`) stays in a corner — draggable, foldable to the speaker. A board opts in with `data-say-wand` and
+  `data-wand-zone`. Other subjects get it only after Julian approves Volume.
+- Motion rule (Julian): the hand never trembles — the whole move is smooth, with a smooth stop. One spring, moved every
+  frame (`WandPointer.tsx`); no CSS transition on its position, no 'tap' or bounce on arrival.
+- Only one thing scrolls the page at a time (balloon code never on the dock's box; the wand waits while a triangle
+  flies). Check for up/down shaking where the page can scroll: a phone upright and sideways.
 
 ### 2. Where things are
 - (it. 956) Since the refactor of it. 954: components/testing/ has `lessons/` (lessons*.tsx, lessonExamples, lessonCount, lessonsTour), `model/` (*Model, make / choices / tests), `pics/` (*Pics, lessonPics, linePics), `pdf/` (ExportPdf, TestPdf, pdfDemo); boards are React.lazy in operations/registry.tsx (`B`, preloadBoard / preloadBoards) except AddSub / Multiplication / Division; Slope & Lines geometry in operations/lines/linesGeo.tsx.
@@ -310,12 +319,12 @@ Each iteration (N = the next number):
   journal of the LAST 5 iterations only.
 - `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
   steps window, Prev/Next, phone layouts, …). Grep it when you work on one of these parts.
-- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md`, `notes/history-701-918.md`, `notes/history-919-980.md` — the old journal, unchanged.
+- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md`, `notes/history-701-918.md`, `notes/history-919-980.md`, `notes/history-981-.md` — the old journal, unchanged.
   Open only to find why something was decided.
 - **Rotation (Julian, 19 Dec 2026, it. 956):** the new entry goes at the TOP of the Journal; the Journal keeps the last
   **15** iterations. When one leaves it: (1) if it changed structure, fixed a hard bug or added a real feature, write /
   extend a Repere entry (cause + fix + where in code); (2) move it unchanged to the current `notes/history-*.md`
-  (newest file: notes/history-919-980.md; then start history-981-…); (3) add its line to `notes/index.md`
+  (newest file: notes/history-981-.md, filling up); (3) add its line to `notes/index.md`
   (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
   To debug: Repere first, then grep notes/index.md, then open the iteration in history.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
@@ -547,6 +556,28 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 998 — the pointing hand moves smoothly
+Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `WandPointer`: the 'tap' replayed at every small shift, a CSS transition restarted by every new spot, a lost text node sent it to the line's start. Now one rAF critically damped spring (behind a sliding aim) moves hand and light, follows the board's scrolling at once, the tap is gone, a lost word is found again by its text, mirroring has a margin.
+
+### 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții
+- Doar pe table care cer asta (`data-say-wand` pe rădăcină, `data-wand-zone="lines"|"figure"`) — azi numai Volume. Celelalte lecții: balonul ca înainte. Balonul turului How to use (`say.free`) rămâne lângă buton.
+- `explorer/WandPointer.tsx` (mâna SVG: baghetă neagră metalizată cu caneluri drepte, vârf argintiu + punct alb; lumina sub cuvânt) + `explorer/wandWords.ts` (cuvântul rostit → token scris; recăutat la 0,3 s până apare eticheta). Culorile vârfului au sens fix: argintiu explică, violet figura, turcoaz Pitagora, auriu rezultatul (`data-wand-result` = `Ok`). După rezultat mâna se retrage (2,5 s), lumina rămâne.
+- `explorer/VoiceDock.tsx`: fix în colțul dreapta-jos (telefon culcat: stânga-jos, sub butoane), tras cu degetul / mouse-ul (> 6 px = tras, nu click), ține minte locul (`math-explorer-voice-dock`); pe telefon pagina primește loc dedesubt. Rândul 1 Pause (chihlimbar mai deschis) + Say it again; rândul 2 Summary (stins până la „Done!”) + difuzor, Aa, voci. Pliată: doar difuzorul, triunghiul pe colț.
+- `TriFly.tsx`: locul triunghiului din rând crește la 92 × 66 când aterizează (nu mai acoperă formulele).
+- Fracții: B la romb / triunghi (`over`), Summary (`fracLine` în `math/inlineFrac.tsx`).
+- `tours/voStops.ts` carusel = `[data-vo-bases]`; `balloonText` citește și `[data-said-text]` (cutia cu cuvintele ascunse).
+- Verificat: tsc, eslint (doar avertismente vechi); desktop, tabletă, telefon în ambele poziții; How to use cap-coadă pe desktop. Neverificat: PDF-ul (descarcă un fișier).
+Flicker fix (Julian: the window shook up and down): the dock had the balloon's `boxRef`, so the balloon's page-scrolling acted on a fixed box, against the wand's — it has its own `dockBox`. And the wand does not scroll while a triangle is out / about to fly (`data-tri-fly`, `body[data-page-held]`). Measured: 375×812 only downward; 844×390 one move down for the landed triangle, back once after it leaves.
+
+### 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat
+- `VoiceControls.tsx` `VoiceWaitNote`: fără cutie (doar spinner + text, halou închis), un rând (`whitespace-nowrap`), 1rem. `VoiceOnly`: Pause / Resume / Say it again = `.mx-vbtn` (PageStyles.css: metalul lui Summary — margini închise, benzi luminate pe laterale, lumină sus; 2rem, 0.92rem; Pause chihlimbar, Resume verde, Say it again violet cu săgeată rotundă „again”); `.mx-summary-btn` aceeași înălțime/mărime.
+- `ExplainBalloon.tsx`: buton de pliere (triunghi în inel) pe colțul stânga-sus al balonului, jumătate în afară (peste niciun cuvânt); pliat = cip mic: difuzorul care se mișcă cu vocea + triunghiul care îl redeschide; ținut minte (`math-explorer-balloon-mini`); niciodată pliat când balonul trebuie să spună ceva (away / voce+text oprite).
+- `TriFly.tsx`: triunghiul aterizează mare (~92 × 66 px), spre stânga liniei; etichete 14 px.
+- `PdfStamp.tsx`: „Visit at” deasupra QR; „Page n of N” lângă QR la jumătatea înălțimii (nu sub el, lângă marginea paginii); numărul paginii singur, la mijloc, sub linie.
+- `volPlay.tsx`: Build it întâi aduce corpul la poziția de start (`onHome` din VolumeBoard, 0,7 s) și construiește văzut de acolo; pasul cu baza desenează numerele când vocea le spune (cuvântul vocii `w`, sau ghicit din timp): rombul — diagonala d₁ apoi d₂ cu valorile pe figură; celelalte baze — latura numită (a = …, b = …) îngroșată + valoarea; `BFrame.labels` (VolSpin le desenează).
+- `tours/voStops.ts`: How to use la Volume refăcut pas cu pas, fiecare control apăsat când e numit: cele 5 taburi (Cone, apoi Pyramid), caruselul bazelor (săgeți, buline, Rectangle → Rhombus → înapoi), trasul corpului, sliderele X / Y / Z mișcate, From the top / From the side / Back to the start / Spin slowly + Stop / Spin around X, formulele și linia cu triunghi apăsată (triunghiul iese), How it is built (Raise the sides → Build it, până la capăt), Step delay, Explain to Me (piramida, cu triunghiurile; până la 5 min), New Numbers.
+- Verificat: tsc + eslint curate. În browser: verificat în it. 997 (How to use: toate 10 opririle).
+
 ### 995 — Volume pe telefon landscape, Explain to Me: figura în stânga (rămâne pe ecran), formulele în dreapta
 - Julian (propunerea mea din 994): ecranul scund nu încăpea figura + linia + balonul; acum `side = low && run`: grila pe două coloane (0.8fr / 1.2fr, items-start), coloana figurii `position: sticky; top: 8px` — la derularea paginii spre o linie de jos figura rămâne în vedere și triunghiul se vede plecând din ea.
 - Verificat: 844×390, Explain la cub — cubul în stânga, triunghiul a – a – d ajunge la „Bottom diagonal” din dreapta, balonul sub linie; restul layout-urilor neschimbate.
@@ -612,18 +643,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei
 - Julian: flash-ul a dispărut (983 bun), creșterea prea mare. `site.css` `siteStartPulse` scale → `var(--pulse-s, 1.1)`; `GradeChips.tsx` `revealStart` setează `--pulse-s` pe buton = 1 + 10% din lățimea medie a celor trei butoane Start / lățimea lui → Start learning / explaining / exploring cresc toate cu același număr de pixeli. Aura neschimbată.
 - Verificat 375×812: learning 113 px → ×1.1074, explaining 129 px → ×1.0941, exploring 122 px → ×1.0995 — toate +12,1 px.
-
-### 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă
-- Cauza probabilă a flash-ului (Julian, telefon): la pornirea pulsului butonul devenea strat nou (scale) și `box-shadow` animat îl repicta la fiecare cadru — telefonul îl desena din nou exact atunci.
-- `site.css`: aura e acum un `::after` separat cu umbra fixă (10px, 45%), care doar își schimbă opacitatea; butonul crește 1 → 1.12 → 1 (ease in-out, 1,2 s, înapoi la fel). `.site-start-prep` (will-change pe buton și pe aură) se pune la începutul derulării, deci straturile există înainte de puls; se scoate la final sau la întrerupere (`GradeChips.tsx` `revealStart`).
-- Verificat 375×812: prep în timpul derulării, puls 1,2 s, apoi curat; la jumătate butonul e cu 12% mai mare, cu o aură moale.
-
-### 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume
-- Machetă aleasă de Julian: „C+D — mai difuz, mai închis”. `app/globals.css` `.explorer-panel-bg` pe `[data-panel]` din `MathExplorer.tsx` (fereastra care ține tot, toate modurile; înlocuiește `bg-linear-to-br from-[#191a23]…`): teal sus-stânga (0.09), violet sus-dreapta (0.08), ocean `rgba(9,32,62,.5)` din colțul jos-dreapta (elipsă 120%×95%, difuz), peste gradientul vechi 135° #191a23→#111219. Fără `background-attachment: fixed` (telefoanele repictează la derulare). Tablele/figurile/textele stau pe cardurile lor, neatinse.
-- Fix 980: pe telefon, când și Cube cade pe rândul 2 (cutia încă îngustă la încărcare), eticheta „Ex. n of 6” îl acoperea — acum tot rândul 2 (`row2`, măsurat) coboară când eticheta cade peste oricare tab din el. Verificat 375×812: niciun tab sub eticheta tabului ales, la toate 5.
-
-### 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls
-- `GradeChips.tsx` `revealStart(panel)`: apelat când jumătățile pleacă (panoul întreg). Așteaptă 300 ms, apoi derulează lin (1,4 s, ease in-out) zona care se derulează din panou (`.overflow-y-auto`) și, dacă trebuie, pagina, până când butonul Start (`.site-start` fără tabindex −1) se vede întreg (12 px sub el în panou, 20 px față de ecran). La final butonul pulsează o dată (`site.css` `.site-start-pulse`: scale 1.08 + aură în culoarea lui, 0,9 s).
-- Nimic dacă butonul se vede deja (desktop: nicio derulare, niciun puls). O atingere / rotiță / tastă / click în timpul așteptării sau al derulării oprește tot (control predat utilizatorului).
-- Verificat 375×812: Learn derulează până la buton (jos la 783 din 812) și pulsează; întrerupt cu rotița în mijlocul derulării → se oprește, fără puls; desktop: nimic.
 

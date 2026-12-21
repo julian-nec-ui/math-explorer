@@ -45,9 +45,11 @@ const TABS: [string, string][] = [['Cylinder', VO_CY], ['Cone', VO_CO], ['Sphere
 // then each step with its name in front; plain letters (no handwriting); fractions 1 over 3; a dot between the things
 // we multiply, with room around them; a long line breaks into two even halves (text-balance), never one word alone
 const Fr = ({ a, b }: { a: ReactNode; b: ReactNode }) => <span className="inline-flex flex-col items-center align-middle leading-none text-[0.8em] mx-[0.08em]"><span className="border-b-2 border-current px-[0.2em] pb-[2px]">{a}</span><span className="px-[0.2em] pt-[2px]">{b}</span></span>;
+// (it. 997, Julian: fractions, never a slash) "6 · 4 / 2" drawn as 6 · 4 over 2
+const over = (s: string | number): ReactNode => { const m = String(s).match(/^(.+) \/ (\S+)$/); return m ? <Fr a={m[1]} b={m[2]} /> : s; };
 const D = () => <span className="text-[#7dd3fc] font-black">·</span>;
 const Q = () => <span className="text-zinc-500">=</span>;
-const Ok = ({ children }: { children: ReactNode }) => <span className="text-[#86efac]">{children}</span>;
+const Ok = ({ children }: { children: ReactNode }) => <span data-wand-result className="text-[#86efac]">{children}</span>;
 // (Julian) an equation breaks only at "=": each piece from one "=" to the next stays on one line
 const M = ({ children }: { children: ReactNode }) => {
   const parts: ReactNode[][] = [[]];
@@ -126,7 +128,7 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
     ] : [
       // (it. 964) any other base: B first, then V = 1/3 · B · h
       { head: `${pb.name} pyramid`, c: VO_COL[4][0], l: `base: ${pb.say(a).split(':')[0].replace(/^an? /, '')}` },
-      { k: 'Base area', l: <M>B <Q /> {pb.rule} <Q /> {pb.how(a)} <Q /> {pb.area(a)}</M> },
+      { k: 'Base area', l: <M>B <Q /> {over(pb.rule)} <Q /> {over(pb.how(a))} <Q /> {pb.area(a)}</M> },
       { k: 'Volume', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> B <D /> h</M>, big: true },
       { k: 'So', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {pb.area(a)} <D /> {h} <Q /> <Ok>{pyrVol(pb, a, h)}</Ok></M> },
     ];
@@ -548,11 +550,24 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const numW = useRef(w);
   useEffect(() => { if (numW.current !== w) { numW.current = w; setNumMin(0); mem.num = 0; } }, [w]);
   useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) { setNumMin(hh); mem.numW = w; mem.num = hh; } }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
+  // (it. 996, Julian) Build it starts from the shape's start turn (as Back to the start): the turn glides there (0.7 s,
+  // at once if it is there already), then the build begins, seen from it
+  const turnLive = useRef(turn);
+  turnLive.current = turn;
+  const goHome = () => new Promise<Turn>(res => {
+    const st = turnStart(S.t, pb), from = turnLive.current;
+    const far = Math.max(Math.abs(from.ax - st.ax), Math.abs(from.ay - st.ay), Math.abs(from.az - st.az));
+    cancelAnimationFrame(spinIn.current);
+    if (far < 0.01) { setTurn(st); res(st); return; }
+    const t0 = performance.now(), D = 700, ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const step = () => { const x = Math.min(1, (performance.now() - t0) / D), k = ease(x); setTurn({ ax: from.ax + (st.ax - from.ax) * k, ay: from.ay + (st.ay - from.ay) * k, az: from.az + (st.az - from.az) * k }); if (x < 1) spinIn.current = requestAnimationFrame(step); else res(st); };
+    spinIn.current = requestAnimationFrame(step);
+  });
   const phoneSel = phone && !!S.sel && !run;
   // (it. 995, Julian) a phone held sideways, explaining: the shape on the left (it stays on the screen while the page
   // scrolls), the formulas on the right — a triangle going to its line is seen leaving the shape
   const side = low && !!run;
-  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} /></div>;
+  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} onHome={goHome} /></div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
@@ -570,7 +585,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
               </span>
   );
   return (
-    <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
+    <div ref={rootRef} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
       {phone && <PageScrollHint />}
       <div ref={cardRef} style={{ minHeight: run && mem.w === w && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={tabsRef} className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
@@ -589,7 +604,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side ? 'sticky' : 'relative', top: side ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
-          <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : run && S.py && S.t < 3 ? 'voFigRise 1.3s cubic-bezier(.45,0,.25,1) both' : undefined }}>
+          <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : run && S.py && S.t < 3 ? 'voFigRise 1.3s cubic-bezier(.45,0,.25,1) both' : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
@@ -599,7 +614,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
           {phoneSel && <div className="w-full" style={{ marginTop: -10 }}>{ctrls}</div>}
           </div>
-          <div ref={numRef} data-vo-num aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
+          <div ref={numRef} data-vo-num data-wand-zone="lines" aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${tall || (!low && w < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : w < 1000 ? 'text-[0.95rem] gap-2' : w < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(S.sel && !run && numMin && (tall || low || w < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
             {L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}
           </div>
         </div>

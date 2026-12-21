@@ -27,7 +27,8 @@ export const turnStart = (t: VolT, pb?: PyrBase): Turn => (t === 3 ? deg(24, 34)
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
 // (it. 961) `o`: how much it shows (fading in / out); a line's `nn`: the normals of the faces it joins — seen if one of
 // them faces us, dashed otherwise
-export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
+// (it. 996) `labels`: words on the picture (the base's numbers, said by the voice), fading in with `o`
+export type BFrame = { labels?: { p: V3; s: string; o?: number }[]; faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
 // the sizes in drawing units: the radius / half-side, the height
 export function dims(t: VolT, r: number, h: number, a: number, pb?: PyrBase): { R: number; H: number; A: number } {
   if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
@@ -169,6 +170,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     (frame.lines ?? []).forEach(L => (L.o ?? 1) > 0.01 && curve(L.p, i => { if (L.front) return L.front(i); if (L.nn) return L.nn.some(seen); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed, L.o ?? 1));
     (frame.flat ?? []).forEach(F => (F.o ?? 1) > 0.01 && out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55 * (F.o ?? 1)} stroke="#fff" strokeOpacity={F.o ?? 1} strokeWidth={2 * k} strokeLinejoin="round" />));
     (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
+    (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs} fontWeight={800} fill="#fff" opacity={L.o ?? 1} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
     // (it. 964) the pyramid on any base: its corners (real lengths) scaled like the square's, a little smaller if wider

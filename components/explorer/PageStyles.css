@@ -352,8 +352,8 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 
 /* (it. 987, Julian — mock-up, the darkest one) the last balloon's Summary: a dark cyan metal button, its sides softly lit,
    and the worked solution under it — numbered beads, the result in gold —, opening smoothly, scrolling when long */
-.mx-summary-btn { display: inline-flex; align-items: center; gap: 0.4rem; height: 1.9rem; padding: 0 0.75rem; border-radius: 0.55rem; cursor: pointer;
-  font-weight: 700; font-size: 0.95em; color: #d6f6fb; border: 1px solid #071f27;
+.mx-summary-btn { display: inline-flex; align-items: center; gap: 0.4rem; height: 2rem; padding: 0 0.8rem; border-radius: 0.55rem; cursor: pointer;
+  font-weight: 800; font-size: 0.92rem; color: #d6f6fb; border: 1px solid #071f27;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)), linear-gradient(90deg, #071c23 0%, #2a6b78 10%, #184957 20%, #123e4b 32%, #123e4b 68%, #184957 80%, #2a6b78 90%, #071c23 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 #03141a; transition: filter 0.2s, translate 0.1s; }
 .mx-summary-btn svg { width: 0.9rem; height: 0.9rem; }
@@ -372,3 +372,27 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 /* (it. 987) open, the balloon widens for the list (it was as narrow as its "Done!" line) */
 [data-explain-box]:has(.mx-summary.is-open) { width: auto !important; max-width: min(26rem, calc(100vw - 2rem)) !important; }
 .mx-summary.is-open > ol { width: min(23rem, calc(100vw - 5rem)); }
+
+/* (it. 996, Julian) the voice's own buttons in the balloon — Pause / Resume, Say it again — the same metal as Summary
+   (bevelled: dark edges, a lit band on each side, the colour in the middle, light on top), the same height and words;
+   Pause amber, Resume green, Say it again violet (apart from Summary's cyan, in tune with them), its round "again" arrow */
+.mx-vbtn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2rem; padding: 0 0.8rem; border-radius: 0.55rem;
+  cursor: pointer; font-weight: 800; font-size: 0.92rem; white-space: nowrap; border: 1px solid #000;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 rgba(0, 0, 0, 0.6); transition: filter 0.2s, translate 0.1s, opacity 0.2s; }
+.mx-vbtn svg { width: 0.95rem; height: 0.95rem; flex: none; }
+.mx-vbtn:hover { filter: brightness(1.18); }
+.mx-vbtn:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.mx-vbtn:disabled { opacity: 0.4; pointer-events: none; }
+.mx-vbtn.is-pause { color: #fff3d1; border-color: #241a03;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)), linear-gradient(90deg, #4a2a02 0%, #f0a52c 10%, #c57c10 20%, #a4650a 32%, #a4650a 68%, #c57c10 80%, #f0a52c 90%, #4a2a02 100%); }
+.mx-vbtn.is-resume { color: #dcffe8; border-color: #04200f;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)), linear-gradient(90deg, #052a13 0%, #2f9c58 10%, #1f7440 20%, #175c32 32%, #175c32 68%, #1f7440 80%, #2f9c58 90%, #052a13 100%); }
+.mx-vbtn.is-again { color: #ede7ff; border-color: #150c33;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)), linear-gradient(90deg, #170e38 0%, #7461c9 10%, #54439f 20%, #443687 32%, #443687 68%, #54439f 80%, #7461c9 90%, #170e38 100%); }
+
+/* (it. 997) the voice's box beside the wand: Pause and Say it again a little bigger */
+[data-voice-dock] [data-voice-only] .mx-vbtn { height: 2.25rem; font-size: 0.98rem; padding: 0 0.95rem; }
+[data-voice-dock] .mx-summary-btn:disabled { opacity: 0.4; cursor: default; }
+/* (it. 997) closed, the list takes no width: the box stays as wide as its buttons */
+[data-voice-dock] .mx-summary:not(.is-open) > ol { width: 0; }
+[data-voice-dock] .mx-summary-btn + .mx-summary:not(.is-open) { height: 0; }

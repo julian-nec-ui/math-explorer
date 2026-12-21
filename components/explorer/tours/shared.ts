@@ -15,7 +15,7 @@ import { STOPS } from './addStops';
 // addition's only)
 export const NAMES: Record<MathOp, string> = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division', fractions: 'Fractions', probability: 'Probabilities', lines: 'Slope & Lines', placevalue: 'Place Value', moneytime: 'Money & Time', equalfrac: 'Equal Fractions', tenths: 'Tenths & Hundredths', ratios: 'Ratios', proportions: 'Proportions', pythagoras: 'Pythagoras', functions: 'Functions', equations: 'Equations', systems: 'Systems of Equations', volume: 'Volume' };
 // (with Voice only the balloon has no words: the steps window's last line too — it. 399)
-export const balloonText = () => `${document.querySelector('[data-say-text]')?.textContent ?? ''} ${document.body.innerText.match(/Step \d+:[^\n]*/g)?.slice(-1)[0] ?? ''}`;
+export const balloonText = () => `${document.querySelector('[data-say-text]')?.textContent ?? ''} ${document.querySelector('[data-said-text]')?.getAttribute('data-said-text') ?? ''} ${document.body.innerText.match(/Step \d+:[^\n]*/g)?.slice(-1)[0] ?? ''}`;
 export const tabsStop = (op: MathOp, kid: string): Stop => ({
   find: STOPS[0].find, kid,
   act: async a => {

@@ -182,7 +182,9 @@ export function VoiceWaitNote(): ReactElement | null {
   useEffect(() => { if (!want) { setShow(false); return; } const id = window.setTimeout(() => setShow(true), 350); return () => window.clearTimeout(id); }, [want]);
   if (!show) return null;
   return createPortal(
-    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[321] -translate-x-1/2 flex items-center gap-2.5 rounded-full border border-cyan-400/45 bg-[linear-gradient(180deg,#14232c,#0b151b)]/95 py-1.5 pl-2 pr-4 text-[0.8rem] font-semibold text-cyan-50 shadow-[0_8px_22px_rgba(0,0,0,0.5),0_0_18px_rgba(34,211,238,0.18)]" style={{ animation: 'voChipIn .45s cubic-bezier(.3,.6,.2,1) both' }}>
+    // (it. 996, Julian) one line, no box round it — the spinner and the words only, a little bigger (a dark halo keeps
+    // the words readable over whatever is under them)
+    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[321] -translate-x-1/2 flex items-center gap-2.5 whitespace-nowrap text-[1rem] max-[380px]:text-[0.92rem] font-bold text-cyan-50 [text-shadow:0_1px_3px_#000,0_0_10px_rgba(0,0,0,0.85)]" style={{ animation: 'voChipIn .45s cubic-bezier(.3,.6,.2,1) both' }}>
       <span aria-hidden="true" className="relative inline-block h-6 w-6">
         <span className="absolute inset-0 rounded-full border-[3px] border-cyan-300/20" />
         <span className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-cyan-300 border-r-cyan-300/60 animate-spin" />
@@ -257,7 +259,7 @@ export function SpeakerToggle({ k, on, onToggle, onEnter, pulse = false }: { k: 
     </button>
   );
 }
-export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void }; noSpeaker?: boolean }): ReactElement {
+export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void }; noSpeaker?: boolean; row?: boolean }): ReactElement {
   const pg = useVoiceProg();
   const [held, setHeld] = useState(false);
   const mine = !!pg && pg.key === k;
@@ -298,7 +300,7 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say
     if (held) { setHeld(false); voiceResume(); } else { setHeld(true); voicePause(); }
   };
   return (
-    <span data-voice-only className={`inline-grid ${noSpeaker ? 'grid-cols-[auto]' : 'grid-cols-[auto_auto]'} desk:flex desk:flex-nowrap items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]`}>
+    <span data-voice-only className={`${row ? 'flex flex-nowrap' : `inline-grid ${noSpeaker ? 'grid-cols-[auto]' : 'grid-cols-[auto_auto]'} desk:flex desk:flex-nowrap`} items-center gap-x-3 gap-y-2 py-0.5 animate-[fadeSlow_0.9s_ease-in-out_both]`}>
       {/* (it. 382, Julian: "un graphic equalizer, un volumetru"; it. 385: no frame round it) a small speaker, and coming out of it the bars of an
           equalizer that dance while the voice speaks; it. 386: a digital VU meter, its segments lit one after another; none when quiet */}
       {/* (it. 387, Julian: "compactată") one size wherever it is; (it. 388) on a tablet or desktop all in one row — the
@@ -316,14 +318,14 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false }: { k: number; say
       </span>}
       {/* (it. 389, Julian: "mai logic") Pause first, by the speaker; Say it again after it */}
       {(
-        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Resume' : 'Pause'}
-          className={`disabled:opacity-40 disabled:pointer-events-none inline-flex items-center justify-center gap-1.5 rounded-[0.3rem] border px-3 py-1.5 text-[0.95rem] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px] ${paused ? 'border-[#4ade80]/70 bg-linear-[180deg,#1f6b3a_0%,#14492a_100%] text-[#d9ffe6]' : 'border-amber-400/70 bg-linear-[180deg,#6b5418_0%,#4a3a10_100%] text-amber-100'}`}>
-          <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
+        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Resume' : 'Pause'} className={`mx-vbtn ${paused ? 'is-resume' : 'is-pause'}`}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
           {paused ? 'Resume' : 'Pause'}
         </button>
       )}
-      <button type="button" data-say-again onClick={say}
-        className={`${noSpeaker ? '' : 'col-start-2'} desk:col-auto rounded-[0.3rem] border border-cyan-400/60 bg-linear-[180deg,#21414f_0%,#152a33_100%] px-3 py-1.5 text-[0.95rem] font-black text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_rgba(0,0,0,0.55)] cursor-pointer transition-[filter,translate] duration-150 hover:brightness-125 active:translate-y-[2px]`}>
+      {/* (it. 996, Julian) Say it again: its own colour, a round "again" arrow */}
+      <button type="button" data-say-again onClick={say} className={`mx-vbtn is-again ${noSpeaker ? '' : 'col-start-2'} desk:col-auto`}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.4A5.2 5.2 0 1 1 11.6 4.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /><path d="M12.9 1.6v3.6H9.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Say it again
       </button>
     </span>
