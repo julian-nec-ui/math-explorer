@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 973) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 974) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,10 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie
+- `PageScrollHint.tsx`: la intrare (după 400 ms) bara subțire (6 px) apare centrată vertical pe ecran ~1,8 s, apoi se stinge; la derulare / atingere în bandă / tragere devine lată (`HINT_STRIP-5`=15 px, la 3 px de margine → ~2 px de muchia roșie a cutiei) și urmărește poziția paginii.
+- `VolSpin.tsx` `dims`: piramida desenată cel puțin 1,25× cât latura bazei, conul cel puțin 2,5×r (numerele rămân cele reale); `ext` ×0,8 (piramidă) / ×0,9 (con), dar nu când un frame are `reach` (Raise the sides). Măsurat 375×812: piramida ocupă 79% din înălțimea cutiei (era 64%), conul 78% (era 70%); desktop fără overflow.
 
 ### 973 — iPhone/iPad: nimic nu pornește înaintea vocii; spinner „Getting the voice ready…”
 - `voice.ts`: așteptarea vocii auzite (it. 972) are un store `waiting` (`useVoiceWaiting`); pe iOS se așteaptă până la 15 s (`HEARD_MAX_IOS_MS`), pe celelalte 6 s, apoi animația merge fără voce (să nu rămână blocată).

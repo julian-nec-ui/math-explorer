@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie — PageScrollHint.tsx, VolSpin.tsx — NOTES-CLAUDE.md
 - 973 — iPhone/iPad: nimic nu pornește înaintea vocii; spinner „Getting the voice ready…” — voice.ts, VoiceControls.tsx — NOTES-CLAUDE.md
 - 972 — Volume pe telefon portret: fereastra până aproape de margini + bară de derulare; vocea iPhone sincronizată — VolumeBoard.tsx, PageScrollHint.tsx, voice.ts — NOTES-CLAUDE.md
 - 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE” — GradeChips.tsx, PyrCarousel.tsx — NOTES-CLAUDE.md

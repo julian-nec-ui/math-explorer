@@ -15,6 +15,10 @@ export function PageScrollHint(): ReactElement | null {
   const hide = useRef(0);
   const drag = useRef<{ y: number; s: number } | null>(null);
   const [mounted, setMounted] = useState(false);
+  // (it. 974, Julian) on landing: shown a moment in the middle of the screen, thin, then it fades; once the page moves
+  // (or the thumb is held) it grows wide — from near the screen's edge almost to the board's red border
+  const [wide, setWide] = useState(false);
+  const [land, setLand] = useState(true);
   useEffect(() => {
     setMounted(true);
     const measure = () => {
@@ -22,14 +26,17 @@ export function PageScrollHint(): ReactElement | null {
       const can = S > H + 4, track = H - 16, h = Math.max(40, (track * H) / S);
       setGeo({ can, h, top: 8 + ((track - h) * window.scrollY) / Math.max(1, S - H) });
     };
-    const show = () => { measure(); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };
+    const show = () => { measure(); setLand(false); setWide(true); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };
     // a touch in the right-hand strip, or the page moving
     const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t && t.clientX >= window.innerWidth - HINT_STRIP - 8) show(); };
     measure();
+    // the landing: a moment in the middle, then away
+    const t1 = window.setTimeout(() => setOn(true), 400);
+    const t2 = window.setTimeout(() => setOn(o => { if (drag.current) return o; return false; }), 2200);
     window.addEventListener('scroll', show, { passive: true });
     window.addEventListener('touchstart', touch, { passive: true });
     window.addEventListener('resize', measure);
-    return () => { window.removeEventListener('scroll', show); window.removeEventListener('touchstart', touch); window.removeEventListener('resize', measure); window.clearTimeout(hide.current); };
+    return () => { window.removeEventListener('scroll', show); window.removeEventListener('touchstart', touch); window.removeEventListener('resize', measure); window.clearTimeout(hide.current); window.clearTimeout(t1); window.clearTimeout(t2); };
   }, []);
   if (!mounted || !geo.can) return null;
   const move = (y: number) => {
@@ -38,10 +45,10 @@ export function PageScrollHint(): ReactElement | null {
     window.scrollTo({ top: d.s + ((y - d.y) * (S - H)) / Math.max(1, track - geo.h) });
   };
   return createPortal(
-    <div aria-hidden="true" className="fixed z-[60] w-[6px] rounded-full transition-opacity duration-300"
-      style={{ right: INSET, top: geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
+    <div aria-hidden="true" className="fixed z-[60] rounded-full transition-[opacity,width,right] duration-300"
+      style={{ right: wide ? 3 : INSET, width: wide ? HINT_STRIP - 5 : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
         background: 'linear-gradient(90deg, #9aa6b4, #d8dee6 45%, #7c8794)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5)' }}
-      onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: window.scrollY }; window.clearTimeout(hide.current); }}
+      onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: window.scrollY }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
       onPointerMove={e => move(e.clientY)}
       onPointerUp={() => { drag.current = null; hide.current = window.setTimeout(() => setOn(false), 1300); }}
       onPointerCancel={() => { drag.current = null; setOn(false); }}>

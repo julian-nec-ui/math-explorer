@@ -30,8 +30,10 @@ export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) =
 // the sizes in drawing units: the radius / half-side, the height
 export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: number; A: number } {
   if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
-  if (t === 4) { const u = Math.min(40, 260 / Math.max(h, a * 1.05)); return { R: 0, A: (a * u) / 2, H: h * u }; }
-  const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r); return { R: r * u, A: 0, H: (t === 2 ? 2 * r : h) * u };
+  // (it. 974, Julian: the pyramid — and the cone — came out very flat; and small: ~80% of their box — VolSpin's ext) drawn at least 1.25× as tall as their base is wide
+  // (the numbers on them stay the real ones); the shape then fills ~80% of its box's height
+  if (t === 4) { const u = Math.min(40, 260 / Math.max(h, a * 1.05)); return { R: 0, A: (a * u) / 2, H: Math.max(h * u, 1.25 * a * u) }; }
+  const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r); return { R: r * u, A: 0, H: t === 2 ? 2 * r * u : t === 1 ? Math.max(h * u, 2.5 * r * u) : h * u };
 }
 
 // (it. 953, Julian: on a phone, once tipped, the shape couldn't be turned back) a drag turns the shape about the SCREEN's
@@ -85,7 +87,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
   // (it. 964) a build frame that reaches further (sides lying flat): the box made bigger to hold it
-  const base = Math.max(Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08, (frame?.reach ?? 0) * 1.04), ext = base / (1 - 40 / Math.max(120, px)), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
+  const base = Math.max(Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08, (frame?.reach ?? 0) * 1.04), ext = (base / (1 - 40 / Math.max(120, px))) * (frame?.reach ? 1 : t === 4 ? 0.8 : t === 1 ? 0.9 : 1), k = (2 * ext) / px, fs = (px < 320 ? 12.5 : 15) * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
   let key = 0;
