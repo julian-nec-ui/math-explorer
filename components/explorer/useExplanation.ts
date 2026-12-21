@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, setAway, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
-import { explainFadeAway, explainGate } from '../math/explain';
+import { explainFadeAway, explainGate, explainHoldsDone } from '../math/explain';
 import { pausableTimeout } from '../math/timing';
 import { wakeHold } from './wakeLock';
 import { timesApi } from './TimesTable';
@@ -163,7 +163,7 @@ export function useExplanation() {
     setFrontier({ step: frontierRef.current.step, done: true, live: null });
     timerHold();
     const g = ++endGen.current;
-    const end = () => { if (g !== endGen.current) return; setIsAnimating(false); explainFadeAway(); };
+    const end = () => { if (g !== endGen.current) return; setIsAnimating(false); if (!explainHoldsDone()) explainFadeAway(); };
     if (sought) { end(); return; }
     void (async () => {
       const heard = await explainSpoken();

@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — NOTES-CLAUDE.md
+- 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase — MathExplorer.tsx, AllStepsButton.tsx, PageStyles.css — NOTES-CLAUDE.md
 - 985 — Volume pe telefon: sliderele X/Y/Z distanțate egal, ținte mai mari pentru deget — VolSpin.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
 - 984 — Pulsul butonului Start: ~10%, aceeași creștere în pixeli la toate trei — site.css, GradeChips.tsx — NOTES-CLAUDE.md
 - 983 — Butonul Start: fără flash înainte de puls; puls ~12% lin înainte și înapoi, aură mai discretă — site.css, GradeChips.tsx — NOTES-CLAUDE.md

@@ -119,6 +119,11 @@ export const explainClear = (force = false): void => {
 // (it. 488, Julian) the explanation is over: its balloon dissolves where it is, as the band's buttons go back to their
 // place (ExplainBalloon takes the flag once)
 let fadeOnce = false;
+// (it. 987, Julian) Learning: the last balloon ("Done! …", with its Summary) stays when the explanation ends — until Stop,
+// New Numbers, a new explanation or another tab clears it; the tour lets it go as before
+let keepDone = true;
+export const explainKeepDone = (on: boolean): void => { keepDone = on; };
+export const explainHoldsDone = (): boolean => keepDone && !!current && /^Done/.test(current.text);
 export const explainFadeAway = (): void => { if (current === null) return; fadeOnce = true; current = null; emit(); };
 export const explainTakeFade = (): boolean => { const f = fadeOnce; fadeOnce = false; return f; };
 

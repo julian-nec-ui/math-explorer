@@ -24,7 +24,8 @@ import { fracNodes } from '../math/inlineFrac';
 export const AWAY_TEXT = 'Welcome back! Press Resume, and we go on from where we stopped.';
 const placeHold = { on: false };
 export const balloonHold = (on: boolean): void => { placeHold.on = on; };
-export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement | null> }): ReactElement | null {
+// (it. 987, Julian) `steps`: the explanation's lines (Learning) — the last balloon ("Done! …") offers a Summary of them
+export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivElement | null>; steps?: string[] }): ReactElement | null {
   // (it. 258) what the board says (`incoming`) and what the balloon shows (`say`): a new step is shown when its voice is
   // ready, so they come together
   const [incoming, setIncoming] = useState<Say | null>(null);
@@ -544,6 +545,9 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
             })}
         </span>
         )}
+        {/* (it. 987, Julian) the last balloon: Summary opens the whole worked solution, numbered, the result in gold (it
+            scrolls in the balloon when long); only in Learning, only here — no copy, no export */}
+        {!away && !silent && steps && /^Done/.test(say.text) && steps.length > 1 && <Summary key={`sum${say.key}`} steps={steps} onEnter={onBtnEnter} />}
         {/* 🔊 read aloud: on / off */}
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
             it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
@@ -593,4 +597,23 @@ export function ExplainBalloon({ viewRef }: { viewRef: RefObject<HTMLDivElement 
     ? createPortal(<div className="absolute z-30" style={{ left: stripAt.left, top: stripAt.top, maxWidth: stripAt.maxW }}><AddStrip key={`s${say.key}`} s={say.strip} phone under /></div>, panel)
     : null;
   return <>{balloon}{strip}</>;
+}
+
+// (it. 987) the Summary in the last balloon: a button (the dark cyan metal, its sides soft) and the steps, opening smoothly
+function Summary({ steps, onEnter }: { steps: string[]; onEnter: () => void }): ReactElement {
+  const [open, setOpen] = useState(false);
+  const lines = steps.map(l => l.replace(/^Step \d+:\s*/, ''));
+  return (
+    <div className="mt-2.5 pr-7 text-[0.78em]">
+      <button type="button" onMouseEnter={onEnter} onClick={() => setOpen(o => !o)} aria-expanded={open} className="mx-summary-btn">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="2.6" cy="4" r="1.1" fill="currentColor" /><circle cx="2.6" cy="8" r="1.1" fill="currentColor" /><circle cx="2.6" cy="12" r="1.1" fill="currentColor" /></svg>
+        {open ? 'Hide summary' : 'Summary'}
+      </button>
+      <div className={`mx-summary ${open ? 'is-open' : ''}`} aria-hidden={!open}>
+        <ol>
+          {lines.map((l, i) => <li key={i} className={i === lines.length - 1 && /^Done/.test(l) ? 'is-result' : ''}>{l}</li>)}
+        </ol>
+      </div>
+    </div>
+  );
 }

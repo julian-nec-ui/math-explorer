@@ -26,11 +26,11 @@ import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
 import { ControlsColumn, PauseNav } from './explorer/ControlsColumn';
 import { PlayerBar } from './explorer/PlayerBar';
+import { explainKeepDone } from './math/explain';
 import { ExplainBalloon } from './explorer/ExplainBalloon';
 import { OperationTabs } from './explorer/OperationTabs';
 import { PageStyles } from './explorer/PageStyles';
 import { SignButton } from './explorer/SignButton';
-import { StepsWindow } from './explorer/StepsWindow';
 import { Title } from './explorer/Title';
 import { FitScale, ModeToggle, SlideToggle, type Mode } from './explorer/ModeToggle';
 import { BigSwitch } from './ui/BigSwitch';
@@ -53,7 +53,6 @@ import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap,
 import { useProblem } from './explorer/useProblem';
 import { useStepDelay } from './explorer/useStepDelay';
 import { useStepsWindow } from './explorer/useStepsWindow';
-import { AllStepsButton } from './explorer/AllStepsButton';
 import { useBandGlide, useBoardNudge, useFrameScroll } from './explorer/pageMotion';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
@@ -192,14 +191,8 @@ export default function MathExplorer(): ReactElement {
   };
   // (Julian, it. 269) How to use: a guided tour of the page (addition first)
   const [tour, setTour] = useState(false);
-  // (it. 465) Take a tour: the explanation window shown only from its own stop on ('mx-tour-steps')
-  const [tourSteps, setTourSteps] = useState(false);
-  useEffect(() => {
-    const on = (e: Event) => setTourSteps(!!(e as CustomEvent<{ on: boolean }>).detail?.on);
-    window.addEventListener('mx-tour-steps', on);
-    return () => window.removeEventListener('mx-tour-steps', on);
-  }, []);
-  useEffect(() => { if (!tour) setTourSteps(false); }, [tour]);
+  // (it. 987) the last balloon stays (with its Summary) — not during a tour
+  useEffect(() => { explainKeepDone(!tour); }, [tour]);
   // (it. 453, Julian) a tour's stop showing the explanation's Pause / Prev / Next in Explain to me's place
   const [tourPlayer, setTourPlayer] = useState(false);
   useEffect(() => {
@@ -389,7 +382,6 @@ export default function MathExplorer(): ReactElement {
       onStop={() => { if (!isAnimating && boardHold) { setBoardHold(false); x.resetResult(); } else x.stopComputation(); }}
       locked={grownLock}
       newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
-      extra={framed ? undefined : <AllStepsButton count={x.steps.filter(l => !l.startsWith('Done')).length} done={x.steps.some(l => l.startsWith('Done')) ? x.steps.length : 0} open={sw.stepsUi.open} onClick={sw.toggleSteps} />}
       player={isAnimating && !framed ? <PauseNav header compact isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />
         // (it. 453) the tour shows them here, as they are while it runs (they do nothing then)
         : tourPlayer && !framed ? <PauseNav header compact isAnimating seeking={false} paused={false} onTogglePause={() => {}} canPrev canNext onPrev={() => {}} onNext={() => {}} /> : undefined}
@@ -606,7 +598,7 @@ export default function MathExplorer(): ReactElement {
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
             <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
-              {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} />}
+              {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} />}
               {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}
@@ -653,8 +645,9 @@ export default function MathExplorer(): ReactElement {
               createPortal(<div className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
             )}
             {!framed && <PlayerBar top={activeOp === 'lines'} show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
-            {/* (it. 465, Julian) Take a tour: the window hidden until the tour's stop about it */}
-            {!framed && <StepsWindow shut={!sw.stepsUi.open} veiled={general && tour && !tourSteps} sw={sw} steps={x.steps} status={x.status} isAnimating={isAnimating} ready={ready} label={activeConfig.label} />}
+            {/* (it. 986, Julian) Learning's explanation window ("Ready to explain…", opened by All steps) is gone: the balloon,
+                its voice and « » say and replay every step. Testing keeps its own window (TestWindow). The layout stays the
+                one it had with the window closed (useStepsWindow: never opened) */}
             </div>
 
           </div>
