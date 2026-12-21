@@ -230,6 +230,18 @@ export function GradeChips(): ReactElement {
     // while the halves come)
     p.style.willChange = 'opacity';
     const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(ms * 1.3), fill: 'both' });
+    // (it. 970, Julian: Learn's and Explore's halves flash at the foot of the screen — Explain's never) Learn's and Explore's
+    // halves start OFF the screen, so a phone has drawn none of them: as they slide in, their lower tiles are drawn late and
+    // the page shows through; Explain's start on the panel, already drawn. So: first every half sits in its final place,
+    // see-through (0.01, not 0 — a layer at 0 is never drawn), for two frames + 60 ms, drawn whole; only then do they go
+    // to their start and come in
+    let dead = false;
+    for (const a of anims) { a.pause(); a.currentTime = Number(a.effect?.getComputedTiming().endTime ?? 0); }
+    hold.pause(); hold.currentTime = 0;
+    frame.style.opacity = '0.01';
+    frame.style.willChange = 'opacity';
+    const warmed = () => { if (dead) return; frame.style.opacity = ''; for (const a of [...anims, hold]) { a.currentTime = 0; a.play(); } };
+    requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(warmed, 60)));
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
@@ -252,7 +264,7 @@ export function GradeChips(): ReactElement {
     // (it. 788: the page settling meanwhile — now nothing to follow: the halves are in the page, with the panel)
     const stop = () => { ro.disconnect(); };
     void Promise.all(anims.map(a => a.finished)).then(() => end(), () => end(true));
-    return () => end(true);
+    return () => { dead = true; end(true); };
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward

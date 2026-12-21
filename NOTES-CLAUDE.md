@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 969) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 970) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 970 — Pâlpâirea la baza ecranului: jumătățile se „încălzesc” (desenate complet) înainte să intre
+- Indiciu Julian: apare la Learn și Explore, niciodată la Explain. Diferența: Learn/Explore pornesc jumătățile din AFARA ecranului (telefonul nu le-a desenat; dalele de jos vin târziu și se vede ce e dedesubt), Explain le pornește deasupra panoului (deja desenate).
+- `GradeChips.tsx`: animațiile (+ `hold`) sunt puse pe pauză la capăt; cadrul stă la opacity 0.01 (0 nu se desenează) cu jumătățile în locul final, 2 frame-uri + 60 ms, apoi `currentTime=0` și pornesc. Întârziere ≈ 100 ms; `dead` la cleanup.
+- Verificat 375×812: warm-up 0.01 → animă → cadrul dispare, panou opac, toate 3 + repetat. Test real: S26.
 
 ### 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii
 - It. 967 a înrăutățit (Julian, S26) → anulată în `GradeChips.tsx` (opacity 0.001 și întârzierea de 250 ms scoase).
