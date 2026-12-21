@@ -89,8 +89,14 @@ export function GradeChips(): ReactElement {
     // each part: the window it is seen through (x, y, w, h, or a diagonal cut) and where it comes from (% of the panel)
     // (`diag`: Explore's two triangles, cut along the diagonal top-left → bottom-right)
     type Part = { x: number; y: number; w: number; h: number; diag?: 'up' | 'down'; from: [number, number] };
+    // (it. 971, Julian: Learn's and Explore's foot still flashed on a Samsung — Explain's, whose lower half is one wide, low
+    // piece, never) a phone: three parts — the left and right ones only over the top ~70%, and the foot one wide piece
+    // coming up from below, as Explain's lower half; all three meet at the same moment
+    const ph = onPhone(), footY = Math.round(H * 0.7);
+    const foot: Part = { x: 0, y: footY, w: W, h: H - footY, from: [0, 14] };
     const parts: Part[] = open === 0
-      ? [{ x: 0, y: 0, w: hw + OV, h: H, from: [-27.5, 0] }, { x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [27.5, 0] }]
+      ? ph ? [{ x: 0, y: 0, w: hw, h: footY, from: [-27.5, 0] }, { x: hw, y: 0, w: W - hw, h: footY, from: [27.5, 0] }, foot]
+        : [{ x: 0, y: 0, w: hw + OV, h: H, from: [-27.5, 0] }, { x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [27.5, 0] }]
       : open === 1
         // (it. 876, Julian: Explain the other way — from the middle out: each half starts over the middle line (its top half
         // a quarter of the panel lower, its bottom half as much higher) and opens out to its place; everywhere)
@@ -101,7 +107,7 @@ export function GradeChips(): ReactElement {
         // a phone keeps Explore's two straight halves coming at 45° (it. 787, 842), a tablet / desktop the cut along the
         // diagonal (it. 786))
         : onPhone()
-          ? [{ x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [12, -12] }, { x: 0, y: 0, w: hw + OV, h: H, from: [-12, 12] }]
+          ? [{ x: hw, y: 0, w: W - hw, h: footY, from: [12, -12] }, { x: 0, y: 0, w: hw, h: footY, from: [-12, 12] }, foot]
           : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [12, -12] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-12, 12] }];
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
@@ -166,8 +172,9 @@ export function GradeChips(): ReactElement {
       Object.assign(slab.style, { position: 'absolute', left: '0', top: '0', width: `${W}px`, height: `${H}px`, transformStyle: flat3d ? 'flat' : 'preserve-3d', willChange: 'transform', backfaceVisibility: 'hidden', pointerEvents: 'none' });
       // the cut: a line from (x0, y0) at angle ang, len long; its middle is the hinge
       const cut = pt.diag ? { x0: 0, y0: 0, ang: deg, len: Math.hypot(W, H) }
+        : pt === foot ? { x0: 0, y0: footY, ang: 0, len: W }
         : open === 1 ? { x0: 0, y0: hh, ang: 0, len: W }
-        : { x0: hw, y0: 0, ang: 90, len: H };
+        : { x0: hw, y0: 0, ang: 90, len: ph ? footY : H };
       const ux = Math.cos((cut.ang * Math.PI) / 180), uy = Math.sin((cut.ang * Math.PI) / 180);
       const hx = cut.x0 + (ux * cut.len) / 2, hy = cut.y0 + (uy * cut.len) / 2;
       slab.style.transformOrigin = `${hx.toFixed(1)}px ${hy.toFixed(1)}px`;
@@ -230,18 +237,6 @@ export function GradeChips(): ReactElement {
     // while the halves come)
     p.style.willChange = 'opacity';
     const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(ms * 1.3), fill: 'both' });
-    // (it. 970, Julian: Learn's and Explore's halves flash at the foot of the screen — Explain's never) Learn's and Explore's
-    // halves start OFF the screen, so a phone has drawn none of them: as they slide in, their lower tiles are drawn late and
-    // the page shows through; Explain's start on the panel, already drawn. So: first every half sits in its final place,
-    // see-through (0.01, not 0 — a layer at 0 is never drawn), for two frames + 60 ms, drawn whole; only then do they go
-    // to their start and come in
-    let dead = false;
-    for (const a of anims) { a.pause(); a.currentTime = Number(a.effect?.getComputedTiming().endTime ?? 0); }
-    hold.pause(); hold.currentTime = 0;
-    frame.style.opacity = '0.01';
-    frame.style.willChange = 'opacity';
-    const warmed = () => { if (dead) return; frame.style.opacity = ''; for (const a of [...anims, hold]) { a.currentTime = 0; a.play(); } };
-    requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(warmed, 60)));
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
@@ -264,7 +259,7 @@ export function GradeChips(): ReactElement {
     // (it. 788: the page settling meanwhile — now nothing to follow: the halves are in the page, with the panel)
     const stop = () => { ro.disconnect(); };
     void Promise.all(anims.map(a => a.finished)).then(() => end(), () => end(true));
-    return () => { dead = true; end(true); };
+    return () => end(true);
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward

@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE” — GradeChips.tsx, PyrCarousel.tsx — NOTES-CLAUDE.md
 - 970 — Pâlpâirea la baza ecranului: jumătățile se „încălzesc” (desenate complet) înainte să intre — GradeChips.tsx — NOTES-CLAUDE.md
 - 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii — GradeChips.tsx — NOTES-CLAUDE.md
 - 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil — guideHand.ts — NOTES-CLAUDE.md

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 970) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 971) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,10 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 971 — Learn/Explore pe telefon în 3 părți; caruselul bazelor: glisare cu degetul/trackpad, arc mai pronunțat, „BASE”
+- `GradeChips.tsx`: încălzirea din 970 scoasă (n-a ajutat). Pe telefon Learn și Explore au 3 părți: stânga/dreapta doar sus 70% (`footY`), jos o bucată lată (30%) care vine de jos, ca jumătatea de jos de la Explain (care nu pâlpâie niciodată). Tăietura verticală are lungimea `footY`. Desktop/tabletă neschimbat. Verificat 375×812: 3 părți, se întâlnesc, cadrul dispare.
+- `PyrCarousel.tsx`: cardurile urmăresc degetul/mouse-ul la tragere (pas = lățimea unui card la eliberare, `touch-action: pan-y`, captură pointer, click blocat după tragere), trackpad: swipe lateral (wheel deltaX, un card per swipe, pauză 450 ms); arc: rotateY 40°, translateZ −110·a, coboară a²·4px, rotateZ 3°/card; „BASE” auriu sub cardul ales. Butoanele ‹ › au `data-nav`. Verificat 375×812 (wheel → Rectangle, drag → următorul) și desktop (fără overflow).
 
 ### 970 — Pâlpâirea la baza ecranului: jumătățile se „încălzesc” (desenate complet) înainte să intre
 - Indiciu Julian: apare la Learn și Explore, niciodată la Explain. Diferența: Learn/Explore pornesc jumătățile din AFARA ecranului (telefonul nu le-a desenat; dalele de jos vin târziu și se vede ce e dedesubt), Explain le pornește deasupra panoului (deja desenate).
