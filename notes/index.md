@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii — GradeChips.tsx — NOTES-CLAUDE.md
 - 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil — guideHand.ts — NOTES-CLAUDE.md
 - 967 — Panourile Learn/Explain/Explore: pâlpâire la baza panoului pe Samsung — GradeChips.tsx — NOTES-CLAUDE.md
 - 966 — Build it / Stop: același buton, aceeași lățime; Stop = tastă neagră ridicată pe muchie roșie — volPlay.tsx — NOTES-CLAUDE.md

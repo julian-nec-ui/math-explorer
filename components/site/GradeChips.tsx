@@ -121,14 +121,19 @@ export function GradeChips(): ReactElement {
     const hr = host.getBoundingClientRect();
     const frame = document.createElement('div');
     frame.setAttribute('aria-hidden', 'true');
-    Object.assign(frame.style, { position: 'absolute', inset: '0', // (it. 855: sideways nothing is cut — Learn's and Explore's halves crossed that cut as they came in from off the
+    // (it. 969, Julian: the foot of the screen flashed, now and then, on a Samsung) the frame was as tall as the WHOLE page, a
+    // huge layer a phone draws in tiles — the lowest tiles late, the background showing there. Now it is only a little
+    // taller than the panel (the halves' reach), cut at the page's top and foot
+    const padY = Math.ceil(Math.max(W, H) * 0.4), pageTop = r.top - hr.top;
+    const ft = Math.max(0, pageTop - padY), fb = Math.min(hr.height, pageTop + H + padY);
+    Object.assign(frame.style, { position: 'absolute', left: '0', right: '0', top: `${ft}px`, height: `${fb - ft}px`, // (it. 855: sideways nothing is cut — Learn's and Explore's halves crossed that cut as they came in from off the
       // screen, and only those flashed; .site-bg's own overflow-x-clip still keeps the page from widening. Up and down
       // they are cut at the page's foot, so the page never grows longer for a moment)
       overflowX: 'visible', overflowY: 'clip', pointerEvents: 'none', zIndex: '40' });
     const stage = document.createElement('div');
     // (it. 953 fix 2) a phone: NO perspective at all — Safari sorts 3D layers in depth across the page (a tilted half's far
     // side, behind z = 0, went behind the background's own layers: the flicker and the background showing through)
-    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${r.top - hr.top}px`, width: `${W}px`, height: `${H}px`, ...(onPhone() ? {} : { perspective: `${Math.round(Math.max(W, H) * 1.6)}px` }) });
+    Object.assign(stage.style, { position: 'absolute', left: `${r.left - hr.left}px`, top: `${pageTop - ft}px`, width: `${W}px`, height: `${H}px`, ...(onPhone() ? {} : { perspective: `${Math.round(Math.max(W, H) * 1.6)}px` }) });
     frame.appendChild(stage);
     const anims: Animation[] = [];
     for (const pt of parts) {
@@ -224,9 +229,7 @@ export function GradeChips(): ReactElement {
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
     // while the halves come)
     p.style.willChange = 'opacity';
-    // (it. 967, Julian: on a Samsung the panel's foot flashed the background, now and then, as the halves met) at 0 a phone
-    // never drew the real panel, so it drew it only when shown, a strip at a time; at 0.001 (unseen) it is drawn all along
-    const hold = p.animate([{ opacity: 0.001 }, { opacity: 0.001 }], { duration: Math.round(ms * 1.3), fill: 'both' });
+    const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(ms * 1.3), fill: 'both' });
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
@@ -236,10 +239,9 @@ export function GradeChips(): ReactElement {
       done = true;
       if (now) return;
       // (when they meet: 25 ms, the real panel made whole under them, 75 ms, the halves go — it. 858–862)
-      // (it. 967) the halves stay on it until the phone has shown the real panel: two frames, then 250 ms
       gone = window.setTimeout(() => {
         hold.cancel();
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (frame.isConnected) gone = window.setTimeout(() => { stop(); remove(); }, 250); }));
+        gone = window.setTimeout(() => { stop(); remove(); }, 75);
       }, 25);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });

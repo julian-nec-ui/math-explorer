@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 968) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 969) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,12 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 969 — Pâlpâirea la baza ecranului (Learn/Explain/Explore): cadrul jumătăților nu mai are înălțimea paginii
+- It. 967 a înrăutățit (Julian, S26) → anulată în `GradeChips.tsx` (opacity 0.001 și întârzierea de 250 ms scoase).
+- Cauză nouă probabilă: `frame` (care ține jumătățile) era `inset:0` în `.site-bg` = înălțimea întregii pagini (1354 px pe 375×812), un strat uriaș pe care telefonul îl desenează în dale; dalele de jos vin târziu → fundalul „sare în față” în ~25–30% de jos, aleatoriu.
+- Acum cadrul e doar panoul + 40% din latura lungă sus/jos (722 px pe 375×812), tăiat la marginile paginii; `stage` repoziționat relativ la el. Verificat: panoul în cadru, cadrul dispare, panou opacity 1, toate 3.
+- De testat de Julian pe S26.
 
 ### 968 — Start (Learn/Explain/Explore) înainte de login: mâna mai lentă, bula mai târzie, titlul Sign in vizibil
 - `guideHand.ts`: mâna spre câmp 1200 ms (era 1100; −100 ms pe telefon/tabletă ca toate), bula „You have to log in first” după încă 75 ms, `FIELD_TOP` 150 (era 96) → pagina coboară mai puțin și cuvintele „Sign in” se văd deasupra câmpului.
