@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 978) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 980) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,16 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus
+- `VolumeBoard.tsx`: pe telefon rândurile de taburi au distanța verticală cât cea orizontală (`gap-y-1.5`, era `gap-y-5`). Un efect (`tabsRef`, `data-vo-tab`) măsoară dacă eticheta „Ex. n of 6” a tabului ales (±30 px în jurul centrului) cade peste Pyramid (rândul 2) → `pyrDown` → Pyramid coboară animat 14 px (margin-top .6s). Cone/Sphere: coboară; Cylinder/Cube: rămâne sus; Pyramid ales: sus.
+- Cutia cu tot conținutul: `pt-3` pe telefon (era `pt-4`) → 4 px mai sus, 12 px sub Step delay.
+- Verificat 375×812: cone/sphere distanță 23 px (eticheta 280, Pyramid 284 — fără suprapunere), cube/cylinder 9–11 px, pyramid 4 px; desktop neatins (taburile pe un rând).
+
+### 979 — Panourile Learn/Explain/Explore pe telefon: apar lin; Explore vertical pe arce ca un carusel
+- `GradeChips.tsx`: pe telefon (vertical și culcat) tot grupul jumătăților (`frame`) se estompează 0→1 în 300 ms (o singură opacitate, pe stratul lui), apoi mișcarea continuă ca înainte.
+- Explore pe telefon vertical: ambele jumătăți pe arc (`easeArc` și pentru prima) — întâi se așază pe verticală, apoi alunecă lateral spre centru, simetric, ca două roți care se rotesc una spre alta. Learn/Explain neschimbate.
+- Verificat 375×812: Explore 59,−58 → 55,−16 → 0,0 (arc, ambele simetric), în ecran 2–373; Learn/Explain ca înainte; opacitatea 0 → 0.74 → 1 în primele ~300 ms.
 
 ### 978 — How it works: Play / Pause / Repeat / Exit în metalul ✕-ului, cu 2 px mai jos; buton Exit nou
 - Machetă aprobată de Julian. `tour.css`: `.tour-play` verde, `.tour-again` cyan, `.tour-pause` chihlimbar, `.tour-exit` garnetul ✕-ului (`.mx-close`): margini închise, câte o bandă verticală luminată pe fiecare parte (9% / 91%), culoarea la mijloc, lumină sus; `.tour-metal` hover mai închis (0.82), apăsat cu umbră interioară; rândul `.tour-trans > .tour-btn` coborât 2 px.

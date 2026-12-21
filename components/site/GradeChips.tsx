@@ -208,7 +208,7 @@ export function GradeChips(): ReactElement {
       const frames: Keyframe[] = [], edgeFrames: Keyframe[] = [];
       const rot = q.edge.style.transform.split(' ')[0];
       for (let k = 0; k <= 24; k++) {
-        const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
+        const x = k / 24, m = io(x), arc = second || (open === 2 && upright) ? easeArc(x) : m; // (it. 979, Julian) Explore upright: both on arcs, turning toward each other like a carousel
         let tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
         const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
         // (it. 975–976, Julian: the flash shows only on a phone held UPRIGHT, only for Learn and Explore — halves from the
@@ -238,6 +238,9 @@ export function GradeChips(): ReactElement {
         : q.edge.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur, fill: 'both' }));
     }
     host.appendChild(frame);
+    // (it. 979, Julian: on a phone the halves popped up at their start) the whole group fades in over 300 ms, once, on its
+    // own layer — not each half (a see-through half made a phone redraw it every frame)
+    if (onPhone()) { frame.style.willChange = 'opacity'; frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' }); }
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
     // while the halves come)
     p.style.willChange = 'opacity';

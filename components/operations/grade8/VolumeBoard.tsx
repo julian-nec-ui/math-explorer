@@ -409,6 +409,20 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const wideNum: CSSProperties = { transition: 'transform 1s cubic-bezier(.45,0,.25,1), opacity .7s', ...(wide && !tall ? { transform: 'translateX(70%)', opacity: 0, pointerEvents: 'none' } : {}) };
   // (it. 960) the sizes at rest, for the explanation
   const cardRef = useRef<HTMLDivElement>(null);
+  // (it. 980, Julian) a phone held upright: Pyramid wraps under the other tabs — the rows as close as the tabs are side by
+  // side, and Pyramid moves down a little (animated) only while the picked tab's "Ex. n of 6" would sit over it (Cone,
+  // Sphere); for Cylinder / Cube it stays up, closer
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [pyrDown, setPyrDown] = useState(false);
+  useLayoutEffect(() => {
+    const box = tabsRef.current; if (!phone || !box) { setPyrDown(false); return; }
+    const pyr = box.querySelector<HTMLElement>('[data-vo-tab="4"]'), cur = box.querySelector<HTMLElement>(`[data-vo-tab="${S.t}"]`);
+    if (!pyr || !cur || S.t === 4) { setPyrDown(false); return; }
+    const p = pyr.getBoundingClientRect(), c = cur.getBoundingClientRect();
+    const wrapped = p.top - parseFloat(pyr.style.marginTop || '0') > c.top + 4;
+    const mid = (c.left + c.right) / 2, half = 30; // the label's half width
+    setPyrDown(wrapped && mid + half > p.left - 2 && mid - half < p.right + 2);
+  }, [phone, S.t, w, reach]);
   // (it. 972, Julian) a phone held upright: the card reaches out to the screen — its left edge on the line where "Step
   // delay" starts (8 px), its right edge HINT_STRIP px from the screen's edge (a finger can still move the page there, and
   // a scroll bar shows). Negative margins on the card only: the board's own width (and its fit) stays as it was
@@ -444,14 +458,14 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
               </span>
   );
   return (
-    <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 pt-4 ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
+    <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
       {phone && <PageScrollHint />}
       <div ref={cardRef} style={{ minHeight: run && mem.w === w && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
-        <div className="flex flex-wrap items-center justify-center gap-1.5 gap-y-5 mb-2 pb-4" style={{ perspective: 600 }}>
+        <div ref={tabsRef} className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
-            return <button key={t} type="button" onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
-              style={{ ...(on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...tabGo(i, on) }}>{t}{on && (
+            return <button key={t} type="button" data-vo-tab={i} onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
+              style={{ ...(i === 4 && phone ? { marginTop: pyrDown ? 14 : 0, transition: 'margin-top .6s cubic-bezier(.3,.7,.3,1), transform 1.1s cubic-bezier(.2,.8,.2,1), box-shadow 1.1s, background 1.1s, color 1.1s, border-color 1.1s, border-radius 1.1s' } : {}), ...(on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...tabGo(i, on) }}>{t}{on && (
               // (it. 953, Julian) which Explain to Me example this is, right under the picked tab — a child of the tab, so it
               // comes exactly as the tab comes (the same arc, the same moment) — no fade of its own: it is there with the tab from the start
               <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`}
