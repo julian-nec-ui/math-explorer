@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 981) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 982) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,10 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume
+- Machetă aleasă de Julian: „C+D — mai difuz, mai închis”. `app/globals.css` `.explorer-panel-bg` pe `[data-panel]` din `MathExplorer.tsx` (fereastra care ține tot, toate modurile; înlocuiește `bg-linear-to-br from-[#191a23]…`): teal sus-stânga (0.09), violet sus-dreapta (0.08), ocean `rgba(9,32,62,.5)` din colțul jos-dreapta (elipsă 120%×95%, difuz), peste gradientul vechi 135° #191a23→#111219. Fără `background-attachment: fixed` (telefoanele repictează la derulare). Tablele/figurile/textele stau pe cardurile lor, neatinse.
+- Fix 980: pe telefon, când și Cube cade pe rândul 2 (cutia încă îngustă la încărcare), eticheta „Ex. n of 6” îl acoperea — acum tot rândul 2 (`row2`, măsurat) coboară când eticheta cade peste oricare tab din el. Verificat 375×812: niciun tab sub eticheta tabului ales, la toate 5.
 
 ### 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls
 - `GradeChips.tsx` `revealStart(panel)`: apelat când jumătățile pleacă (panoul întreg). Așteaptă 300 ms, apoi derulează lin (1,4 s, ease in-out) zona care se derulează din panou (`.overflow-y-auto`) și, dacă trebuie, pagina, până când butonul Start (`.site-start` fără tabindex −1) se vede întreg (12 px sub el în panou, 20 px față de ecran). La final butonul pulsează o dată (`site.css` `.site-start-pulse`: scale 1.08 + aură în culoarea lui, 0,9 s).

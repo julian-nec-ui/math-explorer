@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 982 — Fundalul ferestrei Learning/Lessons/Testing: Aurora sus + ocean adânc difuz jos-dreapta; fix rândul 2 al taburilor Volume — globals.css, MathExplorer.tsx — NOTES-CLAUDE.md
 - 981 — Learn/Explain/Explore: după ce panoul s-a așezat, derulare lentă până la butonul Start + un puls — GradeChips.tsx, site.css — NOTES-CLAUDE.md
 - 980 — Volume pe telefon vertical: Pyramid mai sus sub celelalte taburi, coboară doar când îi stă eticheta în cale; cutia 4 px mai sus — VolumeBoard.tsx — NOTES-CLAUDE.md
 - 979 — Panourile Learn/Explain/Explore pe telefon: apar lin; Explore vertical pe arce ca un carusel — GradeChips.tsx — NOTES-CLAUDE.md

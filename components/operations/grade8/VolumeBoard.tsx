@@ -414,14 +414,15 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // Sphere); for Cylinder / Cube it stays up, closer
   const tabsRef = useRef<HTMLDivElement>(null);
   const [pyrDown, setPyrDown] = useState(false);
+  const [row2, setRow2] = useState<number[]>([4]);
   useLayoutEffect(() => {
+    // (it. 982 fix) the whole wrapped row moves down — not only Pyramid: on a narrower phone Cube wraps too
     const box = tabsRef.current; if (!phone || !box) { setPyrDown(false); return; }
-    const pyr = box.querySelector<HTMLElement>('[data-vo-tab="4"]'), cur = box.querySelector<HTMLElement>(`[data-vo-tab="${S.t}"]`);
-    if (!pyr || !cur || S.t === 4) { setPyrDown(false); return; }
-    const p = pyr.getBoundingClientRect(), c = cur.getBoundingClientRect();
-    const wrapped = p.top - parseFloat(pyr.style.marginTop || '0') > c.top + 4;
-    const mid = (c.left + c.right) / 2, half = 30; // the label's half width
-    setPyrDown(wrapped && mid + half > p.left - 2 && mid - half < p.right + 2);
+    const cur = box.querySelector<HTMLElement>(`[data-vo-tab="${S.t}"]`); if (!cur) { setPyrDown(false); return; }
+    const c = cur.getBoundingClientRect(), mid = (c.left + c.right) / 2, half = 30; // the label's half width
+    const row2 = [...box.querySelectorAll<HTMLElement>('[data-vo-tab]')].filter(el => el.getBoundingClientRect().top - parseFloat(el.style.marginTop || '0') > c.top + 4);
+    setRow2(row2.map(el => Number(el.dataset.voTab)));
+    setPyrDown(row2.some(el => { const p = el.getBoundingClientRect(); return mid + half > p.left - 2 && mid - half < p.right + 2; }));
   }, [phone, S.t, w, reach]);
   // (it. 972, Julian) a phone held upright: the card reaches out to the screen — its left edge on the line where "Step
   // delay" starts (8 px), its right edge HINT_STRIP px from the screen's edge (a finger can still move the page there, and
@@ -465,7 +466,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
             return <button key={t} type="button" data-vo-tab={i} onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
-              style={{ ...(i === 4 && phone ? { marginTop: pyrDown ? 14 : 0, transition: 'margin-top .6s cubic-bezier(.3,.7,.3,1), transform 1.1s cubic-bezier(.2,.8,.2,1), box-shadow 1.1s, background 1.1s, color 1.1s, border-color 1.1s, border-radius 1.1s' } : {}), ...(on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...tabGo(i, on) }}>{t}{on && (
+              style={{ ...(row2.includes(i) && phone ? { marginTop: pyrDown ? 14 : 0, transition: 'margin-top .6s cubic-bezier(.3,.7,.3,1), transform 1.1s cubic-bezier(.2,.8,.2,1), box-shadow 1.1s, background 1.1s, color 1.1s, border-color 1.1s, border-radius 1.1s' } : {}), ...(on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...tabGo(i, on) }}>{t}{on && (
               // (it. 953, Julian) which Explain to Me example this is, right under the picked tab — a child of the tab, so it
               // comes exactly as the tab comes (the same arc, the same moment) — no fade of its own: it is there with the tab from the start
               <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`}
