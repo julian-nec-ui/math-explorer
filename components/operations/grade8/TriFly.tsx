@@ -6,14 +6,17 @@
 // right triangle at the start of its formula line, the line lights up while the voice works it out, then the sides glide
 // back into the pyramid. Drawn over the page (fixed), its two ends read again at every frame — the page may scroll, the
 // pyramid may turn. Held while paused; at once while « / » seeks
+// (it. 994, Julian: "the same for every shape") any right triangle of a shape: the cylinder's and the cone's h – r – D,
+// the sphere's r – r – D, the cube's a – a – d and a – d – D. A triangle is named by `kind` (the shape's picture tells
+// where its corners are: TriAnchors); its first two sides are the legs (the first one standing up), the third the long side
 import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
-import { PY_E, PY_H, PY_S, type TriAnchors } from './VolSpin';
+import { type TriAnchors } from './VolSpin';
 
-export type TriKind = 'e' | 's';
+// what a triangle is: its name, its two legs' real lengths (its shape), its three sides' names and colours
+export type TriSpec = { kind: string; hh: number; bb: number; labels: [string, string, string]; cols: [string, string, string] };
 const OUT_MS = 1500, BACK_MS = 1500, MIN_HOLD_MS = 900;
 const NS = 'http://www.w3.org/2000/svg';
-const col = (k: TriKind) => (k === 'e' ? PY_E : PY_S);
 // the flat triangle in a box: the right angle at the bottom left, h going up, the base along the bottom, in its real
 // proportions (h, and R or r)
 function flat(x: number, y: number, w: number, hg: number, hh: number, bb: number): number[][] {
@@ -22,39 +25,53 @@ function flat(x: number, y: number, w: number, hg: number, hh: number, bb: numbe
 }
 
 // the little triangle at the start of its line (where the real one comes to)
-export function TriIcon({ kind, hh, bb }: { kind: TriKind; hh: number; bb: number }): ReactElement {
-  const W = 36, H = 28, [a, b, c] = flat(4, 3, W - 8, H - 6, hh, bb), z = 4;
+export function TriIcon({ spec }: { spec: TriSpec }): ReactElement {
+  const W = 36, H = 28, [a, b, c] = flat(4, 3, W - 8, H - 6, spec.hh, spec.bb), z = 4, [c0, c1, c2] = spec.cols;
   return (
-    <span data-vo-tri={kind} aria-hidden="true" className="inline-block align-middle mr-[0.45em] transition-opacity duration-300" style={{ width: '2.2em', height: '1.7em' }}>
+    <span data-vo-tri={spec.kind} aria-hidden="true" className="inline-block align-middle mr-[0.45em] transition-opacity duration-300" style={{ width: '2.2em', height: '1.7em' }}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-full overflow-visible">
-        <polygon points={[a, b, c].map(p => p.join(',')).join(' ')} fill={col(kind)} fillOpacity={0.16} />
-        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={PY_H} strokeWidth={1.6} strokeDasharray="3 2.5" />
-        <line x1={b[0]} y1={b[1]} x2={c[0]} y2={c[1]} stroke={col(kind)} strokeWidth={1.6} strokeDasharray="3 2.5" />
-        <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} stroke={col(kind)} strokeWidth={2} strokeLinecap="round" />
-        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={PY_H} strokeWidth={1} />
+        <polygon points={[a, b, c].map(p => p.join(',')).join(' ')} fill={c2} fillOpacity={0.16} />
+        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c0} strokeWidth={1.6} strokeDasharray="3 2.5" />
+        <line x1={b[0]} y1={b[1]} x2={c[0]} y2={c[1]} stroke={c1} strokeWidth={1.6} strokeDasharray="3 2.5" />
+        <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} stroke={c2} strokeWidth={2} strokeLinecap="round" />
+        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={c0} strokeWidth={1} />
       </svg>
     </span>
   );
 }
 
+// (it. 994) a phone held upright: its line low on the screen, the balloon (kept on the screen) would come over it — the
+// page goes up first, so the line stands with room under it for the balloon
+export function roomUnder(el: Element | null | undefined, room: number): boolean {
+  if (!el) return false;
+  const r = el.getBoundingClientRect(), need = r.bottom + room - window.innerHeight;
+  if (need <= 0) return false;
+  let p = el.parentElement;
+  while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight)) p = p.parentElement;
+  const by = Math.min(need, Math.max(0, r.top - 80));
+  if (by < 4) return false;
+  (p ?? window).scrollBy({ top: by, behavior: 'smooth' });
+  return true;
+}
+
 let busy = false;
 // (`hold`: when it may go back — the voice has said its line; `alive`: false once the board is gone)
-export function flyTri(o: { kind: TriKind; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hh: number; bb: number; hold: Promise<unknown>; alive: () => boolean }): Promise<void> {
+export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hold: Promise<unknown>; alive: () => boolean }): Promise<void> {
   return new Promise<void>(done => {
     if (busy || seek.active || typeof document === 'undefined') { done(); return; }
     busy = true;
-    const c = col(o.kind), base = o.kind === 'e' ? 'R' : 'r';
+    const { kind, hh, bb, labels: [n0, n1, n2], cols: [c0, c1, c] } = o.spec;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:58;overflow:visible');
     const mk = <K extends keyof SVGElementTagNameMap>(tag: K, at: Record<string, string | number>): SVGElementTagNameMap[K] => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, String(v))); svg.appendChild(e); return e; };
     const glow = mk('polygon', { fill: c, 'fill-opacity': 0.18 });
-    const lh = mk('line', { stroke: PY_H, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
-    const lb = mk('line', { stroke: c, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const lh = mk('line', { stroke: c0, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const lb = mk('line', { stroke: c1, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
     const lc = mk('line', { stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
-    const ra = mk('polyline', { fill: 'none', stroke: PY_H, 'stroke-width': 1.2 });
+    const ra = mk('polyline', { fill: 'none', stroke: c0, 'stroke-width': 1.2 });
     const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
-    const th = txt('h', '#c4b5fd'), tb = txt(base, '#fff'), tc = txt(o.kind, '#fff');
+    const th = txt(n0, '#fff'), tb = txt(n1, '#fff'), tc = txt(n2, '#fff');
     document.body.appendChild(svg);
     const slot0 = o.slot(), row = slot0?.closest<HTMLElement>('[data-vo-line]') ?? null;
     if (slot0) {
@@ -70,10 +87,12 @@ export function flyTri(o: { kind: TriKind; anchors: () => TriAnchors | null; slo
     const src = (): number[][] | null => {
       const a = o.anchors(), m = a?.svg?.getScreenCTM();
       if (!a || !m) return null;
-      return [a.T, a.O, o.kind === 'e' ? a.V : a.M].map(p => [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]);
+      const P = a?.tris[kind];
+      if (!P) return null;
+      return P.map(p => [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]);
     };
     // (it lands a little bigger than the small one it covers, reaching out to the left of it — its words fit round it)
-    const tgt = (): number[][] | null => { const s = o.slot(); if (!s) return null; const r = s.getBoundingClientRect(), w = r.width * 1.6, hg = r.height * 1.5; return flat(r.right - w, r.top + (r.height - hg) / 2, w - 4, hg, o.hh, o.bb); };
+    const tgt = (): number[][] | null => { const s = o.slot(); if (!s) return null; const r = s.getBoundingClientRect(), w = r.width * 1.5, hg = r.height * 1.3; return flat(r.right - w, r.top + (r.height - hg) / 2, w - 4, hg, hh, bb); };
     const finish = () => { svg.remove(); if (slot0) slot0.style.opacity = ''; if (row) row.style.backgroundColor = ''; busy = false; done(); };
     let phase = 0, t = 0, last = performance.now();
     const step = (now: number) => {

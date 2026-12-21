@@ -76,9 +76,9 @@ function hull(P: [number, number][]): [number, number][] {
   return [...lo.slice(0, -1), ...up.slice(0, -1)];
 }
 
-// (it. 993) where the pyramid's right triangles are on the screen, for TriFly: the picture, and the top T, the centre O, the
-// corner V (R, e) and the foot M (r, s) in its own units
-export type TriAnchors = { svg: SVGSVGElement | null; T: number[]; O: number[]; V: number[]; M: number[] };
+// (it. 993) where the shape's right triangles are on the screen, for TriFly: the picture, and their corners in its own units
+// (it. 994) every shape: its right triangles by name, each [the top of the standing leg, the right angle, the far end]
+export type TriAnchors = { svg: SVGSVGElement | null; tris: Record<string, number[][]> };
 // a point's distance to a segment (on the screen)
 const dSeg = (p: number[], a: number[], b: number[]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1; const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy); };
 const angAt = (o: number[], a: number[], b: number[]) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1)))); };
@@ -200,6 +200,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     if (t === 3) {
       // the bottom diagonal d, the vertical edge a, the long diagonal D: a right triangle
       const P0 = V[0], P2 = V[2], P6 = V[6];
+      ancPts = { tris: { d: [pr(V[0]), pr(V[1]), pr(V[2])], D: [pr(P6), pr(P2), pr(P0)] } };
       if (sv('d') > 0) tri(P0, mix(P0, P2, sv('d')), seen([0, -1, 0]));
       if (sv('a') > 0) tri(P6, mix(P6, P2, sv('a')), seen(faces[3].n) || seen(faces[4].n));
       if (sv('D') > 0) tri(P6, mix(P6, P0, sv('D')));
@@ -216,7 +217,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       // angles at O and M; every word put where it stands clearest, beside its own line ———
       const T0 = V[nb], O: V3 = [0, -H / 2, 0], vi = pv.vi % nb, fi = pv.fi % nb, Vi = V[vi], P1 = V[fi], P2 = V[(fi + 1) % nb];
       const ex = P2[0] - P1[0], ez = P2[2] - P1[2], tt = -(P1[0] * ex + P1[2] * ez) / (ex * ex + ez * ez), M: V3 = [P1[0] + ex * tt, -H / 2, P1[2] + ez * tt];
-      ancPts = { T: pr(T0), O: pr(O), V: pr(Vi), M: pr(M) };
+      ancPts = { tris: { e: [pr(T0), pr(O), pr(Vi)], s: [pr(T0), pr(O), pr(M)] } };
       // (the radius / half diagonal left out: worked out once, on the pyramid as it first shows itself — it stays the same
       // line while turned)
       let skip = -1;
@@ -330,11 +331,15 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     curve([[-R, -H / 2, 0], [0, -H / 2, 0]], () => seen([0, -1, 0]), '#fff', 1.6, false);
     if (t === 0) curve([[-R, H / 2, 0], [R, H / 2, 0]], () => seen([0, 1, 0]), '#fff', 1.6, false);
     const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R, -H / 2, 0];
-    tri(B, T); tri(B, E); tri(T, E, t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))));
-    corner(B, Math.min(R, H) * 0.12);
-    if (len(T, E) > 50) away(T, E, B, 'D');
-    if (len(B, T) > 60) away(B, T, E, `h = ${h}`);
-    if (len(B, E) > 45) away(B, E, T, `r = ${r}`);
+    // (it. 994) Explain to Me draws them one by one (show); the triangle for TriFly
+    ancPts = { tris: { D: [pr(T), pr(B), pr(E)] } };
+    if (sv('h') > 0) tri(B, mix(B, T, sv('h')));
+    if (sv('r') > 0) tri(B, mix(B, E, sv('r')));
+    if (sv('D') > 0) tri(T, mix(T, E, sv('D')), t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))));
+    if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.12);
+    if (len(T, E) > 50 && sv('D') >= 1) away(T, E, B, 'D');
+    if (len(B, T) > 60 && sv('h') >= 1) away(B, T, E, `h = ${h}`);
+    if (len(B, E) > 45 && sv('r') >= 1) away(B, E, T, `r = ${r}`);
   } else {
     const c = pr([0, 0, 0]);
     out.push(<circle key={key++} cx={c[0]} cy={c[1]} r={(R * DIST) / (DIST - rot([0, 0, 0])[2])} fill="none" stroke={c1} strokeWidth={2.2 * k} />);
@@ -343,11 +348,14 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
     curve([[-R, 0, 0], [0, 0, 0]], () => false, '#fff', 1.6, false);
     const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R, 0, 0];
-    tri(O, E); tri(O, T); tri(T, E);
-    corner(O, R * 0.12);
-    if (len(O, E) > 45) away(O, E, T, `r = ${r}`);
-    if (len(O, T) > 45) away(O, T, E, `h = r = ${r}`);
-    if (len(T, E) > 50) away(T, E, O, 'D');
+    ancPts = { tris: { D: [pr(T), pr(O), pr(E)] } };
+    if (sv('r') > 0) tri(O, mix(O, E, sv('r')));
+    if (sv('h') > 0) tri(O, mix(O, T, sv('h')));
+    if (sv('D') > 0) tri(T, mix(T, E, sv('D')));
+    if (sv('h') >= 1 && sv('r') >= 1) corner(O, R * 0.12);
+    if (len(O, E) > 45 && sv('r') >= 1) away(O, E, T, `r = ${r}`);
+    if (len(O, T) > 45 && sv('h') >= 1) away(O, T, E, `h = r = ${r}`);
+    if (len(T, E) > 50 && sv('D') >= 1) away(T, E, O, 'D');
   }
 
   }

@@ -15,8 +15,8 @@ import { setBoardHold } from '../../explorer/boardHold';
 import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, pyrVol, setPyrBaseIx, type PyrBase } from './pyrBases';
 import { PyrCarousel } from './PyrCarousel';
 import { pauseState, seek } from '../../math/timing';
-import { PY_E, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
-import { TriIcon, flyTri, type TriKind } from './TriFly';
+import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
+import { TriIcon, flyTri, roomUnder, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { HINT_STRIP, PageScrollHint } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
@@ -37,7 +37,8 @@ const box3 = (c: string) => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5
 // (it. 953, Julian: a shape picked, the board 5–6 px under the Explain to Me band and all on the screen, no scrolling)
 const NEX = 6;
 // (sel: a tab picked by hand — that shape alone, with its formulas)
-type St = { ex: number; t: VolT; fill: number; disk: boolean; cyl: boolean; pour: number; f: number; sel?: boolean; one?: boolean };
+// (py: it. 994 — Explain to Me shows the shape in 3D again for its Pythagoras part)
+type St = { ex: number; t: VolT; fill: number; disk: boolean; cyl: boolean; pour: number; f: number; sel?: boolean; one?: boolean; py?: boolean };
 const TABS: [string, string][] = [['Cylinder', VO_CY], ['Cone', VO_CO], ['Sphere', VO_SP], ['Cube', VO_COL[3][0]], ['Pyramid', VO_COL[4][0]]];
 
 // (Julian, it. 951 — mock-up "Volume: the formulas, clearer", e0a7f748) the lines of an example: what the shape is,
@@ -56,12 +57,13 @@ const M = ({ children }: { children: ReactNode }) => {
 // "112π", "112/3 π" as 112 over 3
 const Pi = ({ n, d = 1 }: { n: number; d?: number }) => { const g = gcd(n, d), a = n / g, b = d / g; return b === 1 ? <>{a}π</> : <><Fr a={a} b={b} /> π</>; };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-// (it. 993) `tri`: a Pythagoras line of the pyramid — its right triangle (h and R / r: th, tb) comes to it; `id`: found by
-// Explain to Me
-type Line = { k?: string; l: ReactNode; big?: boolean; head?: string; c?: string; kc?: string; tri?: TriKind; th?: number; tb?: number; id?: string };
+// (it. 993–994) `tri`: a Pythagoras line — its right triangle comes to it (TriFly); `id`: found by Explain to Me
+type Line = { k?: string; l: ReactNode; big?: boolean; head?: string; c?: string; kc?: string; tri?: TriSpec; id?: string };
 // (Julian) a square root worked out so the child sees where it comes from:
 // √32 = √(16 · 2) = √16 · √2 = √(4²) · √2 = 4 · √2, then √2 ≈ 1.414, so 4 · √2 ≈ 4 · 1.414 ≈ 5.66
 const AP = () => <span className="text-zinc-500">≈</span>;
+// (the last line of a block, found by Explain to Me)
+const endId = (L: Line[], id: string): Line[] => L.map((x, i) => (i === L.length - 1 ? { ...x, id } : x));
 function rootLines(n: number, v: string, kc: string = VO_TRI): Line[] {
   let k = 1;
   for (let i = 2; i * i <= n; i++) if (n % (i * i) === 0) k = i;
@@ -101,7 +103,7 @@ function pyrPyLines(pb: PyrBase, a: number, h: number): Line[] {
     : { k: 'From O to a side', kc: PY_S, l: <M>r <AP /> {fm(r)}</M> };
   const py = (v: 'e' | 's', base: 'R' | 'r', b2: number, exact: boolean, b: number, kc: string, name: string): Line[] => {
     const v2 = h * h + b2, E = exact ? Q : AP, ok = exact && whole(v2);
-    const L: Line[] = [{ k: name, kc, tri: v, th: h, tb: b, l: <M>{v}² <Q /> h² + {base}² <Q /> {h * h} + {fm(b2)} <E /> {fm(v2)}</M> },
+    const L: Line[] = [{ k: name, kc, tri: { kind: v, hh: h, bb: b, labels: ['h', base, v], cols: [PY_H, kc, kc] }, l: <M>{v}² <Q /> h² + {base}² <Q /> {h * h} + {fm(b2)} <E /> {fm(v2)}</M> },
       ...(ok ? rootLines(Math.round(v2), v, kc) : [{ k: `√${fm(v2)}`, kc, l: <M>{v} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }])];
     L[L.length - 1] = { ...L[L.length - 1], id: `${v}-end` };
     return L;
@@ -131,8 +133,9 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
     if (!withPy) return L;
     if (cube) {
       const d2 = 2 * a * a, D2 = 3 * a * a;
-      return [...L, { k: 'Bottom diagonal', kc: VO_TRI, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...rootLines(d2, 'd'),
-        { k: 'Long diagonal', kc: VO_TRI, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...rootLines(D2, 'D')];
+      // (it. 994) each with its right triangle: a – a – d on the bottom, a – d – D standing up
+      return [...L, { k: 'Bottom diagonal', kc: VO_TRI, tri: { kind: 'd', hh: a, bb: a, labels: ['a', 'a', 'd'], cols: [VO_TRI, VO_TRI, VO_TRI] }, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...endId(rootLines(d2, 'd'), 'd-end'),
+        { k: 'Long diagonal', kc: VO_TRI, tri: { kind: 'D', hh: a, bb: Math.sqrt(d2), labels: ['a', 'd', 'D'], cols: [VO_TRI, VO_TRI, VO_TRI] }, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...endId(rootLines(D2, 'D'), 'D-end')];
     }
     return [...L, ...pyrPyLines(pb, a, h)];
   }
@@ -159,7 +162,7 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
   if (!withPy) return L;
   // (Julian) Pythagoras for D, the line from the top of h to the end of r: h, r and D make a right triangle
   const hh = t === 2 ? r : h, sq = hh * hh + r * r;
-  return [...L, { k: 'Pythagoras', kc: VO_TRI, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...rootLines(sq, 'D')];
+  return [...L, { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'D', hh, bb: r, labels: [t === 2 ? 'r' : 'h', 'r', 'D'], cols: [VO_TRI, VO_TRI, VO_TRI] }, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 'D'), 'D-end')];
 }
 
 // (it. 959, Julian) the shape picked last: the board is made again for Explain to Me, New Numbers, Stop and « » — it
@@ -229,7 +232,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     };
     const name = (text: string, ...keys: string[]) => say(text, false, () => drawSoon(keys));
     const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
-    const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
+    // (it. 994: a Pythagoras line — the balloon by that line, never over it: its triangle comes there)
+    const say = async (text: string, last = false, onShow?: () => void, at?: Element | null) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [at ?? numRef.current], last, onShow); await explainWhenShown(); };
     (async () => {
       await Promise.resolve();
       if (!alive) return;
@@ -237,30 +241,43 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       const t = lastTab, base = tabState(t), e0 = exs[base.ex];
       const off = { fill: 0, disk: false, cyl: false, pour: 0, sel: false, one: true };
       const go = (p: Partial<St>) => setS({ ...base, ...off, f: 0, ...p });
+      // (it. 993–994, Julian) a right triangle taken out to its Pythagoras line as that line shows, while the voice works
+      // it out, and put back once the voice has said it (and a moment more)
+      const triSay = async (LL: Line[], k: string, text: string): Promise<boolean> => {
+        const ln = LL.find(l => l.tri?.kind === k), end = LL.findIndex(l => l.id === `${k}-end`);
+        let release!: () => void, flight: Promise<void> = Promise.resolve();
+        const hold = new Promise<void>(res => { release = res; });
+        const row = numRef.current?.querySelector(`[data-vo-line="${k}"]`);
+        if (!seek.active && roomUnder(row, 240)) { await explainGate(); if (!alive || !(await wait(500))) return false; }
+        await say(text, false, () => { set({ f: end }); if (ln?.tri) flight = flyTo(ln.tri, hold); }, row);
+        await explainGate();
+        const ok = alive && (await wait(1200));
+        release(); await flight;
+        return ok && alive;
+      };
+      const num = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : `${Math.round(v * 100) / 100}`);
+      const rootSay = (v2: number, exact = true) => { const q = Math.sqrt(v2); return exact && Math.abs(q - Math.round(q)) < 1e-9 ? `the square root of ${num(v2)}, that is ${Math.round(q)}` : `the square root of ${num(v2)}, about ${q.toFixed(2)}`; };
+      // (it. 994) the cylinder, the cone, the sphere: the 3D shape comes back, and D with h (or r) and r
+      const pyD = async (hh: number, R0: number, intro: string): Promise<boolean> => {
+        const LL = linesOf(t + 1, e0, true, t);
+        await say(intro, false, () => { set({ py: true }); drawSoon(['D']); });
+        if (!alive || !(await wait(900))) return false;
+        const a2 = hh * hh, b2 = R0 * R0, first = t === 2 ? 'r' : 'h';
+        if (!(await triSay(LL, 'D', `Take that triangle out. Pythagoras: D squared = ${first} squared + r squared = ${a2} + ${b2} = ${a2 + b2}. So D is ${rootSay(a2 + b2)}.`))) return false;
+        return alive && (await wait(900));
+      };
       // (it. 993, Julian) a pyramid, after its volume: R and the edge e, r and the slanted height s — each right triangle
       // taken out to its Pythagoras line while the voice works it out, then put back
       const pyth = async (A0: number, H0: number): Promise<boolean> => {
-        const LL = linesOf(5, e0, true, 4, pb), at = (id: string) => LL.findIndex(l => l.id === id), lineOf = (k: TriKind) => LL.find(l => l.tri === k);
+        const LL = linesOf(5, e0, true, 4, pb), at = (id: string) => LL.findIndex(l => l.id === id);
         const g = pyrRad(pb, A0), { R2, r2, exactR, exactr } = pyrLens(pb, A0), sd = pyrSide(A0);
         const x = Math.abs(g.V[0]), z = Math.abs(g.V[1]), half2 = (v: number) => Math.abs(v * 2 - Math.round(v * 2)) < 1e-9;
-        const num = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : `${Math.round(v * 100) / 100}`);
-        const rootSay = (v2: number, exact: boolean) => { const q = Math.sqrt(v2); return exact && Math.abs(q - Math.round(q)) < 1e-9 ? `the square root of ${num(v2)}, that is ${Math.round(q)}` : `the square root of ${num(v2)}, about ${q.toFixed(2)}`; };
         const Rsay = pb.id === 'hexa' ? `in a regular hexagon it is as long as the side, R = ${sd}`
           : half2(x) && half2(z) && (x < 1e-9 || z < 1e-9) ? `it is half the diagonal, R = ${num(x + z)}`
           : half2(x) && half2(z) ? `R squared is ${num(x)} squared plus ${num(z)} squared, that is ${num(R2)}`
           : `R is about ${Math.sqrt(R2).toFixed(2)}`;
         const rsay = pb.id === 'hexa' ? `r squared is ${sd} squared minus ${num(sd / 2)} squared, that is ${num(r2)}` : `${half2(Math.sqrt(r2)) ? 'r =' : 'r is about'} ${num(Math.sqrt(r2))}`;
-        // the triangle goes out as its line shows, and back once the voice has said it (and a moment more)
-        const tri = async (k: TriKind, text: string): Promise<boolean> => {
-          const ln = lineOf(k);
-          let release!: () => void, flight: Promise<void> = Promise.resolve();
-          const hold = new Promise<void>(res => { release = res; });
-          await say(text, false, () => { set({ f: at(`${k}-end`) }); if (ln) flight = flyTo(k, ln.th ?? 1, ln.tb ?? 1, hold); });
-          await explainGate();
-          const ok = alive && (await wait(1200));
-          release(); await flight;
-          return ok && alive;
-        };
+        const tri = (k: string, text: string) => triSay(LL, k, text);
         await say(`Now two more lengths, found with Pythagoras. R goes from the centre O of the base to a corner: ${Rsay}.`, false, () => { set({ f: at('R') }); drawSoon(['R']); });
         if (!alive || !(await wait(900))) return false;
         await name('The edge e goes from the top down to that corner. The height h, R and e make a right triangle, its right angle at O.', 'e');
@@ -286,6 +303,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!alive || !(await wait(1500))) return;
         await say(`Now stack that circle up, ${Hh} layers high. Volume = base area · height = ${piText(v)}, about ${about(Math.PI * v)}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
         if (!alive || !(await wait(1600))) return;
+        if (!(await pyD(Hh, R, `One more length: the diagonal D, from the top of the height down to the edge of the bottom circle. h, r and D make a right triangle, its right angle at the centre.`))) return;
         await say('Done! A cylinder holds base area · height: π · r · r · h.', true);
       } else if (t === 1) {
         const { r: R, h: Hh } = e0, v = cylV(R, Hh);
@@ -302,6 +320,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!alive || !(await wait(1600))) return;
         await say(`It takes 3 cones to fill the cylinder. So a cone holds 1/3 of the cylinder: ${piText(v, 3)}, about ${about(Math.PI * coneV(R, Hh))}.`, false, () => set({ cyl: true, pour: 0, fill: 1, f: 3 }));
         if (!alive || !(await wait(1600))) return;
+        if (!(await pyD(Hh, R, `One more length: the slanted side D, from the tip down to the edge of the base. h, r and D make a right triangle, its right angle at the centre.`))) return;
         await say('Done! A cone holds 1/3 of the cylinder with the same base and height: 1/3 · π · r · r · h.', true);
       } else if (t === 2) {
         const R = e0.r;
@@ -316,6 +335,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!alive || !(await wait(1500))) return;
         await say(`r³ = ${R} · ${R} · ${R} = ${R ** 3}. Then 4/3 · ${R ** 3} · π = ${piText(4 * R ** 3, 3)}, about ${about(Math.PI * sphV(R))}.`, false, () => set({ cyl: true, f: 3 }));
         if (!alive || !(await wait(1800))) return;
+        if (!(await pyD(R, R, `One more length: D, from the top of the ball to a point on its middle. Two radii and D make a right triangle, its right angle at the centre.`))) return;
         await say('Done! A sphere holds 4/3 · π · r³.', true);
       } else if (t === 3) {
         const q = e0.a;
@@ -326,6 +346,15 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!alive || !(await wait(1500))) return;
         await say(`So V = a · a · a = a³ = ${q} · ${q} · ${q} = ${q ** 3}.`, false, () => set({ f: 3 }));
         if (!alive || !(await wait(1800))) return;
+        // (it. 994) the bottom diagonal d, then the long diagonal D, each with its right triangle
+        const LC = linesOf(4, e0, true, 3);
+        await name(`The bottom diagonal d crosses the bottom square. Two edges a and d make a right triangle.`, 'd');
+        if (!alive || !(await wait(900))) return;
+        if (!(await triSay(LC, 'd', `Take it out. Pythagoras: d squared = a squared + a squared = ${q * q} + ${q * q} = ${2 * q * q}. So d is ${rootSay(2 * q * q)}.`))) return;
+        await name(`The long diagonal D goes through the cube, corner to corner. The edge a standing up, d and D make a right triangle.`, 'D');
+        if (!alive || !(await wait(900))) return;
+        if (!(await triSay(LC, 'D', `Take it out. Pythagoras: D squared = a squared + d squared = ${q * q} + ${2 * q * q} = ${3 * q * q}. So D is ${rootSay(3 * q * q)}.`))) return;
+        if (!alive || !(await wait(900))) return;
         await say('Done! A cube holds a · a · a = a³.', true);
       } else if (pb.id !== 'square') {
         // (it. 964) a pyramid on another base: B first, then 1/3 · B · h
@@ -388,7 +417,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
-  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, S.t === 4, S.t, pb);
+  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, true, S.t, pb);
   // (Julian) the tabs work by hand too, when nothing is being explained
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
@@ -520,6 +549,9 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   useEffect(() => { if (numW.current !== w) { numW.current = w; setNumMin(0); mem.num = 0; } }, [w]);
   useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) { setNumMin(hh); mem.numW = w; mem.num = hh; } }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
   const phoneSel = phone && !!S.sel && !run;
+  // (it. 995, Julian) a phone held sideways, explaining: the shape on the left (it stays on the screen while the page
+  // scrolls), the formulas on the right — a triangle going to its line is seen leaving the shape
+  const side = low && !!run;
   const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} /></div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
@@ -527,14 +559,14 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // stays a moment, and goes back
   const boardAlive = useRef(true);
   useEffect(() => { boardAlive.current = true; return () => { boardAlive.current = false; }; }, []);
-  const flyTo = (kind: TriKind, hh: number, bb: number, hold: Promise<unknown>) => flyTri({ kind, hh, bb, hold, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${kind}"]`) ?? null, alive: () => boardAlive.current });
-  const triOut = (x: Line) => { if (x.tri) void flyTo(x.tri, x.th ?? 1, x.tb ?? 1, new Promise(res => window.setTimeout(res, 2600))); };
+  const flyTo = (spec: TriSpec, hold: Promise<unknown>) => flyTri({ spec, hold, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${spec.kind}"]`) ?? null, alive: () => boardAlive.current });
+  const triOut = (x: Line) => { if (x.tri) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
-              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`text-balance max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
+              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`text-balance max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
                 style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
-                  : <>{x.tri && <TriIcon kind={x.tri} hh={x.th ?? 1} bb={x.tb ?? 1} />}{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
+                  : <>{x.tri && <TriIcon spec={x.tri} />}{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
               </span>
   );
   return (
@@ -555,11 +587,11 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
         {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
-        <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid items-center gap-3 ${tall || (low && lay) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
-          <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: 'relative', zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
-          <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
+        <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
+          <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side ? 'sticky' : 'relative', top: side ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
+          <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : run && S.py && S.t < 3 ? 'voFigRise 1.3s cubic-bezier(.45,0,.25,1) both' : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} />
-              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} />
+              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
