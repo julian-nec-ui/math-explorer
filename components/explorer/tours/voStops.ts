@@ -1,5 +1,5 @@
 // (it. 950, Julian) How to use for Volume, as Systems': the tabs, the board (the shape, the formulas), the step delay,
-// Explain to Me to the end (four examples: the cylinder, the cone poured in, the sphere; then one of each), New Numbers
+// Explain to Me to the end (it. 959: the shape on the board only), New Numbers
 import { one, els, drum, byText, type Stop, TOUR_SPOKEN_MS } from '../tourHelpers';
 import { explainHold, explainSpoken } from '../../math/shared';
 import { STOPS } from './addStops';
@@ -25,7 +25,7 @@ export const voStops = (): Stop[] => [
     } },
   { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
   { find: STOPS[6].find, said: true,
-    kid: 'Now the big button. Four examples, one after the other. Watch the water!',
+    kid: 'Now the big button. It explains the shape that is on the board, step by step. Watch!',
     act: async a => {
       a.p().setExample('volume', [1], [0]);
       if (!(await a.wait(900))) return false;

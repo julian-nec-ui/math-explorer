@@ -6,12 +6,13 @@
 // 2r high (two thirds); 2. another cylinder; 3. another cone; 4. another sphere; (it. 951) 5. a cube; 6. a square pyramid.
 // Five 3D tabs over the shape (a tab picked by hand: the shape to turn, its controls, "How it is built" animated with
 // voice), the formulas beside it (under it on a phone held upright), line by line
-import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
-import { TURN0, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
+import { setBoardHold } from '../../explorer/boardHold';
+import { VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
 import { VolBuild } from './volPlay';
 import { Rad, radText } from './pyGeo';
 
@@ -31,7 +32,7 @@ const box3 = (c: string) => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5
 // (it. 953, Julian: a shape picked, the board 5–6 px under the Explain to Me band and all on the screen, no scrolling)
 const NEX = 6;
 // (sel: a tab picked by hand — that shape alone, with its formulas)
-type St = { ex: number; t: VolT; fill: number; disk: boolean; cyl: boolean; pour: number; f: number; sel?: boolean };
+type St = { ex: number; t: VolT; fill: number; disk: boolean; cyl: boolean; pour: number; f: number; sel?: boolean; one?: boolean };
 const TABS: [string, string][] = [['Cylinder', VO_CY], ['Cone', VO_CO], ['Sphere', VO_SP], ['Cube', VO_COL[3][0]], ['Pyramid', VO_COL[4][0]]];
 
 // (Julian, it. 951 — mock-up "Volume: the formulas, clearer", e0a7f748) the lines of an example: what the shape is,
@@ -118,6 +119,19 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0): Line
   return [...L, { k: 'Pythagoras', kc: VO_TRI, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...rootLines(sq, 'D')];
 }
 
+// (it. 959, Julian) the shape picked last: the board is made again for Explain to Me, New Numbers, Stop and « » — it
+// stays on that shape (it used to go back to the cylinder every time)
+let lastTab: VolT = 0;
+// (it. 960, Julian) the board keeps its size while explaining: the picture's height and the card's height seen at rest
+// (at this width) are kept for the explanation; `seen`: a board was shown before (New Numbers / Stop make it again —
+// the shape then comes in with one of its ways); `fromRun`: the last one was explaining (the tabs come back)
+const mem = { w: 0, fig: 0, card: 0, numW: 0, num: 0 };
+let seen = false, fromRun = false;
+// (it. 953) never the same way twice in a row — kept across the board being made again
+const lastFig = { tab: [-1, -1, -1, -1, -1], prev: -1 };
+const lastLine = { tab: [-1, -1, -1, -1, -1], prev: -1 };
+const tabState = (t: VolT): St => ({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
+
 export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const exs = useMemo(() => examplesOf(numberValue(num1)), [num1]);
   const tall = isTall(availableWidth, availableHeight);
@@ -130,10 +144,10 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const phone = tall && (availableWidth ?? 0) < 420;
   const w = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1500, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
   // (it. 951, Julian) a tab picked by hand: the shape in real 3D, to grab and turn
-  const [turn, setTurn] = useState<Turn>(TURN0);
+  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab));
   // (it. 951) "How it is built": the frame being drawn (null: the shape itself)
   const [frame, setFrame] = useState<BFrame | null>(null);
-  const [S, setS] = useState<St>({ ex: 0, t: 0, fill: 0, disk: false, cyl: false, pour: 0, f: 99, sel: true });
+  const [S, setS] = useState<St>(() => tabState(lastTab));
   const numRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<St>) => setS(s => ({ ...s, ...p }));
 
@@ -145,58 +159,62 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     (async () => {
       await Promise.resolve();
       if (!alive) return;
-      const [a, b, c, d] = exs;
-      const off = { fill: 0, disk: false, cyl: false, pour: 0 };
-      // ——— example 1: the cylinder, the cone, the sphere ———
-      setS({ ex: 0, t: 0, ...off, f: 0 });
-      await say(`Volume tells how much a shape can hold. Example 1: a cylinder, like a can. Its radius is r = ${a.r} and its height is h = ${a.h}.`);
-      if (!alive || !(await wait(1400))) return;
-      await say(`Start with the circle at the bottom. Its area is π · r · r = ${a.r * a.r}π, about ${about(Math.PI * a.r * a.r)}.`, false, () => set({ disk: true, f: 1 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`Now stack that circle up, ${a.h} layers high. Volume = base area · height = ${piText(cylV(a.r, a.h))}, about ${about(Math.PI * cylV(a.r, a.h))}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
-      if (!alive || !(await wait(1600))) return;
-      await say('Now a cone, like an ice-cream cone: the same circle at the bottom and the same height. How much water fits in it?', false, () => setS({ ex: 0, t: 1, ...off, f: 4 }));
-      if (!alive || !(await wait(1400))) return;
-      await say('Pour one full cone into the cylinder… it fills only one third of it.', false, () => set({ cyl: true, pour: -70, fill: 1 / 3, f: 5 }));
-      if (!alive || !(await wait(1600))) return;
-      await say(`It takes 3 cones to fill the cylinder. So a cone holds 1/3 of the cylinder: ${piText(cylV(a.r, a.h), 3)}.`, false, () => set({ pour: 0, fill: 1, f: 7 }));
-      if (!alive || !(await wait(1600))) return;
-      await say(`Now a sphere, a ball. Every point on it is ${a.r} from the centre. It fits exactly in a cylinder ${2 * a.r} high, that is 2r.`, false, () => setS({ ex: 0, t: 2, ...off, cyl: true, f: 9 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`The ball fills 2/3 of that cylinder. That gives V = 4/3 · π · r³ = ${piText(4 * a.r ** 3, 3)}, about ${about(Math.PI * sphV(a.r))}.`, false, () => set({ f: 11 }));
-      if (!alive || !(await wait(1800))) return;
-      // ——— example 2: a cylinder ———
-      setS({ ex: 1, t: 0, ...off, f: 0 });
-      await say(`Example 2: another cylinder, r = ${b.r} and h = ${b.h}. The circle at the bottom: ${b.r * b.r}π.`, false, () => set({ disk: true, f: 1 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`Stack it ${b.h} high: ${b.r * b.r}π · ${b.h} = ${piText(cylV(b.r, b.h))}, about ${about(Math.PI * cylV(b.r, b.h))}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
-      if (!alive || !(await wait(1700))) return;
-      // ——— example 3: a cone ———
-      setS({ ex: 2, t: 1, ...off, f: 0 });
-      await say(`Example 3: a cone with r = ${c.r} and h = ${c.h}. A cylinder with the same circle and height would hold ${piText(cylV(c.r, c.h))}.`, false, () => set({ f: 1 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`The cone holds 1/3 of that: ${piText(cylV(c.r, c.h), 3)}, about ${about(Math.PI * coneV(c.r, c.h))}.`, false, () => set({ f: 3 }));
-      if (!alive || !(await wait(1700))) return;
-      // ——— example 4: a sphere ———
-      setS({ ex: 3, t: 2, ...off, f: 0 });
-      await say(`Example 4: a ball with r = ${d.r}. It fills 2/3 of a cylinder ${2 * d.r} high, so V = 4/3 · π · r³.`, false, () => set({ f: 2 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`r³ = ${d.r} · ${d.r} · ${d.r} = ${d.r ** 3}. Then 4/3 · ${d.r ** 3} · π = ${piText(4 * d.r ** 3, 3)}, about ${about(Math.PI * sphV(d.r))}.`, false, () => set({ f: 3 }));
-      if (!alive || !(await wait(1800))) return;
-      // ——— example 5: a cube ———
-      const q = exs[4], p5 = exs[5];
-      setS({ ex: 4, t: 3, ...off, f: 0 });
-      await say(`Example 5: a cube. Six equal squares, every edge a = ${q.a}. It is a square lifted up as high as it is wide.`, false, () => set({ f: 1 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`So V = a · a · a = a³ = ${q.a} · ${q.a} · ${q.a} = ${q.a ** 3}.`, false, () => set({ f: 3 }));
-      if (!alive || !(await wait(1800))) return;
-      // ——— example 6: a square pyramid ———
-      setS({ ex: 5, t: 4, ...off, f: 0 });
-      await say(`Example 6: a pyramid with a square base, a = ${p5.a}, and height h = ${p5.h}. Three of them fill the box with the same base and height.`, false, () => set({ f: 1 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`So V = 1/3 · a² · h = 1/3 · ${p5.a * p5.a} · ${p5.h} = ${Number.isInteger((p5.a * p5.a * p5.h) / 3) ? (p5.a * p5.a * p5.h) / 3 : `${p5.a * p5.a * p5.h}/3, about ${about((p5.a * p5.a * p5.h) / 3)}`}.`, false, () => set({ f: 3 }));
-      if (!alive || !(await wait(1800))) return;
-      await say('Done! Cylinder: base area · height. Cone: 1/3 of the cylinder. Sphere: 4/3 · π · r³. Cube: a³. Pyramid: 1/3 of the box.', true);
+      // (it. 959, Julian) Explain to Me explains the shape that is on the board — the numbers it shows — and only it
+      const t = lastTab, base = tabState(t), e0 = exs[base.ex];
+      const off = { fill: 0, disk: false, cyl: false, pour: 0, sel: false, one: true };
+      const go = (p: Partial<St>) => setS({ ...base, ...off, f: 0, ...p });
+      if (t === 0) {
+        const { r: R, h: Hh } = e0, v = cylV(R, Hh);
+        go({});
+        await say(`This is a cylinder, like a can. Its radius is r = ${R} and its height is h = ${Hh}. Volume tells how much it can hold.`);
+        if (!alive || !(await wait(1400))) return;
+        await say(`Start with the circle at the bottom. Its area is π · r · r = ${R * R}π, about ${about(Math.PI * R * R)}.`, false, () => set({ disk: true, f: 1 }));
+        if (!alive || !(await wait(1500))) return;
+        await say(`Now stack that circle up, ${Hh} layers high. Volume = base area · height = ${piText(v)}, about ${about(Math.PI * v)}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
+        if (!alive || !(await wait(1600))) return;
+        await say('Done! A cylinder holds base area · height: π · r · r · h.', true);
+      } else if (t === 1) {
+        const { r: R, h: Hh } = e0, v = cylV(R, Hh);
+        go({});
+        await say(`This is a cone, like an ice-cream cone. Its radius is r = ${R} and its height is h = ${Hh}. How much water fits in it?`);
+        if (!alive || !(await wait(1400))) return;
+        await say(`Next to it, a cylinder with the same circle and the same height. It holds ${piText(v)}.`, false, () => set({ cyl: true, f: 1 }));
+        if (!alive || !(await wait(1500))) return;
+        await say('Pour one full cone into the cylinder… it fills only one third of it.', false, () => set({ cyl: true, pour: -70, fill: 1 / 3, f: 1 }));
+        if (!alive || !(await wait(1600))) return;
+        await say(`It takes 3 cones to fill the cylinder. So a cone holds 1/3 of the cylinder: ${piText(v, 3)}, about ${about(Math.PI * coneV(R, Hh))}.`, false, () => set({ cyl: true, pour: 0, fill: 1, f: 3 }));
+        if (!alive || !(await wait(1600))) return;
+        await say('Done! A cone holds 1/3 of the cylinder with the same base and height: 1/3 · π · r · r · h.', true);
+      } else if (t === 2) {
+        const R = e0.r;
+        go({});
+        await say(`This is a sphere, a ball. Every point on it is r = ${R} from the centre.`);
+        if (!alive || !(await wait(1400))) return;
+        await say(`It fits exactly in a cylinder ${2 * R} high, that is 2r.`, false, () => set({ cyl: true, f: 1 }));
+        if (!alive || !(await wait(1500))) return;
+        await say('The ball fills 2/3 of that cylinder. That gives V = 4/3 · π · r³.', false, () => set({ cyl: true, f: 2 }));
+        if (!alive || !(await wait(1500))) return;
+        await say(`r³ = ${R} · ${R} · ${R} = ${R ** 3}. Then 4/3 · ${R ** 3} · π = ${piText(4 * R ** 3, 3)}, about ${about(Math.PI * sphV(R))}.`, false, () => set({ cyl: true, f: 3 }));
+        if (!alive || !(await wait(1800))) return;
+        await say('Done! A sphere holds 4/3 · π · r³.', true);
+      } else if (t === 3) {
+        const q = e0.a;
+        go({});
+        await say(`This is a cube. Six equal squares, every edge a = ${q}. It is a square lifted up as high as it is wide.`, false, () => set({ f: 1 }));
+        if (!alive || !(await wait(1500))) return;
+        await say(`So V = a · a · a = a³ = ${q} · ${q} · ${q} = ${q ** 3}.`, false, () => set({ f: 3 }));
+        if (!alive || !(await wait(1800))) return;
+        await say('Done! A cube holds a · a · a = a³.', true);
+      } else {
+        const p5 = e0, vv = (p5.a * p5.a * p5.h) / 3;
+        go({});
+        await say(`This is a pyramid with a square base, a = ${p5.a}, and height h = ${p5.h}. Three of them fill the box with the same base and height.`, false, () => set({ f: 1 }));
+        if (!alive || !(await wait(1500))) return;
+        await say(`So V = 1/3 · a² · h = 1/3 · ${p5.a * p5.a} · ${p5.h} = ${Number.isInteger(vv) ? vv : `${p5.a * p5.a * p5.h}/3, about ${about(vv)}`}.`, false, () => set({ f: 3 }));
+        if (!alive || !(await wait(1800))) return;
+        await say('Done! A pyramid holds 1/3 of the box: 1/3 · a² · h.', true);
+      }
+      setBoardHold(true);
       onDone();
     })();
     return () => { alive = false; };
@@ -213,7 +231,10 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // measured, so it fits whatever the screen)
   const rootRef = useRef<HTMLDivElement>(null);
   const [figMax, setFigMax] = useState(9999);
-  const figH = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  const figH0 = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(300, w * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  const figH = run && mem.w === w && mem.fig ? mem.fig : figH0;
+  // (it. 960) the layout of the board at rest, kept while explaining
+  const lay = (S.sel && !run) || !!run;
   useLayoutEffect(() => {
     const el = rootRef.current, sc = el?.closest('.steps-scroll') as HTMLElement | null;
     if (!el || !sc || !S.sel || run || tall || low) { if (figMax !== 9999) setFigMax(9999); return; }
@@ -222,7 +243,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
-  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t) : linesOf(S.ex, e);
+  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e);
   // (Julian) the tabs work by hand too, when nothing is being explained
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
@@ -232,8 +253,6 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const [enter, setEnter] = useState<{ n: number; v: number; lv: 0 | 1 | 2 }>({ n: 0, v: 1, lv: 0 });
   const spinIn = useRef(0);
   // (it. 953, Julian) never the same way twice in a row: not the one this tab had last time, nor the one just played
-  const lastFig = useRef<{ tab: number[]; prev: number }>({ tab: [-1, -1, -1, -1, -1], prev: -1 });
-  const lastLine = useRef<{ tab: number[]; prev: number }>({ tab: [-1, -1, -1, -1, -1], prev: -1 });
   const pickFresh = (m: { tab: number[]; prev: number }, tab: number, ways = 3): number => {
     const all = Array.from({ length: ways }, (_, i) => i);
     let ok = all.filter(x => x !== m.tab[tab] && x !== m.prev);
@@ -244,8 +263,13 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   };
   const pick = (t: VolT) => {
     if (run) return;
-    setFrame(null); setS({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
-    const v = pickFresh(lastFig.current, t, 6), st = turnStart(t), lv = pickFresh(lastLine.current, t) as 0 | 1 | 2;
+    lastTab = t;
+    setFrame(null); setS(tabState(t));
+    animateIn(t);
+  };
+  // the shape comes in one of its ways (a tab picked, or the board made again by New Numbers / Stop)
+  const animateIn = (t: VolT) => {
+    const v = pickFresh(lastFig, t, 6), st = turnStart(t), lv = pickFresh(lastLine, t) as 0 | 1 | 2;
     // (the lines too, at random: round the right corner, the left one, or down from the top edge)
     setEnter(o => ({ n: o.n + 1, v, lv }));
     cancelAnimationFrame(spinIn.current);
@@ -272,10 +296,38 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     }
   };
   useEffect(() => () => cancelAnimationFrame(spinIn.current), []);
+  // (it. 960, Julian) explaining: the other tabs slide out to their sides, the picked one alone in the middle; made again
+  // at rest after an explanation: they slide back in. The board made again (New Numbers, Stop): the shape comes in anew
+  const [gone, setGone] = useState(() => !run && fromRun);
+  // (read once, as the board is made: React may run the effect below twice in development)
+  const [back] = useState(() => !run && fromRun), [wasSeen] = useState(() => seen);
+  useEffect(() => {
+    let a = 0, b = 0;
+    // (fromRun is set here, not when this board goes: the next board reads it as it is made, before this one is gone)
+    if (run) { fromRun = true; a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setGone(true)); }); }
+    else {
+      if (back) a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setGone(false)); });
+      if (wasSeen) animateIn(lastTab);
+    }
+    seen = true;
+    if (!run) fromRun = false;
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); setBoardHold(false); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // (it. 960) a tab while explaining: gone to its side (narrowed to nothing, faded), the picked one left in the middle
+  const TAB_T = 'transform 1100ms cubic-bezier(.2,.8,.2,1), box-shadow 1100ms, background 1100ms, color 1100ms, border-color 1100ms, border-radius 1100ms, max-width 1200ms cubic-bezier(.45,0,.25,1), padding 1200ms cubic-bezier(.45,0,.25,1), margin 1200ms cubic-bezier(.45,0,.25,1), border-width 1200ms, opacity 900ms ease';
+  const tabGo = (i: number, on: boolean): CSSProperties => (gone && !on
+    ? { transition: TAB_T, maxWidth: 0, paddingLeft: 0, paddingRight: 0, borderWidth: 0, marginLeft: '-0.375rem', opacity: 0, overflow: 'hidden', transform: `translateX(${i < S.t ? -60 : 60}px) rotateY(${i < S.t ? 60 : -60}deg)`, pointerEvents: 'none' }
+    : { transition: TAB_T, maxWidth: '14rem' });
+  // (it. 960) the sizes at rest, for the explanation
+  const cardRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (S.sel && !run && cardRef.current) { mem.w = w; mem.fig = figH; mem.card = cardRef.current.offsetHeight; } });
   // (the formulas' room keeps the height of the longest shape seen at this width: nothing under it jumps)
-  const [numMin, setNumMin] = useState(0);
-  useEffect(() => { setNumMin(0); }, [w]);
-  useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) setNumMin(hh); }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
+  // (it. 960: kept across the board being made again at the same width — Stop / New Numbers don't shrink it)
+  const [numMin, setNumMin] = useState(() => (mem.numW === w ? mem.num : 0));
+  const numW = useRef(w);
+  useEffect(() => { if (numW.current !== w) { numW.current = w; setNumMin(0); mem.num = 0; } }, [w]);
+  useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) { setNumMin(hh); mem.numW = w; mem.num = hh; } }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
   const phoneSel = phone && !!S.sel && !run;
   const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} /></div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
@@ -289,13 +341,13 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
               </span>
   );
   return (
-    <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 pt-4 ${S.sel && !run ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${S.sel && !run ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
-      <div data-vo-board data-tour-avoid className={`w-full rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
+    <div ref={rootRef} data-say-left className={`flex flex-col items-center gap-2 pt-4 ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
+      <div ref={cardRef} style={{ minHeight: run && mem.w === w && mem.card ? mem.card : undefined }} data-vo-board data-tour-avoid className={`w-full rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div className="flex flex-wrap items-center justify-center gap-1.5 gap-y-5 mb-2 pb-4" style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
             return <button key={t} type="button" onClick={() => pick(i as VolT)} disabled={!!run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black uppercase tracking-[0.1em] transition-[transform,box-shadow,background,color,border-color,border-radius] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)] ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
-              style={on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }}>{t}{on && (
+              style={{ ...(on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...tabGo(i, on) }}>{t}{on && (
               // (it. 953, Julian) which Explain to Me example this is, right under the picked tab — a child of the tab, so it
               // comes exactly as the tab comes (the same arc, the same moment) — no fade of its own: it is there with the tab from the start
               <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`}
@@ -303,7 +355,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
             )}</button>;
           })}
         </div>
-        <div className={`grid items-center gap-3 ${tall || (low && S.sel && !run) || (!low && w < 800 && S.sel && !run) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
+        <div className={`grid items-center gap-3 ${tall || (low && lay) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w : low ? 300 : 990 }}>
           <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} />

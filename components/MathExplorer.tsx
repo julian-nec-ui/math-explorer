@@ -19,6 +19,7 @@ import { RoadmapBack } from './explorer/roadmapBack';
 import { useSwipeOps } from './explorer/useSwipeOps';
 import { TOPIC_OPS, useGrade, useTopic } from './roadmap/grades';
 import { useRoadmapEntry } from './explorer/useRoadmapEntry';
+import { setBoardHold, useBoardHold } from './explorer/boardHold';
 import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
@@ -371,6 +372,7 @@ export default function MathExplorer(): ReactElement {
 
   // (Julian) phone: a digit or a drum grown to be turned: the three buttons are off meanwhile (see setGrown)
   const grownLock = useGrownLock();
+  const boardHold = useBoardHold();
   const explainLabel = isAnimating ? 'Processing...' : ready ? 'Explain to Me' : 'Coming soon';
   const actions = (wide: boolean) => (
     <ActionButtons
@@ -381,7 +383,9 @@ export default function MathExplorer(): ReactElement {
       title={blocked ?? undefined}
       onExplain={startAnimation}
       onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])}
-      onStop={x.stopComputation}
+      // (it. 960) a board held after "Done!" (Volume): Stop is on and gives the board back at rest
+      stopOn={boardHold}
+      onStop={() => { if (!isAnimating && boardHold) { setBoardHold(false); x.resetResult(); } else x.stopComputation(); }}
       locked={grownLock}
       newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
       extra={framed ? undefined : <AllStepsButton count={x.steps.filter(l => !l.startsWith('Done')).length} done={x.steps.some(l => l.startsWith('Done')) ? x.steps.length : 0} open={sw.stepsUi.open} onClick={sw.toggleSteps} />}

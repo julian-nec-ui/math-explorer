@@ -36,58 +36,144 @@ const rim = (r: number, y: number) => ({ p: circ(r, y).slice(0, 48), closed: tru
 const axis = (lo: number, hi: number) => ({ p: [[0, lo - 10, 0], [0, hi + 16, 0]] as V3[], c: '#ffffff', w: 1.3, front: () => false });
 
 type Step = [number, string, (x: number) => BFrame];
+type Ln = NonNullable<BFrame['lines']>[number];
+// (it. 961, Julian: nothing may pop up) the part of a path drawn so far (0 … 1 of its length); a closed path is closed
+// only once it is drawn whole
+const part = (p: V3[], x: number, closed = false): V3[] => {
+  const P = closed ? [...p, p[0]] : p;
+  if (x >= 1) return P;
+  const seg = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1], q[2] - P[i][2]));
+  let left = seg.reduce((u, v) => u + v, 0) * Math.max(0, x);
+  const out: V3[] = [P[0]];
+  for (let i = 0; i < seg.length; i++) {
+    if (left >= seg[i]) { out.push(P[i + 1]); left -= seg[i]; continue; }
+    const f = seg[i] ? left / seg[i] : 0, a = P[i], b = P[i + 1];
+    out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]);
+    break;
+  }
+  return out;
+};
+const sub = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+// a line drawn in: x 0 … 1 (nothing at 0)
+const dr = (l: Ln, x: number): Ln[] => (x <= 0.001 ? [] : x >= 1 ? [l] : [{ ...l, p: part(l.p, x, !!l.closed), closed: false }]);
+const fd = (F: BFace[], o: number): BFace[] => F.map(f => ({ ...f, o: (f.o ?? 1) * o }));
+const tint = (F: BFace[], c: string): BFace[] => F.map(f => ({ ...f, c }));
+// a face's normal, turned away from `c` (a point inside the solid)
+const face = (p: V3[], c: V3 = [0, 0, 0]): BFace => {
+  const u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+  let n: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const m = p.reduce((q, w) => [q[0] + w[0] / p.length, q[1] + w[1] / p.length, q[2] + w[2] / p.length] as V3, [0, 0, 0] as V3);
+  if (n[0] * (m[0] - c[0]) + n[1] * (m[1] - c[1]) + n[2] * (m[2] - c[2]) < 0) n = [-n[0], -n[1], -n[2]];
+  const L = Math.hypot(...n) || 1;
+  return { p, n: [n[0] / L, n[1] / L, n[2] / L] };
+};
+const UP: V3 = [0, 1, 0], DOWN: V3 = [0, -1, 0];
+const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+// the outward direction of the square's i-th side (from corner i to corner i + 1)
+const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
+
 export function waysOf(t: VolT, r: number, h: number, a: number): Record<string, Step[]> {
   const { R, H, A } = dims(t, r, h, a), lo = -H / 2;
   const cyl = (hh: number): BFace[] => frus(R, R, lo, lo + hh);
   if (t === 0) return {
     'Lift a circle': [
       [2.5, `Start with a circle on the floor: radius r = ${r}.`, x => ({ flat: [{ p: circ(R * ease(x), lo, 2 * Math.PI, 48, true) }] })],
-      [4.5, 'Lift it straight up. Every layer is the same circle, stacked on the one below.', x => { const hh = H * ease(x); return { faces: cyl(hh), lines: [rim(R, lo)], flat: [{ p: circ(R, lo + hh, 2 * Math.PI, 48, true) }] }; }],
-      [3.5, `At height h = ${h} it stops: a cylinder. Volume = base area · height = π · r² · h.`, () => ({ faces: cyl(H), lines: [rim(R, lo), rim(R, lo + H)] })]],
+      [4.5, 'Lift it straight up. Every layer is the same circle, stacked on the one below.', x => { const hh = H * ease(x); return { faces: cyl(hh), lines: dr(rim(R, lo), sub(x, 0, 0.3)), flat: [{ p: circ(R, lo + hh, 2 * Math.PI, 48, true) }] }; }],
+      [3.5, `At height h = ${h} it stops: a cylinder. Volume = base area · height = π · r² · h.`, x => ({ faces: cyl(H), lines: [rim(R, lo), ...dr(rim(R, lo + H), ease(sub(x, 0, 0.7)))], flat: [{ p: circ(R, lo + H, 2 * Math.PI, 48, true), o: 1 - sub(x, 0, 0.6) }] })]],
     'Spin a rectangle': [
-      [2.5, `Take a rectangle, r = ${r} wide and h = ${h} tall, standing on the axis.`, x => ({ flat: [{ p: [[0, lo, 0], [R, lo, 0], [R, lo + H * ease(x), 0], [0, lo + H * ease(x), 0]] }], lines: [axis(lo, lo + H)] })],
+      [3, `Take a rectangle, r = ${r} wide and h = ${h} tall, standing on the axis.`, x => { const k = ease(sub(x, 0.35, 1)); return { flat: k > 0 ? [{ p: [[0, lo, 0], [R, lo, 0], [R, lo + H * k, 0], [0, lo + H * k, 0]] }] : [], lines: dr(axis(lo, lo + H), ease(sub(x, 0, 0.45))) }; }],
       [5, 'Turn it once around the axis. Its outer edge draws the curved side…', x => { const th = 2 * Math.PI * ease(x); return { faces: frus(R, R, lo, lo + H, th, Math.max(2, Math.round(48 * ease(x)))), flat: [{ p: [[0, lo, 0], [R * Math.cos(th), lo, R * Math.sin(th)], [R * Math.cos(th), lo + H, R * Math.sin(th)], [0, lo + H, 0]] }], lines: [axis(lo, lo + H)] }; }],
-      [3, '…and the turn is a cylinder.', () => ({ faces: cyl(H), lines: [rim(R, lo), rim(R, lo + H)] })]],
+      [3.5, '…and the turn is a cylinder.', x => ({ faces: cyl(H), lines: [{ ...axis(lo, lo + H), o: 1 - sub(x, 0, 0.6) }, ...dr(rim(R, lo), ease(sub(x, 0, 0.7))), ...dr(rim(R, lo + H), ease(sub(x, 0, 0.7)))], flat: [{ p: [[0, lo, 0], [R, lo, 0], [R, lo + H, 0], [0, lo + H, 0]], o: 1 - sub(x, 0, 0.6) }] })]],
   };
   if (t === 1) return {
     'Lift a shrinking circle': [
       [2.5, `Start with the base: a circle, r = ${r}.`, x => ({ flat: [{ p: circ(R * ease(x), lo, 2 * Math.PI, 48, true) }] })],
-      [5, 'Lift it, and make it smaller as it rises, evenly, until it is just a point.', x => { const kk = ease(x), hh = H * kk, rr = R * (1 - kk); return { faces: frus(R, rr, lo, lo + hh), lines: [rim(R, lo)], flat: rr > 1 ? [{ p: circ(rr, lo + hh, 2 * Math.PI, 48, true) }] : [], dots: rr <= 1 ? [[0, lo + hh, 0]] : [] }; }],
-      [3, 'That is a cone.', () => ({ faces: frus(R, 0, lo, lo + H), lines: [rim(R, lo)] })]],
+      [5, 'Lift it, and make it smaller as it rises, evenly, until it is just a point.', x => { const kk = ease(x), hh = H * kk, rr = R * (1 - kk); return { faces: frus(R, rr, lo, lo + hh), lines: dr(rim(R, lo), sub(x, 0, 0.3)), flat: rr > 1 ? [{ p: circ(rr, lo + hh, 2 * Math.PI, 48, true) }] : [], dots: rr <= 1 ? [[0, lo + hh, 0]] : [] }; }],
+      [3, 'That is a cone.', x => ({ faces: frus(R, 0, lo, lo + H), lines: [rim(R, lo)], dots: [[0, lo + H, 0]], dotO: 1 - sub(x, 0, 0.6) })]],
     'Spin a triangle': [
       [2.5, `Take a right triangle: r = ${r} along the floor, h = ${h} up the axis.`, x => ({ flat: [{ p: [[0, lo, 0], [R * ease(x), lo, 0], [0, lo + H * ease(x), 0]] }] })],
       [5, 'Turn it once around the axis…', x => { const th = 2 * Math.PI * ease(x); return { faces: frus(R, 0, lo, lo + H, th, Math.max(2, Math.round(48 * ease(x)))), flat: [{ p: [[0, lo, 0], [R * Math.cos(th), lo, R * Math.sin(th)], [0, lo + H, 0]] }] }; }],
-      [3, '…and the slanted side draws a cone.', () => ({ faces: frus(R, 0, lo, lo + H), lines: [rim(R, lo)] })]],
+      [3, '…and the slanted side draws a cone.', x => ({ faces: frus(R, 0, lo, lo + H), lines: dr(rim(R, lo), ease(sub(x, 0, 0.7))), flat: [{ p: [[0, lo, 0], [R, lo, 0], [0, lo + H, 0]], o: 1 - sub(x, 0, 0.6) }] })]],
     'Cut it out of a cylinder': [
-      [3, 'Start with a cylinder with the same base and the same height.', () => ({ faces: cyl(H).map(f => ({ ...f, c: VO_COL[0][0] })), lines: [rim(R, lo), rim(R, lo + H)].map(l => ({ ...l, c: VO_COL[0][1] })) })],
-      [5, 'Carve away everything around the cone: 2/3 of the cylinder goes.', x => { const kk = ease(x); return { faces: [...cyl(H).map(f => ({ ...f, c: VO_COL[0][0], o: 1 - kk })), ...frus(R, 0, lo, lo + H).map(f => ({ ...f, o: kk }))], lines: [rim(R, lo), { ...rim(R, lo + H), c: VO_COL[0][1], w: 2.2 * (1 - kk) + 0.01 }] }; }],
+      [3.5, 'Start with a cylinder with the same base and the same height.', x => ({ faces: fd(tint(cyl(H), VO_COL[0][0]), ease(sub(x, 0, 0.7))), lines: [...dr({ ...rim(R, lo + H), c: VO_COL[0][1] }, ease(sub(x, 0, 0.6))), ...dr({ ...rim(R, lo), c: VO_COL[0][1] }, ease(sub(x, 0.2, 0.8)))] })],
+      [5, 'Carve away everything around the cone: 2/3 of the cylinder goes.', x => { const kk = ease(x); return { faces: [...fd(tint(cyl(H), VO_COL[0][0]), 1 - kk), ...fd(frus(R, 0, lo, lo + H), kk)], lines: [{ ...rim(R, lo), c: kk < 0.5 ? VO_COL[0][1] : undefined }, { ...rim(R, lo + H), c: VO_COL[0][1], o: 1 - kk }] }; }],
       [3.5, 'What is left is the cone: 1/3 of the cylinder. V = 1/3 · π · r² · h.', () => ({ faces: frus(R, 0, lo, lo + H), lines: [rim(R, lo)] })]],
   };
-  if (t === 2) return {
-    'Grow and shrink a circle': [
-      [2.5, 'Start with a single point at the bottom of the ball.', () => ({ dots: [[0, -R, 0]] })],
-      [7, `Move a circle up: it grows to the full radius r = ${r} in the middle, then shrinks back to a point at the top.`, x => { const y = -R + 2 * R * ease(x), rr = Math.sqrt(Math.max(0, R * R - y * y)); return { faces: ball(R, y), flat: rr > 1 ? [{ p: circ(rr, y, 2 * Math.PI, 48, true) }] : [] }; }],
-      [3, 'Every layer is a circle: together they make a sphere.', () => ({ faces: ball(R, R), lines: [rim(R, 0)] })]],
-    'Spin a half circle': [
-      [2.5, 'Take half a circle, standing on the axis.', x => ({ flat: [{ p: [...Array(25)].map((_, i) => { const q = -Math.PI / 2 + (Math.PI * i * ease(x)) / 24; return [R * Math.cos(q), R * Math.sin(q), 0] as V3; }) }] })],
-      [5, 'Turn it once around the axis…', x => { const th = 2 * Math.PI * ease(x); return { faces: ball(R, R, th, Math.max(2, Math.round(32 * ease(x))), 18), flat: [{ p: [...Array(25)].map((_, i) => { const q = -Math.PI / 2 + (Math.PI * i) / 24; return [R * Math.cos(q) * Math.cos(th), R * Math.sin(q), R * Math.cos(q) * Math.sin(th)] as V3; }) }] }; }],
-      [3, '…and the curve draws a sphere.', () => ({ faces: ball(R, R), lines: [rim(R, 0)] })]],
+  if (t === 2) {
+    // (it. 961, Julian — Archimedes) the cylinder the ball fits in, less two cones with their points in the middle
+    const cy2 = (o: number) => fd(tint(frus(R, R, -R, R), VO_COL[0][0]), o);
+    const cones = (dy: number, o: number) => fd(tint([...frus(R, 0, R + dy, dy), ...frus(R, 0, -R - dy, -dy)], VO_COL[1][0]), o);
+    return {
+      'Grow and shrink a circle': [
+        [2.5, 'Start with a single point at the bottom of the ball.', x => ({ dots: [[0, -R, 0]], dotO: ease(sub(x, 0, 0.5)) })],
+        [7, `Move a circle up: it grows to the full radius r = ${r} in the middle, then shrinks back to a point at the top.`, x => { const y = -R + 2 * R * ease(x), rr = Math.sqrt(Math.max(0, R * R - y * y)); return { faces: ball(R, y), flat: rr > 1 ? [{ p: circ(rr, y, 2 * Math.PI, 48, true) }] : [], dots: [[0, -R, 0]], dotO: 1 - sub(x, 0, 0.12) }; }],
+        [3, 'Every layer is a circle: together they make a sphere.', x => ({ faces: ball(R, R), lines: dr(rim(R, 0), ease(sub(x, 0, 0.7))) })]],
+      'Spin a half circle': [
+        [2.5, 'Take half a circle, standing on the axis.', x => ({ flat: [{ p: [...Array(25)].map((_, i) => { const q = -Math.PI / 2 + (Math.PI * i * ease(x)) / 24; return [R * Math.cos(q), R * Math.sin(q), 0] as V3; }) }] })],
+        [5, 'Turn it once around the axis…', x => { const th = 2 * Math.PI * ease(x); return { faces: ball(R, R, th, Math.max(2, Math.round(32 * ease(x))), 18), flat: [{ p: [...Array(25)].map((_, i) => { const q = -Math.PI / 2 + (Math.PI * i) / 24; return [R * Math.cos(q) * Math.cos(th), R * Math.sin(q), R * Math.cos(q) * Math.sin(th)] as V3; }) }] }; }],
+        [3, '…and the curve draws a sphere.', x => ({ faces: ball(R, R), lines: dr(rim(R, 0), ease(sub(x, 0, 0.7))), flat: [{ p: [...Array(25)].map((_, i) => { const q = -Math.PI / 2 + (Math.PI * i) / 24; return [R * Math.cos(q), R * Math.sin(q), 0] as V3; }), o: 1 - sub(x, 0, 0.6) }] })]],
+      'Cylinder less two cones': [
+        [4, `The ball fits exactly in a cylinder: radius r = ${r}, height 2r = ${2 * r}. It holds π · r² · 2r = ${2 * r ** 3}π.`, x => ({ faces: cy2(ease(sub(x, 0, 0.7))), lines: [...dr({ ...rim(R, R), c: VO_COL[0][1] }, ease(sub(x, 0, 0.6))), ...dr({ ...rim(R, -R), c: VO_COL[0][1] }, ease(sub(x, 0.2, 0.8)))] })],
+        [6, `Archimedes' idea: inside it, two cones with their points in the middle, one from the top, one from the bottom. Each holds 1/3 · π · r² · r, together ${(2 * r ** 3) / 3 === Math.round((2 * r ** 3) / 3) ? (2 * r ** 3) / 3 : `${2 * r ** 3}/3`}π. Take them out.`, x => { const kk = ease(sub(x, 0.45, 1)); return { faces: [...cy2(1), ...cones(kk * 0.55 * R, ease(sub(x, 0, 0.35)) * (1 - ease(sub(x, 0.6, 1))))], lines: [{ ...rim(R, R), c: VO_COL[0][1] }, { ...rim(R, -R), c: VO_COL[0][1] }] }; }],
+        [6, `What is left holds exactly as much as the ball: 2πr³ − 2/3·πr³ = 4/3 · π · r³ = ${(4 * r ** 3) % 3 === 0 ? (4 * r ** 3) / 3 : `${4 * r ** 3}/3`}π.`, x => { const kk = ease(sub(x, 0.25, 1)); return { faces: [...cy2(1 - kk), ...fd(ball(R, R), kk)], lines: [{ ...rim(R, R), c: VO_COL[0][1], o: 1 - kk }, { ...rim(R, -R), c: VO_COL[0][1], o: 1 - kk }, ...dr(rim(R, 0), kk)] }; }]],
+    };
+  }
+  if (t === 3) {
+    const top = (o: number): BFace[] => fd([{ p: sq(A, A), n: UP }, { p: sq(A, -A), n: DOWN }], o);
+    const edges: Ln[] = [
+      ...SIDE.map((d, i) => ({ p: [[CORN[i][0] * A, -A, CORN[i][1] * A], [CORN[(i + 1) % 4][0] * A, -A, CORN[(i + 1) % 4][1] * A]] as V3[], nn: [DOWN, d] })),
+    ];
+    const topE: Ln[] = SIDE.map((d, i) => ({ p: [[CORN[i][0] * A, A, CORN[i][1] * A], [CORN[(i + 1) % 4][0] * A, A, CORN[(i + 1) % 4][1] * A]] as V3[], nn: [UP, d] }));
+    const vert: Ln[] = CORN.map(([i, j], k) => ({ p: [[i * A, A, j * A], [i * A, -A, j * A]] as V3[], nn: [SIDE[(k + 3) % 4], SIDE[k]] }));
+    return {
+      'Point → line → square → cube': [
+        [3, `Start with a point, and slide it a distance a = ${a}: a line.`, x => ({ dots: [[-A, -A, A]], dotO: ease(sub(x, 0, 0.25)), lines: dr({ p: [[-A, -A, A], [A, -A, A]], c: '#fde68a', w: 4 }, ease(sub(x, 0.25, 1))) })],
+        [3.5, `Slide the line back, a = ${a} again: a square, the base.`, x => { const z = A - 2 * A * ease(x); return { flat: [{ p: [[-A, -A, A], [A, -A, A], [A, -A, z], [-A, -A, z]] }] }; }],
+        [4, `Lift the square straight up, a = ${a} once more…`, x => { const y = -A + 2 * A * ease(x); return { faces: sqf(A, A, -A, y), flat: [{ p: sq(A, y) }], lines: edges.flatMap(l => dr(l, sub(x, 0, 0.3))) }; }],
+        [3.5, `…a cube: three moves of a, so V = a · a · a = a³ = ${a ** 3}.`, x => ({ faces: [...sqf(A, A, -A, A), ...top(sub(x, 0, 0.6))], flat: [{ p: sq(A, A), o: 1 - sub(x, 0, 0.6) }], lines: [...edges, ...topE.flatMap(l => dr(l, ease(sub(x, 0, 0.5)))), ...vert.flatMap(l => dr(l, ease(sub(x, 0.3, 0.9))))] })]],
+    };
+  }
+  // ——— the pyramid ———
+  const P: V3 = [0, lo + H, 0], B = (i: number): V3 => [CORN[i % 4][0] * A, lo, CORN[i % 4][1] * A], T = (i: number): V3 => [CORN[i % 4][0] * A, lo + H, CORN[i % 4][1] * A];
+  const L0 = Math.hypot(H, A), sideN = (d: V3): V3 => [(d[0] * H) / L0, A / L0, (d[2] * H) / L0];
+  const pyr = (o = 1): BFace[] => fd([...sqf(A, 0, lo, -lo), { p: sq(A, lo), n: DOWN }], o);
+  const baseE: Ln[] = SIDE.map((d, i) => ({ p: [B(i), B(i + 1)], nn: [DOWN, sideN(d)] }));
+  const slant: Ln[] = [0, 1, 2, 3].map(i => ({ p: [P, B(i)], nn: [sideN(SIDE[(i + 3) % 4]), sideN(SIDE[i])] }));
+  const outline: Ln = { p: sq(A, lo), closed: true };
+  // (it. 961, Julian) a box with the same base and height, and the four pieces around the pyramid (each: a side of the
+  // box, a quarter of its top, a side of the pyramid, two triangles to its neighbours)
+  const BOX = VO_COL[3][0], BOXL = VO_COL[3][1], ctr: V3 = [0, 0, 0];
+  const boxF = (o: number): BFace[] => fd(tint([...SIDE.map((_, i) => face([B(i), B(i + 1), T(i + 1), T(i)], ctr)), { p: sq(A, lo + H), n: UP }, { p: sq(A, lo), n: DOWN }], BOX), o);
+  const boxE: Ln[] = [
+    ...SIDE.map((d, i) => ({ p: [T(i), T(i + 1)], nn: [UP, d], c: BOXL })),
+    ...SIDE.map((d, i) => ({ p: [B(i), B(i + 1)], nn: [DOWN, d], c: BOXL })),
+    ...[0, 1, 2, 3].map(i => ({ p: [T(i), B(i)], nn: [SIDE[(i + 3) % 4], SIDE[i]], c: BOXL })),
+  ];
+  const piece = (i: number, off: number, o: number): BFace[] => {
+    const d = SIDE[i], mv = (q: V3): V3 => [q[0] + d[0] * off, q[1], q[2] + d[2] * off];
+    const c: V3 = [d[0] * A * 0.7, lo + H * 0.7, d[2] * A * 0.7];
+    return fd(tint([[B(i), B(i + 1), T(i + 1), T(i)], [T(i), T(i + 1), P], [B(i), B(i + 1), P], [B(i), T(i), P], [B(i + 1), T(i + 1), P]].map(q => face(q.map(mv), mv(c))), BOX), o);
   };
-  if (t === 3) return {
-    'Point → line → square → cube': [
-      [3, `Start with a point, and slide it a distance a = ${a}: a line.`, x => ({ dots: [[-A, -A, A]], lines: [{ p: [[-A, -A, A], [-A + 2 * A * ease(x), -A, A]], c: '#fde68a', w: 4 }] })],
-      [3.5, `Slide the line back, a = ${a} again: a square, the base.`, x => { const z = A - 2 * A * ease(x); return { flat: [{ p: [[-A, -A, A], [A, -A, A], [A, -A, z], [-A, -A, z]] }] }; }],
-      [4, `Lift the square straight up, a = ${a} once more…`, x => { const y = -A + 2 * A * ease(x); return { faces: sqf(A, A, -A, y), flat: [{ p: sq(A, y) }], lines: [{ p: sq(A, -A), closed: true }] }; }],
-      [3.5, `…a cube: three moves of a, so V = a · a · a = a³ = ${a ** 3}.`, () => ({ faces: [...sqf(A, A, -A, A), { p: sq(A, A), n: [0, 1, 0] }, { p: sq(A, -A), n: [0, -1, 0] }], lines: [{ p: sq(A, -A), closed: true }, { p: sq(A, A), closed: true }, ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ p: [[i * A, -A, j * A], [i * A, A, j * A]] as V3[] }))] })]],
-  };
+  // a side standing up: hinged on the base's i-th side, its point going from the floor (outside) up to the top
+  const PHI = Math.atan2(H, -A);
+  const flap = (i: number, th: number): V3[] => { const d = SIDE[i], m: V3 = [d[0] * A, lo, d[2] * A], c = Math.cos(th) * L0, s = Math.sin(th) * L0; return [B(i), B(i + 1), [m[0] + d[0] * c, lo + s, m[2] + d[2] * c]]; };
   return {
     'Lift a shrinking square': [
       [2.5, `Start with the base: a square, side a = ${a}.`, x => ({ flat: [{ p: sq(A * ease(x), lo) }] })],
-      [5, 'Lift it and make it smaller as it rises, evenly, until it is a point: the top.', x => { const kk = ease(x), y = lo + H * kk, s = A * (1 - kk); return { faces: sqf(A, s, lo, y), lines: [{ p: sq(A, lo), closed: true }], flat: s > 1 ? [{ p: sq(s, y) }] : [], dots: s <= 1 ? [[0, y, 0]] : [] }; }],
-      [3.5, 'A pyramid: 1/3 of a box with the same base and height. V = 1/3 · a² · h.', () => ({ faces: sqf(A, 0, lo, -lo), lines: [{ p: sq(A, lo), closed: true }] })]],
+      [5, 'Lift it and make it smaller as it rises, evenly, until it is a point: the top.', x => { const kk = ease(x), y = lo + H * kk, s = A * (1 - kk); return { faces: sqf(A, s, lo, y), lines: dr(outline, sub(x, 0, 0.3)), flat: s > 1 ? [{ p: sq(s, y) }] : [], dots: s <= 1 ? [[0, y, 0]] : [] }; }],
+      [3.5, 'A pyramid: 1/3 of a box with the same base and height. V = 1/3 · a² · h.', x => ({ faces: pyr(), lines: [...baseE, ...slant.flatMap(l => dr(l, ease(sub(x, 0, 0.7))))], dots: [P], dotO: 1 - sub(x, 0, 0.5) })]],
+    'Raise the sides': [
+      [3, `Start with the base: a square, side a = ${a}.`, x => ({ flat: [{ p: sq(A * ease(x), lo) }] })],
+      [6.5, 'On each side of the square stands a triangle. Tip all four up together, until their points meet at the top.', x => { const th = PHI * ease(sub(x, 0.15, 1)), o = ease(sub(x, 0, 0.2)); return { flat: [{ p: sq(A, lo) }], faces: fd(SIDE.map((_, i) => face(flap(i, th), [0, lo + 1, 0])), o), lines: SIDE.map((_, i) => ({ p: flap(i, th), closed: true, o, c: VO_COL[4][1] })) }; }],
+      [3.5, `They meet in one point, h = ${h} above the base: a pyramid. V = 1/3 · a² · h.`, x => ({ faces: pyr(), flat: [{ p: sq(A, lo), o: 1 - sub(x, 0, 0.6) }], lines: [...baseE, ...slant] })]],
+    'Carve it out of a box': [
+      [4, `Start with a box with the same square base, a = ${a}, and the same height, h = ${h}.`, x => ({ faces: boxF(ease(sub(x, 0, 0.7))), lines: boxE.flatMap(l => dr(l, ease(sub(x, 0, 0.8)))) })],
+      [4.5, 'Mark the middle of the top, and draw a line from it down to each corner of the base.', x => ({ faces: boxF(1), lines: [...boxE, ...slant.flatMap((l, i) => dr({ ...l, c: '#fde68a', nn: undefined }, ease(sub(x, i * 0.15, 0.55 + i * 0.15))))], dots: [P], dotO: ease(sub(x, 0, 0.15)) })],
+      [6.5, 'Now cut away the four pieces around the pyramid and take them out. Together they are 2/3 of the box.', x => { const kk = ease(sub(x, 0.15, 1)); return { faces: [...[0, 1, 2, 3].flatMap(i => piece(i, kk * A * 1.1, 1 - sub(x, 0.7, 1))), ...pyr(ease(sub(x, 0, 0.4)))], lines: [...boxE.map(l => ({ ...l, o: 1 - sub(x, 0, 0.3) })), ...baseE, ...slant], dots: [P], dotO: 1 - sub(x, 0, 0.3) }; }],
+      [3.5, 'What is left is the pyramid: 1/3 of the box. V = 1/3 · a² · h.', () => ({ faces: pyr(), lines: [...baseE, ...slant] })]],
     'Stack thinner layers': [
-      [6, 'Stack square layers, each one a little smaller than the one below…', x => { const n = 6, shown = Math.ceil(ease(x) * n), F: BFace[] = []; for (let i = 0; i < shown; i++) { const s = A * (1 - (i + 0.5) / n), y0 = lo + (H * i) / n, y1 = lo + (H * (i + 1)) / n; F.push(...sqf(s, s, y0, y1), { p: sq(s, y1), n: [0, 1, 0] }); } return { faces: F }; }],
-      [4, '…make the layers thinner and thinner, and the steps become the smooth pyramid.', x => { if (x > 0.92) return { faces: sqf(A, 0, lo, -lo), lines: [{ p: sq(A, lo), closed: true }] }; const n = Math.round(6 + ease(x) * 30), F: BFace[] = []; for (let i = 0; i < n; i++) { const s = A * (1 - (i + 0.5) / n), y0 = lo + (H * i) / n, y1 = lo + (H * (i + 1)) / n; F.push(...sqf(s, s, y0, y1), { p: sq(s, y1), n: [0, 1, 0] }); } return { faces: F }; }]],
+      [6, 'Stack square layers, each one a little smaller than the one below…', x => { const n = 6, F: BFace[] = []; for (let i = 0; i < n; i++) { const o = Math.min(1, Math.max(0, ease(x) * n - i)); if (o <= 0) break; const s = A * (1 - (i + 0.5) / n), y0 = lo + (H * i) / n, y1 = lo + (H * (i + 1)) / n; F.push(...fd([...sqf(s, s, y0, y1), { p: sq(s, y1), n: UP }], o)); } return { faces: F }; }],
+      [5, '…make the layers thinner and thinner, and the steps become the smooth pyramid.', x => { const k = ease(sub(x, 0.7, 1)), n = Math.round(6 + ease(Math.min(1, x / 0.7)) * 30), F: BFace[] = []; for (let i = 0; i < n; i++) { const s = A * (1 - (i + 0.5) / n), y0 = lo + (H * i) / n, y1 = lo + (H * (i + 1)) / n; F.push(...sqf(s, s, y0, y1), { p: sq(s, y1), n: UP }); } return { faces: [...fd(F, 1 - k), ...pyr(k)], lines: dr(outline, k) }; }]],
   };
 }
 
@@ -108,26 +194,36 @@ export function VolBuild({ t, r, h, a, onFrame, small = false }: { t: VolT; r: n
 
   const play = () => {
     const steps = ways[names.includes(way) ? way : names[0]];
-    let si = 0, t0 = performance.now(), raf = 0, speaking = false, timer = 0, alive = true;
+    // (it. 961, Julian: the drawing came before the voice) each step: the voice starts first; the drawing starts
+    // LEAD ms after the voice is really heard (Heart needs a moment to make its sound) — or, without the voice, after
+    // the first words; the next step only once both the drawing and the sentence are finished
+    const LEAD = 900, LEAD_WORDS = 900, WORD = 330;
+    let si = 0, t0 = performance.now(), drawAt = Infinity, raf = 0, speaking = false, timer = 0, alive = true;
     // (Julian) the app's own voice: the 🔊 / Aa / voice menu, the same as everywhere else
     const voiced = voiceOn && voiceAllowed();
     const startStep = (i: number) => {
-      si = i; t0 = performance.now();
+      si = i; t0 = performance.now(); drawAt = Infinity;
       const words = steps[i][1].split(/\s+/).filter(Boolean);
       const key = 70000 + ++sayN;
       setCaption({ words, said: -1, key });
       window.clearInterval(timer);
-      if (!voiced) { let k = -1; timer = window.setInterval(() => { k++; setCaption(c => (c ? { ...c, said: k } : c)); if (k >= words.length - 1) window.clearInterval(timer); }, 330); return; }
+      if (!voiced) {
+        drawAt = t0 + LEAD_WORDS;
+        let k = -1; timer = window.setInterval(() => { k++; setCaption(c => (c ? { ...c, said: k } : c)); if (k >= words.length - 1) window.clearInterval(timer); }, WORD);
+        return;
+      }
       speaking = true;
       voiceHush(); voiceResume();
-      void voiceSay(steps[i][1], key).done.then(() => { speaking = false; });
+      const said = voiceSay(steps[i][1], key);
+      void said.ready.then(() => { if (alive && si === i) drawAt = performance.now() + LEAD; });
+      void said.done.then(() => { if (si === i) speaking = false; });
     };
     const tick = () => {
       if (!alive) return;
-      const [sec, txt] = steps[si], el = performance.now() - t0, x = Math.min(1, el / (sec * 1000));
+      const [sec, txt] = steps[si], now = performance.now(), el = now - drawAt, x = el <= 0 ? 0 : Math.min(1, el / (sec * 1000));
       live.current.onFrame(steps[si][2](x));
-      const need = Math.max(sec, txt.split(/\s+/).length * 0.36) * 1000;
-      const next = voiced ? el >= sec * 1000 + 300 && !speaking : el >= need + 400;
+      const drawn = x >= 1 && el >= sec * 1000 + 350;
+      const next = voiced ? drawn && !speaking : drawn && now - t0 >= txt.split(/\s+/).length * WORD + 500;
       if (next) {
         if (si < steps.length - 1) startStep(si + 1);
         else { window.setTimeout(() => { if (alive) stop(true); }, 1800); return; }

@@ -1,5 +1,8 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede — – — NOTES-CLAUDE.md
+- 960 — Volume: tabla la fel de mare în Explain; tab-urile pleacă / revin; Stop activ după Done — boardHold.ts — NOTES-CLAUDE.md
+- 959 — Volume: Explain to Me și New Numbers rămân pe corpul ales — VolumeBoard.tsx — NOTES-CLAUDE.md
 - 958 — Volume: trei animații noi la schimbarea tabului — VolumeBoard.tsx — NOTES-CLAUDE.md
 - 957 — Refactor pas C: LinesBoard și MathExplorer mai mici, nimic schimbat în comportament — linesFx.ts, useRoadmapEntry.ts — NOTES-CLAUDE.md
 - 956 — Curățenie după refactor; NOTES: 15 iterații + Repere + index — api.ts — NOTES-CLAUDE.md

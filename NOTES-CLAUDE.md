@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 958) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 19 Dec 2026, after iteration 961) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -514,6 +514,22 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 961 — Volume, How it is built: vocea întâi, apoi desenul; nimic brusc; piramida din cutie / fețe ridicate; Arhimede
+- Cauza nesincronizării: desenul pornea odată cu cererea către voce; Heart are nevoie de o clipă (ready) → desenul o lua înainte. volPlay play(): `drawAt` = momentul în care vocea chiar se aude (voiceSay(...).ready) + LEAD 900 ms; fără voce: după 900 ms de cuvinte; pasul următor doar când desenul (+350 ms) și propoziția s-au terminat (`si === i` pe promisiuni — unei propoziții vechi nu-i mai e permis să schimbe pasul nou).
+- Nimic brusc: helperii `part` / `dr` (o linie desenată treptat pe lungimea ei; închisă doar întreagă), `fd` (fețe care apar / dispar), `sub` (o bucată din 0…1); VolSpin: `o` pe linii / figura plată, `dotO` pe puncte, `nn` pe linii (normalele fețelor pe care le unește → punctată când ambele sunt în spate). Fiecare pas pornește exact de unde s-a oprit cel dinainte.
+- Noi: piramidă „Raise the sides” (pătratul, cele 4 triunghiuri basculate pe laturi — `flap`, unghi PHI = atan2(H, −A) — până se întâlnesc în vârf), „Carve it out of a box” (cutia cu aceeași bază și înălțime, liniile din mijlocul capacului la colțuri, cele 4 bucăți — `piece`, câte 5 fețe — ies în afară: 2/3; rămâne piramida 1/3); sferă „Cylinder less two cones” (Arhimede: cilindrul 2r, două conuri cu vârful la mijloc ies — 2/3·πr³ —, ce rămâne = 4/3·πr³, se transformă în sferă). Bazele hexagon etc. = punctul 3 (caruselul de baze), încă de făcut.
+
+### 960 — Volume: tabla la fel de mare în Explain; tab-urile pleacă / revin; Stop activ după Done
+- Julian: la Explain to Me fereastra se strângea (alt layout, figura mai mică, fără comenzi). Acum: `lay` = layout-ul de repaus și în explicație; figura (mem.fig) și cardul (minHeight = mem.card) păstrează mărimile măsurate în repaus la aceeași lățime; numMin (spațiul formulelor) ținut peste refacerea tablei (mem.num; resetat doar când se schimbă lățimea — înainte efectul [w] îl reseta și la montare).
+- Tab-urile (tabGo): în explicație celelalte se strâng la 0 spre partea lor (max-width / padding / margin −gap / opacity, translateX ±60 + rotateY), cel ales rămâne singur la mijloc; la tabla refăcută în repaus după o explicație (`fromRun`, setat la montarea celei care explică — noua tablă e făcută ÎNAINTE ca vechea să dispară) revin în 1,2 s. Tabla refăcută (New Numbers, Stop) → `animateIn(lastTab)`: una din cele 6 intrări, fără să apese tabul. `back` / `wasSeen` citite o dată în useState (în development efectul rulează de 2 ori).
+- După „Done!” totul rămâne (un tab la mijloc) până la Stop: `explorer/boardHold.ts` (setBoardHold / useBoardHold); ActionButtons `stopOn`; MathExplorer onStop: ținut și fără explicație → resetResult() (tabla refăcută în repaus). Tabla demontată → hold false.
+- Verificat (vocea oprită): desktop (card 1007 = 1007, tabul ales centrat), 375×812, 768×1024, 844×390 — cardul aceeași înălțime în repaus / explicație / după Stop, tab-urile 0 în explicație și înapoi după Stop, tabul ales păstrat, New Numbers păstrează tabul și schimbă numerele, Stop activ după Done, fără scroll orizontal, fără erori.
+
+### 959 — Volume: Explain to Me și New Numbers rămân pe corpul ales
+- Bug (Julian): pe Cone / Sphere / Cube / Pyramid, Explain to Me și New Numbers săreau pe Cylinder (butonul apăsat) și explicau de la cilindru. Cauza: tabla e făcută din nou (key boardKey) la Explain, New Numbers, Stop, « » — starea pornea mereu de la t 0; iar scriptul explica toate cele 6 exemple, începând cu cilindrul.
+- Soluția (VolumeBoard.tsx): `lastTab` la nivel de modul (ca lastMode la Lines) + `tabState(t)`; starea și rotirea (turnStart) pornesc din el; pick() îl setează. Explain to Me explică DOAR corpul de pe tablă, cu numerele pe care le arată (exs[0] pentru cilindru / con / sferă, exs[4] cub, exs[5] piramidă): cilindru (cercul, stivuit), con (cilindrul alături, turnat 1/3, 3 conuri), sferă (în cilindrul 2r, 2/3 → 4/3πr³), cub, piramidă; fiecare se termină cu „Done! …”. `St.one` → liniile doar ale corpului (linesOf(t + 1)).
+- Turul (voStops): „It explains the shape that is on the board, step by step.”
 
 ### 958 — Volume: trei animații noi la schimbarea tabului
 - Julian: pe lângă cele trei de acum (½ tură, ridicare, pagina întoarsă), încă trei, la întâmplare, fără să se repete tabul precedent: 3 = o rotire într-o parte și înapoi (±52°, sin(2πe)), 4 = aceeași în cealaltă parte, 5 = înclinare ~35° în spațiu și înapoi (ax, plus puțin ay / az), 1,9–1,7 s. Figura: 6 moduri (pickFresh(…, 6)); liniile rămân 3.

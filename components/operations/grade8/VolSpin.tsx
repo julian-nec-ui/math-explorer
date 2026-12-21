@@ -23,7 +23,9 @@ const deg = (x: number, y: number): Turn => ({ ax: (x * Math.PI) / 180, ay: (y *
 export const turnStart = (t: VolT): Turn => (t === 3 ? deg(24, 34) : t === 4 ? deg(8.92, -30.26) : TURN0);
 // a frame of "How it is built": glass faces, lines, a flat figure in light, dots
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
-export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; c?: string; w?: number; closed?: boolean; ring?: boolean }[]; flat?: { p: V3[] }[]; dots?: V3[] };
+// (it. 961) `o`: how much it shows (fading in / out); a line's `nn`: the normals of the faces it joins — seen if one of
+// them faces us, dashed otherwise
+export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number };
 // the sizes in drawing units: the radius / half-side, the height
 export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: number; A: number } {
   if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
@@ -66,10 +68,10 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   let key = 0;
   const pts = (ps: V3[]) => ps.map(p => pr(p)).map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   // a 3D curve, cut in seen (solid) and hidden (dashed) pieces
-  const curve = (ps: V3[], front: (i: number) => boolean, col: string, w: number, closed = true) => {
+  const curve = (ps: V3[], front: (i: number) => boolean, col: string, w: number, closed = true, op = 1) => {
     const n = closed ? ps.length : ps.length - 1;
     let cur: V3[] = [], cf: boolean | null = null;
-    const flush = () => { if (cur.length > 1) out.push(<polyline key={key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : w * 0.75) * k} strokeDasharray={cf ? undefined : `${5 * k} ${5 * k}`} opacity={cf ? 1 : 0.7} strokeLinecap="round" />); cur = []; };
+    const flush = () => { if (cur.length > 1) out.push(<polyline key={key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : w * 0.75) * k} strokeDasharray={cf ? undefined : `${5 * k} ${5 * k}`} opacity={(cf ? 1 : 0.7) * op} strokeLinecap="round" />); cur = []; };
     for (let i = 0; i < n; i++) { const f = front(i), a = pr(ps[i]), b = pr(ps[(i + 1) % ps.length]); if (f !== cf) { flush(); cf = f; } if (!cur.length) cur.push(a); cur.push(b); }
     flush();
   };
@@ -95,9 +97,9 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   if (frame) {
     // ——— a frame of "How it is built" ———
     glass(frame.faces ?? []);
-    (frame.lines ?? []).forEach(L => curve(L.p, i => { if (L.front) return L.front(i); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed));
-    (frame.flat ?? []).forEach(F => out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55} stroke="#fff" strokeWidth={2 * k} strokeLinejoin="round" />));
-    (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" />); });
+    (frame.lines ?? []).forEach(L => (L.o ?? 1) > 0.01 && curve(L.p, i => { if (L.front) return L.front(i); if (L.nn) return L.nn.some(seen); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed, L.o ?? 1));
+    (frame.flat ?? []).forEach(F => (F.o ?? 1) > 0.01 && out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55 * (F.o ?? 1)} stroke="#fff" strokeOpacity={F.o ?? 1} strokeWidth={2 * k} strokeLinejoin="round" />));
+    (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
     const V: V3[] = t === 3 ? [[-A, -A, -A], [A, -A, -A], [A, -A, A], [-A, -A, A], [-A, A, -A], [A, A, -A], [A, A, A], [-A, A, A]] : [[-A, -H / 2, -A], [A, -H / 2, -A], [A, -H / 2, A], [-A, -H / 2, A], [0, H / 2, 0]];
