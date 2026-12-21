@@ -143,8 +143,9 @@ function drawRoad() {
     // (it. 700) a school chosen: the other two back in the background (a phone: gone)
     el.className = 'school' + (school === s.id ? ' on' : school ? ' away gone' : ''); el.style.cssText = `--c:${s.c};--from:${['translate(-48px, 10px)', 'translateY(46px) scale(.94)', 'translate(48px, 10px)'][order.indexOf(i)]};animation-delay:${0.5 + order.indexOf(i) * 0.25}s`;
     el.innerHTML = `<div class="ico">${s.ico}</div><h3>${s.name}</h3><div class="g">Grades ${s.grades[0]}–${s.grades[s.grades.length - 1]}</div><p>${s.text}</p>`;
-    // (it. 705, Julian) the school already chosen: a click does nothing (only "‹ All schools" goes back)
-    el.onclick = () => { if (school !== s.id) pickSchool(s.id); }; key(el, s.name);
+    // (it. 705, Julian) the school already chosen: a click does nothing (only "‹ All schools" goes back). (it. 988, Julian)
+    // but with one of its grades open, a click on it shows all its grades again — as "‹ All grades" does, the same animation
+    el.onclick = () => { if (school !== s.id || grade) pickSchool(s.id); }; key(el, s.name);
     road.appendChild(el);
     return el;
   });
@@ -188,6 +189,8 @@ function moveSchools(id) {
   return MOVE_MS;
 }
 function renderCrumbs() {
+  // (it. 988) a grade open: the chosen school's card can be pressed (back to its grades) — roadmap.css .rm-graded
+  root.classList.toggle('rm-graded', !!(school && grade));
   const s = SCHOOLS.find(x => x.id === school);
   // (it. 701) the path on one line (on a phone "Roadmap ›" is left out once a school is chosen: the button goes back)
   // (it. 718, Julian) arrow-shaped steps fitted into each other, lit, with a shadow: the steps before are buttons (bright,
