@@ -1,25 +1,34 @@
 "use client";
 
-// (it. 989, Julian) The foot of every exported PDF page (lessons, tests): whose it is, when, its export code, the page,
-// and a QR code to the site ("Please visit us"). `stamp` null: the same room kept (the pages are laid out before Export
-// PDF is pressed; the stamp is made then, at the moment of the export)
+// (it. 989, Julian) The foot of every exported PDF page (lessons, tests): whose it is, when, its export ID, the page, and
+// a QR code to the site. `stamp` null: the same room kept (the pages are laid out before Export PDF is pressed; the stamp
+// is made then, at the moment of the export).
+// (it. 991, Julian) a line of its own above it (never through the QR code), a little thicker and 3px wider than the page's
+// content on each side, as far from the last card as the cards are from each other; the words in three lines —
+// "… Prepared for …", "Exported on … · Export ID: …", "Copyright © Math Explorer 2026 — …" —; on the right "Please
+// visit us" (smaller) over the QR code (15% bigger), and "Page n of N" under it
 import { type ReactElement } from 'react';
 import { siteQr, type Stamp } from '../../../lib/exportStamp';
 
-export const STAMP_FOOT = 66;
+// (the line's own room above the foot, the foot itself)
+export const STAMP_LINE = 14, STAMP_FOOT = 84;
+const QR = 51;
 
 export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page: number; pages: number }): ReactElement {
   const qr = siteQr();
+  const year = new Date().getFullYear();
   return (
-    <div className="flex items-end justify-between gap-4 border-t border-zinc-200 pt-1.5" style={{ height: STAMP_FOOT }}>
-      <div className="flex flex-col text-[10.5px] leading-[1.5] text-zinc-500" style={{ visibility: stamp ? 'visible' : 'hidden' }}>
+    <div className="relative flex items-end justify-between gap-4" style={{ height: STAMP_FOOT + STAMP_LINE, paddingTop: STAMP_LINE }}>
+      <span aria-hidden="true" className="absolute top-0 -left-[3px] -right-[3px] h-[1.5px] rounded-full bg-zinc-300" />
+      <div className="flex flex-col self-end pb-[2px] text-[10.5px] leading-[1.55] text-zinc-500" style={{ visibility: stamp ? 'visible' : 'hidden' }}>
         <span>Math Explorer · Prepared for <b className="font-bold text-zinc-700">{stamp?.name ?? 'x'}</b>{stamp?.email ? <> · {stamp.email}</> : null}</span>
-        <span>Exported {stamp?.when ?? 'x'} · Export <b className="font-mono font-bold text-zinc-700">{stamp?.code ?? 'x'}</b></span>
-        <span>© Math Explorer — for the personal use of this account only · Page {page} of {pages}</span>
+        <span>Exported on {stamp?.when ?? 'x'} · Export ID: <b className="font-mono font-bold text-zinc-700">{stamp?.code ?? 'x'}</b></span>
+        <span>Copyright © Math Explorer {year} — for the personal use of this account only.</span>
       </div>
-      <div className="flex flex-none flex-col items-center gap-0.5">
-        <svg viewBox={`0 0 ${qr.n} ${qr.n}`} width={44} height={44} shapeRendering="crispEdges" aria-hidden="true"><path d={qr.d} fill="#111827" /></svg>
-        <span className="text-[8.5px] font-semibold whitespace-nowrap text-cyan-700">Please visit us</span>
+      <div className="flex flex-none flex-col items-center gap-[3px]">
+        <span className="text-[7.5px] font-semibold whitespace-nowrap text-cyan-700">Please visit us</span>
+        <svg viewBox={`0 0 ${qr.n} ${qr.n}`} width={QR} height={QR} shapeRendering="crispEdges" aria-hidden="true"><path d={qr.d} fill="#111827" /></svg>
+        <span className="text-[9.5px] font-semibold whitespace-nowrap text-zinc-500">Page {page} of {pages}</span>
       </div>
     </div>
   );

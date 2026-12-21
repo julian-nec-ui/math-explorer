@@ -7,12 +7,14 @@
 // given beside the right one (✓ / ✗ / not answered), then how to solve the missed ones, then the last results of the
 // level. The window as the lessons' one: All questions | Only the missed ones, Colour | Grey, the pages counted.
 // Made as the lessons' PDF (ExportPdf): the pages laid out off the screen, drawn at 300 dpi, put into a PDF
-import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
+import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../testUi';
-import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, freezeSvgs, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
+import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
+import { PdfProgress } from './PdfProgress';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
@@ -81,6 +83,15 @@ function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; o
   }, [r, onlyMissed]);
   const col = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<number[][] | null>(null);
+  // (it. 991) room kept free above the foot; a drawn page still running past it → more room, laid out again
+  const [slack, setSlack] = useState(SLACK);
+  const wrap = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!pages || !wrap.current) return;
+    let over = 0;
+    wrap.current.querySelectorAll<HTMLElement>('[data-pdf-page]').forEach(pg => over = Math.max(over, pageOver(pg)));
+    if (over > 0 && slack < 400) { setSlack(x => x + over + 8); setPages(null); }
+  }, [pages, slack]);
   useEffect(() => {
     let live = true;
     setPages(null);
@@ -93,7 +104,7 @@ function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; o
       let cur: number[] = [], used = 0;
       items.forEach((it, i) => {
         const need = h[i] + (cur.length ? GAP : 0) + (it.kind === 'sec' && i + 1 < items.length ? h[i + 1] + GAP : 0);
-        if (cur.length && used + need > ROOM) { out.push(cur); cur = []; used = 0; }
+        if (cur.length && used + need > ROOM - slack) { out.push(cur); cur = []; used = 0; }
         used += h[i] + (cur.length ? GAP : 0);
         cur.push(i);
       });
@@ -101,11 +112,11 @@ function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; o
       setPages(out);
     })();
     return () => { live = false; };
-  }, [items]);
+  }, [items, slack]);
   useEffect(() => { if (pages) onLaid(pages.length); }, [pages, onLaid]);
   if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.map((it, i) => <div key={i}><ItemView it={it} r={r} crumb={crumb} /></div>)}</div>;
   return (
-    <>
+    <div ref={wrap}>
       {pages.map((pg, k) => (
         <div key={k} data-pdf-page={k} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
           <div className="flex items-start justify-between gap-4 border-b border-zinc-200 text-[11px] text-zinc-500" style={{ height: HEAD - 10, marginBottom: 10 }}>
@@ -115,7 +126,7 @@ function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; o
           <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -130,6 +141,17 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   const [grey, setGrey] = useState(false);
   const [pages, setPages] = useState(0);
   const [phase, setPhase] = useState<Phase>({ at: 'idle' });
+  // (it. 990, Julian) while exporting, Colour / Grey and Export PDF are off and only Cancel answers — it asks first:
+  // "Do you really want to cancel this export?" (Yes stops it and closes; No goes on). The ✕, Esc and a click outside
+  // ask the same. Not exporting: they close at once, as before
+  const [ask, setAsk] = useState(false);
+  const askRef = useRef(false);
+  askRef.current = ask;
+  const runningRef = useRef(false);
+  runningRef.current = phase.at === 'run';
+  const tryClose = () => { if (runningRef.current) setAsk(true); else onClose(); };
+  const tryCloseRef = useRef(tryClose);
+  tryCloseRef.current = tryClose;
   const host = useRef<HTMLDivElement | null>(null);
   const root = useRef<Root | null>(null);
   const stop = useRef(false);
@@ -144,7 +166,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   }, []);
   useEffect(() => { setPages(0); root.current?.render(<TestDoc r={r} onlyMissed={onlyMissed} crumb={crumb} onLaid={setPages} />); }, [r, onlyMissed, crumb]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !askRef.current) { e.preventDefault(); tryCloseRef.current(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -173,6 +195,9 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]) });
       }
       if (stop.current) return;
+      // (it. 990) the question still open: the file waits for the answer — Yes: nothing is saved; No: saved now
+      while (askRef.current && !stop.current) await new Promise(res => window.setTimeout(res, 100));
+      if (stop.current) return;
       const url = URL.createObjectURL(jpegPdf(out, `${opLabel} - test results (${r.level.label})`));
       const a = document.createElement('a');
       a.href = url; a.download = file;
@@ -187,10 +212,10 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   const pct = phase.at === 'run' && pages ? Math.round((phase.done / pages) * 100) : phase.at === 'done' ? 100 : 0;
   const key = (on: boolean) => `mx-cg-key ${on ? 'is-on' : ''}`;
   return createPortal(
-    <div className="animate-backdrop-in fixed inset-0 z-[100] flex overflow-y-auto overscroll-contain p-4 max-sm:p-2 bg-black/60 backdrop-blur-[3px]" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="animate-backdrop-in fixed inset-0 z-[100] flex overflow-y-auto overscroll-contain p-4 max-sm:p-2 bg-black/60 backdrop-blur-[3px]" onMouseDown={e => { if (e.target === e.currentTarget) tryClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="tpdf-title" data-test-pdf
         className="animate-dialog-in relative m-auto w-full max-w-[27rem] rounded-2xl border border-[#4a5059] bg-linear-[160deg,#3b4048_0%,#272b32_38%,#1b1e23_75%,#14161a_100%] p-4 sm:p-5 text-zinc-200 text-[0.9rem] leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1.5rem_3rem_rgba(0,0,0,0.6)]">
-        <CloseX corner onClick={onClose} />
+        <CloseX corner onClick={tryClose} />
         <h2 id="tpdf-title" className="relative pr-9 text-[1.1rem] sm:text-[1.2rem] font-black leading-tight text-[#c4b5fd]">Export the results as PDF</h2>
         <div className="relative mt-1 text-[0.78rem] text-zinc-400">{crumb}</div>
         <ul className="relative mt-3 space-y-0.5">
@@ -217,14 +242,14 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
           </div>
           {phase.at !== 'done' && (
             <div className="flex gap-1.5 sm:gap-2">
-              <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
+              <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={tryClose}>Cancel</button>
               <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}><PdfIcon />{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
             </div>
           )}
         </div>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">
-            <div className="mx-pdf-track"><div className="mx-pdf-fill" style={{ width: `${pct}%` }} /></div>
+            <PdfProgress pct={pct} />
             <div className="mt-1.5 flex justify-between text-[0.78rem] text-zinc-300"><span>{phase.label}</span><span className="tabular-nums">{pct}%</span></div>
           </div>
         )}
@@ -237,6 +262,11 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
           </div>
         )}
       </div>
+      {ask && (
+        <TestDialog id="cancel-export" title="Do you really want to cancel this export?" oneLine onClose={() => setAsk(false)} ok={() => { stop.current = true; setAsk(false); onClose(); }} okLabel="Yes" closeLabel="No">
+          The PDF is not saved yet: the pages made so far will be lost.
+        </TestDialog>
+      )}
     </div>,
     document.body,
   );

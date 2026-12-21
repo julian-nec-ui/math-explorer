@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț” — PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, pdfDemo.tsx, PdfProgress.tsx, globals.css — NOTES-CLAUDE.md
+- 990 — Export PDF (lecții și teste): în timpul exportului doar Cancel e activ, și întreabă „Do you really want to cancel this export?” — ExportPdf.tsx, TestPdf.tsx, globals.css — NOTES-CLAUDE.md
 - 989 — ⚠ VERY IMPORTANT (reper R12) — PDF-uri exportate (lecții și teste): ștampila contului pe fiecare pagină + cod de export + QR — exportStamp.ts, .d.ts, PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, accounts.ts — NOTES-CLAUDE.md
 - 988 — Roadmap: click pe școala aleasă, cu o clasă deschisă → înapoi la toate clasele școlii — roadmapScript.ts, roadmap.css — NOTES-CLAUDE.md
 - 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — NOTES-CLAUDE.md

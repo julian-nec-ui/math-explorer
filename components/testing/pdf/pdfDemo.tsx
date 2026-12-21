@@ -126,12 +126,15 @@ export function TryProbCard({ x, Pic }: { x: TryProb; Pic: (p: { children: React
       {x.q.pic && <div className="flex-none max-w-[400px] flex justify-center"><Pic><>{x.q.pic}</></Pic></div>}
       <div className="flex-1 min-w-[220px] text-[15px] leading-[1.45] text-zinc-100 [&_b:not([style])]:text-[#00ccff] [text-wrap:pretty]">
         <div className="mb-1 text-[13px] font-black text-[#fbbf24]">Exercise {x.no}</div>
-        <div>{fracNodes(x.q.ask)}</div>
-        <div className="mt-3 flex items-center gap-3 text-zinc-300">
+        {/* (it. 991, Julian) the question's own words kept on one line ("Its area is ?π"), and Answer right after them
+            when there is room — not on a line of its own pressed under the words */}
+        <div className="[&_[data-ask]]:whitespace-nowrap">{fracNodes(x.q.ask)}
+        <span className="ml-3 mt-2 inline-flex items-center gap-3 align-middle text-zinc-300">
           <span>Answer:</span>
           {a.t === 'frac' ? <span className="inline-flex flex-col items-center gap-1"><span className={box} /><span className="w-[72px] h-[2px] bg-zinc-300" /><span className={box} /></span>
             : a.t === 'choice' ? <span className="flex flex-wrap gap-x-4 gap-y-1">{a.opts.map(o => <span key={o} className="inline-flex items-center gap-1.5"><span className="inline-block w-[14px] h-[14px] rounded-full border-2 border-zinc-400" />{o}</span>)}</span>
               : <span className="inline-block w-[120px] h-[34px] rounded-md border-2 border-zinc-400 bg-zinc-950" />}
+        </span>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 989) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 991) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -526,6 +526,17 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț”
+- `PdfStamp.tsx`: linie proprie deasupra subsolului (1.5 px, 3 px mai lată decât conținutul pe fiecare parte, `STAMP_LINE` 14), nu mai trece prin QR; trei rânduri: „Math Explorer · Prepared for … · e-mail”, „Exported on … · Export ID: MX-…”, „Copyright © Math Explorer <an> — for the personal use of this account only.”; dreapta: „Please visit us” (7.5 px) deasupra QR-ului (51 px, +15%), „Page n of N” sub QR. `FOOT` = `STAMP_FOOT` 84 + `STAMP_LINE`.
+- Suprapuneri (Julian, telefon: ultimul card intra peste subsol): `SLACK` 16 px rezervă la paginare + verificare după desenare (`pageOver` în `ExportPdf.tsx`, folosit și în `TestPdf.tsx`): dacă un card trece de subsol, rezerva crește cu cât a depășit + 8 și paginile se refac. Măsurat 375×812: cel puțin 34 px între ultimul card și linia subsolului (înainte 0).
+- `pdfDemo.tsx` `TryProbCard`: partea evidențiată a întrebării (`[data-ask]`) nu se mai rupe („Its area is ?π”), iar „Answer: [casetă]” vine în continuarea textului, pe același rând când are loc.
+- `PdfProgress.tsx` (nou, machetă aprobată — prima variantă): la fiecare pagină gata, un glonț luminos pleacă din stânga până la noul capăt (380 ms), flash unde aterizează, bara colorată până acolo, apoi liniște; dacă pagina următoare vine înainte să aterizeze, culoarea precedentă e pusă imediat. Scoase sclipirea și pulsul infinite (`globals.css` `.mx-pdf-fill`, `.mx-pdf-bullet`, `.mx-pdf-flash`). Netestat vizual (panoul de browser e ascuns, animațiile nu rulează acolo).
+
+### 990 — Export PDF (lecții și teste): în timpul exportului doar Cancel e activ, și întreabă „Do you really want to cancel this export?”
+- `ExportPdf.tsx` / `TestPdf.tsx`: Colour/Grey și Export PDF erau deja dezactivate în timpul exportului; acum se și văd stinse (`globals.css` `.mx-cg-key:disabled` opacity .45 + grayscale). Cancel, ✕, Esc și click în afară, în timpul exportului → `tryClose` → `TestDialog` standard (`cancel-export`, Yes/No, „The PDF is not saved yet: the pages made so far will be lost.”). Yes: `stop.current = true` + închide; No: exportul continuă. Fără export: se închid direct, ca înainte.
+- Dacă exportul se termină cât timp întrebarea e deschisă, fișierul NU se salvează până la răspuns (`while (askRef.current)` înainte de descărcare): Yes → nimic salvat, No → salvat.
+- Verificat (descărcarea interceptată): desktop — butoane [Colour off, Grey off, Cancel on, Exporting… off], Cancel și Esc deschid întrebarea, No continuă, Yes închide fără fișier; exportul terminat în timpul întrebării: 0 fișiere până la răspuns, Yes → 0, No → 1 + „Done”. Telefon 375×812: întrebarea încape (337 px).
 
 ### 989 — ⚠ VERY IMPORTANT (reper R12) — PDF-uri exportate (lecții și teste): ștampila contului pe fiecare pagină + cod de export + QR
 - Decizia lui Julian (marketing/copyright): descurajare, nu lacăt. Pe fiecare pagină, jos: „Math Explorer · Prepared for <Nume> · e-mail mascat”, „Exported 21 Dec 2026, 17:22:08 CST · Export MX-XXXX-XXXX”, „© … for the personal use of this account only · Page n of N”, și un cod QR „Please visit us” spre site.
