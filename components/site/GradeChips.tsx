@@ -89,14 +89,8 @@ export function GradeChips(): ReactElement {
     // each part: the window it is seen through (x, y, w, h, or a diagonal cut) and where it comes from (% of the panel)
     // (`diag`: Explore's two triangles, cut along the diagonal top-left → bottom-right)
     type Part = { x: number; y: number; w: number; h: number; diag?: 'up' | 'down'; from: [number, number] };
-    // (it. 971, Julian: Learn's and Explore's foot still flashed on a Samsung — Explain's, whose lower half is one wide, low
-    // piece, never) a phone: three parts — the left and right ones only over the top ~70%, and the foot one wide piece
-    // coming up from below, as Explain's lower half; all three meet at the same moment
-    const ph = onPhone(), footY = Math.round(H * 0.7);
-    const foot: Part = { x: 0, y: footY, w: W, h: H - footY, from: [0, 14] };
     const parts: Part[] = open === 0
-      ? ph ? [{ x: 0, y: 0, w: hw, h: footY, from: [-27.5, 0] }, { x: hw, y: 0, w: W - hw, h: footY, from: [27.5, 0] }, foot]
-        : [{ x: 0, y: 0, w: hw + OV, h: H, from: [-27.5, 0] }, { x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [27.5, 0] }]
+      ? [{ x: 0, y: 0, w: hw + OV, h: H, from: [-27.5, 0] }, { x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [27.5, 0] }]
       : open === 1
         // (it. 876, Julian: Explain the other way — from the middle out: each half starts over the middle line (its top half
         // a quarter of the panel lower, its bottom half as much higher) and opens out to its place; everywhere)
@@ -107,11 +101,12 @@ export function GradeChips(): ReactElement {
         // a phone keeps Explore's two straight halves coming at 45° (it. 787, 842), a tablet / desktop the cut along the
         // diagonal (it. 786))
         : onPhone()
-          ? [{ x: hw, y: 0, w: W - hw, h: footY, from: [12, -12] }, { x: 0, y: 0, w: hw, h: footY, from: [-12, 12] }, foot]
+          ? [{ x: hw - OV, y: 0, w: W - hw + OV, h: H, from: [12, -12] }, { x: 0, y: 0, w: hw + OV, h: H, from: [-12, 12] }]
           : [{ x: 0, y: 0, w: W, h: H, diag: 'up', from: [12, -12] }, { x: 0, y: 0, w: W, h: H, diag: 'down', from: [-12, 12] }];
     // (it. 786, Julian: Explore flickered on a phone held upright — the background too) its triangles were cut with a
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
+    const scrW = document.documentElement.clientWidth;
     const a = Math.atan2(H, W), L = Math.ceil(Math.hypot(W, H)) + 2, deg = (a * 180) / Math.PI;
     const ms = quick(onPhone() ? 1000 : 1100);
     // (it. 785, Julian: on a phone held upright the page jerked up and down as the panel came) the halves start outside the
@@ -172,9 +167,8 @@ export function GradeChips(): ReactElement {
       Object.assign(slab.style, { position: 'absolute', left: '0', top: '0', width: `${W}px`, height: `${H}px`, transformStyle: flat3d ? 'flat' : 'preserve-3d', willChange: 'transform', backfaceVisibility: 'hidden', pointerEvents: 'none' });
       // the cut: a line from (x0, y0) at angle ang, len long; its middle is the hinge
       const cut = pt.diag ? { x0: 0, y0: 0, ang: deg, len: Math.hypot(W, H) }
-        : pt === foot ? { x0: 0, y0: footY, ang: 0, len: W }
         : open === 1 ? { x0: 0, y0: hh, ang: 0, len: W }
-        : { x0: hw, y0: 0, ang: 90, len: ph ? footY : H };
+        : { x0: hw, y0: 0, ang: 90, len: H };
       const ux = Math.cos((cut.ang * Math.PI) / 180), uy = Math.sin((cut.ang * Math.PI) / 180);
       const hx = cut.x0 + (ux * cut.len) / 2, hy = cut.y0 + (uy * cut.len) / 2;
       slab.style.transformOrigin = `${hx.toFixed(1)}px ${hy.toFixed(1)}px`;
@@ -214,8 +208,17 @@ export function GradeChips(): ReactElement {
       const rot = q.edge.style.transform.split(' ')[0];
       for (let k = 0; k <= 24; k++) {
         const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
-        const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
         const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
+        const dx0 = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
+        // (it. 975, Julian: the flash shows only on a phone held UPRIGHT, only for Learn and Explore — whose halves come in
+        // from the sides —, never for Explain (up / down) nor sideways, where the panel is far narrower than the screen)
+        // upright, the panel is nearly as wide as the screen, so the halves started PAST the screen's left / right edge —
+        // the one thing only those cases share. Now a half never crosses the screen's side: its outer edge (narrowed by
+        // the tilt, squeezed toward the cut) is kept 2 px inside it; the move is the same, only held at the edge
+        const cosT = Math.cos((tl * Math.PI) / 180);
+        const dx = pt.diag || open === 1 ? dx0 : pt.x < hw
+          ? Math.max(dx0, 2 - r.left - hw * (q.flat3d ? 1 - cosT : 0))
+          : Math.min(dx0, scrW - 2 - r.left - hw - (W - hw) * (q.flat3d ? cosT : 1));
         // (it. 953 fix) flat from 80% on: a plain 2D move, and nothing at all at the end — the same picture as the real
         // panel when they swap, no resampling flash
         // (a phone: the tilt drawn in 2D only — the half squeezed toward its cut by cos(tilt), across the cut — a plain 2D

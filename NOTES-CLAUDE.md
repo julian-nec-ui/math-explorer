@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 974) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 975) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului
+- Indiciu Julian: apare doar pe telefon ținut VERTICAL, doar la Learn/Explore (jumătăți din lateral), niciodată la Explain (sus/jos) și niciodată în landscape (acolo panoul e mult mai îngust decât ecranul). Singurul lucru comun: în portret panoul e aproape cât ecranul, deci jumătățile porneau DINCOLO de marginea stânga/dreapta a ecranului (minL −85 px).
+- `GradeChips.tsx`: varianta în 3 părți din 971 scoasă (2 jumătăți ca înainte). În fiecare cadru `dx` e limitat (clamp) ca marginea exterioară a jumătății (îngustată de înclinare, `cosT`) să stea la 2 px în ecran (`scrW` = clientWidth). Verificat 375×812: Learn/Explore min 2, max 373 (în ecran), Explain neschimbat. Efect vizual: jumătățile se „desfac” de la marginile ecranului spre mijloc, în loc să intre din afara lui. Desktop/tabletă: loc destul, nimic schimbat.
+- Glitch-ul „la plecare” (închidere): gradeClose0/2 nu ies din ecran (scale .9 compensează translate ±1.25rem) — de urmărit dacă persistă.
 
 ### 974 — Bara de derulare: la intrare la mijlocul ecranului, apoi lată la derulare; piramida și conul mai înalte, ~80% din cutie
 - `PageScrollHint.tsx`: la intrare (după 400 ms) bara subțire (6 px) apare centrată vertical pe ecran ~1,8 s, apoi se stinge; la derulare / atingere în bandă / tragere devine lată (`HINT_STRIP-5`=15 px, la 3 px de margine → ~2 px de muchia roșie a cutiei) și urmărește poziția paginii.
