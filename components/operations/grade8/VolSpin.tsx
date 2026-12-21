@@ -21,18 +21,24 @@ export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
 // (Julian) the cube first comes in a little from above, a corner towards you
 const deg = (x: number, y: number): Turn => ({ ax: (x * Math.PI) / 180, ay: (y * Math.PI) / 180, az: 0 });
 // the start turn (also "Back to the start"): cube X24° Y34°, pyramid X8.92° Y-30.26°, read exactly from Julian's turn in the app
-export const turnStart = (t: VolT): Turn => (t === 3 ? deg(24, 34) : t === 4 ? deg(8.92, -30.26) : TURN0);
+// (it. 993, Julian) a pyramid on a picked base: that base's own turn (pyrBases' view), so h, R, e, r and s are seen apart
+export const turnStart = (t: VolT, pb?: PyrBase): Turn => (t === 3 ? deg(24, 34) : t === 4 ? (pb ? deg(pb.view.ax, pb.view.ay) : deg(8.92, -30.26)) : TURN0);
 // a frame of "How it is built": glass faces, lines, a flat figure in light, dots
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
 // (it. 961) `o`: how much it shows (fading in / out); a line's `nn`: the normals of the faces it joins — seen if one of
 // them faces us, dashed otherwise
 export type BFrame = { faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
 // the sizes in drawing units: the radius / half-side, the height
-export function dims(t: VolT, r: number, h: number, a: number): { R: number; H: number; A: number } {
+export function dims(t: VolT, r: number, h: number, a: number, pb?: PyrBase): { R: number; H: number; A: number } {
   if (t === 3) { const u = Math.min(40, 260 / (a * 1.35)); return { R: 0, A: (a * u) / 2, H: a * u }; }
   // (it. 974, Julian: the pyramid — and the cone — came out very flat; drawn at least 1.25× as tall as their base is wide
   // (the numbers on them stay the real ones); the shape then fills ~80% of its box's height
-  if (t === 4) { const u = Math.min(40, 260 / Math.max(h, a * 1.05)); return { R: 0, A: (a * u) / 2, H: Math.max(h * u, 1.25 * a * u) }; }
+  // (it. 993, Julian — mock-ups v1…v6) a picked base: drawn as tall as Julian chose for it (rho × the base's reach)
+  if (t === 4) {
+    const u = Math.min(40, 260 / Math.max(h, a * 1.05)), A = (a * u) / 2;
+    if (pb) return { R: 0, A, H: pb.view.rho * Math.max(...pyrPts(pb, a, A).map(q => Math.hypot(q[0], q[1]))) };
+    return { R: 0, A, H: Math.max(h * u, 1.25 * a * u) };
+  }
   const u = Math.min(40, 280 / Math.max(h, 2 * r), 150 / r); return { R: r * u, A: 0, H: t === 2 ? 2 * r * u : t === 1 ? Math.max(h * u, 2.5 * r * u) : h * u };
 }
 
@@ -54,7 +60,9 @@ export function screenTurn(t: Turn, dX: number, dY: number, dZ = 0): Turn {
 // (it. 964) a pyramid base's corners in drawing units: like the square's (its half side = A), shrunk if it reaches further
 export function pyrPts(pb: PyrBase | undefined, a: number, A: number): [number, number][] {
   if (!pb) return [[-A, -A], [A, -A], [A, A], [-A, A]];
-  const P = pb.pts(a), u = A / (a / 2), far = Math.max(...P.map(q => Math.hypot(q[0], q[1]))), f = Math.min(1, (a / 2) * Math.SQRT2 * 1.06 / far);
+  // (it. 993, Julian) drawn always in the shape Julian picked the views on (a = 6), grown to this a — a rectangle 4 by 2
+  // would come out a thin strip, its lines on top of each other; the numbers on it stay the real ones
+  const P = pb.pts(6).map(q => [(q[0] * a) / 6, (q[1] * a) / 6]), u = A / (a / 2), far = Math.max(...P.map(q => Math.hypot(q[0], q[1]))), f = Math.min(1, (a / 2) * Math.SQRT2 * 1.06 / far);
   return P.map(q => [q[0] * u * f, q[1] * u * f]);
 }
 
@@ -68,7 +76,15 @@ function hull(P: [number, number][]): [number, number][] {
   return [...lo.slice(0, -1), ...up.slice(0, -1)];
 }
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb }: { pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number> }): ReactElement {
+// (it. 993) where the pyramid's right triangles are on the screen, for TriFly: the picture, and the top T, the centre O, the
+// corner V (R, e) and the foot M (r, s) in its own units
+export type TriAnchors = { svg: SVGSVGElement | null; T: number[]; O: number[]; V: number[]; M: number[] };
+// a point's distance to a segment (on the screen)
+const dSeg = (p: number[], a: number[], b: number[]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1; const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy); };
+const angAt = (o: number[], a: number[], b: number[]) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1)))); };
+export const PY_H = '#a78bfa', PY_E = '#fb923c', PY_S = '#4ade80', PY_GREY = '#64748b';
+
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors }: { pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
@@ -83,7 +99,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   };
   const pr = (p: V3): V3 => { const q = rot(p), k = DIST / (DIST - q[2]); return [q[0] * k, -q[1] * k, q[2]]; };
   const seen = (n: V3) => rot(n)[2] > 0;
-  const { R, H, A } = dims(t, r, h, a);
+  const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
   // (it. 964) a build frame that reaches further (sides lying flat): the box made bigger to hold it
@@ -91,7 +107,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // proportion (never stretched) —, measured on the shape as it starts (turnStart), so it keeps its size while turned;
   // worked out again for new numbers or another shape. A build frame that reaches further (sides lying flat) may only
   // make it smaller (its reach must fit too)
-  const st = turnStart(t);
+  const st = turnStart(t, pb);
   const rotAt = (p: V3, tu: Turn): V3 => {
     let [x, y, z] = p;
     let c = Math.cos(tu.ay), s2 = Math.sin(tu.ay);[x, z] = [x * c + z * s2, -x * s2 + z * c];
@@ -140,6 +156,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const corner = (c: V3, s: number) => { const P = [[c[0], c[1] + s, c[2]], [c[0] + s, c[1] + s, c[2]], [c[0] + s, c[1], c[2]]] as V3[]; out.push(<polyline key={key++} points={pts(P)} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />); };
   const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
 
+  let ancPts: Omit<TriAnchors, 'svg'> | null = null;
   const Lt: V3 = [-0.45, 0.6, 0.65];
   const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
     const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
@@ -172,7 +189,14 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const E = new Map<string, { v: number[]; f: number[] }>();
     faces.forEach((f, fi) => f.ix.forEach((v, j) => { const w = f.ix[(j + 1) % f.ix.length], kk = `${Math.min(v, w)}-${Math.max(v, w)}`; if (!E.has(kk)) E.set(kk, { v: [v, w], f: [] }); E.get(kk)!.f.push(fi); }));
     // (Julian) the cube's edge that is also the triangle's side a: only the green line there, never two lines on top of each other
-    E.forEach(e => { if (t === 3 && e.v.includes(2) && e.v.includes(6) && sv('a') >= 1) return; const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, 2.2, false); });
+    // (it. 993, Julian: thinner) a pyramid on a picked base: its edges thinner, and the edge that is e drawn as e (orange)
+    const pv = t === 4 && pb ? pb.view : null;
+    const seg2: number[][][] = [], edgeIx = new Map<string, number>();
+    E.forEach((e, kk) => {
+      if (t === 3 && e.v.includes(2) && e.v.includes(6) && sv('a') >= 1) return;
+      if (pv) { const p = pr(V[e.v[0]]), q = pr(V[e.v[1]]); edgeIx.set(kk, seg2.length); seg2.push([p, q]); if (e.v.includes(nb) && e.v.includes(pv.vi % nb) && sv('e') >= 1) return; }
+      const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, pv ? 1.4 : 2.2, false);
+    });
     if (t === 3) {
       // the bottom diagonal d, the vertical edge a, the long diagonal D: a right triangle
       const P0 = V[0], P2 = V[2], P6 = V[6];
@@ -184,16 +208,90 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       if (len(P0, P2) > 40 && sv('d') >= 1) away(P0, P2, P6, 'd');
       if (len(P2, P6) > 40 && sv('a') >= 1) away(P2, P6, P0, `a = ${a}`);
       if (len(P0, P6) > 40 && sv('D') >= 1) away(P0, P6, P2, 'D');
-    } else if (pb && pb.id !== 'square') {
-      // (it. 964) another base: the height, and the base's own lengths on its sides (a rhombus: its diagonals)
-      const T0 = V[nb], O: V3 = [0, -H / 2, 0];
-      if (sv('h') > 0) tri(T0, mix(T0, O, sv('h')));
-      if (len(T0, O) > 50 && sv('h') >= 1) away(T0, O, V[0], `h = ${h}`);
-      if (pb.id === 'rhombus' && sv('a') > 0) {
-        tri(V[1], mix(V[1], V[3], sv('a')), seen([0, -1, 0])); tri(V[0], mix(V[0], V[2], sv('a')), seen([0, -1, 0]));
-        if (sv('a') >= 1) { away(V[1], O, V[0], `d₁ = ${a + 2}`); away(V[2], O, V[1], `d₂ = ${a}`); }
+    } else if (pv && pb) {
+      // ——— (it. 993, Julian — mock-ups "pyramid: all bases, best view" v1…v6) the pyramid on any base, its right
+      // triangles inside: the height h (purple), R from the centre O to a corner and the edge e over it (orange), r from
+      // O straight to a side and the slanted height s over it (green) — dashed inside the pyramid, e and s solid on a face
+      // we see, dashed behind; the base's diagonals / radii thin and grey (as Julian picked them for each base); the right
+      // angles at O and M; every word put where it stands clearest, beside its own line ———
+      const T0 = V[nb], O: V3 = [0, -H / 2, 0], vi = pv.vi % nb, fi = pv.fi % nb, Vi = V[vi], P1 = V[fi], P2 = V[(fi + 1) % nb];
+      const ex = P2[0] - P1[0], ez = P2[2] - P1[2], tt = -(P1[0] * ex + P1[2] * ez) / (ex * ex + ez * ez), M: V3 = [P1[0] + ex * tt, -H / 2, P1[2] + ez * tt];
+      ancPts = { T: pr(T0), O: pr(O), V: pr(Vi), M: pr(M) };
+      // (the radius / half diagonal left out: worked out once, on the pyramid as it first shows itself — it stays the same
+      // line while turned)
+      let skip = -1;
+      if (pv.extra === 'tri' || pv.extra === 'hex') {
+        const s2 = bp.map(q => { const w = rotAt([q[0], -H / 2, q[1]], st); return [w[0], -w[1]]; });
+        let best = Infinity;
+        s2.forEach((p, i) => { if (i === vi) return; const g = pv.extra === 'hex' ? p[0] : angAt(p, s2[(i + 1) % nb], s2[(i + nb - 1) % nb]); if (g < best) { best = g; skip = i; } });
       }
-      if (sv('a') >= 1) pb.edges(a).forEach(([i, txt]) => { if (len(V[i], V[(i + 1) % nb]) > 40) away(V[i], V[(i + 1) % nb], O, txt); });
+      const ln = (p0: V3, q0: V3, col: string, w: number, solid: boolean): number => {
+        const p = pr(p0), q = pr(q0); seg2.push([p, q]);
+        out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(solid ? w : w * 0.9) * k} strokeDasharray={solid ? undefined : `${4 * k} ${3.5 * k}`} strokeLinecap="round" />);
+        return seg2.length - 1;
+      };
+      type Lb = { s: string; own: number; c: string };
+      const labs: Lb[] = [];
+      // the base's own lines (a rhombus: its diagonals are its numbers, drawn with them)
+      const dgv = pb.id === 'rhombus' ? Math.max(sv('a'), sv('R')) : sv('R');
+      if (dgv > 0) {
+        if (pv.extra === 'diag') {
+          const d1 = ln(O, mix(O, V[1], dgv), PY_GREY, 1, false), d1b = ln(O, mix(O, V[3], dgv), PY_GREY, 1, false), d2 = ln(O, mix(O, V[2], dgv), PY_GREY, 1, false), d2b = ln(O, mix(O, V[0], dgv), PY_GREY, 1, false);
+          if (pb.id === 'rhombus' && sv('a') >= 1) { labs.push({ s: `d₁ = ${a + 2}`, own: vi === 1 ? d1b : d1, c: '#cbd5e1' }, { s: `d₂ = ${a}`, own: vi === 2 ? d2b : d2, c: '#cbd5e1' }); }
+        } else if (pv.extra !== 'none') for (let i = 0; i < nb; i++) if (i !== vi && i !== skip) ln(O, mix(O, V[i], dgv), PY_GREY, 1, false);
+      }
+      const eSeen = seen(faces[1 + vi].n) || seen(faces[1 + ((vi + nb - 1) % nb)].n), sSeen = seen(faces[1 + fi].n);
+      const iR = sv('R') > 0 ? ln(O, mix(O, Vi, sv('R')), PY_E, 1.4, false) : -1;
+      const ir = sv('r') > 0 ? ln(O, mix(O, M, sv('r')), PY_S, 1.4, false) : -1;
+      const ih = sv('h') > 0 ? ln(T0, mix(T0, O, sv('h')), PY_H, 1.4, false) : -1;
+      const ie = sv('e') > 0 ? ln(T0, mix(T0, Vi, sv('e')), PY_E, 1.7, eSeen) : -1;
+      const is = sv('s') > 0 ? ln(T0, mix(T0, M, sv('s')), PY_S, 1.5, sSeen) : -1;
+      // the right angles: h on the base at O, r on the side at M
+      const unit = (p: V3, q: V3): V3 => { const d: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
+      const mark = (c: V3, u: V3, w: V3, col: string) => { const z = Math.min(A, H) * 0.13; out.push(<polyline key={key++} points={pts([[c[0] + u[0] * z, c[1] + u[1] * z, c[2] + u[2] * z], [c[0] + (u[0] + w[0]) * z, c[1] + (u[1] + w[1]) * z, c[2] + (u[2] + w[2]) * z], [c[0] + w[0] * z, c[1] + w[1] * z, c[2] + w[2] * z]])} fill="none" stroke={col} strokeWidth={1 * k} />); };
+      if (sv('h') >= 1 && sv('r') >= 1) mark(O, [0, 1, 0], unit(O, M), PY_H);
+      if (sv('r') >= 1 && sv('s') >= 1) mark(M, unit(M, O), unit(P1, P2), PY_S);
+      const dots: [V3, string, string][] = [];
+      if (sv('h') >= 1 || sv('R') >= 1) dots.push([O, PY_H, 'O']);
+      if (sv('r') >= 1) dots.push([M, PY_S, 'M']);
+      dots.forEach(([p0, c]) => { const q = pr(p0); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={2.4 * k} fill={c} />); });
+      // (the base's numbers first: on its outer edges they have the fewest places to go)
+      if (sv('a') >= 1) pb.edges(a).forEach(([i, txt]) => { const j = edgeIx.get([...E.keys()].find(kk => { const v = E.get(kk)!.v; return v.includes(i) && v.includes((i + 1) % nb); }) ?? ''); if (j !== undefined) labs.unshift({ s: txt, own: j, c: '#fff' }); });
+      if (ih >= 0 && sv('h') >= 1) labs.push({ s: `h = ${h}`, own: ih, c: '#fff' });
+      if (iR >= 0 && sv('R') >= 1) labs.push({ s: 'R', own: iR, c: '#fff' });
+      if (ie >= 0 && sv('e') >= 1) labs.push({ s: 'e', own: ie, c: '#fff' });
+      if (ir >= 0 && sv('r') >= 1) labs.push({ s: 'r', own: ir, c: '#fff' });
+      if (is >= 0 && sv('s') >= 1) labs.push({ s: 's', own: is, c: '#fff' });
+      // (Julian: h, R, s were crowded) each word tries places along its own line, on both sides, a little farther out
+      // each time, and keeps the one farthest from every other line and word (near its line, near its middle)
+      const placed: { p: number[]; r: number }[] = dots.map(([p0]) => ({ p: pr(p0), r: 3 * k }));
+      const half = (txt: string) => (txt.length * 0.3 + 0.3) * fs;
+      const put = (txt: string, cands: { p: number[]; pen: number }[], own: number, col: string, size = fs) => {
+        const rr = half(txt);
+        let bp2 = cands[0].p, bs = -Infinity;
+        for (const c of cands) {
+          let d = Infinity;
+          seg2.forEach((g, i) => { if (i !== own) d = Math.min(d, dSeg(c.p, g[0], g[1]) - rr * 0.75); });
+          // (two words on top of each other: the worst of all)
+          placed.forEach(q => { const g2 = Math.hypot(c.p[0] - q.p[0], c.p[1] - q.p[1]) - rr - q.r; d = Math.min(d, g2 < 0 ? g2 * 3 : g2); });
+          const sc2 = Math.min(d, 9 * k) - c.pen;
+          if (sc2 > bs) { bs = sc2; bp2 = c.p; }
+        }
+        placed.push({ p: bp2, r: rr });
+        out.push(<text key={key++} x={bp2[0]} y={bp2[1]} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={col} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{txt}</text>);
+      };
+      labs.forEach(l => {
+        const [p, q] = seg2[l.own], dx = q[0] - p[0], dy = q[1] - p[1], L2 = Math.hypot(dx, dy) || 1, ux = -dy / L2, uy = dx / L2;
+        if (L2 / k < 26) return;
+        const rr = half(l.s), base = rr * Math.abs(ux) + 0.55 * fs * Math.abs(uy) + 5 * k, cands: { p: number[]; pen: number }[] = [];
+        [0.5, 0.4, 0.6, 0.3, 0.7].forEach(f => [1, 1.4, 1.9].forEach((m, mi) => [1, -1].forEach(sd => cands.push({ p: [p[0] + dx * f + ux * base * m * sd, p[1] + dy * f + uy * base * m * sd], pen: mi * 2 * k + Math.abs(f - 0.5) * 8 * k }))));
+        put(l.s, cands, l.own, l.c);
+      });
+      dots.forEach(([p0, c, txt]) => {
+        const q = pr(p0), cands: { p: number[]; pen: number }[] = [];
+        for (let i = 0; i < 12; i++) { const an = (i / 12) * 2 * Math.PI; [0.8, 1.15, 1.6].forEach((m, mi) => cands.push({ p: [q[0] + Math.cos(an) * fs * m + Math.cos(an) * 4 * k, q[1] + Math.sin(an) * fs * m + Math.sin(an) * 4 * k], pen: mi * 1.5 * k })); }
+        put(txt, cands, -1, c, fs * 0.9);
+      });
     } else {
       // the height (top → centre of the base), the line to the middle of a side, the slanted height s
       const T0 = V[4], O: V3 = [0, -H / 2, 0], M: V3 = [A, -H / 2, 0];
@@ -264,6 +362,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const ro = new ResizeObserver(m); ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // (it. 993) the triangles' corners, for TriFly (every render: they move as the shape turns)
+  useLayoutEffect(() => { if (anchors) anchors.current = ancPts ? { svg: ref.current, ...ancPts } : null; });
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
   const [, setTick] = useState(0);

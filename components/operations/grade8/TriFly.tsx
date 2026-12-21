@@ -1,0 +1,110 @@
+"use client";
+
+// (it. 993, Julian — mock-up "the triangle comes to its line": "when we work out e or s, take that triangle out of the
+// pyramid, put it next to its line, work Pythagoras on it, then glue it back") A right triangle of the pyramid — h, R, e
+// or h, r, s — lifted off the picture: its three sides glide (slowly, 1.5 s) from where they are in the pyramid to a flat
+// right triangle at the start of its formula line, the line lights up while the voice works it out, then the sides glide
+// back into the pyramid. Drawn over the page (fixed), its two ends read again at every frame — the page may scroll, the
+// pyramid may turn. Held while paused; at once while « / » seeks
+import { type ReactElement } from 'react';
+import { pauseState, seek } from '../../math/timing';
+import { PY_E, PY_H, PY_S, type TriAnchors } from './VolSpin';
+
+export type TriKind = 'e' | 's';
+const OUT_MS = 1500, BACK_MS = 1500, MIN_HOLD_MS = 900;
+const NS = 'http://www.w3.org/2000/svg';
+const col = (k: TriKind) => (k === 'e' ? PY_E : PY_S);
+// the flat triangle in a box: the right angle at the bottom left, h going up, the base along the bottom, in its real
+// proportions (h, and R or r)
+function flat(x: number, y: number, w: number, hg: number, hh: number, bb: number): number[][] {
+  const sc = Math.min(w / Math.max(bb, 0.01), hg / Math.max(hh, 0.01)), W = bb * sc, H = hh * sc, x0 = x + (w - W) / 2, y0 = y + (hg + H) / 2;
+  return [[x0, y0 - H], [x0, y0], [x0 + W, y0]];
+}
+
+// the little triangle at the start of its line (where the real one comes to)
+export function TriIcon({ kind, hh, bb }: { kind: TriKind; hh: number; bb: number }): ReactElement {
+  const W = 36, H = 28, [a, b, c] = flat(4, 3, W - 8, H - 6, hh, bb), z = 4;
+  return (
+    <span data-vo-tri={kind} aria-hidden="true" className="inline-block align-middle mr-[0.45em] transition-opacity duration-300" style={{ width: '2.2em', height: '1.7em' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-full overflow-visible">
+        <polygon points={[a, b, c].map(p => p.join(',')).join(' ')} fill={col(kind)} fillOpacity={0.16} />
+        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={PY_H} strokeWidth={1.6} strokeDasharray="3 2.5" />
+        <line x1={b[0]} y1={b[1]} x2={c[0]} y2={c[1]} stroke={col(kind)} strokeWidth={1.6} strokeDasharray="3 2.5" />
+        <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} stroke={col(kind)} strokeWidth={2} strokeLinecap="round" />
+        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={PY_H} strokeWidth={1} />
+      </svg>
+    </span>
+  );
+}
+
+let busy = false;
+// (`hold`: when it may go back — the voice has said its line; `alive`: false once the board is gone)
+export function flyTri(o: { kind: TriKind; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hh: number; bb: number; hold: Promise<unknown>; alive: () => boolean }): Promise<void> {
+  return new Promise<void>(done => {
+    if (busy || seek.active || typeof document === 'undefined') { done(); return; }
+    busy = true;
+    const c = col(o.kind), base = o.kind === 'e' ? 'R' : 'r';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:58;overflow:visible');
+    const mk = <K extends keyof SVGElementTagNameMap>(tag: K, at: Record<string, string | number>): SVGElementTagNameMap[K] => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, String(v))); svg.appendChild(e); return e; };
+    const glow = mk('polygon', { fill: c, 'fill-opacity': 0.18 });
+    const lh = mk('line', { stroke: PY_H, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const lb = mk('line', { stroke: c, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const lc = mk('line', { stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+    const ra = mk('polyline', { fill: 'none', stroke: PY_H, 'stroke-width': 1.2 });
+    const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
+    const th = txt('h', '#c4b5fd'), tb = txt(base, '#fff'), tc = txt(o.kind, '#fff');
+    document.body.appendChild(svg);
+    const slot0 = o.slot(), row = slot0?.closest<HTMLElement>('[data-vo-line]') ?? null;
+    if (slot0) {
+      slot0.style.opacity = '0';
+      // (its line out of sight — a phone held upright: the page brings it in)
+      const r = slot0.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8 || r.top < 0) slot0.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    if (row) { row.style.transition = 'background-color .4s'; row.style.borderRadius = '10px'; }
+    let held = false;
+    void o.hold.then(() => { held = true; });
+    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const src = (): number[][] | null => {
+      const a = o.anchors(), m = a?.svg?.getScreenCTM();
+      if (!a || !m) return null;
+      return [a.T, a.O, o.kind === 'e' ? a.V : a.M].map(p => [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]);
+    };
+    // (it lands a little bigger than the small one it covers, reaching out to the left of it — its words fit round it)
+    const tgt = (): number[][] | null => { const s = o.slot(); if (!s) return null; const r = s.getBoundingClientRect(), w = r.width * 1.6, hg = r.height * 1.5; return flat(r.right - w, r.top + (r.height - hg) / 2, w - 4, hg, o.hh, o.bb); };
+    const finish = () => { svg.remove(); if (slot0) slot0.style.opacity = ''; if (row) row.style.backgroundColor = ''; busy = false; done(); };
+    let phase = 0, t = 0, last = performance.now();
+    const step = (now: number) => {
+      if (!o.alive() || seek.active) { finish(); return; }
+      if (!pauseState.paused) t += now - last;
+      last = now;
+      let u: number;
+      if (phase === 0) { u = ease(Math.min(1, t / OUT_MS)); if (t >= OUT_MS) { phase = 1; t = 0; } }
+      else if (phase === 1) { u = 1; if (held && t >= MIN_HOLD_MS) { phase = 2; t = 0; } }
+      else { u = 1 - ease(Math.min(1, t / BACK_MS)); if (t >= BACK_MS) { finish(); return; } }
+      const G = tgt(), S = src() ?? G;
+      if (G && S) {
+        const P = S.map((p, i) => [p[0] + (G[i][0] - p[0]) * u, p[1] + (G[i][1] - p[1]) * u]), [a, b, cc] = P;
+        const seg = (l: SVGLineElement, p: number[], q: number[]) => { l.setAttribute('x1', String(p[0])); l.setAttribute('y1', String(p[1])); l.setAttribute('x2', String(q[0])); l.setAttribute('y2', String(q[1])); };
+        seg(lh, a, b); seg(lb, b, cc); seg(lc, a, cc);
+        glow.setAttribute('points', P.map(p => p.join(',')).join(' '));
+        const z = 6;
+        ra.setAttribute('points', `${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`);
+        ra.setAttribute('opacity', u > 0.97 ? '1' : '0');
+        // the words beside their sides: h on the left, R / r under, e / s outside the long side
+        const at = (e: SVGTextElement, x: number, y: number) => { e.setAttribute('x', String(x)); e.setAttribute('y', String(y)); };
+        at(th, (a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2);
+        at(tb, (b[0] + cc[0]) / 2, (b[1] + cc[1]) / 2 + 10);
+        const mx = (a[0] + cc[0]) / 2, my = (a[1] + cc[1]) / 2, dx = cc[0] - a[0], dy = cc[1] - a[1], L = Math.hypot(dx, dy) || 1;
+        let nx = -dy / L, ny = dx / L;
+        if (nx * (b[0] - mx) + ny * (b[1] - my) > 0) { nx = -nx; ny = -ny; }
+        at(tc, mx + nx * 10, my + ny * 10);
+      }
+      if (row) row.style.backgroundColor = `color-mix(in srgb, ${c} ${Math.round(18 * u)}%, transparent)`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}

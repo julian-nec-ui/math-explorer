@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 993 — Volume / piramide: liniile din interior (h, R, e, r, s) pe toate cele 7 baze + triunghiul care „iese” la formula lui — pyrBases.ts, VolSpin.tsx, TriFly.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
 - 992 — Volume / baze piramidă: caruselul se poartă ca cel de la Explore math — PyrCarousel.tsx — NOTES-CLAUDE.md
 - 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț” — PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, pdfDemo.tsx, PdfProgress.tsx, globals.css — NOTES-CLAUDE.md
 - 990 — Export PDF (lecții și teste): în timpul exportului doar Cancel e activ, și întreabă „Do you really want to cancel this export?” — ExportPdf.tsx, TestPdf.tsx, globals.css — NOTES-CLAUDE.md

@@ -74,7 +74,7 @@ const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
 
 export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
-  const { R, H, A } = dims(t, r, h, a), lo = -H / 2;
+  const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined), lo = -H / 2;
   const cyl = (hh: number): BFace[] => frus(R, R, lo, lo + hh);
   if (t === 0) return {
     'Lift a circle': [

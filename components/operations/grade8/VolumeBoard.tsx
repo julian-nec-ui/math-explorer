@@ -12,10 +12,11 @@ import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, about, coneV, cylV, piText, sphV, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
-import { PYR_BASES, pyrBaseIx, pyrVol, setPyrBaseIx, type PyrBase } from './pyrBases';
+import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, pyrVol, setPyrBaseIx, type PyrBase } from './pyrBases';
 import { PyrCarousel } from './PyrCarousel';
 import { pauseState, seek } from '../../math/timing';
-import { VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type Turn } from './VolSpin';
+import { PY_E, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
+import { TriIcon, flyTri, type TriKind } from './TriFly';
 import { VolBuild } from './volPlay';
 import { HINT_STRIP, PageScrollHint } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
@@ -55,24 +56,57 @@ const M = ({ children }: { children: ReactNode }) => {
 // "112π", "112/3 π" as 112 over 3
 const Pi = ({ n, d = 1 }: { n: number; d?: number }) => { const g = gcd(n, d), a = n / g, b = d / g; return b === 1 ? <>{a}π</> : <><Fr a={a} b={b} /> π</>; };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-type Line = { k?: string; l: ReactNode; big?: boolean; head?: string; c?: string; kc?: string };
+// (it. 993) `tri`: a Pythagoras line of the pyramid — its right triangle (h and R / r: th, tb) comes to it; `id`: found by
+// Explain to Me
+type Line = { k?: string; l: ReactNode; big?: boolean; head?: string; c?: string; kc?: string; tri?: TriKind; th?: number; tb?: number; id?: string };
 // (Julian) a square root worked out so the child sees where it comes from:
 // √32 = √(16 · 2) = √16 · √2 = √(4²) · √2 = 4 · √2, then √2 ≈ 1.414, so 4 · √2 ≈ 4 · 1.414 ≈ 5.66
 const AP = () => <span className="text-zinc-500">≈</span>;
-function rootLines(n: number, v: string): Line[] {
+function rootLines(n: number, v: string, kc: string = VO_TRI): Line[] {
   let k = 1;
   for (let i = 2; i * i <= n; i++) if (n % (i * i) === 0) k = i;
   const m = n / (k * k), val = Math.sqrt(n);
-  if (m === 1) return [{ k: 'The root', kc: VO_TRI, l: <M>{v} <Q /> <Rad>{n}</Rad> <Q /> <Rad>{k}²</Rad> <Q /> <Ok>{k}</Ok></M> }];
-  if (k === 1) return [{ k: `No square inside ${n}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{n}</Rad> <AP /> <Ok>{val.toFixed(2)}</Ok></M> }];
+  if (m === 1) return [{ k: 'The root', kc, l: <M>{v} <Q /> <Rad>{n}</Rad> <Q /> <Rad>{k}²</Rad> <Q /> <Ok>{k}</Ok></M> }];
+  if (k === 1) return [{ k: `No square inside ${n}`, kc, l: <M>{v} <Q /> <Rad>{n}</Rad> <AP /> <Ok>{val.toFixed(2)}</Ok></M> }];
   const sm = Math.sqrt(m);
   return [
     // (it. 953, Julian: each on ONE line where there is room) the chain in two shorter lines: split the number, then pull
     // the square out
-    { k: `${n} = ${k * k} · ${m}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{n}</Rad> <Q /> <Rad>{k * k} · {m}</Rad> <Q /> <Rad>{k * k}</Rad> <D /> <Rad>{m}</Rad></M> },
-    { k: `√${k * k} = √(${k}²) = ${k}`, kc: VO_TRI, l: <M>{v} <Q /> <Rad>{k}²</Rad> <D /> <Rad>{m}</Rad> <Q /> {k} <D /> <Rad>{m}</Rad></M> },
-    { k: `√${m} ≈ ${sm.toFixed(3)}`, kc: VO_TRI, l: <M>{v} <Q /> {k} <D /> <Rad>{m}</Rad> <AP /> {k} <D /> {sm.toFixed(3)} <AP /> <Ok>{val.toFixed(2)}</Ok></M> },
+    { k: `${n} = ${k * k} · ${m}`, kc, l: <M>{v} <Q /> <Rad>{n}</Rad> <Q /> <Rad>{k * k} · {m}</Rad> <Q /> <Rad>{k * k}</Rad> <D /> <Rad>{m}</Rad></M> },
+    { k: `√${k * k} = √(${k}²) = ${k}`, kc, l: <M>{v} <Q /> <Rad>{k}²</Rad> <D /> <Rad>{m}</Rad> <Q /> {k} <D /> <Rad>{m}</Rad></M> },
+    { k: `√${m} ≈ ${sm.toFixed(3)}`, kc, l: <M>{v} <Q /> {k} <D /> <Rad>{m}</Rad> <AP /> {k} <D /> {sm.toFixed(3)} <AP /> <Ok>{val.toFixed(2)}</Ok></M> },
   ];
+}
+// (it. 993, Julian — mock-ups "pyramid: all bases") every pyramid: R (the centre O of the base to a corner) and the edge e
+// over it, r (O straight to a side, foot M) and the slanted height s over it — each with its right triangle and
+// Pythagoras; a length that is not a whole number to one or two decimals
+const whole = (x: number) => Math.abs(x - Math.round(x)) < 1e-9;
+const halfStep = (x: number) => whole(x * 2);
+const fm = (x: number) => String(whole(x) ? Math.round(x) : Math.round(x * 100) / 100);
+export function pyrLens(pb: PyrBase, a: number): { R2: number; r2: number; exactR: boolean; exactr: boolean } {
+  const g = pyrRad(pb, a), sd = pyrSide(a);
+  if (pb.id === 'hexa') return { R2: sd * sd, r2: 0.75 * sd * sd, exactR: true, exactr: true };
+  return { R2: g.R2, r2: g.r2, exactR: whole(g.R2 * 100), exactr: whole(g.r2 * 100) };
+}
+function pyrPyLines(pb: PyrBase, a: number, h: number): Line[] {
+  const g = pyrRad(pb, a), sd = pyrSide(a), { R2, r2, exactR, exactr } = pyrLens(pb, a), R = Math.sqrt(R2), r = Math.sqrt(r2);
+  const x = Math.abs(g.V[0]), z = Math.abs(g.V[1]), mx = Math.abs(g.M[0]), mz = Math.abs(g.M[1]);
+  const Rl: Line = pb.id === 'hexa' ? { k: 'From O to a corner', kc: PY_E, l: <M>R <Q /> the side <Q /> {sd}</M> }
+    : halfStep(x) && halfStep(z) && (x < 1e-9 || z < 1e-9) ? { k: 'From O to a corner', kc: PY_E, l: <M>R <Q /> half the diagonal <Q /> {fm(x + z)}</M> }
+    : halfStep(x) && halfStep(z) ? { k: 'From O to a corner', kc: PY_E, l: <M>R² <Q /> {fm(x)}² + {fm(z)}² <Q /> {fm(x * x)} + {fm(z * z)} <Q /> {fm(R2)}</M> }
+    : { k: 'From O to a corner', kc: PY_E, l: <M>R <AP /> {fm(R)}</M> };
+  const rl: Line = pb.id === 'hexa' ? { k: 'From O to a side', kc: PY_S, l: <M>r² <Q /> {sd}² − {fm(sd / 2)}² <Q /> {sd * sd} − {fm(sd * sd / 4)} <Q /> {fm(r2)}</M> }
+    : halfStep(r) && (mx < 1e-9 || mz < 1e-9) ? { k: 'From O to a side', kc: PY_S, l: <M>r <Q /> {fm(r)}</M> }
+    : halfStep(r) ? { k: 'From O to a side', kc: PY_S, l: <M>r <Q /> {fm(r)}</M> }
+    : { k: 'From O to a side', kc: PY_S, l: <M>r <AP /> {fm(r)}</M> };
+  const py = (v: 'e' | 's', base: 'R' | 'r', b2: number, exact: boolean, b: number, kc: string, name: string): Line[] => {
+    const v2 = h * h + b2, E = exact ? Q : AP, ok = exact && whole(v2);
+    const L: Line[] = [{ k: name, kc, tri: v, th: h, tb: b, l: <M>{v}² <Q /> h² + {base}² <Q /> {h * h} + {fm(b2)} <E /> {fm(v2)}</M> },
+      ...(ok ? rootLines(Math.round(v2), v, kc) : [{ k: `√${fm(v2)}`, kc, l: <M>{v} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }])];
+    L[L.length - 1] = { ...L[L.length - 1], id: `${v}-end` };
+    return L;
+  };
+  return [{ ...Rl, id: 'R' }, ...py('e', 'R', R2, exactR, R, PY_E, 'Edge e'), { ...rl, id: 'r' }, ...py('s', 'r', r2, exactr, r, PY_S, 'Slanted height s')];
 }
 function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: PyrBase = PYR_BASES[0]): Line[] {
   if (ex >= 4) {
@@ -94,14 +128,13 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
       { k: 'Volume', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> B <D /> h</M>, big: true },
       { k: 'So', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {pb.area(a)} <D /> {h} <Q /> <Ok>{pyrVol(pb, a, h)}</Ok></M> },
     ];
-    if (!withPy || (!cube && pb.id !== 'square')) return L;
+    if (!withPy) return L;
     if (cube) {
       const d2 = 2 * a * a, D2 = 3 * a * a;
       return [...L, { k: 'Bottom diagonal', kc: VO_TRI, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...rootLines(d2, 'd'),
         { k: 'Long diagonal', kc: VO_TRI, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...rootLines(D2, 'D')];
     }
-    const s2 = h * h + (a / 2) ** 2;
-    return [...L, { k: 'Pythagoras', kc: VO_TRI, l: <M>s² <Q /> h² + (a/2)² <Q /> {h * h} + {(a / 2) ** 2} <Q /> {s2}</M> }, ...rootLines(s2, 's')];
+    return [...L, ...pyrPyLines(pb, a, h)];
   }
   const vc = cylV(r, h);
   const cyl: Line[] = [
@@ -156,7 +189,9 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const [reach, setReach] = useState<[number, number]>([0, 0]);
   const w = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1500, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
   // (it. 951, Julian) a tab picked by hand: the shape in real 3D, to grab and turn
-  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab));
+  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab, PYR_BASES[pyrBaseIx()]));
+  // (it. 993) where the pyramid's right triangles are on the screen (TriFly)
+  const anchors = useRef<TriAnchors | null>(null);
   // (it. 951) "How it is built": the frame being drawn (null: the shape itself)
   const [frame, setFrame] = useState<BFrame | null>(null);
   const [S, setS] = useState<St>(() => tabState(lastTab));
@@ -202,6 +237,42 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       const t = lastTab, base = tabState(t), e0 = exs[base.ex];
       const off = { fill: 0, disk: false, cyl: false, pour: 0, sel: false, one: true };
       const go = (p: Partial<St>) => setS({ ...base, ...off, f: 0, ...p });
+      // (it. 993, Julian) a pyramid, after its volume: R and the edge e, r and the slanted height s — each right triangle
+      // taken out to its Pythagoras line while the voice works it out, then put back
+      const pyth = async (A0: number, H0: number): Promise<boolean> => {
+        const LL = linesOf(5, e0, true, 4, pb), at = (id: string) => LL.findIndex(l => l.id === id), lineOf = (k: TriKind) => LL.find(l => l.tri === k);
+        const g = pyrRad(pb, A0), { R2, r2, exactR, exactr } = pyrLens(pb, A0), sd = pyrSide(A0);
+        const x = Math.abs(g.V[0]), z = Math.abs(g.V[1]), half2 = (v: number) => Math.abs(v * 2 - Math.round(v * 2)) < 1e-9;
+        const num = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : `${Math.round(v * 100) / 100}`);
+        const rootSay = (v2: number, exact: boolean) => { const q = Math.sqrt(v2); return exact && Math.abs(q - Math.round(q)) < 1e-9 ? `the square root of ${num(v2)}, that is ${Math.round(q)}` : `the square root of ${num(v2)}, about ${q.toFixed(2)}`; };
+        const Rsay = pb.id === 'hexa' ? `in a regular hexagon it is as long as the side, R = ${sd}`
+          : half2(x) && half2(z) && (x < 1e-9 || z < 1e-9) ? `it is half the diagonal, R = ${num(x + z)}`
+          : half2(x) && half2(z) ? `R squared is ${num(x)} squared plus ${num(z)} squared, that is ${num(R2)}`
+          : `R is about ${Math.sqrt(R2).toFixed(2)}`;
+        const rsay = pb.id === 'hexa' ? `r squared is ${sd} squared minus ${num(sd / 2)} squared, that is ${num(r2)}` : `${half2(Math.sqrt(r2)) ? 'r =' : 'r is about'} ${num(Math.sqrt(r2))}`;
+        // the triangle goes out as its line shows, and back once the voice has said it (and a moment more)
+        const tri = async (k: TriKind, text: string): Promise<boolean> => {
+          const ln = lineOf(k);
+          let release!: () => void, flight: Promise<void> = Promise.resolve();
+          const hold = new Promise<void>(res => { release = res; });
+          await say(text, false, () => { set({ f: at(`${k}-end`) }); if (ln) flight = flyTo(k, ln.th ?? 1, ln.tb ?? 1, hold); });
+          await explainGate();
+          const ok = alive && (await wait(1200));
+          release(); await flight;
+          return ok && alive;
+        };
+        await say(`Now two more lengths, found with Pythagoras. R goes from the centre O of the base to a corner: ${Rsay}.`, false, () => { set({ f: at('R') }); drawSoon(['R']); });
+        if (!alive || !(await wait(900))) return false;
+        await name('The edge e goes from the top down to that corner. The height h, R and e make a right triangle, its right angle at O.', 'e');
+        if (!alive || !(await wait(900))) return false;
+        if (!(await tri('e', `Take that triangle out. Pythagoras: e squared = h squared + R squared = ${H0 * H0} + ${num(R2)} = ${num(H0 * H0 + R2)}. So e is ${rootSay(H0 * H0 + R2, exactR)}.`))) return false;
+        await say(`Now r: from O straight to a side, meeting it at a right angle, in M. ${rsay[0].toUpperCase()}${rsay.slice(1)}.`, false, () => { set({ f: at('r') }); drawSoon(['r']); });
+        if (!alive || !(await wait(900))) return false;
+        await name('The slanted height s goes from the top down to M, on that face. The height h, r and s make a right triangle too.', 's');
+        if (!alive || !(await wait(900))) return false;
+        if (!(await tri('s', `Take it out. Pythagoras: s squared = h squared + r squared = ${H0 * H0} + ${num(r2)} = ${num(H0 * H0 + r2)}. So s is ${rootSay(H0 * H0 + r2, exactr)}.`))) return false;
+        return alive && (await wait(900));
+      };
       if (t === 0) {
         const { r: R, h: Hh } = e0, v = cylV(R, Hh);
         go({});
@@ -270,6 +341,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!alive || !(await wait(1500))) return;
         await say(`V = 1/3 · ${BA} · ${H0} = ${pyrVol(pb, A0, H0)}.`, false, () => set({ f: 3 }));
         if (!alive || !(await wait(1800))) return;
+        if (!(await pyth(A0, H0))) return;
         await say('Done! Every pyramid holds 1/3 of its prism: 1/3 · B · h.', true);
       } else {
         const p5 = e0, vv = (p5.a * p5.a * p5.h) / 3;
@@ -284,6 +356,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!alive || !(await wait(1500))) return;
         await say(`So V = 1/3 · a² · h = 1/3 · ${p5.a * p5.a} · ${p5.h} = ${Number.isInteger(vv) ? vv : `${p5.a * p5.a * p5.h}/3, about ${about(vv)}`}.`, false, () => set({ f: 3 }));
         if (!alive || !(await wait(1800))) return;
+        if (!(await pyth(p5.a, p5.h))) return;
         await say('Done! A pyramid holds 1/3 of the box: 1/3 · a² · h.', true);
       }
       setBoardHold(true);
@@ -315,7 +388,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
-  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, false, S.t, pb);
+  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, S.t === 4, S.t, pb);
   // (Julian) the tabs work by hand too, when nothing is being explained
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
@@ -340,8 +413,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     animateIn(t);
   };
   // the shape comes in one of its ways (a tab picked, or the board made again by New Numbers / Stop)
-  const animateIn = (t: VolT) => {
-    const v = pickFresh(lastFig, t, 6), st = turnStart(t), lv = pickFresh(lastLine, t) as 0 | 1 | 2;
+  const animateIn = (t: VolT, p: PyrBase = pb) => {
+    const v = pickFresh(lastFig, t, 6), st = turnStart(t, p), lv = pickFresh(lastLine, t) as 0 | 1 | 2;
     // (the lines too, at random: round the right corner, the left one, or down from the top edge)
     setEnter(o => ({ n: o.n + 1, v, lv }));
     cancelAnimationFrame(spinIn.current);
@@ -447,15 +520,21 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   useEffect(() => { if (numW.current !== w) { numW.current = w; setNumMin(0); mem.num = 0; } }, [w]);
   useLayoutEffect(() => { const hh = numRef.current?.scrollHeight ?? 0; if (S.sel && !run && hh > numMin) { setNumMin(hh); mem.numW = w; mem.num = hh; } }, [S.t, S.ex, S.sel, run, numMin, w, enter.n]);
   const phoneSel = phone && !!S.sel && !run;
-  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} /></div>;
+  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} /></div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
+  // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
+  // stays a moment, and goes back
+  const boardAlive = useRef(true);
+  useEffect(() => { boardAlive.current = true; return () => { boardAlive.current = false; }; }, []);
+  const flyTo = (kind: TriKind, hh: number, bb: number, hold: Promise<unknown>) => flyTri({ kind, hh, bb, hold, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${kind}"]`) ?? null, alive: () => boardAlive.current });
+  const triOut = (x: Line) => { if (x.tri) void flyTo(x.tri, x.th ?? 1, x.tb ?? 1, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
-              <span key={`${S.ex}-${i}-${enter.n}`} className={`text-balance max-w-full transition-all duration-500 ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
+              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`text-balance max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
                 style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
-                  : <>{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
+                  : <>{x.tri && <TriIcon kind={x.tri} hh={x.th ?? 1} bb={x.tb ?? 1} />}{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
               </span>
   );
   return (
@@ -475,12 +554,12 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           })}
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
-        {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4); }} />}
+        {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid items-center gap-3 ${tall || (low && lay) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: 'relative', zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           <div key={S.sel && !run ? `fig-${enter.n}` : 'fig'} className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
-            {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} />
-              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t)} still show={reveal} pb={pb} />
+            {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} />
+              : S.t >= 3 ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
