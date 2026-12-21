@@ -107,6 +107,7 @@ export function GradeChips(): ReactElement {
     // clip-path, which a phone draws again for every frame of the move; now each is a window turned along the diagonal
     // (angle a, as long as it, L) that clips by its own edges — the copy inside turned back — so the move only shifts it
     const scrW = document.documentElement.clientWidth;
+    const upright = onPhone() && window.innerHeight > window.innerWidth;
     const a = Math.atan2(H, W), L = Math.ceil(Math.hypot(W, H)) + 2, deg = (a * 180) / Math.PI;
     const ms = quick(onPhone() ? 1000 : 1100);
     // (it. 785, Julian: on a phone held upright the page jerked up and down as the panel came) the halves start outside the
@@ -208,17 +209,18 @@ export function GradeChips(): ReactElement {
       const rot = q.edge.style.transform.split(' ')[0];
       for (let k = 0; k <= 24; k++) {
         const x = k / 24, m = io(x), arc = second ? easeArc(x) : m;
-        const tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
-        const dx0 = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
-        // (it. 975, Julian: the flash shows only on a phone held UPRIGHT, only for Learn and Explore — whose halves come in
-        // from the sides —, never for Explain (up / down) nor sideways, where the panel is far narrower than the screen)
-        // upright, the panel is nearly as wide as the screen, so the halves started PAST the screen's left / right edge —
-        // the one thing only those cases share. Now a half never crosses the screen's side: its outer edge (narrowed by
-        // the tilt, squeezed toward the cut) is kept 2 px inside it; the move is the same, only held at the edge
-        const cosT = Math.cos((tl * Math.PI) / 180);
-        const dx = pt.diag || open === 1 ? dx0 : pt.x < hw
-          ? Math.max(dx0, 2 - r.left - hw * (q.flat3d ? 1 - cosT : 0))
-          : Math.min(dx0, scrW - 2 - r.left - hw - (W - hw) * (q.flat3d ? cosT : 1));
+        let tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
+        const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
+        // (it. 975–976, Julian: the flash shows only on a phone held UPRIGHT, only for Learn and Explore — halves from the
+        // sides —, never for Explain nor sideways) upright, the panel is nearly as wide as the screen and the halves started
+        // past the screen's side. Pinning them at the edge (975) made them stop and Explore's wobble; now the path and the
+        // timing are untouched — a half only stays tilted a little longer (squeezed toward its cut) while it still has
+        // ground to cover, just enough that its outer edge never leaves the screen. Sideways / tablet / desktop: as before
+        if (upright && !pt.diag && open !== 1) {
+          const left = pt.x < hw, room = left ? r.left - 2 : scrW - 2 - r.left - W, side = left ? hw : W - hw;
+          const need = Math.abs(dx) - room;
+          if (need > 0) tl = Math.sign(q.tilt) * Math.max(Math.abs(tl), (Math.acos(Math.max(-1, 1 - need / side)) * 180) / Math.PI);
+        }
         // (it. 953 fix) flat from 80% on: a plain 2D move, and nothing at all at the end — the same picture as the real
         // panel when they swap, no resampling flash
         // (a phone: the tilt drawn in 2D only — the half squeezed toward its cut by cos(tilt), across the cut — a plain 2D

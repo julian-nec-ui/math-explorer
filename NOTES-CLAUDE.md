@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 975) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 20 Dec 2026, after iteration 976) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -519,6 +519,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 976 — Learn/Explore pe telefon portret: fără oprire; landscape înapoi la animația veche
+- Julian: 975 a rezolvat pâlpâirea în portret, dar (1) schimbase și landscape-ul, (2) jumătățile se opreau la margine, iar la Explore cea din dreapta „se clătina” (dx blocat, dy mergea mai departe).
+- `GradeChips.tsx`: clamp-ul pe `dx` scos; traseul și timpii sunt cei originali. Doar pe telefon ținut vertical (`upright` = onPhone && innerHeight > innerWidth) jumătatea rămâne mai înclinată (strânsă spre tăietură) cât timp mai are drum, exact cât să nu-i iasă marginea din ecran: `tl = max(tl, acos(1 − (|dx| − room)/latura))`.
+- Verificat 375×812: traseul translației identic cu cel vechi (−96 → 0 lin, Explore 45° + arcul celei de-a doua), ferestrele între 2 și 373 px. 844×390: ca înainte (ies din ecran −61 px, cum era, fără pâlpâire acolo).
 
 ### 975 — Pâlpâirea Learn/Explore pe telefon portret: jumătățile nu mai trec de marginea ecranului
 - Indiciu Julian: apare doar pe telefon ținut VERTICAL, doar la Learn/Explore (jumătăți din lateral), niciodată la Explain (sus/jos) și niciodată în landscape (acolo panoul e mult mai îngust decât ecranul). Singurul lucru comun: în portret panoul e aproape cât ecranul, deci jumătățile porneau DINCOLO de marginea stânga/dreapta a ecranului (minL −85 px).
