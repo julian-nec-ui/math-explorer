@@ -6,7 +6,7 @@ import { pausableTimeout, pauseState } from '../math/timing';
 import { wakeHold } from './wakeLock';
 import { timesApi } from './TimesTable';
 import { onHold } from './logoutGuard';
-import { resumeHeld, setVoiceOn, setVoiceOnly } from './voice';
+import { hushAnnounce, resumeHeld, setVoiceOn, setVoiceOnly } from './voice';
 import { setBoardHold } from './boardHold';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -169,7 +169,14 @@ export function useExplanation() {
     // (it. 1015) the box's Pause, the page scrolled by hand, the Resume button on the screen: one switch
     const flip = () => latest.current.togglePause();
     window.addEventListener('mx-say-pause', flip);
-    return () => { window.removeEventListener('mx-say-restart', again); window.removeEventListener('mx-say-stop', stop); window.removeEventListener('mx-say-pause', flip); };
+    // (it. 1020) the page moved by hand: held, never let go (a switch could do the opposite); while "Let's resume …" is
+    // said, back to held
+    const hold = () => {
+      if (heldAt.current === 2) { heldAt.current = 1; hushAnnounce(); return; }
+      if (!pauseState.paused) latest.current.togglePause();
+    };
+    window.addEventListener('mx-say-hold', hold);
+    return () => { window.removeEventListener('mx-say-restart', again); window.removeEventListener('mx-say-stop', stop); window.removeEventListener('mx-say-pause', flip); window.removeEventListener('mx-say-hold', hold); };
   }, []);
   // The board finished its explanation
   // (a Next that ran past the last step: the explanation is simply finished)
@@ -233,6 +240,7 @@ export function useExplanation() {
   };
   // (it. 1015) a board with the teacher's wand: Pause is a HOLD, and Resume goes on from a word back
   const heldAt = useRef(0);
+  const resumeTry = useRef(0);
   const togglePause = () => {
     if (!isAnimating || busy) return;
     const wand = !!document.querySelector('[data-say-wand]');
@@ -240,10 +248,11 @@ export function useExplanation() {
     if (heldAt.current) {
       if (heldAt.current === 2) return; // (already on its way)
       heldAt.current = 2;
+      const mineTry = ++resumeTry.current;
       if (awayRef.current) { awayRef.current = false; setAway(false); }
       window.dispatchEvent(new CustomEvent('mx-resuming', { detail: { on: true } }));
       void (async () => {
-        const go = await resumeHeld("Let's resume our explanation.", () => heldAt.current === 2 && pauseState.paused);
+        const go = await resumeHeld("Let's resume our explanation.", () => heldAt.current === 2 && resumeTry.current === mineTry && pauseState.paused);
         if (!go) return;
         heldAt.current = 0;
         resumeAll();

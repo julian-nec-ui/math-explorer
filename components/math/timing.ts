@@ -103,6 +103,18 @@ export const pausableTimeout = (fn: () => void, ms: number): void => {
   timers.add(t);
   if (!pauseState.paused) arm(t, ms);
 };
+// (it. 1020) "at the latest after `ms`" for what an explanation waits for: the time paused / held does not count (or the
+// explanation went on by itself under a hold). Not one of the board's pauses (Prev / Next do not count it)
+export const atLatest = (fn: () => void, ms: number): (() => void) => {
+  let left = ms, last = performance.now();
+  const id = window.setInterval(() => {
+    const now = performance.now();
+    if (!pauseState.paused) left -= now - last;
+    last = now;
+    if (left <= 0) { window.clearInterval(id); fn(); }
+  }, 100);
+  return () => window.clearInterval(id);
+};
 // (Julian, it. 263) Pause stops everything at once: the voice too (the balloon registers how)
 export const pauseHooks = new Set<() => void>();
 const resumeWaiters: (() => void)[] = [];

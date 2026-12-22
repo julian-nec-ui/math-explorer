@@ -2,7 +2,7 @@
 // sentences, the word being read (for the underline), on / off and the chosen voice (remembered)
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { holdHooks, pauseHooks, pauseState, seekStartHooks } from '../math/timing';
+import { atLatest, holdHooks, pauseHooks, pauseState, seekStartHooks } from '../math/timing';
 import { voiceCtl, explainSpeaking } from '../math/explain';
 
 export const VOICE_KEY = 'math-explorer-voice';
@@ -368,6 +368,9 @@ const holdVoice = () => {
 holdHooks.add(holdVoice);
 // (it. 1017, Julian) the button dissolves (450 ms), a breath (250 ms), then the voice
 const RESUME_WAIT_MS = 700;
+// (it. 1020) the page moved again while it is said: cut short
+let cutAnnounce: (() => void) | null = null;
+export const hushAnnounce = (): void => { cutAnnounce?.(); };
 /** said first ("Let's resume our explanation."), then the held sentence from the word before the one it stopped at */
 export const resumeHeld = async (announce: string, stillWanted: () => boolean): Promise<boolean> => {
   const g = sayGen, breath = new Promise<void>(r => { window.setTimeout(r, RESUME_WAIT_MS); });
@@ -377,13 +380,14 @@ export const resumeHeld = async (announce: string, stillWanted: () => boolean): 
   if (!stillWanted()) return false;
   await new Promise<void>(res => {
     const t = window.setTimeout(res, 5000);
-    const over = () => { window.clearTimeout(t); res(); };
-    if (blob) { const a = new Audio(URL.createObjectURL(blob)); a.playbackRate = 0.95; a.onended = a.onerror = over; a.play().catch(over); }
+    const over = () => { window.clearTimeout(t); cutAnnounce = null; res(); };
+    cutAnnounce = () => { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); over(); };
+    if (blob) { const a = new Audio(URL.createObjectURL(blob)); a.playbackRate = 0.95; a.onended = a.onerror = over; cutAnnounce = () => { a.pause(); over(); }; a.play().catch(over); }
     else if (typeof window !== 'undefined' && 'speechSynthesis' in window && allowed()) { const u = utter(announce); u.onend = u.onerror = over; window.speechSynthesis.speak(u); }
     else over();
   });
   if (!stillWanted()) return false;
-  if (g !== sayGen) return true;
+  if (g !== sayGen && !vPaused) return true;
   holding = false;
   vPaused = false;
   tellHeld();
@@ -553,8 +557,8 @@ export const speak = (text: string, key = -1): Promise<void> => {
   heard?.res();
   setWaiting(true);
   return new Promise<void>(r => {
-    const t = window.setTimeout(() => { if (heard?.gen === gen) { heard = null; setWaiting(false); } r(); }, isIOS() ? HEARD_MAX_IOS_MS : HEARD_MAX_MS);
-    heard = { gen, res: () => { window.clearTimeout(t); setWaiting(false); r(); } };
+    const stop = atLatest(() => { if (heard?.gen === gen) { heard = null; setWaiting(false); } r(); }, isIOS() ? HEARD_MAX_IOS_MS : HEARD_MAX_MS);
+    heard = { gen, res: () => { stop(); setWaiting(false); r(); } };
   });
 };
 export const speakMore = (text: string) => {

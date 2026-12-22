@@ -93,7 +93,7 @@ export function glidePage(by: number, ms: number, area?: Element | null): void {
     if (!pauseState.paused) t += now - last;
     last = now;
     const y = Math.round(by * ease(Math.min(1, t / ms)));
-    box.scrollBy({ top: y - was, behavior: 'instant' });
+    if (y !== was) box.scrollBy({ top: y - was, behavior: 'instant' }); // (held: the finger's own scrolling is left alone)
     was = y;
     if (t < ms) requestAnimationFrame(step);
   };

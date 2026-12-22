@@ -28,6 +28,7 @@ const saved = (): Place | null => { try { const a = JSON.parse(localStorage.getI
 export function ResumeHold(): ReactElement | null {
   const paused = useSyncExternalStore(subscribePause, () => pauseState.paused, () => false);
   const [going, setGoing] = useState(false);
+  const goingRef = useRef(false);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; l: number; t: number; id: number; moved: boolean } | null>(null);
@@ -36,38 +37,60 @@ export function ResumeHold(): ReactElement | null {
   const back = useRef<{ y: number; v: number } | null>(null);
 
   useEffect(() => {
-    const flip = () => window.dispatchEvent(new CustomEvent('mx-say-pause'));
-    const hold = (from: { y: number; v: number }) => {
-      if (pauseState.paused || !canScroll()) return;
-      back.current = from;
-      flip();
+    // (while "Let's resume …" is said the page may be moved again: held again, the place kept is still the explanation's)
+    let since = 0;
+    const hold = (from: { y: number; v: number }): boolean => {
+      if (pauseState.paused && !goingRef.current) return true;
+      if (!canScroll()) return false;
+      if (!goingRef.current) back.current = from;
+      goingRef.current = false;
+      setGoing(false);
+      window.dispatchEvent(new CustomEvent('mx-say-hold'));
+      return pauseState.paused;
     };
     const mine = (t: EventTarget | null) => !(t instanceof Element && t.closest(OWN));
-    const wheel = (e: WheelEvent) => { if (Math.abs(e.deltaY) > 2 && !e.ctrlKey && mine(e.target)) hold(here()); };
-    let touch: { y: number; from: { y: number; v: number } } | null = null;
-    const start = (e: TouchEvent) => { touch = mine(e.target) && e.touches.length === 1 ? { y: e.touches[0].clientY, from: here() } : null; };
-    const move = (e: TouchEvent) => { if (touch && Math.abs(e.touches[0].clientY - touch.y) > 12) { hold(touch.from); touch = null; } };
+    const wheel = (e: WheelEvent) => { if (performance.now() - since > 400 && Math.abs(e.deltaY) > 2 && !e.ctrlKey && mine(e.target)) hold(here()); };
+    // (it. 1020, Julian: "it doesn't stop at once") a finger: the browser tells it takes the finger to move the page with
+    // `pointercancel`, at that very moment. The finger's own moves come late then (Chrome on Android: every 200 ms), and
+    // of a quick flick none may come: those are the second and the third way to know
+    let touch: { x: number; y: number; dx: number; dy: number; from: { y: number; v: number } } | null = null;
+    const far = (t: Touch) => { if (!touch) return; touch.dx = t.clientX - touch.x; touch.dy = t.clientY - touch.y; };
+    const upright = () => !!touch && Math.abs(touch.dy) >= Math.abs(touch.dx);
+    const go = () => { if (touch && hold(touch.from)) touch = null; };
+    const start = (e: TouchEvent) => { const t = e.touches[0]; touch = mine(e.target) && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, dx: 0, dy: 0, from: here() } : null; };
+    const move = (e: TouchEvent) => { far(e.touches[0]); if (touch && Math.abs(touch.dy) > 8 && upright()) go(); };
+    const slid = (e: PointerEvent) => { if (touch && e.pointerType === 'touch') { touch.dx = e.clientX - touch.x; touch.dy = e.clientY - touch.y; } };
+    const taken = (e: PointerEvent) => { if (e.pointerType === 'touch' && upright()) go(); };
+    const end = (e: TouchEvent) => { if (e.changedTouches[0]) far(e.changedTouches[0]); if (touch && Math.abs(touch.dy) > 8 && upright()) go(); touch = null; };
     const key = (e: KeyboardEvent) => { if (/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/.test(e.key) && mine(e.target)) hold(here()); };
     const bar = () => hold(here());
     // (paused some other way — the Pause button: the place kept is where it stood)
-    const off = subscribePause(() => { if (pauseState.paused) back.current ??= here(); else { back.current = null; setGoing(false); } });
+    const off = subscribePause(() => { if (pauseState.paused) back.current ??= here(); else { back.current = null; goingRef.current = false; setGoing(false); } });
     const resuming = () => {
       setGoing(true);
+      goingRef.current = true;
+      since = performance.now();
       const b = back.current;
       if (!b) return;
       document.body.dataset.pageHeld = String(performance.now() + 2500);
       window.scrollTo({ top: b.y, behavior: 'smooth' });
       boardBox()?.scrollTo({ top: b.v, behavior: 'smooth' });
     };
-    window.addEventListener('wheel', wheel, { passive: true });
-    window.addEventListener('touchstart', start, { passive: true });
-    window.addEventListener('touchmove', move, { passive: true });
+    // (heard first — `capture` —: nothing on the board can keep them)
+    const early = { passive: true, capture: true };
+    window.addEventListener('wheel', wheel, early);
+    window.addEventListener('touchstart', start, early);
+    window.addEventListener('touchmove', move, early);
+    window.addEventListener('touchend', end, early);
+    window.addEventListener('pointermove', slid, early);
+    window.addEventListener('pointercancel', taken, early);
     window.addEventListener('keydown', key);
     window.addEventListener('mx-user-scroll', bar);
     window.addEventListener('mx-resuming', resuming);
     return () => {
       off();
-      window.removeEventListener('wheel', wheel); window.removeEventListener('touchstart', start); window.removeEventListener('touchmove', move);
+      window.removeEventListener('wheel', wheel, early); window.removeEventListener('touchstart', start, early); window.removeEventListener('touchmove', move, early);
+      window.removeEventListener('touchend', end, early); window.removeEventListener('pointermove', slid, early); window.removeEventListener('pointercancel', taken, early);
       window.removeEventListener('keydown', key); window.removeEventListener('mx-user-scroll', bar); window.removeEventListener('mx-resuming', resuming);
     };
   }, []);

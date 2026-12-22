@@ -127,3 +127,6 @@ Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points 
 
 ### 1004 — Voice box: yellow marker on the said words; no text when folded
 Said words get a yellow background that stays, an orange line only under the current one. Folded: voice only, the small speaker chip as before — the floating sentence above it (1003) is removed.
+
+### 1005 — Voice box: engraved letters, no background
+Not yet said grey, said gold (stays), the word being said white-grey metal; no marker, no underline.

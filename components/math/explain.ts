@@ -3,7 +3,7 @@
 // (ExplainBalloon) and listens here. The step then stays on screen long enough to be read (`readMs`, added to the
 // board's next pause, like the step delay)
 
-import { nav, pace, pauseState, pausableTimeout, seek, seekStartHooks, whenResumed } from './timing';
+import { atLatest, nav, pace, pauseState, pausableTimeout, seek, seekStartHooks, whenResumed } from './timing';
 
 export interface Say {
   // the words in the balloon
@@ -156,7 +156,9 @@ export const explainSpeaking = (on: boolean): void => {
 // (true: the voice was speaking — the words have been heard, their reading time is over)
 // (`maxMs`: How to use waits longer — its words can take more than 15 s, read slowly: it. 292)
 export const explainSpoken = (maxMs = SPOKEN_MAX_MS): Promise<boolean> => (speaking && !seek.active
-  ? new Promise<boolean>(res => { waiters.push(() => res(true)); window.setTimeout(() => res(true), maxMs); })
+  ? new Promise<boolean>(res => { // (it. 1020: the time held does not count — held 15 s, the next sentence came over the one still to be finished)
+    const stop = atLatest(() => res(true), maxMs);
+    waiters.push(() => { stop(); res(true); }); })
   : Promise.resolve(false));
 
 // (Julian, it. 246) with the voice on, the next step waits until the voice has finished, then GATE_MS more (pausable),
@@ -200,8 +202,8 @@ export const explainWhenShown = (): Promise<void> => {
   const key = current?.key ?? 0;
   if (!key || key <= shownKey || balloons <= 0 || seek.active) return Promise.resolve();
   return new Promise<void>(res => {
-    const w = { key, done: () => { window.clearTimeout(t); res(); } };
-    const t = window.setTimeout(() => { const i = shownWaiters.indexOf(w); if (i >= 0) shownWaiters.splice(i, 1); if (current?.key === key) current.onShow?.(); res(); }, SHOWN_MAX_MS);
+    const w = { key, done: () => { stop(); res(); } };
+    const stop = atLatest(() => { const i = shownWaiters.indexOf(w); if (i >= 0) shownWaiters.splice(i, 1); if (current?.key === key) current.onShow?.(); res(); }, SHOWN_MAX_MS);
     shownWaiters.push(w);
   });
 };

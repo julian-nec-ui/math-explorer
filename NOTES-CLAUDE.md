@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1019) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1020) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -344,6 +344,10 @@ mai facem, unde e în cod. Cele mai noi sus.
   (`mx-say-pause` → `togglePause` din useExplanation.ts).
 - UNDE: `explorer/ResumeHold.tsx` (cine oprește + butonul), `math/timing.ts` (`pauseAll(true)`, `holdHooks`), `explorer/voice.ts`
   (`resumeHeld`, `cur.hold / again`). Pauza veche (`pauseHooks` → `hush`) pierde locul din propoziție: nu o folosi aici.
+- NU SE OPREA mereu (it. 1020), cauzele: (1) cât se spunea „Let's resume …” (~3 s) derularea era ignorată — acum `mx-say-hold`
+  taie vocea și ține iar; (2) limitele de timp (15 s vorbit, 3,5 s caseta, 6 / 15 s vocea) curgeau și în pauză: explicația mergea
+  singură mai departe sau se credea terminată — acum `atLatest` (timing.ts) numără doar timpul nepauzat; orice limită nouă
+  a explicației trece prin el. Degetul: `pointercancel` (browserul îl ia pentru derulare), `touchmove`, `touchend`, în `capture`.
 - BUTONUL: loc FIX, pe mijloc, la 58% din înălțime (ajunge degetul mare al copilului); nu se mișcă la derulare, poate sta
   peste text; se trage și ține minte locul (`math-explorer-resume-place`); apare și dispare animat.
 - FIGURA NU SE MICȘOREAZĂ niciodată: la „Done!” toată tabla cădea de la 340 la 200 px pe telefon (bara de jos lua din înălțime);
@@ -609,6 +613,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held
+- See R16. Tested with a real touch pipeline (Chrome, phone emulation, a made-up voice) at ~100 moments over the five shapes,
+  two of them on a phone held sideways too: before, every scroll during "Let's resume" was missed; now 0 missed.
+
 ### 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen
 - Before, it followed the page's length (a short page: a very tall bar). 208 = the roadmap's 8th Grade on a phone, −10%.
 
@@ -690,6 +698,3 @@ mock-up and keeps the wider one: shorter and more useful. Folded, it is small an
 
 ### 1006 — Voice box: the current word is cyan
 Replaces the white-grey metal of 1005 (its dark band read as a line). Said words stay gold, the rest grey.
-
-### 1005 — Voice box: engraved letters, no background
-Not yet said grey, said gold (stays), the word being said white-grey metal; no marker, no underline.
