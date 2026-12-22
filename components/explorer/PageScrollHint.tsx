@@ -3,12 +3,15 @@
 // (it. 972, Julian) a phone held upright: the board reaches almost to the screen's right edge, leaving a strip of ~20 px
 // where a finger can still move the page. A touch there (or the page moving) shows a scroll bar in that strip — a little
 // in from the screen's edge — telling that the page can be moved; its thumb can be dragged too. It fades a moment after.
+// (it. 1018, Julian) one bar for the whole app, on every page (app/layout.tsx), 12 px wide; it was Volume's only.
 // (it. 1014, Julian) on every screen, in place of the browser's own bar (hidden while this one is here — `data-ownscroll`):
 // what scrolls is the page (a phone) or the board's own window (a computer); wheel, trackpad and finger move it as before.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 
 export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
+const WIDE = 12; // its width once it is used ((it. 1018, Julian) 15 before)
 const INSET = 6; // the bar's distance from the screen's edge
 const SHARE = 0.51; // the thumb against the page's true share ((it. 1014, Julian) 15% shorter than the 0.6 before)
 
@@ -27,6 +30,7 @@ const HOLES = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
   + '</svg>')}")`;
 
 export function PageScrollHint(): ReactElement | null {
+  const path = usePathname();
   const [on, setOn] = useState(false);
   const [geo, setGeo] = useState({ top: 0, h: 0, right: 0, can: false });
   const hide = useRef(0);
@@ -38,10 +42,12 @@ export function PageScrollHint(): ReactElement | null {
   const [land, setLand] = useState(true);
   useEffect(() => {
     setMounted(true);
-    document.documentElement.setAttribute('data-ownscroll', '');
+    // (another page: it says again, on a finger's screen, that this one moves)
+    setOn(false); setLand(true); setWide(false);
     const measure = () => {
-      const { el, top, right, H } = scroller(), S = el.scrollHeight;
-      const can = S > H + 4, track = H - 16, h = Math.max(32, (SHARE * track * H) / S);
+      const { el, own, top, right, H } = scroller(), S = el.scrollHeight;
+      // (a page held still — the How it works window over it — has no bar)
+      const can = S > H + 4 && (own || getComputedStyle(document.documentElement).overflowY !== 'hidden'), track = H - 16, h = Math.max(32, (SHARE * track * H) / S);
       setGeo({ can, h, right, top: top + 8 + ((track - h) * el.scrollTop) / Math.max(1, S - H) });
     };
     const show = () => { measure(); setLand(false); setWide(true); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };
@@ -52,18 +58,21 @@ export function PageScrollHint(): ReactElement | null {
     const scrolled = (e: Event) => { if (e.target === document || e.target === scroller().el) show(); };
     measure();
     // the landing (a finger's screen): a moment in the middle, then away
-    const t1 = window.setTimeout(() => { if (window.matchMedia('(pointer: coarse)').matches) setOn(true); }, 400);
+    const t1 = window.setTimeout(() => { if (window.matchMedia('(pointer: coarse)').matches) { measure(); setOn(true); } }, 400);
     const t2 = window.setTimeout(() => setOn(o => { if (drag.current) return o; return false; }), 2200);
     document.addEventListener('scroll', scrolled, { passive: true, capture: true });
     window.addEventListener('touchstart', touch, { passive: true });
     window.addEventListener('pointermove', mouse, { passive: true });
     window.addEventListener('resize', measure);
+    // (a page growing or shrinking by itself: a tab, a list opened)
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
     return () => {
-      document.documentElement.removeAttribute('data-ownscroll');
+      ro.disconnect();
       document.removeEventListener('scroll', scrolled, { capture: true }); window.removeEventListener('touchstart', touch); window.removeEventListener('pointermove', mouse); window.removeEventListener('resize', measure);
       window.clearTimeout(hide.current); window.clearTimeout(t1); window.clearTimeout(t2);
     };
-  }, []);
+  }, [path]);
   if (!mounted || !geo.can) return null;
   const move = (y: number) => {
     const d = drag.current; if (!d) return;
@@ -72,7 +81,7 @@ export function PageScrollHint(): ReactElement | null {
   };
   return createPortal(
     <div aria-hidden="true" data-own-bar className="fixed z-[60] rounded-full transition-[opacity,width,right] duration-300"
-      style={{ right: geo.right + (wide ? 3 : INSET), width: wide ? HINT_STRIP - 5 : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
+      style={{ right: geo.right + (wide ? 3 : INSET), width: wide ? WIDE : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
         background: 'linear-gradient(90deg, #3b434e, #7d8896 42%, #565f6b 62%, #2a3038)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.4)' }}
       onPointerDown={e => { e.preventDefault(); window.dispatchEvent(new CustomEvent('mx-user-scroll')); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: scroller().el.scrollTop }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
       onPointerMove={e => move(e.clientY)}

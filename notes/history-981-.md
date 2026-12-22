@@ -112,3 +112,15 @@ Julian: pressing Say it again, Summary disappears and comes back when the replay
 - Cause of the flash: `interactiveWidget: resizes-content` (app/layout.tsx, needed by the tests) shrank the page under the keyboard — the emblem is sized in vh, so it shrank at once, and the low page could count as landscape. `app/(site)/layout.tsx` has its own viewport: `resizes-visual`. Do not put it back.
 - `useSmoothKeyboard.ts` rewritten: glide first, focus after (Android; iOS focuses inside the tap), so the browser never scrolls by itself. Title + fields + button centred between the tabs and the keyboard (45% of the screen until measured), same place from any scroll and for either field; no move between fields; back when the keyboard goes. Late frames slow the glide, never a jump. Room = padding on `.site-bg` with its background size held.
 - 999's faults: the target differed for the password, room was on <body> (black strip). Checked 375×812 emulated (no keyboard there); real phone to confirm.
+
+### 1002 — Voice: formulas said properly
+"pi times r squared times h", a third power "to the power of 3" (`spokenMath` in voice.ts; `·` between terms = "times"); Volume's cylinder / cone lines write r² instead of r · r.
+Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points highlighted, then h / r drawn; Say it again restarts the whole explanation with the same numbers; the Pythagoras triangle flies down large beside its line and stays; voice box narrower, buttons left (Pause, Say it again, Stop; Summary, speaker, Aa, voices); Explain turns voice AND text on (Aa closes the text); box folded + text on → captions above it.
+
+### 1003 — Volume explanation: the package agreed in the mock-ups
+- Explain to Me (every lesson, useExplanation `begin`): voice on AND words on; Aa hides the words. Say it again in the wand's voice box restarts the whole explanation, same numbers (`mx-say-restart`: voice on, words as left); Stop there too (`mx-say-stop`).
+- Voice box: narrower; Pause, Say it again, Stop on the left; Summary (place kept), speaker, Aa, voices under them; wide screen: inside the board's bottom-right corner. Said word: gold + underline. Folded with words on: the sentence being said stands above it (`data-caption`).
+- Before each line is drawn its two ends light up in gold, centres with crossing diameters (`marksOf`, `show['@h']`).
+- Pythagoras: the triangle lights up on the shape, leaves a teal dashed outline, flies to its line and stays big with its values (`TriBig`, `flyTri(stay)`); h blue, r yellow, D green (pyramids keep their colours).
+- Traps: flyTri hides the slot while flying — reset its opacity also when it stays; `data-wand-skip` keeps the wand off the big triangle's words.
+- Checked in the built-in pane: desktop, tablet, phone upright and sideways. Not heard: the audio. Not tried: a real phone.

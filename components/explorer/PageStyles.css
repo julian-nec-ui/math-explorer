@@ -412,9 +412,6 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 [data-voice-dock] .mx-summary:not(.is-open) > ol { width: 0; }
 [data-voice-dock] .mx-summary-btn + .mx-summary:not(.is-open) { height: 0; }
 
-/* (it. 1014, Julian) where PageScrollHint is, its bar is the only one: the browser's own is hidden, scrolling stays */
-html[data-ownscroll], html[data-ownscroll] body, html[data-ownscroll] .steps-scroll[data-enter="f"] { scrollbar-width: none !important; }
-html[data-ownscroll]::-webkit-scrollbar, html[data-ownscroll] body::-webkit-scrollbar, html[data-ownscroll] .steps-scroll[data-enter="f"]::-webkit-scrollbar { display: none; }
 /* (it. 1015, Julian) the box's three buttons longer, Pause's and Say it again's words 1.5px bigger, their drawings the
    size of Stop's square */
 [data-voice-dock] .mx-vbtn[data-voice-pause] { width: 5.4rem; padding: 0; font-size: calc(0.88rem + 1.5px); }

@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx — layout.tsx, PageStyles.css, globals.css — NOTES-CLAUDE.md
 - 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — NOTES-CLAUDE.md
 - 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — NOTES-CLAUDE.md
 - 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — NOTES-CLAUDE.md
@@ -429,11 +430,11 @@
 - 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — NOTES-CLAUDE.md
 - 1000 — Say it again: Summary is away until it has been said — voice.ts — notes/history-981-.md
 - 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — notes/history-981-.md
+- 1002 — Voice: formulas said properly — voice.ts — notes/history-981-.md
+- 1003 — Volume explanation: the package agreed in the mock-ups — – — notes/history-981-.md
 - 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — NOTES-CLAUDE.md
 - 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter — – — NOTES-CLAUDE.md
 - 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change) — – — NOTES-CLAUDE.md
 - 1006 — Voice box: the current word is cyan — – — NOTES-CLAUDE.md
 - 1005 — Voice box: engraved letters, no background — – — NOTES-CLAUDE.md
 - 1004 — Voice box: yellow marker on the said words; no text when folded — – — NOTES-CLAUDE.md
-- 1003 — Volume explanation: the package agreed in the mock-ups — – — NOTES-CLAUDE.md
-- 1002 — Voice: formulas said properly — voice.ts — NOTES-CLAUDE.md

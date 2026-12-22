@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { FrameGuard } from "@/components/FrameGuard";
+import { PageScrollHint } from "@/components/explorer/PageScrollHint";
 
 export const metadata: Metadata = {
   title: "Math Explorer",
@@ -38,7 +39,7 @@ const CSP = [
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-ownscroll="">
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
         {/* (the address of a page isn't handed to other sites) */}
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased">
         <FrameGuard />
         {children}
+        <PageScrollHint />
       </body>
     </html>
   );

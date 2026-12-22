@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1017) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1018) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -351,14 +351,16 @@ mai facem, unde e în cod. Cele mai noi sus.
 - LA UN SUBIECT NOU cu baghetă: pune `{run ? <ResumeHold /> : null}` în tabla lui.
 - DE VERIFICAT pe telefon real: reluarea cu vocea naturală, derularea cu degetul, iPhone.
 
-### R15 — ⚠ Bara browserului e ASCUNSĂ; singura bară de scroll e a noastră (Volume; it. 1014, 21 Dec 2026)
-- CERUT de Julian: nu vrea două bare. Cea îngustă a browserului (telefon ȘI computer) e ascunsă; derularea (deget, rotiță,
-  trackpad) rămâne cea normală, bara noastră doar o urmează și poate fi trasă.
-- UNDE: `components/explorer/PageScrollHint.tsx` (pusă de VolumeBoard pe orice ecran) pune `html[data-ownscroll]` cât e
-  montată; `PageStyles.css` (la sfârșit) ascunde bara paginii și a ferestrei tablei (`.steps-scroll[data-enter="f"]`).
+### R15 — ⚠ Bara browserului e ASCUNSĂ pe TOATE paginile; singura bară de scroll e a noastră (it. 1014, 1018, 21–22 Dec 2026)
+- CERUT de Julian: o singură bară, perforată, oțel închis, 12 px lată, peste tot: Home, About, Explore, Contact, conturi,
+  Roadmap, toate subiectele. Derularea (deget, rotiță, trackpad) rămâne cea normală; bara o urmează și poate fi trasă.
+- UNDE: `components/explorer/PageScrollHint.tsx`, pusă O SINGURĂ DATĂ în `app/layout.tsx` (nu o mai pune în table: ar fi două);
+  `<html data-ownscroll>` tot acolo; regulile care ascund bara browserului sunt în `app/globals.css`.
 - CE DERULEAZĂ: fereastra tablei dacă are ce derula, altfel pagina (`scroller()`). Nu presupune că e mereu `window`.
-- NU da înapoi: lățimea (15 px; 6 px în repaus) — NU se schimbă; înălțimea = 0.51 din partea reală (`SHARE`).
-- DACĂ un subiect nou primește bara: pune `<PageScrollHint />` în tabla lui; nu ascunde bara browserului fără ea.
+- NU da înapoi: lățimea 12 px (`WIDE`; 6 px în repaus); înălțimea = 0.51 din partea reală (`SHARE`). `HINT_STRIP` (20 px) e
+  altceva: locul liber din dreapta tablei Volume, pentru deget.
+- RĂMÂN cu bara lor subțire: ferestrele mici (lista de pași); o tablă lată își păstrează bara de jos (orizontală).
+- Pagini cu `overflow: hidden` pe html (How it works): fără bară cât sunt ținute pe loc.
 - DE VERIFICAT pe telefon real: iPhone Safari poate să-și arate totuși bara.
 
 ### R14 — ⚠ Banda neagră / sclipirea pe telefon = pagina rămâne fără memorie pentru straturi (it. 1012, 21 Dec 2026)
@@ -607,6 +609,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx
+- Taken out of VolumeBoard; hiding rules moved from PageStyles.css to globals.css; it measures itself again on another
+  page and when the page's height changes (ResizeObserver).
+
 ### 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation."
 - voice.ts `RESUME_WAIT_MS` 700 (the natural voice's sound is made meanwhile); `mxResumeOut` in PageStyles.css.
 
@@ -687,15 +693,3 @@ Not yet said grey, said gold (stays), the word being said white-grey metal; no m
 
 ### 1004 — Voice box: yellow marker on the said words; no text when folded
 Said words get a yellow background that stays, an orange line only under the current one. Folded: voice only, the small speaker chip as before — the floating sentence above it (1003) is removed.
-
-### 1003 — Volume explanation: the package agreed in the mock-ups
-- Explain to Me (every lesson, useExplanation `begin`): voice on AND words on; Aa hides the words. Say it again in the wand's voice box restarts the whole explanation, same numbers (`mx-say-restart`: voice on, words as left); Stop there too (`mx-say-stop`).
-- Voice box: narrower; Pause, Say it again, Stop on the left; Summary (place kept), speaker, Aa, voices under them; wide screen: inside the board's bottom-right corner. Said word: gold + underline. Folded with words on: the sentence being said stands above it (`data-caption`).
-- Before each line is drawn its two ends light up in gold, centres with crossing diameters (`marksOf`, `show['@h']`).
-- Pythagoras: the triangle lights up on the shape, leaves a teal dashed outline, flies to its line and stays big with its values (`TriBig`, `flyTri(stay)`); h blue, r yellow, D green (pyramids keep their colours).
-- Traps: flyTri hides the slot while flying — reset its opacity also when it stays; `data-wand-skip` keeps the wand off the big triangle's words.
-- Checked in the built-in pane: desktop, tablet, phone upright and sideways. Not heard: the audio. Not tried: a real phone.
-
-### 1002 — Voice: formulas said properly
-"pi times r squared times h", a third power "to the power of 3" (`spokenMath` in voice.ts; `·` between terms = "times"); Volume's cylinder / cone lines write r² instead of r · r.
-Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points highlighted, then h / r drawn; Say it again restarts the whole explanation with the same numbers; the Pythagoras triangle flies down large beside its line and stays; voice box narrower, buttons left (Pause, Say it again, Stop; Summary, speaker, Aa, voices); Explain turns voice AND text on (Aa closes the text); box folded + text on → captions above it.

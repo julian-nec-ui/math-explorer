@@ -19,7 +19,7 @@ import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, 
 import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { runCues, type Cue } from '../../explorer/wordCues';
-import { HINT_STRIP, PageScrollHint } from '../../explorer/PageScrollHint';
+import { HINT_STRIP } from '../../explorer/PageScrollHint';
 import { ResumeHold } from '../../explorer/ResumeHold';
 import { Rad, radText } from './pyGeo';
 
@@ -632,7 +632,6 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   );
   return (
     <div ref={rootRef} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
-      <PageScrollHint />
       {run ? <ResumeHold /> : null}
       <div ref={cardRef} style={{ minHeight: kept && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={tabsRef} className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
