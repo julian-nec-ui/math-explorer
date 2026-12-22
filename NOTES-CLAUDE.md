@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1018) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1019) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -357,7 +357,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 - UNDE: `components/explorer/PageScrollHint.tsx`, pusă O SINGURĂ DATĂ în `app/layout.tsx` (nu o mai pune în table: ar fi două);
   `<html data-ownscroll>` tot acolo; regulile care ascund bara browserului sunt în `app/globals.css`.
 - CE DERULEAZĂ: fereastra tablei dacă are ce derula, altfel pagina (`scroller()`). Nu presupune că e mereu `window`.
-- NU da înapoi: lățimea 12 px (`WIDE`; 6 px în repaus); înălțimea = 0.51 din partea reală (`SHARE`). `HINT_STRIP` (20 px) e
+- NU da înapoi: lățimea 12 px (`WIDE`; 6 px în repaus); înălțimea FIXĂ, aceeași pe toate paginile (it. 1019): 208 px (`TALL`), cel mult 25,6% din ecran (`TALL_SHARE`). `HINT_STRIP` (20 px) e
   altceva: locul liber din dreapta tablei Volume, pentru deget.
 - RĂMÂN cu bara lor subțire: ferestrele mici (lista de pași); o tablă lată își păstrează bara de jos (orizontală).
 - Pagini cu `overflow: hidden` pe html (How it works): fără bară cât sunt ținute pe loc.
@@ -609,6 +609,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen
+- Before, it followed the page's length (a short page: a very tall bar). 208 = the roadmap's 8th Grade on a phone, −10%.
+
 ### 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx
 - Taken out of VolumeBoard; hiding rules moved from PageStyles.css to globals.css; it measures itself again on another
   page and when the page's height changes (ResizeObserver).
@@ -690,6 +693,3 @@ Replaces the white-grey metal of 1005 (its dark band read as a line). Said words
 
 ### 1005 — Voice box: engraved letters, no background
 Not yet said grey, said gold (stays), the word being said white-grey metal; no marker, no underline.
-
-### 1004 — Voice box: yellow marker on the said words; no text when folded
-Said words get a yellow background that stays, an orange line only under the current one. Folded: voice only, the small speaker chip as before — the floating sentence above it (1003) is removed.

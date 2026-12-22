@@ -124,3 +124,6 @@ Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points 
 - Pythagoras: the triangle lights up on the shape, leaves a teal dashed outline, flies to its line and stays big with its values (`TriBig`, `flyTri(stay)`); h blue, r yellow, D green (pyramids keep their colours).
 - Traps: flyTri hides the slot while flying — reset its opacity also when it stays; `data-wand-skip` keeps the wand off the big triangle's words.
 - Checked in the built-in pane: desktop, tablet, phone upright and sideways. Not heard: the audio. Not tried: a real phone.
+
+### 1004 — Voice box: yellow marker on the said words; no text when folded
+Said words get a yellow background that stays, an orange line only under the current one. Folded: voice only, the small speaker chip as before — the floating sentence above it (1003) is removed.
