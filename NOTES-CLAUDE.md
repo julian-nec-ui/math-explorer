@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1006) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1007) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -556,6 +556,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change)
+Open, it already drags: up and down freely, sideways only ~26 px at 375 px wide (321 px box). Julian saw a 240 px
+mock-up and keeps the wider one: shorter and more useful. Folded, it is small and goes anywhere.
+
 ### 1006 — Voice box: the current word is cyan
 Replaces the white-grey metal of 1005 (its dark band read as a line). Said words stay gold, the rest grey.
 
@@ -627,8 +631,3 @@ Flicker fix (Julian: the window shook up and down): the dock had the balloon's `
 - `TriFly.tsx` (nou): triunghiul (h, R, e) / (h, r, s) zboară lent (1,5 s) din piramidă la linia lui de formulă (o iconiță cu triunghiul la începutul liniei, aterizează puțin mai mare), linia se luminează cât vorbește vocea, apoi se întoarce (1,5 s); stă pe loc la Pauză, sare la « / »; desenat fixed peste pagină, recitește capetele la fiecare cadru (pagina se poate derula, piramida se poate roti).
 - `VolumeBoard.tsx`: liniile Pythagoras pentru toate bazele (R / r: Pitagora în bază când e exact, „≈” altfel; hexagon R = latura, r² = a² − (a/2)²; e² = h² + R², s² = h² + r², apoi rădăcina); apăsat pe o linie cu triunghi (de mână) → zborul; Explain to Me la piramidă, după volum: R, e (triunghiul iese la formulă), r, s (la fel), apoi Done.
 - Verificat: desktop (toate 7 baze, zborul la „Edge e”), telefon 375×812 (Explain: triunghiul ajunge la linia lui, ține pe Pauză), landscape 844×390 (etichetele nu se mai suprapun), tabletă 768×1024; tsc + eslint curate. De văzut pe telefon real: zborul în landscape și cu vocea Heart.
-
-### 992 — Volume / baze piramidă: caruselul se poartă ca cel de la Explore math
-- Julian: același comportament ca Explore math (pe care NU îl atingem — readus imediat după o schimbare din neînțelegere): ‹ baza anterioară (cardurile se mută spre dreapta), › următoarea; rândul are două capete (fără rotire la infinit), la fiecare capăt săgeata e gri; arcul, tragerea cardurilor cu degetul/mouse-ul și glisarea cu două degete pe trackpad rămân.
-- `PyrCarousel.tsx`: săgețile (roșii, stilul Volume) mutate SUB carduri, ca la Explore: ◀ bulinuțe ▶; bulinuțele (aurie + lungă = baza aleasă) se apasă sau se trag (degetul/mouse-ul peste ele alege baza de sub el); `go` limitat la 0…n−1, offset fără înfășurare, tragerea cardurilor cu „elastic” de 0,3 card la capete; setPointerCapture în try/catch.
-- Verificat: desktop — la Square ‹ gri, › → Rectangle (cardurile spre stânga), trasul peste bulinuțe până la capăt → Hexagon cu › gri; telefon 375×812 — rândul ◀ ●●▬●●●● ▶ sub carduri, fără overflow.
