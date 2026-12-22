@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { barsTop } from './balloonPlace';
-import { stuckArea } from './stickFig';
+import { stuckArea, stuckBottom } from './stickFig';
 
 const KEY = 'math-explorer-voice-dock';
 interface At { r: number; b: number }
@@ -54,7 +54,9 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
   useEffect(() => {
     const came = hasBars && !had.current;
     had.current = hasBars;
-    if (!came || !upright() || dockRef.current?.hasAttribute('data-placed') || drag.current) return;
+    // (it. 1024, Julian: "it scrolls down to the very bottom, which covers the explanation") not with a figure that stays at
+    // the top: there the page's end leaves the last lines — and the answer — behind it; WandPointer sets the page
+    if (!came || stuckBottom() || !upright() || dockRef.current?.hasAttribute('data-placed') || drag.current) return;
     const id = window.setTimeout(() => {
       document.body.dataset.pageHeld = String(performance.now() + 6000); // (the wand, done, does not pull it back)
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });

@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { linesRoof, stuckArea, stuckBottom } from './stickFig';
+import { linesPlace, linesRoof, stuckArea, stuckBottom, wandAt } from './stickFig';
 import { pauseState } from '../math/timing';
 import { useVoiceHeld, useVoiceProg } from './voice';
 import { barsTop } from './balloonPlace';
@@ -102,6 +102,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
       const t = token.current;
       if (t && t.node.isConnected) {
         try {
+          wandAt.el = t.node.parentElement;
           if (term.t !== t) term = { t, e: termOf(t) }; // (it. 1013: the whole term, not the one sign)
           let r = termBox(term.e);
           if (!r.width || !r.height) r = t.node.parentElement!.getBoundingClientRect();
@@ -132,7 +133,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
       const hand = handEl.current, light = lightEl.current;
       // (it. 1023: the page scrolled by hand, its word behind the figure that stays: the hand is out of the way)
       const roof = zone?.getAttribute('data-wand-zone') === 'lines' ? linesRoof() : 0;
-      const seen = !roof || p.v[3] + p.v[5] > roof ? '' : 'hidden';
+      const seen = !roof || g.t + g.h > roof ? '' : 'hidden'; // (where it goes, not where it is: it may come from the figure)
       for (const q of [hand, light]) if (q && q.style.visibility !== seen) q.style.visibility = seen;
       if (hand) hand.style.transform = `translate3d(${p.v[0]}px, ${p.v[1]}px, 0)`;
       if (light) { light.style.transform = `translate3d(${p.v[2]}px, ${p.v[3]}px, 0)`; light.style.width = `${p.v[4]}px`; light.style.height = `${p.v[5]}px`; }
@@ -153,6 +154,15 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
     if (dock && !dockRef.current?.hasAttribute('data-placed') && spot.x > dock.left - 10 && spot.x < dock.right + 10 && dock.top > window.innerHeight / 2) floor = Math.min(floor, dock.top - 24);
     // (it. 1023: with a figure that stays at the top the page only goes on down — never back for a word of an old line)
     const area = stuckArea();
+    // (it. 1024: but "Done! …" brings back the answer the wand is on, the lines after it under it as far as they go)
+    if (/^done/i.test(flatRef.current[0] ?? '') && stuckBottom() && token.current?.node.parentElement?.closest('[data-wand-zone="lines"]')) {
+      const now = area ? area.scrollTop : window.scrollY, p = linesPlace(0);
+      if (p === null || Math.abs(p - now) < 6) return;
+      lastScroll.current = performance.now();
+      document.body.dataset.pageHeld = String(performance.now() + 1500);
+      (area ?? window).scrollTo({ top: p, behavior: 'smooth' });
+      return;
+    }
     const by = spot.y > floor ? spot.y - floor + 24 : spot.t < 8 && !stuckBottom() ? spot.t - 60 : 0;
     if (!by || (!area && document.documentElement.scrollHeight <= window.innerHeight + 2)) return;
     lastScroll.current = performance.now();

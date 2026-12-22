@@ -10,6 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
+import { OWN_SCROLL, linesPlace } from './stickFig';
 import { pauseState, setExplaining, subscribePause } from '../math/timing';
 
 const OWN = '[data-voice-dock], [role="menu"], [data-resume-bubble], [aria-label="Step controls"], input, textarea, select';
@@ -67,7 +68,7 @@ export function ResumeHold(): ReactElement | null {
     const key = (e: KeyboardEvent) => { if (/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/.test(e.key) && mine(e.target)) hold(here()); };
     const bar = () => hold(here());
     // (paused some other way — the Pause button: the place kept is where it stood)
-    const off = subscribePause(() => { if (pauseState.paused) back.current ??= here(); else { back.current = null; goingRef.current = false; setGoing(false); } });
+    const off = subscribePause(() => { if (pauseState.paused) back.current ??= here(); else { if (goingRef.current) settle(); back.current = null; goingRef.current = false; setGoing(false); } });
     const resuming = () => {
       setGoing(true);
       goingRef.current = true;
@@ -75,8 +76,16 @@ export function ResumeHold(): ReactElement | null {
       const b = back.current;
       if (!b) return;
       document.body.dataset.pageHeld = String(performance.now() + 2500);
-      window.scrollTo({ top: b.y, behavior: 'smooth' });
-      boardBox()?.scrollTo({ top: b.v, behavior: 'smooth' });
+      // (it. 1024, Julian) not only back where the page stood: the last thing explained has to be seen — above the voice's
+      // box, under the figure that stays
+      const own = window.matchMedia(OWN_SCROLL).matches, p = linesPlace(own ? b.v : b.y);
+      window.scrollTo({ top: own ? b.y : p ?? b.y, behavior: 'smooth' });
+      boardBox()?.scrollTo({ top: own ? p ?? b.v : b.v, behavior: 'smooth' });
+    };
+    // (it goes on: looked at once more — the box may have grown, a line may have come)
+    const settle = () => {
+      const own = window.matchMedia(OWN_SCROLL).matches, box = own ? boardBox() : null, now = box ? box.scrollTop : window.scrollY, p = linesPlace(now);
+      if (p !== null && Math.abs(p - now) > 6) (box ?? window).scrollTo({ top: p, behavior: 'smooth' });
     };
     // (heard first — `capture` —: nothing on the board can keep them)
     const early = { passive: true, capture: true };

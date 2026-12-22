@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1023) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1024) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -344,6 +344,10 @@ mai facem, unde e în cod. Cele mai noi sus.
   `visible` cât explică. (La telefonul culcat, it. 995 credea că merge; nu mergea.)
 - `explorer/stickFig.ts`: `stuckBottom()`, `stuckArea()`, `linesRoof()` — orice mută pagina (WandPointer, useScrollFollow, TriFly
   `roomUnder`, VoiceDock) întreabă acolo. Cu figura fixă pagina merge doar în JOS, nu mai sare la figură (`showFig` nu face nimic).
+- UNDE STĂ PAGINA (it. 1024): `linesPlace(from)` — ultimul rând scris deasupra cutiei vocii, rândul baghetei niciodată sub figură
+  (dacă nu încap amândouă, câștigă bagheta). Îl folosesc Resume (ResumeHold, încă o dată când pornește) și „Done!”
+  (WandPointer: aduce înapoi rezultatul luminat). La „Done!” pagina NU mai coboară până la capăt (VoiceDock, it. 1010): acoperea
+  explicația; bara Prev / Next se vede derulând puțin în jos.
 - `under` nu ține `minHeight`-ul tablei: la „Done!” pagina cobora într-un gol și figura ieșea.
 
 ### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (TOATE subiectele; it. 1015–1021, 22 Dec 2026)
@@ -630,6 +634,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box
+- `linesPlace`, `wandAt` in stickFig.ts; a page glide under way stops when held; the wand hides by where it goes.
+
 ### 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it
 - See R17. Tested over the five shapes on phones upright (360–412 wide) and sideways, a tablet upright, a computer (560 and 720
   high): the shape never leaves the screen; the hold and Resume as before. A made-up voice; no real phone yet.
@@ -712,9 +719,3 @@ the page moves in step with it: roomUnder `ms` / glidePage, `lift`); a second li
 the figure off the screen (`showFig` in drawSoon, page held by body.dataset.pageHeld until its triangle flies); at the
 end the box climbed over the last lines (upright: it stays down, the page goes to its end when Prev / Next come); a label
 cut at the figure's edge (`inX` in VolSpin); the flying triangle's words flashed in the screen's corner.
-
-### 1009 — Voice box drag on a portrait phone: not stuck, the page stays put
-The stuck box: after "Done" a Step controls bar below the screen made `floor` negative / huge. Now a box placed by
-hand goes anywhere (floor 6), over the bars; only on-screen bars count otherwise. While carried: no padding change,
-no wand scroll, touchmove prevented; a placed box never makes the page scroll. z 61, above the scroll bar.
-Sideways stays ~26 px at 375 px (width kept, see 1007).

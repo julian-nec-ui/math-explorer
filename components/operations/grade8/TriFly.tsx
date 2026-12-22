@@ -91,7 +91,8 @@ export function glidePage(by: number, ms: number, area?: Element | null): void {
   const box = area ?? document.scrollingElement ?? document.documentElement;
   let t = 0, was = 0, last = performance.now();
   const step = (now: number) => {
-    if (!pauseState.paused) t += now - last;
+    if (pauseState.paused) return; // (it. 1024: held — Resume puts the page where it has to be)
+    t += now - last;
     last = now;
     const y = Math.round(by * ease(Math.min(1, t / ms)));
     if (y !== was) box.scrollBy({ top: y - was, behavior: 'instant' }); // (held: the finger's own scrolling is left alone)

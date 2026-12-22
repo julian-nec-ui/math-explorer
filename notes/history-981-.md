@@ -141,3 +141,9 @@ mock-up and keeps the wider one: shorter and more useful. Folded, it is small an
 ### 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter
 PageScrollHint: darker metal gradient, chequered 2 px square holes (only on the wide bar), thumb = 0.6 of the page's
 true share (min 32 px).
+
+### 1009 — Voice box drag on a portrait phone: not stuck, the page stays put
+The stuck box: after "Done" a Step controls bar below the screen made `floor` negative / huge. Now a box placed by
+hand goes anywhere (floor 6), over the bars; only on-screen bars count otherwise. While carried: no padding change,
+no wand scroll, touchmove prevented; a placed box never makes the page scroll. z 61, above the scroll bar.
+Sideways stays ~26 px at 375 px (width kept, see 1007).

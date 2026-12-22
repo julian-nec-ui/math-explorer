@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box — stickFig.ts — NOTES-CLAUDE.md
 - 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it — – — NOTES-CLAUDE.md
 - 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — NOTES-CLAUDE.md
 - 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — NOTES-CLAUDE.md
@@ -442,4 +443,4 @@
 - 1006 — Voice box: the current word is cyan — – — notes/history-981-.md
 - 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change) — – — notes/history-981-.md
 - 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter — – — notes/history-981-.md
-- 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — NOTES-CLAUDE.md
+- 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — notes/history-981-.md
