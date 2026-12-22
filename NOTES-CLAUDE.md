@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1016) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1017) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -339,7 +339,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 - CERUT de Julian, regulă generală pentru toate cele 5 corpuri (și pentru orice tablă cu bagheta, `data-say-wand`): când
   copilul derulează în timpul explicației, se opresc vocea, textul, bagheta și desenul, exact unde sunt. Derularea făcută de
   explicație NU oprește nimic.
-- RELUAREA: pagina revine unde era, vocea spune „Resuming explanation.”, apoi continuă cu UN CUVÂNT în urmă (nu pasul de la
+- RELUAREA: pagina revine unde era, butonul se topește (450 ms), 250 ms liniște, vocea spune „Let's resume our explanation.” (it. 1017), apoi continuă cu UN CUVÂNT în urmă (nu pasul de la
   început, ca la celelalte subiecte). Pause din casetă, Pause de sus, derularea și butonul verde = același comutator
   (`mx-say-pause` → `togglePause` din useExplanation.ts).
 - UNDE: `explorer/ResumeHold.tsx` (cine oprește + butonul), `math/timing.ts` (`pauseAll(true)`, `holdHooks`), `explorer/voice.ts`
@@ -606,6 +606,9 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation."
+- voice.ts `RESUME_WAIT_MS` 700 (the natural voice's sound is made meanwhile); `mxResumeOut` in PageStyles.css.
 
 ### 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly
 - `ResumeHold.tsx`: middle, 58% down (Julian: between half and 2/3 — a child's thumb reaches it); never moves with the

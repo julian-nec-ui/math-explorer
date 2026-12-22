@@ -243,7 +243,7 @@ export function useExplanation() {
       if (awayRef.current) { awayRef.current = false; setAway(false); }
       window.dispatchEvent(new CustomEvent('mx-resuming', { detail: { on: true } }));
       void (async () => {
-        const go = await resumeHeld('Resuming explanation.', () => heldAt.current === 2 && pauseState.paused);
+        const go = await resumeHeld("Let's resume our explanation.", () => heldAt.current === 2 && pauseState.paused);
         if (!go) return;
         heldAt.current = 0;
         resumeAll();

@@ -366,14 +366,17 @@ const holdVoice = () => {
   cur?.hold();
 };
 holdHooks.add(holdVoice);
-/** said first ("Resuming explanation."), then the held sentence from the word before the one it stopped at */
+// (it. 1017, Julian) the button dissolves (450 ms), a breath (250 ms), then the voice
+const RESUME_WAIT_MS = 700;
+/** said first ("Let's resume our explanation."), then the held sentence from the word before the one it stopped at */
 export const resumeHeld = async (announce: string, stillWanted: () => boolean): Promise<boolean> => {
-  const g = sayGen;
+  const g = sayGen, breath = new Promise<void>(r => { window.setTimeout(r, RESUME_WAIT_MS); });
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) { window.speechSynthesis.resume(); }
   const v = kokoroVoice(), blob = v ? await Promise.race([makeAudio(announce, v), new Promise<null>(r => { window.setTimeout(() => r(null), 2500); })]) : null;
+  await breath;
   if (!stillWanted()) return false;
   await new Promise<void>(res => {
-    const t = window.setTimeout(res, 3500);
+    const t = window.setTimeout(res, 5000);
     const over = () => { window.clearTimeout(t); res(); };
     if (blob) { const a = new Audio(URL.createObjectURL(blob)); a.playbackRate = 0.95; a.onended = a.onerror = over; a.play().catch(over); }
     else if (typeof window !== 'undefined' && 'speechSynthesis' in window && allowed()) { const u = utter(announce); u.onend = u.onerror = over; window.speechSynthesis.speak(u); }

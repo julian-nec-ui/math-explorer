@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — NOTES-CLAUDE.md
 - 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — NOTES-CLAUDE.md
 - 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — NOTES-CLAUDE.md
 - 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — NOTES-CLAUDE.md

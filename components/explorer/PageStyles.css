@@ -423,7 +423,7 @@ html[data-ownscroll]::-webkit-scrollbar, html[data-ownscroll] body::-webkit-scro
 [data-voice-dock] .mx-vbtn[data-voice-pause] svg, [data-voice-dock] .mx-vbtn[data-say-again] svg { width: 1.15rem; height: 1.15rem; }
 /* (it. 1016, Julian) Resume explanation: it rises, grows a hair past its size and settles; dissolves when pressed */
 @keyframes mxResumeIn { 0% { opacity: 0; scale: 0.6; transform: translateY(26px); } 60% { opacity: 1; scale: 1.07; transform: translateY(-3px); } 100% { opacity: 1; scale: 1; transform: none; } }
-@keyframes mxResumeOut { to { opacity: 0; scale: 0.8; transform: translateY(12px); } }
+@keyframes mxResumeOut { 0% { opacity: 1; scale: 1; } 30% { opacity: 1; scale: 1.06; } 100% { opacity: 0; scale: 0.7; transform: translateY(16px); } }
 .mx-resume-pop { animation: mxResumeIn 0.65s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
-.mx-resume-pop.is-out { animation: mxResumeOut 0.35s ease-in both; pointer-events: none; }
+.mx-resume-pop.is-out { animation: mxResumeOut 0.45s ease-in-out both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .mx-resume-pop, .mx-resume-pop.is-out { animation-duration: 0.01s; } }
