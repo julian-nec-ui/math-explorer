@@ -8,8 +8,8 @@
 - 994 — Volume: triunghiul care „iese” la formula lui și la cilindru, con, sferă, cub — TriFly.tsx — NOTES-CLAUDE.md
 - 993 — Volume / piramide: liniile din interior (h, R, e, r, s) pe toate cele 7 baze + triunghiul care „iese” la formula lui — pyrBases.ts, VolSpin.tsx, TriFly.tsx, VolumeBoard.tsx — NOTES-CLAUDE.md
 - 992 — Volume / baze piramidă: caruselul se poartă ca cel de la Explore math — PyrCarousel.tsx — NOTES-CLAUDE.md
-- 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț” — PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, pdfDemo.tsx, PdfProgress.tsx, globals.css — NOTES-CLAUDE.md
-- 990 — Export PDF (lecții și teste): în timpul exportului doar Cancel e activ, și întreabă „Do you really want to cancel this export?” — ExportPdf.tsx, TestPdf.tsx, globals.css — NOTES-CLAUDE.md
+- 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț” — PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, pdfDemo.tsx, PdfProgress.tsx, globals.css — notes/history-981-.md
+- 990 — Export PDF (lecții și teste): în timpul exportului doar Cancel e activ, și întreabă „Do you really want to cancel this export?” — ExportPdf.tsx, TestPdf.tsx, globals.css — notes/history-981-.md
 - 989 — ⚠ VERY IMPORTANT (reper R12) — PDF-uri exportate (lecții și teste): ștampila contului pe fiecare pagină + cod de export + QR — exportStamp.ts, .d.ts, PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, accounts.ts — notes/history-981-.md
 - 988 — Roadmap: click pe școala aleasă, cu o clasă deschisă → înapoi la toate clasele școlii — roadmapScript.ts, roadmap.css — notes/history-981-.md
 - 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — notes/history-981-.md
@@ -419,6 +419,8 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1006 — Voice box: the current word is cyan — – — NOTES-CLAUDE.md
+- 1005 — Voice box: engraved letters, no background — – — NOTES-CLAUDE.md
 - 1004 — Voice box: yellow marker on the said words; no text when folded — – — NOTES-CLAUDE.md
 - 1003 — Volume explanation: the package agreed in the mock-ups — – — NOTES-CLAUDE.md
 - 1002 — Voice: formulas said properly — voice.ts — NOTES-CLAUDE.md

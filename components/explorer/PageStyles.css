@@ -397,11 +397,13 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 [data-voice-dock] .mx-summary-btn { width: 6.7rem; justify-content: center; padding: 0; font-size: 0.88rem; }
 .mx-vbtn.is-stop { color: #ffe1de; border-color: #2a0907;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)), linear-gradient(90deg, #35100d 0%, #c2524a 10%, #9a3a33 20%, #7d2d28 32%, #7d2d28 68%, #9a3a33 80%, #c2524a 90%, #35100d 100%); }
-/* (it. 1004, Julian) in the box a yellow marker goes over the words as they are said and stays; the line under is only
-   on the word being said (the shadow fills the marker out without moving the words) */
-[data-voice-dock] .say-w.said, [data-voice-dock] .say-w.saying { color: #111827 !important; background: #fde047; border-radius: 2px; box-shadow: 0 0 0 2px #fde047; }
-[data-voice-dock] .say-w.said { text-decoration: none; }
-[data-voice-dock] .say-w.saying { text-decoration: underline 3px #f97316; text-underline-offset: 5px; }
+/* (it. 1005, Julian) in the box only the letters are coloured, engraved: the words not yet said grey, the said ones stay
+   gold, the one being said cyan with a soft glow (it. 1006) */
+[data-voice-dock] [data-say-text] { color: #a1a1aa; font-weight: 800; }
+[data-voice-dock] .say-w { text-shadow: 0 -1px 0 #000, 0 1px 0 rgba(255, 255, 255, 0.14); }
+[data-voice-dock] .say-w.said { color: #f2c230 !important; }
+[data-voice-dock] .say-w.saying { color: #4fe3f5 !important; text-decoration: none;
+  text-shadow: 0 -1px 0 #000, 0 1px 0 #000, 0 0 7px rgba(79, 227, 245, 0.45); }
 [data-voice-dock] .mx-summary-btn:disabled { opacity: 0.4; cursor: default; }
 /* (it. 997) closed, the list takes no width: the box stays as wide as its buttons */
 [data-voice-dock] .mx-summary:not(.is-open) > ol { width: 0; }
