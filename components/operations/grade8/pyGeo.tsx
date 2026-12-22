@@ -12,7 +12,7 @@ export const hyp = (a: number, b: number): number => Math.hypot(a, b);
 // a radical drawn, not the font's √ (in italic serif it looked like a check mark — Julian): the tick, the climb and the
 // bar over the number
 export const Rad = ({ children }: { children: ReactNode }): ReactElement => (
-  <span className="inline-flex items-stretch whitespace-nowrap not-italic" style={{ verticalAlign: '-0.12em' }}>
+  <span data-wand-unit className="inline-flex items-stretch whitespace-nowrap not-italic" style={{ verticalAlign: '-0.12em' }}>
     {/* (Julian) the sign runs down the whole height of what is under it — a wrapper stretched by the row, the drawing filling it */}
     <span style={{ position: 'relative', width: '0.62em', flex: 'none', alignSelf: 'stretch' }} aria-hidden="true">
       <svg viewBox="0 0 62 120" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>

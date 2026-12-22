@@ -55,7 +55,9 @@ const spokenMath = (t: string) => t
   .replace(/(?<=[\dπ²³)]|\b[A-Za-z]|area|height) ?· ?(?=[\dπ(√]|[A-Za-z](?![A-Za-z])|height|base)/g, ' times ')
   .replace(/π(?=[A-Za-z(])/g, 'π times ').replace(/π times ([rR])([shl])(?![A-Za-z])/g, 'π times $1 times $2')
   .replace(/²(?=[A-Za-zπ])/g, '² times ').replace(/³(?=[A-Za-zπ])/g, '³ times ')
-  .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ').replace(/ +([.,;:!?])/g, '$1');
+  .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ')
+  // (it. 1013) "d₁": the natural voice could not read it, and the browser's own voice took over
+  .replace(/[₀-₉]/g, c => ` ${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}`).replace(/ +([.,;:!?])/g, '$1');
 const spokenText = (text: string) => spokenMath(text).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
@@ -67,7 +69,7 @@ export const KOKORO_VOICES: { id: string; label: string }[] = [
   { id: 'af_heart', label: 'Heart' }, { id: 'af_bella', label: 'Bella' }, { id: 'af_nicole', label: 'Nicole' },
   { id: 'am_michael', label: 'Michael' }, { id: 'bf_emma', label: 'Emma (British)' },
 ];
-type KAudio = { toBlob?: () => Blob; toWav?: () => ArrayBuffer };
+type KAudio = { toBlob?: () => Blob; toWav?: () => ArrayBuffer; audio?: Float32Array; sampling_rate?: number };
 type KTts = { generate: (text: string, o: { voice: string; speed?: number }) => Promise<KAudio> };
 let kokoro: KTts | null = null;
 let kokoroLoading: Promise<KTts | null> | null = null;
@@ -239,13 +241,31 @@ const makeAudio = (text: string, voice: string): Promise<Blob | null> => {
   const p = genChain.then(async () => {
     if (mine !== sayGen) return null;
     const a = await k.generate(spokenText(text), { voice, speed: KOKORO_SPEED });
-    return a.toBlob ? a.toBlob() : a.toWav ? new Blob([a.toWav()], { type: 'audio/wav' }) : null;
+    const b = a.toBlob ? a.toBlob() : a.toWav ? new Blob([a.toWav()], { type: 'audio/wav' }) : null;
+    if (b && a.audio?.length) heardIn.set(b, soundOf(a.audio, a.sampling_rate ?? 24000));
+    return b;
   }).catch(() => null);
   genChain = p;
   audioCache.set(key, p);
   void p.then(b => { if (!b && audioCache.get(key) === p) audioCache.delete(key); });
   while (audioCache.size > 80) { const old = audioCache.keys().next().value; if (old === undefined) break; audioCache.delete(old); }
   return p;
+};
+// (it. 1013) where the sound really is in a sentence made by the natural voice: its first and last sound, and its pauses
+// (all as shares of its length) — the words are placed between these, not over the silence round them
+type Sound = { from: number; to: number; gaps: [number, number][] };
+const heardIn = new WeakMap<Blob, Sound>();
+const soundOf = (pcm: Float32Array, rate: number): Sound => {
+  const step = Math.max(1, Math.round(rate / 100)), n = Math.floor(pcm.length / step), loud: number[] = [];
+  for (let i = 0; i < n; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step; j += 4) m = Math.max(m, Math.abs(pcm[j])); loud.push(m); }
+  const top = loud.reduce((x, y) => Math.max(x, y), 0) * 0.05, on = (v: number) => v > top;
+  const a = loud.findIndex(on);
+  if (a < 0) return { from: 0, to: 1, gaps: [] };
+  let b = n - 1;
+  while (b > a && !on(loud[b])) b--;
+  const gaps: [number, number][] = [];
+  for (let i = a, q = -1; i <= b; i++) { if (!on(loud[i])) { if (q < 0) q = i; } else if (q >= 0) { if (i - q >= 12) gaps.push([q / n, i / n]); q = -1; } }
+  return { from: a / n, to: (b + 1) / n, gaps };
 };
 let audioEl: HTMLAudioElement | null = null;
 const stopAudio = () => { if (audioEl) { audioEl.onended = null; audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; } };
@@ -262,6 +282,8 @@ const progSubs = new Set<() => void>();
 // (it. 331) read by components through useSyncExternalStore: they redraw only when the place in the words changes
 export const subscribeProg = (f: () => void) => { progSubs.add(f); return () => { progSubs.delete(f); }; };
 export const getProg = () => prog;
+// (it. 1013) and the sentence it is in (wordCues)
+export const getSaid = (): { text: string; prog: Prog } => ({ text: progT, prog });
 // (it. 508) the sentence being said now, and a wait for one of its words — the board acts on the word as it is said
 // (the multiplication table: the row's key with "8", the column's with "9"). Without the voice, or if it never gets
 // there: after `fallbackMs`
@@ -283,7 +305,8 @@ const TENS_W = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy'
 const numLen = (n: number): number => (n < 20 ? NUM_W[n].length : n < 100 ? TENS_W[Math.floor(n / 10)].length + (n % 10 ? 1 + NUM_W[n % 10].length : 0) : String(n).length * 4);
 const wordWeight = (w: string): number => {
   const m = w.match(/^\(?(\d+)\)?[,.;:!?]?$/);
-  const base = m ? numLen(Number(m[1])) : w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
+  const dec = w.match(/^\(?(\d+)\.(\d+)\)?[,.;:!?]?$/); // ("75.36": seventy-five point three six)
+  const base = dec ? numLen(Number(dec[1])) + 6 + [...dec[2]].reduce((x, d) => x + NUM_W[Number(d)].length + 1, 0) : m ? numLen(Number(m[1])) : w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
   return base + 2 + (/[,;:]$/.test(w) ? 5 : /[.!?]$/.test(w) ? 3 : 0);
 };
 let queue: Item[] = [];
@@ -348,10 +371,37 @@ const playNext = async (gen: number) => {
   // "times": one word each, so the counts match, else in proportion)
   // (it. 361, Julian: the counting ran ahead of the voice — at "7" the squares were at 10) a word weighs what it takes to
   // SAY: a number as its English name ("7," → "seven"), and a pause after a comma / colon / full stop
-  const weights = words.map(wordWeight), wTotal = weights.reduce((x, y) => x + y, 0) || 1;
-  const wordAt = (f: number) => { const at = f * wTotal; let k = 0, sum = weights[0] ?? 0; while (k < words.length - 1 && sum < at) { k++; sum += weights[k]; } return k; };
+  // (it. 1013, Julian: in step with the voice) … as it is SAID: "r²" is "r squared", "24π" "twenty four pi" — each word weighs
+  // what it adds to the spoken sentence; and it starts being said where the one before it ends
+  const spokenTo = words.map((_, i) => spokenText(words.slice(0, i + 1).join(' ')));
+  const sums = spokenTo.map(t => wordsIn(t).reduce((x, w) => x + wordWeight(w), 0)).reduce<number[]>((l, v, i) => [...l, Math.max(v, (l[i - 1] ?? 0) + 0.5)], []);
+  const wTotal = sums.at(-1) || 1;
+  const wordAt = (f: number) => { const at = f * wTotal; let k = 0; while (k < words.length - 1 && sums[k] <= at) k++; return k; };
+  // (the natural voice) the moment of the sound → how far in the words: straight lines between the sound's start, its end
+  // and each pause that falls near a written pause (, ; : …)
+  const pinned = (snd: Sound | undefined): ((f: number) => number) => {
+    if (!snd) return f => f;
+    const pins: [number, number, number][] = [[snd.from, snd.from, 0]];
+    const len = snd.to - snd.from, left = [...snd.gaps];
+    words.forEach((w, i) => {
+      if (i === words.length - 1 || !/[,;:.…!?]$/.test(w)) return;
+      const want = sums[i] / wTotal, at = snd.from + want * len;
+      const near = left.filter(g => g[0] > pins.at(-1)![1]).sort((x, y) => Math.abs(x[0] - at) - Math.abs(y[0] - at))[0];
+      if (!near || Math.abs(near[0] - at) > 0.14 * len) return;
+      pins.push([near[0], near[1], want]);
+      left.splice(left.indexOf(near), 1);
+    });
+    pins.push([snd.to, 1, 1]);
+    return f => {
+      let i = 0;
+      while (i < pins.length - 1 && f >= pins[i + 1][0]) i++;
+      if (i >= pins.length - 1) return 1;
+      const [, a, u] = pins[i], [b, , v] = pins[i + 1];
+      return f <= a ? u : u + ((v - u) * (f - a)) / Math.max(1e-6, b - a);
+    };
+  };
   const bounds = (u: SpeechSynthesisUtterance) => {
-    const said = spokenText(it.text), total = wordsIn(said).length || 1;
+    const said = spokenText(it.text), saidTo = spokenTo.map(t => wordsIn(t).length); // (it. 1013: how many said words each written one ends at)
     // (it. 291) many phones' voices never say where a word starts (no boundary events): then the words follow an
     // estimate of the time — about 11.5 letters a second at the rate used — until the real events come, if they do
     let real = false, t0 = 0;
@@ -364,9 +414,10 @@ const playNext = async (gen: number) => {
     u.onstart = () => { heardNow(gen); t0 = performance.now(); requestAnimationFrame(tick); };
     u.onboundary = e => {
       if (gen !== sayGen || (e.name && e.name !== 'word')) return;
-      real = true;
+      if (e.charIndex > 0) real = true; // (it. 1013: some voices tell only the first word — then the estimate goes on)
+      if (!real) return;
       const before = wordsIn(said.slice(0, e.charIndex)).length;
-      setProg({ key, s, w: Math.min(words.length - 1, Math.round((before * words.length) / total)) });
+      setProg({ key, s, w: Math.min(words.length - 1, Math.max(0, saidTo.findIndex(n => n > before))) });
     };
   };
   const blob = it.audio ? await it.audio : null;
@@ -381,11 +432,11 @@ const playNext = async (gen: number) => {
     // (the natural voice gives the whole sentence's sound only: each word's moment is estimated from how far the sound
     // has played, the words weighed by their length — a sentence at a time, so it never drifts further than that)
     // (a phone may not know the sound's length — duration Infinity / NaN: the time estimate then)
-    const started = performance.now(), est = (spokenText(it.text).length / 11.5) * 1000;
+    const started = performance.now(), est = (spokenText(it.text).length / 11.5) * 1000, place = pinned(heardIn.get(blob));
     const follow = () => {
       if (audioEl !== a || gen !== sayGen) return;
       if (!a.paused) {
-        const f = Number.isFinite(a.duration) && a.duration > 0 ? a.currentTime / a.duration : Math.min(0.98, (performance.now() - started) / est);
+        const f = Number.isFinite(a.duration) && a.duration > 0 ? place(a.currentTime / a.duration) : Math.min(0.98, (performance.now() - started) / est);
         setProg({ key, s, w: wordAt(f) });
       }
       requestAnimationFrame(follow);

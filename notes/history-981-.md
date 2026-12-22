@@ -98,3 +98,6 @@
 - `tours/voStops.ts` carusel = `[data-vo-bases]`; `balloonText` citește și `[data-said-text]` (cutia cu cuvintele ascunse).
 - Verificat: tsc, eslint (doar avertismente vechi); desktop, tabletă, telefon în ambele poziții; How to use cap-coadă pe desktop. Neverificat: PDF-ul (descarcă un fișier).
 Flicker fix (Julian: the window shook up and down): the dock had the balloon's `boxRef`, so the balloon's page-scrolling acted on a fixed box, against the wand's — it has its own `dockBox`. And the wand does not scroll while a triangle is out / about to fly (`data-tri-fly`, `body[data-page-held]`). Measured: 375×812 only downward; 844×390 one move down for the landed triangle, back once after it leaves.
+
+### 998 — the pointing hand moves smoothly
+Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `WandPointer`: the 'tap' replayed at every small shift, a CSS transition restarted by every new spot, a lost text node sent it to the line's start. Now one rAF critically damped spring (behind a sliding aim) moves hand and light, follows the board's scrolling at once, the tap is gone, a lost word is found again by its text, mirroring has a margin.

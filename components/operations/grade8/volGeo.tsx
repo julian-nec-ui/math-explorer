@@ -18,18 +18,22 @@ export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3
 export type VolT = 0 | 1 | 2 | 3 | 4;
 // (it. 1003, Julian) Explain to Me: before a line is drawn, its two ends light up in gold (a centre with two crossing
 // diameters, so it is seen to be the centre), and they stay while the line is drawn — `show['@h']` 1: where it starts,
-// 2: both ends
+// 2: both ends; (it. 1013, Julian) 3: the line drawn, both ends small, and they stay (no pulse, no crossing diameters)
 export type Mark = { p: number[]; cross?: number[][][] };
-export const marksOf = (show: Record<string, number> | undefined, ends: Record<string, Mark[]>, k: number): ReactElement[] => Object.entries(ends).flatMap(([key, m]) => m.slice(0, show?.[`@${key}`] ?? 0).map((d, i) => (
-  <g key={`m-${key}-${i}`} data-vo-dot={key} style={{ animation: 'fadeSlow .35s ease-out both' }}>
-    {d.cross?.map((c, j) => <line key={j} x1={c[0][0]} y1={c[0][1]} x2={c[1][0]} y2={c[1][1]} stroke="#fcd34d" strokeWidth={1.3 * k} strokeDasharray={`${3 * k} ${3 * k}`} opacity={0.85} />)}
-    {[0, 0.55].map(b => (
+const END_S = 0.58;
+// (it. 1013, Julian) the right angle: a little bigger than it was, coral — no line of a shape has that colour
+export const RIGHT = '#ff6b5e';
+// (`still`: the shape is being turned by hand — the dots go with it at once)
+export const marksOf = (show: Record<string, number> | undefined, ends: Record<string, Mark[]>, k: number, still = false): ReactElement[] => Object.entries(ends).flatMap(([key, m]) => m.slice(0, show?.[`@${key}`] ?? 0).map((d, i) => (
+  <g key={`m-${key}-${i}`} data-vo-dot={(show?.[`@${key}`] ?? 0) < 3 ? key : undefined} data-vo-end={key} style={{ animation: 'fadeSlow .35s ease-out both' }}>
+    {(show?.[`@${key}`] ?? 0) < 3 && d.cross?.map((c, j) => <line key={j} x1={c[0][0]} y1={c[0][1]} x2={c[1][0]} y2={c[1][1]} stroke="#fcd34d" strokeWidth={1.3 * k} strokeDasharray={`${3 * k} ${3 * k}`} opacity={0.85} />)}
+    {(show?.[`@${key}`] ?? 0) < 3 && [0, 0.55].map(b => (
       <circle key={b} cx={d.p[0]} cy={d.p[1]} r={5 * k} fill="none" stroke="#fcd34d" strokeWidth={2 * k} opacity={0}>
         <animate attributeName="r" values={`${5 * k};${17 * k}`} dur="1.1s" begin={`${b}s`} repeatCount="indefinite" />
         <animate attributeName="opacity" values="0.95;0" dur="1.1s" begin={`${b}s`} repeatCount="indefinite" />
       </circle>
     ))}
-    <circle cx={d.p[0]} cy={d.p[1]} r={5.5 * k} fill="#fcd34d" stroke="#0b0f14" strokeWidth={1.5 * k} />
+    <g style={{ transform: `translate(${d.p[0]}px, ${d.p[1]}px) scale(${(show?.[`@${key}`] ?? 0) < 3 ? 1 : END_S})`, transition: still ? undefined : 'transform .6s ease-out' }}><circle r={5.5 * k} fill="#fcd34d" stroke="#0b0f14" strokeWidth={1.5 * k} /></g>
   </g>
 )));
 
@@ -81,7 +85,7 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
   const dg = (key: string, x1_: number, y1_: number, x2: number, y2: number, o: number, da = '5 5', c = '#e0f2fe', sw = 1.5, kk?: string) => (sv(key) > 0 ? dash(x1_, y1_, x1_ + (x2 - x1_) * sv(key), y1_ + (y2 - y1_) * sv(key), o, da, c, sw, kk) : null);
   const labO = (key: string, el: ReactElement) => <g key={el.key ?? key} opacity={op(key)} style={{ transition: 'opacity .5s' }}>{el}</g>;
   const mc = t === 2 ? sc : base, cross = (y: number) => [[[cx - R, y], [cx + R, y]], [[cx, y - e], [cx, y + e]]];
-  const ends: Record<string, Mark[]> = {
+  const ends: Record<string, Mark[]> = t === 1 ? (withCone ? { ch: [{ p: [cx, top] }, { p: [cx, base] }], cr: [{ p: [cx, base] }, { p: [cx + R, base] }] } : {}) : {
     h: t === 2 ? [{ p: [cx, sc - R] }, { p: [cx, sc + R] }] : [{ p: [cx, top], cross: t === 0 ? cross(top) : undefined }, { p: [cx, base], cross: cross(base) }],
     r: [{ p: [cx, mc], cross: cross(mc) }, { p: [cx + R, mc] }],
   };
@@ -125,6 +129,8 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
           <path d={`M${kx - kR} ${kb} A${kR} ${ke} 0 0 1 ${kx + kR} ${kb}`} fill="none" stroke="#bfe8cd" strokeWidth={1.5} strokeDasharray="4 4" opacity={0.8} />
           {dg('h', kx, kb - kH, kx, kb, 0.8, '4 4', '#fff', 1.4)}
           {dg('r', kx, kb, kx + kR, kb, 0.8, '4 4', '#fff', 1.4)}
+          {/* (it. 1013) the ends of h and r stay with the cone, wherever it goes */}
+          {marksOf(show, { h: [{ p: [kx, kb - kH] }, { p: [kx, kb], cross: [[[kx - kR, kb], [kx + kR, kb]], [[kx, kb - ke], [kx, kb + ke]]] }], r: [{ p: [kx, kb], cross: [[[kx - kR, kb], [kx + kR, kb]], [[kx, kb - ke], [kx, kb + ke]]] }, { p: [kx + kR, kb] }] }, k)}
         </g>
       )}
       {/* the sphere: rose glass, in a cylinder 2r high */}

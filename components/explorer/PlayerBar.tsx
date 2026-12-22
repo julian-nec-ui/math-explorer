@@ -38,12 +38,35 @@ function useTopPlace(on: boolean, ref: RefObject<HTMLDivElement | null>): { left
   return pos;
 }
 
+// (it. 1013, Julian: "lower, so the red 3D edge of the window shows: half-way between it and the page's end") a phone held
+// upright, on a board with the teacher's wand (its card has that red edge, RED px high): how far from the page's end
+const RED = 15;
+function useUnderCard(on: boolean, ref: RefObject<HTMLDivElement | null>): number | null {
+  const [b, setB] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!on) return;
+    const place = () => {
+      const el = ref.current, card = document.querySelector('[data-say-wand] [data-vo-board]');
+      if (!el || !card || !window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches) { setB(null); return; }
+      const r = el.getBoundingClientRect(), end = r.bottom + (parseFloat(getComputedStyle(el).bottom) || 0);
+      const room = end - (card.getBoundingClientRect().bottom + RED);
+      const want = Math.max(4, Math.round((room - r.height) / 2));
+      setB(p => (p !== null && Math.abs(p - want) < 2 ? p : want));
+    };
+    place();
+    const id = window.setInterval(place, 400);
+    return () => window.clearInterval(id);
+  }, [on, ref]);
+  return on ? b : null;
+}
+
 export function PlayerBar({ show, lift, top = false, ...nav }: { top?: boolean; show: boolean; lift: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }): ReactElement {
   const barRef = useRef<HTMLDivElement>(null);
   const at = useTopPlace(top, barRef);
+  const under = useUnderCard(show && !lift, barRef);
   return (
     <div ref={barRef} role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
-      style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : undefined}
+      style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : under !== null ? { bottom: under } : undefined}
       className={`fixed z-[60] left-1/2 -translate-x-1/2 ${at ? '' : lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-[2.75rem]'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
       <PauseNav header {...nav} />
     </div>

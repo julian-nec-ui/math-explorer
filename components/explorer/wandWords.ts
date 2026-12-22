@@ -72,7 +72,73 @@ export function wanted(words: string[], i: number): string[] {
   return out;
 }
 
+// (it. 1013, Julian) a sentence that IS one of the board's lines, read out loud: every word is pointed at where it is written
+const aloud = (board: Board, words: string[], i: number): Token | null | undefined => {
+  const said = words.flatMap((w, k) => (w.match(PIECE) ?? []).map(p => ({ p, k })));
+  if (said.length < 3) return undefined;
+  const line = board.lines.find(l => l.length === said.length && l.every((t, k) => t.text === said[k].p));
+  return line ? line[said.findIndex(x => x.k === i)] ?? null : undefined;
+};
+
+// (it. 1013, Julian: "24π — the light held only half of the π": "all of what the wand is on") the whole term a word is part
+// of: what is written together, with no space or sign (= ≈ ·) between — "24π", "r²", a fraction with its π, a root with
+// what is under it; on a shape the whole label ("h = 7")
+type Part = Element | [node: Text, from: number, to: number];
+const PUNCT = /^[()[\],.:;!?…]+$/;
+export function termOf(t: Token): Part[] {
+  const label = t.node.parentElement?.closest('text');
+  if (label) return [label];
+  if (t.node.parentElement?.closest('[data-wand-op]')) return [[t.node, t.from, t.to]];
+  let unit: Element | null = null;
+  for (let e = t.node.parentElement?.closest('[data-wand-unit]') ?? null; e; e = e.parentElement?.closest('[data-wand-unit]') ?? null) unit = e;
+  let a = t.from, b = t.to;
+  const s = t.node.data, stop = /[\s=≈·]/;
+  if (!unit) {
+    while (a > 0 && !stop.test(s[a - 1])) a--;
+    while (b < s.length && !stop.test(s[b])) b++;
+    while (a < t.from && PUNCT.test(s[a])) a++;
+    while (b > t.to && PUNCT.test(s[b - 1])) b--;
+  }
+  const parts: Part[] = [unit ?? [t.node, a, b]];
+  const isUnit = (n: Node | null): n is Element => n instanceof Element && n.hasAttribute('data-wand-unit');
+  // to the right: what follows at once
+  for (let n: Node | null = unit ?? (b === s.length ? t.node : null); n;) {
+    const x: Node | null = n.nextSibling;
+    if (isUnit(x)) { parts.push(x); n = x; continue; }
+    if (!(x instanceof Text)) break;
+    const m = (isUnit(n) ? /^\s*π/ : /^[^\s=≈·()[\],:;]+/).exec(x.data);
+    if (!m) break;
+    parts.push([x, 0, m[0].length]);
+    n = m[0].length === x.data.length ? x : null;
+  }
+  // to the left (a π after its number, or after its fraction)
+  for (let n: Node | null = unit ?? (s.slice(0, a).trim() ? null : t.node), gap = !unit && a > 0; n;) {
+    const x: Node | null = n.previousSibling;
+    if (isUnit(x) && (!gap || s[a] === 'π')) { parts.push(x); n = x; gap = false; continue; }
+    if (gap || !(x instanceof Text)) break;
+    const m = /[^\s=≈·()[\],:;]+$/.exec(x.data);
+    if (!m) break;
+    parts.push([x, m.index, x.data.length]);
+    n = m.index === 0 ? x : null;
+  }
+  return parts;
+}
+export function termBox(parts: Part[]): DOMRect {
+  const boxes = parts.map(p => {
+    if (p instanceof Element) return p.getBoundingClientRect();
+    const r = document.createRange();
+    r.setStart(p[0], Math.min(p[1], p[0].data.length));
+    r.setEnd(p[0], Math.min(p[2], p[0].data.length));
+    return r.getBoundingClientRect();
+  }).filter(q => q.width && q.height);
+  if (!boxes.length) return new DOMRect();
+  const l = Math.min(...boxes.map(q => q.left)), t = Math.min(...boxes.map(q => q.top));
+  return new DOMRect(l, t, Math.max(...boxes.map(q => q.right)) - l, Math.max(...boxes.map(q => q.bottom)) - t);
+}
+
 export function findWord(board: Board, words: string[], i: number, from: Token | null): { token: Token; tone: Tone } | null {
+  const read = aloud(board, words, i);
+  if (read !== undefined) return read ? { token: read, tone: 'explain' } : null;
   const want = wanted(words, i);
   if (!want.length) return null;
   const line = board.lines.at(-1) ?? [];

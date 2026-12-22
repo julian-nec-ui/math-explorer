@@ -12,11 +12,12 @@
 import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
 import { type TriAnchors } from './VolSpin';
+import { RIGHT } from './volGeo';
 
 // what a triangle is: its name, its two legs' real lengths (its shape), its three sides' names and colours
 export type TriSpec = { kind: string; hh: number; bb: number; labels: [string, string, string]; cols: [string, string, string] };
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-export const OUT_MS = 1500;
+export const OUT_MS = 1350; // (it. 1013: landed as the voice says "Pythagoras"; 1500 before)
 const BACK_MS = 1500, MIN_HOLD_MS = 900;
 const NS = 'http://www.w3.org/2000/svg';
 // the flat triangle in a box: the right angle at the bottom left, h going up, the base along the bottom, in its real
@@ -35,19 +36,29 @@ const places = ([a, b, c]: number[][]) => {
   if (nx * (b[0] - mx) + ny * (b[1] - my) > 0) { nx = -nx; ny = -ny; }
   return { h: [(a[0] + b[0]) / 2 - 7, (a[1] + b[1]) / 2], b: [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2 + 14], c: [mx + nx * 14, my + ny * 14] };
 };
+// (it. 1013, Julian: "sharp lines, edged, no glow") the triangle's three sides as bands w wide that meet in sharp points: each
+// side a quad between the triangle a hair bigger and a hair smaller
+const bands = (P: number[][], w: number): string[] => {
+  const g = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+  const off = (d: number) => {
+    const L = P.map((p, i) => { const q = P[(i + 1) % 3], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx * (g[0] - p[0]) + ny * (g[1] - p[1]) > 0) { nx = -nx; ny = -ny; } return { x: p[0] + nx * d, y: p[1] + ny * d, dx, dy }; });
+    return L.map((m, i) => { const n = L[(i + 2) % 3], det = n.dx * m.dy - n.dy * m.dx; if (Math.abs(det) < 1e-6) return [m.x, m.y]; const u = ((m.x - n.x) * m.dy - (m.y - n.y) * m.dx) / det; return [n.x + n.dx * u, n.y + n.dy * u]; });
+  };
+  const O = off(w / 2), I = off(-w / 2);
+  return [0, 1, 2].map(i => [O[i], O[(i + 1) % 3], I[(i + 1) % 3], I[i]].map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' '));
+};
 const val = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : v.toFixed(2));
 const words = ({ labels: [n0, n1, n2], hh, bb }: TriSpec) => [`${n0} = ${val(hh)}`, `${n1} = ${val(bb)}`, n2];
 const INK = { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3.5, fontFamily: 'Inter, system-ui, sans-serif' } as const;
 export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): ReactElement {
-  const P = flatIn(0, 0, BW, spec.hh, spec.bb), [a, b, c] = P, at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 9;
+  const P = flatIn(0, 0, BW, spec.hh, spec.bb), b = P[1], at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 14, side = bands(P, 3);
   return (
     <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BW, animation: 'voTriRoom .8s cubic-bezier(.45,0,.25,1) both' }}>
       <svg viewBox={`0 0 ${BW} ${BH}`} className="block w-full h-auto overflow-visible" style={{ opacity: landed ? 1 : 0 }}>
-        <polygon points={P.map(p => p.join(',')).join(' ')} fill="#5eead4" fillOpacity={0.14} stroke="#5eead4" strokeOpacity={0.5} strokeWidth={6} strokeLinejoin="round" />
-        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c0} strokeWidth={3.2} strokeLinecap="round" />
-        <line x1={b[0]} y1={b[1]} x2={c[0]} y2={c[1]} stroke={c1} strokeWidth={3.2} strokeLinecap="round" />
-        <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} stroke={c2} strokeWidth={3.2} strokeLinecap="round" />
-        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke="#e2e8f0" strokeWidth={1.3} />
+        <polygon points={P.map(p => p.join(',')).join(' ')} fill="#5eead4" fillOpacity={0.1} />
+        <polygon points={`${b[0]},${b[1]} ${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill={RIGHT} fillOpacity={0.22} />
+        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={RIGHT} strokeWidth={1.8} />
+        {[c0, c1, c2].map((col, i) => <polygon key={i} points={side[i]} fill={col} />)}
         <text x={at.h[0]} y={at.h[1]} fill={c0} fontSize={16} fontWeight={800} textAnchor="end" dominantBaseline="middle" style={INK}>{w0}</text>
         <text x={at.b[0]} y={at.b[1]} fill={c1} fontSize={16} fontWeight={800} textAnchor="middle" dominantBaseline="middle" style={INK}>{w1}</text>
         <text x={at.c[0]} y={at.c[1]} fill={c2} fontSize={16} fontWeight={800} textAnchor="start" dominantBaseline="middle" style={INK}>{w2}</text>
@@ -119,8 +130,9 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     const glow = mk('polygon', { fill: c, 'fill-opacity': 0.18 });
     const lh = mk('line', { stroke: c0, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
     const lb = mk('line', { stroke: c1, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const sides = o.stay ? [c0, c1, c].map(col => mk('polygon', { fill: col })) : [];
     const lc = mk('line', { stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
-    const ra = mk('polyline', { fill: 'none', stroke: c0, 'stroke-width': 1.2 });
+    const ra = mk('polyline', { fill: 'none', stroke: o.stay ? RIGHT : c0, 'stroke-width': o.stay ? 1.8 : 1.2 });
     const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
     const W = o.stay ? words(o.spec) : [n0, n1, n2];
     const th = txt(W[0], o.stay ? c0 : '#fff'), tb = txt(W[1], o.stay ? c1 : '#fff'), tc = txt(W[2], o.stay ? c : '#fff');
@@ -160,7 +172,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       if (!pauseState.paused) t += now - last;
       last = now;
       let u: number;
-      if (phase === -1) { u = 0; glow.setAttribute('fill', '#5eead4'); glow.setAttribute('fill-opacity', String(0.2 + 0.3 * Math.abs(Math.sin(t / 160)))); if (t >= 1100) { phase = 0; t = 0; o.lift?.(); glow.setAttribute('fill', c); glow.setAttribute('fill-opacity', '0.18'); } }
+      if (phase === -1) { u = 0; glow.setAttribute('fill', '#5eead4'); glow.setAttribute('fill-opacity', String(0.2 + 0.3 * Math.abs(Math.sin(t / 160)))); if (t >= 650) { phase = 0; t = 0; o.lift?.(); glow.setAttribute('fill', c); glow.setAttribute('fill-opacity', '0.18'); } }
       else if (phase === 0) { u = ease(Math.min(1, t / OUT_MS)); if (t >= OUT_MS) { if (o.stay) { finish(); return; } phase = 1; t = 0; } }
       else if (phase === 1) { u = 1; if (held && t >= MIN_HOLD_MS) { phase = 2; t = 0; room(false); } }
       else { u = 1 - ease(Math.min(1, t / BACK_MS)); if (t >= BACK_MS) { finish(); return; } }
@@ -168,10 +180,11 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       if (G && S) {
         const P = S.map((p, i) => [p[0] + (G[i][0] - p[0]) * u, p[1] + (G[i][1] - p[1]) * u]), [a, b, cc] = P;
         const seg = (l: SVGLineElement, p: number[], q: number[]) => { l.setAttribute('x1', String(p[0])); l.setAttribute('y1', String(p[1])); l.setAttribute('x2', String(q[0])); l.setAttribute('y2', String(q[1])); };
+        if (o.stay) { [lh, lb, lc].forEach(l => l.setAttribute('opacity', '0')); bands(P, 3).forEach((q, i) => sides[i].setAttribute('points', q)); }
         seg(lh, a, b); seg(lb, b, cc); seg(lc, a, cc);
         svg.style.visibility = 'visible'; // (placed: until now its words stood in the screen's corner)
         glow.setAttribute('points', P.map(p => p.join(',')).join(' '));
-        const z = 6;
+        const z = o.stay ? 6 + 8 * u : 6;
         ra.setAttribute('points', `${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`);
         ra.setAttribute('opacity', u > 0.97 ? '1' : '0');
         // the words beside their sides: h on the left, R / r under, e / s outside the long side

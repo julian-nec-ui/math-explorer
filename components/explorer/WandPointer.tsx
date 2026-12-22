@@ -11,7 +11,8 @@ import { createPortal } from 'react-dom';
 import { pauseState } from '../math/timing';
 import { useVoiceHeld, useVoiceProg } from './voice';
 import { barsTop } from './balloonPlace';
-import { findWord, readBoard, type Token, type Tone } from './wandWords';
+import { findWord, readBoard, termBox, termOf, type Token, type Tone } from './wandWords';
+import { READ_MS } from './wordCues';
 
 // the tip's colour says what the teacher is doing (always the same meaning)
 const TONE: Record<Tone, { tip: string; glow: string }> = {
@@ -33,7 +34,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
   useEffect(() => {
     if (talk) return;
     setQuiet({ key: sayKey, i: 0 });
-    const id = window.setInterval(() => { if (!pauseState.paused) setQuiet(q => ({ key: sayKey, i: q.key === sayKey ? q.i + 1 : 0 })); }, 380);
+    const id = window.setInterval(() => { if (!pauseState.paused) setQuiet(q => ({ key: sayKey, i: q.key === sayKey ? q.i + 1 : 0 })); }, READ_MS);
     return () => window.clearInterval(id);
   }, [sayKey, talk]);
   // the word being said, counted from the step's first
@@ -91,6 +92,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
   const lightEl = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0, last = performance.now(), zone: Element | null = null, zx = 0, zy = 0;
+    let term: { t: Token | null; e: ReturnType<typeof termOf> } = { t: null, e: [] };
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -98,10 +100,9 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
       last = now;
       const t = token.current;
       if (t && t.node.isConnected) {
-        const range = document.createRange();
         try {
-          range.setStart(t.node, t.from); range.setEnd(t.node, Math.min(t.to, t.node.textContent?.length ?? 0));
-          let r = range.getBoundingClientRect();
+          if (term.t !== t) term = { t, e: termOf(t) }; // (it. 1013: the whole term, not the one sign)
+          let r = termBox(term.e);
           if (!r.width || !r.height) r = t.node.parentElement!.getBoundingClientRect();
           const next: Spot = { x: r.left + r.width / 2, y: r.bottom - 1, l: r.left, t: r.top, w: r.width, h: r.height };
           if (r.width && !same(goal.current, next)) { goal.current = next; setSpot(next); }
@@ -116,7 +117,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
       const g = goal.current;
       if (!g) return;
       // (hand x, y — light left, top, width, height)
-      const to = [g.x, g.y, g.l - 4, g.t - 1, g.w + 8, g.h + 2];
+      const to = [g.x, g.y, g.l - 4, g.t - 2, g.w + 8, g.h + 4];
       const p = (pos.current ??= { a: [...to], v: [...to], s: to.map(() => 0) });
       const om = 11, e = Math.exp(-om * dt), lead = 1 - Math.exp(-14 * dt);
       to.forEach((end, i) => {
@@ -167,7 +168,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
   const edge = spot.x + 165 * size - (window.innerWidth - 4);
   if (edge > 0) mirrored.current = true; else if (edge < -48) mirrored.current = false;
   const mirror = mirrored.current;
-  const v = pos.current?.v ?? [spot.x, spot.y, spot.l - 4, spot.t - 1, spot.w + 8, spot.h + 2];
+  const v = pos.current?.v ?? [spot.x, spot.y, spot.l - 4, spot.t - 2, spot.w + 8, spot.h + 4];
   const { tip, glow } = TONE[tone];
   return createPortal(
     <>

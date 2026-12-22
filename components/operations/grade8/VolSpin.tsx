@@ -9,7 +9,7 @@
 // outside the triangle; a label whose line points at you (too short to read) is left out
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { type PyrBase } from './pyrBases';
-import { marksOf, type Mark, type VolT } from './volGeo';
+import { RIGHT, marksOf, type Mark, type VolT } from './volGeo';
 
 export const VO_TRI = '#70DB70';
 export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0']];
@@ -85,7 +85,7 @@ const dSeg = (p: number[], a: number[], b: number[]) => { const dx = b[0] - a[0]
 const angAt = (o: number[], a: number[], b: number[]) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1)))); };
 export const PY_H = '#a78bfa', PY_E = '#fb923c', PY_S = '#4ade80', PY_GREY = '#64748b';
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut }: { cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false }: { dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
@@ -140,11 +140,11 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const curve = (ps: V3[], front: (i: number) => boolean, col: string, w: number, closed = true, op = 1) => {
     const n = closed ? ps.length : ps.length - 1;
     let cur: V3[] = [], cf: boolean | null = null;
-    const flush = () => { if (cur.length > 1) out.push(<polyline key={key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : w * 0.75) * k} strokeDasharray={cf ? undefined : `${5 * k} ${5 * k}`} opacity={(cf ? 1 : 0.7) * op} strokeLinecap="round" />); cur = []; };
+    const flush = () => { if (cur.length > 1) out.push(<polyline key={key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : w * 0.75) * k} strokeDasharray={cf ? undefined : `${5 * k} ${5 * k}`} opacity={(cf ? 1 : 0.7) * op} strokeLinecap={cf ? 'round' : 'butt'} />); cur = []; };
     for (let i = 0; i < n; i++) { const f = front(i), a = pr(ps[i]), b = pr(ps[(i + 1) % ps.length]); if (f !== cf) { flush(); cf = f; } if (!cur.length) cur.push(a); cur.push(b); }
     flush();
   };
-  const tri = (a: V3, b: V3, front = false) => { const p = pr(a), q = pr(b); out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={VO_TRI} strokeWidth={1.5 * k} strokeDasharray={front ? undefined : `${5 * k} ${4 * k}`} />); };
+  const tri = (a: V3, b: V3, front = false) => { const p = pr(a), q = pr(b); out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={VO_TRI} strokeWidth={1.5 * k} strokeDasharray={front ? undefined : `${5 * k} ${5 * k}`} />); };
   const len = (a: V3, b: V3) => { const p = pr(a), q = pr(b); return Math.hypot(p[0] - q[0], p[1] - q[1]) / k; };
   // (it. 1010) a phone: a word kept whole inside the picture's width — past it, it was cut (a wide screen has room there)
   const inX = (x: number, s: string) => { if (typeof window === 'undefined' || window.innerWidth >= 768) return x; const h2 = s.length * 0.3 * fs + 3 * k; return Math.max(vbX + h2, Math.min(vbX + vbW - h2, x)); };
@@ -156,7 +156,9 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const d = (8 + Math.abs(ux) * s.length * 4.4 + Math.abs(uy) * 9) * k;
     out.push(<text key={key++} x={inX(m[0] + ux * d, s)} y={m[1] + uy * d} textAnchor="middle" dominantBaseline="middle" fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>);
   };
-  const corner = (c: V3, s: number) => { const P = [[c[0], c[1] + s, c[2]], [c[0] + s, c[1] + s, c[2]], [c[0] + s, c[1], c[2]]] as V3[]; out.push(<polyline key={key++} points={pts(P)} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />); };
+  // (it. 1013) the right angle at c, its two sides along u and w (each as long as it is drawn)
+  const right = (c: V3, u: V3, w: V3) => { const at = (i: number, j: number) => [0, 1, 2].map(n => c[n] + u[n] * i + w[n] * j) as V3; out.push(<polygon key={key++} points={pts([c, at(1, 0), at(1, 1), at(0, 1)])} fill={RIGHT} fillOpacity={0.22} />, <polyline key={key++} points={pts([at(1, 0), at(1, 1), at(0, 1)])} fill="none" stroke={RIGHT} strokeWidth={1.7 * k} strokeLinejoin="miter" />); };
+  const corner = (c: V3, s: number) => right(c, [0, s, 0], [s, 0, 0]);
   const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
 
   let ancPts: Omit<TriAnchors, 'svg'> | null = null;
@@ -200,8 +202,10 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const pv = t === 4 && pb ? pb.view : null;
     const seg2: number[][][] = [], edgeIx = new Map<string, number>();
     E.forEach((e, kk) => {
-      if (t === 3 && e.v.includes(2) && e.v.includes(6) && sv('a') >= 1) return;
-      if (pv) { const p = pr(V[e.v[0]]), q = pr(V[e.v[1]]); edgeIx.set(kk, seg2.length); seg2.push([p, q]); if (e.v.includes(nb) && e.v.includes(pv.vi % nb) && sv('e') >= 1) return; }
+      // (it. 1013, Julian: a dashed line has nothing behind it) an edge that a line is drawn on: only what is not drawn yet
+      const rest = (from: V3, to: V3, how: number) => { if (how < 1) curve([mix(from, to, how), to], () => e.f.some(fi => seen(faces[fi].n)), c1, pv ? 1.4 : 2.2, false); };
+      if (t === 3 && e.v.includes(2) && e.v.includes(6) && sv('a') > 0) { rest(V[6], V[2], sv('a')); return; }
+      if (pv) { const p = pr(V[e.v[0]]), q = pr(V[e.v[1]]); edgeIx.set(kk, seg2.length); seg2.push([p, q]); if (e.v.includes(nb) && e.v.includes(pv.vi % nb) && sv('e') > 0) { rest(V[nb], V[pv.vi % nb], sv('e')); return; } }
       const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, pv ? 1.4 : 2.2, false);
     });
     if (t === 3) {
@@ -212,8 +216,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       if (sv('d') > 0) tri(P0, mix(P0, P2, sv('d')), seen([0, -1, 0]));
       if (sv('a') > 0) tri(P6, mix(P6, P2, sv('a')), seen(faces[3].n) || seen(faces[4].n));
       if (sv('D') > 0) tri(P6, mix(P6, P0, sv('D')));
-      const s = A * 0.22, d: V3 = [-Math.SQRT1_2, 0, -Math.SQRT1_2];
-      if (sv('d') >= 1 && sv('a') >= 1) out.push(<polyline key={key++} points={pts([[P2[0], P2[1] + s, P2[2]], [P2[0] + d[0] * s, P2[1] + s, P2[2] + d[2] * s], [P2[0] + d[0] * s, P2[1], P2[2] + d[2] * s]])} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />);
+      const s = A * 0.29, d: V3 = [-Math.SQRT1_2, 0, -Math.SQRT1_2];
+      if (sv('d') >= 1 && sv('a') >= 1) right(P2, [0, s, 0], [d[0] * s, 0, d[2] * s]);
       if (len(P0, P2) > 40 && sv('d') >= 1) away(P0, P2, P6, 'd');
       if (len(P2, P6) > 40 && sv('a') >= 1) away(P2, P6, P0, `a = ${a}`);
       if (len(P0, P6) > 40 && sv('D') >= 1) away(P0, P6, P2, 'D');
@@ -239,7 +243,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       }
       const ln = (p0: V3, q0: V3, col: string, w: number, solid: boolean): number => {
         const p = pr(p0), q = pr(q0); seg2.push([p, q]);
-        out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(solid ? w : w * 0.9) * k} strokeDasharray={solid ? undefined : `${4 * k} ${3.5 * k}`} strokeLinecap="round" />);
+        out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(solid ? w : w * 0.9) * k} strokeDasharray={solid ? undefined : `${5 * k} ${5 * k}`} strokeLinecap={solid ? 'round' : 'butt'} />);
         return seg2.length - 1;
       };
       type Lb = { s: string; own: number; c: string };
@@ -248,7 +252,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       const dgv = pb.id === 'rhombus' ? Math.max(sv('a'), sv('R')) : sv('R');
       if (dgv > 0) {
         if (pv.extra === 'diag') {
-          const d1 = ln(O, mix(O, V[1], dgv), PY_GREY, 1, false), d1b = ln(O, mix(O, V[3], dgv), PY_GREY, 1, false), d2 = ln(O, mix(O, V[2], dgv), PY_GREY, 1, false), d2b = ln(O, mix(O, V[0], dgv), PY_GREY, 1, false);
+          // (it. 1013: the half that R goes along is R's alone once R is drawn)
+          const [d2b, d1, d2, d1b] = [0, 1, 2, 3].map(i => (i === vi && sv('R') > 0 ? (seg2.push([pr(O), pr(V[i])]), seg2.length - 1) : ln(O, mix(O, V[i], dgv), PY_GREY, 1, false)));
           if (pb.id === 'rhombus' && sv('a') >= 1) { labs.push({ s: `d₁ = ${a + 2}`, own: vi === 1 ? d1b : d1, c: '#cbd5e1' }, { s: `d₂ = ${a}`, own: vi === 2 ? d2b : d2, c: '#cbd5e1' }); }
         } else if (pv.extra !== 'none') for (let i = 0; i < nb; i++) if (i !== vi && i !== skip) ln(O, mix(O, V[i], dgv), PY_GREY, 1, false);
       }
@@ -260,13 +265,13 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       const is = sv('s') > 0 ? ln(T0, mix(T0, M, sv('s')), PY_S, 1.5, sSeen) : -1;
       // the right angles: h on the base at O, r on the side at M
       const unit = (p: V3, q: V3): V3 => { const d: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
-      const mark = (c: V3, u: V3, w: V3, col: string) => { const z = Math.min(A, H) * 0.13; out.push(<polyline key={key++} points={pts([[c[0] + u[0] * z, c[1] + u[1] * z, c[2] + u[2] * z], [c[0] + (u[0] + w[0]) * z, c[1] + (u[1] + w[1]) * z, c[2] + (u[2] + w[2]) * z], [c[0] + w[0] * z, c[1] + w[1] * z, c[2] + w[2] * z]])} fill="none" stroke={col} strokeWidth={1 * k} />); };
-      if (sv('h') >= 1 && sv('r') >= 1) mark(O, [0, 1, 0], unit(O, M), PY_H);
-      if (sv('r') >= 1 && sv('s') >= 1) mark(M, unit(M, O), unit(P1, P2), PY_S);
-      const dots: [V3, string, string][] = [];
-      if (sv('h') >= 1 || sv('R') >= 1) dots.push([O, PY_H, 'O']);
-      if (sv('r') >= 1) dots.push([M, PY_S, 'M']);
-      dots.forEach(([p0, c]) => { const q = pr(p0); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={2.4 * k} fill={c} />); });
+      const mark = (c: V3, u: V3, w: V3) => { const z = Math.min(A, H) * 0.18; right(c, u.map(v => v * z) as V3, w.map(v => v * z) as V3); };
+      if (sv('h') >= 1 && sv('r') >= 1) mark(O, [0, 1, 0], unit(O, M));
+      if (sv('r') >= 1 && sv('s') >= 1) mark(M, unit(M, O), unit(P1, P2));
+      const spots: [V3, string, string][] = [];
+      if (sv('h') >= 1 || sv('R') >= 1) spots.push([O, PY_H, 'O']);
+      if (sv('r') >= 1) spots.push([M, PY_S, 'M']);
+      spots.forEach(([p0, c]) => { const q = pr(p0); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={2.4 * k} fill={c} />); });
       // (the base's numbers first: on its outer edges they have the fewest places to go)
       if (sv('a') >= 1) pb.edges(a).forEach(([i, txt]) => { const j = edgeIx.get([...E.keys()].find(kk => { const v = E.get(kk)!.v; return v.includes(i) && v.includes((i + 1) % nb); }) ?? ''); if (j !== undefined) labs.unshift({ s: txt, own: j, c: '#fff' }); });
       if (ih >= 0 && sv('h') >= 1) labs.push({ s: `h = ${h}`, own: ih, c: '#fff' });
@@ -276,7 +281,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       if (is >= 0 && sv('s') >= 1) labs.push({ s: 's', own: is, c: '#fff' });
       // (Julian: h, R, s were crowded) each word tries places along its own line, on both sides, a little farther out
       // each time, and keeps the one farthest from every other line and word (near its line, near its middle)
-      const placed: { p: number[]; r: number }[] = dots.map(([p0]) => ({ p: pr(p0), r: 3 * k }));
+      const placed: { p: number[]; r: number }[] = spots.map(([p0]) => ({ p: pr(p0), r: 3 * k }));
       const half = (txt: string) => (txt.length * 0.3 + 0.3) * fs;
       const put = (txt: string, cands: { p: number[]; pen: number }[], own: number, col: string, size = fs) => {
         const rr = half(txt);
@@ -299,7 +304,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
         [0.5, 0.4, 0.6, 0.3, 0.7].forEach(f => [1, 1.4, 1.9].forEach((m, mi) => [1, -1].forEach(sd => cands.push({ p: [p[0] + dx * f + ux * base * m * sd, p[1] + dy * f + uy * base * m * sd], pen: mi * 2 * k + Math.abs(f - 0.5) * 8 * k }))));
         put(l.s, cands, l.own, l.c);
       });
-      dots.forEach(([p0, c, txt]) => {
+      spots.forEach(([p0, c, txt]) => {
         const q = pr(p0), cands: { p: number[]; pen: number }[] = [];
         for (let i = 0; i < 12; i++) { const an = (i / 12) * 2 * Math.PI; [0.8, 1.15, 1.6].forEach((m, mi) => cands.push({ p: [q[0] + Math.cos(an) * fs * m + Math.cos(an) * 4 * k, q[1] + Math.sin(an) * fs * m + Math.sin(an) * 4 * k], pen: mi * 1.5 * k })); }
         put(txt, cands, -1, c, fs * 0.9);
@@ -311,7 +316,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       Object.assign(ends, { h: [end(T0), co], s: [end(T0), end(M)] });
       if (sv('h') > 0) tri(T0, mix(T0, O, sv('h')));
       if (sv('s') > 0) { tri(O, mix(O, M, sv('s')), seen([0, -1, 0])); tri(T0, mix(T0, M, sv('s')), seen(faces[2].n)); }
-      if (sv('h') >= 1 && sv('s') >= 1) corner(O, Math.min(A, H) * 0.18);
+      if (sv('h') >= 1 && sv('s') >= 1) corner(O, Math.min(A, H) * 0.24);
       if (len(T0, O) > 50 && sv('h') >= 1) away(T0, O, M, `h = ${h}`);
       if (len(O, M) > 40 && sv('s') >= 1) away(O, M, T0, `a/2 = ${a / 2}`);
       if (len(T0, M) > 50 && sv('s') >= 1) away(T0, M, O, 's');
@@ -352,7 +357,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     Object.assign(ends, { h: [t === 0 ? end(T, ...cross(H / 2)) : end(T), end(B, ...cross(-H / 2))], r: [end(B, ...cross(-H / 2)), end(E)] });
     if (sv('r') > 0) tri(B, mix(B, E, sv('r')));
     if (sv('D') > 0) tri(T, mix(T, E, sv('D')), t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))));
-    if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.12);
+    if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.17);
     if (len(T, E) > 50 && sv('D') >= 1) away(T, E, B, 'D');
     if (len(B, T) > 60 && sv('h') >= 1) away(B, T, E, `h = ${h}`);
     if (len(B, E) > 45 && sv('r') >= 1) away(B, E, T, `r = ${r}`);
@@ -365,11 +370,11 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     curve([[-R, 0, 0], [0, 0, 0]], () => false, '#fff', 1.6, false);
     const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R, 0, 0];
     ancPts = { tris: { D: [pr(T), pr(O), pr(E)] } };
-    Object.assign(ends, { D: [end(T), end(E)] });
+    Object.assign(ends, { r: [end(O), end(E)], h: [end(O), end(T)], D: [end(T), end(E)] });
     if (sv('r') > 0) tri(O, mix(O, E, sv('r')));
     if (sv('h') > 0) tri(O, mix(O, T, sv('h')));
     if (sv('D') > 0) tri(T, mix(T, E, sv('D')));
-    if (sv('h') >= 1 && sv('r') >= 1) corner(O, R * 0.12);
+    if (sv('h') >= 1 && sv('r') >= 1) corner(O, R * 0.17);
     if (len(O, E) > 45 && sv('r') >= 1) away(O, E, T, `r = ${r}`);
     if (len(O, T) > 45 && sv('h') >= 1) away(O, T, E, `h = r = ${r}`);
     if (len(T, E) > 50 && sv('D') >= 1) away(T, E, O, 'D');
@@ -437,8 +442,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       <polygon points={shadow} fill="#000" opacity={0.32} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
       {out}
       {/* (it. 1003) a triangle taken out to its formula: where it was, its dashed outline */}
-      {!frame && cut?.map(kind => ancPts?.tris[kind] && <polygon key={`cut-${kind}`} data-vo-cut={kind} points={ancPts.tris[kind].map(p => `${p[0]},${p[1]}`).join(' ')} fill="#0b0f14" fillOpacity={0.3} stroke="#5eead4" strokeWidth={2 * k} strokeDasharray={`${6 * k} ${4 * k}`} strokeLinejoin="round" />)}
-      {marksOf(show, ends, k)}
+      {!frame && cut?.map(kind => ancPts?.tris[kind] && <polygon key={`cut-${kind}`} data-vo-cut={kind} points={ancPts.tris[kind].map(p => `${p[0]},${p[1]}`).join(' ')} fill="#5eead4" fillOpacity={0.12} stroke="none" />)}
+      {marksOf(show ?? (dots && !frame ? Object.fromEntries(Object.keys(ends).map(n => [`@${n}`, 3])) : undefined), ends, k, !show)}
     </svg>
   );
 }

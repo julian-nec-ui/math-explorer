@@ -8,7 +8,7 @@
 
 // (it. 335) The voice itself is in voice.ts, its buttons in VoiceControls.tsx
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainAddTaken, explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { unblockKokoro, bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY, voiceDone } from './voice';
@@ -524,7 +524,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
     </button>
   );
   const words = (
-    <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
+    <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance] [[data-voice-dock]_&]:[text-wrap:wrap]">
       {/* (the words added during the step fade in as they come) */}
       {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
         .map(({ t, k, fresh }, n) => {
@@ -532,7 +532,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
           let wi = 0;
           const mark = (i: number) => (!talk || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
           return (
-            <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}
+            <span key={k} className={`${phone ? 'block [[data-voice-dock]_&]:inline' : ''} ${fresh ? 'animate-text-in' : ''}`}>{n ? ' ' : ''}
               {keepP(t).split(/(\s+)/).map((piece, j) => { if (!piece || /^\s+$/.test(piece)) return piece; const col = colorOf(piece.replace(/[^a-z]/gi, '')); return <span key={j} className={`say-w ${mark(wi++)} ${col ? 'font-black' : ''}`} style={col ? { color: col } : undefined}>{fracNodes(piece)}</span>; })}
             </span>
           );
@@ -558,13 +558,13 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
           {small ? (
             <span key="mini" className="flex"><span hidden data-said-text={say.text} /><SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} /></span>
           ) : (
-            <div className="flex flex-col gap-2 animate-text-in">
+            <div className="flex flex-col gap-2 min-w-[min(18.7rem,calc(100vw-3rem))] animate-text-in">
               <span hidden data-said-text={say.text} />
               {away ? <span data-no-pause className="max-w-[18rem] text-[0.95rem] leading-snug">{AWAY_TEXT}</span>
                 : silent ? <span data-no-pause className="max-w-[18rem] text-[0.92rem] leading-[1.9] text-zinc-200"><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
-                : !hideWords && <div className="max-h-[30vh] overflow-y-auto text-[0.95rem] leading-snug w-[17.5rem] max-w-full">{words}</div>}
+                : !hideWords && <DockWords>{words}</DockWords>}
               {!away && !silent && (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-1.5">
                   {/* (it. 1003, Julian) Say it again: the whole explanation over, from the beginning; Stop beside it */}
                   <VoiceOnly noSpeaker row k={say.key} say={() => { hush(); window.dispatchEvent(new CustomEvent('mx-say-restart')); }} />
                   <button type="button" data-say-stop onClick={() => window.dispatchEvent(new CustomEvent('mx-say-stop'))} className="mx-vbtn is-stop">
@@ -574,8 +574,10 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
                 </div>
               )}
               <div className="relative min-h-8">
-                {steps && steps.length > 1 && <Summary key="sum" steps={steps} onEnter={onBtnEnter} ready={/^Done/.test(say.text)} />}
-                <div ref={menuBox} className={`absolute top-0.5 flex items-center gap-1 ${steps && steps.length > 1 ? 'left-[7.1rem]' : 'left-0'}`}>
+                {steps && <Summary key="sum" steps={steps} onEnter={onBtnEnter} ready={steps.length > 1 && /^Done/.test(say.text)} />}
+                {/* (it. 1013, Julian) the three round buttons the same distance apart, the last one under Stop's right end (Summary's
+                    place kept from the start, so they never move) */}
+                <div ref={menuBox} className="absolute top-0.5 left-[6.7rem] right-0 flex items-center justify-between"><i aria-hidden="true" />
                   <SpeakerToggle k={say.key} on={voice} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
                   <WordsToggle hidden={hideWords} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />
                   <button type="button" onMouseEnter={onBtnEnter} onClick={openMenu} aria-expanded={menu} aria-label="Choose the voice"
@@ -695,6 +697,26 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
     ? createPortal(<div className="absolute z-30" style={{ left: stripAt.left, top: stripAt.top, maxWidth: stripAt.maxW }}><AddStrip key={`s${say.key}`} s={say.strip} phone under /></div>, panel)
     : null;
   return <>{balloon}{strip}</>;
+}
+
+// (it. 1013, Julian) the words in the voice's box: the whole width used; the box grows softly for more lines and softly back
+function DockWords({ children }: { children: ReactNode }): ReactElement {
+  const inner = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const m = () => setH(el.offsetHeight);
+    m();
+    const ro = new ResizeObserver(m);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="max-h-[30vh] overflow-x-hidden overflow-y-auto [scrollbar-width:none] w-[18.7rem] max-w-full" style={{ height: h ?? undefined, transition: 'height .55s cubic-bezier(.4,0,.2,1)' }}>
+      <div ref={inner} className="text-[0.95rem] leading-snug pb-px">{children}</div>
+    </div>
+  );
 }
 
 // (it. 987) the Summary in the last balloon: a button (the dark cyan metal, its sides soft) and the steps, opening smoothly

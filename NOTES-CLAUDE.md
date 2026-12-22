@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1012) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1013) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -581,6 +581,19 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box
+- `explorer/wordCues.ts` (new): `runCues(text, [[word, act], …])` — a board acts when the voice reaches the WORD, never after
+  milliseconds; VolumeBoard `tell(text, cues)` / `draw(line, start, go, end)`. Sentences say where a line starts, goes, ends.
+  voice.ts: words weighed as spoken ("24π", "r²", "75.36"), pinned to the sound's real start, end and pauses (`soundOf`).
+  "d₁" is said "d 1" (the natural voice failed on it and the browser's took over). Measured: 0–1 word behind.
+- First the shape's own line is read, the wand on every word (`aloud` in wandWords); then the explanation.
+- π: 24π ≈ 24 · 3.14 = 75.36 (`piEnd`, `piSay`), two decimals; computed WITH 3.14, so the child gets the same number.
+- Wand's light on the whole term (`termOf`: 24π, r², fraction + π, root; a shape's whole label). `data-wand-op` / `-unit`.
+- Figure: ends stay as small gold dots (`marksOf` 3; `dots` at rest), right angle bigger and coral (`RIGHT`), nothing behind a
+  dashed line (butt caps, no second outline, no edge under it). Pythagoras triangle: sharp bands (`bands`), no glow.
+- Box: words on the full width, height grows softly (`DockWords`), round buttons equidistant, last one under Stop's end.
+  Phone upright: Pause / Prev / Next half-way between the red edge and the page's end (PlayerBar `useUnderCard`).
+
 ### 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory
 MEASURED at last (see R1's addition). Chrome on Android gives a page 256 MB for its layers' tiles, whatever the phone; the
 emblem alone took five screen-sized layers. Now: rad, cube, sphere, pyramid each an svg cut to its own box (MathLogo CROP,
@@ -646,6 +659,3 @@ Julian: pressing Say it again, Summary disappears and comes back when the replay
 
 ### 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes
 `components/site/useSmoothKeyboard.ts` (SiteShell, every `.site-card` field): a tap focuses the field itself — for that instant moved 2000px up, so the browser finds nothing to jump to —, then the page glides (0.52 s) the card up under the tabs; leaving, it glides back. Body padding gives the room. Emulated 375×812 only (no keyboard there): to confirm on the real phone.
-
-### 998 — the pointing hand moves smoothly
-Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `WandPointer`: the 'tap' replayed at every small shift, a CSS transition restarted by every new spot, a lost text node sent it to the line's start. Now one rAF critically damped spring (behind a sliding aim) moves hand and light, follows the board's scrolling at once, the tap is gone, a lost word is found again by its text, mirroring has a margin.
