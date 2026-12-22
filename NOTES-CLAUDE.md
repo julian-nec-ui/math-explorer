@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1014) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1016) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,6 +335,22 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (Volume; it. 1015–1016, 22 Dec 2026)
+- CERUT de Julian, regulă generală pentru toate cele 5 corpuri (și pentru orice tablă cu bagheta, `data-say-wand`): când
+  copilul derulează în timpul explicației, se opresc vocea, textul, bagheta și desenul, exact unde sunt. Derularea făcută de
+  explicație NU oprește nimic.
+- RELUAREA: pagina revine unde era, vocea spune „Resuming explanation.”, apoi continuă cu UN CUVÂNT în urmă (nu pasul de la
+  început, ca la celelalte subiecte). Pause din casetă, Pause de sus, derularea și butonul verde = același comutator
+  (`mx-say-pause` → `togglePause` din useExplanation.ts).
+- UNDE: `explorer/ResumeHold.tsx` (cine oprește + butonul), `math/timing.ts` (`pauseAll(true)`, `holdHooks`), `explorer/voice.ts`
+  (`resumeHeld`, `cur.hold / again`). Pauza veche (`pauseHooks` → `hush`) pierde locul din propoziție: nu o folosi aici.
+- BUTONUL: loc FIX, pe mijloc, la 58% din înălțime (ajunge degetul mare al copilului); nu se mișcă la derulare, poate sta
+  peste text; se trage și ține minte locul (`math-explorer-resume-place`); apare și dispare animat.
+- FIGURA NU SE MICȘOREAZĂ niciodată: la „Done!” toată tabla cădea de la 340 la 200 px pe telefon (bara de jos lua din înălțime);
+  VolumeBoard păstrează lățimea și figura (`held`, `kept`, `mem.aw`). Nu da înapoi.
+- LA UN SUBIECT NOU cu baghetă: pune `{run ? <ResumeHold /> : null}` în tabla lui.
+- DE VERIFICAT pe telefon real: reluarea cu vocea naturală, derularea cu degetul, iPhone.
+
 ### R15 — ⚠ Bara browserului e ASCUNSĂ; singura bară de scroll e a noastră (Volume; it. 1014, 21 Dec 2026)
 - CERUT de Julian: nu vrea două bare. Cea îngustă a browserului (telefon ȘI computer) e ascunsă; derularea (deget, rotiță,
   trackpad) rămâne cea normală, bara noastră doar o urmează și poate fi trasă.
@@ -591,6 +607,22 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly
+- `ResumeHold.tsx`: middle, 58% down (Julian: between half and 2/3 — a child's thumb reaches it); never moves with the
+  scroll, may stand over text; dragged (8 px) it stays there, remembered as a share of the screen
+  (`math-explorer-resume-place`), always whole on the screen; never dragged, it avoids the voice's box.
+- `mxResumeIn` / `mxResumeOut` (PageStyles.css). The "empty place" search of 1015 is gone.
+
+### 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks
+- HOLD (boards with `data-say-wand`): `pauseAll(true)` (timing.ts, `holdHooks` instead of `hush`) + voice.ts keeps the
+  sentence; `resumeHeld` says "Resuming explanation." then goes on from the word before. The box's Pause, the bar's
+  Pause, the scroll and the green button are one switch (`mx-say-pause` → useExplanation `togglePause`).
+- `explorer/ResumeHold.tsx`: wheel / finger (12 px) / keys / our bar (never the page's own scrolling) hold; the button
+  stands in an empty place; `mx-resuming` takes the page back to where it was.
+- The shrink: after "Done!" the whole board fell from 340 to 200 px on a phone — width and figure are kept (`held`, `kept`).
+- Box buttons longer, Pause / Say it again words +1.5 px, their icons like Stop's square.
+- To check by ear on a real device: the NATURAL voice's resume (only the browser's voice could be tested here).
+
 ### 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter
 - `PageScrollHint` now on computer too: it follows the board's window (`.steps-scroll[data-enter="f"]`) or the page,
   whichever scrolls; shows on scroll, touch or mouse near the right edge; stays under a resting mouse.
@@ -664,11 +696,3 @@ Said words get a yellow background that stays, an orange line only under the cur
 ### 1002 — Voice: formulas said properly
 "pi times r squared times h", a third power "to the power of 3" (`spokenMath` in voice.ts; `·` between terms = "times"); Volume's cylinder / cone lines write r² instead of r · r.
 Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points highlighted, then h / r drawn; Say it again restarts the whole explanation with the same numbers; the Pythagoras triangle flies down large beside its line and stays; voice box narrower, buttons left (Pause, Say it again, Stop; Summary, speaker, Aa, voices); Explain turns voice AND text on (Aa closes the text); box folded + text on → captions above it.
-
-### 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays
-- Cause of the flash: `interactiveWidget: resizes-content` (app/layout.tsx, needed by the tests) shrank the page under the keyboard — the emblem is sized in vh, so it shrank at once, and the low page could count as landscape. `app/(site)/layout.tsx` has its own viewport: `resizes-visual`. Do not put it back.
-- `useSmoothKeyboard.ts` rewritten: glide first, focus after (Android; iOS focuses inside the tap), so the browser never scrolls by itself. Title + fields + button centred between the tabs and the keyboard (45% of the screen until measured), same place from any scroll and for either field; no move between fields; back when the keyboard goes. Late frames slow the glide, never a jump. Room = padding on `.site-bg` with its background size held.
-- 999's faults: the target differed for the password, room was on <body> (black strip). Checked 375×812 emulated (no keyboard there); real phone to confirm.
-
-### 1000 — Say it again: Summary is away until it has been said
-Julian: pressing Say it again, Summary disappears and comes back when the replay ends (`voiceDone` in voice.ts; `Summary away` in ExplainBalloon — invisible, its place kept, the list closed).

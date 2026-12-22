@@ -108,10 +108,16 @@ export const pauseHooks = new Set<() => void>();
 const resumeWaiters: (() => void)[] = [];
 // (resolves when the explanation runs again; at once when it isn't paused)
 export const whenResumed = (): Promise<void> => (pauseState.paused ? new Promise<void>(res => { resumeWaiters.push(res); }) : Promise.resolve());
-export const pauseAll = (): void => {
+// (it. 1015, Julian) a HOLD: paused like Pause, but the voice keeps its place (it goes on from a word back, not from
+// the step's beginning) — the boards with the teacher's wand. `pauseSubs`: who draws the Pause / Resume buttons
+export const holdHooks = new Set<() => void>();
+const pauseSubs = new Set<() => void>();
+export const subscribePause = (f: () => void): (() => void) => { pauseSubs.add(f); return () => { pauseSubs.delete(f); }; };
+export const pauseAll = (hold = false): void => {
   if (pauseState.paused) return;
   pauseState.paused = true;
-  pauseHooks.forEach(f => f());
+  (hold ? holdHooks : pauseHooks).forEach(f => f());
+  pauseSubs.forEach(f => f());
   const now = performance.now();
   timers.forEach(t => { window.clearTimeout(t.id); t.gen++; t.remaining = Math.max(0, t.due - now); });
   // (it. 449: not what is marked to go on — the balloon gliding to its size, its "Paused" words fading in)
@@ -128,6 +134,7 @@ export const resumeAll = (): void => {
   frozen.forEach(a => { try { a.play(); } catch { /* gone */ } });
   frozen.clear();
   resumeWaiters.splice(0).forEach(f => f());
+  pauseSubs.forEach(f => f());
 };
 // (Julian, it. 256) Prev / Next: whatever is being said stops at once (the balloon registers how), so the step under
 // way is finished without waiting for the voice

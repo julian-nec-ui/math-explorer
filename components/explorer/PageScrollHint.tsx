@@ -71,10 +71,10 @@ export function PageScrollHint(): ReactElement | null {
     el.scrollTop = d.s + ((y - d.y) * (S - H)) / Math.max(1, track - geo.h);
   };
   return createPortal(
-    <div aria-hidden="true" className="fixed z-[60] rounded-full transition-[opacity,width,right] duration-300"
+    <div aria-hidden="true" data-own-bar className="fixed z-[60] rounded-full transition-[opacity,width,right] duration-300"
       style={{ right: geo.right + (wide ? 3 : INSET), width: wide ? HINT_STRIP - 5 : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
         background: 'linear-gradient(90deg, #3b434e, #7d8896 42%, #565f6b 62%, #2a3038)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.4)' }}
-      onPointerDown={e => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: scroller().el.scrollTop }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
+      onPointerDown={e => { e.preventDefault(); window.dispatchEvent(new CustomEvent('mx-user-scroll')); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: scroller().el.scrollTop }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
       onPointerMove={e => move(e.clientY)}
       // a mouse resting on it: it stays
       onPointerEnter={e => { if (e.pointerType === 'mouse') window.clearTimeout(hide.current); }}

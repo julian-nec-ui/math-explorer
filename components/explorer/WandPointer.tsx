@@ -139,7 +139,7 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
   // the word off the screen, under the bars or under the voice box: the page scrolls to show it
   const lastScroll = useRef(0);
   useEffect(() => {
-    if (!spot || held || performance.now() - lastScroll.current < 900) return;
+    if (!spot || held || pauseState.paused || performance.now() - lastScroll.current < 900) return;
     // (a triangle in flight has scrolled the page to where it lands: not scrolled back under it — up and down, it looked)
     if (document.querySelector('[data-tri-fly]') || performance.now() < Number(document.body.dataset.pageHeld ?? 0)) return;
     const dock = dockRef.current?.getBoundingClientRect();

@@ -2,10 +2,10 @@
 
 // 🔊 and ▾ the voice menu (moved out of ExplainBalloon.tsx, it. 335 — unchanged), and the buttons' small name tip
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 
 import { createPortal } from 'react-dom';
-import { pauseState } from '../math/timing';
+import { pauseState, subscribePause } from '../math/timing';
 import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, useVoiceWaiting, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
@@ -265,6 +265,10 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k
   const mine = !!pg && pg.key === k;
   // (a new step, or the words said again: nothing held any more — the voice starts afresh)
   useEffect(() => { if (!mine) setHeld(false); }, [mine]);
+  // (it. 1015) in the wand's box, Pause is the explanation's own (voice, drawing and all)
+  const all = useSyncExternalStore(subscribePause, () => pauseState.paused, () => false);
+  const wand = row && typeof document !== 'undefined' && !!document.querySelector('[data-say-wand]');
+  if (wand) pause = { paused: all, toggle: () => window.dispatchEvent(new CustomEvent('mx-say-pause')) };
   const paused = pause ? pause.paused : held;
   const voiceHeld = useVoiceHeld();
   const speaking = !paused && !voiceHeld && !pauseState.paused && mine && pg.w !== Infinity;

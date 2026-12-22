@@ -415,3 +415,15 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 /* (it. 1014, Julian) where PageScrollHint is, its bar is the only one: the browser's own is hidden, scrolling stays */
 html[data-ownscroll], html[data-ownscroll] body, html[data-ownscroll] .steps-scroll[data-enter="f"] { scrollbar-width: none !important; }
 html[data-ownscroll]::-webkit-scrollbar, html[data-ownscroll] body::-webkit-scrollbar, html[data-ownscroll] .steps-scroll[data-enter="f"]::-webkit-scrollbar { display: none; }
+/* (it. 1015, Julian) the box's three buttons longer, Pause's and Say it again's words 1.5px bigger, their drawings the
+   size of Stop's square */
+[data-voice-dock] .mx-vbtn[data-voice-pause] { width: 5.4rem; padding: 0; font-size: calc(0.88rem + 1.5px); }
+[data-voice-dock] .mx-vbtn[data-say-again] { width: 7.9rem; padding: 0; font-size: calc(0.88rem + 1.5px); }
+[data-voice-dock] .mx-vbtn[data-say-stop] { width: 4.6rem; padding: 0; }
+[data-voice-dock] .mx-vbtn[data-voice-pause] svg, [data-voice-dock] .mx-vbtn[data-say-again] svg { width: 1.15rem; height: 1.15rem; }
+/* (it. 1016, Julian) Resume explanation: it rises, grows a hair past its size and settles; dissolves when pressed */
+@keyframes mxResumeIn { 0% { opacity: 0; scale: 0.6; transform: translateY(26px); } 60% { opacity: 1; scale: 1.07; transform: translateY(-3px); } 100% { opacity: 1; scale: 1; transform: none; } }
+@keyframes mxResumeOut { to { opacity: 0; scale: 0.8; transform: translateY(12px); } }
+.mx-resume-pop { animation: mxResumeIn 0.65s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.mx-resume-pop.is-out { animation: mxResumeOut 0.35s ease-in both; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .mx-resume-pop, .mx-resume-pop.is-out { animation-duration: 0.01s; } }

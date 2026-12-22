@@ -104,3 +104,11 @@ Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `Wan
 
 ### 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes
 `components/site/useSmoothKeyboard.ts` (SiteShell, every `.site-card` field): a tap focuses the field itself — for that instant moved 2000px up, so the browser finds nothing to jump to —, then the page glides (0.52 s) the card up under the tabs; leaving, it glides back. Body padding gives the room. Emulated 375×812 only (no keyboard there): to confirm on the real phone.
+
+### 1000 — Say it again: Summary is away until it has been said
+Julian: pressing Say it again, Summary disappears and comes back when the replay ends (`voiceDone` in voice.ts; `Summary away` in ExplainBalloon — invisible, its place kept, the list closed).
+
+### 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays
+- Cause of the flash: `interactiveWidget: resizes-content` (app/layout.tsx, needed by the tests) shrank the page under the keyboard — the emblem is sized in vh, so it shrank at once, and the low page could count as landscape. `app/(site)/layout.tsx` has its own viewport: `resizes-visual`. Do not put it back.
+- `useSmoothKeyboard.ts` rewritten: glide first, focus after (Android; iOS focuses inside the tap), so the browser never scrolls by itself. Title + fields + button centred between the tabs and the keyboard (45% of the screen until measured), same place from any scroll and for either field; no move between fields; back when the keyboard goes. Late frames slow the glide, never a jump. Room = padding on `.site-bg` with its background size held.
+- 999's faults: the target differed for the password, room was on <body> (black strip). Checked 375×812 emulated (no keyboard there); real phone to confirm.

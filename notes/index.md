@@ -419,11 +419,15 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — NOTES-CLAUDE.md
+- 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — NOTES-CLAUDE.md
 - 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — NOTES-CLAUDE.md
 - 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box — wordCues.ts, voice.ts — NOTES-CLAUDE.md
 - 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — NOTES-CLAUDE.md
 - 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — NOTES-CLAUDE.md
 - 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — NOTES-CLAUDE.md
+- 1000 — Say it again: Summary is away until it has been said — voice.ts — notes/history-981-.md
+- 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — notes/history-981-.md
 - 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — NOTES-CLAUDE.md
 - 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter — – — NOTES-CLAUDE.md
 - 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change) — – — NOTES-CLAUDE.md
@@ -432,5 +436,3 @@
 - 1004 — Voice box: yellow marker on the said words; no text when folded — – — NOTES-CLAUDE.md
 - 1003 — Volume explanation: the package agreed in the mock-ups — – — NOTES-CLAUDE.md
 - 1002 — Voice: formulas said properly — voice.ts — NOTES-CLAUDE.md
-- 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — NOTES-CLAUDE.md
-- 1000 — Say it again: Summary is away until it has been said — voice.ts — NOTES-CLAUDE.md

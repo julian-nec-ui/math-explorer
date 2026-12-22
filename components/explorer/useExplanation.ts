@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, setAway, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
 import { explainFadeAway, explainGate, explainHoldsDone } from '../math/explain';
-import { pausableTimeout } from '../math/timing';
+import { pausableTimeout, pauseState } from '../math/timing';
 import { wakeHold } from './wakeLock';
 import { timesApi } from './TimesTable';
 import { onHold } from './logoutGuard';
-import { setVoiceOn, setVoiceOnly } from './voice';
+import { resumeHeld, setVoiceOn, setVoiceOnly } from './voice';
 import { setBoardHold } from './boardHold';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -166,7 +166,10 @@ export function useExplanation() {
     const stop = () => { setBoardHold(false); boxRef.current.resetResult(); };
     window.addEventListener('mx-say-restart', again);
     window.addEventListener('mx-say-stop', stop);
-    return () => { window.removeEventListener('mx-say-restart', again); window.removeEventListener('mx-say-stop', stop); };
+    // (it. 1015) the box's Pause, the page scrolled by hand, the Resume button on the screen: one switch
+    const flip = () => latest.current.togglePause();
+    window.addEventListener('mx-say-pause', flip);
+    return () => { window.removeEventListener('mx-say-restart', again); window.removeEventListener('mx-say-stop', stop); window.removeEventListener('mx-say-pause', flip); };
   }, []);
   // The board finished its explanation
   // (a Next that ran past the last step: the explanation is simply finished)
@@ -228,9 +231,27 @@ export function useExplanation() {
     seekStart();
     setBoardRun(true);
   };
+  // (it. 1015) a board with the teacher's wand: Pause is a HOLD, and Resume goes on from a word back
+  const heldAt = useRef(0);
   const togglePause = () => {
     if (!isAnimating || busy) return;
-    if (!paused) { pauseAll(); setPaused(true); timerHold(); return; }
+    const wand = !!document.querySelector('[data-say-wand]');
+    if (!paused) { heldAt.current = wand ? 1 : 0; pauseAll(wand); setPaused(true); timerHold(); return; }
+    if (heldAt.current) {
+      if (heldAt.current === 2) return; // (already on its way)
+      heldAt.current = 2;
+      if (awayRef.current) { awayRef.current = false; setAway(false); }
+      window.dispatchEvent(new CustomEvent('mx-resuming', { detail: { on: true } }));
+      void (async () => {
+        const go = await resumeHeld('Resuming explanation.', () => heldAt.current === 2 && pauseState.paused);
+        if (!go) return;
+        heldAt.current = 0;
+        resumeAll();
+        setPaused(false);
+        timerGo();
+      })();
+      return;
+    }
     // Resume: said first, then the current step again from its beginning
     const step = Math.max(1, numbered);
     // (it. 467: back from away — the note gives way to "Resuming…" at once)
