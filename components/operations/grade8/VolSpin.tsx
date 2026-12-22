@@ -9,7 +9,7 @@
 // outside the triangle; a label whose line points at you (too short to read) is left out
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { type PyrBase } from './pyrBases';
-import { type VolT } from './volGeo';
+import { marksOf, type Mark, type VolT } from './volGeo';
 
 export const VO_TRI = '#70DB70';
 export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0']];
@@ -85,7 +85,7 @@ const dSeg = (p: number[], a: number[], b: number[]) => { const dx = b[0] - a[0]
 const angAt = (o: number[], a: number[], b: number[]) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1)))); };
 export const PY_H = '#a78bfa', PY_E = '#fb923c', PY_S = '#4ade80', PY_GREY = '#64748b';
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors }: { pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut }: { cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
@@ -158,6 +158,9 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
 
   let ancPts: Omit<TriAnchors, 'svg'> | null = null;
+  // (it. 1003) the two ends of each line, lit before it is drawn (see marksOf)
+  const ends: Record<string, Mark[]> = {};
+  const end = (p: V3, ...cr: [V3, V3][]): Mark => ({ p: pr(p), cross: cr.map(c => [pr(c[0]), pr(c[1])]) });
   const Lt: V3 = [-0.45, 0.6, 0.65];
   const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
     const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
@@ -203,6 +206,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       // the bottom diagonal d, the vertical edge a, the long diagonal D: a right triangle
       const P0 = V[0], P2 = V[2], P6 = V[6];
       ancPts = { tris: { d: [pr(V[0]), pr(V[1]), pr(V[2])], D: [pr(P6), pr(P2), pr(P0)] } };
+      Object.assign(ends, { d: [end(P0), end(P2)], a: [end(P6), end(P2)], D: [end(P6), end(P0)] });
       if (sv('d') > 0) tri(P0, mix(P0, P2, sv('d')), seen([0, -1, 0]));
       if (sv('a') > 0) tri(P6, mix(P6, P2, sv('a')), seen(faces[3].n) || seen(faces[4].n));
       if (sv('D') > 0) tri(P6, mix(P6, P0, sv('D')));
@@ -220,6 +224,9 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       const T0 = V[nb], O: V3 = [0, -H / 2, 0], vi = pv.vi % nb, fi = pv.fi % nb, Vi = V[vi], P1 = V[fi], P2 = V[(fi + 1) % nb];
       const ex = P2[0] - P1[0], ez = P2[2] - P1[2], tt = -(P1[0] * ex + P1[2] * ez) / (ex * ex + ez * ez), M: V3 = [P1[0] + ex * tt, -H / 2, P1[2] + ez * tt];
       ancPts = { tris: { e: [pr(T0), pr(O), pr(Vi)], s: [pr(T0), pr(O), pr(M)] } };
+      // (the centre O shown by the base's diagonals, where it has them)
+      const co = nb === 4 ? end(O, [V[0], V[2]], [V[1], V[3]]) : end(O);
+      Object.assign(ends, { h: [end(T0), co], R: [co, end(Vi)], e: [end(T0), end(Vi)], r: [co, end(M)], s: [end(T0), end(M)] });
       // (the radius / half diagonal left out: worked out once, on the pyramid as it first shows itself — it stays the same
       // line while turned)
       let skip = -1;
@@ -298,6 +305,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     } else {
       // the height (top → centre of the base), the line to the middle of a side, the slanted height s
       const T0 = V[4], O: V3 = [0, -H / 2, 0], M: V3 = [A, -H / 2, 0];
+      const co = end(O, [V[0], V[2]], [V[1], V[3]]);
+      Object.assign(ends, { h: [end(T0), co], s: [end(T0), end(M)] });
       if (sv('h') > 0) tri(T0, mix(T0, O, sv('h')));
       if (sv('s') > 0) { tri(O, mix(O, M, sv('s')), seen([0, -1, 0])); tri(T0, mix(T0, M, sv('s')), seen(faces[2].n)); }
       if (sv('h') >= 1 && sv('s') >= 1) corner(O, Math.min(A, H) * 0.18);
@@ -335,7 +344,10 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R, -H / 2, 0];
     // (it. 994) Explain to Me draws them one by one (show); the triangle for TriFly
     ancPts = { tris: { D: [pr(T), pr(B), pr(E)] } };
-    if (sv('h') > 0) tri(B, mix(B, T, sv('h')));
+    const cross = (y: number): [V3, V3][] => [[[-R, y, 0], [R, y, 0]], [[0, y, -R], [0, y, R]]];
+    Object.assign(ends, { D: [end(T), end(E)] });
+    if (sv('h') > 0) tri(T, mix(T, B, sv('h')));
+    Object.assign(ends, { h: [t === 0 ? end(T, ...cross(H / 2)) : end(T), end(B, ...cross(-H / 2))], r: [end(B, ...cross(-H / 2)), end(E)] });
     if (sv('r') > 0) tri(B, mix(B, E, sv('r')));
     if (sv('D') > 0) tri(T, mix(T, E, sv('D')), t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))));
     if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.12);
@@ -351,6 +363,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     curve([[-R, 0, 0], [0, 0, 0]], () => false, '#fff', 1.6, false);
     const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R, 0, 0];
     ancPts = { tris: { D: [pr(T), pr(O), pr(E)] } };
+    Object.assign(ends, { D: [end(T), end(E)] });
     if (sv('r') > 0) tri(O, mix(O, E, sv('r')));
     if (sv('h') > 0) tri(O, mix(O, T, sv('h')));
     if (sv('D') > 0) tri(T, mix(T, E, sv('D')));
@@ -421,6 +434,9 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     <svg ref={ref} data-vo-spin viewBox={`${(vbX + (vbW - vbW / zoom) / 2).toFixed(2)} ${(vbY + (vbH - vbH / zoom) / 2).toFixed(2)} ${(vbW / zoom).toFixed(2)} ${(vbH / zoom).toFixed(2)}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
       <polygon points={shadow} fill="#000" opacity={0.32} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
       {out}
+      {/* (it. 1003) a triangle taken out to its formula: where it was, its dashed outline */}
+      {!frame && cut?.map(kind => ancPts?.tris[kind] && <polygon key={`cut-${kind}`} data-vo-cut={kind} points={ancPts.tris[kind].map(p => `${p[0]},${p[1]}`).join(' ')} fill="#0b0f14" fillOpacity={0.3} stroke="#5eead4" strokeWidth={2 * k} strokeDasharray={`${6 * k} ${4 * k}`} strokeLinejoin="round" />)}
+      {marksOf(show, ends, k)}
     </svg>
   );
 }

@@ -19,7 +19,7 @@ const tokensOf = (root: Element, line: number, zone: Element): Token[] => {
   const out: Token[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
-    if (!n.data.trim() || !shown(n.parentElement, zone)) continue;
+    if (!n.data.trim() || !shown(n.parentElement, zone) || n.parentElement?.closest('[data-wand-skip]')) continue;
     const result = !!n.parentElement?.closest('[data-wand-result]');
     for (const m of n.data.matchAll(PIECE)) out.push({ node: n, from: m.index, to: m.index + m[0].length, text: m[0], line, result });
   }

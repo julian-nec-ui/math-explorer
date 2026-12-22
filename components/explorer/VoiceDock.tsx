@@ -28,7 +28,7 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
     const was = document.body.style.paddingBottom;
     const room = () => {
       const h = dockRef.current?.offsetHeight ?? 0;
-      document.body.style.paddingBottom = window.matchMedia('(max-width: 47.99rem), (max-height: 37.49rem)').matches ? `${h + 40}px` : was;
+      document.body.style.paddingBottom = window.matchMedia('(max-width: 63.99rem), (max-height: 37.49rem)').matches ? `${h + 40}px` : was;
     };
     const id = window.setInterval(room, 500);
     room();
@@ -40,8 +40,10 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
   // (never dragged: the bottom-right corner; a phone held sideways — the formulas are on the right there —: bottom-left,
   // under the buttons)
   const sideways = window.innerHeight < 500 && window.innerWidth > window.innerHeight;
-  const r = Math.max(6, Math.min(at?.r ?? (sideways ? window.innerWidth : 14), window.innerWidth - (size?.width ?? 60) - 14));
-  const b = Math.max(floor, Math.min(at?.b ?? 14, window.innerHeight - (size?.height ?? 60) - 14));
+  // (it. 1003, Julian: "inside the board's window") a wide screen, never dragged: in the board's bottom-right corner
+  const card = !sideways && window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect() : undefined;
+  const r = Math.max(6, Math.min(at?.r ?? (sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - 14));
+  const b = Math.max(floor, Math.min(at?.b ?? (card ? Math.max(14, window.innerHeight - card.bottom + 10) : 14), window.innerHeight - (size?.height ?? 60) - 14));
   const drag = useRef<{ x: number; y: number; r: number; b: number; moved: boolean; id: number } | null>(null);
   const dragged = useRef(false);
   const down = (e: React.PointerEvent) => {
@@ -71,9 +73,9 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
   return createPortal(
     <div ref={dockRef} data-voice-dock data-no-swipe onPointerDown={down} onMouseEnter={onEnter}
       onClickCapture={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}
-      className="fixed z-[60] touch-none select-none cursor-grab active:cursor-grabbing animate-say-in" style={{ right: r, bottom: b, transformOrigin: '100% 100%' }}>
+      className="fixed z-[60] touch-none select-none cursor-grab active:cursor-grabbing animate-say-in" style={{ right: r, bottom: b, transformOrigin: '100% 100%', transition: at ? undefined : 'right .4s ease, bottom .4s ease' }}>
       <div ref={boxRef} data-explain-box role="status" aria-live="polite"
-        className={`relative w-fit max-w-[min(26rem,calc(100vw-1.5rem))] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1.5' : 'min-w-[17rem] px-2.5 pt-3 pb-2'} font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit max-w-[min(26rem,calc(100vw-1.5rem))] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1.5' : 'px-2.5 pt-3 pb-2'} font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {children}
       </div>
       <span className="absolute -top-3 -left-3 z-10 rounded-full bg-[#14232c] shadow-[0_2px_6px_rgba(0,0,0,0.5)]">{corner}</span>

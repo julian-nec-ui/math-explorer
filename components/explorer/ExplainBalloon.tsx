@@ -523,22 +523,24 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       <Tip>{small ? 'Open the balloon' : 'Make it small'}</Tip>
     </button>
   );
-  const words = (
-    <span key={say.key} data-say-text className="animate-text-in block [text-wrap:balance]">
+  const wordsOf = (only?: number) => (
+    <span key={`${say.key}-${only ?? 'all'}`} data-say-text className="animate-text-in block [text-wrap:balance]">
       {/* (the words added during the step fade in as they come) */}
       {say.parts.flatMap((part, j) => sentences(part).map((t, i) => ({ t, k: `${j}-${i}`, fresh: j > 0 && i === 0 })))
         .map(({ t, k, fresh }, n) => {
+          if (only !== undefined && n !== only) return null;
           // (it. 290) each word underlined once said (the one being said brighter), sentence by sentence
           let wi = 0;
           const mark = (i: number) => (!talk || !pg || pg.key !== say.key || n > pg.s ? '' : n < pg.s || i < pg.w ? 'said' : i === pg.w ? 'saying' : '');
           return (
-            <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n ? ' ' : ''}
+            <span key={k} className={`${phone ? 'block' : ''} ${fresh ? 'animate-text-in' : ''}`}>{!phone && n && only === undefined ? ' ' : ''}
               {keepP(t).split(/(\s+)/).map((piece, j) => { if (!piece || /^\s+$/.test(piece)) return piece; const col = colorOf(piece.replace(/[^a-z]/gi, '')); return <span key={j} className={`say-w ${mark(wi++)} ${col ? 'font-black' : ''}`} style={col ? { color: col } : undefined}>{fracNodes(piece)}</span>; })}
             </span>
           );
         })}
     </span>
   );
+  const words = wordsOf();
   // (it. 997, Julian) a board where the teacher's wand points (data-say-wand): no balloon moving about — the wand shows
   // what is said, and the voice's buttons wait in a box that folds and can be dragged
   // (not the How-to-use tour's own balloons — `free` —: they stand by the control they speak of)
@@ -551,22 +553,44 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       if (!voice) toggleVoice(); else { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
     };
     const item = (on: boolean) => `block w-full text-left px-2 py-1 rounded cursor-pointer ${on ? 'bg-cyan-500/20 text-cyan-200' : 'text-zinc-200 hover:bg-white/10'}`;
+    // (it. 1003, Julian) folded, with the words on: the sentence being said stands over the little box, and goes once said
+    const all = say.parts.flatMap(p => sentences(p));
+    const at = talk && pg?.key === say.key ? pg.s : 0;
+    const said = talk && pg?.key === say.key && pg.w === Infinity && at >= all.length - 1;
+    const caption = small && !hideWords && !away && !silent && !said ? Math.min(at, all.length - 1) : null;
+    const near = (dockRef.current?.getBoundingClientRect().right ?? 999) < 300;
     return (
       <>
         {!away && !silent && <WandPointer viewRef={viewRef} sayKey={say.key} sentences={say.parts.flatMap(p => sentences(p))} talk={talk} dockRef={dockRef} />}
         <VoiceDock dockRef={dockRef} boxRef={dockBox} small={small} corner={foldBtn} onEnter={onBoxEnter}>
           {small ? (
-            <span key="mini" className="flex"><span hidden data-said-text={say.text} /><SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} /></span>
+            <span key="mini" className="flex items-center gap-1">
+              <span hidden data-said-text={say.text} />
+              {caption !== null && (
+                <div data-caption key={`${say.key}-${caption}`} className={`pointer-events-none absolute bottom-[calc(100%+0.5rem)] ${near ? 'left-0' : 'right-0'} w-[min(17.5rem,calc(100vw-2rem))] rounded-xl border border-cyan-400/40 bg-[#0f1a22] px-3 py-2 text-[0.95rem] leading-snug animate-text-in shadow-[0_8px_20px_rgba(0,0,0,0.5)]`}>{wordsOf(talk && pg?.key === say.key ? caption : undefined)}</div>
+              )}
+              <SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
+              <WordsToggle hidden={hideWords} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />
+            </span>
           ) : (
             <div className="flex flex-col gap-2 animate-text-in">
               <span hidden data-said-text={say.text} />
               {away ? <span data-no-pause className="max-w-[18rem] text-[0.95rem] leading-snug">{AWAY_TEXT}</span>
                 : silent ? <span data-no-pause className="max-w-[18rem] text-[0.92rem] leading-[1.9] text-zinc-200"><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
-                : !hideWords && <div className="max-h-[30vh] overflow-y-auto text-[0.95rem] leading-snug max-w-[21rem]">{words}</div>}
-              {!away && !silent && <div className="flex justify-center"><VoiceOnly noSpeaker row k={say.key} say={sayAgain} /></div>}
+                : !hideWords && <div className="max-h-[30vh] overflow-y-auto text-[0.95rem] leading-snug w-[17.5rem] max-w-full">{words}</div>}
+              {!away && !silent && (
+                <div className="flex items-center gap-1.5">
+                  {/* (it. 1003, Julian) Say it again: the whole explanation over, from the beginning; Stop beside it */}
+                  <VoiceOnly noSpeaker row k={say.key} say={() => { hush(); window.dispatchEvent(new CustomEvent('mx-say-restart')); }} />
+                  <button type="button" data-say-stop onClick={() => window.dispatchEvent(new CustomEvent('mx-say-stop'))} className="mx-vbtn is-stop">
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.2" fill="currentColor" /></svg>
+                    Stop
+                  </button>
+                </div>
+              )}
               <div className="relative min-h-8">
-                {steps && steps.length > 1 && <Summary key="sum" steps={steps} onEnter={onBtnEnter} ready={/^Done/.test(say.text)} away={replay === say.key} />}
-                <div ref={menuBox} className="absolute right-0 top-0.5 flex items-center gap-1">
+                {steps && steps.length > 1 && <Summary key="sum" steps={steps} onEnter={onBtnEnter} ready={/^Done/.test(say.text)} />}
+                <div ref={menuBox} className={`absolute top-0.5 flex items-center gap-1 ${steps && steps.length > 1 ? 'left-[7.1rem]' : 'left-0'}`}>
                   <SpeakerToggle k={say.key} on={voice} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
                   <WordsToggle hidden={hideWords} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />
                   <button type="button" onMouseEnter={onBtnEnter} onClick={openMenu} aria-expanded={menu} aria-label="Choose the voice"

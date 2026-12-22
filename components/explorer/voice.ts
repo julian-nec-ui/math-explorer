@@ -49,7 +49,14 @@ const ADD_GAP_MS = 200;
 // (read as words: "−" and "=" said, not skipped)
 // (it. 659, Julian) a colon is read as "divided by" only written tight between numbers (48:2): "For x = 4: 6 times 4…"
 // (a colon then a space) was being read "4 divided by 6"
-const spokenText = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+// (it. 1002, Julian) a formula is said as a teacher says it: "πr²h" → "pi times r squared times h", a third power "to the
+// power of 3", and the dot between two terms is "times" (elsewhere it stays a small pause)
+const spokenMath = (t: string) => t
+  .replace(/(?<=[\dπ²³)]|\b[A-Za-z]|area|height) ?· ?(?=[\dπ(√]|[A-Za-z](?![A-Za-z])|height|base)/g, ' times ')
+  .replace(/π(?=[A-Za-z(])/g, 'π times ').replace(/π times ([rR])([shl])(?![A-Za-z])/g, 'π times $1 times $2')
+  .replace(/²(?=[A-Za-zπ])/g, '² times ').replace(/³(?=[A-Za-zπ])/g, '³ times ')
+  .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ').replace(/ +([.,;:!?])/g, '$1');
+const spokenText = (text: string) => spokenMath(text).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
 // a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".

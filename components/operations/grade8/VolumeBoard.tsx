@@ -16,7 +16,7 @@ import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, pyrVol, setPyrBaseIx, type PyrBa
 import { PyrCarousel } from './PyrCarousel';
 import { pauseState, seek } from '../../math/timing';
 import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
-import { TriIcon, flyTri, roomUnder, type TriSpec } from './TriFly';
+import { TriIcon, TriBig, flyTri, roomUnder, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { HINT_STRIP, PageScrollHint } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
@@ -136,8 +136,8 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
     if (cube) {
       const d2 = 2 * a * a, D2 = 3 * a * a;
       // (it. 994) each with its right triangle: a – a – d on the bottom, a – d – D standing up
-      return [...L, { k: 'Bottom diagonal', kc: VO_TRI, tri: { kind: 'd', hh: a, bb: a, labels: ['a', 'a', 'd'], cols: [VO_TRI, VO_TRI, VO_TRI] }, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...endId(rootLines(d2, 'd'), 'd-end'),
-        { k: 'Long diagonal', kc: VO_TRI, tri: { kind: 'D', hh: a, bb: Math.sqrt(d2), labels: ['a', 'd', 'D'], cols: [VO_TRI, VO_TRI, VO_TRI] }, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...endId(rootLines(D2, 'D'), 'D-end')];
+      return [...L, { k: 'Bottom diagonal', kc: VO_TRI, tri: { kind: 'd', hh: a, bb: a, labels: ['a', 'a', 'd'], cols: TRI_COLS }, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...endId(rootLines(d2, 'd'), 'd-end'),
+        { k: 'Long diagonal', kc: VO_TRI, tri: { kind: 'D', hh: a, bb: Math.sqrt(d2), labels: ['a', 'd', 'D'], cols: TRI_COLS }, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...endId(rootLines(D2, 'D'), 'D-end')];
     }
     return [...L, ...pyrPyLines(pb, a, h)];
   }
@@ -164,7 +164,7 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
   if (!withPy) return L;
   // (Julian) Pythagoras for D, the line from the top of h to the end of r: h, r and D make a right triangle
   const hh = t === 2 ? r : h, sq = hh * hh + r * r;
-  return [...L, { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'D', hh, bb: r, labels: [t === 2 ? 'r' : 'h', 'r', 'D'], cols: [VO_TRI, VO_TRI, VO_TRI] }, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 'D'), 'D-end')];
+  return [...L, { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'D', hh, bb: r, labels: [t === 2 ? 'r' : 'h', 'r', 'D'], cols: TRI_COLS }, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 'D'), 'D-end')];
 }
 
 // (it. 959, Julian) the shape picked last: the board is made again for Explain to Me, New Numbers, Stop and « » — it
@@ -177,6 +177,7 @@ const mem = { w: 0, fig: 0, card: 0, numW: 0, num: 0 };
 let seen = false, fromRun = false;
 // (it. 953) never the same way twice in a row — kept across the board being made again
 const lastFig = { tab: [-1, -1, -1, -1, -1], prev: -1 };
+const TRI_COLS: [string, string, string] = ['#60a5fa', '#fbbf24', '#86efac'];
 const lastLine = { tab: [-1, -1, -1, -1, -1], prev: -1 };
 const tabState = (t: VolT): St => ({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
 
@@ -208,6 +209,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
 
   // (it. 962, Julian) Explain to Me: each line drawn (from its top / its centre outwards) right after the voice names it
   const [reveal, setReveal] = useState<Record<string, number>>({});
+  // (it. 1003, Julian) the right triangles taken out to their formulas, big, and staying there (false: still flying)
+  const [tris, setTris] = useState<Record<string, boolean>>({});
   useEffect(() => {
     if (!run) return;
     let alive = true;
@@ -229,13 +232,29 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     // a sentence that names a line: said, then (once the voice is under way) the line drawn
     // (the drawing starts LEAD ms after the sentence starts — its words name the line first —, not after it ends)
     const LEAD = 1000;
+    // (it. 1003, Julian) where a line starts and where it ends light up first (a centre: its crossing diameters), stay
+    // while it is drawn, then go; the next words wait for that
+    let drawing: Promise<void> = Promise.resolve();
+    const beat = (ms: number) => new Promise<void>(res => pausableTimeout(() => res(), seek.active ? 0 : paced(ms)));
+    const mark = (k: string, v: number) => setReveal(o => ({ ...o, [`@${k}`]: v }));
     const drawSoon = (keys: string[], then?: () => void) => {
-      pausableTimeout(() => { void (async () => { for (const k of keys) { if (!alive) return; await drawIn(k); } then?.(); })(); }, seek.active ? 0 : LEAD);
+      drawing = new Promise<void>(done => {
+        pausableTimeout(() => { void (async () => {
+          for (const k of keys) {
+            if (!alive) break;
+            const lit = !seek.active && k !== 'ch' && k !== 'cr' && !(k === 'a' && lastTab === 4);
+            if (lit) { mark(k, 1); await beat(750); mark(k, 2); await beat(750); }
+            await drawIn(k);
+            if (lit) { await beat(700); mark(k, 0); }
+          }
+          then?.(); done();
+        })(); }, seek.active ? 0 : LEAD);
+      });
     };
     const name = (text: string, ...keys: string[]) => say(text, false, () => drawSoon(keys));
     const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
     // (it. 994: a Pythagoras line — the balloon by that line, never over it: its triangle comes there)
-    const say = async (text: string, last = false, onShow?: () => void, at?: Element | null) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [at ?? numRef.current], last, onShow); await explainWhenShown(); };
+    const say = async (text: string, last = false, onShow?: () => void, at?: Element | null) => { await drawing; await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [at ?? numRef.current], last, onShow); await explainWhenShown(); };
     (async () => {
       await Promise.resolve();
       if (!alive) return;
@@ -247,15 +266,20 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       // it out, and put back once the voice has said it (and a moment more)
       const triSay = async (LL: Line[], k: string, text: string): Promise<boolean> => {
         const ln = LL.find(l => l.tri?.kind === k), end = LL.findIndex(l => l.id === `${k}-end`);
-        let release!: () => void, flight: Promise<void> = Promise.resolve();
-        const hold = new Promise<void>(res => { release = res; });
+        let flight: Promise<void> = Promise.resolve();
         const row = numRef.current?.querySelector(`[data-vo-line="${k}"]`);
         if (!seek.active && roomUnder(row, 240)) { await explainGate(); if (!alive || !(await wait(500))) return false; }
-        await say(text, false, () => { set({ f: end }); if (ln?.tri) flight = flyTo(ln.tri, hold); }, row);
+        await say(text, false, () => {
+          set({ f: end });
+          if (!ln?.tri) return;
+          const spec = ln.tri;
+          setTris(o => ({ ...o, [k]: false }));
+          // (once its big place is made: it flies there, and stays)
+          flight = new Promise<void>(res => requestAnimationFrame(() => requestAnimationFrame(() => { if (!seek.active) roomUnder(row, 430); void flyTo(spec, Promise.resolve(), true).then(() => { if (alive) setTris(o => ({ ...o, [k]: true })); res(); }); })));
+        }, row);
+        await flight;
         await explainGate();
-        const ok = alive && (await wait(1200));
-        release(); await flight;
-        return ok && alive;
+        return alive && (await wait(1200));
       };
       const num = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : `${Math.round(v * 100) / 100}`);
       const rootSay = (v2: number, exact = true) => { const q = Math.sqrt(v2); return exact && Math.abs(q - Math.round(q)) < 1e-9 ? `the square root of ${num(v2)}, that is ${Math.round(q)}` : `the square root of ${num(v2)}, about ${q.toFixed(2)}`; };
@@ -297,16 +321,16 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         go({});
         await say('This is a cylinder, like a can. Volume tells how much it can hold.');
         if (!alive || !(await wait(900))) return;
-        await name(`Its height is h = ${Hh}: from the bottom circle up to the top one.`, 'h');
+        await name(`Its height is h = ${Hh}: from the centre of the top circle down to the centre of the bottom one.`, 'h');
         if (!alive || !(await wait(900))) return;
         await name(`Its radius is r = ${R}: from the centre of the circle out to its edge.`, 'r');
         if (!alive || !(await wait(1100))) return;
-        await say(`Start with the circle at the bottom. Its area is π · r · r = ${R * R}π, about ${about(Math.PI * R * R)}.`, false, () => set({ disk: true, f: 1 }));
+        await say(`Start with the circle at the bottom. Its area is π · r² = ${R * R}π, about ${about(Math.PI * R * R)}.`, false, () => set({ disk: true, f: 1 }));
         if (!alive || !(await wait(1500))) return;
         await say(`Now stack that circle up, ${Hh} layers high. Volume = base area · height = ${piText(v)}, about ${about(Math.PI * v)}.`, false, () => set({ disk: false, fill: 1, f: 3 }));
         if (!alive || !(await wait(1600))) return;
         if (!(await pyD(Hh, R, `One more length: the diagonal D, from the top of the height down to the edge of the bottom circle. h, r and D make a right triangle, its right angle at the centre.`))) return;
-        await say('Done! A cylinder holds base area · height: π · r · r · h.', true);
+        await say('Done! A cylinder holds base area · height: π · r² · h.', true);
       } else if (t === 1) {
         const { r: R, h: Hh } = e0, v = cylV(R, Hh);
         go({});
@@ -323,7 +347,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         await say(`It takes 3 cones to fill the cylinder. So a cone holds 1/3 of the cylinder: ${piText(v, 3)}, about ${about(Math.PI * coneV(R, Hh))}.`, false, () => set({ cyl: true, pour: 0, fill: 1, f: 3 }));
         if (!alive || !(await wait(1600))) return;
         if (!(await pyD(Hh, R, `One more length: the slanted side D, from the tip down to the edge of the base. h, r and D make a right triangle, its right angle at the centre.`))) return;
-        await say('Done! A cone holds 1/3 of the cylinder with the same base and height: 1/3 · π · r · r · h.', true);
+        await say('Done! A cone holds 1/3 of the cylinder with the same base and height: 1/3 · π · r² · h.', true);
       } else if (t === 2) {
         const R = e0.r;
         go({});
@@ -574,14 +598,14 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // stays a moment, and goes back
   const boardAlive = useRef(true);
   useEffect(() => { boardAlive.current = true; return () => { boardAlive.current = false; }; }, []);
-  const flyTo = (spec: TriSpec, hold: Promise<unknown>) => flyTri({ spec, hold, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${spec.kind}"]`) ?? null, alive: () => boardAlive.current });
-  const triOut = (x: Line) => { if (x.tri) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
+  const flyTo = (spec: TriSpec, hold: Promise<unknown>, stay = false) => flyTri({ spec, hold, stay, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${spec.kind}"]`) ?? null, alive: () => boardAlive.current });
+  const triOut = (x: Line) => { if (x.tri && tris[x.tri.kind] === undefined) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
               <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`text-balance max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
                 style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
-                  : <>{x.tri && <TriIcon spec={x.tri} />}{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
+                  : <>{x.tri && tris[x.tri.kind] === undefined && <TriIcon spec={x.tri} />}{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}{x.tri && tris[x.tri.kind] !== undefined && <TriBig spec={x.tri} landed={tris[x.tri.kind]} />}</>}
               </span>
   );
   return (
@@ -606,7 +630,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
           <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side ? 'sticky' : 'relative', top: side ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : run && S.py && S.t < 3 ? 'voFigRise 1.3s cubic-bezier(.45,0,.25,1) both' : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} />
-              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} />
+              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and

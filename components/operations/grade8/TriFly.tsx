@@ -24,6 +24,36 @@ function flat(x: number, y: number, w: number, hg: number, hh: number, bb: numbe
   return [[x0, y0 - H], [x0, y0], [x0 + W, y0]];
 }
 
+// (it. 1003, Julian) the triangle's big copy, which stays by its line: the same places while it flies and once landed
+const BW = 240, BH = 184;
+const flatIn = (x: number, y: number, w: number, hh: number, bb: number) => flat(x + 44, y + 8, w - 88, (w * BH) / BW - 34, hh, bb);
+const places = ([a, b, c]: number[][]) => {
+  const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2, dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  let nx = -dy / L, ny = dx / L;
+  if (nx * (b[0] - mx) + ny * (b[1] - my) > 0) { nx = -nx; ny = -ny; }
+  return { h: [(a[0] + b[0]) / 2 - 7, (a[1] + b[1]) / 2], b: [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2 + 14], c: [mx + nx * 14, my + ny * 14] };
+};
+const val = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : v.toFixed(2));
+const words = ({ labels: [n0, n1, n2], hh, bb }: TriSpec) => [`${n0} = ${val(hh)}`, `${n1} = ${val(bb)}`, n2];
+const INK = { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3.5, fontFamily: 'Inter, system-ui, sans-serif' } as const;
+export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): ReactElement {
+  const P = flatIn(0, 0, BW, spec.hh, spec.bb), [a, b, c] = P, at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 9;
+  return (
+    <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BW, animation: 'voTriRoom .8s cubic-bezier(.45,0,.25,1) both' }}>
+      <svg viewBox={`0 0 ${BW} ${BH}`} className="block w-full h-auto overflow-visible" style={{ opacity: landed ? 1 : 0 }}>
+        <polygon points={P.map(p => p.join(',')).join(' ')} fill="#5eead4" fillOpacity={0.14} stroke="#5eead4" strokeOpacity={0.5} strokeWidth={6} strokeLinejoin="round" />
+        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c0} strokeWidth={3.2} strokeLinecap="round" />
+        <line x1={b[0]} y1={b[1]} x2={c[0]} y2={c[1]} stroke={c1} strokeWidth={3.2} strokeLinecap="round" />
+        <line x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} stroke={c2} strokeWidth={3.2} strokeLinecap="round" />
+        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke="#e2e8f0" strokeWidth={1.3} />
+        <text x={at.h[0]} y={at.h[1]} fill={c0} fontSize={16} fontWeight={800} textAnchor="end" dominantBaseline="middle" style={INK}>{w0}</text>
+        <text x={at.b[0]} y={at.b[1]} fill={c1} fontSize={16} fontWeight={800} textAnchor="middle" dominantBaseline="middle" style={INK}>{w1}</text>
+        <text x={at.c[0]} y={at.c[1]} fill={c2} fontSize={16} fontWeight={800} textAnchor="start" dominantBaseline="middle" style={INK}>{w2}</text>
+      </svg>
+    </span>
+  );
+}
+
 // the little triangle at the start of its line (where the real one comes to)
 export function TriIcon({ spec }: { spec: TriSpec }): ReactElement {
   const W = 36, H = 28, [a, b, c] = flat(4, 3, W - 8, H - 6, spec.hh, spec.bb), z = 4, [c0, c1, c2] = spec.cols;
@@ -57,7 +87,7 @@ export function roomUnder(el: Element | null | undefined, room: number): boolean
 
 let busy = false;
 // (`hold`: when it may go back — the voice has said its line; `alive`: false once the board is gone)
-export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hold: Promise<unknown>; alive: () => boolean }): Promise<void> {
+export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hold: Promise<unknown>; alive: () => boolean; stay?: boolean }): Promise<void> {
   return new Promise<void>(done => {
     if (busy || seek.active || typeof document === 'undefined') { done(); return; }
     busy = true;
@@ -73,7 +103,9 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     const lc = mk('line', { stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
     const ra = mk('polyline', { fill: 'none', stroke: c0, 'stroke-width': 1.2 });
     const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
-    const th = txt(n0, '#fff'), tb = txt(n1, '#fff'), tc = txt(n2, '#fff');
+    const W = o.stay ? words(o.spec) : [n0, n1, n2];
+    const th = txt(W[0], o.stay ? c0 : '#fff'), tb = txt(W[1], o.stay ? c1 : '#fff'), tc = txt(W[2], o.stay ? c : '#fff');
+    if (o.stay) { th.setAttribute('text-anchor', 'end'); tc.setAttribute('text-anchor', 'start'); }
     document.body.appendChild(svg);
     const slot0 = o.slot(), row = slot0?.closest<HTMLElement>('[data-vo-line]') ?? null;
     if (slot0) {
@@ -99,17 +131,19 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     const tgt = (): number[][] | null => {
       const s = o.slot(); if (!s) return null;
       const r = s.getBoundingClientRect();
+      if (o.stay) return flatIn(r.left, r.top, r.width, hh, bb);
       return flat(r.left + 2, r.top + 4, r.width - 8, r.height - 22, hh, bb);
     };
-    if (slot0) { slot0.style.transition = 'width .8s cubic-bezier(.45,0,.25,1), height .8s cubic-bezier(.45,0,.25,1), opacity .3s'; room(true); }
-    const finish = () => { svg.remove(); if (slot0) { slot0.style.opacity = ''; slot0.style.width = '2.2em'; slot0.style.height = '1.7em'; } if (row) row.style.backgroundColor = ''; busy = false; done(); };
-    let phase = 0, t = 0, last = performance.now();
+    if (slot0 && !o.stay) { slot0.style.transition = 'width .8s cubic-bezier(.45,0,.25,1), height .8s cubic-bezier(.45,0,.25,1), opacity .3s'; room(true); }
+    const finish = () => { svg.remove(); if (slot0) slot0.style.opacity = ''; if (slot0 && !o.stay) { slot0.style.width = '2.2em'; slot0.style.height = '1.7em'; } if (row) row.style.backgroundColor = ''; busy = false; done(); };
+    let phase = o.stay ? -1 : 0, t = 0, last = performance.now();
     const step = (now: number) => {
       if (!o.alive() || seek.active) { finish(); return; }
       if (!pauseState.paused) t += now - last;
       last = now;
       let u: number;
-      if (phase === 0) { u = ease(Math.min(1, t / OUT_MS)); if (t >= OUT_MS) { phase = 1; t = 0; } }
+      if (phase === -1) { u = 0; glow.setAttribute('fill', '#5eead4'); glow.setAttribute('fill-opacity', String(0.2 + 0.3 * Math.abs(Math.sin(t / 160)))); if (t >= 1100) { phase = 0; t = 0; glow.setAttribute('fill', c); glow.setAttribute('fill-opacity', '0.18'); } }
+      else if (phase === 0) { u = ease(Math.min(1, t / OUT_MS)); if (t >= OUT_MS) { if (o.stay) { finish(); return; } phase = 1; t = 0; } }
       else if (phase === 1) { u = 1; if (held && t >= MIN_HOLD_MS) { phase = 2; t = 0; room(false); } }
       else { u = 1 - ease(Math.min(1, t / BACK_MS)); if (t >= BACK_MS) { finish(); return; } }
       const G = tgt(), S = src() ?? G;
@@ -123,12 +157,15 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
         ra.setAttribute('opacity', u > 0.97 ? '1' : '0');
         // the words beside their sides: h on the left, R / r under, e / s outside the long side
         const at = (e: SVGTextElement, x: number, y: number) => { e.setAttribute('x', String(x)); e.setAttribute('y', String(y)); };
-        at(th, (a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2);
-        at(tb, (b[0] + cc[0]) / 2, (b[1] + cc[1]) / 2 + 10);
-        const mx = (a[0] + cc[0]) / 2, my = (a[1] + cc[1]) / 2, dx = cc[0] - a[0], dy = cc[1] - a[1], L = Math.hypot(dx, dy) || 1;
-        let nx = -dy / L, ny = dx / L;
-        if (nx * (b[0] - mx) + ny * (b[1] - my) > 0) { nx = -nx; ny = -ny; }
-        at(tc, mx + nx * 10, my + ny * 10);
+        if (o.stay) { const q = places(P), k = 14 + 2 * u; at(th, q.h[0], q.h[1]); at(tb, q.b[0], q.b[1]); at(tc, q.c[0], q.c[1]); [th, tb, tc].forEach(e => e.setAttribute('font-size', String(k))); }
+        else {
+          at(th, (a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2);
+          at(tb, (b[0] + cc[0]) / 2, (b[1] + cc[1]) / 2 + 10);
+          const mx = (a[0] + cc[0]) / 2, my = (a[1] + cc[1]) / 2, dx = cc[0] - a[0], dy = cc[1] - a[1], L = Math.hypot(dx, dy) || 1;
+          let nx = -dy / L, ny = dx / L;
+          if (nx * (b[0] - mx) + ny * (b[1] - my) > 0) { nx = -nx; ny = -ny; }
+          at(tc, mx + nx * 10, my + ny * 10);
+        }
       }
       if (row) row.style.backgroundColor = `color-mix(in srgb, ${c} ${Math.round(18 * u)}%, transparent)`;
       requestAnimationFrame(step);

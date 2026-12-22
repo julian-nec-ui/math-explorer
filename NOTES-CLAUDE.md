@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1001) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1003) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -556,6 +556,18 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1003 — Volume explanation: the package agreed in the mock-ups
+- Explain to Me (every lesson, useExplanation `begin`): voice on AND words on; Aa hides the words. Say it again in the wand's voice box restarts the whole explanation, same numbers (`mx-say-restart`: voice on, words as left); Stop there too (`mx-say-stop`).
+- Voice box: narrower; Pause, Say it again, Stop on the left; Summary (place kept), speaker, Aa, voices under them; wide screen: inside the board's bottom-right corner. Said word: gold + underline. Folded with words on: the sentence being said stands above it (`data-caption`).
+- Before each line is drawn its two ends light up in gold, centres with crossing diameters (`marksOf`, `show['@h']`).
+- Pythagoras: the triangle lights up on the shape, leaves a teal dashed outline, flies to its line and stays big with its values (`TriBig`, `flyTri(stay)`); h blue, r yellow, D green (pyramids keep their colours).
+- Traps: flyTri hides the slot while flying — reset its opacity also when it stays; `data-wand-skip` keeps the wand off the big triangle's words.
+- Checked in the built-in pane: desktop, tablet, phone upright and sideways. Not heard: the audio. Not tried: a real phone.
+
+### 1002 — Voice: formulas said properly
+"pi times r squared times h", a third power "to the power of 3" (`spokenMath` in voice.ts; `·` between terms = "times"); Volume's cylinder / cone lines write r² instead of r · r.
+Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points highlighted, then h / r drawn; Say it again restarts the whole explanation with the same numbers; the Pythagoras triangle flies down large beside its line and stays; voice box narrower, buttons left (Pause, Say it again, Stop; Summary, speaker, Aa, voices); Explain turns voice AND text on (Aa closes the text); box folded + text on → captions above it.
+
 ### 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays
 - Cause of the flash: `interactiveWidget: resizes-content` (app/layout.tsx, needed by the tests) shrank the page under the keyboard — the emblem is sized in vh, so it shrank at once, and the low page could count as landscape. `app/(site)/layout.tsx` has its own viewport: `resizes-visual`. Do not put it back.
 - `useSmoothKeyboard.ts` rewritten: glide first, focus after (Android; iOS focuses inside the tap), so the browser never scrolls by itself. Title + fields + button centred between the tabs and the keyboard (45% of the screen until measured), same place from any scroll and for either field; no move between fields; back when the keyboard goes. Late frames slow the glide, never a jump. Room = padding on `.site-bg` with its background size held.
@@ -630,14 +642,3 @@ Flicker fix (Julian: the window shook up and down): the dock had the balloon's `
 - `lib/vendor/qrcode.js` (+ `.d.ts`): qrcode-generator 1.4.4 (Kazuhiko Arase, MIT) inclus direct — `pnpm add` din VM dă eroare (pnpm-workspace) și n-am vrut să ating lockfile-ul.
 - `components/testing/pdf/PdfStamp.tsx` (nou) `PdfStampFoot` înlocuiește subsolul în `ExportPdf.tsx` (lecții) și `TestPdf.tsx` (teste); `FOOT` = `STAMP_FOOT` 66 (era 28; paginile au 38 px mai puțin conținut). Ștampila se face la apăsarea Export PDF (paginile re-randate cu ea), apoi `logExport`. `lib/accounts.ts`: `accountOf`.
 - Verificat (descărcarea oprită în test): export „Volume · All lessons” pe desktop (36 pag.), telefon 375×812 (36 pag., fereastra încape) și tabletă 768×1024 (34 pag.) — pe toate paginile ștampila, un singur cod per export, QR; fără overflow. Exportul testelor: același cod (PdfStampFoot), netestat cap-coadă (cere un test parcurs).
-
-### 988 — Roadmap: click pe școala aleasă, cu o clasă deschisă → înapoi la toate clasele școlii
-- `roadmapScript.ts`: cardul școlii alese răspunde la click când e deschisă una din clasele ei (`school !== s.id || grade` → `pickSchool(s.id)`, aceeași funcție și aceeași animație ca „‹ All grades”); fără clasă deschisă, click-ul pe școala curentă tot nu face nimic. Breadcrumb-ul neschimbat. `renderCrumbs` pune `.rm-graded` pe rădăcină; `roadmap.css`: atunci cardul ales are cursor de mână, mai luminos sub pointer, mai închis apăsat.
-- Verificat desktop (Elementary → 4th → click pe Elementary: 4 lecții → 0, breadcrumb „Roadmap / Elementary School”, al doilea click nu face nimic), telefon 375×812 (Elementary/4th) și tabletă 768×1024 (Middle/7th): la fel, fără overflow.
-
-### 987 — Learning: butonul Summary în ultimul balon („Done!…”)
-- Machetă aprobată (butonul cel mai stins: cyan închis, margini estompate). Doar în Learning; nu în Testing; fără copiere/export (fără tablă, textul n-ar avea context).
-- `ExplainBalloon.tsx`: prop `steps` (din `MathExplorer`, `x.steps`; nu în tur); când balonul spune „Done…” → componenta `Summary`: buton `.mx-summary-btn` + listă `.mx-summary` (pași numerotați, „Step N:” scos, rezultatul cu ✓ auriu), se deschide lin (grid-rows 0fr→1fr), max `min(14rem, 40vh)` cu derulare; deschis, balonul se lărgește (`:has(.mx-summary.is-open)` width auto, max 26rem). Stiluri în `PageStyles.css`.
-- Ca butonul să poată fi apăsat, balonul „Done!” NU mai dispare la finalul explicației în Learning: `explain.ts` `explainKeepDone` / `explainHoldsDone`, `useExplanation` `end()` nu mai apelează `explainFadeAway` când îl ține; turul îl lasă să plece ca înainte (`MathExplorer`: `explainKeepDone(!tour)`). Îl închid New Numbers / Stop / Explain / alt tab (`explainClear` din `resetResult`).
-- Verificat desktop (Equations): balonul rămâne cu Summary, lista are toți cei 7 pași, se lărgește la 416 px; New Numbers îl închide. Netestat pe telefon (explicație lungă, ~85 s fără voce).
-

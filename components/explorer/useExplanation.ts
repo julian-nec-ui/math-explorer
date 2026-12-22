@@ -6,6 +6,8 @@ import { pausableTimeout } from '../math/timing';
 import { wakeHold } from './wakeLock';
 import { timesApi } from './TimesTable';
 import { onHold } from './logoutGuard';
+import { setVoiceOn, setVoiceOnly } from './voice';
+import { setBoardHold } from './boardHold';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
 // (a reset remounts it) and run flag, and the elapsed-time counter
@@ -138,8 +140,12 @@ export function useExplanation() {
   // (Julian) The board is cleared and the counter set to 0 at once; the explanation and the counter start
   // START_DELAY_MS later, so the fresh start can be seen. With the counter already at 0 (nothing was explained yet)
   // there is nothing to clear, so it starts at once
-  const begin = () => {
-    const wait = elapsed > 0;
+  // (it. 1003, Julian) always with the voice ("otherwise it makes no sense") and — Explain to Me — with the words;
+  // Say it again keeps the words as the child left them
+  const begin = (again = false) => {
+    setVoiceOn(true);
+    if (!again) setVoiceOnly(false);
+    const wait = !again && elapsed > 0;
     resetResult();
     setIsAnimating(true);
     const start = () => {
@@ -148,9 +154,20 @@ export function useExplanation() {
       setBoardRun(true);
       timerStart();
     };
-    if (wait) startRef.current = window.setTimeout(start, START_DELAY_MS);
+    if (wait || again) startRef.current = window.setTimeout(start, again ? 450 : START_DELAY_MS);
     else start();
   };
+  // (it. 1003) the voice box's Say it again (the whole explanation from the beginning, the same numbers: the board is
+  // cleared and made again) and Stop
+  const boxRef = useRef({ begin, resetResult });
+  boxRef.current = { begin, resetResult };
+  useEffect(() => {
+    const again = () => { setBoardHold(false); boxRef.current.begin(true); };
+    const stop = () => { setBoardHold(false); boxRef.current.resetResult(); };
+    window.addEventListener('mx-say-restart', again);
+    window.addEventListener('mx-say-stop', stop);
+    return () => { window.removeEventListener('mx-say-restart', again); window.removeEventListener('mx-say-stop', stop); };
+  }, []);
   // The board finished its explanation
   // (a Next that ran past the last step: the explanation is simply finished)
   // (it. 488, Julian) the last words read (or, without the voice, time to read them), then the buttons go back to their

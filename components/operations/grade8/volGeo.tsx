@@ -16,6 +16,23 @@ export const Fr = ({ children }: { children: ReactNode }): ReactElement => {
 export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3cc4b4';
 // (it. 951) 3 cube, 4 square pyramid (drawn by VolSpin)
 export type VolT = 0 | 1 | 2 | 3 | 4;
+// (it. 1003, Julian) Explain to Me: before a line is drawn, its two ends light up in gold (a centre with two crossing
+// diameters, so it is seen to be the centre), and they stay while the line is drawn — `show['@h']` 1: where it starts,
+// 2: both ends
+export type Mark = { p: number[]; cross?: number[][][] };
+export const marksOf = (show: Record<string, number> | undefined, ends: Record<string, Mark[]>, k: number): ReactElement[] => Object.entries(ends).flatMap(([key, m]) => m.slice(0, show?.[`@${key}`] ?? 0).map((d, i) => (
+  <g key={`m-${key}-${i}`} data-vo-dot={key} style={{ animation: 'fadeSlow .35s ease-out both' }}>
+    {d.cross?.map((c, j) => <line key={j} x1={c[0][0]} y1={c[0][1]} x2={c[1][0]} y2={c[1][1]} stroke="#fcd34d" strokeWidth={1.3 * k} strokeDasharray={`${3 * k} ${3 * k}`} opacity={0.85} />)}
+    {[0, 0.55].map(b => (
+      <circle key={b} cx={d.p[0]} cy={d.p[1]} r={5 * k} fill="none" stroke="#fcd34d" strokeWidth={2 * k} opacity={0}>
+        <animate attributeName="r" values={`${5 * k};${17 * k}`} dur="1.1s" begin={`${b}s`} repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.95;0" dur="1.1s" begin={`${b}s`} repeatCount="indefinite" />
+      </circle>
+    ))}
+    <circle cx={d.p[0]} cy={d.p[1]} r={5.5 * k} fill="#fcd34d" stroke="#0b0f14" strokeWidth={1.5 * k} />
+  </g>
+)));
+
 export type VolFigProps = {
   t: VolT; r: number; h: number; id: string;
   fill?: number; disk?: boolean; cyl?: boolean; pour?: number; narrow?: boolean;
@@ -63,6 +80,11 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
   // a dashed line drawn from (x1, y1) as far as `key` says
   const dg = (key: string, x1_: number, y1_: number, x2: number, y2: number, o: number, da = '5 5', c = '#e0f2fe', sw = 1.5, kk?: string) => (sv(key) > 0 ? dash(x1_, y1_, x1_ + (x2 - x1_) * sv(key), y1_ + (y2 - y1_) * sv(key), o, da, c, sw, kk) : null);
   const labO = (key: string, el: ReactElement) => <g key={el.key ?? key} opacity={op(key)} style={{ transition: 'opacity .5s' }}>{el}</g>;
+  const mc = t === 2 ? sc : base, cross = (y: number) => [[[cx - R, y], [cx + R, y]], [[cx, y - e], [cx, y + e]]];
+  const ends: Record<string, Mark[]> = {
+    h: t === 2 ? [{ p: [cx, sc - R] }, { p: [cx, sc + R] }] : [{ p: [cx, top], cross: t === 0 ? cross(top) : undefined }, { p: [cx, base], cross: cross(base) }],
+    r: [{ p: [cx, mc], cross: cross(mc) }, { p: [cx + R, mc] }],
+  };
   const tr = (ms = 900) => `transform ${ms}ms cubic-bezier(.3,.8,.3,1)`;
   return (
     <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} className={`block w-full ${fit ? 'h-full' : 'h-auto'}`} role="img" aria-label={t === 0 ? 'cylinder' : t === 1 ? 'cone' : 'sphere'}>
@@ -122,6 +144,7 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
       ]}
       {labels && t === 1 && cyl && [labO('ch', H < fs * 3.4 ? lab(cx - 7, base - H * 0.45, hl ?? `h = ${h}`, 'h', true) : lab(cx + 7, hy, hl ?? `h = ${h}`, 'h')), dg('cr', cx, base, cx + R, base, 0.9, '5 5', '#fff', 1.8, 'rl'), labO('cr', lab(cx + R / 2 - 17, base - 9, rl ?? `r = ${r}`, 'r'))]}
       {labels && t === 2 && [labO('r', lab(dia ? cx - 22 : cx + R / 2 - 17, sc - 9, rl ?? (dia ? `d = ${2 * r}` : `r = ${r}`), 'r')), ...(cyl ? [labO('h', lab(cx + 7, top + 18 * k, hl ?? `h = 2r = ${2 * r}`, 'h'))] : [])]}
+      {marksOf(show, ends, k)}
     </svg>
   );
 }
