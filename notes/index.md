@@ -10,7 +10,7 @@
 - 992 — Volume / baze piramidă: caruselul se poartă ca cel de la Explore math — PyrCarousel.tsx — NOTES-CLAUDE.md
 - 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț” — PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, pdfDemo.tsx, PdfProgress.tsx, globals.css — NOTES-CLAUDE.md
 - 990 — Export PDF (lecții și teste): în timpul exportului doar Cancel e activ, și întreabă „Do you really want to cancel this export?” — ExportPdf.tsx, TestPdf.tsx, globals.css — NOTES-CLAUDE.md
-- 989 — ⚠ VERY IMPORTANT (reper R12) — PDF-uri exportate (lecții și teste): ștampila contului pe fiecare pagină + cod de export + QR — exportStamp.ts, .d.ts, PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, accounts.ts — NOTES-CLAUDE.md
+- 989 — ⚠ VERY IMPORTANT (reper R12) — PDF-uri exportate (lecții și teste): ștampila contului pe fiecare pagină + cod de export + QR — exportStamp.ts, .d.ts, PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, accounts.ts — notes/history-981-.md
 - 988 — Roadmap: click pe școala aleasă, cu o clasă deschisă → înapoi la toate clasele școlii — roadmapScript.ts, roadmap.css — notes/history-981-.md
 - 987 — Learning: butonul Summary în ultimul balon („Done!…”) — ExplainBalloon.tsx, PageStyles.css, explain.ts — notes/history-981-.md
 - 986 — Learning: butonul All steps și fereastra „Ready to explain…” scoase — MathExplorer.tsx, AllStepsButton.tsx, PageStyles.css — notes/history-981-.md
@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1004 — Voice box: yellow marker on the said words; no text when folded — – — NOTES-CLAUDE.md
 - 1003 — Volume explanation: the package agreed in the mock-ups — – — NOTES-CLAUDE.md
 - 1002 — Voice: formulas said properly — voice.ts — NOTES-CLAUDE.md
 - 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — NOTES-CLAUDE.md
