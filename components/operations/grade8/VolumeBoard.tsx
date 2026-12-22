@@ -16,7 +16,7 @@ import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, pyrVol, setPyrBaseIx, type PyrBa
 import { PyrCarousel } from './PyrCarousel';
 import { pauseState, seek } from '../../math/timing';
 import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
-import { TriIcon, TriBig, flyTri, roomUnder, type TriSpec } from './TriFly';
+import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { HINT_STRIP, PageScrollHint } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
@@ -174,6 +174,9 @@ let lastTab: VolT = 0;
 // (at this width) are kept for the explanation; `seen`: a board was shown before (New Numbers / Stop make it again —
 // the shape then comes in with one of its ways); `fromRun`: the last one was explaining (the tabs come back)
 const mem = { w: 0, fig: 0, card: 0, numW: 0, num: 0 };
+// (it. 1011) the same width but for a scroll bar's: else the bar came, the width no longer matched, the board grew short,
+// the bar went, it matched again… — the pyramid shook, up and down, at every frame
+const sameW = (a: number, b: number) => Math.abs(a - b) <= 20;
 let seen = false, fromRun = false;
 // (it. 953) never the same way twice in a row — kept across the board being made again
 const lastFig = { tab: [-1, -1, -1, -1, -1], prev: -1 };
@@ -237,7 +240,16 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     let drawing: Promise<void> = Promise.resolve();
     const beat = (ms: number) => new Promise<void>(res => pausableTimeout(() => res(), seek.active ? 0 : paced(ms)));
     const mark = (k: string, v: number) => setReveal(o => ({ ...o, [`@${k}`]: v }));
+    // (it. 1010) a phone held upright, the page down at the last triangle's lines: the shape comes back on the screen
+    // before a new line is drawn in it, and the page stays there until its triangle is taken out
+    const showFig = () => {
+      const top = cardRef.current?.querySelector('[data-vo-spin]')?.getBoundingClientRect().top ?? 0;
+      if (seek.active || top >= 0 || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
+      document.body.dataset.pageHeld = String(performance.now() + 60000);
+      glidePage(top - 8, 800);
+    };
     const drawSoon = (keys: string[], then?: () => void) => {
+      showFig();
       drawing = new Promise<void>(done => {
         pausableTimeout(() => { void (async () => {
           for (const k of keys) {
@@ -268,14 +280,15 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         const ln = LL.find(l => l.tri?.kind === k), end = LL.findIndex(l => l.id === `${k}-end`);
         let flight: Promise<void> = Promise.resolve();
         const row = numRef.current?.querySelector(`[data-vo-line="${k}"]`);
-        if (!seek.active && roomUnder(row, 240)) { await explainGate(); if (!alive || !(await wait(500))) return false; }
         await say(text, false, () => {
           set({ f: end });
           if (!ln?.tri) return;
           const spec = ln.tri;
+          // (it. 1010) it lights up in the shape first, the page still: the page moves down with it, not before it
+          document.body.dataset.pageHeld = String(performance.now() + 1000);
           setTris(o => ({ ...o, [k]: false }));
           // (once its big place is made: it flies there, and stays)
-          flight = new Promise<void>(res => requestAnimationFrame(() => requestAnimationFrame(() => { if (!seek.active) roomUnder(row, 430); void flyTo(spec, Promise.resolve(), true).then(() => { if (alive) setTris(o => ({ ...o, [k]: true })); res(); }); })));
+          flight = new Promise<void>(res => requestAnimationFrame(() => requestAnimationFrame(() => { void flyTo(spec, Promise.resolve(), true, () => { if (!seek.active) roomUnder(row, 430, OUT_MS); }).then(() => { if (alive) setTris(o => ({ ...o, [k]: true })); res(); }); })));
         }, row);
         await flight;
         await explainGate();
@@ -417,7 +430,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       setBoardHold(true);
       onDone();
     })();
-    return () => { alive = false; };
+    return () => { alive = false; delete document.body.dataset.pageHeld; };
   // (remounted for every run)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
@@ -432,7 +445,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const rootRef = useRef<HTMLDivElement>(null);
   const [figMax, setFigMax] = useState(9999);
   const figH0 = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(330, (w + reach[0] + reach[1]) * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
-  const figH = run && mem.w === w && mem.fig ? mem.fig : figH0;
+  const figH = run && sameW(mem.w, w) && mem.fig ? mem.fig : figH0;
   // (it. 960) the layout of the board at rest, kept while explaining
   const lay = (S.sel && !run) || !!run;
   useLayoutEffect(() => {
@@ -598,7 +611,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // stays a moment, and goes back
   const boardAlive = useRef(true);
   useEffect(() => { boardAlive.current = true; return () => { boardAlive.current = false; }; }, []);
-  const flyTo = (spec: TriSpec, hold: Promise<unknown>, stay = false) => flyTri({ spec, hold, stay, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${spec.kind}"]`) ?? null, alive: () => boardAlive.current });
+  const flyTo = (spec: TriSpec, hold: Promise<unknown>, stay = false, lift?: () => void) => flyTri({ spec, hold, stay, lift, anchors: () => anchors.current, slot: () => numRef.current?.querySelector<HTMLElement>(`[data-vo-tri="${spec.kind}"]`) ?? null, alive: () => boardAlive.current });
   const triOut = (x: Line) => { if (x.tri && tris[x.tri.kind] === undefined) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
@@ -611,7 +624,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   return (
     <div ref={rootRef} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
       {phone && <PageScrollHint />}
-      <div ref={cardRef} style={{ minHeight: run && mem.w === w && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
+      <div ref={cardRef} style={{ minHeight: run && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={tabsRef} className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;

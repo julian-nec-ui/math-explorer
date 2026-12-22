@@ -10,11 +10,14 @@ import { barsTop } from './balloonPlace';
 
 const KEY = 'math-explorer-voice-dock';
 interface At { r: number; b: number }
+// (it. 1010) a phone held upright: the page has room under it for the box, so the bars stand above the box, not under it
+const upright = () => window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches;
 const read = (): At | null => { try { const a = JSON.parse(localStorage.getItem(KEY) ?? 'null') as At | null; return a && Number.isFinite(a.r) && Number.isFinite(a.b) ? a : null; } catch { return null; } };
 
 export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }: { dockRef: RefObject<HTMLDivElement | null>; boxRef: RefObject<HTMLDivElement | null>; small: boolean; corner: ReactNode; onEnter: () => void; children: ReactNode }): ReactElement {
   const [at, setAt] = useState<At | null>(read);
   const [, setTick] = useState(0);
+  const drag = useRef<{ x: number; y: number; r: number; b: number; moved: boolean; id: number } | null>(null);
   // (kept on the screen and above the bars at its bottom)
   useEffect(() => {
     const again = () => setTick(t => t + 1);
@@ -27,24 +30,58 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
   useEffect(() => {
     const was = document.body.style.paddingBottom;
     const room = () => {
+      if (drag.current) return; // (it. 1009) never while the box is carried: the page would shift under the finger
       const h = dockRef.current?.offsetHeight ?? 0;
       document.body.style.paddingBottom = window.matchMedia('(max-width: 63.99rem), (max-height: 37.49rem)').matches ? `${h + 40}px` : was;
     };
     const id = window.setInterval(room, 500);
     room();
-    return () => { window.clearInterval(id); document.body.style.paddingBottom = was; };
+    // (it. 1009, Julian) a finger on the box moves the box only, never the page (Summary's list still scrolls)
+    const el = dockRef.current;
+    const still = (e: TouchEvent) => { if (e.cancelable && !(e.target as Element).closest('.mx-summary, [role="menu"]')) e.preventDefault(); };
+    el?.addEventListener('touchmove', still, { passive: false });
+    return () => { window.clearInterval(id); el?.removeEventListener('touchmove', still); document.body.style.paddingBottom = was; };
   }, [dockRef]);
+  // (it. 1010) the explanation over, the bars come (« Prev, Next »): the page goes to its end, where the last lines, the
+  // bars and the box all show, one under the other
+  const hasBars = Number.isFinite(barsTop());
+  const had = useRef(hasBars);
+  useEffect(() => {
+    const came = hasBars && !had.current;
+    had.current = hasBars;
+    if (!came || !upright() || dockRef.current?.hasAttribute('data-placed') || drag.current) return;
+    const id = window.setTimeout(() => {
+      document.body.dataset.pageHeld = String(performance.now() + 6000); // (the wand, done, does not pull it back)
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }, 700);
+    return () => window.clearTimeout(id);
+  }, [hasBars, dockRef]);
+  // (it. 1011, Julian) a wide screen: once a written line reaches down to the box in the board's right corner, the box
+  // goes to the left corner, under the shape — once, and stays there (asked at every look, it went to and fro)
+  const [left, setLeft] = useState(false);
+  useEffect(() => {
+    if (left) return;
+    const born = performance.now(); // (the lines of before the start are still going)
+    const id = window.setInterval(() => {
+      const c = document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect(), d = dockRef.current;
+      if (!c || !d || performance.now() - born < 1500 || d.hasAttribute('data-placed')) return;
+      const top = c.bottom - 10 - d.offsetHeight, from = c.right - 10 - d.offsetWidth;
+      if ([...document.querySelectorAll('[data-say-wand] [data-vo-num] > *')].some(l => { const q = l.getBoundingClientRect(); return q.height > 0 && q.bottom > top - 6 && q.right > from && Number(getComputedStyle(l).opacity) > 0.05; })) setLeft(true);
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [left, dockRef]);
   const size = dockRef.current?.getBoundingClientRect();
   const bars = barsTop();
-  const floor = Number.isFinite(bars) && bars > window.innerHeight / 2 ? window.innerHeight - bars + 8 : 10;
+  // (it. 1009, Julian) put somewhere by hand, it goes anywhere on the screen, over the bars too; only a box never
+  // moved keeps above them — and only bars that are on the screen count (one below it pushed the box off the screen)
+  const floor = at ? 6 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
   // (never dragged: the bottom-right corner; a phone held sideways — the formulas are on the right there —: bottom-left,
   // under the buttons)
   const sideways = window.innerHeight < 500 && window.innerWidth > window.innerHeight;
   // (it. 1003, Julian: "inside the board's window") a wide screen, never dragged: in the board's bottom-right corner
   const card = !sideways && window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect() : undefined;
-  const r = Math.max(6, Math.min(at?.r ?? (sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - 14));
+  const r = Math.max(6, Math.min(at?.r ?? (left && card ? window.innerWidth - card.left - 10 - (size?.width ?? 60) : sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - 14));
   const b = Math.max(floor, Math.min(at?.b ?? (card ? Math.max(14, window.innerHeight - card.bottom + 10) : 14), window.innerHeight - (size?.height ?? 60) - 14));
-  const drag = useRef<{ x: number; y: number; r: number; b: number; moved: boolean; id: number } | null>(null);
   const dragged = useRef(false);
   const down = (e: React.PointerEvent) => {
     dragged.current = false;
@@ -57,6 +94,7 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
       if (!d.moved && Math.hypot(dx, dy) < 6) return;
       d.moved = true;
       dragged.current = true;
+      document.body.dataset.pageHeld = String(performance.now() + 1500); // (no page follows the wand meanwhile)
       setAt({ r: d.r - dx, b: d.b - dy });
     };
     const up = () => {
@@ -71,9 +109,9 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
     window.addEventListener('pointercancel', up);
   };
   return createPortal(
-    <div ref={dockRef} data-voice-dock data-no-swipe onPointerDown={down} onMouseEnter={onEnter}
+    <div ref={dockRef} data-voice-dock data-placed={at ? '' : undefined} data-no-swipe onPointerDown={down} onMouseEnter={onEnter}
       onClickCapture={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}
-      className="fixed z-[60] touch-none select-none cursor-grab active:cursor-grabbing animate-say-in" style={{ right: r, bottom: b, transformOrigin: '100% 100%', transition: at ? undefined : 'right .4s ease, bottom .4s ease' }}>
+      className="fixed z-[61] touch-none select-none cursor-grab active:cursor-grabbing animate-say-in" style={{ right: r, bottom: b, transformOrigin: '100% 100%', transition: at ? undefined : 'right .4s ease, bottom .4s ease' }}>
       <div ref={boxRef} data-explain-box role="status" aria-live="polite"
         className={`relative w-fit max-w-[min(26rem,calc(100vw-1.5rem))] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1.5' : 'px-2.5 pt-3 pb-2'} font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {children}

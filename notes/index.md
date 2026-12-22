@@ -3,9 +3,9 @@
 - 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes — useSmoothKeyboard.ts — NOTES-CLAUDE.md
 - 998 — the pointing hand moves smoothly — – — NOTES-CLAUDE.md
 - 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții — WandPointer.tsx, wandWords.ts, VoiceDock.tsx, TriFly.tsx, inlineFrac.tsx, voStops.ts — NOTES-CLAUDE.md
-- 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat — VoiceControls.tsx, PageStyles.css, ExplainBalloon.tsx, TriFly.tsx, PdfStamp.tsx, volPlay.tsx — NOTES-CLAUDE.md
-- 995 — Volume pe telefon landscape, Explain to Me: figura în stânga (rămâne pe ecran), formulele în dreapta — – — NOTES-CLAUDE.md
-- 994 — Volume: triunghiul care „iese” la formula lui și la cilindru, con, sferă, cub — TriFly.tsx — NOTES-CLAUDE.md
+- 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat — VoiceControls.tsx, PageStyles.css, ExplainBalloon.tsx, TriFly.tsx, PdfStamp.tsx, volPlay.tsx — notes/history-981-.md
+- 995 — Volume pe telefon landscape, Explain to Me: figura în stânga (rămâne pe ecran), formulele în dreapta — – — notes/history-981-.md
+- 994 — Volume: triunghiul care „iese” la formula lui și la cilindru, con, sferă, cub — TriFly.tsx — notes/history-981-.md
 - 993 — Volume / piramide: liniile din interior (h, R, e, r, s) pe toate cele 7 baze + triunghiul care „iese” la formula lui — pyrBases.ts, VolSpin.tsx, TriFly.tsx, VolumeBoard.tsx — notes/history-981-.md
 - 992 — Volume / baze piramidă: caruselul se poartă ca cel de la Explore math — PyrCarousel.tsx — notes/history-981-.md
 - 991 — PDF: subsol refăcut, fără suprapuneri, „Its area is ?π” pe un rând, bara de progres cu „glonț” — PdfStamp.tsx, ExportPdf.tsx, TestPdf.tsx, pdfDemo.tsx, PdfProgress.tsx, globals.css — notes/history-981-.md
@@ -419,6 +419,9 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — NOTES-CLAUDE.md
+- 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — NOTES-CLAUDE.md
+- 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — NOTES-CLAUDE.md
 - 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter — – — NOTES-CLAUDE.md
 - 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change) — – — NOTES-CLAUDE.md
 - 1006 — Voice box: the current word is cyan — – — NOTES-CLAUDE.md

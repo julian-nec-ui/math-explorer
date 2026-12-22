@@ -146,13 +146,15 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   };
   const tri = (a: V3, b: V3, front = false) => { const p = pr(a), q = pr(b); out.push(<line key={key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={VO_TRI} strokeWidth={1.5 * k} strokeDasharray={front ? undefined : `${5 * k} ${4 * k}`} />); };
   const len = (a: V3, b: V3) => { const p = pr(a), q = pr(b); return Math.hypot(p[0] - q[0], p[1] - q[1]) / k; };
+  // (it. 1010) a phone: a word kept whole inside the picture's width — past it, it was cut (a wide screen has room there)
+  const inX = (x: number, s: string) => { if (typeof window === 'undefined' || window.innerWidth >= 768) return x; const h2 = s.length * 0.3 * fs + 3 * k; return Math.max(vbX + h2, Math.min(vbX + vbW - h2, x)); };
   // a label beside the line p–q, on the side away from o, far enough for its width
   const away = (a: V3, b: V3, o: V3, s: string) => {
     const p = pr(a), q = pr(b), oo = pr(o), m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], L = Math.hypot(q[1] - p[1], q[0] - p[0]) || 1;
     let ux = -(q[1] - p[1]) / L, uy = (q[0] - p[0]) / L;
     if (ux * (oo[0] - m[0]) + uy * (oo[1] - m[1]) > 0) { ux = -ux; uy = -uy; }
     const d = (8 + Math.abs(ux) * s.length * 4.4 + Math.abs(uy) * 9) * k;
-    out.push(<text key={key++} x={m[0] + ux * d} y={m[1] + uy * d} textAnchor="middle" dominantBaseline="middle" fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>);
+    out.push(<text key={key++} x={inX(m[0] + ux * d, s)} y={m[1] + uy * d} textAnchor="middle" dominantBaseline="middle" fontSize={fs} fontWeight={800} fill="#fff" style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>);
   };
   const corner = (c: V3, s: number) => { const P = [[c[0], c[1] + s, c[2]], [c[0] + s, c[1] + s, c[2]], [c[0] + s, c[1], c[2]]] as V3[]; out.push(<polyline key={key++} points={pts(P)} fill="none" stroke={VO_TRI} strokeWidth={1.3 * k} />); };
   const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
@@ -288,7 +290,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
           if (sc2 > bs) { bs = sc2; bp2 = c.p; }
         }
         placed.push({ p: bp2, r: rr });
-        out.push(<text key={key++} x={bp2[0]} y={bp2[1]} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={col} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{txt}</text>);
+        out.push(<text key={key++} x={inX(bp2[0], txt)} y={bp2[1]} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={col} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{txt}</text>);
       };
       labs.forEach(l => {
         const [p, q] = seg2[l.own], dx = q[0] - p[0], dy = q[1] - p[1], L2 = Math.hypot(dx, dy) || 1, ux = -dy / L2, uy = dx / L2;

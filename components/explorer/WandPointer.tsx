@@ -143,7 +143,8 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
     if (document.querySelector('[data-tri-fly]') || performance.now() < Number(document.body.dataset.pageHeld ?? 0)) return;
     const dock = dockRef.current?.getBoundingClientRect();
     let floor = Math.min(window.innerHeight, barsTop()) - 40;
-    if (dock && spot.x > dock.left - 10 && spot.x < dock.right + 10 && dock.top > window.innerHeight / 2) floor = Math.min(floor, dock.top - 24);
+    // (it. 1009, Julian) a box put somewhere by hand never scrolls the page: it is moved again if it is in the way
+    if (dock && !dockRef.current?.hasAttribute('data-placed') && spot.x > dock.left - 10 && spot.x < dock.right + 10 && dock.top > window.innerHeight / 2) floor = Math.min(floor, dock.top - 24);
     const by = spot.y > floor ? spot.y - floor + 24 : spot.t < 8 ? spot.t - 60 : 0;
     if (!by || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
     lastScroll.current = performance.now();

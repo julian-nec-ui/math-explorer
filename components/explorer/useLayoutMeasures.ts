@@ -187,10 +187,15 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
     const el = viewRef.current;
     const content = el?.firstElementChild;
     if (!el || !content) return;
-    let frame = 0;
+    let frame = 0, later = 0, under = 0, settle = 0;
     const follow = () => {
       frame = 0;
       if (!runningRef.current) return;
+      // (it. 1010: a triangle in flight, or a page just moved for it, is not scrolled away from — asked again after)
+      if (document.querySelector('[data-tri-fly]') || performance.now() < Number(document.body.dataset.pageHeld ?? 0)) {
+        window.clearTimeout(later); later = window.setTimeout(schedule, 400);
+        return;
+      }
       // (a board holding the view on what it shows now, e.g. the fraction being amplified)
       if (content.querySelector('[data-follow-hold]')) return;
       // the board scrolls inside its own frame (desk), or, when the frame grows with it (phones, phones held sideways),
@@ -224,14 +229,32 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
       }
       // (the steps window sits on the screen's bottom edge, over the page: what is under it can't be seen)
       const stepsH = document.querySelector<HTMLElement>('div.sticky.bottom-0')?.offsetHeight ?? 0;
-      const over = lowest + 16 - (window.innerHeight - stepsH);
+      // (it. 1010) the voice's box, where it stands by itself on a phone held upright, covers the screen's foot the same
+      // way: new lines come above it, not under it
+      const dock = window.innerHeight > window.innerWidth ? document.querySelector<HTMLElement>('[data-voice-dock]:not([data-placed])')?.getBoundingClientRect() : undefined;
+      let over = lowest + 16 - (window.innerHeight - stepsH);
+      const fig = content.querySelector('[data-vo-spin]')?.getBoundingClientRect();
+      if (dock && dock.top > window.innerHeight / 2) {
+        // (never so far that the figure's top goes out; and only for lines that stay: the ones of before the start go)
+        const more = Math.min(lowest + 22 - dock.top, fig ? fig.top - 8 : Infinity);
+        if (more > Math.max(1, over)) {
+          if (!under) { under = performance.now(); window.clearTimeout(later); later = window.setTimeout(schedule, 500); return; }
+          if (performance.now() - under < 480) return;
+          over = more;
+        }
+      }
+      under = 0;
       if (over > 1) window.scrollBy({ top: over, behavior: 'smooth' });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(follow); };
     const ro = new ResizeObserver(schedule);
     ro.observe(content);
-    const mo = new MutationObserver(schedule);
+    // (it. 1010: with the voice's box, looked at once more when the new line has faded in — still unseen, it did not count)
+    const mo = new MutationObserver(() => {
+      schedule();
+      if (document.querySelector('[data-voice-dock]')) { window.clearTimeout(settle); settle = window.setTimeout(schedule, 700); }
+    });
     mo.observe(content, { childList: true, subtree: true, characterData: true });
-    return () => { ro.disconnect(); mo.disconnect(); if (frame) cancelAnimationFrame(frame); };
+    return () => { ro.disconnect(); mo.disconnect(); window.clearTimeout(later); window.clearTimeout(settle); if (frame) cancelAnimationFrame(frame); };
   });
 }

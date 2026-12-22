@@ -15,7 +15,9 @@ import { type TriAnchors } from './VolSpin';
 
 // what a triangle is: its name, its two legs' real lengths (its shape), its three sides' names and colours
 export type TriSpec = { kind: string; hh: number; bb: number; labels: [string, string, string]; cols: [string, string, string] };
-const OUT_MS = 1500, BACK_MS = 1500, MIN_HOLD_MS = 900;
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+export const OUT_MS = 1500;
+const BACK_MS = 1500, MIN_HOLD_MS = 900;
 const NS = 'http://www.w3.org/2000/svg';
 // the flat triangle in a box: the right angle at the bottom left, h going up, the base along the bottom, in its real
 // proportions (h, and R or r)
@@ -72,7 +74,23 @@ export function TriIcon({ spec }: { spec: TriSpec }): ReactElement {
 
 // (it. 994) a phone held upright: its line low on the screen, the balloon (kept on the screen) would come over it — the
 // page goes up first, so the line stands with room under it for the balloon
-export function roomUnder(el: Element | null | undefined, room: number): boolean {
+// the page (or the area that scrolls) moved by `by` px in `ms`, eased; held while paused
+export function glidePage(by: number, ms: number, area?: Element | null): void {
+  const box = area ?? document.scrollingElement ?? document.documentElement;
+  let t = 0, was = 0, last = performance.now();
+  const step = (now: number) => {
+    if (!pauseState.paused) t += now - last;
+    last = now;
+    const y = Math.round(by * ease(Math.min(1, t / ms)));
+    box.scrollBy({ top: y - was, behavior: 'instant' });
+    was = y;
+    if (t < ms) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// (`ms`, it. 1010: the page moves in step with the flight — same time, same easing —, so the triangle never leaves it)
+export function roomUnder(el: Element | null | undefined, room: number, ms = 0): boolean {
   if (!el) return false;
   const r = el.getBoundingClientRect(), need = r.bottom + room - window.innerHeight;
   if (need <= 0) return false;
@@ -81,13 +99,14 @@ export function roomUnder(el: Element | null | undefined, room: number): boolean
   const by = Math.min(need, Math.max(0, r.top - 80));
   if (by < 4) return false;
   document.body.dataset.pageHeld = String(performance.now() + 2500); // (the triangle comes a moment later: see WandPointer)
+  if (ms) { glidePage(by, ms, p); return true; }
   (p ?? window).scrollBy({ top: by, behavior: 'smooth' });
   return true;
 }
 
 let busy = false;
 // (`hold`: when it may go back — the voice has said its line; `alive`: false once the board is gone)
-export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hold: Promise<unknown>; alive: () => boolean; stay?: boolean }): Promise<void> {
+export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slot: () => HTMLElement | null; hold: Promise<unknown>; alive: () => boolean; stay?: boolean; lift?: () => void }): Promise<void> {
   return new Promise<void>(done => {
     if (busy || seek.active || typeof document === 'undefined') { done(); return; }
     busy = true;
@@ -95,7 +114,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('data-tri-fly', ''); // (while it is out, the page is its to scroll: see WandPointer)
-    svg.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:58;overflow:visible');
+    svg.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:58;overflow:visible;visibility:hidden');
     const mk = <K extends keyof SVGElementTagNameMap>(tag: K, at: Record<string, string | number>): SVGElementTagNameMap[K] => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, String(v))); svg.appendChild(e); return e; };
     const glow = mk('polygon', { fill: c, 'fill-opacity': 0.18 });
     const lh = mk('line', { stroke: c0, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
@@ -112,12 +131,11 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       slot0.style.opacity = '0';
       // (its line out of sight — a phone held upright: the page brings it in)
       const r = slot0.getBoundingClientRect();
-      if (r.bottom > window.innerHeight - 8 || r.top < 0) slot0.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (!o.stay && (r.bottom > window.innerHeight - 8 || r.top < 0)) slot0.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     if (row) { row.style.transition = 'background-color .4s'; row.style.borderRadius = '10px'; }
     let held = false;
     void o.hold.then(() => { held = true; });
-    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const src = (): number[][] | null => {
       const a = o.anchors(), m = a?.svg?.getScreenCTM();
       if (!a || !m) return null;
@@ -142,7 +160,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       if (!pauseState.paused) t += now - last;
       last = now;
       let u: number;
-      if (phase === -1) { u = 0; glow.setAttribute('fill', '#5eead4'); glow.setAttribute('fill-opacity', String(0.2 + 0.3 * Math.abs(Math.sin(t / 160)))); if (t >= 1100) { phase = 0; t = 0; glow.setAttribute('fill', c); glow.setAttribute('fill-opacity', '0.18'); } }
+      if (phase === -1) { u = 0; glow.setAttribute('fill', '#5eead4'); glow.setAttribute('fill-opacity', String(0.2 + 0.3 * Math.abs(Math.sin(t / 160)))); if (t >= 1100) { phase = 0; t = 0; o.lift?.(); glow.setAttribute('fill', c); glow.setAttribute('fill-opacity', '0.18'); } }
       else if (phase === 0) { u = ease(Math.min(1, t / OUT_MS)); if (t >= OUT_MS) { if (o.stay) { finish(); return; } phase = 1; t = 0; } }
       else if (phase === 1) { u = 1; if (held && t >= MIN_HOLD_MS) { phase = 2; t = 0; room(false); } }
       else { u = 1 - ease(Math.min(1, t / BACK_MS)); if (t >= BACK_MS) { finish(); return; } }
@@ -151,6 +169,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
         const P = S.map((p, i) => [p[0] + (G[i][0] - p[0]) * u, p[1] + (G[i][1] - p[1]) * u]), [a, b, cc] = P;
         const seg = (l: SVGLineElement, p: number[], q: number[]) => { l.setAttribute('x1', String(p[0])); l.setAttribute('y1', String(p[1])); l.setAttribute('x2', String(q[0])); l.setAttribute('y2', String(q[1])); };
         seg(lh, a, b); seg(lb, b, cc); seg(lc, a, cc);
+        svg.style.visibility = 'visible'; // (placed: until now its words stood in the screen's corner)
         glow.setAttribute('points', P.map(p => p.join(',')).join(' '));
         const z = 6;
         ra.setAttribute('points', `${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`);

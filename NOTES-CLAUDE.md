@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1008) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1011) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -556,6 +556,25 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes
+VoiceDock `left`: once a written line reaches the box in the board's right corner, it goes to the left corner, once, and
+stays. The pyramid's board flipped 934 / 689 px at every frame: its scroll bar changed the width, so mem's height no longer
+applied; `sameW` (VolumeBoard) allows 20 px. Label clamp of 1010 only under 768 px.
+
+### 1010 — Volume on a portrait phone: nothing hidden while it is explained
+Found by recording all 5 shapes at 375 px. Fixed: new lines stood under the voice box (useScrollFollow counts the box as
+the screen's foot, never pushing the figure's top out); the triangle left the screen at take-off (it glows first, then
+the page moves in step with it: roomUnder `ms` / glidePage, `lift`); a second line (cube D, pyramid r, s) was drawn with
+the figure off the screen (`showFig` in drawSoon, page held by body.dataset.pageHeld until its triangle flies); at the
+end the box climbed over the last lines (upright: it stays down, the page goes to its end when Prev / Next come); a label
+cut at the figure's edge (`inX` in VolSpin); the flying triangle's words flashed in the screen's corner.
+
+### 1009 — Voice box drag on a portrait phone: not stuck, the page stays put
+The stuck box: after "Done" a Step controls bar below the screen made `floor` negative / huge. Now a box placed by
+hand goes anywhere (floor 6), over the bars; only on-screen bars count otherwise. While carried: no padding change,
+no wand scroll, touchmove prevented; a placed box never makes the page scroll. z 61, above the scroll bar.
+Sideways stays ~26 px at 375 px (width kept, see 1007).
+
 ### 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter
 PageScrollHint: darker metal gradient, chequered 2 px square holes (only on the wide bar), thumb = 0.6 of the page's
 true share (min 32 px).
@@ -608,22 +627,3 @@ Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `Wan
 - `tours/voStops.ts` carusel = `[data-vo-bases]`; `balloonText` citește și `[data-said-text]` (cutia cu cuvintele ascunse).
 - Verificat: tsc, eslint (doar avertismente vechi); desktop, tabletă, telefon în ambele poziții; How to use cap-coadă pe desktop. Neverificat: PDF-ul (descarcă un fișier).
 Flicker fix (Julian: the window shook up and down): the dock had the balloon's `boxRef`, so the balloon's page-scrolling acted on a fixed box, against the wand's — it has its own `dockBox`. And the wand does not scroll while a triangle is out / about to fly (`data-tri-fly`, `body[data-page-held]`). Measured: 375×812 only downward; 844×390 one move down for the landed triangle, back once after it leaves.
-
-### 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat
-- `VoiceControls.tsx` `VoiceWaitNote`: fără cutie (doar spinner + text, halou închis), un rând (`whitespace-nowrap`), 1rem. `VoiceOnly`: Pause / Resume / Say it again = `.mx-vbtn` (PageStyles.css: metalul lui Summary — margini închise, benzi luminate pe laterale, lumină sus; 2rem, 0.92rem; Pause chihlimbar, Resume verde, Say it again violet cu săgeată rotundă „again”); `.mx-summary-btn` aceeași înălțime/mărime.
-- `ExplainBalloon.tsx`: buton de pliere (triunghi în inel) pe colțul stânga-sus al balonului, jumătate în afară (peste niciun cuvânt); pliat = cip mic: difuzorul care se mișcă cu vocea + triunghiul care îl redeschide; ținut minte (`math-explorer-balloon-mini`); niciodată pliat când balonul trebuie să spună ceva (away / voce+text oprite).
-- `TriFly.tsx`: triunghiul aterizează mare (~92 × 66 px), spre stânga liniei; etichete 14 px.
-- `PdfStamp.tsx`: „Visit at” deasupra QR; „Page n of N” lângă QR la jumătatea înălțimii (nu sub el, lângă marginea paginii); numărul paginii singur, la mijloc, sub linie.
-- `volPlay.tsx`: Build it întâi aduce corpul la poziția de start (`onHome` din VolumeBoard, 0,7 s) și construiește văzut de acolo; pasul cu baza desenează numerele când vocea le spune (cuvântul vocii `w`, sau ghicit din timp): rombul — diagonala d₁ apoi d₂ cu valorile pe figură; celelalte baze — latura numită (a = …, b = …) îngroșată + valoarea; `BFrame.labels` (VolSpin le desenează).
-- `tours/voStops.ts`: How to use la Volume refăcut pas cu pas, fiecare control apăsat când e numit: cele 5 taburi (Cone, apoi Pyramid), caruselul bazelor (săgeți, buline, Rectangle → Rhombus → înapoi), trasul corpului, sliderele X / Y / Z mișcate, From the top / From the side / Back to the start / Spin slowly + Stop / Spin around X, formulele și linia cu triunghi apăsată (triunghiul iese), How it is built (Raise the sides → Build it, până la capăt), Step delay, Explain to Me (piramida, cu triunghiurile; până la 5 min), New Numbers.
-- Verificat: tsc + eslint curate. În browser: verificat în it. 997 (How to use: toate 10 opririle).
-
-### 995 — Volume pe telefon landscape, Explain to Me: figura în stânga (rămâne pe ecran), formulele în dreapta
-- Julian (propunerea mea din 994): ecranul scund nu încăpea figura + linia + balonul; acum `side = low && run`: grila pe două coloane (0.8fr / 1.2fr, items-start), coloana figurii `position: sticky; top: 8px` — la derularea paginii spre o linie de jos figura rămâne în vedere și triunghiul se vede plecând din ea.
-- Verificat: 844×390, Explain la cub — cubul în stânga, triunghiul a – a – d ajunge la „Bottom diagonal” din dreapta, balonul sub linie; restul layout-urilor neschimbate.
-
-### 994 — Volume: triunghiul care „iese” la formula lui și la cilindru, con, sferă, cub
-- Julian: „la fel pentru toate”. Cilindru și con: h – r – D (unghiul drept în centrul bazei); sferă: r – r – D; cub: a – a – d (jos), apoi a – d – D (în picioare). Fiecare linie Pythagoras are iconița ei cu triunghiul; apăsată (de mână) → triunghiul vine la ea și se întoarce.
-- Explain to Me: după volum, la cilindru/con/sferă figura 3D revine (`St.py`, VolSpin în loc de VolFig, cu „rise”), D desenat când e numit, apoi triunghiul la formulă cât spune vocea; la cub d, apoi D. Liniile triunghiurilor din VolSpin ascultă acum de `show` (h, r, D).
-- `TriFly.tsx`: general — `TriSpec` (kind, catetele reale, nume și culori pe laturi); `TriAnchors.tris` (fiecare figură își dă triunghiurile); `roomUnder`: pe telefon, înainte de zbor, pagina urcă dacă linia ar fi sub balon (balonul e ținut pe ecran și ar fi acoperit-o); balonul ancorat de linia respectivă.
-- Verificat: desktop (cilindru, cub d și D), telefon 375×812 (Explain cilindru: linia deasupra balonului, triunghiul la ea), landscape 844×390 (Explain cub: triunghiul la linie; figura însă iese din ecran — ecranul e prea scund pentru figură + linie + balon; de discutat un aranjament pe două coloane în Explain pe landscape), tabletă (by-hand); tsc + eslint curate.
