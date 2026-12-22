@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { linesRoof, stuckArea, stuckBottom } from './stickFig';
 import { pauseState } from '../math/timing';
 import { useVoiceHeld, useVoiceProg } from './voice';
 import { barsTop } from './balloonPlace';
@@ -129,6 +130,10 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
         p.s[i] = (p.s[i] - om * j * dt) * e;
       });
       const hand = handEl.current, light = lightEl.current;
+      // (it. 1023: the page scrolled by hand, its word behind the figure that stays: the hand is out of the way)
+      const roof = zone?.getAttribute('data-wand-zone') === 'lines' ? linesRoof() : 0;
+      const seen = !roof || p.v[3] + p.v[5] > roof ? '' : 'hidden';
+      for (const q of [hand, light]) if (q && q.style.visibility !== seen) q.style.visibility = seen;
       if (hand) hand.style.transform = `translate3d(${p.v[0]}px, ${p.v[1]}px, 0)`;
       if (light) { light.style.transform = `translate3d(${p.v[2]}px, ${p.v[3]}px, 0)`; light.style.width = `${p.v[4]}px`; light.style.height = `${p.v[5]}px`; }
     };
@@ -146,10 +151,12 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
     let floor = Math.min(window.innerHeight, barsTop()) - 40;
     // (it. 1009, Julian) a box put somewhere by hand never scrolls the page: it is moved again if it is in the way
     if (dock && !dockRef.current?.hasAttribute('data-placed') && spot.x > dock.left - 10 && spot.x < dock.right + 10 && dock.top > window.innerHeight / 2) floor = Math.min(floor, dock.top - 24);
-    const by = spot.y > floor ? spot.y - floor + 24 : spot.t < 8 ? spot.t - 60 : 0;
-    if (!by || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
+    // (it. 1023: with a figure that stays at the top the page only goes on down — never back for a word of an old line)
+    const area = stuckArea();
+    const by = spot.y > floor ? spot.y - floor + 24 : spot.t < 8 && !stuckBottom() ? spot.t - 60 : 0;
+    if (!by || (!area && document.documentElement.scrollHeight <= window.innerHeight + 2)) return;
     lastScroll.current = performance.now();
-    window.scrollBy({ top: by, behavior: 'smooth' });
+    (area ?? window).scrollBy({ top: by, behavior: 'smooth' });
   }, [spot, held, dockRef]);
 
   // (the answer said: the hand draws back — it stood over the lines under the answer —, the light stays on it)

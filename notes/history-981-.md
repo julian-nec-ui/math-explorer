@@ -133,3 +133,11 @@ Not yet said grey, said gold (stays), the word being said white-grey metal; no m
 
 ### 1006 — Voice box: the current word is cyan
 Replaces the white-grey metal of 1005 (its dark band read as a line). Said words stay gold, the rest grey.
+
+### 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change)
+Open, it already drags: up and down freely, sideways only ~26 px at 375 px wide (321 px box). Julian saw a 240 px
+mock-up and keeps the wider one: shorter and more useful. Folded, it is small and goes anywhere.
+
+### 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter
+PageScrollHint: darker metal gradient, chequered 2 px square holes (only on the wide bar), thumb = 0.6 of the page's
+true share (min 32 px).

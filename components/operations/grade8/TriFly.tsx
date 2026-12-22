@@ -9,6 +9,7 @@
 // (it. 994, Julian: "the same for every shape") any right triangle of a shape: the cylinder's and the cone's h – r – D,
 // the sphere's r – r – D, the cube's a – a – d and a – d – D. A triangle is named by `kind` (the shape's picture tells
 // where its corners are: TriAnchors); its first two sides are the legs (the first one standing up), the third the long side
+import { stuckBottom } from '../../explorer/stickFig';
 import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
 import { type TriAnchors } from './VolSpin';
@@ -107,7 +108,7 @@ export function roomUnder(el: Element | null | undefined, room: number, ms = 0):
   if (need <= 0) return false;
   let p = el.parentElement;
   while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight)) p = p.parentElement;
-  const by = Math.min(need, Math.max(0, r.top - 80));
+  const by = Math.min(need, Math.max(0, r.top - Math.max(80, stuckBottom() + 10)));
   if (by < 4) return false;
   document.body.dataset.pageHeld = String(performance.now() + 2500); // (the triangle comes a moment later: see WandPointer)
   if (ms) { glidePage(by, ms, p); return true; }

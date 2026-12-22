@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1022) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1023) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,6 +335,17 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R17 — ⚠ Volume, Explain to Me: FIGURA RĂMÂNE PE ECRAN (sticky), explicația curge pe sub ea (it. 1023, 22 Dec 2026)
+- CERUT de Julian: corpul urcă cu pagina doar până la marginea de sus și stă acolo, întreg; formulele trec pe sub el; oprirea la
+  derulare, Resume și caseta vocii rămân. La toate cele 5 corpuri, până la Stop (și după „Done!”).
+- UNDE: VolumeBoard — `under` (telefon / tabletă drepte: figura deasupra, `data-stick-fig`; rândul e `flex-col`, NU grid: într-un
+  grid celula e cât figura și nu are unde sta), `side` (telefon culcat), `beside` (computer, dacă încape în fereastră).
+- CAPCANA: `.steps-scroll` are `overflow: auto` chiar când pagina derulează (sub `desk`) → sticky NU merge; VolumeBoard îl face
+  `visible` cât explică. (La telefonul culcat, it. 995 credea că merge; nu mergea.)
+- `explorer/stickFig.ts`: `stuckBottom()`, `stuckArea()`, `linesRoof()` — orice mută pagina (WandPointer, useScrollFollow, TriFly
+  `roomUnder`, VoiceDock) întreabă acolo. Cu figura fixă pagina merge doar în JOS, nu mai sare la figură (`showFig` nu face nimic).
+- `under` nu ține `minHeight`-ul tablei: la „Done!” pagina cobora într-un gol și figura ieșea.
+
 ### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (TOATE subiectele; it. 1015–1021, 22 Dec 2026)
 - CERUT de Julian, regulă generală pentru toate subiectele: când
   copilul derulează în timpul explicației, se opresc vocea, textul, bagheta și desenul, exact unde sunt. Derularea făcută de
@@ -619,6 +630,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it
+- See R17. Tested over the five shapes on phones upright (360–412 wide) and sideways, a tablet upright, a computer (560 and 720
+  high): the shape never leaves the screen; the hold and Resume as before. A made-up voice; no real phone yet.
+
 ### 1022 — Two more built-in test accounts: adi, vlad
 - `lib/accounts.ts`, made like the others (salt + PBKDF2 fingerprint); lower case, typed in any case.
 
@@ -703,11 +718,3 @@ The stuck box: after "Done" a Step controls bar below the screen made `floor` ne
 hand goes anywhere (floor 6), over the bars; only on-screen bars count otherwise. While carried: no padding change,
 no wand scroll, touchmove prevented; a placed box never makes the page scroll. z 61, above the scroll bar.
 Sideways stays ~26 px at 375 px (width kept, see 1007).
-
-### 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter
-PageScrollHint: darker metal gradient, chequered 2 px square holes (only on the wide bar), thumb = 0.6 of the page's
-true share (min 32 px).
-
-### 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change)
-Open, it already drags: up and down freely, sideways only ~26 px at 375 px wide (321 px box). Julian saw a 240 px
-mock-up and keeps the wider one: shorter and more useful. Folded, it is small and goes anywhere.

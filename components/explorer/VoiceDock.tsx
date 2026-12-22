@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { barsTop } from './balloonPlace';
+import { stuckArea } from './stickFig';
 
 const KEY = 'math-explorer-voice-dock';
 interface At { r: number; b: number }
@@ -32,6 +33,10 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
     const room = () => {
       if (drag.current) return; // (it. 1009) never while the box is carried: the page would shift under the finger
       const h = dockRef.current?.offsetHeight ?? 0;
+      // (it. 1023) a tablet held upright, the figure staying at the top of the board's own area: the room is made in there
+      // (the page scrolling too took the figure off the screen)
+      const inside = stuckArea()?.querySelector<HTMLElement>('[data-say-wand]');
+      if (inside) { inside.style.paddingBottom = `${h + 40}px`; document.body.style.paddingBottom = was; return; }
       document.body.style.paddingBottom = window.matchMedia('(max-width: 63.99rem), (max-height: 37.49rem)').matches ? `${h + 40}px` : was;
     };
     const id = window.setInterval(room, 500);
@@ -79,7 +84,8 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
   // under the buttons)
   const sideways = window.innerHeight < 500 && window.innerWidth > window.innerHeight;
   // (it. 1003, Julian: "inside the board's window") a wide screen, never dragged: in the board's bottom-right corner
-  const card = !sideways && window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect() : undefined;
+  // (it. 1023: not under a figure that stays at the top — there the lines pass, the box stands at the window's foot)
+  const card = !sideways && !stuckArea() && window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect() : undefined;
   const r = Math.max(6, Math.min(at?.r ?? (left && card ? window.innerWidth - card.left - 10 - (size?.width ?? 60) : sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - 14));
   const b = Math.max(floor, Math.min(at?.b ?? (card ? Math.max(14, window.innerHeight - card.bottom + 10) : 14), window.innerHeight - (size?.height ?? 60) - 14));
   const dragged = useRef(false);

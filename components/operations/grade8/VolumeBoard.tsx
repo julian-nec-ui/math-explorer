@@ -19,6 +19,7 @@ import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, 
 import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { runCues, type Cue } from '../../explorer/wordCues';
+import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
 import { HINT_STRIP } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
 
@@ -255,7 +256,8 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     // before a new line is drawn in it, and the page stays there until its triangle is taken out
     const showFig = () => {
       const top = cardRef.current?.querySelector('[data-vo-spin]')?.getBoundingClientRect().top ?? 0;
-      if (seek.active || top >= 0 || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
+      // (it. 1023: a figure that stays on the screen needs nothing)
+      if (seek.active || top >= 0 || stuckBottom() || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
       document.body.dataset.pageHeld = String(performance.now() + 60000);
       glidePage(top - 8, 800);
     };
@@ -612,6 +614,22 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // (it. 995, Julian) a phone held sideways, explaining: the shape on the left (it stays on the screen while the page
   // scrolls), the formulas on the right — a triangle going to its line is seen leaving the shape
   const side = low && !!run;
+  // (it. 1023, Julian) while explaining — and after "Done!" — the shape goes up with the page only as far as the screen's
+  // top and stays there, whole; the lines go on under it. One above the other (a phone, a tablet held upright): `under`,
+  // the row made a plain column (a grid row is only as tall as the shape: it had nowhere to stay). Beside the lines (a
+  // computer): `beside`, when it fits in the window
+  const screenH = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const under = !!run && tall && screenH - figH >= 240;
+  const own = typeof window !== 'undefined' && window.matchMedia(OWN_SCROLL).matches; // (the board's area scrolls itself)
+  const beside = !!run && !tall && !low && figH + 24 < (own ? avH : screenH);
+  useLayoutEffect(() => {
+    // (a phone, upright or sideways, a low window: the board's area does not scroll itself, the page does — as `auto` it
+    // kept the shape from staying; sideways it never had stayed, whatever it. 995 said)
+    const sc = under || side || beside ? rootRef.current?.closest<HTMLElement>('.steps-scroll') : null;
+    if (!sc || own) return;
+    sc.style.overflow = 'visible';
+    return () => { sc.style.overflow = ''; };
+  }, [under, side, beside, own]);
   const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} onHome={goHome} /></div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
@@ -631,7 +649,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   );
   return (
     <div ref={rootRef} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w }}>
-      <div ref={cardRef} style={{ minHeight: kept && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
+      <div ref={cardRef} style={{ minHeight: kept && !under && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={tabsRef} className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
           {TABS.map(([t, c], i) => {
             const on = S.t === i;
@@ -646,8 +664,10 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
         {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
-        <div ref={gridRef} style={{ overflowX: 'clip' }} className={`grid ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
-          <div ref={figColRef} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side ? 'sticky' : 'relative', top: side ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
+        <div ref={gridRef} style={{ overflowX: 'clip' }} className={`${under ? 'flex flex-col' : 'grid'} ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
+          <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
+          {/* (the lines pass behind it) */}
+          {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
           <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} dots />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />

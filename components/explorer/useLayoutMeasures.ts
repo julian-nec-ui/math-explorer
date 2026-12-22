@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { pauseState } from '../math/timing';
+import { stuckArea, stuckBottom } from './stickFig';
 import { REM_PX, type MathOp } from '../math/shared';
 
 type Ref<T extends HTMLElement> = RefObject<T | null>;
@@ -224,7 +225,15 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
         if (!hidden) lowest = r.bottom;
       }
       if (inFrame) {
-        const over = lowest + 16 - el.getBoundingClientRect().bottom;
+        // (it. 1023: a tablet held upright, the lines under the figure that stays: clear of the voice's box too)
+        const box = stuckArea() ? document.querySelector<HTMLElement>('[data-voice-dock]:not([data-placed])')?.getBoundingClientRect() : undefined;
+        const over = lowest + 16 - Math.min(el.getBoundingClientRect().bottom, box && box.top > window.innerHeight / 2 ? box.top - 6 : Infinity);
+        // (only for lines that stay: the ones of before the start are still fading out)
+        if (box && over > 1) {
+          if (!under) { under = performance.now(); window.clearTimeout(later); later = window.setTimeout(schedule, 500); return; }
+          if (performance.now() - under < 480) return;
+        }
+        under = 0;
         if (over > 1) el.scrollBy({ top: over, behavior: 'smooth' });
         return;
       }
@@ -234,7 +243,8 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
       // way: new lines come above it, not under it
       const dock = window.innerHeight > window.innerWidth ? document.querySelector<HTMLElement>('[data-voice-dock]:not([data-placed])')?.getBoundingClientRect() : undefined;
       let over = lowest + 16 - (window.innerHeight - stepsH);
-      const fig = content.querySelector('[data-vo-spin]')?.getBoundingClientRect();
+      // (it. 1023: a figure that stays at the top by itself holds nothing back)
+      const fig = stuckBottom() ? undefined : content.querySelector('[data-vo-spin]')?.getBoundingClientRect();
       if (dock && dock.top > window.innerHeight / 2) {
         // (never so far that the figure's top goes out; and only for lines that stay: the ones of before the start go)
         const more = Math.min(lowest + 22 - dock.top, fig ? fig.top - 8 : Infinity);
