@@ -8,6 +8,10 @@ import { createPortal } from 'react-dom';
 
 export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
 const INSET = 6; // the bar's distance from the screen's edge
+// (it. 1008, Julian) dark steel with fine square holes, chequered: a black square and a thin lit edge under it
+const HOLES = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6">'
+  + [[0, 0], [4, 0], [2, 3], [6, 3]].map(([x, y]) => `<rect x="${x}" y="${y + 0.8}" width="2" height="2" fill="#fff" fill-opacity=".32"/><rect x="${x}" y="${y}" width="2" height="2" fill="#07080a"/>`).join('')
+  + '</svg>')}")`;
 
 export function PageScrollHint(): ReactElement | null {
   const [on, setOn] = useState(false);
@@ -23,7 +27,7 @@ export function PageScrollHint(): ReactElement | null {
     setMounted(true);
     const measure = () => {
       const H = window.innerHeight, S = document.documentElement.scrollHeight;
-      const can = S > H + 4, track = H - 16, h = Math.max(40, (track * H) / S);
+      const can = S > H + 4, track = H - 16, h = Math.max(32, (0.6 * track * H) / S); // (it. 1008, Julian) 40% shorter than the page's true share
       setGeo({ can, h, top: 8 + ((track - h) * window.scrollY) / Math.max(1, S - H) });
     };
     const show = () => { measure(); setLand(false); setWide(true); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };
@@ -47,11 +51,13 @@ export function PageScrollHint(): ReactElement | null {
   return createPortal(
     <div aria-hidden="true" className="fixed z-[60] rounded-full transition-[opacity,width,right] duration-300"
       style={{ right: wide ? 3 : INSET, width: wide ? HINT_STRIP - 5 : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
-        background: 'linear-gradient(90deg, #9aa6b4, #d8dee6 45%, #7c8794)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5)' }}
+        background: 'linear-gradient(90deg, #3b434e, #7d8896 42%, #565f6b 62%, #2a3038)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.4)' }}
       onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: window.scrollY }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
       onPointerMove={e => move(e.clientY)}
       onPointerUp={() => { drag.current = null; hide.current = window.setTimeout(() => setOn(false), 1300); }}
       onPointerCancel={() => { drag.current = null; setOn(false); }}>
+      {/* the holes: only on the wide bar */}
+      <span className="absolute inset-x-0 inset-y-2 transition-opacity duration-300" style={{ backgroundImage: HOLES, backgroundRepeat: 'repeat-y', backgroundPosition: 'center top', opacity: wide ? 1 : 0 }} />
       {/* a wider, unseen grip for a finger */}
       <span className="absolute inset-y-0 -left-[10px] -right-[6px]" />
     </div>,

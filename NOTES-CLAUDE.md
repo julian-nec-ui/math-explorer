@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1007) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1008) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -556,6 +556,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter
+PageScrollHint: darker metal gradient, chequered 2 px square holes (only on the wide bar), thumb = 0.6 of the page's
+true share (min 32 px).
+
 ### 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change)
 Open, it already drags: up and down freely, sideways only ~26 px at 375 px wide (321 px box). Julian saw a 240 px
 mock-up and keeps the wider one: shorter and more useful. Folded, it is small and goes anywhere.
@@ -623,11 +627,3 @@ Flicker fix (Julian: the window shook up and down): the dock had the balloon's `
 - Explain to Me: după volum, la cilindru/con/sferă figura 3D revine (`St.py`, VolSpin în loc de VolFig, cu „rise”), D desenat când e numit, apoi triunghiul la formulă cât spune vocea; la cub d, apoi D. Liniile triunghiurilor din VolSpin ascultă acum de `show` (h, r, D).
 - `TriFly.tsx`: general — `TriSpec` (kind, catetele reale, nume și culori pe laturi); `TriAnchors.tris` (fiecare figură își dă triunghiurile); `roomUnder`: pe telefon, înainte de zbor, pagina urcă dacă linia ar fi sub balon (balonul e ținut pe ecran și ar fi acoperit-o); balonul ancorat de linia respectivă.
 - Verificat: desktop (cilindru, cub d și D), telefon 375×812 (Explain cilindru: linia deasupra balonului, triunghiul la ea), landscape 844×390 (Explain cub: triunghiul la linie; figura însă iese din ecran — ecranul e prea scund pentru figură + linie + balon; de discutat un aranjament pe două coloane în Explain pe landscape), tabletă (by-hand); tsc + eslint curate.
-
-### 993 — Volume / piramide: liniile din interior (h, R, e, r, s) pe toate cele 7 baze + triunghiul care „iese” la formula lui
-- Julian (machete v1…v6 în chat, alese de el bază cu bază): fiecare piramidă apare întâi rotită astfel încât liniile să nu se suprapună; h (violet) punctată, R (portocaliu, O → colț) și muchia e peste el, r (verde, O ⟂ latură, piciorul M) și apotema s peste el; e și s pline pe o față văzută, punctate în spate; unghiuri drepte în O și M; linii mai subțiri (muchii 1.4, e 1.7, s 1.5, punctate 1.4, diagonale 1); diagonalele/razele bazei gri: pătrat/dreptunghi/romb ambele diagonale, paralelogram niciuna, pentagon niciuna, triunghi fără raza spre unghiul cel mai ascuțit, hexagon fără jumătatea de diagonală spre stânga; etichetele își caută singure locul cel mai liber lângă linia lor (numerele bazei primele, suprapunerea a două cuvinte penalizată de 3×).
-- `pyrBases.ts`: `view` per bază (ax/ay din machete, rho = înălțimea desenată / raza bazei, fi = latura lui M, vi = colțul lui R, extra), `pyrRad` (V, M, R², r² reale), `pyrSide`; pentagon/hexagon: latura se cheamă acum „a” (s = apotema).
-- `VolSpin.tsx`: `turnStart(t, pb)` (vederea bazei), `dims(…, pb)` (înălțimea după rho; și volPlay o folosește), baza desenată mereu în forma de la a = 6 (pe care s-au ales vederile), crescută la a-ul exemplului (numerele rămân cele reale); ramură nouă de desen pentru piramida cu bază (fără pb — testele — rămâne desenul vechi); `anchors` = unde sunt T, O, V, M pe ecran.
-- `TriFly.tsx` (nou): triunghiul (h, R, e) / (h, r, s) zboară lent (1,5 s) din piramidă la linia lui de formulă (o iconiță cu triunghiul la începutul liniei, aterizează puțin mai mare), linia se luminează cât vorbește vocea, apoi se întoarce (1,5 s); stă pe loc la Pauză, sare la « / »; desenat fixed peste pagină, recitește capetele la fiecare cadru (pagina se poate derula, piramida se poate roti).
-- `VolumeBoard.tsx`: liniile Pythagoras pentru toate bazele (R / r: Pitagora în bază când e exact, „≈” altfel; hexagon R = latura, r² = a² − (a/2)²; e² = h² + R², s² = h² + r², apoi rădăcina); apăsat pe o linie cu triunghi (de mână) → zborul; Explain to Me la piramidă, după volum: R, e (triunghiul iese la formulă), r, s (la fel), apoi Done.
-- Verificat: desktop (toate 7 baze, zborul la „Edge e”), telefon 375×812 (Explain: triunghiul ajunge la linia lui, ține pe Pauză), landscape 844×390 (etichetele nu se mai suprapun), tabletă 768×1024; tsc + eslint curate. De văzut pe telefon real: zborul în landscape și cu vocea Heart.
