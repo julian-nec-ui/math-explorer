@@ -130,3 +130,6 @@ Said words get a yellow background that stays, an orange line only under the cur
 
 ### 1005 — Voice box: engraved letters, no background
 Not yet said grey, said gold (stays), the word being said white-grey metal; no marker, no underline.
+
+### 1006 — Voice box: the current word is cyan
+Replaces the white-grey metal of 1005 (its dark band read as a line). Said words stay gold, the rest grey.

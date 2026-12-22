@@ -1,6 +1,7 @@
 // (refactor it. 957) pieces of Slope & Lines taken out of LinesBoard.tsx as they were: the value flying from the plaque
 // into the equation, the magnifier's glide of the graph's view box, and the view box around a part of the graph
 import { useEffect, useRef, useState } from 'react';
+import { runClock } from '../../math/timing';
 import { SANS, X, Y, W, H, PL, PB } from './linesGeo';
 
 type VB = [number, number, number, number];
@@ -38,9 +39,9 @@ export function useViewBoxGlide(FULL: VB) {
   const zoomTo = (to: VB, ms = 900) => {
     if (!zoomRef.current) return;
     cancelAnimationFrame(glideRaf.current);
-    const from = vbRef.current.slice() as VB, t0 = performance.now();
-    const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const from = vbRef.current.slice() as VB, run = runClock();
+    const step = () => {
+      const p = Math.min(1, run() / ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const now = from.map((a, i) => a + (to[i] - a) * e) as VB;
       vbRef.current = now; setVb(now);
       if (p < 1) glideRaf.current = requestAnimationFrame(step);

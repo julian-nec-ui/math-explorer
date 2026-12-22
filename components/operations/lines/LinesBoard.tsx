@@ -14,6 +14,7 @@
 // arrow's tip) level with the drums' top, sized so the board area never scrolls.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { runClock } from '../../math/timing';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 import { BigSwitch } from '../../ui/BigSwitch';
 import { FormulaChip } from '../../ui/FormulaChip';
@@ -123,9 +124,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const [m1, m2, m3] = [v1, 2 * v1, 3 * v1];
       // the newest line grows out of b, along its slope, to its end
       const growIn = (ms: number[], dur = 900) => new Promise<void>(done => {
-        const t0 = performance.now();
-        const step = (t: number) => {
-          const p = Math.min(1, (t - t0) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const run = runClock();
+        const step = () => {
+          const p = Math.min(1, run() / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
           setDemo({ ms, grow: e, on: true });
           if (p < 1 && alive) requestAnimationFrame(step); else done();
         };
@@ -222,9 +223,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         if (!(await heard())) return;
         // (it. 724, Julian) drawn in: up from x on the x-axis to the line, then across to y on the y-axis, then the point
         const tween = (key: 'v' | 'h', ms: number) => new Promise<void>(done => {
-          const t0 = performance.now();
-          const step = (t: number) => {
-            const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const run = runClock();
+          const step = () => {
+            const p = Math.min(1, run() / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
             setChk(c => ({ ...c, [key]: e }));
             if (p < 1 && alive) requestAnimationFrame(step); else done();
           };

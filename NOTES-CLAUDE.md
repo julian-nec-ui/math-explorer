@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1020) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1021) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,8 +335,8 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (Volume; it. 1015–1016, 22 Dec 2026)
-- CERUT de Julian, regulă generală pentru toate cele 5 corpuri (și pentru orice tablă cu bagheta, `data-say-wand`): când
+### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (TOATE subiectele; it. 1015–1021, 22 Dec 2026)
+- CERUT de Julian, regulă generală pentru toate subiectele: când
   copilul derulează în timpul explicației, se opresc vocea, textul, bagheta și desenul, exact unde sunt. Derularea făcută de
   explicație NU oprește nimic.
 - RELUAREA: pagina revine unde era, butonul se topește (450 ms), 250 ms liniște, vocea spune „Let's resume our explanation.” (it. 1017), apoi continuă cu UN CUVÂNT în urmă (nu pasul de la
@@ -352,7 +352,13 @@ mai facem, unde e în cod. Cele mai noi sus.
   peste text; se trage și ține minte locul (`math-explorer-resume-place`); apare și dispare animat.
 - FIGURA NU SE MICȘOREAZĂ niciodată: la „Done!” toată tabla cădea de la 340 la 200 px pe telefon (bara de jos lua din înălțime);
   VolumeBoard păstrează lățimea și figura (`held`, `kept`, `mem.aw`). Nu da înapoi.
-- LA UN SUBIECT NOU cu baghetă: pune `{run ? <ResumeHold /> : null}` în tabla lui.
+- PE TOATE SUBIECTELE (it. 1021): `<ResumeHold />` e O SINGURĂ DATĂ, în MathExplorer (cât rulează explicația, nu în turul „How to
+  use”) — nu o mai pune în table; ea spune `explaining.on` (timing.ts). Un subiect nou o are automat, CU CONDIȚIA: pauzele
+  prin `pausableTimeout`, animațiile desenate cadru cu cadru prin `runClock()`, limitele prin `atLatest()` — nu `setTimeout` /
+  `performance.now()` simple (nu stau pe loc în pauză).
+- CÂND SE REIA PASUL DE LA ÎNCEPUT (ca înainte): ecranul stins / altă aplicație, vocea oprită-pornită în pauză, vocea ȘI textul
+  oprite — locul din propoziție s-a pierdut (`voiceKept()`). Cu vocea oprită: merge mai departe, fără anunț.
+- BUTONUL nemutat: nu stă peste caseta vocii și nici peste textul balonului (sub el; deasupra dacă nu încape).
 - DE VERIFICAT pe telefon real: reluarea cu vocea naturală, derularea cu degetul, iPhone.
 
 ### R15 — ⚠ Bara browserului e ASCUNSĂ pe TOATE paginile; singura bară de scroll e a noastră (it. 1014, 1018, 21–22 Dec 2026)
@@ -613,6 +619,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back
+- ResumeHold moved from VolumeBoard to MathExplorer; Pause is a hold everywhere (« » and the tour as before).
+- Fixed on the way: a hold in the pause between two sentences said the last one again; "Let's resume" was said with the voice
+  off; a one-word sentence ("Done!") went on being "said"; the page / balloon scrolled itself while held; lines' tweens.
+- Tested (real touch / wheel, a made-up voice): all 18 subjects, phone upright and sideways (Equations only sideways),
+  9 of them on a computer too: held, nothing moves, goes on, reaches the end. Where all fits on the screen: by the Pause button.
+
 ### 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held
 - See R16. Tested with a real touch pipeline (Chrome, phone emulation, a made-up voice) at ~100 moments over the five shapes,
   two of them on a phone held sideways too: before, every scroll during "Let's resume" was missed; now 0 missed.
@@ -695,6 +708,3 @@ true share (min 32 px).
 ### 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change)
 Open, it already drags: up and down freely, sideways only ~26 px at 375 px wide (321 px box). Julian saw a 240 px
 mock-up and keeps the wider one: shorter and more useful. Folded, it is small and goes anywhere.
-
-### 1006 — Voice box: the current word is cyan
-Replaces the white-grey metal of 1005 (its dark band read as a line). Said words stay gold, the rest grey.

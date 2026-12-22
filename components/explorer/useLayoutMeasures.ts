@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { pauseState } from '../math/timing';
 import { REM_PX, type MathOp } from '../math/shared';
 
 type Ref<T extends HTMLElement> = RefObject<T | null>;
@@ -190,7 +191,7 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
     let frame = 0, later = 0, under = 0, settle = 0;
     const follow = () => {
       frame = 0;
-      if (!runningRef.current) return;
+      if (!runningRef.current || pauseState.paused) return; // (it. 1021: held — the page is the child's)
       // (it. 1010: a triangle in flight, or a page just moved for it, is not scrolled away from — asked again after)
       if (document.querySelector('[data-tri-fly]') || performance.now() < Number(document.body.dataset.pageHeld ?? 0)) {
         window.clearTimeout(later); later = window.setTimeout(schedule, 400);

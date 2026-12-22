@@ -103,6 +103,14 @@ export const pausableTimeout = (fn: () => void, ms: number): void => {
   timers.add(t);
   if (!pauseState.paused) arm(t, ms);
 };
+// (it. 1021) an animation drawn frame by frame: how long it has run, the time paused / held left out
+export const runClock = (): (() => number) => {
+  let ms = 0, last = performance.now();
+  return () => { const now = performance.now(); if (!pauseState.paused) ms += now - last; last = now; return ms; };
+};
+// (it. 1021) an explanation of Learning runs (not in a tour): a scroll by hand holds it, Pause is a hold (ResumeHold says so)
+export const explaining = { on: false };
+export const setExplaining = (on: boolean): void => { explaining.on = on; pauseSubs.forEach(f => f()); };
 // (it. 1020) "at the latest after `ms`" for what an explanation waits for: the time paused / held does not count (or the
 // explanation went on by itself under a hold). Not one of the board's pauses (Prev / Next do not count it)
 export const atLatest = (fn: () => void, ms: number): (() => void) => {

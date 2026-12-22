@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { atLatest, holdHooks, pauseHooks, pauseState, seekStartHooks } from '../math/timing';
-import { voiceCtl, explainSpeaking } from '../math/explain';
+import { voiceCtl, explainSpeaking, explainVoiceOn } from '../math/explain';
 
 export const VOICE_KEY = 'math-explorer-voice';
 // (Julian: less synthetic) the most natural English voice the browser has: the Premium / Enhanced / Natural / Neural
@@ -292,10 +292,10 @@ export const whenSaying = (text: string, n: number, fallbackMs: number): Promise
   const norm = (x: string) => x.replace(/\s+/g, ' ').trim();
   const want = norm(text);
   let over = false;
-  const finish = () => { if (over) return; over = true; unsub(); window.clearTimeout(t); res(); };
+  const finish = () => { if (over) return; over = true; unsub(); late(); res(); };
   const check = () => { if (prog && norm(progT) === want && prog.w >= n) finish(); };
   const unsub = subscribeProg(check);
-  const t = window.setTimeout(finish, fallbackMs);
+  const late = atLatest(finish, fallbackMs);
   check();
 });
 const setProg = (p: Prog) => { if (p === prog || (p && prog && p.key === prog.key && p.s === prog.s && p.w === prog.w)) return; prog = p; progSubs.forEach(f => f()); };
@@ -357,10 +357,13 @@ voiceCtl.resume = () => {
 };
 // (it. 1015) the sentence under way, as a HOLD needs it: stop where it is; go again from one word back
 let cur: { hold: () => void; again: () => void } | null = null;
-let holding = false;
+let holding = false, heldWithVoice = false;
+/** the held sentence can go on: nothing (the page hidden, the voice switched) has taken its place away */
+export const voiceKept = (): boolean => holding && heldWithVoice;
 const holdVoice = () => {
   if (holding) return;
   holding = true;
+  heldWithVoice = explainVoiceOn();
   vPaused = true;
   tellHeld();
   cur?.hold();
@@ -375,7 +378,8 @@ export const hushAnnounce = (): void => { cutAnnounce?.(); };
 export const resumeHeld = async (announce: string, stillWanted: () => boolean): Promise<boolean> => {
   const g = sayGen, breath = new Promise<void>(r => { window.setTimeout(r, RESUME_WAIT_MS); });
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) { window.speechSynthesis.resume(); }
-  const v = kokoroVoice(), blob = v ? await Promise.race([makeAudio(announce, v), new Promise<null>(r => { window.setTimeout(() => r(null), 2500); })]) : null;
+  const talk = explainVoiceOn(); // (the voice off: nothing is said, it just goes on)
+  const v = talk ? kokoroVoice() : null, blob = v ? await Promise.race([makeAudio(announce, v), new Promise<null>(r => { window.setTimeout(() => r(null), 2500); })]) : null;
   await breath;
   if (!stillWanted()) return false;
   await new Promise<void>(res => {
@@ -383,7 +387,7 @@ export const resumeHeld = async (announce: string, stillWanted: () => boolean): 
     const over = () => { window.clearTimeout(t); cutAnnounce = null; res(); };
     cutAnnounce = () => { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); over(); };
     if (blob) { const a = new Audio(URL.createObjectURL(blob)); a.playbackRate = 0.95; a.onended = a.onerror = over; cutAnnounce = () => { a.pause(); over(); }; a.play().catch(over); }
-    else if (typeof window !== 'undefined' && 'speechSynthesis' in window && allowed()) { const u = utter(announce); u.onend = u.onerror = over; window.speechSynthesis.speak(u); }
+    else if (talk && typeof window !== 'undefined' && 'speechSynthesis' in window && allowed()) { const u = utter(announce); u.onend = u.onerror = over; window.speechSynthesis.speak(u); }
     else over();
   });
   if (!stillWanted()) return false;
@@ -407,7 +411,11 @@ const playNext = async (gen: number) => {
   progT = it.text;
   setProg({ key, s, w: 0 });
   const done = () => { if (gen === sayGen) setProg({ key, s, w: Infinity }); };
-  const next = () => { done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
+  // (it. 1021) the utterance being said: one that is over, or was cut by a hold, tells nothing any more ("Done!", a single
+  // word, went on being "said" for ever)
+  let saying: SpeechSynthesisUtterance | null = null;
+  // (said: a hold in the pause after it has nothing to say again)
+  const next = () => { cur = null; saying = null; done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
   // (the browser's voice says where each word starts; its words are counted on the text as written — "×" is said
   // "times": one word each, so the counts match, else in proportion)
   // (it. 361, Julian: the counting ran ahead of the voice — at "7" the squares were at 10) a word weighs what it takes to
@@ -448,14 +456,14 @@ const playNext = async (gen: number) => {
     let real = false, t0 = 0;
     const est = (said.length / 11.5) * 1000;
     const tick = () => {
-      if (gen !== sayGen || real || !t0) return;
+      if (gen !== sayGen || saying !== u || real || !t0) return;
       const base = from ? sums[from - 1] / wTotal : 0;
       if (!window.speechSynthesis.paused && !holding) setProg({ key, s, w: wordAt(Math.min(0.98, base + (1 - base) * ((performance.now() - t0) / est))) });
       requestAnimationFrame(tick);
     };
     u.onstart = () => { heardNow(gen); t0 = performance.now(); requestAnimationFrame(tick); };
     u.onboundary = e => {
-      if (gen !== sayGen || (e.name && e.name !== 'word')) return;
+      if (gen !== sayGen || saying !== u || (e.name && e.name !== 'word')) return;
       if (e.charIndex > 0) real = true; // (it. 1013: some voices tell only the first word — then the estimate goes on)
       if (!real) return;
       const before = wordsIn(said.slice(0, e.charIndex)).length;
@@ -465,10 +473,11 @@ const playNext = async (gen: number) => {
   const browserSay = (from: number) => {
     const text = words.slice(from).join(' '), u = utter(text);
     let live = true;
+    saying = u;
     bounds(u, from, text);
     u.onend = () => { if (live) next(); };
     cur = {
-      hold: () => { live = false; window.speechSynthesis.cancel(); },
+      hold: () => { live = false; saying = null; window.speechSynthesis.cancel(); },
       again: () => { const at = prog && prog.s === s && Number.isFinite(prog.w) ? Math.max(0, prog.w - 1) : from; setProg({ key, s, w: at }); browserSay(at); },
     };
     window.speechSynthesis.speak(u);
@@ -486,11 +495,11 @@ const playNext = async (gen: number) => {
     // (the natural voice gives the whole sentence's sound only: each word's moment is estimated from how far the sound
     // has played, the words weighed by their length — a sentence at a time, so it never drifts further than that)
     // (a phone may not know the sound's length — duration Infinity / NaN: the time estimate then)
-    const started = performance.now(), est = (spokenText(it.text).length / 11.5) * 1000, place = pinned(heardIn.get(blob));
+    const est = (spokenText(it.text).length / 11.5) * 1000, place = pinned(heardIn.get(blob));
     const follow = () => {
       if (audioEl !== a || gen !== sayGen) return;
       if (!a.paused && !holding) {
-        const f = Number.isFinite(a.duration) && a.duration > 0 ? place(a.currentTime / a.duration) : Math.min(0.98, (performance.now() - started) / est);
+        const f = Number.isFinite(a.duration) && a.duration > 0 ? place(a.currentTime / a.duration) : Math.min(0.98, (a.currentTime * 1000) / 0.95 / est);
         setProg({ key, s, w: wordAt(f) });
       }
       requestAnimationFrame(follow);
@@ -567,7 +576,7 @@ export const speakMore = (text: string) => {
   if (!allowed()) { if (!playing) explainSpeaking(false); return; }
   // (it. 444) words that come while the explanation is paused are not said then — Resume says the step again from its
   // beginning (once, in testing, the voice went on after Pause)
-  if (pauseState.paused) return;
+  if (pauseState.paused && !holding) return; // (held: they wait their turn)
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };

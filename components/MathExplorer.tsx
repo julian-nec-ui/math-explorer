@@ -25,6 +25,7 @@ import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
 import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
 import { ControlsColumn, PauseNav } from './explorer/ControlsColumn';
+import { ResumeHold } from './explorer/ResumeHold';
 import { PlayerBar } from './explorer/PlayerBar';
 import { explainKeepDone } from './math/explain';
 import { ExplainBalloon } from './explorer/ExplainBalloon';
@@ -610,6 +611,8 @@ export default function MathExplorer(): ReactElement {
                 : <TestWindow key={`frame-test-${activeOp}`} landFull={!testOp} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
               ) : (
               <DigitDrums.Provider value={drums}>
+              {/* (it. 1021, Julian) a scroll by hand holds the explanation, on every subject */}
+              {isAnimating && !tour && <ResumeHold />}
               <BoardView
                 activeOp={activeOp}
                 framed={!!activeConfig.framed}

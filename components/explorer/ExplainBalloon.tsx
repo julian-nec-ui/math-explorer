@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { explainAddTaken, explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
 import { unblockKokoro, bestVoice, englishVoices, getProg, hush, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, loadKokoroSoon, pickVoice, playing, sentences, SETTLE_MS, speak, speakMore, subscribeProg, voiceResume, setVoiceOnly, useVoiceOnly, VOICE_KEY, VOICE_NAME_KEY, voiceDone } from './voice';
 import { ROUND, SilentNote, SpeakerToggle, Tip, VoiceOnly, WordsToggle } from './VoiceControls';
+import { pauseState } from '../math/timing';
 import { AddStrip } from './AddStrip';
 import { VoiceDock } from './VoiceDock';
 import { WandPointer } from './WandPointer';
@@ -324,7 +325,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
     if (sayKey === undefined) return;
     const t = window.setTimeout(() => {
       const b = boxRef.current?.getBoundingClientRect();
-      if (!b || !b.height || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
+      if (pauseState.paused || !b || !b.height || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
       const floor = Math.min(window.innerHeight, barsTop()) - 8;
       if (b.bottom > floor) window.scrollBy({ top: Math.min(b.bottom - floor, Math.max(0, b.top - 8)), behavior: 'smooth' });
       else if (b.top < 0) window.scrollBy({ top: b.top - 8, behavior: 'smooth' });
@@ -437,7 +438,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
     try { localStorage.setItem(VOICE_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
     if (!v) hush();
     // (it. 449: paused because the voice and the words were both off — the step starts again and is said from there)
-    else if (say && !mutePaused) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
+    else if (say && !mutePaused && !pauseState.paused) { spoken.current = say.key; spokenParts.current = say.parts.length; speak(say.text, say.key); }
   };
 
   // (it. 365, Julian) Voice only here too, as in the lessons: Aa hides the words while the voice reads them (the same

@@ -1,6 +1,7 @@
 "use client";
 
-// (it. 1015, Julian) while Explain to Me runs on a board with the teacher's wand: the child scrolling (finger, wheel,
+// (it. 1021, Julian) on every subject (MathExplorer), not in a tour; it was Volume's only.
+// (it. 1015, Julian) while Explain to Me runs: the child scrolling (finger, wheel,
 // trackpad, keys, our bar) HOLDS everything where it is — voice, words, drawing —, and a green "Resume explanation"
 // button comes up on the screen. It takes the page back where the explanation was and goes on from a word back. The
 // page's own scrolling (the board following the voice) never holds anything.
@@ -9,7 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import { pauseState, subscribePause } from '../math/timing';
+import { pauseState, setExplaining, subscribePause } from '../math/timing';
 
 const OWN = '[data-voice-dock], [role="menu"], [data-resume-bubble], [aria-label="Step controls"], input, textarea, select';
 const boardBox = () => document.querySelector('.steps-scroll[data-enter="f"]');
@@ -36,6 +37,7 @@ export function ResumeHold(): ReactElement | null {
   // where the explanation was: taken before the hand moves the page
   const back = useRef<{ y: number; v: number } | null>(null);
 
+  useEffect(() => { setExplaining(true); return () => setExplaining(false); }, []);
   useEffect(() => {
     // (while "Let's resume …" is said the page may be moved again: held again, the place kept is still the explanation's)
     let since = 0;
@@ -108,16 +110,20 @@ export function ResumeHold(): ReactElement | null {
       if (!el || drag.current) return;
       const w = el.offsetWidth, h = el.offsetHeight, own = saved(), p = own ?? HOME;
       let q = fit(p.x * document.documentElement.clientWidth - w / 2, p.y * window.innerHeight - h / 2);
-      // (never dragged: not over the voice's box — above it, or beside it on a phone held sideways)
-      const d = own ? null : document.querySelector('[data-voice-dock]')?.getBoundingClientRect();
-      if (d && q.x < d.right + 8 && q.x + w > d.left - 8 && q.y < d.bottom + 8 && q.y + h > d.top - 18) {
-        q = window.innerHeight < 500 && d.right + w + 24 < document.documentElement.clientWidth ? fit(d.right + 16, q.y) : fit(q.x, d.top - h - 20);
-      }
+      // (never dragged: not over the voice's box — above it, or beside it on a phone held sideways —, nor over the
+      // balloon's words: under it, or above it when there is no room)
+      const dock = own ? null : document.querySelector('[data-voice-dock]')?.getBoundingClientRect();
+      const says = own || dock ? null : document.querySelector('[data-explain-box]')?.getBoundingClientRect();
+      const over = (d: DOMRect) => q.x < d.right + 8 && q.x + w > d.left - 8 && q.y < d.bottom + 8 && q.y + h > d.top - 18;
+      if (dock && over(dock)) q = window.innerHeight < 500 && dock.right + w + 24 < document.documentElement.clientWidth ? fit(dock.right + 16, q.y) : fit(q.x, dock.top - h - 20);
+      else if (says && over(says)) q = says.bottom + 14 + h < window.innerHeight - 8 ? fit(q.x, says.bottom + 14) : fit(q.x, says.top - h - 24);
       setAt(q);
     };
     place();
+    // (the balloon may still be gliding to its place: once more when it has settled, before the page is moved about)
+    const y0 = window.scrollY, late = window.setTimeout(() => { if (Math.abs(window.scrollY - y0) < 4) place(); }, 450);
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return () => { window.clearTimeout(late); window.removeEventListener('resize', place); };
   }, [show]);
 
   const down = (e: React.PointerEvent<HTMLButtonElement>) => {

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { explainClear, explainSay, explainSpoken, explainWhenShown, pace, pauseAll, resumeAll, seekStart, seekEnd, setAway, nav, navReset, navAnnounce, navFinish, navEnd, navHere, type NavPlace } from '../math/shared';
 import { useElapsedTimer } from './useElapsedTimer';
-import { explainFadeAway, explainGate, explainHoldsDone } from '../math/explain';
-import { pausableTimeout, pauseState } from '../math/timing';
+import { explainFadeAway, explainGate, explainHoldsDone, explainVoiceOn } from '../math/explain';
+import { explaining, pausableTimeout, pauseState } from '../math/timing';
 import { wakeHold } from './wakeLock';
 import { timesApi } from './TimesTable';
 import { onHold } from './logoutGuard';
-import { hushAnnounce, resumeHeld, setVoiceOn, setVoiceOnly } from './voice';
+import { hushAnnounce, voiceKept, resumeHeld, setVoiceOn, setVoiceOnly } from './voice';
 import { setBoardHold } from './boardHold';
 
 // The explanation under way: its steps (numbered as they come), the status line, running / paused, the board's key
@@ -172,7 +172,7 @@ export function useExplanation() {
     // (it. 1020) the page moved by hand: held, never let go (a switch could do the opposite); while "Let's resume …" is
     // said, back to held
     const hold = () => {
-      if (heldAt.current === 2) { heldAt.current = 1; hushAnnounce(); return; }
+      if (heldAt.current === 2 && pauseState.paused) { heldAt.current = 1; hushAnnounce(); return; }
       if (!pauseState.paused) latest.current.togglePause();
     };
     window.addEventListener('mx-say-hold', hold);
@@ -238,13 +238,15 @@ export function useExplanation() {
     seekStart();
     setBoardRun(true);
   };
-  // (it. 1015) a board with the teacher's wand: Pause is a HOLD, and Resume goes on from a word back
+  // (it. 1015; 1021: on every subject) Pause is a HOLD, and Resume goes on from a word back. `hard` (the page hidden, the
+  // voice and the words both off) or the voice's place lost meanwhile: the step again from its beginning, as before
   const heldAt = useRef(0);
   const resumeTry = useRef(0);
-  const togglePause = () => {
+  const togglePause = (hard = false) => {
     if (!isAnimating || busy) return;
-    const wand = !!document.querySelector('[data-say-wand]');
-    if (!paused) { heldAt.current = wand ? 1 : 0; pauseAll(wand); setPaused(true); timerHold(); return; }
+    const soft = explaining.on && !hard;
+    if (!paused) { heldAt.current = soft ? 1 : 0; pauseAll(soft); setPaused(true); timerHold(); return; }
+    if (heldAt.current && explainVoiceOn() && !voiceKept()) heldAt.current = 0;
     if (heldAt.current) {
       if (heldAt.current === 2) return; // (already on its way)
       heldAt.current = 2;
@@ -266,6 +268,7 @@ export function useExplanation() {
     // (it. 467: back from away — the note gives way to "Resuming…" at once)
     if (awayRef.current) { awayRef.current = false; setAway(false); }
     setResuming(true);
+    window.dispatchEvent(new CustomEvent('mx-resuming', { detail: { on: true } }));
     // (it. 507, Julian) the multiplication table goes at once — cleared, gently, and a phone's closed: the step shows it
     // again with its words, from the start
     timesApi.current?.reset(true);
@@ -310,7 +313,7 @@ export function useExplanation() {
       const silent = !!(e as CustomEvent<{ silent: boolean }>).detail?.silent;
       const L = latest.current;
       if (silent) {
-        if (L.isAnimating && !L.paused && !L.busy) { L.togglePause(); muteRef.current = true; tell(true); }
+        if (L.isAnimating && !L.paused && !L.busy) { L.togglePause(true); muteRef.current = true; tell(true); }
       } else if (muteRef.current) {
         muteRef.current = false; tell(false);
         if (L.isAnimating && L.paused && !L.busy) L.togglePause();
@@ -327,7 +330,7 @@ export function useExplanation() {
       if (document.visibilityState !== 'hidden') return;
       const L = latest.current;
       if (document.querySelector('[role="group"][aria-label="How to use"]')) return;
-      if (L.isAnimating && !L.paused && !L.busy) { L.togglePause(); awayRef.current = true; setAway(true); }
+      if (L.isAnimating && !L.paused && !L.busy) { L.togglePause(true); awayRef.current = true; setAway(true); }
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -345,5 +348,5 @@ export function useExplanation() {
   // (Pause / Resume pressed, or the explanation over: no longer the silent pause)
   useEffect(() => { if (muteRef.current && (!paused || !isAnimating)) { muteRef.current = false; window.dispatchEvent(new CustomEvent('mx-silent-paused', { detail: { paused: false } })); } }, [paused, isAnimating]);
 
-  return { status, setStatus, steps, isAnimating, boardKey, boardRun, paused, elapsed, togglePause, announce, resetResult, stopComputation, begin, finish, canPrev, canNext, prevStep, nextStep, seeking };
+  return { status, setStatus, steps, isAnimating, boardKey, boardRun, paused, elapsed, togglePause: () => togglePause(), announce, resetResult, stopComputation, begin, finish, canPrev, canNext, prevStep, nextStep, seeking };
 }

@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 
 import { createPortal } from 'react-dom';
-import { pauseState, subscribePause } from '../math/timing';
+import { explaining, pauseState, subscribePause } from '../math/timing';
 import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, useVoiceWaiting, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
@@ -177,7 +177,8 @@ export function VoiceLoadingNote(): ReactElement | null {
 // (it. 973, Julian) while a voice that should speak isn't heard yet — the drawing waits for it — a spinner in the middle
 // of the screen's top: "Getting the voice ready…". Only if it takes more than a moment (no flash when it starts at once)
 export function VoiceWaitNote(): ReactElement | null {
-  const want = useVoiceWaiting();
+  const held = useSyncExternalStore(subscribePause, () => pauseState.paused, () => false);
+  const want = useVoiceWaiting() && !held; // (it. 1021: not while the explanation is held)
   const [show, setShow] = useState(false);
   useEffect(() => { if (!want) { setShow(false); return; } const id = window.setTimeout(() => setShow(true), 350); return () => window.clearTimeout(id); }, [want]);
   if (!show) return null;
@@ -265,10 +266,10 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k
   const mine = !!pg && pg.key === k;
   // (a new step, or the words said again: nothing held any more — the voice starts afresh)
   useEffect(() => { if (!mine) setHeld(false); }, [mine]);
-  // (it. 1015) in the wand's box, Pause is the explanation's own (voice, drawing and all)
+  // (it. 1015, 1021) while an explanation runs, Pause is its own (voice, drawing and all); once it is over, the voice's
   const all = useSyncExternalStore(subscribePause, () => pauseState.paused, () => false);
-  const wand = row && typeof document !== 'undefined' && !!document.querySelector('[data-say-wand]');
-  if (wand) pause = { paused: all, toggle: () => window.dispatchEvent(new CustomEvent('mx-say-pause')) };
+  const live = useSyncExternalStore(subscribePause, () => explaining.on, () => false);
+  if (live && !pause) pause = { paused: all, toggle: () => window.dispatchEvent(new CustomEvent('mx-say-pause')) };
   const paused = pause ? pause.paused : held;
   const voiceHeld = useVoiceHeld();
   const speaking = !paused && !voiceHeld && !pauseState.paused && mine && pg.w !== Infinity;
