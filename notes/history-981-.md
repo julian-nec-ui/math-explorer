@@ -101,3 +101,6 @@ Flicker fix (Julian: the window shook up and down): the dock had the balloon's `
 
 ### 998 — the pointing hand moves smoothly
 Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `WandPointer`: the 'tap' replayed at every small shift, a CSS transition restarted by every new spot, a lost text node sent it to the line's start. Now one rAF critically damped spring (behind a sliding aim) moves hand and light, follows the board's scrolling at once, the tap is gone, a lost word is found again by its text, mirroring has a margin.
+
+### 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes
+`components/site/useSmoothKeyboard.ts` (SiteShell, every `.site-card` field): a tap focuses the field itself — for that instant moved 2000px up, so the browser finds nothing to jump to —, then the page glides (0.52 s) the card up under the tabs; leaving, it glides back. Body padding gives the room. Emulated 375×812 only (no keyboard there): to confirm on the real phone.

@@ -3,11 +3,24 @@
 // (it. 972, Julian) a phone held upright: the board reaches almost to the screen's right edge, leaving a strip of ~20 px
 // where a finger can still move the page. A touch there (or the page moving) shows a scroll bar in that strip — a little
 // in from the screen's edge — telling that the page can be moved; its thumb can be dragged too. It fades a moment after.
+// (it. 1014, Julian) on every screen, in place of the browser's own bar (hidden while this one is here — `data-ownscroll`):
+// what scrolls is the page (a phone) or the board's own window (a computer); wheel, trackpad and finger move it as before.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
 export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
 const INSET = 6; // the bar's distance from the screen's edge
+const SHARE = 0.51; // the thumb against the page's true share ((it. 1014, Julian) 15% shorter than the 0.6 before)
+
+// what scrolls: the board's window if it has something to scroll, else the page
+function scroller(): { el: Element; own: boolean; top: number; right: number; H: number } {
+  const v = document.querySelector('.steps-scroll[data-enter="f"]');
+  if (v && v.scrollHeight > v.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(v).overflowY)) {
+    const r = v.getBoundingClientRect();
+    return { el: v, own: true, top: r.top, right: Math.max(0, window.innerWidth - r.right), H: v.clientHeight };
+  }
+  return { el: document.scrollingElement ?? document.documentElement, own: false, top: 0, right: 0, H: window.innerHeight };
+}
 // (it. 1008, Julian) dark steel with fine square holes, chequered: a black square and a thin lit edge under it
 const HOLES = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6">'
   + [[0, 0], [4, 0], [2, 3], [6, 3]].map(([x, y]) => `<rect x="${x}" y="${y + 0.8}" width="2" height="2" fill="#fff" fill-opacity=".32"/><rect x="${x}" y="${y}" width="2" height="2" fill="#07080a"/>`).join('')
@@ -15,7 +28,7 @@ const HOLES = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
 export function PageScrollHint(): ReactElement | null {
   const [on, setOn] = useState(false);
-  const [geo, setGeo] = useState({ top: 0, h: 0, can: false });
+  const [geo, setGeo] = useState({ top: 0, h: 0, right: 0, can: false });
   const hide = useRef(0);
   const drag = useRef<{ y: number; s: number } | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -25,35 +38,47 @@ export function PageScrollHint(): ReactElement | null {
   const [land, setLand] = useState(true);
   useEffect(() => {
     setMounted(true);
+    document.documentElement.setAttribute('data-ownscroll', '');
     const measure = () => {
-      const H = window.innerHeight, S = document.documentElement.scrollHeight;
-      const can = S > H + 4, track = H - 16, h = Math.max(32, (0.6 * track * H) / S); // (it. 1008, Julian) 40% shorter than the page's true share
-      setGeo({ can, h, top: 8 + ((track - h) * window.scrollY) / Math.max(1, S - H) });
+      const { el, top, right, H } = scroller(), S = el.scrollHeight;
+      const can = S > H + 4, track = H - 16, h = Math.max(32, (SHARE * track * H) / S);
+      setGeo({ can, h, right, top: top + 8 + ((track - h) * el.scrollTop) / Math.max(1, S - H) });
     };
     const show = () => { measure(); setLand(false); setWide(true); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };
-    // a touch in the right-hand strip, or the page moving
-    const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t && t.clientX >= window.innerWidth - HINT_STRIP - 8) show(); };
+    // a touch or the mouse in the right-hand strip, or the page moving
+    const near = (x: number) => x >= window.innerWidth - scroller().right - HINT_STRIP - 8;
+    const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t && near(t.clientX)) show(); };
+    const mouse = (e: PointerEvent) => { if (e.pointerType === 'mouse' && near(e.clientX)) show(); };
+    const scrolled = (e: Event) => { if (e.target === document || e.target === scroller().el) show(); };
     measure();
-    // the landing: a moment in the middle, then away
-    const t1 = window.setTimeout(() => setOn(true), 400);
+    // the landing (a finger's screen): a moment in the middle, then away
+    const t1 = window.setTimeout(() => { if (window.matchMedia('(pointer: coarse)').matches) setOn(true); }, 400);
     const t2 = window.setTimeout(() => setOn(o => { if (drag.current) return o; return false; }), 2200);
-    window.addEventListener('scroll', show, { passive: true });
+    document.addEventListener('scroll', scrolled, { passive: true, capture: true });
     window.addEventListener('touchstart', touch, { passive: true });
+    window.addEventListener('pointermove', mouse, { passive: true });
     window.addEventListener('resize', measure);
-    return () => { window.removeEventListener('scroll', show); window.removeEventListener('touchstart', touch); window.removeEventListener('resize', measure); window.clearTimeout(hide.current); window.clearTimeout(t1); window.clearTimeout(t2); };
+    return () => {
+      document.documentElement.removeAttribute('data-ownscroll');
+      document.removeEventListener('scroll', scrolled, { capture: true }); window.removeEventListener('touchstart', touch); window.removeEventListener('pointermove', mouse); window.removeEventListener('resize', measure);
+      window.clearTimeout(hide.current); window.clearTimeout(t1); window.clearTimeout(t2);
+    };
   }, []);
   if (!mounted || !geo.can) return null;
   const move = (y: number) => {
     const d = drag.current; if (!d) return;
-    const H = window.innerHeight, S = document.documentElement.scrollHeight, track = H - 16;
-    window.scrollTo({ top: d.s + ((y - d.y) * (S - H)) / Math.max(1, track - geo.h) });
+    const { el, H } = scroller(), S = el.scrollHeight, track = H - 16;
+    el.scrollTop = d.s + ((y - d.y) * (S - H)) / Math.max(1, track - geo.h);
   };
   return createPortal(
     <div aria-hidden="true" className="fixed z-[60] rounded-full transition-[opacity,width,right] duration-300"
-      style={{ right: wide ? 3 : INSET, width: wide ? HINT_STRIP - 5 : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
+      style={{ right: geo.right + (wide ? 3 : INSET), width: wide ? HINT_STRIP - 5 : 6, top: land ? (window.innerHeight - geo.h) / 2 : geo.top, height: geo.h, opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none', touchAction: 'none',
         background: 'linear-gradient(90deg, #3b434e, #7d8896 42%, #565f6b 62%, #2a3038)', boxShadow: '0 0 0 1px rgba(0,0,0,0.45), 0 0 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.4)' }}
-      onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: window.scrollY }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
+      onPointerDown={e => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { y: e.clientY, s: scroller().el.scrollTop }; setLand(false); setWide(true); window.clearTimeout(hide.current); }}
       onPointerMove={e => move(e.clientY)}
+      // a mouse resting on it: it stays
+      onPointerEnter={e => { if (e.pointerType === 'mouse') window.clearTimeout(hide.current); }}
+      onPointerLeave={e => { if (e.pointerType === 'mouse' && !drag.current) hide.current = window.setTimeout(() => setOn(false), 1300); }}
       onPointerUp={() => { drag.current = null; hide.current = window.setTimeout(() => setOn(false), 1300); }}
       onPointerCancel={() => { drag.current = null; setOn(false); }}>
       {/* the holes: only on the wide bar */}

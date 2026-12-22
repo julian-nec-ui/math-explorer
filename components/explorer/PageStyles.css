@@ -411,3 +411,7 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 /* (it. 997) closed, the list takes no width: the box stays as wide as its buttons */
 [data-voice-dock] .mx-summary:not(.is-open) > ol { width: 0; }
 [data-voice-dock] .mx-summary-btn + .mx-summary:not(.is-open) { height: 0; }
+
+/* (it. 1014, Julian) where PageScrollHint is, its bar is the only one: the browser's own is hidden, scrolling stays */
+html[data-ownscroll], html[data-ownscroll] body, html[data-ownscroll] .steps-scroll[data-enter="f"] { scrollbar-width: none !important; }
+html[data-ownscroll]::-webkit-scrollbar, html[data-ownscroll] body::-webkit-scrollbar, html[data-ownscroll] .steps-scroll[data-enter="f"]::-webkit-scrollbar { display: none; }

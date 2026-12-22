@@ -1,6 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
-- 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes — useSmoothKeyboard.ts — NOTES-CLAUDE.md
+- 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes — useSmoothKeyboard.ts — notes/history-981-.md
 - 998 — the pointing hand moves smoothly — – — notes/history-981-.md
 - 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții — WandPointer.tsx, wandWords.ts, VoiceDock.tsx, TriFly.tsx, inlineFrac.tsx, voStops.ts — notes/history-981-.md
 - 996 — Voce: „Getting the voice ready” pe un rând; butoanele balonului teșite; balonul pliabil; triunghiuri mai mari; subsol PDF; Build it de la start cu numerele bazei; How to use Volume detaliat — VoiceControls.tsx, PageStyles.css, ExplainBalloon.tsx, TriFly.tsx, PdfStamp.tsx, volPlay.tsx — notes/history-981-.md
@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — NOTES-CLAUDE.md
 - 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box — wordCues.ts, voice.ts — NOTES-CLAUDE.md
 - 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — NOTES-CLAUDE.md
 - 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — NOTES-CLAUDE.md

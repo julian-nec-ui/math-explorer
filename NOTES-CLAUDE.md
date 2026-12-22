@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1013) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1014) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,6 +335,16 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R15 — ⚠ Bara browserului e ASCUNSĂ; singura bară de scroll e a noastră (Volume; it. 1014, 21 Dec 2026)
+- CERUT de Julian: nu vrea două bare. Cea îngustă a browserului (telefon ȘI computer) e ascunsă; derularea (deget, rotiță,
+  trackpad) rămâne cea normală, bara noastră doar o urmează și poate fi trasă.
+- UNDE: `components/explorer/PageScrollHint.tsx` (pusă de VolumeBoard pe orice ecran) pune `html[data-ownscroll]` cât e
+  montată; `PageStyles.css` (la sfârșit) ascunde bara paginii și a ferestrei tablei (`.steps-scroll[data-enter="f"]`).
+- CE DERULEAZĂ: fereastra tablei dacă are ce derula, altfel pagina (`scroller()`). Nu presupune că e mereu `window`.
+- NU da înapoi: lățimea (15 px; 6 px în repaus) — NU se schimbă; înălțimea = 0.51 din partea reală (`SHARE`).
+- DACĂ un subiect nou primește bara: pune `<PageScrollHint />` în tabla lui; nu ascunde bara browserului fără ea.
+- DE VERIFICAT pe telefon real: iPhone Safari poate să-și arate totuși bara.
+
 ### R14 — ⚠ Banda neagră / sclipirea pe telefon = pagina rămâne fără memorie pentru straturi (it. 1012, 21 Dec 2026)
 - SIMPTOM: pe S26 Ultra (Chrome, portrait), când jumătățile de la Learn / Explore se unesc, jos apare o clipă o bandă închisă;
   la întâmplare. Citește asta ÎNAINTE de a atinge animația panourilor (GradeChips): ea NU e de vină (R1: ~25 de încercări).
@@ -581,6 +591,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter
+- `PageScrollHint` now on computer too: it follows the board's window (`.steps-scroll[data-enter="f"]`) or the page,
+  whichever scrolls; shows on scroll, touch or mouse near the right edge; stays under a resting mouse.
+- The browser's own bar is hidden while it is mounted (`html[data-ownscroll]`, PageStyles.css). Width unchanged.
+- To check on real phones: iPhone Safari may not obey the hiding.
+
 ### 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box
 - `explorer/wordCues.ts` (new): `runCues(text, [[word, act], …])` — a board acts when the voice reaches the WORD, never after
   milliseconds; VolumeBoard `tell(text, cues)` / `draw(line, start, go, end)`. Sentences say where a line starts, goes, ends.
@@ -656,6 +672,3 @@ Agreed in chat mock-ups, NOT yet in the app (waiting for his go): center points 
 
 ### 1000 — Say it again: Summary is away until it has been said
 Julian: pressing Say it again, Summary disappears and comes back when the replay ends (`voiceDone` in voice.ts; `Summary away` in ExplainBalloon — invisible, its place kept, the list closed).
-
-### 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes
-`components/site/useSmoothKeyboard.ts` (SiteShell, every `.site-card` field): a tap focuses the field itself — for that instant moved 2000px up, so the browser finds nothing to jump to —, then the page glides (0.52 s) the card up under the tabs; leaving, it glides back. Body padding gives the room. Emulated 375×812 only (no keyboard there): to confirm on the real phone.
