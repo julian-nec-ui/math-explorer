@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1021) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1022) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -618,6 +618,9 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1022 — Two more built-in test accounts: adi, vlad
+- `lib/accounts.ts`, made like the others (salt + PBKDF2 fingerprint); lower case, typed in any case.
 
 ### 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back
 - ResumeHold moved from VolumeBoard to MathExplorer; Pause is a hold everywhere (« » and the tour as before).

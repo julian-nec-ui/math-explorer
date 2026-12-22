@@ -6,7 +6,7 @@
 // The passwords are not stored — only a fingerprint of each: PBKDF2 with SHA-256, 150,000 rounds, a random 16-byte salt
 // per account, 32 bytes, in hex (made once with Node's crypto.pbkdf2Sync; checked here with the browser's Web Crypto,
 // which gives the same bytes). A fingerprint can't be turned back into the password.
-// (it. 594, Julian) the test accounts' password: 123 (all four) — test only; to change before real use.
+// (it. 594, Julian) the test accounts' password: 123 (all six) — test only; to change before real use.
 
 import { pbkdf2Sha256 } from './pbkdf2';
 
@@ -20,6 +20,9 @@ export const ACCOUNTS: readonly Account[] = [
   { username: 'julian', email: 'julian@mathexplorer.com', salt: '68a7680ca97fbe15ff9a1d45fda20055', hash: 'baa6c26f4da5d52ef2b70bf623da19effd58164a5a88f4861fbb1330ce8e7704' },
   { username: 'ana', email: 'ana@mathexplorer.com', salt: '9b31df133236a9bd68890b97035e95ef', hash: 'a3dc9596228e7815f6205954f173b1c9d65afeb86537d45af4e172f4b6662ded' },
   { username: 'teacher', email: 'teacher@mathexplorer.com', salt: '0c01f8f0c46766abb3562d1a7b164eb3', hash: '7e34a5da889276b0f0f3a96fd29c4fa784e5d31e5f3001e775867819b9faab3b' },
+  // (it. 1022, Julian)
+  { username: 'adi', email: 'adi@mathexplorer.com', salt: 'ba7364cf6451197c5bfc1ffbb1479e83', hash: 'd0ece3ad0c3ccaac949388111cf2fc8340268e3523ddbff858b9b254e6925bfa' },
+  { username: 'vlad', email: 'vlad@mathexplorer.com', salt: 'c3a187214118682052633117f382fc3d', hash: '305c6f14bbf175ac87f6dcca7929006ef19cdf14889d75937978ca64d613185f' },
 ];
 
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');

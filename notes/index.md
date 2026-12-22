@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — NOTES-CLAUDE.md
 - 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — NOTES-CLAUDE.md
 - 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held — – — NOTES-CLAUDE.md
 - 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen — – — NOTES-CLAUDE.md
