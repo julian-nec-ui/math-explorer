@@ -348,8 +348,9 @@ mai facem, unde e în cod. Cele mai noi sus.
   nu e mai mare decât ce desenează; nu pune un desen mic într-un strat cât ecranul; nu adăuga straturi „ca să fie lin”.
 - TEST după orice schimbare la emblemă, fundal, panourile de start sau straturi noi: claude-tools/phone-tiles.cjs (cum se
   rulează: la începutul lui). Bun = missFrames 0, oom 0. Înainte: 12/12 rulări cu dale lipsă; după: 0/12. Marja e ~10%.
-- STARE: verificat în Chrome cu limita telefonului; ÎNCĂ neconfirmat de Julian pe S26 și neștiut dacă ecranul e pe QHD+
-  (la FHD+ testul nu arăta dale lipsă nici înainte). Dacă banda revine: întreabă rezoluția, rulează testul, micșorează straturile.
+- STARE: verificat în Chrome cu limita telefonului; Julian, 21 Dec 2026, 22:37: „glitch-ul se pare că a dispărut”. Banda era
+  la întâmplare (~50%), deci dacă revine: întreabă rezoluția ecranului (QHD+ / FHD+, încă neștiută; la FHD+ testul nu arăta
+  dale lipsă nici înainte), rulează testul, micșorează straturile.
 
 ### R13 — Volume (clasa a 8-a): tabla 3D, How it is built, piramidele pe 7 baze, triunghiurile Pitagora (it. 950–995)
 - Fișiere: `components/operations/grade8/` — `VolumeBoard.tsx` (tabla: taburi, formule `linesOf`, Explain to Me), `volGeo.tsx`
@@ -585,7 +586,7 @@ MEASURED at last (see R1's addition). Chrome on Android gives a page 256 MB for 
 emblem alone took five screen-sized layers. Now: rad, cube, sphere, pyramid each an svg cut to its own box (MathLogo CROP,
 `--fade`), and on an upright phone the fading edge is inside each layer (`.site-logo-flat`, `.site-ring-layer > svg`), not
 over the turning ring (that needed one more layer). Visible tiles 154 → 118 MB (at 3.5×). Looks the same; the panels'
-animation (GradeChips) untouched. To be confirmed on Julian's S26.
+animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes
 VoiceDock `left`: once a written line reaches the box in the board's right corner, it goes to the left corner, once, and
