@@ -147,18 +147,20 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           It takes no room and no clicks. (it. 576, Julian) on every tab: What we do, Explore math and Contact us fainter
           (12%, .site-logo-soft) — they have more words, in see-through cards */}
       <div aria-hidden="true" className={`site-logo-full pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
-        <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
-        <MathLogo part="rest" className="relative block w-full h-auto" />
+        <div className="site-logo-flat">
+          <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
+          <MathLogo part="rest" className="relative block w-full h-auto" />
+        </div>
         {/* (it. 809) the turning ring in a layer of its own, turned as a whole (site.css .site-ring-layer) */}
-        <MathLogo part="ring" className="site-ring-layer absolute inset-0 w-full h-auto" />
+        <div className="site-ring-layer absolute inset-0"><MathLogo part="ring" className="block w-full h-auto" /></div>
       </div>
       {/* (it. 779, Julian) the glass cube, sphere and pyramid in a layer of their own, brighter, with a soft light round them */}
       <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
-        <MathLogo part="solids" className="relative block w-full h-auto" />
+        <MathLogo part="cube" /><MathLogo part="sphere" /><MathLogo part="pyramid" />
       </div>
       {/* (it. 817, Julian) the sphere's dotted triangle in a layer of its own, at full strength, with a soft glow */}
       <div aria-hidden="true" className={`site-logo-full site-logo-rad pointer-events-none fixed ${logoZ}`}>
-        <MathLogo part="rad" className="relative block w-full h-auto" />
+        <MathLogo part="rad" />
       </div>
       <div className={`mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10 ${logoZ === 'z-0' ? 'relative z-[1]' : ''}`}>
         <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">

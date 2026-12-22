@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1011) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1012) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,6 +335,22 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R14 — ⚠ Banda neagră / sclipirea pe telefon = pagina rămâne fără memorie pentru straturi (it. 1012, 21 Dec 2026)
+- SIMPTOM: pe S26 Ultra (Chrome, portrait), când jumătățile de la Learn / Explore se unesc, jos apare o clipă o bandă închisă;
+  la întâmplare. Citește asta ÎNAINTE de a atinge animația panourilor (GradeChips): ea NU e de vină (R1: ~25 de încercări).
+- CAUZA (măsurată): Chrome pe Android dă unei pagini 256 MB pentru dalele straturilor, oricât de puternic e telefonul. La
+  QHD+ (3,5×) un strat cât ecranul = ~17 MB. Emblema avea 5 astfel de straturi; cu jumătățile + panoul real se trecea de
+  limită, iar Chrome desena cadrul fără dalele de jos (se vedea fundalul).
+- FIX (nu-l da înapoi): MathLogo.tsx — părțile 'cube', 'sphere', 'pyramid', 'rad' în svg-uri tăiate la cutia lor (CROP,
+  `--fade`), nu într-un svg cât emblema; SiteShell.tsx — `.site-logo-flat` și `.site-ring-layer` ca <div>; site.css, telefon
+  vertical — masca pe fiecare strat, NU pe `.site-logo-full` (o mască peste inelul care se învârte cere încă un strat).
+- REGULA pentru orice pagină: un strat (will-change, position fixed, animație transform / opacity, mască peste ceva animat)
+  nu e mai mare decât ce desenează; nu pune un desen mic într-un strat cât ecranul; nu adăuga straturi „ca să fie lin”.
+- TEST după orice schimbare la emblemă, fundal, panourile de start sau straturi noi: claude-tools/phone-tiles.cjs (cum se
+  rulează: la începutul lui). Bun = missFrames 0, oom 0. Înainte: 12/12 rulări cu dale lipsă; după: 0/12. Marja e ~10%.
+- STARE: verificat în Chrome cu limita telefonului; ÎNCĂ neconfirmat de Julian pe S26 și neștiut dacă ecranul e pe QHD+
+  (la FHD+ testul nu arăta dale lipsă nici înainte). Dacă banda revine: întreabă rezoluția, rulează testul, micșorează straturile.
+
 ### R13 — Volume (clasa a 8-a): tabla 3D, How it is built, piramidele pe 7 baze, triunghiurile Pitagora (it. 950–995)
 - Fișiere: `components/operations/grade8/` — `VolumeBoard.tsx` (tabla: taburi, formule `linesOf`, Explain to Me), `volGeo.tsx`
   (`VolFig`: desenul 2D din explicație la cilindru/con/sferă — apa, conul turnat; lecții/teste/PDF), `VolSpin.tsx` (corpul 3D
@@ -455,6 +471,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - (it. 897) Același tip de sclipire la ieșirea din Sign in: filter: blur pe .site-bg și backdrop-blur pe Working — scoase.
 - (it. 898–901, confirmat de Julian pe telefon) Sign in și Log out fără sclipire. Rețeta pentru orice trecere între pagini: un văl opac în <body> (supraviețuiește schimbării de pagină) acoperă tot; pagina veche NU se stinge ea însăși (fără opacity/filter pe straturi grele); după ce pagina nouă există, animațiile ei de intrare sunt terminate (`finish()`, nu cele infinite), 2 cadre + 250 ms ca straturile grele să fie desenate, abia apoi vălul se ridică. Fără backdrop-filter pe văl. Atenție la keyframes: prima valoare trebuie să fie exact starea curentă (0.85 vs 0.9 a dat o luminare).
 - Testarea pe telefon: serverul local la http://<IP Mac>:3000 (allowedDevOrigins în next.config.ts; PBKDF2 în JS când lipsește crypto.subtle). Altfel telefonul vede site-ul publicat, adică ultimul push.
+- (it. 1012) CAUZA MĂSURATĂ: memoria. Pe Android, Chrome dă unei pagini 256 MB pentru dalele straturilor (fix, oricât RAM ar
+  avea telefonul); la QHD+ (3,5×) un strat cât ecranul = ~17 MB vizibil, iar pagina de start era la limită doar cu emblema.
+  Peste limită, dalele de jos lipsesc un cadru = banda. Explică tot istoricul (glow, mască, 3 straturi / parte, cadrul cât
+  pagina: toate cer memorie). REPRODUCERE fără telefon: Chrome cu fereastră (Xvfb) `--use-gl=angle --use-angle=swiftshader
+  --enable-gpu-rasterization --force-gpu-mem-available-mb=21` la 412×860, 1× (= 256 MB la 3,5×), trace „cc”, câmpul
+  „missing tiles” din LayerTreeHostImpl::CalculateRenderPasses. Vechi: 12/12 rulări cu dale lipsă după unire; nou: 0/12.
+  Regula: niciun strat (will-change, fixed, mask peste ceva care se mișcă) mai mare decât ce desenează.
 - Ce NU a ajutat (nu repeta): oprirea / pauza animației din fundal (848, 850, 863, 868, 870), fade pe tot cadrul (843 —
   taburile clipeau), panoul într-o bucată (845), buffer / card negru dedesubt (855 — mai rău), wipe (853 — mai rău),
   jumătăți invizibile păstrate (866 — taburile clipeau tare), oprirea la 95% / 1.5 px / 0.5 px (856–861), opacitate pe
@@ -499,6 +522,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 
 ## Lessons learned (don't repeat)
+- (it. 1012) A flash / dark band only on a real phone: count the layers' memory first (R14, claude-tools/phone-tiles.cjs), don't touch the animation.
 - Julian, 2026-11-20: "try not to make mistakes". Before reporting a change done: look at what else depends on what
   changed (sizes, widths, alignment, other operations) and check it too; compare before / after in his Chrome for
   everything visible, not just the thing asked; say so if anything else looks different.
@@ -555,6 +579,13 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory
+MEASURED at last (see R1's addition). Chrome on Android gives a page 256 MB for its layers' tiles, whatever the phone; the
+emblem alone took five screen-sized layers. Now: rad, cube, sphere, pyramid each an svg cut to its own box (MathLogo CROP,
+`--fade`), and on an upright phone the fading edge is inside each layer (`.site-logo-flat`, `.site-ring-layer > svg`), not
+over the turning ring (that needed one more layer). Visible tiles 154 → 118 MB (at 3.5×). Looks the same; the panels'
+animation (GradeChips) untouched. To be confirmed on Julian's S26.
 
 ### 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes
 VoiceDock `left`: once a written line reaches the box in the board's right corner, it goes to the left corner, once, and
@@ -617,13 +648,3 @@ Julian: pressing Say it again, Summary disappears and comes back when the replay
 
 ### 998 — the pointing hand moves smoothly
 Julian: the hand trembled; wants smooth motion and a smooth stop. Causes in `WandPointer`: the 'tap' replayed at every small shift, a CSS transition restarted by every new spot, a lost text node sent it to the line's start. Now one rAF critically damped spring (behind a sliding aim) moves hand and light, follows the board's scrolling at once, the tap is gone, a lost word is found again by its text, mirroring has a margin.
-
-### 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții
-- Doar pe table care cer asta (`data-say-wand` pe rădăcină, `data-wand-zone="lines"|"figure"`) — azi numai Volume. Celelalte lecții: balonul ca înainte. Balonul turului How to use (`say.free`) rămâne lângă buton.
-- `explorer/WandPointer.tsx` (mâna SVG: baghetă neagră metalizată cu caneluri drepte, vârf argintiu + punct alb; lumina sub cuvânt) + `explorer/wandWords.ts` (cuvântul rostit → token scris; recăutat la 0,3 s până apare eticheta). Culorile vârfului au sens fix: argintiu explică, violet figura, turcoaz Pitagora, auriu rezultatul (`data-wand-result` = `Ok`). După rezultat mâna se retrage (2,5 s), lumina rămâne.
-- `explorer/VoiceDock.tsx`: fix în colțul dreapta-jos (telefon culcat: stânga-jos, sub butoane), tras cu degetul / mouse-ul (> 6 px = tras, nu click), ține minte locul (`math-explorer-voice-dock`); pe telefon pagina primește loc dedesubt. Rândul 1 Pause (chihlimbar mai deschis) + Say it again; rândul 2 Summary (stins până la „Done!”) + difuzor, Aa, voci. Pliată: doar difuzorul, triunghiul pe colț.
-- `TriFly.tsx`: locul triunghiului din rând crește la 92 × 66 când aterizează (nu mai acoperă formulele).
-- Fracții: B la romb / triunghi (`over`), Summary (`fracLine` în `math/inlineFrac.tsx`).
-- `tours/voStops.ts` carusel = `[data-vo-bases]`; `balloonText` citește și `[data-said-text]` (cutia cu cuvintele ascunse).
-- Verificat: tsc, eslint (doar avertismente vechi); desktop, tabletă, telefon în ambele poziții; How to use cap-coadă pe desktop. Neverificat: PDF-ul (descarcă un fișier).
-Flicker fix (Julian: the window shook up and down): the dock had the balloon's `boxRef`, so the balloon's page-scrolling acted on a fixed box, against the wand's — it has its own `dockBox`. And the wand does not scroll while a triangle is out / about to fly (`data-tri-fly`, `body[data-page-held]`). Measured: 375×812 only downward; 844×390 one move down for the landed triangle, back once after it leaves.

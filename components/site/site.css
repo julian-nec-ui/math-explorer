@@ -491,6 +491,14 @@ nav[data-noic] .site-tab-ic { display: none; }
    small screen it hardly shows. A phone sideways, a tablet, a desktop: as before */
 @media (width < 48rem) and (orientation: portrait) {
   .site-logo-full, .site-logo-full.site-logo-solids, .site-logo-full.site-logo-rad { filter: none; }
+  /* (it. 1012, Julian: a dark band at the screen's foot, now and then, just as Learn's / Explore's halves met) measured: the
+     emblem alone took five screen-sized layers, over half of the 256 MB Chrome on Android gives a page; the halves took the
+     rest and, when they met, the lowest pieces of the page were left out for a moment. Its edge fades inside each layer
+     (a fade over a turning part needs one more layer), and each solid is a layer of its own size (MathLogo CROP) */
+  .site-logo-full, .site-logo-full.site-logo-solids { -webkit-mask-image: none; mask-image: none; }
+  .site-logo-flat, .site-ring-layer > svg { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
+  .site-logo-rad > svg { will-change: transform; }
+  .site-logo-solids > svg { -webkit-mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); will-change: transform; }
 }
 
 /* (it. 916, Julian) the app's name on What we do, Explore math, Contact us (SiteMark): normal letters (not the row's

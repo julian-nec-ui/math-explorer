@@ -10,7 +10,7 @@
 // one circle (r 56) round the ring, clear of it. `simple` (a phone): fewer, bigger, thicker
 // parts — the fine ones (the formulas on the ring, the grids, the graph's label) can't be read that small.
 // Original artwork (no outside images); decorative only (aria-hidden)
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type CSSProperties } from 'react';
 
 const INF = 'M0 0C2.2-4.2 8.6-4.2 8.6 0C8.6 4.2 2.2 4.2 0 0C-2.2-4.2-8.6-4.2-8.6 0C-8.6 4.2-2.2 4.2 0 0Z';
 const MINUS = '#ff1a75';
@@ -86,12 +86,22 @@ const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? 
 
 // (it. 779, Julian) 'solids': the glass cube, sphere and pyramid alone — the page shows them in a layer of their own, brighter
 // than the rest of the emblem (SiteShell, .site-logo-solids); 'rest' is then all but them and the tools
-export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'solids' | 'ring' | 'rad' }): ReactElement {
+// (it. 1012, Julian: a dark band at a phone's foot as Learn's / Explore's halves met) 'cube', 'sphere', 'pyramid', 'rad': each
+// in an svg cut to its own box (CROP, in the emblem's 120 units), standing exactly where it stood. In one emblem-sized svg
+// each layer cost a whole screen of the page's picture memory — Chrome on Android has 256 MB for a page, whatever the
+// phone; past it, pieces of the page are left out for a moment
+type Solid = 'cube' | 'sphere' | 'pyramid' | 'rad';
+// (the sphere's box holds it in its three places: as drawn, moved on a phone upright, moved on a phone sideways)
+const CROP: Record<Solid, [number, number, number, number]> = { cube: [83, 83, 30, 32], sphere: [54, 5, 40, 34], pyramid: [-4, 62, 33, 33], rad: [54, 5, 40, 34] };
+const isSolid = (p: string): p is Solid => p in CROP;
+const pc = (v: number) => `${(v * 100).toFixed(4)}%`;
+export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'ring' | Solid }): ReactElement {
   // (it. 809, Julian: the background flickered on a phone, at random) 'ring': the turning dotted circle and its formulas
   // alone, in an svg of their own that the page turns as a whole (site.css .site-ring-layer) — the graphics card turns
   // it, nothing is redrawn; before, the ring turned inside the big emblem and the whole emblem (its glow, its fading
   // edge, every formula) was redrawn at every frame. 'rest' is then without it
-  const showTools = part === 'all' || part === 'tools', showRest = part === 'all' || part === 'rest', showSolids = part === 'all' || part === 'solids';
+  const showTools = part === 'all' || part === 'tools', showRest = part === 'all' || part === 'rest', crop = isSolid(part) ? CROP[part] : null;
+  const showOne = (n: Solid) => part === 'all' || part === n;
   const ringOnly = part === 'ring', showRing = part === 'all' || ringOnly;
   // (it. 817, Julian: the sphere's dotted triangle lost its shine under the solids' 62% and the emblem's fading edge)
   // 'rad': the triangle alone, where the sphere is, in a layer of its own at full strength with a soft glow (SiteShell,
@@ -244,7 +254,10 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     </>
   );
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox={crop ? crop.join(' ') : '0 0 120 120'} className={className} aria-hidden="true" focusable="false"
+      style={crop ? { position: 'absolute', left: pc(crop[0] / 120), top: pc(crop[1] / 120), width: pc(crop[2] / 120), height: pc(crop[3] / 120),
+        // (site.css: a phone upright fades each one by the emblem's own edge — the same circle, seen from its box)
+        '--fade': `${pc(60 / crop[2])} ${pc(60 / crop[3])} at ${pc((60 - crop[0]) / crop[2])} ${pc((60 - crop[1]) / crop[3])}` } as CSSProperties : undefined}>
       <defs>
         <linearGradient id={id('rc')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#67e8f9" /><stop offset="1" stopColor="#0e7490" /></linearGradient>
         <linearGradient id={id('pm')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ecfdf5" /><stop offset=".45" stopColor="#6ee7a0" /><stop offset=".55" stopColor="#22c55e" /><stop offset="1" stopColor="#14532d" /></linearGradient>
@@ -356,18 +369,14 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
               <ellipse cx="1" cy="11.2" rx="8" ry="1.6" fill="none" /><circle r="10" fill="none" />{radii}
             </svg></g>
           )}
-          {showSolids && (
-            <>
           {/* (it. 779, Julian — mock-up B5) the three solids as far from the big ring as the pyramid (the reference): the cube a
               little closer (and 2–3 px back along the diagonal), the sphere smaller (14.5, was 24) and moved left along the
               ring — out from under the sign in card */}
-          <svg x="85.06" y="84.98" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>
+          {showOne('cube') && <svg x="85.06" y="84.98" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>}
           {/* (it. 797, Julian) in a group of its own, so a phone can move and shrink it (site.css .site-sphere) */}
-          <g className="site-sphere"><svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg></g>
+          {showOne('sphere') && <g className="site-sphere"><svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg></g>}
           {/* (it. 587, Julian) the glass pyramid: left, halfway between × and the ruler, tilted 14° */}
-          <svg x="2" y="68" width="21" height="21" viewBox="-13 -13 26 28" overflow="visible"><g transform="rotate(-14)">{pyramid}</g></svg>
-            </>
-          )}
+          {showOne('pyramid') && <svg x="2" y="68" width="21" height="21" viewBox="-13 -13 26 28" overflow="visible"><g transform="rotate(-14)">{pyramid}</g></svg>}
         </>
       )}
     </svg>
