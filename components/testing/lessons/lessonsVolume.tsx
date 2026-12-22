@@ -3,74 +3,130 @@
 // (it. 950) Volume — grade 8 (8.G.9): what volume is (the base times the height); the cylinder; the diameter; the cone as
 // a third; then (Advanced) the sphere, finding the height, which holds the most, and real-life volumes. Julian: 3–4
 // examples a lesson. Each lesson's Show me / Try it: questions of its kinds (voModel), new numbers every time
-import { type ReactNode } from 'react';
+// (it. 1025, Julian: "the lessons too, like Learning") Learn's own numbers are new every time as well, from 1 to 25, flat
+// shapes and tall ones; the shape stays while it is explained and the working is written under it, line by line, each
+// line when the voice says it (`work`, work.tsx)
 import { type LessonDef } from './lessonExamples';
-import { Fig, Fig3 } from '../model/voModel';
-import { Fr } from '../../operations/grade8/volGeo';
+import { Fig, Fig3, pairOf } from '../model/voModel';
+import { freshRng } from '../model/probModel';
+import { Fr, about, coneV, cylV, pn, sphV } from '../../operations/grade8/volGeo';
 import { BuildStrip } from '../../operations/grade8/volBuild';
+import { Rad } from '../../operations/grade8/pyGeo';
+import { type Work } from './work';
 
-const W = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1.5 px-5 py-4 text-[1.3rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{children}</span>;
+const PI = Math.PI;
+// (a cylinder's, a cone's, a sphere's working, each line at its word)
+const cylW = (r: number, h: number): Work[] => [{ k: 'Base area', s: `π · ${r}² = ${pn(r * r)}`, at: `${pn(r * r)}` }, { k: 'So', s: `V = ${pn(r * r)} · ${h} = [${pn(cylV(r, h))}]`, at: `${pn(cylV(r, h))}` }];
+const coneW = (r: number, h: number): Work[] => [{ k: 'Cylinder', s: `π · ${r}² · ${h} = ${pn(cylV(r, h))}`, at: `${pn(cylV(r, h))}` }, { k: 'So', s: `V = 1/3 · ${pn(cylV(r, h))} = [${pn(coneV(r, h))}]`, at: `${pn(coneV(r, h))}` }];
+const sphW = (r: number): Work[] => [{ s: `${r}³ = ${r ** 3}`, at: String(r ** 3) }, { k: 'So', s: `V = 4/3 · ${pn(r ** 3)} = [${pn(sphV(r))}]`, at: `${pn(sphV(r))}` }];
 
 export const VO_LESSONS: LessonDef[] = [
   // ——— Basic ———
-  { id: 'vo1', examples: [], vo: ['base'], plv: 0, part: 'basic', title: 'What volume is', sub: 'How much a shape holds', pages: () => [
-    { text: <><b>Volume</b> is how much space is inside a shape: how much water it holds. We measure it in cubes, like cm³.</>, pic: <Fig t={0} r={3} h={4} fill={1} /> },
-    { text: <>A cylinder is a stack of circles. Start with the bottom one: its area is <b>πr²</b>. With r = 3 that is 9π.</>, pic: <Fig t={0} r={3} h={4} disk /> },
-    { text: <>With r = 2 the base is 4π; with r = 5 it is 25π. Square the radius, then write π.</>, pic: <Fig t={0} r={5} h={4} disk /> },
-  ] },
-  { id: 'vo2', examples: [], vo: ['cyl'], plv: 0, part: 'basic', title: 'The cylinder', sub: 'The base times the height', pages: () => [
-    { text: <>How a cylinder is built: take a <b>circle</b> and lift it <b>straight up</b>. Every layer is the same circle, h layers high.</>, pic: <BuildStrip shape="cylinder" /> },
-    { text: <>Pile the base up, layer by layer, h layers high: <b>V = πr²h</b>.</>, pic: <Fig t={0} r={3} h={5} fill={1} /> },
-    { text: <>r = 3, h = 5: the base is 9π, times 5 is 45π. About 141.4.</>, pic: <W><span>V = π·3²·5</span><span>= 45π ≈ 141.4</span></W> },
-    { text: <>r = 2, h = 7: 4π · 7 = 28π.</>, pic: <Fig t={0} r={2} h={7} /> },
-    { text: <>r = 4, h = 3: 16π · 3 = 48π.</>, pic: <Fig t={0} r={4} h={3} /> },
-  ] },
-  { id: 'vo3', examples: [], vo: ['diam'], plv: 1, part: 'basic', title: 'Using the diameter', sub: 'Halve it first', pages: () => [
-    { text: <>Sometimes you get the <b>diameter</b>, the whole width. The radius is half of it.</>, pic: <Fig t={0} r={3} h={5} dia /> },
-    { text: <>d = 6, h = 5: r = 3, so V = 9π · 5 = 45π.</>, pic: <W><span>r = 6 ÷ 2 = 3</span><span>V = 45π</span></W> },
-    { text: <>d = 10, h = 2: r = 5, V = 25π · 2 = 50π.</>, pic: <Fig t={0} r={5} h={2} dia /> },
-  ] },
-  { id: 'vo4', examples: [], vo: ['third', 'cone'], plv: 1, part: 'basic', title: 'The cone', sub: 'One third of the cylinder', pages: () => [
-    { text: <>How a cone is built: lift a <b>circle</b> and make it <b>smaller</b> as it rises, evenly, until it is a point at the top.</>, pic: <BuildStrip shape="cone" /> },
-    { text: <>A cone with the same base and height as a cylinder. Pour it in: it fills only a <b>third</b>.</>, pic: <Fig t={1} r={3} h={5} cyl fill={1 / 3} narrow={false} w={300} /> },
-    { text: <>Three cones fill the cylinder, so <b>V = 1/3πr²h</b>.</>, pic: <Fig t={1} r={3} h={5} /> },
-    { text: <>r = 3, h = 5: the cylinder is 45π, the cone 45π ÷ 3 = 15π.</>, pic: <W><span><Fr>1/3</Fr> · 45π = 15π</span></W> },
-    { text: <>r = 2, h = 6: the cylinder 24π, the cone 8π.</>, pic: <Fig t={1} r={2} h={6} /> },
-  ] },
+  { id: 'vo1', examples: [], vo: ['base'], plv: 0, part: 'basic', title: 'What volume is', sub: 'How much a shape holds', pages: () => {
+    const g = freshRng(), [r, h] = pairOf(g, 1, false, 2), r1 = g.int(1, 4), r2 = g.int(r1 + 2, 25);
+    return [
+      { text: <><b>Volume</b> is how much space is inside a shape: how much water it holds. We measure it in cubes, like cm³.</>, pic: <Fig t={0} r={r} h={h} fill={1} /> },
+      { text: <>A cylinder is a stack of circles. Start with the bottom one: its area is <b>πr²</b>. With r = {r} that is {pn(r * r)}.</>, pic: <Fig t={0} r={r} h={h} disk />, work: [{ k: 'Base area', s: 'π · r²', big: true, at: 'πr²' }, { k: 'So', s: `π · ${r}² = [${pn(r * r)}]`, at: `${pn(r * r)}` }] },
+      { text: <>With r = {r1} the base is {pn(r1 * r1)}. A small circle!</>, pic: <Fig t={0} r={r1} h={h} disk />, work: [{ k: 'Base area', s: `π · ${r1}² = [${pn(r1 * r1)}]`, at: `${pn(r1 * r1)}` }] },
+      { text: <>With r = {r2} it is {pn(r2 * r2)}. Square the radius, then write π.</>, pic: <Fig t={0} r={r2} h={h} disk />, keep: true, work: [{ k: 'Base area', s: `π · ${r2}² = [${pn(r2 * r2)}]`, at: `${pn(r2 * r2)}` }] },
+    ];
+  } },
+  { id: 'vo2', examples: [], vo: ['cyl'], plv: 0, part: 'basic', title: 'The cylinder', sub: 'The base times the height', pages: () => {
+    const g = freshRng(), [r, h] = pairOf(g, 0, false, 2), [r1, h1] = pairOf(g, 1, false, 1), [r2, h2] = pairOf(g, 1, false, 0);
+    return [
+      { text: <>How a cylinder is built: take a <b>circle</b> and lift it <b>straight up</b>. Every layer is the same circle, h layers high.</>, pic: <BuildStrip shape="cylinder" /> },
+      { text: <>Pile the base up, layer by layer, h layers high: <b>V = πr²h</b>.</>, pic: <Fig t={0} r={r} h={h} fill={1} />, work: [{ s: 'V = π · r² · h', big: true, at: 'V' }] },
+      { text: <>r = {r}, h = {h}: the base is {pn(r * r)}, times {h} is {pn(cylV(r, h))}. About {about(PI * cylV(r, h))}.</>, work: [...cylW(r, h), { s: `V ≈ [${about(PI * cylV(r, h))}]`, at: 'About' }] },
+      { text: <>A tall one: r = {r1}, h = {h1}. The base is {pn(r1 * r1)}, times {h1} is {pn(cylV(r1, h1))}.</>, pic: <Fig t={0} r={r1} h={h1} />, work: cylW(r1, h1) },
+      { text: <>A flat one: r = {r2}, h = {h2}. The base is {pn(r2 * r2)}, times {h2} is {pn(cylV(r2, h2))}.</>, pic: <Fig t={0} r={r2} h={h2} />, work: cylW(r2, h2) },
+    ];
+  } },
+  { id: 'vo3', examples: [], vo: ['diam'], plv: 1, part: 'basic', title: 'Using the diameter', sub: 'Halve it first', pages: () => {
+    const g = freshRng(), [r, h] = pairOf(g, 1, false, 2), [r1, h1] = pairOf(g, 1, false, g.int(0, 1));
+    const w = (a: number, b: number): Work[] => [{ k: 'Radius', s: `r = ${2 * a} ÷ 2 = [${a}]`, at: 'r' }, { k: 'So', s: `V = ${pn(a * a)} · ${b} = [${pn(cylV(a, b))}]`, at: `${pn(cylV(a, b))}` }];
+    return [
+      { text: <>Sometimes you get the <b>diameter</b>, the whole width. The radius is half of it.</>, pic: <Fig t={0} r={r} h={h} dia />, work: [{ s: 'r = d ÷ 2', big: true, at: 'half' }] },
+      { text: <>d = {2 * r}, h = {h}: r = {r}, so V = {pn(r * r)} · {h} = {pn(cylV(r, h))}.</>, work: w(r, h) },
+      { text: <>d = {2 * r1}, h = {h1}: r = {r1}, so V = {pn(r1 * r1)} · {h1} = {pn(cylV(r1, h1))}.</>, pic: <Fig t={0} r={r1} h={h1} dia />, work: w(r1, h1) },
+    ];
+  } },
+  { id: 'vo4', examples: [], vo: ['third', 'cone'], plv: 1, part: 'basic', title: 'The cone', sub: 'One third of the cylinder', pages: () => {
+    const g = freshRng(), [r, h] = pairOf(g, 1, true, 2), [r1, h1] = pairOf(g, 1, true, g.int(0, 1));
+    return [
+      { text: <>How a cone is built: lift a <b>circle</b> and make it <b>smaller</b> as it rises, evenly, until it is a point at the top.</>, pic: <BuildStrip shape="cone" /> },
+      { text: <>A cone with the same base and height as a cylinder. Pour it in: it fills only a <b>third</b>.</>, pic: <Fig t={1} r={r} h={h} cyl fill={1 / 3} w={300} /> },
+      { text: <>Three cones fill the cylinder, so <b>V = 1/3πr²h</b>.</>, pic: <Fig t={1} r={r} h={h} />, work: [{ s: 'V = 1/3 · π · r² · h', big: true, at: 'V' }] },
+      { text: <>r = {r}, h = {h}: the cylinder is {pn(cylV(r, h))}, the cone {pn(cylV(r, h))} ÷ 3 = {pn(coneV(r, h))}.</>, work: coneW(r, h) },
+      { text: <>r = {r1}, h = {h1}: the cylinder is {pn(cylV(r1, h1))}, the cone {pn(coneV(r1, h1))}.</>, pic: <Fig t={1} r={r1} h={h1} />, work: coneW(r1, h1) },
+    ];
+  } },
   // (it. 951) the cube
-  { id: 'vo9', examples: [], vo: ['cube'], plv: 1, part: 'basic', title: 'The cube', sub: 'Six equal squares', pages: () => [
-    { text: <>How a cube is built: take a <b>square</b> and lift it <b>straight up</b>, as high as it is wide.</>, pic: <BuildStrip shape="cube" /> },
-    { text: <>Every edge is the same length a. The base is a · a, the height is a again: <b>V = a · a · a = a³</b>.</>, pic: <Fig3 t={3} a={4} /> },
-    { text: <>a = 3: V = 3 · 3 · 3 = 27.</>, pic: <W><span>3 · 3 · 3 = 27</span></W> },
-    { text: <>a = 5: V = 5 · 5 · 5 = 125.</>, pic: <Fig3 t={3} a={5} /> },
-  ] },
+  { id: 'vo9', examples: [], vo: ['cube'], plv: 1, part: 'basic', title: 'The cube', sub: 'Six equal squares', pages: () => {
+    const g = freshRng(), a = g.int(1, 9), b = g.int(10, 25);
+    const w = (x: number): Work[] => [{ k: 'So', s: `V = ${x} · ${x} · ${x} = [${x ** 3}]`, at: 'V' }];
+    return [
+      { text: <>How a cube is built: take a <b>square</b> and lift it <b>straight up</b>, as high as it is wide.</>, pic: <BuildStrip shape="cube" /> },
+      { text: <>Every edge is the same length a. The base is a · a, the height is a again: <b>V = a · a · a = a³</b>.</>, pic: <Fig3 t={3} a={a} />, work: [{ s: 'V = a · a · a = a³', big: true, at: 'V' }] },
+      { text: <>a = {a}: V = {a} · {a} · {a} = {a ** 3}.</>, work: w(a) },
+      { text: <>a = {b}: V = {b} · {b} · {b} = {b ** 3}.</>, pic: <Fig3 t={3} a={b} />, work: w(b) },
+    ];
+  } },
   // ——— Advanced ———
-  { id: 'vo5', examples: [], vo: ['sphere'], plv: 2, part: 'advanced', title: 'The sphere', sub: 'Two thirds of a cylinder', pages: () => [
-    { text: <>How a sphere is built: start at a point, move a <b>circle</b> up, let it grow to the full radius in the middle and shrink back to a point at the top.</>, pic: <BuildStrip shape="sphere" /> },
-    { text: <>A sphere fits in a cylinder 2r high. It takes <b>two thirds</b> of it: 2/3 · πr² · 2r = <b>4/3 πr³</b>.</>, pic: <Fig t={2} r={3} h={6} cyl w={200} /> },
-    { text: <>r = 3: 3³ = 27, 4/3 · 27 = 36. V = 36π.</>, pic: <W><span><Fr>4/3</Fr> · π · 27</span><span>= 36π</span></W> },
-    { text: <>r = 6: 6³ = 216, 4/3 · 216 = 288. V = 288π.</>, pic: <Fig t={2} r={6} h={12} w={200} /> },
-  ] },
-  { id: 'vo6', examples: [], vo: ['findH'], plv: 2, part: 'advanced', title: 'Finding the height', sub: 'Work backwards', pages: () => [
-    { text: <>A cylinder holds 36π and r = 3. Then 9π · h = 36π: <b>h = 36 ÷ 9 = 4</b>.</>, pic: <Fig t={0} r={3} h={4} hl="h = ?" /> },
-    { text: <>Holds 50π, r = 5: 25h = 50, h = 2.</>, pic: <W><span>25π · h = 50π</span><span>h = 2</span></W> },
-    { text: <>A cone holds 12π, r = 3: 1/3 · 9 · h = 12, 3h = 12, h = 4.</>, pic: <Fig t={1} r={3} h={4} hl="h = ?" /> },
-  ] },
-  { id: 'vo7', examples: [], vo: ['compare'], plv: 3, part: 'advanced', title: 'Which holds the most?', sub: 'Work out each one', pages: () => [
-    { text: <>A cylinder r = 2, h = 3: 12π. A cone r = 3, h = 3: 9π. A sphere r = 2: 32/3 π ≈ 10.7π.</>, pic: <span className="inline-flex gap-2"><Fig t={0} r={2} h={3} w={110} /><Fig t={1} r={3} h={3} w={110} /><Fig t={2} r={2} h={4} w={100} /></span> },
-    { text: <>The cylinder holds the most: 12π.</>, pic: <W><span>12π &gt; <Fr>32/3</Fr> π &gt; 9π</span></W> },
-    { text: <>Same r and h? The cylinder always beats the cone, three times over.</>, pic: <Fig t={1} r={3} h={5} cyl narrow={false} w={300} /> },
-  ] },
-  { id: 'vo8', examples: [], vo: ['story'], plv: 3, part: 'advanced', title: 'Volume in real life', sub: 'Cans, cups and balls', pages: () => [
-    { text: <>A soup can 8 cm wide and 10 cm tall: r = 4, V = 16π · 10 = 160π ≈ 503 cm³.</>, pic: <Fig t={0} r={4} h={10} dia /> },
-    { text: <>A paper cup (a cone) r = 3 cm, h = 8 cm: 1/3 · 9π · 8 = 24π ≈ 75 cm³.</>, pic: <Fig t={1} r={3} h={8} /> },
-    { text: <>A ball r = 6 cm: 4/3 π · 216 = 288π ≈ 905 cm³ of air.</>, pic: <Fig t={2} r={6} h={12} w={190} /> },
-  ] },
+  { id: 'vo5', examples: [], vo: ['sphere'], plv: 2, part: 'advanced', title: 'The sphere', sub: 'Two thirds of a cylinder', pages: () => {
+    const g = freshRng(), [r, r1] = g.shuffle([3, 6, 9, 12, 15, 18, 21, 24]);
+    return [
+      { text: <>How a sphere is built: start at a point, move a <b>circle</b> up, let it grow to the full radius in the middle and shrink back to a point at the top.</>, pic: <BuildStrip shape="sphere" /> },
+      { text: <>A sphere fits in a cylinder 2r high. It takes <b>two thirds</b> of it: 2/3 · πr² · 2r = <b>4/3 πr³</b>.</>, pic: <Fig t={2} r={r} h={2 * r} cyl w={240} />, work: [{ s: 'V = 2/3 · π · r² · 2r', at: 'thirds' }, { s: 'V = 4/3 · π · r³', big: true, at: '4/3' }] },
+      { text: <>r = {r}: {r}³ = {r ** 3}, 4/3 · {r ** 3} = {sphV(r)}. V = {pn(sphV(r))}.</>, pic: <Fig t={2} r={r} h={2 * r} />, keep: true, work: sphW(r) },
+      { text: <>r = {r1}: {r1}³ = {r1 ** 3}, 4/3 · {r1 ** 3} = {sphV(r1)}. V = {pn(sphV(r1))}.</>, pic: <Fig t={2} r={r1} h={2 * r1} />, work: sphW(r1) },
+    ];
+  } },
+  { id: 'vo6', examples: [], vo: ['findH'], plv: 2, part: 'advanced', title: 'Finding the height', sub: 'Work backwards', pages: () => {
+    const g = freshRng(), [r, h] = pairOf(g, 1, false, 1), [r1, h1] = pairOf(g, 1, false, 0), [r2, h2] = pairOf(g, 1, true, 2), c = coneV(r2, h2);
+    const w = (R: number, H: number): Work[] => [{ s: `${pn(R * R)} · h = ${pn(cylV(R, H))}`, at: 'h' }, { k: 'So', s: `h = ${cylV(R, H)} ÷ ${R * R} = [${H}]`, at: '÷' }];
+    return [
+      { text: <>A cylinder holds {pn(cylV(r, h))} and r = {r}. Then {pn(r * r)} · h = {pn(cylV(r, h))}: <b>h = {cylV(r, h)} ÷ {r * r} = {h}</b>.</>, pic: <Fig t={0} r={r} h={h} hl="h = ?" />, work: w(r, h) },
+      { text: <>A flat one holds {pn(cylV(r1, h1))}, r = {r1}. So {pn(r1 * r1)} · h = {pn(cylV(r1, h1))} and h = {cylV(r1, h1)} ÷ {r1 * r1} = {h1}.</>, pic: <Fig t={0} r={r1} h={h1} hl="h = ?" />, work: w(r1, h1) },
+      { text: <>A cone holds {pn(c)}, r = {r2}: 1/3 · {r2 * r2} · h = {c}. Three times as much: {r2 * r2} · h = {3 * c}, so h = {3 * c} ÷ {r2 * r2} = {h2}.</>, pic: <Fig t={1} r={r2} h={h2} hl="h = ?" />, work: [{ s: `1/3 · ${r2 * r2} · h = ${c}`, at: '1/3' }, { s: `${r2 * r2} · h = ${3 * c}`, at: 'Three' }, { k: 'So', s: `h = ${3 * c} ÷ ${r2 * r2} = [${h2}]`, at: 'so' }] },
+    ];
+  } },
+  { id: 'vo7', examples: [], vo: ['compare'], plv: 3, part: 'advanced', title: 'Which holds the most?', sub: 'Work out each one', pages: () => {
+    const g = freshRng(), names = ['cylinder', 'cone', 'sphere'];
+    for (;;) {
+      const [r, h] = [g.int(1, 7), g.int(1, 25)], [r1, h1] = [g.int(1, 9), g.pick([3, 6, 9, 12, 15, 24])], c = g.pick([3, 6]);
+      const v = [cylV(r, h), coneV(r1, h1), sphV(c)], o = [...v].sort((a, b) => b - a);
+      if (o[0] - o[1] < 3 || o[1] === o[2] || o[0] > 500) continue;
+      const n = (x: number) => v.indexOf(x);
+      const [r2, h2] = pairOf(g, 1, true, 2);
+      return [
+        { text: <>A cylinder r = {r}, h = {h}: {pn(v[0])}. A cone r = {r1}, h = {h1}: {pn(v[1])}. A sphere r = {c}: {pn(v[2])}.</>, pic: <span data-vo-fig className="flex items-end justify-center" style={{ width: 'min(100%, var(--pic-w, 360px))' }}><Fig t={0} r={r} h={h} w={360} part={0.33} /><Fig t={1} r={r1} h={h1} w={360} part={0.33} /><Fig t={2} r={c} h={2 * c} w={360} part={0.33} /></span>,
+          work: [{ k: 'Cylinder', s: `π · ${r}² · ${h} = ${pn(v[0])}`, at: `${pn(v[0])}` }, { k: 'Cone', s: `1/3 · π · ${r1}² · ${h1} = ${pn(v[1])}`, at: `${pn(v[1])}` }, { k: 'Sphere', s: `4/3 · π · ${c}³ = ${pn(v[2])}`, at: `${pn(v[2])}` }] },
+        { text: <>The {names[n(o[0])]} holds the most: {pn(o[0])}.</>, work: [{ s: `[${pn(o[0])}] > ${pn(o[1])} > ${pn(o[2])}`, at: 'most' }] },
+        { text: <>Same r and h? The cylinder always beats the cone, three times over.</>, pic: <Fig t={1} r={r2} h={h2} cyl w={300} />, work: [{ k: 'Cylinder', s: `${pn(cylV(r2, h2))}`, at: 'cylinder' }, { k: 'Cone', s: `${pn(cylV(r2, h2))} ÷ 3 = ${pn(coneV(r2, h2))}`, at: 'cone' }] },
+      ];
+    }
+  } },
+  { id: 'vo8', examples: [], vo: ['story'], plv: 3, part: 'advanced', title: 'Volume in real life', sub: 'Cans, cups and balls', pages: () => {
+    const g = freshRng(), r = g.int(2, 6), h = g.int(7, 20), r2 = g.pick([3, 6, 9, 12]);
+    let r1 = 0, h1 = 0;
+    do { r1 = g.int(2, 6); h1 = g.int(6, 18); } while ((r1 * r1 * h1) % 3);
+    return [
+      { text: <>A soup can {2 * r} cm wide and {h} cm tall: r = {r}, V = {pn(r * r)} · {h} = {pn(cylV(r, h))} ≈ {Math.round(PI * cylV(r, h))} cm³.</>, pic: <Fig t={0} r={r} h={h} dia />, work: [{ k: 'Radius', s: `r = ${2 * r} ÷ 2 = ${r}`, at: 'r' }, { k: 'So', s: `V = ${pn(r * r)} · ${h} = [${pn(cylV(r, h))}]`, at: 'V' }, { s: `V ≈ [${Math.round(PI * cylV(r, h))} cm³]`, at: String(Math.round(PI * cylV(r, h))) }] },
+      { text: <>A paper cup (a cone) r = {r1} cm, h = {h1} cm: 1/3 · {pn(r1 * r1)} · {h1} = {pn(coneV(r1, h1))} ≈ {Math.round(PI * coneV(r1, h1))} cm³.</>, pic: <Fig t={1} r={r1} h={h1} />, work: [{ s: `V = 1/3 · ${pn(r1 * r1)} · ${h1} = [${pn(coneV(r1, h1))}]`, at: '1/3' }, { s: `V ≈ [${Math.round(PI * coneV(r1, h1))} cm³]`, at: String(Math.round(PI * coneV(r1, h1))) }] },
+      { text: <>A ball r = {r2} cm: 4/3 π · {r2 ** 3} = {pn(sphV(r2))} ≈ {Math.round(PI * sphV(r2))} cm³ of air.</>, pic: <Fig t={2} r={r2} h={2 * r2} />, work: [{ s: `V = 4/3 · π · ${r2 ** 3} = [${pn(sphV(r2))}]`, at: '4/3' }, { s: `V ≈ [${Math.round(PI * sphV(r2))} cm³]`, at: String(Math.round(PI * sphV(r2))) }] },
+    ];
+  } },
   // (it. 951) the square pyramid
-  { id: 'vo10', examples: [], vo: ['pyramid', 'slant'], plv: 3, part: 'advanced', title: 'The pyramid', sub: 'One third of the box', pages: () => [
-    { text: <>How a pyramid is built: lift a <b>square</b> and make it <b>smaller</b> as it rises, evenly, until it is a point at the top.</>, pic: <BuildStrip shape="pyramid" /> },
-    { text: <>Three pyramids fill the box with the same base and height, so <b>V = 1/3 · a² · h</b>.</>, pic: <Fig3 t={4} a={6} h={5} /> },
-    { text: <>a = 6, h = 5: V = 1/3 · 36 · 5 = 180 ÷ 3 = 60.</>, pic: <W><span>1/3 · 36 · 5 = 60</span></W> },
-    { text: <>The slanted height s, down the middle of a side: s² = h² + (a/2)². With a = 6, h = 4: s² = 16 + 9 = 25, s = 5.</>, pic: <Fig3 t={4} a={6} h={4} /> },
-  ] },
+  { id: 'vo10', examples: [], vo: ['pyramid', 'slant'], plv: 3, part: 'advanced', title: 'The pyramid', sub: 'One third of the box', pages: () => {
+    const g = freshRng(), [p, q, s] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [7, 24, 25]]);
+    let a = 0, h = 0;
+    do { a = 2 * g.int(1, 12); h = g.int(1, 25); } while ((a * a * h) % 3 || a * a * h > 4000);
+    const v = (a * a * h) / 3;
+    return [
+      { text: <>How a pyramid is built: lift a <b>square</b> and make it <b>smaller</b> as it rises, evenly, until it is a point at the top.</>, pic: <BuildStrip shape="pyramid" /> },
+      { text: <>Three pyramids fill the box with the same base and height, so <b>V = 1/3 · a² · h</b>.</>, pic: <Fig3 t={4} a={a} h={h} />, work: [{ s: 'V = 1/3 · a² · h', big: true, at: 'V' }] },
+      { text: <>a = {a}, h = {h}: V = <Fr>1/3</Fr> · {a * a} · {h} = {a * a * h} ÷ 3 = {v}.</>, work: [{ s: `V = 1/3 · ${a * a} · ${h}`, at: 'V' }, { k: 'So', s: `V = ${a * a * h} ÷ 3 = [${v}]`, at: '÷' }] },
+      { text: <>The slanted height s, down the middle of a side: s² = h² + (a/2)². With a = {2 * p}, h = {q}: s² = {q * q} + {p * p} = {s * s}, s = {s}.</>, pic: <Fig3 t={4} a={2 * p} h={q} />, work: [{ s: 's² = h² + (a ÷ 2)²', big: true, at: 's²' }, { s: `s² = ${q}² + ${p}² = ${q * q} + ${p * p} = ${s * s}`, at: 'With' }, { k: 'So', l: <>s = <Rad>{s * s}</Rad> = <span className="text-[#86efac]">{s}</span></>, at: String(s) }] },
+    ];
+  } },
 ];

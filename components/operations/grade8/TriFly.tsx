@@ -13,7 +13,7 @@ import { stuckBottom } from '../../explorer/stickFig';
 import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
 import { type TriAnchors } from './VolSpin';
-import { RIGHT } from './volGeo';
+import { RIGHT, soft } from './volGeo';
 
 // what a triangle is: its name, its two legs' real lengths (its shape), its three sides' names and colours
 export type TriSpec = { kind: string; hh: number; bb: number; labels: [string, string, string]; cols: [string, string, string] };
@@ -23,14 +23,16 @@ const BACK_MS = 1500, MIN_HOLD_MS = 900;
 const NS = 'http://www.w3.org/2000/svg';
 // the flat triangle in a box: the right angle at the bottom left, h going up, the base along the bottom, in its real
 // proportions (h, and R or r)
-function flat(x: number, y: number, w: number, hg: number, hh: number, bb: number): number[][] {
+// (it. 1025: h = 1, r = 25 — a triangle that thin is only a line: drawn less thin)
+function flat(x: number, y: number, w: number, hg: number, h0: number, bb: number): number[][] {
+  const hh = bb * soft(h0 / bb, 0.9);
   const sc = Math.min(w / Math.max(bb, 0.01), hg / Math.max(hh, 0.01)), W = bb * sc, H = hh * sc, x0 = x + (w - W) / 2, y0 = y + (hg + H) / 2;
   return [[x0, y0 - H], [x0, y0], [x0 + W, y0]];
 }
 
 // (it. 1003, Julian) the triangle's big copy, which stays by its line: the same places while it flies and once landed
 const BW = 240, BH = 184;
-const flatIn = (x: number, y: number, w: number, hh: number, bb: number) => flat(x + 44, y + 8, w - 88, (w * BH) / BW - 34, hh, bb);
+const flatIn = (x: number, y: number, w: number, hh: number, bb: number) => flat(x + 62, y + 8, w - 96, (w * BH) / BW - 34, hh, bb);
 const places = ([a, b, c]: number[][]) => {
   const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2, dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy) || 1;
   let nx = -dy / L, ny = dx / L;

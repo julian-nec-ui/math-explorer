@@ -17,6 +17,7 @@ import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../testUi';
 import { type LessonDef, type Page } from '../lessons/lessonExamples';
+import { WorkLine } from '../lessons/work';
 import { makeRound, probShowPages, type Maker } from '../probTry';
 import { makeLine } from '../model/lineModel';
 import { makePlace } from '../model/pvModel';
@@ -173,7 +174,7 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
   // (the picture and its words on one dark card, as in the lesson; the words in the balloon's colours)
   return (
     <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3">
-      {it.page.pic && <div className="flex-none max-w-[400px] flex justify-center"><Pic>{it.page.pic}</Pic></div>}
+      {(it.page.pic || it.page.work) && <div className="flex-none max-w-[400px] flex justify-center"><Pic><span className="inline-flex flex-col items-center gap-1.5">{it.page.pic}{it.page.work?.map((w, i) => <WorkLine key={i} w={w} small />)}</span></Pic></div>}
       <div className="flex-1 min-w-[220px] text-[15px] leading-[1.45] text-zinc-100 [&_b:not([style])]:text-[#00ccff] [text-wrap:pretty]">{fracNodes(it.page.text)}</div>
     </div>
   );

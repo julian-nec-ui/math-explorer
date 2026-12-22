@@ -50,5 +50,7 @@ export const saidMarker = (plain: string, pg: { key: number; s: number; w: numbe
   let sum = 0;
   for (const t of sayParts(plain)) { offs.push(sum); sum += t.split(/\s+/).filter(Boolean).length; }
   const base = offs[pg.s] ?? sum;
-  return (w: number) => (w < 0 ? '' : w < base || (pg.w === Infinity && w < (offs[pg.s + 1] ?? sum)) || w < base + pg.w ? 'said' : w === base + pg.w ? 'saying' : '');
+  // (it. 1025) a sentence over, the next not begun: only up to its own end (the whole text lit up in every pause)
+  if (pg.w === Infinity) { const end = offs[pg.s + 1] ?? sum; return (w: number) => (w >= 0 && w < end ? 'said' : ''); }
+  return (w: number) => (w < 0 ? '' : w < base + pg.w ? 'said' : w === base + pg.w ? 'saying' : '');
 };

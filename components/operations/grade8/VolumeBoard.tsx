@@ -10,7 +10,7 @@ import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, 
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isTall, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
-import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, type VolT } from './volGeo';
+import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
 import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, setPyrBaseIx, type PyrBase } from './pyrBases';
 import { PyrCarousel } from './PyrCarousel';
@@ -26,13 +26,26 @@ import { Rad, radText } from './pyGeo';
 // (it. 951) six examples: 1. cylinder → cone → sphere, 2. a cylinder, 3. a cone, 4. a sphere, 5. a cube (a), 6. a square
 // pyramid (a even, h below a — Julian: not tall over a small base)
 type Ex = { r: number; h: number; a: number };
+// (it. 1025, Julian: "from 1 to 25, varied: h = 1 and r = 3, or h = 3 and r = 1") four kinds in turn — flat, tall, about as
+// high as wide, anything —, the seed says which: New Numbers never gives the same kind twice in a row (useProblem). Most
+// of the time a cone's volume comes out whole (r² · h a multiple of 3)
+const MOST = 25;
+const VO_KINDS = 4;
 export const examplesOf = (seed: number): Ex[] => {
-  const g = rngOf(Math.max(1, Math.round(seed)) * 7919);
-  const a = { r: g.int(2, 4), h: g.int(3, 7), a: 4 };
-  let b = { r: g.int(2, 5), h: g.int(2, 8), a: 4 };
-  while (b.r === a.r && b.h === a.h) b = { r: g.int(2, 5), h: g.int(2, 8), a: 4 };
-  const pa = g.pick([4, 6, 8]);
-  return [a, b, { r: g.int(2, 5), h: g.pick([3, 6, 9]), a: 4 }, { r: g.int(2, 5), h: 0, a: 4 }, { r: 0, h: 0, a: g.int(2, 6) }, { r: 0, h: g.int(3, pa - 1), a: pa }];
+  const n = Math.max(1, Math.round(seed)), g = rngOf(n * 7919), kind = n % VO_KINDS;
+  const pair = (kd: number): { r: number; h: number } => {
+    const any = g.int(0, 3) === 0;
+    for (;;) {
+      const r = kd === 1 ? g.int(1, 7) : kd === 0 ? g.int(3, MOST) : g.int(1, MOST);
+      const h = kd === 0 ? g.int(1, Math.max(1, Math.floor(r * 0.8))) : kd === 1 ? g.int(Math.min(MOST, 3 * r), MOST) : kd === 2 ? g.int(r, Math.min(MOST, Math.max(r, Math.round(r * 2.6)))) : g.int(1, MOST);
+      if (any || (r * r * h) % 3 === 0) return { r, h };
+    }
+  };
+  const a = { ...pair(kind), a: 4 };
+  const b = { ...pair((kind + 1) % VO_KINDS), a: 4 }, c = { ...pair((kind + 2) % VO_KINDS), a: 4 };
+  // (the pyramid: a even — a/2, a − 2 and a/2 + 1 are lengths of its other bases —, from flat to tall like the others)
+  const pa = 2 * g.int(2, 12), ph = kind === 0 ? g.int(1, Math.max(1, pa / 2 - 1)) : kind === 1 ? g.int(Math.min(MOST, pa + 1), MOST) : g.int(1, MOST);
+  return [a, b, c, { r: g.int(1, MOST), h: 0, a: 4 }, { r: 0, h: 0, a: g.int(1, MOST) }, { r: 0, h: ph, a: pa }];
 };
 // (it. 953, Julian) the Volume line in a raised 3D box, tinted in the shape's colour, sharp (little blur)
 const box3 = (c: string) => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5c)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 16%, #222c39), color-mix(in srgb, ${c} 8%, #131a23))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 color-mix(in srgb, ${c} 40%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` });
@@ -61,7 +74,7 @@ const M = ({ children }: { children: ReactNode }) => {
   return <span className="inline-flex flex-wrap items-center justify-center gap-x-[0.4em] gap-y-1 align-middle">{parts.map((p, i) => <span key={i} className="inline-flex items-center gap-x-[0.4em] whitespace-nowrap">{p}</span>)}</span>;
 };
 // "112π", "112/3 π" as 112 over 3
-const Pi = ({ n, d = 1 }: { n: number; d?: number }) => { const g = gcd(n, d), a = n / g, b = d / g; return b === 1 ? <>{a}π</> : <><Fr a={a} b={b} /> π</>; };
+const Pi = ({ n, d = 1 }: { n: number; d?: number }) => { const g = gcd(n, d), a = n / g, b = d / g; return b === 1 ? <>{pn(a)}</> : <><Fr a={a} b={b} /> π</>; };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 // (it. 1013, Julian) π's value put in before the last number, and that with two decimals: 24π ≈ 24 · 3.14 = 75.36
 const lowest = (n: number, d = 1): [number, number] => { const g = gcd(n, d); return [n / g, d / g]; };
@@ -153,19 +166,19 @@ function linesOf(ex: number, { r, h, a }: Ex, withPy = false, t: VolT = 0, pb: P
   const vc = cylV(r, h);
   const cyl: Line[] = [
     { head: 'Cylinder', c: VO_CY, l: 'two equal circles, straight sides' },
-    { k: 'Base area', l: <M>B <Q /> π <D /> r² <Q /> π <D /> {r}² <Q /> {r * r}π {piEnd(r * r)}</M> },
+    { k: 'Base area', l: <M>B <Q /> π <D /> r² <Q /> π <D /> {r}² <Q /> {pn(r * r)} {piEnd(r * r)}</M> },
     { k: 'Volume', l: <M>V <Q /> base area <D /> height <Q /> π <D /> r² <D /> h</M>, big: true },
-    { k: 'So', l: <M>V <Q /> {r * r}π <D /> {h} <Q /> <Ok>{vc}π</Ok> {piEnd(vc)}</M> },
+    { k: 'So', l: <M>V <Q /> {pn(r * r)} <D /> {h} <Q /> <Ok>{pn(vc)}</Ok> {piEnd(vc)}</M> },
   ];
   const cone: Line[] = [
     { head: 'Cone', c: VO_CO, l: 'a circle at the bottom, a point on top' },
-    { k: 'Same base and height', l: <M><Fr a={1} b={3} /> of the cylinder ({vc}π)</M> },
+    { k: 'Same base and height', l: <M><Fr a={1} b={3} /> of the cylinder ({pn(vc)})</M> },
     { k: 'Volume', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> cylinder <Q /> <Fr a={1} b={3} /> <D /> π <D /> r² <D /> h</M>, big: true },
-    { k: 'So', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {vc}π <Q /> <Ok><Pi n={vc} d={3} /></Ok> {piEnd(vc, 3)}</M> },
+    { k: 'So', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {pn(vc)} <Q /> <Ok><Pi n={vc} d={3} /></Ok> {piEnd(vc, 3)}</M> },
   ];
   const sph: Line[] = [
     { head: 'Sphere', c: VO_SP, l: `a ball: every point r = ${r} from the centre` },
-    { k: 'In a cylinder 2r high', l: <M><Fr a={2} b={3} /> of it ({2 * r ** 3}π)</M> },
+    { k: 'In a cylinder 2r high', l: <M><Fr a={2} b={3} /> of it ({pn(2 * r ** 3)})</M> },
     { k: 'Volume', l: <M>V <Q /> <Fr a={2} b={3} /> <D /> π <D /> r² <D /> 2r <Q /> <Fr a={4} b={3} /> <D /> π <D /> r³</M>, big: true },
     { k: 'So', l: <M>V <Q /> <Fr a={4} b={3} /> <D /> π <D /> {r}³ <Q /> <Ok><Pi n={4 * r ** 3} d={3} /></Ok> {piEnd(4 * r ** 3, 3)}</M> },
   ];
@@ -357,9 +370,9 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         if (!(await next())) return;
         await tell(`From the centre of the circle, out to its edge: that is its radius, r = ${R}.`, draw('r', 'centre', 'out', 'edge'), { fig: true });
         if (!(await next(900))) return;
-        await tell(`Start with the circle at the bottom. Its area is π · r² = ${R * R}π. With 3.14 for π, ${R * R} · 3.14 = ${piVal(R * R)}.`, [['circle', () => set({ disk: true })], ['area', () => set({ f: 1 })]]);
+        await tell(`Start with the circle at the bottom. Its area is π · r² = ${pn(R * R)}. With 3.14 for π, ${R * R} · 3.14 = ${piVal(R * R)}.`, [['circle', () => set({ disk: true })], ['area', () => set({ f: 1 })]]);
         if (!(await next(900))) return;
-        await tell(`Now stack that circle up, ${Hh} layers high. Volume = base area · height = ${R * R}π · ${Hh} = ${piText(v)}. ${piSay(v)}`, [['stack', () => set({ disk: false, fill: 1, f: 3 })]]);
+        await tell(`Now stack that circle up, ${Hh} layers high. Volume = base area · height = ${pn(R * R)} · ${Hh} = ${piText(v)}. ${piSay(v)}`, [['stack', () => set({ disk: false, fill: 1, f: 3 })]]);
         if (!(await next(900))) return;
         if (!(await pyD(Hh, R, 'One more length. From the top of the height, slanting down to the edge of the bottom circle: that is the diagonal D. The lines h, r and D make a right triangle, its right angle at the centre.', 'top', 'slanting', 'edge'))) return;
         await say('Done! A cylinder holds base area · height: π · r² · h.', true);

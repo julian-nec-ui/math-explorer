@@ -71,7 +71,7 @@ export const LESSON_STOPS: Stop[] = [
   { find: () => els(one('[data-lesson-balloon]')),
     kid: 'This speaker reads the words aloud. The little arrow next to it picks the voice.',
     intro: a => toLesson(a, 1, 'learn'),
-    act: async a => a.point(one('[data-lesson-balloon] button')) },
+    act: async a => a.point(one('[data-lesson-balloon] button[aria-label$="aloud"]')) },
   { find: () => els(one('[data-lesson-tab="Learn"]')?.parentElement as HTMLElement | null),
     kid: 'A lesson has three parts. Learn. Then Show me: I solve some examples for you, step by step. Then Try it: you solve them yourself!',
     intro: a => toLesson(a, 1, 'learn'),

@@ -1,5 +1,6 @@
 "use client";
 
+import { type Work } from './work';
 import type { ProbKind } from '../model/probModel';
 import { type ReactNode } from 'react';
 import { fracCalc, makeExamples, makeQuestion, resultOf, showNum, showOperand, smallFromBig, type Group, type Level, type Question } from '../model/additionModel';
@@ -54,7 +55,9 @@ export function signedSubExample(kind: 'sb' | 'nn' | 'mn', g: Group, fl: Level |
 }
 
 // ——— the lessons ———
-export type Page = { text: ReactNode; pic?: ReactNode };
+// (it. 1025) `work`: written under the picture (work.tsx); no `pic`: the picture before stays; `keep`: another picture,
+// but the lines stay; `fresh`: a new example, nothing kept
+export type Page = { text: ReactNode; pic?: ReactNode; work?: Work[]; keep?: boolean; fresh?: boolean };
 export type LessonDef = { id: string; part: 'basic' | 'advanced'; title: string; sub: string; pages?: () => Page[]; examples?: { g: Group; fl?: Level; dm?: boolean; sg?: boolean; inner?: 'left' | 'clean'; improper?: boolean }[]; signed?: { kind: 'nb' | 'pb' | 'nn'; g: Group; fl?: Level }[]; subSigned?: { kind: 'sb' | 'nn' | 'mn'; g: Group; fl?: Level }[]; op?: 'sub' | 'mul' | 'div' | 'frac'; mulX?: MulKind[]; soon?: boolean; noTry?: boolean; prob?: ProbKind[]; plv?: number; line?: string[]; pv?: string[]; mt?: string[]; ef?: string[]; th?: string[]; ra?: string[]; pp?: string[]; py?: string[]; fn?: string[]; eq?: string[]; sy?: string[]; vo?: string[] };
 // (`line`, it. 704: a Slope & Lines lesson's Show me / Try it — questions of these kinds, see lineModel)
 // (`pv`, it. 824: a Place value lesson's Show me / Try it — questions of these kinds, see pvModel)

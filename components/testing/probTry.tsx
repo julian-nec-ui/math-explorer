@@ -4,7 +4,7 @@
 // (a level, 10 questions, the results with the right answers). One question at a time: its picture, its words in the
 // balloon (read aloud, Voice only too), the answer typed as a fraction (numerator over denominator) on the keypad — or
 // a choice (impossible … certain), or a number (a prediction). 3/6 is as right as 1/2
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { radText } from '../operations/grade8/pyGeo';
@@ -17,15 +17,9 @@ import type { Rng } from './model/probModel';
 import { GOLD } from './pics/probPics';
 import { onHold } from '../explorer/logoutGuard';
 import { fracNodes } from '../math/inlineFrac';
-
-// (it. 835) how wide a picture is drawn, words sticking out of its SVG included (a graph's axis name: "notebooks")
-const drawnWidth = (el: HTMLElement): number => {
-  const r = el.getBoundingClientRect();
-  let l = r.left, rt = r.right;
-  el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
-  // (centred in its box: the side that sticks out most counts on both sides)
-  return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
-};
+import { usePicFit, useRoom } from './picFit';
+import { WorkLine, isWork } from './lessons/work';
+import { type Page } from './lessons/lessonExamples';
 
 const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
 // (it. 380, Julian) Next / Finish / See results after an answer: blue #236bb3 — not the green of Check — in the same gradient
@@ -57,8 +51,10 @@ export const makeRound = (kinds: readonly string[], k: number, lv: number, seed?
 };
 
 // Show me: a few examples, each worked out step by step — pages for Learn (its voice, counting, Autoplay, Voice only)
-export function probShowPages(kinds: readonly string[], lv: number, k = 3, make: Maker = makeProb): { text: ReactNode; pic: ReactNode }[] {
-  return makeRound(kinds, k, lv, undefined, make).flatMap((q, i) => q.steps.map((s, j) => (j === 0 ? { text: <><b style={{ color: GOLD }}>Example {i + 1} of {k}.</b> {s.text}</>, pic: s.pic } : s)));
+export function probShowPages(kinds: readonly string[], lv: number, k = 3, make: Maker = makeProb): Page[] {
+  return makeRound(kinds, k, lv, undefined, make).flatMap((q, i) => q.steps.map((s, j): Page => (j === 0 ? { text: <><b style={{ color: GOLD }}>Example {i + 1} of {k}.</b> {s.text}</>, fresh: true,
+    // (it. 1025: a first step that is only a line of working goes under the question's figure)
+    ...(isWork(s.pic) && !isWork(q.pic) ? { pic: q.pic, work: [{ l: s.pic }, ...(s.work ?? [])] } : { pic: s.pic, work: s.work }) } : { ...s, keep: true })));
 }
 
 // ——— the balloon: words read aloud (their said words turning green), or Voice only ———
@@ -165,59 +161,28 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
   // (it. 826) after the answer the picture can grow (the worked one): « Next » brought into view if it went under the
   // frame's edge (nothing moves where it shows)
   const ansRef = useRef<HTMLDivElement>(null);
-  // (it. 827) a phone held sideways: the picture a little smaller when it would go under the frame's edge (a graph
-  // with its worked rise / run is tall) — fitted to the room left, never below 0.4
-  const picRef = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const el = picRef.current;
-    if (!el) return;
-    const run = () => {
-      // (it. 835) elsewhere: never wider than its box — a tablet upright, the test's column narrow beside the board, the
-      // graph (Slope & Lines) at its bigger desktop size went past the frame on both sides
-      if (!window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches) {
-        const was = el.style.zoom;
-        el.style.zoom = '';
-        const w = drawnWidth(el), room = (el.parentElement?.clientWidth ?? w) - 12;
-        const base = window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? 1.2 : 1;
-        el.style.zoom = was;
-        const z = w > room ? Math.max(0.4, (base * room) / w) : null;
-        setFit(f => (f === z || (f !== null && z !== null && Math.abs(f - z) < 0.01) ? f : z));
-        return;
-      }
-      const was = el.style.zoom;
-      el.style.zoom = '';
-      const r = el.getBoundingClientRect(), box = el.parentElement?.getBoundingClientRect();
-      const pad = box ? box.height - r.height : 0;
-      const room = window.innerHeight - 6 - (box ? box.top : r.top) - pad;
-      el.style.zoom = was;
-      const z = r.height > room ? Math.max(0.4, (0.65 * room) / r.height) : null;
-      setFit(f => (f === z || (f !== null && z !== null && Math.abs(f - z) < 0.01) ? f : z));
-    };
-    run();
-    window.addEventListener('resize', run);
-    return () => window.removeEventListener('resize', run);
-  }, [res, q]);
+  // (it. 1025, Julian: "in the tests and the lessons the picture as big as in Learning") the picture fills its room: beside
+  // the words and the keys on a wide screen (and a phone held sideways), above them otherwise
+  const root = useRef<HTMLDivElement>(null), picRef = useRef<HTMLDivElement>(null);
+  const room = useRoom(root, true, true);
+  usePicFit(picRef, room.w - 14, room.h - (head ? 26 : 12), `${k}${!!res}`);
+  // (a new question too: its keys on the screen)
   useEffect(() => {
-    if (!res) return;
-    const id = window.setTimeout(() => ansRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350);
+    const id = window.setTimeout(() => ansRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), res ? 350 : 600);
     return () => window.clearTimeout(id);
-  }, [res]);
+  }, [res, room.h]);
   const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {res.given}. {why}</>;
+  const pic = res ? q.steps[at].pic : q.pic, work = res ? q.steps[at].work : undefined;
   return (
-    <div className="animate-demo-in flex flex-col gap-3 sm:gap-4">
-      <span className="text-sm text-zinc-400 land:hidden">{head}</span>
-      {/* (it. 379) a phone held sideways is low: everything a little smaller there (the frame is too narrow for two columns) */}
-      {/* (it. 826, Julian) sideways: two columns — the picture and the words left, the answer right (all in view) */}
-      <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-[minmax(0,1fr)_auto] land:items-start land:gap-3">
-        {/* (it. 827) and the picture beside the words: a graph is tall (Slope & Lines), the words went under the edge */}
-        <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-2 land:items-start land:gap-2 min-w-0">
-          <div data-prob-pic data-try-board className="relative flex justify-center items-center min-h-[7rem] land:min-h-[4rem] py-2 land:pt-5 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
-            <span className="hidden land:block absolute top-1 left-2 text-[0.68rem] text-zinc-500">{head}</span>
-            <div ref={picRef} className="desk:[zoom:1.2] land:[zoom:0.65]" style={fit ? { zoom: fit } : undefined}>{res ? q.steps[at].pic : q.pic}</div>
-          </div>
-          <Balloon text={text} k={k + (res ? 1 : 0)} />
-        </div>
+    <div ref={root} className={`animate-demo-in ${room.two ? 'flex items-start gap-4 land:gap-3' : 'flex flex-col gap-3'}`}>
+      <div data-prob-pic data-try-board className="relative shrink-0 flex justify-center items-center rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-hidden" style={{ width: room.two ? room.w : '100%', height: room.h || undefined, '--pic-w': `${room.w - 14}px`, '--pic-h': `${room.h - 26}px` } as CSSProperties}>
+        <span className="absolute top-1.5 left-2.5 z-10 text-[0.8rem] land:text-[0.68rem] text-zinc-400">{head}</span>
+        <div className="pt-3 flex justify-center max-w-full"><div ref={picRef} className="flex justify-center">{pic}</div></div>
+      </div>
+      <div className={`flex flex-col gap-3 land:gap-2 min-w-0 ${room.two ? 'flex-1' : ''}`}>
+        {/* (it. 1025) the working, under the figure as in Learning, once it is answered */}
+        {work && <div className="flex flex-col items-center gap-2 land:gap-1">{work.map((w, i) => <WorkLine key={i} w={w} />)}</div>}
+        <Balloon text={text} k={k + (res ? 1 : 0)} />
         <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2">
           <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })}
             next={res ? <button type="button" className={`${NEXT_BTN} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}>{nextWords(nextLabel)}</button> : undefined} />

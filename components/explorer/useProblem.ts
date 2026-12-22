@@ -196,8 +196,9 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
     // (it. 950) Volume: N1 = a seed (1 … 999) — new random shapes every time
     if (op === 'volume') {
       let v = 1;
-      for (let t = 0; t < 20; t++) { v = 1 + Math.floor(Math.random() * 999); if (`vo${v}` !== lastSlope.current) break; }
-      lastSlope.current = `vo${v}`;
+      // (it. 1025: never the same kind — flat, tall, … — twice in a row: examplesOf)
+      for (let t = 0; t < 40; t++) { v = 1 + Math.floor(Math.random() * 999); if (`vo${v % 4}` !== lastSlope.current) break; }
+      lastSlope.current = `vo${v % 4}`;
       a = asNumber(v); b = asNumber(0);
     }
     if (randomSigns.current && op !== 'lines' && op !== 'probability' && op !== 'placevalue' && op !== 'moneytime' && op !== 'equalfrac' && op !== 'tenths' && op !== 'ratios' && op !== 'proportions' && op !== 'pythagoras' && op !== 'functions' && op !== 'equations' && op !== 'systems' && op !== 'volume') {

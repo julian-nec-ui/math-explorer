@@ -17,8 +17,8 @@ body {
    The page scrolls as before. In the boards' window only the upright bar goes: a wide board keeps its flat one */
 html[data-ownscroll], html[data-ownscroll] body { scrollbar-width: none; }
 html[data-ownscroll]::-webkit-scrollbar, html[data-ownscroll] body::-webkit-scrollbar { display: none; }
-html[data-ownscroll] .steps-scroll[data-enter="f"]::-webkit-scrollbar { width: 0; }
-@supports (-moz-appearance: none) { html[data-ownscroll] .steps-scroll[data-enter="f"] { scrollbar-width: none; } }
+html[data-ownscroll] .steps-scroll[data-enter="f"]::-webkit-scrollbar, html[data-ownscroll] [data-test-frame] .steps-scroll::-webkit-scrollbar { width: 0; }
+@supports (-moz-appearance: none) { html[data-ownscroll] .steps-scroll[data-enter="f"], html[data-ownscroll] [data-test-frame] .steps-scroll { scrollbar-width: none; } }
 
 /* Prev / Next (see seek in components/math/timing.ts): while the explanation is run again up to a step, nothing takes time */
 html.mx-seek *, html.mx-seek *::before, html.mx-seek *::after {

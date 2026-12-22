@@ -80,6 +80,8 @@ export function PyGrid({ dx, dy, w = 240, showTri = false }: { dx: number; dy: n
 }
 
 export const PyEq = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-wrap items-center justify-center gap-2 text-[1.45rem] font-bold italic text-zinc-100 max-w-full" style={{ fontFamily: serif }}>{children}</span>;
+// (it. 1025: after a figure it is written under it — work.tsx)
+(PyEq as unknown as { work: boolean }).work = true;
 export const PyStack = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-2.5 max-w-full">{children}</span>;
 
 // a square of side n, filled with n × n little gold squares

@@ -5,6 +5,7 @@
 // a prediction (about how many times in N tries). Each problem: its question, its picture, its answer, and its worked
 // steps (Show me's pages, the Learning board's steps — the "Let's count" sentences count in the pictures).
 // The same problem comes back from the same seed (the Learning board is remade for every run: it keeps its problem)
+import { type Work } from '../lessons/work';
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { countWords as countTo } from '../lessons/lessonCount';
 import { Frac } from '../pics/lessonPics';
@@ -18,7 +19,7 @@ export const PROB_KINDS: { k: ProbKind; label: string }[] = [
 export const LIKELY = ['impossible', 'unlikely', 'even', 'likely', 'certain'] as const;
 // (it. 903) `exact`: only this very fraction counts (Equal Fractions' simplest form — an equal one is not the answer)
 export type Ans = { t: 'frac'; n: number; d: number; exact?: boolean } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number; about?: boolean };
-export type Step = { text: ReactNode; pic: ReactNode };
+export type Step = { text: ReactNode; pic: ReactNode; work?: Work[] };
 // (`answerStep`: the step that gives the answer — Try it's reason — when more steps follow it; else the last one)
 export interface ProbQ { kind: ProbKind | string; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[]; answerStep?: number }
 

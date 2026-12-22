@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1024) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1025) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,6 +335,24 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R18 — ⚠ Volume cu numere 1–25; LECȚIILE ca Learning: figura mare, rândurile sub ea, cutia vocii jos, hold / Resume (it. 1025, 22 Dec 2026)
+- CERUT de Julian: New Numbers de la 1 la 25, variat (h = 1, r = 3 / h = 3, r = 1), dar poza să încapă; la fel în lecții; lecțiile (toate
+  materiile) ca Learning — figura mare, explicația sub ea, fereastra de jos care se strânge / se deschide, derulare = stop, Resume;
+  literele aerisite; pozele din lecții și teste mari ca în Learning.
+- NUMERELE: `examplesOf` (VolumeBoard) — 4 feluri după sămânță (plat, înalt, cam cât lat, orice); useProblem nu dă același fel de două ori la
+  rând. Lecții / Try it / teste: `pairOf` (voModel), r²·h plafonat pe nivel (300 / 900 / 2500 / 6000: tastatura are 4 cifre).
+- DESENUL NU E LA SCARĂ, intenționat: `soft` / `drawnH` (volGeo) — plat rămâne plat, înalt rămâne înalt, dar niciodată o linie; numerele de pe
+  el sunt cele reale. Îl folosesc VolSpin `dims`, VolFig, triunghiul mare (TriFly `flat`).
+- LITERELE: un singur loc care le așază, `put` / `beside` / `away` în VolSpin (toate corpurile): încearcă locuri de-a lungul liniei lor și îl
+  alege pe cel mai departe de celelalte linii și cuvinte; numără și liniile care încă nu s-au desenat, deci un cuvânt nu sare.
+- LECȚIILE: `testing/LearnPages.tsx` (Learn, scos din Lessons.tsx), `LessonDock.tsx` (cutia = VoiceDock `lesson`, locul ei separat),
+  `lessonHold.ts` (hold / Resume, cu ResumeHold), `picFit.ts` (`useRoom`: cât loc are poza; `usePicFit`: o mărește), `lessons/work.tsx`
+  (rândurile). O pagină: `work: [{ k, s, at }]` — rândul apare când vocea ajunge la cuvântul `at`; fără `pic` rămâne figura; `keep`, `fresh`.
+- Cadrul lecțiilor și al testelor cu ceasul lor (TestWindow) ia toată lățimea pe orice ecran lat; pe tabletă dreaptă era o fâșie de 6 rem.
+  El derulează singur pe ORICE ecran: `frameArea()` / `ownScroll()` în stickFig.ts (ResumeHold, bara noastră).
+- BUG VECHI găsit: în pauza dintre două propoziții tot textul se colora ca spus (`saidMarker`, demo/said.tsx: `w = Infinity`).
+- În turul How to use cutia stă în pagină (`inline`), nu plutește.
+
 ### R17 — ⚠ Volume, Explain to Me: FIGURA RĂMÂNE PE ECRAN (sticky), explicația curge pe sub ea (it. 1023, 22 Dec 2026)
 - CERUT de Julian: corpul urcă cu pagina doar până la marginea de sus și stă acolo, întreg; formulele trec pe sub el; oprirea la
   derulare, Resume și caseta vocii rămân. La toate cele 5 corpuri, până la Stop (și după „Done!”).
@@ -634,6 +652,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject
+- See R18. Tested with a made-up voice. Phone 384 × 760: the lessons (Learn, Show me) of 17 subjects (all but Pythagoras) — nothing over anything, pictures whole, the
+  end reached (subtraction, division, place value: a few each). Volume sideways (844 × 390); a few lessons of 3 subjects on a tablet, 2 on a
+  computer. New Numbers × 6 on every shape on 4 screens. The hold in the lessons: Volume, phone upright and sideways. The PDF of all Volume lessons; the tour in the lessons.
+- Where everything fits on the screen (a computer) nothing scrolls, so a wheel holds nothing there: the Pause button does.
+- r = 1: "π", not "1π" (`pn`, volGeo). Not checked: a real phone, a natural voice.
+
 ### 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box
 - `linesPlace`, `wandAt` in stickFig.ts; a page glide under way stops when held; the wand hides by where it goes.
 
@@ -712,10 +737,3 @@ VoiceDock `left`: once a written line reaches the box in the board's right corne
 stays. The pyramid's board flipped 934 / 689 px at every frame: its scroll bar changed the width, so mem's height no longer
 applied; `sameW` (VolumeBoard) allows 20 px. Label clamp of 1010 only under 768 px.
 
-### 1010 — Volume on a portrait phone: nothing hidden while it is explained
-Found by recording all 5 shapes at 375 px. Fixed: new lines stood under the voice box (useScrollFollow counts the box as
-the screen's foot, never pushing the figure's top out); the triangle left the screen at take-off (it glows first, then
-the page moves in step with it: roomUnder `ms` / glidePage, `lift`); a second line (cube D, pyramid r, s) was drawn with
-the figure off the screen (`showFig` in drawSoon, page held by body.dataset.pageHeld until its triangle flies); at the
-end the box climbed over the last lines (upright: it stays down, the page goes to its end when Prev / Next come); a label
-cut at the figure's edge (`inX` in VolSpin); the flying triangle's words flashed in the screen's corner.

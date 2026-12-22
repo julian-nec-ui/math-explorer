@@ -260,7 +260,7 @@ export function SpeakerToggle({ k, on, onToggle, onEnter, pulse = false }: { k: 
     </button>
   );
 }
-export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void }; noSpeaker?: boolean; row?: boolean }): ReactElement {
+export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void; off?: boolean }; noSpeaker?: boolean; row?: boolean }): ReactElement {
   const pg = useVoiceProg();
   const [held, setHeld] = useState(false);
   const mine = !!pg && pg.key === k;
@@ -280,7 +280,7 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k
     const id = window.setTimeout(() => setIdle(true), 900);
     return () => window.clearTimeout(id);
   }, [speaking]);
-  const canPause = pause ? true : held || !idle;
+  const canPause = pause ? !pause.off : held || !idle;
   // (it. 383, Julian: "semnalele după voce") the bars follow the words being said: a new word — they jump, higher at its
   // start; while it lasts they flicker a little (a beat every 150ms); between sentences and when quiet, low
   const wordId = mine ? `${pg.s}.${pg.w}` : '';

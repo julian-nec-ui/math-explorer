@@ -123,9 +123,11 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       // (it. 826, Julian) Lessons on a phone held sideways: the whole width, under the mode switch — the room on the
       // left (the controls column's, empty in Lessons) is what a picture beside the words and the keys needs
       // (it. 827) also a test with its own clock (Place value, Probabilities, Slope & Lines: `landFull`)
-      if ((kind === 'Lessons' || landFull) && sw && sw.height > 0 && window.matchMedia(LAND).matches) {
+      // (it. 1025, Julian: "the picture in the lessons and the tests as big as in Learning") on every wide screen now: the
+      // left half was empty (a tablet held upright kept a strip of 6 rem)
+      if ((kind === 'Lessons' || landFull) && sw && sw.height > 0) {
         x = GAP * rem;
-        t = (sw.bottom - p.top - panel.clientTop) / rem + 0.4;
+        t = (Math.max(sw.bottom, window.matchMedia(LAND).matches || !nav ? 0 : nav.height > 0 ? nav.bottom : 0) - p.top - panel.clientTop) / rem + 0.4;
       }
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));

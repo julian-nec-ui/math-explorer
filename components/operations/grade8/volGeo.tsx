@@ -50,9 +50,17 @@ export type VolFigProps = {
 };
 
 // "45π", "40/3 π"
-export const piText = (num: number, den = 1): string => { const g = gcd(Math.abs(num), den), a = num / g, b = den / g; return b === 1 ? `${a}π` : `${a}/${b} π`; };
+export const piText = (num: number, den = 1): string => { const g = gcd(Math.abs(num), den), a = num / g, b = den / g; return b === 1 ? pn(a) : `${a}/${b} π`; };
+// (it. 1025: r = 1) "π", not "1π"
+export const pn = (n: number): string => (n === 1 ? 'π' : `${n}π`);
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 export const about = (v: number): string => String(Math.round(v * 10) / 10);
+// (it. 1025, Julian: numbers from 1 to 25, "h = 1, r = 3 or h = 3, r = 1 — but the picture must fit") how high a shape is
+// DRAWN, in the units of its r (a pyramid: of its base's reach): about as it is while it is near as high as wide, then
+// less and less — a flat one stays flat and a tall one tall, never so thin that its lines and words have no room. The
+// numbers written on it are the real ones
+export const soft = (q: number, most: number): number => Math.exp(most * Math.tanh(Math.log(q) / most));
+export const drawnH = (t: VolT, r: number, h: number): number => (t === 0 ? 2 * r * soft(h / (2 * r), 0.85) : t === 1 ? 2.5 * r * soft(h / (2 * r), 0.5) : h);
 export const cylV = (r: number, h: number) => r * r * h;
 export const coneV = (r: number, h: number) => (r * r * h) / 3;
 export const sphV = (r: number) => (4 * r ** 3) / 3;
@@ -62,7 +70,7 @@ export function VolFig({ t, r, h, id, fill = 0, disk = false, cyl = false, pour 
   // radius (r) and the other lines (d: the diagonal, the diameter) are drawn; a label once its line is whole
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
   const op = (key: string) => (sv(key) >= 1 ? 1 : 0);
-  const U = Math.min(46, 250 / Math.max(h, 2 * r), 150 / r), cx = 165, base = 305, R = r * U, H = (t === 2 ? 2 * r : h) * U, top = base - H, e = R * 0.32;
+  const hd = drawnH(cyl && t !== 2 ? 0 : t, r, h), U = Math.min(250 / Math.max(hd, 2 * r), 150 / r), cx = 165, base = 305, R = r * U, H = (t === 2 ? 2 * r : hd) * U, top = base - H, e = R * 0.32;
   const withCone = t === 1 && cyl;
   const kx = withCone ? (narrow ? cx + R * 0.35 : cx + R + 120) : cx, kb = withCone ? (narrow ? top - e - 10 : top + H * 0.62) : base;
   const kR = withCone ? R * 0.55 : R, kH = withCone ? H * 0.55 : H, ke = kR * 0.32;

@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
+import { frameArea } from './stickFig';
 
 export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
 const WIDE = 12; // its width once it is used ((it. 1018, Julian) 15 before)
@@ -19,7 +20,8 @@ const TALL = 208, TALL_SHARE = 0.256;
 
 // what scrolls: the board's window if it has something to scroll, else the page
 function scroller(): { el: Element; own: boolean; top: number; right: number; H: number } {
-  const v = document.querySelector('.steps-scroll[data-enter="f"]');
+  // (it. 1025: a lesson's or a test's frame scrolls by itself, on every screen)
+  const v = frameArea() ?? document.querySelector('.steps-scroll[data-enter="f"]');
   if (v && v.scrollHeight > v.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(v).overflowY)) {
     const r = v.getBoundingClientRect();
     return { el: v, own: true, top: r.top, right: Math.max(0, window.innerWidth - r.right), H: v.clientHeight };

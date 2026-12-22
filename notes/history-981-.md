@@ -147,3 +147,11 @@ The stuck box: after "Done" a Step controls bar below the screen made `floor` ne
 hand goes anywhere (floor 6), over the bars; only on-screen bars count otherwise. While carried: no padding change,
 no wand scroll, touchmove prevented; a placed box never makes the page scroll. z 61, above the scroll bar.
 Sideways stays ~26 px at 375 px (width kept, see 1007).
+
+### 1010 — Volume on a portrait phone: nothing hidden while it is explained
+Found by recording all 5 shapes at 375 px. Fixed: new lines stood under the voice box (useScrollFollow counts the box as
+the screen's foot, never pushing the figure's top out); the triangle left the screen at take-off (it glows first, then
+the page moves in step with it: roomUnder `ms` / glidePage, `lift`); a second line (cube D, pyramid r, s) was drawn with
+the figure off the screen (`showFig` in drawSoon, page held by body.dataset.pageHeld until its triangle flies); at the
+end the box climbed over the last lines (upright: it stays down, the page goes to its end when Prev / Next come); a label
+cut at the figure's edge (`inX` in VolSpin); the flying triangle's words flashed in the screen's corner.

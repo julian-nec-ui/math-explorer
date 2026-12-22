@@ -4,6 +4,7 @@
 // sentences; a picture asks useCount(g, n) how far the g-th of them has got (0 … n) and lights that many things, each
 // with its number over it. With the voice on: the number being said (the voice's place in the words); with it off (or
 // during the tour): a calm count of its own, one every COUNT_MS, the counts one after the other
+import { runClock } from '../../math/timing';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { sayParts, useVoiceProg, voiceAllowed } from '../../explorer/voice';
 
@@ -34,9 +35,9 @@ export function useCount(g: number, n: number): number {
   const own = !!ctx && (!ctx.voice || !voiceAllowed());
   useEffect(() => {
     if (!own || !c) return;
-    const t0 = performance.now() + startOf(cs, g);
+    const run = runClock(), t0 = startOf(cs, g); // (it. 1025: held, it waits)
     let id = 0;
-    const step = () => { const k = Math.floor((performance.now() - t0) / COUNT_MS) + 1; setTick(Math.max(0, Math.min(n, k))); if (k <= n) id = window.setTimeout(step, 80); };
+    const step = () => { const k = Math.floor((run() - t0) / COUNT_MS) + 1; setTick(Math.max(0, Math.min(n, k))); if (k <= n) id = window.setTimeout(step, 80); };
     step();
     return () => window.clearTimeout(id);
   // (a new page: a new count)

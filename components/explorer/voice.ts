@@ -363,7 +363,7 @@ export const voiceKept = (): boolean => holding && heldWithVoice;
 const holdVoice = () => {
   if (holding) return;
   holding = true;
-  heldWithVoice = explainVoiceOn();
+  heldWithVoice = explainVoiceOn() || savedVoiceOn(); // (it. 1025: a lesson has no explanation balloon to say so)
   vPaused = true;
   tellHeld();
   cur?.hold();
@@ -378,7 +378,7 @@ export const hushAnnounce = (): void => { cutAnnounce?.(); };
 export const resumeHeld = async (announce: string, stillWanted: () => boolean): Promise<boolean> => {
   const g = sayGen, breath = new Promise<void>(r => { window.setTimeout(r, RESUME_WAIT_MS); });
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) { window.speechSynthesis.resume(); }
-  const talk = explainVoiceOn(); // (the voice off: nothing is said, it just goes on)
+  const talk = explainVoiceOn() || savedVoiceOn(); // (the voice off: nothing is said, it just goes on)
   const v = talk ? kokoroVoice() : null, blob = v ? await Promise.race([makeAudio(announce, v), new Promise<null>(r => { window.setTimeout(() => r(null), 2500); })]) : null;
   await breath;
   if (!stillWanted()) return false;

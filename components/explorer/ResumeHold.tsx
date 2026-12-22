@@ -10,11 +10,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import { OWN_SCROLL, linesPlace } from './stickFig';
+import { frameArea, linesPlace, ownScroll } from './stickFig';
 import { pauseState, setExplaining, subscribePause } from '../math/timing';
 
 const OWN = '[data-voice-dock], [role="menu"], [data-resume-bubble], [aria-label="Step controls"], input, textarea, select';
-const boardBox = () => document.querySelector('.steps-scroll[data-enter="f"]');
+const boardBox = () => frameArea() ?? document.querySelector('.steps-scroll[data-enter="f"]');
 const canScroll = () => {
   const v = boardBox();
   return document.documentElement.scrollHeight > window.innerHeight + 4 || (!!v && v.scrollHeight > v.clientHeight + 4);
@@ -78,13 +78,13 @@ export function ResumeHold(): ReactElement | null {
       document.body.dataset.pageHeld = String(performance.now() + 2500);
       // (it. 1024, Julian) not only back where the page stood: the last thing explained has to be seen — above the voice's
       // box, under the figure that stays
-      const own = window.matchMedia(OWN_SCROLL).matches, p = linesPlace(own ? b.v : b.y);
+      const own = ownScroll(), p = linesPlace(own ? b.v : b.y);
       window.scrollTo({ top: own ? b.y : p ?? b.y, behavior: 'smooth' });
       boardBox()?.scrollTo({ top: own ? p ?? b.v : b.v, behavior: 'smooth' });
     };
     // (it goes on: looked at once more — the box may have grown, a line may have come)
     const settle = () => {
-      const own = window.matchMedia(OWN_SCROLL).matches, box = own ? boardBox() : null, now = box ? box.scrollTop : window.scrollY, p = linesPlace(now);
+      const own = ownScroll(), box = own ? boardBox() : null, now = box ? box.scrollTop : window.scrollY, p = linesPlace(now);
       if (p !== null && Math.abs(p - now) > 6) (box ?? window).scrollTo({ top: p, behavior: 'smooth' });
     };
     // (heard first — `capture` —: nothing on the board can keep them)

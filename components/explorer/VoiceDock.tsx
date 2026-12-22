@@ -9,14 +9,15 @@ import { createPortal } from 'react-dom';
 import { barsTop } from './balloonPlace';
 import { stuckArea, stuckBottom } from './stickFig';
 
-const KEY = 'math-explorer-voice-dock';
+// (it. 1025) a lesson's box keeps a place of its own
+const KEY = 'math-explorer-voice-dock', LESSON_KEY = 'math-explorer-lesson-dock';
 interface At { r: number; b: number }
 // (it. 1010) a phone held upright: the page has room under it for the box, so the bars stand above the box, not under it
 const upright = () => window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches;
-const read = (): At | null => { try { const a = JSON.parse(localStorage.getItem(KEY) ?? 'null') as At | null; return a && Number.isFinite(a.r) && Number.isFinite(a.b) ? a : null; } catch { return null; } };
+const read = (key: string): At | null => { try { const a = JSON.parse(localStorage.getItem(key) ?? 'null') as At | null; return a && Number.isFinite(a.r) && Number.isFinite(a.b) ? a : null; } catch { return null; } };
 
-export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }: { dockRef: RefObject<HTMLDivElement | null>; boxRef: RefObject<HTMLDivElement | null>; small: boolean; corner: ReactNode; onEnter: () => void; children: ReactNode }): ReactElement {
-  const [at, setAt] = useState<At | null>(read);
+export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, lesson = false }: { lesson?: boolean; dockRef: RefObject<HTMLDivElement | null>; boxRef: RefObject<HTMLDivElement | null>; small: boolean; corner: ReactNode; onEnter: () => void; children: ReactNode }): ReactElement {
+  const [at, setAt] = useState<At | null>(() => read(lesson ? LESSON_KEY : KEY));
   const [, setTick] = useState(0);
   const drag = useRef<{ x: number; y: number; r: number; b: number; moved: boolean; id: number } | null>(null);
   // (kept on the screen and above the bars at its bottom)
@@ -35,7 +36,8 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
       const h = dockRef.current?.offsetHeight ?? 0;
       // (it. 1023) a tablet held upright, the figure staying at the top of the board's own area: the room is made in there
       // (the page scrolling too took the figure off the screen)
-      const inside = stuckArea()?.querySelector<HTMLElement>('[data-say-wand]');
+      // (it. 1025: a lesson says where)
+      const inside = document.querySelector<HTMLElement>('[data-dock-room]') ?? stuckArea()?.querySelector<HTMLElement>('[data-say-wand]');
       if (inside) { inside.style.paddingBottom = `${h + 40}px`; document.body.style.paddingBottom = was; return; }
       document.body.style.paddingBottom = window.matchMedia('(max-width: 63.99rem), (max-height: 37.49rem)').matches ? `${h + 40}px` : was;
     };
@@ -84,7 +86,7 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
   const floor = at ? 6 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
   // (never dragged: the bottom-right corner; a phone held sideways — the formulas are on the right there —: bottom-left,
   // under the buttons)
-  const sideways = window.innerHeight < 500 && window.innerWidth > window.innerHeight;
+  const sideways = !lesson && window.innerHeight < 500 && window.innerWidth > window.innerHeight;
   // (it. 1003, Julian: "inside the board's window") a wide screen, never dragged: in the board's bottom-right corner
   // (it. 1023: not under a figure that stays at the top — there the lines pass, the box stands at the window's foot)
   const card = !sideways && !stuckArea() && window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect() : undefined;
@@ -109,7 +111,7 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children }:
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
-      if (drag.current?.moved) setAt(a => { try { if (a) localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* storage unavailable */ } return a; });
+      if (drag.current?.moved) setAt(a => { try { if (a) localStorage.setItem(lesson ? LESSON_KEY : KEY, JSON.stringify(a)); } catch { /* storage unavailable */ } return a; });
       drag.current = null;
     };
     window.addEventListener('pointermove', move);

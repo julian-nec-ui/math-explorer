@@ -101,7 +101,9 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
       </g>
       {lab(a / 2, -a / 2, `a = ${a}`, PY_A, 2, fs, 3)}
       {lab(-b / 2, b / 2, `b = ${b}`, PY_B, 2, fs, 4)}
-      {lab(a / 2 - b * k * 0.9, b / 2 - a * k * 0.9, stage >= 7 || cLabel ? `c = ${whole ? c : '?'}` : 'c = ?', PY_C, 2, fs * 0.8)}
+      {/* (it. 1025, Julian: the words not on top of anything) c in the middle of its own square, as a and b are in theirs; it was
+          squeezed in the triangle, over the long side */}
+      {stage >= 5 ? lab((a + b) / 2, (a + b) / 2, stage >= 7 || cLabel ? `c = ${whole ? c : '?'}` : 'c = ?', PY_C, 5) : lab(a / 2 - b * k * 0.9, b / 2 - a * k * 0.9, 'c = ?', PY_C, 2, fs * 0.8)}
     </svg>
   );
 }

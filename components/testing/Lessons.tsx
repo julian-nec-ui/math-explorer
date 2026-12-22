@@ -1,17 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
-import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
-import { wakeHold } from '../explorer/wakeLock';
+import { useCallback, useMemo, useState, type ReactElement } from 'react';
+import { voiceHush } from '../explorer/voice';
 import { type Question } from './model/additionModel';
-import { Demo, markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
+import { Demo, RESUME, SHOW_ME, TIGHT } from './AdditionTest';
 import { type AdditionTest } from './useAdditionTest';
 import { TryIt } from './TryIt';
 import { lessonsTour } from './lessons/lessonsTour';
-import { onHold } from '../explorer/logoutGuard';
-import { CountCtx, countTotalMs } from './lessons/lessonCount';
-import { SlideToggle, FitScale } from '../explorer/ModeToggle';
 import { type LessonDef, lessonQuestions } from './lessons/lessonExamples';
 import { LESSON_COLOR } from './pics/lessonPics';
 import { LESSONS } from './lessons/lessonsAdd';
@@ -50,14 +45,6 @@ import { type LessonsState } from './useLessons';
 import { fracNodes } from '../math/inlineFrac';
 import { ExportPdfButton } from './pdf/ExportPdf';
 
-// (it. 835) how wide a picture is drawn, words sticking out of its SVG included (a graph's axis name: "notebooks")
-const drawnWidth = (el: HTMLElement): number => {
-  const r = el.getBoundingClientRect();
-  let l = r.left, rt = r.right;
-  el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
-  // (centred in its box: the side that sticks out most counts on both sides)
-  return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
-};
 export { useLessons, type LessonsState } from './useLessons';
 // (it. 331) split: lessonPics (the pictures), lessonExamples (random numbers, examples, the lesson type), lessonsAdd /
 // lessonsSub (the lessons themselves), useLessons (open lesson, progress); this file: the list, a lesson, Learn
@@ -77,156 +64,8 @@ export function LessonsExportButton({ op, opLabel }: { op: string; opLabel: stri
   return list ? <ExportPdfButton list={list} opLabel={opLabel} /> : null;
 }
 
-// ——— Learn: the pictures one by one, each with its words ———
-export const LEARN_KEY = 700_000;
-// (it. 353, Julian) « Back / Next » when they can be pressed: brighter, a little up, a glow in their colour (off: nothing —
-// PUSH turns pointer events off)
-const NAV_HOVER = 'hover:brightness-125 hover:-translate-y-0.5';
-// (it. 591, Julian) `intro`: before the first picture, after a moment, the lesson is announced — "Lesson 1: Units and tens.
-// Let's start!" — said and shown; then the pictures go on by themselves (Autoplay). Not during the How to use tour
-export type LearnIntro = { head: string; title: string; say: string };
-export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; seed: number; onEnd: () => void; endLabel: string; intro?: LearnIntro }): ReactElement {
-  const [introOn, setIntroOn] = useState(() => !!intro && !lessonsTour.on);
-  const [pages] = useState(() => def.pages?.() ?? []);
-  const [p, setP] = useState(0);
-  const page = pages[p];
-  // (it. 363, Julian: "pe ce apăsăm ca să vedem exemplele? Nu se spune") the last page says which button: Show me
-  const toShow = p === pages.length - 1 && !!def.examples && !!page;
-  const text = toShow ? <>{page.text} {/examples/i.test(nodeText(page.text)) ? <>Press <b>Show me</b> to see them.</> : <>Press <b>Show me</b> to watch some examples.</>}</> : page?.text;
-  const plain = nodeText(text);
-  const voiceOn = useVoiceOn();
-  const only = useVoiceOnly() && voiceOn;
-  // (it. 450, Julian) the voice and the words both off: nothing to follow — the page waits (Autoplay doesn't go on);
-  // either one back on: the page from its beginning (said again, or its time to read it again)
-  const silent = useVoiceOnly() && !voiceOn;
-  // (it. 467, Julian) the page hidden — the screen off, another app —: the voice stops; back, the page is said again from
-  // its beginning (Autoplay waits for its words, as always)
-  const [backN, setBackN] = useState(0);
-  useEffect(() => {
-    const onVis = () => { if (document.visibilityState === 'hidden') voiceHush(); else setBackN(n => n + 1); };
-    document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
-  }, []);
-  const morph = useOnlyMorph<HTMLDivElement>(only ? 1 : silent ? 2 : 0);
-  const pg = useVoiceProg();
-  const key = LEARN_KEY + (seed % 100) * 100 + p;
-  // (the page's words all said — or, with the voice off, 1.5s for reading them: Next glows)
-  const [heardAt, setHeardAt] = useState(-1);
-  const heard = heardAt === p;
-  // (it. 591) the announcement: 1.2 s of quiet, then said (or a time to read it), then the first picture
-  useEffect(() => {
-    if (!introOn || !intro) return;
-    let live = true;
-    let t2 = 0;
-    const t1 = window.setTimeout(() => {
-      if (!live) return;
-      if (voiceOn && !silent && voiceAllowed()) {
-        voiceResume();
-        void voiceSay(intro.say, LEARN_KEY - 1).done.then(() => { if (live) t2 = window.setTimeout(() => { if (live) setIntroOn(false); }, 500); });
-      } else t2 = window.setTimeout(() => { if (live) setIntroOn(false); }, 2200);
-    }, 1200);
-    return () => { live = false; window.clearTimeout(t1); window.clearTimeout(t2); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [introOn]);
-  useEffect(() => {
-    let live = true;
-    if (silent || introOn) return;
-    // (it. 348: and for its counting, done on its own with the voice off)
-    if (!voiceOn || lessonsTour.on || !voiceAllowed()) { const id = window.setTimeout(() => { if (live) setHeardAt(p); }, Math.max(1500, countTotalMs(plain) + 400)); return () => { live = false; window.clearTimeout(id); }; }
-    voiceResume();
-    const { done } = voiceSay(plain, key);
-    void done.then(() => { if (live) setHeardAt(p); });
-    return () => { live = false; };
-  // (a new page, the voice turned on; the announcement over)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, voiceOn, silent, backN, introOn]);
-  useEffect(() => () => { if (!lessonsTour.on) voiceHush(); }, []);
-  const last = p === pages.length - 1;
-  const go = (to: number) => { voiceHush(); setP(to); };
-  // (it. 348, Julian) Autoplay | Step by step: on Autoplay the next picture comes by itself once this one's words are
-  // all said (with the voice off: a time to read them, ~60ms a letter, and its counting); the last one waits for Show me.
-  // (Julian, it. 351) on Autoplay « Back and Next » are off — as in Show me; Step by step is the pause. The last page's
-  // button (Show me / Next lesson) stays on
-  // (it. 591, Julian) Autoplay every time a lesson opens — Step by step if picked, until the lesson is left (no longer
-  // remembered: a child coming back starts on Autoplay again)
-  const [auto, setAuto] = useState(true);
-  // (it. 470) the screen kept on while Autoplay turns the pages by itself
-  useEffect(() => { wakeHold('lessons', auto && !last); return () => wakeHold('lessons', false); }, [auto, last]);
-  const pickAuto = (a: boolean) => setAuto(a);
-  // (it. 593) Log out asking: Autoplay waits (the voice is paused by Log out itself)
-  const [held, setHeld] = useState(false);
-  useEffect(() => onHold(setHeld), []);
-  useEffect(() => {
-    if (!auto || last || lessonsTour.on || silent || introOn || held) return;
-    if (voiceOn) { if (!heard) return; const id = window.setTimeout(() => go(p + 1), 1400); return () => window.clearTimeout(id); }
-    const id = window.setTimeout(() => go(p + 1), Math.max(3000, 1200 + plain.length * 60, countTotalMs(plain) + 1500));
-    return () => window.clearTimeout(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, heard, p, voiceOn, silent, introOn, held]);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  // (the balloon and « Back / Next » in view: on a phone held sideways they can be under the frame's edge — after the
-  // picture has grown in)
-  useEffect(() => {
-    // (it. 825) also when the announcement ends: the first page's balloon was left under the frame's edge
-    const id = window.setTimeout(() => bottomRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 450);
-    return () => window.clearTimeout(id);
-  }, [p, introOn]);
-  // (it. 835) the picture never wider than its box: a tablet upright, the lessons' column narrow beside the board — a
-  // graph (Slope & Lines) at its bigger tablet / desktop size went past the box on both sides; made smaller to fit
-  const picZoom = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = picZoom.current;
-    if (!el) return;
-    const run = () => {
-      el.style.zoom = '';
-      const w = drawnWidth(el), room = (el.parentElement?.clientWidth ?? w) - 12;
-      const base = window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches ? 0.8 : window.matchMedia('(min-width: 48rem)').matches ? 1.35 : 1;
-      if (w > room) el.style.zoom = String(Math.max(0.4, (base * room) / w));
-    };
-    run();
-    const id = window.setTimeout(run, 300);
-    window.addEventListener('resize', run);
-    return () => { window.clearTimeout(id); window.removeEventListener('resize', run); };
-  }, [p, introOn]);
-  if (!page) return <></>;
-  // (it. 591) the announcement, where the first picture will be: the lesson's number and title, its words in the balloon
-  if (introOn && intro) return (
-    <div className="flex flex-col gap-3 sm:gap-4" data-lesson-intro>
-      <div className="animate-dialog-in flex flex-col justify-center items-center gap-1 min-h-[7rem] land:min-h-[5.5rem] py-6 px-4 rounded-xl border border-zinc-800 bg-zinc-950/40 text-center">
-        <span className="text-[0.85rem] sm:text-[0.95rem] font-black uppercase tracking-[0.18em]" style={{ color: LESSON_COLOR }}>{intro.head}</span>
-        <span className="text-[1.5rem] sm:text-[2rem] font-black text-white [text-wrap:balance]">{intro.title}</span>
-      </div>
-      <div className="self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] py-[0.55rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] animate-[fadeSlow_0.9s_ease-in-out_both]" role="status" aria-live="polite">{intro.say}</div>
-    </div>
-  );
-  // (it. 826, Julian) a phone held sideways: two columns — the picture left, the balloon and the buttons right
-  return (
-    <div className="flex flex-col gap-3 sm:gap-4 land:grid land:grid-cols-2 land:items-start land:gap-3">
-      <div key={`pic${p}`} data-lesson-pic className="animate-dialog-in flex justify-center items-center min-h-[7rem] land:min-h-[5.5rem] py-2 rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-x-auto">
-        {/* (bigger where there is room: tablet / desktop) */}
-        <div ref={picZoom} className="desk:[zoom:1.35] land:[zoom:0.8]"><CountCtx.Provider value={{ key, plain, voice: voiceOn && !lessonsTour.on, heard }}>{page.pic}</CountCtx.Provider></div>
-      </div>
-      <div ref={bottomRef} className="flex flex-col gap-3 sm:gap-4">
-      <div ref={morph} data-lesson-balloon className={`relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] land:pr-[0.68rem]! py-[0.55rem] max-sm:pb-[2.4rem] land:pb-[2.3rem] text-[1rem] sm:text-[1.15rem] land:text-[0.95rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
-        <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 land:top-auto! land:bottom-1 z-10" />
-        <span key={`${p}${only ? "o" : silent ? "s" : "t"}`} className={`animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={auto && !last} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, key, voiceOn)) : text)}</span>
-      </div>
-      {/* (on a phone held sideways the switch stands beside « Back / Next: one row, so the picture keeps more room) */}
-      <div className="flex flex-col items-center gap-3 sm:gap-4 land:flex-row land:flex-wrap land:justify-center land:gap-2.5">
-      <SlideToggle value={auto ? 'auto' : 'step'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={v => pickAuto(v === 'auto')} className="w-[14rem] land:w-[9.5rem]"
-        ariaLabel={auto ? 'Autoplay (switch to step by step)' : 'Step by step (switch to autoplay)'} />
-      <div className="flex items-center justify-center gap-3">
-        <button type="button" data-lesson-prev className={`${SHOW_ME} ${TIGHT} ${NAV_HOVER} hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35),0_0_14px_rgba(106,168,224,0.7)]`} disabled={p === 0 || (auto && !lessonsTour.on)} onClick={() => go(p - 1)}>« Back</button>
-        <span className="flex items-center gap-1.5" aria-label={`Picture ${p + 1} of ${pages.length}`}>
-          {pages.map((_, k) => <span key={k} className={`block rounded-full transition-all duration-300 ${k === p ? 'w-4 h-2 bg-violet-400' : k < p ? 'w-2 h-2 bg-violet-400/60' : 'w-2 h-2 bg-zinc-600'}`} />)}
-        </span>
-        <button type="button" data-lesson-next-page className={`${RESUME} ${TIGHT} ${NAV_HOVER} hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35),0_0_14px_rgba(79,191,111,0.75)] ${heard && (!auto || last) ? 'animate-[playHint_1.6s_ease-in-out_infinite]' : ''}`} disabled={auto && !last && !lessonsTour.on} onClick={() => (last ? onEnd() : go(p + 1))}>{last ? endLabel : 'Next »'}</button>
-      </div>
-      </div>
-      </div>
-    </div>
-  );
-}
+export { Learn, LEARN_KEY, type LearnIntro } from './LearnPages';
+import { Learn } from './LearnPages';
 
 // ——— the list ———
 export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number; done: { learn?: boolean; show?: boolean; try?: boolean }; here: boolean; onOpen: (at?: 'learn' | 'show' | 'try') => void }): ReactElement {
