@@ -82,13 +82,13 @@ const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
 // first way of every shape: its base drawn line by line, then its sides growing from the base together until they meet (a
 // point, the top's outline), the hidden edges dotted (VolSpin, from their faces' normals), and only then the glass filling in
 export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
-  return { Draw: drawWay(t, r, h, a, pb, view), Print: printWay(t, r, h, a, pb), ...waysOld(t, r, h, a, pb, view) };
+  return { Draw: drawWay(t, r, h, a, pb, view), Print: printWay(t, r, h, a, pb, view), ...waysOld(t, r, h, a, pb, view) };
 }
 // (it. 1039, Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall") Print: the shape
 // built of coins, all the same thickness, dropped from above one after another. A coin falling is, at every height, as wide
 // as the shape there — through a ball it grows to the middle and shrinks again before it lands — and lands as its own
 // layer, with a little bounce. The shape stays drawn faintly meanwhile, so the growing and shrinking can be seen to follow it
-function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined): Step[] {
+function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined, view: Turn): Step[] {
   const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
   const N = t === 3 ? Math.max(4, Math.min(10, a)) : 10;
   const yb = t === 2 ? -R : t === 3 ? -A : -H / 2, yt = t === 2 ? R : t === 3 ? A : H / 2, dy = (yt - yb) / N, sky = yt + dy * 1.2;
@@ -122,23 +122,38 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
   const falling = (k: number, u: number) => {
     const f = sub(u, 0, 0.82), y = sky + (slot(k) - sky) * f * f, b = u > 0.82 ? Math.sin(sub(u, 0.82, 1) * Math.PI) * dy * 0.35 * (1 - sub(u, 0.82, 1)) : 0;
     const yy = y + b, m0 = u >= 1 ? real(slot(k)) : size(yy), m1 = u >= 1 ? real(slot(k) + dy) : Math.min(m0, Math.max(real(yy + dy), size(yy + dy) * (yy + dy > yt ? 0.6 : 1)));
-    return { faces: coin(m0, m1, yy, shadeOf(k)), lines: m1 > ref * 0.02 ? [edge(m1, yy + dy)] : [] };
+    return { faces: coin(m0, m1, yy, shadeOf(k)), lines: m1 > ref * 0.02 ? [edge(m1, yy + dy)] : [], y: yy, m0, m1 };
   };
   // (the shape, faint: its outline, so the coins can be seen to follow it)
   const solid: BFace[] = t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); });
   const ghost: BFace[] = fd(solid, 0.14);
   const outline: Ln[] = t === 0 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(R, yt), o: 0.5 }] : t === 1 || t === 2 ? [{ ...rim(R, t === 2 ? 0 : yb), o: 0.5 }] : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return { p: [[q[0], yb, q[1]], [w[0], yb, w[1]]] as V3[], o: 0.5 }; });
-  // (it. 1052, Julian: "coin 1 of 10 — the 10 runs out of the frame") under the stack, in the middle, clear of its base as seen
-  // from above: always inside the picture
-  const count = (k: number, o = 1) => ({ p: [0, yb - (yt - yb) * 0.06 - (round ? R * 0.5 : A * 1.05), 0] as V3, s: `coin ${k + 1} of ${N}`, o, c: '#fde68a' });
+  // (it. 1054, Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame")
+  // "coin k of N" rides on the coin: on its side facing you, half way up it, if the coin is thick and wide enough for the words
+  // (the words' size taken against the picture's: about 4.5% and 28% of its larger side); else beside it, to the right as seen,
+  // if that stays within the shape's width; else just above it, in the middle
+  const tr = (v: V3): V3 => { const { ax, ay, az } = view; let [x, y, z] = v; let c = Math.cos(ay), s = Math.sin(ay); [x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(ax); s = Math.sin(ax); [y, z] = [y * c - z * s, y * s + z * c]; c = Math.cos(az); s = Math.sin(az); [x, y] = [x * c - y * s, x * s + y * c]; return [x, y, z]; };
+  const wide = round ? R : Math.max(...bp.map(q => Math.hypot(q[0], q[1]))), big = Math.max(2 * wide, yt - yb), textH = big * 0.045, textW = big * 0.28;
+  const best = (f: (q: number) => number): number => { let bq = 0, bv = -Infinity; for (let i = 0; i < 360; i++) { const q = (i / 360) * 2 * Math.PI, v = f(q); if (v > bv) { bv = v; bq = q; } } return bq; };
+  const qFront = best(q => tr([Math.cos(q), 0, Math.sin(q)])[2]), qRight = best(q => tr([Math.cos(q), 0, Math.sin(q)])[0]);
+  // (a square base: the middle of its side most facing you, and its reach that way)
+  const sideFront = round ? null : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return [(q[0] + w[0]) / 2, (q[1] + w[1]) / 2]; }).reduce((m, c) => (tr([c[0], 0, c[1]])[2] > tr([m[0], 0, m[1]])[2] ? c : m));
+  const count = (k: number, o = 1, y0 = slot(k), m0 = real(slot(k)), m1 = real(slot(k) + dy)) => {
+    const m = (m0 + m1) / 2, reach = round ? m : m * Math.hypot(sideFront![0], sideFront![1]), s2 = `coin ${k + 1} of ${N}`;
+    let p: V3;
+    if (dy >= textH * 1.15 && 2 * reach * 0.85 >= textW) p = round ? [m * Math.cos(qFront), y0 + dy / 2, m * Math.sin(qFront)] : [sideFront![0] * m, y0 + dy / 2, sideFront![1] * m];
+    else if (reach + textW * 1.05 <= wide * 1.15) { const d = reach + textW * 0.55; p = [d * Math.cos(qRight), y0 + dy / 2, d * Math.sin(qRight)]; }
+    else p = [0, y0 + dy + textH * 0.9, 0];
+    return { p, s: s2, o, c: '#fde68a' };
+  };
   const how = t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
   const end = t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
   return [
-    [5, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, sub(x, 0.85, 1))] }; }],
+    [5, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, 1, F.y, F.m0, F.m1)] }; }],
     // (it. 1040, Julian: "slower, and not faster and faster towards the end") the same time for every coin
     [1.3 * (N - 1), 'Then the next one, and the next, each one landing on the one before.', x => {
       const f = 1 + (N - 1) * Math.min(0.9999, x), k = Math.floor(f), L = landed(k), F = falling(k, f - k);
-      return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: [count(k)] };
+      return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: k < N ? [count(k, 1, F.y, F.m0, F.m1)] : [] };
     }],
     // (it. 1040, Julian: "when all is printed, morph them into the final shape — the layers melt into one another") the stripes
     // and seams fade while the whole shape comes up through them
@@ -514,7 +529,16 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
       const tabs = [...document.querySelectorAll<HTMLElement>('[data-vo-tab]')].map(e => e.getBoundingClientRect()).filter(q => q.width > 0);
       if (tabs.length) {
         const row = tabs.filter(q => Math.abs(q.top - tabs[0].top) < 10), end = row.reduce((m, q) => (q.right > m.right ? q : m), row[0]);
-        const next = { r: Math.round(window.innerWidth - end.right), t: Math.round(Math.max(...row.map(q => q.bottom)) + 7) };
+        // (it. 1053, Julian: "not touching Cube — more to the right, and 20% smaller") its right edge on the tab box's (the shape
+        // tabs' own frame), a little past the last tab, never over it
+        const box = document.querySelector<HTMLElement>('[data-vo-tab]')?.parentElement?.getBoundingClientRect(), right = box ? Math.max(end.right, box.right - 4) : end.right;
+        // (the "Ex. 1 of 6" under the tab in use, or anything else of the tabs where the key would stand: under it)
+        let t = Math.max(...row.map(q => q.bottom)) + 8;
+        const bw = ref.current?.offsetWidth || 64, bh = ref.current?.offsetHeight || 26, par = document.querySelector<HTMLElement>('[data-vo-tab]')?.parentElement;
+        const things = par ? [...par.querySelectorAll<HTMLElement>('*')].filter(e => !e.childElementCount).map(e => e.getBoundingClientRect()).filter(q => q.width > 1 && q.height > 1 && q.right > right - bw - 4 && q.left < right + 4) : [];
+        for (let n = 0; n < 6; n++) { const hit = things.find(q => q.top < t + bh && q.bottom > t - 2); if (!hit) break; t = hit.bottom + 5; }
+        // (the tabs scrolled up out of sight — a phone held sideways: it waits at the screen's top, by the card's right edge)
+        const next = { r: Math.round(window.innerWidth - right), t: Math.round(Math.max(t, 8)) };
         const key = `${next.r}:${next.t}`;
         if (key !== last) { last = key; setAt(next); }
       }
@@ -526,9 +550,9 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
   if (!on || typeof document === 'undefined') return null;
   return createPortal(
     <button ref={ref} type="button" data-vo-float-stop onClick={onStop} aria-label="Stop building"
-      className="fixed z-40 inline-flex items-center gap-1.5 rounded-xl border border-[#5a2a36] px-3 py-1.5 text-[0.78rem] font-black tracking-wide text-slate-100 bg-[linear-gradient(180deg,#3a2a30_0%,#1f1418_48%,#120a0d_52%,#1c1014_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_8px_rgba(0,0,0,0.5)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#6c2637]"
+      className="fixed z-40 inline-flex items-center gap-1 rounded-[10px] border border-[#5a2a36] px-2.5 py-1 text-[0.64rem] font-black tracking-wide text-slate-100 bg-[linear-gradient(180deg,#3a2a30_0%,#1f1418_48%,#120a0d_52%,#1c1014_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_8px_rgba(0,0,0,0.5)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#6c2637]"
       style={{ right: at?.r ?? -200, top: at?.t ?? -200, visibility: at ? 'visible' : 'hidden', animation: 'voStopIn .45s cubic-bezier(.3,.8,.3,1.2) .15s both' }}>
-      <span aria-hidden="true" className="inline-block h-[0.62rem] w-[0.62rem] rounded-[2px] bg-[#f87171] shadow-[0_0_6px_rgba(248,113,113,.6)]" />Stop
+      <span aria-hidden="true" className="inline-block h-[0.52rem] w-[0.52rem] rounded-[2px] bg-[#f87171] shadow-[0_0_6px_rgba(248,113,113,.6)]" />Stop
     </button>,
     document.body,
   );

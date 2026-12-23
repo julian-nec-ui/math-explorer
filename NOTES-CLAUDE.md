@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1052) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1054) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen
+- Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame". volPlay.tsx printWay `count(k, o, y, m0, m1)` (printWay gets the view now): on the coin's side facing you (round: the angle most towards you; square: the middle of the side most towards you), half way up it, if the coin is thick (≥ 1.15 × the words' height) and wide enough (85% of it ≥ the words' width) — the words' size taken as 4.5% / 28% of the picture's larger side; else beside it to the right as seen, if within 1.15 × the shape's width; else just above it. The falling coin passes its y and widths (`falling` returns y, m0, m1); the last step: on the top coin. Checked on all five shapes, 1440×900, 390×844, 844×390.
+- FloatStop: under anything of the tabs where it would stand (the "Ex. 5 of 6" under Cube in use, upright phone) — 5 px under it; the tabs scrolled up out of sight (a phone sideways): it waits at the screen's top (8 px), by the card's right edge.
+
+### 1053 — The floating Stop 20% smaller, at the tab box's right
+- Julian: "Stop not touching Cube — more to the right, about Cube's size, 20% smaller". volPlay.tsx FloatStop: 0.64rem, px-2.5 py-1, the square 0.52rem (0.78rem, px-3 py-1.5, 0.62rem); its right edge on the shape tabs' frame (4 px in), never left of the last tab; 8 px under the first row. 390×844: right of Pyramid, clear of Cube; 844×390: under Pyramid's right end.
+
 ### 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built
 - Julian: "coin 1 of 10 — the 10 runs out of the frame; whatever Print writes must be seen". volPlay.tsx printWay `count`: under the stack, in the middle, clear of its base as seen from above (round: R/2 under the base, more for the base's front corner: A·1.05) — checked on the cylinder, cone, sphere, cube, pyramid at 1440×900, 390×844, 844×390.
 - "While it explains, the phone / tablet must not dim and go to standby". The Screen Wake Lock was already held (wakeLock.ts, it. 470) by an explanation (useExplanation: isAnimating), the tour, Show me / the test demo and the lessons' Autoplay; added: VolBuild holds it while a shape is built (`wakeHold('build', playing)`). It works only over HTTPS (or localhost): over http://192.168… on the LAN the browser has no wake lock.
@@ -751,12 +758,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ### 1039 — Volume: "Print", the shape built of coins falling from above
 - Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall; a coin through a ball grows to the middle, then shrinks before it lands; the cone the same". With Claude's two additions he agreed to: the shape drawn faintly while they fall, and a little bounce on landing. volPlay.tsx `printWay`, the second way (Draw · Print · …): 10 coins (the cube: a of them, 4…10), the same thickness; a falling coin is, at each height, as wide as the shape there (`size(y)`; above the top as at the top, never under 8%), eased like a weight for 82% of its time, then one bounce; the landed coins alternate 100% / 80% shade, a thin white edge on each; a faint glass ghost of the shape (14%) and its base outline meanwhile, gone at the end; "coin k of N" beside the stack. Sample: artifact PWymugEavrcaGhbajagK3h (the first, printer-like version: FVGwLb7JoFPeKdSvQCt7Dp).
-
-### 1038 — The Back key's arrow: 7% bigger, longer on hover
-- Julian: "the back arrow a little longer on hover, and 7% bigger". BoardBack.tsx: the svg 18.2 px (17), its round button 1.82rem (1.7rem); the shaft and the head are two paths (`mx-bb-shaft`, `mx-bb-head`). globals.css: on hover the shaft grows 1.38× to the left from its tail and the head moves with its tip (0.28 s), instead of the old nudge (mxBackNudge, removed).
-
-### 1037 — The right-angle mark on the radius; the little triangle before "Pythagoras" bigger; Back on the left
-- VolSpin.tsx `corner(c, s, d)`: the right-angle square along the radius (cylinder, cone, sphere: d = the radius's direction since it. 1036) — it stood on x, outside the dotted radius.
-- TriFly.tsx `ICON_W / ICON_H` = 3.4em × 2.65em (2.2 × 1.7em): the triangle at the start of a Pythagoras line 1.55× taller, in proportion, on every device (phone too: Julian asked for every device).
-- BoardBack.tsx: the Back key under the board, same line, its LEFT edge on the card's (it was on the right; the voice box stands bottom-right).
 

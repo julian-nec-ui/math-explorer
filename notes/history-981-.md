@@ -300,3 +300,11 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1036 — Volume: the radius level on the screen, out to where the side starts
 - Julian: "the radius of the base circle is a little slanting; from one side across, square to the sides of the cylinder / cone" — he chose the radius (not the diameter), the same everywhere; the cube needs nothing. volPlay.tsx drawWay: `qR`, the angle of the circle's rightmost point as seen (`tr`), the gold radius and "r = …" (now just above it) go there — cylinder, cone, sphere (equator). VolSpin.tsx (Explain to Me, the frames): `level(y)` the same with the perspective `pr`; the radius E, the white half the other way, the diameter variant (lessons) and the cylinder's top diameter all at that angle — the triangle h – r – D (TriFly) follows E.
+
+### 1037 — The right-angle mark on the radius; the little triangle before "Pythagoras" bigger; Back on the left
+- VolSpin.tsx `corner(c, s, d)`: the right-angle square along the radius (cylinder, cone, sphere: d = the radius's direction since it. 1036) — it stood on x, outside the dotted radius.
+- TriFly.tsx `ICON_W / ICON_H` = 3.4em × 2.65em (2.2 × 1.7em): the triangle at the start of a Pythagoras line 1.55× taller, in proportion, on every device (phone too: Julian asked for every device).
+- BoardBack.tsx: the Back key under the board, same line, its LEFT edge on the card's (it was on the right; the voice box stands bottom-right).
+
+### 1038 — The Back key's arrow: 7% bigger, longer on hover
+- Julian: "the back arrow a little longer on hover, and 7% bigger". BoardBack.tsx: the svg 18.2 px (17), its round button 1.82rem (1.7rem); the shaft and the head are two paths (`mx-bb-shaft`, `mx-bb-head`). globals.css: on hover the shaft grows 1.38× to the left from its tail and the head moves with its tip (0.28 s), instead of the old nudge (mxBackNudge, removed).
