@@ -8,7 +8,7 @@
 // voice), the formulas beside it (under it on a phone held upright), line by line
 import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { isTall, useBoardWidth } from '../grade4/boardSize';
+import { isUpright, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
@@ -22,6 +22,10 @@ import { runCues, type Cue } from '../../explorer/wordCues';
 import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
 import { HINT_STRIP } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
+import { Bs, Sd, areaExamples, areaOf, slantOf } from './areaLines';
+import { areaStory } from './areaStory';
+import { NET_COL, mixTurn, netAt, netOf } from './solNets';
+import { NetCtrl } from './NetCtrl';
 
 // (it. 951) six examples: 1. cylinder → cone → sphere, 2. a cylinder, 3. a cone, 4. a sphere, 5. a cube (a), 6. a square
 // pyramid (a even, h below a — Julian: not tall over a small base)
@@ -204,11 +208,53 @@ let seen = false, fromRun = false;
 const lastFig = { tab: [-1, -1, -1, -1, -1], prev: -1 };
 const TRI_COLS: [string, string, string] = ['#60a5fa', '#fbbf24', '#86efac'];
 const lastLine = { tab: [-1, -1, -1, -1, -1], prev: -1 };
-const tabState = (t: VolT): St => ({ ex: t === 3 ? 4 : t === 4 ? 5 : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
+const tabState = (t: VolT, area = false): St => ({ ex: t === 3 ? 4 : t === 4 ? 5 : area ? t : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
 
-export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
-  const exs = useMemo(() => examplesOf(numberValue(num1)), [num1]);
-  const tall = isTall(availableWidth, availableHeight);
+// (it. 1027) Areas of solids: the working — each piece of the net, then all of it — in the net's two colours
+const NAMES = ['Cylinder', 'Cone', 'Sphere', 'Cube', 'Pyramid'];
+function areaLinesOf(t: VolT, e: Ex): Line[] {
+  const { r, h, a } = e, A = areaOf(t, e), c = TABS[t][1], sc = `color-mix(in srgb, ${NET_COL[t][0]} 75%, white)`, bc = `color-mix(in srgb, ${NET_COL[t][1]} 80%, white)`;
+  const head = (l: string): Line => ({ head: NAMES[t], c, l });
+  if (t === 0) return [head('two circles and a side that unrolls'),
+    { k: 'Around the circle', kc: sc, id: 'edge', l: <M>2 <D /> π <D /> r <Q /> {pn(2 * r)}</M> },
+    { k: 'Side', kc: sc, id: 'side', l: <M>2πr <D /> h <Q /> {pn(2 * r)} <D /> {h} <Q /> <Sd t={t}>{pn(A.side)}</Sd></M> },
+    { k: 'Two circles', kc: bc, id: 'base', l: <M>2 <D /> πr² <Q /> 2 <D /> {pn(r * r)} <Q /> <Bs t={t}>{pn(A.base)}</Bs></M> },
+    { k: 'Area', id: 'A', big: true, l: <M>A <Q /> <Sd t={t}>2πr <D /> h</Sd> + <Bs t={t}>2πr²</Bs></M> },
+    { k: 'So', id: 'so', l: <M>A <Q /> <Sd t={t}>{pn(A.side)}</Sd> + <Bs t={t}>{pn(A.base)}</Bs> <Q /> <Ok>{pn(A.all)}</Ok> {piEnd(A.all)}</M> }];
+  if (t === 1) {
+    const s = slantOf(h, r), sq = h * h + r * r;
+    return [head('a circle and a slice of a bigger one'),
+      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'D', hh: h, bb: r, labels: ['h', 'r', 's'], cols: TRI_COLS }, l: <M>s² <Q /> h² + r² <Q /> {h * h} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 'D-end'),
+      { k: 'Side', kc: sc, id: 'side', l: <M>π <D /> r <D /> s <Q /> π <D /> {r} <D /> {s} <Q /> <Sd t={t}>{pn(A.side)}</Sd></M> },
+      { k: 'Base', kc: bc, id: 'base', l: <M>π <D /> r² <Q /> π <D /> {r}² <Q /> <Bs t={t}>{pn(A.base)}</Bs></M> },
+      { k: 'Area', id: 'A', big: true, l: <M>A <Q /> <Sd t={t}>π <D /> r <D /> s</Sd> + <Bs t={t}>π <D /> r²</Bs></M> },
+      { k: 'So', id: 'so', l: <M>A <Q /> <Sd t={t}>{pn(A.side)}</Sd> + <Bs t={t}>{pn(A.base)}</Bs> <Q /> <Ok>{pn(A.all)}</Ok> {piEnd(A.all)}</M> }];
+  }
+  if (t === 2) return [head('its skin covers four of its circles'),
+    { k: 'One circle', kc: bc, id: 'base', l: <M>π <D /> r² <Q /> π <D /> {r}² <Q /> <Bs t={t}>{pn(r * r)}</Bs></M> },
+    { k: 'Area', id: 'A', big: true, l: <M>A <Q /> 4 <D /> <Bs t={t}>π <D /> r²</Bs></M> },
+    { k: 'So', id: 'so', l: <M>A <Q /> 4 <D /> <Bs t={t}>{pn(r * r)}</Bs> <Q /> <Ok>{pn(A.all)}</Ok> {piEnd(A.all)}</M> }];
+  if (t === 3) return [head('six equal squares'),
+    { k: 'One square', kc: bc, id: 'base', l: <M>a <D /> a <Q /> a² <Q /> {a}² <Q /> <Bs t={t}>{a * a}</Bs></M> },
+    { k: 'Area', id: 'A', big: true, l: <M>A <Q /> 6 <D /> <Bs t={t}>a²</Bs></M> },
+    { k: 'So', id: 'so', l: <M>A <Q /> 6 <D /> <Bs t={t}>{a * a}</Bs> <Q /> <Ok>{A.all}</Ok></M> }];
+  const s = slantOf(h, a / 2), sq = h * h + (a * a) / 4;
+  return [head('a square and four equal triangles'),
+    { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 's', hh: h, bb: a / 2, labels: ['h', 'a/2', 's'], cols: TRI_COLS }, l: <M>s² <Q /> {h}² + {a / 2}² <Q /> {h * h} + {(a * a) / 4} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 's-end'),
+    { k: 'One triangle', kc: sc, id: 'one', l: <M><Fr a="a · s" b={2} /> <Q /> <Fr a={`${a} · ${s}`} b={2} /> <Q /> {(a * s) / 2}</M> },
+    { k: 'Four triangles', kc: sc, id: 'side', l: <M>4 <D /> {(a * s) / 2} <Q /> <Sd t={t}>{A.side}</Sd></M> },
+    { k: 'Base', kc: bc, id: 'base', l: <M>a² <Q /> {a}² <Q /> <Bs t={t}>{A.base}</Bs></M> },
+    { k: 'Area', id: 'A', big: true, l: <M>A <Q /> <Sd t={t}>4 <D /> <Fr a="a · s" b={2} /></Sd> + <Bs t={t}>a²</Bs></M> },
+    { k: 'So', id: 'so', l: <M>A <Q /> <Sd t={t}>{A.side}</Sd> + <Bs t={t}>{A.base}</Bs> <Q /> <Ok>{A.all}</Ok></M> }];
+}
+// (which lines of the solid are drawn, at rest: no diagonal where it is not needed; their ends as gold dots)
+const AREA_SHOW: Record<string, number>[] = [{ h: 1, r: 1, '@h': 3, '@r': 3 }, { h: 1, r: 1, D: 1, '@h': 3, '@r': 3, '@D': 3 }, { r: 1, '@r': 3 }, { a: 1, '@a': 3 }, { a: 1, h: 1, r: 1, s: 1, '@h': 3, '@r': 3, '@s': 3 }];
+
+export default function VolumeBoard(p: BoardProps): ReactElement { return <SolidsBoard {...p} />; }
+// (it. 1027) one board for Volume and for Areas of solids (`area`): the same tabs, figure, controls, wand and hold
+export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight, area = false }: BoardProps & { area?: boolean }): ReactElement {
+  const exs = useMemo(() => (area ? areaExamples : examplesOf)(numberValue(num1)), [num1, area]);
+  const tall = isUpright(availableWidth, availableHeight);
   // (a phone held sideways: the board narrow beside the buttons — a smaller shape, small words)
   const low = !tall && (availableWidth ?? 640) < 520;
   const w0 = useBoardWidth(tall ? 340 : 720, tall ? 420 : 380, availableWidth, availableHeight);
@@ -218,21 +264,23 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const phone = tall && (availableWidth ?? 0) < 420;
   // (it. 972) the card's reach to the screen's edges on a phone (see below)
   const [reach, setReach] = useState<[number, number]>([0, 0]);
-  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1500, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
+  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1880, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
   // (it. 1015) the board keeps the width it had while explaining and after "Done!": the bar coming at the end left less
   // height, and on a phone the whole board fell from 340 to 200 px (a turned screen changes `availableWidth`: then anew)
   const held = useRef(false);
   const w = held.current && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow;
   // (it. 951, Julian) a tab picked by hand: the shape in real 3D, to grab and turn
-  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab, PYR_BASES[pyrBaseIx()]));
+  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab, PYR_BASES[area ? 0 : pyrBaseIx()]));
   // (it. 993) where the pyramid's right triangles are on the screen (TriFly)
   const anchors = useRef<TriAnchors | null>(null);
   // (it. 951) "How it is built": the frame being drawn (null: the shape itself)
   const [frame, setFrame] = useState<BFrame | null>(null);
-  const [S, setS] = useState<St>(() => tabState(lastTab));
+  const [S, setS] = useState<St>(() => tabState(lastTab, area));
+  // (it. 1027) how far the solid is open, by hand
+  const [net, setNet] = useState(0);
   // (it. 964) the pyramid's base (kept when the board is made again)
   const [pbIx, setPbIx] = useState(pyrBaseIx);
-  const pb = PYR_BASES[pbIx];
+  const pb = PYR_BASES[area ? 0 : pbIx];
   const numRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<St>) => setS(s => ({ ...s, ...p }));
 
@@ -285,6 +333,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     const tell = (text: string, cues: Cue[], o: { fig?: boolean; first?: () => void; at?: Element | null } = {}) => say(text, false, () => {
       o.first?.();
       if (o.fig) showFig();
+      if (area) document.querySelector('[data-wand-zone="figure"]')?.toggleAttribute('data-wand-first', !!o.fig);
       drawing = runCues(text, cues, () => alive).then(() => Promise.all(lines.splice(0)));
     }, o.at);
     // (a line, whole: its start at the word `a`, drawn from `b`, its end at `c`)
@@ -297,7 +346,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
       await Promise.resolve();
       if (!alive) return;
       // (it. 959, Julian) Explain to Me explains the shape that is on the board — the numbers it shows — and only it
-      const t = lastTab, base = tabState(t), e0 = exs[base.ex];
+      const t = lastTab, base = tabState(t, area), e0 = exs[base.ex];
       const off = { fill: 0, disk: false, cyl: false, pour: 0, sel: false, one: true };
       const go = (p: Partial<St>) => setS({ ...base, ...off, f: 0, ...p });
       const next = async (ms = 700) => alive && (await wait(ms)) && alive;
@@ -358,11 +407,15 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
         return next();
       };
       // (it. 1013, Julian) first of all the shape's own line, read out loud, the wand on every word; then the explanation
-      const what = linesOf(t >= 3 ? base.ex : t + 1, e0, false, t, pb)[0];
+      const what = area ? areaLinesOf(t, e0)[0] : linesOf(t >= 3 ? base.ex : t + 1, e0, false, t, pb)[0];
       go({});
       await say(`${what.head}: ${String(what.l)}.`);
       if (!(await next())) return;
-      if (t === 0) {
+      if (area) {
+        const LL = areaLinesOf(t, e0);
+        await areaStory(t, e0, { say, tell, draw, dr, next, tri: (k, text) => triSay(LL, k, text), line: id => () => set({ f: LL.findIndex(l => l.id === id) }), root: rootSay, pi: piSay });
+        if (!alive) return;
+      } else if (t === 0) {
         const { r: R, h: Hh } = e0, v = cylV(R, Hh);
         await say('It is like a can. Volume tells how much it can hold.');
         if (!(await next())) return;
@@ -463,7 +516,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   // measured, so it fits whatever the screen)
   const rootRef = useRef<HTMLDivElement>(null);
   const [figMax, setFigMax] = useState(9999);
-  const figH0 = Math.round(tall && !phone ? Math.min(600, w * 0.95) : tall ? (S.sel && !run ? Math.min(330, (w + reach[0] + reach[1]) * 0.85) : Math.max(160, Math.min(320, w * 0.9, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  const figH0 = Math.round(tall && !phone ? Math.min(760, w * 0.95, avH * 0.52) : tall ? (S.sel && !run ? Math.min((w + reach[0] + reach[1]) * 0.98, (typeof window === 'undefined' ? 760 : window.innerHeight) * 0.46) : Math.max(160, Math.min(350, w, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
   // (it. 1015, Julian: "the shape never shrinks") the size it had stays — while explaining and after "Done!" (not only
   // while running: at the end it fell to 160 px on a phone, then jumped back)
   const kept = !!run || !S.sel;
@@ -479,7 +532,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
-  const L = S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, true, S.t, pb);
+  const L = area ? areaLinesOf(S.t, e) : S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, true, S.t, pb);
   // (Julian) the tabs work by hand too, when nothing is being explained
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
@@ -500,7 +553,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const pick = (t: VolT) => {
     if (run) return;
     lastTab = t;
-    setFrame(null); setS(tabState(t));
+    setFrame(null); setNet(0); setS(tabState(t, area));
     animateIn(t);
   };
   // the shape comes in one of its ways (a tab picked, or the board made again by New Numbers / Stop)
@@ -543,7 +596,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     if (run) { fromRun = true; a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setGone(true)); }); }
     else {
       if (back) a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setGone(false)); });
-      if (wasSeen) animateIn(lastTab);
+      if (wasSeen) animateIn(lastTab, pb);
     }
     seen = true;
     if (!run) fromRun = false;
@@ -557,6 +610,16 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     : { transition: TAB_T, maxWidth: '14rem' });
   // (it. 964, Julian) while a build needs room (the pyramid's sides lying flat, the pieces taken out of the box): the
   // formulas slide out to the right, the picture moves to the middle of the board
+  // (it. 1027) the net: opened by hand (`net`), or by Explain to Me part by part (`reveal`)
+  const netFn = useMemo(() => (area ? netOf(S.t, r, h, e.a, S.t === 4 ? pb : undefined) : null), [area, S.t, r, h, e.a, pb]);
+  const opened = netFn && (S.sel && !run ? (net > 0.001 ? netFn(netAt(S.t, net)) : null)
+    : (reveal.lid ?? 0) > 0 || (reveal.roll ?? 0) > 0 || (reveal.d0 ?? 0) > 0 ? netFn({ ...reveal, h: reveal.h2 ?? 0 }) : null);
+  const openTo = (u: number) => {
+    const at = netFn?.(netAt(S.t, u))?.look, was = netFn?.(netAt(S.t, net))?.look, st = turnStart(S.t, pb);
+    setNet(u);
+    // (it turns to be seen best as it opens, and back as it closes; turned by hand meanwhile, it goes on from there)
+    if (at) { const d = at.k - (was?.k ?? 0), to = d > 0 ? at.turn : st, left = d > 0 ? 1 - (was?.k ?? 0) : was?.k ?? 0, q = left > 0.001 ? Math.min(1, Math.abs(d) / left) : 1; setTurn(o => mixTurn(o, to, q)); }
+  };
   const wide = !!frame?.wide;
   const gridRef = useRef<HTMLDivElement>(null), figColRef = useRef<HTMLDivElement>(null);
   const [wideT, setWideT] = useState('none');
@@ -643,7 +706,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
     sc.style.overflow = 'visible';
     return () => { sc.style.overflow = ''; };
   }, [under, side, beside, own]);
-  const ctrls = <div className="mt-3 flex flex-col gap-3"><VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} /><VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} onHome={goHome} /></div>;
+  const ctrls = <div className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${e.a}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} onHome={goHome} />}</div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
@@ -654,7 +717,7 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
   const triOut = (x: Line) => { if (x.tri && tris[x.tri.kind] === undefined) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
-              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`text-balance max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
+              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} data-wand-answer={area && x.id === 'so' ? '' : undefined} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`text-balance max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : w < 1000 ? 'text-[1rem]' : w < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
                 style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.tri && tris[x.tri.kind] === undefined && <TriIcon spec={x.tri} />}{x.k && <span className="font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}{x.tri && tris[x.tri.kind] !== undefined && <TriBig spec={x.tri} landed={tris[x.tri.kind]} />}</>}
@@ -671,18 +734,21 @@ export default function VolumeBoard({ num1, run, onStatus, onDone, availableWidt
               // (it. 953, Julian) which Explain to Me example this is, right under the picked tab — a child of the tab, so it
               // comes exactly as the tab comes (the same arc, the same moment) — no fade of its own: it is there with the tab from the start
               <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`}
-                style={{ color: `color-mix(in srgb, ${c} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {S.ex + 1} of {NEX}</span>
+                style={{ color: `color-mix(in srgb, ${c} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {area ? S.t + 1 : S.ex + 1} of {area ? 5 : NEX}</span>
             )}</button>;
           })}
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
-        {S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
+        {!area && S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         <div ref={gridRef} style={{ overflowX: 'clip' }} className={`${under ? 'flex flex-col' : 'grid'} ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           {/* (the lines pass behind it) */}
           {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
           <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
-            {S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} dots />
+            {area ? (S.sel && !run
+              ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
+              : <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={opened?.look ? mixTurn(turnStart(S.t, pb), opened.look.turn, opened.look.k) : turnStart(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
+              : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} dots />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>

@@ -66,7 +66,7 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
     <text x={X(x)} y={Y(y)} textAnchor="middle" dominantBaseline="middle" fill={col} fontSize={size} fontWeight={800} fontStyle="italic" fontFamily="Georgia, 'Times New Roman', serif"
       stroke="#0b0f14" strokeWidth={size * 0.18} strokeLinejoin="round" paintOrder="stroke" style={{ opacity: stage >= st && !(stage >= until && !fly) ? 1 : 0, transition: 'opacity 0.6s' }}>{t}</text>
   );
-  const k = (fs * 0.75) / c, r = Math.min(a, b) * 0.18 + 0.3;
+  const r = Math.min(a, b) * 0.18 + 0.3;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', overflow: 'visible' }} role="img" aria-label={`a right triangle with legs ${a} and ${b}${stage >= 7 ? ` and hypotenuse ${c}` : ''}`}>
       <defs>
@@ -99,11 +99,11 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
         <polygon points={[P(0, 0), P(a, 0), P(0, b)].join(' ')} fill="rgba(244,63,94,.16)" stroke="#fda4af" strokeWidth={sw * 2} strokeLinejoin="round" filter={`url(#${id}-sh)`} />
         <path d={`M${P(r, 0)} L${P(r, r)} L${P(0, r)}`} fill="none" stroke="#fecdd3" strokeWidth={sw * 1.3} />
       </g>
-      {lab(a / 2, -a / 2, `a = ${a}`, PY_A, 2, fs, 3)}
+      {lab(a / 2, -a / 2, `a = ${a}`, PY_A, 2, Math.min(fs, a * 0.34), 3)}
       {lab(-b / 2, b / 2, `b = ${b}`, PY_B, 2, fs, 4)}
       {/* (it. 1025, Julian: the words not on top of anything) c in the middle of its own square, as a and b are in theirs; it was
           squeezed in the triangle, over the long side */}
-      {stage >= 5 ? lab((a + b) / 2, (a + b) / 2, stage >= 7 || cLabel ? `c = ${whole ? c : '?'}` : 'c = ?', PY_C, 5) : lab(a / 2 - b * k * 0.9, b / 2 - a * k * 0.9, 'c = ?', PY_C, 2, fs * 0.8)}
+      {stage >= 5 ? lab((a + b) / 2, (a + b) / 2, stage >= 7 || cLabel ? `c = ${whole ? c : '?'}` : 'c = ?', PY_C, 5) : lab(a / 2 + (b / c) * fs * 1.75, b / 2 + (a / c) * fs * 1.1, 'c = ?', PY_C, 2)}
     </svg>
   );
 }

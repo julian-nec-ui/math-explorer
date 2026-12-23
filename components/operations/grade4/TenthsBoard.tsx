@@ -7,7 +7,7 @@
 // aloud, as on Place Value. One SVG in two shapes (wide; tall for a phone held upright)
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { G4_EDGE, G4_EMPTY, G4_HUND, G4_TENTH, isTall, useBoardWidth } from './boardSize';
+import { G4_EDGE, G4_EMPTY, G4_HUND, G4_TENTH, isUpright, useBoardWidth } from './boardSize';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 type Geo = { VW: number; VH: number; gx: number; gy: number; c: number; cx: number; cy: number; cw: number; ch: number; lx: number; ly: number; lw: number; tall: boolean };
@@ -19,7 +19,7 @@ export default function TenthsBoard({ num1, run, onStatus, onDone, availableWidt
   const v = Math.max(1, Math.min(99, Math.round(numberValue(num1)) || 47));
   const t = Math.floor(v / 10), h = v % 10;
   const s = `0.${t}${h}`;
-  const G = isTall(availableWidth, availableHeight) ? TALL : WIDE;
+  const G = isUpright(availableWidth, availableHeight) ? TALL : WIDE;
   const w = useBoardWidth(G.VW, G.VH, availableWidth, availableHeight);
   // what is shown: the tenths' columns filled, the hundredths' squares filled, the chart's digits, the mark on the line,
   // the sum written out

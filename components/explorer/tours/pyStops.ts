@@ -6,8 +6,8 @@ import { explainHold, explainSpoken } from '../../math/shared';
 import { STOPS } from './addStops';
 import { tabsStop, newNumbersStop, short, balloonText, DELAY } from './shared';
 
-const board = () => one('[data-py-board]');
-const num = () => one('[data-py-num]');
+const board = () => one('[data-vo-board]');
+const num = () => one('[data-vo-num]');
 
 export const pyStops = (): Stop[] => [
   { ...tabsStop('pythagoras', 'First, the tabs on top. Now we are in Pythagoras: the sides of a right triangle.'), skip: () => !byText(/^Pythagoras$/) },

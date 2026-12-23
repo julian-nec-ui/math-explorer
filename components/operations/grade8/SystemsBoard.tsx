@@ -1,125 +1,141 @@
 "use client";
 
-// (it. 949, Julian — mock-up "Systems of Equations board", 8500b80b) Systems of equations, grade 8 (8.EE.8). N1 is a seed
-// (New Numbers: new random systems every time). Explain to Me goes through four examples (Julian: 3–4, random): 1. one
-// solution, solved three ways — the graph, substitution, elimination; 2. another one, by the graph and checked by
-// substitution; 3. parallel lines: no solution; 4. the same line: infinitely many. The equations as 3D cards, the graph
-// beside them (under them on a phone held upright), the working line by line
+// (it. 949, Julian — mock-up "Systems of Equations board", 8500b80b) Systems of equations, grade 8 (8.EE.8). N1 is a seed (New
+// Numbers: new random systems every time). Four examples: 1. one solution, solved three ways — the graph, substitution,
+// elimination; 2. another one, by the graph and checked; 3. parallel lines: no solution; 4. the same line: infinitely many.
+// (it. 1030, Julian: "bigger, the explanation sliding under the figure") on the shared shell: the four on tabs, the two cards over
+// a big graph, the working beside it (under it, held upright); at rest a slider moves a plumb line: one x, both y's
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { isTall, useBoardWidth } from '../grade4/boardSize';
+import { numberValue, type BoardProps } from '../../math/shared';
 import { rngOf } from '../../testing/model/probModel';
-import { SGraph, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from './sysGeo';
+import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
+import { Plate, TryBar } from './bigKey';
+import { SGraph, SY_A, SY_B, SY_P, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from './sysGeo';
 
 export const examplesOf = (seed: number): Sys[] => { const r = rngOf(Math.max(1, Math.round(seed)) * 7919); return [makeSys(r, 'one'), makeSys(r, 'one'), makeSys(r, 'none'), makeSys(r, 'many')]; };
-type W = 'g' | 's1' | 's2' | 's3' | 'e1' | 'e2' | 'e3' | 'p' | 'm';
-type St = { ex: number; st: number; c: number; m: number; w: W[]; sol: string };
-const METHODS = ['Graph', 'Substitution', 'Elimination'];
+const TABS = [['Three ways', '#f472b6'], ['Cross', '#38bdf8'], ['Parallel', '#f2b84b'], ['Same line', '#a78bfa']] as const;
+const mem = shellMem();
+const soft = (c: string) => `color-mix(in srgb, ${c} 72%, white)`;
+const nw = (x: ReactNode) => <span className="whitespace-nowrap">{x}</span>;
+const res = (x: ReactNode) => <b data-wand-result style={{ color: soft(SY_P) }}>{x}</b>;
+const by = (m: number, x: number) => `${m === 1 ? '' : m === -1 ? '−' : `${n(m)} · `}${x < 0 ? `(${n(x)})` : n(x)}`;
+const pt = (s: Sys) => `(${n(s.x)}, ${n(s.y)})`;
+
+export function sysLines(s: Sys, tab: number): ShLine[] {
+  const one = s.kind === 'one', dm = s.m1 - s.m2, db = s.b2 - s.b1;
+  const what = ['solved in three ways', 'solved on the graph, then checked', 'the lines never meet', 'one line on top of the other'][tab];
+  const eqs: ShLine[] = [{ id: 'l1', k: 'Line 1', kc: soft(SY_A), l: nw(eqText(s.m1, s.b1)) }, { id: 'l2', k: 'Line 2', kc: soft(SY_B), l: nw(eq2Text(s)) }];
+  const end = (t: ReactNode, k = 'Solution'): ShLine => ({ id: 'end', big: true, answer: true, l: nw(<><span style={{ color: soft(SY_P) }}>{k}</span> {t}</>) });
+  if (tab === 0) return [
+    { head: TABS[0][0], c: TABS[0][1], l: what },
+    { id: 'g', k: '1. Graph', kc: soft(SY_P), l: nw(<>they cross at {res(pt(s))}</>) },
+    { id: 's1', k: '2. Substitution', kc: soft(SY_P), l: nw(`${co(s.m1)}x${tail(s.b1)} = ${co(s.m2)}x${tail(s.b2)}`) },
+    ...(dm === 1 ? [] : [{ id: 's2', l: nw(`${co(dm)}x = ${n(db)}`) }]),
+    { id: 's3', l: nw(<>x = {res(n(s.x))}, y = {by(s.m1, s.x)}{tail(s.b1)} = {res(n(s.y))}</>) },
+    { id: 'e1', k: '3. Elimination', kc: soft(SY_P), l: nw(`0 = ${co(dm)}x${tail(-db)}`) },
+    { id: 'e2', l: nw(<>x = {res(n(s.x))}, y = {res(n(s.y))}</>) },
+    end(pt(s)),
+  ];
+  if (one) return [
+    { head: TABS[1][0], c: TABS[1][1], l: what }, ...eqs,
+    { id: 'g', k: 'Graph', kc: soft(SY_P), l: nw(<>they cross at {res(pt(s))}</>) },
+    { id: 'c1', k: 'Check 1', kc: soft(SY_A), l: nw(<>{by(s.m1, s.x)}{tail(s.b1)} = {n(s.y)} <b className="text-[#86efac]">✓</b></>) },
+    { id: 'c2', k: 'Check 2', kc: soft(SY_B), l: nw(<>{by(s.m2, s.x)}{tail(s.b2)} = {n(s.y)} <b className="text-[#86efac]">✓</b></>) },
+    end(pt(s)),
+  ];
+  if (s.kind === 'none') return [
+    { head: TABS[2][0], c: TABS[2][1], l: what }, ...eqs,
+    { id: 'p', k: 'Same slope', kc: '#fda4af', l: nw(<>{n(s.m1)} and {n(s.m2)}</>) },
+    { id: 'q', k: 'They cross y at', kc: '#5eead4', l: nw(<>{n(s.b1)} and {n(s.b2)}</>) },
+    end('no solution', ''),
+  ];
+  return [
+    { head: TABS[3][0], c: TABS[3][1], l: what }, ...eqs,
+    { id: 'p', k: 'Line 2', kc: soft(SY_B), l: nw(<>÷ {s.k} on both sides</>) },
+    { id: 'q', l: nw(<>{eqText(s.m1, s.b1)}: the same!</>) },
+    end('infinitely many solutions', ''),
+  ];
+}
+
+const all = (...f: (() => void)[]) => () => f.forEach(x => x());
+async function sysStory(s: Sys, tab: number, { say, tell, dr, next, line }: StoryKit): Promise<boolean | void> {
+  const e1 = eqText(s.m1, s.b1), e2 = eq2Text(s), dm = s.m1 - s.m2, db = s.b2 - s.b1;
+  await tell('A system is two equations at the same time. Which x and y make both of them true?', [], { fig: true });
+  if (!(await next())) return false;
+  await tell(`${tab ? 'The' : 'First, with a graph. The'} first line is ${e1}. Draw it.`, [['line', all(dr('c1', 700), line('l1'))], ['Draw', dr('l1', 1400)]], { fig: true });
+  if (!(await next())) return false;
+  await tell(`The second line is ${e2}. Draw it too.`, [['line', all(dr('c2', 700), line('l2'))], ['Draw', dr('l2', 1400)]], { fig: true });
+  if (!(await next())) return false;
+  if (s.kind === 'one') {
+    await tell(`They cross at one point: x is ${n(s.x)}, y is ${n(s.y)}. This point is on both lines.`, [['cross', dr('pt', 700)], ['both', line('g')]], { fig: true });
+    if (!(await next(900))) return false;
+  }
+  if (tab === 0) {
+    await tell(`Second way: substitution. Both of them say what y is. So the two right sides are equal: ${co(s.m1)}x${tail(s.b1)} = ${co(s.m2)}x${tail(s.b2)}.`, [['equal', line('s1')]]);
+    if (!(await next())) return false;
+    if (dm !== 1) { await tell(`Put the x on one side, and the numbers on the other: ${co(dm)}x = ${n(db)}.`, [['other', line('s2')]]); if (!(await next())) return false; }
+    await tell(`So x = ${n(s.x)}. Put it in the first equation: y = ${n(s.y)}. The same point!`, [['So', line('s3')]]);
+    if (!(await next(900))) return false;
+    await tell('Third way: elimination. Take the second equation away from the first. y take away y is 0, so the y is gone.', [['away', line('e1')]]);
+    if (!(await next())) return false;
+    await tell(`Now there is only x: x = ${n(s.x)}. And then y = ${n(s.y)}.`, [['only', line('e2')]]);
+    if (!(await next(900))) return false;
+    await tell(`Three ways, one answer: ${pt(s)}.`, [['answer', line('end')]]);
+  } else if (s.kind === 'one') {
+    await tell(`Let us check it in the first equation: ${by(s.m1, s.x)}${tail(s.b1)} = ${n(s.y)}. Right!`, [['first', line('c1')]]);
+    if (!(await next())) return false;
+    await tell(`And in the second: ${by(s.m2, s.x)}${tail(s.b2)} = ${n(s.y)}. Right too!`, [['second', line('c2')]]);
+    if (!(await next())) return false;
+    await tell(`So the solution is ${pt(s)}.`, [['solution', line('end')]]);
+  } else if (s.kind === 'none') {
+    await tell(`Look: both have the same slope, ${n(s.m1)}. They go up or down in the same way.`, [['slope', line('p')]], { fig: true });
+    if (!(await next())) return false;
+    await tell(`But one crosses the y-axis at ${n(s.b1)}, the other at ${n(s.b2)}. They are parallel.`, [['crosses', line('q')]], { fig: true });
+    if (!(await next())) return false;
+    await tell('Parallel lines never meet. No point is on both of them: there is no solution.', [['no', line('end')]]);
+  } else {
+    await tell('Only one line can be seen! The second one lies on top of the first.', [], { fig: true });
+    if (!(await next())) return false;
+    await tell(`Why? Divide the second equation by ${s.k}, on both sides: ${e1}. It is the same equation!`, [['Divide', line('p')], ['same', line('q')]]);
+    if (!(await next())) return false;
+    await tell('Every point of the line is on both: infinitely many solutions.', [['infinitely', line('end')]]);
+  }
+  if (!(await next(900))) return false;
+  await say(s.kind === 'one' ? 'Done! The lines cross at one point: one solution.' : s.kind === 'none' ? 'Done! Parallel lines: no solution.' : 'Done! The same line twice: infinitely many solutions.', true);
+}
 
 export default function SystemsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
-  const exs = useMemo(() => examplesOf(numberValue(num1)), [num1]);
-  const tall = isTall(availableWidth, availableHeight);
-  // (a phone held sideways: the board narrow beside the buttons — small cards, small words)
-  const low = !tall && (availableWidth ?? 640) < 520;
-  const w = useBoardWidth(tall ? 340 : 720, tall ? 420 : 380, availableWidth, availableHeight);
-  const [S, setS] = useState<St>({ ex: 0, st: 3, c: 2, m: 2, w: ['e1', 'e2', 'e3'], sol: `(${n(exs[0].x)}, ${n(exs[0].y)})` });
-  const numRef = useRef<HTMLDivElement>(null);
-  const set = (p: Partial<St>) => setS(s => ({ ...s, ...p }));
-
-  useEffect(() => {
-    if (!run) return;
-    let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
-    const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
-    const pt = (s: Sys) => `(${n(s.x)}, ${n(s.y)})`;
-    (async () => {
-      await Promise.resolve();
-      if (!alive) return;
-      const [a, b, c, d] = exs;
-      // ——— example 1: three ways ———
-      setS({ ex: 0, st: 0, c: 0, m: -1, w: [], sol: '' });
-      await say('A system is two equations at the same time. Which x and y make both of them true? Example 1: we solve it three ways.', false, () => set({ c: 2 }));
-      if (!alive || !(await wait(1400))) return;
-      await say(`1. With a graph. Draw the first line: ${eqText(a.m1, a.b1)}.`, false, () => set({ st: 1, m: 0 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`Draw the second: ${eqText(a.m2, a.b2)}.`, false, () => set({ st: 2 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`They cross at one point, ${pt(a)}. It is on both lines.`, false, () => set({ st: 3, w: ['g'] }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`2. Substitution. The first says y is ${co(a.m1)}x${tail(a.b1)}. Put that in place of y in the second.`, false, () => set({ m: 1, w: ['s1'] }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`Solve it: x is ${n(a.x)}. Then y is ${n(a.y)}. The same point!`, false, () => set({ w: ['s1', 's2', 's3'] }));
-      if (!alive || !(await wait(1500))) return;
-      await say('3. Elimination. Take the second equation away from the first: the y’s cancel out.', false, () => set({ m: 2, w: ['e1'] }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`So x is ${n(a.x)} and y is ${n(a.y)}. Three ways, one answer: ${pt(a)}.`, false, () => set({ w: ['e1', 'e2', 'e3'], sol: pt(a) }));
-      if (!alive || !(await wait(1800))) return;
-      // ——— example 2: the graph, then a check ———
-      setS({ ex: 1, st: 0, c: 2, m: 0, w: [], sol: '' });
-      await say(`Example 2: ${eqText(b.m1, b.b1)} and ${eqText(b.m2, b.b2)}. Draw both lines.`, false, () => set({ st: 2 }));
-      if (!alive || !(await wait(1600))) return;
-      await say(`They cross at ${pt(b)}. Check it by substitution in both equations.`, false, () => set({ st: 3, m: 1, w: ['g', 's1', 's2', 's3'], sol: pt(b) }));
-      if (!alive || !(await wait(1800))) return;
-      // ——— example 3: parallel ———
-      setS({ ex: 2, st: 0, c: 2, m: 0, w: [], sol: '' });
-      await say(`Example 3: ${eqText(c.m1, c.b1)} and ${eqText(c.m2, c.b2)}.`, false, () => set({ st: 2 }));
-      if (!alive || !(await wait(1500))) return;
-      await say(`Both have the same slope, ${n(c.m1)}, but they start at different places: the lines are parallel. They never meet: no solution.`, false, () => set({ w: ['p'], sol: 'no solution' }));
-      if (!alive || !(await wait(1800))) return;
-      // ——— example 4: the same line ———
-      setS({ ex: 3, st: 0, c: 2, m: 0, w: [], sol: '' });
-      await say(`Example 4: ${eqText(d.m1, d.b1)} and ${eq2Text(d)}.`, false, () => set({ st: 1 }));
-      if (!alive || !(await wait(1400))) return;
-      await say(`Divide the second by ${d.k}: it is the same equation! The two lines lie on top of each other: infinitely many solutions.`, false, () => set({ st: 2, w: ['m'], sol: 'infinitely many' }));
-      if (!alive || !(await wait(1800))) return;
-      await say('Done! One crossing point: one solution. Parallel lines: none. The same line: infinitely many.', true);
-      onDone();
-    })();
-    return () => { alive = false; };
-  // (remounted for every run)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run]);
-
-  const s = exs[S.ex];
-  const X = s.x < 0 ? `(${n(s.x)})` : n(s.x);
-  const L: Record<W, ReactNode[]> = {
-    g: [`the lines cross at (${n(s.x)}, ${n(s.y)})`],
-    s1: [`${co(s.m1)}x${tail(s.b1)} = ${co(s.m2)}x${tail(s.b2)}`],
-    s2: s.m1 - s.m2 === 1 ? [] : [`${co(s.m1 - s.m2)}x = ${n(s.b2 - s.b1)}`],
-    s3: [`x = ${n(s.x)},  y = ${s.m1 === 1 ? '' : s.m1 === -1 ? '−' : `${n(s.m1)}·`}${X}${tail(s.b1)} = ${n(s.y)}`],
-    e1: [`y − y = (${co(s.m1)}x${tail(s.b1)}) − (${co(s.m2)}x${tail(s.b2)})`],
-    e2: [`0 = ${co(s.m1 - s.m2)}x${tail(s.b1 - s.b2)}`],
-    e3: [`x = ${n(s.x)},  y = ${n(s.y)}`],
-    p: [`same slope ${n(s.m1)}, different start: ${n(s.b1)} and ${n(s.b2)}`],
-    m: [`${eq2Text(s)}  ÷ ${s.k}  →  ${eqText(s.m1, s.b1)}`],
-  };
-  const head: Partial<Record<W, string>> = { g: 'Graph', s1: 'Substitution', e1: 'Elimination' };
-  return (
-    <div data-say-left className="flex flex-col items-center gap-2 pt-4 desk:pt-[52px] pb-28" style={{ width: w }}>
-      <div data-sy-board data-tour-avoid className={`w-full grid items-center gap-3 rounded-[1.3rem] border border-[#2a1c22] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] p-3 shadow-[0_2px_0_#3a1c26,0_4px_0_#2a121a,0_6px_0_#1c0c12,0_18px_34px_rgba(0,0,0,0.5)] ${tall ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2' : 'grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]'}`}>
-        <div className="flex flex-col gap-2.5 min-w-0">
-          <span className={`self-center whitespace-nowrap rounded-full border border-[#f472b6]/50 px-3 py-0.5 ${low ? 'text-[0.55rem]' : 'text-[0.7rem]'} font-black uppercase tracking-[0.14em] text-[#fbcfe8]`}>Example {S.ex + 1} of 4</span>
-          <div className={tall ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2.5'} style={{ perspective: 900 }}>
-            <SysCard label="LINE 1" c="a" on={S.c >= 1} small={tall} tiny={low}>{eqText(s.m1, s.b1)}</SysCard>
-            <SysCard label="LINE 2" c="b" on={S.c >= 2} small={tall} tiny={low}>{eq2Text(s)}</SysCard>
-          </div>
-          <div style={{ opacity: S.sol ? 1 : 0, transform: S.sol ? 'none' : 'scale(.7) perspective(600px) rotateX(60deg)', transition: '.8s cubic-bezier(.2,1.3,.3,1)' }}>
-            <SysCard label="" c="p" small={tall || low}>solution: {S.sol || '…'}</SysCard>
-          </div>
-          {s.kind === 'one' && (
-            <div className="flex justify-center gap-1">
-              {METHODS.map((t, i) => <span key={t} className={`rounded-full border px-2.5 py-0.5 text-[0.62rem] font-black uppercase tracking-[0.08em] transition-all duration-300 ${S.m === i ? 'border-[#f472b6] bg-[linear-gradient(180deg,#4a1d3a,#24101c)] text-white -translate-y-0.5 shadow-[0_3px_0_#500724]' : 'border-slate-700 text-slate-400'}`}>{t}</span>)}
-            </div>
-          )}
-          <div ref={numRef} data-sy-num aria-live="polite" className={`flex min-h-[5.5rem] flex-col gap-0.5 font-bold italic text-zinc-300 ${tall ? 'items-center text-[0.9rem]' : low ? 'text-[0.68rem]' : 'text-[0.95rem]'}`} style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
-            {S.w.flatMap(k => [
-              ...(head[k] ? [<span key={`h${k}`} className="mt-0.5 not-italic text-[0.62rem] font-black uppercase tracking-[0.14em] text-[#fbcfe8]" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{head[k]}</span>] : []),
-              ...L[k].map((l, i) => <span key={`${k}${i}`} className={`animate-demo-in ${tall ? 'text-center' : low ? '' : 'whitespace-nowrap'}`}>{l}</span>),
-            ])}
-          </div>
+  const seed = numberValue(num1), exs = useMemo(() => examplesOf(seed), [seed]), run2 = !!run;
+  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [pr, setPr] = useState(1);
+  const s = exs[tab], lines = sysLines(s, tab), numRef = useRef<HTMLDivElement>(null);
+  const lo = Math.min(-1, s.x - 1), hi = Math.max(7, s.x + 1);
+  const [x, setX] = useState<number | null>(null);
+  const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => sysStory(s, tab, k) });
+  useEffect(() => { if (run || !enter) return; let raf = 0, t = 0, l = performance.now(); const go = (q: number) => { t += Math.min(50, q - l); l = q; const v = Math.min(1, t / 2200); setPr(v); if (v < 1) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf); }, [enter, run]);
+  const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setX(null); setEnter(q => q + 1); };
+  const seg = (a: number, b: number) => { const q = Math.max(0, Math.min(1, (pr - a) / (b - a))); return q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; };
+  const v = (k: string) => p[k] ?? 0;
+  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
+    const ch = low ? 42 : phone ? 62 : w < 520 ? 66 : 84, on1 = run2 ? v('c1') > 0 : true, on2 = run2 ? v('c2') > 0 : true;
+    return (
+      <div className="w-full h-full">
+        <div className={`flex justify-center ${phone ? 'gap-2 px-2.5' : 'gap-4 px-3'}`} style={{ height: ch, perspective: 900 }}>
+          <div className="flex-1 max-w-[20rem]"><SysCard label={low ? '' : 'LINE 1'} c="a" on={on1} small={phone || w < 520} tiny={low}>{eqText(s.m1, s.b1)}</SysCard></div>
+          <div className="flex-1 max-w-[20rem]"><SysCard label={low ? '' : 'LINE 2'} c="b" on={on2} small={phone || w < 520} tiny={low}>{eq2Text(s)}</SysCard></div>
         </div>
-        <div className="min-w-0"><SGraph s={s} st={S.st} id="syb" /></div>
+        <SGraph s={s} id="syb" W={w} H={h - ch - 4} fs={low ? 10 : phone ? 12 : w < 600 ? 13 : 15} pr={run2 ? [v('l1'), v('l2'), v('pt')] : [seg(0.05, 0.5), seg(0.35, 0.8), seg(0.8, 1)]} at={run2 || x === null ? undefined : x} label={x === null || x === s.x} />
       </div>
+    );
+  };
+  const xx = x ?? (s.kind === 'one' ? s.x : 2), y1 = s.m1 * xx + s.b1, y2 = s.m2 * xx + s.b2;
+  const ctrls = ({ small }: ShellLook) => (
+    <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <TryBar x={xx} lo={lo} hi={hi} c={y1 === y2 ? '#4ade80' : '#f87171'} small={small} label="the x tried" onX={setX} />
+      <div className={`flex flex-wrap items-center justify-center gap-2 font-extrabold tabular-nums ${small ? 'text-[0.85rem]' : 'text-[1rem]'}`}>
+        <Plate c={SY_A} w="7.2em">Line 1: {n(y1)}</Plate><Plate c={SY_B} w="7.2em">Line 2: {n(y2)}</Plate><Plate ok={y1 === y2} w="5.6em">{y1 === y2 ? 'equal ✓' : 'not equal'}</Plate>
+      </div>
+      <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>Slide x: where do both lines give the same y?</p>
     </div>
   );
+  return <BoardShell mem={mem} tabs={TABS.map(t => t)} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.85, phone: 1.02, low: 226 }} availableWidth={availableWidth} availableHeight={availableHeight} />;
 }

@@ -1,12 +1,12 @@
 // (it. 949, Julian) How to use for Systems of equations, as Pythagoras': the tabs, the board (the cards, the graph), the
-// step delay, Explain to Me to the end (four examples), New Numbers
+// step delay, Explain to Me to the end (the first example), New Numbers
 import { one, els, drum, byText, type Stop, TOUR_SPOKEN_MS } from '../tourHelpers';
 import { explainHold, explainSpoken } from '../../math/shared';
 import { STOPS } from './addStops';
 import { tabsStop, newNumbersStop, short, balloonText, DELAY } from './shared';
 
-const board = () => one('[data-sy-board]');
-const num = () => one('[data-sy-num]');
+const board = () => one('[data-vo-board]');
+const num = () => one('[data-vo-num]');
 
 export const syStops = (): Stop[] => [
   { ...tabsStop('systems', 'First, the tabs on top. Now we are in Systems of Equations: two lines, one point on both.'), skip: () => !byText(/^Systems of Equations$/) },
@@ -25,7 +25,7 @@ export const syStops = (): Stop[] => [
     } },
   { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
   { find: STOPS[6].find, said: true,
-    kid: 'Now the big button. Four examples, one after the other. Watch the lines!',
+    kid: 'Now the big button. One system, solved in three ways. Watch the lines!',
     act: async a => {
       a.p().setExample('systems', [1], [0]);
       if (!(await a.wait(900))) return false;

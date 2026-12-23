@@ -12,7 +12,18 @@ const piece = (t: string, i: number): ReactNode => {
   const f = t.match(/^(\d+)\/(\d+)$/);
   return f ? <Frac key={i} a={f[1]} b={f[2]} /> : /^[·×÷+−]$/.test(t) ? <span key={i} className="text-sky-400 font-semibold mx-[0.28em]">{t}</span> : <Fragment key={i}>{t}</Fragment>;
 };
-const plainOf = (s: string) => s.split(/(\s+|(?<![\d.])\d+\/\d+(?![\d.]))/).filter(t => t && t.trim()).map(piece);
+// (it. 1028: words next to each other keep their space — "it is in" came out as one word)
+const plainOf = (s: string) => {
+  const out: string[] = [];
+  let glue = false;
+  for (const t of s.split(/(\s+|(?<![\d.])\d+\/\d+(?![\d.]))/)) {
+    if (!t || !t.trim()) continue;
+    const word = !/^(\d+\/\d+|[·×÷+−])$/.test(t);
+    if (word && glue) out[out.length - 1] += `\u00a0${t}`; else out.push(t);
+    glue = word;
+  }
+  return out.map(piece);
+};
 export function WorkText({ s, one = false }: { s: string; one?: boolean }): ReactElement {
   const parts = s.split(/\s*([=≈≠<>])\s*/);
   return (

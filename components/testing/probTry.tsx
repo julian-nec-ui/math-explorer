@@ -129,7 +129,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
         const picked = chosen === o, right = done && o === ans.v;
         return (
           <button key={o} type="button" disabled={done} onClick={() => { setChosen(o); onCheck(o === ans.v, o); }}
-            className={`px-3 py-2 rounded-md border-2 text-[0.85rem] font-black uppercase tracking-wide cursor-pointer transition-colors duration-200 disabled:cursor-default ${right ? 'border-[#4ade80] text-[#4ade80] bg-[#4ade80]/10' : picked && done ? 'border-[#ff6b9a] text-[#ff6b9a]' : 'border-zinc-600 text-zinc-200 bg-zinc-950 hover:border-amber-400'}`}>{o}</button>
+            className={`px-3 py-2 rounded-md border-2 font-black tracking-wide ${/[≤≥<>∞[\]{∩∪∅ℝ]|^\(/.test(o) ? 'text-[1.05rem] normal-case whitespace-nowrap' : 'text-[0.85rem] uppercase'} cursor-pointer transition-colors duration-200 disabled:cursor-default ${right ? 'border-[#4ade80] text-[#4ade80] bg-[#4ade80]/10' : picked && done ? 'border-[#ff6b9a] text-[#ff6b9a]' : 'border-zinc-600 text-zinc-200 bg-zinc-950 hover:border-amber-400'}`}>{o}</button>
         );
       })}
       {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}

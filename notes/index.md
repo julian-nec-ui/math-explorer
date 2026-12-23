@@ -419,6 +419,12 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — NOTES-CLAUDE.md
+- 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — NOTES-CLAUDE.md
+- 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection — – — NOTES-CLAUDE.md
+- 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come — – — NOTES-CLAUDE.md
+- 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat — – — NOTES-CLAUDE.md
+- 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters — – — NOTES-CLAUDE.md
 - 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject — – — NOTES-CLAUDE.md
 - 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box — stickFig.ts — NOTES-CLAUDE.md
 - 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it — – — NOTES-CLAUDE.md
@@ -426,15 +432,15 @@
 - 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — NOTES-CLAUDE.md
 - 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held — – — NOTES-CLAUDE.md
 - 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — notes/history-981-.md
+- 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — notes/history-981-.md
+- 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — notes/history-981-.md
+- 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box — wordCues.ts, voice.ts — notes/history-981-.md
+- 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — notes/history-981-.md
+- 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — notes/history-981-.md
+- 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — notes/history-981-.md
 - 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen — – — NOTES-CLAUDE.md
 - 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx — layout.tsx, PageStyles.css, globals.css — NOTES-CLAUDE.md
 - 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — NOTES-CLAUDE.md
-- 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — NOTES-CLAUDE.md
-- 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — NOTES-CLAUDE.md
-- 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — NOTES-CLAUDE.md
-- 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box — wordCues.ts, voice.ts — NOTES-CLAUDE.md
-- 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — NOTES-CLAUDE.md
-- 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — NOTES-CLAUDE.md
 - 1000 — Say it again: Summary is away until it has been said — voice.ts — notes/history-981-.md
 - 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — notes/history-981-.md
 - 1002 — Voice: formulas said properly — voice.ts — notes/history-981-.md

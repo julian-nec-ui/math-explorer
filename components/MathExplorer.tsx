@@ -87,6 +87,8 @@ const OP_LABELS = OPERATIONS.map(o => o.label);
 // (it. 280) how long a new operation's board takes to come in (its last part, division's buttons: 0.66s + 0.55s)
 const OP_ENTER_MS = 1800; // (it. 733) the board's entrance 1.6 s (was 0.8), the sign's ends at 1.5 s
 
+// (it. 1030) the subjects whose board is one card, with nothing beside it (Money & Time has its switches there)
+const WIDE_CARDS = new Set<MathOp>(['placevalue', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal']);
 export default function MathExplorer(): ReactElement {
   const x = useExplanation();
   const { isAnimating } = x;
@@ -115,7 +117,7 @@ export default function MathExplorer(): ReactElement {
   const { test, all: tests } = useTests(problem);
   // (it. 367, 369) Probability has its own test (ProbTestFrame), not the shared one
   // (it. 704) Slope & Lines too (the same test as Probabilities', with its own questions)
-  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume';
+  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -147,7 +149,7 @@ export default function MathExplorer(): ReactElement {
   const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them
@@ -341,6 +343,9 @@ export default function MathExplorer(): ReactElement {
   const tourKeyRef = useRef<HTMLSpanElement>(null);
   useHeaderLayout({ tourKey: tourKeyRef, title: titleRef, header: headerRef, band: bandRef, tabs: tabsRef, panel: panelRef }, bandInline);
   const { leftRoom, pageMidX } = usePageRoom(viewRef, colRef);
+  // (it. 1030, Julian: "make the window bigger on desktops and tablets") the subjects on a card had a whole column beside them for
+  // Step delay alone (and the buttons, on a tablet): they go on one row above, the card takes all the width
+  const wideCard = !framed && WIDE_CARDS.has(activeOp);
   const colBottom = useColBottom(colRef, cell);
 
   const startAnimation = () => {
@@ -511,8 +516,8 @@ export default function MathExplorer(): ReactElement {
             {/* (desk: room for the learning / testing switch hanging under the title, 20px under it, and as much again under
                 the switch: everything below moves down by that much, Julian) (it. 434, Julian: no unused space above the board)
                 only when the band isn't on the title's row: with it there the header is already as tall as the switch */}
-            <div className={`flex flex-col gap-3 flex-1 desk:min-h-0 ${bandInline ? '' : 'desk:lg:mt-[2.875rem]'} desk:lg:flex-row desk:lg:gap-0.5 ${PHONE_TEST_FIT(framed, 'max-md:portrait:min-h-0')}`}>
-            <div className="relative flex flex-col md:flex-row flex-1 min-w-0 min-h-0" style={colBottom && !framed ? { minHeight: colBottom } : undefined}>
+            <div className={`flex flex-col gap-3 flex-1 desk:min-h-0 ${bandInline ? '' : 'desk:lg:mt-[2.875rem]'} ${wideCard && !bandInline ? 'desk:lg:mt-0!' : ''} desk:lg:flex-row desk:lg:gap-0.5 ${PHONE_TEST_FIT(framed, 'max-md:portrait:min-h-0')}`}>
+            <div className={`relative flex flex-col ${wideCard ? 'desk:flex-col! desk:gap-2 md:flex-row' : 'md:flex-row'} flex-1 min-w-0 min-h-0`} style={wideCard ? undefined : colBottom && !framed ? { minHeight: colBottom } : undefined}>
               <ControlsColumn
                 colRef={colRef}
                 cell={cell}
@@ -537,16 +542,17 @@ export default function MathExplorer(): ReactElement {
                 seeking={x.seeking}
                 testing={framed}
                 lessons={lessonsOn}
+                row={wideCard ? (bandInline ? 'corner' : 'row') : undefined}
                 landFull={testing && !testOp}
                 under={!framed && activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
                 // (it. 728) Slope & Lines' own controls stay in the column when Explain to Me's band is up on the title's row
                 // (it. 882: Money & Time's switches too)
                 band={framed || (bandInline && activeOp !== 'lines' && activeOp !== 'moneytime') ? null : (
                   <>
-                  {!bandInline && <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
+                  {!bandInline && <div data-enter data-band-col className={`col-span-2 ${activeOp === 'lines' ? 'desk:mt-[7px]' : 'desk:mt-3'} ${wideCard ? 'desk:mt-0! desk:w-max! desk:min-w-0!' : ''} w-0 md:w-max min-w-full md:min-w-[calc(100%+6px)] phone:landscape:min-w-0 phone:landscape:w-[calc(min(var(--col-w),60vw)+0.3125rem)] phone:portrait:min-w-[calc(100%+0.375rem)] ${GROUP_BOX} px-3 py-2.5 desk:py-2 rounded-2xl phone:px-2 phone:py-1.5 phone:rounded-xl`}>
                     {/* (it. 430, Julian: now in a frame on a phone too, like Pause / Prev / Next above) (Julian) on a phone no box: three separate buttons, 7.5px under Pause / Prev / Next (half the 15px it was), Explain to
                         Me under Pause's left edge, Stop ending under the Fractions tab, equal gaps between them; the board under it follows */}
-                    <div className="grid grid-cols-3 desk:grid-cols-[1fr_auto] gap-2 phone:flex phone:justify-between">
+                    <div className={`grid grid-cols-3 desk:grid-cols-[1fr_auto] gap-2 phone:flex phone:justify-between ${wideCard ? 'desk:flex! desk:gap-2.5' : ''}`}>
                       {actions(true)}
                     </div>
                   </div>}
@@ -597,7 +603,7 @@ export default function MathExplorer(): ReactElement {
                 in testing: the test frame keeps 3px to the bottom, Julian; and in testing under md it reaches over the panel's
                 right padding (p-3 / sm:p-5), so the frame ends 3px from the panel's edge, like on desktop) and
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
-            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
+            <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${wideCard ? `desk:pl-0! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} />}
               {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
@@ -621,7 +627,7 @@ export default function MathExplorer(): ReactElement {
                 viewHeight={viewHeight}
                 smoothFit={smoothFit}
                 onNaturalWidth={onNaturalWidth}
-                leftRoom={leftRoom}
+                leftRoom={wideCard ? 0 : leftRoom}
                 stepsClosed={!stepsUi.open && closedCentred}
                 pageMidX={pageMidX}
                 longest={Math.max(num1.digits.length, num2.digits.length)}

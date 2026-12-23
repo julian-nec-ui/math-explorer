@@ -20,6 +20,10 @@ import { fnStops } from './tours/fnStops';
 import { eqStops } from './tours/eqStops';
 import { syStops } from './tours/syStops';
 import { voStops } from './tours/voStops';
+import { arStops } from './tours/arStops';
+import { ivStops } from './tours/ivStops';
+import { unStops } from './tours/unStops';
+import { iqStops } from './tours/iqStops';
 
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   probability: probStops(),
@@ -44,6 +48,14 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   systems: syStops(),
   // (it. 950) Volume's own tour
   volume: voStops(),
+  // (it. 1027) Areas of solids' own tour
+  areas: arStops(),
+  // (it. 1028) Intervals' own tour
+  intervals: ivStops(),
+  // (it. 1029) Union & intersection's own tour
+  unions: unStops(),
+  // (it. 1031) Inequalities' own tour
+  inequal: iqStops(),
   addition: [
     tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),

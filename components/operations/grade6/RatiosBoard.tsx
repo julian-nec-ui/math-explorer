@@ -7,7 +7,7 @@
 // Value. One SVG in two shapes (wide; tall for a phone held upright)
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { isTall, useBoardWidth } from '../grade4/boardSize';
+import { isUpright, useBoardWidth } from '../grade4/boardSize';
 
 // (Julian) the marbles #005EEB, their words and numbers a step lighter (#4C8FF5); the stars #35A111; ×k in sand
 export const RA_BLUE = { light: '#abcaf8', mid: '#005eeb', dark: '#00327e', edge: '#002866', text: '#5c9dff' };
@@ -53,7 +53,7 @@ export function Group({ x, y, w, h, a, b }: { x: number; y: number; w: number; h
 
 export default function RatiosBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const { a, b } = decodeRatio(Math.round(numberValue(num1)));
-  const G = isTall(availableWidth, availableHeight) ? TALL : WIDE;
+  const G = isUpright(availableWidth, availableHeight) ? TALL : WIDE;
   const w = useBoardWidth(G.VW, G.VH, availableWidth, availableHeight);
   const g = gcd(a, b), sa = a / g, sb = b / g;
   // what is shown: groups in, table columns filled, number line pairs, the last lines (1 equal ratios, 2 + part / rate)

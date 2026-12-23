@@ -5,6 +5,8 @@
 // GradesRoadmap.tsx); a ready topic calls onOpen(operation, grade). Returns its clean-up.
 // (it. 664) `start`: the grade chosen before (back from the app) — its school and it are chosen again, once the schools
 // have come in; `lastOp`: the topic opened from it, marked
+import { UNITS, openIn, subsIn } from './units';
+
 export function mountRoadmap(root: HTMLElement, onOpen: (op: string, grade: number, topic: string | null, replace: boolean) => void, start: number | null = null, lastOp: string | null = null): () => void {
 let alive = true;
 const timers = [];
@@ -25,7 +27,9 @@ const T = {
   6: [['/', 'Fractions', 'Dividing fractions too.', 1, '3/4 ÷ 1/2 = 3/2', 'fractions'], ['.', 'Decimals', '+ − × ÷ with longer decimals.', 1, '12.75 + 8.125 = 20.875', 'addition', 'decimals'], [':', 'Ratios', 'Rates and ratios.', 1, '3 : 4 = 6 : 8', 'ratios']],
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions
   7: [['/', 'Fractions', 'All four operations, signs too.', 1, '−3/4 + 1/2 = −1/4', 'fractions'], ['P', 'Probability', 'Chance, experiments, outcomes.', 1, 'P(6 on a die) = 1/6', 'probability'], ['±', 'Negative numbers', '+ − × ÷ below zero, whole or decimal.', 1, '−7 + 12 = 5', 'addition', 'negatives'], ['y', 'Slope & Lines', 'y = mx + b: draw a line, read a graph.', 1, 'y = 2x + 3', 'lines'], ['∝', 'Proportions', 'y = kx: a line through 0.', 1, 'y = 3x', 'proportions']],
-  8: [['x', 'Equations', 'Solving for x, like a balance.', 1, '2x + 3 = 11 → x = 4', 'equations'], ['△', 'Pythagoras', 'Right triangles: a² + b² = c².', 1, '3² + 4² = 5²', 'pythagoras'], ['f', 'Functions', 'Input, output, graphs.', 1, 'f(x) = x² → f(3) = 9', 'functions'], ['∩', 'Systems of Equations', 'Two lines, one point on both.', 1, 'y = 2x + 1, y = −x + 7 → (2, 5)', 'systems'], ['⬡', 'Volume', 'Cylinders, cones, spheres, cubes and pyramids: how much they hold.', 1, 'V = πr²h', 'volume']],
+  8: [['x', 'Equations', 'Solving for x, like a balance.', 1, '2x + 3 = 11 → x = 4', 'equations'], ['△', 'Pythagoras', 'Right triangles: a² + b² = c².', 1, '3² + 4² = 5²', 'pythagoras'], ['f', 'Functions', 'Input, output, graphs.', 1, 'f(x) = x² → f(3) = 9', 'functions'], ['∩', 'Systems of Equations', 'Two lines, one point on both.', 1, 'y = 2x + 1, y = −x + 7 → (2, 5)', 'systems'], ['⬡', 'Volume', 'Cylinders, cones, spheres, cubes and pyramids: how much they hold.', 1, 'V = πr²h', 'volume'],
+    // (it. 1026, Julian) two big subjects, with chapters inside: t[7] names them (units.ts)
+    ['x²', 'Algebra', 'Intervals, letters, equations, functions, statistics.', 1, '', null, null, 'algebra'], ['∠', 'Geometry', 'Trigonometry, lines and planes, solids, areas and volumes.', 1, '', null, null, 'geometry']],
   9: [['f', 'Functions', 'What a function is, its graph.', 0, 'f(x) = 2x − 1'], ['≤', 'Inequalities', 'More than, less than.', 0, '2x + 1 > 7']],
   10: [['∠', 'Geometry', 'Angles, triangles, circles.', 0, 'Area of a circle = πr²'], ['≅', 'Proofs', 'Why it must be so.', 0, 'Two triangles, same sides']],
   11: [['x²', 'Quadratics', 'Parabolas and their roots.', 0, 'x² − 5x + 6 = 0'], ['e', 'Exponentials', 'Growing fast.', 0, '2¹⁰ = 1024']],
@@ -36,11 +40,16 @@ const road = root.querySelector('#road'), gradesEl = root.querySelector('#grades
 const gradeHint = document.createElement('div'); gradeHint.className = 'hint gh'; gradeHint.hidden = true; gradesEl.before(gradeHint);
 const setHint = on => { gradeHint.hidden = !on; gradeHint.textContent = on ? 'Choose a grade.' : ''; };
 let school = null, grade = null;
+// (it. 1026) the big subject open (Algebra, Geometry) and its chapter; kept for the way back from the app
+let unit = null, chap = 0;
+const UKEY = 'mx-unit';
+const keepUnit = v => { try { if (v) sessionStorage.setItem(UKEY, v); else sessionStorage.removeItem(UKEY); } catch { /* (no storage) */ } };
+let backTo = (() => { try { const [g, u, c] = (sessionStorage.getItem(UKEY) ?? '').split(':'); return UNITS[u] && Number(g) === start ? { u, c: Number(c) || 0 } : null; } catch { return null; } })();
 // (it. 707, Julian) Back — the browser's or the phone's — steps up the breadcrumb as "‹ All grades" / "‹ All schools"
 // do: a grade → its school → all the schools; there Back is the browser's own again. While a school or a grade is
 // chosen one extra history entry (rmGuard) sits over the page's own: Back takes it away, that is caught here
 let onGuard = !!window.history.state?.rmGuard, skipPop = false;
-const depth = () => (grade ? 2 : school ? 1 : 0);
+const depth = () => (unit ? 3 : grade ? 2 : school ? 1 : 0);
 function guard() { if (alive && depth() > 0 && !onGuard) { window.history.pushState({ rmGuard: true }, ''); onGuard = true; } }
 function unguard() { if (alive && onGuard && depth() === 0) { onGuard = false; skipPop = true; window.history.back(); } }
 const onPop = () => {
@@ -48,7 +57,7 @@ const onPop = () => {
   if (window.history.state?.rmGuard) { onGuard = true; if (depth() === 0) unguard(); return; }
   if (!onGuard) return;
   onGuard = false;
-  if (grade && school) pickSchool(school); else if (school) reset();
+  if (unit) closeUnit(); else if (grade && school) pickSchool(school); else if (school) reset();
 };
 window.addEventListener('popstate', onPop);
 // (it. 665) the cards work from the keyboard too: Tab to them, Enter or Space to choose
@@ -191,6 +200,7 @@ function moveSchools(id) {
 function renderCrumbs() {
   // (it. 988) a grade open: the chosen school's card can be pressed (back to its grades) — roadmap.css .rm-graded
   root.classList.toggle('rm-graded', !!(school && grade));
+  root.classList.toggle('rm-unit', !!unit); // (it. 1026: four steps — on a phone "Roadmap" is left out)
   const s = SCHOOLS.find(x => x.id === school);
   // (it. 701) the path on one line (on a phone "Roadmap ›" is left out once a school is chosen: the button goes back)
   // (it. 718, Julian) arrow-shaped steps fitted into each other, lit, with a shadow: the steps before are buttons (bright,
@@ -200,7 +210,7 @@ function renderCrumbs() {
     : `<b class="cr${first ? ' first' : ''}" data-act="${act}" role="button" tabindex="0" style="--c:${c}">${label}</b>`;
   // (it. 719, Julian) nothing chosen: only the word "Roadmap" (no arrow, not a button — we are there); "‹ All schools /
   // All grades" are gone: the step before the current one does the same
-  crumbs.innerHTML = `<span class="path">${s ? `<span class="root">${seg('Roadmap', '#38bdf8', 'reset', true, false)}</span>${seg(s.name, s.c, s.id, false, !grade)}${grade ? seg(gradeName(grade), s.c, '', false, true) : ''}` : '<span class="cr-title" aria-current="page">Roadmap</span>'}</span>`;
+  crumbs.innerHTML = `<span class="path">${s ? `<span class="root">${seg('Roadmap', '#38bdf8', 'reset', true, false)}</span>${seg(s.name, s.c, s.id, false, !grade)}${grade ? `${seg(gradeName(grade), s.c, 'grade', false, !unit)}${unit ? seg(unit.name, s.c, '', false, true) : ''}` : ''}` : '<span class="cr-title" aria-current="page">Roadmap</span>'}</span>`;
 }
 // (it. 662, Julian) grades and topics come in a different way each time — from the left, the right, above, below, a
 // diagonal, growing or shrinking — in turn, so it never feels the same
@@ -236,7 +246,7 @@ backBtn.onclick = () => { if (grade && school) pickSchool(school); else reset();
 function pickSchool(id, chosen = null) {
   [gradesEl, topicsEl].forEach(e => e.getAnimations().forEach(x => x.cancel())); // (a reset's fade still going, it. 741)
   const gv = pickIn();
-  school = id; grade = null;
+  school = id; grade = null; unit = null;
   const phone = window.matchMedia(PHONE).matches;
   let folding = false;
   // (it. 884, Julian: a phone held upright, the page scrolled down — the chosen card went down, then jumped up) the schools
@@ -315,7 +325,7 @@ function showGrades(s, gv, chosen = null) {
     // gradient; "Explore" where "Grade 1" was
     el.innerHTML = `<div class="n t">${g}<sup>${ordSuffix(g)}</sup> Grade</div><div class="l">Explore</div><div class="dots">${T[g].map(t => `<span class="${t[3] ? 'ok' : ''}"></span>`).join('')}</div>`;
     el.title = `${ready} of ${T[g].length} topics ready`;
-    el.onclick = () => { if (grade !== g) pickGrade(g); }; key(el, gradeName(g));
+    el.onclick = () => { if (grade !== g) pickGrade(g); else if (unit) closeUnit(); }; key(el, gradeName(g));
     if (chosen) el.classList.add(g === chosen ? 'on' : 'away', ...(g !== chosen && phone ? ['gone'] : []));
     gradesEl.appendChild(el);
     if (el.classList.contains('gone')) { el.style.animation = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; }
@@ -348,7 +358,7 @@ function showGrades(s, gv, chosen = null) {
 function pickGrade(g) {
   setHint(false);
   const tv = pickIn();
-  grade = g;
+  grade = g; unit = null;
   const s = SCHOOLS.find(x => x.id === school);
   const phone = window.matchMedia(PHONE).matches;
   const cards = [...root.querySelectorAll('.gr')];
@@ -400,20 +410,26 @@ function centerSign(b) {
   if (Math.abs(dy) > 0.4 || Math.abs(dx) > 0.4) gEl.style.translate = `${-dx.toFixed(1)}px ${-dy.toFixed(1)}px`;
 }
 function showTopics(g, s, tv) {
+  topicsEl.classList.remove('unit');
+  // (back from the app, opened from a chapter: that chapter)
+  if (backTo) { const b = backTo; backTo = null; openUnit(b.u, b.c, true); return; }
   T[g].forEach((t, i) => {
     const el = document.createElement('div'); el.className = 'tp' + (t[3] ? '' : ' dim'); el.style.cssText = `--c:${s.c};animation-delay:${i * 0.08}s`;
     // (it. 909, Julian) OPEN in the title's row (badge · title · OPEN: never over each other); LAST on the card's bottom edge
-    const isLast = !!lastOp && (t[6] ?? t[5]) === lastOp && g === start;
-    el.innerHTML = `${isLast ? '<span class="lastp">HERE</span>' : ''}<div class="head"><span class="s">${frac(t[0])}</span><h4>${t[1]}</h4><span class="tags">${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}</span></div><p>${t[2]}</p><div class="ex">${frac(t[4])}</div>`;
+    const isLast = !!lastOp && (t[6] ?? t[5]) === lastOp && g === start, big = UNITS[t[7]];
+    el.innerHTML = `${isLast ? '<span class="lastp">HERE</span>' : ''}<div class="head"><span class="s">${frac(t[0])}</span><h4>${t[1]}</h4><span class="tags">${t[3] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}</span></div><p>${t[2]}</p><div class="ex${big ? ' big' : ''}">${big ? `${big.chapters.length} chapters · ${openIn(big)} of ${subsIn(big)} open <b aria-hidden="true">›</b>` : frac(t[4])}</div>`;
     // (it. 674) t[6]: a topic of several operations (decimals, negatives) — its tabs inside it
     // (it. 908, Julian) the card dips like a pressed button first, then the topic opens
-    el.onclick = () => { if (!(t[3] && t[5]) || el.classList.contains('press')) return; el.classList.add('press'); window.setTimeout(() => { el.classList.remove('press'); onOpen(t[5], g, t[6] ?? null, onGuard); }, 160); };
+    el.onclick = big ? () => { if (el.classList.contains('press')) return; el.classList.add('press'); window.setTimeout(() => { if (alive && grade === g && !unit) openUnit(big.id, 0); }, 160); } : () => { if (!(t[3] && t[5]) || el.classList.contains('press')) return; el.classList.add('press'); window.setTimeout(() => { el.classList.remove('press'); keepUnit(null); onOpen(t[5], g, t[6] ?? null, onGuard); }, 160); };
     if (isLast) el.classList.add('last');
     if (t[3]) key(el, `${t[1]}, open`); else el.setAttribute('aria-disabled', 'true');
     topicsEl.appendChild(el);
     centerSign(el.querySelector('.s'));
     enter(el, i, tv);
   });
+  toTopics();
+}
+function toTopics() {
   // (it. 953, Julian) on a phone: the page goes up until only the grade card's lower 40 px show under the sticky bar
   // (Roadmap › school › grade), the first topic right under it, whole; the school card goes off the top
   const mine = root.querySelector('.gr.on');
@@ -423,10 +439,160 @@ function showTopics(g, s, tv) {
     if (up > 0) window.scrollBy({ top: up, behavior: 'smooth' });
   } else topicsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+// (it. 1026, Julian) a big subject: its chapters as buttons (numbered; the chosen one lit), under them the chosen chapter's
+// subchapters as cards like the topics; ‹ › to the chapter before / after. The way back: the grade in the path, Back
+function openUnit(id, c = 0, quiet = false) {
+  const s = SCHOOLS.find(x => x.id === school);
+  if (!s || !grade) return;
+  unit = UNITS[id]; chap = Math.min(c, unit.chapters.length - 1);
+  renderCrumbs(); guard();
+  const build = () => {
+    if (!alive || unit?.id !== id) return;
+    topicsEl.getAnimations().forEach(a => a.cancel());
+    topicsEl.classList.add('unit');
+    topicsEl.style.setProperty('--c', s.c);
+    topicsEl.innerHTML = `<div class="u-top"><span class="u-name">${unit.name}</span><span class="u-count">${unit.chapters.length} chapters · ${openIn(unit)} of ${subsIn(unit)} open</span></div><div class="u-chaps" role="tablist" aria-label="${unit.name}: chapters"></div><div class="u-row"><button type="button" class="u-arr" aria-label="Previous chapter">‹</button><h3 class="u-title" aria-live="polite"></h3><button type="button" class="u-arr" aria-label="Next chapter">›</button></div><div class="u-track" data-no-swipe></div>`;
+    const tabs = topicsEl.querySelector('.u-chaps');
+    unit.chapters.forEach((ch, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'u-chap'; b.setAttribute('role', 'tab');
+      b.innerHTML = `<i>${i + 1}</i><span>${ch.name}</span>${ch.subs.some(x => x[4]) ? '<em title="Something open here"></em>' : ''}`;
+      b.onclick = () => { if (i !== chap) showChapter(i, i > chap ? 1 : -1); };
+      tabs.appendChild(b);
+    });
+    const [prev, next] = topicsEl.querySelectorAll('.u-arr');
+    prev.onclick = () => showChapter(chap - 1, -1); next.onclick = () => showChapter(chap + 1, 1);
+    if (!quiet) topicsEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+    buildSlides();
+    toTopics();
+    // (a phone just come Back: the browser still puts the page where it was — once more)
+    if (window.matchMedia(PHONE).matches) timers.push(window.setTimeout(() => { if (alive && unit?.id === id) toTopics(); }, 700));
+  };
+  if (quiet || !topicsEl.childElementCount) { build(); return; }
+  topicsEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+  timers.push(window.setTimeout(build, 260));
+}
+// (it. 1029, Julian: "I want them to be slides — with the trackpad, and with a finger on the phone") the chapters side by side on
+// a track that is really scrolled sideways: it follows the finger / the two fingers on a trackpad and settles on a chapter
+// (scroll-snap, one at a time); the buttons and ‹ › glide it there. The title and the lit button follow where it is.
+// The track is as tall as its tallest chapter: the page never moves up or down as they pass
+let slideOff = () => {}, slideRaf = 0;
+function showChapter(i, dir) {
+  const track = topicsEl.querySelector('.u-track');
+  if (!unit || !track || i < 0 || i >= unit.chapters.length) return;
+  const to = track.children[i].offsetLeft - track.children[0].offsetLeft, from = track.scrollLeft;
+  cancelAnimationFrame(slideRaf);
+  if (!dir || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { track.style.scrollSnapType = ''; track.scrollTo({ left: to, behavior: 'instant' }); setChapter(i); return; }
+  // (its own glide: starts at the speed the hand left it, settles softly; the snapping waits)
+  track.style.scrollSnapType = 'none';
+  const t0 = performance.now(), ms = Math.min(720, 380 + Math.abs(to - from) * 0.16);
+  const step = now => {
+    if (!alive || !track.isConnected) return;
+    const x = Math.min(1, Math.max(0, now - t0) / ms);
+    track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - x, 3));
+    if (x < 1) slideRaf = requestAnimationFrame(step); else track.style.scrollSnapType = '';
+  };
+  slideRaf = requestAnimationFrame(step);
+}
+// the chapter the track is at: its button lit, its title, the arrows
+function setChapter(i, from = 0) {
+  chap = i;
+  topicsEl.querySelectorAll('.u-chap').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); });
+  const title = topicsEl.querySelector('.u-title');
+  title.textContent = `${i + 1}. ${unit.chapters[i].name}`;
+  if (from) title.animate([{ opacity: 0, transform: `translateX(${from * 26}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,.8,.3,1)' });
+  const [prev, next] = topicsEl.querySelectorAll('.u-arr');
+  prev.disabled = i === 0; next.disabled = i === unit.chapters.length - 1;
+  // (only the cards on the screen are reached with Tab)
+  topicsEl.querySelectorAll('.u-subs').forEach((p, k) => { p.inert = k !== i; });
+}
+function buildSlides() {
+  const track = topicsEl.querySelector('.u-track'), u = unit;
+  slideOff();
+  u.chapters.forEach((_, i) => {
+    const page = document.createElement('div');
+    page.className = 'u-subs'; page.setAttribute('role', 'tabpanel'); page.setAttribute('aria-label', u.chapters[i].name);
+    track.appendChild(page);
+    fillChapter(page, i, i === chap);
+  });
+  const pages = [...track.children], left = i => pages[i].offsetLeft - pages[0].offsetLeft;
+  // where it is: 1.3 = 30% of the way from the second chapter to the third
+  const at = () => { const step = pages.length > 1 ? left(1) : 1; return Math.max(0, Math.min(pages.length - 1, track.scrollLeft / Math.max(1, step))); };
+  const follow = () => {
+    if (unit !== u) return;
+    const near = Math.round(at());
+    if (near !== chap) setChapter(near, near > chap ? 1 : -1);
+  };
+  showChapter(chap, 0); follow();
+  track.addEventListener('scroll', follow, { passive: true });
+  // (the page made narrower, or turned: still at the same chapter)
+  let was = track.clientWidth;
+  const ro = new ResizeObserver(() => { if (track.clientWidth !== was) { was = track.clientWidth; showChapter(chap, 0); } });
+  ro.observe(track);
+  // a trackpad (two fingers sideways) or a sideways wheel, anywhere on the subject: the slides follow it, at most one chapter a
+  // swipe; the fingers lifted — or slowing down — they glide to the chapter beside, or back if it was only a touch. What the
+  // trackpad still sends after that (its momentum) is not a new swipe
+  let base = 0, pos = 0, last = 0, was1 = 0, peak = 0, spent = 0, rise = 0, idle = 0;
+  const settle = () => { const moved = pos - left(base); spent = performance.now(); rise = 0; showChapter(Math.max(0, Math.min(pages.length - 1, base + (moved > 60 ? 1 : moved < -60 ? -1 : 0))), 1); };
+  const wheel = e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now(), d = e.deltaX * (e.deltaMode === 1 ? 30 : 1), size = Math.abs(d);
+    // (a new push while the old one still runs out: growing again, twice in a row — one bigger step alone is two joined in one)
+    rise = size > was1 * 1.15 + 3 ? rise + 1 : 0;
+    const fresh = now - last > 180 || (spent > 0 && now - spent > 260 && rise > 1);
+    last = now; was1 = size;
+    if (fresh) { cancelAnimationFrame(slideRaf); base = chap; pos = track.scrollLeft; peak = 0; spent = 0; }
+    if (spent) return;
+    peak = Math.max(peak, size);
+    track.style.scrollSnapType = 'none';
+    pos = Math.max(left(Math.max(0, base - 1)), Math.min(left(Math.min(pages.length - 1, base + 1)), pos + d));
+    track.scrollLeft = pos;
+    window.clearTimeout(idle);
+    if (Math.abs(pos - left(base)) > 110 && size < peak * 0.6) settle(); else idle = window.setTimeout(settle, 110);
+  };
+  topicsEl.addEventListener('wheel', wheel, { passive: false });
+  // a finger on the slides themselves: the browser moves them (a glide under way lets go)
+  track.addEventListener('touchstart', () => { cancelAnimationFrame(slideRaf); track.style.scrollSnapType = ''; }, { passive: true });
+  // a finger swiped over the title or over the buttons goes to the chapter beside too
+  let touch = null;
+  const down = e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; };
+  const up = e => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+    touch = null;
+    if (Math.abs(dx) > 34 && Math.abs(dx) > 1.3 * Math.abs(dy)) showChapter(chap + (dx < 0 ? 1 : -1), 1);
+  };
+  [topicsEl.querySelector('.u-row'), topicsEl.querySelector('.u-chaps')].forEach(z => { z.setAttribute('data-no-swipe', ''); z.addEventListener('touchstart', down, { passive: true }); z.addEventListener('touchend', up, { passive: true }); });
+  slideOff = () => { ro.disconnect(); window.clearTimeout(idle); cancelAnimationFrame(slideRaf); topicsEl.removeEventListener('wheel', wheel); slideOff = () => {}; };
+}
+function fillChapter(box, i, shown) {
+  const ch = unit.chapters[i], g = grade, s = SCHOOLS.find(x => x.id === school), u = unit;
+  ch.subs.forEach((t, k) => {
+    const el = document.createElement('div'), here = !!lastOp && t[4] === lastOp && g === start;
+    el.className = 'tp' + (t[4] ? '' : ' dim') + (here ? ' last' : ''); el.style.cssText = `--c:${s.c}`;
+    el.innerHTML = `${here ? '<span class="lastp">HERE</span>' : ''}<div class="head"><span class="s${t[0].length > 2 ? ' w' : ''}">${frac(t[0])}</span><h4>${t[1]}</h4><span class="tags">${t[4] ? '<span class="ready">OPEN</span>' : '<span class="soon">SOON</span>'}</span></div><p>${t[2]}</p><div class="ex">${frac(t[3])}</div>`;
+    if (t[4]) {
+      el.onclick = () => { if (el.classList.contains('press')) return; el.classList.add('press'); keepUnit(`${g}:${u.id}:${i}`); window.setTimeout(() => { el.classList.remove('press'); onOpen(t[4], g, null, onGuard); }, 160); };
+      key(el, `${t[1]}, open`);
+    } else el.setAttribute('aria-disabled', 'true');
+    box.appendChild(el);
+    centerSign(el.querySelector('.s'));
+    if (shown) enter(el, k, 'translateY(22px)', 70, 620, 'cubic-bezier(.22,.8,.3,1)');
+    else { el.style.animation = 'none'; el.style.opacity = t[4] ? '1' : '0.72'; el.style.transform = 'none'; }
+  });
+}
+function closeUnit() {
+  unit = null; slideOff();
+  renderCrumbs(); guard();
+  topicsEl.getAnimations().forEach(a => a.cancel());
+  topicsEl.innerHTML = '';
+  showTopics(grade, SCHOOLS.find(x => x.id === school), 'translateY(18px)');
+}
 // (it. 700) back to the three schools: they come in again (their own entrance), the road drawn again
 function reset() {
   setHint(false);
-  school = null; grade = null;
+  school = null; grade = null; unit = null;
   root.classList.remove('rm-picked', 'rm-grade');
   // (it. 741, Julian) a computer / a tablet: no new entrance — the grades and topics fade out, the chosen school's ring
   // goes out and the schools glide back to their places (as they left, 1.2 s, the road following, the ball going on)
@@ -447,7 +613,7 @@ window.addEventListener('resize', onResize);
 // (it. 731) named, so the clean-up takes them away: a Roadmap mounted twice (React's strict mode, in development) kept
 // the first one's listeners — one click on "Roadmap" stepped back twice, the second time out of the page
 const onCrumbKey = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act]')) { e.preventDefault(); e.target.closest('[data-act]').click(); } };
-const onCrumbClick = e => { if (!alive) return; const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a) pickSchool(a); };
+const onCrumbClick = e => { if (!alive) return; const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'reset') reset(); else if (a === 'grade') closeUnit(); else if (a) pickSchool(a); };
 crumbs.addEventListener('keydown', onCrumbKey);
 crumbs.addEventListener('click', onCrumbClick);
 drawRoad(); renderCrumbs();
@@ -492,5 +658,5 @@ function travel(now) {
 }
 let raf = requestAnimationFrame(travel);
 
-return () => { gradeHint.remove(); crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); cancelAnimationFrame(moveRaf); window.removeEventListener('resize', onResize); };
+return () => { slideOff(); gradeHint.remove(); crumbs.removeEventListener('keydown', onCrumbKey); crumbs.removeEventListener('click', onCrumbClick); window.removeEventListener('popstate', onPop); backBtn.remove(); alive = false; timers.forEach(t => clearTimeout(t)); cancelAnimationFrame(raf); cancelAnimationFrame(moveRaf); window.removeEventListener('resize', onResize); };
 }

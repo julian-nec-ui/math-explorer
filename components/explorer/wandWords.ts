@@ -3,9 +3,10 @@
 
 export type Tone = 'explain' | 'shape' | 'check' | 'result';
 export interface Token { node: Text; from: number; to: number; text: string; line: number; result: boolean }
-export interface Board { lines: Token[][]; figure: Token[] }
+// (it. 1027) `first`: the sentence is about the figure (data-wand-first on it) — its words are looked for there before the lines
+export interface Board { lines: Token[][]; figure: Token[]; first?: boolean }
 
-const PIECE = /\d+(?:\.\d+)?|\p{L}+|[=·≈+−²³π√]/gu;
+const PIECE = /\d+(?:\.\d+)?|\p{L}+|[=·≈+−÷²³π√∞≤≥<>∩∪∅]/gu;
 const shown = (el: Element | null, stop: Element): boolean => {
   for (let e = el; e && e !== stop; e = e.parentElement) {
     const s = getComputedStyle(e);
@@ -34,7 +35,7 @@ export function readBoard(view: Element): Board {
     }
   }
   const figure = [...view.querySelectorAll('[data-wand-zone="figure"]')].flatMap(z => [...z.querySelectorAll('text')].flatMap(t => (shown(t, z) ? tokensOf(t, -1, z) : [])));
-  return { lines, figure };
+  return { lines, figure, first: !!view.querySelector('[data-wand-zone="figure"][data-wand-first]') };
 }
 
 // what a said word may be written as
@@ -44,9 +45,17 @@ const SAID: Record<string, string[]> = {
   diagonal: ['diagonal', 'd', 'D'], edge: ['Edge', 'edge', 'a', 'e'], slanted: ['Slanted', 's'], side: ['side', 'a'],
   cylinder: ['Cylinder', 'cylinder'], cone: ['Cone', 'cone'], sphere: ['Sphere', 'sphere'], cube: ['Cube', 'cube'], pyramid: ['pyramid', 'Pyramid'],
   pythagoras: ['Pythagoras'], box: ['box'], circle: ['circle', 'base'], layers: ['height', 'h'],
-  one: ['1'], two: ['2'], three: ['3'],
+  one: ['1'], two: ['2'], three: ['3'], four: ['4'],
+  // (it. 1029) two intervals: what they share, the gap, both together
+  share: ['share'], shares: ['share'], touch: ['share', 'gap'], gap: ['gap'], nothing: ['gap'], intersection: ['∩'], union: ['∪'], together: ['whole'],
+  // (it. 1030) functions, systems, equations, Pythagoras: the words of their lines
+  slope: ['Slope', 'slope'], linear: ['linear'], nonlinear: ['nonlinear'], straight: ['straight'], curve: ['curve'], legs: ['Legs'], hypotenuse: ['Hypotenuse', 'c'], check: ['Check'], solution: ['Solution', 'solution'], solutions: ['solutions'], graph: ['Graph'], substitution: ['Substitution'], elimination: ['Elimination'], divide: ['÷'], line: ['Line'],
+  // (it. 1028) an interval's parts
+  piece: ['between'], every: ['between'], bracket: ['bracket'], infinity: ['∞'],
+  // (it. 1027) the parts of a net: names written on it only for the wand (solNets, `say`)
+  circles: ['circles'], unrolls: ['side'], rolls: ['side'], rectangle: ['side'], slice: ['side'], top: ['top'], bottom: ['bottom'], sides: ['sides'], tip: ['tip'], square: ['square'], triangle: ['triangle'], triangles: ['triangle'],
 };
-const LETTERS = new Set(['a', 'b', 'h', 'r', 'd', 'D', 'R', 'e', 's', 'B', 'V', 'π', 'M', 'O']);
+const LETTERS = new Set(['x', 'y', 'f', 'c', 'A', 'a', 'b', 'h', 'r', 'd', 'D', 'R', 'e', 's', 'B', 'V', 'π', 'M', 'O']);
 
 // the i-th word of the sentence(s): the written words it may be, or none
 export function wanted(words: string[], i: number): string[] {
@@ -54,10 +63,13 @@ export function wanted(words: string[], i: number): string[] {
   const bare = raw.replace(/^[("“]+|[).,;:!?…"”]+$/g, '');
   if (!bare) return [];
   const out: string[] = [];
+  // (it. 1028) "−2": the number with its minus
+  if (/^−\d+(?:\.\d+)?$/.test(bare)) return [bare];
+  if (/^−?∞$/.test(bare)) return ['∞'];
   const num = bare.match(/^(\d+(?:\.\d+)?)(?:\/(\d+))?(π)?$/);
   if (num) return [num[1], ...(num[2] ? [num[2]] : [])];
   if (bare.length === 1) {
-    if (/[=·≈+−π²³√]/.test(bare)) return [bare];
+    if (/[=·≈+−π²³√≤≥<>∩∪∅]/.test(bare)) return [bare];
     // ("a cylinder" is not the edge a: only where a formula's letter is meant)
     const prev = (words[i - 1] ?? '').toLowerCase(), next = words[i + 1] ?? '';
     if (bare === 'a' && !/^(edge|side|edges|=|·|\+)$/.test(prev) && !/^[=·²,+]/.test(next) && !/^a[.,:=]/.test(raw)) return [];
@@ -136,7 +148,7 @@ export function termBox(parts: Part[]): DOMRect {
   return new DOMRect(l, t, Math.max(...boxes.map(q => q.right)) - l, Math.max(...boxes.map(q => q.bottom)) - t);
 }
 
-export function findWord(board: Board, words: string[], i: number, from: Token | null): { token: Token; tone: Tone } | null {
+export function findWord(board: Board, words: string[], i: number, from: Token | null, seen: (t: Token) => boolean = () => true): { token: Token; tone: Tone } | null {
   const read = aloud(board, words, i);
   if (read !== undefined) return read ? { token: read, tone: 'explain' } : null;
   const want = wanted(words, i);
@@ -147,9 +159,12 @@ export function findWord(board: Board, words: string[], i: number, from: Token |
   const after = (list: Token[]) => { const k = from ? list.findIndex(t => t.node === from.node && t.from === from.from) : -1; return k < 0 ? list : [...list.slice(k + 1), ...list.slice(0, k + 1)]; };
   // (a sentence about the shape — "its height is h", "the base" — before its letter is in a line: the shape's label)
   const about = /\b(its height|its radius|every point|each side|every edge)\b/i.test(words.join(' '));
-  const order = [about ? board.figure : [], after(cur), line, ...[...board.lines].reverse(), board.figure];
+  const order = [about || board.first ? board.figure : [], after(cur), line, ...[...board.lines].reverse(), board.figure];
+  // (a number said without a minus is not the one written with it; and the other way round)
+  const minus = (t: Token) => t.from > 0 && t.node.data[t.from - 1] === '−' && (t.from < 2 || !/[\d\s]/.test(t.node.data[t.from - 2]) || t.node.data[t.from - 2] === ' ');
+  const is = (t: Token, w: string) => (w.length > 1 && w[0] === '−' ? t.text === w.slice(1) && minus(t) : t.text === w && !(/^\d/.test(w) && minus(t)));
   for (const list of order) for (const w of want) {
-    const token = list.find(t => t.text === w) ?? (w.length > 1 ? list.find(t => t.text.toLowerCase() === w.toLowerCase()) : undefined);
+    const token = list.find(t => is(t, w) && seen(t)) ?? (w.length > 1 ? list.find(t => t.text.toLowerCase() === w.toLowerCase() && seen(t)) : undefined);
     if (!token) continue;
     const tone: Tone = token.result ? 'result' : token.line < 0 ? 'shape' : /pythagoras|take (it|that)/i.test(words.join(' ')) ? 'check' : 'explain';
     return { token, tone };

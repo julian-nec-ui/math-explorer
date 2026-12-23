@@ -5,13 +5,13 @@ import { explainHold, explainSpoken } from '../../math/shared';
 import { STOPS } from './addStops';
 import { tabsStop, newNumbersStop, short, balloonText, DELAY } from './shared';
 
-const board = () => one('[data-eq-board]');
-const num = () => one('[data-eq-num]');
+const board = () => one('[data-vo-board]');
+const num = () => one('[data-vo-num]');
 
 export const eqStops = (): Stop[] => [
   { ...tabsStop('equations', 'First, the tabs on top. Now we are in Equations: finding the number x.'), skip: () => !byText(/^Equations$/) },
   { find: () => els(board()),
-    kid: 'Here is the equation as a balance. Under it, the working.',
+    kid: 'Here is the equation as a balance. Next to it, the working.',
     act: async a => {
       a.light(els(board()));
       if (!(await a.point(board(), 0.3, 0.45))) return false;

@@ -28,10 +28,14 @@ const gone = { opacity: 0, transform: 'translateY(-40px) scale(.6)' };
 
 // rm: 0 nothing off, 1 b off the left, 2 b off both; tilt −1 / 0 / 1 (1: the left side up); grp: the right shared into a
 // groups; one: one box left (and its share)
-export function Balance({ a, b, c, rm = 0, tilt = 0, grp = false, one = false, scale = 1 }: { a: number; b: number; c: number; rm?: number; tilt?: number; grp?: boolean; one?: boolean; scale?: number }): ReactElement {
-  const x = (c - b) / a, t = tilt * 7, S = 34, U = 18;
+export function Balance({ a, b, c, rm = 0, tilt = 0, grp = false, one = false, scale = 1, near = false, low = false }: { a: number; b: number; c: number; rm?: number; tilt?: number; grp?: boolean; one?: boolean; scale?: number;
+  /** (it. 1030) the pans closer to the post, for a phone: 460 wide instead of 640 */
+  near?: boolean;
+  /** (it. 1030) a short post: 196 high instead of 300, with something else under it */
+  low?: boolean }): ReactElement {
+  const W = near ? 460 : 640, H = low ? 196 : 300, x = (c - b) / a, t = tilt * 7, S = 34, U = 18;
   const pan = (side: 'l' | 'r', load: ReactNode) => (
-    <span className="absolute" style={{ top: 7, [side === 'l' ? 'left' : 'right']: '12%', transform: `rotate(${-t}deg)`, transition: 'transform 1s cubic-bezier(.3,1.4,.5,1)' }}>
+    <span className="absolute" style={{ top: 7, [side === 'l' ? 'left' : 'right']: near ? '19.3%' : '12%', transform: `rotate(${-t}deg)`, transition: 'transform 1s cubic-bezier(.3,1.4,.5,1)' }}>
       <span className="absolute -left-px top-0 h-[70px] w-0.5 bg-slate-400" style={{ transform: 'rotate(18deg)', transformOrigin: 'top' }} />
       <span className="absolute -left-px top-0 h-[70px] w-0.5 bg-slate-400" style={{ transform: 'rotate(-18deg)', transformOrigin: 'top' }} />
       <span className="absolute top-[66px] -left-[90px] h-[18px] w-[180px]" style={{ borderRadius: '0 0 90px 90px / 0 0 18px 18px', background: 'linear-gradient(180deg,#d1d5db,#6b7280)', boxShadow: '0 8px 14px rgba(0,0,0,.5)' }}>
@@ -53,11 +57,11 @@ export function Balance({ a, b, c, rm = 0, tilt = 0, grp = false, one = false, s
       {Array.from({ length: b }, (_, i) => <span key={`d${i}`} className={unit} style={{ width: U, height: U, ...unitBg, ...(rm >= 2 ? gone : {}) }} />)}
     </>;
   return (
-    <span className="relative mx-auto block" style={{ width: 640 * scale, height: 300 * scale }} role="img" aria-label={`a balance: ${a}x + ${b} on one side, ${c} on the other`}>
-      <span className="absolute left-0 top-0 block origin-top-left" style={{ width: 640, height: 300, transform: `scale(${scale})` }}>
-        <span className="absolute bottom-5 left-1/2 -ml-[9px] h-[190px] w-[18px] rounded-md" style={{ background: 'linear-gradient(90deg,#6b7280,#d1d5db 45%,#4b5563)', boxShadow: '0 6px 12px rgba(0,0,0,.5)' }} />
+    <span className="relative mx-auto block" style={{ width: W * scale, height: H * scale }} role="img" aria-label={`a balance: ${a}x + ${b} on one side, ${c} on the other`}>
+      <span className="absolute left-0 top-0 block origin-top-left" style={{ width: W, height: H, transform: `scale(${scale})` }}>
+        <span className="absolute bottom-5 left-1/2 -ml-[9px] w-[18px] rounded-md" style={{ height: low ? 124 : 190, background: 'linear-gradient(90deg,#6b7280,#d1d5db 45%,#4b5563)', boxShadow: '0 6px 12px rgba(0,0,0,.5)' }} />
         <span className="absolute bottom-1.5 left-1/2 -ml-[90px] h-[22px] w-[180px] rounded-[10px]" style={{ background: 'linear-gradient(180deg,#9ca3af,#4b5563)', boxShadow: '0 4px 0 #1f2937,0 12px 20px rgba(0,0,0,.5)' }} />
-        <span className="absolute left-[8%] right-[8%] top-[84px] h-3.5" style={{ transform: `rotate(${t}deg)`, transition: 'transform 1s cubic-bezier(.3,1.4,.5,1)' }}>
+        <span className="absolute h-3.5" style={{ top: low ? 46 : 84, left: near ? '4%' : '8%', right: near ? '4%' : '8%', transform: `rotate(${t}deg)`, transition: 'transform 1s cubic-bezier(.3,1.4,.5,1)' }}>
           <span className="absolute inset-0 rounded-lg" style={{ background: 'linear-gradient(180deg,#e5e7eb,#9ca3af 50%,#4b5563)', boxShadow: '0 4px 8px rgba(0,0,0,.5)' }} />
           <span className="absolute left-1/2 top-1/2 -m-[13px] h-[26px] w-[26px] rounded-full" style={{ background: 'radial-gradient(circle at 35% 30%,#fff,#f43f5e 50%,#7f1d1d)', boxShadow: '0 3px 6px rgba(0,0,0,.6)' }} />
           {pan('l', left)}

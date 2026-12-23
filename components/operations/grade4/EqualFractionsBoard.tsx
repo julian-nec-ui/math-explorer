@@ -7,7 +7,7 @@
 // in two shapes (wide; tall for a phone held upright)
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { G4_CUT, G4_EDGE, G4_EMPTY, G4_GUIDE, G4_PART, isTall, useBoardWidth } from './boardSize';
+import { G4_CUT, G4_EDGE, G4_EMPTY, G4_GUIDE, G4_PART, isUpright, useBoardWidth } from './boardSize';
 
 export function decodeEqualFrac(v: number): { a: number; b: number; k: number } {
   const a = Math.floor(v / 100), b = Math.floor(v / 10) % 10, k = v % 10;
@@ -22,7 +22,7 @@ const TALL: Geo = { VW: 340, VH: 300, x: 20, w: 300, h: 54, y1: 52, y2: 196, fx:
 
 export default function EqualFractionsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const { a, b, k } = decodeEqualFrac(Math.round(numberValue(num1)));
-  const G = isTall(availableWidth, availableHeight) ? TALL : WIDE;
+  const G = isUpright(availableWidth, availableHeight) ? TALL : WIDE;
   const w = useBoardWidth(G.VW, G.VH, availableWidth, availableHeight);
   // what is shown: the second bar, how many of its parts are cut, the pieces counted (all, then the coloured ones),
   // the guide line, the equation (1: a/b = ?, 2: with ×k, 3: = the answer)

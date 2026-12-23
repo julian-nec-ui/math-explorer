@@ -128,11 +128,12 @@ export function TryProbCard({ x, Pic }: { x: TryProb; Pic: (p: { children: React
         <div className="mb-1 text-[13px] font-black text-[#fbbf24]">Exercise {x.no}</div>
         {/* (it. 991, Julian) the question's own words kept on one line ("Its area is ?π"), and Answer right after them
             when there is room — not on a line of its own pressed under the words */}
-        <div className="[&_[data-ask]]:whitespace-nowrap">{fracNodes(x.q.ask)}
+        {/* (it. 1031) a long one (a story) may break: on one line it ran off the page */}
+        <div className="[&_[data-ask]]:whitespace-nowrap" ref={el => { el?.querySelectorAll<HTMLElement>('[data-ask]').forEach(k => { if (k.offsetWidth > el.clientWidth - 4) k.style.whiteSpace = 'normal'; }); }}>{fracNodes(x.q.ask)}
         <span className="ml-3 mt-2 inline-flex items-center gap-3 align-middle text-zinc-300">
           <span>Answer:</span>
           {a.t === 'frac' ? <span className="inline-flex flex-col items-center gap-1"><span className={box} /><span className="w-[72px] h-[2px] bg-zinc-300" /><span className={box} /></span>
-            : a.t === 'choice' ? <span className="flex flex-wrap gap-x-4 gap-y-1">{a.opts.map(o => <span key={o} className="inline-flex items-center gap-1.5"><span className="inline-block w-[14px] h-[14px] rounded-full border-2 border-zinc-400" />{o}</span>)}</span>
+            : a.t === 'choice' ? <span className={a.opts.length === 4 && a.opts.join('').length > 20 ? 'grid grid-cols-2 gap-x-5 gap-y-1' : a.opts.join('').length <= 20 ? 'flex gap-x-3.5' : 'flex flex-wrap gap-x-4 gap-y-1'}>{a.opts.map(o => <span key={o} className="whitespace-nowrap inline-flex items-center gap-1.5"><span className="inline-block w-[14px] h-[14px] rounded-full border-2 border-zinc-400" />{o}</span>)}</span>
               : <span className="inline-block w-[120px] h-[34px] rounded-md border-2 border-zinc-400 bg-zinc-950" />}
         </span>
         </div>

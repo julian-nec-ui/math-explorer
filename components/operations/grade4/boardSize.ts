@@ -1,5 +1,5 @@
 // (it. 902) the grade 4 boards' size, as Place Value's: as big as the board area allows — its width, and its height with
-// room for the words under the picture — never past 1000px; How to use's bar at the screen's bottom keeps its room
+// room for the words under the picture — never past 1400px (it. 1030); How to use's bar at the screen's bottom keeps its room
 import { useEffect, useState } from 'react';
 import { barsTop } from '../../explorer/balloonPlace';
 
@@ -12,12 +12,16 @@ export function useBoardWidth(VW: number, VH: number, availableWidth?: number, a
     return () => window.clearInterval(id);
   }, []);
   const avH = availableHeight ? Math.max(200, availableHeight - (barRoom ? barRoom + 12 : 0)) : availableHeight;
-  const byH = avH ? ((avH - Math.min(250, avH * 0.3)) * VW) / VH : Infinity;
-  return Math.round(Math.max(barRoom ? 200 : 280, Math.min(1000, (availableWidth ?? 640) - 16, byH)));
+  const byH = avH ? ((avH - ((availableWidth ?? 640) < 480 ? Math.min(250, avH * 0.3) : Math.min(290, avH * 0.36))) * VW) / VH : Infinity;
+  return Math.round(Math.max(barRoom ? 200 : 280, Math.min(1400, (availableWidth ?? 640) - 16, byH)));
 }
 
 // a phone held upright: a narrow board, taller than wide
 export const isTall = (w?: number, h?: number): boolean => (w ?? 640) < 480 && (!h || h > (w ?? 640) * 1.1);
+
+// (it. 1030, Julian: "bigger, on a tablet held upright too, there is room") upright for a board with a figure over its lines: a
+// phone, or a tablet higher than wide — the figure across the whole width, the lines under it
+export const isUpright = (w?: number, h?: number): boolean => isTall(w, h) || (!!w && w >= 480 && w < 1000 && typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.08);
 
 // (it. 902, Julian — mock-up, softer colours) the grade 4 colours: each a little metal (light, colour, shade, edge, text)
 export const G4_PART = { light: '#f8c5ae', mid: '#ec683c', dark: '#92351a', edge: '#6e2a14', text: '#f1865f', soft: '#f4b69f' };

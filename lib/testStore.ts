@@ -223,3 +223,47 @@ export const VO_STORE = {
   discard: (): void => { try { localStorage.removeItem(VO_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+// (it. 1027) Areas of solids: its own history and unfinished test
+const AR_HISTORY_KEY = 'math-explorer-areas-history';
+const AR_UNFINISHED_KEY = 'math-explorer-areas-unfinished';
+export const AR_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(AR_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(AR_HISTORY_KEY, JSON.stringify([r, ...AR_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(AR_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(AR_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(AR_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};
+// (it. 1028) Intervals: its own history and unfinished test
+const IV_HISTORY_KEY = 'math-explorer-intervals-history';
+const IV_UNFINISHED_KEY = 'math-explorer-intervals-unfinished';
+export const IV_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(IV_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(IV_HISTORY_KEY, JSON.stringify([r, ...IV_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(IV_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(IV_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(IV_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};
+// (it. 1029) Union & intersection: its own history and unfinished test
+const UN_HISTORY_KEY = 'math-explorer-unions-history';
+const UN_UNFINISHED_KEY = 'math-explorer-unions-unfinished';
+export const UN_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(UN_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(UN_HISTORY_KEY, JSON.stringify([r, ...UN_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(UN_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(UN_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(UN_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};
+// (it. 1031) Inequalities: its own history and unfinished test
+const IQ_HISTORY_KEY = 'math-explorer-inequal-history';
+const IQ_UNFINISHED_KEY = 'math-explorer-inequal-unfinished';
+export const IQ_STORE = {
+  loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(IQ_HISTORY_KEY) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+  saveResult: (r: ProbResult): void => { try { localStorage.setItem(IQ_HISTORY_KEY, JSON.stringify([r, ...IQ_STORE.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+  saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(IQ_UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+  loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(IQ_UNFINISHED_KEY) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+  discard: (): void => { try { localStorage.removeItem(IQ_UNFINISHED_KEY); } catch { /* storage off */ } },
+  resume: { want: false },
+};

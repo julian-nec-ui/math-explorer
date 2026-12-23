@@ -345,6 +345,10 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 @keyframes voLineUp { from { translate: 0 16px; } to { translate: 0 0; } }
 /* (the mirror: round the left corner) and (from above, round the top edge — no higher than the shape tabs) */
 @keyframes voLineInL { from { opacity: 0; transform: translateX(-38px) scaleX(0.6) rotate(-3deg); transform-origin: 0 50%; } 30% { opacity: 1; } to { opacity: 1; transform: none; transform-origin: 0 50%; } }
+/* (it. 1028) an interval with no end: chevrons running to infinity */
+@keyframes ivRun { 0%, 100% { opacity: 0.15; } 45% { opacity: 1; } }
+.iv-run { animation: ivRun 1.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .iv-run { animation: none; } }
 @keyframes voLineInT { from { opacity: 0; transform: translateY(-30px) scaleY(0.4) rotate(-1.5deg); transform-origin: 50% 0; } 30% { opacity: 1; } to { opacity: 1; transform: none; transform-origin: 50% 0; } }
 @keyframes voLineSide { from { translate: 14px 0; } to { translate: 0 0; } }
 /* the build row's buttons come out of the background, from above */

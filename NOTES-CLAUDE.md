@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1025) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1031) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,6 +335,59 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
+### R23 — ⚠ TABLELE MARI pe toate ecranele; Functions / Systems / Pythagoras / Equations pe tabla comună; Inequalities (it. 1030–1031, 22 Dec 2026)
+- Julian: „fereastra mai mare pe desktop-uri și tablete… și pentru telefoane… pe portrait explicația și totul să slide in sub figura geometrică”.
+- **Fără coloana din stânga** la materiile pe card (`WIDE_CARDS` în `MathExplorer.tsx`; NU moneytime, care are comutatoarele acolo, și NU lines): `ControlsColumn` primește `row`: `corner` (computer: Step delay sus-dreapta, −52 px) sau `row` (tabletă: butoanele + Step delay pe un rând peste tablă; de la 1024 px în dreapta taburilor). Telefonul neschimbat.
+- `boardSize.ts`: `useBoardWidth` până la 1400; `isUpright` (telefon SAU tabletă portret, `window` < 1000 și mai înaltă decât lată) înlocuiește `isTall` peste tot: figura pe toată lățimea, rândurile sub ea.
+- `boardShell`: telefon = figura până în marginile cardului (`-mx-2.5`), cel mult 46% din ecran; tabletă portret = cel mult 50% din zonă, 760 px; computer = card până la 1880, figura până la 820. Tabletă portret: rândul abia scris urcă de sub cutia vocii (efect pe `f`, `paddingBottom: 200`).
+- **`VoiceDock`**: când rândurile ajung la cutie, întâi coboară la marginea ferestrei (`foot`), abia apoi trece în stânga (`left`) — la stânga acoperea figura mare.
+- Functions, Systems, Pythagoras, Equations RESCRISE pe `BoardShell` + `useStory` (baghetă, cutia vocii, figura fixă). Taburi: regulile / 4 cazuri / tripletele / ecuațiile; New Numbers alege tabul. Copilul: cursorul x (Functions, Systems), „Move the squares into c²”, „Take 3 off both sides” pas cu pas. Butoane comune: `bigKey.tsx` (`BigKey`, `TryBar`, `Plate`). `FGraph`/`SGraph` primesc W, H, fs și părțile 0…1; `Balance` are `near` (telefon) și `low` (picior scurt).
+- **Inequalities** (op `inequal`, 1031): `iqGeo.tsx` (semne, `makeIq`, `JumpFig`), `iqStory.ts`, `InequalBoard.tsx`, `iqModel.tsx` (`makeIqQ`), `lessonsInequal.tsx`, `iqStops.ts`, `IQ_STORE`. Taburi: At least / More than / At most / Less than / Minus x. Balanța se înclină după x-ul din cursor; pe axă răspunsul ca interval (`IvLine flat`); la minus, două numere sar peste zero și semnul se întoarce.
+- În `work` (WorkText) un `[ ]` NU poate cuprinde un semn = < > (rândul se taie la ele): `12 < 15:\u00a0[yes]`. Semnele < > se citesc doar cu spațiu în jur.
+- PDF, Try it: 4 variante scurte pe un rând, altfel 2 × 2; o întrebare lungă (poveste) se rupe pe rânduri (ieșea din pagină, și la Intervals / Unions).
+
+### R22 — ⚠ Capitolele de la Algebra / Geometry sunt SLIDE-uri; Union & Intersection (it. 1029, 22 Dec 2026)
+- CERUT de Julian: să meargă stânga-dreapta cu degetul pe telefon și cu trackpad-ul; săgețile ‹ › și butoanele rămân. Pentru toate materiile cu capitole (UNITS).
+- `roadmapScript.ts` `buildSlides`: toate capitolele stau alături pe o pistă (`.u-track`) derulată cu adevărat. DEGETUL: o mută browserul (scroll-snap, câte unul).
+  TRACKPAD-ul / rotița laterală: un `wheel` al nostru (scroll-snap singur o arunca înapoi la pași mici): slide-ul urmează degetele, cel mult un capitol la o glisare, iar
+  inerția de după nu e o glisare nouă. Merge și peste titlu și peste butoane. `showChapter` = alunecarea (butoane, săgeți), `setChapter` = titlul și butonul aprins.
+- Pista e înaltă cât cel mai înalt capitol: pagina nu urcă și nu coboară. Slide-urile ascunse sunt `inert`. `data-no-swipe` pe toate.
+- Caruselele Explore math și bazele piramidei aveau deja degetul și trackpad-ul: neatinse.
+- UNION & INTERSECTION (op `unions`), pe `boardShell`: `unGeo.tsx` (`inter`, `union`, `relOf`, `UnLine`), `unStory.ts`, `UnionBoard.tsx`. A și B pe rafturile lor, partea comună cade ca o
+  rază pe axă; ∪ = amândouă topite într-una. Tabul = cum stau una față de alta (`relOf`): mutat un capăt, se schimbă și tabul. Atins un capăt: in / out.
+- În `boardShell`, rândurile de lângă figură încep de sus: sub ele încape cutia vocii.
+
+### R21 — ⚠ Intervals și TABLA COMUNĂ pentru materiile noi: `boardShell.tsx` (it. 1028, 22 Dec 2026)
+- PRIMUL subcapitol nou din Algebra › Intervals & Inequalities (op `intervals`): închis, deschis, semideschis, infinit.
+- `boardShell.tsx` = scoica pentru orice materie nouă care nu e un corp 3D: `BoardShell` (taburi teșite, figura mare care rămâne pe ecran, rândurile, butoanele,
+  aceleași mărimi ca Volume pe fiecare ecran) + `useStory` (say / tell cu cuvinte-cheie, `dr` mișcă o parte 0 → 1, `put`, `line`; Pause, hold, « » merg singure).
+  O materie nouă dă doar: figura (desenată din `p`), rândurile, povestea, butoanele. Union & intersection și Inequalities se fac pe ea. Volume / Areas rămân pe a lor.
+- `ivGeo.tsx`: `IvLine` (șina, tubul, bilele pline / inelele goale, parantezele, plăcuța cu numele, bilele încercate) — tot din `p`. `ivText`, `ruleText`, `has`, `wholes`.
+- CULORI: IV_COL = [tubul, capetele + parantezele], complementare, una pe tab. Butonul in / out mută intervalul în tabul felului lui.
+- DEGETUL pe un svg: `touch-action` nu e ascultat pe elementele din svg (browserul lua gestul după 16 px): touchstart / touchmove cu preventDefault pe `[data-iv-grab]`.
+- VOCEA: `spokenRule` în voice.ts: „≤” = less than or equal to, „[−2, 5)” = minus 2, 5, „∞” = infinity. BAGHETA: „−2” e altceva decât „2” (wandWords `minus`).
+- `work.tsx`: cuvintele alăturate dintr-un rând își pierdeau spațiul („itisin”) — reparat pentru toate lecțiile. [ ] într-un `s` înseamnă verde: numele unui interval se dă cu `l` (`IvName`).
+
+### R20 — ⚠ Areas of Solids: tabla Volume cu DESFĂȘURAREA corpurilor (it. 1027, 22 Dec 2026)
+- PRIMUL subcapitol nou din Geometry › Areas & Volumes (op `areas`). Modelul pentru următoarele corpuri: Frustums, sfera.
+- O SINGURĂ tablă: `VolumeBoard.tsx` exportă `SolidsBoard({ area })`; Volume = fără `area`, Areas = `AreasBoard.tsx`. Taburi, figură, rotire, sticky, baghetă,
+  hold / Resume, triunghiurile Pitagora sunt aceleași: o reparație la Volume ajunge și aici. NU se face o copie a tablei.
+- `solNets.ts`: `netOf(t, r, h, a, pb)(p) → BFrame`, `p` = cât s-a mișcat fiecare parte (lid, roll, d0–d3 …; w, h, side, base = vorbele). Formele sunt adevărate în
+  fiecare clipă (cilindrul se derulează cu cercul tot mai mare, conul devine sector, nimic nu se întinde). `netAt(t, u)` = același lucru dintr-un singur număr.
+- `BFrame.look` (VolSpin): vederea se întoarce și se dă înapoi cât să încapă desfășurarea; în fiecare clipă desenul e măsurat, nimic nu iese din cadru.
+- DOUĂ CULORI: NET_COL = [fața laterală, bazele], aceleași pe figură și în formule (`Sd`, `Bs` din `areaLines.tsx`).
+- `areaStory.ts` = ce se spune și ce se întâmplă la fiecare cuvânt. BAGHETA pe figură: etichete `ghost` (nume nescrise, transparente) + `data-wand-first` cât timp
+  propoziția e despre figură; un rând ascuns după figură nu mai e arătat (wandWords `seen`). Răspunsul luminat la „Done!”: rândul cu `data-wand-answer`.
+- Numere: con și piramidă doar din triplete Pitagora (`TRIPLES`), deci s e mereu întreg. Lecții: `lessonsAreas.tsx` (9), întrebări `arModel.tsx` (cheia `ar`), turul `arStops.ts`.
+
+### R19 — Clasa a 8-a: Algebra și Geometry, materii mari cu CAPITOLE și SUBCAPITOLE pe Roadmap (it. 1026, 22 Dec 2026)
+- CERUT de Julian: încă două taburi la clasa a 8-a, altfel decât celelalte: cu subcapitole prin care se navighează. Celelalte 5 au rămas.
+- DATELE: `roadmap/units.ts` — `UNITS`: capitole → subcapitole [semn, nume, vorbe, exemplu, op?]. Cu `op`: OPEN, duce în partea aplicației care
+  există; fără: SOON. Un subcapitol gata = i se scrie `op` aici (și op-ul în GRADE_OPS[8], grades.ts). Numărătoarea („4 of 16 open”) se face singură.
+- Programa urmată: cea românească, OMEN 3393/2017 (clasa a VIII-a); trigonometria e la ei în a VII-a, dar intră la Evaluarea Națională.
+- ECRANUL: roadmapScript.ts `openUnit` / `showChapter` / `closeUnit`; un topic cu `t[7]` = id-ul din UNITS. Al 4-lea pas în cale (pe telefon
+  „Roadmap” dispare din ea: `rm-unit`); Back = un pas înapoi (`depth()` 3). Întors din aplicație: același capitol (sessionStorage `mx-unit`).
+
 ### R18 — ⚠ Volume cu numere 1–25; LECȚIILE ca Learning: figura mare, rândurile sub ea, cutia vocii jos, hold / Resume (it. 1025, 22 Dec 2026)
 - CERUT de Julian: New Numbers de la 1 la 25, variat (h = 1, r = 3 / h = 3, r = 1), dar poza să încapă; la fel în lecții; lecțiile (toate
   materiile) ca Learning — figura mare, explicația sub ea, fereastra de jos care se strânge / se deschide, derulare = stop, Resume;
@@ -652,6 +705,41 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line
+- See R23. The board (4 signs and a minus before the x), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
+- Checked: Explain on phone (2 cases), tablet upright, 1366; hold / Resume 9 of 9; the 9 lessons on phone; 6000 questions with 0 errors; the tour up to the last part of Explain; the PDF page by page. Not checked: the natural voice, a real phone / tablet.
+- PDF: a long question no longer runs off the page, four choices no longer cut.
+
+### 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board
+- See R23. 1440 × 900: card 1350 wide (was 1110; Equations 715); tablet upright 692 (was 452); phone: the figure to the card's edges.
+- Checked: at rest 8 sizes; Explain on phone, 768, 1024, 1366, 1440; hold / Resume 9 of 9 on the four; the tour of Systems. Equal Fractions, Tenths, Ratios, Proportions bigger too. Not changed: Slope & Lines, Money & Time, the column operations.
+
+### 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection
+- See R22. The board (5 cases, ∩ / ∪), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
+- Slides tested with made-up gestures (not a real finger, not a real trackpad): 384 and 768 with a finger, 1280 with a wheel: on the cards, the title, the buttons; up and down still
+  scrolls the page; into Volume and back to its chapter.
+- Union & intersection, with a made-up voice: at rest 360, 384, 768, 844 × 390, 1024, 1366, 1920. Explain to Me: 3 cases on the phone, one on a tablet, one at 1366. The hold 9 of 9. The 9 lessons on
+  the phone. ∩ and ∪ checked number by number on 15 000 pairs; 9500 questions. The test looked at only on its first question.
+
+### 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come
+- See R21. The board (4 kinds; ends and marble dragged; in / out buttons; a number tried), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels,
+  the tour, the PDF. A lesson's questions use only what it and the ones before it taught (kinds inside, readC, endC, readO, endO).
+- Tested with a made-up voice (not the natural one, not a real phone). At rest: 360, 384, 412 upright, 844 × 390, 768, 820 upright, 1024 × 768, 1180, 1280, 1366, 1920:
+  numbers apart, nothing out, no scrolling on a computer. Explain to Me: closed (phone, 1024, 1440), open (768), half-open (phone, 1920), infinite (844 × 390, 1280). The
+  hold 9 of 9 on the phone. Lessons 1–9 on the phone, 6, 8, 9 on a tablet. 9500 questions checked. Tour on the phone, to its end. The PDF looked at.
+
+### 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat
+- See R20. The board (5 solids, Unfold it / Fold it up, slider), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
+- Shared with every board: at "Done!" the last line is brought clear of the voice's box for a few seconds more (WandPointer); a tablet upright: the room under the
+  board counts the box's place over the bars (VoiceDock); a low computer window: the box moves further left when it stood over the shape.
+- Tested with a made-up voice (not the natural one, not a real phone). Unfolding: 5 solids at 384 × 760, 844 × 390, 768 × 1024, 1280 × 720. Explain to
+  Me: all five on the phone, the pyramid sideways, the cone on a tablet, the cylinder on a computer. The hold in it 9 of 9 (cylinder, phone). All 9 lessons on the
+  phone (Learn, Show me), lessons 2, 5, 6 sideways; Try it and the test only looked at. 7200 questions: whole answers, 3750 at most. Tour, phone, to its end.
+
+### 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters
+- See R19. 5 + 6 chapters, 38 subchapters, 6 open (Equations, Systems, Functions, Slope & Lines; Pythagoras, Volume), the rest SOON.
+- Tested at 360, 384, 844 × 390, 768, 1280: every chapter, Back, the path, into Volume and back to its chapter. The Explore page's carousel is unchanged.
+
 ### 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject
 - See R18. Tested with a made-up voice. Phone 384 × 760: the lessons (Learn, Show me) of 17 subjects (all but Pythagoras) — nothing over anything, pictures whole, the
   end reached (subtraction, division, place value: a few each). Volume sideways (844 × 390); a few lessons of 3 subjects on a tablet, 2 on a
@@ -689,51 +777,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ### 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation."
 - voice.ts `RESUME_WAIT_MS` 700 (the natural voice's sound is made meanwhile); `mxResumeOut` in PageStyles.css.
-
-### 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly
-- `ResumeHold.tsx`: middle, 58% down (Julian: between half and 2/3 — a child's thumb reaches it); never moves with the
-  scroll, may stand over text; dragged (8 px) it stays there, remembered as a share of the screen
-  (`math-explorer-resume-place`), always whole on the screen; never dragged, it avoids the voice's box.
-- `mxResumeIn` / `mxResumeOut` (PageStyles.css). The "empty place" search of 1015 is gone.
-
-### 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks
-- HOLD (boards with `data-say-wand`): `pauseAll(true)` (timing.ts, `holdHooks` instead of `hush`) + voice.ts keeps the
-  sentence; `resumeHeld` says "Resuming explanation." then goes on from the word before. The box's Pause, the bar's
-  Pause, the scroll and the green button are one switch (`mx-say-pause` → useExplanation `togglePause`).
-- `explorer/ResumeHold.tsx`: wheel / finger (12 px) / keys / our bar (never the page's own scrolling) hold; the button
-  stands in an empty place; `mx-resuming` takes the page back to where it was.
-- The shrink: after "Done!" the whole board fell from 340 to 200 px on a phone — width and figure are kept (`held`, `kept`).
-- Box buttons longer, Pause / Say it again words +1.5 px, their icons like Stop's square.
-- To check by ear on a real device: the NATURAL voice's resume (only the browser's voice could be tested here).
-
-### 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter
-- `PageScrollHint` now on computer too: it follows the board's window (`.steps-scroll[data-enter="f"]`) or the page,
-  whichever scrolls; shows on scroll, touch or mouse near the right edge; stays under a resting mouse.
-- The browser's own bar is hidden while it is mounted (`html[data-ownscroll]`, PageStyles.css). Width unchanged.
-- To check on real phones: iPhone Safari may not obey the hiding.
-
-### 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box
-- `explorer/wordCues.ts` (new): `runCues(text, [[word, act], …])` — a board acts when the voice reaches the WORD, never after
-  milliseconds; VolumeBoard `tell(text, cues)` / `draw(line, start, go, end)`. Sentences say where a line starts, goes, ends.
-  voice.ts: words weighed as spoken ("24π", "r²", "75.36"), pinned to the sound's real start, end and pauses (`soundOf`).
-  "d₁" is said "d 1" (the natural voice failed on it and the browser's took over). Measured: 0–1 word behind.
-- First the shape's own line is read, the wand on every word (`aloud` in wandWords); then the explanation.
-- π: 24π ≈ 24 · 3.14 = 75.36 (`piEnd`, `piSay`), two decimals; computed WITH 3.14, so the child gets the same number.
-- Wand's light on the whole term (`termOf`: 24π, r², fraction + π, root; a shape's whole label). `data-wand-op` / `-unit`.
-- Figure: ends stay as small gold dots (`marksOf` 3; `dots` at rest), right angle bigger and coral (`RIGHT`), nothing behind a
-  dashed line (butt caps, no second outline, no edge under it). Pythagoras triangle: sharp bands (`bands`), no glow.
-- Box: words on the full width, height grows softly (`DockWords`), round buttons equidistant, last one under Stop's end.
-  Phone upright: Pause / Prev / Next half-way between the red edge and the page's end (PlayerBar `useUnderCard`).
-
-### 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory
-MEASURED at last (see R1's addition). Chrome on Android gives a page 256 MB for its layers' tiles, whatever the phone; the
-emblem alone took five screen-sized layers. Now: rad, cube, sphere, pyramid each an svg cut to its own box (MathLogo CROP,
-`--fade`), and on an upright phone the fading edge is inside each layer (`.site-logo-flat`, `.site-ring-layer > svg`), not
-over the turning ring (that needed one more layer). Visible tiles 154 → 118 MB (at 3.5×). Looks the same; the panels'
-animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
-
-### 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes
-VoiceDock `left`: once a written line reaches the box in the board's right corner, it goes to the left corner, once, and
-stays. The pyramid's board flipped 934 / 689 px at every frame: its scroll bar changed the width, so mem's height no longer
-applied; `sameW` (VolumeBoard) allows 20 px. Label clamp of 1010 only under 768 px.
 

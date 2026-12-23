@@ -7,7 +7,7 @@
 // phone held upright)
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { isTall, useBoardWidth } from '../grade4/boardSize';
+import { isUpright, useBoardWidth } from '../grade4/boardSize';
 
 // (Julian's mock-up) x warm gold, y coral, k and the line teal
 export const PP_X = '#f2b84b', PP_Y = '#ef7d6d', PP_K = '#3cc4b4';
@@ -59,7 +59,7 @@ export function PGraph({ k, n = 4, line = true, x0, y0, w, h, show = 4, labels =
 export default function ProportionsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const { k, s } = decodeProp(Math.round(numberValue(num1)));
   const S = STORIES[s];
-  const G = isTall(availableWidth, availableHeight) ? TALL : (availableWidth ?? 640) < 520 ? LOW : WIDE;
+  const G = isUpright(availableWidth, availableHeight) ? TALL : (availableWidth ?? 640) < 520 ? LOW : WIDE;
   // (it. 913, Julian: a phone held sideways — the board was small, the room under it empty) less room kept under the
   // board there: the balloon goes to the left, under the buttons (data-say-left), so the board takes the height
   const w = useBoardWidth(G.VW, G === LOW ? G.VH * 0.7 : G.VH, availableWidth, availableHeight);

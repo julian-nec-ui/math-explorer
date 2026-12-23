@@ -57,7 +57,9 @@ function PlusMinus(): ReactElement {
 const LINES_UP = 39;
 const CARD_UP = 29;
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false, clockColor, clockBubble }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false, clockColor, clockBubble, row }: {
+  // (it. 1030) a subject on a wide card: Step delay alone in the corner over it ('corner'), or a row over it with the buttons ('row')
+  row?: 'corner' | 'row';
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
   paused: boolean; stepDelay: number; setStepDelay: (v: number) => void;
   // (Julian) 'Time left' in a test with a timer (then `elapsed` is the time left)
@@ -84,7 +86,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (it. 436) fractions keep that top: centred on its four drums the column ran into the lower ones on a tablet
   // (probability: no drums, its own default place)
   // (it. 439, Julian) fractions too: NATURAL's top on the first drum's top, the step delay's top on the second's
-  const followLine = problem.activeOp !== 'probability' && problem.activeOp !== 'placevalue' && problem.activeOp !== 'moneytime' && problem.activeOp !== 'equalfrac' && problem.activeOp !== 'tenths' && problem.activeOp !== 'ratios' && problem.activeOp !== 'proportions' && problem.activeOp !== 'pythagoras' && problem.activeOp !== 'functions' && problem.activeOp !== 'equations' && problem.activeOp !== 'systems' && problem.activeOp !== 'volume';
+  const followLine = problem.activeOp !== 'probability' && problem.activeOp !== 'placevalue' && problem.activeOp !== 'moneytime' && problem.activeOp !== 'equalfrac' && problem.activeOp !== 'tenths' && problem.activeOp !== 'ratios' && problem.activeOp !== 'proportions' && problem.activeOp !== 'pythagoras' && problem.activeOp !== 'functions' && problem.activeOp !== 'equations' && problem.activeOp !== 'systems' && problem.activeOp !== 'volume' && problem.activeOp !== 'areas' && problem.activeOp !== 'intervals' && problem.activeOp !== 'unions' && problem.activeOp !== 'inequal';
   // (it. 438) extra room (nominal px) above NATURAL | + / − and above the step delay, so each lines up with its own
   // part of the board (null: none)
   const sdEl = useRef<HTMLDivElement | null>(null);
@@ -115,7 +117,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   const land = useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
   // (it. 951, Julian) the topics with a board card (Place Value … Volume): on a wide screen Step delay goes up and the
   // card down (each board: desk:pt-[52px]), the two on one line, halfway between where they were
-  const cardOp = ['placevalue', 'moneytime', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume'].includes(problem.activeOp);
+  const cardOp = ['placevalue', 'moneytime', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal'].includes(problem.activeOp);
   const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7 - (cardOp && !testing && !lessons ? CARD_UP : 0);
   // (it. 895, Julian: the clock sat in a different place after Lessons than after Learning — the column follows the
   // board's line, measured or not depending on where we came from) in Testing the clock is placed by measuring: its
@@ -183,8 +185,8 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // (it. 399, Julian: they do nothing in Probabilities — not there either)
   // (it. 829) no switch row to sit on (Place value; both switches off, as in grade 1): held sideways the step delay keeps
   // its own row, above the buttons — beside the missing row it stood over Explain to Me / New Numbers
-  const noSwitchRow = activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || bothOff;
-  const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && !testing;
+  const noSwitchRow = activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || bothOff;
+  const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal' && !testing;
   const decSlot = (only: string) => showDec && !land && (
     <div className={`${only} col-span-2 grid transition-[grid-template-rows,margin-top] duration-500 ease-in-out ${isFloat ? 'grid-rows-[1fr] mt-0.5' : 'grid-rows-[0fr] -mt-2'}`} role="group" aria-label="Decimal places" aria-hidden={isFloat ? undefined : true} inert={!isFloat}>
       <div className="min-h-0 overflow-hidden">
@@ -208,7 +210,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
     </div>
   );
   return (
-    <div ref={colRef} data-controls className={`${landFull ? 'hidden!' /* (it. 1025) the frame takes the whole width */ : ''} ${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...toRem({ top: colTop - (activeOp === 'lines' && !land ? LINES_UP : 0) }), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
+    <div ref={colRef} data-controls className={`${landFull ? 'hidden!' /* (it. 1025) the frame takes the whole width */ : ''} ${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 ${row === 'corner' ? 'desk:left-auto! desk:right-2 desk:w-max!' : row === 'row' ? 'desk:relative! desk:w-full! desk:max-w-none! desk:ml-0! desk:mt-2' : ''} land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...(row && !land ? toRem({ top: row === 'corner' ? -52 : 0 }) : toRem({ top: colTop - (activeOp === 'lines' && !land ? LINES_UP : 0) })), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
@@ -224,14 +226,14 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) on a phone 4px lower: 5px between the elapsed time's digits and the step delay's drum, as between the drum and Pause / Prev / Next */}
       {/* (it. 880, Julian) a phone held upright: the switches' grid exactly as wide as the Explain to Me box (in it, edge
           to edge): the left switch starts at the box's left edge, the right one ends at its right edge */}
-      <div ref={gridRef} className="relative grid w-max phone:portrait:w-[calc(100%+0.375rem)]! phone:portrait:-ml-[0.1875rem] grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1" style={gridW !== null ? toRem({ width: gridW }) : undefined}>
+      <div ref={gridRef} className={`relative grid w-max phone:portrait:w-[calc(100%+0.375rem)]! phone:portrait:-ml-[0.1875rem] grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1 ${row === 'row' ? 'desk:flex! desk:w-full! desk:flex-row-reverse desk:items-center desk:justify-between desk:lg:pl-[22.5rem] desk:lg:-mt-[0.7rem]' : ''}`} style={gridW !== null ? toRem({ width: gridW }) : undefined}>
       {/* Elapsed time (Julian), tablet / desktop: first, where INTEGER / FLOAT were (its top is what the column lines up
           with the line under the operands, data-colanchor), everything else under it. TIME ELAPSED over the digits, both
           centred on the buttons; placed absolutely in a row as tall as they are, so the timer (a little wider than the
           buttons) never widens the column. On a phone the timer has its own row at the top (above) */}
       {/* (Julian) Its digits start at the same left edge as the title's first letter, INTEGER, STEP DELAY and Pause, and
           INTEGER / FLOAT are 10px further down than before (mb: 4px + 10px) */}
-      <div data-colanchor className={`hidden md:block land:hidden! col-span-2 ${EDGE_3} relative ${testing ? 'h-[2.6875rem] mb-[14px]' : 'h-0 -mb-2'}`}>
+      <div data-colanchor className={`hidden ${row === 'row' ? '' : 'md:block'} land:hidden! col-span-2 ${EDGE_3} relative ${testing ? 'h-[2.6875rem] mb-[14px]' : 'h-0 -mb-2'}`}>
         {/* (it. 894–895, Julian) 18px under Learning · Lessons · Testing: placed by measuring (timerBox, above) */}
         {testing && <div ref={timerBox} key={`td${modeKey}`} className={`absolute left-0 flex flex-col items-start gap-1.5 ${cascade(0).className}`} style={cascade(0).style}>
           <span aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-zinc-400">{timeLabel}</span>
@@ -263,7 +265,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           />
         </div>
       )}
-      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || bothOff ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
+      <div key={`w${modeKey}`} className={`${testing ? 'hidden!' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} max-md:mr-0! ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || bothOff ? 'hidden!' : activeOp === 'fractions' || activeOp === 'probability' || wholeOnly ? 'invisible desk:hidden' : ''} ${activeOp === 'fractions' && !testing ? 'hidden!' : ''} ${cascade(1).className}`} style={cascade(1).style} aria-hidden={activeOp === 'fractions' || undefined}>
         <SlideToggle<NumberType>
           value={numberTypes[activeOp]}
           options={['integer', 'float']}
@@ -280,7 +282,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {decSlot('max-md:hidden!')}
       {/* NATURAL | + / − (Julian): natural numbers only (no signs; a subtraction's first number is the bigger one), or
           signs that can be changed. Not in a test: tests are natural numbers */}
-      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || bothOff ? 'hidden!' : activeOp === 'probability' || naturalOnly ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
+      <div key={`s${modeKey}`} className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || bothOff ? 'hidden!' : activeOp === 'probability' || naturalOnly ? 'invisible desk:hidden' : ''} col-span-2 max-md:col-span-1 ${EDGE_3} mt-1 max-md:mt-0 ${cascade(activeOp === 'fractions' ? 1 : 2).className}`} style={{ ...cascade(activeOp === 'fractions' ? 1 : 2).style, ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.s }) : {}) }}>
         <SlideToggle<SignMode>
           value={problem.signMode}
           options={['natural', 'integer']}

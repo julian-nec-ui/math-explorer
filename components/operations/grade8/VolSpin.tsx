@@ -24,11 +24,14 @@ const deg = (x: number, y: number): Turn => ({ ax: (x * Math.PI) / 180, ay: (y *
 // (it. 993, Julian) a pyramid on a picked base: that base's own turn (pyrBases' view), so h, R, e, r and s are seen apart
 export const turnStart = (t: VolT, pb?: PyrBase): Turn => (t === 3 ? deg(24, 34) : t === 4 ? (pb ? deg(pb.view.ax, pb.view.ay) : deg(8.92, -30.26)) : TURN0);
 // a frame of "How it is built": glass faces, lines, a flat figure in light, dots
-export type BFace = { p: V3[]; n: V3; o?: number; c?: string };
+// `two` (0 … 1): seen as well from behind — a sheet of paper, not the wall of a closed shape
+export type BFace = { p: V3[]; n: V3; o?: number; c?: string; two?: number };
 // (it. 961) `o`: how much it shows (fading in / out); a line's `nn`: the normals of the faces it joins — seen if one of
 // them faces us, dashed otherwise
 // (it. 996) `labels`: words on the picture (the base's numbers, said by the voice), fading in with `o`
-export type BFrame = { labels?: { p: V3; s: string; o?: number }[]; faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
+// (it. 1027) `look`: a net opens — by k (0 … 1) the picture draws back so that w × h round (cx, cy) fits (`turn`: from where it is
+// best seen — the board turns it there); a line's `nrm`: the normals at its i-th piece (seen if one faces us); a label's colour and size
+export type BFrame = { look?: { turn: Turn; k: number; w: number; h: number; cx: number; cy: number }; labels?: { p: V3; s: string; o?: number; c?: string; z?: number; ghost?: boolean }[]; faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; nrm?: (i: number) => V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
 // the sizes in drawing units: the radius / half-side, the height
 export function dims(t: VolT, r: number, h: number, a: number, pb?: PyrBase): { R: number; H: number; A: number } {
   if (t === 3) { const u = 260 / (a * 1.35); return { R: 0, A: (a * u) / 2, H: a * u }; }
@@ -84,11 +87,12 @@ export type TriAnchors = { svg: SVGSVGElement | null; tris: Record<string, numbe
 const angAt = (o: number[], a: number[], b: number[]) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1)))); };
 export const PY_H = '#a78bfa', PY_E = '#fb923c', PY_S = '#4ade80', PY_GREY = '#64748b';
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al }: { water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
+export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl }: { dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
   const mix = (p: V3, q: V3, f: number): V3 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
+  const lk = frame?.look;
   const { ax, ay, az } = turn;
   const rot = (p: V3): V3 => {
     let [x, y, z] = p;
@@ -128,8 +132,15 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // one, so the picture zooms back smoothly into it as the last side comes up)
   const fitS = Math.min((0.85 * bw) / Math.max(1, bx1 - bx0), (0.85 * bh) / Math.max(1, by1 - by0));
   const norm = (Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08) / 1.04;
-  const sc = frame?.reach ? fitS * Math.min(1, norm / frame.reach) : fitS;
-  const vbW = bw / sc, vbH = bh / sc, vbX = (bx0 + bx1) / 2 - vbW / 2, vbY = (by0 + by1) / 2 - vbH * 0.47;
+  // (a net: from the shape's own size to the size at which it is seen whole)
+  const netS = lk ? Math.min((0.94 * bw) / lk.w, (0.92 * bh) / lk.h) : fitS;
+  // (and at every moment on the way nothing leaves the picture: what is drawn now, measured)
+  const nb = lk ? (frame?.faces ?? []).reduce((o, f) => { for (const p of f.p) { const q = pr(p); o[0] = Math.min(o[0], q[0]); o[1] = Math.max(o[1], q[0]); o[2] = Math.min(o[2], q[1]); o[3] = Math.max(o[3], q[1]); } return o; }, [1e9, -1e9, 1e9, -1e9]) : null;
+  const sc = lk && nb ? Math.min(1 / ((1 - lk.k) / fitS + lk.k / netS), (0.93 * bw) / Math.max(1, nb[1] - nb[0]), (0.93 * bh) / Math.max(1, nb[3] - nb[2])) : frame?.reach ? fitS * Math.min(1, norm / frame.reach) : fitS;
+  const vbW = bw / sc, vbH = bh / sc;
+  const hold = (v: number, size: number, lo: number, hi: number) => Math.min(lo - 0.03 * size, Math.max(hi - 0.97 * size, v));
+  const vbX0 = (bx0 + bx1) / 2 + (lk ? (lk.cx - (bx0 + bx1) / 2) * lk.k : 0) - vbW / 2, vbY0 = (by0 + by1) / 2 + (lk ? (-lk.cy - (by0 + by1) / 2) * lk.k : 0) - vbH * (0.47 + (lk ? 0.03 * lk.k : 0));
+  const vbX = nb ? hold(vbX0, vbW, nb[0], nb[1]) : vbX0, vbY = nb ? hold(vbY0, vbH, nb[2], nb[3]) : vbY0;
   const k = 1 / sc, fs = (px < 320 ? 12.5 : 15) * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
@@ -191,18 +202,18 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const ends: Record<string, Mark[]> = {};
   const end = (p: V3, ...cr: [V3, V3][]): Mark => ({ p: pr(p), cross: cr.map(c => [pr(c[0]), pr(c[1])]) });
   const Lt: V3 = [-0.45, 0.6, 0.65];
-  const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
+  const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string; two?: number }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
     const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
-    const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
+    const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06 + (f.two ?? 0) * (0.06 + 0.22 * Math.max(0, -(rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2])))) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
     out.push(<polygon key={key++} points={pts(f.p)} fill={f.c ?? c0} fillOpacity={op} stroke="none" />);
   });
   if (frame) {
     // ——— a frame of "How it is built" ———
     glass(frame.faces ?? []);
-    (frame.lines ?? []).forEach(L => (L.o ?? 1) > 0.01 && curve(L.p, i => { if (L.front) return L.front(i); if (L.nn) return L.nn.some(seen); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed, L.o ?? 1));
+    (frame.lines ?? []).forEach(L => (L.o ?? 1) > 0.01 && curve(L.p, i => { if (L.front) return L.front(i); if (L.nrm) return L.nrm(i).some(seen); if (L.nn) return L.nn.some(seen); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed, L.o ?? 1));
     (frame.flat ?? []).forEach(F => (F.o ?? 1) > 0.01 && out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55 * (F.o ?? 1)} stroke="#fff" strokeOpacity={F.o ?? 1} strokeWidth={2 * k} strokeLinejoin="round" />));
     (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
-    (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs} fontWeight={800} fill="#fff" opacity={L.o ?? 1} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
+    (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs * (L.z ?? 1)} fontWeight={800} fill={L.ghost ? 'transparent' : L.c ?? '#fff'} aria-hidden={L.ghost || undefined} opacity={L.o ?? 1} style={L.ghost ? undefined : { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
     // (it. 964) the pyramid on any base: its corners (real lengths) scaled like the square's, a little smaller if wider
@@ -309,7 +320,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       pb.edges(a).forEach(([i0, txt]) => { const i = equal(i0).reduce((b, x) => (near(x) > near(b) ? x : b)); const j = edgeIx.get([...E.keys()].find(kk => { const v = E.get(kk)!.v; return v.includes(i) && v.includes((i + 1) % nb); }) ?? ''); if (j !== undefined) L2.unshift({ s: al ?? txt, own: of(j), c: '#fff', on: sv('a') >= 1 }); });
       L2.push({ s: hl ?? `h = ${h}`, own: jh, c: '#fff', on: ih >= 0 && sv('h') >= 1 });
       if (sv('R') > 0 || sv('e') > 0 || show) L2.push({ s: 'R', own: jR, c: '#fff', on: iR >= 0 && sv('R') >= 1 }, { s: 'e', own: je, c: '#fff', on: ie >= 0 && sv('e') >= 1 });
-      if (sv('r') > 0 || sv('s') > 0 || show) L2.push({ s: 'r', own: jr, c: '#fff', on: ir >= 0 && sv('r') >= 1 }, { s: 's', own: js, c: '#fff', on: is >= 0 && sv('s') >= 1 });
+      if (sv('r') > 0 || sv('s') > 0 || show) L2.push({ s: rl ?? 'r', own: jr, c: '#fff', on: ir >= 0 && sv('r') >= 1 }, { s: 's', own: js, c: '#fff', on: is >= 0 && sv('s') >= 1 });
       L2.forEach(l => { const g = segs[l.own]; if (g && Math.hypot(g[1][0] - g[0][0], g[1][1] - g[0][1]) / k >= 20) put(l.s, beside(l.own, l.s), l.own, l.c, fs, l.on); });
       spots.forEach(([p0, c, txt, on]) => {
         const q = pr(p0), cands: { p: number[]; pen: number }[] = [];
@@ -376,7 +387,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     away(B, T, E, hl ?? `h = ${h}`, sv('h') >= 1);
     // (it. 1025, lessons: the diameter instead of the radius)
     if (dia) away([-R, -H / 2, 0], E, T, rl ?? `d = ${2 * r}`, sv('r') >= 1); else away(B, E, T, rl ?? `r = ${r}`, sv('r') >= 1);
-    if (sv('D') > 0 || show) away(T, E, B, 'D', sv('D') >= 1);
+    if (sv('D') > 0 || show) away(T, E, B, dl ?? 'D', sv('D') >= 1);
     putAll();
   } else {
     const c = pr([0, 0, 0]);
@@ -457,7 +468,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const shadow = hull(foot.map(p => { const q = rot(p); return [q[0] * 1.08, floorY + q[2] * 0.22] as [number, number]; })).map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
   return (
     <svg ref={ref} data-vo-spin viewBox={`${(vbX + (vbW - vbW / zoom) / 2).toFixed(2)} ${(vbY + (vbH - vbH / zoom) / 2).toFixed(2)} ${(vbW / zoom).toFixed(2)} ${(vbH / zoom).toFixed(2)}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
-      <polygon points={shadow} fill="#000" opacity={0.32} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
+      <polygon points={shadow} fill="#000" opacity={0.32 * (lk ? 1 - lk.k : 1)} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
       {out}
       {/* (it. 1003) a triangle taken out to its formula: where it was, its dashed outline */}
       {!frame && cut?.map(kind => ancPts?.tris[kind] && <polygon key={`cut-${kind}`} data-vo-cut={kind} points={ancPts.tris[kind].map(p => `${p[0]},${p[1]}`).join(' ')} fill="#5eead4" fillOpacity={0.12} stroke="none" />)}

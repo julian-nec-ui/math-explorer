@@ -155,3 +155,50 @@ the page moves in step with it: roomUnder `ms` / glidePage, `lift`); a second li
 the figure off the screen (`showFig` in drawSoon, page held by body.dataset.pageHeld until its triangle flies); at the
 end the box climbed over the last lines (upright: it stays down, the page goes to its end when Prev / Next come); a label
 cut at the figure's edge (`inX` in VolSpin); the flying triangle's words flashed in the screen's corner.
+
+### 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes
+VoiceDock `left`: once a written line reaches the box in the board's right corner, it goes to the left corner, once, and
+stays. The pyramid's board flipped 934 / 689 px at every frame: its scroll bar changed the width, so mem's height no longer
+applied; `sameW` (VolumeBoard) allows 20 px. Label clamp of 1010 only under 768 px.
+
+### 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory
+MEASURED at last (see R1's addition). Chrome on Android gives a page 256 MB for its layers' tiles, whatever the phone; the
+emblem alone took five screen-sized layers. Now: rad, cube, sphere, pyramid each an svg cut to its own box (MathLogo CROP,
+`--fade`), and on an upright phone the fading edge is inside each layer (`.site-logo-flat`, `.site-ring-layer > svg`), not
+over the turning ring (that needed one more layer). Visible tiles 154 → 118 MB (at 3.5×). Looks the same; the panels'
+animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
+
+### 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box
+- `explorer/wordCues.ts` (new): `runCues(text, [[word, act], …])` — a board acts when the voice reaches the WORD, never after
+  milliseconds; VolumeBoard `tell(text, cues)` / `draw(line, start, go, end)`. Sentences say where a line starts, goes, ends.
+  voice.ts: words weighed as spoken ("24π", "r²", "75.36"), pinned to the sound's real start, end and pauses (`soundOf`).
+  "d₁" is said "d 1" (the natural voice failed on it and the browser's took over). Measured: 0–1 word behind.
+- First the shape's own line is read, the wand on every word (`aloud` in wandWords); then the explanation.
+- π: 24π ≈ 24 · 3.14 = 75.36 (`piEnd`, `piSay`), two decimals; computed WITH 3.14, so the child gets the same number.
+- Wand's light on the whole term (`termOf`: 24π, r², fraction + π, root; a shape's whole label). `data-wand-op` / `-unit`.
+- Figure: ends stay as small gold dots (`marksOf` 3; `dots` at rest), right angle bigger and coral (`RIGHT`), nothing behind a
+  dashed line (butt caps, no second outline, no edge under it). Pythagoras triangle: sharp bands (`bands`), no glow.
+- Box: words on the full width, height grows softly (`DockWords`), round buttons equidistant, last one under Stop's end.
+  Phone upright: Pause / Prev / Next half-way between the red edge and the page's end (PlayerBar `useUnderCard`).
+
+### 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter
+- `PageScrollHint` now on computer too: it follows the board's window (`.steps-scroll[data-enter="f"]`) or the page,
+  whichever scrolls; shows on scroll, touch or mouse near the right edge; stays under a resting mouse.
+- The browser's own bar is hidden while it is mounted (`html[data-ownscroll]`, PageStyles.css). Width unchanged.
+- To check on real phones: iPhone Safari may not obey the hiding.
+
+### 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks
+- HOLD (boards with `data-say-wand`): `pauseAll(true)` (timing.ts, `holdHooks` instead of `hush`) + voice.ts keeps the
+  sentence; `resumeHeld` says "Resuming explanation." then goes on from the word before. The box's Pause, the bar's
+  Pause, the scroll and the green button are one switch (`mx-say-pause` → useExplanation `togglePause`).
+- `explorer/ResumeHold.tsx`: wheel / finger (12 px) / keys / our bar (never the page's own scrolling) hold; the button
+  stands in an empty place; `mx-resuming` takes the page back to where it was.
+- The shrink: after "Done!" the whole board fell from 340 to 200 px on a phone — width and figure are kept (`held`, `kept`).
+- Box buttons longer, Pause / Say it again words +1.5 px, their icons like Stop's square.
+- To check by ear on a real device: the NATURAL voice's resume (only the browser's voice could be tested here).
+
+### 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly
+- `ResumeHold.tsx`: middle, 58% down (Julian: between half and 2/3 — a child's thumb reaches it); never moves with the
+  scroll, may stand over text; dragged (8 px) it stays there, remembered as a share of the screen
+  (`math-explorer-resume-place`), always whole on the screen; never dragged, it avoids the voice's box.
+- `mxResumeIn` / `mxResumeOut` (PageStyles.css). The "empty place" search of 1015 is gone.

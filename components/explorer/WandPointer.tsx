@@ -63,16 +63,18 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
     // (looked at again every 0.3 s: a label or a line named a moment before it is drawn is found when it comes)
     const look = () => {
       const board = readBoard(view);
+      // (it. 1027) a line that has gone behind the figure that stays is not pointed at: the same word further down, or on the figure
+      const roof = linesRoof(), onView = (t: Token) => t.line < 0 || (t.node.parentElement?.getBoundingClientRect().bottom ?? Infinity) > roof;
       if (done.current.key !== sayKey) done.current = { key: sayKey, at: -1 };
       // (a new step, and the word it was on has gone — the board made again, or its line not drawn yet)
       const t = token.current;
       const all = [...board.lines.flat(), ...board.figure];
       if (t && !all.some(x => x.node === t.node && x.from === t.from)) token.current = all.find(x => x.from === t.from && x.node.textContent === t.node.textContent) ?? null;
       // ("Done! …": the answer itself, in gold, while it is said once more)
-      const answer = /^done/i.test(flatRef.current[0] ?? '') ? board.lines.flat().find(x => x.result) : undefined;
+      const all2 = board.lines.flat().filter(x => x.result), answer = /^done/i.test(flatRef.current[0] ?? '') ? all2.find(x => x.node.parentElement?.closest('[data-wand-answer]')) ?? all2[0] : undefined;
       if (answer) { token.current = answer; setTone('result'); return; }
       for (let i = done.current.at + 1; i <= at; i++) {
-        const hit = findWord(board, flatRef.current, i, token.current);
+        const hit = findWord(board, flatRef.current, i, token.current, onView);
         if (hit) { token.current = hit.token; done.current.at = i; setTone(hit.tone); }
       }
       // (nothing named yet: the start of the line being written — once named, the hand waits where it is)
@@ -168,6 +170,27 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
     lastScroll.current = performance.now();
     (area ?? window).scrollBy({ top: by, behavior: 'smooth' });
   }, [spot, held, dockRef]);
+
+  // (it. 1027) and again for a few seconds: the last line may be written, or the box grow, after that look — it stayed half
+  // behind the box. A finger or the wheel ends it: the page is the child's
+  const ended = /^done/i.test(flat[0] ?? '') && !held;
+  useEffect(() => {
+    if (!ended) return;
+    let n = 0;
+    const end = () => window.clearInterval(id);
+    const id = window.setInterval(() => {
+      if (++n > 10) { end(); return; }
+      if (pauseState.paused || !stuckBottom() || performance.now() - lastScroll.current < 900 || performance.now() < Number(document.body.dataset.pageHeld ?? 0)) return;
+      if (dockRef.current?.hasAttribute('data-placed') || !token.current?.node.parentElement?.closest('[data-wand-zone="lines"]')) return;
+      const area = stuckArea(), now = area ? area.scrollTop : window.scrollY, p = linesPlace(0);
+      if (p === null || Math.abs(p - now) < 6) return;
+      lastScroll.current = performance.now();
+      (area ?? window).scrollTo({ top: p, behavior: 'smooth' });
+    }, 500);
+    window.addEventListener('wheel', end, { passive: true });
+    window.addEventListener('touchmove', end, { passive: true });
+    return () => { end(); window.removeEventListener('wheel', end); window.removeEventListener('touchmove', end); };
+  }, [ended, sayKey, dockRef]);
 
   // (the answer said: the hand draws back — it stood over the lines under the answer —, the light stays on it)
   const [gone, setGone] = useState(-1);

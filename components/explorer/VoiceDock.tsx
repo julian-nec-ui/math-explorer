@@ -38,7 +38,10 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, l
       // (the page scrolling too took the figure off the screen)
       // (it. 1025: a lesson says where)
       const inside = document.querySelector<HTMLElement>('[data-dock-room]') ?? stuckArea()?.querySelector<HTMLElement>('[data-say-wand]');
-      if (inside) { inside.style.paddingBottom = `${h + 40}px`; document.body.style.paddingBottom = was; return; }
+      // (it. 1027: from the box's top: over the bars it stands higher, and the last line could not get clear of it)
+      const area = stuckArea()?.getBoundingClientRect(), dt = dockRef.current?.getBoundingClientRect().top;
+      const up = area && dt && !inside?.hasAttribute('data-dock-room') ? Math.min(area.bottom - dt, h + 160) : 0;
+      if (inside) { inside.style.paddingBottom = `${Math.round(Math.max(h, up)) + 40}px`; document.body.style.paddingBottom = was; return; }
       document.body.style.paddingBottom = window.matchMedia('(max-width: 63.99rem), (max-height: 37.49rem)').matches ? `${h + 40}px` : was;
     };
     const id = window.setInterval(room, 500);
@@ -67,31 +70,40 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, l
   }, [hasBars, dockRef]);
   // (it. 1011, Julian) a wide screen: once a written line reaches down to the box in the board's right corner, the box
   // goes to the left corner, under the shape — once, and stays there (asked at every look, it went to and fro)
-  const [left, setLeft] = useState(false);
+  // (it. 1030) first only down, to the window's foot, still on the right: to the left it stands over a big figure
+  const [left, setLeft] = useState(false), [foot, setFoot] = useState(false);
   useEffect(() => {
     if (left) return;
     const born = performance.now(); // (the lines of before the start are still going)
     const id = window.setInterval(() => {
       const c = document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect(), d = dockRef.current;
       if (!c || !d || performance.now() - born < 1500 || d.hasAttribute('data-placed')) return;
-      const top = c.bottom - 10 - d.offsetHeight, from = c.right - 10 - d.offsetWidth;
-      if ([...document.querySelectorAll('[data-say-wand] [data-vo-num] > *')].some(l => { const q = l.getBoundingClientRect(); return q.height > 0 && q.bottom > top - 6 && q.right > from && Number(getComputedStyle(l).opacity) > 0.05; })) setLeft(true);
+      const at0 = c.bottom - 10 - d.offsetHeight, at1 = window.innerHeight - 10 - d.offsetHeight, top = foot ? Math.max(at0, at1) : at0, from = c.right - 10 - d.offsetWidth;
+      if ([...document.querySelectorAll('[data-say-wand] [data-vo-num] > *')].some(l => { const q = l.getBoundingClientRect(); return q.height > 0 && q.bottom > top - 6 && q.right > from && Number(getComputedStyle(l).opacity) > 0.05; })) { if (!foot && at1 > at0 + 16) setFoot(true); else setLeft(true); }
     }, 200);
     return () => window.clearInterval(id);
-  }, [left, dockRef]);
+  }, [left, foot, dockRef]);
   const size = dockRef.current?.getBoundingClientRect();
   const bars = barsTop();
   // (it. 1009, Julian) put somewhere by hand, it goes anywhere on the screen, over the bars too; only a box never
   // moved keeps above them — and only bars that are on the screen count (one below it pushed the box off the screen)
-  const floor = at ? 6 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
+  const floor = at ? 6 : foot && !left ? 10 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
   // (never dragged: the bottom-right corner; a phone held sideways — the formulas are on the right there —: bottom-left,
   // under the buttons)
   const sideways = !lesson && window.innerHeight < 500 && window.innerWidth > window.innerHeight;
   // (it. 1003, Julian: "inside the board's window") a wide screen, never dragged: in the board's bottom-right corner
   // (it. 1023: not under a figure that stays at the top — there the lines pass, the box stands at the window's foot)
   const card = !sideways && !stuckArea() && window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches ? document.querySelector('[data-say-wand] [data-vo-board]')?.getBoundingClientRect() : undefined;
-  const r = Math.max(6, Math.min(at?.r ?? (left && card ? window.innerWidth - card.left - 10 - (size?.width ?? 60) : sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - 14));
-  const b = Math.max(floor, Math.min(at?.b ?? (card ? Math.max(14, window.innerHeight - card.bottom + 10) : 14), window.innerHeight - (size?.height ?? 60) - 14));
+  // (it. 1027) in the left corner, but over the shape itself (a low window): further left, out over the page's empty side, only
+  // as far as it takes to leave the shape free
+  let aside = 0;
+  if (left && card && size) {
+    let sl = Infinity, sb = 0;
+    document.querySelectorAll('[data-say-wand] [data-wand-zone="figure"] svg :is(polygon, polyline, path, ellipse, circle, text)').forEach(e => { if ((e as SVGElement).style.filter || e.closest('defs')) return; const q = e.getBoundingClientRect(); if (q.width && Number(getComputedStyle(e).opacity) > 0.05) { sl = Math.min(sl, q.left); sb = Math.max(sb, q.bottom); } });
+    if (sb > card.bottom - 10 - size.height) aside = Math.max(0, Math.min(card.left + 10 - 8, card.left + 10 + size.width - (sl - 8)));
+  }
+  const r = Math.max(6, Math.min(at?.r ?? (left && card ? window.innerWidth - card.left - 10 - (size?.width ?? 60) + aside : sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - (aside ? 8 : 14)));
+  const b = Math.max(floor, Math.min(at?.b ?? (foot && !left ? 10 : card ? Math.max(14, window.innerHeight - card.bottom + 10) : 14), window.innerHeight - (size?.height ?? 60) - 14));
   const dragged = useRef(false);
   const down = (e: React.PointerEvent) => {
     dragged.current = false;

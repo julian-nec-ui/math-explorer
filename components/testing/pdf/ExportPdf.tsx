@@ -31,6 +31,10 @@ import { makeFn } from '../model/fnModel';
 import { makeEq } from '../model/eqModel';
 import { makeSy } from '../model/syModel';
 import { makeVo } from '../model/voModel';
+import { makeAr } from '../model/arModel';
+import { makeIv } from '../model/ivModel';
+import { makeUn } from '../model/unModel';
+import { makeIqQ } from '../model/iqModel';
 import { fracNodes } from '../../math/inlineFrac';
 import { radText } from '../../operations/grade8/pyGeo';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
@@ -47,7 +51,7 @@ type Doc = { lessons: { n: number; def: LessonDef; secs: Sec[] }[]; crumb: strin
 // (it. 947, Julian: every export for every topic) the topics whose Show me / Try it are questions (probTry): their kinds
 // and their maker — Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions and Equations were missing here
 // (their PDF fell through to the column operations' worked examples)
-const MAKERS: [keyof LessonDef, Maker | undefined][] = [['line', makeLine as Maker], ['pv', makePlace as Maker], ['mt', makeMt as Maker], ['ef', makeEf as Maker], ['th', makeTh as Maker], ['ra', makeRa as Maker], ['pp', makePp as Maker], ['py', makePy as Maker], ['fn', makeFn as Maker], ['eq', makeEq as Maker], ['sy', makeSy as Maker], ['vo', makeVo as Maker], ['prob', undefined]];
+const MAKERS: [keyof LessonDef, Maker | undefined][] = [['line', makeLine as Maker], ['pv', makePlace as Maker], ['mt', makeMt as Maker], ['ef', makeEf as Maker], ['th', makeTh as Maker], ['ra', makeRa as Maker], ['pp', makePp as Maker], ['py', makePy as Maker], ['fn', makeFn as Maker], ['eq', makeEq as Maker], ['sy', makeSy as Maker], ['vo', makeVo as Maker], ['ar', makeAr as Maker], ['iv', makeIv as Maker], ['un', makeUn as Maker], ['iq', makeIqQ as Maker], ['prob', undefined]];
 const sectionsOf = (def: LessonDef): Sec[] => {
   const out: Sec[] = [{ label: 'Learn', pages: def.pages?.() ?? [] }];
   const hit = MAKERS.find(([k]) => Array.isArray(def[k]));

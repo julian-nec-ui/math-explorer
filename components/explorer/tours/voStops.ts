@@ -9,24 +9,24 @@ import { explainHold, explainSpoken } from '../../math/shared';
 import { STOPS } from './addStops';
 import { tabsStop, newNumbersStop, short, balloonText, DELAY } from './shared';
 
-const num = () => one('[data-vo-num]');
-const shape = () => one('[data-vo-spin]');
+export const num = () => one('[data-vo-num]');
+export const shape = () => one('[data-vo-spin]');
 const controls = () => one('[data-vo-controls]');
 const build = () => one('[data-vo-build]');
-const tab = (name: string) => all('[data-vo-tab]').find(b => b.textContent?.trim().startsWith(name)) as HTMLElement | undefined ?? null;
-const tabRow = () => (one('[data-vo-tab]')?.parentElement as HTMLElement | null) ?? null;
+export const tab = (name: string) => all('[data-vo-tab]').find(b => b.textContent?.trim().startsWith(name)) as HTMLElement | undefined ?? null;
+export const tabRow = () => (one('[data-vo-tab]')?.parentElement as HTMLElement | null) ?? null;
 const nextBase = () => one('[aria-label="Next base"]');
 const prevBase = () => one('[aria-label="Previous base"]');
 const bases = () => one('[data-vo-bases]');
-const slider = (k: 'X' | 'Y' | 'Z') => one(`input[aria-label="turn around ${k}"]`) as HTMLInputElement | null;
-const ctrlBtn = (re: RegExp) => (controls() ? [...controls()!.querySelectorAll('button')].find(b => re.test(b.textContent?.trim() ?? '')) as HTMLElement | undefined : undefined) ?? null;
+export const slider = (k: 'X' | 'Y' | 'Z') => one(`input[aria-label="turn around ${k}"]`) as HTMLInputElement | null;
+export const ctrlBtn = (re: RegExp) => (controls() ? [...controls()!.querySelectorAll('button')].find(b => re.test(b.textContent?.trim() ?? '')) as HTMLElement | undefined : undefined) ?? null;
 const wayBtn = (name: string) => (build() ? [...build()!.querySelectorAll('button')].find(b => b.textContent?.trim() === name) as HTMLElement | undefined : undefined) ?? null;
 const goBtn = () => one('[data-vo-build-go]');
 const building = () => !!goBtn()?.querySelector('span:not(.invisible) .rounded-\\[2px\\]');
-const triLine = (k: string) => one(`[data-vo-line="${k}"]`);
+export const triLine = (k: string) => one(`[data-vo-line="${k}"]`);
 
 // a slider really moved, smoothly, from where it is to `to` degrees (React hears the input events)
-const slide = async (a: Act, el: HTMLInputElement | null, to: number, ms = 1400): Promise<boolean> => {
+export const slide = async (a: Act, el: HTMLInputElement | null, to: number, ms = 1400): Promise<boolean> => {
   if (!el) return true;
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   const from = Number(el.value), n = Math.max(1, Math.round(ms / 40));
@@ -39,7 +39,7 @@ const slide = async (a: Act, el: HTMLInputElement | null, to: number, ms = 1400)
   return true;
 };
 // the hand goes to a control, taps it, and it is really pressed
-const press = async (a: Act, el: HTMLElement | null, fx = 0.5, fy = 0.5): Promise<boolean> => {
+export const press = async (a: Act, el: HTMLElement | null, fx = 0.5, fy = 0.5): Promise<boolean> => {
   if (!el) return true;
   if (!(await a.point(el, fx, fy))) return false;
   if (!(await a.tap())) return false;
@@ -47,7 +47,7 @@ const press = async (a: Act, el: HTMLElement | null, fx = 0.5, fy = 0.5): Promis
   return true;
 };
 
-export const voStops = (): Stop[] => [
+export const voStops = (op: 'volume' | 'areas' | 'intervals' | 'unions' | 'inequal' = 'volume'): Stop[] => [
   { ...tabsStop('volume', 'First, the tabs on top. Now we are in Volume: how much a cylinder, a cone, a sphere, a cube and a pyramid hold.'), skip: () => !byText(/^Volume$/) },
   { find: () => els(tabRow()),
     kid: 'These five tabs are the shapes: the cylinder, the cone, the sphere, the cube and the pyramid. Tap one, and the board shows that shape, with its own formulas. Let us pick the cone. And now the pyramid.',
@@ -182,7 +182,7 @@ export const voStops = (): Stop[] => [
   { find: STOPS[6].find, said: true,
     kid: 'Now the big button. It explains the shape that is on the board, step by step: its volume, then each length found with Pythagoras, its right triangle taken out to its formula. Watch!',
     act: async a => {
-      a.p().setExample('volume', [1], [0]);
+      a.p().setExample(op, [1], [0]);
       if (!(await a.wait(900))) return false;
       const btn = byText(/^Explain to Me$/);
       if (!(await a.point(btn))) return false;

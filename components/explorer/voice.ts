@@ -58,7 +58,9 @@ const spokenMath = (t: string) => t
   .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ')
   // (it. 1013) "d₁": the natural voice could not read it, and the browser's own voice took over
   .replace(/[₀-₉]/g, c => ` ${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}`).replace(/ +([.,;:!?])/g, '$1');
-const spokenText = (text: string) => spokenMath(text).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+// (it. 1028) an interval, a rule: "[−2, 5)" → "minus 2, 5", "≤" → "less than or equal to", "∞" → "infinity"
+const spokenRule = (t: string) => t.replace(/≤/g, ' less than or equal to ').replace(/≥/g, ' greater than or equal to ').replace(/(^| )<(?= |$)/g, ' less than').replace(/(^| )>(?= |$)/g, ' greater than').replace(/∞/g, ' infinity ').replace(/∩/g, ' intersection ').replace(/∪/g, ' union ').replace(/∅/g, ' the empty set ').replace(/ℝ/g, ' R ').replace(/[{}]/g, ' ').replace(/[[\]]/g, ' ').replace(/ +([.,;:!?])/g, '$1');
+const spokenText = (text: string) => spokenRule(spokenMath(text)).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
 // a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".

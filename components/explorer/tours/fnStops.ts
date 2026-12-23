@@ -5,8 +5,8 @@ import { explainHold, explainSpoken } from '../../math/shared';
 import { STOPS } from './addStops';
 import { tabsStop, newNumbersStop, short, balloonText, DELAY } from './shared';
 
-const board = () => one('[data-fn-board]');
-const num = () => one('[data-fn-num]');
+const board = () => one('[data-vo-board]');
+const num = () => one('[data-vo-num]');
 
 export const fnStops = (): Stop[] => [
   { ...tabsStop('functions', 'First, the tabs on top. Now we are in Functions: a rule that turns each number into another.'), skip: () => !byText(/^Functions$/) },

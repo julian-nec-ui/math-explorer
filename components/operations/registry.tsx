@@ -28,6 +28,10 @@ const B = {
   EquationsBoard: () => import('./grade8/EquationsBoard'),
   SystemsBoard: () => import('./grade8/SystemsBoard'),
   VolumeBoard: () => import('./grade8/VolumeBoard'),
+  AreasBoard: () => import('./grade8/AreasBoard'),
+  IntervalsBoard: () => import('./grade8/IntervalsBoard'),
+  UnionBoard: () => import('./grade8/UnionBoard'),
+  InequalBoard: () => import('./grade8/InequalBoard'),
   FractionBoard: () => import('./fractions/FractionBoard'),
 };
 const ProbabilityBoard = lazy(B.ProbabilityBoard);
@@ -43,10 +47,14 @@ const FunctionsBoard = lazy(B.FunctionsBoard);
 const EquationsBoard = lazy(B.EquationsBoard);
 const SystemsBoard = lazy(B.SystemsBoard);
 const VolumeBoard = lazy(B.VolumeBoard);
+const AreasBoard = lazy(B.AreasBoard);
+const IntervalsBoard = lazy(B.IntervalsBoard);
+const UnionBoard = lazy(B.UnionBoard);
+const InequalBoard = lazy(B.InequalBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -182,4 +190,16 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 950, Julian — mock-up "Volume board") grade 8: the volume of a cylinder, a cone (a third) and a sphere
   { id: 'volume', label: 'Volume', short: 'Vol.', icon: '⬡', color: '#38bdf8', category: 'algebra', framed: true,
     board: c => <VolumeBoard key={`volume-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1027) grade 8: the areas of the same solids, each opened flat
+  { id: 'areas', label: 'Areas of Solids', short: 'Areas', icon: '▦', color: '#fbbf24', category: 'algebra', framed: true,
+    board: c => <AreasBoard key={`areas-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1028) grade 8, Algebra: a piece of the number line, its ends in or out
+  { id: 'intervals', label: 'Intervals', short: 'Int.', icon: '[ )', color: '#a78bfa', category: 'algebra', framed: true,
+    board: c => <IntervalsBoard key={`intervals-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1029) two intervals on one line: what they share, and both together
+  { id: 'unions', label: 'Union & Intersection', short: '∪ ∩', icon: '∪', color: '#4ade80', category: 'algebra', framed: true,
+    board: c => <UnionBoard key={`unions-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1031) ax + b ≥ c on the balance, its answer on the line
+  { id: 'inequal', label: 'Inequalities', short: 'Ineq.', icon: '≥', color: '#38bdf8', category: 'algebra', framed: true,
+    board: c => <InequalBoard key={`inequal-${c.boardKey}`} {...props(c)} /> },
 ];
