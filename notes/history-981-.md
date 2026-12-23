@@ -240,3 +240,7 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
   computer. New Numbers × 6 on every shape on 4 screens. The hold in the lessons: Volume, phone upright and sideways. The PDF of all Volume lessons; the tour in the lessons.
 - Where everything fits on the screen (a computer) nothing scrolls, so a wheel holds nothing there: the Pause button does.
 - r = 1: "π", not "1π" (`pn`, volGeo). Not checked: a real phone, a natural voice.
+
+### 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters
+- See R19. 5 + 6 chapters, 38 subchapters, 6 open (Equations, Systems, Functions, Slope & Lines; Pythagoras, Volume), the rest SOON.
+- Tested at 360, 384, 844 × 390, 768, 1280: every chapter, Back, the path, into Volume and back to its chapter. The Explore page's carousel is unchanged.

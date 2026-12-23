@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1040) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1041) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1041 — Spin slowly / Stop: the same width
+- Julian: "pressed, Spin slowly shrinks to Stop and moves the other keys — it must keep its width". VolSpin.tsx VolSpinControls: both words stacked in one grid cell, the one not in use `invisible` (as Build it / Stop in volPlay). Measured at 1440×900, 768×1024, 390×844: no key moves or changes width.
+
 ### 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape
 - Julian: "Spin slowly: the cylinder does not seem to turn — the section inside must turn with it (sphere, cone, pyramid); the Pythagoras triangle at 30°, a third of quadrant 1, counter-clockwise; dotted; r = 6 above it" — Draw keeps its level radius (it. 1036). VolSpin.tsx: `SEC30 = 0.35 − π/6`, fixed in the shape (at the start view right and 30° back, seen from above): E (the triangle h – r – D, its r label, the right-angle mark, the lessons' diameter) there, turning with the shape; the level radius of it. 1036 stays as a white dotted line; the ball: two more meridians (60°, 120°, fixed in it). The pyramid's lines were already fixed in it.
 - "The edge names flicker and jerk (pentagon, hexagon pyramids)": VolSpin `put` keeps each word's candidate place (bonus 6·k) unless another is clearly better, welded to its line; a change of place (or its side of the line turning over, > 20·k at once) glides 0.6 s (`wordMem`, a re-render each frame while gliding). Measured on the hexagon pyramid spinning: steps ≤ 1 px, the one change 10 px at most per frame.
@@ -778,8 +781,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Tested with a made-up voice (not the natural one, not a real phone). Unfolding: 5 solids at 384 × 760, 844 × 390, 768 × 1024, 1280 × 720. Explain to
   Me: all five on the phone, the pyramid sideways, the cone on a tablet, the cylinder on a computer. The hold in it 9 of 9 (cylinder, phone). All 9 lessons on the
   phone (Learn, Show me), lessons 2, 5, 6 sideways; Try it and the test only looked at. 7200 questions: whole answers, 3750 at most. Tour, phone, to its end.
-
-### 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters
-- See R19. 5 + 6 chapters, 38 subchapters, 6 open (Equations, Systems, Functions, Slope & Lines; Pythagoras, Volume), the rest SOON.
-- Tested at 360, 384, 844 × 390, 768, 1280: every chapter, Back, the path, into Volume and back to its chapter. The Explore page's carousel is unchanged.
 
