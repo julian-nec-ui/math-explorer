@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1032) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1033) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -315,6 +315,7 @@ Each iteration (N = the next number):
 
 
 ### 8. Where the rest of the notes are (since it. 340)
+- ⚠ (it. 1033, 22 Dec 2026) **notes/inventory-plan.md** — the big inventory and harmonisation of the explanation windows (lessons, Explain to Me) on every subject and screen: the strategy, the steps, the tools and the status. READ IT FIRST when Julian says "continue the inventory / the optimisation".
 - **This file** stays short (aim: ~600 lines): rules, map, pipeline, current state, decisions, open items, and the
   journal of the LAST 5 iterations only.
 - `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
@@ -705,6 +706,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows
+- Julian: "a common one for all … drawn as if by a hand you don't see … the hidden edges dotted … the text sharp, a little edged, no glow". volPlay.tsx `drawWay`, the FIRST way of every shape (waysOf = { Draw, ...waysOld }): the base drawn line by line (circle / outline / square / the pyramid's base), then the sides growing together (cylinder: its two outlines, found from the turn — `sil`; cone: up to the tip; cube: the four uprights, then the top; pyramid: every edge up to the apex), the back edges dotted by VolSpin from their faces' normals, the glass filling in last; r, h, a written as they are drawn. The words on the shapes (VolSpin `word` and the build labels): dark edge 2.2·k instead of 4·k.
+- The inventory (notes/inventory-plan.md, report artifact D8ZjWXXRa6jw5Vh6Xf8TVi): see there. Sample of Draw: artifact 7EN2YdSjsBFcqFEpmjJU9w.
+
 ### 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board
 - (after commit 826ae26) RULE (Julian): on a tablet / desktop, in Learning, on EVERY subject, Step delay's words 17 px under Learning · Lessons · Testing, the words and the drum left-aligned with the Learning key. Wide cards: placed in the column (`side`); the column subjects (addition … fractions, lines, money & time): moved there with `translate`, its old slot kept so nothing under it moves (`free`). Phone untouched. Back under the older boards (grades 1–7, no single card): under all that is drawn on them.
 - Julian: Roadmap › 8th Grade › Functions beside the title, on its row (Title.tsx `CrumbBeside`, globals.css .mx-crumbs-beside): it shortens itself instead of wrapping (lv 0 all; 1 "8th"; 2 the road's picture; 3 without the topic; 4 under the title). The Roadmap crumb on the right is gone there (`contents desk:hidden`). Phone untouched.
@@ -781,7 +786,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx
 - Taken out of VolumeBoard; hiding rules moved from PageStyles.css to globals.css; it measures itself again on another
   page and when the page's height changes (ResizeObserver).
-
-### 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation."
-- voice.ts `RESUME_WAIT_MS` 700 (the natural voice's sound is made meanwhile); `mxResumeOut` in PageStyles.css.
 

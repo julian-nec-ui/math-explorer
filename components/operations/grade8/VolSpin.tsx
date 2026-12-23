@@ -162,7 +162,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // the lines and words still to come count too: a word already written does not jump when the next line is drawn
   const segs: number[][][] = [], placed: number[][] = [];
   const seg = (p: V3, q: V3) => { segs.push([pr(p), pr(q)]); return segs.length - 1; };
-  const word = (key2: string, x: number, y: number, s: string, fill: string, size: number) => <text key={key2} data-vo-word={s} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={fill} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>;
+  const word = (key2: string, x: number, y: number, s: string, fill: string, size: number) => <text key={key2} data-vo-word={s} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={fill} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>;
   const put = (s: string, cands: { p: number[]; pen: number }[], own: number, fill: string, size: number, on: boolean) => {
     const hw = (s.length * 0.29 + 0.12) * size, hh = 0.5 * size;
     let at = cands[0].p, best = -Infinity;
@@ -213,7 +213,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     (frame.lines ?? []).forEach(L => (L.o ?? 1) > 0.01 && curve(L.p, i => { if (L.front) return L.front(i); if (L.nrm) return L.nrm(i).some(seen); if (L.nn) return L.nn.some(seen); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed, L.o ?? 1));
     (frame.flat ?? []).forEach(F => (F.o ?? 1) > 0.01 && out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55 * (F.o ?? 1)} stroke="#fff" strokeOpacity={F.o ?? 1} strokeWidth={2 * k} strokeLinejoin="round" />));
     (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
-    (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs * (L.z ?? 1)} fontWeight={800} fill={L.ghost ? 'transparent' : L.c ?? '#fff'} aria-hidden={L.ghost || undefined} opacity={L.o ?? 1} style={L.ghost ? undefined : { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 4 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
+    (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs * (L.z ?? 1)} fontWeight={800} fill={L.ghost ? 'transparent' : L.c ?? '#fff'} aria-hidden={L.ghost || undefined} opacity={L.o ?? 1} style={L.ghost ? undefined : { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
     // (it. 964) the pyramid on any base: its corners (real lengths) scaled like the square's, a little smaller if wider

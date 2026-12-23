@@ -75,7 +75,77 @@ const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 // the outward direction of the square's i-th side (from corner i to corner i + 1)
 const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
 
+// (it. 1033, Julian: "a common one for all: the shape drawn as if by a hand you don't see … the hidden edges dotted") Draw, the
+// first way of every shape: its base drawn line by line, then its sides growing from the base together until they meet (a
+// point, the top's outline), the hidden edges dotted (VolSpin, from their faces' normals), and only then the glass filling in
 export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
+  return { Draw: drawWay(t, r, h, a, pb, view), ...waysOld(t, r, h, a, pb, view) };
+}
+function drawWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined, view: Turn): Step[] {
+  const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined), lo = -H / 2;
+  const tr = (v: V3): V3 => { const { ax, ay, az } = view; let [x, y, z] = v; let c = Math.cos(ay), s = Math.sin(ay);[x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(ax); s = Math.sin(ax);[y, z] = [y * c - z * s, y * s + z * c]; c = Math.cos(az); s = Math.sin(az);[x, y] = [x * c - y * s, x * s + y * c]; return [x, y, z]; };
+  // (the outline of a round side as it is seen now: where its normal turns from the viewer — the two lines a hand draws)
+  const sil = (nrm: (th: number) => V3): number[] => {
+    const out: number[] = [], N = 720;
+    let prev = tr(nrm(0))[2];
+    for (let i = 1; i <= N; i++) { const th = (i / N) * 2 * Math.PI, z = tr(nrm(th))[2]; if ((z > 0) !== (prev > 0)) out.push(th); prev = z; }
+    return out.length >= 2 ? out.slice(0, 2) : [0, Math.PI];
+  };
+  const P = (rr: number, th: number, y: number): V3 => [rr * Math.cos(th), y, rr * Math.sin(th)];
+  const radial = (th: number): V3 => [Math.cos(th), 0, Math.sin(th)];
+  const ON = () => true;
+  const fill = (F: BFace[], x: number) => fd(F, ease(sub(x, 0.35, 1)));
+  const rLine = (y: number, x: number): Ln[] => dr({ p: [[0, y, 0], [R, y, 0]], c: '#fde68a', w: 2.6, front: ON }, ease(x));
+  const rLab = (y: number, o: number) => ({ p: [R / 2, y - Math.max(R, H) * 0.09, 0] as V3, s: `r = ${r}`, o, c: '#fde68a' });
+  if (t === 0 || t === 1) {
+    const cone = t === 1, top = lo + H;
+    const th = cone ? sil(q => { const L = Math.hypot(H, R) || 1; return [(Math.cos(q) * H) / L, R / L, (Math.sin(q) * H) / L]; }) : sil(radial);
+    const sides = (x: number): Ln[] => th.flatMap(q => dr({ p: [P(R, q, lo), cone ? [0, top, 0] : P(R, q, top)], front: ON }, ease(x)));
+    const solid = cone ? frus(R, 0, lo, top) : frus(R, R, lo, top);
+    return [
+      [3.2, `Draw the base: a circle with radius r = ${r}.`, x => ({ lines: [...dr(rim(R, lo), ease(sub(x, 0, 0.75))), ...rLine(lo, sub(x, 0.55, 1))], labels: [rLab(lo, sub(x, 0.75, 1))] })],
+      [3.4, cone ? `From the edge of the circle, the sides climb, h = ${h} up, and meet at the tip.` : `From the edge of the circle, the sides go straight up, h = ${h}.`, x => ({ lines: [rim(R, lo), ...rLine(lo, 1), ...sides(x), ...dr({ p: [[0, lo, 0], [0, top, 0]], c: '#7dd3fc', w: 1.8, front: ON }, ease(sub(x, 0.3, 1)))], labels: [rLab(lo, 1), { p: [Math.max(R, H) * 0.1, lo + H * 0.55, 0], s: `h = ${h}`, o: sub(x, 0.75, 1), c: '#7dd3fc' }], dots: cone ? [[0, top, 0]] : undefined, dotO: cone ? sub(x, 0.9, 1) : 0 })],
+      [3.2, cone ? 'That is a cone: one circle, and a side that ends in a point.' : 'Close it at the top with the same circle: a cylinder.', x => ({ faces: fill(solid, x), lines: [rim(R, lo), ...rLine(lo, 1), ...sides(1), ...(cone ? [] : dr(rim(R, top), ease(sub(x, 0, 0.7)))), { p: [[0, lo, 0], [0, top, 0]], c: '#7dd3fc', w: 1.8, front: ON }], labels: [rLab(lo, 1), { p: [Math.max(R, H) * 0.1, lo + H * 0.55, 0], s: `h = ${h}`, c: '#7dd3fc' }] })],
+    ];
+  }
+  if (t === 2) {
+    // (the ball's outline is a circle facing the viewer, whatever the turn: drawn in the plane across the line of sight)
+    const inv = (v: V3): V3 => { const { ax, ay, az } = view; let [x, y, z] = v; let c = Math.cos(-az), s = Math.sin(-az);[x, y] = [x * c - y * s, x * s + y * c]; c = Math.cos(-ax); s = Math.sin(-ax);[y, z] = [y * c - z * s, y * s + z * c]; c = Math.cos(-ay); s = Math.sin(-ay);[x, z] = [x * c + z * s, -x * s + z * c]; return [x, y, z]; };
+    const u = inv([1, 0, 0]), v = inv([0, 1, 0]);
+    const outline = { p: [...Array(97)].map((_, i) => { const q = (i / 96) * 2 * Math.PI; return [R * (u[0] * Math.cos(q) + v[0] * Math.sin(q)), R * (u[1] * Math.cos(q) + v[1] * Math.sin(q)), R * (u[2] * Math.cos(q) + v[2] * Math.sin(q))] as V3; }), front: ON };
+    return [
+      [3.2, `Draw the outline: a circle with radius r = ${r}.`, x => ({ lines: [...dr(outline, ease(sub(x, 0, 0.8)))], dots: [[0, 0, 0]], dotO: sub(x, 0, 0.2) })],
+      [3.4, 'Then the circle around its middle, the equator. Its back half is hidden, so it is dotted.', x => ({ lines: [outline, ...dr(rim(R, 0), ease(sub(x, 0, 0.8))), ...rLine(0, sub(x, 0.6, 1))], labels: [rLab(0, sub(x, 0.8, 1))], dots: [[0, 0, 0]] })],
+      [3, 'Every point is r away from the centre: a sphere.', x => ({ faces: fill(ball(R, R), x), lines: [outline, rim(R, 0), ...rLine(0, 1)], labels: [rLab(0, 1)], dots: [[0, 0, 0]] })],
+    ];
+  }
+  // ——— the cube and the pyramid: corners, the base's edges one after another, then the edges up together ———
+  const bp: number[][] = t === 3 ? CORN.map(([i, j]) => [i * A, j * A]) : pyrPts(pb, a, A);
+  const n = bp.length, yb = t === 3 ? -A : lo, yt = t === 3 ? A : lo + H, apex: V3 = [0, yt, 0];
+  const B = (i: number): V3 => [bp[i % n][0], yb, bp[i % n][1]], T = (i: number): V3 => [bp[i % n][0], yt, bp[i % n][1]];
+  const cen: V3 = [0, t === 3 ? 0 : yb + (yt - yb) / 4, 0];
+  const faces: BFace[] = t === 3 ? [face(bp.map((_, i) => B(i)), cen), face(bp.map((_, i) => T(i)), cen), ...bp.map((_, i) => face([B(i), B(i + 1), T(i + 1), T(i)], cen))]
+    : [face(bp.map((_, i) => B(i)), cen), ...bp.map((_, i) => face([B(i), B(i + 1), apex], cen))];
+  const side = (i: number) => faces[t === 3 ? 2 + (i % n) : 1 + (i % n)].n, baseN = faces[0].n, topN = t === 3 ? faces[1].n : UP;
+  const baseE = (i: number): Ln => ({ p: [B(i), B(i + 1)], nn: [baseN, side(i)] });
+  const upE = (i: number): Ln => ({ p: [B(i), t === 3 ? T(i) : apex], nn: [side(i + n - 1), side(i)] });
+  const topE = (i: number): Ln => ({ p: [T(i), T(i + 1)], nn: [topN, side(i)] });
+  // (the base drawn as one stroke, corner after corner)
+  const baseAll = (x: number): Ln[] => bp.flatMap((_, i) => dr(baseE(i), ease(sub(x * n, i, i + 1))));
+  const what = t === 3 ? `a square, side a = ${a}` : pb ? pb.say(a) : `a square, side a = ${a}`;
+  // (a's name outside the base, off the middle of its first side, away from the centre)
+  const aLab = (o: number) => { const mx = (B(0)[0] + B(1)[0]) / 2, mz = (B(0)[2] + B(1)[2]) / 2, L = Math.hypot(mx, mz) || 1; return { p: [mx + (mx / L) * A * 0.42, yb, mz + (mz / L) * A * 0.42] as V3, s: `a = ${a}`, o, c: '#fde68a' }; };
+  return t === 3 ? [
+    [3.4, `Draw the base: ${what}.`, x => ({ lines: baseAll(sub(x, 0, 0.85)), labels: [aLab(sub(x, 0.8, 1))] })],
+    [3, `From its four corners, the edges go straight up, a = ${a}.`, x => ({ lines: [...bp.map((_, i) => baseE(i)), ...bp.flatMap((_, i) => dr(upE(i), ease(x)))], labels: [aLab(1)] })],
+    [3.2, 'Close the top with the same square: a cube. The edges at the back are dotted.', x => ({ faces: fill(faces, x), lines: [...bp.map((_, i) => baseE(i)), ...bp.map((_, i) => upE(i)), ...bp.flatMap((_, i) => dr(topE(i), ease(sub(x * n, i, i + 1))))], labels: [aLab(1)] })],
+  ] : [
+    [Math.max(3.4, n * 0.8), `Draw the base: ${what}.`, x => ({ lines: baseAll(sub(x, 0, 0.85)), labels: [aLab(sub(x, 0.8, 1))] })],
+    [3.4, `From every corner, an edge climbs, all at once, until they meet at the top, h = ${h} above the base.`, x => ({ lines: [...bp.map((_, i) => baseE(i)), ...bp.flatMap((_, i) => dr(upE(i), ease(x)))], labels: [aLab(1)], dots: [apex], dotO: sub(x, 0.9, 1) })],
+    [3.2, 'They meet in one point: a pyramid. The edges at the back are dotted.', x => ({ faces: fill(faces, x), lines: [...bp.map((_, i) => baseE(i)), ...bp.map((_, i) => upE(i))], labels: [aLab(1)] })],
+  ];
+}
+function waysOld(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
   const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined), lo = -H / 2;
   const cyl = (hh: number): BFace[] => frus(R, R, lo, lo + hh);
   if (t === 0) return {

@@ -202,3 +202,6 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
   scroll, may stand over text; dragged (8 px) it stays there, remembered as a share of the screen
   (`math-explorer-resume-place`), always whole on the screen; never dragged, it avoids the voice's box.
 - `mxResumeIn` / `mxResumeOut` (PageStyles.css). The "empty place" search of 1015 is gone.
+
+### 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation."
+- voice.ts `RESUME_WAIT_MS` 700 (the natural voice's sound is made meanwhile); `mxResumeOut` in PageStyles.css.

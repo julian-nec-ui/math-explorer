@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows — volPlay.tsx — NOTES-CLAUDE.md
 - 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board — Title.tsx, globals.css, BoardBack.tsx — NOTES-CLAUDE.md
 - 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — NOTES-CLAUDE.md
 - 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — NOTES-CLAUDE.md
@@ -439,9 +440,9 @@
 - 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — notes/history-981-.md
 - 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — notes/history-981-.md
 - 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — notes/history-981-.md
+- 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — notes/history-981-.md
 - 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen — – — NOTES-CLAUDE.md
 - 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx — layout.tsx, PageStyles.css, globals.css — NOTES-CLAUDE.md
-- 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — NOTES-CLAUDE.md
 - 1000 — Say it again: Summary is away until it has been said — voice.ts — notes/history-981-.md
 - 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — notes/history-981-.md
 - 1002 — Voice: formulas said properly — voice.ts — notes/history-981-.md
