@@ -135,7 +135,12 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       const tog = document.querySelector<HTMLElement>('[data-mode-row] [role="switch"]')?.getBoundingClientRect();
       const seg = [...document.querySelectorAll<HTMLElement>('[data-mode-row] [role="switch"] span')].find(e => /^learning$/i.test(e.textContent?.trim() ?? '') && e.offsetWidth > 60)?.getBoundingClientRect();
       if (!col || !tog || !seg || !tog.height) return;
-      const goal = tog.bottom + 17, cr = col.getBoundingClientRect();
+      // (it. 1035, Julian: "the words Step delay, their top on the same line as the explanation window's frame — on all of them")
+      // a subject with a board card: on the card's top edge (measured as if its area were not scrolled); without one, 17 px
+      // under the mode switch as before
+      const area = document.querySelector<HTMLElement>('.steps-scroll[data-enter="f"]'), frame = area?.querySelector<HTMLElement>('[data-vo-board]');
+      const fr = frame && frame.offsetHeight > 40 ? frame.getBoundingClientRect() : null;
+      const goal = fr ? Math.round(fr.top + (area?.scrollTop ?? 0)) : tog.bottom + 17, cr = col.getBoundingClientRect();
       if (row) {
         const cur = was < 0 ? null : lab?.getBoundingClientRect().top;
         const t = cur == null ? Math.round(goal - cr.top) : Math.round((was + goal - cur) * 2) / 2;

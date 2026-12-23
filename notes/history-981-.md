@@ -212,3 +212,7 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen
 - Before, it followed the page's length (a short page: a very tall bar). 208 = the roadmap's 8th Grade on a phone, −10%.
+
+### 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held
+- See R16. Tested with a real touch pipeline (Chrome, phone emulation, a made-up voice) at ~100 moments over the five shapes,
+  two of them on a phone held sideways too: before, every scroll during "Let's resume" was missed; now 0 missed.

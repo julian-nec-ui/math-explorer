@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1034) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1035) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1035 — Step delay: its words' top on the top edge of the board card
+- Julian: "Step delay lower: the text's top on the same line as the explanation window's frame, on all of them (desktop, tablets); check the phone". ControlsColumn.tsx look(): with a board card (`[data-vo-board]`: Pythagoras, Functions, Equations, Systems, Volume, Areas, Intervals, Union, Inequalities) the goal is the card's top (+ the area's scrollTop, as if not scrolled) instead of the mode switch + 17 px. Measured at 1440×900, 768×1024, 1024×768, 1920×1080: label top − card top = −0.2…+0.3 px on all nine. The subjects without a framed window (the classic operations, Fractions, Probability, Lines; Place Value, Money & Time, Equal Fractions, Tenths, Ratios, Proportions) keep 17 px under the switch. The phone: untouched (the code returns before, as it was).
+
 ### 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle
 - Julian: "continue with the next points". All only for a tablet / laptop / desktop (`BIG()` in picFit.ts: width ≥ 768 and height ≥ 600) — the phone, upright or sideways, is as it was.
 - 1. picFit.ts: a lesson's picture zoomed up to 4.4× (2.1 before), to 92% of its room; the room up to 760 high (560) stacked, 900 (640) beside the lines. Sample: artifact Dqpnv1soULrHRP1SJE7Wq5.
@@ -783,8 +786,4 @@ mai facem, unde e în cod. Cele mai noi sus.
   off; a one-word sentence ("Done!") went on being "said"; the page / balloon scrolled itself while held; lines' tweens.
 - Tested (real touch / wheel, a made-up voice): all 18 subjects, phone upright and sideways (Equations only sideways),
   9 of them on a computer too: held, nothing moves, goes on, reaches the end. Where all fits on the screen: by the Pause button.
-
-### 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held
-- See R16. Tested with a real touch pipeline (Chrome, phone emulation, a made-up voice) at ~100 moments over the five shapes,
-  two of them on a phone held sideways too: before, every scroll during "Let's resume" was missed; now 0 missed.
 
