@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1050) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1051) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1051 — A phone: the glide to the shape slower before a build
+- Julian: "for Print and whatever builds the shape, the scroll a little slower". bringFig.ts `bringFigure(slow)`: 0.8–1.5 s (1.5 ms a px) — used by Build it (volPlay go); the views and the spins keep 0.45–0.9 s. Checked on a phone (390×844, 844×390): Build it reaches the shape in ~0.85 s, From the top in ~0.5 s.
+
 ### 1050 — Volume: the shape locked while it is built; a floating Stop by the shape tabs
 - Julian: "keep turning as it was, but while a shape is built (Draw, Print …) lock it — it cannot be moved, turned, twisted; a Stop that appears gently, animated: on a phone under Cube (there is room), sideways in line with Pyramid, to the right; bevelled like our keys". VolSpin.tsx: `live.current.busy` (a frame of How it is built on) — the pointer leaves the shape alone, the glide stops; VolSpinControls `busy` (VolumeBoard: `!!frame`): sliders and keys dimmed (0.45) and not to be pressed. volPlay.tsx `FloatStop` (portal, read every frame): under the last tab of the shape tabs' first row (upright phone: Cube; one row: Pyramid), its right edge on that tab's, 7 px under; red bevelled key with a stop square; PageStyles `voStopIn` (fade, a slight drop and scale, 0.15 s late); it stops the build. Checked 390×844, 844×390, 1440×900: placed so, the shape does not turn under a drag, Stop ends the build.
 
@@ -755,7 +758,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ### 1036 — Volume: the radius level on the screen, out to where the side starts
 - Julian: "the radius of the base circle is a little slanting; from one side across, square to the sides of the cylinder / cone" — he chose the radius (not the diameter), the same everywhere; the cube needs nothing. volPlay.tsx drawWay: `qR`, the angle of the circle's rightmost point as seen (`tr`), the gold radius and "r = …" (now just above it) go there — cylinder, cone, sphere (equator). VolSpin.tsx (Explain to Me, the frames): `level(y)` the same with the perspective `pr`; the radius E, the white half the other way, the diameter variant (lessons) and the cylinder's top diameter all at that angle — the triangle h – r – D (TriFly) follows E.
-
-### 1035 — Step delay: its words' top on the top edge of the board card
-- Julian: "Step delay lower: the text's top on the same line as the explanation window's frame, on all of them (desktop, tablets); check the phone". ControlsColumn.tsx look(): with a board card (`[data-vo-board]`: Pythagoras, Functions, Equations, Systems, Volume, Areas, Intervals, Union, Inequalities) the goal is the card's top (+ the area's scrollTop, as if not scrolled) instead of the mode switch + 17 px. Measured at 1440×900, 768×1024, 1024×768, 1920×1080: label top − card top = −0.2…+0.3 px on all nine. The subjects without a framed window (the classic operations, Fractions, Probability, Lines; Place Value, Money & Time, Equal Fractions, Tenths, Ratios, Proportions) keep 17 px under the switch. The phone: untouched (the code returns before, as it was).
 

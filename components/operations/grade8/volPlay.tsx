@@ -404,7 +404,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
     // (it. 1040: built again — the box left from last time closes first, animated, and opens again with the new words)
     const was = !!caption;
     if (was) setCaption(null);
-    void Promise.all([onHome ? onHome() : Promise.resolve(viewRef.current), new Promise(res => window.setTimeout(res, was ? 520 : 0)), bringFigure()]).then(([v]) => { if (!cancelled) play((v as Turn | undefined) ?? viewRef.current); });
+    void Promise.all([onHome ? onHome() : Promise.resolve(viewRef.current), new Promise(res => window.setTimeout(res, was ? 520 : 0)), bringFigure(true)]).then(([v]) => { if (!cancelled) play((v as Turn | undefined) ?? viewRef.current); });
   };
   const play = (view?: Turn) => {
     const steps = waysOf(t, r, h, a, pb, view)[names.includes(way) ? way : names[0]];

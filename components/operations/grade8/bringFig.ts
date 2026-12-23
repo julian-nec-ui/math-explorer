@@ -12,7 +12,8 @@ const scroller = (el: HTMLElement): HTMLElement | null => {
   return null;
 };
 
-export function bringFigure(): Promise<void> {
+// (it. 1051, Julian: "for Print and whatever builds the shape, the scroll slower") `slow`: 0.8 … 1.5 s (1.5 ms a px)
+export function bringFigure(slow = false): Promise<void> {
   if (typeof window === 'undefined' || window.matchMedia(DESK).matches) return Promise.resolve();
   const fig = document.querySelector<HTMLElement>('[data-vo-board] [data-wand-zone="figure"]') ?? document.querySelector<HTMLElement>('[data-vo-board] svg');
   if (!fig) return Promise.resolve();
@@ -27,7 +28,7 @@ export function bringFigure(): Promise<void> {
   const max = box ? box.scrollHeight - box.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
   const to = Math.max(0, Math.min(max, from + dy));
   if (Math.abs(to - from) < 2) return Promise.resolve();
-  const dur = Math.min(900, Math.max(450, Math.abs(to - from) * 0.9));
+  const dur = slow ? Math.min(1500, Math.max(800, Math.abs(to - from) * 1.5)) : Math.min(900, Math.max(450, Math.abs(to - from) * 0.9));
   return new Promise(res => {
     const t0 = performance.now();
     const step = (now: number) => {
