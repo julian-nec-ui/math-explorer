@@ -10,6 +10,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { type PyrBase } from './pyrBases';
 import { RIGHT, drawnH, marksOf, soft, type Mark, type VolT } from './volGeo';
+import { bringFigure } from './bringFig';
 
 export const VO_TRI = '#70DB70';
 export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0']];
@@ -476,8 +477,10 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   }, []);
   // (it. 993) the triangles' corners, for TriFly (every render: they move as the shape turns)
   useLayoutEffect(() => { if (anchors) anchors.current = ancPts ? { svg: ref.current, ...ancPts } : null; });
-  const live = useRef({ turn, onTurn });
-  live.current = { turn, onTurn };
+  // (it. 1050, Julian: "while it is being built, the shape cannot be moved, turned, twisted") a frame of How it is built on: the
+  // finger and the mouse leave it alone (the page still scrolls)
+  const live = useRef({ turn, onTurn, busy: !!frame });
+  live.current = { turn, onTurn, busy: !!frame };
   const [, setTick] = useState(0);
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
@@ -485,8 +488,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     if (!el || still) return;
     const P = new Map<number, [number, number]>();
     let last: [number, number, number] | null = null, twist: number | null = null, spread: number | null = null, vx = 0, vy = 0, raf = 0;
-    const glide = () => { if (P.size || (Math.abs(vx) < 1e-4 && Math.abs(vy) < 1e-4)) return; live.current.onTurn?.(screenTurn(live.current.turn, vx, vy)); vx *= 0.94; vy *= 0.94; raf = requestAnimationFrame(glide); };
-    const down = (e: PointerEvent) => { el.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY, performance.now()]; vx = vy = 0; cancelAnimationFrame(raf); };
+    const glide = () => { if (P.size || live.current.busy || (Math.abs(vx) < 1e-4 && Math.abs(vy) < 1e-4)) return; live.current.onTurn?.(screenTurn(live.current.turn, vx, vy)); vx *= 0.94; vy *= 0.94; raf = requestAnimationFrame(glide); };
+    const down = (e: PointerEvent) => { if (live.current.busy) return; el.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY, performance.now()]; vx = vy = 0; cancelAnimationFrame(raf); };
     const move = (e: PointerEvent) => {
       if (!P.has(e.pointerId) || !last) return;
       P.set(e.pointerId, [e.clientX, e.clientY]);
@@ -538,7 +541,7 @@ const IcStop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 
 const IcTop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.2Q12 1 19 6.2Q12 11.4 5 6.2Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="6.2" r="1.9" fill="currentColor" /><path d="M12 10.2v4.3m-2.2-2.1 2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><ellipse cx="12" cy="19" rx="7" ry="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="19" r="1" fill="currentColor" /></svg>;
 const IcSide = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12Q5 7.5 8.5 12Q5 16.5 1.5 12Z" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5" cy="12" r="1.4" fill="currentColor" /><path d="M9.6 12h2.6m-1.3-1.3 1.4 1.3-1.4 1.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M14 6.5v11M22 6.5v11" stroke="currentColor" strokeWidth="1.8" /><ellipse cx="18" cy="6.5" rx="4" ry="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M14 17.5a4 1.6 0 0 0 8 0" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
 const wrapDeg = (a: number) => Math.round(((((a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
-export function VolSpinControls({ turn, onTurn, small = false, wide = false, start = TURN0 }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; start?: Turn }): ReactElement {
+export function VolSpinControls({ turn, onTurn, small = false, wide = false, start = TURN0, busy = false }: { turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; start?: Turn; busy?: boolean }): ReactElement {
   const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
@@ -561,7 +564,8 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
     </label>
   );
   return (
-    <div data-vo-controls className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+    // (it. 1050: while it is being built the sliders and the keys that turn it rest — dimmed, not to be pressed)
+    <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
       {/* (it. 985, Julian) a phone: each slider a 32px finger target (the bar and knob as before), the same 18px of room between the text above, X, Y, Z and the buttons below */}
       <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
@@ -569,19 +573,19 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
           below in three equal columns, the same width as the rows above */}
       <div className={wide ? 'flex flex-wrap justify-center gap-1.5' : 'grid w-full max-w-[22rem] grid-cols-2 gap-1.5 [&>button]:py-2 [&>button]:text-[0.72rem] max-[350px]:[&>button]:text-[0.64rem] [&>button]:whitespace-nowrap [&>button]:px-1.5 [&>button]:justify-center [&>button]:flex'}>
-        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn(start); }}>↺ Back to the start</button>
-        <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => setSpin(s => (s ? null : 'y'))}>{/* (it. 1041, Julian: "Spin slowly / Stop keep the same width — no other key moves") both words stacked in one cell, the one
+        <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn(start)); }}>↺ Back to the start</button>
+        <button type="button" className={`${btn} ${spin ? on : ''}`} onClick={() => { if (spin) setSpin(null); else void bringFigure().then(() => setSpin('y')); }}>{/* (it. 1041, Julian: "Spin slowly / Stop keep the same width — no other key moves") both words stacked in one cell, the one
           not in use hidden: the key is as wide as the longer one */}<span className="inline-grid items-center justify-items-center">
           <span aria-hidden={!!spin} className={`inline-flex items-center gap-1.5 ${spin ? 'invisible' : ''}`} style={{ gridArea: '1/1' }}><IcSpin s={ic} />Spin slowly</span>
           <span aria-hidden={!spin} className={`inline-flex items-center gap-1.5 ${spin ? '' : 'invisible'}`} style={{ gridArea: '1/1' }}><IcStop s={ic} />Stop</span>
         </span></button>
-        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />From the top</span></button>
-        <button type="button" className={btn} onClick={() => { setSpin(null); onTurn({ ...turn, ax: 0, az: 0 }); }}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />From the side</span></button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 })); }}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />From the top</span></button>
+        <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn({ ...turn, ax: 0, az: 0 })); }}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />From the side</span></button>
       </div>
       {wide && <span className="mx-2 h-5 w-px bg-slate-600" aria-hidden="true" />}
       <div className={wide ? 'flex flex-wrap items-center justify-center gap-1.5' : 'grid w-full max-w-[22rem] grid-cols-3 gap-1.5 [&>button]:py-2 [&>button]:text-[0.72rem]'}>
         <span className={`font-bold text-slate-400 ${wide ? '' : 'col-span-3 text-center'}`}>Spin around:</span>
-        {([['y', 'its axis (Y)'], ['x', 'X'], ['z', wide ? 'Z (facing you)' : 'Z (to you)']] as const).map(([a, n]) => <button key={a} type="button" className={`${btn} ${spin === a ? on : ''} ${!wide ? 'whitespace-nowrap px-1!' : ''} ${!wide && a === 'x' ? 'text-[0.9rem]! py-1.5!' : ''}`} onClick={() => setSpin(s => (s === a ? null : a))}>{n}</button>)}
+        {([['y', 'its axis (Y)'], ['x', 'X'], ['z', wide ? 'Z (facing you)' : 'Z (to you)']] as const).map(([a, n]) => <button key={a} type="button" className={`${btn} ${spin === a ? on : ''} ${!wide ? 'whitespace-nowrap px-1!' : ''} ${!wide && a === 'x' ? 'text-[0.9rem]! py-1.5!' : ''}`} onClick={() => { if (spin === a) setSpin(null); else void bringFigure().then(() => setSpin(a)); }}>{n}</button>)}
       </div>
       </div>
     </div>

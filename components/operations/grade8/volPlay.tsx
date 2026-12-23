@@ -6,9 +6,11 @@
 // → square → cube; lift a shrinking square, stack thinner layers (pyramid). With voice and words (or one of them); every
 // word turns green as the voice says it (onboundary; a steady timer when the voice doesn't report). The next step only
 // once the animation is done and the voice has finished its sentence. The frames are drawn by VolSpin (`frame`)
+import { bringFigure } from './bringFig';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../../explorer/voice';
 import { VoiceControls } from '../../explorer/VoiceControls';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { type VolT } from './volGeo';
 import { VO_COL, dims, pyrPts, type BFace, type BFrame, type Turn, type V3 } from './VolSpin';
 import { type PyrBase } from './pyrBases';
@@ -402,7 +404,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
     // (it. 1040: built again — the box left from last time closes first, animated, and opens again with the new words)
     const was = !!caption;
     if (was) setCaption(null);
-    void Promise.all([onHome ? onHome() : Promise.resolve(viewRef.current), new Promise(res => window.setTimeout(res, was ? 520 : 0))]).then(([v]) => { if (!cancelled) play((v as Turn | undefined) ?? viewRef.current); });
+    void Promise.all([onHome ? onHome() : Promise.resolve(viewRef.current), new Promise(res => window.setTimeout(res, was ? 520 : 0)), bringFigure()]).then(([v]) => { if (!cancelled) play((v as Turn | undefined) ?? viewRef.current); });
   };
   const play = (view?: Turn) => {
     const steps = waysOf(t, r, h, a, pb, view)[names.includes(way) ? way : names[0]];
@@ -489,6 +491,40 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
           </div>
         </div>
       )}
+      <FloatStop on={playing} onStop={() => stopRef.current()} />
     </div>
+  );
+}
+
+// (it. 1050, Julian: "while it is being built, a Stop appears, gently, animated — on a phone under Cube, there is room; sideways
+// in line with Pyramid, to the right; bevelled like our keys") the shape tabs' first row: under its last tab (upright phone: Cube;
+// one row: Pyramid), its right edge on that tab's; read every frame (a phone's page scrolls); on the page itself (a portal)
+function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactElement | null {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [at, setAt] = useState<{ r: number; t: number } | null>(null);
+  useEffect(() => {
+    if (!on) { setAt(null); return; }
+    let raf = 0, last = '';
+    const look = () => {
+      const tabs = [...document.querySelectorAll<HTMLElement>('[data-vo-tab]')].map(e => e.getBoundingClientRect()).filter(q => q.width > 0);
+      if (tabs.length) {
+        const row = tabs.filter(q => Math.abs(q.top - tabs[0].top) < 10), end = row.reduce((m, q) => (q.right > m.right ? q : m), row[0]);
+        const next = { r: Math.round(window.innerWidth - end.right), t: Math.round(Math.max(...row.map(q => q.bottom)) + 7) };
+        const key = `${next.r}:${next.t}`;
+        if (key !== last) { last = key; setAt(next); }
+      }
+      raf = requestAnimationFrame(look);
+    };
+    look();
+    return () => cancelAnimationFrame(raf);
+  }, [on]);
+  if (!on || typeof document === 'undefined') return null;
+  return createPortal(
+    <button ref={ref} type="button" data-vo-float-stop onClick={onStop} aria-label="Stop building"
+      className="fixed z-40 inline-flex items-center gap-1.5 rounded-xl border border-[#5a2a36] px-3 py-1.5 text-[0.78rem] font-black tracking-wide text-slate-100 bg-[linear-gradient(180deg,#3a2a30_0%,#1f1418_48%,#120a0d_52%,#1c1014_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_8px_rgba(0,0,0,0.5)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#6c2637]"
+      style={{ right: at?.r ?? -200, top: at?.t ?? -200, visibility: at ? 'visible' : 'hidden', animation: 'voStopIn .45s cubic-bezier(.3,.8,.3,1.2) .15s both' }}>
+      <span aria-hidden="true" className="inline-block h-[0.62rem] w-[0.62rem] rounded-[2px] bg-[#f87171] shadow-[0_0_6px_rgba(248,113,113,.6)]" />Stop
+    </button>,
+    document.body,
   );
 }

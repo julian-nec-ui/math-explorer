@@ -419,6 +419,8 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1050 — Volume: the shape locked while it is built; a floating Stop by the shape tabs — VolSpin.tsx, volPlay.tsx — NOTES-CLAUDE.md
+- 1049 — A phone: the shape brought into view, gliding, before a view, a spin or a way starts — bringFig.ts — NOTES-CLAUDE.md
 - 1048 — The page comes in by groups from its sides; Back goes with its group (its own slide gone); a refresh shows only the current title — MathExplorer.tsx, BoardBack.tsx, Title.tsx — NOTES-CLAUDE.md
 - 1047 — The Back key comes in from the left — BoardBack.tsx, globals.css — NOTES-CLAUDE.md
 - 1045–1046 — StepBack 10 px lower — BoardBack.tsx — NOTES-CLAUDE.md
@@ -430,13 +432,13 @@
 - 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — notes/history-981-.md
 - 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — notes/history-981-.md
 - 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board — Title.tsx, globals.css, BoardBack.tsx — notes/history-981-.md
+- 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows — volPlay.tsx — notes/history-981-.md
+- 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle — picFit.ts, eqGeo.tsx, WandPointer.tsx, stickFig.ts, unGeo.tsx, TriFly.tsx — notes/history-981-.md
 - 1039 — Volume: "Print", the shape built of coins falling from above — volPlay.tsx — NOTES-CLAUDE.md
 - 1038 — The Back key's arrow: 7% bigger, longer on hover — BoardBack.tsx, globals.css — NOTES-CLAUDE.md
 - 1037 — The right-angle mark on the radius; the little triangle before "Pythagoras" bigger; Back on the left — VolSpin.tsx, TriFly.tsx, BoardBack.tsx — NOTES-CLAUDE.md
 - 1036 — Volume: the radius level on the screen, out to where the side starts — volPlay.tsx, VolSpin.tsx — NOTES-CLAUDE.md
 - 1035 — Step delay: its words' top on the top edge of the board card — ControlsColumn.tsx — NOTES-CLAUDE.md
-- 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle — picFit.ts, eqGeo.tsx, WandPointer.tsx, stickFig.ts, unGeo.tsx, TriFly.tsx — NOTES-CLAUDE.md
-- 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows — volPlay.tsx — NOTES-CLAUDE.md
 - 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held — – — notes/history-981-.md
 - 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — notes/history-981-.md
 - 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — notes/history-981-.md

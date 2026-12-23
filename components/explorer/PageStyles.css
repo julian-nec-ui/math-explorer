@@ -442,3 +442,5 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 @media (prefers-reduced-motion: reduce) { .mx-resume-pop, .mx-resume-pop.is-out { animation-duration: 0.01s; } }
 /* (it. 1040) How it is built: the words' box comes up from the back once its row has opened */
 @keyframes voCapIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+/* (it. 1050) the Stop that floats by the shape tabs while a shape is built */
+@keyframes voStopIn { from { opacity: 0; transform: translateY(-6px) scale(.85); } to { opacity: 1; transform: none; } }
