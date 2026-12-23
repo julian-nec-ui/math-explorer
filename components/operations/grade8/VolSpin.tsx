@@ -13,7 +13,7 @@ import { RIGHT, drawnH, marksOf, soft, type Mark, type VolT } from './volGeo';
 import { bringFigure } from './bringFig';
 
 export const VO_TRI = '#70DB70';
-export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0']];
+export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0'], ['#2dd4bf', '#99f6e4'], ['#f87171', '#fecaca']];
 const COL = VO_COL;
 const N = 56, DIST = 1400;
 export type V3 = [number, number, number];
@@ -23,7 +23,7 @@ export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
 const deg = (x: number, y: number): Turn => ({ ax: (x * Math.PI) / 180, ay: (y * Math.PI) / 180, az: 0 });
 // the start turn (also "Back to the start"): cube X24° Y34°, pyramid X8.92° Y-30.26°, read exactly from Julian's turn in the app
 // (it. 993, Julian) a pyramid on a picked base: that base's own turn (pyrBases' view), so h, R, e, r and s are seen apart
-export const turnStart = (t: VolT, pb?: PyrBase): Turn => (t === 3 ? deg(24, 34) : t === 4 ? (pb ? deg(pb.view.ax, pb.view.ay) : deg(8.92, -30.26)) : TURN0);
+export const turnStart = (t: VolT, pb?: PyrBase): Turn => (t === 3 || t === 6 ? deg(t === 6 ? 18 : 24, 34) : t === 4 ? (pb ? deg(pb.view.ax, pb.view.ay) : deg(8.92, -30.26)) : TURN0);
 // a frame of "How it is built": glass faces, lines, a flat figure in light, dots
 // `two` (0 … 1): seen as well from behind — a sheet of paper, not the wall of a closed shape
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string; two?: number };
@@ -34,18 +34,21 @@ export type BFace = { p: V3[]; n: V3; o?: number; c?: string; two?: number };
 // best seen — the board turns it there); a line's `nrm`: the normals at its i-th piece (seen if one faces us); a label's colour and size
 export type BFrame = { look?: { turn: Turn; k: number; w: number; h: number; cx: number; cy: number }; labels?: { p: V3; s: string; o?: number; c?: string; z?: number; ghost?: boolean }[]; faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; nrm?: (i: number) => V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
 // the sizes in drawing units: the radius / half-side, the height
-export function dims(t: VolT, r: number, h: number, a: number, pb?: PyrBase): { R: number; H: number; A: number } {
-  if (t === 3) { const u = 260 / (a * 1.35); return { R: 0, A: (a * u) / 2, H: a * u }; }
+// (it. 1058) a frustum: `b` its small radius (5) / small side (6); B its small radius / half side in drawing units
+export function dims(t: VolT, r: number, h: number, a: number, pb?: PyrBase, b = 0): { R: number; H: number; A: number; B: number } {
+  if (t === 5) { const hd = 2 * r * soft(h / (2 * r), 0.55), u = Math.min(280 / Math.max(hd, 2 * r), 150 / r); return { R: r * u, A: 0, H: hd * u, B: b * u }; }
+  if (t === 6) { const u = 260 / (a * 1.12), A = (a * u) / 2; return { R: 0, A, H: a * u * 0.95 * soft(h / a, 0.4), B: (b * u) / 2 }; }
+  if (t === 3) { const u = 260 / (a * 1.35); return { R: 0, A: (a * u) / 2, H: a * u, B: 0 }; }
   // (it. 974, Julian: the pyramid — and the cone — came out very flat; drawn at least 1.25× as tall as their base is wide
   // (the numbers on them stay the real ones); the shape then fills ~80% of its box's height
   // (it. 993, Julian — mock-ups v1…v6) a picked base: drawn as tall as Julian chose for it (rho × the base's reach)
   if (t === 4) {
     const u = 260 / (a * 1.05), A = (a * u) / 2;
     // (it. 1025: a little taller or flatter as its real numbers are)
-    if (pb) return { R: 0, A, H: pb.view.rho * soft(h / (0.7 * a), 0.28) * Math.max(...pyrPts(pb, a, A).map(q => Math.hypot(q[0], q[1]))) };
-    return { R: 0, A, H: 1.25 * a * u * soft(h / (0.7 * a), 0.28) };
+    if (pb) return { R: 0, A, H: pb.view.rho * soft(h / (0.7 * a), 0.28) * Math.max(...pyrPts(pb, a, A).map(q => Math.hypot(q[0], q[1]))), B: 0 };
+    return { R: 0, A, H: 1.25 * a * u * soft(h / (0.7 * a), 0.28), B: 0 };
   }
-  const hd = t === 2 ? 2 * r : drawnH(t, r, h), u = Math.min(280 / Math.max(hd, 2 * r), 150 / r); return { R: r * u, A: 0, H: hd * u };
+  const hd = t === 2 ? 2 * r : drawnH(t, r, h), u = Math.min(280 / Math.max(hd, 2 * r), 150 / r); return { R: r * u, A: 0, H: hd * u, B: 0 };
 }
 
 // (it. 953, Julian: on a phone, once tipped, the shape couldn't be turned back) a drag turns the shape about the SCREEN's
@@ -88,10 +91,12 @@ export type TriAnchors = { svg: SVGSVGElement | null; tris: Record<string, numbe
 const angAt = (o: number[], a: number[], b: number[]) => { const u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1)))); };
 export const PY_H = '#a78bfa', PY_E = '#fb923c', PY_S = '#4ade80', PY_GREY = '#64748b';
 
-export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl }: { dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
+export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl }: { b?: number; pyK?: 'g' | 'D' | 'inv'; dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
-  const sv = (key: string) => (show ? show[key] ?? 0 : 1);
+  // (it. 1058) a frustum by hand: only the lines of its own Pythagoras (the slant, or the diagonal)
+  const FR_DEF: Record<string, number> | null = t === 5 || t === 6 ? (pyK === 'D' ? { h: 1, R: 1, r: 1, a: 1, b: 1, hD: 1, d: 1, D: 1 } : { h: 1, R: 1, r: 1, a: 1, b: 1, hg: 1, g: 1 }) : null;
+  const sv = (key: string) => (show ? show[key] ?? 0 : FR_DEF ? FR_DEF[key] ?? 0 : 1);
   // (it. 1040, Julian: "the names of the edges flicker, they jerk — wait a little longer and move with them, welded on") each
   // word keeps the place it had along its line unless another is clearly better; a change of place glides (0.6 s)
   const wordMem = useRef(new Map<string, { i: number; last: number[]; from: number[] | null; t0: number }>());
@@ -124,7 +129,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // (it. 1040) where the right triangle's radius stands in the shape: 30° short of the start view's y-turn (20°), so that at the
   // start it points right and 30° back, as seen from above
   const SEC30 = 0.35 - Math.PI / 6;
-  const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
+  const { R, H, A, B: RB } = dims(t, r, h, a, t === 4 ? pb : undefined, b);
   // (it. 1036) the angle of a circle's rightmost point at height y, as it is seen now
   const level = (y: number): number => { let best = 0, bx = -Infinity; for (let i = 0; i < 360; i++) { const q = (i / 360) * 2 * Math.PI, x = pr([R * Math.cos(q), y, R * Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } return best; };
   // (the words keep the same size on the screen whatever the shape's size)
@@ -143,7 +148,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     return [x, y, z];
   };
   const ring = (rr: number, y: number, n = 48): V3[] => [...Array(n)].map((_, i) => [rr * Math.cos((i / n) * 2 * Math.PI), y, rr * Math.sin((i / n) * 2 * Math.PI)] as V3);
-  const shapePts: V3[] = t === 3 ? [-1, 1].flatMap(y => [[-A, y * A, -A], [A, y * A, -A], [A, y * A, A], [-A, y * A, A]] as V3[])
+  const shapePts: V3[] = t === 5 ? [...ring(R, -H / 2), ...ring(RB, H / 2)] : t === 6 ? [...[-1, 1].flatMap(x => [-1, 1].map(z => [x * A, -H / 2, z * A] as V3)), ...[-1, 1].flatMap(x => [-1, 1].map(z => [x * RB, H / 2, z * RB] as V3))]
+    : t === 3 ? [-1, 1].flatMap(y => [[-A, y * A, -A], [A, y * A, -A], [A, y * A, A], [-A, y * A, A]] as V3[])
     : t === 4 ? [...pyrPts(pb, a, A).map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]]
     : t === 2 ? [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].flatMap(f => ring(R * Math.sqrt(1 - f * f), R * f)).concat([[0, R, 0], [0, -R, 0]])
     : t === 1 ? [...ring(R, -H / 2), [0, H / 2, 0]] : [...ring(R, -H / 2), ...ring(R, H / 2)];
@@ -154,7 +160,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // (a frame's reach is measured against the pyramid's own size — volPlay's NORM —: at NORM the size is the fitted
   // one, so the picture zooms back smoothly into it as the last side comes up)
   const fitS = Math.min((0.85 * bw) / Math.max(1, bx1 - bx0), (0.85 * bh) / Math.max(1, by1 - by0));
-  const norm = (Math.hypot(t >= 3 ? A * Math.SQRT2 : R, H / 2) * 1.08) / 1.04;
+  const norm = (Math.hypot(t === 3 || t === 4 || t === 6 ? A * Math.SQRT2 : R, H / 2) * 1.08) / 1.04;
   // (a net: from the shape's own size to the size at which it is seen whole)
   const netS = lk ? Math.min((0.94 * bw) / lk.w, (0.92 * bh) / lk.h) : fitS;
   // (and at every moment on the way nothing leaves the picture: what is drawn now, measured)
@@ -254,13 +260,60 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     (frame.flat ?? []).forEach(F => (F.o ?? 1) > 0.01 && out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55 * (F.o ?? 1)} stroke="#fff" strokeOpacity={F.o ?? 1} strokeWidth={2 * k} strokeLinejoin="round" />));
     (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
     (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs * (L.z ?? 1)} fontWeight={800} fill={L.ghost ? 'transparent' : L.c ?? '#fff'} aria-hidden={L.ghost || undefined} opacity={L.o ?? 1} style={L.ghost ? undefined : { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
+  } else if (t === 5) {
+    // ——— (it. 1058, Julian: "the cone frustum as the cylinder, cone, pyramid: the small radius, the big one, how it is built, the
+    // two radii worked out with the slant and the diagonal") a cone with its tip cut off: the big circle R at the bottom, the
+    // small one at the top; its right triangles: the drop from the top edge straight down (as long as h), R − r on the floor
+    // and the slant g on the side; or the drop from the top edge on the far side, R + r across the floor and the diagonal D
+    // inside. All fixed in the shape at SEC30, like the cylinder's (they turn with it) ———
+    const sl = Math.atan2(R - RB, H);
+    const sideN = (i: number): V3 => { const m = ((i + 0.5) / N) * 2 * Math.PI; return [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)]; };
+    const F: { p: V3[]; n: V3; cap?: boolean }[] = [];
+    for (let i = 0; i < N; i++) { const a0 = (i / N) * 2 * Math.PI, b0 = ((i + 1) / N) * 2 * Math.PI; F.push({ p: [[R * Math.cos(a0), -H / 2, R * Math.sin(a0)], [R * Math.cos(b0), -H / 2, R * Math.sin(b0)], [RB * Math.cos(b0), H / 2, RB * Math.sin(b0)], [RB * Math.cos(a0), H / 2, RB * Math.sin(a0)]], n: sideN(i) }); }
+    F.push({ p: circ(H / 2, RB), n: [0, 1, 0], cap: true }, { p: circ(-H / 2, R), n: [0, -1, 0], cap: true });
+    glass(F);
+    curve(circ(-H / 2, R), i => seen(sideN(i)) || seen([0, -1, 0]), c1, 2.2);
+    curve(circ(H / 2, RB), i => seen(sideN(i)) || seen([0, 1, 0]), c1, 2.2);
+    const sides2: number[][][] = [];
+    for (let i = 0; i < N; i++) { if (seen(sideN(i)) !== seen(sideN((i + 1) % N))) { const q = ((i + 1) / N) * 2 * Math.PI, sd: V3[] = [[R * Math.cos(q), -H / 2, R * Math.sin(q)], [RB * Math.cos(q), H / 2, RB * Math.sin(q)]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); } }
+    const lv = level(-H / 2), ec = Math.cos(SEC30), es = Math.sin(SEC30);
+    secStart();
+    curve([[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
+    const Bc: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es], Et: V3 = [RB * ec, H / 2, RB * es], Fg: V3 = [RB * ec, -H / 2, RB * es];
+    const Eo: V3 = [-RB * ec, H / 2, -RB * es], Fo: V3 = [-RB * ec, -H / 2, -RB * es];
+    segs.push(...sides2);
+    ancPts = { tris: { g: [pr(Et), pr(Fg), pr(E)], D: [pr(Eo), pr(Fo), pr(E)] } };
+    const cross = (y: number, rr: number): [V3, V3][] => [[[-rr, y, 0], [rr, y, 0]], [[0, y, -rr], [0, y, rr]]];
+    Object.assign(ends, { h: [end(T, ...cross(H / 2, RB)), end(Bc, ...cross(-H / 2, R))], R: [end(Bc, ...cross(-H / 2, R)), end(E)], r: [end(T, ...cross(H / 2, RB)), end(Et)], g: [end(Et), end(E)], hg: [end(Et), end(Fg)], D: [end(Eo), end(E)], hD: [end(Eo), end(Fo)], d: [end(Fo), end(E)] });
+    Object.keys(ends).forEach(k2 => { if (!show && !(sv(k2) > 0)) delete ends[k2]; });
+    const gSeen = seen([ec * Math.cos(sl), Math.sin(sl), es * Math.cos(sl)]);
+    if (sv('h') > 0) tri(T, mix(T, Bc, sv('h')));
+    if (sv('R') > 0) tri(Bc, mix(Bc, E, sv('R')));
+    if (sv('r') > 0) tri(T, mix(T, Et, sv('r')), seen([0, 1, 0]));
+    if (sv('hg') > 0) tri(Et, mix(Et, Fg, sv('hg')));
+    if (sv('g') > 0) tri(Et, mix(Et, E, sv('g')), gSeen);
+    if (sv('hD') > 0) tri(Eo, mix(Eo, Fo, sv('hD')));
+    if (sv('d') > 0) tri(Fo, mix(Fo, E, sv('d')));
+    if (sv('D') > 0) tri(Eo, mix(Eo, E, sv('D')));
+    const cz = Math.min(R, H) * 0.14;
+    if (sv('h') >= 1 && sv('R') >= 1) corner(Bc, cz, [ec, 0, es]);
+    if (sv('hg') >= 1) corner(Fg, cz, [ec, 0, es]);
+    if (sv('hD') >= 1) corner(Fo, cz, [ec, 0, es]);
+    away(Bc, T, E, hl ?? `h = ${h}`, sv('h') >= 1);
+    away(Bc, E, T, `R = ${r}`, sv('R') >= 1);
+    away(T, Et, Bc, rl ?? `r = ${b}`, sv('r') >= 1);
+    if (sv('g') > 0) away(Et, E, Bc, 'g', sv('g') >= 1);
+    if (sv('D') > 0) away(Eo, E, T, 'D', sv('D') >= 1);
+    putAll();
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
     // (it. 964) the pyramid on any base: its corners (real lengths) scaled like the square's, a little smaller if wider
     const bp = t === 4 ? pyrPts(pb, a, A) : [];
     const nb = bp.length;
-    const V: V3[] = t === 3 ? [[-A, -A, -A], [A, -A, -A], [A, -A, A], [-A, -A, A], [-A, A, -A], [A, A, -A], [A, A, A], [-A, A, A]] : [...bp.map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]];
-    const FI = t === 3 ? [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] : [[...Array(nb).keys()], ...[...Array(nb).keys()].map(i => [i, nb, (i + 1) % nb])];
+    const lo6 = -H / 2, hi6 = H / 2;
+    const V: V3[] = t === 3 ? [[-A, -A, -A], [A, -A, -A], [A, -A, A], [-A, -A, A], [-A, A, -A], [A, A, -A], [A, A, A], [-A, A, A]]
+      : t === 6 ? [[-A, lo6, -A], [A, lo6, -A], [A, lo6, A], [-A, lo6, A], [-RB, hi6, -RB], [RB, hi6, -RB], [RB, hi6, RB], [-RB, hi6, RB]] : [...bp.map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]];
+    const FI = t === 3 || t === 6 ? [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] : [[...Array(nb).keys()], ...[...Array(nb).keys()].map(i => [i, nb, (i + 1) % nb])];
     const cen = V.reduce((s, p) => [s[0] + p[0] / V.length, s[1] + p[1] / V.length, s[2] + p[2] / V.length] as V3, [0, 0, 0] as V3);
     const faces = FI.map(ix => {
       const p = ix.map(i => V[i]), u1 = p[1].map((v, j) => v - p[0][j]), v1 = p[2].map((v, j) => v - p[0][j]);
@@ -298,6 +351,33 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       away(P2, P6, P0, al ?? `a = ${a}`, sv('a') >= 1);
       if (sv('d') > 0 || show) away(P0, P2, P6, 'd', sv('d') >= 1);
       if (sv('D') > 0 || show) away(P0, P6, P2, 'D', sv('D') >= 1);
+      putAll();
+    } else if (t === 6) {
+      // ——— (it. 1058) the square pyramid frustum: the big square a at the bottom, the small one b on top; the height h (centre
+      // to centre); on the face towards you, the slanted height s from the middle of the top edge to the middle of the bottom
+      // one, the drop straight down from it (as long as h) and (a − b)/2 on the floor; or the diagonal D from a top corner at the
+      // back to the bottom corner in front, the drop from that top corner and the floor's line to the corner ———
+      const O: V3 = [0, lo6, 0], T6: V3 = [0, hi6, 0], M: V3 = [0, lo6, A], Mt: V3 = [0, hi6, RB], Fs: V3 = [0, lo6, RB];
+      const Ec = V[2], Et6 = V[4], Fo: V3 = [-RB, lo6, -RB];
+      ancPts = { tris: { s: [pr(Mt), pr(Fs), pr(M)], D: [pr(Et6), pr(Fo), pr(Ec)] } };
+      const co = end(O, [V[0], V[2]], [V[1], V[3]]), ct = end(T6, [V[4], V[6]], [V[5], V[7]]);
+      Object.assign(ends, { h: [ct, co], s: [end(Mt), end(M)], hg: [end(Mt), end(Fs)], D: [end(Et6), end(Ec)], hD: [end(Et6), end(Fo)], d: [end(Fo), end(Ec)] });
+      Object.keys(ends).forEach(k2 => { if (!show && !(sv(k2) > 0)) delete ends[k2]; });
+      const sSeen = seen(faces[4].n);
+      if (sv('h') > 0) tri(T6, mix(T6, O, sv('h')));
+      if (sv('hg') > 0) { tri(Mt, mix(Mt, Fs, sv('hg'))); tri(Fs, mix(Fs, M, sv('hg')), seen([0, -1, 0])); }
+      if (sv('g') > 0) tri(Mt, mix(Mt, M, sv('g')), sSeen);
+      if (sv('hD') > 0) tri(Et6, mix(Et6, Fo, sv('hD')));
+      if (sv('d') > 0) tri(Fo, mix(Fo, Ec, sv('d')), seen([0, -1, 0]));
+      if (sv('D') > 0) tri(Et6, mix(Et6, Ec, sv('D')));
+      const cz = Math.min(A, H) * 0.16, dg: V3 = [Math.SQRT1_2, 0, Math.SQRT1_2];
+      if (sv('hg') >= 1) right(Fs, [0, cz, 0], [0, 0, cz]);
+      if (sv('hD') >= 1) right(Fo, [0, cz, 0], [dg[0] * cz, 0, dg[2] * cz]);
+      away(V[2], V[3], O, al ?? `a = ${a}`, sv('a') >= 1);
+      away(V[6], V[7], T6, `b = ${b}`, sv('b') >= 1);
+      away(T6, O, M, hl ?? `h = ${h}`, sv('h') >= 1);
+      if (sv('g') > 0) away(Mt, M, O, 's', sv('g') >= 1);
+      if (sv('D') > 0) away(Et6, Ec, O, 'D', sv('D') >= 1);
       putAll();
     } else if (pv && pb) {
       // ——— (it. 993, Julian — mock-ups "pyramid: all bases, best view" v1…v6) the pyramid on any base, its right
@@ -516,14 +596,14 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // (it. 964, Julian) the shadow has the shape's footprint, not always an ellipse: every corner (circles as many points)
   // turned as the shape is, seen from above (its x and depth), squashed onto the floor under it — a cylinder's or a
   // cone's is round, a cube's or a pyramid's has its corners, and it turns with the shape
-  const foot: V3[] = t === 3 ? [-1, 1].flatMap(y => [[-A, y * A, -A], [A, y * A, -A], [A, y * A, A], [-A, y * A, A]] as V3[])
+  const foot: V3[] = t === 5 || t === 6 ? shapePts : t === 3 ? [-1, 1].flatMap(y => [[-A, y * A, -A], [A, y * A, -A], [A, y * A, A], [-A, y * A, A]] as V3[])
     : t === 4 ? [...pyrPts(pb, a, A).map(q => [q[0], -H / 2, q[1]] as V3), [0, H / 2, 0]]
     : t === 2 ? [...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), 0, R * Math.sin((i / 32) * 2 * Math.PI)] as V3)
     : [...[...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), -H / 2, R * Math.sin((i / 32) * 2 * Math.PI)] as V3), ...(t === 0 ? [...Array(32)].map((_, i) => [R * Math.cos((i / 32) * 2 * Math.PI), H / 2, R * Math.sin((i / 32) * 2 * Math.PI)] as V3) : [[0, H / 2, 0] as V3])];
   const floorY = Math.min(vbY + vbH - 12 * k, by1 + 12 * k);
   const shadow = hull(foot.map(p => { const q = rot(p); return [q[0] * 1.08, floorY + q[2] * 0.22] as [number, number]; })).map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
   return (
-    <svg ref={ref} data-vo-spin viewBox={`${(vbX + (vbW - vbW / zoom) / 2).toFixed(2)} ${(vbY + (vbH - vbH / zoom) / 2).toFixed(2)} ${(vbW / zoom).toFixed(2)} ${(vbH / zoom).toFixed(2)}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid'][t]}${still ? '' : ': drag to turn it'}`}>
+    <svg ref={ref} data-vo-spin viewBox={`${(vbX + (vbW - vbW / zoom) / 2).toFixed(2)} ${(vbY + (vbH - vbH / zoom) / 2).toFixed(2)} ${(vbW / zoom).toFixed(2)} ${(vbH / zoom).toFixed(2)}`} className={`block w-full h-full select-none overflow-visible ${still ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`} role="img" aria-label={`${['cylinder', 'cone', 'sphere', 'cube', 'pyramid', 'cone frustum', 'pyramid frustum'][t]}${still ? '' : ': drag to turn it'}`}>
       <polygon points={shadow} fill="#000" opacity={0.32 * (lk ? 1 - lk.k : 1)} style={{ filter: `blur(${(6 * k).toFixed(1)}px)` }} />
       {out}
       {/* (it. 1003) a triangle taken out to its formula: where it was, its dashed outline */}

@@ -15,7 +15,8 @@ export const Fr = ({ children }: { children: ReactNode }): ReactElement => {
 };
 export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3cc4b4';
 // (it. 951) 3 cube, 4 square pyramid (drawn by VolSpin)
-export type VolT = 0 | 1 | 2 | 3 | 4;
+// (it. 1058) 5 a cone frustum, 6 a square pyramid frustum (drawn by VolSpin too)
+export type VolT = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 // (it. 1003, Julian) Explain to Me: before a line is drawn, its two ends light up in gold (a centre with two crossing
 // diameters, so it is seen to be the centre), and they stay while the line is drawn — `show['@h']` 1: where it starts,
 // 2: both ends; (it. 1013, Julian) 3: the line drawn, both ends small, and they stay (no pulse, no crossing diameters)

@@ -81,23 +81,25 @@ const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
 // (it. 1033, Julian: "a common one for all: the shape drawn as if by a hand you don't see … the hidden edges dotted") Draw, the
 // first way of every shape: its base drawn line by line, then its sides growing from the base together until they meet (a
 // point, the top's outline), the hidden edges dotted (VolSpin, from their faces' normals), and only then the glass filling in
-export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
+export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }, b = 0): Record<string, Step[]> {
+  if (t === 5 || t === 6) return { Draw: frDraw(t, r, h, a, b, view), Print: printWay(t, r, h, a, pb, view, b), ...frOld(t, r, h, a, b) };
   return { Draw: drawWay(t, r, h, a, pb, view), Print: printWay(t, r, h, a, pb, view), ...waysOld(t, r, h, a, pb, view) };
 }
 // (it. 1039, Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall") Print: the shape
 // built of coins, all the same thickness, dropped from above one after another. A coin falling is, at every height, as wide
 // as the shape there — through a ball it grows to the middle and shrinks again before it lands — and lands as its own
 // layer, with a little bounce. The shape stays drawn faintly meanwhile, so the growing and shrinking can be seen to follow it
-function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined, view: Turn): Step[] {
-  const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
+function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined, view: Turn, b = 0): Step[] {
+  const { R, H, A, B: RB } = dims(t, r, h, a, t === 4 ? pb : undefined, b);
   const N = t === 3 ? Math.max(4, Math.min(10, a)) : 10;
   const yb = t === 2 ? -R : t === 3 ? -A : -H / 2, yt = t === 2 ? R : t === 3 ? A : H / 2, dy = (yt - yb) / N, sky = yt + dy * 1.2;
-  const bp: number[][] = t === 3 ? CORN.map(([i, j]) => [i * A, j * A]) : t === 4 ? pyrPts(pb, a, A) : [];
-  const round = t <= 2, ref = round ? R : 1, lowest = 0.08;
+  const bp: number[][] = t === 3 || t === 6 ? CORN.map(([i, j]) => [i * A, j * A]) : t === 4 ? pyrPts(pb, a, A) : [];
+  // (it. 1058) the frustums: the cone's coins round, from R down to r; the pyramid's square, from a down to b
+  const round = t <= 2 || t === 5, ref = round ? R : 1, lowest = 0.08;
   // (how wide the shape is at height y: a radius, or the base's size times a factor; above it, as at its top — never less than a
   // little coin)
   const size = (y0: number) => {
-    const y = Math.min(y0, yt), v = t === 0 ? R : t === 1 ? R * (1 - (y - yb) / H) : t === 2 ? Math.sqrt(Math.max(0, R * R - y * y)) : t === 3 ? 1 : 1 - (y - yb) / H;
+    const y = Math.min(y0, yt), v = t === 0 ? R : t === 1 ? R * (1 - (y - yb) / H) : t === 2 ? Math.sqrt(Math.max(0, R * R - y * y)) : t === 3 ? 1 : t === 5 ? R - ((R - RB) * (Math.max(y, yb) - yb)) / H : t === 6 ? 1 - ((1 - RB / A) * (Math.max(y, yb) - yb)) / H : 1 - (y - yb) / H;
     return Math.max(ref * lowest, v);
   };
   // (the shape's real width there, a point at a tip)
@@ -125,9 +127,9 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
     return { faces: coin(m0, m1, yy, shadeOf(k)), lines: m1 > ref * 0.02 ? [edge(m1, yy + dy)] : [], y: yy, m0, m1 };
   };
   // (the shape, faint: its outline, so the coins can be seen to follow it)
-  const solid: BFace[] = t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); });
+  const solid: BFace[] = t === 5 ? frus(R, RB, yb, yt) : t === 6 ? sqf(A, RB, yb, yt) : t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); });
   const ghost: BFace[] = fd(solid, 0.14);
-  const outline: Ln[] = t === 0 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(R, yt), o: 0.5 }] : t === 1 || t === 2 ? [{ ...rim(R, t === 2 ? 0 : yb), o: 0.5 }] : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return { p: [[q[0], yb, q[1]], [w[0], yb, w[1]]] as V3[], o: 0.5 }; });
+  const outline: Ln[] = t === 5 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(RB, yt), o: 0.5 }] : t === 0 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(R, yt), o: 0.5 }] : t === 1 || t === 2 ? [{ ...rim(R, t === 2 ? 0 : yb), o: 0.5 }] : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return { p: [[q[0], yb, q[1]], [w[0], yb, w[1]]] as V3[], o: 0.5 }; });
   // (it. 1054, Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame")
   // "coin k of N" rides on the coin: on its side facing you, half way up it, if the coin is thick and wide enough for the words
   // (the words' size taken against the picture's: about 4.5% and 28% of its larger side); else beside it, to the right as seen,
@@ -150,8 +152,8 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
   // (it. 1055, Julian: "leave each landed coin with its number — 1, then 2 … — and when all melts into one, the numbers go") the
   // numbers of the coins already down
   const nums = (k: number, o = 1) => [...Array(k)].map((_, i) => count(i, o, slot(i), real(slot(i)), real(slot(i) + dy), true));
-  const how = t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
-  const end = t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
+  const how = t === 5 || t === 6 ? 'each coin shrinks a little as it falls, until it fits its place' : t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
+  const end = t === 5 ? 'Done: a cone frustum. Its coins shrink from the big circle to the small one, and stop there: no tip.' : t === 6 ? 'Done: a pyramid frustum. Its square coins shrink from a to b, and stop there: no point at the top.' : t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
   return [
     [5, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, 1, F.y, F.m0, F.m1)] }; }],
     // (it. 1040, Julian: "slower, and not faster and faster towards the end") the same time for every coin
@@ -231,6 +233,74 @@ function drawWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefin
     [3.4, `From every corner, an edge climbs, all at once, until they meet at the top, h = ${h} above the base.`, x => ({ lines: [...bp.map((_, i) => baseE(i)), ...bp.flatMap((_, i) => dr(upE(i), ease(x)))], labels: [aLab(1)], dots: [apex], dotO: sub(x, 0.9, 1) })],
     [3.2, 'They meet in one point: a pyramid. The edges at the back are dotted.', x => ({ faces: fill(faces, x), lines: [...bp.map((_, i) => baseE(i)), ...bp.map((_, i) => upE(i))], labels: [aLab(1)] })],
   ];
+}
+// (it. 1058, Julian: "the cone frustum and the pyramid frustum, as the others: how they are built") Draw: the big base, the sides
+// climbing and leaning in, the small top closing it; the old ways: cut the tip off a whole cone (pyramid), or lift a shrinking
+// base and stop before it is a point
+function frDraw(t: 5 | 6, r: number, h: number, a: number, b: number, view: Turn): Step[] {
+  const { R, H, A, B: RB } = dims(t, r, h, a, undefined, b), lo = -H / 2, top = H / 2;
+  const tr = (v: V3): V3 => { const { ax, ay, az } = view; let [x, y, z] = v; let c = Math.cos(ay), s = Math.sin(ay);[x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(ax); s = Math.sin(ax);[y, z] = [y * c - z * s, y * s + z * c]; c = Math.cos(az); s = Math.sin(az);[x, y] = [x * c - y * s, x * s + y * c]; return [x, y, z]; };
+  const ON = () => true;
+  const fill = (F: BFace[], x: number) => fd(F, ease(sub(x, 0.35, 1)));
+  const hAxis: Ln = { p: [[0, lo, 0], [0, top, 0]], c: '#7dd3fc', w: 1.8, front: ON };
+  const hLab = (o: number) => ({ p: [Math.max(R, A, H) * 0.1, lo + H * 0.55, 0] as V3, s: `h = ${h}`, o, c: '#7dd3fc' });
+  if (t === 5) {
+    const P = (rr: number, th: number, y: number): V3 => [rr * Math.cos(th), y, rr * Math.sin(th)];
+    const L = Math.hypot(H, R - RB) || 1, nrm = (q: number): V3 => [(Math.cos(q) * H) / L, (R - RB) / L, (Math.sin(q) * H) / L];
+    const th: number[] = []; { let prev = tr(nrm(0))[2]; for (let i = 1; i <= 720; i++) { const q = (i / 720) * 2 * Math.PI, z = tr(nrm(q))[2]; if ((z > 0) !== (prev > 0)) th.push(q); prev = z; } }
+    const sil = th.length >= 2 ? th.slice(0, 2) : [0, Math.PI];
+    const qR = (() => { let best = 0, bx = -Infinity; for (let i = 0; i < 720; i++) { const q = (i / 720) * 2 * Math.PI, x = tr([Math.cos(q), 0, Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } return best; })();
+    const rad = (rr: number, y: number, x: number): Ln[] => dr({ p: [[0, y, 0], P(rr, qR, y)], c: '#fde68a', w: 2.6, front: ON }, ease(x));
+    const lab = (rr: number, y: number, s2: string, o: number) => ({ p: [(rr / 2) * Math.cos(qR), y + Math.max(R, H) * 0.05, (rr / 2) * Math.sin(qR)] as V3, s: s2, o, c: '#fde68a' });
+    const sides = (x: number): Ln[] => sil.flatMap(q => dr({ p: [P(R, q, lo), P(RB, q, top)], front: ON }, ease(x)));
+    const solid = [...frus(R, RB, lo, top), { p: circ(RB, top).slice(0, 48), n: UP }];
+    return [
+      [3.2, `Draw the base: a circle with the big radius R = ${r}.`, x => ({ lines: [...dr(rim(R, lo), ease(sub(x, 0, 0.75))), ...rad(R, lo, sub(x, 0.55, 1))], labels: [lab(R, lo, `R = ${r}`, sub(x, 0.75, 1))] })],
+      [3.4, `From the edge of the circle, the sides climb h = ${h} up, leaning in a little.`, x => ({ lines: [rim(R, lo), ...rad(R, lo, 1), ...sides(x), ...dr(hAxis, ease(sub(x, 0.3, 1)))], labels: [lab(R, lo, `R = ${r}`, 1), hLab(sub(x, 0.75, 1))] })],
+      [3.6, `Close it at the top with a smaller circle, r = ${b}: a cone with its tip cut off, a cone frustum.`, x => ({ faces: fill(solid, x), lines: [rim(R, lo), ...rad(R, lo, 1), ...sides(1), ...dr(rim(RB, top), ease(sub(x, 0, 0.6))), ...rad(RB, top, sub(x, 0.4, 0.9)), hAxis], labels: [lab(R, lo, `R = ${r}`, 1), hLab(1), lab(RB, top, `r = ${b}`, sub(x, 0.7, 1))] })],
+    ];
+  }
+  const bp = CORN.map(([i, j]) => [i, j]), n = 4;
+  const Bv = (i: number): V3 => [bp[i % n][0] * A, lo, bp[i % n][1] * A], Tv = (i: number): V3 => [bp[i % n][0] * RB, top, bp[i % n][1] * RB];
+  const cen: V3 = [0, 0, 0];
+  const faces: BFace[] = [face(bp.map((_, i) => Bv(i)), cen), face(bp.map((_, i) => Tv(i)), cen), ...bp.map((_, i) => face([Bv(i), Bv(i + 1), Tv(i + 1), Tv(i)], cen))];
+  const side = (i: number) => faces[2 + (i % n)].n;
+  const baseE = (i: number): Ln => ({ p: [Bv(i), Bv(i + 1)], nn: [faces[0].n, side(i)] });
+  const upE = (i: number): Ln => ({ p: [Bv(i), Tv(i)], nn: [side(i + n - 1), side(i)] });
+  const topE = (i: number): Ln => ({ p: [Tv(i), Tv(i + 1)], nn: [faces[1].n, side(i)] });
+  const baseAll = (x: number): Ln[] => bp.flatMap((_, i) => dr(baseE(i), ease(sub(x * n, i, i + 1))));
+  const topAll = (x: number): Ln[] => bp.flatMap((_, i) => dr(topE(i), ease(sub(x * n, i, i + 1))));
+  const edgeLab = (y: number, s0: number, s2: string, o: number) => ({ p: [0, y, s0 * 1.0 + A * 0.3] as V3, s: s2, o, c: '#fde68a' });
+  return [
+    [3.4, `Draw the base: a square, side a = ${a}.`, x => ({ lines: baseAll(sub(x, 0, 0.85)), labels: [edgeLab(lo, A, `a = ${a}`, sub(x, 0.8, 1))] })],
+    [3.4, `From its four corners, the edges climb h = ${h} up, leaning in.`, x => ({ lines: [...bp.map((_, i) => baseE(i)), ...bp.flatMap((_, i) => dr(upE(i), ease(x))), ...dr(hAxis, ease(sub(x, 0.3, 1)))], labels: [edgeLab(lo, A, `a = ${a}`, 1), hLab(sub(x, 0.75, 1))] })],
+    [3.6, `Close the top with a smaller square, b = ${b}: a pyramid with its top cut off, a pyramid frustum. The edges at the back are dotted.`, x => ({ faces: fill(faces, x), lines: [...bp.map((_, i) => baseE(i)), ...bp.map((_, i) => upE(i)), ...topAll(sub(x, 0, 0.7)), hAxis], labels: [edgeLab(lo, A, `a = ${a}`, 1), hLab(1), edgeLab(top, RB, `b = ${b}`, sub(x, 0.65, 1))] })],
+  ];
+}
+function frOld(t: 5 | 6, r: number, h: number, a: number, b: number): Record<string, Step[]> {
+  const { R, H, A, B: RB } = dims(t, r, h, a, undefined, b), lo = -H / 2, top = H / 2, cone = t === 5;
+  const W = cone ? R : A, Wt = RB, tipH = W > Wt + 1e-6 ? (H * W) / (W - Wt) : H * 3, apex = lo + Math.min(tipH, H * 3.2);
+  const big = (s0: number, s1: number, y0: number, y1: number): BFace[] => (cone ? frus(s0, s1, y0, y1) : sqf(s0, s1, y0, y1));
+  const flatAt = (s0: number, y: number): V3[] => (cone ? circ(s0, y, 2 * Math.PI, 48, true) : sq(s0, y));
+  const edge = (s0: number, y: number): Ln => (cone ? rim(s0, y) : { p: sq(s0, y), closed: true });
+  const capped = (o = 1): BFace[] => fd([...big(W, Wt, lo, top), { p: cone ? circ(Wt, top).slice(0, 48) : sq(Wt, top), n: UP }, { p: cone ? circ(W, lo).slice(0, 48) : sq(W, lo), n: DOWN }], o);
+  // (the whole one reaches higher: the picture makes room for it)
+  const NORM = (Math.hypot(cone ? R : A * Math.SQRT2, H / 2) * 1.08) / 1.04, REACH = (Math.hypot(cone ? R : A * Math.SQRT2, apex) * 1.08) / 1.04;
+  const Wr = (f: BFrame, k: number): BFrame => ({ ...f, reach: NORM + (REACH - NORM) * k });
+  const kind = cone ? 'cone' : 'pyramid', small = cone ? `r = ${b}` : `b = ${b}`, bigW = cone ? `R = ${r}` : `a = ${a}`;
+  // (the part of the whole one above the cut, its point where it would be)
+  const tip = (lift: number, o: number): BFace[] => fd(tint(big(Wt, 0, top + lift, apex + lift), VO_COL[cone ? 1 : 4][0]), o);
+  return {
+    [`Cut the top off a ${kind}`]: [
+      [3.5, `Start with a whole ${kind}: its base ${bigW}.`, x => Wr({ faces: fd(big(W, 0, lo, apex), ease(sub(x, 0, 0.7))), lines: dr(edge(W, lo), ease(sub(x, 0, 0.6))) }, ease(sub(x, 0, 0.5)))],
+      [4.5, `Cut it straight across, h = ${h} above the base, where it is only ${small} wide.`, x => Wr({ faces: [...big(W, Wt, lo, top), ...tip(0, 1)], lines: [edge(W, lo), ...dr({ ...edge(Wt, top), c: '#fde68a', w: 2.6 }, ease(sub(x, 0.2, 0.9)))], flat: [{ p: flatAt(Wt, top), o: sub(x, 0.3, 0.8) }] }, 1)],
+      [4.5, 'Lift the small top away.', x => { const k = ease(x); return Wr({ faces: [...capped(), ...tip(k * H * 0.8, 1 - sub(x, 0.4, 1))], lines: [edge(W, lo), edge(Wt, top)], flat: [{ p: flatAt(Wt, top), o: 1 - sub(x, 0, 0.5) }] }, 1 - sub(x, 0.5, 1)); }],
+      [3.5, `What is left is the frustum: the big ${kind} less the small one on top.`, x => ({ faces: capped(), lines: [edge(W, lo), ...dr(edge(Wt, top), ease(sub(x, 0, 0.5)))] })]],
+    [`Lift a shrinking ${cone ? 'circle' : 'square'}`]: [
+      [2.5, `Start with the base, ${bigW}.`, x => ({ flat: [{ p: flatAt(W * ease(x), lo) }] })],
+      [5, `Lift it and make it smaller as it rises, evenly, until it is ${small}, h = ${h} up.`, x => { const kk = ease(x), y = lo + H * kk, w = W + (Wt - W) * kk; return { faces: big(W, w, lo, y), lines: dr(edge(W, lo), sub(x, 0, 0.3)), flat: [{ p: flatAt(w, y) }] }; }],
+      [3, `Stop there, before it becomes a point: a ${kind} frustum.`, x => ({ faces: capped(), lines: [edge(W, lo), edge(Wt, top)], flat: [{ p: flatAt(Wt, top), o: 1 - sub(x, 0, 0.6) }] })]],
+  };
 }
 function waysOld(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
   const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined), lo = -H / 2;
@@ -397,11 +467,11 @@ let sayN = 0;
 
 // (it. 996, Julian) `onHome`: Build it first brings the shape back to its start (as Back to the start does) — it is built
 // as seen from there — and gives that turn
-export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome }: { t: VolT; r: number; h: number; a: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn; onHome?: () => Promise<Turn> }): ReactElement {
+export function VolBuild({ t, r, h, a, b = 0, onFrame, small = false, pb, turn, onHome }: { t: VolT; r: number; h: number; a: number; b?: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn; onHome?: () => Promise<Turn> }): ReactElement {
   // (it. 964) the pyramid's base, and the turn the shape has when Build it is pressed (which side is right, back, …)
   const viewRef = useRef(turn);
   viewRef.current = turn;
-  const ways = waysOf(t, r, h, a, pb), names = Object.keys(ways);
+  const ways = waysOf(t, r, h, a, pb, undefined, b), names = Object.keys(ways);
   const [way, setWay] = useState(names[0]);
   const voiceOn = useVoiceOn(), only = useVoiceOnly() && voiceOn, pg = useVoiceProg();
   const [playing, setPlaying] = useState(false);
@@ -417,7 +487,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
   const stopRef = useRef<() => void>(() => {});
   useEffect(() => { if (!names.includes(way)) setWay(names[0]); }, [t, names, way]);
   // a new shape or new numbers: stop
-  useEffect(() => () => stopRef.current(), [t, r, h, a, pb]);
+  useEffect(() => () => stopRef.current(), [t, r, h, a, b, pb]);
 
   const pgRef = useRef(pg);
   pgRef.current = pg;
@@ -431,7 +501,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
     void Promise.all([onHome ? onHome() : Promise.resolve(viewRef.current), new Promise(res => window.setTimeout(res, was ? 520 : 0)), bringFigure(true)]).then(([v]) => { if (!cancelled) play((v as Turn | undefined) ?? viewRef.current); });
   };
   const play = (view?: Turn) => {
-    const steps = waysOf(t, r, h, a, pb, view)[names.includes(way) ? way : names[0]];
+    const steps = waysOf(t, r, h, a, pb, view, b)[names.includes(way) ? way : names[0]];
     // (it. 961, Julian: the drawing came before the voice) each step: the voice starts first; the drawing starts
     // LEAD ms after the voice is really heard (Heart needs a moment to make its sound) — or, without the voice, after
     // the first words; the next step only once both the drawing and the sentence are finished
@@ -530,24 +600,17 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
     if (!on) { setAt(null); return; }
     let raf = 0, last = '';
     const look = () => {
-      const tabs = [...document.querySelectorAll<HTMLElement>('[data-vo-tab]')].map(e => e.getBoundingClientRect()).filter(q => q.width > 0);
-      if (tabs.length) {
-        const row = tabs.filter(q => Math.abs(q.top - tabs[0].top) < 10), end = row.reduce((m, q) => (q.right > m.right ? q : m), row[0]);
-        // (it. 1053, Julian: "not touching Cube — more to the right, and 20% smaller") its right edge on the tab box's (the shape
-        // tabs' own frame), a little past the last tab, never over it
-        const box = document.querySelector<HTMLElement>('[data-vo-tab]')?.parentElement?.getBoundingClientRect(), right = box ? Math.max(end.right, box.right - 4) : end.right;
-        // (the "Ex. 1 of 6" under the tab in use, or anything else of the tabs where the key would stand: under it)
-        let t = Math.max(...row.map(q => q.bottom)) + 8;
-        const bw = ref.current?.offsetWidth || 64, bh = ref.current?.offsetHeight || 26, par = document.querySelector<HTMLElement>('[data-vo-tab]')?.parentElement;
-        const things = par ? [...par.querySelectorAll<HTMLElement>('*')].filter(e => !e.childElementCount).map(e => e.getBoundingClientRect()).filter(q => q.width > 1 && q.height > 1 && q.right > right - bw - 4 && q.left < right + 4) : [];
-        for (let n = 0; n < 6; n++) { const hit = things.find(q => q.top < t + bh && q.bottom > t - 2); if (!hit) break; t = hit.bottom + 5; }
-        // (the tabs scrolled up out of sight — a phone held sideways: it waits at the screen's top, by the card's right edge)
-        let next: { r?: number; l?: number; t: number } = { r: Math.round(window.innerWidth - right), t: Math.round(Math.max(t, 8)) };
-        // (it. 1055, Julian: "on a computer, a laptop, a tablet — upright and sideways — not under Pyramid: in the corner left of
-        // Cylinder, in the way of nothing") a tablet or wider: the card's left corner, on the tabs' row, if it fits before them
-        const first = row.reduce((m, q) => (q.left < m.left ? q : m), row[0]);
-        if (window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches && box && box.left + 10 + bw <= first.left - 10)
-          next = { l: Math.round(box.left + 10), t: Math.round(first.top + (first.height - bh) / 2) };
+      // (it. 1057: the tabs are a carousel now — its arrows mark where the row starts and ends)
+      const aL = document.querySelector<HTMLElement>('[data-vo-arrow="-1"]')?.getBoundingClientRect(), aR = document.querySelector<HTMLElement>('[data-vo-arrow="1"]')?.getBoundingClientRect();
+      const card = document.querySelector<HTMLElement>('[data-vo-board]')?.getBoundingClientRect();
+      if (aL && aR && card && aR.width > 0) {
+        const bw = ref.current?.offsetWidth || 64, bh = ref.current?.offsetHeight || 26;
+        // (a phone: right under the right arrow, its right edge on the arrow's; the page scrolled past it: at the screen's top)
+        let next: { r?: number; l?: number; t: number } = { r: Math.round(window.innerWidth - aR.right), t: Math.round(Math.max(aR.bottom + 8, 8)) };
+        // (it. 1055, Julian: "on a computer, a laptop, a tablet — upright and sideways — in the corner left of Cylinder, in the way of
+        // nothing") a tablet or wider: the card's left corner, on the row of the tabs, if it fits before the left arrow
+        if (window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches && card.left + 10 + bw <= aL.left - 10)
+          next = { l: Math.round(card.left + 10), t: Math.round(aL.top + (aL.height - bh) / 2) };
         const key = `${next.r}:${next.l}:${next.t}`;
         if (key !== last) { last = key; setAt(next); }
       }

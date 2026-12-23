@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1056) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1058) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes
+- Julian: "do for the cone frustum and the pyramid frustum what you did for the cylinder, cone, pyramid: the small radius, the big one, how it is built, the radii worked out with the diagonal …; both ways — the slant and the diagonal — are separate cases, show them". VolT 5 (cone frustum, colour VO_COL[5] teal), 6 (pyramid frustum, VO_COL[6] red); tabs "Cut cone", "Cut pyramid"; examples 7 and 8 (NEX = 8); Ex gets `b` (small radius / side) and `py`: 'g' the slant (g² = h² + (R − r)²; the pyramid's s with (a − b)/2), 'D' the diagonal (D² = h² + (R + r)²; the pyramid's from a top corner to the opposite bottom one, h² + (a + b)²/2), 'inv' the slant given, back to r (b) first — by New Numbers in turn (seed % 3); whole-number triangles (TRIPLES).
+- VolumeBoard: frLines (three circles / squares R² + R·r + r², V = 1/3 · π · h · sum; the Pythagoras lines with their triangle), the Explain story (h, R, r — a, b —, volume, then the slant or diagonal with the drop from the top edge and the floor's piece, the triangle taken out; inv: the slant first, r from it). VolSpin: dims(…, b) → B; a frustum block (t 5) and t 6 in the polyhedral branch; lines h, R, r, g + hg (drop), D + hD + d (floor); by hand only its own Pythagoras' lines (FR_DEF by `pyK`). volPlay: Print (coins from R to r, a to b), frDraw (base, sides leaning in, small top), frOld ("Cut the top off a cone/pyramid", "Lift a shrinking circle/square" that stops). arModel: its pick typed 0 | 1 | 3 | 4. Explain run through on a computer (both), Print and Draw seen, the phone and tablet views.
+
+### 1057 — Volume: the shape tabs on a round carousel
+- Julian: "the shapes on the buttons are many — a carousel, a nice arrow left and right, sliding with the finger and the mouse; computer, laptop, tablet (upright, sideways) 5 at a time, a phone 3, smaller; the picked one to the middle". ShapeCarousel.tsx: the tabs measured, laid out round the picked one (the row goes round: TAB_ORDER 0, 1, 5, 2, 3, 4, 6), the track as wide as the widest group of `show` (5; 3 on a phone or sideways phone), its edges masked (fading), slides 0.7 s; drawn by a finger / the mouse (past halfway to a neighbour that one is the middle — on and on), let go: the nearest picked (a flick of 26 px: one); a trackpad's swipe one; round bevelled ‹ › keys beside it; explaining (`gone`): the others out to their sides, the arrows fade. Areas of solids (5 tabs, all seen): the row stands still (`fixed`), the picked one to the middle only while explaining. The phone's wrapped-row logic (pyrDown, row2, tabGo) gone. FloatStop: a tablet or wider, the card's left corner before the left arrow; a phone, under the right arrow.
+
 ### 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone
 - Julian: "when the triangle comes down (Pythagoras, volumes) — thin lines, yours are too thick; and big enough, on the phone too, and on desktop". TriFly.tsx TriBig: sides as bands 1.7 px as seen (`bands(P, 1.7 / sc)`, 3 units before), the right-angle mark 1.2 px; size `sc` 1.6× on a tablet or computer (as before), 1.3× on a phone (1× before; there it fills the column); room animation voTriRoomBig for both. The flight lines thinner too (1.4 dashed, 1.8 the hypotenuse). The span `relative z-10`: on the phone the figure's floor shadow hid its tip.
 
@@ -750,10 +757,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels
 - Julian: "after Lift a circle (or any way), the section — circles, the triangle inside — comes all at once: bring it in smoothly, the opacity growing to 100%". VolSpin.tsx: `appear` (0.9 s, smoothstep) from the moment the frames of How it is built end (`hadFrame`); `secStart()` marks where what is drawn inside begins (round shapes: from the level radius; cube / pyramid: after the edges) and that part, words included, is put in a `<g opacity>` while it fades in.
 - "On pyramids with more sides the words crowd: put each at another level — h at one, the next lower …". `beside(…, pf)`: where along its line a word would rather stand (penalty 24·k per unit off it, 8·k for the plain middle): from the top h 0.3, s 0.5, e 0.72; on the base r 0.42 (from O), R 0.68. Checked on the square, pentagon and hexagon pyramids.
-
-### 1042 — The Back key 4 px higher
-- Julian: "Back 3–4 px higher, only that; when it comes down with the box of Build it it touched the bottom". BoardBack.tsx: 26 px under the card (30) — the same distance kept everywhere, so it follows the card's growing box 4 px higher too.
-
-### 1041 — Spin slowly / Stop: the same width
-- Julian: "pressed, Spin slowly shrinks to Stop and moves the other keys — it must keep its width". VolSpin.tsx VolSpinControls: both words stacked in one grid cell, the one not in use `invisible` (as Build it / Stop in volPlay). Measured at 1440×900, 768×1024, 390×844: no key moves or changes width.
 

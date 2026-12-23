@@ -60,7 +60,7 @@ export function makeAr(kind: ArKind, r: Rng = freshRng(), lv = 1): ProbQ {
   const big = lv >= 3;
   switch (kind) {
     case 'net': {
-      const t = r.pick([0, 1, 3, 4] as VolT[]), [p, q] = tripOf(r, 1, 12), [R, H] = t === 0 ? cylOf(r, 1) : [p, q];
+      const t = r.pick([0, 1, 3, 4] as (0 | 1 | 3 | 4)[]), [p, q] = tripOf(r, 1, 12), [R, H] = t === 0 ? cylOf(r, 1) : [p, q];
       const pic = <ArFig t={t} r={R} h={H} a={t === 4 ? 2 * p : 4} net words={false} />;
       const why = { 0: 'Two circles and a rectangle: the rectangle rolls up around them', 1: 'One circle and a slice of a bigger circle: the slice rolls up to a point', 2: '', 3: 'Six equal squares: they fold into a box', 4: 'A square and four equal triangles: they meet at the top' }[t];
       return { kind, ask: <>A solid, opened flat. <Hl>Which one is it?</Hl></>, pic, ans: { t: 'choice', v: NAMES[t], opts: ['Cylinder', 'Cone', 'Cube', 'Pyramid'] }, answer: NAMES[t],

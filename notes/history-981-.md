@@ -317,3 +317,9 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 - "The edge names flicker and jerk (pentagon, hexagon pyramids)": VolSpin `put` keeps each word's candidate place (bonus 6·k) unless another is clearly better, welded to its line; a change of place (or its side of the line turning over, > 20·k at once) glides 0.6 s (`wordMem`, a re-render each frame while gliding). Measured on the hexagon pyramid spinning: steps ≤ 1 px, the one change 10 px at most per frame.
 - "Build it: the box must not just appear": volPlay.tsx — the row opens (grid-template-rows 0fr → 1fr, 0.45 s), then the box comes up (PageStyles.css `voCapIn`: opacity, scale .92 → 1, 0.3 s late); Stop / the end close it the same way, the last words kept meanwhile (`lastCap`); built again: the old box closes first (520 ms), then opens with the new words. The card, and the Back key under it, follow.
 - Print: every coin is the shape's own slice (`coin(m0, m1, …)`, `real(y)`): the cone's and the pyramid's last one their tip, the ball's slices curved in; slower — 5 s for the first, 1.3 s for each next, the same for all; the end (3.6 s): the stripes and seams fade while the whole shape comes up through them.
+
+### 1041 — Spin slowly / Stop: the same width
+- Julian: "pressed, Spin slowly shrinks to Stop and moves the other keys — it must keep its width". VolSpin.tsx VolSpinControls: both words stacked in one grid cell, the one not in use `invisible` (as Build it / Stop in volPlay). Measured at 1440×900, 768×1024, 390×844: no key moves or changes width.
+
+### 1042 — The Back key 4 px higher
+- Julian: "Back 3–4 px higher, only that; when it comes down with the box of Build it it touched the bottom". BoardBack.tsx: 26 px under the card (30) — the same distance kept everywhere, so it follows the card's growing box 4 px higher too.
