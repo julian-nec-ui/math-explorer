@@ -529,7 +529,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     if (!el || !sc || !S.sel || run || tall || low) { if (figMax !== 9999) setFigMax(9999); return; }
     // (the rest of the board = all but the row of the picture and the formulas — the taller of the two sets that row)
     const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH;
-    const rest = el.offsetHeight - row, room = Math.floor(sc.clientHeight - rest - 16);
+    const rest = el.offsetHeight - row, room = Math.floor((sc.clientHeight - parseFloat(getComputedStyle(sc).paddingBottom || '0')) - rest - 16);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
   const L = area ? areaLinesOf(S.t, e) : S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, true, S.t, pb);

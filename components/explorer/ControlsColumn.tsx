@@ -117,6 +117,29 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   const land = useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
   // (it. 951, Julian) the topics with a board card (Place Value … Volume): on a wide screen Step delay goes up and the
   // card down (each board: desk:pt-[52px]), the two on one line, halfway between where they were
+  // (it. 1032, Julian: "Step delay back where it was, its top on the window's top") a wide card on a tablet / desktop: Step delay on
+  // the left, its top in line with the board card's top (measured, as if the area were not scrolled)
+  const [sideX, setSideX] = useState(0), [sideTop, setSideTop] = useState<number | null>(null), side = !!row && !land && sideTop !== null, [sideLeft, setSideLeft] = useState(0);
+  useEffect(() => {
+    if (!row) { setSideTop(null); return; }
+    let raf = 0, was = -1;
+    const look = () => {
+      raf = requestAnimationFrame(look);
+      const sc = document.querySelector<HTMLElement>('.steps-scroll[data-enter="f"]'), card = sc?.querySelector<HTMLElement>('[data-vo-board], [data-tour-avoid]'), col = colRef.current;
+      // (a phone, upright or sideways: as it was)
+      if (!window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches) { if (was !== -1) { was = -1; setSideTop(null); } return; }
+      if (!sc || !card || !col) return;
+      const t = Math.round(card.getBoundingClientRect().top + sc.scrollTop - col.getBoundingClientRect().top);
+      if (Math.abs(t - was) > 1) { was = t; setSideTop(t); }
+      // (the drum's left edge on Learning's)
+      const lr = document.querySelector('[data-mode-row]')?.getBoundingClientRect();
+      if (lr) setSideX(Math.round(lr.left - col.getBoundingClientRect().left));
+      // (a tablet: Explain to Me, New Numbers, Stop over the card, their left edge on the card's)
+      setSideLeft(Math.max(0, Math.round(card.getBoundingClientRect().left - col.getBoundingClientRect().left)));
+    };
+    raf = requestAnimationFrame(look);
+    return () => cancelAnimationFrame(raf);
+  }, [row, colRef]);
   const cardOp = ['placevalue', 'moneytime', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal'].includes(problem.activeOp);
   const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7 - (cardOp && !testing && !lessons ? CARD_UP : 0);
   // (it. 895, Julian: the clock sat in a different place after Lessons than after Learning — the column follows the
@@ -210,7 +233,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
     </div>
   );
   return (
-    <div ref={colRef} data-controls className={`${landFull ? 'hidden!' /* (it. 1025) the frame takes the whole width */ : ''} ${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 ${row === 'corner' ? 'desk:left-auto! desk:right-2 desk:w-max!' : row === 'row' ? 'desk:relative! desk:w-full! desk:max-w-none! desk:ml-0! desk:mt-2' : ''} land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...(row && !land ? toRem({ top: row === 'corner' ? -52 : 0 }) : toRem({ top: colTop - (activeOp === 'lines' && !land ? LINES_UP : 0) })), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
+    <div ref={colRef} data-controls className={`${landFull ? 'hidden!' /* (it. 1025) the frame takes the whole width */ : ''} ${lessons ? 'hidden!' : testing ? 'max-md:hidden!' /* (it. 328) Testing on a phone: nothing here — the test frame has its own clock, and Whole / Decimal is in its set-up */ : ''} flex flex-col gap-2 w-full md:w-max md:max-w-60 md:absolute md:left-0 ${row === 'corner' ? 'desk:w-max!' : row === 'row' ? 'desk:relative! desk:w-full! desk:max-w-none! desk:ml-0! desk:mt-2' : ''} land:w-[22rem]! land:max-w-none! ${EDGE_5} md:z-10`} style={{ ...(row && !land ? toRem({ top: 0 }) : toRem({ top: colTop - (activeOp === 'lines' && !land ? LINES_UP : 0) })), ...(colW ? ({ '--col-w': `${colW}rem` } as CSSProperties) : {}) }}>
       {/* INTEGER | FLOAT (Redo is gone: Explain to Me starts from the beginning anyway, Julian), then in division
           CLASSIC and EQUAL DECIMALS, each on its own row: everything as wide as the drums' box (Julian) */}
       {/* On a phone (under md) the column is a normal row above the board: the elapsed time on its own line, at the top,
@@ -226,7 +249,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) on a phone 4px lower: 5px between the elapsed time's digits and the step delay's drum, as between the drum and Pause / Prev / Next */}
       {/* (it. 880, Julian) a phone held upright: the switches' grid exactly as wide as the Explain to Me box (in it, edge
           to edge): the left switch starts at the box's left edge, the right one ends at its right edge */}
-      <div ref={gridRef} className={`relative grid w-max phone:portrait:w-[calc(100%+0.375rem)]! phone:portrait:-ml-[0.1875rem] grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1 ${row === 'row' ? 'desk:flex! desk:w-full! desk:flex-row-reverse desk:items-center desk:justify-between desk:lg:pl-[22.5rem] desk:lg:-mt-[0.7rem]' : ''}`} style={gridW !== null ? toRem({ width: gridW }) : undefined}>
+      <div ref={gridRef} className={`relative grid w-max phone:portrait:w-[calc(100%+0.375rem)]! phone:portrait:-ml-[0.1875rem] grid-cols-[1fr_1fr] md:grid-cols-[auto_1fr] gap-2 phone:mt-1 ${row === 'row' ? 'desk:flex! desk:w-full! desk:items-center desk:justify-start desk:lg:justify-end desk:lg:pl-[22.5rem] desk:lg:-mt-[0.7rem]' : ''}`} style={row === 'row' ? { paddingLeft: typeof window !== 'undefined' && window.innerWidth < 1024 ? sideLeft : 0 } : gridW !== null ? toRem({ width: gridW }) : undefined}>
       {/* Elapsed time (Julian), tablet / desktop: first, where INTEGER / FLOAT were (its top is what the column lines up
           with the line under the operands, data-colanchor), everything else under it. TIME ELAPSED over the digits, both
           centred on the buttons; placed absolutely in a row as tall as they are, so the timer (a little wider than the
@@ -304,10 +327,11 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
           (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
           sits on the first one's row, 1rem after it */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 ${noSwitchRow ? 'land:h-[1.875rem]' : 'land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap'}`} style={{ ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
+      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 ${noSwitchRow ? 'land:h-[1.875rem]' : 'land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap'}`} style={side ? { position: 'absolute', left: sideX, top: (sideTop ?? 0) + 17, margin: 0, display: 'block', width: 'max-content', zIndex: 5 } : { ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
         {/* (Julian, it. 266) phone, upright or sideways: bigger, its drum 10px after it (not at the far end) */}
-        <span className="text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
-        <div className="relative desk:left-[6px]">
+        {/* (it. 1032, Julian) beside a wide card: the drum's left edge on Learning's, the words centred over the drum */}
+        <span className={`text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500 ${side ? 'absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+6px)]' : ''}`}>Step delay</span>
+        <div className={`relative ${side ? '' : 'desk:left-[6px]'}`}>
           <CountDrum
             value={stepDelay}
             min={0}

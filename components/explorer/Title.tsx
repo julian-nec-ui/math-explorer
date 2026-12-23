@@ -31,7 +31,36 @@ const TITLE_3D: CSSProperties = {
 // `slotRef`: from lg up a slot as wide as the longest title (MULTIPLICATION), so the control band doesn't move between operations
 // `under`: what sits 20px under the name (on a phone 0.3125rem, Julian: everything below moves up), aligned with it on the left (the learning / testing switch, Julian): in the flow on
 // a phone; from desk up hanging under the title's row, so nothing else moves
-export function Title({ slotRef, titleRef, label, color, under, crumb, index = 0 }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode; crumb?: ReactNode; index?: number }): ReactElement {
+// (it. 1032, Julian: "the Roadmap after the title, on the same level, on the left, as a breadcrumb") a tablet / laptop / desktop: the
+// breadcrumb beside the title, as much of it as there is room for before what stands on the right of the title's row (the buttons,
+// the tabs, the user): never on a second row while a shorter form fits (`data-lv`, globals.css .mx-crumbs-beside)
+function CrumbBeside({ label, children }: { label: string; children: ReactNode }): ReactElement {
+  const ref = useRef<HTMLDivElement>(null);
+  const [lv, setLv] = useState(0);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const f = () => setW(window.innerWidth * 10000 + window.innerHeight);
+    window.addEventListener('resize', f);
+    const id = window.setInterval(f, 700);
+    return () => { window.removeEventListener('resize', f); window.clearInterval(id); };
+  }, []);
+  useLayoutEffect(() => { setLv(0); }, [label, w]);
+  useLayoutEffect(() => {
+    const el = ref.current, head = el?.closest('[data-head-row]');
+    if (!el || !head || lv >= 4) return;
+    const r = el.getBoundingClientRect(), row = (el.parentElement ?? el).getBoundingClientRect(), nav = el.firstElementChild as HTMLElement | null, right = r.left + (nav?.scrollWidth ?? r.width);
+    let stop = window.innerWidth - 12;
+    head.querySelectorAll<HTMLElement>('button, nav, [role="switch"], [data-band-head]').forEach(o => {
+      if (el.contains(o) || o.closest('[aria-hidden="true"]') || getComputedStyle(o).visibility === 'hidden') return;
+      const q = o.getBoundingClientRect();
+      if (q.width && q.left > r.left - 2 && q.top < row.bottom + 6 && q.bottom > row.top - 10) stop = Math.min(stop, q.left);
+    });
+    if (right > stop - 16) setLv(v => v + 1);
+  });
+  return <div ref={ref} data-lv={lv} className="mx-crumbs-beside hidden desk:block">{children}</div>;
+}
+
+export function Title({ slotRef, titleRef, label, color, under, crumb, beside, index = 0 }: { slotRef: RefObject<HTMLDivElement | null>; titleRef: RefObject<HTMLHeadingElement | null>; label: string; color: string; under?: ReactNode; crumb?: ReactNode; beside?: ReactNode; index?: number }): ReactElement {
   // (Julian, it. 320 — model B) another operation: the old name slides OUT to one side while the new one slides IN from
   // the other, like a page turning, in the same 0.8s and ease as the board. A tab to the right: the new name comes from
   // the right, the old one leaves to the left; a tab to the left: the other way round. Not when the page opens (only
@@ -67,6 +96,7 @@ export function Title({ slotRef, titleRef, label, color, under, crumb, index = 0
         {out.label.toUpperCase()}
       </div>
     )}
+    <div className="relative w-max">
     <h1
       ref={titleRef}
       key={label}
@@ -76,6 +106,8 @@ export function Title({ slotRef, titleRef, label, color, under, crumb, index = 0
     >
       {label.toUpperCase()}
     </h1>
+    {beside && <CrumbBeside label={label}>{beside}</CrumbBeside>}
+    </div>
     {/* (it. 326) hanging under the title only from lg up, where the tabs share the title's row; narrower (a tablet held
         upright, a 1280px desktop) the tabs have a row of their own under the title, and the switch hanging there lay
         over them — there it stays in the flow, between the title and the tabs */}

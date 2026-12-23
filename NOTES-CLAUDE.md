@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1031) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1032) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -704,6 +704,12 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board
+- Julian: Roadmap › 8th Grade › Functions beside the title, on its row (Title.tsx `CrumbBeside`, globals.css .mx-crumbs-beside): it shortens itself instead of wrapping (lv 0 all; 1 "8th"; 2 the road's picture; 3 without the topic; 4 under the title). The Roadmap crumb on the right is gone there (`contents desk:hidden`). Phone untouched.
+- Step delay on the left again (ControlsColumn `side`): the drum's left edge on Learning's (`[data-mode-row]`), the words centred over it, their top on the board card's top; the area `desk:pl-[5.75rem]`. A tablet upright: Explain to Me / New Numbers / Stop over the card, their left edge on its.
+- Back (BoardBack.tsx, .mx-board-back): under the card, its right edge on the card's, 30 px below; dark brushed steel, only "BACK", presses down 3 px; away while explaining and in Lessons / Testing. The area keeps `desk:pb-[4.6rem]` for it (boardShell / VolumeBoard subtract that padding).
+- Sample shown to Julian: artifact 2af07ae5 (Mostra Step delay și Back).
 
 ### 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line
 - See R23. The board (4 signs and a minus before the x), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.

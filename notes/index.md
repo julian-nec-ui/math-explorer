@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board — Title.tsx, globals.css, BoardBack.tsx — NOTES-CLAUDE.md
 - 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — NOTES-CLAUDE.md
 - 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — NOTES-CLAUDE.md
 - 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection — – — NOTES-CLAUDE.md

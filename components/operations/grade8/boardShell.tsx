@@ -132,7 +132,7 @@ export function BoardShell({ mem, tabs = [], c: c0 = '#38bdf8', top, tab = 0, on
   useLayoutEffect(() => {
     const el = rootRef.current, sc = el?.closest('.steps-scroll') as HTMLElement | null;
     if (!el || !sc || run || tall || low) { if (figMax !== 9999) setFigMax(9999); return; }
-    const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH, room = Math.floor(sc.clientHeight - (el.offsetHeight - row) - 24);
+    const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH, room = Math.floor((sc.clientHeight - parseFloat(getComputedStyle(sc).paddingBottom || '0')) - (el.offsetHeight - row) - 24);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   });
   // (a phone upright: the card reaches out to the screen's sides, as Volume's)
