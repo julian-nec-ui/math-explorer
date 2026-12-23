@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels — VolSpin.tsx — NOTES-CLAUDE.md
 - 1042 — The Back key 4 px higher — BoardBack.tsx — NOTES-CLAUDE.md
 - 1041 — Spin slowly / Stop: the same width — VolSpin.tsx — NOTES-CLAUDE.md
 - 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape — VolSpin.tsx, volPlay.tsx, PageStyles.css — NOTES-CLAUDE.md
@@ -440,8 +441,8 @@
 - 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject — – — notes/history-981-.md
 - 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters — – — notes/history-981-.md
 - 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat — – — notes/history-981-.md
+- 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come — – — notes/history-981-.md
 - 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection — – — NOTES-CLAUDE.md
-- 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come — – — NOTES-CLAUDE.md
 - 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — notes/history-981-.md
 - 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — notes/history-981-.md
 - 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — notes/history-981-.md

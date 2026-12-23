@@ -252,3 +252,10 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 - Tested with a made-up voice (not the natural one, not a real phone). Unfolding: 5 solids at 384 × 760, 844 × 390, 768 × 1024, 1280 × 720. Explain to
   Me: all five on the phone, the pyramid sideways, the cone on a tablet, the cylinder on a computer. The hold in it 9 of 9 (cylinder, phone). All 9 lessons on the
   phone (Learn, Show me), lessons 2, 5, 6 sideways; Try it and the test only looked at. 7200 questions: whole answers, 3750 at most. Tour, phone, to its end.
+
+### 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come
+- See R21. The board (4 kinds; ends and marble dragged; in / out buttons; a number tried), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels,
+  the tour, the PDF. A lesson's questions use only what it and the ones before it taught (kinds inside, readC, endC, readO, endO).
+- Tested with a made-up voice (not the natural one, not a real phone). At rest: 360, 384, 412 upright, 844 × 390, 768, 820 upright, 1024 × 768, 1180, 1280, 1366, 1920:
+  numbers apart, nothing out, no scrolling on a computer. Explain to Me: closed (phone, 1024, 1440), open (768), half-open (phone, 1920), infinite (844 × 390, 1280). The
+  hold 9 of 9 on the phone. Lessons 1–9 on the phone, 6, 8, 9 on a tablet. 9500 questions checked. Tour on the phone, to its end. The PDF looked at.

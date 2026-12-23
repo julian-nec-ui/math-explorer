@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1042) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1043) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels
+- Julian: "after Lift a circle (or any way), the section — circles, the triangle inside — comes all at once: bring it in smoothly, the opacity growing to 100%". VolSpin.tsx: `appear` (0.9 s, smoothstep) from the moment the frames of How it is built end (`hadFrame`); `secStart()` marks where what is drawn inside begins (round shapes: from the level radius; cube / pyramid: after the edges) and that part, words included, is put in a `<g opacity>` while it fades in.
+- "On pyramids with more sides the words crowd: put each at another level — h at one, the next lower …". `beside(…, pf)`: where along its line a word would rather stand (penalty 24·k per unit off it, 8·k for the plain middle): from the top h 0.3, s 0.5, e 0.72; on the base r 0.42 (from O), R 0.68. Checked on the square, pentagon and hexagon pyramids.
+
 ### 1042 — The Back key 4 px higher
 - Julian: "Back 3–4 px higher, only that; when it comes down with the box of Build it it touched the bottom". BoardBack.tsx: 26 px under the card (30) — the same distance kept everywhere, so it follows the card's growing box 4 px higher too.
 
@@ -769,11 +773,4 @@ mai facem, unde e în cod. Cele mai noi sus.
   scrolls the page; into Volume and back to its chapter.
 - Union & intersection, with a made-up voice: at rest 360, 384, 768, 844 × 390, 1024, 1366, 1920. Explain to Me: 3 cases on the phone, one on a tablet, one at 1366. The hold 9 of 9. The 9 lessons on
   the phone. ∩ and ∪ checked number by number on 15 000 pairs; 9500 questions. The test looked at only on its first question.
-
-### 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come
-- See R21. The board (4 kinds; ends and marble dragged; in / out buttons; a number tried), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels,
-  the tour, the PDF. A lesson's questions use only what it and the ones before it taught (kinds inside, readC, endC, readO, endO).
-- Tested with a made-up voice (not the natural one, not a real phone). At rest: 360, 384, 412 upright, 844 × 390, 768, 820 upright, 1024 × 768, 1180, 1280, 1366, 1920:
-  numbers apart, nothing out, no scrolling on a computer. Explain to Me: closed (phone, 1024, 1440), open (768), half-open (phone, 1920), infinite (844 × 390, 1280). The
-  hold 9 of 9 on the phone. Lessons 1–9 on the phone, 6, 8, 9 on a tablet. 9500 questions checked. Tour on the phone, to its end. The PDF looked at.
 

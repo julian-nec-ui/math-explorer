@@ -98,6 +98,16 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const gliding = useRef(false);
   useEffect(() => { if (!gliding.current) return; const id = requestAnimationFrame(() => wordTick(n => n + 1)); return () => cancelAnimationFrame(id); });
   gliding.current = false;
+  // (it. 1043, Julian: "after a way is built, the section — circles, triangle inside — came all at once: bring it in smoothly")
+  // the frames of How it is built over: what is drawn inside the shape and its words fade in (0.9 s)
+  const hadFrame = useRef(!!frame), appearT0 = useRef(-1);
+  if (hadFrame.current && !frame) appearT0.current = typeof performance !== 'undefined' ? performance.now() : 0;
+  hadFrame.current = !!frame;
+  const appearU = appearT0.current < 0 ? 1 : Math.min(1, ((typeof performance !== 'undefined' ? performance.now() : 0) - appearT0.current) / 900);
+  if (appearU < 1) gliding.current = true;
+  const appear = appearU * appearU * (3 - 2 * appearU);
+  let secAt = -1;
+  const secStart = () => { if (secAt < 0) secAt = out.length; };
   const mix = (p: V3, q: V3, f: number): V3 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
   const lk = frame?.look;
   const { ax, ay, az } = turn;
@@ -206,12 +216,14 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     if (on) out.push(word(`w${key++}`, shown[0], shown[1], s, fill, size));
   };
   // the places for a word along the line p–q: on the side away from `o` first
-  const beside = (own: number, s: string, o?: number[], inner = 5) => {
+  // (it. 1043, Julian: "the pyramid's words at different levels, so they never crowd") `pf`: where along its line a word would
+  // rather stand (0.5 the middle)
+  const beside = (own: number, s: string, o?: number[], inner = 5, pf = 0.5) => {
     const [p, q] = segs[own], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
     let ux = -dy / l, uy = dx / l;
     if (o && ux * (o[0] - (p[0] + q[0]) / 2) + uy * (o[1] - (p[1] + q[1]) / 2) > 0) { ux = -ux; uy = -uy; }
     const base = (s.length * 0.29 + 0.12) * fs * Math.abs(ux) + 0.5 * fs * Math.abs(uy) + 6 * k, cands: { p: number[]; pen: number }[] = [];
-    [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8].forEach(f => [1, 1.35, 1.8].forEach((m, mi) => [1, -1].forEach(sd => cands.push({ p: [p[0] + dx * f + ux * base * m * sd, p[1] + dy * f + uy * base * m * sd], pen: mi * 2 * k + Math.abs(f - 0.5) * 8 * k + (o && sd < 0 ? inner * k : 0) }))));
+    [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3].map(d => Math.min(0.85, Math.max(0.15, pf + d))).forEach(f => [1, 1.35, 1.8].forEach((m, mi) => [1, -1].forEach(sd => cands.push({ p: [p[0] + dx * f + ux * base * m * sd, p[1] + dy * f + uy * base * m * sd], pen: mi * 2 * k + Math.abs(f - pf) * (pf === 0.5 ? 8 : 24) * k + (o && sd < 0 ? inner * k : 0) }))));
     return cands;
   };
   // (the shape's words: put when all its lines are known)
@@ -271,6 +283,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       if (pv) { const p = pr(V[e.v[0]]), q = pr(V[e.v[1]]); edgeIx.set(kk, seg2.length); seg2.push([p, q]); if (e.v.includes(nb) && e.v.includes(pv.vi % nb) && sv('e') > 0) { rest(V[nb], V[pv.vi % nb], sv('e')); return; } }
       const vis = e.f.some(fi => seen(faces[fi].n)); curve([V[e.v[0]], V[e.v[1]]], () => vis, c1, pv ? 1.4 : 2.2, false);
     });
+    secStart();
     if (t === 3) {
       // the bottom diagonal d, the vertical edge a, the long diagonal D: a right triangle
       const P0 = V[0], P2 = V[2], P6 = V[6];
@@ -339,16 +352,17 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
       const of = (i: number) => segs.findIndex(g => g === seg2[i]);
       const [jh, jR, je, jr, js] = [seg(T0, O), seg(O, Vi), seg(T0, Vi), seg(O, M), seg(T0, M)];
       // (the base's numbers first: on its outer edges they have the fewest places to go)
-      const L2 = labs.map(l => ({ ...l, own: of(l.own) }));
+      const L2: { own: number; s: string; c: string; on: boolean; pf?: number }[] = labs.map(l => ({ ...l, own: of(l.own) }));
       // (it. 1025) of its equal sides, the one nearest to us — not the one with M, r and s —: a word on a side at the back
       // stood in the middle of the pyramid, by h
       const equal = (i: number) => (pb.id === 'tri' ? [i] : pb.id === 'rect' || pb.id === 'para' ? [i, (i + 2) % nb] : [...Array(nb).keys()]);
       const near = (i: number) => { const m = rotAt(mix(V[i], V[(i + 1) % nb], 0.5), st); return -m[1] - (i === fi ? 1e4 : 0); };
       pb.edges(a).forEach(([i0, txt]) => { const i = equal(i0).reduce((b, x) => (near(x) > near(b) ? x : b)); const j = edgeIx.get([...E.keys()].find(kk => { const v = E.get(kk)!.v; return v.includes(i) && v.includes((i + 1) % nb); }) ?? ''); if (j !== undefined) L2.unshift({ s: al ?? txt, own: of(j), c: '#fff', on: sv('a') >= 1 }); });
-      L2.push({ s: hl ?? `h = ${h}`, own: jh, c: '#fff', on: ih >= 0 && sv('h') >= 1 });
-      if (sv('R') > 0 || sv('e') > 0 || show) L2.push({ s: 'R', own: jR, c: '#fff', on: iR >= 0 && sv('R') >= 1 }, { s: 'e', own: je, c: '#fff', on: ie >= 0 && sv('e') >= 1 });
-      if (sv('r') > 0 || sv('s') > 0 || show) L2.push({ s: rl ?? 'r', own: jr, c: '#fff', on: ir >= 0 && sv('r') >= 1 }, { s: 's', own: js, c: '#fff', on: is >= 0 && sv('s') >= 1 });
-      L2.forEach(l => { const g = segs[l.own]; if (g && Math.hypot(g[1][0] - g[0][0], g[1][1] - g[0][1]) / k >= 20) put(l.s, beside(l.own, l.s), l.own, l.c, fs, l.on); });
+      // (it. 1043) from the top: h high up its line, s lower, e lower still; on the base: r near O, R farther out
+      L2.push({ s: hl ?? `h = ${h}`, own: jh, c: '#fff', on: ih >= 0 && sv('h') >= 1, pf: 0.3 });
+      if (sv('R') > 0 || sv('e') > 0 || show) L2.push({ s: 'R', own: jR, c: '#fff', on: iR >= 0 && sv('R') >= 1, pf: 0.68 }, { s: 'e', own: je, c: '#fff', on: ie >= 0 && sv('e') >= 1, pf: 0.72 });
+      if (sv('r') > 0 || sv('s') > 0 || show) L2.push({ s: rl ?? 'r', own: jr, c: '#fff', on: ir >= 0 && sv('r') >= 1, pf: 0.42 }, { s: 's', own: js, c: '#fff', on: is >= 0 && sv('s') >= 1, pf: 0.5 });
+      L2.forEach(l => { const g = segs[l.own]; if (g && Math.hypot(g[1][0] - g[0][0], g[1][1] - g[0][1]) / k >= 20) put(l.s, beside(l.own, l.s, undefined, 5, l.pf ?? 0.5), l.own, l.c, fs, l.on); });
       spots.forEach(([p0, c, txt, on]) => {
         const q = pr(p0), cands: { p: number[]; pen: number }[] = [];
         for (let i = 0; i < 12; i++) { const an = (i / 12) * 2 * Math.PI; [0.8, 1.15, 1.6].forEach((m, mi) => cands.push({ p: [q[0] + Math.cos(an) * fs * m + Math.cos(an) * 4 * k, q[1] + Math.sin(an) * fs * m + Math.sin(an) * 4 * k], pen: mi * 1.5 * k })); }
@@ -404,6 +418,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     // seen from above, dotted, r on it") the radius of the right triangle is fixed in the shape at SEC30 — it turns with it;
     // the level radius of it. 1036 (square to the sides) stays, white and dotted
     const lv = level(-H / 2), ea = SEC30, ec = Math.cos(ea), es = Math.sin(ea), ta = level(H / 2);
+    secStart();
     curve([[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
     if (t === 0) curve([[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], () => seen([0, 1, 0]), '#fff', 1.6, false);
     const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es];
@@ -429,6 +444,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const mid = (ps: V3[], i: number): V3 => ps[i].map((v, j) => (v + ps[(i + 1) % N][j]) / 2 / R) as V3;
     curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
     const lv = level(0), ea = SEC30, ec = Math.cos(ea), es = Math.sin(ea);
+    secStart();
     curve([[0, 0, 0], [R * Math.cos(lv), 0, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
     // (it. 1040: "the ball must be seen to turn") two more meridians, fixed in it, 60° apart
     for (const q of [Math.PI / 3, (2 * Math.PI) / 3]) { const m: V3[] = mer.map(p => [p[2] * Math.sin(q), p[1], p[2] * Math.cos(q)]); curve(m, i => seen(mid(m, i)), c1, 1.1, true, 0.55); }
@@ -446,6 +462,7 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   }
 
   }
+  if (!frame && secAt >= 0 && appear < 1) out.splice(secAt, out.length - secAt, <g key="sec" opacity={appear}>{out.slice(secAt)}</g>);
 
   // dragging; inertia after letting go
   const ref = useRef<SVGSVGElement>(null);
