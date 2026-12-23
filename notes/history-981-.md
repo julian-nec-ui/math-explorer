@@ -216,3 +216,17 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 ### 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held
 - See R16. Tested with a real touch pipeline (Chrome, phone emulation, a made-up voice) at ~100 moments over the five shapes,
   two of them on a phone held sideways too: before, every scroll during "Let's resume" was missed; now 0 missed.
+
+### 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back
+- ResumeHold moved from VolumeBoard to MathExplorer; Pause is a hold everywhere (« » and the tour as before).
+- Fixed on the way: a hold in the pause between two sentences said the last one again; "Let's resume" was said with the voice
+  off; a one-word sentence ("Done!") went on being "said"; the page / balloon scrolled itself while held; lines' tweens.
+- Tested (real touch / wheel, a made-up voice): all 18 subjects, phone upright and sideways (Equations only sideways),
+  9 of them on a computer too: held, nothing moves, goes on, reaches the end. Where all fits on the screen: by the Pause button.
+
+### 1022 — Two more built-in test accounts: adi, vlad
+- `lib/accounts.ts`, made like the others (salt + PBKDF2 fingerprint); lower case, typed in any case.
+
+### 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it
+- See R17. Tested over the five shapes on phones upright (360–412 wide) and sideways, a tablet upright, a computer (560 and 720
+  high): the shape never leaves the screen; the hold and Resume as before. A made-up voice; no real phone yet.

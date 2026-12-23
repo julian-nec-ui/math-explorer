@@ -419,6 +419,9 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1038 — The Back key's arrow: 7% bigger, longer on hover — BoardBack.tsx, globals.css — NOTES-CLAUDE.md
+- 1037 — The right-angle mark on the radius; the little triangle before "Pythagoras" bigger; Back on the left — VolSpin.tsx, TriFly.tsx, BoardBack.tsx — NOTES-CLAUDE.md
+- 1036 — Volume: the radius level on the screen, out to where the side starts — volPlay.tsx, VolSpin.tsx — NOTES-CLAUDE.md
 - 1035 — Step delay: its words' top on the top edge of the board card — ControlsColumn.tsx — NOTES-CLAUDE.md
 - 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle — picFit.ts, eqGeo.tsx, WandPointer.tsx, stickFig.ts, unGeo.tsx, TriFly.tsx — NOTES-CLAUDE.md
 - 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows — volPlay.tsx — NOTES-CLAUDE.md
@@ -426,15 +429,15 @@
 - 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — NOTES-CLAUDE.md
 - 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — NOTES-CLAUDE.md
 - 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held — – — notes/history-981-.md
+- 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — notes/history-981-.md
+- 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — notes/history-981-.md
+- 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it — – — notes/history-981-.md
 - 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection — – — NOTES-CLAUDE.md
 - 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come — – — NOTES-CLAUDE.md
 - 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat — – — NOTES-CLAUDE.md
 - 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters — – — NOTES-CLAUDE.md
 - 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject — – — NOTES-CLAUDE.md
 - 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box — stickFig.ts — NOTES-CLAUDE.md
-- 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it — – — NOTES-CLAUDE.md
-- 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — NOTES-CLAUDE.md
-- 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — NOTES-CLAUDE.md
 - 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — notes/history-981-.md
 - 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — notes/history-981-.md
 - 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — notes/history-981-.md

@@ -73,10 +73,12 @@ export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): Re
 }
 
 // the little triangle at the start of its line (where the real one comes to)
+// (it. 1037, Julian: "the triangle left of Pythagoras is small — taller, in proportion, on every device") 1.55× (2.2 × 1.7em before)
+const ICON_W = '3.4em', ICON_H = '2.65em';
 export function TriIcon({ spec }: { spec: TriSpec }): ReactElement {
   const W = 36, H = 28, [a, b, c] = flat(4, 3, W - 8, H - 6, spec.hh, spec.bb), z = 4, [c0, c1, c2] = spec.cols;
   return (
-    <span data-vo-tri={spec.kind} aria-hidden="true" className="inline-block align-middle mr-[0.45em] transition-opacity duration-300" style={{ width: '2.2em', height: '1.7em' }}>
+    <span data-vo-tri={spec.kind} aria-hidden="true" className="inline-block align-middle mr-[0.45em] transition-opacity duration-300" style={{ width: ICON_W, height: ICON_H }}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-full overflow-visible">
         <polygon points={[a, b, c].map(p => p.join(',')).join(' ')} fill={c2} fillOpacity={0.16} />
         <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c0} strokeWidth={1.6} strokeDasharray="3 2.5" />
@@ -163,7 +165,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     };
     // (it. 996, Julian: "bigger while it stays there"; it. 997: and over no word) it lands big — about 92 × 66 px —: the
     // little one's place in the line grows to that size, the words making room, and grows back as it leaves
-    const room = (on: boolean) => { if (!slot0) return; slot0.style.width = on ? '92px' : '2.2em'; slot0.style.height = on ? '66px' : '1.7em'; };
+    const room = (on: boolean) => { if (!slot0) return; slot0.style.width = on ? '92px' : ICON_W; slot0.style.height = on ? '66px' : ICON_H; };
     const tgt = (): number[][] | null => {
       const s = o.slot(); if (!s) return null;
       const r = s.getBoundingClientRect();
@@ -171,7 +173,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       return flat(r.left + 2, r.top + 4, r.width - 8, r.height - 22, hh, bb);
     };
     if (slot0 && !o.stay) { slot0.style.transition = 'width .8s cubic-bezier(.45,0,.25,1), height .8s cubic-bezier(.45,0,.25,1), opacity .3s'; room(true); }
-    const finish = () => { svg.remove(); if (slot0) slot0.style.opacity = ''; if (slot0 && !o.stay) { slot0.style.width = '2.2em'; slot0.style.height = '1.7em'; } if (row) row.style.backgroundColor = ''; busy = false; done(); };
+    const finish = () => { svg.remove(); if (slot0) slot0.style.opacity = ''; if (slot0 && !o.stay) { slot0.style.width = ICON_W; slot0.style.height = ICON_H; } if (row) row.style.backgroundColor = ''; busy = false; done(); };
     let phase = o.stay ? -1 : 0, t = 0, last = performance.now();
     const step = (now: number) => {
       if (!o.alive() || seek.active) { finish(); return; }

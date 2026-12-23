@@ -95,8 +95,11 @@ function drawWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefin
   const radial = (th: number): V3 => [Math.cos(th), 0, Math.sin(th)];
   const ON = () => true;
   const fill = (F: BFace[], x: number) => fd(F, ease(sub(x, 0.35, 1)));
-  const rLine = (y: number, x: number): Ln[] => dr({ p: [[0, y, 0], [R, y, 0]], c: '#fde68a', w: 2.6, front: ON }, ease(x));
-  const rLab = (y: number, o: number) => ({ p: [R / 2, y - Math.max(R, H) * 0.09, 0] as V3, s: `r = ${r}`, o, c: '#fde68a' });
+  // (it. 1036, Julian: "the radius from one side across, square to the sides, not slanting") out to the circle's rightmost point
+  // as it is seen: level on the screen, where the side starts up
+  const qR = (() => { let best = 0, bx = -Infinity; for (let i = 0; i < 720; i++) { const q = (i / 720) * 2 * Math.PI, x = tr(radial(q))[0]; if (x > bx) { bx = x; best = q; } } return best; })();
+  const rLine = (y: number, x: number): Ln[] => dr({ p: [[0, y, 0], P(R, qR, y)], c: '#fde68a', w: 2.6, front: ON }, ease(x));
+  const rLab = (y: number, o: number) => ({ p: [(R / 2) * Math.cos(qR), y + Math.max(R, H) * 0.05, (R / 2) * Math.sin(qR)] as V3, s: `r = ${r}`, o, c: '#fde68a' });
   if (t === 0 || t === 1) {
     const cone = t === 1, top = lo + H;
     const th = cone ? sil(q => { const L = Math.hypot(H, R) || 1; return [(Math.cos(q) * H) / L, R / L, (Math.sin(q) * H) / L]; }) : sil(radial);

@@ -459,10 +459,14 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .mx-board-back:hover { filter: brightness(1.15); }
 .mx-board-back:active { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 3px rgba(0,0,0,.5), 0 1px 0 #080b0e, 0 3px 5px rgba(0,0,0,.5); }
 .mx-board-back:focus-visible { outline: 2px solid #9fb3c4; outline-offset: 3px; }
-.mx-board-back-arrow { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 999px; color: #e8eef3;
+.mx-board-back-arrow { display: grid; place-items: center; width: 1.82rem; height: 1.82rem; border-radius: 999px; color: #e8eef3;
   background: radial-gradient(circle at 35% 28%, #7a8894, #3c4852 60%, #20272e); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.4), 0 1px 1px rgba(0,0,0,.5); }
-.mx-board-back:hover .mx-board-back-arrow svg { animation: mxBackNudge .7s ease-in-out infinite; }
-@keyframes mxBackNudge { 50% { transform: translateX(-2px); } }
+/* (it. 1038, Julian: "the arrow a little longer on hover, and 7% bigger") the shaft grows to the left from its tail, the head
+   goes with its tip */
+.mx-bb-shaft, .mx-bb-head { transform-box: view-box; transition: transform .28s cubic-bezier(.3,.8,.3,1); }
+.mx-bb-shaft { transform-origin: 19px 12px; }
+.mx-board-back:hover .mx-bb-shaft { transform: scaleX(1.38); }
+.mx-board-back:hover .mx-bb-head { transform: translateX(-4.9px); }
 .mx-board-back-word { font-size: 0.86rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.08); }
 
 /* (it. 1032, Julian) the breadcrumb beside the title, on its row, on a tablet / laptop / desktop (Title.tsx, `CrumbBeside`): as wide as

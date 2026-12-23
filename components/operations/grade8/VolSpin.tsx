@@ -104,6 +104,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const pr = (p: V3): V3 => { const q = rot(p), k = DIST / (DIST - q[2]); return [q[0] * k, -q[1] * k, q[2]]; };
   const seen = (n: V3) => rot(n)[2] > 0;
   const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
+  // (it. 1036) the angle of a circle's rightmost point at height y, as it is seen now
+  const level = (y: number): number => { let best = 0, bx = -Infinity; for (let i = 0; i < 360; i++) { const q = (i / 360) * 2 * Math.PI, x = pr([R * Math.cos(q), y, R * Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } return best; };
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
   // (it. 964) a build frame that reaches further (sides lying flat): the box made bigger to hold it
@@ -194,7 +196,8 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const putAll = () => wait.forEach(w => put(w.s, beside(w.own, w.s, w.o), w.own, '#fff', fs, w.on));
   // (it. 1013) the right angle at c, its two sides along u and w (each as long as it is drawn)
   const right = (c: V3, u: V3, w: V3) => { const at = (i: number, j: number) => [0, 1, 2].map(n => c[n] + u[n] * i + w[n] * j) as V3; out.push(<polygon key={key++} points={pts([c, at(1, 0), at(1, 1), at(0, 1)])} fill={RIGHT} fillOpacity={0.22} />, <polyline key={key++} points={pts([at(1, 0), at(1, 1), at(0, 1)])} fill="none" stroke={RIGHT} strokeWidth={1.7 * k} strokeLinejoin="miter" />); };
-  const corner = (c: V3, s: number) => right(c, [0, s, 0], [s, 0, 0]);
+  // (it. 1036: along the radius, which is not on x any more)
+  const corner = (c: V3, s: number, d: V3 = [1, 0, 0]) => right(c, [0, s, 0], [s * d[0], s * d[1], s * d[2]]);
   const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
 
   let ancPts: Omit<TriAnchors, 'svg'> | null = null;
@@ -371,9 +374,12 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const sides2: number[][][] = [];
     for (let i = 0; i < N; i++) { if (seen(sideN(i)) !== seen(sideN((i + 1) % N))) { const a = ((i + 1) / N) * 2 * Math.PI, sd: V3[] = [[R * Math.cos(a), -H / 2, R * Math.sin(a)], t === 0 ? [R * Math.cos(a), H / 2, R * Math.sin(a)] : [0, H / 2, 0]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); } }
     // the diameters (on a face: solid when that face is seen), the white one only up to the centre
-    curve([[-R, -H / 2, 0], [0, -H / 2, 0]], () => seen([0, -1, 0]), '#fff', 1.6, false);
-    if (t === 0) curve([[-R, H / 2, 0], [R, H / 2, 0]], () => seen([0, 1, 0]), '#fff', 1.6, false);
-    const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R, -H / 2, 0];
+    // (it. 1036, Julian: "the radius from one side across, square to the sides, not slanting") the radius out to the circle's
+    // rightmost point as it is seen — level on the screen, where the side starts up; the white half the other way
+    const ea = level(-H / 2), ec = Math.cos(ea), es = Math.sin(ea), ta = level(H / 2);
+    curve([[-R * ec, -H / 2, -R * es], [0, -H / 2, 0]], () => seen([0, -1, 0]), '#fff', 1.6, false);
+    if (t === 0) curve([[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], () => seen([0, 1, 0]), '#fff', 1.6, false);
+    const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es];
     segs.push(...sides2);
     // (it. 994) Explain to Me draws them one by one (show); the triangle for TriFly
     ancPts = { tris: { D: [pr(T), pr(B), pr(E)] } };
@@ -381,12 +387,12 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     Object.assign(ends, { D: [end(T), end(E)] });
     if (sv('h') > 0) tri(T, mix(T, B, sv('h')));
     Object.assign(ends, { h: [t === 0 ? end(T, ...cross(H / 2)) : end(T), end(B, ...cross(-H / 2))], r: [end(B, ...cross(-H / 2)), end(E)] });
-    if (sv('r') > 0) tri(dia ? [-R, -H / 2, 0] : B, mix(B, E, sv('r')));
+    if (sv('r') > 0) tri(dia ? [-R * ec, -H / 2, -R * es] : B, mix(B, E, sv('r')));
     if (sv('D') > 0) tri(T, mix(T, E, sv('D')), t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))));
-    if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.17);
+    if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.17, [ec, 0, es]);
     away(B, T, E, hl ?? `h = ${h}`, sv('h') >= 1);
     // (it. 1025, lessons: the diameter instead of the radius)
-    if (dia) away([-R, -H / 2, 0], E, T, rl ?? `d = ${2 * r}`, sv('r') >= 1); else away(B, E, T, rl ?? `r = ${r}`, sv('r') >= 1);
+    if (dia) away([-R * ec, -H / 2, -R * es], E, T, rl ?? `d = ${2 * r}`, sv('r') >= 1); else away(B, E, T, rl ?? `r = ${r}`, sv('r') >= 1);
     if (sv('D') > 0 || show) away(T, E, B, dl ?? 'D', sv('D') >= 1);
     putAll();
   } else {
@@ -395,15 +401,16 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const eq = circ(0, R), mer: V3[] = [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [0, R * Math.sin(a), R * Math.cos(a)]; });
     const mid = (ps: V3[], i: number): V3 => ps[i].map((v, j) => (v + ps[(i + 1) % N][j]) / 2 / R) as V3;
     curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
-    curve([[-R, 0, 0], [0, 0, 0]], () => false, '#fff', 1.6, false);
-    const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R, 0, 0];
+    const ea = level(0), ec = Math.cos(ea), es = Math.sin(ea);
+    curve([[-R * ec, 0, -R * es], [0, 0, 0]], () => false, '#fff', 1.6, false);
+    const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R * ec, 0, R * es];
     ancPts = { tris: { D: [pr(T), pr(O), pr(E)] } };
     Object.assign(ends, { r: [end(O), end(E)], h: [end(O), end(T)], D: [end(T), end(E)] });
-    if (sv('r') > 0) tri(dia ? [-R, 0, 0] : O, mix(O, E, sv('r')));
+    if (sv('r') > 0) tri(dia ? [-R * ec, 0, -R * es] : O, mix(O, E, sv('r')));
     if (sv('h') > 0) tri(O, mix(O, T, sv('h')));
     if (sv('D') > 0) tri(T, mix(T, E, sv('D')));
-    if (sv('h') >= 1 && sv('r') >= 1) corner(O, R * 0.17);
-    if (dia) away([-R, 0, 0], E, T, rl ?? `d = ${2 * r}`, sv('r') >= 1); else away(O, E, T, rl ?? `r = ${r}`, sv('r') >= 1);
+    if (sv('h') >= 1 && sv('r') >= 1) corner(O, R * 0.17, [ec, 0, es]);
+    if (dia) away([-R * ec, 0, -R * es], E, T, rl ?? `d = ${2 * r}`, sv('r') >= 1); else away(O, E, T, rl ?? `r = ${r}`, sv('r') >= 1);
     if (sv('h') > 0 || show) away(O, T, E, `h = r = ${r}`, sv('h') >= 1);
     if (sv('D') > 0 || show) away(T, E, O, 'D', sv('D') >= 1);
     putAll();
