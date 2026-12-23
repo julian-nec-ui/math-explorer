@@ -205,3 +205,10 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation."
 - voice.ts `RESUME_WAIT_MS` 700 (the natural voice's sound is made meanwhile); `mxResumeOut` in PageStyles.css.
+
+### 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx
+- Taken out of VolumeBoard; hiding rules moved from PageStyles.css to globals.css; it measures itself again on another
+  page and when the page's height changes (ResizeObserver).
+
+### 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen
+- Before, it followed the page's length (a short page: a very tall bar). 208 = the roadmap's 8th Grade on a phone, −10%.

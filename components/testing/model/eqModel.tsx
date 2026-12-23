@@ -4,6 +4,7 @@
 // to tough: read a balance; x + b = c; ax = c; ax + b = c; ax − b = c; is it the answer?; x on both sides; a story
 import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
+import { BIG } from '../picFit';
 import { Balance, EqText, XB } from '../../operations/grade8/eqGeo';
 
 export type EqKind = 'balance' | 'addOne' | 'mulOne' | 'twoStep' | 'minus' | 'check' | 'both' | 'story';
@@ -11,7 +12,7 @@ const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-a
 const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
 const Big = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.45rem] max-w-full">{children}</span>;
 const W = ({ children }: { children: ReactNode }) => <span className="text-[1.15rem] font-bold italic text-zinc-300" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
-const Bal = (p: { a: number; b: number; c: number; rm?: number; grp?: boolean; one?: boolean }) => <span className="inline-block max-w-full"><Balance {...p} scale={0.46} /></span>;
+const Bal = (p: { a: number; b: number; c: number; rm?: number; grp?: boolean; one?: boolean }) => <span className="inline-block max-w-full"><Balance {...p} scale={0.46} big={BIG()} /></span>;
 const YES = 'Yes, it is the answer', NO = 'No, it is not';
 
 export function makeEq(kind: EqKind, r: Rng = freshRng(), lv = 1): ProbQ {

@@ -10,6 +10,10 @@ export const drawnWidth = (el: HTMLElement): number => {
   return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
 };
 const MOST = 2.1;
+// (it. 1034, Julian: "the pictures as big as the screen lets them") a tablet, a laptop, a desktop: up to 4.4 times, to 92% of
+// the room — the phone (upright or sideways) keeps what it had
+export const BIG = (): boolean => typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerHeight >= 600;
+const most = () => (BIG() ? 4.4 : MOST), fill = () => (BIG() ? 0.92 : 1);
 // the shapes of Volume fill --pic-w × --pic-h by themselves; anything else is zoomed to that room, MOST times at most
 export function usePicFit(ref: RefObject<HTMLElement | null>, w: number, h: number, dep: unknown): void {
   useLayoutEffect(() => {
@@ -19,7 +23,7 @@ export function usePicFit(ref: RefObject<HTMLElement | null>, w: number, h: numb
       if (el.querySelector('[data-vo-fig]')) { el.style.zoom = ''; return; }
       const was = el.style.zoom;
       el.style.zoom = '1';
-      const z = Math.max(0.35, Math.min(MOST, w / Math.max(1, drawnWidth(el)), h / Math.max(1, el.getBoundingClientRect().height)));
+      const f = fill(), z = Math.max(0.35, Math.min(most(), (w * f) / Math.max(1, drawnWidth(el)), (h * f) / Math.max(1, el.getBoundingClientRect().height)));
       el.style.zoom = Math.abs(z - Number(was || 0)) < 0.004 ? was : z.toFixed(3);
     };
     run();
@@ -41,7 +45,7 @@ export function useRoom(ref: { current: HTMLElement | null }, on: boolean, ask =
     const m = () => {
       const W = el.clientWidth, H = area.clientHeight, land = window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches;
       const two = land || (W >= 700 && W > H * 1.05), head = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
-      const w = Math.floor(two ? W * (land ? 0.47 : 0.54) : W) - 2, h = Math.round(two ? Math.max(170, Math.min(w * 0.92, H - Math.min(head, H * 0.4) - (land ? 8 : ask ? 58 : 22), 640)) : Math.max(ask ? 165 : 190, Math.min(w * 0.9, ask && window.innerWidth < 768 ? H - 350 : H * (window.innerWidth < 768 ? 0.45 : ask ? 0.42 : 0.5), 560)));
+      const w = Math.floor(two ? W * (land ? 0.47 : 0.54) : W) - 2, h = Math.round(two ? Math.max(170, Math.min(w * 0.92, H - Math.min(head, H * 0.4) - (land ? 8 : ask ? 58 : 22), BIG() ? 900 : 640)) : Math.max(ask ? 165 : 190, Math.min(w * 0.9, ask && window.innerWidth < 768 ? H - 350 : H * (window.innerWidth < 768 ? 0.45 : ask ? 0.42 : 0.5), BIG() ? 760 : 560)));
       setRoom(r => (r.two === two && Math.abs(r.w - w) < 3 && Math.abs(r.h - h) < 6 ? r : { two, w, h }));
     };
     m();

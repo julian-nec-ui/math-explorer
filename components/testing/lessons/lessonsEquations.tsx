@@ -4,9 +4,10 @@
 // a minus, x on both sides, and stories. Each lesson's Show me / Try it: questions of its kinds (eqModel)
 import { type ReactNode } from 'react';
 import { type LessonDef } from './lessonExamples';
+import { BIG } from '../picFit';
 import { Balance, EqText, XB } from '../../operations/grade8/eqGeo';
 
-const Bal = (p: { a: number; b: number; c: number; rm?: number; tilt?: number; grp?: boolean; one?: boolean }) => <span className="inline-block max-w-full"><Balance {...p} scale={0.5} /></span>;
+const Bal = (p: { a: number; b: number; c: number; rm?: number; tilt?: number; grp?: boolean; one?: boolean }) => <span className="inline-block max-w-full"><Balance {...p} scale={0.5} big={BIG()} /></span>;
 const Big = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.45rem] max-w-full">{children}</span>;
 const W = ({ children }: { children: ReactNode }) => <span className="text-[1.25rem] font-bold italic text-zinc-200" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
 

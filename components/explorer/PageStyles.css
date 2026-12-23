@@ -335,6 +335,8 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 }
 /* (it. 953, Julian) Volume: a new shape comes in (2D only — fine on a phone); its lines one after the other */
 @keyframes voTriRoom { from { max-height: 0; } to { max-height: 13rem; } }
+/* (it. 1034) the bigger triangle of a tablet or a computer */
+@keyframes voTriRoomBig { from { max-height: 0; } to { max-height: 20rem; } }
 @keyframes voFigRise { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
 @keyframes voFigFlip { 0% { opacity: 0; transform: scaleX(0.3) skewY(-5deg); } 50% { opacity: 1; } 100% { transform: none; } }
 /* (it. 953, Julian) the lines come like a carousel: from the right, on a curve, settling in the middle */

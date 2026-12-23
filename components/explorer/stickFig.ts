@@ -8,7 +8,7 @@ export const OWN_SCROLL = '(width >= 48rem) and (height >= 37.5rem)';
 export const frameArea = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-test-frame] .steps-scroll');
 /** what moves is the board's own area, not the page */
 export const ownScroll = (): boolean => !!frameArea() || window.matchMedia(OWN_SCROLL).matches;
-const ownArea = (): HTMLElement | null => frameArea() ?? (window.matchMedia(OWN_SCROLL).matches ? document.querySelector<HTMLElement>('.steps-scroll[data-enter="f"]') : null);
+export const ownArea = (): HTMLElement | null => frameArea() ?? (window.matchMedia(OWN_SCROLL).matches ? document.querySelector<HTMLElement>('.steps-scroll[data-enter="f"]') : null);
 export const stuckBottom = (): number => {
   const el = document.querySelector<HTMLElement>('[data-stick-fig]');
   return el ? (parseFloat(getComputedStyle(el).top) || 0) + el.offsetHeight + (ownArea()?.getBoundingClientRect().top ?? 0) : 0;

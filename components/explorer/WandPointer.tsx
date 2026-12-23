@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { linesPlace, linesRoof, stuckArea, stuckBottom, wandAt } from './stickFig';
+import { linesPlace, linesRoof, stuckArea, stuckBottom, wandAt, ownArea } from './stickFig';
 import { pauseState } from '../math/timing';
 import { useVoiceHeld, useVoiceProg } from './voice';
 import { barsTop } from './balloonPlace';
@@ -118,8 +118,16 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
           zone = z; zx = zr.left; zy = zr.top;
         }
       }
-      const g = goal.current;
+      let g = goal.current;
       if (!g) return;
+      // (it. 1023: the page scrolled by hand, its word behind the figure that stays — it. 1034, Julian: "the wand always to be
+      // seen": the hand goes to the figure that stays, and only the light is put out)
+      const roof = zone?.getAttribute('data-wand-zone') === 'lines' ? linesRoof() : 0;
+      const seen = !roof || g.t + g.h > roof ? '' : 'hidden'; // (where it goes, not where it is: it may come from the figure)
+      if (seen) {
+        const f = document.querySelector('[data-stick-fig] [data-wand-zone="figure"] svg, [data-stick-fig] svg, [data-wand-zone="figure"] svg')?.getBoundingClientRect();
+        if (f && f.width && f.bottom > 0) g = { x: f.left + f.width * 0.62, y: f.top + f.height * 0.7, l: g.l, t: g.t, w: g.w, h: g.h };
+      }
       // (hand x, y — light left, top, width, height)
       const to = [g.x, g.y, g.l - 4, g.t - 2, g.w + 8, g.h + 4];
       const p = (pos.current ??= { a: [...to], v: [...to], s: to.map(() => 0) });
@@ -133,10 +141,8 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
         p.s[i] = (p.s[i] - om * j * dt) * e;
       });
       const hand = handEl.current, light = lightEl.current;
-      // (it. 1023: the page scrolled by hand, its word behind the figure that stays: the hand is out of the way)
-      const roof = zone?.getAttribute('data-wand-zone') === 'lines' ? linesRoof() : 0;
-      const seen = !roof || g.t + g.h > roof ? '' : 'hidden'; // (where it goes, not where it is: it may come from the figure)
-      for (const q of [hand, light]) if (q && q.style.visibility !== seen) q.style.visibility = seen;
+      if (hand && hand.style.visibility) hand.style.visibility = '';
+      if (light && light.style.visibility !== seen) light.style.visibility = seen;
       if (hand) hand.style.transform = `translate3d(${p.v[0]}px, ${p.v[1]}px, 0)`;
       if (light) { light.style.transform = `translate3d(${p.v[2]}px, ${p.v[3]}px, 0)`; light.style.width = `${p.v[4]}px`; light.style.height = `${p.v[5]}px`; }
     };
@@ -146,6 +152,19 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
 
   // the word off the screen, under the bars or under the voice box: the page scrolls to show it
   const lastScroll = useRef(0);
+  const padded = useRef(new Set<HTMLElement>());
+  // (the room made under the lines goes when the explanation does)
+  useEffect(() => { const set = padded.current; return () => { set.forEach(z => { z.style.paddingBottom = ''; }); set.clear(); }; }, []);
+  // (it. 1034: a look that was not let scroll — the page held a moment — is tried again while the word stays under the box)
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const g = goal.current, d = dockRef.current;
+      const r = d && !d.hasAttribute('data-placed') ? d.getBoundingClientRect() : null;
+      if (g && r && g.x > r.left - 10 && g.x < r.right + 10 && g.y > r.top - 24 && g.t < r.bottom) setTick(t => t + 1);
+    }, 700);
+    return () => window.clearInterval(id);
+  }, [dockRef]);
   useEffect(() => {
     if (!spot || held || pauseState.paused || performance.now() - lastScroll.current < 900) return;
     // (a triangle in flight has scrolled the page to where it lands: not scrolled back under it — up and down, it looked)
@@ -166,10 +185,19 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
       return;
     }
     const by = spot.y > floor ? spot.y - floor + 24 : spot.t < 8 && !stuckBottom() ? spot.t - 60 : 0;
-    if (!by || (!area && document.documentElement.scrollHeight <= window.innerHeight + 2)) return;
+    // (it. 1034: the last line, the answer, under the voice box with nothing more to scroll — room is made under the lines,
+    // for as long as this explanation lasts, so it can come up above the box)
+    // (a tablet, a computer: the board's own area scrolls, with or without a figure that stays)
+    const box = area ?? ownArea();
+    if (by > 0) {
+      const sc = box ?? document.documentElement, left = sc.scrollHeight - sc.clientHeight - (box ? box.scrollTop : window.scrollY);
+      const z = token.current?.node.parentElement?.closest<HTMLElement>('[data-wand-zone="lines"]');
+      if (z && by > left + 2) { z.style.paddingBottom = `${(parseFloat(z.style.paddingBottom) || 0) + Math.ceil(by - left) + 8}px`; padded.current.add(z); }
+    }
+    if (!by || (!box && document.documentElement.scrollHeight <= window.innerHeight + 2)) return;
     lastScroll.current = performance.now();
-    (area ?? window).scrollBy({ top: by, behavior: 'smooth' });
-  }, [spot, held, dockRef]);
+    (box ?? window).scrollBy({ top: by, behavior: 'smooth' });
+  }, [spot, held, dockRef, tick]);
 
   // (it. 1027) and again for a few seconds: the last line may be written, or the box grow, after that look — it stayed half
   // behind the box. A finger or the wheel ends it: the page is the child's

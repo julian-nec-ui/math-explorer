@@ -28,28 +28,30 @@ const gone = { opacity: 0, transform: 'translateY(-40px) scale(.6)' };
 
 // rm: 0 nothing off, 1 b off the left, 2 b off both; tilt −1 / 0 / 1 (1: the left side up); grp: the right shared into a
 // groups; one: one box left (and its share)
-export function Balance({ a, b, c, rm = 0, tilt = 0, grp = false, one = false, scale = 1, near = false, low = false }: { a: number; b: number; c: number; rm?: number; tilt?: number; grp?: boolean; one?: boolean; scale?: number;
+export function Balance({ a, b, c, rm = 0, tilt = 0, grp = false, one = false, scale = 1, near = false, low = false, big = false }: { a: number; b: number; c: number; rm?: number; tilt?: number; grp?: boolean; one?: boolean; scale?: number;
+  /** (it. 1034, the lessons: "the boxes on the pans were too small") boxes 50 and weights 27 instead of 34 and 18, on wider pans */
+  big?: boolean;
   /** (it. 1030) the pans closer to the post, for a phone: 460 wide instead of 640 */
   near?: boolean;
   /** (it. 1030) a short post: 196 high instead of 300, with something else under it */
   low?: boolean }): ReactElement {
-  const W = near ? 460 : 640, H = low ? 196 : 300, x = (c - b) / a, t = tilt * 7, S = 34, U = 18;
+  const W = near ? 460 : 640, H = low ? 196 : 300, x = (c - b) / a, t = tilt * 7, S = big ? 50 : 34, U = big ? 27 : 18, PW = big ? 236 : 180, G = big ? 4 : 3;
   const pan = (side: 'l' | 'r', load: ReactNode) => (
-    <span className="absolute" style={{ top: 7, [side === 'l' ? 'left' : 'right']: near ? '19.3%' : '12%', transform: `rotate(${-t}deg)`, transition: 'transform 1s cubic-bezier(.3,1.4,.5,1)' }}>
+    <span className="absolute" style={{ top: 7, [side === 'l' ? 'left' : 'right']: near ? '19.3%' : big ? '18.5%' : '12%', transform: `rotate(${-t}deg)`, transition: 'transform 1s cubic-bezier(.3,1.4,.5,1)' }}>
       <span className="absolute -left-px top-0 h-[70px] w-0.5 bg-slate-400" style={{ transform: 'rotate(18deg)', transformOrigin: 'top' }} />
       <span className="absolute -left-px top-0 h-[70px] w-0.5 bg-slate-400" style={{ transform: 'rotate(-18deg)', transformOrigin: 'top' }} />
-      <span className="absolute top-[66px] -left-[90px] h-[18px] w-[180px]" style={{ borderRadius: '0 0 90px 90px / 0 0 18px 18px', background: 'linear-gradient(180deg,#d1d5db,#6b7280)', boxShadow: '0 8px 14px rgba(0,0,0,.5)' }}>
-        <span className="absolute bottom-4 left-1.5 right-1.5 flex flex-wrap-reverse items-end justify-center gap-[3px]">{load}</span>
+      <span className="absolute top-[66px] h-[18px]" style={{ left: -PW / 2, width: PW, borderRadius: `0 0 ${PW / 2}px ${PW / 2}px / 0 0 18px 18px`, background: 'linear-gradient(180deg,#d1d5db,#6b7280)', boxShadow: '0 8px 14px rgba(0,0,0,.5)' }}>
+        <span className="absolute bottom-4 left-1.5 right-1.5 flex flex-wrap-reverse items-end justify-center" style={{ gap: G }}>{load}</span>
       </span>
     </span>
   );
   const left = <>
-    {Array.from({ length: a }, (_, i) => <span key={`x${i}`} className={box} style={{ width: S, height: S, ...boxBg, ...(one && i > 0 ? gone : {}) }}>x</span>)}
+    {Array.from({ length: a }, (_, i) => <span key={`x${i}`} className={box} style={{ width: S, height: S, ...boxBg, ...(big ? { fontSize: 25, borderRadius: 9 } : {}), ...(one && i > 0 ? gone : {}) }}>x</span>)}
     {Array.from({ length: b }, (_, i) => <span key={`b${i}`} className={unit} style={{ width: U, height: U, ...unitBg, ...(rm >= 1 ? gone : {}) }} />)}
   </>;
   const right = grp
     ? Array.from({ length: a }, (_, g) => (
-      <span key={g} className="mx-[5px] inline-grid content-end gap-[3px] rounded-md p-0.5" style={{ gridTemplateColumns: `repeat(${x > 4 ? 3 : 2}, ${U}px)`, outline: '2px dashed rgba(60,196,180,.8)', outlineOffset: 3, ...(one && g > 0 ? gone : {}) }}>
+      <span key={g} className="mx-[5px] inline-grid content-end rounded-md p-0.5" style={{ gap: G, gridTemplateColumns: `repeat(${x > 4 ? 3 : 2}, ${U}px)`, outline: '2px dashed rgba(60,196,180,.8)', outlineOffset: 3, ...(one && g > 0 ? gone : {}) }}>
         {Array.from({ length: x }, (_, i) => <span key={i} className={unit} style={{ width: U, height: U, ...unitBg }} />)}
       </span>))
     : <>

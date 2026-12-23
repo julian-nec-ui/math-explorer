@@ -5,6 +5,7 @@
 // the line as a beam of light and becomes A ∩ B; both together melt into A ∪ B. A plumb line tries a number: is it in A, in
 // B? All drawn from `p` (0 … 1), so the voice brings each part at its word; at rest every end is dragged, or tapped to put
 // it in or take it out, and the plumb line is moved
+import { BIG } from '../../testing/picFit';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { has, ivText, num, type Iv } from './ivGeo';
@@ -143,7 +144,13 @@ export function UnLine({ ex, p = UN_ALL, w, h, still = true, onSet, onFlip, hide
   // (its name over it — written over the plumb line, so it can be read)
   const nameOf = (v: Iv, y: number, n: 'A' | 'B', c: string) => {
     const x0 = L(v.a), x1 = Rr(v.b), name = `${n} = ${ivText(v)}`, tw = name.length * nf * 0.56, clamp = (q: number) => Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, q));
-    return at(n) <= 0 ? null : <text x={clamp((Math.max(0, x0) + Math.min(w, x1)) / 2)} y={y - br - nf * 0.42} textAnchor="middle" fontSize={nf} fill={`color-mix(in srgb, ${c} 65%, white)`} opacity={cl(at(n) * 3 - 1.6)} style={{ ...mono, ...halo, strokeWidth: 6 }}>{name}</text>;
+    // (it. 1034: "A = (2, 7]" ran into "x = 5.5" and the plumb line: a number tried moves the name to the side of it)
+    let cx = clamp((Math.max(0, x0) + Math.min(w, x1)) / 2);
+    if (plumb > 0 && BIG() && Math.abs(cx - xx) < tw / 2 + 8) { // (the phone stays as it was)
+      const ok = (q: number) => q >= tw / 2 + 4 && q <= w - tw / 2 - 4, r = xx + tw / 2 + 12, l = xx - tw / 2 - 12;
+      cx = [r, l].filter(ok).sort((p, q) => Math.abs(p - cx) - Math.abs(q - cx))[0] ?? cx;
+    }
+    return at(n) <= 0 ? null : <text x={cx} y={y - br - nf * 0.42} textAnchor="middle" fontSize={nf} fill={`color-mix(in srgb, ${c} 65%, white)`} opacity={cl(at(n) * 3 - 1.6)} style={{ ...mono, ...halo, strokeWidth: 6 }}>{name}</text>;
   };
   // (a thin line from an end down to its number)
   const fall = (v: number | null, y: number, c: string, k: string) => (v === null ? null : <line key={k} x1={X(v)} x2={X(v)} y1={y + br} y2={yR - 5} stroke={c} strokeOpacity={0.4} strokeWidth={1.4} strokeDasharray="3 5" opacity={at(k[0])} />);

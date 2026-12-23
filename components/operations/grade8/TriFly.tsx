@@ -10,6 +10,7 @@
 // the sphere's r – r – D, the cube's a – a – d and a – d – D. A triangle is named by `kind` (the shape's picture tells
 // where its corners are: TriAnchors); its first two sides are the legs (the first one standing up), the third the long side
 import { stuckBottom } from '../../explorer/stickFig';
+import { BIG } from '../../testing/picFit';
 import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
 import { type TriAnchors } from './VolSpin';
@@ -32,7 +33,8 @@ function flat(x: number, y: number, w: number, hg: number, h0: number, bb: numbe
 
 // (it. 1003, Julian) the triangle's big copy, which stays by its line: the same places while it flies and once landed
 const BW = 240, BH = 184;
-const flatIn = (x: number, y: number, w: number, hh: number, bb: number) => flat(x + 62, y + 8, w - 96, (w * BH) / BW - 34, hh, bb);
+// (it. 1034: drawn bigger on a tablet or a computer — the room around it grows with it, so it lands where it is drawn)
+const flatIn = (x: number, y: number, w: number, hh: number, bb: number) => { const k = w / BW; return flat(x + 62 * k, y + 8 * k, w - 96 * k, (w * BH) / BW - 34 * k, hh, bb); };
 const places = ([a, b, c]: number[][]) => {
   const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2, dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy) || 1;
   let nx = -dy / L, ny = dx / L;
@@ -56,7 +58,7 @@ const INK = { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3.5, fontFam
 export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): ReactElement {
   const P = flatIn(0, 0, BW, spec.hh, spec.bb), b = P[1], at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 14, side = bands(P, 3);
   return (
-    <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BW, animation: 'voTriRoom .8s cubic-bezier(.45,0,.25,1) both' }}>
+    <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BIG() ? BW * 1.6 : BW, animation: `${BIG() ? 'voTriRoomBig' : 'voTriRoom'} .8s cubic-bezier(.45,0,.25,1) both` }}>
       <svg viewBox={`0 0 ${BW} ${BH}`} className="block w-full h-auto overflow-visible" style={{ opacity: landed ? 1 : 0 }}>
         <polygon points={P.map(p => p.join(',')).join(' ')} fill="#5eead4" fillOpacity={0.1} />
         <polygon points={`${b[0]},${b[1]} ${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill={RIGHT} fillOpacity={0.22} />

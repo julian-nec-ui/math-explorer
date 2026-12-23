@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1033) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1034) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle
+- Julian: "continue with the next points". All only for a tablet / laptop / desktop (`BIG()` in picFit.ts: width ≥ 768 and height ≥ 600) — the phone, upright or sideways, is as it was.
+- 1. picFit.ts: a lesson's picture zoomed up to 4.4× (2.1 before), to 92% of its room; the room up to 760 high (560) stacked, 900 (640) beside the lines. Sample: artifact Dqpnv1soULrHRP1SJE7Wq5.
+- 2. eqGeo.tsx `Balance big`: boxes 50, weights 27 (34, 18), pans 236 wide (180), hung at 18.5%; used by lessonsEquations and eqModel (Show me, tests). Measured again (12 subjects, tablet upright): the pictures fill ~90% of their room.
+- 3. WandPointer.tsx: (a) a tablet or computer scrolls the board's own area (`ownArea`, exported from stickFig.ts) — it scrolled `window` before, which does not move there; (b) the answer under the voice box with nothing more to scroll: padding is added under the lines zone (removed when the pointer goes); (c) a look that was not let scroll is tried again every 0.7 s while the word is under the box; (d) a word behind the figure that stays: the hand goes to that figure, only the light is put out (it was hidden). End states checked: Functions, Areas, Pythagoras, Systems, Equations, Intervals, Volume — the answer above the box.
+- 4. The tiny letters (Fractions L1 p2, Probability L8 Show p2) are 16 px+ now, from 1.; unGeo.tsx: a lane's name moved beside the plumb line of the number tried, never over it or its "x = …".
+- 5. TriFly.tsx: the triangle taken out (Volume, Areas) 1.6× bigger (max 384 wide), the room around it scaled so it lands where drawn; PageStyles.css `voTriRoomBig` (20rem).
+
 ### 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows
 - Julian: "a common one for all … drawn as if by a hand you don't see … the hidden edges dotted … the text sharp, a little edged, no glow". volPlay.tsx `drawWay`, the FIRST way of every shape (waysOf = { Draw, ...waysOld }): the base drawn line by line (circle / outline / square / the pyramid's base), then the sides growing together (cylinder: its two outlines, found from the turn — `sil`; cone: up to the tip; cube: the four uprights, then the top; pyramid: every edge up to the apex), the back edges dotted by VolSpin from their faces' normals, the glass filling in last; r, h, a written as they are drawn. The words on the shapes (VolSpin `word` and the build labels): dark edge 2.2·k instead of 4·k.
 - The inventory (notes/inventory-plan.md, report artifact D8ZjWXXRa6jw5Vh6Xf8TVi): see there. Sample of Draw: artifact 7EN2YdSjsBFcqFEpmjJU9w.
@@ -779,11 +787,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held
 - See R16. Tested with a real touch pipeline (Chrome, phone emulation, a made-up voice) at ~100 moments over the five shapes,
   two of them on a phone held sideways too: before, every scroll during "Let's resume" was missed; now 0 missed.
-
-### 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen
-- Before, it followed the page's length (a short page: a very tall bar). 208 = the roadmap's 8th Grade on a phone, −10%.
-
-### 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx
-- Taken out of VolumeBoard; hiding rules moved from PageStyles.css to globals.css; it measures itself again on another
-  page and when the page's height changes (ResizeObserver).
 
