@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1051) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1052) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built
+- Julian: "coin 1 of 10 — the 10 runs out of the frame; whatever Print writes must be seen". volPlay.tsx printWay `count`: under the stack, in the middle, clear of its base as seen from above (round: R/2 under the base, more for the base's front corner: A·1.05) — checked on the cylinder, cone, sphere, cube, pyramid at 1440×900, 390×844, 844×390.
+- "While it explains, the phone / tablet must not dim and go to standby". The Screen Wake Lock was already held (wakeLock.ts, it. 470) by an explanation (useExplanation: isAnimating), the tour, Show me / the test demo and the lessons' Autoplay; added: VolBuild holds it while a shape is built (`wakeHold('build', playing)`). It works only over HTTPS (or localhost): over http://192.168… on the LAN the browser has no wake lock.
+
 ### 1051 — A phone: the glide to the shape slower before a build
 - Julian: "for Print and whatever builds the shape, the scroll a little slower". bringFig.ts `bringFigure(slow)`: 0.8–1.5 s (1.5 ms a px) — used by Build it (volPlay go); the views and the spins keep 0.45–0.9 s. Checked on a phone (390×844, 844×390): Build it reaches the shape in ~0.85 s, From the top in ~0.5 s.
 
@@ -755,7 +759,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 - VolSpin.tsx `corner(c, s, d)`: the right-angle square along the radius (cylinder, cone, sphere: d = the radius's direction since it. 1036) — it stood on x, outside the dotted radius.
 - TriFly.tsx `ICON_W / ICON_H` = 3.4em × 2.65em (2.2 × 1.7em): the triangle at the start of a Pythagoras line 1.55× taller, in proportion, on every device (phone too: Julian asked for every device).
 - BoardBack.tsx: the Back key under the board, same line, its LEFT edge on the card's (it was on the right; the voice box stands bottom-right).
-
-### 1036 — Volume: the radius level on the screen, out to where the side starts
-- Julian: "the radius of the base circle is a little slanting; from one side across, square to the sides of the cylinder / cone" — he chose the radius (not the diameter), the same everywhere; the cube needs nothing. volPlay.tsx drawWay: `qR`, the angle of the circle's rightmost point as seen (`tr`), the gold radius and "r = …" (now just above it) go there — cylinder, cone, sphere (equator). VolSpin.tsx (Explain to Me, the frames): `level(y)` the same with the perspective `pr`; the radius E, the white half the other way, the diameter variant (lessons) and the cylinder's top diameter all at that angle — the triangle h – r – D (TriFly) follows E.
 

@@ -7,6 +7,7 @@
 // word turns green as the voice says it (onboundary; a steady timer when the voice doesn't report). The next step only
 // once the animation is done and the voice has finished its sentence. The frames are drawn by VolSpin (`frame`)
 import { bringFigure } from './bringFig';
+import { wakeHold } from '../../explorer/wakeLock';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../../explorer/voice';
 import { VoiceControls } from '../../explorer/VoiceControls';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
@@ -127,7 +128,9 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
   const solid: BFace[] = t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); });
   const ghost: BFace[] = fd(solid, 0.14);
   const outline: Ln[] = t === 0 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(R, yt), o: 0.5 }] : t === 1 || t === 2 ? [{ ...rim(R, t === 2 ? 0 : yb), o: 0.5 }] : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return { p: [[q[0], yb, q[1]], [w[0], yb, w[1]]] as V3[], o: 0.5 }; });
-  const count = (k: number, o = 1) => ({ p: [Math.max(R, A) * 1.45, yb + (k + 0.5) * dy, 0] as V3, s: `coin ${k + 1} of ${N}`, o, c: '#fde68a' });
+  // (it. 1052, Julian: "coin 1 of 10 — the 10 runs out of the frame") under the stack, in the middle, clear of its base as seen
+  // from above: always inside the picture
+  const count = (k: number, o = 1) => ({ p: [0, yb - (yt - yb) * 0.06 - (round ? R * 0.5 : A * 1.05), 0] as V3, s: `coin ${k + 1} of ${N}`, o, c: '#fde68a' });
   const how = t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
   const end = t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
   return [
@@ -383,6 +386,8 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
   const [way, setWay] = useState(names[0]);
   const voiceOn = useVoiceOn(), only = useVoiceOnly() && voiceOn, pg = useVoiceProg();
   const [playing, setPlaying] = useState(false);
+  // (it. 1052, Julian: "while it explains, the phone or tablet must not dim and go to sleep") a shape being built holds the screen on
+  useEffect(() => { wakeHold('build', playing); return () => wakeHold('build', false); }, [playing]);
   const [caption, setCaption] = useState<{ words: string[]; said: number; key: number } | null>(null);
   // (the words last shown, kept while the box closes)
   const lastCap = useRef<typeof caption>(null);
