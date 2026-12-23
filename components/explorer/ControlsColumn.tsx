@@ -119,27 +119,42 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // card down (each board: desk:pt-[52px]), the two on one line, halfway between where they were
   // (it. 1032, Julian: "Step delay back where it was, its top on the window's top") a wide card on a tablet / desktop: Step delay on
   // the left, its top in line with the board card's top (measured, as if the area were not scrolled)
-  const [sideX, setSideX] = useState(0), [sideTop, setSideTop] = useState<number | null>(null), side = !!row && !land && sideTop !== null, [sideLeft, setSideLeft] = useState(0);
+  // (it. 1032, Julian: "Step delay 17 px under Learning · Lessons · Testing, on every page") a tablet / desktop, in Learning: its words'
+  // top 17 px under the mode switch, their left edge and the drum's on the Learning key's — on every subject. A wide card: placed in
+  // the column (`side`); the others: moved there from its own place, which it keeps (`shift`, so nothing under it moves)
+  const [sideX, setSideX] = useState(0), [sideTop, setSideTop] = useState<number | null>(null), [shift, setShift] = useState<[number, number] | null>(null), [sideLeft, setSideLeft] = useState(0);
+  const side = !!row && !land && sideTop !== null, free = !row && !land && !testing && !lessons && shift !== null;
   useEffect(() => {
-    if (!row) { setSideTop(null); return; }
-    let raf = 0, was = -1;
+    if (testing || lessons) { setSideTop(null); setShift(null); return; }
+    let raf = 0, was = -1, dx = 0, dy = 0, on = false;
     const look = () => {
       raf = requestAnimationFrame(look);
-      const sc = document.querySelector<HTMLElement>('.steps-scroll[data-enter="f"]'), card = sc?.querySelector<HTMLElement>('[data-vo-board], [data-tour-avoid]'), col = colRef.current;
+      const col = colRef.current, lab = sdEl.current?.firstElementChild as HTMLElement | null;
       // (a phone, upright or sideways: as it was)
-      if (!window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches) { if (was !== -1) { was = -1; setSideTop(null); } return; }
-      if (!sc || !card || !col) return;
-      const t = Math.round(card.getBoundingClientRect().top + sc.scrollTop - col.getBoundingClientRect().top);
-      if (Math.abs(t - was) > 1) { was = t; setSideTop(t); }
-      // (the drum's left edge on Learning's)
-      const lr = document.querySelector('[data-mode-row]')?.getBoundingClientRect();
-      if (lr) setSideX(Math.round(lr.left - col.getBoundingClientRect().left));
-      // (a tablet: Explain to Me, New Numbers, Stop over the card, their left edge on the card's)
-      setSideLeft(Math.max(0, Math.round(card.getBoundingClientRect().left - col.getBoundingClientRect().left)));
+      if (!window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches) { if (was !== -1 || on) { was = -1; on = false; setSideTop(null); setShift(null); } return; }
+      const tog = document.querySelector<HTMLElement>('[data-mode-row] [role="switch"]')?.getBoundingClientRect();
+      const seg = [...document.querySelectorAll<HTMLElement>('[data-mode-row] [role="switch"] span')].find(e => /^learning$/i.test(e.textContent?.trim() ?? '') && e.offsetWidth > 60)?.getBoundingClientRect();
+      if (!col || !tog || !seg || !tog.height) return;
+      const goal = tog.bottom + 17, cr = col.getBoundingClientRect();
+      if (row) {
+        const cur = was < 0 ? null : lab?.getBoundingClientRect().top;
+        const t = cur == null ? Math.round(goal - cr.top) : Math.round((was + goal - cur) * 2) / 2;
+        if (Math.abs(t - was) > 0.4) { was = t; setSideTop(t); }
+        setSideX(Math.round(seg.left - cr.left));
+        // (a tablet upright: Explain to Me, New Numbers, Stop over the card, their left edge on the card's)
+        const card = document.querySelector<HTMLElement>('.steps-scroll[data-enter="f"] :is([data-vo-board], [data-tour-avoid])');
+        if (card) setSideLeft(Math.max(0, Math.round(card.getBoundingClientRect().left - cr.left)));
+        return;
+      }
+      if (!on) { on = true; setShift([0, 0]); return; }
+      const q = lab?.getBoundingClientRect();
+      if (!q || !q.height) return;
+      const nx = Math.round((dx + seg.left - q.left) * 2) / 2, ny = Math.round((dy + goal - q.top) * 2) / 2;
+      if (Math.abs(nx - dx) > 0.4 || Math.abs(ny - dy) > 0.4) { dx = nx; dy = ny; setShift([nx, ny]); }
     };
     raf = requestAnimationFrame(look);
     return () => cancelAnimationFrame(raf);
-  }, [row, colRef]);
+  }, [row, colRef, testing, lessons, problem.activeOp]);
   const cardOp = ['placevalue', 'moneytime', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal'].includes(problem.activeOp);
   const colTop = land ? 4 : followLine && lineTop !== null ? lineTop : defaultTop + 7 - (cardOp && !testing && !lessons ? CARD_UP : 0);
   // (it. 895, Julian: the clock sat in a different place after Lessons than after Learning — the column follows the
@@ -327,11 +342,11 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
       {/* (Julian) On a phone: WHOLE | DECIMAL and NATURAL | + / − share the first row, the step delay comes under them
           (its drum at their right end); held sideways (land) the switches are one under the other and the step delay
           sits on the first one's row, 1rem after it */}
-      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 ${noSwitchRow ? 'land:h-[1.875rem]' : 'land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap'}`} style={side ? { position: 'absolute', left: sideX, top: (sideTop ?? 0) + 17, margin: 0, display: 'block', width: 'max-content', zIndex: 5 } : { ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
+      <div data-enter className={`${testing ? 'hidden!' : ''} ${activeOp === 'lines' ? 'mx-lines-desk-only' : ''} col-span-2 mt-1 flex items-center justify-start gap-[10px] desk:justify-between desk:gap-0 ${noSwitchRow ? 'land:h-[1.875rem]' : 'land:absolute land:mt-0 land:top-0 land:left-[calc(100%+1rem)] land:h-[1.875rem] land:whitespace-nowrap'}`} style={side ? { position: 'absolute', left: sideX, top: (sideTop ?? 0) + 17, margin: 0, display: 'block', width: 'max-content', zIndex: 5 } : free ? { display: 'block', width: 'max-content', justifySelf: 'start', translate: `${shift![0]}px ${shift![1]}px`, zIndex: 5, position: 'relative' } : { ...(sdShift ? { translate: `${sdShift}px 0` } : {}), ...(rowGaps ? toRem({ marginTop: 4 + rowGaps.d }) : {}) }} ref={el => { sdRef.current = el; sdEl.current = el; }} role="group" aria-label="Step delay">
         {/* (Julian, it. 266) phone, upright or sideways: bigger, its drum 10px after it (not at the far end) */}
         {/* (it. 1032, Julian) beside a wide card: the drum's left edge on Learning's, the words centred over the drum */}
-        <span className={`text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500 ${side ? 'absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+6px)]' : ''}`}>Step delay</span>
-        <div className={`relative ${side ? '' : 'desk:left-[6px]'}`}>
+        <span className={`text-[8.8px] phone:text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500 ${side || free ? 'absolute left-0 bottom-[calc(100%+5px)]' : ''}`}>Step delay</span>
+        <div className={`relative ${side || free ? '' : 'desk:left-[6px]'}`}>
           <CountDrum
             value={stepDelay}
             min={0}

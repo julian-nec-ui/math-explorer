@@ -706,8 +706,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
 ### 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board
+- (after commit 826ae26) RULE (Julian): on a tablet / desktop, in Learning, on EVERY subject, Step delay's words 17 px under Learning · Lessons · Testing, the words and the drum left-aligned with the Learning key. Wide cards: placed in the column (`side`); the column subjects (addition … fractions, lines, money & time): moved there with `translate`, its old slot kept so nothing under it moves (`free`). Phone untouched. Back under the older boards (grades 1–7, no single card): under all that is drawn on them.
 - Julian: Roadmap › 8th Grade › Functions beside the title, on its row (Title.tsx `CrumbBeside`, globals.css .mx-crumbs-beside): it shortens itself instead of wrapping (lv 0 all; 1 "8th"; 2 the road's picture; 3 without the topic; 4 under the title). The Roadmap crumb on the right is gone there (`contents desk:hidden`). Phone untouched.
-- Step delay on the left again (ControlsColumn `side`): the drum's left edge on Learning's (`[data-mode-row]`), the words centred over it, their top on the board card's top; the area `desk:pl-[5.75rem]`. A tablet upright: Explain to Me / New Numbers / Stop over the card, their left edge on its.
+- Step delay on the left again (ControlsColumn `side`): the drum and the words LEFT-aligned with the Learning key (measured in `[data-mode-row]`), the words' top 7 px under the card's top, 5 px between words and drum (Julian, after the commit), their top on the board card's top; the area `desk:pl-[5.75rem]`. A tablet upright: Explain to Me / New Numbers / Stop over the card, their left edge on its.
 - Back (BoardBack.tsx, .mx-board-back): under the card, its right edge on the card's, 30 px below; dark brushed steel, only "BACK", presses down 3 px; away while explaining and in Lessons / Testing. The area keeps `desk:pb-[4.6rem]` for it (boardShell / VolumeBoard subtract that padding).
 - Sample shown to Julian: artifact 2af07ae5 (Mostra Step delay și Back).
 

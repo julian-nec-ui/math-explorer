@@ -20,10 +20,19 @@ export function BoardBack({ view, on }: { view: { current: HTMLElement | null };
       raf = requestAnimationFrame(look);
       const v = view.current, b = ref.current;
       if (!v || !window.matchMedia(DESK).matches) { if (last) { last = ''; setAt(null); } return; }
-      const card = v.querySelector<HTMLElement>('[data-vo-board], [data-tour-avoid]') ?? v.querySelector<HTMLElement>('[data-say-left]');
-      if (!card) return;
+      // (a board on one card: the card; the older boards (grades 1–7), without one: all that is drawn on them, together)
+      const card = v.querySelector<HTMLElement>('[data-vo-board]'), root = card ? null : v.querySelector<HTMLElement>('[data-say-left]') ?? (v.firstElementChild as HTMLElement | null);
+      if (!card && !root) return;
+      let c: { right: number; bottom: number };
+      if (card) c = card.getBoundingClientRect();
+      else {
+        let right = 0, bottom = 0;
+        root!.querySelectorAll<HTMLElement>(':scope > *, :scope > * > *').forEach(e => { const q = e.getBoundingClientRect(); if (q.width > 2 && q.height > 2) { right = Math.max(right, q.right); bottom = Math.max(bottom, q.bottom); } });
+        if (!bottom) return;
+        c = { right, bottom: bottom - 14 };
+      }
       // (below the card's raised edge and its shadow: 30 px, then the key)
-      const c = card.getBoundingClientRect(), a = v.getBoundingClientRect(), h = b?.offsetHeight || 46;
+      const a = v.getBoundingClientRect(), h = b?.offsetHeight || 46;
       const t = Math.round(c.bottom + 30), r = Math.round(window.innerWidth - c.right);
       const key = t + h > Math.min(window.innerHeight, a.bottom + 64) || t < a.top ? 'x' : `${r}:${t}`;
       if (key === last) return;
