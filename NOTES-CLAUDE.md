@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1041) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1042) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1042 — The Back key 4 px higher
+- Julian: "Back 3–4 px higher, only that; when it comes down with the box of Build it it touched the bottom". BoardBack.tsx: 26 px under the card (30) — the same distance kept everywhere, so it follows the card's growing box 4 px higher too.
+
 ### 1041 — Spin slowly / Stop: the same width
 - Julian: "pressed, Spin slowly shrinks to Stop and moves the other keys — it must keep its width". VolSpin.tsx VolSpinControls: both words stacked in one grid cell, the one not in use `invisible` (as Build it / Stop in volPlay). Measured at 1440×900, 768×1024, 390×844: no key moves or changes width.
 
@@ -773,12 +776,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Tested with a made-up voice (not the natural one, not a real phone). At rest: 360, 384, 412 upright, 844 × 390, 768, 820 upright, 1024 × 768, 1180, 1280, 1366, 1920:
   numbers apart, nothing out, no scrolling on a computer. Explain to Me: closed (phone, 1024, 1440), open (768), half-open (phone, 1920), infinite (844 × 390, 1280). The
   hold 9 of 9 on the phone. Lessons 1–9 on the phone, 6, 8, 9 on a tablet. 9500 questions checked. Tour on the phone, to its end. The PDF looked at.
-
-### 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat
-- See R20. The board (5 solids, Unfold it / Fold it up, slider), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
-- Shared with every board: at "Done!" the last line is brought clear of the voice's box for a few seconds more (WandPointer); a tablet upright: the room under the
-  board counts the box's place over the bars (VoiceDock); a low computer window: the box moves further left when it stood over the shape.
-- Tested with a made-up voice (not the natural one, not a real phone). Unfolding: 5 solids at 384 × 760, 844 × 390, 768 × 1024, 1280 × 720. Explain to
-  Me: all five on the phone, the pyramid sideways, the cone on a tablet, the cylinder on a computer. The hold in it 9 of 9 (cylinder, phone). All 9 lessons on the
-  phone (Learn, Show me), lessons 2, 5, 6 sideways; Try it and the test only looked at. 7200 questions: whole answers, 3750 at most. Tour, phone, to its end.
 

@@ -244,3 +244,11 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 ### 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters
 - See R19. 5 + 6 chapters, 38 subchapters, 6 open (Equations, Systems, Functions, Slope & Lines; Pythagoras, Volume), the rest SOON.
 - Tested at 360, 384, 844 × 390, 768, 1280: every chapter, Back, the path, into Volume and back to its chapter. The Explore page's carousel is unchanged.
+
+### 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat
+- See R20. The board (5 solids, Unfold it / Fold it up, slider), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
+- Shared with every board: at "Done!" the last line is brought clear of the voice's box for a few seconds more (WandPointer); a tablet upright: the room under the
+  board counts the box's place over the bars (VoiceDock); a low computer window: the box moves further left when it stood over the shape.
+- Tested with a made-up voice (not the natural one, not a real phone). Unfolding: 5 solids at 384 × 760, 844 × 390, 768 × 1024, 1280 × 720. Explain to
+  Me: all five on the phone, the pyramid sideways, the cone on a tablet, the cylinder on a computer. The hold in it 9 of 9 (cylinder, phone). All 9 lessons on the
+  phone (Learn, Show me), lessons 2, 5, 6 sideways; Try it and the test only looked at. 7200 questions: whole answers, 3750 at most. Tour, phone, to its end.

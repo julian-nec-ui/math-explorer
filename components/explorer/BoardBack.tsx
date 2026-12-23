@@ -31,10 +31,11 @@ export function BoardBack({ view, on }: { view: { current: HTMLElement | null };
         if (!bottom) return;
         c = { left, bottom: bottom - 14 };
       }
-      // (below the card's raised edge and its shadow: 30 px, then the key)
+      // (below the card's raised edge and its shadow: 26 px, then the key)
       const a = v.getBoundingClientRect(), h = b?.offsetHeight || 46;
       // (it. 1037, Julian: "on the same line, but to the left") its left edge on the card's
-      const t = Math.round(c.bottom + 30), l = Math.round(c.left);
+      // (it. 1042, Julian: "3–4 px higher, the same distance kept — also when it comes down with the box of Build it") 26 px (30)
+      const t = Math.round(c.bottom + 26), l = Math.round(c.left);
       const key = t + h > Math.min(window.innerHeight, a.bottom + 64) || t < a.top ? 'x' : `${l}:${t}`;
       if (key === last) return;
       last = key;
