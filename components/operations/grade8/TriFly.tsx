@@ -56,13 +56,16 @@ const val = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v
 const words = ({ labels: [n0, n1, n2], hh, bb }: TriSpec) => [`${n0} = ${val(hh)}`, `${n1} = ${val(bb)}`, n2];
 const INK = { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3.5, fontFamily: 'Inter, system-ui, sans-serif' } as const;
 export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): ReactElement {
-  const P = flatIn(0, 0, BW, spec.hh, spec.bb), b = P[1], at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 14, side = bands(P, 3);
+  // (it. 1056, Julian: "the triangle brought down: thin lines, and big — on the phone too") 1.6× on a tablet or computer, 1.3× on a
+  // phone (1× before); its sides about 1.7 px wide as seen, whatever its size (3 units before: 3–5 px)
+  const sc = BIG() ? 1.6 : 1.3;
+  const P = flatIn(0, 0, BW, spec.hh, spec.bb), b = P[1], at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 14, side = bands(P, 1.7 / sc);
   return (
-    <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BIG() ? BW * 1.6 : BW, animation: `${BIG() ? 'voTriRoomBig' : 'voTriRoom'} .8s cubic-bezier(.45,0,.25,1) both` }}>
+    <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="relative z-10 block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BW * sc, animation: 'voTriRoomBig .8s cubic-bezier(.45,0,.25,1) both' }}>
       <svg viewBox={`0 0 ${BW} ${BH}`} className="block w-full h-auto overflow-visible" style={{ opacity: landed ? 1 : 0 }}>
         <polygon points={P.map(p => p.join(',')).join(' ')} fill="#5eead4" fillOpacity={0.1} />
         <polygon points={`${b[0]},${b[1]} ${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill={RIGHT} fillOpacity={0.22} />
-        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={RIGHT} strokeWidth={1.8} />
+        <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={RIGHT} strokeWidth={1.2 / sc} />
         {[c0, c1, c2].map((col, i) => <polygon key={i} points={side[i]} fill={col} />)}
         <text x={at.h[0]} y={at.h[1]} fill={c0} fontSize={16} fontWeight={800} textAnchor="end" dominantBaseline="middle" style={INK}>{w0}</text>
         <text x={at.b[0]} y={at.b[1]} fill={c1} fontSize={16} fontWeight={800} textAnchor="middle" dominantBaseline="middle" style={INK}>{w1}</text>
@@ -136,10 +139,10 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
     svg.setAttribute('style', 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:58;overflow:visible;visibility:hidden');
     const mk = <K extends keyof SVGElementTagNameMap>(tag: K, at: Record<string, string | number>): SVGElementTagNameMap[K] => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, String(v))); svg.appendChild(e); return e; };
     const glow = mk('polygon', { fill: c, 'fill-opacity': 0.18 });
-    const lh = mk('line', { stroke: c0, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
-    const lb = mk('line', { stroke: c1, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const lh = mk('line', { stroke: c0, 'stroke-width': 1.4, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
+    const lb = mk('line', { stroke: c1, 'stroke-width': 1.4, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' });
     const sides = o.stay ? [c0, c1, c].map(col => mk('polygon', { fill: col })) : [];
-    const lc = mk('line', { stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+    const lc = mk('line', { stroke: c, 'stroke-width': 1.8, 'stroke-linecap': 'round' });
     const ra = mk('polyline', { fill: 'none', stroke: o.stay ? RIGHT : c0, 'stroke-width': o.stay ? 1.8 : 1.2 });
     const txt = (s: string, fill: string) => { const e = mk('text', { fill, 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'paint-order:stroke;stroke:#0b0f14;stroke-width:3.5px;font-family:Inter,system-ui,sans-serif' }); e.textContent = s; return e; };
     const W = o.stay ? words(o.spec) : [n0, n1, n2];

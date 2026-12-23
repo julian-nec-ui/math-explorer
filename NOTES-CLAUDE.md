@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1054) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1056) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone
+- Julian: "when the triangle comes down (Pythagoras, volumes) — thin lines, yours are too thick; and big enough, on the phone too, and on desktop". TriFly.tsx TriBig: sides as bands 1.7 px as seen (`bands(P, 1.7 / sc)`, 3 units before), the right-angle mark 1.2 px; size `sc` 1.6× on a tablet or computer (as before), 1.3× on a phone (1× before; there it fills the column); room animation voTriRoomBig for both. The flight lines thinner too (1.4 dashed, 1.8 the hypotenuse). The span `relative z-10`: on the phone the figure's floor shadow hid its tip.
+
+### 1055 — Print: each landed coin keeps its number; the floating Stop in the corner left of Cylinder on a tablet or wider
+- Julian: "leave each coin that came down with its number — 1, 2, 3 … — and when all melts into one, the numbers go; everywhere in layers". volPlay.tsx printWay `nums(k, o)`: the landed coins' numbers (`count(…, num = true)`: only "k", the same place rule with narrower words); the falling one still "coin k of N"; the end: the numbers fade out (first 45% of it) while the coins melt.
+- "On a computer, laptop, tablet (upright and sideways) not under Pyramid — in the corner left of Cylinder, in the way of nothing; the phone keeps it where it is". FloatStop: DESK and room before the first tab → the card's left corner (10 px in), centred on the tabs' row. Checked 768×1024, 1024×768, 1366×768, 1440×900; the phone unchanged.
+
 ### 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen
 - Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame". volPlay.tsx printWay `count(k, o, y, m0, m1)` (printWay gets the view now): on the coin's side facing you (round: the angle most towards you; square: the middle of the side most towards you), half way up it, if the coin is thick (≥ 1.15 × the words' height) and wide enough (85% of it ≥ the words' width) — the words' size taken as 4.5% / 28% of the picture's larger side; else beside it to the right as seen, if within 1.15 × the shape's width; else just above it. The falling coin passes its y and widths (`falling` returns y, m0, m1); the last step: on the top coin. Checked on all five shapes, 1440×900, 390×844, 844×390.
 - FloatStop: under anything of the tabs where it would stand (the "Ex. 5 of 6" under Cube in use, upright phone) — 5 px under it; the tabs scrolled up out of sight (a phone sideways): it waits at the screen's top (8 px), by the card's right edge.
@@ -749,13 +756,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ### 1041 — Spin slowly / Stop: the same width
 - Julian: "pressed, Spin slowly shrinks to Stop and moves the other keys — it must keep its width". VolSpin.tsx VolSpinControls: both words stacked in one grid cell, the one not in use `invisible` (as Build it / Stop in volPlay). Measured at 1440×900, 768×1024, 390×844: no key moves or changes width.
-
-### 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape
-- Julian: "Spin slowly: the cylinder does not seem to turn — the section inside must turn with it (sphere, cone, pyramid); the Pythagoras triangle at 30°, a third of quadrant 1, counter-clockwise; dotted; r = 6 above it" — Draw keeps its level radius (it. 1036). VolSpin.tsx: `SEC30 = 0.35 − π/6`, fixed in the shape (at the start view right and 30° back, seen from above): E (the triangle h – r – D, its r label, the right-angle mark, the lessons' diameter) there, turning with the shape; the level radius of it. 1036 stays as a white dotted line; the ball: two more meridians (60°, 120°, fixed in it). The pyramid's lines were already fixed in it.
-- "The edge names flicker and jerk (pentagon, hexagon pyramids)": VolSpin `put` keeps each word's candidate place (bonus 6·k) unless another is clearly better, welded to its line; a change of place (or its side of the line turning over, > 20·k at once) glides 0.6 s (`wordMem`, a re-render each frame while gliding). Measured on the hexagon pyramid spinning: steps ≤ 1 px, the one change 10 px at most per frame.
-- "Build it: the box must not just appear": volPlay.tsx — the row opens (grid-template-rows 0fr → 1fr, 0.45 s), then the box comes up (PageStyles.css `voCapIn`: opacity, scale .92 → 1, 0.3 s late); Stop / the end close it the same way, the last words kept meanwhile (`lastCap`); built again: the old box closes first (520 ms), then opens with the new words. The card, and the Back key under it, follow.
-- Print: every coin is the shape's own slice (`coin(m0, m1, …)`, `real(y)`): the cone's and the pyramid's last one their tip, the ball's slices curved in; slower — 5 s for the first, 1.3 s for each next, the same for all; the end (3.6 s): the stripes and seams fade while the whole shape comes up through them.
-
-### 1039 — Volume: "Print", the shape built of coins falling from above
-- Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall; a coin through a ball grows to the middle, then shrinks before it lands; the cone the same". With Claude's two additions he agreed to: the shape drawn faintly while they fall, and a little bounce on landing. volPlay.tsx `printWay`, the second way (Draw · Print · …): 10 coins (the cube: a of them, 4…10), the same thickness; a falling coin is, at each height, as wide as the shape there (`size(y)`; above the top as at the top, never under 8%), eased like a weight for 82% of its time, then one bounce; the landed coins alternate 100% / 80% shade, a thin white edge on each; a faint glass ghost of the shape (14%) and its base outline meanwhile, gone at the end; "coin k of N" beside the stack. Sample: artifact PWymugEavrcaGhbajagK3h (the first, printer-like version: FVGwLb7JoFPeKdSvQCt7Dp).
 

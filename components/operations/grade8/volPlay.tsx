@@ -138,14 +138,18 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
   const qFront = best(q => tr([Math.cos(q), 0, Math.sin(q)])[2]), qRight = best(q => tr([Math.cos(q), 0, Math.sin(q)])[0]);
   // (a square base: the middle of its side most facing you, and its reach that way)
   const sideFront = round ? null : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return [(q[0] + w[0]) / 2, (q[1] + w[1]) / 2]; }).reduce((m, c) => (tr([c[0], 0, c[1]])[2] > tr([m[0], 0, m[1]])[2] ? c : m));
-  const count = (k: number, o = 1, y0 = slot(k), m0 = real(slot(k)), m1 = real(slot(k) + dy)) => {
-    const m = (m0 + m1) / 2, reach = round ? m : m * Math.hypot(sideFront![0], sideFront![1]), s2 = `coin ${k + 1} of ${N}`;
+  const count = (k: number, o = 1, y0 = slot(k), m0 = real(slot(k)), m1 = real(slot(k) + dy), num = false) => {
+    // (it. 1055: a landed coin keeps only its number — narrower words, the same rule)
+    const m = (m0 + m1) / 2, reach = round ? m : m * Math.hypot(sideFront![0], sideFront![1]), s2 = num ? `${k + 1}` : `coin ${k + 1} of ${N}`, w = num ? big * 0.06 : textW;
     let p: V3;
-    if (dy >= textH * 1.15 && 2 * reach * 0.85 >= textW) p = round ? [m * Math.cos(qFront), y0 + dy / 2, m * Math.sin(qFront)] : [sideFront![0] * m, y0 + dy / 2, sideFront![1] * m];
-    else if (reach + textW * 1.05 <= wide * 1.15) { const d = reach + textW * 0.55; p = [d * Math.cos(qRight), y0 + dy / 2, d * Math.sin(qRight)]; }
+    if (dy >= textH * 1.15 && 2 * reach * 0.85 >= w) p = round ? [m * Math.cos(qFront), y0 + dy / 2, m * Math.sin(qFront)] : [sideFront![0] * m, y0 + dy / 2, sideFront![1] * m];
+    else if (reach + w * 1.05 <= wide * 1.15) { const d = reach + w * 0.55; p = [d * Math.cos(qRight), y0 + dy / 2, d * Math.sin(qRight)]; }
     else p = [0, y0 + dy + textH * 0.9, 0];
     return { p, s: s2, o, c: '#fde68a' };
   };
+  // (it. 1055, Julian: "leave each landed coin with its number — 1, then 2 … — and when all melts into one, the numbers go") the
+  // numbers of the coins already down
+  const nums = (k: number, o = 1) => [...Array(k)].map((_, i) => count(i, o, slot(i), real(slot(i)), real(slot(i) + dy), true));
   const how = t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
   const end = t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
   return [
@@ -153,11 +157,11 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
     // (it. 1040, Julian: "slower, and not faster and faster towards the end") the same time for every coin
     [1.3 * (N - 1), 'Then the next one, and the next, each one landing on the one before.', x => {
       const f = 1 + (N - 1) * Math.min(0.9999, x), k = Math.floor(f), L = landed(k), F = falling(k, f - k);
-      return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: k < N ? [count(k, 1, F.y, F.m0, F.m1)] : [] };
+      return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: [...nums(k), ...(k < N ? [count(k, 1, F.y, F.m0, F.m1)] : [])] };
     }],
     // (it. 1040, Julian: "when all is printed, morph them into the final shape — the layers melt into one another") the stripes
     // and seams fade while the whole shape comes up through them
-    [3.6, end, x => { const e = ease(sub(x, 0, 0.75)), L = landed(N, e); return { faces: [...fd(solid, 0.14 + 0.86 * e), ...L.faces], lines: [...outline.map(l => ({ ...l, o: (l.o ?? 1) * (0.5 + 0.5 * e) })), ...L.lines], labels: [count(N - 1, 1 - sub(x, 0, 0.4))] }; }],
+    [3.6, end, x => { const e = ease(sub(x, 0, 0.75)), L = landed(N, e); return { faces: [...fd(solid, 0.14 + 0.86 * e), ...L.faces], lines: [...outline.map(l => ({ ...l, o: (l.o ?? 1) * (0.5 + 0.5 * e) })), ...L.lines], labels: nums(N, 1 - sub(x, 0, 0.45)) }; }],
   ];
 }
 
@@ -521,7 +525,7 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
 // one row: Pyramid), its right edge on that tab's; read every frame (a phone's page scrolls); on the page itself (a portal)
 function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactElement | null {
   const ref = useRef<HTMLButtonElement>(null);
-  const [at, setAt] = useState<{ r: number; t: number } | null>(null);
+  const [at, setAt] = useState<{ r?: number; l?: number; t: number } | null>(null);
   useEffect(() => {
     if (!on) { setAt(null); return; }
     let raf = 0, last = '';
@@ -538,8 +542,13 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
         const things = par ? [...par.querySelectorAll<HTMLElement>('*')].filter(e => !e.childElementCount).map(e => e.getBoundingClientRect()).filter(q => q.width > 1 && q.height > 1 && q.right > right - bw - 4 && q.left < right + 4) : [];
         for (let n = 0; n < 6; n++) { const hit = things.find(q => q.top < t + bh && q.bottom > t - 2); if (!hit) break; t = hit.bottom + 5; }
         // (the tabs scrolled up out of sight — a phone held sideways: it waits at the screen's top, by the card's right edge)
-        const next = { r: Math.round(window.innerWidth - right), t: Math.round(Math.max(t, 8)) };
-        const key = `${next.r}:${next.t}`;
+        let next: { r?: number; l?: number; t: number } = { r: Math.round(window.innerWidth - right), t: Math.round(Math.max(t, 8)) };
+        // (it. 1055, Julian: "on a computer, a laptop, a tablet — upright and sideways — not under Pyramid: in the corner left of
+        // Cylinder, in the way of nothing") a tablet or wider: the card's left corner, on the tabs' row, if it fits before them
+        const first = row.reduce((m, q) => (q.left < m.left ? q : m), row[0]);
+        if (window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches && box && box.left + 10 + bw <= first.left - 10)
+          next = { l: Math.round(box.left + 10), t: Math.round(first.top + (first.height - bh) / 2) };
+        const key = `${next.r}:${next.l}:${next.t}`;
         if (key !== last) { last = key; setAt(next); }
       }
       raf = requestAnimationFrame(look);
@@ -551,7 +560,7 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
   return createPortal(
     <button ref={ref} type="button" data-vo-float-stop onClick={onStop} aria-label="Stop building"
       className="fixed z-40 inline-flex items-center gap-1 rounded-[10px] border border-[#5a2a36] px-2.5 py-1 text-[0.64rem] font-black tracking-wide text-slate-100 bg-[linear-gradient(180deg,#3a2a30_0%,#1f1418_48%,#120a0d_52%,#1c1014_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_8px_rgba(0,0,0,0.5)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#6c2637]"
-      style={{ right: at?.r ?? -200, top: at?.t ?? -200, visibility: at ? 'visible' : 'hidden', animation: 'voStopIn .45s cubic-bezier(.3,.8,.3,1.2) .15s both' }}>
+      style={{ ...(at?.l !== undefined ? { left: at.l } : { right: at?.r ?? -200 }), top: at?.t ?? -200, visibility: at ? 'visible' : 'hidden', animation: 'voStopIn .45s cubic-bezier(.3,.8,.3,1.2) .15s both' }}>
       <span aria-hidden="true" className="inline-block h-[0.52rem] w-[0.52rem] rounded-[2px] bg-[#f87171] shadow-[0_0_6px_rgba(248,113,113,.6)]" />Stop
     </button>,
     document.body,
