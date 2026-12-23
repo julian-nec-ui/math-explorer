@@ -259,3 +259,26 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 - Tested with a made-up voice (not the natural one, not a real phone). At rest: 360, 384, 412 upright, 844 × 390, 768, 820 upright, 1024 × 768, 1180, 1280, 1366, 1920:
   numbers apart, nothing out, no scrolling on a computer. Explain to Me: closed (phone, 1024, 1440), open (768), half-open (phone, 1920), infinite (844 × 390, 1280). The
   hold 9 of 9 on the phone. Lessons 1–9 on the phone, 6, 8, 9 on a tablet. 9500 questions checked. Tour on the phone, to its end. The PDF looked at.
+
+### 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection
+- See R22. The board (5 cases, ∩ / ∪), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
+- Slides tested with made-up gestures (not a real finger, not a real trackpad): 384 and 768 with a finger, 1280 with a wheel: on the cards, the title, the buttons; up and down still
+  scrolls the page; into Volume and back to its chapter.
+- Union & intersection, with a made-up voice: at rest 360, 384, 768, 844 × 390, 1024, 1366, 1920. Explain to Me: 3 cases on the phone, one on a tablet, one at 1366. The hold 9 of 9. The 9 lessons on
+  the phone. ∩ and ∪ checked number by number on 15 000 pairs; 9500 questions. The test looked at only on its first question.
+
+### 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board
+- See R23. 1440 × 900: card 1350 wide (was 1110; Equations 715); tablet upright 692 (was 452); phone: the figure to the card's edges.
+- Checked: at rest 8 sizes; Explain on phone, 768, 1024, 1366, 1440; hold / Resume 9 of 9 on the four; the tour of Systems. Equal Fractions, Tenths, Ratios, Proportions bigger too. Not changed: Slope & Lines, Money & Time, the column operations.
+
+### 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line
+- See R23. The board (4 signs and a minus before the x), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
+- Checked: Explain on phone (2 cases), tablet upright, 1366; hold / Resume 9 of 9; the 9 lessons on phone; 6000 questions with 0 errors; the tour up to the last part of Explain; the PDF page by page. Not checked: the natural voice, a real phone / tablet.
+- PDF: a long question no longer runs off the page, four choices no longer cut.
+
+### 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board
+- (after commit 826ae26) RULE (Julian): on a tablet / desktop, in Learning, on EVERY subject, Step delay's words 17 px under Learning · Lessons · Testing, the words and the drum left-aligned with the Learning key. Wide cards: placed in the column (`side`); the column subjects (addition … fractions, lines, money & time): moved there with `translate`, its old slot kept so nothing under it moves (`free`). Phone untouched. Back under the older boards (grades 1–7, no single card): under all that is drawn on them.
+- Julian: Roadmap › 8th Grade › Functions beside the title, on its row (Title.tsx `CrumbBeside`, globals.css .mx-crumbs-beside): it shortens itself instead of wrapping (lv 0 all; 1 "8th"; 2 the road's picture; 3 without the topic; 4 under the title). The Roadmap crumb on the right is gone there (`contents desk:hidden`). Phone untouched.
+- Step delay on the left again (ControlsColumn `side`): the drum and the words LEFT-aligned with the Learning key (measured in `[data-mode-row]`), the words' top 7 px under the card's top, 5 px between words and drum (Julian, after the commit), their top on the board card's top; the area `desk:pl-[5.75rem]`. A tablet upright: Explain to Me / New Numbers / Stop over the card, their left edge on its.
+- Back (BoardBack.tsx, .mx-board-back): under the card, its right edge on the card's, 30 px below; dark brushed steel, only "BACK", presses down 3 px; away while explaining and in Lessons / Testing. The area keeps `desk:pb-[4.6rem]` for it (boardShell / VolumeBoard subtract that padding).
+- Sample shown to Julian: artifact 2af07ae5 (Mostra Step delay și Back).

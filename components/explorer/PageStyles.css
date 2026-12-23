@@ -263,6 +263,16 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 .animate-grow-in-fade { animation: growIn 1.3s cubic-bezier(0.33, 1, 0.5, 1) both, tileFade 2.5s ease-in both; }
 [data-entering] [data-enter-dir="f"] { animation: enterFade 0.75s cubic-bezier(0.33, 0, 0.2, 1) 0.75s both; }
 [data-entering] { overflow-x: clip; }
+/* (it. 1048, Julian: "the page came all at once") opened in Learning: the same slides, at once — the switch first, then the
+   rest of the left, the right, the board fading in; quicker than back from a test (the frame is not closing) */
+[data-entering="first"] [data-enter-dir] { animation-delay: 0.18s; animation-duration: 0.8s; }
+[data-entering="first"] [data-mode-row][data-enter-dir] { animation-delay: 0.05s; }
+[data-entering="first"] [data-enter-dir="r"] { animation-delay: 0.28s; }
+[data-entering="first"] [data-enter-dir="f"] { animation-delay: 0.3s; }
+/* (it. 1048) what goes hidden while the page comes in (the band leaving the title's row) does not slide — its slide showed it,
+   behind the title; the band that takes its place, made after the slides were given out, comes in from the left with the rest */
+[data-entering] .invisible[data-enter-dir] { animation: none !important; }
+[data-entering="first"] [data-band-col]:not([data-enter-dir]) { animation: enterFromLeft 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
 .animate-test-out { animation: testOut 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }
 /* Steps window scrollbar: 8px, no track, a rounded #456175 thumb, always shown once the steps overflow. The track keeps
    16px clear at the top and bottom, so it stops where the window's rounded corners begin */

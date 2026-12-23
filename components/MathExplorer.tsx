@@ -14,7 +14,7 @@ import { createPortal } from 'react-dom';
 import { OPERATIONS, preloadBoards } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
 import { GradePath } from './explorer/GradePath';
-import { BoardBack } from './explorer/BoardBack';
+import { BoardBack, StepBack } from './explorer/BoardBack';
 import { timerColor } from './math/SevenSeg';
 import { TimerBubble } from './testing/TimerBubble';
 import { RoadmapBack } from './explorer/roadmapBack';
@@ -175,7 +175,10 @@ export default function MathExplorer(): ReactElement {
   // window) from the right, fading in, while the frame fades away. `entering`: the panel's data-entering, and each
   // [data-enter] element gets its side (data-enter-dir: "l" given, or by where its centre is in the panel); the slide
   // itself is CSS (PageStyles: enterFromLeft / enterFromRight)
-  const [entering, setEntering] = useState(false);
+  // (it. 1048, Julian: "the page comes all at once — let the groups come in from their sides") opened in Learning, the page comes
+  // in the same way as back from a test, only sooner (data-entering="first": PageStyles)
+  const [entering, setEntering] = useState(true);
+  const [enterFirst, setEnterFirst] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   // (Julian) back to Learning with a test or a Show me how under way: asked first (LeaveTestDialog)
   const [leaveAsk, setLeaveAsk] = useState(false);
@@ -287,7 +290,7 @@ export default function MathExplorer(): ReactElement {
     setMode(m);
   };
   // (back to Learning: the page slides in; another operation's board comes in — see usePageModes)
-  const doneEntering = useCallback(() => setEntering(false), []);
+  const doneEntering = useCallback(() => { setEntering(false); setEnterFirst(false); }, []);
   useEnterAnimations(panelRef, entering, doneEntering, activeOp, framed, OP_ENTER_MS);
 
   // Header: from lg up the control band stays on the title's row while it fits (see useHeaderBand)
@@ -467,7 +470,7 @@ export default function MathExplorer(): ReactElement {
               bottom (min-h-dvh, border included): the page only scrolls when the content is taller (Julian).
               Tablet and desktop (`desk`: at least 48rem wide and 37.5rem tall, see globals.css): 99% of the screen width
               and the full height less 0.625rem above and below (Julian, it. 278: was 97%; its content 0.625rem under its top edge); the board scrolls inside the middle area */}
-          <div ref={panelRef} data-panel data-op-now={activeOp} data-framed={framed || undefined} data-entering={entering || undefined} className={`${PHONE_TEST_FIT(framed, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 explorer-panel-bg border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
+          <div ref={panelRef} data-panel data-op-now={activeOp} data-framed={framed || undefined} data-entering={entering ? (enterFirst ? 'first' : '') : undefined} className={`${PHONE_TEST_FIT(framed, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 explorer-panel-bg border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
             {/* 3D title (same for every operation): metallic light-to-shade gradient on the letters, an extruded
                 edge built from stacked 1px shadows that get darker downwards, and a soft cast shadow. Raised 5px */}
             {/* Header. The operation tabs always keep the same look (one row, full names) at the top right.
@@ -477,7 +480,7 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 953, Julian) the header above what scrolls under it: the board slid OVER the Explain to Me band (its tabs and
                 boxes are layers of their own); now it goes under the band */}
             <div ref={headerRef} data-head-row className={`relative z-20 shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} beside={general && tour ? undefined : <GradePath label={activeConfig.label} color={activeConfig.color} />} index={OPERATIONS.indexOf(activeConfig)} under={<div data-mode-row className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} beside={general && tour ? undefined : <GradePath label={activeConfig.label} color={activeConfig.color} />} index={OPERATIONS.indexOf(activeConfig)} under={<div data-mode-row data-enter="l" className="flex flex-wrap items-center gap-2 w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 372, Julian) 5px further from the switch */}{!framed && <span className={`ml-[5px] flex ${activeOp === 'lines' ? 'desk:ml-[15px]' : ''}`}><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
@@ -501,7 +504,7 @@ export default function MathExplorer(): ReactElement {
               On the title's row while it fits there (from lg up, `bandInline`). Otherwise it moves into the controls column,
               under INTEGER / FLOAT (see below); this copy then stays invisible and out of the way,
               only so its width can still be measured */}
-            <div ref={bandRef} data-enter data-band-head aria-hidden={!bandInline || framed || undefined} inert={!bandInline || framed} className={`${bandInline ? `lg:order-2 ${framed ? 'invisible' : ''}` : 'invisible absolute top-0 left-0 pointer-events-none'} shrink-0 flex items-center ${GROUP_BOX} px-3 py-2 rounded-2xl`}>
+            <div ref={bandRef} data-enter data-band-head aria-hidden={!bandInline || framed || undefined} inert={!bandInline || framed} className={`${bandInline ? `lg:order-2 ${framed ? 'invisible' : ''}` : 'invisible opacity-0 absolute top-0 left-0 pointer-events-none'} shrink-0 flex items-center ${GROUP_BOX} px-3 py-2 rounded-2xl`}>
               <div className="flex items-center gap-2.5">
                 {actions(false)}
               </div>
@@ -607,6 +610,8 @@ export default function MathExplorer(): ReactElement {
                 doesn't scroll itself (the rows kept for later in multiplication / division would make it): the page scrolls */}
             {/* (it. 1032) Back, under the board's card (a tablet, a laptop, a desktop) */}
             <BoardBack view={viewRef} on={wideCard && !isAnimating && !tour && !general} />
+            {/* (it. 1044) Back, under Step delay, on every subject without a board card (a phone held upright too) */}
+            <StepBack view={viewRef} on={!framed && !isAnimating && !tour && !general} />
             <div ref={viewRef} data-enter="f" style={{ translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${wideCard ? `desk:pb-[4.6rem]! desk:pl-[5.75rem]! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} />}

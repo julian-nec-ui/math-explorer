@@ -78,6 +78,8 @@ export function useEnterAnimations(panelRef: RefObject<HTMLDivElement | null>, e
     const mid = p.left + p.width / 2;
     const els = [...panel.querySelectorAll<HTMLElement>('[data-enter]')];
     for (const el of els) {
+      // (it. 1048: what is hidden there — the band waiting off the title's row — is not slid in: its slide showed it, behind the title)
+      if (el.getAttribute('aria-hidden') === 'true' || getComputedStyle(el).opacity === '0' || getComputedStyle(el).visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       el.dataset.enterDir = ['l', 'r', 'f'].includes(el.dataset.enter ?? '') ? el.dataset.enter : r.left + r.width / 2 < mid - 1 ? 'l' : 'r';
     }

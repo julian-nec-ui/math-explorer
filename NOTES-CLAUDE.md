@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1043) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1048) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,19 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1048 — The page comes in by groups from its sides; Back goes with its group (its own slide gone); a refresh shows only the current title
+- Julian: "I don't like Back's animation — the page comes all at once: let the groups (the switch, Step delay, Explain to Me …) come in from their sides". MathExplorer.tsx: opened in Learning the page `entering` at once (`enterFirst`: panel data-entering="first"), the same slides as back from a test (usePageModes useEnterAnimations, PageStyles enterFromLeft / Right / Fade) but sooner: the switch row (now data-enter="l") 0.05 s, the left 0.18 s, the right 0.28 s, the board 0.3 s, 0.8 s each; the band made after the slides were given out ([data-band-col]) from the left 0.24 s. BoardBack.tsx: `mxBackIn` removed; the key comes with its group while the page comes in (`withGroup`: under Step delay enterFromLeft with it, under a card enterFade with the board), its place measured with the group's slide taken away (`slid`); otherwise it only fades; StepBack waits 350 ms (the board — maybe a card — still being made).
+- "On a refresh, other subjects move behind the title — only the current title's animation": Title.tsx — a name changed in the page's first 1.5 s is the page settling, not another subject: the old one does not slide out over it; the name the page opens on comes in from the right, alone. And the band head waiting off the title's row (hidden) showed its buttons there (they are `visible` themselves): `opacity-0` added to its hidden state; usePageModes: hidden elements are not given a slide; PageStyles: `.invisible[data-enter-dir]` never slides. useLayoutMeasures (useHeaderBand): the "tabs past the header" check waits while the page comes in (the tabs sliding in from the right made the band leave the title's row for good).
+
+### 1047 — The Back key comes in from the left
+- Julian: "animate Back nicely in both places — with a card and under Step delay — let it come from the left". BoardBack.tsx `COME_IN`: each time the key shows (BoardBack and StepBack), globals.css `mxBackIn` 0.75 s — from 46 px to the left, fading up, 5 px past its place and back; fill `backwards` only, so the key's press (translate) still works after.
+
+### 1045–1046 — StepBack 10 px lower
+- Julian: "Back 5 px lower under the Step delay drum, on every subject without a frame — it was a little too close", then "5 px more". BoardBack.tsx StepBack: 16 px under the drum (6); under something else in its way still 9 px; the phone (on the row) unchanged.
+
+### 1044 — A Back key on every subject: under the framed board where there is one, under Step delay elsewhere
+- Julian: "a Back like the 8th grade's on every subject — grades 1–2 don't read the breadcrumb; where a framed board holds everything it stays under it, bottom-left; where there is none (addition, multiplication …) under Step delay, 5–7 px; the phone too". BoardBack.tsx: `BoardBack` only where there is a `[data-vo-board]` card (the older boards' "drawn content" fallback removed); new `StepBack` (portal on body — an ancestor that slides carried the fixed key) on every subject without a card, Learning only, away while explaining: 6 px under the Step delay drum, its left edge on the words'; something of the page in its way (the + − × ÷ switch, Money | Time, Draw line | Read graph, the formula box, a drawn box with an edge or a background, a word) → the first free place under it (9 px after); a phone held upright: on Step delay's row, at its right end, scale .9 (not sideways); read 4×/s (a phone: every frame, the page scrolls). The key itself shared (`BackKey`). Checked at 1440×900, 768×1024, 1024×768, 390×844 on addition, multiplication, fractions, money & time, lines, probability, place value, ratios.
+
 ### 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels
 - Julian: "after Lift a circle (or any way), the section — circles, the triangle inside — comes all at once: bring it in smoothly, the opacity growing to 100%". VolSpin.tsx: `appear` (0.9 s, smoothstep) from the moment the frames of How it is built end (`hadFrame`); `secStart()` marks where what is drawn inside begins (round shapes: from the level radius; cube / pyramid: after the edges) and that part, words included, is put in a `<g opacity>` while it fades in.
 - "On pyramids with more sides the words crowd: put each at another level — h at one, the next lower …". `beside(…, pf)`: where along its line a word would rather stand (penalty 24·k per unit off it, 8·k for the plain middle): from the top h 0.3, s 0.5, e 0.72; on the base r 0.42 (from O), R 0.68. Checked on the square, pentagon and hexagon pyramids.
@@ -750,27 +763,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows
 - Julian: "a common one for all … drawn as if by a hand you don't see … the hidden edges dotted … the text sharp, a little edged, no glow". volPlay.tsx `drawWay`, the FIRST way of every shape (waysOf = { Draw, ...waysOld }): the base drawn line by line (circle / outline / square / the pyramid's base), then the sides growing together (cylinder: its two outlines, found from the turn — `sil`; cone: up to the tip; cube: the four uprights, then the top; pyramid: every edge up to the apex), the back edges dotted by VolSpin from their faces' normals, the glass filling in last; r, h, a written as they are drawn. The words on the shapes (VolSpin `word` and the build labels): dark edge 2.2·k instead of 4·k.
 - The inventory (notes/inventory-plan.md, report artifact D8ZjWXXRa6jw5Vh6Xf8TVi): see there. Sample of Draw: artifact 7EN2YdSjsBFcqFEpmjJU9w.
-
-### 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board
-- (after commit 826ae26) RULE (Julian): on a tablet / desktop, in Learning, on EVERY subject, Step delay's words 17 px under Learning · Lessons · Testing, the words and the drum left-aligned with the Learning key. Wide cards: placed in the column (`side`); the column subjects (addition … fractions, lines, money & time): moved there with `translate`, its old slot kept so nothing under it moves (`free`). Phone untouched. Back under the older boards (grades 1–7, no single card): under all that is drawn on them.
-- Julian: Roadmap › 8th Grade › Functions beside the title, on its row (Title.tsx `CrumbBeside`, globals.css .mx-crumbs-beside): it shortens itself instead of wrapping (lv 0 all; 1 "8th"; 2 the road's picture; 3 without the topic; 4 under the title). The Roadmap crumb on the right is gone there (`contents desk:hidden`). Phone untouched.
-- Step delay on the left again (ControlsColumn `side`): the drum and the words LEFT-aligned with the Learning key (measured in `[data-mode-row]`), the words' top 7 px under the card's top, 5 px between words and drum (Julian, after the commit), their top on the board card's top; the area `desk:pl-[5.75rem]`. A tablet upright: Explain to Me / New Numbers / Stop over the card, their left edge on its.
-- Back (BoardBack.tsx, .mx-board-back): under the card, its right edge on the card's, 30 px below; dark brushed steel, only "BACK", presses down 3 px; away while explaining and in Lessons / Testing. The area keeps `desk:pb-[4.6rem]` for it (boardShell / VolumeBoard subtract that padding).
-- Sample shown to Julian: artifact 2af07ae5 (Mostra Step delay și Back).
-
-### 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line
-- See R23. The board (4 signs and a minus before the x), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
-- Checked: Explain on phone (2 cases), tablet upright, 1366; hold / Resume 9 of 9; the 9 lessons on phone; 6000 questions with 0 errors; the tour up to the last part of Explain; the PDF page by page. Not checked: the natural voice, a real phone / tablet.
-- PDF: a long question no longer runs off the page, four choices no longer cut.
-
-### 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board
-- See R23. 1440 × 900: card 1350 wide (was 1110; Equations 715); tablet upright 692 (was 452); phone: the figure to the card's edges.
-- Checked: at rest 8 sizes; Explain on phone, 768, 1024, 1366, 1440; hold / Resume 9 of 9 on the four; the tour of Systems. Equal Fractions, Tenths, Ratios, Proportions bigger too. Not changed: Slope & Lines, Money & Time, the column operations.
-
-### 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection
-- See R22. The board (5 cases, ∩ / ∪), Explain to Me, 9 lessons with Show me and Try it, the test on 4 levels, the tour, the PDF.
-- Slides tested with made-up gestures (not a real finger, not a real trackpad): 384 and 768 with a finger, 1280 with a wheel: on the cards, the title, the buttons; up and down still
-  scrolls the page; into Volume and back to its chapter.
-- Union & intersection, with a made-up voice: at rest 360, 384, 768, 844 × 390, 1024, 1366, 1920. Explain to Me: 3 cases on the phone, one on a tablet, one at 1366. The hold 9 of 9. The 9 lessons on
-  the phone. ∩ and ∪ checked number by number on 15 000 pairs; 9500 questions. The test looked at only on its first question.
 

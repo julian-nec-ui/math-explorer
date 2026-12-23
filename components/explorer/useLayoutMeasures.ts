@@ -30,6 +30,8 @@ export function useHeaderBand(headerRef: Ref<HTMLDivElement>, titleSlotRef: Ref<
       setBandInline(inline);
       // (still running over the panel's edge on one row — the tabs past the header's right: remember the shortfall)
       if (inline) requestAnimationFrame(() => {
+        // (it. 1048: not while the page comes in — the tabs sliding in from the right stand past the header for a moment)
+        if (document.querySelector('[data-panel][data-entering]')) { window.setTimeout(measure, 1900); return; }
         const over = tabs.getBoundingClientRect().right - header.getBoundingClientRect().right;
         if (over > 1 && header.style.flexWrap !== 'wrap') { extra += Math.ceil(over) + 4; measure(); }
       });

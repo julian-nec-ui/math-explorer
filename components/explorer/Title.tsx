@@ -66,18 +66,22 @@ export function Title({ slotRef, titleRef, label, color, under, crumb, beside, i
   // the right, the old one leaves to the left; a tab to the left: the other way round. Not when the page opens (only
   // once the operation has changed — Addition chosen again animates too; it. 319 missed it: it compared with the first
   // name)
-  const last = useRef({ label, color, index, dir: 'r', n: 0 });
+  // (it. 1048, Julian: "on a refresh, other subjects' names move behind the title — only the current one's animation") the page
+  // opening settles its subject in its first moments: a name changed then is not another subject chosen — the old one does not
+  // leave over it (`settling`); the name the page opens on comes in from the right, alone
+  const born = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
+  const last = useRef({ label, color, index, dir: 'r', n: 1, quiet: false });
   const [out, setOut] = useState<{ label: string; color: string; dir: string; n: number } | null>(null);
   if (last.current.label !== label) {
-    const prev = last.current;
-    last.current = { label, color, index, dir: index < prev.index ? 'l' : 'r', n: prev.n + 1 };
+    const prev = last.current, settling = (typeof performance !== 'undefined' ? performance.now() : 0) - born.current < 1500;
+    last.current = { label, color, index, dir: settling ? 'r' : index < prev.index ? 'l' : 'r', n: prev.n + 1, quiet: settling };
   }
   const { dir, n } = last.current;
   const prevRef = useRef<{ label: string; color: string }>({ label, color });
   useLayoutEffect(() => {
     const prev = prevRef.current;
     prevRef.current = { label, color };
-    if (prev.label !== label) setOut({ label: prev.label, color: prev.color, dir, n });
+    if (prev.label !== label && !last.current.quiet) setOut({ label: prev.label, color: prev.color, dir, n });
   // (only when the name changes)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [label]);
