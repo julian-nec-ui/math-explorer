@@ -230,3 +230,6 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 ### 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it
 - See R17. Tested over the five shapes on phones upright (360–412 wide) and sideways, a tablet upright, a computer (560 and 720
   high): the shape never leaves the screen; the hold and Resume as before. A made-up voice; no real phone yet.
+
+### 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box
+- `linesPlace`, `wandAt` in stickFig.ts; a page glide under way stops when held; the wand hides by where it goes.

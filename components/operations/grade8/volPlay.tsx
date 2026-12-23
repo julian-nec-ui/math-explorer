@@ -79,8 +79,57 @@ const SIDE: V3[] = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
 // first way of every shape: its base drawn line by line, then its sides growing from the base together until they meet (a
 // point, the top's outline), the hidden edges dotted (VolSpin, from their faces' normals), and only then the glass filling in
 export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }): Record<string, Step[]> {
-  return { Draw: drawWay(t, r, h, a, pb, view), ...waysOld(t, r, h, a, pb, view) };
+  return { Draw: drawWay(t, r, h, a, pb, view), Print: printWay(t, r, h, a, pb), ...waysOld(t, r, h, a, pb, view) };
 }
+// (it. 1039, Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall") Print: the shape
+// built of coins, all the same thickness, dropped from above one after another. A coin falling is, at every height, as wide
+// as the shape there — through a ball it grows to the middle and shrinks again before it lands — and lands as its own
+// layer, with a little bounce. The shape stays drawn faintly meanwhile, so the growing and shrinking can be seen to follow it
+function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined): Step[] {
+  const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
+  const N = t === 3 ? Math.max(4, Math.min(10, a)) : 10;
+  const yb = t === 2 ? -R : t === 3 ? -A : -H / 2, yt = t === 2 ? R : t === 3 ? A : H / 2, dy = (yt - yb) / N, sky = yt + dy * 1.2;
+  const bp: number[][] = t === 3 ? CORN.map(([i, j]) => [i * A, j * A]) : t === 4 ? pyrPts(pb, a, A) : [];
+  const round = t <= 2, ref = round ? R : 1, lowest = 0.08;
+  // (how wide the shape is at height y: a radius, or the base's size times a factor; above it, as at its top — never less than a
+  // little coin)
+  const size = (y0: number) => {
+    const y = Math.min(y0, yt), v = t === 0 ? R : t === 1 ? R * (1 - (y - yb) / H) : t === 2 ? Math.sqrt(Math.max(0, R * R - y * y)) : t === 3 ? 1 : 1 - (y - yb) / H;
+    return Math.max(ref * lowest, v);
+  };
+  const ring = (m: number, y: number): V3[] => (round ? circ(m, y) : [...bp, bp[0]].map(q => [q[0] * m, y, q[1] * m] as V3));
+  // (a coin: m wide, its bottom at y0)
+  const coin = (m: number, y0: number, shade: number): BFace[] => {
+    const y1 = y0 + dy;
+    const sides = round ? frus(m, m, y0, y1, 2 * Math.PI, 40) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0] * m, y0, q[1] * m], [w[0] * m, y0, w[1] * m], [w[0] * m, y1, w[1] * m], [q[0] * m, y1, q[1] * m]]); });
+    return fd([...sides, { p: ring(m, y1).slice(0, -1), n: UP }], shade);
+  };
+  const ON = () => true;
+  const edge = (m: number, y: number, o = 1): Ln => ({ p: ring(m, y + dy), c: '#ffffffb0', w: 1.1, front: ON, o });
+  const slot = (k: number) => yb + k * dy, mOf = (k: number) => size(slot(k) + dy / 2), shadeOf = (k: number) => (k % 2 ? 0.8 : 1);
+  const landed = (k: number): { faces: BFace[]; lines: Ln[] } => ({ faces: [...Array(k)].flatMap((_, i) => coin(mOf(i), slot(i), shadeOf(i))), lines: [...Array(k)].map((_, i) => edge(mOf(i), slot(i), 0.55)) });
+  // (coin k, u 0 … 1: falls (eased in, as a weight does) for 82% of the time, then bounces once and settles)
+  const falling = (k: number, u: number) => {
+    const f = sub(u, 0, 0.82), y = sky + (slot(k) - sky) * f * f, b = u > 0.82 ? Math.sin(sub(u, 0.82, 1) * Math.PI) * dy * 0.35 * (1 - sub(u, 0.82, 1)) : 0;
+    const yy = y + b, m = u >= 1 ? mOf(k) : size(yy + dy / 2);
+    return { faces: coin(m, yy, shadeOf(k)), lines: [edge(m, yy)] };
+  };
+  // (the shape, faint: its outline, so the coins can be seen to follow it)
+  const ghost: BFace[] = fd(t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); }), 0.14);
+  const outline: Ln[] = t === 0 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(R, yt), o: 0.5 }] : t === 1 || t === 2 ? [{ ...rim(R, t === 2 ? 0 : yb), o: 0.5 }] : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return { p: [[q[0], yb, q[1]], [w[0], yb, w[1]]] as V3[], o: 0.5 }; });
+  const count = (k: number, o = 1) => ({ p: [Math.max(R, A) * 1.45, yb + (k + 0.5) * dy, 0] as V3, s: `coin ${k + 1} of ${N}`, o, c: '#fde68a' });
+  const how = t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
+  const end = t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
+  return [
+    [4.2, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, sub(x, 0.85, 1))] }; }],
+    [7, 'Then the next one, and the next, each one landing on the one before.', x => {
+      const f = 1 + (N - 1) * Math.min(0.9999, x), k = Math.floor(f), L = landed(k), F = falling(k, f - k);
+      return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: [count(k)] };
+    }],
+    [3.4, end, x => { const L = landed(N); return { faces: [...fd(ghost, 1 - x), ...L.faces], lines: L.lines, labels: [count(N - 1, 1 - sub(x, 0, 0.4))] }; }],
+  ];
+}
+
 function drawWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefined, view: Turn): Step[] {
   const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined), lo = -H / 2;
   const tr = (v: V3): V3 => { const { ax, ay, az } = view; let [x, y, z] = v; let c = Math.cos(ay), s = Math.sin(ay);[x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(ax); s = Math.sin(ax);[y, z] = [y * c - z * s, y * s + z * c]; c = Math.cos(az); s = Math.sin(az);[x, y] = [x * c - y * s, x * s + y * c]; return [x, y, z]; };

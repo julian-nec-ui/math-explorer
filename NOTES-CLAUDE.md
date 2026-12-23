@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1038) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1039) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,9 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1039 — Volume: "Print", the shape built of coins falling from above
+- Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall; a coin through a ball grows to the middle, then shrinks before it lands; the cone the same". With Claude's two additions he agreed to: the shape drawn faintly while they fall, and a little bounce on landing. volPlay.tsx `printWay`, the second way (Draw · Print · …): 10 coins (the cube: a of them, 4…10), the same thickness; a falling coin is, at each height, as wide as the shape there (`size(y)`; above the top as at the top, never under 8%), eased like a weight for 82% of its time, then one bounce; the landed coins alternate 100% / 80% shade, a thin white edge on each; a faint glass ghost of the shape (14%) and its base outline meanwhile, gone at the end; "coin k of N" beside the stack. Sample: artifact PWymugEavrcaGhbajagK3h (the first, printer-like version: FVGwLb7JoFPeKdSvQCt7Dp).
+
 ### 1038 — The Back key's arrow: 7% bigger, longer on hover
 - Julian: "the back arrow a little longer on hover, and 7% bigger". BoardBack.tsx: the svg 18.2 px (17), its round button 1.82rem (1.7rem); the shaft and the head are two paths (`mx-bb-shaft`, `mx-bb-head`). globals.css: on hover the shaft grows 1.38× to the left from its tail and the head moves with its tip (0.28 s), instead of the old nudge (mxBackNudge, removed).
 
@@ -780,7 +783,4 @@ mai facem, unde e în cod. Cele mai noi sus.
   computer. New Numbers × 6 on every shape on 4 screens. The hold in the lessons: Volume, phone upright and sideways. The PDF of all Volume lessons; the tour in the lessons.
 - Where everything fits on the screen (a computer) nothing scrolls, so a wheel holds nothing there: the Pause button does.
 - r = 1: "π", not "1π" (`pn`, volGeo). Not checked: a real phone, a natural voice.
-
-### 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box
-- `linesPlace`, `wandAt` in stickFig.ts; a page glide under way stops when held; the wand hides by where it goes.
 
