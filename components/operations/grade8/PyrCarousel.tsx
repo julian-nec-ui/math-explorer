@@ -4,7 +4,7 @@
 // middle, the others turning away on both sides; ‹ › round buttons (a soft, faded red with a round gradient — no stripe
 // —, a big chevron, pressed in when clicked, darker under the pointer); a swipe or a click on a card picks it too
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { PYR_BASES } from './pyrBases';
+import { PYR_BASES, type PyrBase } from './pyrBases';
 
 // (it. 993, Julian: "exactly as the Explore math carousel") the arrows under the cards, beside a row of dots, as on Explore
 // math: ‹ the base before, › the next (the same way as there); the row has two ends — at each its arrow goes grey. The
@@ -19,8 +19,9 @@ const Nav = ({ dir, onClick, small, off }: { dir: -1 | 1; onClick: () => void; s
 // (it. 971, Julian) the cards follow a finger / the mouse while dragged (a step per card's width on release), a two-finger
 // swipe on a trackpad turns them too; a deeper arc (the side cards turn more, sink back and drop along a curve); the word
 // "base" under the picked card
-export function PyrCarousel({ ix, onPick, small = false }: { ix: number; onPick: (i: number) => void; small?: boolean }): ReactElement {
-  const n = PYR_BASES.length, go = (i: number) => { const j = Math.max(0, Math.min(n - 1, i)); if (j !== ix) onPick(j); };
+// (it. 1059: `list` — the frustum's bases, all but the parallelogram)
+export function PyrCarousel({ ix, onPick, small = false, list = PYR_BASES }: { ix: number; onPick: (i: number) => void; small?: boolean; list?: PyrBase[] }): ReactElement {
+  const n = list.length, go = (i: number) => { const j = Math.max(0, Math.min(n - 1, i)); if (j !== ix) onPick(j); };
   const W = small ? 74 : 96, Hh = small ? 78 : 100, step = small ? 80 : 104;
   const drag = useRef<{ x: number; id: number; moved: boolean } | null>(null);
   const [dx, setDx] = useState(0);
@@ -64,7 +65,7 @@ export function PyrCarousel({ ix, onPick, small = false }: { ix: number; onPick:
       onPointerUp={end} onPointerCancel={end}
       onClickCapture={e => { if (Math.abs(dx) > 6 || drag.current?.moved) { e.stopPropagation(); e.preventDefault(); } }}>
       <div className="absolute top-0 inset-x-0 overflow-hidden" style={{ height: Hh + (small ? 30 : 34), perspective: 640 }}>
-        {PYR_BASES.map((b, i) => {
+        {list.map((b, i) => {
           const o0 = i - ix; // (it. 992: a row with two ends — no wrapping round)
           const o = o0 + dx / step, a = Math.abs(o), on = o0 === 0;
           const P = b.pts(6), far = Math.max(...P.flatMap(q => [Math.abs(q[0]), Math.abs(q[1])])), s = (small ? 26 : 33) / far;
@@ -88,7 +89,7 @@ export function PyrCarousel({ ix, onPick, small = false }: { ix: number; onPick:
           onPointerDown={e => { dots.current = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } pickDot(e); }}
           onPointerMove={e => { if (dots.current) pickDot(e); }}
           onPointerUp={() => { dots.current = false; }} onPointerCancel={() => { dots.current = false; }}>
-          {PYR_BASES.map((b, i) => <span key={b.id} aria-hidden="true" className="block rounded-full transition-[width,background-color,box-shadow] duration-300" style={{ width: i === ix ? 18 : 8, height: 8, background: i === ix ? '#e6b85c' : '#4b5563', boxShadow: i === ix ? '0 0 8px rgba(230,184,92,.55)' : 'none' }} />)}
+          {list.map((b, i) => <span key={b.id} aria-hidden="true" className="block rounded-full transition-[width,background-color,box-shadow] duration-300" style={{ width: i === ix ? 18 : 8, height: 8, background: i === ix ? '#e6b85c' : '#4b5563', boxShadow: i === ix ? '0 0 8px rgba(230,184,92,.55)' : 'none' }} />)}
         </span>
         <Nav dir={1} onClick={() => go(ix + 1)} small={small} off={ix >= n - 1} />
       </div>

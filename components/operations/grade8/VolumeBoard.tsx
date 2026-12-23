@@ -33,7 +33,7 @@ import { NetCtrl } from './NetCtrl';
 type Ex = { r: number; h: number; a: number; b?: number; py?: FrPy };
 // (it. 1058) a frustum's Pythagoras: the slant (g on the cone, s on the pyramid), the diagonal D, or back from the slant to the
 // small radius / side ('inv') — in turn, by New Numbers
-type FrPy = 'g' | 'D' | 'inv';
+type FrPy = 'g' | 'D' | 'inv' | 'o';
 // (whole-number right triangles: two legs and the long side)
 const TRIPLES: [number, number, number][] = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [10, 24, 26], [20, 21, 29], [12, 5, 13], [4, 3, 5], [8, 6, 10], [12, 9, 15], [15, 8, 17], [16, 12, 20], [24, 7, 25], [20, 15, 25], [24, 10, 26], [21, 20, 29]];
 function frustaOf(g: ReturnType<typeof rngOf>, py: FrPy): [Ex, Ex] {
@@ -47,6 +47,12 @@ function frustaOf(g: ReturnType<typeof rngOf>, py: FrPy): [Ex, Ex] {
     // the pyramid: D² = h² + (a + b)² / 2 — a + b even, so that half its square is whole
     const a = 2 * g.int(3, 11), b = 2 * g.int(1, a / 2 - 1), ph = g.int(2, 20);
     pyr = { r: 0, a, b, h: ph, py };
+  } else if (py === 'o') {
+    // (the line from the top's centre to the bottom's edge over R: R and h a whole triangle's legs)
+    const [R, hh] = pickT((d0, q) => d0 >= 2 && d0 <= 25 && q <= 25);
+    cone = { r: R, b: g.int(1, R - 1), h: hh, a: 4, py };
+    const a = 2 * g.int(3, 11), b = g.int(1, a - 1);
+    pyr = { r: 0, a, b, h: g.int(2, 20), py };
   } else {
     const [d, hh] = pickT((d0, q) => d0 <= 20 && q <= 25);
     const r = g.int(1, Math.max(1, Math.min(12, 25 - d))), R = r + d;
@@ -78,7 +84,7 @@ export const examplesOf = (seed: number): Ex[] => {
   // (the pyramid: a even — a/2, a − 2 and a/2 + 1 are lengths of its other bases —, from flat to tall like the others)
   const pa = 2 * g.int(2, 12), ph = kind === 0 ? g.int(1, Math.max(1, pa / 2 - 1)) : kind === 1 ? g.int(Math.min(MOST, pa + 1), MOST) : g.int(1, MOST);
   // (it. 1058) 7. a cone frustum, 8. a square pyramid frustum
-  const py: FrPy = (['g', 'D', 'inv'] as const)[n % 3];
+  const py: FrPy = (['g', 'D', 'inv', 'o'] as const)[n % 4];
   return [a, b, c, { r: g.int(1, MOST), h: 0, a: 4 }, { r: 0, h: 0, a: g.int(1, MOST) }, { r: 0, h: ph, a: pa }, ...frustaOf(g, py)];
 };
 // (it. 953, Julian) the Volume line in a raised 3D box, tinted in the shape's colour, sharp (little blur)
@@ -170,45 +176,102 @@ function pyrPyLines(pb: PyrBase, a: number, h: number): Line[] {
   };
   return [{ ...Rl, id: 'R' }, ...py('e', 'R', R2, exactR, R, PY_E, 'Edge e'), { ...rl, id: 'r' }, ...py('s', 'r', r2, exactr, r, PY_S, 'Slanted height s')];
 }
-// (it. 1058, Julian) a frustum: what it is, its three circles (squares) — the big one, the small one and one in between —, the
-// volume 1/3 · h · their sum; then its Pythagoras: the slant (h and R − r), the diagonal (h and R + r), or — the slant known —
-// back to the small radius (side): that one first, since the volume needs it
+// (it. 1058, Julian) a frustum: what it is, its three circles (areas) — the big one, the small one and one in between —, the
+// volume 1/3 · h · their sum; then its Pythagoras: the slant (h and R − r), the diagonal (h and R + r), from the top's centre to
+// the bottom's edge (h and R), or — the slant known — back to the small radius (side): that one first, the volume needs it
 export const frSums = (cone: boolean, { r, h, a, b = 1 }: Ex) => { const P = cone ? r : a, q = b; return { P, q, S: P * P + P * q + q * q, V: h * (P * P + P * q + q * q) }; };
 export function frLegs(cone: boolean, e: Ex): { d: number; d2: number; v2: number; name: string } {
   const { P, q } = frSums(cone, e), h = e.h;
   if (e.py === 'D') { const d2 = cone ? (P + q) ** 2 : ((P + q) ** 2) / 2; return { d: Math.sqrt(d2), d2, v2: h * h + d2, name: 'D' }; }
+  if (e.py === 'o') return { d: P, d2: P * P, v2: h * h + P * P, name: 'l' };
   const d = cone ? P - q : (P - q) / 2;
   return { d, d2: d * d, v2: h * h + d * d, name: cone ? 'g' : 's' };
 }
-function frLines(ex: number, e: Ex, withPy: boolean): Line[] {
-  const cone = ex === 6, { h } = e, { P, q, S, V } = frSums(cone, e), L = frLegs(cone, e), c = VO_COL[cone ? 5 : 6][0];
-  const big = cone ? 'R' : 'a', sm = cone ? 'r' : 'b', sq = (x: string) => `${x}²`;
-  const inv = e.py === 'inv';
-  const head: Line = cone ? { head: 'Cone frustum', c, l: 'a cone with its tip cut off: a big circle below, a small one on top' } : { head: 'Pyramid frustum', c, l: 'a pyramid with its top cut off: a big square below, a small one on top' };
-  const vol: Line[] = [
-    { k: cone ? 'Three circles' : 'Three squares', id: 'sum', l: <M>{sq(big)} + {big} <D /> {sm} + {sq(sm)} <Q /> {P * P} + {P * q} + {q * q} <Q /> {S}</M> },
-    { k: 'Volume', id: 'V', l: cone ? <M>V <Q /> <Fr a={1} b={3} /> <D /> π <D /> h <D /> (R² + R <D /> r + r²)</M> : <M>V <Q /> <Fr a={1} b={3} /> <D /> h <D /> (a² + a <D /> b + b²)</M>, big: true },
-    { k: 'So', id: 'so', l: cone ? <M>V <Q /> <Fr a={1} b={3} /> <D /> π <D /> {h} <D /> {S} <Q /> <Ok><Pi n={V} d={3} /></Ok> {piEnd(V, 3)}</M> : <M>V <Q /> <Fr a={1} b={3} /> <D /> {h} <D /> {S} <Q /> <Ok>{V % 3 === 0 ? V / 3 : <Fr a={V} b={3} />}</Ok>{V % 3 === 0 ? null : <> <AP /> {(V / 3).toFixed(2)}</>}</M> },
+// (it. 1059, Julian: "the pyramid frustum on every base — triangle, rectangle, square, rhombus, pentagon, hexagon —, the top the
+// same shape, smaller, in a parallel plane, right above; from the centres: O to the middle of a side, O' to the middle of the top
+// one — the right trapezoid's two bases —, then Pythagoras") the bases it can have, and its numbers: the square as given (a, b);
+// any other base from the example's a made even, its top half as big every way (k = 1/2)
+export const FR_BASES = PYR_BASES.filter(b0 => b0.id !== 'para');
+export function frPyr(pb: PyrBase, e: Ex) {
+  const sq = pb.id === 'square', a = sq ? e.a : Math.max(4, Math.min(14, 2 * Math.round(e.a / 2)));
+  const b = sq ? e.b ?? 1 : a / 2, k = b / a, B = pb.area(a), bA = B * k * k, mid = B * k, S = B + bA + mid;
+  const py: FrPy = !sq && e.py === 'inv' ? 'g' : e.py ?? 'g';
+  const { R2, r2 } = pyrLens(pb, a), r0 = Math.sqrt(r2), R0 = Math.sqrt(R2);
+  // the right triangle: s over r − r' (from the middles of the sides), e over R − R' (from the corners), l over R (O' to a corner)
+  const leg = py === 'D' ? (1 - k) * R0 : py === 'o' ? R0 : (1 - k) * r0, leg2 = py === 'D' ? (1 - k) ** 2 * R2 : py === 'o' ? R2 : (1 - k) ** 2 * r2;
+  return { sq, a, b, k, B, bA, mid, S, V: (e.h * S) / 3, py, r0, R0, r2, R2, leg, leg2, v2: e.h * e.h + leg2, name: py === 'D' ? 'e' : py === 'o' ? 'l' : 's' };
+}
+const ex2 = (x: number) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
+// a square root: worked out when whole, else about
+const rootOf = (v2: number, nm: string): Line[] => (whole(v2) ? rootLines(Math.round(v2), nm) : [{ k: `√${fm(v2)}`, kc: VO_TRI, l: <M>{nm} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }]);
+function frPyrLines(e: Ex, withPy: boolean, pb: PyrBase): Line[] {
+  const F = frPyr(pb, e), { h } = e, c = VO_COL[6][0], half = F.k === 0.5;
+  const Eq = (x: number) => (ex2(x) ? <Q /> : <AP />);
+  const head: Line = F.sq ? { head: 'Pyramid frustum', c, l: 'a pyramid with its top cut off: a big square below, a small one on top' }
+    : { head: `${pb.name} frustum`, c, l: `a pyramid with its top cut off: ${pb.say(F.a).split(':')[0]} below, the same shape ${half ? 'half as wide' : 'smaller'} on top` };
+  const vol: Line[] = F.sq ? [
+    { k: 'Three squares', id: 'sum', l: <M>a² + a <D /> b + b² <Q /> {F.a * F.a} + {F.a * F.b} + {F.b * F.b} <Q /> {F.S}</M> },
+    { k: 'Volume', id: 'V', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> h <D /> (a² + a <D /> b + b²)</M>, big: true },
+    { k: 'So', id: 'so', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {h} <D /> {F.S} <Q /> <Ok>{whole(F.V) ? F.V : <Fr a={fm(h * F.S)} b={3} />}</Ok>{whole(F.V) ? null : <> <AP /> {fm(F.V)}</>}</M> },
+  ] : [
+    { k: 'Big base', id: 'B', l: <M>B <Q /> {over(pb.rule)} <Q /> {over(pb.how(F.a))} <Q /> {fm(F.B)}</M> },
+    { k: 'Small base', id: 'bA', l: <M>b <Q /> (<Fr a={1} b={2} />)² <D /> B <Q /> <Fr a={fm(F.B)} b={4} /> {Eq(F.bA)} {fm(F.bA)}</M> },
+    { k: 'In between', id: 'mid', l: <M><Rad>B <D /> b</Rad> <Q /> <Fr a={1} b={2} /> <D /> B <Q /> {fm(F.mid)}</M> },
+    { k: 'Their sum', id: 'sum', l: <M>B + b + <Rad>B <D /> b</Rad> <Q /> {fm(F.B)} + {fm(F.bA)} + {fm(F.mid)} {Eq(F.S)} {fm(F.S)}</M> },
+    { k: 'Volume', id: 'V', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> h <D /> (B + b + <Rad>B <D /> b</Rad>)</M>, big: true },
+    { k: 'So', id: 'so', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {h} <D /> {fm(F.S)} {Eq(F.V)} <Ok>{fm(F.V)}</Ok></M> },
   ];
-  if (inv) {
-    // (the slant known: (R − r)² = g² − h²; its root; then the small radius)
-    const g2 = L.v2, dd = cone ? 'R − r' : '(a − b)/2', nm = L.name;
+  // (from O out to the middle of a side r, from O' to the middle of the top's r' — the trapezoid's bases; or to the corners R, R')
+  const rb: Line = { k: 'From O to a side', kc: PY_S, id: 'rb', l: F.sq ? <M>r <Q /> <Fr a="a" b={2} /> <Q /> {fm(F.r0)}</M> : <M>r {Eq(F.r0)} {fm(F.r0)}</M> };
+  const rt: Line = { k: "From O' to its side", kc: PY_S, id: 'rt', l: F.sq ? <M>r′ <Q /> <Fr a="b" b={2} /> <Q /> {fm(F.k * F.r0)}</M> : <M>r′ <Q /> <Fr a={1} b={2} /> <D /> r {Eq(F.k * F.r0)} {fm(F.k * F.r0)}</M> };
+  const Rb: Line = { k: 'From O to a corner', kc: PY_E, id: 'Rb', l: <M>R {Eq(F.R0)} {fm(F.R0)}</M> };
+  const Rt: Line = { k: "From O' to its corner", kc: PY_E, id: 'Rt', l: <M>R′ <Q /> {F.sq ? <Fr a="b" b="a" /> : <Fr a={1} b={2} />} <D /> R {Eq(F.k * F.R0)} {fm(F.k * F.R0)}</M> };
+  if (F.py === 'inv') {
+    // (a square, its slanted height known: (r − r′)² = s² − h², then r′ and b = 2r′)
+    const s2 = F.v2, d = F.leg;
     return [head,
-      { k: 'Given', l: <M>{nm} <Q /> {Math.round(Math.sqrt(g2))}, {big} <Q /> {P}, h <Q /> {h}</M> },
-      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: nm, hh: h, bb: L.d, labels: ['h', dd, nm], cols: TRI_COLS }, l: <M>({dd})² <Q /> {nm}² − h² <Q /> {g2} − {h * h} <Q /> {L.d2}</M> },
-      { k: 'The root', kc: VO_TRI, l: <M>{dd} <Q /> <Rad>{L.d2}</Rad> <Q /> {L.d}</M> },
-      { k: cone ? 'Small radius' : 'Small side', kc: VO_TRI, id: `${nm}-end`, l: cone ? <M>r <Q /> R − {L.d} <Q /> {P} − {L.d} <Q /> <Ok>{q}</Ok></M> : <M>b <Q /> a − 2 <D /> {L.d} <Q /> {P} − {2 * L.d} <Q /> <Ok>{q}</Ok></M> },
+      { k: 'Given', l: <M>s <Q /> {fm(Math.sqrt(s2))}, a <Q /> {F.a}, h <Q /> {h}</M> },
+      rb,
+      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 's', hh: h, bb: d, labels: ['h', 'r − r′', 's'], cols: TRI_COLS }, l: <M>(r − r′)² <Q /> s² − h² <Q /> {fm(s2)} − {h * h} <Q /> {fm(F.leg2)}</M> },
+      { k: 'The root', kc: VO_TRI, l: <M>r − r′ <Q /> <Rad>{fm(F.leg2)}</Rad> <Q /> {fm(d)}</M> },
+      { k: 'Small side', kc: VO_TRI, id: 's-end', l: <M>r′ <Q /> {fm(F.r0)} − {fm(d)} <Q /> {fm(F.r0 - d)}, b <Q /> 2r′ <Q /> <Ok>{F.b}</Ok></M> },
       ...vol];
   }
   if (!withPy) return [head, ...vol];
-  const nm = L.name, dd = L.name === 'D' ? (cone ? 'R + r' : 'd') : cone ? 'R − r' : '(a − b)/2';
-  const first: Line = L.name === 'D' && !cone
-    ? { k: 'Diagonal D', kc: VO_TRI, tri: { kind: 'D', hh: h, bb: L.d, labels: ['h', 'd', 'D'], cols: TRI_COLS }, l: <M>D² <Q /> h² + <Fr a={`(a + b)²`} b={2} /> <Q /> {h * h} + <Fr a={`${P + q}²`} b={2} /> <Q /> {h * h} + {fm(L.d2)} <Q /> {fm(L.v2)}</M> }
-    : { k: L.name === 'D' ? 'Diagonal D' : cone ? 'Slant g' : 'Slanted height s', kc: VO_TRI, tri: { kind: nm, hh: h, bb: L.d, labels: ['h', dd, nm], cols: TRI_COLS }, l: <M>{nm}² <Q /> h² + ({dd})² <Q /> {h}² + {fm(L.d)}² <Q /> {h * h} + {fm(L.d2)} <Q /> {fm(L.v2)}</M> };
-  return [head, ...vol, first, ...endId(rootLines(Math.round(L.v2), nm), `${nm}-end`)];
+  const nm = F.name;
+  if (F.py === 'o') return [head, ...vol, Rb, { k: "From O' to a corner", kc: VO_TRI, tri: { kind: 'l', hh: h, bb: F.leg, labels: ['h', 'R', 'l'], cols: TRI_COLS }, l: <M>l² <Q /> h² + R² <Q /> {h * h} + {fm(F.R2)} {Eq(F.v2)} {fm(F.v2)}</M> }, ...endId(rootOf(F.v2, 'l'), 'l-end')];
+  const dd = F.py === 'D' ? 'R − R′' : 'r − r′';
+  return [head, ...vol, ...(F.py === 'D' ? [Rb, Rt] : [rb, rt]),
+    { k: F.py === 'D' ? 'Edge e' : 'Slanted height s', kc: VO_TRI, tri: { kind: nm, hh: h, bb: F.leg, labels: ['h', dd, nm], cols: TRI_COLS }, l: <M>{nm}² <Q /> h² + ({dd})² <Q /> {h * h} + {fm(F.leg2)} {Eq(F.v2)} {fm(F.v2)}</M> },
+    ...endId(rootOf(F.v2, nm), `${nm}-end`)];
+}
+function frLines(ex: number, e: Ex, withPy: boolean, pb: PyrBase = PYR_BASES[0]): Line[] {
+  if (ex === 7) return frPyrLines(e, withPy, pb);
+  const { h } = e, { P, q, S, V } = frSums(true, e), L = frLegs(true, e), c = VO_COL[5][0];
+  const inv = e.py === 'inv';
+  const head: Line = { head: 'Cone frustum', c, l: 'a cone with its tip cut off: a big circle below, a small one on top' };
+  const vol: Line[] = [
+    { k: 'Three circles', id: 'sum', l: <M>R² + R <D /> r + r² <Q /> {P * P} + {P * q} + {q * q} <Q /> {S}</M> },
+    { k: 'Volume', id: 'V', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> π <D /> h <D /> (R² + R <D /> r + r²)</M>, big: true },
+    { k: 'So', id: 'so', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> π <D /> {h} <D /> {S} <Q /> <Ok><Pi n={V} d={3} /></Ok> {piEnd(V, 3)}</M> },
+  ];
+  if (inv) {
+    // (the slant known: (R − r)² = g² − h²; its root; then the small radius)
+    const g2 = L.v2;
+    return [head,
+      { k: 'Given', l: <M>g <Q /> {Math.round(Math.sqrt(g2))}, R <Q /> {P}, h <Q /> {h}</M> },
+      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'g', hh: h, bb: L.d, labels: ['h', 'R − r', 'g'], cols: TRI_COLS }, l: <M>(R − r)² <Q /> g² − h² <Q /> {g2} − {h * h} <Q /> {L.d2}</M> },
+      { k: 'The root', kc: VO_TRI, l: <M>R − r <Q /> <Rad>{L.d2}</Rad> <Q /> {L.d}</M> },
+      { k: 'Small radius', kc: VO_TRI, id: 'g-end', l: <M>r <Q /> R − {L.d} <Q /> {P} − {L.d} <Q /> <Ok>{q}</Ok></M> },
+      ...vol];
+  }
+  if (!withPy) return [head, ...vol];
+  const nm = L.name, dd = nm === 'D' ? 'R + r' : nm === 'l' ? 'R' : 'R − r';
+  const first: Line = { k: nm === 'D' ? 'Diagonal D' : nm === 'l' ? 'From the top centre' : 'Slant g', kc: VO_TRI, tri: { kind: nm, hh: h, bb: L.d, labels: ['h', dd, nm], cols: TRI_COLS }, l: <M>{nm}² <Q /> h² + {nm === 'l' ? 'R²' : `(${dd})²`} <Q /> {h}² + {fm(L.d)}² <Q /> {h * h} + {fm(L.d2)} <Q /> {fm(L.v2)}</M> };
+  return [head, ...vol, first, ...endId(rootOf(L.v2, nm), `${nm}-end`)];
 }
 function linesOf(ex: number, e6: Ex, withPy = false, t: VolT = 0, pb: PyrBase = PYR_BASES[0]): Line[] {
-  if (ex >= 6) return frLines(ex, e6, withPy);
+  if (ex >= 6) return frLines(ex, e6, withPy, pb);
   const { r, h, a } = e6;
   if (ex >= 4) {
     const cube = ex === 4, vol = (a * a * h) / 3;
@@ -267,6 +330,7 @@ function linesOf(ex: number, e6: Ex, withPy = false, t: VolT = 0, pb: PyrBase = 
 // (it. 959, Julian) the shape picked last: the board is made again for Explain to Me, New Numbers, Stop and « » — it
 // stays on that shape (it used to go back to the cylinder every time)
 let lastTab: VolT = 0;
+let frBaseIx = 0;
 // (it. 960, Julian) the board keeps its size while explaining: the picture's height and the card's height seen at rest
 // (at this width) are kept for the explanation; `seen`: a board was shown before (New Numbers / Stop make it again —
 // the shape then comes in with one of its ways); `fromRun`: the last one was explaining (the tabs come back)
@@ -341,7 +405,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const held = useRef(false);
   const w = held.current && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow;
   // (it. 951, Julian) a tab picked by hand: the shape in real 3D, to grab and turn
-  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab, PYR_BASES[area ? 0 : pyrBaseIx()]));
+  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab, lastTab === 6 ? FR_BASES[frBaseIx] : PYR_BASES[area ? 0 : pyrBaseIx()]));
   // (it. 993) where the pyramid's right triangles are on the screen (TriFly)
   const anchors = useRef<TriAnchors | null>(null);
   // (it. 951) "How it is built": the frame being drawn (null: the shape itself)
@@ -351,7 +415,10 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const [net, setNet] = useState(0);
   // (it. 964) the pyramid's base (kept when the board is made again)
   const [pbIx, setPbIx] = useState(pyrBaseIx);
-  const pb = PYR_BASES[area ? 0 : pbIx];
+  // (it. 1059) the pyramid frustum's base, on its own carousel (kept when the board is made again)
+  const [frIx, setFrIx] = useState(() => frBaseIx);
+  const baseFor = (t: VolT): PyrBase => (t === 6 ? FR_BASES[frIx] : PYR_BASES[area ? 0 : pbIx]);
+  const pb = baseFor(S.t);
   const numRef = useRef<HTMLDivElement>(null);
   const set = (p: Partial<St>) => setS(s => ({ ...s, ...p }));
 
@@ -528,64 +595,114 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
         if (!(await next(900))) return;
         if (!(await pyD(R, R, 'One more length. From the top of the ball, slanting down to a point on its middle: that is D. Two radii and D make a right triangle, its right angle at the centre.', 'top', 'slanting', 'point'))) return;
         await say('Done! A sphere holds 4/3 · π · r³.', true);
-      } else if (t === 5 || t === 6) {
-        // (it. 1058, Julian) a frustum: its lines one by one, then the volume from its three circles (squares), then its
-        // Pythagoras — the slant, or the diagonal; or, the slant known, first back to the small radius (side)
-        const cone = t === 5, ef = e0 as Ex, LL = linesOf(t + 1, ef, true, t), at = (id: string) => LL.findIndex(l => l.id === id);
-        const { P, q, S: Sm, V: Vv } = frSums(cone, ef), Lg = frLegs(cone, ef), Hh = ef.h, nm = Lg.name, inv = ef.py === 'inv';
-        await say(cone ? 'Think of a bucket, or a lampshade: a cone with its tip cut off.' : 'Think of a flower pot with square sides: a pyramid with its top cut off.');
+      } else if (t === 5) {
+        // (it. 1058, Julian) the cone frustum: h, R, r one by one, the volume from its three circles, then its Pythagoras — the
+        // slant, the diagonal, or the line from the top's centre to the big circle's edge; or, the slant known, back to r first
+        const ef = e0 as Ex, LL = linesOf(6, ef, true, 5), at = (id: string) => LL.findIndex(l => l.id === id);
+        const { P, q, S: Sm, V: Vv } = frSums(true, ef), Lg = frLegs(true, ef), Hh = ef.h, nm = Lg.name, inv = ef.py === 'inv';
+        await say('Think of a bucket, or a lampshade: a cone with its tip cut off.');
         if (!(await next())) return;
-        if (cone) {
-          await tell(`From the centre of the top circle, straight down to the centre of the bottom one: that is its height, h = ${Hh}.`, draw('h', 'centre', 'straight', 'centre'), { fig: true });
-          if (!(await next())) return;
-          await tell(`From the centre of the bottom circle, out to its edge: the big radius, R = ${P}.`, draw('R', 'centre', 'out', 'edge'), { fig: true });
-          if (!(await next(900))) return;
-        } else {
-          await tell(inv ? `The big square at the bottom has side a = ${P}.` : `The big square at the bottom has side a = ${P}, the small one on top b = ${q}.`, inv ? [['bottom', dr('a', 600)]] : [['bottom', dr('a', 600)], ['top', dr('b', 600)]], { fig: true });
-          if (!(await next())) return;
-          await tell(`From the centre of the top square, straight down to the centre of the bottom one: that is its height, h = ${Hh}.`, draw('h', 'centre', 'straight', 'centre'), { fig: true });
-          if (!(await next(900))) return;
-        }
-        // (the slant, its drop straight down, the floor's piece: one right triangle)
+        await tell(`From the centre of the top circle, straight down to the centre of the bottom one: that is its height, h = ${Hh}.`, draw('h', 'centre', 'straight', 'centre'), { fig: true });
+        if (!(await next())) return;
+        await tell(`From the centre of the bottom circle, out to its edge: the big radius, R = ${P}.`, draw('R', 'centre', 'out', 'edge'), { fig: true });
+        if (!(await next(900))) return;
         const slantPart = async (): Promise<boolean> => {
-          const where = cone ? 'From the edge of the top circle, slanting down the side to the edge of the bottom one' : 'From the middle of a top edge, down the face to the middle of the bottom edge';
-          await tell(`${where}: that is the ${cone ? 'slant g' : 'slanted height s'}.`, [...draw('g', cone ? 'edge' : 'middle', cone ? 'slanting' : 'down', cone ? 'edge' : 'middle')], { fig: true });
+          await tell('From the edge of the top circle, slanting down the side to the edge of the bottom one: that is the slant g.', draw('g', 'edge', 'slanting', 'edge'), { fig: true });
           if (!(await next())) return false;
-          await tell(`Drop a line straight down from that top point: it is as long as h. On the floor it leaves ${cone ? 'R − r' : '(a − b)/2'}. These three make a right triangle.`, draw('hg', 'Drop', 'straight', 'floor'), { fig: true });
+          await tell('Drop a line straight down from that top edge: it is as long as h. On the floor it leaves R − r. These three make a right triangle.', draw('hg', 'Drop', 'straight', 'floor'), { fig: true });
           return next();
         };
         if (inv) {
-          await tell(`The ${cone ? 'small radius r' : 'small side b'} is not given. But we know the ${cone ? 'slant' : 'slanted height'}: ${nm} = ${Math.round(Math.sqrt(Lg.v2))}.`, [['not', () => set({ f: 1 })]]);
+          await tell(`The small radius r is not given. But we know the slant: g = ${Math.round(Math.sqrt(Lg.v2))}.`, [['not', () => set({ f: 1 })]]);
           if (!(await next())) return;
           if (!(await slantPart())) return;
-          const dd = cone ? 'R − r' : '(a − b)/2';
-          if (!(await triSay(LL, nm, `Take it out. Pythagoras the other way: (${dd}) squared = ${nm} squared − h squared = ${Math.round(Lg.v2)} − ${Hh * Hh} = ${Lg.d2}. So ${dd} = ${Lg.d}, and ${cone ? `r = ${P} − ${Lg.d} = ${q}` : `b = ${P} − 2 · ${Lg.d} = ${q}`}.`))) return;
+          if (!(await triSay(LL, 'g', `Take it out. Pythagoras the other way: (R − r) squared = g squared − h squared = ${Math.round(Lg.v2)} − ${Hh * Hh} = ${Lg.d2}. So R − r = ${Lg.d}, and r = ${P} − ${Lg.d} = ${q}.`))) return;
         }
-        if (cone) {
-          await tell(`From the centre of the top circle, out to its edge: the small radius, r = ${q}.`, draw('r', 'centre', 'out', 'edge'), { fig: true });
-          if (!(await next(900))) return;
-        } else if (inv) {
-          await tell(`So the small square on top has side b = ${q}.`, [['small', dr('b', 600)]], { fig: true });
-          if (!(await next(900))) return;
-        }
-        await tell(cone ? `Its volume uses three circles: the big one, R squared, the small one, r squared, and one in between, R · r. Their sum: ${P * P} + ${P * q} + ${q * q} = ${Sm}.` : `Its volume uses three squares: the big one, a squared, the small one, b squared, and one in between, a · b. Their sum: ${P * P} + ${P * q} + ${q * q} = ${Sm}.`, [['sum', () => set({ f: at('sum') })]]);
+        await tell(`From the centre of the top circle, out to its edge: the small radius, r = ${q}.`, draw('r', 'centre', 'out', 'edge'), { fig: true });
         if (!(await next(900))) return;
-        await tell(cone ? 'Like a cone, it holds 1/3 · π · h, times that sum.' : 'Like a pyramid, it holds 1/3 · h, times that sum.', [['holds', () => set({ f: at('V') })]]);
+        await tell(`Its volume uses three circles: the big one, R squared, the small one, r squared, and one in between, R · r. Their sum: ${P * P} + ${P * q} + ${q * q} = ${Sm}.`, [['sum', () => set({ f: at('sum') })]]);
         if (!(await next(900))) return;
-        await tell(cone ? `V = 1/3 · π · ${Hh} · ${Sm} = ${piText(Vv, 3)}. ${piSay(Vv, 3)}` : `V = 1/3 · ${Hh} · ${Sm} = ${Vv % 3 === 0 ? Vv / 3 : `${Vv}/3, about ${(Vv / 3).toFixed(2)}`}.`, [['V', () => set({ f: at('so') })]]);
+        await tell('Like a cone, it holds 1/3 · π · h, times that sum.', [['holds', () => set({ f: at('V') })]]);
         if (!(await next(900))) return;
-        if (!inv && nm !== 'D') {
+        await tell(`V = 1/3 · π · ${Hh} · ${Sm} = ${piText(Vv, 3)}. ${piSay(Vv, 3)}`, [['V', () => set({ f: at('so') })]]);
+        if (!(await next(900))) return;
+        if (nm === 'g' && !inv) {
           if (!(await slantPart())) return;
-          if (!(await triSay(LL, nm, `Take it out. Pythagoras: ${nm} squared = h squared + (${cone ? 'R − r' : '(a − b)/2'}) squared = ${Hh * Hh} + ${num(Lg.d2)} = ${num(Lg.v2)}. So ${nm} is ${rootSay(Lg.v2)}.`))) return;
+          if (!(await triSay(LL, 'g', `Take it out. Pythagoras: g squared = h squared + (R − r) squared = ${Hh * Hh} + ${num(Lg.d2)} = ${num(Lg.v2)}. So g is ${rootSay(Lg.v2)}.`))) return;
         } else if (nm === 'D') {
-          await tell(cone ? 'One more length. From the edge of the top circle on the far side, across the inside, down to the edge of the bottom circle on this side: that is the diagonal D.' : 'One more length. From a top corner at the back, through the inside, down to the bottom corner in front: that is the diagonal D.', draw('D', cone ? 'edge' : 'corner', 'across', cone ? 'edge' : 'corner'), { fig: true });
+          await tell('One more length. From the edge of the top circle on the far side, across the inside, down to the edge of the bottom circle on this side: that is the diagonal D.', draw('D', 'edge', 'across', 'edge'), { fig: true });
           if (!(await next())) return;
-          await tell(cone ? `Drop a line straight down from that top edge: it is as long as h. On the floor, from its foot across to the far edge, it is r + R = ${P + q}. These three make a right triangle.` : `Drop a line straight down from that top corner: it is as long as h. On the floor, from its foot to the corner, the line is half the small diagonal plus half the big one; its square is (a + b) squared over 2 = ${num(Lg.d2)}.`, [...draw('hD', 'Drop', 'straight', 'floor'), ['floor', dr('d', 800)]], { fig: true });
+          await tell(`Drop a line straight down from that top edge: it is as long as h. On the floor, from its foot across to the far edge, it is r + R = ${P + q}. These three make a right triangle.`, [...draw('hD', 'Drop', 'straight', 'floor'), ['floor', dr('d', 800)]], { fig: true });
           if (!(await next())) return;
-          if (!(await triSay(LL, 'D', `Take it out. Pythagoras: D squared = h squared + ${cone ? '(R + r) squared' : 'that square'} = ${Hh * Hh} + ${num(Lg.d2)} = ${num(Lg.v2)}. So D is ${rootSay(Lg.v2)}.`))) return;
+          if (!(await triSay(LL, 'D', `Take it out. Pythagoras: D squared = h squared + (R + r) squared = ${Hh * Hh} + ${num(Lg.d2)} = ${num(Lg.v2)}. So D is ${rootSay(Lg.v2)}.`))) return;
+        } else if (nm === 'l') {
+          // (it. 1059, Julian: "from the centres of the two circles to the big one's edge: Pythagoras with h, R and that line")
+          await tell('One more length. From the centre of the top circle, slanting down to the edge of the big circle: call it l. The height h, the big radius R and l make a right triangle, its right angle at the bottom centre.', draw('l', 'centre', 'slanting', 'edge'), { fig: true });
+          if (!(await next())) return;
+          if (!(await triSay(LL, 'l', `Take it out. Pythagoras: l squared = h squared + R squared = ${Hh * Hh} + ${P * P} = ${Hh * Hh + P * P}. So l is ${rootSay(Hh * Hh + P * P)}.`))) return;
         }
         if (!(await next())) return;
-        await say(cone ? 'Done! A cone frustum holds 1/3 · π · h · (R² + R · r + r²).' : 'Done! A pyramid frustum holds 1/3 · h · (a² + a · b + b²).', true);
+        await say('Done! A cone frustum holds 1/3 · π · h · (R² + R · r + r²).', true);
+      } else if (t === 6) {
+        // (it. 1058–1059, Julian) the pyramid frustum on its base: the two bases, h joining their centres, the volume; then from
+        // the centres — r and r′ to the middles of the sides (the right trapezoid) and the slanted height s; or R and R′ to the
+        // corners and the edge e; or l from O′ to a corner over R; a square with its slanted height known: back to b first
+        const ef = e0 as Ex, F = frPyr(pb, ef), LL = linesOf(7, ef, true, 6, pb), at = (id: string) => LL.findIndex(l => l.id === id);
+        const Hh = ef.h, nm = F.name, half = !F.sq, rr = F.r0, r2 = F.k * F.r0, R0 = F.R0, R2t = F.k * F.R0;
+        const about = (x: number) => (ex2(x) ? `${fm(x)}` : `about ${fm(x)}`);
+        await say(F.sq ? 'Think of a flower pot with square sides: a pyramid with its top cut off.' : `A pyramid on ${pb.say(F.a).split(':')[0]}, with its top cut off. The top is the same shape, half as wide every way, right above the base, in a parallel plane.`);
+        if (!(await next())) return;
+        if (F.sq) await tell(F.py === 'inv' ? `The big square at the bottom has side a = ${F.a}.` : `The big square at the bottom has side a = ${F.a}, the small one on top b = ${F.b}.`, F.py === 'inv' ? [['bottom', dr('a', 600)]] : [['bottom', dr('a', 600)], ['top', dr('b', 600)]], { fig: true });
+        else await tell(`Look at its base. The area: B = ${pb.rule} = ${pb.how(F.a)} = ${fm(F.B)}.`, [['base', dr('a', 600)], ['area', () => set({ f: at('B') })]], { fig: true });
+        if (!(await next())) return;
+        await tell(`From the centre O′ of the top, straight down to the centre O of the base: that is its height, h = ${Hh}.`, draw('h', 'centre', 'straight', 'centre'), { fig: true });
+        if (!(await next(900))) return;
+        // (the right trapezoid O M M′ O′: r, r′, then s from M′ down to M and the drop from M′)
+        const trap = async (): Promise<boolean> => {
+          await tell(`From O, straight out to the middle M of a side: that is r = ${about(rr)}${F.sq ? ', half of a' : ''}.`, draw('rb', 'O', 'straight', 'side'), { fig: true });
+          if (!(await next())) return false;
+          await tell(`From O′, out to the middle M′ of the side above it: that is r′ = ${about(r2)}${F.sq ? ', half of b' : ', half of r'}. With h they make a right trapezoid.`, draw('rt', 'O′', 'out', 'above'), { fig: true });
+          if (!(await next())) return false;
+          await tell('From M′, down the face to M: that is the slanted height s. Drop a line straight down from M′: it is as long as h, and on the floor it leaves r − r′. A right triangle.', [...draw('g', 'M′', 'down', 'M'), ...draw('hg', 'Drop', 'straight', 'floor')], { fig: true });
+          return next();
+        };
+        if (F.py === 'inv') {
+          await tell(`The small side b is not given. But we know the slanted height: s = ${fm(Math.sqrt(F.v2))}.`, [['not', () => set({ f: 1 })]]);
+          if (!(await next())) return;
+          if (!(await trap())) return;
+          if (!(await triSay(LL, 's', `Take it out. Pythagoras the other way: (r − r′) squared = s squared − h squared = ${fm(F.v2)} − ${Hh * Hh} = ${fm(F.leg2)}. So r − r′ = ${fm(F.leg)}, r′ = ${fm(rr - F.leg)}, and b = 2r′ = ${F.b}.`))) return;
+          await tell(`So the small square on top has side b = ${F.b}.`, [['small', dr('b', 600)]], { fig: true });
+          if (!(await next(900))) return;
+        }
+        if (F.sq) {
+          await tell(`Its volume uses three squares: the big one, a squared, the small one, b squared, and one in between, a · b. Their sum: ${F.a * F.a} + ${F.a * F.b} + ${F.b * F.b} = ${F.S}.`, [['sum', () => set({ f: at('sum') })]]);
+        } else {
+          await tell(`The top is half as wide every way, so its area is a quarter: b = ${fm(F.B)} / 4 = ${about(F.bA)}. In between them, the square root of B · b is half of B: ${fm(F.mid)}. Their sum: ${fm(F.S)}.`, [['quarter', () => set({ f: at('bA') })], ['between', () => set({ f: at('mid') })], ['sum', () => set({ f: at('sum') })]]);
+        }
+        if (!(await next(900))) return;
+        await tell('Like a pyramid, it holds 1/3 · h, times that sum.', [['holds', () => set({ f: at('V') })]]);
+        if (!(await next(900))) return;
+        await tell(`V = 1/3 · ${Hh} · ${fm(F.S)} = ${whole(F.V) ? F.V : `about ${fm(F.V)}`}.`, [['V', () => set({ f: at('so') })]]);
+        if (!(await next(900))) return;
+        if (F.py === 'g') {
+          if (!(await trap())) return;
+          if (!(await triSay(LL, 's', `Take it out. Pythagoras: s squared = h squared + (r − r′) squared = ${Hh * Hh} + ${fm(F.leg2)} = ${fm(F.v2)}. So s is ${rootSay(F.v2, ex2(F.v2))}.`))) return;
+        } else if (F.py === 'D') {
+          await tell(`From O out to a corner of the base: that is R = ${about(R0)}. From O′ to the corner above it: R′ = ${about(R2t)}. With h they make a right trapezoid too.`, [...draw('Rb', 'O', 'out', 'corner'), ...draw('Rt', 'O′', 'corner', 'above')], { fig: true });
+          if (!(await next())) return;
+          await tell('From that top corner, down to the bottom corner: that is the edge e. Drop a line straight down from the top corner: it is h, and on the floor it leaves R − R′. A right triangle.', [...draw('D', 'top', 'down', 'corner'), ...draw('hD', 'Drop', 'straight', 'floor')], { fig: true });
+          if (!(await next())) return;
+          if (!(await triSay(LL, 'e', `Take it out. Pythagoras: e squared = h squared + (R − R′) squared = ${Hh * Hh} + ${fm(F.leg2)} = ${fm(F.v2)}. So e is ${rootSay(F.v2, ex2(F.v2))}.`))) return;
+        } else if (F.py === 'o') {
+          await tell(`From O out to a corner of the base: that is R = ${about(R0)}.`, draw('Rb', 'O', 'out', 'corner'), { fig: true });
+          if (!(await next())) return;
+          await tell('From the top centre O′, slanting down to that corner: call it l. The height h, R and l make a right triangle, its right angle at O.', draw('l', 'centre', 'slanting', 'corner'), { fig: true });
+          if (!(await next())) return;
+          if (!(await triSay(LL, 'l', `Take it out. Pythagoras: l squared = h squared + R squared = ${Hh * Hh} + ${fm(F.R2)} = ${fm(F.v2)}. So l is ${rootSay(F.v2, ex2(F.v2))}.`))) return;
+        }
+        void nm; void half;
+        if (!(await next())) return;
+        await say(F.sq ? 'Done! A pyramid frustum holds 1/3 · h · (a² + a · b + b²).' : 'Done! A pyramid frustum holds 1/3 · h · (B + b + the square root of B · b).', true);
       } else if (t === 3) {
         const q = e0.a;
         await tell(`From one corner straight to the next: that is an edge, a = ${q}. All the edges are the same. A cube is a square lifted up as high as it is wide.`, [...draw('a', 'corner', 'straight', 'next'), ['square', () => set({ f: 1 })]], { fig: true });
@@ -637,6 +754,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   }, [run]);
 
   const e: Ex = exs[S.ex], r = e.r, h = S.t === 2 ? 2 * e.r : e.h;
+  // (it. 1059) the pyramid frustum's own numbers on its base
+  const f6 = !area && S.t === 6 ? frPyr(pb, e) : null, A6 = f6 ? f6.a : e.a, B6 = f6 ? f6.b : e.b, K6 = f6 ? f6.py : e.py;
   // (Julian) as big as it fits: the shape's box from the board's width (and, sideways, the screen's height)
   const avH = availableHeight ?? 800;
   // (a phone held upright, a shape picked by hand: as big as the width allows — the page may scroll a little; while
@@ -659,7 +778,10 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     // (the rest of the board = all but the row of the picture and the formulas — the taller of the two sets that row)
     const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH;
     const rest = el.offsetHeight - row, room = Math.floor((sc.clientHeight - parseFloat(getComputedStyle(sc).paddingBottom || '0')) - rest - 16);
-    if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
+    // (it. 1059: the formulas beside it taller than that — a frustum on a picked base —: the picture may be as tall as they are,
+    // nothing grows)
+    const want = Math.max(room, Math.min(806, numRef.current?.scrollHeight ?? 0));
+    if (Math.abs(want - figMax) > 3 && want > 180) setFigMax(want);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t]);
   const L = area ? areaLinesOf(S.t, e) : S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, true, S.t, pb);
   // (Julian) the tabs work by hand too, when nothing is being explained
@@ -683,7 +805,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     if (run) return;
     lastTab = t;
     setFrame(null); setNet(0); setS(tabState(t, area));
-    animateIn(t);
+    animateIn(t, baseFor(t));
   };
   // the shape comes in one of its ways (a tab picked, or the board made again by New Numbers / Stop)
   const animateIn = (t: VolT, p: PyrBase = pb) => {
@@ -823,7 +945,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     sc.style.overflow = 'visible';
     return () => { sc.style.overflow = ''; };
   }, [under, side, beside, own]);
-  const ctrls = <div className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${e.a}-${e.b}-${pbIx}`} t={S.t} r={r} h={h} a={e.a} b={e.b ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 ? pb : undefined} turn={turn} onHome={goHome} />}</div>;
+  const ctrls = <div className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} />}</div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
@@ -858,6 +980,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
             }} />
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
+        {!area && S.t === 6 && S.sel && !run && <PyrCarousel list={FR_BASES} ix={frIx} small={tall || low} onPick={i => { if (i === frIx) return; frBaseIx = i; setFrIx(i); setFrame(null); animateIn(6, FR_BASES[i]); }} />}
         {!area && S.t === 4 && S.sel && !run && <PyrCarousel ix={pbIx} small={tall || low} onPick={i => { if (i === pbIx) return; setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         <div ref={gridRef} style={{ overflowX: 'clip' }} className={`${under ? 'flex flex-col' : 'grid'} ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && w < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
           <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : 990, position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
@@ -865,10 +988,10 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
           <div key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, animation: S.sel && !run && enter.n && (enter.v === 1 || enter.v === 2) ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : undefined }}>
             {area ? (S.sel && !run
-              ? <VolSpin t={S.t} r={r} h={h} a={e.a} b={e.b} pyK={e.py} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
-              : <VolSpin t={S.t} r={r} h={h} a={e.a} b={e.b} pyK={e.py} px={figH} turn={opened?.look ? mixTurn(turnStart(S.t, pb), opened.look.turn, opened.look.k) : turnStart(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
-              : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={e.a} b={e.b} pyK={e.py} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} dots />
-              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={e.a} b={e.b} pyK={e.py} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />
+              ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
+              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(turnStart(S.t, pb), opened.look.turn, opened.look.k) : turnStart(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
+              : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} dots />
+              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and

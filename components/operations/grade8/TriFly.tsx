@@ -58,7 +58,9 @@ const INK = { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3.5, fontFam
 export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): ReactElement {
   // (it. 1056, Julian: "the triangle brought down: thin lines, and big — on the phone too") 1.6× on a tablet or computer, 1.3× on a
   // phone (1× before); its sides about 1.7 px wide as seen, whatever its size (3 units before: 3–5 px)
-  const sc = BIG() ? 1.6 : 1.3;
+  // (it. 1059, Julian: "bigger — there is room on a tablet and a computer —, the phone's in proportion; thin sides") 2.2× on a
+  // tablet or computer (as far as its column allows), 1.3× on a phone (it fills the column); the words ~24 / 20 px whatever the size
+  const sc = BIG() ? 2.2 : 1.3, fz = (BIG() ? 24 : 20) / sc, ink = { ...INK, strokeWidth: 3.5 * (fz / 16) };
   const P = flatIn(0, 0, BW, spec.hh, spec.bb), b = P[1], at = places(P), [c0, c1, c2] = spec.cols, [w0, w1, w2] = words(spec), z = 14, side = bands(P, 1.7 / sc);
   return (
     <span data-vo-tri={spec.kind} data-wand-skip aria-hidden="true" className="relative z-10 block mx-auto my-1 w-full overflow-hidden" style={{ maxWidth: BW * sc, animation: 'voTriRoomBig .8s cubic-bezier(.45,0,.25,1) both' }}>
@@ -67,9 +69,9 @@ export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): Re
         <polygon points={`${b[0]},${b[1]} ${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill={RIGHT} fillOpacity={0.22} />
         <polyline points={`${b[0]},${b[1] - z} ${b[0] + z},${b[1] - z} ${b[0] + z},${b[1]}`} fill="none" stroke={RIGHT} strokeWidth={1.2 / sc} />
         {[c0, c1, c2].map((col, i) => <polygon key={i} points={side[i]} fill={col} />)}
-        <text x={at.h[0]} y={at.h[1]} fill={c0} fontSize={16} fontWeight={800} textAnchor="end" dominantBaseline="middle" style={INK}>{w0}</text>
-        <text x={at.b[0]} y={at.b[1]} fill={c1} fontSize={16} fontWeight={800} textAnchor="middle" dominantBaseline="middle" style={INK}>{w1}</text>
-        <text x={at.c[0]} y={at.c[1]} fill={c2} fontSize={16} fontWeight={800} textAnchor="start" dominantBaseline="middle" style={INK}>{w2}</text>
+        <text x={at.h[0]} y={at.h[1]} fill={c0} fontSize={fz} fontWeight={800} textAnchor="end" dominantBaseline="middle" style={ink}>{w0}</text>
+        <text x={at.b[0]} y={at.b[1]} fill={c1} fontSize={fz} fontWeight={800} textAnchor="middle" dominantBaseline="middle" style={ink}>{w1}</text>
+        <text x={at.c[0]} y={at.c[1]} fill={c2} fontSize={fz} fontWeight={800} textAnchor="start" dominantBaseline="middle" style={ink}>{w2}</text>
       </svg>
     </span>
   );
@@ -191,7 +193,7 @@ export function flyTri(o: { spec: TriSpec; anchors: () => TriAnchors | null; slo
       if (G && S) {
         const P = S.map((p, i) => [p[0] + (G[i][0] - p[0]) * u, p[1] + (G[i][1] - p[1]) * u]), [a, b, cc] = P;
         const seg = (l: SVGLineElement, p: number[], q: number[]) => { l.setAttribute('x1', String(p[0])); l.setAttribute('y1', String(p[1])); l.setAttribute('x2', String(q[0])); l.setAttribute('y2', String(q[1])); };
-        if (o.stay) { [lh, lb, lc].forEach(l => l.setAttribute('opacity', '0')); bands(P, 3).forEach((q, i) => sides[i].setAttribute('points', q)); }
+        if (o.stay) { [lh, lb, lc].forEach(l => l.setAttribute('opacity', '0')); bands(P, 1.7).forEach((q, i) => sides[i].setAttribute('points', q)); }
         seg(lh, a, b); seg(lb, b, cc); seg(lc, a, cc);
         svg.style.visibility = 'visible'; // (placed: until now its words stood in the screen's corner)
         glow.setAttribute('points', P.map(p => p.join(',')).join(' '));

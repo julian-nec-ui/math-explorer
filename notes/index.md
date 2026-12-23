@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1059 — The pyramid frustum on every base, from the centres; the cone frustum's line from the top centre; Pythagoras' triangle big and thin — – — NOTES-CLAUDE.md
 - 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes — – — NOTES-CLAUDE.md
 - 1057 — Volume: the shape tabs on a round carousel — ShapeCarousel.tsx — NOTES-CLAUDE.md
 - 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone — TriFly.tsx — NOTES-CLAUDE.md
@@ -431,12 +432,12 @@
 - 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape — VolSpin.tsx, volPlay.tsx, PageStyles.css — notes/history-981-.md
 - 1041 — Spin slowly / Stop: the same width — VolSpin.tsx — notes/history-981-.md
 - 1042 — The Back key 4 px higher — BoardBack.tsx — notes/history-981-.md
+- 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels — VolSpin.tsx — notes/history-981-.md
 - 1049 — A phone: the shape brought into view, gliding, before a view, a spin or a way starts — bringFig.ts — NOTES-CLAUDE.md
 - 1048 — The page comes in by groups from its sides; Back goes with its group (its own slide gone); a refresh shows only the current title — MathExplorer.tsx, BoardBack.tsx, Title.tsx — NOTES-CLAUDE.md
 - 1047 — The Back key comes in from the left — BoardBack.tsx, globals.css — NOTES-CLAUDE.md
 - 1045–1046 — StepBack 10 px lower — BoardBack.tsx — NOTES-CLAUDE.md
 - 1044 — A Back key on every subject: under the framed board where there is one, under Step delay elsewhere — BoardBack.tsx — NOTES-CLAUDE.md
-- 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels — VolSpin.tsx — NOTES-CLAUDE.md
 - 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — notes/history-981-.md
 - 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — notes/history-981-.md
 - 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board — Title.tsx, globals.css, BoardBack.tsx — notes/history-981-.md

@@ -323,3 +323,7 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1042 — The Back key 4 px higher
 - Julian: "Back 3–4 px higher, only that; when it comes down with the box of Build it it touched the bottom". BoardBack.tsx: 26 px under the card (30) — the same distance kept everywhere, so it follows the card's growing box 4 px higher too.
+
+### 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels
+- Julian: "after Lift a circle (or any way), the section — circles, the triangle inside — comes all at once: bring it in smoothly, the opacity growing to 100%". VolSpin.tsx: `appear` (0.9 s, smoothstep) from the moment the frames of How it is built end (`hadFrame`); `secStart()` marks where what is drawn inside begins (round shapes: from the level radius; cube / pyramid: after the edges) and that part, words included, is put in a `<g opacity>` while it fades in.
+- "On pyramids with more sides the words crowd: put each at another level — h at one, the next lower …". `beside(…, pf)`: where along its line a word would rather stand (penalty 24·k per unit off it, 8·k for the plain middle): from the top h 0.3, s 0.5, e 0.72; on the base r 0.42 (from O), R 0.68. Checked on the square, pentagon and hexagon pyramids.
