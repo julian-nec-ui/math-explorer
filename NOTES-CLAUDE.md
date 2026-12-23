@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1039) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1040) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -706,6 +706,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape
+- Julian: "Spin slowly: the cylinder does not seem to turn — the section inside must turn with it (sphere, cone, pyramid); the Pythagoras triangle at 30°, a third of quadrant 1, counter-clockwise; dotted; r = 6 above it" — Draw keeps its level radius (it. 1036). VolSpin.tsx: `SEC30 = 0.35 − π/6`, fixed in the shape (at the start view right and 30° back, seen from above): E (the triangle h – r – D, its r label, the right-angle mark, the lessons' diameter) there, turning with the shape; the level radius of it. 1036 stays as a white dotted line; the ball: two more meridians (60°, 120°, fixed in it). The pyramid's lines were already fixed in it.
+- "The edge names flicker and jerk (pentagon, hexagon pyramids)": VolSpin `put` keeps each word's candidate place (bonus 6·k) unless another is clearly better, welded to its line; a change of place (or its side of the line turning over, > 20·k at once) glides 0.6 s (`wordMem`, a re-render each frame while gliding). Measured on the hexagon pyramid spinning: steps ≤ 1 px, the one change 10 px at most per frame.
+- "Build it: the box must not just appear": volPlay.tsx — the row opens (grid-template-rows 0fr → 1fr, 0.45 s), then the box comes up (PageStyles.css `voCapIn`: opacity, scale .92 → 1, 0.3 s late); Stop / the end close it the same way, the last words kept meanwhile (`lastCap`); built again: the old box closes first (520 ms), then opens with the new words. The card, and the Back key under it, follow.
+- Print: every coin is the shape's own slice (`coin(m0, m1, …)`, `real(y)`): the cone's and the pyramid's last one their tip, the ball's slices curved in; slower — 5 s for the first, 1.3 s for each next, the same for all; the end (3.6 s): the stripes and seams fade while the whole shape comes up through them.
+
 ### 1039 — Volume: "Print", the shape built of coins falling from above
 - Julian: "a kind of 3D printing … the layers come from above, like a stack of coins let fall; a coin through a ball grows to the middle, then shrinks before it lands; the cone the same". With Claude's two additions he agreed to: the shape drawn faintly while they fall, and a little bounce on landing. volPlay.tsx `printWay`, the second way (Draw · Print · …): 10 coins (the cube: a of them, 4…10), the same thickness; a falling coin is, at each height, as wide as the shape there (`size(y)`; above the top as at the top, never under 8%), eased like a weight for 82% of its time, then one bounce; the landed coins alternate 100% / 80% shade, a thin white edge on each; a faint glass ghost of the shape (14%) and its base outline meanwhile, gone at the end; "coin k of N" beside the stack. Sample: artifact PWymugEavrcaGhbajagK3h (the first, printer-like version: FVGwLb7JoFPeKdSvQCt7Dp).
 
@@ -776,11 +782,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters
 - See R19. 5 + 6 chapters, 38 subchapters, 6 open (Equations, Systems, Functions, Slope & Lines; Pythagoras, Volume), the rest SOON.
 - Tested at 360, 384, 844 × 390, 768, 1280: every chapter, Back, the path, into Volume and back to its chapter. The Explore page's carousel is unchanged.
-
-### 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject
-- See R18. Tested with a made-up voice. Phone 384 × 760: the lessons (Learn, Show me) of 17 subjects (all but Pythagoras) — nothing over anything, pictures whole, the
-  end reached (subtraction, division, place value: a few each). Volume sideways (844 × 390); a few lessons of 3 subjects on a tablet, 2 on a
-  computer. New Numbers × 6 on every shape on 4 screens. The hold in the lessons: Volume, phone upright and sideways. The PDF of all Volume lessons; the tour in the lessons.
-- Where everything fits on the screen (a computer) nothing scrolls, so a wheel holds nothing there: the Pause button does.
-- r = 1: "π", not "1π" (`pn`, volGeo). Not checked: a real phone, a natural voice.
 

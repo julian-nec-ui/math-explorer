@@ -233,3 +233,10 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box
 - `linesPlace`, `wandAt` in stickFig.ts; a page glide under way stops when held; the wand hides by where it goes.
+
+### 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject
+- See R18. Tested with a made-up voice. Phone 384 × 760: the lessons (Learn, Show me) of 17 subjects (all but Pythagoras) — nothing over anything, pictures whole, the
+  end reached (subtraction, division, place value: a few each). Volume sideways (844 × 390); a few lessons of 3 subjects on a tablet, 2 on a
+  computer. New Numbers × 6 on every shape on 4 screens. The hold in the lessons: Volume, phone upright and sideways. The PDF of all Volume lessons; the tour in the lessons.
+- Where everything fits on the screen (a computer) nothing scrolls, so a wheel holds nothing there: the Pause button does.
+- r = 1: "π", not "1π" (`pn`, volGeo). Not checked: a real phone, a natural voice.

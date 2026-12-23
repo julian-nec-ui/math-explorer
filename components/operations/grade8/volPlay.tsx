@@ -97,36 +97,47 @@ function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase | undefi
     const y = Math.min(y0, yt), v = t === 0 ? R : t === 1 ? R * (1 - (y - yb) / H) : t === 2 ? Math.sqrt(Math.max(0, R * R - y * y)) : t === 3 ? 1 : 1 - (y - yb) / H;
     return Math.max(ref * lowest, v);
   };
+  // (the shape's real width there, a point at a tip)
+  const real = (y: number) => (t === 1 ? R * Math.max(0, 1 - (y - yb) / H) : t === 2 ? Math.sqrt(Math.max(0, R * R - y * y)) : t === 4 ? Math.max(0, 1 - (y - yb) / H) : size(y));
   const ring = (m: number, y: number): V3[] => (round ? circ(m, y) : [...bp, bp[0]].map(q => [q[0] * m, y, q[1] * m] as V3));
-  // (a coin: m wide, its bottom at y0)
-  const coin = (m: number, y0: number, shade: number): BFace[] => {
-    const y1 = y0 + dy;
-    const sides = round ? frus(m, m, y0, y1, 2 * Math.PI, 40) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0] * m, y0, q[1] * m], [w[0] * m, y0, w[1] * m], [w[0] * m, y1, w[1] * m], [q[0] * m, y1, q[1] * m]]); });
-    return fd([...sides, { p: ring(m, y1).slice(0, -1), n: UP }], shade);
+  // (it. 1040, Julian: "the last piece of the cone exactly as it is, not a cylinder — the pyramids, anything that narrows") a coin
+  // is the shape's own slice: m0 wide at its bottom (y0), m1 at its top — the cone's last one its tip
+  const coin = (m0: number, m1: number, y0: number, shade: number): BFace[] => {
+    const y1 = y0 + dy, c: V3 = [0, (y0 + y1) / 2, 0];
+    const sides = round ? frus(m0, m1, y0, y1, 2 * Math.PI, 40) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0] * m0, y0, q[1] * m0], [w[0] * m0, y0, w[1] * m0], [w[0] * m1, y1, w[1] * m1], [q[0] * m1, y1, q[1] * m1]], c); });
+    return fd(m1 > ref * 0.02 ? [...sides, { p: ring(m1, y1).slice(0, -1), n: UP }] : sides, shade);
   };
   const ON = () => true;
-  const edge = (m: number, y: number, o = 1): Ln => ({ p: ring(m, y + dy), c: '#ffffffb0', w: 1.1, front: ON, o });
-  const slot = (k: number) => yb + k * dy, mOf = (k: number) => size(slot(k) + dy / 2), shadeOf = (k: number) => (k % 2 ? 0.8 : 1);
-  const landed = (k: number): { faces: BFace[]; lines: Ln[] } => ({ faces: [...Array(k)].flatMap((_, i) => coin(mOf(i), slot(i), shadeOf(i))), lines: [...Array(k)].map((_, i) => edge(mOf(i), slot(i), 0.55)) });
+  const edge = (m: number, y: number, o = 1): Ln => ({ p: ring(m, y), c: '#ffffffb0', w: 1.1, front: ON, o });
+  const slot = (k: number) => yb + k * dy, shadeOf = (k: number, even = 0) => (k % 2 ? 0.8 + 0.2 * even : 1);
+  // (landed: their slices exactly; `even` 0 … 1 the stripes and seams fade — the end, where they melt into one shape)
+  const landed = (k: number, even = 0): { faces: BFace[]; lines: Ln[] } => ({
+    faces: [...Array(k)].flatMap((_, i) => coin(real(slot(i)), real(slot(i) + dy), slot(i), shadeOf(i, even) * (1 - even))),
+    lines: [...Array(k)].flatMap((_, i) => (real(slot(i) + dy) > ref * 0.02 ? [edge(real(slot(i) + dy), slot(i) + dy, 0.55 * (1 - even))] : [])),
+  });
   // (coin k, u 0 … 1: falls (eased in, as a weight does) for 82% of the time, then bounces once and settles)
   const falling = (k: number, u: number) => {
     const f = sub(u, 0, 0.82), y = sky + (slot(k) - sky) * f * f, b = u > 0.82 ? Math.sin(sub(u, 0.82, 1) * Math.PI) * dy * 0.35 * (1 - sub(u, 0.82, 1)) : 0;
-    const yy = y + b, m = u >= 1 ? mOf(k) : size(yy + dy / 2);
-    return { faces: coin(m, yy, shadeOf(k)), lines: [edge(m, yy)] };
+    const yy = y + b, m0 = u >= 1 ? real(slot(k)) : size(yy), m1 = u >= 1 ? real(slot(k) + dy) : Math.min(m0, Math.max(real(yy + dy), size(yy + dy) * (yy + dy > yt ? 0.6 : 1)));
+    return { faces: coin(m0, m1, yy, shadeOf(k)), lines: m1 > ref * 0.02 ? [edge(m1, yy + dy)] : [] };
   };
   // (the shape, faint: its outline, so the coins can be seen to follow it)
-  const ghost: BFace[] = fd(t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); }), 0.14);
+  const solid: BFace[] = t === 0 ? frus(R, R, yb, yt) : t === 1 ? frus(R, 0, yb, yt) : t === 2 ? ball(R, R) : t === 3 ? sqf(A, A, yb, yt) : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0], yb, q[1]], [w[0], yb, w[1]], [0, yt, 0]]); });
+  const ghost: BFace[] = fd(solid, 0.14);
   const outline: Ln[] = t === 0 ? [{ ...rim(R, yb), o: 0.5 }, { ...rim(R, yt), o: 0.5 }] : t === 1 || t === 2 ? [{ ...rim(R, t === 2 ? 0 : yb), o: 0.5 }] : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return { p: [[q[0], yb, q[1]], [w[0], yb, w[1]]] as V3[], o: 0.5 }; });
   const count = (k: number, o = 1) => ({ p: [Math.max(R, A) * 1.45, yb + (k + 0.5) * dy, 0] as V3, s: `coin ${k + 1} of ${N}`, o, c: '#fde68a' });
   const how = t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
   const end = t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
   return [
-    [4.2, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, sub(x, 0.85, 1))] }; }],
-    [7, 'Then the next one, and the next, each one landing on the one before.', x => {
+    [5, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, sub(x, 0.85, 1))] }; }],
+    // (it. 1040, Julian: "slower, and not faster and faster towards the end") the same time for every coin
+    [1.3 * (N - 1), 'Then the next one, and the next, each one landing on the one before.', x => {
       const f = 1 + (N - 1) * Math.min(0.9999, x), k = Math.floor(f), L = landed(k), F = falling(k, f - k);
       return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: [count(k)] };
     }],
-    [3.4, end, x => { const L = landed(N); return { faces: [...fd(ghost, 1 - x), ...L.faces], lines: L.lines, labels: [count(N - 1, 1 - sub(x, 0, 0.4))] }; }],
+    // (it. 1040, Julian: "when all is printed, morph them into the final shape — the layers melt into one another") the stripes
+    // and seams fade while the whole shape comes up through them
+    [3.6, end, x => { const e = ease(sub(x, 0, 0.75)), L = landed(N, e); return { faces: [...fd(solid, 0.14 + 0.86 * e), ...L.faces], lines: [...outline.map(l => ({ ...l, o: (l.o ?? 1) * (0.5 + 0.5 * e) })), ...L.lines], labels: [count(N - 1, 1 - sub(x, 0, 0.4))] }; }],
   ];
 }
 
@@ -371,6 +382,10 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
   const voiceOn = useVoiceOn(), only = useVoiceOnly() && voiceOn, pg = useVoiceProg();
   const [playing, setPlaying] = useState(false);
   const [caption, setCaption] = useState<{ words: string[]; said: number; key: number } | null>(null);
+  // (the words last shown, kept while the box closes)
+  const lastCap = useRef<typeof caption>(null);
+  if (caption) lastCap.current = caption;
+  const shownCap = caption ?? lastCap.current;
   const live = useRef({ onFrame });
   live.current = { onFrame };
   const stopRef = useRef<() => void>(() => {});
@@ -384,7 +399,10 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
     let cancelled = false;
     stopRef.current = () => { cancelled = true; setPlaying(false); };
     setPlaying(true);
-    void (onHome ? onHome() : Promise.resolve(viewRef.current)).then(v => { if (!cancelled) play(v ?? viewRef.current); });
+    // (it. 1040: built again — the box left from last time closes first, animated, and opens again with the new words)
+    const was = !!caption;
+    if (was) setCaption(null);
+    void Promise.all([onHome ? onHome() : Promise.resolve(viewRef.current), new Promise(res => window.setTimeout(res, was ? 520 : 0))]).then(([v]) => { if (!cancelled) play((v as Turn | undefined) ?? viewRef.current); });
   };
   const play = (view?: Turn) => {
     const steps = waysOf(t, r, h, a, pb, view)[names.includes(way) ? way : names[0]];
@@ -456,10 +474,20 @@ export function VolBuild({ t, r, h, a, onFrame, small = false, pb, turn, onHome 
         </button>
 <VoiceControls words on={voiceOn} />
       </div>
-      {caption && !only && (
-        <p aria-live="polite" className={`max-w-[40rem] rounded-xl border border-[#2b3a48] bg-[linear-gradient(180deg,#1b2530,#121922)] px-3.5 py-2 text-center font-bold text-slate-200 text-balance ${small ? 'text-[0.8rem]' : 'text-[1rem]'}`}>
-          {caption.words.map((w, i) => <span key={i} className="transition-colors duration-150" style={{ color: i <= saidAt(caption) ? '#86efac' : undefined, textShadow: i === saidAt(caption) ? '0 0 10px rgba(134,239,172,.45)' : undefined }}>{w}{i < caption.words.length - 1 ? ' ' : ''}</span>)}
-        </p>
+      {/* (it. 1040, Julian: "the box should not just appear: the window grows down, then the words come up from the back, zooming
+          in") the row opens (0.45 s), then the box comes in (opacity, a slight zoom); it closes the same way — the card, and the Back
+          key under it, follow */}
+      {!only && (
+        <div aria-hidden={!caption} style={{ display: 'grid', gridTemplateRows: caption ? '1fr' : '0fr', transition: 'grid-template-rows .45s cubic-bezier(.3,.7,.3,1)', width: '100%', justifyItems: 'center' }}>
+          <div style={{ overflow: 'hidden', minHeight: 0, display: 'flex', justifyContent: 'center', width: '100%' }}>
+            {shownCap && (
+              <p aria-live="polite" className={`max-w-[40rem] rounded-xl border border-[#2b3a48] bg-[linear-gradient(180deg,#1b2530,#121922)] px-3.5 py-2 text-center font-bold text-slate-200 text-balance ${small ? 'text-[0.8rem]' : 'text-[1rem]'}`}
+                style={caption ? { animation: 'voCapIn .55s cubic-bezier(.3,.7,.3,1) .3s both' } : { opacity: 0, transform: 'scale(.92)', transition: 'opacity .25s ease, transform .3s ease' }}>
+                {shownCap.words.map((w, i) => <span key={i} className="transition-colors duration-150" style={{ color: caption && i <= saidAt(shownCap) ? '#86efac' : undefined, textShadow: caption && i === saidAt(shownCap) ? '0 0 10px rgba(134,239,172,.45)' : undefined }}>{w}{i < shownCap.words.length - 1 ? ' ' : ''}</span>)}
+              </p>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

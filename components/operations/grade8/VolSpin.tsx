@@ -91,6 +91,13 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   const sv = (key: string) => (show ? show[key] ?? 0 : 1);
+  // (it. 1040, Julian: "the names of the edges flicker, they jerk — wait a little longer and move with them, welded on") each
+  // word keeps the place it had along its line unless another is clearly better; a change of place glides (0.6 s)
+  const wordMem = useRef(new Map<string, { i: number; last: number[]; from: number[] | null; t0: number }>());
+  const [, wordTick] = useState(0);
+  const gliding = useRef(false);
+  useEffect(() => { if (!gliding.current) return; const id = requestAnimationFrame(() => wordTick(n => n + 1)); return () => cancelAnimationFrame(id); });
+  gliding.current = false;
   const mix = (p: V3, q: V3, f: number): V3 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
   const lk = frame?.look;
   const { ax, ay, az } = turn;
@@ -103,6 +110,9 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   };
   const pr = (p: V3): V3 => { const q = rot(p), k = DIST / (DIST - q[2]); return [q[0] * k, -q[1] * k, q[2]]; };
   const seen = (n: V3) => rot(n)[2] > 0;
+  // (it. 1040) where the right triangle's radius stands in the shape: 30° short of the start view's y-turn (20°), so that at the
+  // start it points right and 30° back, as seen from above
+  const SEC30 = 0.35 - Math.PI / 6;
   const { R, H, A } = dims(t, r, h, a, t === 4 ? pb : undefined);
   // (it. 1036) the angle of a circle's rightmost point at height y, as it is seen now
   const level = (y: number): number => { let best = 0, bx = -Infinity; for (let i = 0; i < 360; i++) { const q = (i / 360) * 2 * Math.PI, x = pr([R * Math.cos(q), y, R * Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } return best; };
@@ -167,19 +177,33 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
   const word = (key2: string, x: number, y: number, s: string, fill: string, size: number) => <text key={key2} data-vo-word={s} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={fill} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>;
   const put = (s: string, cands: { p: number[]; pen: number }[], own: number, fill: string, size: number, on: boolean) => {
     const hw = (s.length * 0.29 + 0.12) * size, hh = 0.5 * size;
-    let at = cands[0].p, best = -Infinity;
-    for (const c of cands) {
+    const mem = wordMem.current.get(s);
+    let at = cands[0].p, best = -Infinity, bi = 0;
+    for (let ci = 0; ci < cands.length; ci++) {
+      const c = cands[ci];
       const [x, y] = c.p;
       let d = Infinity;
       segs.forEach((g, i) => { for (let n = 0; n <= 14; n++) { const u = n / 14, e = Math.hypot(Math.max(0, Math.abs(g[0][0] + (g[1][0] - g[0][0]) * u - x) - hw), Math.max(0, Math.abs(g[0][1] + (g[1][1] - g[0][1]) * u - y) - hh)); d = Math.min(d, i === own ? (e < 1.5 * k ? e - 6 * k : Infinity) : e < 0.5 * k ? -4 * k : e); } });
       // (two words on top of each other: the worst of all)
       placed.forEach(q => { const gx = Math.abs(q[0] - x) - q[2] - hw, gy = Math.abs(q[1] - y) - q[3] - hh, e = Math.max(gx, gy); d = Math.min(d, e < 2 * k ? (e - 2 * k) * 3 - 8 * k : e); });
       const off = Math.max(0, vbX + 2 * k - (x - hw), x + hw - (vbX + vbW - 2 * k)) + Math.max(0, vbY + 2 * k - (y - hh), y + hh - (vbY + vbH - 2 * k));
-      const sc2 = Math.min(d, 9 * k) - c.pen - off * 3;
-      if (sc2 > best) { best = sc2; at = c.p; }
+      const sc2 = Math.min(d, 9 * k) - c.pen - off * 3 + (mem && mem.i === ci ? 6 * k : 0);
+      if (sc2 > best) { best = sc2; at = c.p; bi = ci; }
     }
+    // (the same place: welded to its line, exactly; another: from where it was shown, eased)
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
+    let m = mem;
+    if (!m) { m = { i: bi, last: at, from: null, t0: now }; wordMem.current.set(s, m); }
+    else if (m.i !== bi || (!m.from && Math.hypot(at[0] - m.last[0], at[1] - m.last[1]) > 20 * k)) { m.from = m.last; m.t0 = now; m.i = bi; } // (or its side of the line turned over)
+    let shown = at;
+    if (m.from) {
+      const u = Math.min(1, (now - m.t0) / 600), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      shown = [m.from[0] + (at[0] - m.from[0]) * e, m.from[1] + (at[1] - m.from[1]) * e];
+      if (u < 1) gliding.current = true; else m.from = null;
+    }
+    m.last = shown;
     placed.push([at[0], at[1], hw, hh]);
-    if (on) out.push(word(`w${key++}`, at[0], at[1], s, fill, size));
+    if (on) out.push(word(`w${key++}`, shown[0], shown[1], s, fill, size));
   };
   // the places for a word along the line p–q: on the side away from `o` first
   const beside = (own: number, s: string, o?: number[], inner = 5) => {
@@ -376,8 +400,11 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     // the diameters (on a face: solid when that face is seen), the white one only up to the centre
     // (it. 1036, Julian: "the radius from one side across, square to the sides, not slanting") the radius out to the circle's
     // rightmost point as it is seen — level on the screen, where the side starts up; the white half the other way
-    const ea = level(-H / 2), ec = Math.cos(ea), es = Math.sin(ea), ta = level(H / 2);
-    curve([[-R * ec, -H / 2, -R * es], [0, -H / 2, 0]], () => seen([0, -1, 0]), '#fff', 1.6, false);
+    // (it. 1040, Julian: "the section turns with the shape; at the start a third of the first quadrant, 30°, counter-clockwise as
+    // seen from above, dotted, r on it") the radius of the right triangle is fixed in the shape at SEC30 — it turns with it;
+    // the level radius of it. 1036 (square to the sides) stays, white and dotted
+    const lv = level(-H / 2), ea = SEC30, ec = Math.cos(ea), es = Math.sin(ea), ta = level(H / 2);
+    curve([[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
     if (t === 0) curve([[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], () => seen([0, 1, 0]), '#fff', 1.6, false);
     const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es];
     segs.push(...sides2);
@@ -401,8 +428,10 @@ export function VolSpin({ t, r, h, a = 4, px = 300, turn, onTurn, still = false,
     const eq = circ(0, R), mer: V3[] = [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [0, R * Math.sin(a), R * Math.cos(a)]; });
     const mid = (ps: V3[], i: number): V3 => ps[i].map((v, j) => (v + ps[(i + 1) % N][j]) / 2 / R) as V3;
     curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
-    const ea = level(0), ec = Math.cos(ea), es = Math.sin(ea);
-    curve([[-R * ec, 0, -R * es], [0, 0, 0]], () => false, '#fff', 1.6, false);
+    const lv = level(0), ea = SEC30, ec = Math.cos(ea), es = Math.sin(ea);
+    curve([[0, 0, 0], [R * Math.cos(lv), 0, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
+    // (it. 1040: "the ball must be seen to turn") two more meridians, fixed in it, 60° apart
+    for (const q of [Math.PI / 3, (2 * Math.PI) / 3]) { const m: V3[] = mer.map(p => [p[2] * Math.sin(q), p[1], p[2] * Math.cos(q)]); curve(m, i => seen(mid(m, i)), c1, 1.1, true, 0.55); }
     const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R * ec, 0, R * es];
     ancPts = { tris: { D: [pr(T), pr(O), pr(E)] } };
     Object.assign(ends, { r: [end(O), end(E)], h: [end(O), end(T)], D: [end(T), end(E)] });
