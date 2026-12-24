@@ -281,4 +281,4 @@ function probStore(op: string) {
   };
   return st;
 }
-export const G8_STORES: Record<string, ReturnType<typeof probStore>> = { liketerms: probStore('liketerms'), formulas: probStore('formulas'), factoring: probStore('factoring'), algfrac: probStore('algfrac'), quadratic: probStore('quadratic') };
+export const G8_STORES: Record<string, ReturnType<typeof probStore>> = { liketerms: probStore('liketerms'), formulas: probStore('formulas'), factoring: probStore('factoring'), algfrac: probStore('algfrac'), quadratic: probStore('quadratic'), radicals: probStore('radicals') };

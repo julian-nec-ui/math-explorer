@@ -14,6 +14,7 @@ import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../testUi';
 import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
+import { radText } from '../../operations/grade8/pyGeo';
 import { PdfProgress } from './PdfProgress';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
@@ -27,6 +28,8 @@ void A4_W;
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** (it. 1068) an answer with a root: its bar drawn, as on the page */
+const rt = (v: ReactNode): ReactNode => (typeof v === 'string' ? radText(v) : v);
 const who = (): string => { try { return localStorage.getItem('math-explorer-user') ?? ''; } catch { return ''; } };
 
 type Item = { kind: 'sum' } | { kind: 'sec'; label: string } | { kind: 'row'; i: number } | { kind: 'solve'; i: number } | { kind: 'hist' };
@@ -57,7 +60,7 @@ function ItemView({ it, r, crumb }: { it: Item; r: TestRun; crumb: string }): Re
     <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3 text-zinc-100">
       {badge}
       {x.whyPic && <div className="flex-none w-[240px] flex justify-center overflow-hidden"><Pic>{x.whyPic}</Pic></div>}
-      <div className="flex-1 min-w-0 text-[14px] leading-[1.45] [&_b:not([style])]:text-[#00ccff]">{x.why ?? <>The right answer: <b style={{ color: '#86efac' }}>{x.right}</b>.</>}</div>
+      <div className="flex-1 min-w-0 text-[14px] leading-[1.45] [&_b:not([style])]:text-[#00ccff]">{x.why ?? <>The right answer: <b style={{ color: '#86efac' }}>{rt(x.right)}</b>.</>}</div>
     </div>
   );
   return (
@@ -66,8 +69,8 @@ function ItemView({ it, r, crumb }: { it: Item; r: TestRun; crumb: string }): Re
       {x.pic && <div className="flex-none w-[240px] flex justify-center overflow-hidden"><Pic>{x.pic}</Pic></div>}
       <div className="flex-1 min-w-0 text-[14px] leading-[1.45] [&_b:not([style])]:text-[#00ccff]">{x.ask}</div>
       <div className="flex-none w-[128px] text-right text-[12.5px] leading-[1.5] break-words">
-        {x.given === null ? <div className="text-zinc-400">Not answered</div> : <div>Your answer <b style={{ color: x.ok ? '#86efac' : '#fda4af', textDecoration: x.ok ? undefined : 'line-through' }}>{x.given}</b>{x.ok ? ' ✓' : ''}</div>}
-        {!x.ok && <div>Right answer <b style={{ color: '#86efac' }}>{x.right}</b></div>}
+        {x.given === null ? <div className="text-zinc-400">Not answered</div> : <div>Your answer <b style={{ color: x.ok ? '#86efac' : '#fda4af', textDecoration: x.ok ? undefined : 'line-through' }}>{rt(x.given)}</b>{x.ok ? ' ✓' : ''}</div>}
+        {!x.ok && <div>Right answer <b style={{ color: '#86efac' }}>{rt(x.right)}</b></div>}
       </div>
     </div>
   );

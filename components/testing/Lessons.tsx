@@ -48,7 +48,7 @@ import { UN_LEVELS, makeUn } from './model/unModel';
 import { UN_LESSONS } from './lessons/lessonsUnion';
 import { IQ_LEVELS, makeIqQ } from './model/iqModel';
 import { IQ_LESSONS } from './lessons/lessonsInequal';
-import { AF_LESSONS, FC_LESSONS, FM_LESSONS, LT_LESSONS, QD_LESSONS } from './lessons/lessonsG8';
+import { AF_LESSONS, FC_LESSONS, FM_LESSONS, LT_LESSONS, QD_LESSONS, RD_LESSONS } from './lessons/lessonsG8';
 import { G8_LEVELS, G8_MAKE, g8MakeById } from './model/g8Model';
 import { G8_STORES } from '../../lib/testStore';
 import { EF_STORE, TH_STORE, RA_STORE, PP_STORE, PY_STORE, FN_STORE, EQ_STORE, SY_STORE, VO_STORE, AR_STORE, IV_STORE, UN_STORE, IQ_STORE, LINE_STORE, MT_STORE, PV_STORE } from '../../lib/testStore';
@@ -67,7 +67,7 @@ export { useLessons, type LessonsState } from './useLessons';
 // What is done is remembered (LESSONS_KEY): ✓ Learn, ✓ Show me.
 
 // the lessons of an operation (multiplication since it. 337, division and fractions since it. 338)
-export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : op === 'placevalue' ? PLACE_LESSONS : op === 'moneytime' ? MT_LESSONS : op === 'equalfrac' ? EF_LESSONS : op === 'tenths' ? TH_LESSONS : op === 'ratios' ? RA_LESSONS : op === 'proportions' ? PP_LESSONS : op === 'pythagoras' ? PY_LESSONS : op === 'functions' ? FN_LESSONS : op === 'equations' ? EQ_LESSONS : op === 'systems' ? SY_LESSONS : op === 'volume' ? VO_LESSONS : op === 'areas' ? AR_LESSONS : op === 'intervals' ? IV_LESSONS : op === 'unions' ? UN_LESSONS : op === 'inequal' ? IQ_LESSONS : op === 'liketerms' ? LT_LESSONS : op === 'formulas' ? FM_LESSONS : op === 'factoring' ? FC_LESSONS : op === 'algfrac' ? AF_LESSONS : op === 'quadratic' ? QD_LESSONS : null);
+export const lessonsOf = (op: string): LessonDef[] | null => (op === 'addition' ? LESSONS : op === 'subtraction' ? SUB_LESSONS : op === 'multiplication' ? MUL_LESSONS : op === 'division' ? DIV_LESSONS : op === 'fractions' ? FRAC_LESSONS : op === 'probability' ? PROB_LESSONS : op === 'lines' ? LINE_LESSONS : op === 'placevalue' ? PLACE_LESSONS : op === 'moneytime' ? MT_LESSONS : op === 'equalfrac' ? EF_LESSONS : op === 'tenths' ? TH_LESSONS : op === 'ratios' ? RA_LESSONS : op === 'proportions' ? PP_LESSONS : op === 'pythagoras' ? PY_LESSONS : op === 'functions' ? FN_LESSONS : op === 'equations' ? EQ_LESSONS : op === 'systems' ? SY_LESSONS : op === 'volume' ? VO_LESSONS : op === 'areas' ? AR_LESSONS : op === 'intervals' ? IV_LESSONS : op === 'unions' ? UN_LESSONS : op === 'inequal' ? IQ_LESSONS : op === 'liketerms' ? LT_LESSONS : op === 'formulas' ? FM_LESSONS : op === 'factoring' ? FC_LESSONS : op === 'algfrac' ? AF_LESSONS : op === 'quadratic' ? QD_LESSONS : op === 'radicals' ? RD_LESSONS : null);
 
 // (it. 839) the lessons' list: Export PDF · All N lessons (in the frame's top row)
 export function LessonsExportButton({ op, opLabel }: { op: string; opLabel: string }): ReactElement | null {
@@ -125,7 +125,7 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   const sub = op === 'subtraction', mul = op === 'multiplication', div = op === 'division', frac = op === 'fractions', prob = op === 'probability', lines = op === 'lines', place = op === 'placevalue', mt = op === 'moneytime', ef = op === 'equalfrac', th = op === 'tenths', ra = op === 'ratios', pp = op === 'proportions', py = op === 'pythagoras', fn = op === 'functions', eq = op === 'equations', sy = op === 'systems', vo = op === 'volume', ar = op === 'areas', ivs = op === 'intervals', uns = op === 'unions', iqs = op === 'inequal';
   const anyTry = list.some(d => d.examples && !d.noTry);
   // (it. 1065) the five new subjects of grade 8: their words for the tour and the list
-  const G8W: Record<string, [string, string]> = { liketerms: ['to put like terms together', 'times, x times x, brackets and the value at x'], formulas: ['the short formulas, (a + b)² and the others', '(x + p)(x + q), and quick sums with the formulas'], factoring: ['to write a sum as a product', 'perfect squares and the two numbers'], algfrac: ['about fractions with x', 'other bottoms, times and divided by'], quadratic: ['to solve quadratic equations', 'Δ, the formula, and two, one or none'] };
+  const G8W: Record<string, [string, string]> = { liketerms: ['to put like terms together', 'times, x times x, brackets and the value at x'], formulas: ['the short formulas, (a + b)² and the others', '(x + p)(x + q), and quick sums with the formulas'], factoring: ['to write a sum as a product', 'perfect squares and the two numbers'], algfrac: ['about fractions with x', 'other bottoms, times and divided by'], quadratic: ['to solve quadratic equations', 'Δ, the formula, and two, one or none'], radicals: ['to work with square roots', 'times, divided by, no root on the bottom, the other half'] };
   const g8w = G8W[op];
   // (it. 324) the tour's Try it: a lesson with two digits and a carry / borrow
   lessonsTour.tryAt = g8w ? 2 : sub ? 2 : mul ? 3 : div ? 4 : frac ? 2 : prob ? 1 : place || mt || ef || th || ra || pp || py || fn || eq || sy || vo || ar || ivs || uns || iqs ? 2 : 4;

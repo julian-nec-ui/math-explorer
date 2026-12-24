@@ -126,9 +126,10 @@ function Dim({ a, b, at, s, fs, side, c = '#cbd5e1', o = 1 }: { a: number; b: nu
   );
 }
 
+// (`p.q`: a question's picture — no room kept for what comes later under it)
 export function RdFig({ e, p, w, h }: { e: RdEx; p: Record<string, number>; w: number; h: number }): ReactElement {
   const E = (k: string) => ease(cl(p[k] ?? 0)), fs = Math.max(13, Math.min(26, Math.min(w * 0.05, h * 0.075))), c = RD_COL[e.k];
-  const body = e.k === 0 ? tiles(e, p, w, h, fs, c) : e.k === 1 ? cut(e, E, w, h, fs, c) : e.k === 2 ? compare(e, E, w, h, fs, c) : e.k === 3 ? chips(e, p, E, w, h, fs, c) : e.k === 4 ? (e.v ? fits(e, p, w, h, fs, c) : rect(e, E, p, w, h, fs, c)) : bottoms(e, E, p, w, h, c);
+  const body = e.k === 0 ? tiles(e, p, w, h, fs, c) : e.k === 1 ? cut(e, E, p, w, h, fs, c) : e.k === 2 ? compare(e, E, w, h, fs, c) : e.k === 3 ? chips(e, p, E, w, h, fs, c) : e.k === 4 ? (e.v ? fits(e, p, w, h, fs, c) : rect(e, E, p, w, h, fs, c)) : bottoms(e, E, p, w, h, c);
   return <svg data-rd-fig viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block overflow-visible" role="img" aria-label="square roots">{body}</svg>;
 }
 // 0 · a × a unit tiles, row by row; the side; then the tiles past the square, not enough for the next one
@@ -147,8 +148,8 @@ function tiles(e: RdEx, p: Record<string, number>, w: number, h: number, fs: num
   </>;
 }
 // 1 · a square of area a²b, cut into a × a squares of area b: its side is a roots of b
-function cut(e: RdEx, E: (k: string) => number, w: number, h: number, fs: number, c: string): ReactNode {
-  const { a, b } = e, top = fs * 2.1, bot = fs * 4.1, S = Math.min(w - fs * 2, h - top - bot), x0 = (w - S) / 2, y0 = top + (h - top - bot - S) / 2, g = E('g'), s = E('s'), r = E('r'), C = S / a, gap = Math.max(2, S * 0.018) * g, small = Math.min(fs * 1.25, C * 0.42);
+function cut(e: RdEx, E: (k: string) => number, p: Record<string, number>, w: number, h: number, fs: number, c: string): ReactNode {
+  const { a, b } = e, top = fs * 2.1, bot = fs * (p.q ? 0.8 : 4.1), S = Math.min(w - fs * 2, h - top - bot), x0 = (w - S) / 2, y0 = top + (h - top - bot - S) / 2, g = E('g'), s = E('s'), r = E('r'), C = S / a, gap = Math.max(2, S * 0.018) * g, small = Math.min(fs * 1.25, C * 0.42);
   return <>
     <Metal x={x0} y={y0} w={S} h={S} c={c} o={1 - cl(g * 4)} />
     {g > 0 && Array.from({ length: a * a }, (_, i) => <Metal key={i} x={x0 + (i % a) * C + gap / 2} y={y0 + Math.floor(i / a) * C + gap / 2} w={C - gap} h={C - gap} c={c} o={cl(g * 4)} />)}
@@ -196,7 +197,7 @@ function chips(e: RdEx, p: Record<string, number>, E: (k: string) => number, w: 
 }
 // 4 · times: a rectangle, its sides the two roots, is a whole number of equal squares: count their areas
 function rect(e: RdEx, E: (k: string) => number, p: Record<string, number>, w: number, h: number, fs: number, c: string): ReactNode {
-  const { a, b, c: m } = e, top = fs * 2.1, bot = fs * 2.2, left = fs * (tw(`√${a * a * b}`) + 1.2), C = Math.min((w - left - fs * 1.2) / m, (h - top - bot) / a, 190), W = C * m, H = C * a, x0 = left + (w - left - fs * 0.6 - W) / 2 - (w > 500 ? left * 0.25 : 0), y0 = top + (h - top - bot - H) / 2, g = E('g'), n = cl(p.n ?? 0), gap = Math.max(2, C * 0.04) * g, tot = a * m;
+  const { a, b, c: m } = e, top = fs * 2.1, bot = fs * (p.q ? 0.8 : 2.2), left = fs * (tw(`√${a * a * b}`) + 1.2), C = Math.min((w - left - fs * 1.2) / m, (h - top - bot) / a, 190), W = C * m, H = C * a, x0 = left + (w - left - fs * 0.6 - W) / 2 - (w > 500 ? left * 0.25 : 0), y0 = top + (h - top - bot - H) / 2, g = E('g'), n = cl(p.n ?? 0), gap = Math.max(2, C * 0.04) * g, tot = a * m;
   return <>
     <Metal x={x0} y={y0} w={W} h={H} c={c} o={1 - cl(g * 4)} />
     {g > 0 && Array.from({ length: tot }, (_, i) => <Metal key={i} x={x0 + (i % m) * C + gap / 2} y={y0 + Math.floor(i / m) * C + gap / 2} w={C - gap} h={C - gap} c={c} o={cl(g * 4)} lit={cl(n * tot - i) * 0.6} />)}
@@ -212,7 +213,7 @@ function fits(e: RdEx, p: Record<string, number>, w: number, h: number, fs: numb
   return <>
     <Dim a={x0} b={x0 + W} at={y0 - fs * 0.5} s={`√${a * a * b}`} fs={fs} side="top" c="#e2e8f0" />
     <Metal x={x0} y={y0} w={W} h={bh} c={RD_COL[0]} r={7} />
-    {Array.from({ length: a }, (_, i) => { const o = cl((g * (a + 1) - i) / 1.4), q = ease(o); return <g key={i}><Metal x={x0 + i * C + 1.5} y={y1 + (1 - q) * bh * 0.7} w={C - 3} h={bh} c={c} r={7} o={o} lit={cl(n * a - i) * 0.5} /><SvT s={`√${b}`} x={x0 + (i + 0.5) * C} y={y1 + bh / 2 + (1 - q) * bh * 0.7} fs={Math.min(fs * 1.2, C * 0.42)} o={o} /><SvT s={`${i + 1}`} x={x0 + (i + 0.5) * C} y={y1 + bh + fs * 1.05} fs={fs * 1.05} c={GOLD} o={cl(n * a - i)} /></g>; })}
+    {Array.from({ length: a }, (_, i) => { const o = p.q && i === 0 ? 1 : cl((g * (a + 1) - i) / 1.4), q = ease(o); return <g key={i}><Metal x={x0 + i * C + 1.5} y={y1 + (1 - q) * bh * 0.7} w={C - 3} h={bh} c={c} r={7} o={o} lit={cl(n * a - i) * 0.5} /><SvT s={`√${b}`} x={x0 + (i + 0.5) * C} y={y1 + bh / 2 + (1 - q) * bh * 0.7} fs={Math.min(fs * 1.2, C * 0.42)} o={o} /><SvT s={`${i + 1}`} x={x0 + (i + 0.5) * C} y={y1 + bh + fs * 1.05} fs={fs * 1.05} c={GOLD} o={cl(n * a - i)} /></g>; })}
   </>;
 }
 // 5, 6 · a fraction of chips: multiplied top and bottom by the same, the bottom becomes a plain number

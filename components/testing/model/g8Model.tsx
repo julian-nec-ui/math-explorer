@@ -12,6 +12,7 @@ import { LtT, REST, TileFig, ltAt, ltText, type LtEx } from '../../operations/gr
 import { AreaFig, FM_REST, fmText, type FmEx } from '../../operations/grade8/fmGeo';
 import { fcText, pairsOf, type FcEx } from '../../operations/grade8/fcGeo';
 import { AF_REST, AfSeg, FracFig, afText, type AfEx, type Seg } from '../../operations/grade8/afGeo';
+import { RdFig, RdSeg, makeRd, rdKeys, rdText, type RdEx, type RSeg } from '../../operations/grade8/rdGeo';
 import { ParaFig, QD_REST, eqText, fAt, fv, makeQd, qdText, xm, type QdEx } from '../../operations/grade8/qdGeo';
 
 const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)] [box-decoration-break:clone]">{children}</span>;
@@ -327,9 +328,54 @@ export const QD_LEVELS: { id: string; label: string; color: string; kinds: QdKin
   { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['formula', 'count', 'square', 'two'], lv: 3, what: 'one or none, the formula' },
 ];
 
-/** the makers of the five, by subject, and by a lesson's id (lt1 → Like terms) */
+// ════════════════════ Square roots ════════════════════
+export type RdKind = 'sq' | 'between' | 'out' | 'in' | 'cmp' | 'like' | 'mixlike' | 'mul' | 'div' | 'rat' | 'conj';
+const RD_K: Record<RdKind, number> = { sq: 0, between: 0, out: 1, in: 1, cmp: 2, like: 3, mixlike: 3, mul: 4, div: 4, rat: 5, conj: 6 };
+/** the board's picture; `q`: a question's — the shape and its measures, nothing cut or counted yet; a lesson's page does only its own
+ *  `keys`, what the pages before it did (`done`) already there */
+export const RdPic = ({ e, open, q, keys, done = [] }: { e: RdEx; open?: boolean; q?: boolean; keys?: string[]; done?: string[] }) => <Grow keys={q && e.k > 0 ? [] : keys ?? rdKeys(e)} open={open} q={q} h={e.k === 3 ? (q ? 130 : 170) : e.k <= 1 ? (q ? 200 : 250) : 210}>{(p, w, h) => <RdFig e={e} p={{ ...Object.fromEntries(done.map(k => [k, 1])), ...(q ? { q: 1 } : {}), ...p }} w={w} h={h} />}</Grow>;
+const rt = (n: number, b: number) => (n === 1 ? `√${b}` : `${n}√${b}`);
+export const makeRdE = (r: Rng, kind: RdKind, lv = 1): RdEx => { const e = makeRd(r, RD_K[kind], kind === 'mixlike' || kind === 'div' ? 1 : 0, lv); return kind === 'sq' ? { ...e, b: e.a * e.a } : e; };
+const Big = ({ s }: { s: RSeg[] }) => <span className="inline-block px-[1.3em] py-[0.6em] text-[2.2rem]"><RdSeg s={s} /></span>;
+export function makeRdQ(kind: RdKind, r: Rng = freshRng(), lv = 1): ProbQ {
+  const e = makeRdE(r, kind, lv), { a, b, c, d } = e, T = rdText(e), q = T.q, open = <RdPic e={e} open />;
+  const work = (...x: string[]) => [{ l: <RdSeg s={q} /> }, ...T.steps.map((s, i) => ({ l: <RdSeg s={['=', ...s.s]} />, at: x[i] })), { l: <RdSeg s={['=', ...T.ans]} />, big: true, at: x[x.length - 1] }];
+  switch (kind) {
+    case 'sq': return { kind, ask: <><M s={`√${b}`} />. <Hl>How much is it?</Hl></>, pic: <RdPic e={e} q />, ans: { t: 'num', v: a }, answer: `${a}`,
+      steps: [{ text: <>Make a square of {b} tiles: {a} rows of {a}. Its side is the square root: <Ok>{a}</Ok>.</>, pic: open, work: [{ s: `${a} · ${a} = ${b}`, at: 'rows' }, { l: <M s={`√${b} = ${a}`} />, big: true, at: 'side' }] }] };
+    case 'between': return { kind, ask: <><M s={`√${b}`} />. <Hl>Between which two whole numbers is it?</Hl></>, pic: <Big s={[`√${b}`]} />, ...choice(r, `${a} and ${a + 1}`, [`${a - 1} and ${a}`, `${a + 1} and ${a + 2}`, `${b - 1} and ${b + 1}`]),
+      steps: [{ text: <>{b} tiles are more than {a} times {a}, that is {a * a}, and less than {a + 1} times {a + 1}, that is {(a + 1) ** 2}. So the side is between <Ok>{a} and {a + 1}</Ok>.</>, pic: open, work: [{ s: `${a * a} < ${b} < ${(a + 1) ** 2}`, at: 'less' }, { l: <M s={`${a} < √${b} < ${a + 1}`} />, big: true, at: 'between' }] }] };
+    case 'out': return { kind, ask: <><RdSeg s={q} />. <Hl>Take a number out of the root.</Hl></>, pic: <RdPic e={e} q />, ...choice(r, rt(a, b), [rt(b, a), rt(a * a, b), rt(a + 1, b), `√${a * b}`, rt(a, b + 1)]),
+      steps: [{ text: <>{a * a * b} is {a * a} times {b}, and {a * a} is a square number: the root of {a * a} is {a}. It comes out in front. So <Ok><M s={rt(a, b)} /></Ok>.</>, pic: open, work: work('times', 'square', 'So') }] };
+    case 'in': return { kind, ask: <><M s={`${rt(a, b)} = √(?)`} />. <Hl>What number goes under the root?</Hl></>, pic: <Big s={[rt(a, b)]} />, ans: { t: 'num', v: a * a * b }, answer: `${a * a * b}`,
+      steps: [{ text: <>{a} goes in as {a} squared, {a * a}. There it is multiplied: {a * a} times {b} is <Ok>{a * a * b}</Ok>.</>, pic: open, work: [{ l: <M s={`${rt(a, b)} = √(${a}² · ${b})`} />, at: 'squared' }, { l: <M s={`= √${a * a * b}`} />, big: true, at: 'times' }] }] };
+    case 'cmp': {
+      const A = a * a * b, C = c * c * d, x = rt(a, b), y = rt(c, d), v = A > C ? x : y;
+      return { kind, ask: <><M s={x} /> or <M s={y} />. <Hl>Which one is bigger?</Hl></>, pic: <Big s={[`${x} ? ${y}`]} />, ans: { t: 'choice', v, opts: [x, y, 'The same'] }, answer: v,
+        steps: [{ text: <>Put the numbers in front under the roots: {a * a} times {b} is {A}, and {c * c} times {d} is {C}. {Math.max(A, C)} is more, so <Ok><M s={v} /></Ok> is bigger.</>, pic: open, work: [{ l: <M s={`${x} = √${A}`} />, at: 'times' }, { l: <M s={`${y} = √${C}`} />, at: 'and' }, { l: <RdSeg s={T.full} />, big: true, at: 'so' }] }] };
+    }
+    case 'like': case 'mixlike': return { kind, ask: <><RdSeg s={q} />. <Hl>Put them together.</Hl></>, pic: <RdPic e={e} q />, ...choice(r, rt(a + c, b), kind === 'like' ? [rt(a + c, 2 * b), rt(a * c, b), `${(a + c) * b}`, `√${(a + c) * b}`, rt(a + c + 1, b)] : [`√${a * a * b + c * c * b}`, rt(a * a + c * c, b), rt(a + c, 2 * b), rt(a * c, b), rt(a + c + 1, b)]),
+      steps: [{ text: <>{kind === 'mixlike' ? <>Take the squares out first: <M s={rt(a, b)} /> and <M s={rt(c, b)} />. </> : null}The same root, so count them: {a} + {c} = {a + c}. The root stays as it is. So <Ok><M s={rt(a + c, b)} /></Ok>.</>, pic: open, work: kind === 'mixlike' ? work('first', 'count', 'So') : work('count', 'So') }] };
+    case 'mul': { const n = a * b * c, P = a * a * b * c * c * b; return { kind, ask: <><RdSeg s={q} />. <Hl>How much is it?</Hl></>, pic: <RdPic e={e} q />, ans: { t: 'num', v: n }, answer: `${n}`,
+      steps: [{ text: <>Put both under one root: {a * a * b} times {c * c * b} is {P}. It is {n} squared, so the root is <Ok>{n}</Ok>.</>, pic: open, work: work('one', 'is', 'so') }] }; }
+    case 'div': return { kind, ask: <><RdSeg s={q} />. <Hl>How much is it?</Hl></>, pic: <RdPic e={e} q />, ans: { t: 'num', v: a }, answer: `${a}`,
+      steps: [{ text: <>Put both under one root: {a * a * b} divided by {b} is {a * a}. Its root is <Ok>{a}</Ok>: the short one fits {a} times.</>, pic: open, work: work('one', 'is', 'root') }] };
+    case 'rat': return { kind, ask: <><RdSeg s={q} />. <Hl>Write it with no root on the bottom.</Hl></>, pic: <Big s={q} />, ...choice(r, rt(a, b), [rt(a * b, b), `${a}`, rt(b, a), `√${a}`, rt(a + 1, b)]),
+      steps: [{ text: <>Multiply the top and the bottom by <M s={`√${b}`} />. On the bottom it makes {b}, a plain number. Then {a * b} divided by {b} is {a}. So <Ok><M s={rt(a, b)} /></Ok>.</>, pic: open, work: work('top', 'makes', 'So') }] };
+    default: { const m = a - 1, o = (t: string) => (m === 1 ? t : `(${t})/${m}`); return { kind, ask: <><RdSeg s={q} />. <Hl>Write it with no root on the bottom.</Hl></>, pic: <Big s={q} />, ...choice(r, o(`√${a} + 1`), [o(`√${a} − 1`), `√${a} + 1`, `1/${m}`, `√${a} − 1`]),
+      steps: [{ text: <>Multiply the top and the bottom by the other half, <M s={`√${a} + 1`} />. On the bottom it is a difference of squares: {a} minus 1 is {m}. So <Ok>{<RdSeg s={T.ans} />}</Ok>.</>, pic: open, work: work('half', 'difference', 'So') }] }; }
+  }
+}
+export const RD_LEVELS: { id: string; label: string; color: string; kinds: RdKind[]; lv: number; what: string }[] = [
+  { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['sq', 'between', 'like'], lv: 0, what: 'the root of a square, like roots' },
+  { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['out', 'in', 'like', 'cmp'], lv: 1, what: 'taking out, putting in' },
+  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['mixlike', 'mul', 'div', 'rat'], lv: 2, what: 'times, divided by, no root on the bottom' },
+  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['mixlike', 'rat', 'conj', 'cmp', 'div'], lv: 3, what: 'the other half, bigger numbers' },
+];
+
+/** the makers of the six, by subject, and by a lesson's id (lt1 → Like terms) */
 type AnyMaker = (kind: never, r: Rng, lv: number) => ProbQ;
-export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ };
-export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS };
-const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic' };
+export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ, radicals: makeRdQ };
+export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS, radicals: RD_LEVELS };
+const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic', rd: 'radicals' };
 export const g8MakeById = (id: string): AnyMaker | undefined => G8_MAKE[BY_ID[id.slice(0, 2)]];

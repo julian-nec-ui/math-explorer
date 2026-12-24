@@ -132,7 +132,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
           <button key={o} type="button" disabled={done} onClick={() => { setChosen(o); onCheck(o === ans.v, o); }}
             // (it. 1065, Julian: "the keys that answer a question bevelled on their edges, with that shadow") the answers are push keys, as
             // Show me / Yes / No: blue; once checked the right one green, a wrong pick red
-            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${TIGHT} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'normal-case! text-[1.05rem]! tracking-normal!' : 'text-[0.85rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}>{o}</button>
+            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${TIGHT} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'normal-case! text-[1.05rem]! tracking-normal!' : 'text-[0.85rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}>{radText(o)}</button>
         );
       })}
       {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}
@@ -174,7 +174,7 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
     const id = window.setTimeout(() => ansRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), res ? 350 : 600);
     return () => window.clearTimeout(id);
   }, [res, room.h]);
-  const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {res.given}. {why}</>;
+  const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {typeof res.given === 'string' ? radText(res.given) : res.given}. {why}</>;
   const pic = res ? q.steps[at].pic : q.pic, work = res ? q.steps[at].work : undefined;
   return (
     <div ref={root} className={`animate-demo-in ${room.two ? 'flex items-start gap-4 land:gap-3' : 'flex flex-col gap-3'}`}>

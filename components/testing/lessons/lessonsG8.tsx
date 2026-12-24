@@ -5,11 +5,12 @@
 // under them), then Show me and Try it with the questions of g8Model (`g8`); new numbers every time
 import { type LessonDef } from './lessonExamples';
 import { freshRng } from '../model/probModel';
-import { AfPic, FcPic, FmPic, LtPic, QdPic, makeAfE, makeFcE, makeFmE, makeLtE } from '../model/g8Model';
+import { AfPic, FcPic, FmPic, LtPic, QdPic, RdPic, makeAfE, makeFcE, makeFmE, makeLtE, makeRdE } from '../model/g8Model';
 import { LtT, ltAt, ltText } from '../../operations/grade8/ltGeo';
 import { fmText } from '../../operations/grade8/fmGeo';
 import { fcText } from '../../operations/grade8/fcGeo';
 import { AfSeg, afText } from '../../operations/grade8/afGeo';
+import { RdSeg, rdText } from '../../operations/grade8/rdGeo';
 import { eqText, fv, makeQd, qdText, xm } from '../../operations/grade8/qdGeo';
 
 const M = ({ s }: { s: string }) => <span className="whitespace-nowrap"><LtT s={s} /></span>;
@@ -232,6 +233,66 @@ export const QD_LESSONS: LessonDef[] = [
       { text: <>When Δ is more than 0, there are two answers: the curve crosses the axis twice.</>, work: [{ s: 'Δ > 0: two answers', at: 'more' }] },
       { text: <>{q} is a square: ({xm(e.p)})² = 0. Δ = 0: one answer, x = {fv(e.p)}. The curve just touches the axis.</>, pic: <QdPic e={e} keys={['g', 'r']} open />, work: [{ s: 'Δ = 0: one answer', at: 'one' }] },
       { text: <>Lift it by {e.up}: {up}. Now Δ is less than 0, and the curve never meets the axis: no answer.</>, pic: <QdPic e={e} open />, work: [{ s: 'Δ < 0: no answer', big: true, at: 'less' }] },
+    ];
+  } },
+];
+
+// ════════════════════ Square roots ════════════════════
+const rt = (n: number, b: number) => (n === 1 ? `√${b}` : `${n}√${b}`);
+export const RD_LESSONS: LessonDef[] = [
+  { id: 'rd1', examples: [], g8: ['sq', 'between'], plv: 0, part: 'basic', title: 'What a square root is', sub: 'The side of a square', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'between'), { a, b } = e, n = a * a;
+    return [
+      { text: <>Take {n} small tiles and make a square: {a} rows of {a}. Its side is {a}.</>, pic: <RdPic e={{ ...e, b: n }} keys={['g']} open />, work: [{ s: `${a} · ${a} = ${n}`, at: 'rows' }] },
+      { text: <>The side of the square is the <b>square root</b> of {n}: the number that, times itself, makes {n}.</>, pic: <RdPic e={{ ...e, b: n }} keys={['s']} done={['g']} open />, work: [{ l: <M s={`√${n} = ${a}`} />, big: true, at: 'root' }] },
+      { text: <>With {b} tiles there are {b - n} left over, not enough for the next square, {a + 1} by {a + 1}. So the root of {b} is between {a} and {a + 1}.</>, pic: <RdPic e={e} keys={['b']} done={['g', 's']} open />, work: [{ s: `${n} < ${b} < ${(a + 1) ** 2}`, at: 'enough' }, { l: <M s={`${a} < √${b} < ${a + 1}`} />, big: true, at: 'between' }] },
+    ];
+  } },
+  { id: 'rd2', examples: [], g8: ['out'], plv: 1, part: 'basic', title: 'Take it out', sub: 'A square number under the root', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'out'), { a, b } = e, n = a * a * b;
+    return [
+      { text: <>A square has the area {n}, so its side is <M s={`√${n}`} />. {n} is {a * a} times {b}: cut it into {a * a} equal squares, each with the area {b}.</>, pic: <RdPic e={e} keys={['g']} open />, work: [{ l: <M s={`√${n} = √(${a * a} · ${b})`} />, at: 'cut' }] },
+      { text: <>A small one has the side <M s={`√${b}`} />, and there are {a} of them along the big side. So the big side is <M s={rt(a, b)} />.</>, pic: <RdPic e={e} keys={['s', 'r']} done={['g']} open />, work: [{ l: <M s={`= √${a * a} · √${b}`} />, at: 'along' }, { l: <M s={`= ${rt(a, b)}`} />, big: true, at: 'So' }] },
+      { text: <>The rule: look for a square number in it, 4, 9, 16, 25. Its root comes out in front, the rest stays under the root.</>, work: [{ l: <M s="√(a² · b) = a√b" />, big: true, at: 'comes' }] },
+    ];
+  } },
+  { id: 'rd3', examples: [], g8: ['in', 'cmp'], plv: 1, part: 'basic', title: 'Put it in', sub: 'To see which one is bigger', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'cmp'), { a, b, c, d } = e, T = rdText(e), A = a * a * b, C = c * c * d;
+    return [
+      { text: <>Backwards now: the number in front goes under the root, squared. {a} goes in as {a * a}, and {a * a} times {b} is {A}.</>, pic: <RdPic e={{ k: 1, a, b, c: 0, d: 0, v: 0 }} open />, work: [{ l: <M s={`${rt(a, b)} = √(${a * a} · ${b})`} />, at: 'goes' }, { l: <M s={`= √${A}`} />, big: true, at: 'times' }] },
+      { text: <>Which one is bigger, <M s={rt(a, b)} /> or <M s={rt(c, d)} />? They are the sides of two squares, with the areas {A} and {C}.</>, pic: <RdPic e={e} keys={['g', 'h']} open />, work: [{ l: <M s={`${rt(c, d)} = √(${c * c} · ${d}) = √${C}`} />, at: 'areas' }] },
+      { text: <>The bigger area has the longer side: {Math.max(A, C)} is more than {Math.min(A, C)}.</>, pic: <RdPic e={e} keys={['w']} done={['g', 'h']} open />, work: [{ l: <RdSeg s={T.full} />, big: true, at: 'longer' }] },
+    ];
+  } },
+  { id: 'rd4', examples: [], g8: ['like', 'mixlike'], plv: 1, part: 'basic', title: 'Like roots', sub: 'The same root: count them', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'like'), h = makeRdE(g, 'mixlike'), T = rdText(e), H = rdText(h), o = e.b === 2 ? 3 : 2;
+    return [
+      { text: <>Roots with the same number under them are like x terms: count them. {e.a} and {e.c} more are {e.a + e.c}.</>, pic: <RdPic e={e} open />, work: [{ l: <RdSeg s={T.q} />, at: 'same' }, { l: <RdSeg s={['=', ...T.ans]} />, big: true, at: 'more' }] },
+      { text: <>But <M s={`√${e.b} + √${o}`} /> can not be put together: they are different, like x and y. It stays as it is.</>, work: [{ l: <M s={`√${e.b} + √${o}`} />, at: 'different' }] },
+      { text: <>Sometimes they only look different. Take the squares out first: <M s={rt(h.a, h.b)} /> and <M s={rt(h.c, h.b)} />. Now they are alike, so count them.</>, pic: <RdPic e={h} open />, work: [{ l: <RdSeg s={H.q} />, at: 'look' }, { l: <RdSeg s={['=', ...H.steps[0].s]} />, at: 'first' }, { l: <RdSeg s={['=', ...H.ans]} />, big: true, at: 'count' }] },
+    ];
+  } },
+  { id: 'rd5', examples: [], g8: ['mul', 'div'], plv: 2, part: 'advanced', title: 'Times and divided by', sub: 'Both under one root', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'mul'), h = makeRdE(g, 'div'), T = rdText(e), H = rdText(h), n = e.a * e.b * e.c;
+    return [
+      { text: <>A rectangle with these two sides. It is cut into {e.a * e.c} equal squares, each with the area {e.b}: {e.a * e.c} times {e.b} is {n}.</>, pic: <RdPic e={e} open />, work: [{ l: <RdSeg s={T.q} />, at: 'sides' }, { l: <M s={`= ${n}`} />, big: true, at: 'is' }] },
+      { text: <>With numbers it is quicker: put both under one root. {e.a * e.a * e.b} times {e.c * e.c * e.b} is {n * n}, and its root is {n}.</>, work: [{ l: <RdSeg s={[...T.q, '=', ...T.steps[0].s]} />, at: 'one' }, { l: <M s={`= √${n * n} = ${n}`} />, big: true, at: 'root' }] },
+      { text: <>Divided by, the same: how many times does the short one fit along the long one? {h.a} times.</>, pic: <RdPic e={h} open />, work: [{ l: <RdSeg s={[...H.q, '=', ...H.steps[0].s]} />, at: 'same' }, { l: <M s={`= √${h.a * h.a} = ${h.a}`} />, big: true, at: 'times' }] },
+    ];
+  } },
+  { id: 'rd6', examples: [], g8: ['rat'], plv: 2, part: 'advanced', title: 'No root on the bottom', sub: 'Top and bottom times the root', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'rat'), { a, b } = e, T = rdText(e);
+    return [
+      { text: <>We do not leave a root on the bottom of a fraction. Multiply the top and the bottom by <M s={`√${b}`} />: it stays the same number.</>, pic: <RdPic e={e} keys={['k']} open />, work: [{ l: <RdSeg s={T.q} />, at: 'fraction' }, { l: <RdSeg s={['=', ...T.steps[0].s]} />, at: 'Multiply' }] },
+      { text: <>On the bottom, the root times itself is {b}. Then {a * b} divided by {b} is {a}. So <M s={rt(a, b)} />.</>, pic: <RdPic e={e} keys={['m', 'r']} done={['k']} open />, work: [{ l: <RdSeg s={['=', ...T.steps[1].s]} />, at: 'itself' }, { l: <RdSeg s={['=', ...T.ans]} />, big: true, at: 'So' }] },
+    ];
+  } },
+  { id: 'rd7', examples: [], g8: ['conj'], plv: 3, part: 'advanced', title: 'The other half', sub: 'The same two numbers, the other sign', pages: () => {
+    const g = freshRng(), e = makeRdE(g, 'conj'), { a } = e, T = rdText(e);
+    return [
+      { text: <>The bottom has a root and a number: <M s={`√${a} − 1`} />. Times the root alone, a root would still be there.</>, pic: <RdPic e={e} q />, work: [{ l: <RdSeg s={T.q} />, at: 'bottom' }] },
+      { text: <>So multiply by its other half, <M s={`√${a} + 1`} />: the same two numbers, with the other sign. The bottom is a difference of squares.</>, pic: <RdPic e={e} keys={['k']} open />, work: [{ l: <RdSeg s={['=', ...T.steps[0].s]} />, at: 'half' }, { l: <M s="(a − b)(a + b) = a² − b²" />, at: 'difference' }] },
+      { text: <>The root squared is {a}, minus 1 is {a - 1}. No root on the bottom any more.</>, pic: <RdPic e={e} keys={['m', 'r']} done={['k']} open />, work: [{ l: <RdSeg s={['=', ...T.steps[1].s]} />, at: 'squared' }, { l: <RdSeg s={['=', ...T.ans]} />, big: true, at: 'No' }] },
     ];
   } },
 ];

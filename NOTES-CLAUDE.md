@@ -430,9 +430,9 @@ with their text, no text near or over a key, keys neatly lined up.
 - [x] A5. wiring: units.ts chapter + addop.py; tour rdStops + tourStops.
 - [x] A6. checked on 390×844, 844×390, 820×1180, 1180×820, 1440×900; Explain to "Done!" on each case → commit A.
 (B) lessons and tests
-- [~] B1. g8Model: kinds, levels, RdPic, maps; testStore; probTry options with the bar.
-- [ ] B2. lessonsG8: RD_LESSONS; Lessons.tsx lessonsOf + G8W.
-- [ ] B3. checks: lessons, Show me, Try it, the test on each level, PDF → commit B.
+- [x] B1. g8Model: kinds, levels, RdPic, maps; testStore; probTry options with the bar.
+- [x] B2. lessonsG8: RD_LESSONS; Lessons.tsx lessonsOf + G8W.
+- [x] B3. checks: lessons, Show me, Try it, the test on each level, PDF → commit B.
 (C) - [ ] Julian's remarks; NOTES: Journal, Repere R26, this section marked DONE → commit C.
 
 ### R-8. How we worked in the last sessions (the "bench") — rebuild it in a new session
