@@ -2,12 +2,12 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1067) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1068) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-0. ⚠ (24 Dec 2026) THE NEXT TASK IS WRITTEN DOWN: the section ">>> NEXT TASK — RADICALS" (just above Repere) has the whole plan and the steps to tick. Start there, at the first [ ] step.
+0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. Ideas for next, his to choose: trigonometry, geometry in space, the button rule over the whole app.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
    `$HOME/mnt/math-explorer`. Chrome is reached with Claude in Chrome: Julian's tab on http://localhost:3000; the dev
@@ -331,109 +331,12 @@ Each iteration (N = the next number):
   To debug: Repere first, then grep notes/index.md, then open the iteration in history.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
 
-## >>> NEXT TASK — RADICALS (Square roots), grade 8 · Algebra — the full plan (written 24 Dec 2026, after it. 1067) <<<
-Julian (24 Dec, 00:00): "write the plan for the radicals with all the details in the MD, so that a new session that knows
-nothing can pick it up from here". Nothing of it is built yet. Do the steps in order; after each step write a Journal entry
-(### N — … (necomis)) AND tick the step here ([x]), so a session that dies halfway is resumed at the first [ ] step.
-Commit only when Julian says so. Answer him in Romanian, briefly; a short status message every 10–15 min.
-
-### R-0. What it is (agreed with Julian)
-A new subject `radicals` ("Square Roots"), built exactly like the five of it. 1060–1067 (Like terms, Short formulas,
-Factoring, Algebraic fractions, Quadratic equations): a board (Learning) on `BoardShell` + `useStory`, lessons, a test with
-4 levels. Read R25 (the five subjects) and the Decisions (the BUTTON RULE: answer / close / yes / no keys bevelled; keys
-that pick and stay, rounded 3D) first. Copy the closest files and change them — `afGeo.tsx` / `afStory.ts` /
-`AlgFracBoard.tsx` (cards) and `ltGeo.tsx` (tiles) are the models.
-
-### R-1. The cases (7 — on cards: `BoardShell cards`, CardCarousel, as Like terms / Algebraic fractions)
-1. **√ of a square** — √49 = 7: a square of 49 unit tiles, side 7 (the side IS the root). Also "√50 is between 7 and 8"
-   (the 7×7 square fits, the 8×8 doesn't). Numbers: n = 2 … 12.
-2. **Take it out** — √(a²·b) = a√b, e.g. √12 = 2√3: a square of area 12 cut into a×a = 2×2 small squares of area 3; a
-   small one has side √3, so the big side is 2√3. a = 2 … 5, b ∈ {2, 3, 5, 6, 7} (square-free).
-3. **Put it in** — a√b = √(a²b): the reverse; compare 3√2 and 2√3 by putting both in (√18 > √12). Two squares side by
-   side, the bigger one glows.
-4. **Like roots** — 3√2 + 5√2 = 8√2 (chips labelled √2, counted, like Like terms: `ltGeo` tiles with the label √b);
-   √2 + √3 can NOT be added (different chips, they stay apart); √8 + √18 = 2√2 + 3√2 = 5√2 (take out first).
-5. **Times and divided by** — √a · √b = √(ab): √8 · √2 = √16 = 4 (a rectangle √8 by √2 has area 4); √72 ÷ √2 = √36 = 6.
-6. **No root on the bottom** — a/√b = a√b/b: multiply top and bottom by √b (√b · √b = b), e.g. 6/√3 = 6√3/3 = 2√3.
-   Chips on a fraction bar, as `afGeo` FracFig.
-7. **The other half (Pro)** — 1/(√a − 1): times (√a + 1) on top and bottom, the bottom (√a − 1)(√a + 1) = a − 1 (the
-   difference of squares from Short formulas). a ∈ {2, 3, 5, 6, 7}.
-
-### R-2. Files to make (new) — all in components/operations/grade8/ unless said
-- `rdGeo.tsx`: `RdEx = { k, a, b, c }`, `makeRd(g, k)`, `RD_COL`, `RD_REST` (the keys each case rolls at rest), `rdText(e)`
-  → `{ q, steps: { k, s }[], ans, say: { q, ans } }` (strings with √ — they render through `LtT`, which already draws
-  `√…` as `<Rad>`, the bar over ALL of what is under it: `√(a²·b)`, `√12`, `√Δ` — CHECK it on every new string), the
-  figure `RdFig({ e, p, w, h })` (squares of tiles for 1–3, chips for 4, a rectangle for 5, a fraction for 6–7). Every part
-  appears by its key in `p` (0…1), like `FracFig` / `TileFig`.
-- `rdStory.ts`: the voice for each case (`tell(text, cues, { fig: true })`, cues on the words, `line('s0')` …, `dr(key, ms)`,
-  `put(key, v)`), as `afStory.ts`. Numbers said with `sn()` (qdGeo) when negative. The voice already says √ "the square
-  root of", ² "squared", ≈ "about", ± "plus or minus" (voice.ts).
-- `RadicalsBoard.tsx`: as `AlgFracBoard.tsx` (cards, "Show it again", New Numbers, a TryBar slider only if it helps).
-- `components/explorer/tours/rdStops.ts` (as afStops.ts) and register it in `tourStops.ts`.
-- In `components/testing/model/g8Model.tsx`: `RdKind`, `makeRdQ(kind, r, lv)`, `RD_LEVELS`, `RdPic` (Grow + RdFig, `q` =
-  only the first part in a question's picture), and add `radicals: makeRdQ` to `G8_MAKE`, `radicals: RD_LEVELS` to
-  `G8_LEVELS`, `rd: 'radicals'` to `BY_ID`.
-- In `components/testing/lessons/lessonsG8.tsx`: `RD_LESSONS` (ids rd1 … rd7, field `g8: [kinds]`).
-
-### R-3. Files to change (lists)
-- First add the unit's entry: `components/roadmap/units.ts`, Algebra → a NEW first chapter
-  `{ name: 'Real Numbers', subs: [['√', 'Square roots', 'Taking a factor out, adding roots, no root on the bottom.', '√12 = 2√3']] }`.
-- Then ONE run: `python3 claude-tools/addop.py . radicals "Square Roots" "√" "√" "#2dd4bf" RadicalsBoard "Square roots" "(it. N) square roots on squares of tiles"`
-  (it adds the op to types.ts, MathExplorer — WIDE_CARDS and testOp —, useProblem, ControlsColumn, tours shared NAMES,
-  registry (lazy board, OP_BOARD, OPERATIONS), grades.ts (8), units.ts). Anchored on 'inequal': it must print `ok`.
-  If an anchor moved, fix addop.py, never edit by hand halfway (revert types.ts if it stopped in the middle).
-- `components/testing/Lessons.tsx`: `lessonsOf` → `op === 'radicals' ? RD_LESSONS`; `G8W.radicals = ['to work with square roots', 'times, divided by, no root on the bottom, the other half']`.
-  ProbTestFrame picks it up by `G8_MAKE[op]` by itself.
-- `lib/testStore.ts`: `radicals: probStore('radicals')` in `G8_STORES`.
-- `components/testing/probTry.tsx`: the choice options render `{o}` as plain text → render `radText(o)` (from pyGeo) so
-  "2√3" has its bar; the regex that keeps math options lower-case already has √.
-- The keypad has no decimal point: numeric answers must be whole; anything else is a pick (`choice`, `opts4`).
-
-### R-4. The questions (g8Model, kinds) and the levels
-- `sq` √(n²) = ? (num) · `between` √m lies between which two whole numbers? (choice "7 and 8") · `out` √(a²b) = ?
-  (choice: a√b; wrong: b√a, a²√b, √(ab), (a + 1)√b) · `in` a√b = √? (num a²b) · `cmp` which is bigger, a√b or c√d?
-  (choice) · `like` p√b + q√b (choice; wrong: (p+q)√(2b), pq√b, (p+q)b) · `mixlike` √(a²b) + √(c²b) = (a + c)√b (choice)
-  · `mul` √a · √b, a·b a perfect square (num) · `div` √(k²b) ÷ √b (num k) · `rat` a/√b with b | a (choice: (a/b)√b;
-  wrong: a√b, a/b, √(a/b)) · `conj` 1/(√a − 1) (choice: (√a + 1)/(a − 1); wrong: (√a − 1)/(a − 1), √a + 1, 1/(a − 1)).
-- Wrong options = the usual mistakes, all different (`opts4`). Each question: `ask` (what to do, highlighted `Hl`), `pic`
-  (RdPic q — not giving the answer away), `steps` with text, a growing picture (`open`) and work lines (`at` = a word of
-  the text that brings the line in).
-- RD_LEVELS: Beginner [sq, between, like] lv 0 · Medium [out, in, like, cmp] lv 1 · Advanced [mixlike, mul, div, rat] lv 2 ·
-  Pro [mixlike, rat, conj, cmp, div] lv 3.
-
-### R-5. The lessons (RD_LESSONS)
-rd1 What a square root is [sq, between] plv 0 basic · rd2 Take it out [out] plv 1 · rd3 Put it in, compare [in, cmp] plv 1
-· rd4 Like roots [like, mixlike] plv 1 · rd5 Times and divided by [mul, div] plv 2 advanced · rd6 No root on the bottom
-[rat] plv 2 · rd7 The other half [conj] plv 3. 2–4 pages each: text read by the voice, the board's picture growing (RdPic
-open), the working under it. New numbers every time (`freshRng()`).
-
-### R-6. Look and feel (Julian's standing wishes — check every one)
-- Bright complementary colours, bevelled 3D keys (BUTTON RULE), smooth animation in step with the voice, the figure BIG.
-- The radical's bar over the whole expression, everywhere (board keys, lines, lessons, test options, PDF).
-- Many examples, no overlaps; too many cases → the carousel (finger, trackpad, arrows).
-- Check on desktop 1440×900, tablet 820×1180 and 1180×820, phone 390×844 AND 844×390 (Samsung S26 Ultra, Chrome) — the
-  phone first. Explain to Me must run to "Done!" on each case. Send Julian a PNG sheet of samples.
-
-### R-7. Steps (tick as you go) — small steps, written straight on the Mac (Julian, 24 Dec 2026, 01:20)
-How we work on it now: every file is written on the Mac at once (no cloud copy to lose); [~] = in work, [x] = done; the
-subject is wired into the app only when its board runs. Commits: THREE in all, not one per step — (A) the board, (B)
-lessons + tests, (C) finishing touches after Julian's look. `package.json` is Julian's (text pasted in it by mistake; he
-cleans it): never edit it, never commit it. The first try (24 Dec, night) was lost with its session: nothing of it exists.
-COLOURS (Julian, 24 Dec): duller, METALLIC, harmonious (steel, pewter, sage, bronze …) — NOT the bright ones of R-6.
-KEYS (Julian, 24 Dec): the text in proportion with the key's height (no tall key round small words), icons in proportion
-with their text, no text near or over a key, keys neatly lined up.
-(A) the board
-- [x] A1. rdGeo.tsx: `RdEx`, `makeRd`, `rdExamples`, `rdText`, `rdAt`, colours, the drawn radical in SVG (`SvT`).
-- [x] A2. rdGeo.tsx: `RdFig` for the 7 cases (0 square of tiles, 1 take out, 2 put in / compare, 3 like roots, 4 times / divided by, 5 no root below, 6 the other half).
-- [x] A3. rdStory.ts: Explain to Me on every case.
-- [x] A4. RadicalsBoard.tsx.
-- [x] A5. wiring: units.ts chapter + addop.py; tour rdStops + tourStops.
-- [x] A6. checked on 390×844, 844×390, 820×1180, 1180×820, 1440×900; Explain to "Done!" on each case → commit A.
-(B) lessons and tests
-- [x] B1. g8Model: kinds, levels, RdPic, maps; testStore; probTry options with the bar.
-- [x] B2. lessonsG8: RD_LESSONS; Lessons.tsx lessonsOf + G8W.
-- [x] B3. checks: lessons, Show me, Try it, the test on each level, PDF → commit B.
-(C) - [ ] Julian's remarks; NOTES: Journal, Repere R26, this section marked DONE → commit C.
+## RADICALS (Square Roots), grade 8 · Algebra — DONE (it. 1068, 24 Dec 2026; the plan's details: R26 in Repere, git history of this file)
+Commits: A the board (f7c1cf1), B lessons + tests (e753e6e), C the last checks (Julian, 24 Dec 02:01: nothing to change on the phone). Julian's rules for it, good for every new subject:
+- written straight on the Mac (no cloud copy to lose), small steps ticked in this file ([~] in work, [x] done), few commits.
+- COLOURS duller, METALLIC, harmonious (steel, sage, bronze, pewter, teal, dusty rose, copper) — not bright ones.
+- KEYS: the text in proportion with the key's height, icons with their text, no text near or over a key, keys lined up.
+- `package.json` is Julian's: never edit it.
 
 ### R-8. How we worked in the last sessions (the "bench") — rebuild it in a new session
 - The Mac is reached with device_bash (`$HOME/mnt/math-explorer`); a cloud copy for building and screenshots:
@@ -452,6 +355,14 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R26 — Clasa a 8-a, Algebra cap. 1 „Real Numbers”: RADICALII (`radicals`, Square Roots) — tablă + lecții + teste; culori metalice (it. 1068, 24 Dec 2026)
+- **Tabla** (`grade8/`): `rdGeo.tsx` (date `RdEx {k,a,b,c,d,v}`, `makeRd`, `rdExamples` — fiecare caz cu tragerea lui; `rdText`, `rdCheck`, `RdSeg`, `RdFig`, `RdIcon`), `rdStory.ts`, `RadicalsBoard.tsx`; tur `tours/rdStops.ts`. 7 cazuri: latura pătratului (cursor „Try √x” 1–100), scoate factorul, bagă factorul (compară arii), radicali asemenea, înmulțit / împărțit, fără radical jos, conjugata. Cazurile 4 și 5 au câte două feluri (`v`, taste rotunde `Way`, cu numerele lor).
+- **Metal** (`Metal` în `rdGeo`): plăci din dreptunghiuri suprapuse, FĂRĂ gradient cu id și fără `color-mix` în SVG (culori amestecate în JS, `mix`) — așa ies la fel și în PDF. Plăcile înalte au 7 trepte de lumină, nu o linie la mijloc.
+- **Radicalul în SVG**: `SvT` (fiecare caracter la locul lui, `CW`, bara cât tot ce e sub ea). În HTML: `LtT` / `radText`. Pe Roadmap: `RAD` în `roadmapScript.ts` (`frac`).
+- **Teste**: `g8Model` `RdKind` (11 feluri), `RdPic` (`q` = desenul întrebării, fără loc gol dedesubt; `keys` / `done` = ce crește pe pagina asta de lecție / ce e deja făcut). Opțiunile, „you said …” și PDF-ul testului trec prin `radText`.
+- **Verificat automat** (de refăcut la nevoie: transpile cu `typescript` în node): cuvintele din `tell(…)` și `at:` există în propoziție, răspunsurile întregi, variantele diferite ca valoare.
+- **Antet**: `Title.tsx` `crumbStop` ține cont și de insigna utilizatorului (`.mx-user`) — în Lessons / Testing, pe tabletă în picioare, firimiturile stăteau peste ea; se măsoară din nou și după rotire.
 
 ### R25 — ⚠ Clasa a 8-a, Algebra cap. 2–3: CINCI MATERII NOI (tablă + lecții + teste); radicalul cu bara peste tot; BigKey teșit; zoom pe parabolă (it. 1060–1065, 23 Dec 2026)
 - **Materiile** (ops adăugate cu `claude-tools/addop.py`, o dată pe op): `liketerms` (Like Terms, `ltGeo` dale x / y / 1 / x², 7 cazuri pe `CardCarousel`), `formulas` (Short Formulas, `fmGeo.AreaFig` pătrate / dreptunghiuri, piese care se rotesc în jurul mijlocului), `factoring` (`fcGeo`, refolosește `TileFig` și `AreaFig` invers), `algfrac` (`afGeo` jetoane / bare / semne care se simplifică, `FracFig`, `AfSeg`), `quadratic` (`qdGeo.ParaFig`, rădăcinile „cad” pe axă, „One or none” ridică parabola). Toate pe `BoardShell` + `useStory`; povestea în `xxStory.ts`; turul în `tours/xxStops.ts`.
@@ -840,6 +751,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1068 — Square Roots (radicals): a new subject in grade 8 Algebra, chapter 1 Real Numbers — board, lessons, tests
+- Everything is in R26. Seen on 320, 390×844, 844×390, 820×1180, 1180×820, 1440×900; Explain to Me to "Done!" on all nine ways; a whole test on Beginner, Medium and Advanced, Pro's questions; the test's PDF.
+- Found by the last checks and mended: (1) How to use, the stop "Explain to Me", showed the Inequalities board in Square Roots and in the five subjects of it. 1060–1065 — `voStops(op)` needs the subject's OWN op (type MathOp); (2) the tour's stop on the lines: `workLines` + `bringLines` (voStops) light all the lines and bring them to the middle, clear of the bar; (3) the lessons' PDF, Try it: a question's picture had no light colour (`text-zinc-100`), so its roots were black on black; four options with roots or long ones ran off the page (`len`, one under the other over 13 letters); their circles were squashed; (4) `ExportPdf` `PicWork`: the working under the picture or beside it, whichever comes out bigger.
+- Not checked: with the voice on, in Safari and Firefox, a production build.
+- On a low wide board (`h < 340`) the equation over the picture is smaller, so the picture keeps its size.
+
 ### 1067 — Volume: the pyramid on a pentagon / hexagon and the frustum on any base, in the lessons and the tests (answers to one decimal)
 - `voModel.tsx`: `PB_REG` (penta, hexa), `FB_OTHER` (every base but the parallelogram and the square), `vOpts` (the right volume and the usual mistakes — no 1/3, ÷ 2, the square's area — as picks: the keypad has no decimal point). Kinds `pbase2` (V = 1/3 · B · h, B ≈ `pb.area`, `pyrVol`) and `frbase` (the top half as big every way: b = B/4, √(B · b) = B/2, V = h · 1.75 B / 3; `FrFig t={6} b={a / 2} pb`). Advanced + pbase2; Pro + pbase2, frbase.
 - `lessonsVolume.tsx`: vo14 "Any base, any frustum" (plv 3). `voice.ts`: ≈ said "about".
@@ -896,7 +813,3 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen
 - Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame". volPlay.tsx printWay `count(k, o, y, m0, m1)` (printWay gets the view now): on the coin's side facing you (round: the angle most towards you; square: the middle of the side most towards you), half way up it, if the coin is thick (≥ 1.15 × the words' height) and wide enough (85% of it ≥ the words' width) — the words' size taken as 4.5% / 28% of the picture's larger side; else beside it to the right as seen, if within 1.15 × the shape's width; else just above it. The falling coin passes its y and widths (`falling` returns y, m0, m1); the last step: on the top coin. Checked on all five shapes, 1440×900, 390×844, 844×390.
 - FloatStop: under anything of the tabs where it would stand (the "Ex. 5 of 6" under Cube in use, upright phone) — 5 px under it; the tabs scrolled up out of sight (a phone sideways): it waits at the screen's top (8 px), by the card's right edge.
-
-### 1053 — The floating Stop 20% smaller, at the tab box's right
-- Julian: "Stop not touching Cube — more to the right, about Cube's size, 20% smaller". volPlay.tsx FloatStop: 0.64rem, px-2.5 py-1, the square 0.52rem (0.78rem, px-3 py-1.5, 0.62rem); its right edge on the shape tabs' frame (4 px in), never left of the last tab; 8 px under the first row. 390×844: right of Pyramid, clear of Cube; 844×390: under Pyramid's right end.
-

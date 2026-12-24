@@ -138,7 +138,7 @@ export const VO_LESSONS: LessonDef[] = [
     const [a, h] = pick(); let b2 = 0, h2 = 0; do { b2 = 2 * g.int(2, 5); h2 = g.int(3, 12); } while ((p2.area(b2) * h2) % 3);
     const B = p1.area(a), v = (B * h) / 3, B2 = p2.area(b2), v2 = (B2 * h2) / 3;
     return [
-      { text: <>A pyramid can stand on any flat shape: a rectangle, a rhombus, a triangle. The top is always right above the base's centre.</>, pic: <FrFig t={4} a={a} h={h} pb={p1} /> },
+      { text: <>A pyramid can stand on any flat shape: a rectangle, a rhombus, a triangle. The top is always right above the base&apos;s centre.</>, pic: <FrFig t={4} a={a} h={h} pb={p1} /> },
       { text: <>The rule stays the same for all of them: <b>V = 1/3 · B · h</b>, B the area of the base.</>, work: [{ s: 'V = 1/3 · B · h', big: true, at: 'V' }] },
       { text: <>Here, {p1.say(a)}: B = {p1.rule} = {p1.how(a)} = {B}. With h = {h}: V = {B} · {h} ÷ 3 = {v}.</>, pic: <FrFig t={4} a={a} h={h} pb={p1} />, work: [{ k: 'The base', s: `B = ${p1.how(a)} = ${B}`, at: 'Here' }, { k: 'So', s: `V = ${B} · ${h} / 3 = [${v}]`, at: 'With' }] },
       { text: <>Another one, {p2.say(b2)}: B = {p2.how(b2)} = {B2}, h = {h2}, so V = {B2} · {h2} ÷ 3 = {v2}.</>, pic: <FrFig t={4} a={b2} h={h2} pb={p2} />, work: [{ k: 'The base', s: `B = ${p2.how(b2)} = ${B2}`, at: 'Another' }, { k: 'So', s: `V = ${B2} · ${h2} / 3 = [${v2}]`, at: 'so' }] },

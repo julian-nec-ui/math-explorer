@@ -2,7 +2,7 @@
 import { one, all, els, drum, byText, type Stop } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
-import { num, press, slide, tabRow, voStops } from './voStops';
+import { bringLines, press, slide, tabRow, voStops, workLines } from './voStops';
 
 const fig = () => one('[data-wand-zone="figure"]');
 const tabN = (i: number) => one(`[data-vo-tab="${i}"]`);
@@ -10,7 +10,7 @@ const bar = () => one('[data-try-x]') as HTMLInputElement | null;
 const ln = (id: string) => all(`[data-vo-line="${id}"]`)[0] as HTMLElement | undefined ?? null;
 
 export const fmStops = (): Stop[] => {
-  const vo = voStops('inequal');
+  const vo = voStops('formulas');
   return [
     { ...tabsStop('formulas', 'First, the tabs on top. Now we are in Short Formulas: products we meet so often that we learn them by heart.'), skip: () => !byText(/^Short Formulas$/) },
     { find: () => els(tabRow()),
@@ -42,9 +42,10 @@ export const fmStops = (): Stop[] => {
         a.press(false);
         return a.heard();
       } },
-    { find: () => els(ln('q') ?? num(), ln('chk')),
+    { find: workLines,
       kid: 'Here it is worked out: the pieces, the answer, the rule with letters, and a check.',
       act: async a => {
+        if (!(await bringLines(a))) return false;
         if (!(await a.point(ln('pc'), 0.5, 0.6))) return false;
         if (!(await a.at(/the answer/))) return false;
         if (!(await a.point(ln('ans'), 0.5, 0.6))) return false;

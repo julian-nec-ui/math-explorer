@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1068 — Square Roots (radicals): a new subject in grade 8 Algebra, chapter 1 Real Numbers — board, lessons, tests — – — NOTES-CLAUDE.md
 - 1067 — Volume: the pyramid on a pentagon / hexagon and the frustum on any base, in the lessons and the tests (answers to one decimal) — voModel.tsx, lessonsVolume.tsx, voice.ts — NOTES-CLAUDE.md
 - 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D) — voModel.tsx, lessonsVolume.tsx, Lessons.tsx — NOTES-CLAUDE.md
 - 1065 — The five new subjects: lessons and tests; the radical's bar; bevelled keys; Quadratic's graph zooms; more examples — bigKey.tsx, g8Model.tsx, lessonsG8.tsx, Lessons.tsx, testStore.ts, voice.ts — NOTES-CLAUDE.md
@@ -430,13 +431,13 @@
 - 1050 — Volume: the shape locked while it is built; a floating Stop by the shape tabs — VolSpin.tsx, volPlay.tsx — notes/history-981-.md
 - 1051 — A phone: the glide to the shape slower before a build — bringFig.ts — notes/history-981-.md
 - 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built — volPlay.tsx, wakeLock.ts — notes/history-981-.md
+- 1053 — The floating Stop 20% smaller, at the tab box's right — volPlay.tsx — notes/history-981-.md
 - 1059 — The pyramid frustum on every base, from the centres; the cone frustum's line from the top centre; Pythagoras' triangle big and thin — – — NOTES-CLAUDE.md
 - 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes — – — NOTES-CLAUDE.md
 - 1057 — Volume: the shape tabs on a round carousel — ShapeCarousel.tsx — NOTES-CLAUDE.md
 - 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone — TriFly.tsx — NOTES-CLAUDE.md
 - 1055 — Print: each landed coin keeps its number; the floating Stop in the corner left of Cylinder on a tablet or wider — volPlay.tsx — NOTES-CLAUDE.md
 - 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen — volPlay.tsx — NOTES-CLAUDE.md
-- 1053 — The floating Stop 20% smaller, at the tab box's right — volPlay.tsx — NOTES-CLAUDE.md
 - 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape — VolSpin.tsx, volPlay.tsx, PageStyles.css — notes/history-981-.md
 - 1041 — Spin slowly / Stop: the same width — VolSpin.tsx — notes/history-981-.md
 - 1042 — The Back key 4 px higher — BoardBack.tsx — notes/history-981-.md

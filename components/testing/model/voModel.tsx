@@ -180,7 +180,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
       return { kind, ask: <>A frustum of a square pyramid: a = {a} at the bottom, b = {b} on top, h = {h}. <Hl>How long is its slanted height s, down the middle of a side?</Hl></>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1, rb: 1, rt: 1 }} />,
         ans: { t: 'num', v: sl }, answer: `s = ${sl}`,
         steps: [
-          { text: <>From the centres to the middles of the sides: r = a/2 = {a / 2} at the bottom, r′ = b/2 = {b / 2} on top. The drop from the top's middle leaves r − r′ = {p} on the floor.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1, rb: 1, rt: 1, hg: 1 }} />, work: [{ s: `r − r′ = ${a / 2} − ${b / 2} = ${p}`, at: 'floor' }] },
+          { text: <>From the centres to the middles of the sides: r = a/2 = {a / 2} at the bottom, r′ = b/2 = {b / 2} on top. The drop from the top&apos;s middle leaves r − r′ = {p} on the floor.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1, rb: 1, rt: 1, hg: 1 }} />, work: [{ s: `r − r′ = ${a / 2} − ${b / 2} = ${p}`, at: 'floor' }] },
           { text: <>The drop (as long as h), r − r′ and s make a right triangle: s² = {h * h} + {p * p} = {sl * sl}. The square root: <Ok>{sl}</Ok>.</>, pic: <FrFig t={6} a={a} b={b} h={h} />, work: [{ s: `s² = ${h}² + ${p}² = ${sl * sl}`, at: 's²' }, { l: <>s = <Rad>{sl * sl}</Rad> = <Ok>{sl}</Ok></>, big: true, at: 'root' }] },
         ], answerStep: 1 };
     }

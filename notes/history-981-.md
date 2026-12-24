@@ -354,3 +354,7 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 ### 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built
 - Julian: "coin 1 of 10 — the 10 runs out of the frame; whatever Print writes must be seen". volPlay.tsx printWay `count`: under the stack, in the middle, clear of its base as seen from above (round: R/2 under the base, more for the base's front corner: A·1.05) — checked on the cylinder, cone, sphere, cube, pyramid at 1440×900, 390×844, 844×390.
 - "While it explains, the phone / tablet must not dim and go to standby". The Screen Wake Lock was already held (wakeLock.ts, it. 470) by an explanation (useExplanation: isAnimating), the tour, Show me / the test demo and the lessons' Autoplay; added: VolBuild holds it while a shape is built (`wakeHold('build', playing)`). It works only over HTTPS (or localhost): over http://192.168… on the LAN the browser has no wake lock.
+
+### 1053 — The floating Stop 20% smaller, at the tab box's right
+- Julian: "Stop not touching Cube — more to the right, about Cube's size, 20% smaller". volPlay.tsx FloatStop: 0.64rem, px-2.5 py-1, the square 0.52rem (0.78rem, px-3 py-1.5, 0.62rem); its right edge on the shape tabs' frame (4 px in), never left of the last tab; 8 px under the first row. 390×844: right of Pyramid, clear of Cube; 844×390: under Pyramid's right end.
+

@@ -3,7 +3,7 @@
 import { one, all, els, drum, byText, type Stop } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
-import { num, press, slide, tab, tabRow, voStops } from './voStops';
+import { bringLines, press, slide, tab, tabRow, voStops, workLines } from './voStops';
 
 const fig = () => one('[data-wand-zone="figure"]');
 const bar = () => one('[data-try-x]') as HTMLInputElement | null;
@@ -51,9 +51,10 @@ export const iqStops = (): Stop[] => {
         a.press(false);
         return a.heard();
       } },
-    { find: () => els(ln('q') ?? num(), ln('iv')),
+    { find: workLines,
       kid: 'Here it is solved, line by line. Then the answer, and the interval.',
       act: async a => {
+        if (!(await bringLines(a))) return false;
         if (!(await a.point(ln('q'), 0.5, 0.6))) return false;
         if (!(await a.at(/line by line/))) return false;
         if (!(await a.point(ln('m2'), 0.5, 0.6))) return false;

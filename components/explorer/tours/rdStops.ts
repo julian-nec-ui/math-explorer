@@ -2,7 +2,7 @@
 import { one, all, els, drum, byText, type Stop } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
-import { num, press, slide, voStops } from './voStops';
+import { bringLines, press, slide, voStops, workLines } from './voStops';
 
 const fig = () => one('[data-wand-zone="figure"]');
 const cards = () => one('[data-sh-cards]');
@@ -11,7 +11,7 @@ const bar = () => one('[data-try-x]') as HTMLInputElement | null;
 const ln = (id: string) => all(`[data-vo-line="${id}"]`)[0] as HTMLElement | undefined ?? null;
 
 export const rdStops = (): Stop[] => {
-  const vo = voStops('inequal');
+  const vo = voStops('radicals');
   return [
     { ...tabsStop('radicals', 'First, the tabs on top. Now we are in Square Roots: the side of a square, from its area.'), skip: () => !byText(/^Square Roots$/) },
     { find: () => els(cards()),
@@ -46,9 +46,10 @@ export const rdStops = (): Stop[] => {
         a.press(false);
         return a.heard();
       } },
-    { find: () => els(ln('q') ?? num(), ln('chk')),
+    { find: workLines,
       kid: 'Here it is worked out, line by line, then the answer, and a check.',
       act: async a => {
+        if (!(await bringLines(a))) return false;
         if (!(await a.point(ln('q'), 0.5, 0.6))) return false;
         if (!(await a.at(/the answer/))) return false;
         if (!(await a.point(ln('ans'), 0.5, 0.6))) return false;

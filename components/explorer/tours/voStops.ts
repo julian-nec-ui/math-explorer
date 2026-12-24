@@ -5,11 +5,15 @@
 // shape (drag, the X / Y / Z sliders), Back to the start, Spin slowly, From the top / the side, Spin around, the formula
 // lines and their right triangles, How it is built (Build it, start to end), then the step delay, Explain to Me, New Numbers
 import { one, all, els, drum, byText, type Act, type Stop, TOUR_SPOKEN_MS } from '../tourHelpers';
-import { explainHold, explainSpoken } from '../../math/shared';
+import { explainHold, explainSpoken, type MathOp } from '../../math/shared';
 import { STOPS } from './addStops';
 import { tabsStop, newNumbersStop, short, balloonText, DELAY } from './shared';
 
 export const num = () => one('[data-vo-num]');
+/** (it. 1068) the lines under the picture, all of them lit (only the first and the last: the long ones between were cut at the sides), and
+ *  brought to the middle of the screen, clear of the tour's bar */
+export const workLines = () => { const l = all('[data-vo-num] [data-vo-line]') as HTMLElement[]; return l.length ? l : els(num()); };
+export const bringLines = async (a: Act): Promise<boolean> => { num()?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (!(await a.wait(800))) return false; a.light(workLines()); return true; };
 export const shape = () => one('[data-vo-spin]');
 const controls = () => one('[data-vo-controls]');
 const build = () => one('[data-vo-build]');
@@ -47,7 +51,7 @@ export const press = async (a: Act, el: HTMLElement | null, fx = 0.5, fy = 0.5):
   return true;
 };
 
-export const voStops = (op: 'volume' | 'areas' | 'intervals' | 'unions' | 'inequal' = 'volume'): Stop[] => [
+export const voStops = (op: MathOp = 'volume'): Stop[] => [
   { ...tabsStop('volume', 'First, the tabs on top. Now we are in Volume: how much a cylinder, a cone, a sphere, a cube and a pyramid hold.'), skip: () => !byText(/^Volume$/) },
   { find: () => els(tabRow()),
     kid: 'These five tabs are the shapes: the cylinder, the cone, the sphere, the cube and the pyramid. Tap one, and the board shows that shape, with its own formulas. Let us pick the cone. And now the pyramid.',

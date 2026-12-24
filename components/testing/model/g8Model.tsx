@@ -333,7 +333,7 @@ export type RdKind = 'sq' | 'between' | 'out' | 'in' | 'cmp' | 'like' | 'mixlike
 const RD_K: Record<RdKind, number> = { sq: 0, between: 0, out: 1, in: 1, cmp: 2, like: 3, mixlike: 3, mul: 4, div: 4, rat: 5, conj: 6 };
 /** the board's picture; `q`: a question's — the shape and its measures, nothing cut or counted yet; a lesson's page does only its own
  *  `keys`, what the pages before it did (`done`) already there */
-export const RdPic = ({ e, open, q, keys, done = [] }: { e: RdEx; open?: boolean; q?: boolean; keys?: string[]; done?: string[] }) => <Grow keys={q && e.k > 0 ? [] : keys ?? rdKeys(e)} open={open} q={q} h={e.k === 3 ? (q ? 130 : 170) : e.k <= 1 ? (q ? 200 : 250) : 210}>{(p, w, h) => <RdFig e={e} p={{ ...Object.fromEntries(done.map(k => [k, 1])), ...(q ? { q: 1 } : {}), ...p }} w={w} h={h} />}</Grow>;
+export const RdPic = ({ e, open, q, keys, done = [] }: { e: RdEx; open?: boolean; q?: boolean; keys?: string[]; done?: string[] }) => <Grow keys={q && e.k > 0 ? [] : keys ?? rdKeys(e)} open={open} q={q} h={e.k === 3 ? (q ? 130 : 170) : e.k <= 1 ? (q ? 200 : 250) : e.k >= 5 ? 150 : 210}>{(p, w, h) => <RdFig e={e} p={{ ...Object.fromEntries(done.map(k => [k, 1])), ...(q ? { q: 1 } : {}), ...p }} w={w} h={h} />}</Grow>;
 const rt = (n: number, b: number) => (n === 1 ? `√${b}` : `${n}√${b}`);
 export const makeRdE = (r: Rng, kind: RdKind, lv = 1): RdEx => { const e = makeRd(r, RD_K[kind], kind === 'mixlike' || kind === 'div' ? 1 : 0, lv); return kind === 'sq' ? { ...e, b: e.a * e.a } : e; };
 const Big = ({ s }: { s: RSeg[] }) => <span className="inline-block px-[1.3em] py-[0.6em] text-[2.2rem]"><RdSeg s={s} /></span>;

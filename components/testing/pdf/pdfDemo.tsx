@@ -121,10 +121,12 @@ export function TryColsCard({ xs, Pic }: { xs: TryCol[]; Pic: (p: { children: Re
 // its options, one to circle)
 export function TryProbCard({ x, Pic }: { x: TryProb; Pic: (p: { children: ReactElement }) => ReactElement }): ReactElement {
   const a = x.q.ans;
+  // (it. 1068) a drawn root is wider than its letter: four of them go two by two, not off the page
+  const len = a.t === 'choice' ? a.opts.join('').length + 2 * a.opts.join('').split('√').length - 2 : 0;
   const box = 'inline-block w-[64px] h-[34px] rounded-md border-2 border-zinc-400 bg-zinc-950';
   return (
     <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3">
-      {x.q.pic && <div className="flex-none max-w-[400px] flex justify-center"><Pic><>{x.q.pic}</></Pic></div>}
+      {x.q.pic && <div className="flex-none max-w-[400px] flex justify-center text-zinc-100"><Pic><>{x.q.pic}</></Pic></div>}
       <div className="flex-1 min-w-[220px] text-[15px] leading-[1.45] text-zinc-100 [&_b:not([style])]:text-[#00ccff] [text-wrap:pretty]">
         <div className="mb-1 text-[13px] font-black text-[#fbbf24]">Exercise {x.no}</div>
         {/* (it. 991, Julian) the question's own words kept on one line ("Its area is ?π"), and Answer right after them
@@ -134,7 +136,7 @@ export function TryProbCard({ x, Pic }: { x: TryProb; Pic: (p: { children: React
         <span className="ml-3 mt-2 inline-flex items-center gap-3 align-middle text-zinc-300">
           <span>Answer:</span>
           {a.t === 'frac' ? <span className="inline-flex flex-col items-center gap-1"><span className={box} /><span className="w-[72px] h-[2px] bg-zinc-300" /><span className={box} /></span>
-            : a.t === 'choice' ? <span className={a.opts.length === 4 && a.opts.join('').length > 20 ? 'grid grid-cols-2 gap-x-5 gap-y-1' : a.opts.join('').length <= 20 ? 'flex gap-x-3.5' : 'flex flex-wrap gap-x-4 gap-y-1'}>{a.opts.map(o => <span key={o} className="whitespace-nowrap inline-flex items-center gap-1.5"><span className="inline-block w-[14px] h-[14px] rounded-full border-2 border-zinc-400" />{radText(o)}</span>)}</span>
+            : a.t === 'choice' ? <span className={a.opts.length === 4 && a.opts.some(o => o.length > 13) ? 'grid gap-y-1' : a.opts.length === 4 && len > 20 ? 'grid grid-cols-2 gap-x-5 gap-y-1' : len <= 20 ? 'flex gap-x-3.5' : 'flex flex-wrap gap-x-4 gap-y-1'}>{a.opts.map(o => <span key={o} className="whitespace-nowrap inline-flex items-center gap-1.5"><span className="inline-block shrink-0 w-[14px] h-[14px] rounded-full border-2 border-zinc-400" /><span>{radText(o)}</span></span>)}</span>
               : <span className="inline-block w-[120px] h-[34px] rounded-md border-2 border-zinc-400 bg-zinc-950" />}
         </span>
         </div>

@@ -154,6 +154,24 @@ export function Pic({ children }: { children: ReactNode }): ReactElement {
   return <div ref={ref}>{children}</div>;
 }
 
+/** a page's picture with its working: under it, or beside it when the two come out bigger so (it. 1068: under a fraction's picture the lines
+ *  were too small to read; a parabola's long lines are better under it) */
+function PicWork({ page }: { page: Page }): ReactElement {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, [p, w] = el ? Array.from(el.children).map(c => c.getBoundingClientRect()) : [];
+    if (!el || !p || !w) return;
+    const z = (W: number, H: number) => Math.min(1, 400 / W, 240 / H);
+    if (z(p.width + 16 + w.width, Math.max(p.height, w.height)) > z(Math.max(p.width, w.width), p.height + 6 + w.height) * 1.05) { el.style.flexDirection = 'row'; el.style.gap = '16px'; }
+  }, []);
+  return (
+    <span ref={ref} className="inline-flex flex-col items-center gap-1.5">
+      {page.pic && <span className="inline-flex flex-col items-center">{page.pic}</span>}
+      {!!page.work?.length && <span className="inline-flex flex-col items-center gap-1.5">{page.work.map((w, i) => <WorkLine key={i} w={w} small />)}</span>}
+    </span>
+  );
+}
+
 type Item = { kind: 'title'; li: number } | { kind: 'sec'; li: number; label: string } | { kind: 'step'; li: number; page: Page } | { kind: 'demo'; li: number; c: DemoChunk }
   | { kind: 'trycols'; li: number; xs: TryCol[] } | { kind: 'tryprob'; li: number; x: TryProb } | { kind: 'anstitle'; li: number } | { kind: 'ans'; li: number; lines: string[] };
 function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
@@ -180,7 +198,7 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
   // (the picture and its words on one dark card, as in the lesson; the words in the balloon's colours)
   return (
     <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3">
-      {(it.page.pic || it.page.work) && <div className="flex-none max-w-[400px] flex justify-center"><Pic><span className="inline-flex flex-col items-center gap-1.5">{it.page.pic}{it.page.work?.map((w, i) => <WorkLine key={i} w={w} small />)}</span></Pic></div>}
+      {(it.page.pic || it.page.work) && <div className="flex-none max-w-[400px] flex justify-center"><Pic><PicWork page={it.page} /></Pic></div>}
       <div className="flex-1 min-w-[220px] text-[15px] leading-[1.45] text-zinc-100 [&_b:not([style])]:text-[#00ccff] [text-wrap:pretty]">{fracNodes(it.page.text)}</div>
     </div>
   );
