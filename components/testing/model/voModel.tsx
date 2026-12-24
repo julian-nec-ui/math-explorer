@@ -9,8 +9,9 @@ import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { VolSpin, turnStart } from '../../operations/grade8/VolSpin';
 import { VO_CO, VO_CY, VO_SP, VolFig, coneV, cylV, piText, pn, sphV, type VolT } from '../../operations/grade8/volGeo';
+import { PYR_BASES, type PyrBase } from '../../operations/grade8/pyrBases';
 
-export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story' | 'cube' | 'pyramid' | 'slant';
+export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story' | 'cube' | 'pyramid' | 'slant' | 'frcone' | 'frslant' | 'frpyr' | 'frpslant' | 'pbase';
 const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)] [box-decoration-break:clone]">{children}</span>;
 const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
 // (it. 1025, Julian: "the picture as big as in Learning") the shapes are Learning's own (VolSpin); they fill the room the
@@ -30,6 +31,19 @@ export const Fig3 = ({ t, a, h = 0, w = 200 }: { t: 3 | 4; a: number; h?: number
 export const Fig = ({ t, r, h, w = 220, cyl, fill = 0, part, ...p }: { t: VolT; r: number; h: number; rl?: string; hl?: string; dia?: boolean; disk?: boolean; cyl?: boolean; fill?: number; w?: number; part?: number }): ReactElement => (cyl
   ? <span data-vo-fig className="inline-block" style={room(w, w * 0.72)}><VolFig t={t} r={r} h={h} id={`vq${t}-${r}-${h}-${w}`} px={w} fit fill={fill} cyl /></span>
   : <Spin t={t} r={r} h={h} w={w} water={fill} part={part} {...p} />);
+// (it. 1065, Julian: "the frustums and the pyramids on other bases in the lessons and the tests") the cone frustum (t 5: R, r, h),
+// the pyramid frustum (t 6: a square a at the bottom, b on top) and a pyramid on another base (t 4, `pb`) — Learning's own shapes;
+// `show`: which lines are drawn (the question's: not the one asked for)
+export const FrFig = ({ t, R = 0, a = 4, b = 0, h, pb, show, w = 220 }: { t: 4 | 5 | 6; R?: number; a?: number; b?: number; h: number; pb?: PyrBase; show?: Record<string, number>; w?: number }): ReactElement => {
+  const ctx = useContext(CountCtx);
+  const [turn, setTurn] = useState(() => turnStart(t, pb ?? (t === 6 ? PYR_BASES[0] : undefined)));
+  return <span data-vo-fig className="inline-block" style={room(w, w * 0.92)}><VolSpin t={t} r={R} h={h} a={a} b={b} pb={pb ?? (t === 6 ? PYR_BASES[0] : undefined)} px={330} turn={turn} onTurn={setTurn} still={!ctx?.heard} show={show} /></span>;
+};
+const FR_SMALL: [number, number, number][] = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]];
+// (the floor leg never much longer than the height: a flat frustum hid its lines — Julian's "in harmony")
+const FR_BIG: [number, number, number][] = [...FR_SMALL, [5, 12, 13], [9, 12, 15], [12, 9, 15], [8, 15, 17]];
+/** the bases a pyramid can stand on with a whole area: rectangle, rhombus, triangle (and the square) */
+export const PB_WHOLE = PYR_BASES.filter(b0 => ['square', 'rect', 'rhombus', 'tri'].includes(b0.id));
 // (Julian, it. 1025: numbers from 1 to 25, varied — flat ones, tall ones) r and h whose r² · h stays under what a child can
 // work out on paper at that level; `third`: a multiple of 3 (a cone)
 const CAP = [300, 900, 2500, 6000];
@@ -126,6 +140,54 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
           { text: <>s² = h² + (a/2)² = {h * h} + {p * p} = {s * s}, so s is the square root of {s * s}: <Ok>{s}</Ok>.</>, pic: <Fig3 t={4} a={a} h={h} />, work: [{ s: `s² = h² + r² = ${h}² + ${p}² = ${s * s}`.replace('r²', '(a ÷ 2)²'), at: 's²' }, { l: <>s = <Rad>{s * s}</Rad> = <Ok>{s}</Ok></>, at: 'root' }] },
         ], answerStep: 1 };
     }
+    case 'frcone': {
+      // V = π · h · (R² + R·r + r²) / 3: the number in front of π whole
+      let R = 0, rr = 0, h = 0;
+      do { R = r.int(3, big ? 12 : 8); rr = r.int(1, R - 1); h = r.int(Math.max(3, Math.round(R / 2)), big ? 15 : 10); } while ((h * (R * R + R * rr + rr * rr)) % 3 || h * (R * R + R * rr + rr * rr) > (big ? 6000 : 2400));
+      const S = R * R + R * rr + rr * rr, v = (h * S) / 3;
+      return { kind, ask: <>A cone frustum: the big radius R = {R}, the small one r = {rr}, the height h = {h}. <Hl>{QQ}</Hl></>, pic: <FrFig t={5} R={R} b={rr} h={h} show={{ h: 1, R: 1, r: 1 }} />,
+        ans: { t: 'num', v }, answer: pn(v),
+        steps: [{ text: <>A cone with its tip cut off: V = π · h · (R² + R · r + r²) / 3. R² + R · r + r² = {R * R} + {R * rr} + {rr * rr} = {S}. Then {h} · {S} ÷ 3 = {v}: <Ok>{pn(v)}</Ok>.</>, pic: <FrFig t={5} R={R} b={rr} h={h} show={{ h: 1, R: 1, r: 1 }} />,
+          work: [{ s: 'V = π · h · (R² + R · r + r²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${R * R} + ${R * rr} + ${rr * rr} = ${S}`, at: String(R * R) }, { k: 'So', s: `V = π · ${h} · ${S} / 3 = [${pn(v)}]`, at: 'Then' }] }] };
+    }
+    case 'frslant': {
+      const [d, h, g] = r.pick(big ? FR_BIG : FR_SMALL), rr = r.int(1, big ? 9 : 5), R = rr + d;
+      return { kind, ask: <>A cone frustum: R = {R}, r = {rr}, h = {h}. <Hl>How long is its slant g?</Hl></>, pic: <FrFig t={5} R={R} b={rr} h={h} show={{ h: 1, R: 1, r: 1, hg: 1 }} />,
+        ans: { t: 'num', v: g }, answer: `g = ${g}`,
+        steps: [
+          { text: <>Drop a line from the top edge straight down: it is as long as h = {h}. On the floor it leaves R − r = {R} − {rr} = {d}.</>, pic: <FrFig t={5} R={R} b={rr} h={h} show={{ h: 1, R: 1, r: 1, hg: 1 }} />, work: [{ s: `R − r = ${R} − ${rr} = ${d}`, at: 'floor' }] },
+          { text: <>The drop, R − r and the slant make a right triangle: g² = h² + (R − r)² = {h * h} + {d * d} = {g * g}. The square root: <Ok>{g}</Ok>.</>, pic: <FrFig t={5} R={R} b={rr} h={h} />, work: [{ s: `g² = ${h}² + ${d}² = ${g * g}`, at: 'g²' }, { l: <>g = <Rad>{g * g}</Rad> = <Ok>{g}</Ok></>, big: true, at: 'root' }] },
+        ], answerStep: 1 };
+    }
+    case 'frpyr': {
+      // V = h · (a² + a·b + b²) / 3 on a square base: whole
+      let a = 0, b = 0, h = 0;
+      do { a = r.int(4, big ? 14 : 9); b = r.int(2, a - 2); h = r.int(Math.max(3, Math.round(a / 2)), big ? 15 : 10); } while ((h * (a * a + a * b + b * b)) % 3 || h * (a * a + a * b + b * b) > (big ? 6000 : 2400));
+      const S = a * a + a * b + b * b, v = (h * S) / 3;
+      return { kind, ask: <>A frustum of a square pyramid: the bottom a = {a}, the top b = {b}, the height h = {h}. <Hl>What is its volume?</Hl></>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} />,
+        ans: { t: 'num', v }, answer: String(v),
+        steps: [{ text: <>The big base B = {a * a}, the small one b² = {b * b}, and between them √(B · b²) = {a} · {b} = {a * b}. V = h · (B + {a * b} + {b * b}) / 3 = {h} · {S} ÷ 3 = <Ok>{v}</Ok>.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} />,
+          work: [{ s: 'V = h · (a² + a · b + b²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${a * a} + ${a * b} + ${b * b} = ${S}`, at: 'between' }, { k: 'So', s: `V = ${h} · ${S} / 3 = [${v}]`, at: String(S) }] }] };
+    }
+    case 'frpslant': {
+      const [p, h, sl] = r.pick(big ? FR_BIG : FR_SMALL), b = 2 * r.int(1, big ? 5 : 3), a = b + 2 * p;
+      return { kind, ask: <>A frustum of a square pyramid: a = {a} at the bottom, b = {b} on top, h = {h}. <Hl>How long is its slanted height s, down the middle of a side?</Hl></>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1, rb: 1, rt: 1 }} />,
+        ans: { t: 'num', v: sl }, answer: `s = ${sl}`,
+        steps: [
+          { text: <>From the centres to the middles of the sides: r = a/2 = {a / 2} at the bottom, r′ = b/2 = {b / 2} on top. The drop from the top's middle leaves r − r′ = {p} on the floor.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1, rb: 1, rt: 1, hg: 1 }} />, work: [{ s: `r − r′ = ${a / 2} − ${b / 2} = ${p}`, at: 'floor' }] },
+          { text: <>The drop (as long as h), r − r′ and s make a right triangle: s² = {h * h} + {p * p} = {sl * sl}. The square root: <Ok>{sl}</Ok>.</>, pic: <FrFig t={6} a={a} b={b} h={h} />, work: [{ s: `s² = ${h}² + ${p}² = ${sl * sl}`, at: 's²' }, { l: <>s = <Rad>{sl * sl}</Rad> = <Ok>{sl}</Ok></>, big: true, at: 'root' }] },
+        ], answerStep: 1 };
+    }
+    case 'pbase': {
+      const pb = r.pick(PB_WHOLE.filter(b0 => b0.id !== 'square'));
+      let a = 0, h = 0;
+      do { a = 2 * r.int(2, big ? 7 : 5); h = r.int(2, big ? 18 : 12); } while ((pb.area(a) * h) % 3 || pb.area(a) * h > (big ? 4000 : 1500));
+      const B = pb.area(a), v = (B * h) / 3;
+      return { kind, ask: <>A pyramid on {pb.say(a)}, and the height h = {h}. <Hl>What is its volume?</Hl></>, pic: <FrFig t={4} a={a} h={h} pb={pb} />,
+        ans: { t: 'num', v }, answer: String(v),
+        steps: [{ text: <>For every pyramid, V = 1/3 · B · h. Here the base B = {pb.rule} = {pb.how(a)} = {B}. So V = {B} · {h} ÷ 3 = <Ok>{v}</Ok>.</>, pic: <FrFig t={4} a={a} h={h} pb={pb} />,
+          work: [{ s: 'V = 1/3 · B · h', big: true, at: 'V' }, { k: 'The base', s: `B = ${pb.how(a)} = ${B}`, at: 'base' }, { k: 'So', s: `V = ${B} · ${h} / 3 = [${v}]`, at: 'So' }] }] };
+    }
     case 'story': {
       const s = r.int(0, 2);
       if (s === 0) {
@@ -152,6 +214,6 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const VO_LEVELS: { id: string; label: string; color: string; kinds: VoKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['base', 'cyl', 'third'], lv: 0, what: 'the base, cylinders, a cone as a third' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['cyl', 'diam', 'third', 'cone', 'cube'], lv: 1, what: 'cylinders, cones and cubes, the diameter' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cone', 'sphere', 'findH', 'compare', 'pyramid'], lv: 2, what: 'spheres, pyramids, the height, which holds the most' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['sphere', 'findH', 'compare', 'story', 'pyramid', 'slant'], lv: 3, what: 'everything, with bigger numbers and stories' },
+  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cone', 'sphere', 'findH', 'compare', 'pyramid', 'pbase', 'frcone', 'frpyr'], lv: 2, what: 'spheres, pyramids on any base, frustums, the height' },
+  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['sphere', 'findH', 'story', 'slant', 'pbase', 'frcone', 'frpyr', 'frslant', 'frpslant'], lv: 3, what: 'frustums and their slants, stories, bigger numbers' },
 ];

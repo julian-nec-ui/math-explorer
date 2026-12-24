@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1065) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1066) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -630,6 +630,7 @@ mai facem, unde e în cod. Cele mai noi sus.
   parametri de test, înainte de a umbla la animație; caută pe net devreme.
 
 ## Decisions (still valid — don't change without being asked)
+- ⚠ REGULĂ BUTOANE (Julian, 23 Dec 2026, „de aici înainte”): butoanele care FAC ceva — răspund la o întrebare, Check, Close, Yes / No / Cancel, Start, Next — sunt TEȘITE pe margini, cu umbră, ca Explain to Me (familia `PUSH` din `testUi.tsx`: SHOW_ME, START_TEST, CANCEL, DIALOG_*, CLOSE; `BigKey`). Butoanele care SELECTEAZĂ ceva și rămân pe ecran (taburi, niveluri, comutatoare, cazuri) sunt ROTUNJITE, cu efect 3D (ridicate, umbră), cel ales aprins și apăsat. Orice buton nou urmează regula asta.
 - (17 Dec 2026, Julian) Comutatoare (Colour | Grey etc.): fără hover pe opțiunea deja aleasă — hover doar pe cea care se poate alege.
 - (12 Dec 2026, it. 676–698) Site: Sign in / Sign up fields with realistic icons (FieldIcon: cyan user, gold horizontal key), hover 0.325 s, icon rises 8% and darkens ×0.77. Site tabs with icons (TabIcon: house / bulb / compass / envelope; silver when not chosen, the tab's palette when chosen; text of the chosen tab in the icon's gradient). Tab colours: Home #00cccc, What we do #b30047, Explore math #009900, Contact us #66b2ff. Title "Math Explorer" in cyan chrome (.site-title-in), "h" and "p" with gently arced strokes and a #b30047 3D foot (TitleArc). Tagline 0.93rem silver-cyan with bead dots. Phone drums grow 30%; every count drum turns with a finger. Roadmap stations: "1st Grade" + "Explore".
 
@@ -722,6 +723,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D)
+- `voModel.tsx`: `FrFig` (Learning's `VolSpin` for t 4 with `pb`, t 5 cone frustum R / b = r, t 6 square pyramid frustum a / b; `show` = which lines — a question's picture leaves out the one asked), `PB_WHOLE` (square, rectangle, rhombus, triangle: whole areas), kinds `frcone` (π · h · (R² + Rr + r²) / 3, the number in front of π), `frslant` (g² = h² + (R − r)²), `frpyr` (h · (a² + ab + b²) / 3), `frpslant` (s² = h² + (a/2 − b/2)²), `pbase` (1/3 · B · h, B from `pb.how`). Triples whose floor leg is not much longer than h (`FR_BIG`), h ≥ R/2, a/2 — a flat frustum hid its lines. VO_LEVELS: Advanced + pbase, frcone, frpyr; Pro + all five.
+- `lessonsVolume.tsx`: vo11 Pyramids on other bases (plv 2), vo12 The cone frustum (plv 2), vo13 The pyramid frustum (plv 3). `Lessons.tsx`: the tour's words for Volume.
+- RULE (Julian, 23 Dec): keys that DO something — answer a question, Check, Close, Yes / No / Cancel — are bevelled push keys (`testUi` PUSH family: SHOW_ME, START_TEST, CANCEL, DIALOG_*; BigKey); keys that PICK something and stay on screen (tabs, levels, toggles) are rounded with a 3D raise, the chosen one lit and pressed. `probTry`: the answer options are now SHOW_ME (right → START_TEST, a wrong pick → CANCEL, `disabled:opacity-100!` on those two), CHECK_BTN bevelled like Start test, the test's levels raised and rounded (the chosen one glows in its colour, pressed 1 px).
+
 ### 1065 — The five new subjects: lessons and tests; the radical's bar; bevelled keys; Quadratic's graph zooms; more examples
 - Julian: "the radical's arm as long as all that is under it". `pyGeo.radText` now takes √ of a bracket, a number, Δ or letters (RX); `boardShell` keys go through it; `ltGeo.LtT` turns `√…` into `<Rad>` (bar over all of it). Quadratic: x² = c gets the step "x = ±√c = ±p"; the formula's Δ and √Δ are two lines (`√D = s`), the story reveals s1, s2, s3.
 - `bigKey.tsx` (Show it again and the other big keys): bevelled edges (lit top/left, dark bottom/right, a thin inner ring) and the words bigger (1rem small / 1.2rem large, leading 1.25) — the key no taller.
@@ -776,7 +782,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built
 - Julian: "coin 1 of 10 — the 10 runs out of the frame; whatever Print writes must be seen". volPlay.tsx printWay `count`: under the stack, in the middle, clear of its base as seen from above (round: R/2 under the base, more for the base's front corner: A·1.05) — checked on the cylinder, cone, sphere, cube, pyramid at 1440×900, 390×844, 844×390.
 - "While it explains, the phone / tablet must not dim and go to standby". The Screen Wake Lock was already held (wakeLock.ts, it. 470) by an explanation (useExplanation: isAnimating), the tour, Show me / the test demo and the lessons' Autoplay; added: VolBuild holds it while a shape is built (`wakeHold('build', playing)`). It works only over HTTPS (or localhost): over http://192.168… on the LAN the browser has no wake lock.
-
-### 1051 — A phone: the glide to the shape slower before a build
-- Julian: "for Print and whatever builds the shape, the scroll a little slower". bringFig.ts `bringFigure(slow)`: 0.8–1.5 s (1.5 ms a px) — used by Build it (volPlay go); the views and the spins keep 0.45–0.9 s. Checked on a phone (390×844, 844×390): Build it reaches the shape in ~0.85 s, From the top in ~0.5 s.
 

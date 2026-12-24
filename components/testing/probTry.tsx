@@ -9,7 +9,7 @@ import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceR
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { radText } from '../operations/grade8/pyGeo';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
-import { LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
+import { CANCEL, LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
 import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './model/probModel';
 import { TestPdfButton, type TestRun } from './pdf/TestPdf';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
@@ -27,7 +27,8 @@ const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
 // (it. 381, Julian) Check and Next the same: as wide as the keypad, under it, the same height, light band and shadows —
 // Check green, Next blue #236bb3
 const WIDE_KEY = 'col-span-4 flex items-center justify-center gap-2 h-10 land:h-[1.85rem] rounded-md border text-[0.95rem] font-black uppercase tracking-wide text-white cursor-pointer [text-shadow:0_1px_1px_rgba(0,0,0,0.4)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-2px_0_rgba(0,0,0,0.2),0_2px_0_rgba(0,0,0,0.6),0_4px_8px_rgba(0,0,0,0.35)] transition-[filter,translate] duration-150 hover:brightness-115 active:translate-y-[2px] disabled:opacity-40 disabled:pointer-events-none';
-const CHECK_BTN = `${WIDE_KEY} border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]`;
+// (it. 1065: bevelled like Start test — lit bands 5px in from the edges)
+const CHECK_BTN = `${WIDE_KEY} border-[#10301a] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#10301a_0,#6fa57a_5px,#1f5a2a_12px,#1f5a2a_calc(100%_-_12px),#6fa57a_calc(100%_-_5px),#10301a_100%)]`;
 const NEXT_BTN = `${WIDE_KEY} border-[#123d68] bg-linear-[90deg,#1b5a99_0%,#236bb3_35%,#5b97d6_55%,#1f63a8_80%,#164b80_100%]`;
 // "Next »": the chevrons twice as big
 const nextWords = (label: string): ReactNode => (label.endsWith('»') ? <>{label.slice(0, -1).trim()}<span aria-hidden="true" className="text-[2em] leading-[0] -mt-[0.12em]">»</span></> : label);
@@ -129,7 +130,9 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
         const picked = chosen === o, right = done && o === ans.v;
         return (
           <button key={o} type="button" disabled={done} onClick={() => { setChosen(o); onCheck(o === ans.v, o); }}
-            className={`px-3 py-2 rounded-md border-2 font-black tracking-wide ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem] normal-case whitespace-nowrap' : 'text-[0.85rem] uppercase'} cursor-pointer transition-colors duration-200 disabled:cursor-default ${right ? 'border-[#4ade80] text-[#4ade80] bg-[#4ade80]/10' : picked && done ? 'border-[#ff6b9a] text-[#ff6b9a]' : 'border-zinc-600 text-zinc-200 bg-zinc-950 hover:border-amber-400'}`}>{o}</button>
+            // (it. 1065, Julian: "the keys that answer a question bevelled on their edges, with that shadow") the answers are push keys, as
+            // Show me / Yes / No: blue; once checked the right one green, a wrong pick red
+            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${TIGHT} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'normal-case! text-[1.05rem]! tracking-normal!' : 'text-[0.85rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}>{o}</button>
         );
       })}
       {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}
@@ -289,11 +292,12 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
   if (phase === 'setup') return (
     <div className="animate-demo-in flex flex-col items-start gap-4 py-1">
       <p className="text-[1rem] sm:text-[1.1rem] text-zinc-300 leading-relaxed">A test of <b className="text-white">{TEST_N} questions</b>. Choose a level, then press <b className="text-[#4ade80]">Start test</b>. {hint}</p>
+      {/* (it. 1065, Julian: "a key that picks something and stays on the screen: round corners, 3D") the levels: rounded, raised, the chosen one lit in its colour and pressed a little */}
       {/* (it. 832) as many columns as the panel has room for — 4 on a wide one, 2 in the test column beside the board (a tablet upright: the names ran out of their boxes) */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2 w-full">
         {levels.map((x, k) => (
           <button key={x.id} type="button" onClick={() => setLvl(k)} aria-pressed={k === lvl}
-            className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border-2 text-left cursor-pointer transition-colors duration-200 ${k === lvl ? 'bg-white/[0.06]' : 'border-zinc-700 hover:border-zinc-500'}`} style={k === lvl ? { borderColor: x.color } : undefined}>
+            className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border-2 text-left cursor-pointer transition-[border-color,box-shadow,translate] duration-200 bg-linear-[180deg,#252a35_0%,#161a21_100%] ${k === lvl ? 'translate-y-px' : 'border-zinc-700 hover:border-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.55),0_6px_10px_rgba(0,0,0,0.35)] active:translate-y-[2px]'}`} style={k === lvl ? { borderColor: x.color, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 rgba(0,0,0,.55), 0 0 14px color-mix(in srgb, ${x.color} 45%, transparent)` } : undefined}>
             <span className="text-[0.9rem] font-black uppercase tracking-wider" style={{ color: x.color }}>{x.label}</span>
             <span className="text-[0.78rem] leading-tight text-zinc-400">{x.what}</span>
           </button>

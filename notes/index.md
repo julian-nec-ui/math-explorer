@@ -419,6 +419,7 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
+- 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D) — voModel.tsx, lessonsVolume.tsx, Lessons.tsx — NOTES-CLAUDE.md
 - 1065 — The five new subjects: lessons and tests; the radical's bar; bevelled keys; Quadratic's graph zooms; more examples — bigKey.tsx, g8Model.tsx, lessonsG8.tsx, Lessons.tsx, testStore.ts, voice.ts — NOTES-CLAUDE.md
 - 1064 — Algebra › Equations: Quadratic Equations (op `quadratic`) on the curve — chapters 2 and 3's Learning boards complete — qdGeo.tsx, qdStory.ts, QuadraticBoard.tsx — NOTES-CLAUDE.md
 - 1063 — Algebra › Working with Letters: Algebraic Fractions (op `algfrac`) as chips that cancel — afGeo.tsx, afStory.ts, AlgFracBoard.tsx — NOTES-CLAUDE.md
@@ -426,6 +427,7 @@
 - 1061 — Algebra › Working with Letters: Short Formulas (op `formulas`) as areas — fmGeo.tsx, fmStory.ts, FormulasBoard.tsx — NOTES-CLAUDE.md
 - 1060 — Algebra › Working with Letters: Like Terms (op `liketerms`) on algebra tiles; the case card carousel on the shell — ltGeo.tsx, ltStory.ts, LikeTermsBoard.tsx, CardCarousel.tsx, Lessons.tsx — NOTES-CLAUDE.md
 - 1050 — Volume: the shape locked while it is built; a floating Stop by the shape tabs — VolSpin.tsx, volPlay.tsx — notes/history-981-.md
+- 1051 — A phone: the glide to the shape slower before a build — bringFig.ts — notes/history-981-.md
 - 1059 — The pyramid frustum on every base, from the centres; the cone frustum's line from the top centre; Pythagoras' triangle big and thin — – — NOTES-CLAUDE.md
 - 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes — – — NOTES-CLAUDE.md
 - 1057 — Volume: the shape tabs on a round carousel — ShapeCarousel.tsx — NOTES-CLAUDE.md
@@ -434,7 +436,6 @@
 - 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen — volPlay.tsx — NOTES-CLAUDE.md
 - 1053 — The floating Stop 20% smaller, at the tab box's right — volPlay.tsx — NOTES-CLAUDE.md
 - 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built — volPlay.tsx, wakeLock.ts — NOTES-CLAUDE.md
-- 1051 — A phone: the glide to the shape slower before a build — bringFig.ts — NOTES-CLAUDE.md
 - 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape — VolSpin.tsx, volPlay.tsx, PageStyles.css — notes/history-981-.md
 - 1041 — Spin slowly / Stop: the same width — VolSpin.tsx — notes/history-981-.md
 - 1042 — The Back key 4 px higher — BoardBack.tsx — notes/history-981-.md

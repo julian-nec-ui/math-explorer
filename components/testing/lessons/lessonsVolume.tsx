@@ -7,7 +7,7 @@
 // shapes and tall ones; the shape stays while it is explained and the working is written under it, line by line, each
 // line when the voice says it (`work`, work.tsx)
 import { type LessonDef } from './lessonExamples';
-import { Fig, Fig3, pairOf } from '../model/voModel';
+import { Fig, Fig3, FrFig, PB_WHOLE, pairOf } from '../model/voModel';
 import { freshRng } from '../model/probModel';
 import { Fr, about, coneV, cylV, pn, sphV } from '../../operations/grade8/volGeo';
 import { BuildStrip } from '../../operations/grade8/volBuild';
@@ -127,6 +127,44 @@ export const VO_LESSONS: LessonDef[] = [
       { text: <>Three pyramids fill the box with the same base and height, so <b>V = 1/3 · a² · h</b>.</>, pic: <Fig3 t={4} a={a} h={h} />, work: [{ s: 'V = 1/3 · a² · h', big: true, at: 'V' }] },
       { text: <>a = {a}, h = {h}: V = <Fr>1/3</Fr> · {a * a} · {h} = {a * a * h} ÷ 3 = {v}.</>, work: [{ s: `V = 1/3 · ${a * a} · ${h}`, at: 'V' }, { k: 'So', s: `V = ${a * a * h} ÷ 3 = [${v}]`, at: '÷' }] },
       { text: <>The slanted height s, down the middle of a side: s² = h² + (a/2)². With a = {2 * p}, h = {q}: s² = {q * q} + {p * p} = {s * s}, s = {s}.</>, pic: <Fig3 t={4} a={2 * p} h={q} />, work: [{ s: 's² = h² + (a ÷ 2)²', big: true, at: 's²' }, { s: `s² = ${q}² + ${p}² = ${q * q} + ${p * p} = ${s * s}`, at: 'With' }, { k: 'So', l: <>s = <Rad>{s * s}</Rad> = <span className="text-[#86efac]">{s}</span></>, at: String(s) }] },
+    ];
+  } },
+  // (it. 1065, Julian: "the frustums and the pyramids on other bases, for Advanced and Pro, with examples and tests") the pyramid on
+  // any base; the cone frustum; the pyramid frustum — Learning's own shapes, turned with a finger once said
+  { id: 'vo11', examples: [], vo: ['pbase'], plv: 2, part: 'advanced', title: 'Pyramids on other bases', sub: 'Always 1/3 · B · h', pages: () => {
+    const g = freshRng(), [p1, p2] = g.shuffle(PB_WHOLE.filter(b0 => b0.id !== 'square')).slice(0, 2);
+    const pick = () => { let a = 0, h = 0; do { a = 2 * g.int(2, 5); h = g.int(3, 12); } while ((p1.area(a) * h) % 3); return [a, h]; };
+    const [a, h] = pick(); let b2 = 0, h2 = 0; do { b2 = 2 * g.int(2, 5); h2 = g.int(3, 12); } while ((p2.area(b2) * h2) % 3);
+    const B = p1.area(a), v = (B * h) / 3, B2 = p2.area(b2), v2 = (B2 * h2) / 3;
+    return [
+      { text: <>A pyramid can stand on any flat shape: a rectangle, a rhombus, a triangle. The top is always right above the base's centre.</>, pic: <FrFig t={4} a={a} h={h} pb={p1} /> },
+      { text: <>The rule stays the same for all of them: <b>V = 1/3 · B · h</b>, B the area of the base.</>, work: [{ s: 'V = 1/3 · B · h', big: true, at: 'V' }] },
+      { text: <>Here, {p1.say(a)}: B = {p1.rule} = {p1.how(a)} = {B}. With h = {h}: V = {B} · {h} ÷ 3 = {v}.</>, pic: <FrFig t={4} a={a} h={h} pb={p1} />, work: [{ k: 'The base', s: `B = ${p1.how(a)} = ${B}`, at: 'Here' }, { k: 'So', s: `V = ${B} · ${h} / 3 = [${v}]`, at: 'With' }] },
+      { text: <>Another one, {p2.say(b2)}: B = {p2.how(b2)} = {B2}, h = {h2}, so V = {B2} · {h2} ÷ 3 = {v2}.</>, pic: <FrFig t={4} a={b2} h={h2} pb={p2} />, work: [{ k: 'The base', s: `B = ${p2.how(b2)} = ${B2}`, at: 'Another' }, { k: 'So', s: `V = ${B2} · ${h2} / 3 = [${v2}]`, at: 'so' }] },
+    ];
+  } },
+  { id: 'vo12', examples: [], vo: ['frcone', 'frslant'], plv: 2, part: 'advanced', title: 'The cone frustum', sub: 'A cone with its tip cut off', pages: () => {
+    const g = freshRng();
+    let R = 0, r = 0, h = 0;
+    do { R = g.int(3, 9); r = g.int(1, R - 1); h = g.int(3, 10); } while ((h * (R * R + R * r + r * r)) % 3);
+    const S = R * R + R * r + r * r, v = (h * S) / 3, [d, hh, gg] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13]] as [number, number, number][]), r2 = g.int(1, 5), R2 = r2 + d;
+    return [
+      { text: <>Cut a cone with a plane parallel to its base: the tip goes, and a <b>frustum</b> is left. Two circles: the big one R at the bottom, the small one r on top.</>, pic: <FrFig t={5} R={R} b={r} h={h} show={{ h: 1, R: 1, r: 1 }} /> },
+      { text: <>Its volume: <b>V = π · h · (R² + R · r + r²) / 3</b>. With R = {R}, r = {r}, h = {h}: inside the bracket, {R * R} + {R * r} + {r * r} = {S}.</>, pic: <FrFig t={5} R={R} b={r} h={h} show={{ h: 1, R: 1, r: 1 }} />, work: [{ s: 'V = π · h · (R² + R · r + r²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${R * R} + ${R * r} + ${r * r} = ${S}`, at: 'inside' }] },
+      { text: <>So V = π · {h} · {S} ÷ 3 = {pn(v)}.</>, work: [{ k: 'So', s: `V = π · ${h} · ${S} / 3 = [${pn(v)}]`, at: 'So' }] },
+      { text: <>The slant g: drop a line from the top edge straight down, as long as h. It leaves R − r on the floor, and g² = h² + (R − r)². With R = {R2}, r = {r2}, h = {hh}: g² = {hh * hh} + {d * d} = {gg * gg}, g = {gg}.</>, pic: <FrFig t={5} R={R2} b={r2} h={hh} />, work: [{ s: 'g² = h² + (R − r)²', big: true, at: 'g²' }, { s: `g² = ${hh}² + ${d}² = ${gg * gg}`, at: 'With' }, { k: 'So', l: <>g = <Rad>{gg * gg}</Rad> = <span className="text-[#86efac]">{gg}</span></>, at: String(gg) }] },
+    ];
+  } },
+  { id: 'vo13', examples: [], vo: ['frpyr', 'frpslant'], plv: 3, part: 'advanced', title: 'The pyramid frustum', sub: 'Two parallel bases', pages: () => {
+    const g = freshRng();
+    let a = 0, b = 0, h = 0;
+    do { a = g.int(5, 10); b = g.int(2, a - 2); h = g.int(Math.round(a / 2), 10); } while ((h * (a * a + a * b + b * b)) % 3);
+    const S = a * a + a * b + b * b, v = (h * S) / 3, [p, hh, sl] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13]] as [number, number, number][]), b2 = 2 * g.int(1, 3), a2 = b2 + 2 * p;
+    return [
+      { text: <>Cut a pyramid with a plane parallel to its base: a <b>pyramid frustum</b>. Two bases of the same shape: the big square a at the bottom, the small one b on top.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} /> },
+      { text: <>Its volume: <b>V = h · (B + b² + √(B · b²)) / 3</b>; for squares, B = a², and √(a² · b²) = a · b. Here: {a * a} + {b * b} + {a * b} = {S}.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} />, work: [{ s: 'V = h · (a² + a · b + b²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${a * a} + ${a * b} + ${b * b} = ${S}`, at: 'Here' }] },
+      { text: <>So V = {h} · {S} ÷ 3 = {v}.</>, work: [{ k: 'So', s: `V = ${h} · ${S} / 3 = [${v}]`, at: 'So' }] },
+      { text: <>The slanted height s, from the middle of a top side down to the middle of the bottom one: r − r′ = a/2 − b/2 on the floor, and s² = h² + (r − r′)². With a = {a2}, b = {b2}, h = {hh}: s² = {hh * hh} + {p * p} = {sl * sl}, s = {sl}.</>, pic: <FrFig t={6} a={a2} b={b2} h={hh} />, work: [{ s: 's² = h² + (a/2 − b/2)²', big: true, at: 's²' }, { s: `s² = ${hh}² + ${p}² = ${sl * sl}`, at: 'With' }, { k: 'So', l: <>s = <Rad>{sl * sl}</Rad> = <span className="text-[#86efac]">{sl}</span></>, at: String(sl) }] },
     ];
   } },
 ];
