@@ -7,6 +7,7 @@ This file is the truth. If notes/reference.md or notes/history-*.md contradict i
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
+0. ⚠ (24 Dec 2026) THE NEXT TASK IS WRITTEN DOWN: the section ">>> NEXT TASK — RADICALS" (just above Repere) has the whole plan and the steps to tick. Start there, at the first [ ] step.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
    `$HOME/mnt/math-explorer`. Chrome is reached with Claude in Chrome: Julian's tab on http://localhost:3000; the dev
@@ -329,6 +330,110 @@ Each iteration (N = the next number):
   (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
   To debug: Repere first, then grep notes/index.md, then open the iteration in history.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
+
+## >>> NEXT TASK — RADICALS (Square roots), grade 8 · Algebra — the full plan (written 24 Dec 2026, after it. 1067) <<<
+Julian (24 Dec, 00:00): "write the plan for the radicals with all the details in the MD, so that a new session that knows
+nothing can pick it up from here". Nothing of it is built yet. Do the steps in order; after each step write a Journal entry
+(### N — … (necomis)) AND tick the step here ([x]), so a session that dies halfway is resumed at the first [ ] step.
+Commit only when Julian says so. Answer him in Romanian, briefly; a short status message every 10–15 min.
+
+### R-0. What it is (agreed with Julian)
+A new subject `radicals` ("Square Roots"), built exactly like the five of it. 1060–1067 (Like terms, Short formulas,
+Factoring, Algebraic fractions, Quadratic equations): a board (Learning) on `BoardShell` + `useStory`, lessons, a test with
+4 levels. Read R25 (the five subjects) and the Decisions (the BUTTON RULE: answer / close / yes / no keys bevelled; keys
+that pick and stay, rounded 3D) first. Copy the closest files and change them — `afGeo.tsx` / `afStory.ts` /
+`AlgFracBoard.tsx` (cards) and `ltGeo.tsx` (tiles) are the models.
+
+### R-1. The cases (7 — on cards: `BoardShell cards`, CardCarousel, as Like terms / Algebraic fractions)
+1. **√ of a square** — √49 = 7: a square of 49 unit tiles, side 7 (the side IS the root). Also "√50 is between 7 and 8"
+   (the 7×7 square fits, the 8×8 doesn't). Numbers: n = 2 … 12.
+2. **Take it out** — √(a²·b) = a√b, e.g. √12 = 2√3: a square of area 12 cut into a×a = 2×2 small squares of area 3; a
+   small one has side √3, so the big side is 2√3. a = 2 … 5, b ∈ {2, 3, 5, 6, 7} (square-free).
+3. **Put it in** — a√b = √(a²b): the reverse; compare 3√2 and 2√3 by putting both in (√18 > √12). Two squares side by
+   side, the bigger one glows.
+4. **Like roots** — 3√2 + 5√2 = 8√2 (chips labelled √2, counted, like Like terms: `ltGeo` tiles with the label √b);
+   √2 + √3 can NOT be added (different chips, they stay apart); √8 + √18 = 2√2 + 3√2 = 5√2 (take out first).
+5. **Times and divided by** — √a · √b = √(ab): √8 · √2 = √16 = 4 (a rectangle √8 by √2 has area 4); √72 ÷ √2 = √36 = 6.
+6. **No root on the bottom** — a/√b = a√b/b: multiply top and bottom by √b (√b · √b = b), e.g. 6/√3 = 6√3/3 = 2√3.
+   Chips on a fraction bar, as `afGeo` FracFig.
+7. **The other half (Pro)** — 1/(√a − 1): times (√a + 1) on top and bottom, the bottom (√a − 1)(√a + 1) = a − 1 (the
+   difference of squares from Short formulas). a ∈ {2, 3, 5, 6, 7}.
+
+### R-2. Files to make (new) — all in components/operations/grade8/ unless said
+- `rdGeo.tsx`: `RdEx = { k, a, b, c }`, `makeRd(g, k)`, `RD_COL`, `RD_REST` (the keys each case rolls at rest), `rdText(e)`
+  → `{ q, steps: { k, s }[], ans, say: { q, ans } }` (strings with √ — they render through `LtT`, which already draws
+  `√…` as `<Rad>`, the bar over ALL of what is under it: `√(a²·b)`, `√12`, `√Δ` — CHECK it on every new string), the
+  figure `RdFig({ e, p, w, h })` (squares of tiles for 1–3, chips for 4, a rectangle for 5, a fraction for 6–7). Every part
+  appears by its key in `p` (0…1), like `FracFig` / `TileFig`.
+- `rdStory.ts`: the voice for each case (`tell(text, cues, { fig: true })`, cues on the words, `line('s0')` …, `dr(key, ms)`,
+  `put(key, v)`), as `afStory.ts`. Numbers said with `sn()` (qdGeo) when negative. The voice already says √ "the square
+  root of", ² "squared", ≈ "about", ± "plus or minus" (voice.ts).
+- `RadicalsBoard.tsx`: as `AlgFracBoard.tsx` (cards, "Show it again", New Numbers, a TryBar slider only if it helps).
+- `components/explorer/tours/rdStops.ts` (as afStops.ts) and register it in `tourStops.ts`.
+- In `components/testing/model/g8Model.tsx`: `RdKind`, `makeRdQ(kind, r, lv)`, `RD_LEVELS`, `RdPic` (Grow + RdFig, `q` =
+  only the first part in a question's picture), and add `radicals: makeRdQ` to `G8_MAKE`, `radicals: RD_LEVELS` to
+  `G8_LEVELS`, `rd: 'radicals'` to `BY_ID`.
+- In `components/testing/lessons/lessonsG8.tsx`: `RD_LESSONS` (ids rd1 … rd7, field `g8: [kinds]`).
+
+### R-3. Files to change (lists)
+- First add the unit's entry: `components/roadmap/units.ts`, Algebra → a NEW first chapter
+  `{ name: 'Real Numbers', subs: [['√', 'Square roots', 'Taking a factor out, adding roots, no root on the bottom.', '√12 = 2√3']] }`.
+- Then ONE run: `python3 claude-tools/addop.py . radicals "Square Roots" "√" "√" "#2dd4bf" RadicalsBoard "Square roots" "(it. N) square roots on squares of tiles"`
+  (it adds the op to types.ts, MathExplorer — WIDE_CARDS and testOp —, useProblem, ControlsColumn, tours shared NAMES,
+  registry (lazy board, OP_BOARD, OPERATIONS), grades.ts (8), units.ts). Anchored on 'inequal': it must print `ok`.
+  If an anchor moved, fix addop.py, never edit by hand halfway (revert types.ts if it stopped in the middle).
+- `components/testing/Lessons.tsx`: `lessonsOf` → `op === 'radicals' ? RD_LESSONS`; `G8W.radicals = ['to work with square roots', 'times, divided by, no root on the bottom, the other half']`.
+  ProbTestFrame picks it up by `G8_MAKE[op]` by itself.
+- `lib/testStore.ts`: `radicals: probStore('radicals')` in `G8_STORES`.
+- `components/testing/probTry.tsx`: the choice options render `{o}` as plain text → render `radText(o)` (from pyGeo) so
+  "2√3" has its bar; the regex that keeps math options lower-case already has √.
+- The keypad has no decimal point: numeric answers must be whole; anything else is a pick (`choice`, `opts4`).
+
+### R-4. The questions (g8Model, kinds) and the levels
+- `sq` √(n²) = ? (num) · `between` √m lies between which two whole numbers? (choice "7 and 8") · `out` √(a²b) = ?
+  (choice: a√b; wrong: b√a, a²√b, √(ab), (a + 1)√b) · `in` a√b = √? (num a²b) · `cmp` which is bigger, a√b or c√d?
+  (choice) · `like` p√b + q√b (choice; wrong: (p+q)√(2b), pq√b, (p+q)b) · `mixlike` √(a²b) + √(c²b) = (a + c)√b (choice)
+  · `mul` √a · √b, a·b a perfect square (num) · `div` √(k²b) ÷ √b (num k) · `rat` a/√b with b | a (choice: (a/b)√b;
+  wrong: a√b, a/b, √(a/b)) · `conj` 1/(√a − 1) (choice: (√a + 1)/(a − 1); wrong: (√a − 1)/(a − 1), √a + 1, 1/(a − 1)).
+- Wrong options = the usual mistakes, all different (`opts4`). Each question: `ask` (what to do, highlighted `Hl`), `pic`
+  (RdPic q — not giving the answer away), `steps` with text, a growing picture (`open`) and work lines (`at` = a word of
+  the text that brings the line in).
+- RD_LEVELS: Beginner [sq, between, like] lv 0 · Medium [out, in, like, cmp] lv 1 · Advanced [mixlike, mul, div, rat] lv 2 ·
+  Pro [mixlike, rat, conj, cmp, div] lv 3.
+
+### R-5. The lessons (RD_LESSONS)
+rd1 What a square root is [sq, between] plv 0 basic · rd2 Take it out [out] plv 1 · rd3 Put it in, compare [in, cmp] plv 1
+· rd4 Like roots [like, mixlike] plv 1 · rd5 Times and divided by [mul, div] plv 2 advanced · rd6 No root on the bottom
+[rat] plv 2 · rd7 The other half [conj] plv 3. 2–4 pages each: text read by the voice, the board's picture growing (RdPic
+open), the working under it. New numbers every time (`freshRng()`).
+
+### R-6. Look and feel (Julian's standing wishes — check every one)
+- Bright complementary colours, bevelled 3D keys (BUTTON RULE), smooth animation in step with the voice, the figure BIG.
+- The radical's bar over the whole expression, everywhere (board keys, lines, lessons, test options, PDF).
+- Many examples, no overlaps; too many cases → the carousel (finger, trackpad, arrows).
+- Check on desktop 1440×900, tablet 820×1180 and 1180×820, phone 390×844 AND 844×390 (Samsung S26 Ultra, Chrome) — the
+  phone first. Explain to Me must run to "Done!" on each case. Send Julian a PNG sheet of samples.
+
+### R-7. Steps (tick as you go)
+- [ ] 1. units.ts chapter + addop.py run + empty RadicalsBoard that renders; tsc clean.
+- [ ] 2. rdGeo.tsx: makeRd, rdText, RdFig for all 7 cases; the board shows them at rest (REST roll).
+- [ ] 3. rdStory.ts + Explain to Me on every case; tour rdStops.
+- [ ] 4. g8Model: RD kinds, RD_LEVELS, RdPic, maps; testStore; probTry radText on options.
+- [ ] 5. lessonsG8: RD_LESSONS; Lessons.tsx lessonsOf + G8W.
+- [ ] 6. Checks on all screen sizes (board, Explain, lessons, Show me, Try it, test on every level), samples to Julian.
+- [ ] 7. NOTES: Journal entries, a Repere R26, then remove this NEXT TASK section (or mark it DONE).
+
+### R-8. How we worked in the last sessions (the "bench") — rebuild it in a new session
+- The Mac is reached with device_bash (`$HOME/mnt/math-explorer`); a cloud copy for building and screenshots:
+  tar the project on the Mac (without node_modules/.next) → device_stage_files → /home/claude/hold_new, `pnpm install`
+  (or npm), `npx next build && npx next start -p 3311`, puppeteer-core with /usr/bin/google-chrome for screenshots at
+  the sizes above (localStorage `math-explorer-voice`=0, sessionStorage `mx-grade`=8; URL `/explorer?op=radicals&grade=8`).
+  The bench needs Sign-in skipped: patch components/RequireSignIn.tsx THERE ONLY — never copy it back to the Mac.
+- Or test in the built-in browser pane on Julian's dev server (§0 7b), localhost:3000.
+- Back to the Mac: `tar czf` the changed files → device_commit_files to the project root → on the Mac `tar xzf`, rm the
+  tgz, `npx tsc --noEmit -p .`, eslint `NODE_PATH=$(cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd) npx eslint <files>`.
+- After the radicals, the next idea (Julian to choose): the button rule over the whole app; then trigonometry in the right
+  triangle; then geometry in space (grade 8).
 
 ## Repere (permanente — NU se șterg, NU se mută în notes/history-*; Julian, 17 Dec 2026)
 Aici intră numai schimbările mari, la care ne putem întoarce când depanăm ceva asemănător: un tab / o pagină / o fereastră
