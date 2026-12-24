@@ -9,9 +9,9 @@ import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { VolSpin, turnStart } from '../../operations/grade8/VolSpin';
 import { VO_CO, VO_CY, VO_SP, VolFig, coneV, cylV, piText, pn, sphV, type VolT } from '../../operations/grade8/volGeo';
-import { PYR_BASES, type PyrBase } from '../../operations/grade8/pyrBases';
+import { PYR_BASES, pyrSide, pyrVol, type PyrBase } from '../../operations/grade8/pyrBases';
 
-export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story' | 'cube' | 'pyramid' | 'slant' | 'frcone' | 'frslant' | 'frpyr' | 'frpslant' | 'pbase';
+export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story' | 'cube' | 'pyramid' | 'slant' | 'frcone' | 'frslant' | 'frpyr' | 'frpslant' | 'pbase' | 'pbase2' | 'frbase';
 const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)] [box-decoration-break:clone]">{children}</span>;
 const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
 // (it. 1025, Julian: "the picture as big as in Learning") the shapes are Learning's own (VolSpin); they fill the room the
@@ -44,6 +44,12 @@ const FR_SMALL: [number, number, number][] = [[3, 4, 5], [4, 3, 5], [6, 8, 10], 
 const FR_BIG: [number, number, number][] = [...FR_SMALL, [5, 12, 13], [9, 12, 15], [12, 9, 15], [8, 15, 17]];
 /** the bases a pyramid can stand on with a whole area: rectangle, rhombus, triangle (and the square) */
 export const PB_WHOLE = PYR_BASES.filter(b0 => ['square', 'rect', 'rhombus', 'tri'].includes(b0.id));
+/** (it. 1067) the regular pentagon and hexagon: their areas are not whole, the answers to one decimal, picked */
+export const PB_REG = PYR_BASES.filter(b0 => b0.id === 'penta' || b0.id === 'hexa');
+/** the frustum's bases (not the parallelogram, not the square — that one has its own kinds) */
+export const FB_OTHER = PYR_BASES.filter(b0 => !['para', 'square'].includes(b0.id));
+const d1 = (x: number) => Math.round(x * 10) / 10;
+const vOpts = (r: Rng, right: number, wrong: number[]): string[] => { const o = [right, ...wrong.filter((w, i, A) => w !== right && w > 0 && A.indexOf(w) === i)].slice(0, 4); for (let k = 1; o.length < 4; k++) if (!o.includes(d1(right + k * 1.5))) o.push(d1(right + k * 1.5)); return r.shuffle(o.map(String)); };
 // (Julian, it. 1025: numbers from 1 to 25, varied — flat ones, tall ones) r and h whose r² · h stays under what a child can
 // work out on paper at that level; `third`: a multiple of 3 (a cone)
 const CAP = [300, 900, 2500, 6000];
@@ -188,6 +194,21 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
         steps: [{ text: <>For every pyramid, V = 1/3 · B · h. Here the base B = {pb.rule} = {pb.how(a)} = {B}. So V = {B} · {h} ÷ 3 = <Ok>{v}</Ok>.</>, pic: <FrFig t={4} a={a} h={h} pb={pb} />,
           work: [{ s: 'V = 1/3 · B · h', big: true, at: 'V' }, { k: 'The base', s: `B = ${pb.how(a)} = ${B}`, at: 'base' }, { k: 'So', s: `V = ${B} · ${h} / 3 = [${v}]`, at: 'So' }] }] };
     }
+    case 'pbase2': {
+      const pb = r.pick(PB_REG), a = 2 * r.int(2, big ? 6 : 4), h = r.int(3, big ? 15 : 10), B = pb.area(a), v = pyrVol(pb, a, h), n = pb.id === 'penta' ? 5 : 6, sd = pyrSide(a);
+      return { kind, ask: <>A pyramid on a regular {pb.name.toLowerCase()}, side {sd}. Its base B ≈ {B}, the height h = {h}. <Hl>What is its volume, to one decimal?</Hl></>, pic: <FrFig t={4} a={a} h={h} pb={pb} />,
+        ans: { t: 'choice', v: String(v), opts: vOpts(r, v, [d1(B * h), d1((B * h) / 2), d1((sd * sd * h) / 3)]) }, answer: String(v),
+        steps: [{ text: <>The base is {n} equal triangles from the centre, together B = {B}. Every pyramid: V = 1/3 · B · h = {B} · {h} ÷ 3 ≈ <Ok>{v}</Ok>.</>, pic: <FrFig t={4} a={a} h={h} pb={pb} />,
+          work: [{ k: 'The base', s: `B = ${pb.how(a)} ≈ ${B}`, at: 'base' }, { s: 'V = 1/3 · B · h', big: true, at: 'Every' }, { k: 'So', s: `V = ${B} · ${h} / 3 ≈ [${v}]`, at: String(h) }] }] };
+    }
+    case 'frbase': {
+      // the top the same shape, half as big every way: its area a quarter of B, the middle term √(B · B/4) = B/2
+      const pb = r.pick(FB_OTHER), a = 2 * r.int(2, big ? 6 : 4), h = r.int(Math.max(3, a / 2), big ? 15 : 10), B = pb.area(a), bA = d1(B / 4), mid = d1(B / 2), S = d1(B + bA + mid), v = d1((h * (B + B / 4 + B / 2)) / 3);
+      return { kind, ask: <>A pyramid frustum on {pb.say(a)}. The top is the same shape, half as big: its area is B/4. The height h = {h}, the big base B = {B}. <Hl>What is its volume?</Hl></>, pic: <FrFig t={6} a={a} b={a / 2} h={h} pb={pb} show={{ h: 1, a: 1 }} />,
+        ans: { t: 'choice', v: String(v), opts: vOpts(r, v, [d1((h * (B + B / 4)) / 3), d1(h * (B + B / 4 + B / 2)), d1((h * (B + B / 4)) / 2)]) }, answer: String(v),
+        steps: [{ text: <>The small base b = B/4 = {bA}, and between them √(B · b) = B/2 = {mid}. V = h · (B + b + √(B · b)) / 3 = {h} · {S} ÷ 3 ≈ <Ok>{v}</Ok>.</>, pic: <FrFig t={6} a={a} b={a / 2} h={h} pb={pb} show={{ h: 1, a: 1 }} />,
+          work: [{ s: 'V = h · (B + b + √(B · b)) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${B} + ${bA} + ${mid} = ${S}`, at: 'between' }, { k: 'So', s: `V = ${h} · ${S} / 3 ≈ [${v}]`, at: String(S) }] }] };
+    }
     case 'story': {
       const s = r.int(0, 2);
       if (s === 0) {
@@ -214,6 +235,6 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const VO_LEVELS: { id: string; label: string; color: string; kinds: VoKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['base', 'cyl', 'third'], lv: 0, what: 'the base, cylinders, a cone as a third' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['cyl', 'diam', 'third', 'cone', 'cube'], lv: 1, what: 'cylinders, cones and cubes, the diameter' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cone', 'sphere', 'findH', 'compare', 'pyramid', 'pbase', 'frcone', 'frpyr'], lv: 2, what: 'spheres, pyramids on any base, frustums, the height' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['sphere', 'findH', 'story', 'slant', 'pbase', 'frcone', 'frpyr', 'frslant', 'frpslant'], lv: 3, what: 'frustums and their slants, stories, bigger numbers' },
+  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cone', 'sphere', 'findH', 'compare', 'pyramid', 'pbase', 'pbase2', 'frcone', 'frpyr'], lv: 2, what: 'spheres, pyramids on any base, frustums, the height' },
+  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['sphere', 'findH', 'story', 'slant', 'pbase', 'pbase2', 'frcone', 'frpyr', 'frbase', 'frslant', 'frpslant'], lv: 3, what: 'frustums and their slants, stories, bigger numbers' },
 ];

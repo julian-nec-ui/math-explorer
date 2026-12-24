@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1066) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 21 Dec 2026, after iteration 1067) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -723,6 +723,10 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1067 — Volume: the pyramid on a pentagon / hexagon and the frustum on any base, in the lessons and the tests (answers to one decimal)
+- `voModel.tsx`: `PB_REG` (penta, hexa), `FB_OTHER` (every base but the parallelogram and the square), `vOpts` (the right volume and the usual mistakes — no 1/3, ÷ 2, the square's area — as picks: the keypad has no decimal point). Kinds `pbase2` (V = 1/3 · B · h, B ≈ `pb.area`, `pyrVol`) and `frbase` (the top half as big every way: b = B/4, √(B · b) = B/2, V = h · 1.75 B / 3; `FrFig t={6} b={a / 2} pb`). Advanced + pbase2; Pro + pbase2, frbase.
+- `lessonsVolume.tsx`: vo14 "Any base, any frustum" (plv 3). `voice.ts`: ≈ said "about".
+
 ### 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D)
 - `voModel.tsx`: `FrFig` (Learning's `VolSpin` for t 4 with `pb`, t 5 cone frustum R / b = r, t 6 square pyramid frustum a / b; `show` = which lines — a question's picture leaves out the one asked), `PB_WHOLE` (square, rectangle, rhombus, triangle: whole areas), kinds `frcone` (π · h · (R² + Rr + r²) / 3, the number in front of π), `frslant` (g² = h² + (R − r)²), `frpyr` (h · (a² + ab + b²) / 3), `frpslant` (s² = h² + (a/2 − b/2)²), `pbase` (1/3 · B · h, B from `pb.how`). Triples whose floor leg is not much longer than h (`FR_BIG`), h ≥ R/2, a/2 — a flat frustum hid its lines. VO_LEVELS: Advanced + pbase, frcone, frpyr; Pro + all five.
 - `lessonsVolume.tsx`: vo11 Pyramids on other bases (plv 2), vo12 The cone frustum (plv 2), vo13 The pyramid frustum (plv 3). `Lessons.tsx`: the tour's words for Volume.
@@ -778,8 +782,4 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ### 1053 — The floating Stop 20% smaller, at the tab box's right
 - Julian: "Stop not touching Cube — more to the right, about Cube's size, 20% smaller". volPlay.tsx FloatStop: 0.64rem, px-2.5 py-1, the square 0.52rem (0.78rem, px-3 py-1.5, 0.62rem); its right edge on the shape tabs' frame (4 px in), never left of the last tab; 8 px under the first row. 390×844: right of Pyramid, clear of Cube; 844×390: under Pyramid's right end.
-
-### 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built
-- Julian: "coin 1 of 10 — the 10 runs out of the frame; whatever Print writes must be seen". volPlay.tsx printWay `count`: under the stack, in the middle, clear of its base as seen from above (round: R/2 under the base, more for the base's front corner: A·1.05) — checked on the cylinder, cone, sphere, cube, pyramid at 1440×900, 390×844, 844×390.
-- "While it explains, the phone / tablet must not dim and go to standby". The Screen Wake Lock was already held (wakeLock.ts, it. 470) by an explanation (useExplanation: isAnimating), the tour, Show me / the test demo and the lessons' Autoplay; added: VolBuild holds it while a shape is built (`wakeHold('build', playing)`). It works only over HTTPS (or localhost): over http://192.168… on the LAN the browser has no wake lock.
 

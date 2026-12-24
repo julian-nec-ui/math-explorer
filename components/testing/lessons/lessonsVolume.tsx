@@ -7,7 +7,8 @@
 // shapes and tall ones; the shape stays while it is explained and the working is written under it, line by line, each
 // line when the voice says it (`work`, work.tsx)
 import { type LessonDef } from './lessonExamples';
-import { Fig, Fig3, FrFig, PB_WHOLE, pairOf } from '../model/voModel';
+import { FB_OTHER, Fig, Fig3, FrFig, PB_REG, PB_WHOLE, pairOf } from '../model/voModel';
+import { pyrSide, pyrVol } from '../../operations/grade8/pyrBases';
 import { freshRng } from '../model/probModel';
 import { Fr, about, coneV, cylV, pn, sphV } from '../../operations/grade8/volGeo';
 import { BuildStrip } from '../../operations/grade8/volBuild';
@@ -165,6 +166,17 @@ export const VO_LESSONS: LessonDef[] = [
       { text: <>Its volume: <b>V = h · (B + b² + √(B · b²)) / 3</b>; for squares, B = a², and √(a² · b²) = a · b. Here: {a * a} + {b * b} + {a * b} = {S}.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} />, work: [{ s: 'V = h · (a² + a · b + b²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${a * a} + ${a * b} + ${b * b} = ${S}`, at: 'Here' }] },
       { text: <>So V = {h} · {S} ÷ 3 = {v}.</>, work: [{ k: 'So', s: `V = ${h} · ${S} / 3 = [${v}]`, at: 'So' }] },
       { text: <>The slanted height s, from the middle of a top side down to the middle of the bottom one: r − r′ = a/2 − b/2 on the floor, and s² = h² + (r − r′)². With a = {a2}, b = {b2}, h = {hh}: s² = {hh * hh} + {p * p} = {sl * sl}, s = {sl}.</>, pic: <FrFig t={6} a={a2} b={b2} h={hh} />, work: [{ s: 's² = h² + (a/2 − b/2)²', big: true, at: 's²' }, { s: `s² = ${hh}² + ${p}² = ${sl * sl}`, at: 'With' }, { k: 'So', l: <>s = <Rad>{sl * sl}</Rad> = <span className="text-[#86efac]">{sl}</span></>, at: String(sl) }] },
+    ];
+  } },
+  // (it. 1067) the regular pentagon and hexagon under a pyramid, and a frustum on any base: answers to one decimal
+  { id: 'vo14', examples: [], vo: ['pbase2', 'frbase'], plv: 3, part: 'advanced', title: 'Any base, any frustum', sub: 'Pentagons, hexagons, half as big', pages: () => {
+    const g = freshRng(), pb = g.pick(PB_REG), a = 2 * g.int(2, 4), h = g.int(4, 10), B = pb.area(a), v = pyrVol(pb, a, h), n = pb.id === 'penta' ? 5 : 6;
+    const fb = g.pick(FB_OTHER), fa = 2 * g.int(2, 4), fh = g.int(Math.max(3, fa / 2), 10), FB = fb.area(fa), r1 = (x: number) => Math.round(x * 10) / 10, fS = r1(FB * 1.75), fv = r1((fh * FB * 1.75) / 3);
+    return [
+      { text: <>A pyramid on a regular {pb.name.toLowerCase()}, side {pyrSide(a)}. Its base is {n} equal triangles from the centre: together B ≈ {B}.</>, pic: <FrFig t={4} a={a} h={h} pb={pb} />, work: [{ k: 'The base', s: `B = ${pb.how(a)} ≈ ${B}`, at: 'together' }] },
+      { text: <>The rule is the same: V = 1/3 · B · h = {B} · {h} ÷ 3 ≈ {v}. The answer is not whole, so we keep one decimal.</>, work: [{ s: 'V = 1/3 · B · h', big: true, at: 'rule' }, { k: 'So', s: `V = ${B} · ${h} / 3 ≈ [${v}]`, at: String(h) }] },
+      { text: <>A frustum on {fb.say(fa)}. The top is the same shape, half as big every way. Its area is a quarter: b = B/4 = {r1(FB / 4)}.</>, pic: <FrFig t={6} a={fa} b={fa / 2} h={fh} pb={fb} show={{ h: 1, a: 1 }} />, work: [{ k: 'Bases', s: `B = ${FB},  b = ${r1(FB / 4)}`, at: 'quarter' }] },
+      { text: <>Between them, √(B · b) = B/2 = {r1(FB / 2)}. V = h · (B + b + √(B · b)) / 3 = {fh} · {fS} ÷ 3 ≈ {fv}.</>, pic: <FrFig t={6} a={fa} b={fa / 2} h={fh} pb={fb} show={{ h: 1, a: 1 }} />, work: [{ s: 'V = h · (B + b + √(B · b)) / 3', big: true, at: 'Between' }, { k: 'So', s: `V = ${fh} · ${fS} / 3 ≈ [${fv}]`, at: String(fS) }] },
     ];
   } },
 ];

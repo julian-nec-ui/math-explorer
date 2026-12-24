@@ -56,7 +56,7 @@ const spokenMath = (t: string) => t
   .replace(/π(?=[A-Za-z(])/g, 'π times ').replace(/π times ([rR])([shl])(?![A-Za-z])/g, 'π times $1 times $2')
   .replace(/²(?=[A-Za-zπ])/g, '² times ').replace(/³(?=[A-Za-zπ])/g, '³ times ')
   // (it. 1065) the new subjects: "√Δ" is "the square root of delta", "±" "plus or minus"
-  .replace(/√/g, ' the square root of ').replace(/Δ/g, ' delta ').replace(/±/g, ' plus or minus ')
+  .replace(/√/g, ' the square root of ').replace(/Δ/g, ' delta ').replace(/±/g, ' plus or minus ').replace(/≈/g, ' about ')
   .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ')
   // (it. 1013) "d₁": the natural voice could not read it, and the browser's own voice took over
   .replace(/[₀-₉]/g, c => ` ${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}`).replace(/ +([.,;:!?])/g, '$1');

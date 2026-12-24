@@ -350,3 +350,7 @@ animation (GradeChips) untouched. Julian, same evening: the glitch seems gone.
 
 ### 1051 — A phone: the glide to the shape slower before a build
 - Julian: "for Print and whatever builds the shape, the scroll a little slower". bringFig.ts `bringFigure(slow)`: 0.8–1.5 s (1.5 ms a px) — used by Build it (volPlay go); the views and the spins keep 0.45–0.9 s. Checked on a phone (390×844, 844×390): Build it reaches the shape in ~0.85 s, From the top in ~0.5 s.
+
+### 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built
+- Julian: "coin 1 of 10 — the 10 runs out of the frame; whatever Print writes must be seen". volPlay.tsx printWay `count`: under the stack, in the middle, clear of its base as seen from above (round: R/2 under the base, more for the base's front corner: A·1.05) — checked on the cylinder, cone, sphere, cube, pyramid at 1440×900, 390×844, 844×390.
+- "While it explains, the phone / tablet must not dim and go to standby". The Screen Wake Lock was already held (wakeLock.ts, it. 470) by an explanation (useExplanation: isAnimating), the tour, Show me / the test demo and the lessons' Autoplay; added: VolBuild holds it while a shape is built (`wakeHold('build', playing)`). It works only over HTTPS (or localhost): over http://192.168… on the LAN the browser has no wake lock.
