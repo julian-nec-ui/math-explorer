@@ -267,21 +267,20 @@
 .rm .u-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:14px}
 .rm .u-name{font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacing:-.01em;line-height:1.1;background:linear-gradient(172deg,#fff 10%,color-mix(in srgb,var(--c) 45%,#fff) 60%,color-mix(in srgb,var(--c) 75%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .rm .u-count{font-size:13px;font-weight:700;color:#94a3b8}
-.rm .u-chaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px 10px}
-.rm .u-chap{position:relative;display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 12px 7px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 30%,#2a3340);background:linear-gradient(180deg,#222b38,#141b24);color:#cbd5e1;font:800 13.5px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #0c1118,0 4px 0 #080c11,0 8px 12px rgba(0,0,0,.45);transition:translate .16s ease,filter .16s ease,border-color .25s,background .25s,color .25s}
+.rm .u-chaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:var(--k-gap)}
+/* (it. 1077, Julian) keys that pick and stay, as the app's (ui/keys.css .mxp): dark, raised; the chosen one lit and pressed, in the grade's colour, calmer */
+.rm .u-chap{position:relative;display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 12px 7px 8px;border-radius:.7rem;border:1px solid #0c0f14;background:linear-gradient(180deg,#343941,#1f2228);color:#b6bdc7;font-family:inherit;font-weight:800;font-size:13.5px;line-height:1.2;text-align:left;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.4),0 0 0 2px #0c0d10,0 5px 9px rgba(0,0,0,.4);transition:translate .13s,filter .16s ease,background .15s,color .15s}
 .rm .u-chap i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;font-style:normal;font-weight:900;font-size:14px;background:#0c1219;color:#94a3b8;border:1px solid #2b3645;transition:background .25s,color .25s}
 .rm .u-chap em{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
-.rm .u-chap:not(.on):hover{translate:0 -2px;filter:brightness(1.15)}
-.rm .u-chap:active{translate:0 2px}
-.rm .u-chap.on{border-color:var(--c);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 42%,#1b2230),color-mix(in srgb,var(--c) 20%,#141a22));cursor:default}
-.rm .u-chap.on i{background:var(--c);color:#0b0e13;border-color:transparent}
-.rm .u-row{display:flex;align-items:center;gap:12px;margin:22px 0 4px}
+.rm .u-chap:not(.on):hover{color:#e4e7eb;filter:brightness(1.1)}
+.rm .u-chap:active{translate:0 1px}
+.rm .u-chap.on{--p:color-mix(in srgb,var(--c) 42%,#2a313b);translate:0 1px;color:#fff;cursor:default;background:radial-gradient(ellipse 70% 85% at 50% 50%,color-mix(in srgb,var(--p) 74%,black),var(--p) 45%,color-mix(in srgb,var(--p) 88%,white));box-shadow:inset 0 2px 4px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.15),0 0 0 2px #0c0d10}
+.rm .u-chap.on i{background:rgba(0,0,0,.35);color:#fff;border-color:transparent}
+.rm .u-row{display:flex;align-items:center;gap:var(--k-gap);margin:var(--k-exercise) 0 4px}
 .rm .u-title{flex:1;margin:0;font-size:clamp(17px,2vw,21px);font-weight:900;color:#f1f5f9;text-align:center}
-.rm .u-arr{flex:none;width:44px;height:40px;border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 45%,#2a3340);background:linear-gradient(180deg,#2a3442,#161d27);color:#fff;font:900 24px/1 inherit;font-family:inherit;padding-bottom:4px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #0a0f15,0 7px 10px rgba(0,0,0,.45);transition:translate .12s,filter .2s,opacity .25s}
-.rm .u-arr:hover{filter:brightness(1.25)}
-.rm .u-arr:active{translate:0 2px}
-.rm .u-arr:disabled{opacity:.3;cursor:default;filter:none}
+/* (it. 1077, Julian) Back / Next as in the app (ui/keys.css) */
+.rm .mxk.u-arr{--kh:2.25rem;flex:none;width:2.9rem;padding:0;font-size:1.05rem}
 /* (it. 1029, Julian) the chapters are slides: the track scrolls sideways under a finger or a trackpad and settles on one. The
    room round the cards (16px, 30px under) is for their edges, shadows and the HERE badge: the track cuts what is outside it */
 .rm .u-track{display:flex;align-items:flex-start;gap:0;margin:0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
@@ -290,10 +289,10 @@
 .rm .u-subs{flex:0 0 100%;box-sizing:border-box;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px 16px;padding:14px 16px 34px}
 .rm .u-chap:focus-visible,.rm .u-arr:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 @media(max-width:767.98px){
-  .rm .u-chaps{grid-template-columns:1fr 1fr;gap:11px 9px}
+  .rm .u-chaps{grid-template-columns:1fr 1fr}
   .rm .u-chap{font-size:12.5px;padding:6px 10px 6px 7px;gap:7px}
   .rm .u-chap i{width:25px;height:25px;font-size:13px}
-  .rm .u-row{margin:18px 0 2px}
+  .rm .u-row{margin-bottom:2px}
 }
 .rm .tp .s.w{font-size:14px}
 @media(max-width:767.98px){.rm.rm-unit .crumbs .root{display:none}.rm.rm-unit .crumbs .root + .cr::before{display:none}.rm.rm-unit .cr,.rm.rm-unit .cr.cur{font-size:15px}}

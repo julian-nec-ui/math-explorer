@@ -5,6 +5,7 @@
 // drag: the cards follow, then settle on the nearest grade; the arrows, the dots, a click on a side card, the ← → keys
 // too. A tap on the card in front turns it over: what each topic teaches and how many lessons it has.
 // The lesson counts are the app's (components/testing/lessons*.tsx); 0: the topic uses the operations' own lessons
+import { KeyIcon } from '../ui/KeyIcon';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 
 type Topic = [sign: string, name: string, lessons: number];
@@ -123,10 +124,6 @@ const bendP = (ax: number, u: number, phi: number, W: number): string => {
 };
 
 // (it. 918) the arrows' chevron: thick, deep teal-black, etched into the button (the gradient is defined once, below)
-const Chevron = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 40" aria-hidden="true"><path d={d} fill="none" stroke="url(#site-car-chev)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /></svg>
-);
-
 // (it. 920, Julian: the ↻ looked like a reload) a card turning over: one face, the other, an arrow going round
 const FlipIcon = () => (
   <svg className="site-car-fi" viewBox="0 0 20 16" aria-hidden="true">
@@ -362,11 +359,11 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
           window.setTimeout(() => { navMoved.current = false; }, 0);
         }}
         onPointerCancel={() => { const d = navDrag.current; navDrag.current = null; if (d && navMoved.current) go(Math.round(posRef.current)); navMoved.current = false; }}>
-        <button type="button" className="site-car-arr" data-dir="prev" aria-label="Previous grade" disabled={k === 0} onClick={() => go(k - 1)}><Chevron d="M16 8 L6 20 L16 32" /></button>
+        <button type="button" className="mxk mxk-nv site-car-arr" data-dir="prev" aria-label="Previous grade" disabled={k === 0} onClick={() => go(k - 1)}><KeyIcon n="back" /></button>
         <div className="site-car-dots">
           {s.grades.map((g, i) => <button key={g.g} type="button" aria-label={`Grade ${g.g}`} aria-current={i === k || undefined} onClick={() => { if (!navMoved.current) go(i); }} />)}
         </div>
-        <button type="button" className="site-car-arr" data-dir="next" aria-label="Next grade" disabled={k === n - 1} onClick={() => go(k + 1)}><Chevron d="M8 8 L18 20 L8 32" /></button>
+        <button type="button" className="mxk mxk-nv site-car-arr" data-dir="next" aria-label="Next grade" disabled={k === n - 1} onClick={() => go(k + 1)}><KeyIcon n="next" /></button>
       </div>
     </section>
   );
@@ -421,9 +418,6 @@ export function GradeCarousels(): ReactElement {
   const [on, box] = useFocusedSchool(SCHOOLS.length);
   return (
     <div ref={box} className="flex flex-col gap-6 pb-10">
-      <svg width="0" height="0" className="absolute" aria-hidden="true"><defs>
-        <linearGradient id="site-car-chev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d3a44" /><stop offset=".45" stopColor="#06222a" /><stop offset=".55" stopColor="#02161b" /><stop offset="1" stopColor="#0a2f38" /></linearGradient>
-      </defs></svg>
       {SCHOOLS.map((s, i) => <Carousel key={s.name} s={s} focus={i === on} />)}
     </div>
   );

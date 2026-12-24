@@ -3,6 +3,7 @@
 // (it. 516, Julian) The start page's fields and buttons: hover and focus with light, a password shown as glowing rounded
 // squares (an eye to show / hide it), matching passwords framed in metallic green (red when they don't), buttons with a
 // gradient that press in, links with a growing underline, a "working" overlay with a turning ring of colours
+import { KeyIcon, type KeyIconName } from '../ui/KeyIcon';
 import Link from 'next/link';
 import { useId, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { FieldIcon, type FieldIconKind } from './FieldIcon';
@@ -59,10 +60,11 @@ export function PasswordField({ label, value, onChange, autoComplete = 'current-
   );
 }
 
-export function Btn({ children, onClick, type = 'button', second = false, disabled = false, href }: { children: ReactNode; onClick?: () => void; type?: 'button' | 'submit'; second?: boolean; disabled?: boolean; href?: string }): ReactElement {
-  const cls = `site-btn ${second ? 'site-btn-2' : ''} flex-1 w-full flex items-center justify-center`;
-  if (href) return <Link href={href} className={cls}>{children}</Link>;
-  return <button type={type} onClick={onClick} disabled={disabled} className={cls}>{children}</button>;
+// (it. 1077, Julian) the app's own bevelled key (ui/keys.css `mxk`): Sign in, Create, Send in a calm teal, Cancel as in the app's windows
+export function Btn({ children, icon, onClick, type = 'button', second = false, disabled = false, href }: { children: ReactNode; icon: KeyIconName; onClick?: () => void; type?: 'button' | 'submit'; second?: boolean; disabled?: boolean; href?: string }): ReactElement {
+  const cls = `mxk site-btn ${second ? 'mxk-no' : 'mxk-ho'} flex-1`;
+  if (href) return <Link href={href} className={cls}><KeyIcon n={icon} />{children}</Link>;
+  return <button type={type} onClick={onClick} disabled={disabled} className={cls}><KeyIcon n={icon} />{children}</button>;
 }
 
 export const SiteLink = ({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }): ReactElement => (

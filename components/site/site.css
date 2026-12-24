@@ -127,19 +127,9 @@
   .site-dots { gap: 4.25px; }
 }
 
-/* Buttons: a gradient, light on top, a shadow under, pressed in a little */
-.site-btn {
-  height: 2.75rem; border-radius: 0.6rem; font-weight: 700; font-size: 1rem; cursor: pointer; color: #042f2e;
-  background: linear-gradient(180deg, #5eead4 0%, #14b8a6 55%, #0f766e 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 3px 0 #064e3b, 0 8px 20px rgba(20, 184, 166, 0.14); /* (it. 929, Julian) the glow under it softer, spread wider */
-  transition: translate 0.1s, box-shadow 0.1s, filter 0.2s;
-}
-.site-btn:hover { filter: brightness(0.82) saturate(1.2); } /* (it. 527, Julian) more marked: clearly darker */
-.site-btn:active { translate: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 2px rgba(0, 0, 0, 0.3), 0 0 0 #064e3b, 0 2px 6px rgba(20, 184, 166, 0.3); }
-.site-btn:disabled { filter: grayscale(0.6) brightness(0.8); cursor: default; translate: none; }
-.site-btn-2 { color: #e4e4e7; background: linear-gradient(180deg, #3f4a54 0%, #27313a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 0 #11181e, 0 6px 12px rgba(0, 0, 0, 0.4); }
-.site-btn-2:hover { filter: brightness(0.78); }
-.site-btn-2:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 #11181e, 0 2px 6px rgba(0, 0, 0, 0.4); }
+/* (it. 1077, Julian) the pages' keys are the app's (ui/keys.css `mxk`): only their size here */
+.mxk.site-btn { --kh: 2.75rem; width: 100%; font-size: 1.05rem; }
+.mxk.site-btn:disabled { opacity: 0.55; }
 
 /* Links: their underline grows from the left, a glow */
 .site-link { position: relative; color: #67e8f9; cursor: pointer; transition: color 0.2s, text-shadow 0.2s; width: fit-content; }
@@ -195,11 +185,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-blue .site-input:focus {
   border-color: #93c5fd;
   box-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.2), inset 0 -1px 2px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(96, 165, 250, 0.22), 0 0 18px rgba(59, 130, 246, 0.45), inset 0 0 22px rgba(59, 130, 246, 0.38);
-}
-/* A button that can't be pressed yet: greyed a little, flat, nothing on hover (no "not allowed" cursor) */
-.site-btn:disabled, .site-btn:disabled:hover, .site-btn:disabled:active {
-  filter: grayscale(0.75) brightness(0.72); opacity: 0.8; translate: none; cursor: default;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #1f2937;
 }
 
 /* (it. 518) The pages of their own (What we do, Explore math, Contact us): a big title in the tab's colour, cards that
@@ -262,17 +247,10 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 781–782, Julian) the three panels come in as two halves meeting — Learn from left and right, Explain from above
    and below, Explore along its diagonal from the top right and the bottom left; GradeChips moves two copies of the panel
    (each a half) in and the panel itself shows when they meet (gradeIn0/1/2 no longer used) */
-.site-start {
-  border: 0; border-radius: 0.5rem; font-size: 0.85rem; cursor: pointer; /* (it. 527) smaller */
-  /* (it. 567, Julian) the words a little bigger, the button the same size as before (7 × 1.875rem, as its padding made it) */
-  /* (it. 710, Julian) the same room left and right of the words in every one (Start learning / explaining /
-     exploring): its width follows the words, 0.55rem each side (it. 711: half of 1.1); the same height, the words in the middle */
-  display: inline-grid; place-items: center; width: auto; height: auto; padding: 0.275rem 0.369rem; box-sizing: border-box; /* (it. 714) 1.5 px more left and right */ /* (it. 712, Julian) the same room above and below the words as beside them: the words' line 1 high; (it. 713) half of it, 0.275rem */
-  background: linear-gradient(180deg, var(--g) 0%, var(--g) 55%, var(--gd) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 2px 0 var(--gd), 0 4px 10px color-mix(in srgb, var(--g) 35%, transparent);
-  transition: filter 0.2s, translate 0.1s, box-shadow 0.1s;
+.mxk.site-start {
+  /* (it. 1077, Julian) the app's bevelled key, in its panel's colour, calmer; ▶ before the words */
+  --m: color-mix(in srgb, var(--gd) 78%, #1c232b); --t: color-mix(in srgb, var(--g) 48%, #2a323b); --kh: 2.25rem; padding: 0 0.9rem; font-size: 0.95rem;
 }
-.site-start:hover { filter: brightness(0.84) saturate(1.15); }
 /* (it. 981, Julian) once the page has glided to it: one soft pulse. (it. 983, Julian: a flash just before it, and the
    glow too strong) it grows ~12% and back, eased both ways; the glow is a layer of its own under it that only fades in and
    out (its shadow is never redrawn — animating a box-shadow repainted the button every frame); both made layers BEFORE
@@ -287,14 +265,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 @keyframes siteStartGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .site-start-pulse { animation: siteStartPulse 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
 .site-start-pulse::after { animation: siteStartGlow 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
-.site-start:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--gd); }
-/* the text: dark metallic grey with a light rim under it */
-.site-start > span {
-  /* (it. 715, Julian) the tail of the g went below the line (1 high) and its gradient stopped there: the gradient's box
-     reaches 0.2em further up and down (padding), the button's size unchanged (the same negative margin) */
-  font-size: 0.95rem; line-height: 1; padding-block: 0.2em; margin-block: -0.2em; white-space: nowrap; font-weight: 700; background: linear-gradient(180deg, #4b5a62 0%, #1a252b 55%, #36444c 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
-}
 
 /* (it. 546, Julian) Start Grade N before signing in: the panel fades away, a hand shows the way to the first field */
 @keyframes gradeOut { to { opacity: 0; scale: 0.92; } } /* (it. 788: no blur either) */
@@ -351,8 +321,12 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): fainter — (it. 588) 15% (was 12%) */
 .site-logo-full.site-logo-soft { opacity: 0.15; }
 /* (it. 779, Julian) the solids' own layer: ~3× as bright as the emblem (0.62, 0.47 on the other tabs), a soft pale-blue light */
-.site-logo-full.site-logo-solids { opacity: 0.62; filter: drop-shadow(0 0 10px rgba(186, 230, 253, 0.6)); }
+/* (it. 1069, Julian: "show the whole cube") no fading edge on them: they stand where the emblem's edge fades, so the cube lost its right side
+   and the pyramid its left one */
+.site-logo-full.site-logo-solids { opacity: 0.62; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 0 10px rgba(186, 230, 253, 0.6)); }
 .site-logo-full.site-logo-solids.site-logo-soft { opacity: 0.47; }
+/* (it. 1069) on a phone and an upright tablet the sphere stands behind the tabs' words: there it keeps its fading edge */
+@media (orientation: portrait), (height < 36rem) { .site-logo-solids > svg:nth-child(2) { -webkit-mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); } }
 /* (it. 817, Julian) the sphere's dotted triangle: full strength, no fading edge, a soft glow in its own yellow */
 .site-logo-full.site-logo-rad { opacity: 1; -webkit-mask-image: none; mask-image: none;
   filter: drop-shadow(0 0 1.5px rgba(102, 217, 255, 0.9)) drop-shadow(0 0 5px rgba(102, 217, 255, 0.45)); } /* (it. 821: #66d9ff's glow) */
@@ -495,10 +469,10 @@ nav[data-noic] .site-tab-ic { display: none; }
      emblem alone took five screen-sized layers, over half of the 256 MB Chrome on Android gives a page; the halves took the
      rest and, when they met, the lowest pieces of the page were left out for a moment. Its edge fades inside each layer
      (a fade over a turning part needs one more layer), and each solid is a layer of its own size (MathLogo CROP) */
-  .site-logo-full, .site-logo-full.site-logo-solids { -webkit-mask-image: none; mask-image: none; }
+  .site-logo-full { -webkit-mask-image: none; mask-image: none; }
   .site-logo-flat, .site-ring-layer > svg { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
   .site-logo-rad > svg { will-change: transform; }
-  .site-logo-solids > svg { -webkit-mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); will-change: transform; }
+  .site-logo-solids > svg { will-change: transform; }
 }
 
 /* (it. 916, Julian) the app's name on What we do, Explore math, Contact us (SiteMark): normal letters (not the row's
@@ -567,22 +541,10 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-car-list small { font-size: 12px; color: #94a3b8; }
 .site-car-sg { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 900;
   background: color-mix(in srgb, var(--c) 22%, transparent); color: color-mix(in srgb, var(--c) 70%, white); }
-/* (it. 918, Julian) round raised turquoise buttons, a push when pressed; a quiet hover, no glow */
-.site-car-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* (it. 1077, Julian) Back / Next as everywhere in the app: the one blue, « » (it. 918: round, turquoise) */
+.site-car-nav { display: flex; align-items: center; justify-content: center; gap: var(--k-gap); margin-top: 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .site-car-dots button[aria-current] { cursor: grab; } .site-car-dots button[aria-current]:active { cursor: grabbing; }
-.site-car-arr { width: 50px; height: 50px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid #0b5f68;
-  background: radial-gradient(circle at 50% 28%, #7fe3ec 0%, #22b3c2 35%, #0a8291 65%, #065560 100%);
-  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(0, 0, 0, 0.35), 0 5px 0 #04363c, 0 10px 16px rgba(0, 0, 0, 0.55);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.2s, opacity 0.3s; }
-.site-car-arr svg { width: 20px; height: 31px; transition: transform 0.2s; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35)) drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.55)); }
-.site-car-arr:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px) scale(1.03);
-  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.65), inset 0 -4px 6px rgba(0, 0, 0, 0.32), 0 6px 0 #04363c, 0 12px 18px rgba(0, 0, 0, 0.55); }
-.site-car-arr[data-dir="prev"]:hover:not(:disabled) svg { transform: translateX(-1px); }
-.site-car-arr[data-dir="next"]:hover:not(:disabled) svg { transform: translateX(1px); }
-.site-car-arr:active:not(:disabled) { transform: translateY(4px) scale(1);
-  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.4), 0 1px 0 #04363c, 0 3px 6px rgba(0, 0, 0, 0.5); }
-.site-car-arr:disabled { opacity: 0.3; filter: grayscale(0.6); }
-@media (width < 40rem) { .site-car-arr { width: 44px; height: 44px; } .site-car-arr svg { width: 18px; height: 28px; } .site-car-nav { gap: 12px; } }
+.mxk.site-car-arr { --kh: 2.25rem; width: 2.9rem; padding: 0; flex: none; font-size: 1.05rem; }
 .site-car-dots { display: flex; justify-content: center; gap: 4px; }
 .site-car-dots button { width: 24px; height: 24px; display: grid; place-items: center; }
 .site-car-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #334155; }

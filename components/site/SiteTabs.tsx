@@ -53,7 +53,8 @@ export function SiteTabs(): ReactElement {
         const word = Array.from(a.querySelectorAll<HTMLElement>('.site-tab-color-text')).find(w => w.offsetParent);
         if (!ic || !word) return true;
         const gap = parseFloat(getComputedStyle(a).columnGap) || 0;
-        return ic.offsetWidth + gap + word.scrollWidth + 4 <= a.clientWidth;
+        // (it. 1077) a word cut short counts too (a tablet held upright)
+        return ic.offsetWidth + gap + word.scrollWidth + 4 <= a.clientWidth && word.scrollWidth <= word.clientWidth;
       });
       if (!ok) nav.dataset.noic = '';
     };

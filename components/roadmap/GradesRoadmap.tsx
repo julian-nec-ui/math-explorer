@@ -12,6 +12,7 @@ import { UserBadge } from '../explorer/UserBadge';
 import { WelcomeGlide } from '../explorer/WelcomeGlide';
 import { savedChoice, setGrade, setTopic } from './grades';
 import { mountRoadmap } from './roadmapScript';
+import '../ui/keys.css';
 import './roadmap.css';
 
 export function GradesRoadmap(): ReactElement {

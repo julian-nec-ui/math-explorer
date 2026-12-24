@@ -62,7 +62,7 @@ export default function SignInPage() {
       <Title>Sign in</Title>
       <Field label="Username or email" value={id} onChange={v => { setId(v); setWrong(false); }} autoComplete="username" state="blue" icon="user" placeholder="Enter your username …" />
       <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setWrong(false); }} state="blue" icon="key" placeholder="Enter your password …" />
-      <Btn type="submit" disabled={!ready || !!busy || wait > 0}>Sign in</Btn>
+      <Btn icon="go" type="submit" disabled={!ready || !!busy || wait > 0}>Sign in</Btn>
       {/* (it. 521, Julian) a wrong pair: in the Contact us tab's red-orange (#ff3300) */}
       <p aria-live="polite" className={`mt-3.5 min-h-5 text-[0.85rem] md:text-[0.98rem] md:font-medium text-center transition-colors ${wrong || wait > 0 ? 'text-[#ff3300]' : 'text-zinc-400'}`}>
         {wait > 0 ? `Too many tries. Please wait ${wait} s and try again.` : wrong ? 'Invalid username or password. Please try again.' : ready ? '' : 'Enter your username and password'}

@@ -2,12 +2,12 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1068) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1077) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. Ideas for next, his to choose: trigonometry, geometry in space, the button rule over the whole app.
+0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
    `$HOME/mnt/math-explorer`. Chrome is reached with Claude in Chrome: Julian's tab on http://localhost:3000; the dev
@@ -330,6 +330,35 @@ Each iteration (N = the next number):
   (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
   To debug: Repere first, then grep notes/index.md, then open the iteration in history.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
+
+## >>> CENTRAL RULE — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
+The keys drive the app: they are its input. Their place on the page is a central piece, not a detail. Colours and shapes stay as agreed (it. 1070–1072).
+1. LAYERS, always in this order, on every subject and every screen: (a) where we are — Learning · Lessons · Testing + How to use, one row, always there; (b) what runs the explanation — Explain to Me, New Numbers, Stop, Step delay, Back; (c) the subject's own choices — Whole | Decimal, Natural | + / −, Classic | Equal decimals, Money | Time, the kinds of Probability …; (d) the exercise — the numbers, coins, question, board. What starts, stops or paces the app stands on ONE row, in line, told apart from the rest.
+2. DISTANCES — variables in ONE place (app/globals.css, `--k-…`), never by hand on a row. Between keys of a layer, across and down, the same: 12px on a tablet / desktop, 8px on a phone. Between two layers 4px more: 16 / 12. Before the exercise: 24 / 20. Inside a group (keys of one family in one frame): 3px, close but never touching.
+3. A label and its input are one piece: 8px between them, whatever the input is (key, drum, field). In line at the middle; with a field of several lines, at its top. Step delay: the drum right after its words.
+4. Every row is centred on its tallest piece. A key alone beside a framed group is in line with the KEYS of the group (centre to centre), not with the frame.
+5. No empty room left by keys that are hidden.
+6. The exercise is anchored at the left edge, under the first layer's edge, with nothing on its left: the numbers grow to the right.
+7. When it does not fit: change the arrangement, never the distance: first the icon beside words goes, then a known sign alone (stop, pause, back, next, plus, minus), then a key moves to the next row. Explain to Me and New Numbers always keep their words (no icon says it). A phone upright and one on its side each have their own arrangement.
+Steps: [x] Division, Probabilities, Money & Time (it. 1073) · [x] the other subjects' rows, the same component (it. 1073) · [x] phone on its side (it. 1074; Julian 24 Dec 06:07: go with the proposal, and the picks a little taller) · [x] inside the boards · [x] lessons, tests (it. 1075) · [x] Home, Explore math, the How it works tour, Roadmap (it. 1077). Pictures before / after each time.
+
+## THE BUTTONS OF THE WHOLE APP — DONE, it. 1069–1077; the rules stay (agreed with Julian, 24 Dec 2026, 02:22–02:24) <<<
+Order: (1) a mock-up in the chat, tuned until Julian says it is right; (2) the list of buttons; (3) the change, over the whole app, in one or two commits.
+What he asked:
+1. The shape says what a key does, the same everywhere, so the app itself teaches the child. A key that DOES something (Check, Start, Stop, Explain to Me, Next, Close, Yes / No, an answer) = bevelled. A key that PICKS or switches and stays (tabs, levels, switches, cases) = rounded, raised, NOT bevelled; the chosen one lit and pressed. (He confirmed: variant A.) The Back key (`BoardBack`) stays as it is.
+2. The words and the icon in proportion with the key, height and width; a key that must be wide gets bigger words.
+3. Every key has an icon and words (play, pause, a square for stop, the way out …); on a phone, where there is no room, the icon alone. Not on the answers of a question and the keypad's digits.
+4. The glow very fine and discreet; the depth, the shadow and the press stay.
+5. Colours of the same low tone, one brightness and one strength for all, complementary; the keys step back, the eye goes to the explanation, the animation, the voice.
+6. Right on desktop, tablet, phone.
+DECIDED after the mock-ups (04:01): Julian likes the new keys ("consistent, complementary").
+- The core keys keep the colours they have now (mx-act, mx-vbtn, testUi), only calmer: colour mixed ~10% with #39424e, the side light = colour + 17% white (4 px, ends at 10 px), a dark edge instead of the lit one, gloss 10%, a 3 px lip under it. 36 px tall, words 40% of the height, sentence case, icon 1.18x the words. The recipe: `new()` in the mock-up (mix q/u/l/d).
+- One colour of the lesson at a time (the chosen case's): the lesson's one main key = light metal with dark words (as Radicals' Show it again; Volume's Build it), its helpers dark, tinted 17% with it. Volume's Draw / Print … pick, so they become rounded.
+- PHONE (measured 360–412): with icons the bar Explain to Me / New Numbers / Stop needs 357 px and has 322–352 -> a second row: NOT allowed. Upright phone: words only, no icons, the same rows and heights as now (30 px, words 13 px); while explaining the four signs alone; the voice box and Volume's four view keys keep the icons they already have.
+- In the chat's widgets a real <button> comes out BLACK: use <span role="button"> or send a PNG.
+Steps: [x] mock-up · [x] list · [x] shared keys (it. 1070: components/ui/keys.css `.mxk` + KeyIcon.tsx) · [x] Learning (band, player, voice box, Resume explanation), Julian OK 04:17 · [x] Lessons and Testing (it. 1071) · [x] dialogs, PDF windows (they share testUi's constants) · [x] the tour's bar (HowToUse, it. 1072) · [x] boards (it. 1072) · [ ] Home and Roadmap · [ ] checks on every size, notes, commit
+RULE (Julian, 24 Dec 04:30–04:32) — every new feature or change of looks is SHOWN to him in the chat, as PNGs of the real app, so that he need not go through everything again at the end: on a phone the whole way (the page at rest, explaining, the end; the lesson, Try it, the test), one or two each on a phone on its side, a tablet and a desktop, and my doubts written beside them. A change of something shared is opened on every subject. After the buttons he goes through the whole app himself (colours; on his phone the motion and the voice).
+Also decided (24 Dec, 04:08): Back and Next always the same blue, arrows left / right (the lessons' Next is green today: change it; the last page's "Show me" / "Try it" blue too); green = start / go on. A phone held upright: Explain to Me / New Numbers / Stop words only (with icons they need 357px of 322–374), while explaining the four signs only; everything else keeps icon + words. A phone on its side: icons + words fit on one row (measured at 844×390, 12px words).
 
 ## RADICALS (Square Roots), grade 8 · Algebra — DONE (it. 1068, 24 Dec 2026; the plan's details: R26 in Repere, git history of this file)
 Commits: A the board (f7c1cf1), B lessons + tests (e753e6e), C the last checks (Julian, 24 Dec 02:01: nothing to change on the phone). Julian's rules for it, good for every new subject:
@@ -750,6 +779,67 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1077 — Home, Explore math, the How it works tour and the Roadmap get the app's keys; every subject checked (24 Dec)
+- `fields.tsx` Btn = `mxk mxk-ho` (calm teal, new in keys.css) with an `icon`; Cancel = `mxk-no`. `.mxk.site-start` takes --m / --t from its panel's colours, ▶ before the words (the pulse as it was). Explore's arrows and the Roadmap's = `mxk-nv`, « ». Tour: `mxk-pa / re / ag / cl`, Create an account `mxk-ck`. Roadmap's chapters: keys that pick (roadmap.css `.u-chap`). KeyIcon: go, user, send.
+- FIXED on the way: the start pages' tabs were cut ("Ho…") at 820 px (the row's gaps; SiteTabs' fit counts a cut word too); quadratic's long line cut on a small phone (it breaks after its comma); "1x = 5" in the Equations test; the icons over How to use beside a long name on an upright phone (Title: the row keeps its height; useHeaderLayout: the header's top read again after the name shrinks — a scrolled page moves).
+- PlayerBar (Pause / Back / Next once an explanation is over): a phone sideways: in <body> (in the panel `fixed` counts from the panel's end — it was off the screen), at the right, or at the left (`left`) with a wide card; a phone upright: `bottom-3`. The × Table key stands over it.
+- Phone sideways, wide cards: `cardAside` keeps the balloon's room while the last balloon stays too; the balloon is narrow there (`data-say-left`); 20.75rem on a small phone with the voice's box. VoiceDock at the window's foot: above the bar when they would meet (820). The last balloon is never narrower than Summary + the round buttons.
+- CHECKED, automatically + looked at (an iframe per size, a script that clicks and lists: page overflow, keys over keys, keys off the screen, cut words, console errors): all 28 subjects — Explain to Me from start to end at 1440×900, 390×844, 360×740, 820×1180, 844×390, 667×375; every lesson's Learn / Show me / Try it, a whole test with its results page, How to use to its end at 390×844, 844×390, 820×1180. No errors.
+- Known, small: 360×740, Tenths / Ratios: the last balloon covers the last small line (the page scrolls); sideways, Fractions: the balloon can cover the second fraction.
+
+### 1076 — The clock's words and the second hand's tip (24 Dec)
+- The clock's words: "the long orange hand" everywhere (board, lessons, tests); the second hand's tip a brighter, metallic red.
+
+### 1075 — The clock's second hand; the keys' distances in the boards, lessons and tests (24 Dec)
+- `SecondHand` (MoneyTimeBoard.tsx): metallic blue, a sharp red tip, thin, the longest hand. It ticks while the board is at rest (`ticking`); while the clock is read, and in the pictures of the lessons and tests, it stands still between two numbers, far from the other two. Words changed with it: "three hands … the thin one counts the seconds" (board, lesson 4).
+- Fractions: the rows Multiples of / Prime factors / LCM are `data-keep-clear`: the balloon goes under them.
+- Slope & Lines sideways: the whole graph under the keys (min 200px), m and b at its left on every phone sideways (`isCompact` leaves out landscape too).
+- Wide cards sideways: the balloon's room beside them on a small phone too (18.5rem).
+- Rows of keys in the boards, lessons, tests and dialogs take `gap-(--k-gap)`; the lessons' / tests' frame stands `--k-layer` under the mode switch; How to use is `--k-gap` from the switch (was 13 / 23px).
+- Tests of + − × ÷ and fractions: the frame has the whole width on every screen (`landFull` always in Testing); the clock is in the frame (TestRunning). It was a narrow strip at the right on an upright tablet, since the long names came. ControlsColumn is now hidden everywhere: it can be taken out in a clean-up.
+- To audit: list every container with two keys in it and its gaps (in an iframe per state), as in the check of it. 1073.
+
+### 1074 — Phone on its side; the choices one height, taller; folded while explaining (24 Dec)
+- `--k-pick: 2.375rem` (app/globals.css): the subject's choices, frame included, one height for all — Classic | Equal, Remainder | Decimals, Whole | Decimal, Natural | ±, Money | Time, Formula, Probability's kinds, and the tests' set-up (`.mxp` takes its height from it).
+- Rows on EVERY screen in Learning now (`rows = !framed`; ROWS_MQ is gone); ControlsColumn serves only Testing's clock. Variants: `up` = phone upright, `side` = phone sideways.
+- Sideways: Learning · Lessons · Testing · How to use on the title's row (Title `under`), the words of Log out / name / tour away, the road folded to the grade; useHeaderLayout makes a long name smaller, and under 18px (`data-below`) puts them on the next row.
+- A phone, while it explains: the choices fold away (`.mxr-fold`), not in the tour, not on Slope & Lines (its formula is used). The page starts from its top, not from the board's (useScrollFollow), so Pause / Back / Next / Stop stay in sight; the balloon's scroll waits for the fold.
+- Sideways, wide cards: `isLowBoard` (boardSize.ts) = also a screen under 600px; while explaining the card leaves 20rem at its left for the balloon.
+- useBoardNudge does nothing with the rows (it would have pushed a scrolled long division by the whole width). Clock: an upright phone's height − 560px; sideways height − 180px.
+- CHECK: 26 subjects x 360, 390, 667×375, 844×390, 820, 1180, 1440: gaps equal.
+- (the three things left open here: mended in it. 1075)
+
+### 1073 — The keys' layout: rows over the exercise (24 Dec)
+- `components/explorer/ControlsRows.tsx`: Learning on a tablet, a desktop and a phone upright (`rows` = ROWS_MQ in MathExplorer). Row 1: Explain to Me's frame, Step delay (words + drum), Back; on a window ≥ 64rem it stands beside the mode switch, in line. Row 2: the subject's choices. The distances only from `--k-gap / --k-layer / --k-exercise / --k-group / --k-label` (app/globals.css). (it. 1074: a phone on its side too.)
+- `useExerciseTop`: the first thing drawn on the board stands `--k-exercise` under the rows (a board of its own kind: put `data-first` on it).
+- While explaining the frame keeps its width, so Step delay does not move. Back (BackKey `inline`) is on row 1 on every subject; BoardBack / StepBack only without rows.
+- Slope & Lines: a tablet, touch too, has the desktop's layout; a phone upright has the rows, then m and b on one row, the equation and Upload under them (`isCompact()` / `rowsOver()` in linesGeo). On a phone it has a Back key now.
+- Money & Time: one row of switches, 30px like the others; the coins and the clock from the left edge. Probability on a phone: as wide as the rows, words from the left.
+- Breadcrumb beside a long title on an upright tablet: shorter forms, then only the grade, then nothing — never under the title (it touched the mode switch).
+- CHECK used (repeat after any change here): a page of the app's origin with one iframe per size, `/explorer?op=…`, measuring the gaps: 26 subjects x 360, 390, 820, 1180, 1440 — all equal. A project edit reloads that page: don't edit during a run.
+- Open, for Julian: phone on its side; the picture boards (Ratios, Proportions, Tenths, Equal Fractions, Place Value) are still centred; on a phone Division's choices keep their three rows while it explains; the clock's explanation scrolls the keys off a phone's screen.
+
+### 1072 — The keys: the tour's bar, the boards; Division on a tablet no longer falls (24 Dec)
+- `keys.css`: `mxb` the board's one main key (light metal, dark words), `mxh` its helpers (dark, 17% of the lesson's colour), `mxq` a key that picks or switches and stays (round, `is-on` lit and pressed); all take `--c` = `calm(colour)` (bigKey.tsx: same hue, ≤ 40% strong, 60–66% light — Square Roots' tone). `BigKey icon=…`, `PickKey`.
+- Volume / Areas: Back to the start, From the top / side = helpers; Spin slowly, Spin around X / Y / Z, Draw / Print / … = picks; Build it, Unfold it = main key; Stop red as everywhere; sliders and letters in the shape's colour (`c`). Union's ∩ / ∪ and Intervals' ends = picks. Lines' Upload m and b, its arrows, ✕; Money | Time; Probability's kinds; Division's CLASSIC / EQUAL DECIMALS …
+- The tour's bar: the page's own keys; on a phone held upright signs only for Pause, Back, Next, Exit keeps its word. The JS push animation is gone (`mxk` presses by itself).
+- FIXED, old bugs found on the way (tablet / desktop, grades 5–7): (1) Division fell with "Maximum update depth": `useColumnLine` gave the step delay a gap that was never put on it while it stood moved (`free`), so the gap grew without end; now no gap when its position is relative / absolute. (2) The step delay lay over Whole | Decimal (since it. 1032): with a switch of its own in the column it keeps its place under them. (3) Probability's board could be measured during the page's slide, 40 px too far left, under Explain to Me's frame: measured again at 0.9 and 2 s and after each transition.
+- Explain to Me's frame beside the drums: 12.1rem inside, keys 12 px.
+
+### 1071 — The keys: Lessons, Testing, windows, PDF (24 Dec)
+- `testing/testUi.tsx`: the constants (START_TEST, CHECK, NEXT, SHOW_ME, AGAIN, RETAKE, NEW_TEST, CANCEL, RESUME, PAUSE, CLOSE, DIALOG_YES, DIALOG_CANCEL, NAV) are now only names of `mxk` keys (ui/keys.css); PRIMARY, TIGHT, DIALOG_HOVER, DIALOG_YES_SOFT, PlayPauseIcon, Chevrons, PICKED_SEG are gone. Words + icon: `<KeyWords n="check" t="Check" />` (ui/KeyIcon.tsx; a « or » in the words becomes the arrow, on that side).
+- Colours: Back / Next / Next lesson / See results / Finish test = the one blue (`mxk-nv`); Start test, Check, More examples, 3 more, Try more = green (the test's Check was amber); Watch again = the violet of Say it again; Show me how and the answers = the lighter blue. Export PDF's round violet key = `mxk-lp`; a lesson's Learn / Show me / Try it and Reset = `mxk-mini mxk-dk`.
+- Keys that pick, in the test's set-up: `.mxp-tray` / `.mxp` (round corners, raised, the chosen one lit and pressed).
+- Beside the drums (tablet, small desktop) the band's keys are smaller (`mxk-col`) and its frame keeps one width (13.2rem) at rest and while explaining: at 36 px tall it ran over the N2 drum.
+- Seen at 1440, 820×1180, 390, 360, 844×390 (Square Roots, Addition); not opened: the other subjects.
+
+### 1070 — The keys: shared file, Learning (24 Dec)
+- NEW `ui/keys.css` (`.mxk`), `ui/KeyIcon.tsx`; ActionButtons, PauseNav (Prev → Back), VoiceControls, ExplainBalloon, ResumeHold use them; the old looks (`.mx-act`, `.mx-vbtn` colours) removed from PageStyles.css.
+
+### 1069 — Home: the cube and the pyramid shown whole (Julian, 24 Dec: "I don't want that blur, show the whole cube")
+- The fade was there since it. 779 (15 Dec): the solids' layer had the emblem's fading edge, and they stand on it. `site.css` `.site-logo-solids`: no mask; only the sphere keeps it (`--fade`) on a phone and an upright tablet, where it lies behind the tabs' words.
+- `next build` while `next dev` runs spoils the dev server (both write `.next`: 500s, pages with no style). Stop dev first; mended with `rm -rf .next && pnpm dev`.
 
 ### 1068 — Square Roots (radicals): a new subject in grade 8 Algebra, chapter 1 Real Numbers — board, lessons, tests
 - Everything is in R26. Seen on 320, 390×844, 844×390, 820×1180, 1180×820, 1440×900; Explain to Me to "Done!" on all nine ways; a whole test on Beginner, Medium and Advanced, Pro's questions; the test's PDF.

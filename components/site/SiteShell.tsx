@@ -163,10 +163,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
         <MathLogo part="rad" />
       </div>
       <div className={`mx-auto max-w-6xl px-3 sm:px-6 pt-3 md:pt-5 pb-10 ${logoZ === 'z-0' ? 'relative z-[1]' : ''}`}>
-        <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
+        <header data-site-header data-stuck={stuck || undefined} className="site-head sticky top-0 z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 -mt-3 pt-3 md:-mt-5 md:pt-5 pb-2 -mb-2 flex flex-col md:flex-row md:items-center gap-3 md:gap-2.5 lg:gap-6">
           {/* (it. 687, Julian) a little bigger (0.93rem, was 0.8), a silver-cyan metal gradient, the dots as glossy beads 2.5× */}
           {/* (it. 765, Julian — variant 1) on a phone too (was hidden there): the row with the tour's button, smaller, one line */}
-          <span ref={taglineRef} className="site-tagline inline-flex max-md:self-start items-center whitespace-nowrap text-[0.66rem] min-[400px]:text-[0.72rem] md:text-[0.93rem] font-semibold tracking-[0.14em] md:tracking-[0.2em] uppercase site-from-left">
+          <span ref={taglineRef} className="site-tagline inline-flex max-md:self-start items-center whitespace-nowrap text-[0.66rem] min-[400px]:text-[0.72rem] md:text-[0.93rem] font-semibold tracking-[0.14em] md:tracking-[0.115em] lg:tracking-[0.2em] uppercase site-from-left">
             {/* (it. 916, Julian) the other tabs: the app's name in place of the three words (SiteMark) */}
             {full ? <SiteMark /> : <><span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span></>}
             {/* (it. 759, Julian) after Explore, one more glossy dot and the tour's button: a dark metal pill, a glossy play

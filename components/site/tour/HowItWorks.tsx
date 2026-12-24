@@ -6,6 +6,7 @@
 // links are shared by text message — opened on a phone): there it fills the screen, the picture on top, the words in
 // their own band under it (they can never cover the picture), the buttons at the bottom; held sideways the picture on
 // the left, the rest on the right. On a tablet or desktop a window in the middle of the screen
+import { KeyIcon } from '../../ui/KeyIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { CloseX } from '@/components/ui/CloseX';
 import { VoiceControls } from '@/components/explorer/VoiceControls';
@@ -248,7 +249,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
             <span className="tour-chap">{sc.chapter + 1} · {CHAPTERS[sc.chapter]}{waiting && on ? <em className="tour-wait"> · getting the voice ready…</em> : null}</span>
             <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Defs /><Visual t={t} /></svg>
             {/* (the end: straight to making an account) */}
-            {ended && <button type="button" className="tour-cta" onClick={() => { close(); router.push('/signup'); }}>Create an account</button>}
+            {ended && <button type="button" className="mxk mxk-push mxk-ck tour-cta" onClick={() => { close(); router.push('/signup'); }}><KeyIcon n="user" />Create an account</button>}
             {paused && !ended && <button type="button" className="tour-big" onClick={togglePause} aria-label="Play">
               <svg viewBox="0 0 12 12"><path d="M3.4 2.1c0-.7.8-1.1 1.4-.7l5.3 3.9c.5.4.5 1.1 0 1.4l-5.3 3.9c-.6.4-1.4 0-1.4-.7z" fill="currentColor" /></svg>
             </button>}
@@ -265,17 +266,17 @@ export default function HowItWorks({ onClose }: { onClose: () => void }): ReactE
             </div>
             <div className="tour-trans">
               {/* (it. 772–773, Julian) Pause / Play here, beside Repeat, above (or beside) the chapters — on every screen */}
-              <button type="button" onClick={togglePause} disabled={ended} className={`tour-btn tour-metal ${paused ? 'tour-play' : 'tour-pause'}`} aria-label={paused ? 'Play' : 'Pause'}>
-                <svg viewBox="0 0 12 12" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
+              <button type="button" onClick={togglePause} disabled={ended} className={`mxk mxk-push tour-btn ${paused ? 'mxk-re' : 'mxk-pa'}`} aria-label={paused ? 'Play' : 'Pause'}>
+                <KeyIcon n={paused ? 'play' : 'pause'} />
                 <span className="tour-btn-w">{paused ? 'Play' : 'Pause'}</span>
               </button>
-              <button type="button" onClick={() => goTo(0)} className={`tour-btn tour-metal tour-again ${ended ? 'tour-ring' : ''}`} aria-label="Repeat from the start">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /><path d="M4.4 1.6v3.3h3.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <button type="button" onClick={() => goTo(0)} className={`mxk mxk-push tour-btn mxk-ag ${ended ? 'tour-ring' : ''}`} aria-label="Repeat from the start">
+                <KeyIcon n="again" />
                 <span className="tour-btn-w">Repeat</span>
               </button>
               {/* (it. 978, Julian) Exit: closes the window, as its ✕ does — near the thumb on a phone */}
-              <button type="button" onClick={close} className="tour-btn tour-metal tour-exit" aria-label="Exit">
-                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              <button type="button" onClick={close} className="mxk mxk-push tour-btn mxk-cl" aria-label="Exit">
+                <KeyIcon n="close" />
                 <span className="tour-btn-w">Exit</span>
               </button>
               <div className="tour-bar" role="group" aria-label="Chapters">

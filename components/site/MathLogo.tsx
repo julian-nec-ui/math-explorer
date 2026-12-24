@@ -256,7 +256,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   return (
     <svg viewBox={crop ? crop.join(' ') : '0 0 120 120'} className={className} aria-hidden="true" focusable="false"
       style={crop ? { position: 'absolute', left: pc(crop[0] / 120), top: pc(crop[1] / 120), width: pc(crop[2] / 120), height: pc(crop[3] / 120),
-        // (site.css: a phone upright fades each one by the emblem's own edge — the same circle, seen from its box)
+        // (site.css: on a phone and an upright tablet the sphere fades by the emblem's own edge — the same circle, seen from its box)
         '--fade': `${pc(60 / crop[2])} ${pc(60 / crop[3])} at ${pc((60 - crop[0]) / crop[2])} ${pc((60 - crop[1]) / crop[3])}` } as CSSProperties : undefined}>
       <defs>
         <linearGradient id={id('rc')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#67e8f9" /><stop offset="1" stopColor="#0e7490" /></linearGradient>

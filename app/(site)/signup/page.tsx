@@ -43,7 +43,7 @@ export default function SignUpPage() {
       <p className="text-[0.9rem] text-zinc-300 mb-2">Welcome, {user.trim()}! You can sign in now.</p>
       {/* (it. 578, Julian) a testing app: the account lives only in this browser */}
       <p className="text-[0.8rem] text-zinc-400 mb-5">Remember: this is a test application. You may lose your credentials. You can create a new account at any time, with any name you like. We don’t store your credentials: they’re saved only in this browser, on this device.</p>
-      <Btn href="/">Sign in</Btn>
+      <Btn icon="go" href="/">Sign in</Btn>
     </div>
   );
   return (
@@ -56,8 +56,8 @@ export default function SignUpPage() {
       <PasswordField label="Retype password" value={pw2} onChange={v => { setPw2(v); setError(''); }} autoComplete="new-password" state={pwState} icon="key"
         note={mismatch ? 'Passwords don’t match' : error} />
       <div className="flex gap-3">
-        <Btn second href="/">Cancel</Btn>
-        <Btn type="submit" disabled={!ready || !!busy}>Create</Btn>
+        <Btn icon="close" second href="/">Cancel</Btn>
+        <Btn icon="user" type="submit" disabled={!ready || !!busy}>Create</Btn>
       </div>
       {/* (it. 578, Julian) warned before the account is made: a test app, nothing kept on a server */}
       {/* (it. 586, Julian) the same wording as the logout window */}

@@ -39,7 +39,7 @@ export function ForgotForm({ what }: { what: 'username' | 'password' }): ReactEl
       <CardClose />
       <Title>Not available yet</Title>
       <UnderConstruction>{`no email was sent to ${email.trim()}. If you can’t sign in, you can create a new account at any time.`}</UnderConstruction>
-      <Btn href="/">Back to sign in</Btn>
+      <Btn icon="back" href="/">Back to sign in</Btn>
     </div>
   );
   return (
@@ -50,8 +50,8 @@ export function ForgotForm({ what }: { what: 'username' | 'password' }): ReactEl
       <p className="text-[0.85rem] text-zinc-400 mb-4">Enter the email of your account and we’ll send you {thing}.</p>
       <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="Please enter your email here" note={check.message} />
       <div className="flex gap-3">
-        <Btn second href="/">Cancel</Btn>
-        <Btn type="submit" disabled={!check.ok || busy}>Send email</Btn>
+        <Btn icon="close" second href="/">Cancel</Btn>
+        <Btn icon="send" type="submit" disabled={!check.ok || busy}>Send email</Btn>
       </div>
       <p className="mt-5 text-[0.8rem] text-zinc-400">Remembered it? <SiteLink href="/">Sign in</SiteLink></p>
       {busy && <Working text="Sending the email…" />}

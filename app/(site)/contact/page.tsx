@@ -95,7 +95,7 @@ export default function ContactPage() {
               <Field label="Your name" value={name} onChange={setName} autoComplete="name" />
               <Field label="Your email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="Please enter your email here" note={mail.message} />
               <Field label="Message" value={msg} onChange={setMsg} multiline />
-              <Btn type="submit" disabled={!ready || busy}>Send message</Btn>
+              <Btn icon="send" type="submit" disabled={!ready || busy}>Send message</Btn>
             </div>
           )}
           {busy && <Working text="Sending your message…" />}
