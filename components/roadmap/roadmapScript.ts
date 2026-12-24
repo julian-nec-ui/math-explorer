@@ -392,8 +392,10 @@ function pickGrade(g) {
 // the denominator (roadmap.css .fr); the words for a screen reader stay as they were (aria-label on the card)
 // (it. 955, Julian) Volume's badge: a sphere tilted 30°, equator + meridian (front solid, back dotted), in the badge's ink
 const SPHERE = '<svg class="sph" viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2"/><g transform="rotate(-30 12 12)" fill="none" stroke="currentColor"><path d="M2.4 12 A9.6 3.5 0 0 1 21.6 12" stroke-width=".8" stroke-dasharray="1.3 1.3"/><path d="M2.4 12 A9.6 3.5 0 0 0 21.6 12" stroke-width="1.4"/><path d="M12 2.4 A3.5 9.6 0 0 0 12 21.6" stroke-width=".8" stroke-dasharray="1.3 1.3"/><path d="M12 2.4 A3.5 9.6 0 0 1 12 21.6" stroke-width="1.4"/></g></svg>';
+// (it. 1068) √12 with its bar over the number, as on the boards (Rad)
+const RAD = '<span style="display:inline-flex;align-items:stretch;vertical-align:-.12em;white-space:nowrap" role="img" aria-label="square root of $1"><span style="position:relative;width:.62em"><svg viewBox="0 0 62 120" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="M2 70 L14 62 L30 112 L58 3.5 L64 3.5" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:.09em"/></svg></span><span style="border-top:.09em solid;padding:.1em .12em 0 .06em;line-height:1">$1</span></span>';
 const frac = str => str === '⬡' ? SPHERE : str === '/' ? '<span class="fr" aria-hidden="true"><i>a</i><i>b</i></span>'
-  : str.replace(/½/g, '1/2').replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><i>$2</i></span>');
+  : str.replace(/½/g, '1/2').replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><i>$2</i></span>').replace(/√(\d+)/g, RAD);
 // (it. 908, Julian: the decimal's dot sat at the bottom of its square) a sign drawn at the middle of its badge: its
 // drawn shape measured (canvas), the text moved by the difference — a dot, y, ∠, σ … all centred
 function centerSign(b) {

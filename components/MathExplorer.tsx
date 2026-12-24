@@ -90,7 +90,7 @@ const OP_LABELS = OPERATIONS.map(o => o.label);
 const OP_ENTER_MS = 1800; // (it. 733) the board's entrance 1.6 s (was 0.8), the sign's ends at 1.5 s
 
 // (it. 1030) the subjects whose board is one card, with nothing beside it (Money & Time has its switches there)
-const WIDE_CARDS = new Set<MathOp>(['placevalue', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms']);
+const WIDE_CARDS = new Set<MathOp>(['placevalue', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms']);
 export default function MathExplorer(): ReactElement {
   const x = useExplanation();
   const { isAnimating } = x;
@@ -119,7 +119,7 @@ export default function MathExplorer(): ReactElement {
   const { test, all: tests } = useTests(problem);
   // (it. 367, 369) Probability has its own test (ProbTestFrame), not the shared one
   // (it. 704) Slope & Lines too (the same test as Probabilities', with its own questions)
-  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal' && activeOp !== 'quadratic' && activeOp !== 'algfrac' && activeOp !== 'factoring' && activeOp !== 'formulas' && activeOp !== 'liketerms';
+  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal' && activeOp !== 'radicals' && activeOp !== 'quadratic' && activeOp !== 'algfrac' && activeOp !== 'factoring' && activeOp !== 'formulas' && activeOp !== 'liketerms';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -151,7 +151,7 @@ export default function MathExplorer(): ReactElement {
   const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || activeOp === 'quadratic' || activeOp === 'algfrac' || activeOp === 'factoring' || activeOp === 'formulas' || activeOp === 'liketerms' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || activeOp === 'radicals' || activeOp === 'quadratic' || activeOp === 'algfrac' || activeOp === 'factoring' || activeOp === 'formulas' || activeOp === 'liketerms' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them

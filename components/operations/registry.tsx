@@ -32,6 +32,7 @@ const B = {
   IntervalsBoard: () => import('./grade8/IntervalsBoard'),
   UnionBoard: () => import('./grade8/UnionBoard'),
   InequalBoard: () => import('./grade8/InequalBoard'),
+  RadicalsBoard: () => import('./grade8/RadicalsBoard'),
   QuadraticBoard: () => import('./grade8/QuadraticBoard'),
   AlgFracBoard: () => import('./grade8/AlgFracBoard'),
   FactoringBoard: () => import('./grade8/FactoringBoard'),
@@ -56,6 +57,7 @@ const AreasBoard = lazy(B.AreasBoard);
 const IntervalsBoard = lazy(B.IntervalsBoard);
 const UnionBoard = lazy(B.UnionBoard);
 const InequalBoard = lazy(B.InequalBoard);
+const RadicalsBoard = lazy(B.RadicalsBoard);
 const QuadraticBoard = lazy(B.QuadraticBoard);
 const AlgFracBoard = lazy(B.AlgFracBoard);
 const FactoringBoard = lazy(B.FactoringBoard);
@@ -64,7 +66,7 @@ const LikeTermsBoard = lazy(B.LikeTermsBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -212,6 +214,9 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 1031) ax + b ≥ c on the balance, its answer on the line
   { id: 'inequal', label: 'Inequalities', short: 'Ineq.', icon: '≥', color: '#38bdf8', category: 'algebra', framed: true,
     board: c => <InequalBoard key={`inequal-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1068) square roots on squares of tiles
+  { id: 'radicals', label: 'Square Roots', short: '√', icon: '√', color: '#7fb0b0', category: 'algebra', framed: true,
+    board: c => <RadicalsBoard key={`radicals-${c.boardKey}`} {...props(c)} /> },
   // (it. 1064) quadratic equations on the curve
   { id: 'quadratic', label: 'Quadratic Equations', short: 'x²', icon: 'x²', color: '#facc15', category: 'algebra', framed: true,
     board: c => <QuadraticBoard key={`quadratic-${c.boardKey}`} {...props(c)} /> },

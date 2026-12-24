@@ -414,14 +414,26 @@ open), the working under it. New numbers every time (`freshRng()`).
 - Check on desktop 1440×900, tablet 820×1180 and 1180×820, phone 390×844 AND 844×390 (Samsung S26 Ultra, Chrome) — the
   phone first. Explain to Me must run to "Done!" on each case. Send Julian a PNG sheet of samples.
 
-### R-7. Steps (tick as you go)
-- [ ] 1. units.ts chapter + addop.py run + empty RadicalsBoard that renders; tsc clean.
-- [ ] 2. rdGeo.tsx: makeRd, rdText, RdFig for all 7 cases; the board shows them at rest (REST roll).
-- [ ] 3. rdStory.ts + Explain to Me on every case; tour rdStops.
-- [ ] 4. g8Model: RD kinds, RD_LEVELS, RdPic, maps; testStore; probTry radText on options.
-- [ ] 5. lessonsG8: RD_LESSONS; Lessons.tsx lessonsOf + G8W.
-- [ ] 6. Checks on all screen sizes (board, Explain, lessons, Show me, Try it, test on every level), samples to Julian.
-- [ ] 7. NOTES: Journal entries, a Repere R26, then remove this NEXT TASK section (or mark it DONE).
+### R-7. Steps (tick as you go) — small steps, written straight on the Mac (Julian, 24 Dec 2026, 01:20)
+How we work on it now: every file is written on the Mac at once (no cloud copy to lose); [~] = in work, [x] = done; the
+subject is wired into the app only when its board runs. Commits: THREE in all, not one per step — (A) the board, (B)
+lessons + tests, (C) finishing touches after Julian's look. `package.json` is Julian's (text pasted in it by mistake; he
+cleans it): never edit it, never commit it. The first try (24 Dec, night) was lost with its session: nothing of it exists.
+COLOURS (Julian, 24 Dec): duller, METALLIC, harmonious (steel, pewter, sage, bronze …) — NOT the bright ones of R-6.
+KEYS (Julian, 24 Dec): the text in proportion with the key's height (no tall key round small words), icons in proportion
+with their text, no text near or over a key, keys neatly lined up.
+(A) the board
+- [x] A1. rdGeo.tsx: `RdEx`, `makeRd`, `rdExamples`, `rdText`, `rdAt`, colours, the drawn radical in SVG (`SvT`).
+- [x] A2. rdGeo.tsx: `RdFig` for the 7 cases (0 square of tiles, 1 take out, 2 put in / compare, 3 like roots, 4 times / divided by, 5 no root below, 6 the other half).
+- [x] A3. rdStory.ts: Explain to Me on every case.
+- [x] A4. RadicalsBoard.tsx.
+- [x] A5. wiring: units.ts chapter + addop.py; tour rdStops + tourStops.
+- [x] A6. checked on 390×844, 844×390, 820×1180, 1180×820, 1440×900; Explain to "Done!" on each case → commit A.
+(B) lessons and tests
+- [~] B1. g8Model: kinds, levels, RdPic, maps; testStore; probTry options with the bar.
+- [ ] B2. lessonsG8: RD_LESSONS; Lessons.tsx lessonsOf + G8W.
+- [ ] B3. checks: lessons, Show me, Try it, the test on each level, PDF → commit B.
+(C) - [ ] Julian's remarks; NOTES: Journal, Repere R26, this section marked DONE → commit C.
 
 ### R-8. How we worked in the last sessions (the "bench") — rebuild it in a new session
 - The Mac is reached with device_bash (`$HOME/mnt/math-explorer`); a cloud copy for building and screenshots:

@@ -9,6 +9,10 @@ export type Unit = { id: string; name: string; chapters: { name: string; subs: S
 
 export const UNITS: Record<string, Unit> = {
   algebra: { id: 'algebra', name: 'Algebra', chapters: [
+    // (it. 1068)
+    { name: 'Real Numbers', subs: [
+      ['√', 'Square roots', 'Taking a factor out, adding roots, no root on the bottom.', '√12 = 2√3', 'radicals'],
+    ] },
     { name: 'Intervals & Inequalities', subs: [
       ['{ }', 'Sets by a rule', 'All the numbers that obey one condition.', '{x | x > 2}'],
       ['[ )', 'Intervals', 'A piece of the number line, with its ends in or out.', '[−1, 3)', 'intervals'],

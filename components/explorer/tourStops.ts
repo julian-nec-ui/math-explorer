@@ -28,6 +28,7 @@ import { ltStops } from './tours/ltStops';
 import { fmStops } from './tours/fmStops';
 import { fcStops } from './tours/fcStops';
 import { afStops } from './tours/afStops';
+import { rdStops } from './tours/rdStops';
 import { qdStops } from './tours/qdStops';
 
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
@@ -71,6 +72,8 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   algfrac: afStops(),
   // (it. 1064) Quadratic equations' own tour
   quadratic: qdStops(),
+  // (it. 1068) Square roots' own tour
+  radicals: rdStops(),
   addition: [
     tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
