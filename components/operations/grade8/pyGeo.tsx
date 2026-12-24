@@ -28,7 +28,9 @@ export const Rad = ({ children }: { children: ReactNode }): ReactElement => (
 export function radText(s: string): ReactNode {
   const out: ReactNode[] = [];
   let rest = s, k = 0;
-  for (let m = rest.match(/√(\([^()]*\)|[0-9.]+)/); m && m.index !== undefined; m = rest.match(/√(\([^()]*\)|[0-9.]+)/)) {
+  // (it. 1065, Julian: "the radical's arm as long as all that is under it") √ of a bracket, a number, Δ or letters: the bar over all of it
+  const RX = /√(\([^()]*\)|[0-9.]+|Δ|[a-zA-Z]+²?)/;
+  for (let m = rest.match(RX); m && m.index !== undefined; m = rest.match(RX)) {
     if (m.index) out.push(rest.slice(0, m.index));
     const inner = m[1].startsWith('(') ? m[1].slice(1, -1) : m[1];
     out.push(<Rad key={k++}>{inner}</Rad>);

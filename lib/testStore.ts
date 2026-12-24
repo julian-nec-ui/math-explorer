@@ -267,3 +267,18 @@ export const IQ_STORE = {
   discard: (): void => { try { localStorage.removeItem(IQ_UNFINISHED_KEY); } catch { /* storage off */ } },
   resume: { want: false },
 };
+// (it. 1065) the five new subjects of grade 8 (Like terms, Short formulas, Factoring, Algebraic fractions, Quadratic equations): each its
+// own history and unfinished test, under its own keys
+function probStore(op: string) {
+  const H = `math-explorer-${op}-history`, U = `math-explorer-${op}-unfinished`;
+  const st = {
+    loadHistory: (): ProbResult[] => { try { const v = JSON.parse(localStorage.getItem(H) ?? '[]'); return Array.isArray(v) ? v.slice(0, 10) : []; } catch { return []; } },
+    saveResult: (r: ProbResult): void => { try { localStorage.setItem(H, JSON.stringify([r, ...st.loadHistory()].slice(0, 10))); } catch { /* storage off */ } },
+    saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>): void => { try { localStorage.setItem(U, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ } },
+    loadUnfinished: (): ProbUnfinished | null => { try { const t = JSON.parse(localStorage.getItem(U) ?? 'null'); return t && t.v === 1 && typeof t.seed === 'number' && Array.isArray(t.marks) ? t as ProbUnfinished : null; } catch { return null; } },
+    discard: (): void => { try { localStorage.removeItem(U); } catch { /* storage off */ } },
+    resume: { want: false },
+  };
+  return st;
+}
+export const G8_STORES: Record<string, ReturnType<typeof probStore>> = { liketerms: probStore('liketerms'), formulas: probStore('formulas'), factoring: probStore('factoring'), algfrac: probStore('algfrac'), quadratic: probStore('quadratic') };

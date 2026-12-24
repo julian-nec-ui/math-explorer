@@ -1,14 +1,14 @@
 "use client";
 
-// (it. 1030) the big bevelled button of the boards on the shell (as Union's ∩ / ∪): raised, or pressed in and lit (`on`)
+// (it. 1065, Julian: "bevelled edges; the words a little bigger, the key no taller") (it. 1030) the big bevelled button of the boards on the shell (as Union's ∩ / ∪): raised, or pressed in and lit (`on`)
 import { type ReactElement, type ReactNode } from 'react';
 
 export function BigKey({ children, c, on = false, small = false, onClick, ...rest }: { children: ReactNode; c: string; on?: boolean; small?: boolean; onClick: () => void; 'aria-pressed'?: boolean }): ReactElement {
   return (
     <button type="button" data-big-key onClick={onClick} {...rest}
-      className={`flex-1 max-w-[19rem] inline-flex items-center justify-center gap-[0.5em] rounded-[0.8rem] border font-black tracking-wide whitespace-nowrap cursor-pointer transition-[translate,filter,box-shadow,background] duration-200 hover:brightness-110 active:translate-y-[4px] ${small ? 'px-2 py-2.5 text-[0.85rem]' : 'px-5 py-2.5 text-[1rem]'} ${on ? 'translate-y-[3px]' : ''}`}
+      className={`flex-1 max-w-[19rem] inline-flex items-center justify-center gap-[0.5em] rounded-[0.8rem] border font-black tracking-wide whitespace-nowrap cursor-pointer transition-[translate,filter,box-shadow,background] duration-200 hover:brightness-110 active:translate-y-[4px] ${small ? 'px-2 py-2.5 text-[1rem] leading-[1.25]' : 'px-5 py-2.5 text-[1.2rem] leading-[1.25]'} ${on ? 'translate-y-[3px]' : ''}`}
       style={on ? { color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.45)', borderColor: `color-mix(in srgb, ${c} 60%, white)`, background: `linear-gradient(180deg, ${c} 0%, color-mix(in srgb, ${c} 72%, white) 100%)`, boxShadow: `inset 0 3px 6px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.55), 0 2px 0 color-mix(in srgb, ${c} 45%, black), 0 0 18px color-mix(in srgb, ${c} 45%, transparent)` }
-        : { color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.4)', borderColor: `color-mix(in srgb, ${c} 55%, white)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 62%, white) 0%, ${c} 55%, color-mix(in srgb, ${c} 80%, black) 100%)`, boxShadow: `inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 5px rgba(0,0,0,.25), 0 4px 0 color-mix(in srgb, ${c} 48%, black), 0 6px 0 #05080c, 0 11px 15px rgba(0,0,0,.55)` }}>
+        : { color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.4)', borderColor: `color-mix(in srgb, ${c} 55%, white)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 62%, white) 0%, ${c} 55%, color-mix(in srgb, ${c} 80%, black) 100%)`, boxShadow: `inset 0 0 0 1px rgba(255,255,255,.14), inset 0 3px 0 rgba(255,255,255,.55), inset 3px 0 0 rgba(255,255,255,.22), inset -3px 0 0 rgba(0,0,0,.18), inset 0 -4px 0 rgba(0,0,0,.28), 0 4px 0 color-mix(in srgb, ${c} 48%, black), 0 6px 0 #05080c, 0 11px 15px rgba(0,0,0,.55)` }}>
       {children}
     </button>
   );

@@ -13,6 +13,9 @@ import { runCues, type Cue } from '../../explorer/wordCues';
 import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
 import { HINT_STRIP } from '../../explorer/PageScrollHint';
 import { glidePage } from './TriFly';
+import { CardCarousel, type Card } from './CardCarousel';
+import { ShapeCarousel } from './ShapeCarousel';
+import { radText } from './pyGeo';
 
 export type ShLine = { id?: string; k?: string; kc?: string; l: ReactNode; big?: boolean; head?: string; c?: string; answer?: boolean };
 /** what a board keeps while it is made again (New Numbers, Explain to Me, Stop): its sizes, its tab, which ways it came in */
@@ -95,10 +98,12 @@ export function useStory(run: unknown, { onStatus, onDone, numRef, lines, story 
 // ——— the board ———
 const box3 = (c: string): CSSProperties => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5c)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 16%, #222c39), color-mix(in srgb, ${c} 8%, #131a23))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 color-mix(in srgb, ${c} 30%, #0a0e13), 0 7px 5px rgba(0,0,0,.45)` });
 const TAB_T = 'transform 1100ms cubic-bezier(.2,.8,.2,1), box-shadow 1100ms, background 1100ms, color 1100ms, border-color 1100ms, border-radius 1100ms, max-width 1200ms cubic-bezier(.45,0,.25,1), padding 1200ms cubic-bezier(.45,0,.25,1), margin 1200ms cubic-bezier(.45,0,.25,1), margin-top .6s cubic-bezier(.3,.7,.3,1), border-width 1200ms, opacity 900ms ease';
-export function BoardShell({ mem, tabs = [], c: c0 = '#38bdf8', top, tab = 0, onPick, run, lines, f, figure, ctrls, numRef, enter, ratio, availableWidth, availableHeight }: {
+export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab = 0, onPick, run, lines, f, figure, ctrls, numRef, enter, ratio, availableWidth, availableHeight }: {
   mem: ShellMem;
   /** none: a board without them (`c`: its colour, `top`: what stands over the figure) */
-  tabs?: (readonly [name: string, color: string])[]; c?: string; top?: ReactNode; tab?: number; onPick?: (t: number) => void; run: boolean; lines: ShLine[]; f: number;
+  tabs?: (readonly [name: string, color: string])[];
+  /** (it. 1060) the cases on a card carousel instead of tabs (too many for a row) */
+  cards?: Card[]; c?: string; top?: ReactNode; tab?: number; onPick?: (t: number) => void; run: boolean; lines: ShLine[]; f: number;
   figure: (w: number, h: number, look: ShellLook) => ReactNode; ctrls: (look: ShellLook) => ReactNode; numRef: RefObject<HTMLDivElement | null>;
   /** a tab picked, new numbers: the lines (and the figure) come in anew */
   enter: number;
@@ -112,7 +117,7 @@ export function BoardShell({ mem, tabs = [], c: c0 = '#38bdf8', top, tab = 0, on
   const [reach, setReach] = useState<[number, number]>([0, 0]);
   const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1880, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
   // (what was on the board at rest keeps its size while explaining and after "Done!")
-  const w = run && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow, c = tabs[tab]?.[1] ?? c0, look: ShellLook = { tall, low, phone, w, small: tall || low };
+  const w = run && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow, c = cards?.[tab]?.c ?? tabs[tab]?.[1] ?? c0, look: ShellLook = { tall, low, phone, w, small: tall || low };
   const rootRef = useRef<HTMLDivElement>(null), cardRef = useRef<HTMLDivElement>(null), figRef = useRef<HTMLDivElement>(null);
   const avH = availableHeight ?? 800, one = tall || low || w < 640; // (a tablet held sideways: beside each other too)
   const [figMax, setFigMax] = useState(9999), [figW, setFigW] = useState(0);
@@ -201,13 +206,23 @@ export function BoardShell({ mem, tabs = [], c: c0 = '#38bdf8', top, tab = 0, on
   // (the lines come in one of three ways, never the same twice in a row)
   const [way, setWay] = useState(0);
   useLayoutEffect(() => { if (!enter) return; const x = [0, 1, 2].filter(v => v !== mem.line), v = x[Math.floor(Math.random() * x.length)]; mem.line = v; setWay(v); }, [enter, mem]);
+  const tabCar = (phone || low) && tabs.length >= 4;
+  // (it. 1062) a tab: in the row, or on the carousel (a phone, four or more: they would wrap)
+  const tabBtn = (i: number, inCar = false) => {
+    const [t, tc] = tabs[i];
+    const on = tab === i;
+            return <button key={t} type="button" data-vo-tab={i} onClick={() => { if (!run) onPick?.(i); }} disabled={run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black ${/\d|²|\(/.test(t) ? 'tracking-[0.03em]' : 'uppercase tracking-[0.1em]'} ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
+              style={{ ...(on ? { borderColor: tc, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${tc} 42%, #1b2330), color-mix(in srgb, ${tc} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${tc} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...(inCar ? { transition: TAB_T } : tabGo(i, on)), ...(row2.ix.includes(i) ? { marginTop: row2.down ? 14 : 0 } : {}) }}>{t}{on && (
+              <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`} style={{ color: `color-mix(in srgb, ${tc} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {i + 1} of {tabs.length}</span>
+            )}</button>;
+  };
   const phoneRest = phone && !run, shown = run ? f : 99;
   const line = (x: ShLine, i: number) => (
     <span key={`${tab}-${x.id ?? i}-${enter}`} data-vo-line={x.id} data-wand-answer={x.answer ? '' : undefined}
       className={`text-balance max-w-full transition-all duration-500 ${x.big ? `${one ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1 text-[0.9rem]' : phone ? 'px-4 py-1.5 text-[1.05rem]' : 'px-6 py-2.5'} ${!low && !phone ? (one ? 'text-[1.3rem]' : w < 800 ? 'text-[1rem] px-4!' : w < 1000 ? 'text-[1.1rem]' : w < 1150 ? 'text-[1.2rem]' : w < 1300 ? 'text-[1.4rem]' : 'text-[1.7rem]') : ''} font-bold text-white` : ''}`}
       style={{ opacity: i <= shown ? 1 : 0, transform: i <= shown ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(c) : {}), ...(!run && enter ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][way]} 1.4s ${(0.15 + i * 0.09).toFixed(2)}s cubic-bezier(.5,.05,.3,1) both` } : {}) }}>
       {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-300">{x.l}</span></>
-        : <>{x.k && <span className="font-extrabold mr-[0.45em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{x.k}:</span>}{x.l}</>}
+        : <>{x.k && <span className="font-extrabold mr-[0.45em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
     </span>
   );
   return (
@@ -215,15 +230,13 @@ export function BoardShell({ mem, tabs = [], c: c0 = '#38bdf8', top, tab = 0, on
       <div ref={cardRef} data-vo-board data-tour-avoid style={{ minHeight: run && !under && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }}
         className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         {top}
-        {tabs.length > 0 && <div ref={tabsRef} data-vo-tabs className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
-          {tabs.map(([t, tc], i) => {
-            const on = tab === i;
-            return <button key={t} type="button" data-vo-tab={i} onClick={() => { if (!run) onPick?.(i); }} disabled={run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black ${/\d|²/.test(t) ? 'tracking-[0.03em]' : 'uppercase tracking-[0.1em]'} ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
-              style={{ ...(on ? { borderColor: tc, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${tc} 42%, #1b2330), color-mix(in srgb, ${tc} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${tc} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...tabGo(i, on), ...(row2.ix.includes(i) ? { marginTop: row2.down ? 14 : 0 } : {}) }}>{t}{on && (
-              <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`} style={{ color: `color-mix(in srgb, ${tc} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {i + 1} of {tabs.length}</span>
-            )}</button>;
-          })}
+        {cards && !run && <CardCarousel items={cards} ix={tab} onPick={i => onPick?.(i)} small={tall || low} />}
+        {/* (explaining: the picked case alone, raised, in the middle) */}
+        {cards && run && <div className="flex justify-center mb-3 pb-1"><span data-sh-case className={`rounded-[1.1rem] border px-4 py-1.5 font-black uppercase tracking-[0.1em] text-white ${low ? 'text-[0.62rem]' : tall ? 'text-[0.72rem]' : 'text-[0.85rem]'}`} style={{ borderColor: c, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` }}>{cards[tab]?.name}</span></div>}
+        {tabs.length > 0 && !tabCar && <div ref={tabsRef} data-vo-tabs className={`flex flex-wrap items-center justify-center gap-1.5 ${phone ? 'gap-y-1.5' : 'gap-y-5'} mb-2 pb-4`} style={{ perspective: 600 }}>
+          {tabs.map((_, i) => tabBtn(i))}
         </div>}
+        {tabCar && <ShapeCarousel order={tabs.map((_, i) => i)} cur={tab} onPick={i => { if (!run) onPick?.(i); }} render={(i) => tabBtn(i, true)} show={3} gone={gone} locked={run} small gap={6} sizeKey={`${low}-${phone}-${tabs.length}`} />}
         <div style={{ overflowX: 'clip' }} className={`${phone ? '-mx-2.5 px-2.5' : ''} ${under ? 'flex flex-col' : 'grid'} items-center gap-3 ${one ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
           <div data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ position: under || beside ? 'sticky' : 'relative', top: beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2 }}>
             {/* (the lines pass behind it) */}

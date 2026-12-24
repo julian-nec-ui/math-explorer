@@ -24,6 +24,11 @@ import { arStops } from './tours/arStops';
 import { ivStops } from './tours/ivStops';
 import { unStops } from './tours/unStops';
 import { iqStops } from './tours/iqStops';
+import { ltStops } from './tours/ltStops';
+import { fmStops } from './tours/fmStops';
+import { fcStops } from './tours/fcStops';
+import { afStops } from './tours/afStops';
+import { qdStops } from './tours/qdStops';
 
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   probability: probStops(),
@@ -56,6 +61,16 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   unions: unStops(),
   // (it. 1031) Inequalities' own tour
   inequal: iqStops(),
+  // (it. 1060) Like terms' own tour
+  liketerms: ltStops(),
+  // (it. 1061) Short formulas' own tour
+  formulas: fmStops(),
+  // (it. 1062) Factoring's own tour
+  factoring: fcStops(),
+  // (it. 1063) Algebraic fractions' own tour
+  algfrac: afStops(),
+  // (it. 1064) Quadratic equations' own tour
+  quadratic: qdStops(),
   addition: [
     tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),

@@ -16,15 +16,15 @@ export const UNITS: Record<string, Unit> = {
       ['≥', 'Inequalities', 'Solved like an equation; the answer is an interval.', '2x + 1 ≥ 7 → x ≥ 3', 'inequal'],
     ] },
     { name: 'Working with Letters', subs: [
-      ['3x', 'Like terms', 'Adding and multiplying numbers and letters.', '3x + 5x = 8x'],
-      ['a²', 'Short formulas', 'The square of a sum, the difference of squares.', '(a + b)² = a² + 2ab + b²'],
-      ['( )', 'Factoring', 'A sum written as a product.', 'x² − 9 = (x − 3)(x + 3)'],
-      ['/', 'Algebraic fractions', 'Made simpler, added, multiplied.', '(x² − 1) : (x − 1) = x + 1'],
+      ['3x', 'Like terms', 'Adding and multiplying numbers and letters.', '3x + 5x = 8x', 'liketerms'],
+      ['a²', 'Short formulas', 'The square of a sum, the difference of squares.', '(a + b)² = a² + 2ab + b²', 'formulas'],
+      ['( )', 'Factoring', 'A sum written as a product.', 'x² − 9 = (x − 3)(x + 3)', 'factoring'],
+      ['/', 'Algebraic fractions', 'Made simpler, added, multiplied.', '(x² − 1) : (x − 1) = x + 1', 'algfrac'],
     ] },
     { name: 'Equations', subs: [
       ['x', 'Equations', 'Solving for x, like a balance.', '2x + 3 = 11 → x = 4', 'equations'],
       ['∩', 'Systems of Equations', 'Two lines, one point on both.', 'y = 2x + 1, y = −x + 7', 'systems'],
-      ['x²', 'Quadratic equations', 'x squared: two answers, one or none.', 'x² − 5x + 6 = 0'],
+      ['x²', 'Quadratic equations', 'x squared: two answers, one or none.', 'x² − 5x + 6 = 0', 'quadratic'],
     ] },
     { name: 'Functions', subs: [
       ['f', 'Functions', 'Input, output, tables and graphs.', 'f(3) = 9', 'functions'],

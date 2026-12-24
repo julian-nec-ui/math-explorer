@@ -35,6 +35,7 @@ import { makeAr } from '../model/arModel';
 import { makeIv } from '../model/ivModel';
 import { makeUn } from '../model/unModel';
 import { makeIqQ } from '../model/iqModel';
+import { g8MakeById } from '../model/g8Model';
 import { fracNodes } from '../../math/inlineFrac';
 import { radText } from '../../operations/grade8/pyGeo';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
@@ -55,7 +56,8 @@ const MAKERS: [keyof LessonDef, Maker | undefined][] = [['line', makeLine as Mak
 const sectionsOf = (def: LessonDef): Sec[] => {
   const out: Sec[] = [{ label: 'Learn', pages: def.pages?.() ?? [] }];
   const hit = MAKERS.find(([k]) => Array.isArray(def[k]));
-  const kinds = hit ? (def[hit[0]] as string[]) : undefined, make = hit?.[1];
+  // (it. 1065) the five new subjects: their maker by the lesson's id
+  const kinds = hit ? (def[hit[0]] as string[]) : def.g8, make = hit ? hit[1] : def.g8 ? (g8MakeById(def.id) as Maker | undefined) : undefined;
   if (def.examples && kinds) out.push({ label: 'Show me', pages: probShowPages(kinds, def.plv ?? 1, 3, make) });
   // (it. 840) the column's operations: Show me how's steps, a few to a card, beside the column as they leave it
   else if (def.examples) out.push({ label: 'Show me', pages: [], demos: demoChunks(def) });
