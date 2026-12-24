@@ -233,7 +233,10 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
         if (!lk.base) lk.base = { pos: p0, sx: view.scrollLeft, sy: view.scrollTop };
         const b = lk.base;
         const held: Pos = { ...b.pos, left: b.pos.left - (view.scrollLeft - b.sx), top: b.pos.top - (view.scrollTop - b.sy) };
-        if (!placeHold.on && next.top > held.top + 2) { b.pos = { ...b.pos, top: b.pos.top + (next.top - held.top) }; held.top = next.top; }
+        // (it. 1078) a phone on its side: it moves only if a row written meanwhile came under it, to the place that covers less
+        if (placed.cost && !placeHold.on) {
+          if (placed.cost(held.left, held.top) > placed.cost(next.left, next.top) + 150) { lk.base = { pos: next, sx: view.scrollLeft, sy: view.scrollTop }; Object.assign(held, { up: false }, next); }
+        } else if (!placeHold.on && next.top > held.top + 2) { b.pos = { ...b.pos, top: b.pos.top + (next.top - held.top) }; held.top = next.top; }
         next = held;
       }
       // (it. 294) whatever placed it — the held place included —: never under the How-to-use bar
@@ -337,6 +340,13 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       const floor = Math.min(window.innerHeight, barsTop()) - 8;
       if (b.bottom > floor) window.scrollBy({ top: Math.min(b.bottom - floor, Math.max(0, b.top - 8)), behavior: 'smooth' });
       else if (b.top < 0) window.scrollBy({ top: b.top - 8, behavior: 'smooth' });
+      // (it. 1078) a small upright phone, a card with words under its picture: held up by the screen's foot it lay over the last line — the
+      // page goes up by that much, and the balloon under the line
+      const card = b.bottom > floor - 6 && window.innerWidth < window.innerHeight ? viewRef.current?.querySelector('[data-say-left]:not([data-say-wand])') : null;
+      if (card && b.bottom <= floor + 1) {
+        const last = Math.max(...[...card.querySelectorAll('p, span')].filter(e => e.checkVisibility({ opacityProperty: true })).map(e => e.getBoundingClientRect().bottom));
+        if (last + 14 > b.top) window.scrollBy({ top: last + 14 - b.top, behavior: 'smooth' });
+      }
     };
     t = window.setTimeout(look, SETTLE_MS);
     return () => window.clearTimeout(t);

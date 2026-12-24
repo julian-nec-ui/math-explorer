@@ -145,13 +145,14 @@ export default function RatiosBoard({ num1, run, onStatus, onDone, availableWidt
         </g>
       </svg>
       <div ref={numRef} data-ra-num data-tour-avoid className="flex flex-col items-center gap-1 min-h-[4.5rem] text-center" aria-live="polite">
-        <div className="text-[1.45rem] sm:text-[1.8rem] font-extrabold leading-tight">
+        {/* (it. 1078) a phone: the four equal ratios on one line (the last number stood alone on a second one) */}
+        <div className={`${end >= 1 && g === 1 ? 'max-sm:text-[1.1rem] side:text-[1.2rem]! whitespace-nowrap' : 'max-sm:text-[1.45rem]'} sm:text-[1.8rem] font-extrabold leading-tight`}>
           <span style={{ color: RA_BLUE.text }}>{a}</span><span className="text-zinc-300"> : </span><span style={{ color: RA_GREEN.text }}>{b}</span>
           {end >= 1 && (g > 1
             ? <span style={{ animation: 'efCutIn 0.6s ease both' }}><span className="text-zinc-300"> = </span><span style={{ color: RA_BLUE.text }}>{sa}</span><span className="text-zinc-300"> : </span><span style={{ color: RA_GREEN.text }}>{sb}</span><span className="text-[0.6em] font-bold text-zinc-400"> (simplest)</span></span>
             : <span style={{ animation: 'efCutIn 0.6s ease both' }}>{[2, 3, 4].map(k => <span key={k}><span className="text-zinc-300"> = </span><span style={{ color: RA_BLUE.text }}>{a * k}</span><span className="text-zinc-300"> : </span><span style={{ color: RA_GREEN.text }}>{b * k}</span></span>)}</span>)}
         </div>
-        <p className="text-[0.95rem] sm:text-[1.05rem] font-semibold text-zinc-300" style={fade(end >= 2)}>
+        <p className="text-[0.84rem] sm:text-[1.05rem] side:text-[0.84rem]! text-balance font-semibold text-zinc-300" style={fade(end >= 2)}>
           blue is <b style={{ color: RA_BLUE.text }}>{a}/{a + b}</b> of all · <b style={{ color: RA_BLUE.text }}>{rate}</b> blue for every <b style={{ color: RA_GREEN.text }}>1</b> green
         </p>
       </div>

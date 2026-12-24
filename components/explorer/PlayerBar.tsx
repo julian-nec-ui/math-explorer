@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { GROUP_BOX } from './ActionButtons';
 import { PauseNav } from './ControlsColumn';
@@ -72,6 +72,28 @@ export function PlayerBar({ show, lift, top = false, left = false, ...nav }: { t
   const side = useSyncExternalStore(subscribeSide, () => window.matchMedia(SIDE_MQ).matches, () => false);
   const at = useTopPlace(top, barRef);
   const under = useUnderCard(show && !lift, barRef);
+  // (it. 1078) a phone, the explanation over: the choices come back over the exercise and pushed the answer under the screen's foot, or
+  // under the last balloon — once they are back the page goes up: on its side just enough to show the answer (never past the first
+  // number), upright, a card with its last line covered, to its end, where the line, the balloon and this bar stand one under the other
+  useEffect(() => {
+    if (!show || lift || !window.matchMedia(`${SIDE_MQ}, (max-width: 47.99rem)`).matches) return;
+    const boxes = (sel: string) => [...document.querySelectorAll(sel)].filter(e => !e.closest('[data-explain-box]') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(e => e.getBoundingClientRect()).filter(r => r.height > 0);
+    const look = () => {
+      if (document.querySelector('.steps-scroll [data-say-wand]')) return;
+      const card = boxes('.steps-scroll [data-say-left] :is(p, span, b)');
+      if (!side) {
+        const say = document.querySelector('[data-explain-box]')?.getBoundingClientRect();
+        if (say && card.length && Math.max(...card.map(r => r.bottom)) + 10 > say.top) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+        return;
+      }
+      const rs = [...card, ...boxes('.steps-scroll .rounded-md.border-2, .steps-scroll [data-prob-board-pic]')];
+      if (!rs.length) return;
+      const over = Math.min(Math.max(...rs.map(r => r.bottom)) + 14 - window.innerHeight, Math.min(...rs.map(r => r.top)) - 10);
+      if (over > 1) window.scrollBy({ top: over, behavior: 'smooth' });
+    };
+    const a = window.setTimeout(look, 900), b = window.setTimeout(look, 1900);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, [show, side, lift]);
   const bar = (
     <div ref={barRef} role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
       style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : under !== null ? { bottom: under } : undefined}

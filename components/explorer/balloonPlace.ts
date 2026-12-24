@@ -15,7 +15,7 @@ export const barsTop = (): number => Math.min(Infinity, ...[...document.querySel
 
 // the balloon's place on the panel (null: nothing to point at yet), with the panel's box and the balloon's height
 // (`minTop`, it. 507: the balloon's top not above this — a phone's repeated addition stands under the operands' line)
-export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, panel: HTMLElement, minTop?: number): { pos: Pos; pr: DOMRect; bh: number } | null {
+export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, panel: HTMLElement, minTop?: number): { pos: Pos; pr: DOMRect; bh: number; cost?: (left: number, top: number) => number } | null {
   const shown = (els: Element[]) => els.filter(a => a.isConnected && !a.closest('[data-drum]')).map(a => a.getBoundingClientRect()).filter(r => r.width && r.height);
   // 'auto' (multiplication, division, fractions): the lit digits, under everything drawn
   // (a board that keeps the room for its rows still to come marks it data-say-room: the balloon goes under that room,
@@ -207,6 +207,31 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     }
     if (bestL !== null) { left = bestL; px = Math.round(Math.max(16, Math.min(w - 16, x - left))); }
   }
+  // (it. 1078, Julian) a phone on its side, fractions above all: no room under, no room beside, and it lay over the second fraction or
+  // the multiples: the place on the screen where it covers least (nothing, nearly always), the nearest one; its arrow only when it still
+  // points at what it speaks of
+  let cost: ((l: number, t: number) => number) | undefined;
+  if (!free && window.matchMedia('(max-height: 37.49rem)').matches && window.innerWidth > window.innerHeight) {
+    const all = [...obstacles, ...rs, ...shown([...view.querySelectorAll('.rounded-md.border-2, [data-variant]')].filter(e => !box.contains(e))), ...shown([...document.querySelectorAll('[data-rows] button, .tt-pop')])];
+    cost = (l, tt) => all.reduce((s, o) => {
+      // (12px more at its left and top: the round fold button stands out of that corner)
+      const ox = Math.min(pr.left + l + w, o.right) - Math.max(pr.left + l - 12, o.left), oy = Math.min(pr.top + tt + bh, o.bottom) - Math.max(pr.top + tt - 12, o.top);
+      return ox > 2 && oy > 2 ? s + ox * oy + 200 : s;
+    }, 0);
+    if (cost(left, tp) > 0) {
+      const l1 = Math.max(vr.left - pr.left + 4, 6 - pr.left), l2 = Math.max(l1, Math.min(hi, window.innerWidth - 6 - w - pr.left)), t1 = Math.max(vr.top, 6) - pr.top, t2 = Math.max(t1, floor);
+      const ax = x, ay = Math.max(...rs.map(r => r.bottom)) - pr.top;
+      let best = { l: left, t: tp, s: cost(left, tp) };
+      for (let l = l1; l <= l2 + 0.5; l += Math.max(8, (l2 - l1) / 60)) for (let tt = t1; tt <= t2 + 0.5; tt += 8) {
+        const s = cost(l, tt) + 0.4 * (Math.max(0, l - ax, ax - l - w) + Math.max(0, tt - ay, ay - tt - bh));
+        if (s < best.s) best = { l, t: tt, s };
+      }
+      left = Math.round(best.l); tp = Math.round(best.t);
+      side = false; py = 0; px = Math.round(Math.max(16, Math.min(w - 16, x - left)));
+      const points = tp >= ay - 2 && x > left + 14 && x < left + w - 14;
+      if (!points) return { pos: { left, top: tp, px: Math.round(w / 2), side: false, py: 0, nop: true }, pr, bh, cost };
+    }
+  }
   // (Julian, it. 288) How to use: the balloon must never cover anything — not what it speaks of, not the controls
   // around it, not the tour bar — and must stay on the screen. Places are tried in order: under what it speaks of
   // (centred, then moved right, then left), then to its right (centred on it, then moved down / up); the first that
@@ -280,5 +305,5 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     // (Julian, it. 289 → it. 420) on a phone too it stands by what it speaks of, its arrow pointing at it — under,
     // beside or above, wherever it covers least — no longer docked at the top or bottom of the screen
   }
-  return { pos: { left, top: Math.round(tp), px, side, py, up, dock }, pr, bh };
+  return { pos: { left, top: Math.round(tp), px, side, py, up, dock }, pr, bh, cost };
 }

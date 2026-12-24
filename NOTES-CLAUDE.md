@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1077) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1078) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -780,13 +780,20 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1078 — A phone on its side: the balloon covers nothing on fractions; the answer in sight at the end; Next during "Done!" (24 Dec)
+- balloonPlace: a phone on its side (not `free`): when the usual place covers a digit, a chip, a multiple or a key, the screen is searched for the place that covers least, the nearest one (`cost`; +12px at its left and top for the fold button); no arrow when it no longer stands under what it speaks of. ExplainBalloon: a held balloon moves there only if something written meanwhile came under it.
+- PlayerBar: the explanation over, on a phone, the page goes up by itself once the choices are back (0.9 and 1.9 s): on its side just enough to show the answer, upright to its end when a card's last line is under the balloon.
+- Ratios on a phone: the four equal ratios on one line, the line under them smaller.
+- FIXED, old bug (useExplanation): Next pressed while "Done!" was still being said waited for a step that never came: a still copy of the board (`.mx-cover-clone`) stayed on the screen and Pause / Back / Next were gone. `endNow` ends the explanation at once.
+- To test sideways: iframes only of ONE grade at a time (they share sessionStorage `mx-grade`: another grade changes the subject in all of them).
+
 ### 1077 — Home, Explore math, the How it works tour and the Roadmap get the app's keys; every subject checked (24 Dec)
 - `fields.tsx` Btn = `mxk mxk-ho` (calm teal, new in keys.css) with an `icon`; Cancel = `mxk-no`. `.mxk.site-start` takes --m / --t from its panel's colours, ▶ before the words (the pulse as it was). Explore's arrows and the Roadmap's = `mxk-nv`, « ». Tour: `mxk-pa / re / ag / cl`, Create an account `mxk-ck`. Roadmap's chapters: keys that pick (roadmap.css `.u-chap`). KeyIcon: go, user, send.
 - FIXED on the way: the start pages' tabs were cut ("Ho…") at 820 px (the row's gaps; SiteTabs' fit counts a cut word too); quadratic's long line cut on a small phone (it breaks after its comma); "1x = 5" in the Equations test; the icons over How to use beside a long name on an upright phone (Title: the row keeps its height; useHeaderLayout: the header's top read again after the name shrinks — a scrolled page moves).
 - PlayerBar (Pause / Back / Next once an explanation is over): a phone sideways: in <body> (in the panel `fixed` counts from the panel's end — it was off the screen), at the right, or at the left (`left`) with a wide card; a phone upright: `bottom-3`. The × Table key stands over it.
 - Phone sideways, wide cards: `cardAside` keeps the balloon's room while the last balloon stays too; the balloon is narrow there (`data-say-left`); 20.75rem on a small phone with the voice's box. VoiceDock at the window's foot: above the bar when they would meet (820). The last balloon is never narrower than Summary + the round buttons.
 - CHECKED, automatically + looked at (an iframe per size, a script that clicks and lists: page overflow, keys over keys, keys off the screen, cut words, console errors): all 28 subjects — Explain to Me from start to end at 1440×900, 390×844, 360×740, 820×1180, 844×390, 667×375; every lesson's Learn / Show me / Try it, a whole test with its results page, How to use to its end at 390×844, 844×390, 820×1180. No errors.
-- Known, small: 360×740, Tenths / Ratios: the last balloon covers the last small line (the page scrolls); sideways, Fractions: the balloon can cover the second fraction.
+- (the two small things left open here: mended in it. 1078)
 
 ### 1076 — The clock's words and the second hand's tip (24 Dec)
 - The clock's words: "the long orange hand" everywhere (board, lessons, tests); the second hand's tip a brighter, metallic red.

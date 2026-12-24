@@ -106,9 +106,12 @@ export function useExplanation() {
   
   // Explain to Me waits START_DELAY_MS after clearing (see begin): a reset or Stop in that time cancels the start
   const startRef = useRef(0);
+  // (it. 1078) the board is done, its last words still being said: what ends the explanation now (Next pressed meanwhile)
+  const endNow = useRef<(() => void) | null>(null);
   const resetResult = (keepBoard = false) => {
     window.clearTimeout(startRef.current);
     endGen.current++;
+    endNow.current = null;
     if (!keepBoard) uncover(false);
     if (seekingRef.current) stopSeek();
     navReset();
@@ -190,8 +193,9 @@ export function useExplanation() {
     setFrontier({ step: frontierRef.current.step, done: true, live: null });
     timerHold();
     const g = ++endGen.current;
-    const end = () => { if (g !== endGen.current) return; setIsAnimating(false); if (!explainHoldsDone()) explainFadeAway(); };
+    const end = () => { if (g !== endGen.current) return; endGen.current++; endNow.current = null; setIsAnimating(false); if (!explainHoldsDone()) explainFadeAway(); };
     if (sought) { end(); return; }
+    endNow.current = end;
     void (async () => {
       const heard = await explainSpoken();
       await explainGate();
@@ -292,6 +296,8 @@ export function useExplanation() {
   };
   const nextStep = () => {
     if (!canNext || !tapOk()) return;
+    // (it. 1078: no step left — it waited for one, a still copy of the board stayed on the screen and the keys were gone)
+    if (endNow.current) { if (paused) { resumeAll(); setPaused(false); } endNow.current(); return; }
     // (paused: it runs again — unseen — to the next step)
     makeCover();
     if (paused) { resumeAll(); setPaused(false); timerGo(); }
