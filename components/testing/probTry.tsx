@@ -4,12 +4,13 @@
 // (a level, 10 questions, the results with the right answers). One question at a time: its picture, its words in the
 // balloon (read aloud, Voice only too), the answer typed as a fraction (numerator over denominator) on the keypad — or
 // a choice (impossible … certain), or a number (a prediction). 3/6 is as right as 1/2
+import { KeyWords } from '../ui/KeyIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { radText } from '../operations/grade8/pyGeo';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
-import { CANCEL, LABEL, NEW_TEST, RESUME, SHOW_ME, START_TEST, TIGHT } from './testUi';
+import { CANCEL, CHECK, LABEL, NEW_TEST, NEXT, SHOW_ME, START_TEST } from './testUi';
 import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './model/probModel';
 import { TestPdfButton, type TestRun } from './pdf/TestPdf';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
@@ -22,16 +23,8 @@ import { WorkLine, isWork } from './lessons/work';
 import { type Page } from './lessons/lessonExamples';
 
 const RIGHT_C = '#4ade80', WRONG_C = '#ff6b9a';
-// (it. 380, Julian) Next / Finish / See results after an answer: blue #236bb3 — not the green of Check — in the same gradient
-// as the green buttons (darker edges, a light band in the middle)
-// (it. 381, Julian) Check and Next the same: as wide as the keypad, under it, the same height, light band and shadows —
-// Check green, Next blue #236bb3
-const WIDE_KEY = 'col-span-4 flex items-center justify-center gap-2 h-10 land:h-[1.85rem] rounded-md border text-[0.95rem] font-black uppercase tracking-wide text-white cursor-pointer [text-shadow:0_1px_1px_rgba(0,0,0,0.4)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-2px_0_rgba(0,0,0,0.2),0_2px_0_rgba(0,0,0,0.6),0_4px_8px_rgba(0,0,0,0.35)] transition-[filter,translate] duration-150 hover:brightness-115 active:translate-y-[2px] disabled:opacity-40 disabled:pointer-events-none';
-// (it. 1065: bevelled like Start test — lit bands 5px in from the edges)
-const CHECK_BTN = `${WIDE_KEY} border-[#10301a] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#10301a_0,#6fa57a_5px,#1f5a2a_12px,#1f5a2a_calc(100%_-_12px),#6fa57a_calc(100%_-_5px),#10301a_100%)]`;
-const NEXT_BTN = `${WIDE_KEY} border-[#123d68] bg-linear-[90deg,#1b5a99_0%,#236bb3_35%,#5b97d6_55%,#1f63a8_80%,#164b80_100%]`;
-// "Next »": the chevrons twice as big
-const nextWords = (label: string): ReactNode => (label.endsWith('»') ? <>{label.slice(0, -1).trim()}<span aria-hidden="true" className="text-[2em] leading-[0] -mt-[0.12em]">»</span></> : label);
+// (it. 381, Julian) Check and Next the same: as wide as the keypad, under it, the same height — Check green, Next blue
+const WIDE = 'mxk-wide col-span-4';
 // (every kind before any comes back: shuffled rounds of them)
 const pickKinds = <K,>(kinds: K[], k: number, r = freshRng()): K[] => { const out: K[] = []; while (out.length < k) out.push(...r.shuffle(kinds)); return out.slice(0, k); };
 // (it. 704) the same questions, Try it and test for Slope & Lines too: `make` makes one question of a kind (lineModel)
@@ -125,14 +118,14 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
   }, [ans.t]);
   // (it. 491) the Lessons tour's Try it stop finds the keys and the right one by these (as in TryIt)
   if (ans.t === 'choice') return (
-    <div data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-1.5 land:max-w-[14rem]">
+    <div data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-(--k-gap) land:max-w-[14rem]">
       {ans.opts.map(o => {
         const picked = chosen === o, right = done && o === ans.v;
         return (
           <button key={o} type="button" disabled={done} onClick={() => { setChosen(o); onCheck(o === ans.v, o); }}
             // (it. 1065, Julian: "the keys that answer a question bevelled on their edges, with that shadow") the answers are push keys, as
             // Show me / Yes / No: blue; once checked the right one green, a wrong pick red
-            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${TIGHT} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'normal-case! text-[1.05rem]! tracking-normal!' : 'text-[0.85rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}>{radText(o)}</button>
+            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}><span>{radText(o)}</span></button>
         );
       })}
       {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}
@@ -149,7 +142,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
       ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
       <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 land:gap-1 w-[13.5rem] land:w-[10.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
-        <button type="button" disabled={done || !ready} onClick={check} className={CHECK_BTN}>Check</button>
+        <button type="button" disabled={done || !ready} onClick={check} className={`${CHECK} ${WIDE}`}><KeyWords n="check" t="Check" /></button>
         {next}
       </div>
     </div>
@@ -186,9 +179,9 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
         {/* (it. 1025) the working, under the figure as in Learning, once it is answered */}
         {work && <div className="flex flex-col items-center gap-2 land:gap-1">{work.map((w, i) => <WorkLine key={i} w={w} />)}</div>}
         <Balloon text={text} k={k + (res ? 1 : 0)} />
-        <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2">
+        <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2 pb-1">
           <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })}
-            next={res ? <button type="button" className={`${NEXT_BTN} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}>{nextWords(nextLabel)}</button> : undefined} />
+            next={res ? <button type="button" className={`${NEXT} ${WIDE} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}><KeyWords n="list" t={nextLabel} /></button> : undefined} />
         </div>
       </div>
     </div>
@@ -207,9 +200,9 @@ export function ProbTry({ kinds, lv, onFinish, next, make = makeProb }: { kinds:
     <div className="animate-demo-in flex flex-col items-start gap-4 py-2">
       <span className="animate-pop-in text-[1.6rem] sm:text-[2rem] font-black leading-none" style={{ color: score === qs.length ? RIGHT_C : GOLD }}>{score === qs.length ? 'Well done!' : 'Good work!'} {score} / {qs.length}</span>
       <p className="text-[1.05rem] text-zinc-200">{score === qs.length ? 'All right! ' : 'Practice makes it easy. '}<b className="text-white">Want more?</b></p>
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-        <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={() => { voiceHush(); finished.current = false; setRound(x => x + 1); setI(0); setScore(0); }}>3 more</button>
-        <button type="button" className={`${RESUME} ${TIGHT}`} onClick={() => { voiceHush(); next.go(); }}>{next.label}</button>
+      <div className="flex flex-wrap gap-(--k-gap)">
+        <button type="button" className={START_TEST} onClick={() => { voiceHush(); finished.current = false; setRound(x => x + 1); setI(0); setScore(0); }}><KeyWords n="dice" t="3 more" /></button>
+        <button type="button" className={NEXT} onClick={() => { voiceHush(); next.go(); }}><KeyWords n="list" t={next.label} /></button>
       </div>
     </div>
   );
@@ -294,7 +287,7 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
       <p className="text-[1rem] sm:text-[1.1rem] text-zinc-300 leading-relaxed">A test of <b className="text-white">{TEST_N} questions</b>. Choose a level, then press <b className="text-[#4ade80]">Start test</b>. {hint}</p>
       {/* (it. 1065, Julian: "a key that picks something and stays on the screen: round corners, 3D") the levels: rounded, raised, the chosen one lit in its colour and pressed a little */}
       {/* (it. 832) as many columns as the panel has room for — 4 on a wide one, 2 in the test column beside the board (a tablet upright: the names ran out of their boxes) */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2 w-full">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-(--k-gap) w-full">
         {levels.map((x, k) => (
           <button key={x.id} type="button" onClick={() => setLvl(k)} aria-pressed={k === lvl}
             className={`flex flex-col items-start gap-1 p-2.5 rounded-xl border-2 text-left cursor-pointer transition-[border-color,box-shadow,translate] duration-200 bg-linear-[180deg,#252a35_0%,#161a21_100%] ${k === lvl ? 'translate-y-px' : 'border-zinc-700 hover:border-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.55),0_6px_10px_rgba(0,0,0,0.35)] active:translate-y-[2px]'}`} style={k === lvl ? { borderColor: x.color, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 rgba(0,0,0,.55), 0 0 14px color-mix(in srgb, ${x.color} 45%, transparent)` } : undefined}>
@@ -303,9 +296,9 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-        <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={start}>Start test</button>
-        <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { voiceHush(); setPhase('show'); }}>Show me how</button>
+      <div className="flex flex-wrap gap-(--k-gap)">
+        <button type="button" className={START_TEST} onClick={start}><KeyWords n="play" t="Start test" /></button>
+        <button type="button" className={SHOW_ME} onClick={() => { voiceHush(); setPhase('show'); }}><KeyWords n="eye" t="Show me how" /></button>
       </div>
       {hist.length > 0 && (
         <div data-prob-history className="flex flex-col gap-1">
@@ -347,9 +340,9 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
             </li>
           ))}
         </ol>
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-          <button type="button" className={`${NEW_TEST} ${TIGHT}`} onClick={toSetup}>New test</button>
-          <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={start}>Again</button>
+        <div className="flex flex-wrap gap-(--k-gap)">
+          <button type="button" className={NEW_TEST} onClick={toSetup}><KeyWords n="dice" t="New test" /></button>
+          <button type="button" className={START_TEST} onClick={start}><KeyWords n="again" t="Again" /></button>
           {marks.length > 0 && <TestPdfButton run={results} opLabel={opLabel} />}
         </div>
       </div>
@@ -378,7 +371,7 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
         }} />
       {/* (it. 948, Julian) Stop test: ends it here, with the answers so far (their results can be exported) */}
       <div className="flex justify-end">
-        <button type="button" data-stop-test onClick={stopNow} className="text-[0.75rem] font-black uppercase tracking-wider text-zinc-400 hover:text-[#fca5a5] border border-zinc-700 hover:border-[#fca5a5]/60 rounded-full px-3 py-1 cursor-pointer">Stop test</button>
+        <button type="button" data-stop-test onClick={stopNow} className="mxk mxk-mini mxk-st"><KeyWords n="stop" t="Stop test" /></button>
       </div>
     </div>
   );

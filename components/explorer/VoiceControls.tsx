@@ -2,6 +2,7 @@
 
 // 🔊 and ▾ the voice menu (moved out of ExplainBalloon.tsx, it. 335 — unchanged), and the buttons' small name tip
 
+import { KeyIcon } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 
 import { createPortal } from 'react-dom';
@@ -323,14 +324,14 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k
       </span>}
       {/* (it. 389, Julian: "mai logic") Pause first, by the speaker; Say it again after it */}
       {(
-        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Resume' : 'Pause'} className={`mx-vbtn ${paused ? 'is-resume' : 'is-pause'}`}>
-          <svg viewBox="0 0 12 12" aria-hidden="true">{paused ? <path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /> : <path d="M3 1.5h2.2v9H3zM6.8 1.5H9v9H6.8z" fill="currentColor" />}</svg>
+        <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Resume' : 'Pause'} className={`mx-vbtn mxk ${paused ? 'mxk-re' : 'mxk-pa'}`}>
+          <KeyIcon n={paused ? 'play' : 'pause'} />
           {paused ? 'Resume' : 'Pause'}
         </button>
       )}
       {/* (it. 996, Julian) Say it again: its own colour, a round "again" arrow */}
-      <button type="button" data-say-again onClick={say} className={`mx-vbtn is-again ${noSpeaker ? '' : 'col-start-2'} desk:col-auto`}>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.4A5.2 5.2 0 1 1 11.6 4.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /><path d="M12.9 1.6v3.6H9.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <button type="button" data-say-again onClick={say} className={`mx-vbtn mxk mxk-ag ${noSpeaker ? '' : 'col-start-2'} desk:col-auto`}>
+        <KeyIcon n="again" />
         Say it again
       </button>
     </span>

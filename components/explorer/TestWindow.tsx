@@ -127,7 +127,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
       // left half was empty (a tablet held upright kept a strip of 6 rem)
       if ((kind === 'Lessons' || landFull) && sw && sw.height > 0) {
         x = GAP * rem;
-        t = (Math.max(sw.bottom, window.matchMedia(LAND).matches || !nav ? 0 : nav.height > 0 ? nav.bottom : 0) - p.top - panel.clientTop) / rem + 0.4;
+        t = (Math.max(sw.bottom, window.matchMedia(LAND).matches || !nav ? 0 : nav.height > 0 ? nav.bottom : 0) - p.top - panel.clientTop) / rem + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k-layer')) || 0.75); // (it. 1075: one layer under the switch)
       }
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));
@@ -162,7 +162,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
     <>
       <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 land:p-3 flex flex-col gap-4 max-md:gap-2 land:gap-2">
         {/* (Julian, it. 277) the way back, clear: ← Back to Learning (asked first when a test or Show me how would stop) */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-(--k-gap) flex-wrap">
           {onBack && !leaving && (
             <button type="button" onClick={onBack} title={backLabel}
               className="group shrink-0 flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-full border bg-zinc-950/60 text-[11px] font-black uppercase tracking-[1.5px] cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-zinc-800/80"
@@ -202,7 +202,7 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
         </div>,
         panel,
       )) : (
-        <div ref={phoneRef} data-test-frame onAnimationEnd={onEnd} style={{ '--test-r': '0.8125rem' } as CSSProperties} className={`mt-[0.1875rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
+        <div ref={phoneRef} data-test-frame onAnimationEnd={onEnd} style={{ '--test-r': '0.8125rem' } as CSSProperties} className={`mt-[0.1875rem] up:-mt-[0.75rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
           {body}
         </div>
       )}

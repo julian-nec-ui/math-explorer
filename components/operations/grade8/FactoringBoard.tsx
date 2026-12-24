@@ -64,7 +64,7 @@ export default function FactoringBoard({ num1, run, onStatus, onDone, availableW
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={1} hi={9} step={1} c={FC_COL[e.k]} small={small} label="the x tried" onX={setX}><Plate ok>{C.qv === C.av ? 'same ✓' : '≠'}</Plate></TryBar>
       <div data-fc-try className={`font-extrabold tabular-nums text-center text-[#e2e8f0] ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`}>{C.q} = <span className="text-[#86efac]">{C.qv}</span><span className="text-slate-500 mx-2">·</span>{C.ans} = <span className="text-[#86efac]">{C.av}</span></div>
-      <div className="w-full flex justify-center"><BigKey c={FC_COL[e.k]} small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={FC_COL[e.k]} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} tabs={TABS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.7, phone: 1.0, low: 220 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

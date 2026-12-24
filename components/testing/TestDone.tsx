@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyWords } from '../ui/KeyIcon';
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
 import { carriesOf, carryRight, carryText, decOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './model/additionModel';
@@ -116,11 +117,11 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
           <div className="text-[1.25rem] sm:text-[1.75rem] leading-snug text-zinc-300 flex flex-col gap-1 pb-1">
             {/* (Julian, phone) on one line: narrower « », less room beside them, and "Q16" for "Question 16" */}
             <span className="flex items-center gap-[0.3rem] sm:gap-[0.6875rem] text-amber-300 text-[0.9rem] sm:text-[1.35rem]">
-              <NavButton dir="prev" onClick={t.prev} disabled={!t.canPrev} slim />
+              <NavButton dir="prev" onClick={t.prev} disabled={!t.canPrev} />
               <Steady widest={[...new Set(t.questions.map(x => groupLabel(x)))].map(g => <><span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{'8'.repeat(String(t.questions.length).length)} · {g}</>)}>
                 <span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{t.review + 1} · {groupLabel(q)}
               </Steady>
-              <NavButton dir="next" onClick={t.next} disabled={!t.canNext} slim />
+              <NavButton dir="next" onClick={t.next} disabled={!t.canNext} />
             </span>
             {q.choice && (<>
             {/* (Julian) "Your answer" 20% smaller, the answer and its ✓ / ✗ 10% smaller (than 1.25rem / 1.75rem) */}
@@ -171,10 +172,10 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
           </div>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={RETAKE} onClick={t.retake}>Retake</button>
+      <div className="flex flex-wrap gap-(--k-gap) mb-2.5">
+        <button type="button" className={RETAKE} onClick={t.retake}><KeyWords n="again" t="Retake" /></button>
         {/* (Julian) both go back to the setup: Retake with the same additions, New test with everything free (the level too) */}
-        <button type="button" className={NEW_TEST} onClick={t.newTest}>New test</button>
+        <button type="button" className={NEW_TEST} onClick={t.newTest}><KeyWords n="dice" t="New test" /></button>
         {/* (it. 948, Julian) the results as a PDF — a finished test, or one ended early with Finish test; not an empty one */}
         {t.answered > 0 && <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} />}
       </div>

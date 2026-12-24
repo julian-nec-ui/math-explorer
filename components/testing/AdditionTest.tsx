@@ -11,7 +11,7 @@ import { Demo } from './TestDemo';
 import { Done } from './TestDone';
 import { Running } from './TestRunning';
 import { Setup } from './TestSetup';
-export { LeaveTestDialog, ResumeTestDialog, TestDialog, PUSH, START_TEST, TIGHT, RESUME, SHOW_ME } from './testUi';
+export { LeaveTestDialog, ResumeTestDialog, TestDialog, NEXT, START_TEST, SHOW_ME } from './testUi';
 export { Demo, markSaid, nodeText, saidMarker, type DemoLesson } from './TestDemo';
 export { widestOperand, widestResult } from './testUi';
 

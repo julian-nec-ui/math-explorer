@@ -8,7 +8,7 @@
 // voice), the formulas beside it (under it on a phone held upright), line by line
 import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { isUpright, useBoardWidth } from '../grade4/boardSize';
+import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
@@ -391,7 +391,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const exs = useMemo(() => (area ? areaExamples : examplesOf)(numberValue(num1)), [num1, area]);
   const tall = isUpright(availableWidth, availableHeight);
   // (a phone held sideways: the board narrow beside the buttons — a smaller shape, small words)
-  const low = !tall && (availableWidth ?? 640) < 520;
+  const low = isLowBoard(tall, availableWidth);
   const w0 = useBoardWidth(tall ? 340 : 720, tall ? 420 : 380, availableWidth, availableHeight);
   // (a phone held sideways: all the width there is beside the buttons — the page may scroll down a little)
   // (Julian, it. 951: the board 40% bigger on desktop and tablet, the phone as it is) a wide screen / a tablet held
@@ -945,7 +945,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     sc.style.overflow = 'visible';
     return () => { sc.style.overflow = ''; };
   }, [under, side, beside, own]);
-  const ctrls = <div className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} />}</div>;
+  const ctrls = <div className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={tall || low} wide={!tall && !low} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,

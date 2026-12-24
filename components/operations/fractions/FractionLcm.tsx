@@ -15,8 +15,8 @@ export function primeFactorRows({ fact, fRows, lcmPicks, picked, pastLcm, reg, D
     <div data-follow-done={pastLcm || undefined} className="mt-4 grid grid-cols-1 sm:grid-cols-[auto_auto] items-center gap-x-3 gap-y-1 sm:gap-y-2">
       {fRows.slice(0, fact.rows).map((row, r) => (
         <div key={r} className="contents">
-          <span className="whitespace-nowrap text-left text-xs font-bold text-zinc-400 mt-1 sm:mt-0">Prime factors of {row.d}:</span>
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <span data-keep-clear className="whitespace-nowrap text-left text-xs font-bold text-zinc-400 mt-1 sm:mt-0">Prime factors of {row.d}:</span>
+          <div data-keep-clear className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {row.flat.length === 0 ? <FactorChip p={1} hidden={fact.shown[r] < 1} /> : row.flat.map((p, i) => {
               const firstOfP = row.flat.indexOf(p) === i;
               return (
@@ -42,8 +42,8 @@ export function primeFactorRows({ fact, fRows, lcmPicks, picked, pastLcm, reg, D
       ))}
       {fact.lcmRow && (
         <div className="contents">
-          <span className="whitespace-nowrap text-left text-xs font-bold text-zinc-400 mt-1 sm:mt-0">LCM:</span>
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <span data-keep-clear className="whitespace-nowrap text-left text-xs font-bold text-zinc-400 mt-1 sm:mt-0">LCM:</span>
+          <div data-keep-clear className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {lcmPicks.map((k, i) => (
               <Fragment key={k.p}>
                 {i > 0 && <Mul hidden={fact.lcm <= i} />}
@@ -74,8 +74,8 @@ export function multiplesRows({ multiples, d1, d2, pastLcm }: { multiples: Multi
     <div data-follow-done={pastLcm || undefined} className="mt-4 grid grid-cols-1 sm:grid-cols-[auto_auto] items-center gap-x-3 gap-y-1 sm:gap-y-2">
       {[{ d: d1, list: multiples.a, id: 'a' }, { d: d2, list: multiples.b, id: 'b' }].map(row => (
         <div key={row.id} className="contents">
-          <span className="whitespace-nowrap text-left text-xs font-bold text-zinc-400 mt-1 sm:mt-0">Multiples of {row.d}:</span>
-          <div className="flex justify-end gap-1 sm:gap-1.5">
+          <span data-keep-clear className="whitespace-nowrap text-left text-xs font-bold text-zinc-400 mt-1 sm:mt-0">Multiples of {row.d}:</span>
+          <div data-keep-clear className="flex justify-end gap-1 sm:gap-1.5">
             {row.list.map(v => (v === null ? (
               <span key="dots" aria-label="and so on" className="min-w-6.5 h-6.5 sm:min-w-8 sm:h-7 flex items-center justify-center text-sm sm:text-base font-black tracking-wider text-zinc-500 animate-pop-in">…</span>
             ) : (

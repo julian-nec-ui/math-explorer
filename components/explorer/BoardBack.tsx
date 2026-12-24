@@ -53,11 +53,12 @@ export function BoardBack({ view, on }: { view: { current: HTMLElement | null };
 }
 
 // the key itself: a raised bevelled metal key, an arrow and Back
-function BackKey({ ref, grade, style, className, small = false }: { ref: React.Ref<HTMLButtonElement>; grade: number | null | undefined; style: React.CSSProperties; className: string; small?: boolean }): ReactElement {
+// (`inline`, it. 1073: in the rows over the exercise, ControlsRows — not placed by measuring)
+export function BackKey({ ref, grade, style, className = '', small = false, inline = false }: { ref?: React.Ref<HTMLButtonElement>; grade: number | null | undefined; style?: React.CSSProperties; className?: string; small?: boolean; inline?: boolean }): ReactElement {
   const to = grade ? `${grade}${gradeSuffix(grade)} grade` : 'the Roadmap';
   return (
     <button ref={ref} type="button" data-board-back onClick={() => askRoadmap()} aria-label={`Back to ${to}, on the Roadmap`} title={`Back to ${to}`}
-      className={`mx-board-back fixed z-30 ${className}`} style={{ ...style, ...(small ? { transform: 'scale(.9)', transformOrigin: '0 0' } : {}) }}>
+      className={`mx-board-back ${inline ? 'inline-flex phone:[zoom:0.9]' : 'fixed z-30'} ${className}`} style={{ ...style, ...(small ? { transform: 'scale(.9)', transformOrigin: '0 0' } : {}) }}>
       <span aria-hidden="true" className="mx-board-back-arrow">
         <svg viewBox="0 0 24 24" width="18.2" height="18.2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" overflow="visible"><path className="mx-bb-shaft" d="M19 12H6" /><path className="mx-bb-head" d="M11.5 5.5 5 12l6.5 6.5" /></svg>
       </span>

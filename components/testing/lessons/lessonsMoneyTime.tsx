@@ -38,27 +38,27 @@ export const MT_LESSONS: LessonDef[] = [
     ];
   } },
   // ——— Basic: time ———
-  { id: 'mt4', examples: [], mt: ['hourHand'], plv: 0, part: 'basic', title: 'The clock’s two hands', sub: 'The short hand tells the hour', pages: () => {
+  { id: 'mt4', examples: [], mt: ['hourHand'], plv: 0, part: 'basic', title: 'The clock’s hands', sub: 'The short hand tells the hour', pages: () => {
     const h = rnd(1, 11);
     return [
-      { text: <>A clock has two hands. The <HourC>short hand</HourC> tells the <HourC>hour</HourC>. The <MinC>long hand</MinC> tells the <MinC>minutes</MinC>.</>, pic: <ClockPic c={{ hour: 3, min: 0 }} /> },
-      { text: <>When the long hand points at 12, it is an o&apos;clock time. Here the short hand points at <HourC>{h}</HourC>: it is <HourC>{h} o&apos;clock</HourC>.</>, pic: <ClockPic c={{ hour: h, min: 0 }} litH /> },
+      { text: <>A clock has three hands. The <HourC>short hand</HourC> tells the <HourC>hour</HourC>. The <MinC>long orange hand</MinC> tells the <MinC>minutes</MinC>. The thin one with the red tip counts the seconds: we read the time without it.</>, pic: <ClockPic c={{ hour: 3, min: 0 }} /> },
+      { text: <>When the long orange hand points at 12, it is an o&apos;clock time. Here the short hand points at <HourC>{h}</HourC>: it is <HourC>{h} o&apos;clock</HourC>.</>, pic: <ClockPic c={{ hour: h, min: 0 }} litH /> },
       { text: <>On a digital clock, {h} o&apos;clock is written <HourC>{h}</HourC>:<MinC>00</MinC>.</>, pic: <MtRow><ClockPic c={{ hour: h, min: 0 }} size={130} /><DigiPic c={{ hour: h, min: 0, pm: false }} ap={false} /></MtRow> },
     ];
   } },
   { id: 'mt5', examples: [], mt: ['minutes'], plv: 1, part: 'basic', title: 'Minutes by fives', sub: 'Each number is 5 minutes', pages: () => {
     const k = rnd(3, 9);
     return [
-      { text: <>The long hand goes all the way around in one hour: <MinC>60 minutes</MinC>.</>, pic: <ClockPic c={{ hour: 12, min: 0 }} /> },
+      { text: <>The long orange hand goes all the way around in one hour: <MinC>60 minutes</MinC>.</>, pic: <ClockPic c={{ hour: 12, min: 0 }} /> },
       { text: <>From one number to the next is <MinC>5 minutes</MinC>. So we count by fives: 5, 10, 15, 20…</>, pic: <ClockPic c={{ hour: 12, min: 20 }} count={4} label="20 minutes" litM /> },
-      { text: <>The long hand points at {k}: count {k} fives, <MinC>{Array.from({ length: k }, (_, j) => (j + 1) * 5).join(', ')}</MinC>. That is <MinC>{k * 5} minutes</MinC>.</>, pic: <ClockPic c={{ hour: 12, min: k * 5 }} count={k} label={`${k * 5} minutes`} litM /> },
+      { text: <>The long orange hand points at {k}: count {k} fives, <MinC>{Array.from({ length: k }, (_, j) => (j + 1) * 5).join(', ')}</MinC>. That is <MinC>{k * 5} minutes</MinC>.</>, pic: <ClockPic c={{ hour: 12, min: k * 5 }} count={k} label={`${k * 5} minutes`} litM /> },
     ];
   } },
   { id: 'mt6', examples: [], mt: ['readClock'], plv: 1, part: 'basic', title: 'Reading a clock', sub: 'The hour, then the minutes', pages: () => {
     const c: Clock = { hour: rnd(1, 11), min: rnd(2, 10) * 5, pm: false };
     return [
       { text: <>First the short hand. It is past <HourC>{c.hour}</HourC>, on its way to {c.hour + 1}: the hour is still <HourC>{c.hour}</HourC>.</>, pic: <ClockPic c={c} litH /> },
-      { text: <>Then the long hand: it points at {c.min / 5}, so <MinC>{c.min} minutes</MinC>.</>, pic: <ClockPic c={c} count={c.min / 5} litM /> },
+      { text: <>Then the long orange hand: it points at {c.min / 5}, so <MinC>{c.min} minutes</MinC>.</>, pic: <ClockPic c={c} count={c.min / 5} litM /> },
       { text: <>The time is <HourC>{c.hour}</HourC>:<MinC>{pad2(c.min)}</MinC>. Careful not to mix up the hands: the short one is always the hour!</>, pic: <MtRow><ClockPic c={c} size={130} /><DigiPic c={c} ap={false} /></MtRow> },
     ];
   } },
@@ -66,7 +66,7 @@ export const MT_LESSONS: LessonDef[] = [
     const c: Clock = { hour: rnd(1, 12), min: 5, pm: false }, d: Clock = { hour: rnd(1, 12), min: rnd(2, 11) * 5, pm: false };
     return [
       { text: <>A digital clock shows the time with digits. Before the dots: the <HourC>hour</HourC>. After the dots: the <MinC>minutes</MinC>.</>, pic: <DigiPic c={d} ap={false} /> },
-      { text: <>{timeText(d).split(' ')[0]} is said &quot;{timeWords(d)}&quot;. On a clock with hands, the long hand points at {d.min / 5}.</>, pic: <MtRow><DigiPic c={d} ap={false} /><ClockPic c={d} size={130} /></MtRow> },
+      { text: <>{timeText(d).split(' ')[0]} is said &quot;{timeWords(d)}&quot;. On a clock with hands, the long orange hand points at {d.min / 5}.</>, pic: <MtRow><DigiPic c={d} ap={false} /><ClockPic c={d} size={130} /></MtRow> },
       { text: <>Careful with a 0: {c.hour}:05 is said &quot;{timeWords(c)}&quot;, five minutes after {c.hour}.</>, pic: <MtRow><DigiPic c={c} ap={false} /><ClockPic c={c} size={130} /></MtRow> },
     ];
   } },
@@ -94,8 +94,8 @@ export const MT_LESSONS: LessonDef[] = [
     const c: Clock = { hour: rnd(1, 10), min: rnd(0, 5) * 5, pm: false };
     return [
       { text: <>1 hour later, the short hand moves to the next number. The minutes stay the same: {c.hour}:{pad2(c.min)} → <HourC>{c.hour + 1}</HourC>:{pad2(c.min)}.</>, pic: <MtRow><ClockPic c={c} size={120} />→<ClockPic c={{ hour: c.hour + 1, min: c.min }} size={120} /></MtRow> },
-      { text: <>30 minutes later, the long hand goes half way around: 6 numbers. {c.hour}:{pad2(c.min)} → {c.hour}:<MinC>{pad2(c.min + 30)}</MinC>.</>, pic: <MtRow><ClockPic c={c} size={120} />→<ClockPic c={{ hour: c.hour, min: c.min + 30 }} size={120} /></MtRow> },
-      { text: <>Past 12 on the long hand, a new hour starts: 4:45 and 30 minutes is 5:15.</>, pic: <MtRow><ClockPic c={{ hour: 4, min: 45 }} size={120} />→<ClockPic c={{ hour: 5, min: 15 }} size={120} /></MtRow> },
+      { text: <>30 minutes later, the long orange hand goes half way around: 6 numbers. {c.hour}:{pad2(c.min)} → {c.hour}:<MinC>{pad2(c.min + 30)}</MinC>.</>, pic: <MtRow><ClockPic c={c} size={120} />→<ClockPic c={{ hour: c.hour, min: c.min + 30 }} size={120} /></MtRow> },
+      { text: <>Past 12 on the long orange hand, a new hour starts: 4:45 and 30 minutes is 5:15.</>, pic: <MtRow><ClockPic c={{ hour: 4, min: 45 }} size={120} />→<ClockPic c={{ hour: 5, min: 15 }} size={120} /></MtRow> },
     ];
   } },
   { id: 'mt12', examples: [], mt: ['mil12to24', 'mil24to12'], plv: 3, part: 'advanced', title: '24-hour time', sub: 'Military time: 1600 hours', pages: () => {

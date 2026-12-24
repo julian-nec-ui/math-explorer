@@ -47,6 +47,10 @@ export const LINE_MS = 2600;
 // onto the board, at the left of m, b and the equation, 10px under the Explain to Me buttons; the graph under them, or
 // beside them when that makes it bigger. The controls column hides its own (.mx-lines-desk-only, app/globals.css)
 export const COMPACT = '(hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem)';
+// (it. 1073) with the controls in rows over the board (ControlsRows): a tablet has the desktop's layout (m, b and the equation at the left
+// of the graph), a phone held upright only m, b, the equation and Upload over it (`rowsOn`)
+export const rowsOver = (): boolean => !!document.querySelector('[data-rows]');
+export const isCompact = (): boolean => window.matchMedia(COMPACT).matches && !(rowsOver() && window.matchMedia('(min-width: 48rem), (orientation: landscape)').matches);
 export const SANS = 'Inter, system-ui, sans-serif';
 export const SERIF = 'Georgia, serif';
 // the labels' sizes (it. 625: 10% bigger)

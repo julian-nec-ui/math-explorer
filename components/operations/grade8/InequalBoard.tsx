@@ -69,7 +69,7 @@ export default function InequalBoard({ num1, run, onStatus, onDone, availableWid
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={e.lo} hi={e.hi} c={ok ? '#4ade80' : '#f87171'} small={small} label="the x tried" onX={setX}><Plate ok={ok} w="4.1em">{ok ? 'in ✓' : 'out ✗'}</Plate></TryBar>
       <div data-iq-try className={`font-extrabold tabular-nums text-center ${small ? 'text-[0.95rem]' : 'text-[1.1rem]'}`} style={{ color: ok ? '#86efac' : '#fca5a5' }}>{tried(e, x)} = {num(L)}{ok ? ` ${e.sg} ${num(e.c)}  ✓` : `:  not ${e.sg} ${num(e.c)}`}</div>
-      {neg ? <div className="w-full flex justify-center"><BigKey c="#fb923c" small={small} onClick={() => roll(1900, setJump)}>Why does the sign turn?</BigKey></div>
+      {neg ? <div className="w-full flex justify-center"><BigKey c="#fb923c" icon="ask" small={small} onClick={() => roll(1900, setJump)}>Why does the sign turn?</BigKey></div>
         : <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>Slide x: the boxes get heavier or lighter. When is it right?</p>}
     </div>
   );

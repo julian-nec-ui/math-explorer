@@ -87,7 +87,10 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, l
   const bars = barsTop();
   // (it. 1009, Julian) put somewhere by hand, it goes anywhere on the screen, over the bars too; only a box never
   // moved keeps above them — and only bars that are on the screen count (one below it pushed the box off the screen)
-  const floor = at ? 6 : foot && !left ? 10 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
+  // (it. 1077) at the window's foot beside the bar, not over it: on an upright tablet it lay over Next
+  const barR = document.querySelector('[role="group"][aria-label="Step controls"]:not([aria-hidden])')?.getBoundingClientRect();
+  const beside = !barR || !size || barR.right < window.innerWidth - size.width - 16;
+  const floor = at ? 6 : foot && !left && beside ? 10 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
   // (never dragged: the bottom-right corner; a phone held sideways — the formulas are on the right there —: bottom-left,
   // under the buttons)
   const sideways = !lesson && window.innerHeight < 500 && window.innerWidth > window.innerHeight;
@@ -135,7 +138,7 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, l
       onClickCapture={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}
       className="fixed z-[61] touch-none select-none cursor-grab active:cursor-grabbing animate-say-in" style={{ right: r, bottom: b, transformOrigin: '100% 100%', transition: at ? undefined : 'right .4s ease, bottom .4s ease' }}>
       <div ref={boxRef} data-explain-box role="status" aria-live="polite"
-        className={`relative w-fit max-w-[min(26rem,calc(100vw-1.5rem))] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1.5' : 'px-2.5 pt-3 pb-2'} font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit max-w-[min(26rem,calc(100vw-1.5rem))] up:max-w-[calc(100vw-2.25rem)] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1.5' : 'px-2.5 pt-3 pb-2'} font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {children}
       </div>
       <span className="absolute -top-3 -left-3 z-10 rounded-full bg-[#14232c] shadow-[0_2px_6px_rgba(0,0,0,0.5)]">{corner}</span>

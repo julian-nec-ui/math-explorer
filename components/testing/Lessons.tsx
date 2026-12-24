@@ -1,9 +1,10 @@
 "use client";
 
+import { KeyWords } from '../ui/KeyIcon';
 import { useCallback, useMemo, useState, type ReactElement } from 'react';
 import { voiceHush } from '../explorer/voice';
 import { type Question } from './model/additionModel';
-import { Demo, RESUME, SHOW_ME, TIGHT } from './AdditionTest';
+import { Demo, NEXT } from './AdditionTest';
 import { type AdditionTest } from './useAdditionTest';
 import { TryIt } from './TryIt';
 import { lessonsTour } from './lessons/lessonsTour';
@@ -86,11 +87,10 @@ export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number
   // (it. 343, Julian: a child presses them) Learn / Show me / Try it are buttons: straight to that part of this lesson
   // (the card itself still opens Learn); bigger, a shadow under them, pushed down when pressed, the edge lit on hover.
   // Start here stays a label, a tag on the card's top edge
-  const PILL = 'whitespace-nowrap rounded-[0.3rem] border px-[0.6rem] py-[0.32rem] text-[0.74rem] font-bold uppercase tracking-wide leading-none';
   const part = (on: boolean | undefined, label: string, at: 'learn' | 'show' | 'try') => (
     <button type="button" data-lesson-go={at} onClick={e => { e.stopPropagation(); onOpen(at); }}
-      className={`${PILL} cursor-pointer bg-linear-[180deg,#262a34_0%,#17191f_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6),0_3px_6px_rgba(0,0,0,0.35)] transition-[border-color,color,filter,translate,box-shadow] duration-150 hover:brightness-125 active:translate-y-[2px] active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] ${on ? 'border-[#00994c] text-[#4ade80] hover:border-[#4ade80] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6),0_0_10px_rgba(74,222,128,0.45)]' : 'border-zinc-600 text-zinc-300 hover:border-violet-400 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6),0_0_10px_rgba(167,139,250,0.5)]'}`}>
-      {on ? '✓ ' : ''}{label}
+      className={`mxk mxk-mini mxk-dk ${on ? 'text-[#86d3a0]!' : ''}`}>
+      <KeyWords n={on ? 'check' : at === 'learn' ? 'book' : at === 'show' ? 'eye' : 'pencil'} t={label} />
     </button>
   );
   const inner = (
@@ -104,8 +104,8 @@ export function Card({ def, n, done, here, onOpen }: { def: LessonDef; n: number
           <span className="text-[0.78rem] leading-tight text-zinc-400">{fracNodes(def.sub)}</span>
         </span>
       </span>
-      <span className="flex flex-wrap items-center gap-1.5 mt-auto pt-3.5">
-        {def.soon ? <span className={`${PILL} border-amber-500/60 font-bold text-amber-300`}>Coming next</span>
+      <span className="flex flex-wrap items-center gap-(--k-gap) mt-auto pt-3.5">
+        {def.soon ? <span className="whitespace-nowrap rounded-[0.3rem] border border-amber-500/60 px-[0.6rem] py-[0.32rem] text-[0.78rem] font-bold leading-none text-amber-300">Coming next</span>
           : <>{part(done.learn, 'Learn', 'learn')}{def.examples && part(done.show, 'Show me', 'show')}{def.examples && !def.noTry && part(done.try, 'Try it', 'try')}</>}
       </span>
     </>
@@ -135,7 +135,7 @@ export function LessonsView({ ls, op, opLabel, onAddition }: { ls: LessonsState;
   if (onAddition || !lessonsOf(op)) return (
     <div className="flex flex-col items-start gap-3 py-2">
       <p className="text-[1rem] text-zinc-300">Lessons for <b className="text-white">{opLabel}</b> are coming soon. Start with the <b className="text-[#66ffff]">Addition</b> lessons.</p>
-      <button type="button" className={`${RESUME} ${TIGHT}`} onClick={() => onAddition?.()}>Addition lessons</button>
+      <button type="button" className={NEXT} onClick={() => onAddition?.()}><KeyWords t="Addition lessons »" /></button>
     </div>
   );
   if (ls.open === null) return (
@@ -167,22 +167,22 @@ export function Lesson({ ls, list, opLabel }: { ls: LessonsState; list: LessonDe
   const onShowDone = useCallback(() => mark(def.id, 'show'), [mark, def.id]);
   const tab = (on: boolean, n: number, label: string, go?: () => void, soon = false) => (
     <button type="button" data-lesson-tab={label} onClick={go} disabled={soon}
-      className={`${soon ? 'max-sm:hidden' : ''} flex items-center gap-1.5 land:gap-1 h-8 land:h-7 pl-1 land:pl-2.5 pr-2.5 rounded-full border text-[0.72rem] land:text-[0.66rem] font-black uppercase tracking-wider transition-colors duration-200 ${on ? 'border-violet-400 bg-violet-500/30 text-white' : soon ? 'border-zinc-800 text-zinc-600 cursor-default' : 'border-zinc-700 text-zinc-300 cursor-pointer hover:bg-zinc-800/70'}`}>
+      className={`${soon ? 'max-sm:hidden' : ''} flex items-center gap-1.5 land:gap-1 h-8 land:h-7 pl-1 land:pl-2.5 pr-2.5 max-[23.75rem]:pr-2 max-[23.75rem]:gap-1 rounded-full border text-[0.72rem] land:text-[0.66rem] font-black uppercase tracking-wider max-[23.75rem]:tracking-wide transition-colors duration-200 ${on ? 'border-violet-400 bg-violet-500/30 text-white' : soon ? 'border-zinc-800 text-zinc-600 cursor-default' : 'border-zinc-700 text-zinc-300 cursor-pointer hover:bg-zinc-800/70'}`}>
       <span className={`flex land:hidden items-center justify-center w-6 h-6 rounded-full text-[0.75rem] ${on ? 'bg-violet-400 text-zinc-950' : 'bg-zinc-800'}`}>{n}</span>{label}{soon && <span className="normal-case tracking-normal font-semibold text-zinc-600">soon</span>}
     </button>
   );
   const nextLabel = nextI >= 0 ? 'Next lesson »' : 'All lessons';
   const toNext = () => (nextI >= 0 ? openLesson(nextI) : close());
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 land:gap-2">
+    <div className="flex flex-col gap-(--k-layer) land:gap-2">
       {/* (it. 826) sideways: the title and the three parts in one row (the title cut short if it must) */}
-      <div className="flex flex-wrap land:flex-nowrap items-center justify-between gap-x-4 land:gap-x-3 gap-y-2 land:-mt-[2.5rem] land:ml-[12rem] land:h-8">
+      <div className="flex flex-wrap land:flex-nowrap items-center justify-between gap-(--k-gap) land:-mt-[2.5rem] land:ml-[12rem] land:h-8">
         {/* (it. 839) Export PDF · This lesson, beside the lesson's title (the three parts keep their one row on a phone) */}
-        <span className="flex items-center gap-2.5 min-w-0">
+        <span className="flex items-center gap-(--k-gap) min-w-0">
           <span className="min-w-0 text-[0.95rem] sm:text-[1.1rem] land:text-[0.8rem] land:truncate font-black uppercase tracking-[0.1em] land:tracking-[0.06em]" style={{ color: LESSON_COLOR }}>Lesson {i + 1} · {def.title}</span>
           <ExportPdfButton list={list} at={i} opLabel={opLabel} />
         </span>
-        <div className="flex flex-wrap land:flex-nowrap land:shrink-0 items-center gap-1.5 land:gap-1">
+        <div className="flex flex-wrap land:flex-nowrap land:shrink-0 items-center gap-(--k-gap) land:gap-1.5">
           {tab(ls.part === 'learn', 1, 'Learn', () => { voiceHush(); setPart('learn'); setSeed(x => x + 1); })}
           {def.examples && tab(ls.part === 'show', 2, 'Show me', () => { voiceHush(); setPart('show'); setSeed(x => x + 1); })}
           {def.examples && !def.noTry && tab(ls.part === 'try', 3, 'Try it', () => { voiceHush(); setPart('try'); setSeed(x => x + 1); })}
@@ -240,7 +240,7 @@ export function ProbTestFrame({ onRun, op = 'probability', opLabel }: { onRun?: 
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.1em]" style={{ color: LESSON_COLOR }}>Show me how</span>
-        <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { voiceHush(); setN(x => x + 1); back(); }}>« Back to the test</button>
+        <button type="button" className={NEXT} onClick={() => { voiceHush(); setN(x => x + 1); back(); }}><KeyWords t="« Back to the test" /></button>
       </div>
       <Learn key={`ps${n}`} def={{ id: 'prob-show', part: 'basic', title: '', sub: '', pages: () => probShowPages(kinds, lv, 3, make) }} seed={90 + n} endLabel="Back to the test" onEnd={() => { setN(x => x + 1); back(); }} />
     </div>

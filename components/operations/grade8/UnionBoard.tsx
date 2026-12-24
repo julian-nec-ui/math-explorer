@@ -3,6 +3,7 @@
 // (it. 1029, Julian: "go on with union and intersection: two intervals on the same line, the part they share lights up") grade 8,
 // Algebra › Intervals & Inequalities. Two intervals, five ways to stand to each other (the tabs), ∩ or ∪ picked with a big
 // button. Every end is dragged, or tapped to put it in or take it out — the tab follows —, a plumb line tries a number
+import { PickKey, Plate } from './bigKey';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
@@ -31,18 +32,6 @@ export function unLines({ A, B }: UnEx): ShLine[] {
     { id: 'cup', big: true, answer: true, l: <span className="whitespace-nowrap"><S c={A_COL}>A</S> <S c={CUP_COL}>∪</S> <S c={B_COL}>B</S><Eq /><span data-wand-unit data-wand-result style={{ color: soft(CUP_COL) }}>{cupText(cup)}</span></span> },
     { id: 'rule2', k: 'Union', kc: soft(CUP_COL), l: rule('or') },
   ];
-}
-
-// the two big bevelled buttons: which sign is worked out; the picked one stays pressed in, lit
-function OpBtn({ sign, label, on, c, small, onClick }: { sign: string; label: string; on: boolean; c: string; small: boolean; onClick: () => void }): ReactElement {
-  return (
-    <button type="button" data-un-op={sign} aria-pressed={on} onClick={onClick}
-      className={`flex-1 max-w-[17rem] inline-flex items-center justify-center gap-[0.5em] rounded-[0.8rem] border font-black tracking-wide whitespace-nowrap cursor-pointer transition-[translate,filter,box-shadow,background] duration-200 hover:brightness-110 active:translate-y-[4px] ${small ? 'px-2 py-2.5 text-[0.85rem]' : 'px-5 py-2.5 text-[1rem]'} ${on ? 'translate-y-[3px]' : ''}`}
-      style={on ? { color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.45)', borderColor: `color-mix(in srgb, ${c} 60%, white)`, background: `linear-gradient(180deg, ${c} 0%, color-mix(in srgb, ${c} 72%, white) 100%)`, boxShadow: `inset 0 3px 6px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.55), 0 2px 0 color-mix(in srgb, ${c} 45%, black), 0 0 18px color-mix(in srgb, ${c} 45%, transparent)` }
-        : { color: `color-mix(in srgb, ${c} 45%, white)`, borderColor: `color-mix(in srgb, ${c} 38%, #2a3340)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 20%, #2c3747) 0%, color-mix(in srgb, ${c} 10%, #18202b) 100%)`, boxShadow: `inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 5px rgba(0,0,0,.3), 0 3px 0 color-mix(in srgb, ${c} 26%, black), 0 5px 0 #05080c, 0 9px 14px rgba(0,0,0,.55)` }}>
-      <span aria-hidden="true" className="text-[1.45em] leading-none">{sign}</span>{label}
-    </button>
-  );
 }
 
 export default function UnionBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
@@ -79,14 +68,14 @@ export default function UnionBoard({ num1, run, onStatus, onDone, availableWidth
   const a = has(A, ex.x), b = has(B, ex.x), ok = op ? a || b : a && b;
   const ctrls = ({ small }: ShellLook) => (
     <div data-iv-controls className={`w-full flex flex-col items-center pt-1 ${small ? 'gap-3' : 'gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <div role="group" aria-label="Which one" className="w-full flex items-center justify-center gap-3">
-        <OpBtn sign="∩" label="Intersection" on={op === 0} c={CAP_COL} small={small} onClick={() => pickOp(0)} />
-        <OpBtn sign="∪" label="Union" on={op === 1} c={CUP_COL} small={small} onClick={() => pickOp(1)} />
+      <div role="group" aria-label="Which one" className="w-full flex items-center justify-center gap-(--k-gap)">
+        <PickKey data-un-op="∩" on={op === 0} c={CAP_COL} onClick={() => pickOp(0)} className="flex-1 max-w-[15rem]"><span aria-hidden="true" className="text-[1.7em] leading-none -mt-[0.08em]">∩</span>Intersection</PickKey>
+        <PickKey data-un-op="∪" on={op === 1} c={CUP_COL} onClick={() => pickOp(1)} className="flex-1 max-w-[15rem]"><span aria-hidden="true" className="text-[1.7em] leading-none -mt-[0.08em]">∪</span>Union</PickKey>
       </div>
       <label className={`w-full max-w-[40rem] flex items-center gap-3 font-extrabold ${small ? 'text-[0.85rem]' : 'text-[1rem]'} text-slate-200 tabular-nums`}>
         <span className="shrink-0 w-[5.2em] text-right">x = {num(ex.x)}</span>
         <input type="range" data-iv-x-bar min={ex.lo * 2} max={ex.hi * 2} step={1} value={ex.x * 2} aria-label="the number tried" className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: ok ? '#4ade80' : '#f87171' }} onChange={e => onSet('x', Number(e.target.value) / 2)} />
-        <span aria-live="polite" className="shrink-0 w-[4.1em] rounded-[0.6rem] py-[0.28em] text-center text-[0.95em] font-black" style={{ color: ok ? '#052e16' : '#450a0a', background: ok ? 'linear-gradient(180deg,#bbf7d0,#4ade80 55%,#22a355)' : 'linear-gradient(180deg,#fecaca,#f87171 55%,#c33c3c)', boxShadow: `inset 0 1px 0 rgba(255,255,255,.6), 0 3px 0 ${ok ? '#14532d' : '#7f1d1d'}, 0 5px 7px rgba(0,0,0,.45)` }}>{ok ? 'in ✓' : 'out ✗'}</span>
+        <Plate ok={ok} w="4.3em">{ok ? 'in ✓' : 'out ✗'}</Plate>
       </label>
       <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>Drag an end to move it, tap it to put it in or out.</p>
     </div>

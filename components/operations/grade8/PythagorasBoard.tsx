@@ -78,7 +78,7 @@ export default function PythagorasBoard({ num1, run, onStatus, onDone, available
   };
   const ctrls = ({ small }: ShellLook) => (
     <div className={`w-full flex flex-col items-center pt-1 ${small ? 'gap-3' : 'gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <div className="w-full flex justify-center"><BigKey c={inC ? PY_A : PY_C} small={small} onClick={() => setInC(x => !x)}>{inC ? 'Put the squares back' : 'Move the squares into c²'}</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={inC ? PY_A : PY_C} icon={inC ? 'again' : 'move'} small={small} onClick={() => setInC(x => !x)}>{inC ? 'Put the squares back' : 'Move the squares into c²'}</BigKey></div>
       <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{inC ? `${c * c} little squares fill c² exactly.` : `${a * a} on a, ${b * b} on b: will they fill c²?`}</p>
     </div>
   );

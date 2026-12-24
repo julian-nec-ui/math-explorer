@@ -1,10 +1,11 @@
 "use client";
 
+import { KeyWords } from '../ui/KeyIcon';
 import { type ReactElement } from 'react';
 import SevenSeg, { formatElapsed } from '../math/SevenSeg';
 import { decimalsLabel, groupLabel, groupsOf, groupSize, LEVELS } from './model/additionModel';
 import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
-import { LABEL, PICKED_SEG, SHOW_ME, START_TEST, Stepper, TIGHT } from './testUi';
+import { LABEL, SHOW_ME, START_TEST, Stepper } from './testUi';
 import { useGrade, gradeSuffix } from '../roadmap/grades';
 
 // (it. 895, Julian — macheta de386fd5) the least time a timer should give, from the number of questions: seconds for one
@@ -36,7 +37,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
         {/* (Julian) like the band keys of an old radio: one block of keys touching each other, no borders — each one raised
             (dark, lit on top, shaded below), its name in its level's colour; the picked one is pushed in and stays in, filled
             with its colour, its name white; picking another pops it back out */}
-        <div className="grid grid-cols-2 @min-[30rem]:grid-cols-4 @min-[30rem]:w-max rounded-lg overflow-hidden bg-[#0c0d10] p-[3px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]" role="radiogroup" aria-label="Level">
+        <div className="grid grid-cols-2 @min-[30rem]:grid-cols-4 @min-[30rem]:w-max gap-[3px] rounded-xl bg-[#0c0d10] p-[3px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]" role="radiogroup" aria-label="Level">
           {LEVELS.map(l => {
             const on = t.level === l.id;
             return (
@@ -45,7 +46,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
                 style={on
                   ? { color: '#ffffff', background: `radial-gradient(ellipse 70% 85% at 50% 50%, color-mix(in srgb, ${l.color} 50%, black) 0%, color-mix(in srgb, ${l.color} 72%, black) 45%, ${l.color} 100%)`, boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.45), inset 0 -1px 0 rgba(255,255,255,0.18), inset 1px 0 1px rgba(0,0,0,0.3), inset -1px 0 1px rgba(0,0,0,0.3)', textShadow: '0 1px 2px rgba(0,0,0,0.65)' }
                   : { color: l.color }}
-                className={`relative rounded-[0.09rem] px-3 py-2 text-xs font-black uppercase tracking-[1.5px] cursor-pointer disabled:cursor-default disabled:opacity-40 transition-[translate,background,box-shadow,color] duration-150 ease-out ${on
+                className={`relative rounded-[0.55rem] h-[calc(var(--k-pick)-6px)] px-3 text-xs font-black uppercase tracking-[1.5px] cursor-pointer disabled:cursor-default disabled:opacity-40 transition-[translate,background,box-shadow,color] duration-150 ease-out ${on
                   ? 'translate-y-[0.045rem]'
                   : 'bg-linear-[180deg,#363b43_0%,#272b31_45%,#1d2025_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-3px_0_rgba(0,0,0,0.45),inset_1px_0_0_rgba(255,255,255,0.05),inset_-1px_0_0_rgba(0,0,0,0.6)] hover:brightness-125 active:translate-y-[0.045rem]'}`}>
                 {l.label}{!l.ready && <span className="hidden sm:inline ml-1.5 normal-case tracking-normal font-semibold text-zinc-500">soon</span>}
@@ -57,10 +58,10 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Answers</span>
         <div className="flex">
-          <div className="flex rounded-lg border border-zinc-700 overflow-hidden" role="radiogroup" aria-label="Answers">
+          <div className="mxp-tray" role="radiogroup" aria-label="Answers">
             {(['write', 'choice'] as const).map(m => (
               <button key={m} type="button" role="radio" aria-checked={t.mode === m} onClick={() => t.setMode(m)}
-                className={`max-sm:px-[0.3rem] sm:px-3 py-1.5 text-xs font-black uppercase max-sm:tracking-normal sm:tracking-[1.5px] cursor-pointer whitespace-nowrap rounded-[0.4rem] ${t.mode === m ? PICKED_SEG : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
+                className={`mxp ${t.mode === m ? 'is-on' : ''}`}>
                 {/* (Julian) the whole name on a phone too (there: tighter letters) */}{m === 'write' ? 'Write it' : 'Multiple choices'}
               </button>
             ))}
@@ -73,10 +74,10 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
         <div className="flex flex-col gap-2">
           <span className={LABEL}>Numbers</span>
           <div className="flex">
-            <div className="flex rounded-lg border border-zinc-700 overflow-hidden" role="radiogroup" aria-label="Numbers">
+            <div className="mxp-tray" role="radiogroup" aria-label="Numbers">
               {([false, true] as const).map(f => (
                 <button key={String(f)} type="button" role="radio" aria-checked={t.float === f} onClick={() => t.setFloat?.(f)}
-                  className={`max-sm:px-[0.3rem] sm:px-3 py-1.5 text-xs font-black uppercase max-sm:tracking-normal sm:tracking-[1.5px] cursor-pointer whitespace-nowrap rounded-[0.4rem] ${t.float === f ? PICKED_SEG : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
+                  className={`mxp ${t.float === f ? 'is-on' : ''}`}>
                   {f ? 'Decimal' : 'Whole'}
                 </button>
               ))}
@@ -89,11 +90,11 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
         <div className="flex flex-col gap-2">
           <span className={LABEL}>Result</span>
           <div className="flex">
-            <div className="flex rounded-lg border border-zinc-700 overflow-hidden" role="radiogroup" aria-label="Result">
+            <div className="mxp-tray" role="radiogroup" aria-label="Result">
               {(['remainder', 'decimals'] as const).map(m => (
                 <button key={m} type="button" role="radio" aria-checked={t.divResult === m} onClick={() => t.setDivResult(m)}
                   title={m === 'remainder' ? 'The quotient and what is left over (59 : 7 = 8 r 3)' : 'Go on after the point, up to 3 decimals (59 : 7 = 8.428)'}
-                  className={`max-sm:px-[0.3rem] sm:px-3 py-1.5 text-xs font-black uppercase max-sm:tracking-normal sm:tracking-[1.5px] cursor-pointer whitespace-nowrap rounded-[0.4rem] ${t.divResult === m ? PICKED_SEG : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
+                  className={`mxp ${t.divResult === m ? 'is-on' : ''}`}>
                   {m === 'remainder' ? 'Remainder' : 'Decimals'}
                 </button>
               ))}
@@ -106,11 +107,11 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
         <div className="flex flex-col gap-2">
           <span className={LABEL}>Numbers</span>
           <div className="flex">
-            <div className="flex rounded-lg border border-zinc-700 overflow-hidden" role="radiogroup" aria-label="Numbers">
+            <div className="mxp-tray" role="radiogroup" aria-label="Numbers">
               {([false, true] as const).map(on => (
                 <button key={String(on)} type="button" role="radio" aria-checked={t.fracSigns === on} onClick={() => t.setFracSigns(on)}
                   title={on ? 'Each fraction with its sign: (−2/3) + (+1/4)' : 'Positive fractions only'}
-                  className={`max-sm:px-[0.3rem] sm:px-3 py-1.5 text-xs font-black uppercase max-sm:tracking-normal sm:tracking-[1.5px] cursor-pointer whitespace-nowrap rounded-[0.4rem] ${t.fracSigns === on ? PICKED_SEG : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
+                  className={`mxp ${t.fracSigns === on ? 'is-on' : ''}`}>
                   {on ? '+ / −' : 'Positive'}
                 </button>
               ))}
@@ -129,11 +130,11 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
       </div>}
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Timer</span>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex rounded-lg border border-zinc-700 overflow-hidden" role="radiogroup" aria-label="Timer">
+        <div className="flex flex-wrap items-center gap-(--k-gap)">
+          <div className="mxp-tray" role="radiogroup" aria-label="Timer">
             {[false, true].map(on => (
               <button key={String(on)} type="button" role="radio" aria-checked={t.timerOn === on} onClick={() => t.setTimerOn(on)}
-                className={`px-3 py-1.5 text-xs font-black uppercase tracking-[1.5px] cursor-pointer rounded-[0.4rem] ${t.timerOn === on ? PICKED_SEG : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200'}`}>
+                className={`mxp ${t.timerOn === on ? 'is-on' : ''}`}>
                 {on ? 'Timer' : 'No time'}
               </button>
             ))}
@@ -160,11 +161,11 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
         )}
       </div>
       {/* (Julian) Show me how: an animated demo of the level picked — two additions solved step by step, with explanations */}
-      <div className="flex flex-wrap items-stretch gap-1.5 sm:gap-2">
+      <div className="flex flex-wrap items-stretch gap-(--k-gap)">
         {/* (Julian) Show me how first (left), then Start test — on one line on a phone too (tighter there) */}
         {/* (it. 308) multiplication: its Show me how comes later */}
-        <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={t.showMe}>Show me how</button>
-        <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.start}>Start test</button>
+        <button type="button" className={SHOW_ME} onClick={t.showMe}><KeyWords n="eye" t="Show me how" /></button>
+        <button type="button" className={START_TEST} onClick={t.start}><KeyWords n="play" t="Start test" /></button>
       </div>
       {!retake && t.history.length > 0 && (
         <div className="flex flex-col gap-1 max-md:order-2">

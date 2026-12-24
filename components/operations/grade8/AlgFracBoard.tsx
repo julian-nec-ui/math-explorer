@@ -59,7 +59,7 @@ export default function AlgFracBoard({ num1, run, onStatus, onDone, availableWid
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={1} hi={9} step={1} c={AF_COL[e.k]} small={small} label="the x tried" onX={setX}><Plate ok={ok}>{ok ? 'same ✓' : 'bottom 0'}</Plate></TryBar>
       <div data-af-try className={`font-extrabold tabular-nums text-center text-[#e2e8f0] ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`}>{ok ? <>start = <span className="text-[#86efac]">{fmtV(C.qv)}</span><span className="text-slate-500 mx-2">·</span>answer = <span className="text-[#86efac]">{fmtV(C.av)}</span></> : <span className="text-[#fca5a5]">x = {x}: a bottom is 0 — no value. Try another x.</span>}</div>
-      <div className="w-full flex justify-center"><BigKey c={AF_COL[e.k]} small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={AF_COL[e.k]} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} cards={CARDS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.62, phone: 0.9, low: 210 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

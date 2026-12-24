@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
-import { BigKey } from './bigKey';
+import { BigKey, PickKey } from './bigKey';
 import { LtT } from './ltGeo';
 import { RD_COL, RD_TABS, RdFig, RdIcon, RdSeg, rdCheck, rdExamples, rdKeys, rdText, type RdEx } from './rdGeo';
 import { rdStory } from './rdStory';
@@ -30,13 +30,6 @@ export function rdLines(e: RdEx): ShLine[] {
     ...(e.k !== 0 && T.more ? [{ id: 'more', k: T.more.k, kc: '#c9a0a8', l: <RdSeg s={T.more.s} /> }] : []),
   ];
 }
-// a key that picks and stays: small, round, raised — or pressed in and lit; its height goes with its words
-const Way = ({ on, c, small, onClick, s }: { on: boolean; c: string; small: boolean; onClick: () => void; s: string }) => (
-  <button type="button" aria-pressed={on} onClick={onClick} className={`rounded-full border font-extrabold whitespace-nowrap cursor-pointer leading-none transition-[translate,box-shadow,background] duration-200 hover:brightness-110 ${small ? 'px-3.5 py-2 text-[0.92rem]' : 'px-4 py-2 text-[1.02rem]'} ${on ? 'translate-y-[2px]' : ''}`}
-    style={on ? { borderColor: `color-mix(in srgb, ${c} 75%, white)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 46%, #141b25), color-mix(in srgb, ${c} 30%, #141b25))`, boxShadow: `inset 0 2px 5px rgba(0,0,0,.4), 0 1px 0 color-mix(in srgb, ${c} 40%, #0a0e13)` }
-      : { borderColor: '#3a4656', background: 'linear-gradient(180deg,#2a3443,#19212c)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.14), 0 3px 0 #0a0e13, 0 5px 5px rgba(0,0,0,.4)' }}><LtT s={s} /></button>
-);
-
 export default function RadicalsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), run2 = !!run;
   const [way, setWay] = useState(ways), exs = useMemo(() => rdExamples(seed, way), [seed, way]);
@@ -72,14 +65,14 @@ export default function RadicalsBoard({ num1, run, onStatus, onDone, availableWi
   const c = RD_COL[e.k], x = m ?? e.b;
   const ctrls = ({ small }: ShellLook) => (
     <div className={`w-full flex flex-col items-center ${small ? 'gap-[1.1rem] pt-2 pb-1' : 'gap-4 pt-1'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      {waysOf[e.k] && <div data-rd-ways className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5">{waysOf[e.k].map((x, v) => <Way key={v} s={String(rdText(x).q[0])} on={way[e.k] === v} c={c} small={small} onClick={() => pickWay(v)} />)}</div>}
+      {waysOf[e.k] && <div data-rd-ways className="flex flex-wrap items-center justify-center gap-(--k-gap)">{waysOf[e.k].map((x, v) => <PickKey key={v} on={way[e.k] === v} c={c} onClick={() => pickWay(v)}><span><LtT s={String(rdText(x).q[0])} /></span></PickKey>)}</div>}
       {e.k === 0 && (
         <label className={`w-full max-w-[44rem] flex items-center gap-3 font-extrabold text-slate-200 tabular-nums ${small ? 'text-[0.95rem]' : 'text-[1.05rem]'}`}>
           <span className="shrink-0 min-w-[5.2em] text-right whitespace-nowrap">Try <LtT s={`√${x}`} /></span>
           <input type="range" data-try-x min={1} max={100} step={1} value={x} aria-label="a number to try" className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: c }} onChange={ev => { cancelAnimationFrame(raf.current); setT(1); setM(Number(ev.target.value)); }} />
         </label>
       )}
-      <div className="w-full flex justify-center"><BigKey c={c} small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={c} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} cards={CARDS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.72, phone: 0.92, low: 220 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

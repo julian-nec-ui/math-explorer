@@ -80,7 +80,7 @@ export default function EquationsBoard({ num1, run, onStatus, onDone, availableW
   const label = st < 2 ? `Take ${b} off both sides` : st === 2 ? `Share into ${a} groups` : st === 3 ? 'Keep one group' : 'Start again';
   const ctrls = ({ small }: ShellLook) => (
     <div className={`w-full flex flex-col items-center pt-1 ${small ? 'gap-3' : 'gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <div className="w-full flex justify-center"><BigKey c={st >= 4 ? EQ_N : st >= 2 ? EQ_OK : EQ_X} small={small} onClick={go}>{label}</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={st >= 4 ? EQ_N : st >= 2 ? EQ_OK : EQ_X} icon={st < 2 ? 'minus' : st === 2 ? 'share' : st === 3 ? 'box' : 'again'} small={small} onClick={go}>{label}</BigKey></div>
       <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{st >= 4 ? `One box weighs ${x}: x = ${x}.` : st === 3 ? `${a} equal groups on each side.` : 'Solve it yourself: one step at a time.'}</p>
     </div>
   );

@@ -117,7 +117,8 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
       const k = (window.innerHeight < 30 * root ? 1.25 : 1.55) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); return; }
       // (it. 478, Julian) exactly as wide as Explain to Me's band above it (its frame), when the band is there
       const band = document.querySelector<HTMLElement>('[data-band-col]');
-      const w = band && band.offsetWidth ? band.getBoundingClientRect().width : wrap.clientWidth;
+      // (it. 1073: beside the numbers, not under the band: its own box's width)
+      const w = band && band.offsetWidth && Math.abs(band.getBoundingClientRect().left - wrap.getBoundingClientRect().left) < 12 ? band.getBoundingClientRect().width : wrap.clientWidth;
       const pr = panel.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
       const room = pr.bottom - wr.top - 0.75 * root;
       // (it. 490, Julian: the page scrolled at 1280×900) nor past the screen's bottom, with the steps window under the

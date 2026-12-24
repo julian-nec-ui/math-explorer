@@ -7,11 +7,12 @@
 // shakes red), and the child tries again; a second miss writes it in, explained. Every question and every answer is
 // said aloud, the words turning green, as everywhere. Three exercises, new random ones each time.
 
+import { KeyWords } from '../ui/KeyIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { columnsOf, decOf, resultOf, showNum, showOperand, type Question } from './model/additionModel';
-import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
+import { markSaid, nodeText, NEXT, saidMarker, SHOW_ME, START_TEST } from './AdditionTest';
 import { lessonsTour } from './lessons/lessonsTour';
 import { DivBoard, divAnswer, fracAnswer, FracBoard, fracExpr, planDiv, planFrac, type NumAsk } from './tryDivFrac';
 import { isMul2Try, Mul2Board, planMul2 } from './tryMul2';
@@ -318,22 +319,22 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
           <span key={`${sayN}${only ? "o" : silent ? "s" : "t"}`} className={`animate-text-in block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={false} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : fracNodes(voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text)}</span>
         </div>
         {ask?.kind === 'choice' ? (
-          <div data-try-choices data-expect={ask.expect} className="flex flex-wrap gap-2">
-            {ask.options.map((o, n) => <button key={o} type="button" disabled={lock} className={`${SHOW_ME} ${TIGHT} normal-case! text-[0.95rem]!`} onClick={() => give(n)}>{o}</button>)}
+          <div data-try-choices data-expect={ask.expect} className="flex flex-wrap gap-(--k-gap)">
+            {ask.options.map((o, n) => <button key={o} type="button" disabled={lock} className={SHOW_ME} onClick={() => give(n)}>{o}</button>)}
           </div>
         ) : ask ? (
-          <div data-try-keypad data-expect={ask.expect} className="grid grid-cols-5 gap-1.5 w-fit">
+          <div data-try-keypad data-expect={ask.expect} className="grid grid-cols-5 gap-(--k-gap) w-fit">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => (
               <button key={d} type="button" disabled={lock} onClick={() => give(d)}
                 className="w-[2.9rem] h-[2.6rem] rounded-lg border border-zinc-600 bg-linear-[180deg,#2b2f3a_0%,#1b1e26_100%] text-[1.35rem] font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_rgba(0,0,0,0.5)] cursor-pointer transition-[transform,filter] duration-100 hover:brightness-125 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-default">{d}</button>
             ))}
           </div>
         ) : exDone ? (
-          <button type="button" data-try-next className={`${RESUME} ${TIGHT} w-fit animate-pop-in`} onClick={() => setEx(x => x + 1)}>{ex + 1 < qs.length ? 'Next exercise »' : 'Finish'}</button>
+          <button type="button" data-try-next className={`${NEXT} w-fit animate-pop-in`} onClick={() => setEx(x => x + 1)}><KeyWords n="flag" t={ex + 1 < qs.length ? 'Next exercise »' : 'Finish'} /></button>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" data-try-more className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setScore({ done: 0, clean: 0 }); setEx(0); setRound(r => r + 1); }}>Try more</button>
-            <button type="button" data-try-on className={`${RESUME} ${TIGHT}`} onClick={next.go}>{next.label}</button>
+          <div className="flex flex-wrap gap-(--k-gap)">
+            <button type="button" data-try-more className={START_TEST} onClick={() => { setScore({ done: 0, clean: 0 }); setEx(0); setRound(r => r + 1); }}><KeyWords n="dice" t="Try more" /></button>
+            <button type="button" data-try-on className={NEXT} onClick={next.go}><KeyWords n="list" t={next.label} /></button>
           </div>
         )}
       </div>

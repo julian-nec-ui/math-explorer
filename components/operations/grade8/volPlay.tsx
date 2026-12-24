@@ -6,6 +6,8 @@
 // → square → cube; lift a shrinking square, stack thinner layers (pyramid). With voice and words (or one of them); every
 // word turns green as the voice says it (onboundary; a steady timer when the voice doesn't report). The next step only
 // once the animation is done and the voice has finished its sentence. The frames are drawn by VolSpin (`frame`)
+import { KeyIcon } from '../../ui/KeyIcon';
+import { keyC } from './bigKey';
 import { bringFigure } from './bringFig';
 import { wakeHold } from '../../explorer/wakeLock';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../../explorer/voice';
@@ -475,7 +477,7 @@ let sayN = 0;
 
 // (it. 996, Julian) `onHome`: Build it first brings the shape back to its start (as Back to the start does) — it is built
 // as seen from there — and gives that turn
-export function VolBuild({ t, r, h, a, b = 0, onFrame, small = false, pb, turn, onHome }: { t: VolT; r: number; h: number; a: number; b?: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn; onHome?: () => Promise<Turn> }): ReactElement {
+export function VolBuild({ t, r, h, a, b = 0, onFrame, small = false, pb, turn, onHome, c = VO_COL[0][0] }: { c?: string; t: VolT; r: number; h: number; a: number; b?: number; onFrame: (f: BFrame | null) => void; small?: boolean; pb?: PyrBase; turn?: Turn; onHome?: () => Promise<Turn> }): ReactElement {
   // (it. 964) the pyramid's base, and the turn the shape has when Build it is pressed (which side is right, back, …)
   const viewRef = useRef(turn);
   viewRef.current = turn;
@@ -563,18 +565,15 @@ export function VolBuild({ t, r, h, a, b = 0, onFrame, small = false, pb, turn, 
   // the word being said: from the voice when it speaks, else from the timer
   const saidAt = (c: { said: number; key: number; words: string[] }) => (voiceOn && pg && pg.key === c.key ? (Number.isFinite(pg.w) ? pg.w : c.words.length - 1) : c.said);
 
-  const btn = `rounded-[0.55rem] border border-slate-700 bg-[linear-gradient(180deg,#273241,#161d27)] font-extrabold text-slate-200 shadow-[0_3px_0_#0a0e13] transition-transform active:translate-y-[2px] cursor-pointer ${small ? 'px-2 py-1 text-[0.62rem]' : 'px-2.5 py-[4.75px] text-[0.75rem]'}`;
-  const on = 'border-[#38bdf8]! text-white translate-y-[2px] shadow-[0_1px_0_#38bdf8]!';
   return (
-    <div data-vo-build className="w-full flex flex-col items-center gap-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
+    <div data-vo-build className="w-full flex flex-col items-center gap-2" style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
+      <div className="flex flex-wrap items-center justify-center gap-(--k-gap)">
         <span className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
-        {names.map((n, i) => <button key={n} type="button" disabled={playing} className={`${btn} ${n === way ? on : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
-        {/* (it. 966, Julian) Build it = dark matte metal; Stop = black key raised on a red edge (half height), pressed = all black, flat.
-            Both labels share one grid cell, so the button keeps the same width in both states. */}
-        <button type="button" data-vo-build-go className={`${btn} inline-grid items-center justify-items-center hover:brightness-[0.88] ${playing ? 'border-[#5a2a36]! bg-[linear-gradient(180deg,#2e2a2e_0%,#171316_48%,#0a0708_52%,#140d10_100%)]! text-slate-100! -translate-y-[2px]! shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_6px_rgba(0,0,0,0.5)]! active:border-[#16181c]! active:bg-[linear-gradient(180deg,#0a0b0d,#000)]! active:translate-y-[2px]! active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#000]!' : 'border-[#4b5563]! bg-[linear-gradient(180deg,#3b4350_0%,#272e38_48%,#1b2129_52%,#232a33_100%)]! text-slate-200! shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_0_#0a0d11]!'}`} onClick={() => (playing ? stopRef.current() : go())}>
-          <span style={{ gridArea: '1/1' }} aria-hidden={playing} className={`inline-flex items-center gap-1.5 ${playing ? 'invisible' : ''}`}><span aria-hidden="true">▶</span>Build it</span>
-          <span style={{ gridArea: '1/1' }} aria-hidden={!playing} className={`inline-flex items-center gap-1.5 ${playing ? '' : 'invisible'}`}><span aria-hidden="true" className="inline-block h-[0.6rem] w-[0.6rem] rounded-[2px] bg-slate-100" />Stop</span>
+        {names.map((n, i) => <button key={n} type="button" disabled={playing} aria-pressed={n === way} className={`mxq is-row ${n === way ? 'is-on' : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
+        {/* (it. 1072) Build it: the board's one main key; Stop, as every Stop, red. Both labels share one grid cell: the key keeps its width */}
+        <button type="button" data-vo-build-go className={`${playing ? 'mxk mxk-st h-[1.95rem]! text-[0.82rem]! px-[0.8rem]!' : 'mxb is-row'} inline-grid! justify-items-center`} onClick={() => (playing ? stopRef.current() : go())}>
+          <span style={{ gridArea: '1/1' }} aria-hidden={playing} className={`inline-flex items-center gap-1.5 ${playing ? 'invisible' : ''}`}><KeyIcon n="play" />Build it</span>
+          <span style={{ gridArea: '1/1' }} aria-hidden={!playing} className={`inline-flex items-center gap-1.5 ${playing ? '' : 'invisible'}`}><KeyIcon n="stop" />Stop</span>
         </button>
 <VoiceControls words on={voiceOn} />
       </div>
@@ -630,9 +629,9 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
   if (!on || typeof document === 'undefined') return null;
   return createPortal(
     <button ref={ref} type="button" data-vo-float-stop onClick={onStop} aria-label="Stop building"
-      className="fixed z-40 inline-flex items-center gap-1 rounded-[10px] border border-[#5a2a36] px-2.5 py-1 text-[0.64rem] font-black tracking-wide text-slate-100 bg-[linear-gradient(180deg,#3a2a30_0%,#1f1418_48%,#120a0d_52%,#1c1014_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.6),0_2px_0_#9b3a4c,0_4px_0_#6c2637,0_6px_8px_rgba(0,0,0,0.5)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_#6c2637]"
+      className="mxk mxk-mini mxk-st fixed z-40"
       style={{ ...(at?.l !== undefined ? { left: at.l } : { right: at?.r ?? -200 }), top: at?.t ?? -200, visibility: at ? 'visible' : 'hidden', animation: 'voStopIn .45s cubic-bezier(.3,.8,.3,1.2) .15s both' }}>
-      <span aria-hidden="true" className="inline-block h-[0.52rem] w-[0.52rem] rounded-[2px] bg-[#f87171] shadow-[0_0_6px_rgba(248,113,113,.6)]" />Stop
+      <KeyIcon n="stop" />Stop
     </button>,
     document.body,
   );

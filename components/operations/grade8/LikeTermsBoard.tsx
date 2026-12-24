@@ -56,7 +56,7 @@ export default function LikeTermsBoard({ num1, run, onStatus, onDone, availableW
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={1} hi={6} step={1} c="#a78bfa" small={small} label="the x tried" onX={setX}><Plate ok>{C.qv === C.av ? 'same ✓' : '≠'}</Plate></TryBar>
       <div data-lt-try className={`font-extrabold tabular-nums text-center text-[#e2e8f0] ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`}>{C.q} = <span className="text-[#86efac]">{C.qv}</span><span className="text-slate-500 mx-2">·</span>{C.ans} = <span className="text-[#86efac]">{C.av}</span>{e.k === 3 ? <span className="text-slate-400"> (y = 3)</span> : null}</div>
-      <div className="w-full flex justify-center"><BigKey c={LT_COL[e.k]} small={small} onClick={() => roll(1600 + REST[e.k].length * 900)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={LT_COL[e.k]} icon="again" small={small} onClick={() => roll(1600 + REST[e.k].length * 900)}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} cards={CARDS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.62, phone: 0.95, low: 210 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

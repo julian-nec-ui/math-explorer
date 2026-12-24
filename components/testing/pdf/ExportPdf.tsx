@@ -10,12 +10,13 @@
 // (Probability, Slope & Lines, Place value, Money & Time); Show me's step-by-step examples and Try it come next.
 // How: the pages are laid out off the screen (the cards measured, then put on pages), each page drawn to a picture at
 // 300 dpi (html-to-image), and the pictures put into a PDF (pdfWrite)
+import { KeyWords } from '../../ui/KeyIcon';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
-import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../testUi';
+import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
 import { type LessonDef, type Page } from '../lessons/lessonExamples';
 import { WorkLine } from '../lessons/work';
 import { makeRound, probShowPages, type Maker } from '../probTry';
@@ -482,9 +483,9 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
             ))}
           </span>
           {phase.at !== 'done' && (
-            <div className="col-start-2 row-start-2 flex justify-end gap-1.5 sm:gap-2">
-              <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={tryClose}>Cancel</button>
-              <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}>{ICON}{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
+            <div className="col-start-2 row-start-2 flex justify-end gap-(--k-gap)">
+              <button type="button" className={DIALOG_CANCEL} onClick={tryClose}><KeyWords n="close" t="Cancel" /></button>
+              <button type="button" disabled={!pages || phase.at === 'run'} className={DIALOG_YES} onClick={() => void run()}><KeyWords n="download" t={phase.at === 'run' ? 'Exporting…' : 'Export PDF'} /></button>
             </div>
           )}
         </div>
@@ -503,7 +504,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
               <span className="block font-black text-green-300">Done</span>
               <span className="block truncate text-[0.78rem] text-zinc-400" title={doc.file}>Saved as {doc.file}</span>
             </span>
-            <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Close</button>
+            <button type="button" className={DIALOG_CANCEL} onClick={onClose}><KeyWords n="close" t="Close" /></button>
           </div>
         )}
       </div>
@@ -525,8 +526,8 @@ export function ExportPdfButton({ list, at = null, opLabel }: { list: LessonDef[
   return (
     <>
       <button type="button" data-pdf-button={at === null ? 'all' : 'one'} onClick={() => setOpen(true)} title={`Export PDF · ${full}`} aria-label={`Export PDF: ${full.toLowerCase()}`}
-        className="shrink-0 inline-flex items-center gap-1.5 h-8 land:h-7 px-3 land:px-2 rounded-full border border-[#a78bfa] bg-[#a78bfa]/10 text-[0.72rem] land:text-[0.66rem] font-black uppercase tracking-wider text-[#c4b5fd] whitespace-nowrap cursor-pointer hover:bg-[#a78bfa]/20">
-        {ICON}<span className="max-sm:hidden land:hidden">Export </span>PDF<span className="max-sm:hidden land:hidden"> · {full}</span>
+        className="mxk mxk-mini mxk-lp shrink-0">
+        {ICON}<span><span className="max-sm:hidden land:hidden">Export </span>PDF<span className="max-sm:hidden land:hidden"> · {full}</span></span>
       </button>
       {open && <ExportWindow list={list} at={at} opLabel={opLabel} onClose={() => setOpen(false)} />}
     </>

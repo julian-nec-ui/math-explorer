@@ -7,12 +7,13 @@
 // given beside the right one (✓ / ✗ / not answered), then how to solve the missed ones, then the last results of the
 // level. The window as the lessons' one: All questions | Only the missed ones, Colour | Grey, the pages counted.
 // Made as the lessons' PDF (ExportPdf): the pages laid out off the screen, drawn at 300 dpi, put into a PDF
+import { KeyWords } from '../../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
-import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../testUi';
+import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
 import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
 import { radText } from '../../operations/grade8/pyGeo';
 import { PdfProgress } from './PdfProgress';
@@ -227,7 +228,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Your answer beside the right one</li>
           {missed > 0 && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>How to solve the {missed} you missed</li>}
         </ul>
-        <div className="relative mt-4 grid grid-cols-2 gap-2 text-[0.8rem]">
+        <div className="relative mt-4 grid grid-cols-2 gap-(--k-gap) text-[0.8rem]">
           <span role="radiogroup" aria-label="Questions" className="mx-cg-tray grid grid-cols-2">
             <button type="button" role="radio" aria-checked={!onlyMissed} disabled={phase.at === 'run'} className={`${key(!onlyMissed)} k-colour`} onClick={() => setOnlyMissed(false)}>All</button>
             <button type="button" role="radio" aria-checked={onlyMissed} disabled={phase.at === 'run' || missed === 0} className={`${key(onlyMissed)} k-grey`} onClick={() => setOnlyMissed(true)}>Missed</button>
@@ -244,9 +245,9 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
             <span className="mt-1.5 text-[0.78rem] text-zinc-400">Format A4</span>
           </div>
           {phase.at !== 'done' && (
-            <div className="flex gap-1.5 sm:gap-2">
-              <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={tryClose}>Cancel</button>
-              <button type="button" disabled={!pages || phase.at === 'run'} className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5 disabled:opacity-50`} onClick={() => void run()}><PdfIcon />{phase.at === 'run' ? 'Exporting…' : 'Export PDF'}</button>
+            <div className="flex gap-(--k-gap)">
+              <button type="button" className={DIALOG_CANCEL} onClick={tryClose}><KeyWords n="close" t="Cancel" /></button>
+              <button type="button" disabled={!pages || phase.at === 'run'} className={DIALOG_YES} onClick={() => void run()}><KeyWords n="download" t={phase.at === 'run' ? 'Exporting…' : 'Export PDF'} /></button>
             </div>
           )}
         </div>
@@ -261,7 +262,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
           <div className="relative mt-5 flex items-center gap-2.5" aria-live="polite">
             <span className="flex-none flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-green-400 bg-green-950 text-green-400 font-black" aria-hidden="true">✓</span>
             <span className="flex-1 min-w-0"><span className="block font-black text-green-300">Done</span><span className="block truncate text-[0.78rem] text-zinc-400" title={file}>Saved as {file}</span></span>
-            <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Close</button>
+            <button type="button" className={DIALOG_CANCEL} onClick={onClose}><KeyWords n="close" t="Close" /></button>
           </div>
         )}
       </div>
@@ -281,8 +282,8 @@ export function TestPdfButton({ run, opLabel }: { run: () => TestRun; opLabel: s
   return (
     <>
       <button type="button" data-test-pdf-button onClick={() => setOpen(run())} title="Export PDF · Results" aria-label="Export PDF: the results"
-        className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[#a78bfa] bg-[#a78bfa]/10 text-[0.72rem] font-black uppercase tracking-wider text-[#c4b5fd] whitespace-nowrap cursor-pointer hover:bg-[#a78bfa]/20">
-        <PdfIcon /><span className="max-sm:hidden">Export </span>PDF<span className="max-sm:hidden"> · Results</span>
+        className="mxk mxk-push mxk-lp shrink-0">
+        <PdfIcon /><span><span className="max-sm:hidden">Export </span>PDF<span className="max-sm:hidden"> · Results</span></span>
       </button>
       {open && <TestWindow r={open} opLabel={opLabel} onClose={() => setOpen(null)} />}
     </>

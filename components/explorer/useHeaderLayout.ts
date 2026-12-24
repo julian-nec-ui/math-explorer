@@ -57,29 +57,42 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
         // (it. 416) its words only while they leave room after the title (a long title: the compass alone)
         const lb = k.querySelector<HTMLElement>('[data-tour-label]');
         if (lb) lb.style.display = '';
+        // (it. 1074, Julian) a phone on its side: Learning · Lessons · Testing and How to use stand on the title's row, after it (Title
+        // `under`) — room for them too (`more`)
+        const under = window.matchMedia('(orientation: landscape) and (not ((min-width: 48rem) and (min-height: 37.5rem)))').matches ? hd.querySelector<HTMLElement>('[data-mode-row]') : null;
+        // (a small phone and a long name — under 18px beside them — : they go on the next row, as upright)
+        hd.removeAttribute('data-below');
+        const beside = under ? under.offsetWidth + 12 : 0;
+        const below = !!under && (hr.width * 18) / (parseFloat(getComputedStyle(h).fontSize) || 26) > hd.clientWidth - beside - 150;
+        hd.toggleAttribute('data-below', below);
+        const more = below ? 0 : beside, end = () => hr.right + more + 18;
+        delete k.dataset.tight;
         k.querySelectorAll<HTMLElement>('[data-roadmap-label], [data-logout-label], [data-user-name], [data-user]').forEach(el => { el.style.display = ''; });
         evenSpacing(k);
         // (it. 663) the Roadmap button's word first, before Take a Tour's
         const rl = k.querySelector<HTMLElement>('[data-roadmap-label]');
-        if (rl && k.getBoundingClientRect().left < hr.right + 18) { rl.style.display = 'none'; evenSpacing(k); }
-        if (lb && k.getBoundingClientRect().left < hr.right + 18) { lb.style.display = 'none'; evenSpacing(k); }
+        if (rl && k.getBoundingClientRect().left < end()) { rl.style.display = 'none'; evenSpacing(k); }
+        if (lb && k.getBoundingClientRect().left < end()) { lb.style.display = 'none'; evenSpacing(k); }
         // (it. 536) then Log out's word too, if still short of room
         // (it. 663) and, a long title on a phone (MULTIPLICATION), the avatar's disc last of all — Roadmap and Log out stay
-        for (const sel of ['[data-logout-label]', '[data-user-name]', '[data-user]']) {
+        // (sideways: first the road and its arrow — only the grade stays —, then the title a little smaller, below)
+        if (under && k.getBoundingClientRect().left < end()) { k.dataset.tight = ''; evenSpacing(k); }
+        if (!under || k.getBoundingClientRect().left < end() - hr.width * 0.25) for (const sel of ['[data-logout-label]', '[data-user-name]', '[data-user]']) {
           const ll = k.querySelector<HTMLElement>(sel);
-          if (ll && k.getBoundingClientRect().left < hr.right + 18) { ll.style.display = 'none'; evenSpacing(k); }
+          if (ll && k.getBoundingClientRect().left < end()) { ll.style.display = 'none'; evenSpacing(k); }
         }
         // (it. 721, Julian) still into the title (SLOPE & LINES on a phone, under ‹ 7th): the title just small enough to
         // end 10px before the buttons
-        const room = k.getBoundingClientRect().left - 10 - hr.left;
+        const room = Math.max(under ? 110 : 0, k.getBoundingClientRect().left - 10 - hr.left - more);
         // (twice: its letter spacing has a fixed part, so one step falls a little short)
         for (let i = 0; i < 2 && room > 40; i++) {
           const w = h.getBoundingClientRect().width;
           if (w <= room) break;
           h.style.fontSize = `${(parseFloat(getComputedStyle(h).fontSize) * room) / w}px`;
         }
-        const hr2 = h.getBoundingClientRect(); // (its size may have just changed)
-        k.style.top = `${Math.round(hr2.top + hr2.height / 2 - dr.top - k.offsetHeight / 2)}px`;
+        // (it. 1077) the row's place read again with it: a smaller name moves a page scrolled down, and the icons came 4px too high
+        const hr2 = h.getBoundingClientRect(), top2 = hd.getBoundingClientRect().top; // (its size may have just changed)
+        k.style.top = `${Math.round(hr2.top + hr2.height / 2 - top2 - k.offsetHeight / 2)}px`;
         // (it. 553, Julian) Take a Tour's compass ends where How to use ends, on the right: one edge for both
         k.style.right = '';
         const how = [...document.querySelectorAll<HTMLElement>('[data-howto]')].find(e => e.offsetParent && e.getBoundingClientRect().width > 0);

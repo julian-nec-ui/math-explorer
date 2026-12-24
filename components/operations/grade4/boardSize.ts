@@ -21,6 +21,8 @@ export const isTall = (w?: number, h?: number): boolean => (w ?? 640) < 480 && (
 
 // (it. 1030, Julian: "bigger, on a tablet held upright too, there is room") upright for a board with a figure over its lines: a
 // phone, or a tablet higher than wide — the figure across the whole width, the lines under it
+// (it. 1074) a low screen — a phone on its side: the board has the screen's width now (the keys stand over it), its height decides
+export const isLowBoard = (tall: boolean, w?: number): boolean => !tall && ((w ?? 640) < 520 || (typeof window !== 'undefined' && window.innerHeight < 600));
 export const isUpright = (w?: number, h?: number): boolean => isTall(w, h) || (!!w && w >= 480 && w < 1000 && typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.08);
 
 // (it. 902, Julian — mock-up, softer colours) the grade 4 colours: each a little metal (light, colour, shade, edge, text)

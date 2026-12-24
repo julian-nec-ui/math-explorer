@@ -77,7 +77,8 @@ export function useBoardNudge(viewRef: RefObject<HTMLDivElement | null>, boardRu
     if (!x.boardRun || framed) { setNudge(0); return; }
     const check = (first = false) => {
       const view = viewRef.current, colEl = document.querySelector('[data-controls]');
-      if (!view || !colEl || !window.matchMedia('(min-width: 48rem)').matches) return;
+      // (it. 1073: the keys in rows over the board: nothing beside it to keep clear of)
+      if (!view || !colEl || colEl.hasAttribute('data-rows') || !window.matchMedia('(min-width: 48rem)').matches) return;
       const c = colEl.getBoundingClientRect();
       // (where the slide is now — mid-transition too — so a move under way isn't counted twice)
       const now = parseFloat(getComputedStyle(view).translate) || 0;

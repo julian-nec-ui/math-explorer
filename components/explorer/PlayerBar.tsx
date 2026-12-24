@@ -1,13 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type RefObject, type ReactElement } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { GROUP_BOX } from './ActionButtons';
 import { PauseNav } from './ControlsColumn';
 
 // (it. 433, Julian) Pause / Back (Prev) / Next as a player bar at the bottom of the screen, in the middle — like How to
 // use's own bar — shown while an explanation runs or can be stepped through. It frees the controls column (only the
-// settings stay there). `lift`: a tour's bar takes the bottom, so this one sits above it. On a phone it stays above
-// the steps bar at the screen's bottom edge
+// settings stay there). `lift`: a tour's bar takes the bottom, so this one sits above it. (it. 1077) On a phone nearer the screen's edge
+// too: the steps' strip that was under it is gone, and it lay over the last balloon's Summary
 // (it. 625–626, Julian) `top` (Slope & Lines, from md up): not at the bottom but up top, its left edge on the left of
 // the signed-in user's circle (J), on the same line as How to use (its middle on How to use's middle)
 const visible = (sel: string) => [...document.querySelectorAll(sel)].map(e => e.getBoundingClientRect()).find(r => r.width && r.height);
@@ -60,15 +61,23 @@ function useUnderCard(on: boolean, ref: RefObject<HTMLDivElement | null>): numbe
   return on ? b : null;
 }
 
-export function PlayerBar({ show, lift, top = false, ...nav }: { top?: boolean; show: boolean; lift: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }): ReactElement {
+// (it. 1077) a phone on its side: the page is higher than the screen, and `fixed` in the panel (its backdrop blur) means "from the
+// panel's end" — the bar was cut by the screen's edge, or under it. There it goes in <body>, as the times table does, and at the right: the boards start at the left (`left`: a wide card,
+// which stands at the right, its balloon beside it)
+const SIDE_MQ = '(orientation: landscape) and (max-width: 47.99rem), (orientation: landscape) and (max-height: 37.49rem)';
+const subscribeSide = (f: () => void) => { const m = window.matchMedia(SIDE_MQ); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
+
+export function PlayerBar({ show, lift, top = false, left = false, ...nav }: { top?: boolean; left?: boolean; show: boolean; lift: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }): ReactElement {
   const barRef = useRef<HTMLDivElement>(null);
+  const side = useSyncExternalStore(subscribeSide, () => window.matchMedia(SIDE_MQ).matches, () => false);
   const at = useTopPlace(top, barRef);
   const under = useUnderCard(show && !lift, barRef);
-  return (
+  const bar = (
     <div ref={barRef} role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
       style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : under !== null ? { bottom: under } : undefined}
-      className={`fixed z-[60] left-1/2 -translate-x-1/2 ${at ? '' : lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-[2.75rem]'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
+      className={`fixed z-[60] ${side && !at ? (left ? 'left-3' : 'right-3') : 'left-1/2 -translate-x-1/2'} ${at ? '' : lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-3'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
       <PauseNav header {...nav} />
     </div>
   );
+  return side ? <>{createPortal(bar, document.body)}</> : bar;
 }

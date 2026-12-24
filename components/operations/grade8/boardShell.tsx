@@ -7,7 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { pauseState, seek } from '../../math/timing';
-import { isUpright, useBoardWidth } from '../grade4/boardSize';
+import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
 import { setBoardHold } from '../../explorer/boardHold';
 import { runCues, type Cue } from '../../explorer/wordCues';
 import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
@@ -111,7 +111,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   ratio: { wide: number; phone: number; low: number };
   availableWidth?: number; availableHeight?: number;
 }): ReactElement {
-  const tall = isUpright(availableWidth, availableHeight), low = !tall && (availableWidth ?? 640) < 520;
+  const tall = isUpright(availableWidth, availableHeight), low = isLowBoard(tall, availableWidth);
   const w0 = useBoardWidth(tall ? 340 : 720, tall ? 420 : 380, availableWidth, availableHeight);
   const phone = tall && (availableWidth ?? 0) < 420;
   const [reach, setReach] = useState<[number, number]>([0, 0]);
@@ -119,7 +119,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   // (what was on the board at rest keeps its size while explaining and after "Done!")
   const w = run && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow, c = cards?.[tab]?.c ?? tabs[tab]?.[1] ?? c0, look: ShellLook = { tall, low, phone, w, small: tall || low };
   const rootRef = useRef<HTMLDivElement>(null), cardRef = useRef<HTMLDivElement>(null), figRef = useRef<HTMLDivElement>(null);
-  const avH = availableHeight ?? 800, one = tall || low || w < 640; // (a tablet held sideways: beside each other too)
+  const avH = availableHeight ?? 800, one = tall || w < 640; // (a tablet held sideways: beside each other too)
   const [figMax, setFigMax] = useState(9999), [figW, setFigW] = useState(0);
   const colW = one ? w + reach[0] + reach[1] - (phone ? 6 : 24) : w * 0.52, winH = typeof window === 'undefined' ? 800 : window.innerHeight;
   // (a phone: as big as the width gives, but no more than leaves the lines and the voice's box their room under it)
@@ -245,7 +245,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
             {phoneRest && <div className="w-full">{ctrls(look)}</div>}
           </div>
           {/* (beside the figure: from the top — what is left under the lines is the voice box's place) */}
-          <div ref={numRef} data-vo-num data-wand-zone="lines" aria-live="polite" className={`px-2 flex flex-col font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${one ? `items-center text-center gap-1.5 ${low ? 'text-[0.8rem]' : phone ? 'text-[0.92rem]' : 'text-[1.3rem] gap-2.5'}` : `self-start ${w < 800 ? 'text-[0.86rem]' : w < 1000 ? 'text-[0.95rem]' : w < 1150 ? 'text-[1rem]' : w < 1300 ? 'text-[1.12rem]' : 'text-[1.36rem]'} ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`}
+          <div ref={numRef} data-vo-num data-wand-zone="lines" aria-live="polite" className={`px-2 max-w-full flex flex-col font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${one ? `items-center text-center gap-1.5 ${low ? 'text-[0.8rem]' : phone ? 'text-[0.92rem]' : 'text-[1.3rem] gap-2.5'}` : `self-start ${w < 800 ? 'text-[0.86rem]' : w < 1000 ? 'text-[0.95rem]' : w < 1150 ? 'text-[1rem]' : w < 1300 ? 'text-[1.12rem]' : 'text-[1.36rem]'} ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`}
             style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(!run && numMin && one ? { minHeight: numMin } : {}) }}>
             {lines.map(line)}
           </div>

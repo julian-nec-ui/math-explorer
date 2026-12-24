@@ -1,17 +1,23 @@
 "use client";
 
-// (it. 1065, Julian: "bevelled edges; the words a little bigger, the key no taller") (it. 1030) the big bevelled button of the boards on the shell (as Union's ∩ / ∪): raised, or pressed in and lit (`on`)
-import { type ReactElement, type ReactNode } from 'react';
+// The boards' keys (ui/keys.css `mxb`, `mxq`): the one big key of a board, and the keys that pick and stay
+import '../../ui/keys.css';
+import { type ButtonHTMLAttributes, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { KeyIcon, type KeyIconName } from '../../ui/KeyIcon';
 
-export function BigKey({ children, c, on = false, small = false, onClick, ...rest }: { children: ReactNode; c: string; on?: boolean; small?: boolean; onClick: () => void; 'aria-pressed'?: boolean }): ReactElement {
-  return (
-    <button type="button" data-big-key onClick={onClick} {...rest}
-      className={`flex-1 max-w-[19rem] inline-flex items-center justify-center gap-[0.5em] rounded-[0.8rem] border font-black tracking-wide whitespace-nowrap cursor-pointer transition-[translate,filter,box-shadow,background] duration-200 hover:brightness-110 active:translate-y-[4px] ${small ? 'px-2 py-2.5 text-[1rem] leading-[1.25]' : 'px-5 py-2.5 text-[1.2rem] leading-[1.25]'} ${on ? 'translate-y-[3px]' : ''}`}
-      style={on ? { color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.45)', borderColor: `color-mix(in srgb, ${c} 60%, white)`, background: `linear-gradient(180deg, ${c} 0%, color-mix(in srgb, ${c} 72%, white) 100%)`, boxShadow: `inset 0 3px 6px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.55), 0 2px 0 color-mix(in srgb, ${c} 45%, black), 0 0 18px color-mix(in srgb, ${c} 45%, transparent)` }
-        : { color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.4)', borderColor: `color-mix(in srgb, ${c} 55%, white)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 62%, white) 0%, ${c} 55%, color-mix(in srgb, ${c} 80%, black) 100%)`, boxShadow: `inset 0 0 0 1px rgba(255,255,255,.14), inset 0 3px 0 rgba(255,255,255,.55), inset 3px 0 0 rgba(255,255,255,.22), inset -3px 0 0 rgba(0,0,0,.18), inset 0 -4px 0 rgba(0,0,0,.28), 0 4px 0 color-mix(in srgb, ${c} 48%, black), 0 6px 0 #05080c, 0 11px 15px rgba(0,0,0,.55)` }}>
-      {children}
-    </button>
-  );
+/** (it. 1072, Julian: "the keys in Square Roots' tone") a lesson's colour as its keys wear it: the same hue, never more than 40% strong, 60–66% light */
+export function calm(c: string): string {
+  if (!/^#[\da-f]{6}$/i.test(c)) return c;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo, l = (hi + lo) / 2;
+  const h = !d ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4, s = !d ? 0 : d / (1 - Math.abs(2 * l - 1));
+  return `hsl(${Math.round(h * 60)} ${Math.round(Math.min(s, 0.4) * 100)}% ${Math.round(Math.min(0.66, Math.max(0.6, l)) * 100)}%)`;
+}
+export const keyC = (c: string): CSSProperties => ({ '--c': calm(c) } as CSSProperties);
+export function BigKey({ children, c, icon, small = false, onClick }: { children: ReactNode; c: string; icon?: KeyIconName; small?: boolean; onClick: () => void }): ReactElement {
+  return <button type="button" data-big-key onClick={onClick} className={`mxb flex-1 max-w-[19rem] ${small ? 'is-small' : ''}`} style={keyC(c)}>{icon && <KeyIcon n={icon} />}<span>{children}</span></button>;
+}
+export function PickKey({ on, c, className = '', style, ...rest }: { on: boolean; c: string } & ButtonHTMLAttributes<HTMLButtonElement>): ReactElement {
+  return <button type="button" aria-pressed={on} {...rest} className={`mxq ${on ? 'is-on' : ''} ${className}`} style={{ ...keyC(c), ...style }} />;
 }
 /** a number tried with a slider, and what it says */
 export function TryBar({ x, lo, hi, step = 0.5, c, small, label, onX, children }: { x: number; lo: number; hi: number; step?: number; c: string; small: boolean; label: string; onX: (x: number) => void; children?: ReactNode }): ReactElement {
@@ -25,6 +31,6 @@ export function TryBar({ x, lo, hi, step = 0.5, c, small, label, onX, children }
 }
 /** what the slider says: a small raised plate, green when it is right */
 export const Plate = ({ ok, c, w, children }: { ok?: boolean; c?: string; w?: string; children: ReactNode }): ReactElement => {
-  const k = ok === undefined ? c ?? '#a78bfa' : ok ? '#4ade80' : '#f87171';
+  const k = calm(ok === undefined ? c ?? '#a78bfa' : ok ? '#4ade80' : '#f87171');
   return <span aria-live="polite" className="shrink-0 rounded-[0.6rem] px-[0.6em] py-[0.28em] text-center text-[0.95em] font-black whitespace-nowrap text-[#0a1016]" style={{ minWidth: w, background: `linear-gradient(180deg, color-mix(in srgb, ${k} 45%, white), ${k} 55%, color-mix(in srgb, ${k} 78%, black))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.6), 0 3px 0 color-mix(in srgb, ${k} 40%, black), 0 5px 7px rgba(0,0,0,.45)` }}>{children}</span>;
 };

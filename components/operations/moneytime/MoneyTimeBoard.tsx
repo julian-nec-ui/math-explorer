@@ -9,7 +9,7 @@
 //   dots and the minutes after them, and turns the hands of the clock to the same time.
 // Colours tie the two clocks: the hour blue (the short hand), the minutes orange (the long hand). New Numbers picks
 // the amount / the time from N1. Slow, every step's words in the balloon (under the answer, never over the picture)
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { useAlignToBand } from '../../explorer/alignToBand';
 import { barsTop } from '../../explorer/balloonPlace';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
@@ -125,9 +125,37 @@ export const layoutCoins = (coins: Coin[], VW: number): { pos: { x: number; y: n
   return { pos, VH: rows.length * ROW + 8 };
 };
 
+// (it. 1075, Julian) the second hand: metallic blue, a little raised, its tip sharp and red — the longest of the three, thin. It goes
+// round second by second while the board is at rest (`run`); while the clock is read, and in the lessons' and tests' pictures, it
+// stays still between two numbers, away from the other two hands
+const REST_AT = [45, 75, 105, 135, 225, 255, 285, 315];
+function SecondHand({ degH, degM, run }: { degH: number; degM: number; run: boolean }): ReactElement {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const off = (a: number, b: number) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return Math.min(d, 360 - d); };
+  const rest = useMemo(() => REST_AT.reduce((best, a) => (Math.min(off(a, degH), off(a, degM)) > Math.min(off(best, degH), off(best, degM)) + 0.01 ? a : best)), [degH, degM]);
+  const [deg, setDeg] = useState(rest);
+  useEffect(() => {
+    // (always on the shortest way to where it stops)
+    if (!run || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setDeg(d => { const w = ((((rest - d) % 360) + 540) % 360) - 180; return d + w; }); return; }
+    const t = window.setInterval(() => setDeg(d => Math.round(d / 6) * 6 + 6), 1000);
+    return () => window.clearInterval(t);
+  }, [run, rest]);
+  return (
+    <g data-mt-hand="second" style={{ transform: `rotate(${deg}deg)`, transformOrigin: '120px 120px', transformBox: 'view-box', transition: run ? 'transform 0.22s cubic-bezier(0.3, 1.6, 0.6, 1)' : 'transform 0.9s cubic-bezier(0.45, 0, 0.25, 1)', filter: 'drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.55))' }}>
+      <defs>
+        <linearGradient id={`${id}b`}><stop offset="0" stopColor="#26425c" /><stop offset="0.36" stopColor="#a9c6de" /><stop offset="0.6" stopColor="#5e88ad" /><stop offset="1" stopColor="#1f364c" /></linearGradient>
+        <linearGradient id={`${id}r`}><stop offset="0" stopColor="#c20024" /><stop offset="0.24" stopColor="#ff1236" /><stop offset="0.38" stopColor="#ffb3bf" /><stop offset="0.52" stopColor="#ff1236" /><stop offset="0.76" stopColor="#f50029" /><stop offset="1" stopColor="#b00020" /></linearGradient>
+      </defs>
+      <path d="M116.4 146 Q120 149.5 123.6 146 L122.2 52 H117.8 Z" fill={`url(#${id}b)`} />
+      <path d="M117.7 52.3 H122.3 L121.3 30 L120 12 L118.7 30 Z" fill={`url(#${id}r)`} />
+      <circle cx={120} cy={120} r={4.6} fill={`url(#${id}b)`} stroke="#1c3145" strokeWidth={0.6} />
+    </g>
+  );
+}
+
 // the clock with hands: the hour (short, blue) and the minute (long, orange) at their angles; numbers lit while the long
 // hand's fives are counted; what is being counted written low on its face
-export function ClockFace({ degH, degM, size, litH = false, litM = false, count = 0, label = '', smooth = true }: { degH: number; degM: number; size: number; litH?: boolean; litM?: boolean; count?: number; label?: string; smooth?: boolean }): ReactElement {
+export function ClockFace({ degH, degM, size, litH = false, litM = false, count = 0, label = '', smooth = true, ticking = false }: { degH: number; degM: number; size: number; litH?: boolean; litM?: boolean; count?: number; label?: string; smooth?: boolean; /** the second hand goes round */ ticking?: boolean }): ReactElement {
   const off = (deg: number, at: number) => { const d = Math.abs((((deg - at) % 360) + 360) % 360); return Math.min(d, 360 - d); };
   const labelDown = Math.min(off(degH, 180), off(degM, 180)) >= Math.min(off(degH, 0), off(degM, 0));
   const C = 120, glow = (on: boolean, c: string) => (on ? { filter: `drop-shadow(0 0 6px ${c})` } : {});
@@ -142,6 +170,7 @@ export function ClockFace({ degH, degM, size, litH = false, litM = false, count 
       <line data-mt-hand="hour" x1={C} y1={C + 10} x2={C} y2={C - 56} stroke={HOUR_C} strokeWidth={9} strokeLinecap="round" style={{ ...hand(degH), ...glow(litH, HOUR_C) }} />
       <line data-mt-hand="minute" x1={C} y1={C + 14} x2={C} y2={C - 92} stroke={MIN_C} strokeWidth={5} strokeLinecap="round" style={{ ...hand(degM), ...glow(litM, MIN_C) }} />
       <circle cx={C} cy={C} r={7} fill="#e4e4e7" />
+      <SecondHand degH={degH} degM={degM} run={ticking} />
     </svg>
   );
 }
@@ -253,7 +282,7 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
     const clock = async () => {
       setDig({ h: false, m: false, ap: false }); setCount(0); setLabel(''); setMil(false);
       setHands({ h: atRestH, m: atRestM });
-      await say('Let us read the clock. It has two hands: a short one and a long one.');
+      await say('Let us read the clock. It has three hands: a short one, a long orange one, and a thin one with a red tip. The thin one counts the seconds: we read the time without it.');
       if (!(await wait(1200))) return;
       setLitH(true);
       await say(t.min === 0 ? `The short hand is the hour hand. It points at ${t.hour}: the hour is ${t.hour}.` : `The short hand is the hour hand. It is past ${t.hour}, before ${t.hour === 12 ? 1 : t.hour + 1}: the hour is ${t.hour}.`, false, () => setDig(d => ({ ...d, h: true })));
@@ -261,9 +290,9 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
       setLitH(false); setLitM(true);
       const k = t.min / 5;
       if (k === 0) {
-        await say('The long hand is the minute hand. It points at 12: zero minutes, so we say o\'clock.', false, () => setDig(d => ({ ...d, m: true })));
+        await say('The long orange hand is the minute hand. It points at 12: zero minutes, so we say o\'clock.', false, () => setDig(d => ({ ...d, m: true })));
       } else {
-        await say(`The long hand is the minute hand. It points at ${k}. Each number is 5 minutes: we count by fives.`);
+        await say(`The long orange hand is the minute hand. It points at ${k}. Each number is 5 minutes: we count by fives.`);
         if (!alive) return;
         for (let j = 1; j <= k; j++) { setCount(j); setLabel(`${j * 5} minutes`); if (!(await tick(650))) return; }
         if (!(await wait(700))) return;
@@ -287,10 +316,10 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
       setLitH(false); setLitM(true);
       const k = t.min / 5;
       if (k === 0) {
-        await say('The minutes are 00: zero minutes. The long hand stays at 12, and we say o\'clock.');
+        await say('The minutes are 00: zero minutes. The long orange hand stays at 12, and we say o\'clock.');
         if (!(await wait(1200))) return;
       } else {
-        await say(`The minutes are ${pad2(t.min)}. The long hand moves 5 minutes for each number.`);
+        await say(`The minutes are ${pad2(t.min)}. The long orange hand moves 5 minutes for each number.`);
         if (!alive) return;
         for (let j = 1; j <= k; j++) { setHands(h => ({ ...h, m: j * 30 })); setCount(j); setLabel(`${j * 5} minutes`); if (!(await tick(700))) return; }
         if (!(await wait(700))) return;
@@ -339,7 +368,10 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
   const roomH = avH - Math.min(240, avH * 0.42);
   const moneyW = Math.round(Math.max(240, Math.min(w, (roomH * VW) / lay.VH, narrow ? w : 760, VW * 1.8)));
   // Time: the clock as big as fits — beside the display on a wide board, above it on a narrow one
-  const clockSize = Math.round(Math.max(150, narrow ? Math.min(w - 8, 300, roomH) : Math.min(w * 0.48, 340, roomH)));
+  // (it. 1074, Julian) a phone held upright: small enough for the keys, the clock, its display and the balloon to be on the screen together
+  // (all but the clock: ~560px)
+  const [winH] = useState(() => (typeof window === 'undefined' ? 844 : window.innerHeight));
+  const clockSize = Math.round(Math.max(150, narrow ? Math.max(180, Math.min(w - 8, 300, roomH, winH - 560)) : Math.min(w * 0.48, 340, winH < 600 ? winH - 180 : roomH)));
   const time = mode !== 'money';
   // (a board under 560px — a phone, a phone held sideways: the switch smaller, in one row, the display smaller)
   const compact = w < 560;
@@ -349,15 +381,16 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
   useAlignToBand(pillsRef, true, '(orientation: portrait) and (width < 48rem)');
   return (
     // (pb: the balloon's room under the answer; data-say-left: with no room there, it may stand on the board's left)
-    <div data-say-left className={`flex flex-col items-center gap-3 pt-1 desk:pt-[52px] ${time && narrow ? 'pb-64' : 'pb-28'}`} style={{ width: w }}>
+    // (data-mt-board: with the keys in rows over it — it. 1073 — everything starts at the board's left edge: app/globals.css)
+    <div data-say-left data-mt-board className={`flex flex-col items-center gap-3 pt-1 desk:pt-[52px] ${time && narrow ? 'pb-64' : 'pb-28'}`} style={{ width: w }}>
       {/* (it. 882) on the board only on a phone held upright (narrower than md); wider, in the controls column (MathExplorer) */}
-      <div ref={pillsRef} className={`flex md:hidden ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center phone:portrait:justify-between`}>
+      <div ref={pillsRef} data-mt-pills className={`flex md:hidden ${compact ? 'flex-nowrap gap-1.5' : 'flex-wrap gap-2'} items-center justify-center phone:portrait:justify-between`}>
         <MtSwitch which="kind" small={compact} disabled={busy} />
         <MtSwitch which="clock" small={compact} disabled={busy} />
       </div>
       {!time ? (
         <>
-          <svg data-mt-coins data-tour-avoid data-keep-clear viewBox={`0 0 ${VW} ${lay.VH}`} width={moneyW} role="img" aria-label={`${coins.length} coins and bills`} style={{ display: 'block' }}>
+          <svg data-mt-coins data-tour-avoid data-keep-clear viewBox={`0 0 ${VW} ${lay.VH}`} width={moneyW} role="img" aria-label={`${coins.length} coins and bills`} style={{ display: 'block', overflow: 'visible', marginLeft: `calc(var(--k-left, 0) * ${-Math.round((Math.min(...lay.pos.map(q => q.x)) - 2) * moneyW / VW)}px)` }}>
             <MoneyDefs />
             {coins.map((c, i) => <CoinShape key={i} coin={c} x={lay.pos[i].x} y={lay.pos[i].y} lit={lit === i} dim={busy && counted > 0 && i >= counted && lit !== i} />)}
             {coins.map((_, i) => (i < counted ? <text key={`s${i}`} x={lay.pos[i].cx} y={lay.pos[i].bottom + 16} textAnchor="middle" fontSize={14} fontWeight={800} fill={i === counted - 1 ? MONEY_C : '#a1a1aa'}>{coins.slice(0, i + 1).reduce((s, k) => s + VALUE[k], 0)}¢</text> : null))}
@@ -369,9 +402,9 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
           </div>
         </>
       ) : (
-        <div className={`flex ${narrow ? 'flex-col' : 'flex-row'} items-center justify-center gap-4 sm:gap-8`}>
+        <div data-mt-time className={`flex ${narrow ? 'flex-col' : 'flex-row'} items-center justify-center gap-4 sm:gap-8`}>
           <div data-tour-avoid data-keep-clear className="relative">
-            <ClockFace degH={hands.h} degM={hands.m} size={clockSize} litH={litH} litM={litM} count={count} label={label} />
+            <ClockFace degH={hands.h} degM={hands.m} size={clockSize} litH={litH} litM={litM} count={count} label={label} ticking={!busy} />
           </div>
           <div ref={numRef} data-mt-answer data-tour-avoid className="flex flex-col items-center gap-2" aria-live="polite">
             {mode === 'clock' && <span className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-[0.9rem] font-bold text-zinc-300">{partOfDay(t)}</span>}

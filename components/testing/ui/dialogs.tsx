@@ -1,12 +1,13 @@
 "use client";
 
 // (it. 494, refactor) the test's dialogs, moved out of testUi.tsx unchanged
+import { KeyWords } from '../../ui/KeyIcon';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { LEVELS } from '../model/additionModel';
 import { type AdditionTest } from '../useAdditionTest';
 import { discardProbUnfinished, loadProbUnfinished, type ProbUnfinished } from '../../../lib/testStore';
-import { DIALOG_YES_SOFT, DIALOG_CANCEL, TIGHT, DIALOG_HOVER, Fit } from '../testUi';
+import { DIALOG_YES, DIALOG_CANCEL, Fit } from '../testUi';
 import { CloseX } from '@/components/ui/CloseX';
 
 // The test's dialogs (Julian): modal — a dark metal window (a gradient, a light top edge, a sheen) over a dimmed,
@@ -47,9 +48,9 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
         </div>
         <div id={`${id}-text`} className="relative">{children}</div>
         {/* (it. 887, Julian) the buttons 20px further from the text (20 → 40), 5px in from the right */}
-        <div className="relative mt-10 mr-[5px] flex flex-wrap justify-end gap-1.5 sm:gap-2">
-          <button ref={okRef} type="button" className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={ok}>{okLabel}</button>
-          {closeLabel && <button ref={closeRef} type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={close ?? onClose}>{closeLabel}</button>}
+        <div className="relative mt-10 mr-[5px] flex flex-wrap justify-end gap-(--k-gap)">
+          <button ref={okRef} type="button" className={`${DIALOG_YES} min-w-[4.5rem]`} onClick={ok}><KeyWords n={okLabel === 'Continue' ? 'play' : okLabel === 'Finish anyway' ? 'flag' : 'check'} t={okLabel} /></button>
+          {closeLabel && <button ref={closeRef} type="button" className={`${DIALOG_CANCEL} min-w-[4.5rem]`} onClick={close ?? onClose}><KeyWords n="close" t={closeLabel} /></button>}
         </div>
       </div>
     </div>,

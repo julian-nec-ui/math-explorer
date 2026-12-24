@@ -24,7 +24,7 @@ import { useAlignToBand } from '../../explorer/alignToBand';
 import { useUploaded } from './linesUploadStore';
 import { flyValue, useViewBoxGlide, aroundView } from './linesFx';
 
-import { value, N, CELL, W, GAP_UNDER_BAND, NX, setScale, EASE_MODE, X, readScale, YD, drawScale, nice, C, DRAW_MS, LINE_MS, COMPACT, SANS, SERIF, hit, planDraw, planRead, Var, Tag, Txt, PL, PB, PT, PR, H, NY, Y, type Mode, type Rect } from './linesGeo';
+import { value, N, CELL, W, GAP_UNDER_BAND, NX, setScale, EASE_MODE, X, readScale, YD, drawScale, nice, C, DRAW_MS, LINE_MS, isCompact, rowsOver, SANS, SERIF, hit, planDraw, planRead, Var, Tag, Txt, PL, PB, PT, PR, H, NY, Y, type Mode, type Rect } from './linesGeo';
 
 // (it. 645) the mode of the last board drawn (see the mode change's animation)
 let lastMode: Mode | null = null;
@@ -362,8 +362,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     const dur = compactNow ? 1100 : 1225;
     // (under the switch: Bigger numbers in Read graph, the Formula plate in Draw line — it. 651)
     const under = mode === 'draw'
-      ? (compactNow ? rootRef.current?.querySelector<HTMLElement>('.mx-formula') : document.querySelector<HTMLElement>('.mx-lines-desk-only .mx-formula')?.parentElement)
-      : (compactNow ? bigRef.current : document.querySelector<HTMLElement>('.mx-lines-desk-only .mx-big')?.parentElement);
+      ? (compactNow && !rowsOver() ? rootRef.current?.querySelector<HTMLElement>('.mx-formula') : document.querySelector<HTMLElement>('[data-rows] .mx-formula, .mx-lines-desk-only .mx-formula')?.parentElement)
+      : (compactNow && !rowsOver() ? bigRef.current : document.querySelector<HTMLElement>('[data-rows] .mx-big, .mx-lines-desk-only .mx-big')?.parentElement);
     [compactNow ? paramsRef.current : colRef.current, graphWrapRef.current, under ?? null].forEach((el, i) => el?.animate(
       [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
       { duration: dur, delay: i * 90, easing: EASE_MODE, fill: 'backwards' }));
@@ -384,10 +384,11 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   const [lift, setLift] = useState(0);
   const [tip, setTip] = useState(0);
   const [compact, setCompact] = useState(false);
+  const [rowsOn, setRowsOn] = useState(false);
   const [side, setSide] = useState(false);
   // (it. 880) the graph under the controls (not beside them): the controls at the Explain to Me box's edges
   // (a phone held upright only: sideways the box is in the column beside the board)
-  useAlignToBand(bandRowRef, compact && !side, '(orientation: portrait) and (width < 48rem)');
+  useAlignToBand(bandRowRef, compact && !side && !rowsOn, '(orientation: portrait) and (width < 48rem)');
   const [off, setOff] = useState(0);
   const offRef = useRef(0);
   const colRef = useRef<HTMLDivElement>(null);
@@ -404,8 +405,9 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       return ob ? parseFloat(getComputedStyle(ob).translate.split(' ')[1] ?? '0') || 0 : 0;
     };
     const fit = () => {
-      if (window.matchMedia(COMPACT).matches) {
-        setCompact(true);
+      if (isCompact()) {
+        const over = rowsOver();
+        setCompact(true); setRowsOn(over);
         setLift(0); setTip(0);
         const box = el.getBoundingClientRect();
         const top0 = box.top - animY();
@@ -416,7 +418,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         const natural = top0 - offRef.current;
         // (held sideways the buttons stand at the left: the first row level with their top)
         // (it. 802, Julian: the graph ran into the buttons) on a tablet further from them, 24px (a phone keeps 10)
-        const shift = stacked ? Math.round(band.bottom + (window.matchMedia('(min-width: 48rem)').matches ? GAP_UNDER_BAND : 10) - natural) : band ? Math.round(band.top - 4 - natural) : 0;
+        const shift = over ? 0 : stacked ? Math.round(band.bottom + (window.matchMedia('(min-width: 48rem)').matches ? GAP_UNDER_BAND : 10) - natural) : band ? Math.round(band.top - 4 - natural) : 0;
         offRef.current = shift;
         setOff(shift);
         // the room: as wide as the board area (never wider than the screen), as tall as the screen under the board
@@ -450,8 +452,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
         return;
       }
       setCompact(false); setOff(0); offRef.current = 0;
-      const wide = window.matchMedia('(min-width: 48rem)').matches;
-      const desk = wide && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const wide = window.matchMedia('(min-width: 48rem), (orientation: landscape)').matches;
+      const desk = wide && window.innerHeight >= 600 && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       // side by side: the m drum's middle on the Step delay drum's middle (its outer box, border included)
       const inner = document.querySelector('[aria-label^="Step delay:"]');
       const delay = inner?.parentElement?.parentElement ?? inner;
@@ -482,7 +484,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       setLift(up);
       // (it. 634, Julian) on a desktop m and b (their column's left edge) under How to use's left edge (How to use is 10px
       // further right in Slope & Lines, MathExplorer): the column slid sideways (a translate — nothing else moves)
-      const how = [...document.querySelectorAll('[data-howto]')].map(e => e.getBoundingClientRect()).find(rr => rr.width);
+      // (it. 1073: under the rows, at their left edge)
+      const how = [...document.querySelectorAll('[data-rows]'), ...document.querySelectorAll('[data-howto]')].map(e => e.getBoundingClientRect()).find(rr => rr.width);
       const col = colRef.current;
       if (wide && how && col) {
         // (it. 644) from the translate the column really has now (not the last one asked for: two measures before React
@@ -513,7 +516,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       const besideW = gl !== undefined && ar !== undefined && ar > gl ? (ar - gl - 20) / scale : room - colW;
       const kk = desk
         ? Math.max(0.3, Math.min(1.4, besideW / W, roomH2 !== null ? roomH2 / H : (roomH + 6) / H))
-        : Math.max(0.25, Math.min(1, (wide ? besideW : room) / W));
+        : Math.max(window.innerHeight < 600 ? 0.17 : 0.25, Math.min(1, (wide ? besideW : room) / W, window.innerHeight < 600 ? Math.max(200, window.innerHeight - (top0 + window.scrollY) - 14) / H : 1)); // (it. 1075: a phone on its side: the whole graph in sight under the keys)
       setK(kk);
       // (the wrapper's margin is tip − 6k: the top lands on topAt)
       if (topAt !== null) setTip(topAt + 6 * kk);
@@ -542,7 +545,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // (it. 650) the mode change's animation, once the layout is the right one (see `pendingMode`)
   useLayoutEffect(() => {
     if (!pendingMode.current && !pendingLine.current) return;
-    const compactNow = window.matchMedia(COMPACT).matches;
+    const compactNow = isCompact();
     if (compactNow !== compact || !graphWrapRef.current) return;
     if (pendingMode.current) { pendingMode.current = false; runModeAnim(compactNow); }
     if (pendingLine.current) {
@@ -592,7 +595,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     /* (the same width for "m =" and "b =": their drums one above the other) */
     /* (it. 880, Julian: b too far from its "=" — b is narrower than m; the letters a little smaller) the letter right
        against its "=" (the same 6px for m and b), the two pushed to the right: the drums still one above the other */
-    <span className="inline-flex w-[3.6rem] items-center justify-end gap-1.5">
+    <span className={`inline-flex ${rowsOn ? 'w-auto' : 'w-[3.1rem]'} items-center justify-end gap-1.5`}>
       <span className="font-serif italic font-black text-[1.6rem] leading-none" style={{ color }}>{v}</span>
       <span className="font-serif font-black text-[1.5rem] leading-none text-zinc-200">=</span>
     </span>
@@ -602,8 +605,8 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // (it. 633, Julian) every screen: desktop, tablet, phone
   // (it. 651, Julian) Draw line too, on a phone (upright or sideways), not a tablet: its graph is too small to follow the steps
   // (it. 725) Draw line on a desktop / tablet: drawn with the scales (as Read graph), but nothing glides (no magnifier)
-  const zoomable = read || (compact && phoneNow) || scaled;
-  zoomRef.current = read || (compact && phoneNow);
+  const zoomable = read || phoneNow || scaled;
+  zoomRef.current = read || phoneNow;
   const z = zoomable ? W / vb[2] : 1;
   const fs = (px: number) => px / Math.max(0.05, k * z);
   const near = z >= 1.5;
@@ -762,19 +765,23 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // (the axis' own numbers too close to those of the points: hidden)
   const nearUpX = (n: number) => upPts.some(pt => Math.abs(X(n) - X(pt.x)) < tf * 1.6);
   const nearUpY = (n: number) => upPts.some(pt => Math.abs(Y(n) - Y(pt.y)) < tf * 1.2);
+  const mSlot = <>{letter('m', C.m)}{slot('n1', mShown, m, C.m)}</>, bSlot = <>{letter('b', C.b)}{slot('n2', bShown, b, C.b)}</>;
+  const equation = (cls: string) => (
+    <p data-fit className={`${cls} text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap`} style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
+      <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
+      <span ref={eqMRef} className={`inline-block transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? <Tag l="m">{frac(P, Q)}</Tag> : <Var>m</Var>}</span>
+      <span className={`transition-opacity ${eqDim('x')}`}>{/* (it. 633, Julian) 2px between m and x */}<span className="ml-[2px]"><Var>x</Var></span> + </span>
+      <span ref={eqBRef} className={`inline-block transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? <Tag l="b">{b}</Tag> : <Var>b</Var>}</span>
+    </p>
+  );
   const params = (
     <>
-        <div data-fit className={rowCls}>{letter('m', C.m)}{slot('n1', mShown, m, C.m)}</div>
+        <div data-fit className={rowCls}>{mSlot}</div>
         {/* (it. 624, Julian) b a little lower: twice the gap between the drums (8 → 16px); the equation comes down with it */}
-        <div data-fit className={`${rowCls} mt-2`}>{letter('b', C.b)}{slot('n2', bShown, b, C.b)}</div>
+        <div data-fit className={`${rowCls} mt-2`}>{bSlot}</div>
         {/* (it. 621, Julian) digits and letters the same height: lining digits (Georgia's old-style 3 and 4 hang below
             the line, its 1 is small) and y / x drawn bigger, their x-height as tall as a digit */}
-        <p data-fit className="mt-5 text-[1.34rem] font-bold text-zinc-100 whitespace-nowrap" style={{ fontFamily: SANS, fontVariantNumeric: 'lining-nums tabular-nums' }}>
-          <span className={`transition-opacity ${eqDim('x')}`}><Var>y</Var> = </span>
-          <span ref={eqMRef} className={`inline-block transition-opacity ${eqDim('m')}`} style={{ color: C.m }}>{mShown ? <Tag l="m">{frac(P, Q)}</Tag> : <Var>m</Var>}</span>
-          <span className={`transition-opacity ${eqDim('x')}`}>{/* (it. 633, Julian) 2px between m and x */}<span className="ml-[2px]"><Var>x</Var></span> + </span>
-          <span ref={eqBRef} className={`inline-block transition-opacity ${eqDim('b')}`} style={{ color: C.b }}>{bShown ? <Tag l="b">{b}</Tag> : <Var>b</Var>}</span>
-        </p>
+        {equation('mt-5')}
         {/* (it. 837) a desktop / tablet: under the equation, with the list of the file's lines */}
         {!read && !compact && <LinesUploadControls m={m} b={b} disabled={run} setLine={setLine} legend />}
     </>
@@ -786,7 +793,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
       {/* (it. 653) its size follows the room frame by frame while the steps window slides (see `fit`) */}
       {/* (it. 717) data-plot: where the plot is in it (left, top, right, bottom margins as parts of its size) — the
           explanation balloon goes inside it, where it covers least (explorer/balloonPlace.ts) */}
-      <svg ref={graphRef} data-fit data-plot={`${PL / W},${PT / H},${PR / W},${PB / H}`} width={W * k} height={H * k} style={{ width: W * k, height: H * k }} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
+      <svg ref={graphRef} data-fit data-plot={`${PL / W},${PT / H},${PR / W},${PB / H}`} width={W * k} height={H * k} style={{ width: W * k, height: H * k, ...(k < 0.25 ? { overflow: 'visible', clipPath: z < 1.01 ? undefined : 'inset(0 0 -14px -14px)' } : {}) }} viewBox={(zoomable ? vb : FULL).join(' ')} className="block" role="img" aria-label={read ? 'A line to read m and b from' : `The graph of y = ${m}x + ${b}`}>
         <g shapeRendering="crispEdges">
           {zoomable ? <>
             {/* (each axis its own grid step: a line every 1, 2, 5 … units, never closer than 6px on the screen) */}
@@ -1009,8 +1016,21 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     // (it. 629, Julian) phone / tablet: Step delay over Draw line | Read graph (as wide), m, b and the equation at
     // their right (m on Step delay's line), 10px under the Explain to Me buttons; the graph under them or beside them
     <div ref={rootRef} data-say-room className={`relative mx-auto flex ${side ? 'flex-row items-start' : 'flex-col items-center'} gap-x-8 gap-y-3`} style={off ? { marginTop: off } : undefined}>
+      {/* (it. 1073) under the rows of keys: m and b on one row from the left edge, the equation and Upload under them */}
+      {rowsOn && (
+        <div ref={paramsRef} className="self-stretch flex flex-col -mx-2" style={{ gap: 'var(--k-gap)' }}>
+          <div className="flex items-center" style={{ gap: 'calc(2 * var(--k-gap))' }}>
+            <div data-fit data-first className={rowCls}>{mSlot}</div>
+            <div data-fit className={rowCls}>{bSlot}</div>
+          </div>
+          <div className="flex items-end justify-between" style={{ gap: 'var(--k-gap)' }}>
+            {equation('mt-3 leading-none')}
+            {!read && <LinesUploadControls m={m} b={b} disabled={run} setLine={setLine} compact />}
+          </div>
+        </div>
+      )}
       {/* (it. 880, Julian) the two columns under the Explain to Me box, at its edges (alignToBand) */}
-      <div ref={bandRowRef} className="flex items-start justify-between gap-6 shrink-0">
+      {!rowsOn && <div ref={bandRowRef} className="flex items-start justify-between gap-6 shrink-0">
         <div className="flex flex-col gap-2 w-[10.5rem]">
           <div className="flex items-center justify-between h-12">
             <span className="text-[11px] font-bold uppercase whitespace-nowrap text-cyan-500">Step delay</span>
@@ -1035,14 +1055,14 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
           {!read && <LinesUploadControls m={m} b={b} disabled={run} setLine={setLine} compact />}
         </div>
         <div ref={paramsRef} className="flex flex-col shrink-0">{params}</div>
-      </div>
+      </div>}
       {graphEl}
     </div>
   );
 
   return (
-    <div ref={rootRef} data-say-room className="relative mx-auto flex flex-col md:flex-row items-center md:items-start gap-x-8 gap-y-4">
-      <div ref={colRef} className="flex flex-col shrink-0 md:w-[11rem]" style={{ ...(lift ? { marginTop: lift } : {}), ...(slideX ? { translate: `${slideX}px 0` } : {}) }}>
+    <div ref={rootRef} data-say-room className="relative mx-auto flex flex-col md:flex-row side:flex-row items-center md:items-start side:items-start gap-x-8 gap-y-4">
+      <div ref={colRef} className="flex flex-col shrink-0 md:w-[11rem] side:w-[11rem]" style={{ ...(lift ? { marginTop: lift } : {}), ...(slideX ? { translate: `${slideX}px 0` } : {}) }}>
         {params}
       </div>
 

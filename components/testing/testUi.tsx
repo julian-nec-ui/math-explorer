@@ -1,60 +1,34 @@
 "use client";
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { KeyIcon } from '../ui/KeyIcon';
 import { decOf, fopOf, fracOf, isMul2, mul2Widths, resultOf, type Question } from './model/additionModel';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.
 
-// (it. 906, Julian) the bevel a fixed 12px (lit band at 5px) on every button, whatever its width — in % it grew with the
-// button and the words / the PDF icon ran onto it; Retake in plum (its red read as "cancel")
-// (it. 895, Julian — the Export PDF look everywhere) every push button bevelled like the windows' Export PDF: a vertical light
-// over a horizontal gradient with darker edges and narrow lit bands, the colours darker than before (the same hues),
-// the words white metal, etched (a dark line above, a faint light one below). 3D push buttons (Julian), like Pause: a left-to-right gradient (darker edges, a light band a little right of the
-// middle), a light top edge, a dark bottom edge and a drop under it; pressed, it sinks 2px and its drop shrinks
-export const PUSH = 'whitespace-nowrap px-[13px] sm:px-4 py-1.5 sm:py-2 rounded-lg border text-xs font-black uppercase tracking-[1px] sm:tracking-[1.5px] text-[#eef1f3] text-shadow-[0_-1px_0_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.16)] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:pointer-events-none';
-// (it. 352, Julian: a button that is off must not react at all) disabled: no hand, no hover glow, no press — pointer-events off
-// Start test and Finish (Julian): the same gradient made from his #1f7a1f (darker edges, a light band right of the middle)
-export const START_TEST = `${PUSH} border-[#10301a] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#10301a_0,#6fa57a_5px,#1f5a2a_12px,#1f5a2a_calc(100%_-_12px),#6fa57a_calc(100%_-_5px),#10301a_100%)]`;
-// (phone) the running test's three buttons, a little tighter
-// (it. 906, Julian) never closer than 13px to the edge: the bevel is 12px, the words keep 1px clear of it
-export const TIGHT = 'max-sm:px-[13px] max-sm:tracking-normal';
-// Cancel test: #c70050 (Julian)
-export const CANCEL = `${PUSH} border-[#3d0c1d] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#3d0c1d_0,#c06a87_5px,#7a1d3d_12px,#7a1d3d_calc(100%_-_12px),#c06a87_calc(100%_-_5px),#3d0c1d_100%)]`;
-// Check: the amber of Pause, the same push
-export const PRIMARY = `${PUSH} border-[#4a3006] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#4a3006_0,#d3aa5a_5px,#8a5d0b_12px,#8a5d0b_calc(100%_-_12px),#d3aa5a_calc(100%_-_5px),#4a3006_100%)]`;
-// Retake (Julian): the same gradient and 3D push made from his #e62e00
-export const RETAKE = `${PUSH} border-[#3d1238] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#3d1238_0,#c681b6_5px,#7a2a6c_12px,#7a2a6c_calc(100%_-_12px),#c681b6_calc(100%_-_5px),#3d1238_100%)]`;
-// New test (Julian): the same button as Retake — gradient, 3D push, size, white text — made from his #179c6d (was #1a9976, #168365, #18a070)
-export const NEW_TEST = `${PUSH} border-[#0a3126] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0a3126_0,#64a892_5px,#155c47_12px,#155c47_calc(100%_-_12px),#64a892_calc(100%_-_5px),#0a3126_100%)]`;
-// The setup's picks (Julian): the one chosen — level, answers, timer — background and edge in his #99003d, the text white (before: #ed7e5f, #c1f1f1, #118888 / #cce6e6, #005c80 / #eef4f7, #b30047), its edge too
-// Play (a paused demo): the green of the explanations' Resume, the same 3D push
-export const RESUME = `${PUSH} border-[#0e3a20] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0e3a20_0,#6fb38b_5px,#1e6b3d_12px,#1e6b3d_calc(100%_-_12px),#6fb38b_calc(100%_-_5px),#0e3a20_100%)]`;
-// ▶ / ⏸, as on the explanations' Pause / Resume
-export const PlayPauseIcon = ({ play }: { play: boolean }) => (play
-  ? <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
-  : <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0" aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>);
+// (it. 1071, Julian) the keys that DO something: components/ui/keys.css (shape, colours, sizes), each with its icon (KeyIcon.tsx).
+// Green = start, check, go on; the one blue = Back / Next, also Finish test (on, to the results); a lighter blue = Show me how, the answers
+const PUSH = 'mxk mxk-push';
+export const START_TEST = `${PUSH} mxk-ck`;
+export const CHECK = `${PUSH} mxk-ck`;
+export const NEXT = `${PUSH} mxk-nv`;
+export const SHOW_ME = `${PUSH} mxk-sm`;
+export const AGAIN = `${PUSH} mxk-ag`;
+export const RETAKE = `${PUSH} mxk-rt`;
+export const NEW_TEST = `${PUSH} mxk-nw`;
+export const CANCEL = `${PUSH} mxk-ca`;
+export const RESUME = `${PUSH} mxk-re`;
+export const PAUSE = `${PUSH} mxk-pa`;
+export const CLOSE = `${PUSH} mxk-cl`;
+// (the windows' two keys)
+export const DIALOG_YES = `${PUSH} mxk-pdf`;
+export const DIALOG_CANCEL = `${PUSH} mxk-no`;
 // (Julian, it. 210) every content animation of Show me how and the test 0.3s slower, for 6–7-year-olds to follow (the band
 // and the balloon 1.4s, digits lighting 1.2s, the answer digit growing 1.3s, the carry flights, the last carry coming
 // down) and every Show me how step 0.3s longer; the controls (switch, Pause, dialogs) keep their pace
-// Show me how: the blue of « » (the same 3D push)
-export const SHOW_ME = `${PUSH} border-[#0e2a45] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0e2a45_0,#6f9cc8_5px,#1d4f7d_12px,#1d4f7d_calc(100%_-_12px),#6f9cc8_calc(100%_-_5px),#0e2a45_100%)]`;
 // (Show me how, the mistake) bold words in the red gradient of Close, as text (words already coloured keep their colour)
 export const ERR_BOLD = '[&_b:not([style])]:bg-linear-[90deg,#d42a2a_0%,#ff7a6b_50%,#e02a35_100%] [&_b:not([style])]:bg-clip-text [&_b:not([style])]:text-transparent';
-// Close in the dialogs (Julian): a red gradient, the same 3D push
-export const CLOSE = `${PUSH} border-[#460b10] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#460b10_0,#cf6f74_5px,#8a1a22_12px,#8a1a22_calc(100%_-_12px),#cf6f74_calc(100%_-_5px),#460b10_100%)]`;
-// (Julian) in the dialog, under the pointer they get a little darker (not lighter): more contrast with their white text —
-// a dark layer laid over the colour only, under the text (a filter would darken the white text too)
-// (it. 642, Julian, machete 1585631d varianta 2 „Luciu pe margini”) the windows' Yes / No: a darker jade and garnet,
-// metal with its sheen at the two edges (the middle, under the words, stays even), a light top and a darker bottom
-export const DIALOG_YES = `${PUSH} border-[#0f1c16] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#14251e_0,#79a591_5px,#254c3b_12px,#254c3b_calc(100%_-_12px),#79a591_calc(100%_-_5px),#14251e_100%)]`;
-export const DIALOG_NO = `${PUSH} border-[#32070b] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#42090f_0,#c5656a_5px,#79161f_12px,#79161f_calc(100%_-_12px),#c5656a_calc(100%_-_5px),#42090f_100%)]`;
-// (it. 885–886, Julian: #839696, #6b7a7a, #535f5f, #475252, #873131, #703131, #8a3d53, then #6e3142 — the same raspberry, darker, so the green main button leads; the ends darker) a grey Cancel, bevelled like DIALOG_YES / DIALOG_NO (the Upload window)
-export const DIALOG_CANCEL = `${PUSH} border-[#2c111b] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#2c111b_0,#6e3142_10px,#6e3142_calc(100%_-_10px),#2c111b_100%)]`;
-// (it. 886, Julian: the side stripes that make it look bevelled, less bright — #79a591 → #557a69) Choose file and Export PDF
-export const DIALOG_YES_SOFT = `${PUSH} border-[#0f1c16] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#14251e_0,#557a69_5px,#254c3b_12px,#254c3b_calc(100%_-_12px),#557a69_calc(100%_-_5px),#14251e_100%)]`;
-export const DIALOG_HOVER = "hover:brightness-100! relative isolate before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-black/0 before:transition-colors before:duration-150 hover:before:bg-black/25";
-export const PICKED_SEG = 'bg-[#99003d] text-white shadow-[inset_0_0_0_1px_#99003d]';
 // Wrong / right (Julian): his red #c80453 (also the wrong questions' background) and his green #00994c; a red ✗ only
 // after a wrong answer in the review
 export const WRONG = '#c80453';
@@ -68,14 +42,8 @@ export const signOf = (q: { op?: string; carry?: boolean; fop?: 'add' | 'sub' | 
 export const opWord = (q: { op?: string }): string => (q.op === 'sub' ? 'minus' : q.op === 'mul' ? 'times' : q.op === 'div' ? 'divided by' : 'plus');
 // (Julian) "no carry" in the demo's words: bold, in this pink — the child sees at once that nothing goes up
 export const NO_CARRY = '#ff0066';
-// « » beside "Question N / 18" (Julian): the Prev / Next buttons of the controls, without their text, in a lighter blue —
-// the same 3D push (gradient, light top edge, drop; pressed it sinks 2px)
-export const NAV = 'flex items-center justify-center w-10 h-7 rounded-lg border border-[#0e2a45] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(0,0,0,0.18)),linear-gradient(90deg,#0e2a45_0,#6f9cc8_5px,#1d4f7d_12px,#1d4f7d_calc(100%_-_12px),#6f9cc8_calc(100%_-_5px),#0e2a45_100%)] text-[#eef1f3] cursor-pointer transition-[transform,box-shadow,filter] duration-150 ease-out shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] hover:brightness-110 active:translate-y-0.5 active:scale-[0.97] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)] disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100 disabled:active:translate-y-0 disabled:active:scale-100';
-export const Chevrons = ({ dir }: { dir: 'prev' | 'next' }) => (
-  <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
-    <path d={dir === 'prev' ? 'M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5' : 'M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+// « » beside "Question N / 18" (Julian): Back / Next without their words
+export const NAV = 'mxk mxk-nav mxk-nv';
 // The help's signs (Julian): no background (not the ⏸ emoji) — ▶ green, ⏸ in the amber of Pause, both as big;
 // « » bigger and thicker, white
 export const HelpSign = ({ sign }: { sign: 'play' | 'pause' | 'prev' | 'next' }) => (
@@ -95,9 +63,9 @@ export const Steady = ({ children, widest }: { children: ReactNode; widest: Reac
     <span className="[grid-area:1/1] whitespace-nowrap text-center">{children}</span>
   </span>
 );
-export const NavButton = ({ dir, onClick, disabled, slim = false }: { dir: 'prev' | 'next'; onClick: () => void; disabled: boolean; slim?: boolean }) => (
-  <button type="button" aria-label={dir === 'prev' ? 'Previous question' : 'Next question'} title={dir === 'prev' ? 'Previous question' : 'Next question'} onClick={onClick} disabled={disabled} className={`${NAV} ${slim ? 'max-sm:w-7' : ''}`}>
-    <Chevrons dir={dir} />
+export const NavButton = ({ dir, onClick, disabled }: { dir: 'prev' | 'next'; onClick: () => void; disabled: boolean }) => (
+  <button type="button" aria-label={dir === 'prev' ? 'Previous question' : 'Next question'} title={dir === 'prev' ? 'Previous question' : 'Next question'} onClick={onClick} disabled={disabled} className={NAV}>
+    <KeyIcon n={dir === 'prev' ? 'back' : 'next'} />
   </button>
 );
 // the answer (and its ✓ / ✗) in the review

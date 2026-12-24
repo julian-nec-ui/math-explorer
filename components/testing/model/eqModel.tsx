@@ -21,8 +21,8 @@ export function makeEq(kind: EqKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'balance': {
       const a = r.int(1, 3), b = r.int(1, 4), c = a * x + b;
       return { kind, ask: <><Hl>The balance is level. How much is one x?</Hl></>, pic: <Bal a={a} b={b} c={c} />,
-        ans: { t: 'num', v: x }, answer: `${a}x + ${b} = ${c}, x = ${x}`,
-        steps: [{ text: <>Take {b} off both sides: {a}x = {c - b}{a > 1 ? <>, then share into {a}: x = <Ok>{x}</Ok></> : <>: x = <Ok>{x}</Ok></>}.</>, pic: <Bal a={a} b={b} c={c} rm={2} grp={a > 1} one /> }] };
+        ans: { t: 'num', v: x }, answer: `${a > 1 ? a : ''}x + ${b} = ${c}, x = ${x}`,
+        steps: [{ text: <>Take {b} off both sides: {a > 1 ? <>{a}x = {c - b}, then share into {a}: x = <Ok>{x}</Ok></> : <>x = <Ok>{x}</Ok></>}.</>, pic: <Bal a={a} b={b} c={c} rm={2} grp={a > 1} one /> }] };
     }
     case 'addOne': {
       const b = r.int(2, 15), c = x + b;
@@ -63,7 +63,7 @@ export function makeEq(kind: EqKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'both': {
       const a = r.int(3, 7), c2 = r.int(1, a - 1), b = r.int(1, 8), d = (a - c2) * x + b;
       return { kind, ask: <><W>{a}<XB>x</XB> + {b} = {c2 === 1 ? '' : c2}<XB>x</XB> + {d}</W>. <Hl>What is x?</Hl></>, pic: <Big><W>{a}<XB>x</XB> + {b} = {c2 === 1 ? '' : c2}<XB>x</XB> + {d}</W></Big>,
-        ans: { t: 'num', v: x }, answer: `${a - c2}x + ${b} = ${d}, x = ${x}`,
+        ans: { t: 'num', v: x }, answer: `${a - c2 > 1 ? a - c2 : ''}x + ${b} = ${d}, x = ${x}`,
         steps: [
           { text: <>Take {c2 === 1 ? '' : c2}x from both sides: <EqText a={a - c2} b={b} c={d} />.</>, pic: <Big><EqText a={a - c2} b={b} c={d} big /></Big> },
           { text: <>Then {d} − {b} = {d - b}{a - c2 > 1 ? <>, ÷ {a - c2}</> : null}: x = <Ok>{x}</Ok>.</>, pic: <Big><EqText a={1} b={0} c={x} big /></Big> },

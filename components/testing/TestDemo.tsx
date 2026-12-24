@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyIcon, KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
@@ -14,7 +15,7 @@ import { markSaid, nodeText, saidMarker } from './demo/said';
 import { useDemoArrow } from './demo/useDemoArrow';
 import { useDemoMotion } from './demo/useDemoMotion';
 import { DemoPane, DemoStep, demoCell, demoSteps, digitAt, mulCol, placeName, subCols, subExpr } from './demoSteps';
-import { AnswerRow, BAND_WAIT, BORROW, CARRY, CLOSE, CarryRow, Chevrons, Column, DIALOG_HOVER, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, PRIMARY, PlayPauseIcon, RESUME, RIGHT, SHOW_ME, START_TEST, Steady, TIGHT, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
+import { AGAIN, AnswerRow, BAND_WAIT, BORROW, CARRY, CHECK, CLOSE, CarryRow, Column, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, NEXT, PAUSE, RESUME, RIGHT, START_TEST, Steady, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
 import { CloseX } from '@/components/ui/CloseX';
 import { lessonsTour } from './lessons/lessonsTour';
 import { onHold } from '../explorer/logoutGuard';
@@ -358,7 +359,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   const nextOff = done || (stepMode ? busy : true);
   // (on a phone: the switch takes the whole row, the buttons go under it)
   const modeSwitch = !done && (
-    <div className="flex items-center gap-[0.5625rem] max-sm:w-full">
+    <div className="flex items-center gap-(--k-gap) max-sm:w-full">
       <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
         ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
       {/* (Julian) ? tells about the mode it is in (Autoplay / Step by step); while Autoplay plays it is off — pause first */}
@@ -367,22 +368,22 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
     </div>
   );
   const controls = (
-    <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+    <div className="flex flex-wrap items-center gap-(--k-gap)">
       {/* (Julian) « » first (a step back, a step on), then Pause / Play, then Close; « » only when it stands still — paused, or at the end */}
-      <button type="button" aria-label="Previous step" title="Previous step" className={`${NAV} max-sm:w-8`} onClick={() => { const at = Math.max(0, Math.min(items.length - 1, i - 1)); setPaused(true); announce(at); go(at); }} disabled={prevOff}><Chevrons dir="prev" /></button>
-      <button type="button" aria-label="Next step" title="Next step" className={`${NAV} max-sm:w-8`} onClick={() => { const at = Math.min(items.length, i + 1); setPaused(true); announce(at); go(at); }} disabled={nextOff}><Chevrons dir="next" /></button>
+      <button type="button" aria-label="Previous step" title="Previous step" className={NAV} onClick={() => { const at = Math.max(0, Math.min(items.length - 1, i - 1)); setPaused(true); announce(at); go(at); }} disabled={prevOff}><KeyIcon n="back" /></button>
+      <button type="button" aria-label="Next step" title="Next step" className={NAV} onClick={() => { const at = Math.min(items.length, i + 1); setPaused(true); announce(at); go(at); }} disabled={nextOff}><KeyIcon n="next" /></button>
       {/* (Julian) with its icon, as the explanations' Pause / Resume: ⏸ amber while it plays, ▶ green while it stands still */}
       {/* (Step by step: no Pause / Play — only « ». Julian: it goes with the switch, in the same 850ms — wiped out from
           left to right while Close slides left into its place (its room shrinks to nothing, the gap too); back on
           Autoplay the other way round. It keeps its look while it goes) */}
       <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
         <span className="relative min-w-0">
-          <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PRIMARY} ${TIGHT} ${!started && !stepMode ? `animate-play-hint ${hintMark(1) ? 'scale-100 brightness-125' : 'scale-[0.9]'} relative z-20` : ''} inline-flex items-center justify-center gap-1.5 min-w-[4.8rem] sm:min-w-[6rem]`} onClick={() => { if (!started) { startPlay(); return; } if (paused && awayRef.current) { awayRef.current = false; setAway(false); voiceHush(); voiceResume(); setNonce(x => x + 1); setPaused(false); return; } if (paused) voiceResume(); else voicePause(); setPaused(p => !p); }} disabled={done || hint === 'leaving'}
+          <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PAUSE} ${!started && !stepMode ? `animate-play-hint ${hintMark(1) ? 'scale-100 brightness-125' : 'scale-[0.9]'} relative z-20` : ''}`} onClick={() => { if (!started) { startPlay(); return; } if (paused && awayRef.current) { awayRef.current = false; setAway(false); voiceHush(); voiceResume(); setNonce(x => x + 1); setPaused(false); return; } if (paused) voiceResume(); else voicePause(); setPaused(p => !p); }} disabled={done || hint === 'leaving'}
             style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
             {/* (it. 592, Julian) once started, a pause is resumed: Resume, not Play — Play only before the start */}
             {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
-            <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><PlayPauseIcon play={false} />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Play</span>, <span key="re" className="inline-flex items-center gap-1.5"><PlayPauseIcon play />Resume</span>]}>
-              <span className="inline-flex items-center justify-center gap-1.5"><PlayPauseIcon play={paused && !stepMode} />{paused && !stepMode ? (started ? 'Resume' : 'Play') : 'Pause'}</span>
+            <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><KeyIcon n="pause" />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><KeyIcon n="play" />Play</span>, <span key="re" className="inline-flex items-center gap-1.5"><KeyIcon n="play" />Resume</span>]}>
+              <span className="inline-flex items-center justify-center gap-1.5"><KeyIcon n={paused && !stepMode ? 'play' : 'pause'} />{paused && !stepMode ? (started ? 'Resume' : 'Play') : 'Pause'}</span>
             </Steady>
           </button>
           {hint !== 'off' && !stepMode && (
@@ -404,7 +405,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
           )}
         </span>
       </span>
-      <button type="button" className={`${CLOSE} ${TIGHT} ${DIALOG_HOVER} z-10`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); voicePause(); setAskClose(true); }}>Close</button>
+      <button type="button" className={`${CLOSE} z-10`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); voicePause(); setAskClose(true); }}><KeyWords n="close" t="Close" /></button>
     </div>
   );
   return (
@@ -459,12 +460,12 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
           <span className="animate-pop-in text-[1.6rem] sm:text-[2rem] font-black leading-none" style={{ color: RIGHT, textShadow: '0 0 18px rgba(0,153,76,0.45)' }}>Well done! {qs.length} / {qs.length}</span>
           <p className="text-[1.05rem] sm:text-[1.2rem] text-zinc-200 leading-relaxed">That&apos;s how it works. <b className="text-white">{lesson ? 'Want to see more?' : 'Now it\u2019s your turn!'}</b></p>
           {/* (the buttons before the ring, as after a test: in view at once on a phone; Close is the one up in the bar) */}
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap gap-(--k-gap)">
             {lesson ? (<>
-              <button type="button" data-lesson-more className={`${START_TEST} ${TIGHT}`} onClick={lesson.onMore}>More examples</button>
-              {lesson.next && <button type="button" data-lesson-next className={`${RESUME} ${TIGHT}`} onClick={lesson.next.go}>{lesson.next.label}</button>}
-            </>) : <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={t.start}>Start test</button>}
-            <button type="button" className={`${SHOW_ME} ${TIGHT}`} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setStarted(true); setTextOn(true); setPaused(false); }}>Watch again</button>
+              <button type="button" data-lesson-more className={START_TEST} onClick={lesson.onMore}><KeyWords n="dice" t="More examples" /></button>
+              {lesson.next && <button type="button" data-lesson-next className={NEXT} onClick={lesson.next.go}><KeyWords n="list" t={lesson.next.label} /></button>}
+            </>) : <button type="button" className={START_TEST} onClick={t.start}><KeyWords n="play" t="Start test" /></button>}
+            <button type="button" className={AGAIN} onClick={() => { setLanded(-1); setStepMode(false); setBusy(false); setNonce(x => x + 1); setI(0); setStarted(true); setTextOn(true); setPaused(false); }}><KeyWords n="again" t="Watch again" /></button>
           </div>
           {!lesson && <div className="animate-pop-in [animation-delay:0.25s]"><ResultChart score={qs.length} total={qs.length} /></div>}
         </div>
@@ -505,7 +506,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
                   answer={<AnswerRow n={s.cells.length} dec={decOf(q)} cell={k => demoCell(s.cells[k], pops.has(`c${k}`), q.carry && q.op !== 'sub' && k === s.cells.length - 1, s.marks[k], !!s.drop && k === s.cells.length - 1, k)} />} />}
               </div>
             </Fit>
-            <span data-demo-target="check" className={`${PRIMARY} ${TIGHT} pointer-events-none ${s.press ? 'translate-y-0.5 brightness-110 ring-2 ring-amber-300' : 'opacity-60'}`}>Check</span>
+            <span data-demo-target="check" className={`${CHECK} pointer-events-none ${s.press ? 'mxk-down' : 'opacity-60'}`}><KeyWords n="check" t="Check" /></span>
             {s.wrong && <span className="animate-pop-in self-center text-[1.6rem] font-black leading-none" style={{ color: WRONG }} aria-label="Wrong">✗</span>}
             {/* (it. 484) the times table: right of Check, near the column (a phone: the small one, under it when no room) */}
             {hasTT && <div className="self-start ml-2 sm:ml-8"><TimesTable disabled sizeRem={deskTT ? { s: 1.15, mini: false } : { s: 1.25, mini: true }} apiRef={ttApi} /></div>}

@@ -8,12 +8,6 @@ import { EXPR_GAP } from './model';
 
 const MD_QUERY = '(min-width: 48rem)';
 // tablet / desktop (wide and tall enough for the fixed-height panel, see `desk` in globals.css)
-const DESK_QUERY = '(min-width: 48rem) and (min-height: 37.5rem)';
-const subscribeDesk = (cb: () => void) => {
-  const q = window.matchMedia(DESK_QUERY);
-  q.addEventListener('change', cb);
-  return () => q.removeEventListener('change', cb);
-};
 const subscribeMd = (cb: () => void) => {
   const q = window.matchMedia(MD_QUERY);
   q.addEventListener('change', cb);
@@ -62,8 +56,8 @@ export function useFractionFit({ availableWidth, availableHeight, compact }: { a
   const [deskRoom, setDeskRoom] = useState<number | null>(null);
   // (kept only when it moves by 1px or more: the measuring effect below runs after every render)
   const noteRoom = (r: number) => setDeskRoom(p => (p !== null && Math.abs(p - r) < 1 ? p : r));
-  // Tablet / desktop (Julian): the whole fractions board (drums, brackets, digits) 15px further right (px to the left)
-  const deskNudge = useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_QUERY).matches, () => false) ? -15 : 0;
+  // From md up (it. 1074: a phone on its side too, the keys in rows over it): the whole fractions board (drums, brackets, digits) 15px further right (px to the left)
+  const deskNudge = !mdUp ? 0 : typeof window !== 'undefined' && window.innerHeight < 600 ? -20 : -15; // (a phone's edge is 5px nearer)
   // a phone: the drums in line with the Explain to Me box's left edge (the frame's 8px and the drums' own 4.5px taken
   // back, plus the column's edge, see usePhoneEdge)
   const edge = usePhoneEdge();
@@ -98,7 +92,7 @@ export function useFractionFit({ availableWidth, availableHeight, compact }: { a
     const sideways = mdUp && low;
     // (held sideways but narrower than md, Julian: bigger than upright there, at least 115% of their normal size — the
     // page scrolls to show them)
-    const hFit = availableHeight && hNat ? Math.max(side ? 1.15 : 0.4, (availableHeight - 20) / hNat) : 0;
+    const hFit = availableHeight && hNat ? Math.max(side ? 1.15 : sideways ? 0.8 : 0.4, (availableHeight - 20) / hNat) : 0;
     // Held sideways, once the LCM is found (Julian): both fractions together on one screen — the fractions' row as tall
     // as the room between the screen's top and the steps window (`compact`, see showFractions)
     const exprNat = row.getBoundingClientRect().height / fit;

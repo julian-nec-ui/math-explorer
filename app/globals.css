@@ -7,6 +7,42 @@
 @custom-variant land (@media (width >= 48rem) and (height < 37.5rem));
 /* `phone`: everything that isn't `desk` (phones, upright or sideways) */
 @custom-variant phone (@media not ((width >= 48rem) and (height >= 37.5rem)));
+/* `up`: a phone held upright */
+@custom-variant up (@media (width < 48rem) and (orientation: portrait));
+/* `side`: any phone held sideways */
+@custom-variant side (@media (orientation: landscape) and (not ((width >= 48rem) and (height >= 37.5rem))));
+
+/* HOW THE KEYS ARE LAID OUT (it. 1073, Julian; NOTES-CLAUDE.md, CENTRAL RULE) — the only place the distances are written.
+   Layers from the top: where we are (Learning · Lessons · Testing, How to use) · what runs the explanation (Explain to Me, New Numbers,
+   Stop, Step delay, Back) · the subject's choices · the exercise. */
+:root {
+  --k-gap: 0.75rem;      /* between two keys of a layer, across and down */
+  --k-layer: 1rem;       /* between two layers: 4px more */
+  --k-exercise: 1.5rem;  /* before the exercise */
+  --k-group: 3px;        /* between the keys of one family, in their frame */
+  --k-label: 0.5rem;     /* a label and its input, whatever the input */
+  --k-pick: 2.375rem;    /* the subject's choices, all one height, frame included (it. 1074: a little taller) */
+}
+@media not ((width >= 48rem) and (height >= 37.5rem)) { :root { --k-gap: 0.5rem; --k-layer: 0.75rem; --k-exercise: 1.25rem; } }
+.mxr { display: flex; flex-direction: column; gap: var(--k-layer); }
+/* (the subject's choices are in the rows: not on the board too) */
+[data-rows] ~ .steps-scroll [data-mt-pills] { display: none; }
+/* (Money & Time under the rows: at the left edge, the answer under the first coin; on a phone the clock in the middle over its display) */
+[data-rows] ~ .steps-scroll { --k-left: 1; }
+[data-rows] ~ .steps-scroll [data-mt-board], [data-rows] ~ .steps-scroll [data-mt-coins] + [data-mt-answer] { align-items: flex-start; }
+@media (width < 48rem) { [data-rows] ~ .steps-scroll [data-mt-time] { align-self: center; } }
+@media (width >= 48rem) { [data-rows] ~ .steps-scroll [data-mt-board] { margin-left: -0.5rem; } }
+[data-choices] [role="switch"], [data-choices] [role="radiogroup"], [data-choices] .mx-formula { height: var(--k-pick) !important; }
+/* (it. 1074, Julian) on a phone the choices fold away while it explains (they are off then): the exercise and the balloon have the room */
+.mxr-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.7s ease-in-out, opacity 0.5s ease-in-out, margin-top 0.7s ease-in-out; }
+.mxr-fold > * { min-height: 0; }
+.mxr-fold.is-folded { grid-template-rows: 0fr; opacity: 0; margin-top: calc(-1 * var(--k-layer)); pointer-events: none; }
+.mxr-fold.is-folded > * { overflow: hidden; }
+.mxr-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-gap); }
+/* a label and its input: one piece, in line at the middle (a field of several lines: `is-tall`, at its top) */
+.mxr-field { display: inline-flex; align-items: center; gap: var(--k-label); }
+.mxr-field.is-tall { align-items: flex-start; }
+.mxr-label { font-size: 0.6875rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
 
 html,
 body {
@@ -205,7 +241,8 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
 /* (it. 548) a phone held upright: the plate and the disc alone; (it. 553, Julian: the title is smaller now) the words
    too, while they fit — MathExplorer's place() takes them away one by one when they would reach the title */
 /* (it. 554, Julian: too crowded) a phone held upright: Log out is its plate alone; the avatar keeps its name */
-@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-logout [data-logout-label] { display: none !important; } }
+/* (it. 1074: sideways too — Learning · Lessons · Testing stand on that row) */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-logout [data-logout-label] { display: none !important; } }
 .mx-logout:hover { filter: brightness(0.8); }
 .mx-logout:active { translate: 0 2px; }
 .mx-logout:active .mx-logout-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
@@ -384,7 +421,14 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   .mx-logout-plate svg, .mx-roadmap-plate svg { width: 17px !important; height: 17px !important; }
   .mx-user-ini { font-size: 0.9rem !important; }
 }
-@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-user .mx-user-name { display: none !important; } }
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-user .mx-user-name { display: none !important; } }
+@media (orientation: landscape) and (not ((width >= 48rem) and (height >= 37.5rem))) {
+  [data-take-tour] [data-tour-words] { display: none; }
+  [data-head-row]:not([data-below]) div:has(> [data-mode-row]) { margin-inline: 0; }
+  [data-head-row][data-below] div:has(> div > [data-mode-row]) { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
+  .mx-crumbs-top .mx-crumb-ic { display: block; } .mx-crumbs-top .mx-crumb-rw { display: none; }
+  [data-tight] .mx-crumbs-top .mx-crumb-road, [data-tight] .mx-crumbs-top .mx-crumbs > b { display: none; }
+}
 /* (it. 721, Julian) Take a Tour's words folded away (useHeaderLayout): their box goes too, or the button's gap stayed
    before the compass — on a phone, Slope & Lines (no avatar), Log out → compass was 17px, the others 8px */
 [data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none; }
@@ -477,5 +521,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .mx-crumbs-beside[data-lv="1"] .mx-crumb-word, .mx-crumbs-beside[data-lv="2"] .mx-crumb-word, .mx-crumbs-beside[data-lv="3"] .mx-crumb-word, .mx-crumbs-beside[data-lv="4"] .mx-crumb-word { display: none; }
 .mx-crumbs-beside[data-lv="2"] .mx-crumb-ic, .mx-crumbs-beside[data-lv="3"] .mx-crumb-ic { display: block; }
 .mx-crumbs-beside[data-lv="2"] .mx-crumb-rw, .mx-crumbs-beside[data-lv="3"] .mx-crumb-rw { display: none; }
-.mx-crumbs-beside[data-lv="3"] .mx-crumb-tail { display: none; }
-.mx-crumbs-beside[data-lv="4"] { left: 0; top: 100%; translate: 0 0.15rem; }
+.mx-crumbs-beside[data-lv="3"] .mx-crumb-tail, .mx-crumbs-beside[data-lv="4"] .mx-crumb-tail { display: none; }
+.mx-crumbs-beside[data-lv="4"] { left: calc(100% + 0.6rem); }
+.mx-crumbs-beside[data-lv="4"] .mx-crumb-road, .mx-crumbs-beside[data-lv="4"] .mx-crumbs > b, .mx-crumbs-beside[data-lv="5"] { display: none; }

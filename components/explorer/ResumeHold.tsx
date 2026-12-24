@@ -8,6 +8,7 @@
 // (it. 1016, Julian) the button has ONE place, whatever scrolls under it: in the middle, a little under half of the screen
 // (where a child's thumb reaches), or where it was dragged (remembered); always whole on the screen
 
+import { KeyIcon } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { frameArea, linesPlace, ownScroll } from './stickFig';
@@ -163,8 +164,8 @@ export function ResumeHold(): ReactElement | null {
     <button ref={btn} type="button" data-resume-bubble data-no-pause data-no-swipe
       onPointerDown={down} onPointerMove={moveIt} onPointerUp={up} onPointerCancel={up}
       onClick={() => { if (dragged.current) { dragged.current = false; return; } window.dispatchEvent(new CustomEvent('mx-say-pause')); }}
-      className={`mx-vbtn is-resume mx-resume-pop fixed z-[62] touch-none select-none ${going ? 'is-out' : ''}`} style={{ left: at?.x ?? 0, top: at?.y ?? 0, visibility: at ? 'visible' : 'hidden', padding: '0 0.85rem' }}>
-      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>
+      className={`mx-vbtn mxk mxk-re mx-resume-pop fixed z-[62] touch-none select-none ${going ? 'is-out' : ''}`} style={{ left: at?.x ?? 0, top: at?.y ?? 0, visibility: at ? 'visible' : 'hidden', padding: '0 0.85rem' }}>
+      <KeyIcon n="play" />
       Resume explanation
     </button>,
     document.body,

@@ -5,6 +5,7 @@
 // laid out as Learning: the figure big, staying at the top while the working goes on under it (beside it where the
 // screen is wide), the words in the voice's box at the bottom (LessonDock); a scroll by hand holds everything, Resume
 // takes it up again (lessonHold)
+import { KeyWords } from '../ui/KeyIcon';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { sayParts, setVoiceOn, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { READ_MS } from '../explorer/wordCues';
@@ -15,7 +16,7 @@ import { wakeHold } from '../explorer/wakeLock';
 import { SlideToggle, FitScale } from '../explorer/ModeToggle';
 import { atLatest, pauseState } from '../math/timing';
 import { fracNodes } from '../math/inlineFrac';
-import { markSaid, nodeText, RESUME, saidMarker, SHOW_ME, TIGHT } from './AdditionTest';
+import { markSaid, nodeText, NEXT, saidMarker } from './AdditionTest';
 import { LessonDock } from './LessonDock';
 import { useLessonHold } from './lessonHold';
 import { usePicFit, useRoom } from './picFit';
@@ -26,9 +27,6 @@ import { WorkLine, isWork, samePic, type Work } from './lessons/work';
 import { LESSON_COLOR } from './pics/lessonPics';
 
 export const LEARN_KEY = 700_000;
-// (it. 353, Julian) « Back / Next » when they can be pressed: brighter, a little up, a glow in their colour (off: nothing —
-// PUSH turns pointer events off)
-const NAV_HOVER = 'hover:brightness-125 hover:-translate-y-0.5';
 // (it. 591, Julian) `intro`: before the first picture, after a moment, the lesson is announced — "Lesson 1: Units and tens.
 // Let's start!" — said and shown; then the pictures go on by themselves (Autoplay). Not during the How to use tour
 export type LearnIntro = { head: string; title: string; say: string };
@@ -210,15 +208,15 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
   );
   const { two } = room;
   const nav = (
-    <div ref={foot} className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2.5 land:gap-x-2.5 land:gap-y-1.5 land:[zoom:0.84]">
+    <div ref={foot} className="flex flex-wrap justify-center items-center gap-(--k-gap) land:[zoom:0.84]">
       <SlideToggle value={auto ? 'auto' : 'step'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={v => setAuto(v === 'auto')} className="w-[12.5rem] land:w-[9.5rem]"
         ariaLabel={auto ? 'Autoplay (switch to step by step)' : 'Step by step (switch to autoplay)'} />
-      <div className="flex items-center justify-center gap-3 land:gap-2">
-        <button type="button" data-lesson-prev className={`${SHOW_ME} ${TIGHT} ${NAV_HOVER} hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35),0_0_14px_rgba(106,168,224,0.7)]`} disabled={p === 0 || (auto && !tour)} onClick={() => go(p - 1)}>« Back</button>
+      <div className="flex items-center justify-center gap-(--k-gap)">
+        <button type="button" data-lesson-prev className={NEXT} disabled={p === 0 || (auto && !tour)} onClick={() => go(p - 1)}><KeyWords t="« Back" /></button>
         <span className="flex items-center gap-1.5" aria-label={`Picture ${p + 1} of ${pages.length}`}>
           {pages.map((_, k) => <span key={k} className={`block rounded-full transition-all duration-300 ${k === p ? 'w-4 h-2 bg-violet-400' : k < p ? 'w-2 h-2 bg-violet-400/60' : 'w-2 h-2 bg-zinc-600'}`} />)}
         </span>
-        <button type="button" data-lesson-next-page className={`${RESUME} ${TIGHT} ${NAV_HOVER} hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35),0_0_14px_rgba(79,191,111,0.75)] ${heard && (!auto || last) ? 'animate-[playHint_1.6s_ease-in-out_infinite]' : ''}`} disabled={auto && !last && !tour} onClick={() => { if (last) { drop(); onEnd(); } else go(p + 1); }}>{last ? endLabel : 'Next »'}</button>
+        <button type="button" data-lesson-next-page className={`${NEXT} ${heard && (!auto || last) ? 'animate-[playHint_1.6s_ease-in-out_infinite]' : ''}`} disabled={auto && !last && !tour} onClick={() => { if (last) { drop(); onEnd(); } else go(p + 1); }}><KeyWords n={endLabel.startsWith('Back') ? 'back' : 'list'} t={last ? endLabel : 'Next »'} /></button>
       </div>
     </div>
   );

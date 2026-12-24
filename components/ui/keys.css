@@ -1,0 +1,97 @@
+/* (it. 1070, Julian — mock-ups of 24 Dec 2026) The keys of the whole app, in one place: shape, colours, sizes. The icons: KeyIcon.tsx.
+   - `mxk` + a colour = a key that DOES something: bevelled, a lip under it, pressed 2 px down. The core keys keep their own colours
+     everywhere (ex Explain to Me, nw New Numbers, st Stop, pa Pause, re Resume, nv Back / Next, ag Say it again, ck Check / Start,
+     sm Show me how and the answers, su Summary, rt Retake, ca Cancel test, pdf Export PDF, lp the lessons' PDF, cl Close, no Cancel, dk a small dark one, ho Home's Sign in / Create / Send); no glow, no lit frame: the eye goes to the explanation.
+   - `--kh` = the key's height: the words are 40% of it, the icon 1.18 of the words — a bigger key has bigger words.
+   - `mxk-words`: on a phone held upright its icon is left out (measured: with it Explain to Me / New Numbers / Stop took a second row);
+     `mxk-signs`: there only the sign is left (Pause, Back, Next, Stop while it explains). */
+.mxk {
+  --kh: 2.25rem;
+  --q: color-mix(in srgb, var(--m) 90%, #39424e); --u: color-mix(in srgb, var(--t) 88%, #39424e);
+  --l: color-mix(in srgb, var(--q) 83%, #fff); --d: color-mix(in srgb, var(--q) 52%, #05070a);
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; white-space: nowrap; cursor: pointer; user-select: none;
+  height: var(--kh); padding: 0 1em; font-size: calc(var(--kh) * 0.4); font-weight: 800; line-height: 1; color: #eef2f6; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+  border: 1px solid color-mix(in srgb, var(--q) 76%, #0a0d12); border-radius: 0.62em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.01) 48%, rgba(0, 0, 0, 0.16)),
+    linear-gradient(90deg, var(--d) 0, var(--l) 4px, var(--q) 10px, var(--u) 50%, var(--q) calc(100% - 10px), var(--l) calc(100% - 4px), var(--d) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 var(--d), 0 5px 7px rgba(0, 0, 0, 0.35);
+  transition: translate 0.13s, box-shadow 0.13s, filter 0.2s, opacity 0.2s;
+}
+.mxk svg { width: 1.18em; height: 1.18em; flex: none; }
+.mxk:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 0 var(--d), 0 2px 3px rgba(0, 0, 0, 0.3); }
+.mxk:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; }
+.mxk:disabled { opacity: 0.42; cursor: default; }
+@media (hover: hover) { .mxk:hover:not(:disabled) { filter: brightness(1.08); } }
+.mxk-ex { --m: #22488e; --t: #3466b8; }
+.mxk-nw { --m: #1c5c51; --t: #2a7f70; }
+.mxk-st { --m: #7c1a1a; --t: #a82a2a; }
+.mxk-pa { --m: #a4650a; --t: #c57c10; }
+.mxk-re { --m: #175c32; --t: #1f7440; }
+.mxk-nv { --m: #104070; --t: #1d5a90; }
+.mxk-ag { --m: #443687; --t: #54439f; }
+.mxk-ck { --m: #1f5a2a; --t: #2b7038; }
+.mxk-sm { --m: #1d4f7d; --t: #286497; }
+.mxk-su { --m: #123e4b; --t: #1d5666; }
+.mxk-pdf { --m: #254c3b; --t: #33644f; }
+.mxk-cl { --m: #8a1a22; --t: #a02a32; }
+.mxk-no { --m: #6e3142; --t: #83405a; }
+.mxk-ca { --m: #7a1d3d; --t: #93294d; }
+.mxk-rt { --m: #6a2a60; --t: #803a74; }
+.mxk-lp { --m: #453a78; --t: #574b90; }
+.mxk-ho { --m: #14686b; --t: #259290; }
+.mxk-dk { --m: #2a2f39; --t: #363c48; }
+/* Lessons, Testing and the windows: `mxk-push` the usual key, `mxk-wide` as wide as the keypad it stands under, `mxk-mini` on a
+   lesson's card and in the frames' top row, `mxk-nav` the arrow alone, `mxk-down` a key shown pressed (Show me how) */
+.mxk-push { --kh: 2.25rem; }
+.mxk-push:disabled { pointer-events: none; }
+.mxk-wide { --kh: 2.5rem; width: 100%; }
+.mxk-mini { --kh: 1.75rem; font-size: 0.8rem; padding: 0 0.75em; gap: 0.4em; }
+.mxk-nav { --kh: 1.85rem; width: 2.6rem; padding: 0; font-size: 0.95rem; }
+.mxk-down { translate: 0 2px; outline: 2px solid #86c598; outline-offset: 1px; }
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mxk-push { --kh: 2rem; padding: 0 0.8em; gap: 0.42em; } .mxk-nav { width: 2rem; } }
+@media (orientation: landscape) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mxk-wide { --kh: 1.85rem; } }
+/* a key that PICKS and stays (the test's set-up): round corners, raised, no bevel; the chosen one lit and pressed */
+.mxp-tray { display: flex; gap: 3px; padding: 3px; border-radius: 0.8rem; background: #0c0d10; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.mxp { height: calc(var(--k-pick) - 6px); padding: 0 0.9rem; border-radius: 0.6rem; font-size: 0.84rem; font-weight: 800; white-space: nowrap; color: #a9b0ba; cursor: pointer; background: linear-gradient(180deg, #343941, #1f2228); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: translate 0.13s, background 0.15s, color 0.15s; }
+.mxp:hover { color: #e4e7eb; }
+.mxp:active, .mxp.is-on { translate: 0 1px; }
+.mxp.is-on { color: #fff; background: radial-gradient(ellipse 70% 85% at 50% 50%, color-mix(in srgb, var(--p, #7d2247) 74%, black), var(--p, #7d2247) 45%, color-mix(in srgb, var(--p, #7d2247) 88%, white)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.15); }
+.mxp:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 1px; }
+/* the boards' keys, all in the lesson's one colour, `--c` (bigKey.tsx `calm`: never brighter than Square Roots'):
+   `mxb` the board's main key — light metal, dark words, bevelled; `mxh` its helpers — dark, a hint of the colour, bevelled;
+   `mxq` a key that picks or switches and stays — round, raised; `is-on`: lit and pressed */
+.mxb { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; white-space: nowrap; cursor: pointer; user-select: none; border: 1px solid color-mix(in srgb, var(--c) 55%, white); border-radius: 0.8rem;
+  padding: 0.625rem 1.25rem; font-size: 1.2rem; font-weight: 900; line-height: 1.25; letter-spacing: 0.025em; color: #07131c; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 62%, white) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 80%, black) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 3px 0 0 rgba(255, 255, 255, 0.22), inset -3px 0 0 rgba(0, 0, 0, 0.18), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 4px 0 color-mix(in srgb, var(--c) 48%, black), 0 6px 0 #05080c, 0 11px 15px rgba(0, 0, 0, 0.55);
+  transition: translate 0.2s, filter 0.2s, background 0.2s; }
+.mxb.is-small { padding: 0.625rem 0.5rem; font-size: 1rem; }
+.mxb.is-row { height: 1.95rem; padding: 0 0.8rem; border-radius: 0.6rem; font-size: 0.82rem; letter-spacing: 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 2px 0 0 rgba(255, 255, 255, 0.2), inset -2px 0 0 rgba(0, 0, 0, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 3px 0 color-mix(in srgb, var(--c) 45%, black), 0 5px 7px rgba(0, 0, 0, 0.45); }
+.mxb svg { width: 1.18em; height: 1.18em; flex: none; }
+.mxb:active { translate: 0 3px; }
+@media (hover: hover) { .mxb:hover { filter: brightness(1.07); } }
+.mxh { --m: color-mix(in srgb, var(--c) 17%, #232c38); --t: color-mix(in srgb, var(--c) 17%, #303b49); }
+.mxh.mxk { --kh: 1.95rem; padding: 0 0.7rem; font-size: 0.8rem; gap: 0.4em; }
+.mxh.mxk svg { width: 1.45em; height: 1.45em; }
+.mxq { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; height: 2.1rem; padding: 0 0.95rem; border: 1px solid #3a4656; border-radius: 999px; font-size: 1.02rem; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; user-select: none; color: #d5dbe3;
+  background: linear-gradient(180deg, #2a3443, #19212c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #0a0e13, 0 5px 5px rgba(0, 0, 0, 0.4); transition: translate 0.2s, box-shadow 0.2s, background 0.2s, filter 0.2s; }
+.mxq.is-row { height: 1.95rem; padding: 0 0.75rem; font-size: 0.8rem; }
+.mxq.is-on { translate: 0 2px; color: #fff; border-color: color-mix(in srgb, var(--c) 75%, white); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 46%, #141b25), color-mix(in srgb, var(--c) 30%, #141b25)); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4), 0 1px 0 color-mix(in srgb, var(--c) 40%, #0a0e13); }
+.mxq:active { translate: 0 2px; }
+.mxq:disabled { cursor: default; }
+@media (hover: hover) { .mxq:hover:not(:disabled) { filter: brightness(1.1); } }
+.mxb:focus-visible, .mxq:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; }
+/* a phone: the keys that turn a solid in equal columns, as wide as them */
+.mx-cols .mxk, .mx-cols .mxq { --kh: 2.15rem; height: 2.15rem; width: 100%; min-width: 0; padding: 0 0.3rem; font-size: 0.78rem; }
+/* the band in the controls column (tablet, small desktop): smaller, the frame ends before the drums */
+@media (width >= 48rem) and (height >= 37.5rem) { .mxk-col { --kh: 2rem; padding: 0 0.42rem; font-size: 0.75rem; gap: 0.3em; } }
+/* the band's keys on a phone: the height they always had, the words as big as one row allows */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mxk-band { --kh: 1.9rem; padding: 0 0.7em; font-size: 0.8125rem; gap: 0.4em; } }
+@media (orientation: landscape) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mxk-band { font-size: 0.75rem; padding: 0 0.5rem; } }
+@media (width < 48rem) and (orientation: portrait) {
+  .mxk-words svg { display: none; }
+  .mxk-signs { font-size: 0.95rem; }
+  .mxk-tour { width: 2.75rem; padding: 0; }
+  .mxk-signs .mxk-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) { .mxk { transition: none; } }

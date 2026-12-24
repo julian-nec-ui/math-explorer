@@ -8,6 +8,7 @@
 
 // (it. 335) The voice itself is in voice.ts, its buttons in VoiceControls.tsx
 
+import { KeyIcon } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainAddTaken, explainTakeFade, explainBalloonMounted, explainCurrentKey, explainHold, explainShown, explainSeeking, explainSpeaking, explainSubscribe, explainVoice, type Say } from '../math/explain';
@@ -179,6 +180,9 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       box.style.width = `${mid}px`;
       if (txt.offsetHeight > h0) lo = mid; else hi = mid;
     }
+    // (it. 1077) the last one: never narrower than Summary beside the round buttons
+    const sum = box.querySelector<HTMLElement>('.mx-summary-btn');
+    if (sum) hi = Math.max(hi, sum.offsetWidth + 56);
     box.style.width = `${hi}px`;
   };
   // (a font that arrives after the first fit — the balloon's bold weight is loaded when first used — makes the text
@@ -202,7 +206,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       const view = viewRef.current, box = boxRef.current, panel = view?.closest<HTMLElement>('[data-panel]');
       if (!view || !box || !panel) return;
       fitWidth(box, say.key);
-      const ph = !window.matchMedia('(min-width: 48rem)').matches || (window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches && !!view.querySelector('[data-say-narrow]'));
+      const ph = !window.matchMedia('(min-width: 48rem)').matches || (window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches && !!view.querySelector('[data-say-narrow], [data-say-left]'));
       const prr = panel.getBoundingClientRect();
       // (it. 507) a phone: the repeated addition under the operands' line, and the balloon under it
       let minTop: number | undefined;
@@ -262,8 +266,9 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       }
       setPos(p => (p && Math.abs(p.left - next.left) < 1 && Math.abs(p.top - next.top) < 1 && Math.abs(p.px - next.px) < 1 && p.side === next.side && !!p.up === !!next.up && !!p.dock === !!next.dock && !!p.nop === !!next.nop && Math.abs(p.py - next.py) < 1 ? p : next));
       // (it. 379) narrow on a phone — and on a phone held sideways when the board asks for it (data-say-narrow: Probabilities,
-      // its picture on the left, the balloon beside it — the screen is too low for one under the other)
-      setPhone(!window.matchMedia('(min-width: 48rem)').matches || (window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches && !!view.querySelector('[data-say-narrow]')));
+      // its picture on the left, the balloon beside it — the screen is too low for one under the other; it. 1077: the wide cards
+      // too, data-say-left: a one-line balloon did not fit beside the card and lay over it)
+      setPhone(!window.matchMedia('(min-width: 48rem)').matches || (window.matchMedia('(min-width: 48rem) and (max-height: 37.49rem)').matches && !!view.querySelector('[data-say-narrow], [data-say-left]')));
     };
     measure();
     // (again once the board has settled: a row coming in, the board rescaling)
@@ -323,13 +328,17 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
   const sayKey = say?.key;
   useEffect(() => {
     if (sayKey === undefined) return;
-    const t = window.setTimeout(() => {
+    let t = 0;
+    const look = () => {
+      // (it. 1074) a phone: the subject's choices are still folding away — everything is still going up: look again after it
+      if (document.querySelector('.mxr-fold')?.getAnimations().length) { t = window.setTimeout(look, 350); return; }
       const b = boxRef.current?.getBoundingClientRect();
       if (pauseState.paused || !b || !b.height || document.documentElement.scrollHeight <= window.innerHeight + 2) return;
       const floor = Math.min(window.innerHeight, barsTop()) - 8;
       if (b.bottom > floor) window.scrollBy({ top: Math.min(b.bottom - floor, Math.max(0, b.top - 8)), behavior: 'smooth' });
       else if (b.top < 0) window.scrollBy({ top: b.top - 8, behavior: 'smooth' });
-    }, SETTLE_MS);
+    };
+    t = window.setTimeout(look, SETTLE_MS);
     return () => window.clearTimeout(t);
   }, [sayKey]);
   const pending = useRef<number | null>(null);
@@ -565,11 +574,11 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
                 : silent ? <span data-no-pause className="max-w-[18rem] text-[0.92rem] leading-[1.9] text-zinc-200"><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
                 : !hideWords && <DockWords>{words}</DockWords>}
               {!away && !silent && (
-                <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center justify-between gap-2">
                   {/* (it. 1003, Julian) Say it again: the whole explanation over, from the beginning; Stop beside it */}
                   <VoiceOnly noSpeaker row k={say.key} say={() => { hush(); window.dispatchEvent(new CustomEvent('mx-say-restart')); }} />
-                  <button type="button" data-say-stop onClick={() => window.dispatchEvent(new CustomEvent('mx-say-stop'))} className="mx-vbtn is-stop">
-                    <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.2" fill="currentColor" /></svg>
+                  <button type="button" data-say-stop onClick={() => window.dispatchEvent(new CustomEvent('mx-say-stop'))} className="mx-vbtn mxk mxk-st">
+                    <KeyIcon n="stop" />
                     Stop
                   </button>
                 </div>
@@ -727,8 +736,8 @@ function Summary({ steps, onEnter, ready = true, away = false }: { steps: string
   const lines = steps.map(l => l.replace(/^Step \d+:\s*/, ''));
   return (
     <div className={`mt-2.5 pr-7 text-[0.78em] [[data-voice-dock]_&]:mt-0 [[data-voice-dock]_&]:pr-0 ${away ? 'invisible' : ''}`}>
-      <button type="button" onMouseEnter={onEnter} onClick={() => setOpen(o => !o)} disabled={!ready} aria-expanded={open && ready} title={ready ? undefined : 'When the explanation ends'} className="mx-summary-btn">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="2.6" cy="4" r="1.1" fill="currentColor" /><circle cx="2.6" cy="8" r="1.1" fill="currentColor" /><circle cx="2.6" cy="12" r="1.1" fill="currentColor" /></svg>
+      <button type="button" onMouseEnter={onEnter} onClick={() => setOpen(o => !o)} disabled={!ready} aria-expanded={open && ready} title={ready ? undefined : 'When the explanation ends'} className="mx-summary-btn mxk mxk-su">
+        <KeyIcon n="list" />
         {open && ready ? 'Hide summary' : 'Summary'}
       </button>
       <div className={`mx-summary ${open && ready ? 'is-open' : ''}`} aria-hidden={!(open && ready)}>

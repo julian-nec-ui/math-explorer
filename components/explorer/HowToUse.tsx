@@ -10,6 +10,7 @@
 
 // (it. 335) The stops are in tourStops.ts (Learning) and lessonStops.ts (Lessons), the small finders in tourHelpers.ts
 
+import { KeyIcon } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { explainClear, explainCurrentKey, explainRetarget, explainSpoken, explainTour, explainWhenShown, pauseAll, readMs, resumeAll, setAway, voiceCtl } from '../math/shared';
@@ -412,39 +413,10 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
 
   const panel = panelRef.current;
   if (!panel) return null;
-  // (Julian, it. 281) the tour bar's buttons look like the page's own: Pause / Resume as the page's Pause (amber, green
-  // when paused, with ⏸ / ▶), Back and Next as one pair of the page's Prev / Next — the same blue, 1px of shade between
-  // them, their outer ends cut to an arrow's point (Back's to the left, Next's to the right) — sinking in when pressed
-  // (it. 284) the bar never changes size: each button / the counter is as wide as its widest label (both drawn in one
-  // grid cell, the other hidden), so Pause ↔ Resume, Next ↔ Done, 9 ↔ 10 don't move its border. On a phone: smaller
-  const raised = 'shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25),0_3px_0_rgba(0,0,0,0.45),0_6px_12px_rgba(0,0,0,0.35)] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(0,0,0,0.25),0_1px_0_rgba(0,0,0,0.45),0_2px_5px_rgba(0,0,0,0.35)]';
-  const press3d = 'cursor-pointer select-none touch-manipulation transition-[box-shadow,filter] duration-150 ease-out hover:brightness-115 disabled:opacity-40 disabled:cursor-default disabled:hover:brightness-100';
-  const label = 'text-[10px] sm:text-xs font-black uppercase tracking-[0.8px] sm:tracking-[1.5px] text-white text-shadow-[0_1px_1px_rgba(0,0,0,0.45)] whitespace-nowrap';
-  // (it. 284) the push: one movement down while the finger / button is held, one back when let go — never two at once
-  // (it was a CSS :active and a click animation over each other: jerky). A tap too short to see still shows it whole
-  const PUSH = [{ translate: '0 0', scale: '1' }, { translate: '0 2px', scale: '0.95' }];
-  const push = {
-    onPointerDown: (e: { currentTarget: HTMLButtonElement }) => {
-      const el = e.currentTarget;
-      if (el.disabled) return;
-      el.getAnimations().forEach(a => a.cancel());
-      el.dataset.pushAt = String(performance.now());
-      el.animate(PUSH, { duration: 110, easing: 'ease-out', fill: 'forwards' });
-    },
-    onPointerUp: (e: { currentTarget: HTMLButtonElement }) => release(e.currentTarget),
-    onPointerLeave: (e: { currentTarget: HTMLButtonElement }) => release(e.currentTarget),
-    onPointerCancel: (e: { currentTarget: HTMLButtonElement }) => release(e.currentTarget),
-  };
-  function release(el: HTMLButtonElement) {
-    const at = Number(el.dataset.pushAt);
-    if (!at) return;
-    delete el.dataset.pushAt;
-    const back = el.animate([...PUSH].reverse(), { duration: 220, delay: Math.max(0, 110 - (performance.now() - at)), easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)', fill: 'forwards' });
-    back.finished.then(() => el.getAnimations().forEach(a => a.cancel())).catch(() => {});
-  }
-  const arrowBtn = `${label} ${press3d} flex items-center gap-1 h-7 sm:h-[1.875rem] [--tip:0.6rem] sm:[--tip:0.8rem] bg-linear-[90deg,#0c3460_0%,#104070_30%,#40668c_55%,#185082_78%,#0b2f56_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.25)]`;
-  const icon = 'w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0';
-  const chev = 'w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0';
+  // (it. 1072, Julian) the bar's keys are the page's own (`mxk`, ui/keys.css): Pause / Resume, Back and Next in their blue, Exit red. On
+  // a phone held upright only the signs of the first three, as in Explain to Me's band
+  // (it. 284) the bar never changes size: each key / the counter is as wide as its widest label (both drawn in one
+  // grid cell, the other hidden), so Pause ↔ Resume, Next ↔ Done, 9 ↔ 10 don't move its border
   const last = step >= stops.length - 1;
   return (
     <>
@@ -483,27 +455,15 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
             <span className="max-sm:hidden">{general ? 'Tour' : 'Guide'}</span>
           </span>
           {/* (Julian, it. 276) Pause / Resume first; Back and Next side by side */}
-          <button type="button" {...push} onClick={togglePause} aria-label={paused ? 'Resume' : 'Pause'}
-            className={`${label} ${press3d} ${raised} flex items-center justify-center h-7 sm:h-[1.875rem] px-2 sm:px-3 rounded-lg border ${paused ? 'border-[#145c2a] bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%]' : 'border-[#7a5200] bg-linear-[90deg,#b07a00_0%,#d69a0a_35%,#f0bd3a_55%,#c88a00_80%,#946400_100%]'}`}>
-            <Both on={paused}
-              a={<><svg viewBox="0 0 12 12" className={icon} aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>Pause</>}
-              b={<><svg viewBox="0 0 12 12" className={icon} aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>Resume</>} />
+          <button type="button" onClick={togglePause} aria-label={paused ? 'Resume' : 'Pause'} className={`mxk mxk-push mxk-signs mxk-tour ${paused ? 'mxk-re' : 'mxk-pa'}`}>
+            <Both on={paused} a={<><KeyIcon n="pause" /><span className="mxk-t">Pause</span></>} b={<><KeyIcon n="play" /><span className="mxk-t">Resume</span></>} />
           </button>
-          {/* Back | Next: one pair (the shadow drawn around the cut shapes, see `raised` for the others) */}
-          <div className="flex items-stretch gap-px drop-shadow-[0_3px_0_rgba(0,0,0,0.45)]">
-            <button type="button" aria-label="Back" disabled={step === 0} {...push} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => Math.max(0, s - 1)); }}
-              className={`${arrowBtn} rounded-r-md pr-2 sm:pr-3 pl-[calc(var(--tip)+0.15rem)]`}
-              style={{ clipPath: 'polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%)' }}>
-              <svg viewBox="0 0 16 16" className={chev} aria-hidden="true"><path d="M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Back
-            </button>
-            <button type="button" aria-label={last ? 'Done' : 'Next'} {...push} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => s + 1); }}
-              className={`${arrowBtn} rounded-l-md pl-2 sm:pl-3 pr-[calc(var(--tip)+0.15rem)]`}
-              style={{ clipPath: 'polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%)' }}>
-              <Both on={last} a="Next" b="Done" />
-              <svg viewBox="0 0 16 16" className={chev} aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
-          </div>
+          <button type="button" aria-label="Back" disabled={step === 0} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => Math.max(0, s - 1)); }} className="mxk mxk-push mxk-signs mxk-tour mxk-nv">
+            <KeyIcon n="back" /><span className="mxk-t">Back</span>
+          </button>
+          <button type="button" aria-label={last ? 'Done' : 'Next'} onClick={() => { if (pausedRef.current) togglePause(); setStep(s => s + 1); }} className="mxk mxk-push mxk-signs mxk-tour mxk-nv">
+            <Both on={last} a={<><span className="mxk-t">Next</span><KeyIcon n="next" /></>} b={<><span className="mxk-t">Done</span><KeyIcon n="check" /></>} />
+          </button>
           <span className="inline-flex flex-col items-center text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap">
             <Both on={!voiceReady}
               a={<span className="text-zinc-400">{Math.min(step + 1, stops.length)} / {stops.length}</span>}
@@ -513,11 +473,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
           </span>
           {/* (it. 454, Julian: Skip looked faded, as if off) Exit: made like the others — metallic, 3D, pressed in — in a
               deep cherry red (leaving the tour), its arrow going up out of a line, as tall and bold as Back / Next's */}
-          <button type="button" {...push} aria-label="Exit the tour" onClick={end}
-            className={`${label} ${press3d} ${raised} flex items-center justify-center gap-0.5 sm:gap-1 h-7 sm:h-[1.875rem] px-1.5 sm:px-3 rounded-lg border border-[#4a0b16] bg-linear-[90deg,#5e0f1d_0%,#86192c_30%,#c24a5e_55%,#8a1a2e_78%,#55101c_100%]`}>
-            {/* (it. 455, Julian: variant B) bigger and bolder: the arrow going up out of an open box */}
-            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 sm:w-[1.125rem] sm:h-[1.125rem] shrink-0" aria-hidden="true"><path d="M8 9.6V1.8M4.4 5.2 8 1.6l3.6 3.6M2.6 8.6v4.6c0 .6.4 1 1 1h8.8c.6 0 1-.4 1-1V8.6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            Exit
+          <button type="button" aria-label="Exit the tour" onClick={end} className="mxk mxk-push mxk-cl">
+            <KeyIcon n="exit" />Exit
           </button>
         </div>,
         document.body,

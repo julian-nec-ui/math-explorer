@@ -33,7 +33,8 @@ const TITLE_3D: CSSProperties = {
 // a phone; from desk up hanging under the title's row, so nothing else moves
 // (it. 1032, Julian: "the Roadmap after the title, on the same level, on the left, as a breadcrumb") a tablet / laptop / desktop: the
 // breadcrumb beside the title, as much of it as there is room for before what stands on the right of the title's row (the buttons,
-// the tabs, the user): never on a second row while a shorter form fits (`data-lv`, globals.css .mx-crumbs-beside)
+// the tabs, the user): never on a second row while a shorter form fits (`data-lv`, globals.css .mx-crumbs-beside; it. 1073: 4 = only the grade, 5 = nothing — it no longer
+// goes under the title, where it touched the mode switch: the Back key is there)
 /** where the breadcrumb must stop: the left edge of the first thing on the title's row, after the title (it. 1068: the user's badge
  *  too — in Lessons and Testing, on a tablet held upright, it lay over it) */
 function crumbStop(el: HTMLElement): number {
@@ -60,7 +61,7 @@ function CrumbBeside({ label, children }: { label: string; children: ReactNode }
   useLayoutEffect(() => { setLv(0); }, [label, w]);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !el.closest('[data-head-row]') || lv >= 4) return;
+    if (!el || !el.closest('[data-head-row]') || lv >= 5) return;
     const r = el.getBoundingClientRect(), nav = el.firstElementChild as HTMLElement | null, right = r.left + (nav?.scrollWidth ?? r.width);
     if (right > crumbStop(el) - 16) setLv(v => v + 1);
   });
@@ -99,7 +100,7 @@ export function Title({ slotRef, titleRef, label, color, under, crumb, beside, i
   // Light and shade from top to bottom (keeps the 3D look) over the operation's colours from left to right
   const look = (c: string): CSSProperties => ({ ...TITLE_3D, backgroundImage: `linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.15) 40%, rgba(0, 0, 0, 0.3) 100%), linear-gradient(90deg, ${tint(c, 0.45)}, ${c})` });
   return (
-    <div ref={slotRef} className="relative order-1 shrink-0 lg:w-[24rem] 2xl:w-[27.5rem]">
+    <div ref={slotRef} className="relative order-1 shrink-0 lg:w-[24rem] 2xl:w-[27.5rem] side:flex side:flex-wrap side:items-center side:gap-x-3 side:gap-y-2 side:w-auto">
     {/* the old name, leaving (to the left when the new one comes from the right) */}
     {out && (
       <div key={`out${out.n}`} aria-hidden="true" onAnimationEnd={() => setOut(o => (o && o.n === out.n ? null : o))}
@@ -107,7 +108,8 @@ export function Title({ slotRef, titleRef, label, color, under, crumb, beside, i
         {out.label.toUpperCase()}
       </div>
     )}
-    <div className="relative w-max">
+    {/* (it. 1077) an upright phone: a long name, made smaller, keeps the row's height, in its middle — the row of icons beside it ran over How to use and off the screen's top */}
+    <div className="relative w-max up:grid up:content-center up:min-h-[1.5625rem]">
     <h1
       ref={titleRef}
       key={label}
@@ -125,7 +127,7 @@ export function Title({ slotRef, titleRef, label, color, under, crumb, beside, i
     {/* (it. 800, Julian) the breadcrumb (GradePath) under the name, on its left edge: in the gap over the switch where it
         hangs (desk, lg up), in the flow elsewhere */}
     {crumb && <div className={`mx-crumbs-slot ${EDGE_5}`}>{crumb}</div>}
-    {under && <div className={`${EDGE_5} mt-5 max-md:mt-[0.3125rem] desk:lg:absolute desk:lg:mt-0 desk:lg:left-0 desk:lg:top-[calc(100%+1.25rem)] desk:lg:z-30`}>{under}</div>}
+    {under && <div className={`${EDGE_5} mt-5 max-md:mt-[0.3125rem] side:mt-0! desk:lg:absolute desk:lg:mt-0 desk:lg:left-0 desk:lg:top-[calc(100%+1.25rem)] desk:lg:z-30`}>{under}</div>}
     </div>
   );
 }

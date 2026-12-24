@@ -3,6 +3,7 @@
 // (it. 1028, Julian: "go on with it — good on a computer, a laptop, a tablet, a phone upright; the same spirit, animation,
 // diction, everything") grade 8, Algebra › Intervals & Inequalities: closed, open, half-open, without an end. At rest the
 // ends are dragged along the line, each one put in or taken out with its button (the tab follows), and any number tried
+import { PickKey, Plate } from './bigKey';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
@@ -40,18 +41,16 @@ export function ivLines(ex: IvEx): ShLine[] {
   ];
 }
 
-// a big bevelled button: an end put in or taken out
+// an end put in or taken out: a switch that stays (lit and pressed: the end is in)
 function EndBtn({ label, isIn, left, c, small, onClick }: { label: string; isIn: boolean; left: boolean; c: string; small: boolean; onClick: () => void }): ReactElement {
   return (
-    <button type="button" data-iv-btn={left ? 'a' : 'b'} aria-pressed={isIn} onClick={onClick}
-      className={`flex-1 max-w-[17rem] inline-flex items-center justify-center gap-[0.5em] rounded-[0.8rem] border font-black tracking-wide whitespace-nowrap cursor-pointer transition-[translate,filter] duration-150 hover:brightness-110 active:translate-y-[3px] ${small ? 'px-2 py-2.5 text-[0.8rem]' : 'px-5 py-2.5 text-[1rem]'}`}
-      style={{ color: '#07131c', textShadow: '0 1px 0 rgba(255,255,255,.45)', borderColor: `color-mix(in srgb, ${c} 60%, white)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 45%, white) 0%, ${c} 46%, color-mix(in srgb, ${c} 78%, black) 100%)`, boxShadow: `inset 0 2px 0 rgba(255,255,255,.65), inset 0 -3px 5px rgba(0,0,0,.22), inset 2px 0 0 rgba(255,255,255,.18), inset -2px 0 0 rgba(0,0,0,.14), 0 3px 0 color-mix(in srgb, ${c} 52%, black), 0 5px 0 color-mix(in srgb, ${c} 32%, black), 0 9px 14px rgba(0,0,0,.55)` }}>
-      <span aria-hidden="true" className="inline-block w-[0.4em] text-[1.35em] leading-none">{left ? (isIn ? '[' : '(') : isIn ? ']' : ')'}</span>
+    <PickKey on={isIn} c={c} data-iv-btn={left ? 'a' : 'b'} onClick={onClick} className={`flex-1 min-w-0 max-w-[15rem] ${small ? 'px-1.5! text-[0.86rem]! gap-[0.35em]!' : 'px-2!'}`}>
+      <span aria-hidden="true" className="inline-block w-[0.4em] text-[1.3em] leading-none">{left ? (isIn ? '[' : '(') : isIn ? ']' : ')'}</span>
       <span>{label}:</span>
       {/* (both words in one cell: the button never changes its width) */}
       <span className="inline-grid"><span style={{ gridArea: '1/1' }} className={isIn ? '' : 'invisible'}>in</span><span style={{ gridArea: '1/1' }} className={isIn ? 'invisible' : ''}>out</span></span>
-      <span aria-hidden="true" className="inline-block w-[0.85em] h-[0.85em] rounded-full" style={isIn ? { background: '#07131c' } : { border: '0.2em solid #07131c' }} />
-    </button>
+      <span aria-hidden="true" className="inline-block shrink-0 w-[0.8em] h-[0.8em] rounded-full" style={isIn ? { background: 'currentColor' } : { border: '0.17em solid currentColor' }} />
+    </PickKey>
   );
 }
 
@@ -105,7 +104,7 @@ export default function IntervalsBoard({ num1, run, onStatus, onDone, availableW
       <label className={`w-full max-w-[40rem] flex items-center gap-3 font-extrabold ${small ? 'text-[0.85rem]' : 'text-[1rem]'} text-slate-200 tabular-nums`}>
         <span className="shrink-0 w-[5.2em] text-right">x = {num(ex.x)}</span>
         <input type="range" data-iv-x-bar min={ex.lo * 2} max={ex.hi * 2} step={1} value={ex.x * 2} aria-label="the number tried" className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: ok ? '#4ade80' : '#f87171' }} onChange={e => onSet('x', Number(e.target.value) / 2)} />
-        <span aria-live="polite" className="shrink-0 w-[4.1em] rounded-[0.6rem] py-[0.28em] text-center text-[0.95em] font-black" style={{ color: ok ? '#052e16' : '#450a0a', background: ok ? 'linear-gradient(180deg,#bbf7d0,#4ade80 55%,#22a355)' : 'linear-gradient(180deg,#fecaca,#f87171 55%,#c33c3c)', boxShadow: `inset 0 1px 0 rgba(255,255,255,.6), 0 3px 0 ${ok ? '#14532d' : '#7f1d1d'}, 0 5px 7px rgba(0,0,0,.45)` }}>{ok ? 'in ✓' : 'out ✗'}</span>
+        <Plate ok={ok} w="4.3em">{ok ? 'in ✓' : 'out ✗'}</Plate>
       </label>
       <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>Drag the dots, or the marble, along the line.</p>
     </div>

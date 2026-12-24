@@ -4,10 +4,11 @@
 // opens a window that says how the file must look (three examples, the rules); Choose file reads it there and tells
 // what will be drawn and what was left out (green / yellow / red); Draw puts the lines on the graph, the first one on the
 // drums. Then, under the equation: « n / N » (the next line onto the drums) and ✕ (the file's lines off the graph)
+import { KeyIcon } from '../../ui/KeyIcon';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseX } from '@/components/ui/CloseX';
-import { DIALOG_CANCEL, DIALOG_HOVER, DIALOG_YES_SOFT, TIGHT } from '../../testing/testUi';
+import { DIALOG_CANCEL, DIALOG_YES } from '../../testing/testUi';
 import { readLinesFile, setUploaded, useUploaded, UP_KB, UP_MAX, type UpRead } from './linesUploadStore';
 
 const M_C = '#22d3ee', B_C = '#f472b6';
@@ -75,12 +76,12 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
           </div>
         )}
         <input ref={input} type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={e => void pick(e.target.files?.[0])} />
-        <div className="relative mt-9 mr-[5px] flex flex-wrap justify-end gap-1.5 sm:gap-2">
+        <div className="relative mt-9 mr-[5px] flex flex-wrap justify-end gap-(--k-gap)">
           {/* (it. 885, Julian) Cancel grey (#839696), bevelled; Choose file exactly like Export PDF (its colour, its hover),
               with an upload sign as Export PDF has its own */}
-          <button type="button" className={`${DIALOG_CANCEL} ${TIGHT} ${DIALOG_HOVER}`} onClick={onClose}>Cancel</button>
-          <button type="button" className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} inline-flex items-center gap-1.5`} onClick={() => input.current?.click()}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></svg>{got ? 'Choose another' : 'Choose file'}</button>
-          {got?.r.ok && <button type="button" className={`${DIALOG_YES_SOFT} ${TIGHT} ${DIALOG_HOVER} min-w-[4.5rem]`} onClick={() => onDraw(got.r, got.file)}>Draw {got.r.lines.length === 1 ? 'the line' : `${got.r.lines.length} lines`}</button>}
+          <button type="button" className={DIALOG_CANCEL} onClick={onClose}><KeyIcon n="close" />Cancel</button>
+          <button type="button" className={DIALOG_YES} onClick={() => input.current?.click()}><KeyIcon n="up" />{got ? 'Choose another' : 'Choose file'}</button>
+          {got?.r.ok && <button type="button" className={DIALOG_YES} onClick={() => onDraw(got.r, got.file)}><KeyIcon n="pencil" />{got.r.lines.length === 1 ? 'Draw the line' : `Draw ${got.r.lines.length} lines`}</button>}
         </div>
       </div>
     </div>,
@@ -100,30 +101,29 @@ export function LinesUploadControls({ m, b, disabled, setLine, legend = false, c
     const i = ((at < 0 ? (d > 0 ? -1 : 0) : at) + d + up.lines.length) % up.lines.length;
     setLine(up.lines[i].m, up.lines[i].b);
   };
-  const arrow = 'flex items-center justify-center w-7 h-7 rounded-md border border-[#4c3a8a] bg-[#2a2147] text-[#ddd6fe] font-black text-[0.95rem] cursor-pointer hover:brightness-125 disabled:opacity-40 disabled:cursor-default';
-  const icon = <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></svg>;
-  const upBtn = 'whitespace-nowrap rounded-full border border-[#a78bfa] bg-[#a78bfa]/10 text-[#c4b5fd] cursor-pointer hover:bg-[#a78bfa]/20 disabled:opacity-40 disabled:cursor-default';
+  const arrow = 'mxk mxk-nav mxk-nv h-7! w-7!';
+  const upBtn = 'mxk mxk-mini mxk-lp';
   // (a phone, a file's lines shown: Upload is its icon only, on the row of « n / N » ✕ — one row, the graph not pushed down)
   const short = compact && !!up;
   return (
-    <div data-fit data-lines-up className={`${compact ? 'mt-0' : 'mt-3'} flex flex-col items-start gap-2`}>
+    <div data-fit data-lines-up className={`${compact ? 'mt-0' : 'mt-3'} flex flex-col items-start gap-(--k-gap)`}>
       {!short && (
         // (it. 879, Julian: small letters, as in the equation — m in its cyan, b in its pink)
-        <button type="button" disabled={disabled} onClick={() => setOpen(true)} className={`inline-flex items-center gap-1.5 px-3 py-1 text-[0.8rem] font-black ${upBtn}`}>
-          {icon}Upload <Mm>m</Mm> and <Bb>b</Bb>
+        <button type="button" disabled={disabled} onClick={() => setOpen(true)} className={upBtn}>
+          <KeyIcon n="up" /><span>Upload <Mm>m</Mm> and <Bb>b</Bb></span>
         </button>
       )}
       {up && (
         <div className="flex items-center gap-1" aria-label={`Lines from ${up.file}`}>
-          {short && <button type="button" disabled={disabled} onClick={() => setOpen(true)} aria-label="Upload m and b" title="Upload m and b" className={`flex items-center justify-center w-7 h-7 mr-0.5 ${upBtn}`}>{icon}</button>}
-          <button type="button" className={`${arrow} ${short ? 'w-6!' : ''}`} disabled={disabled} onClick={() => go(-1)} aria-label="The line before">‹</button>
+          {short && <button type="button" disabled={disabled} onClick={() => setOpen(true)} aria-label="Upload m and b" title="Upload m and b" className={`${upBtn} w-7 px-0! mr-0.5`}><KeyIcon n="up" /></button>}
+          <button type="button" className={`${arrow} ${short ? 'w-6!' : ''}`} disabled={disabled} onClick={() => go(-1)} aria-label="The line before"><KeyIcon n="back" /></button>
           <span className={`inline-flex items-center gap-1 whitespace-nowrap ${short ? 'min-w-[2.6rem]' : 'min-w-[2.9rem]'} justify-center text-[0.85rem] font-black text-zinc-200 tabular-nums`}>
             <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: at >= 0 ? up.lines[at].color : '#52525b' }} />
             {at >= 0 ? at + 1 : '–'} / {up.lines.length}
           </span>
-          <button type="button" className={`${arrow} ${short ? 'w-6!' : ''}`} disabled={disabled} onClick={() => go(1)} aria-label="The next line">›</button>
+          <button type="button" className={`${arrow} ${short ? 'w-6!' : ''}`} disabled={disabled} onClick={() => go(1)} aria-label="The next line"><KeyIcon n="next" /></button>
           <button type="button" disabled={disabled} onClick={() => setUploaded(null)} title={`Take ${up.file}'s lines off the graph`} aria-label="Take the file's lines off the graph"
-            className="ml-0.5 flex items-center justify-center w-6 h-7 rounded-md border border-zinc-600 text-zinc-400 text-[0.9rem] cursor-pointer hover:text-zinc-100 hover:border-zinc-400 disabled:opacity-40 disabled:cursor-default">✕</button>
+            className="mxk mxk-nav mxk-cl ml-0.5 h-7! w-6!"><KeyIcon n="close" /></button>
         </div>
       )}
       {up && legend && (

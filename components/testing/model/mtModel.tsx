@@ -134,17 +134,17 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
     // ——— time ———
     case 'hourHand': {
       const c: Clock = { hour: r.int(1, 12), min: 0, pm: false };
-      return { kind, ask: <>The long hand points at 12. <Hl>What hour is it?</Hl></>,
+      return { kind, ask: <>The long orange hand points at 12. <Hl>What hour is it?</Hl></>,
         pic: <ClockPic c={c} />,
         ans: { t: 'num', v: c.hour }, answer: `${c.hour} o'clock`,
-        steps: [{ text: <>The short hand shows the hour: it points at <HourC>{c.hour}</HourC>. The long hand on 12 means zero minutes. It is <Ok>{c.hour} o&apos;clock</Ok>, {hm(c)}.</>, pic: <ClockPic c={c} litH /> }] };
+        steps: [{ text: <>The short hand shows the hour: it points at <HourC>{c.hour}</HourC>. The long orange hand on 12 means zero minutes. It is <Ok>{c.hour} o&apos;clock</Ok>, {hm(c)}.</>, pic: <ClockPic c={c} litH /> }] };
     }
     case 'minutes': {
       const c: Clock = { hour: r.int(1, 12), min: r.int(1, 11) * 5, pm: false }, k = c.min / 5;
-      return { kind, ask: <><Hl>How many minutes after the hour</Hl> does the long hand show?</>,
+      return { kind, ask: <><Hl>How many minutes after the hour</Hl> does the long orange hand show?</>,
         pic: <ClockPic c={c} />,
         ans: { t: 'num', v: c.min }, answer: `${k} × 5 = ${c.min} minutes`,
-        steps: [{ text: <>The long hand points at {k}. Count by fives up to it: <MinC>{Array.from({ length: k }, (_, j) => (j + 1) * 5).join(', ')}</MinC>. That is <Ok>{c.min} minutes</Ok>.</>, pic: <ClockPic c={c} count={k} label={`${c.min} minutes`} litM /> }] };
+        steps: [{ text: <>The long orange hand points at {k}. Count by fives up to it: <MinC>{Array.from({ length: k }, (_, j) => (j + 1) * 5).join(', ')}</MinC>. That is <Ok>{c.min} minutes</Ok>.</>, pic: <ClockPic c={c} count={k} label={`${c.min} minutes`} litM /> }] };
     }
     case 'readClock': {
       const c = aClock(r, lv);
@@ -157,15 +157,15 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
         ans: { t: 'choice', v: right, opts: o }, answer: right,
         steps: [
           { text: <>The short hand shows the hour: {c.min === 0 ? <>it points at <HourC>{c.hour}</HourC></> : <>it is past <HourC>{c.hour}</HourC></>}.</>, pic: <ClockPic c={c} litH /> },
-          { text: <>The long hand shows the minutes: it points at {c.min === 0 ? '12, zero minutes' : `${c.min / 5}, and ${c.min / 5} × 5 = ${c.min}`}. It is <Ok>{right}</Ok>.</>, pic: <ClockPic c={c} litM count={c.min / 5} /> },
+          { text: <>The long orange hand shows the minutes: it points at {c.min === 0 ? '12, zero minutes' : `${c.min / 5}, and ${c.min / 5} × 5 = ${c.min}`}. It is <Ok>{right}</Ok>.</>, pic: <ClockPic c={c} litM count={c.min / 5} /> },
         ], answerStep: 1 };
     }
     case 'digitalHands': {
       const c: Clock = { hour: r.int(1, 12), min: r.int(1, 11) * 5, pm: r.int(0, 1) === 1 }, k = c.min / 5;
-      return { kind, ask: <>The digital clock shows {hm(c)}. On a clock with hands, <Hl>which number does the long hand point at?</Hl></>,
+      return { kind, ask: <>The digital clock shows {hm(c)}. On a clock with hands, <Hl>which number does the long orange hand point at?</Hl></>,
         pic: <DigiPic c={c} />,
         ans: { t: 'num', v: k }, answer: `${c.min} ÷ 5 = ${k}`,
-        steps: [{ text: <>After the dots: <MinC>{pad2(c.min)}</MinC> minutes. Each number is 5 minutes: {Array.from({ length: k }, (_, j) => (j + 1) * 5).join(', ')}. The long hand points at <Ok>{k}</Ok>.</>, pic: <MtRow><DigiPic c={c} /><ClockPic c={c} size={130} count={k} litM /></MtRow> }] };
+        steps: [{ text: <>After the dots: <MinC>{pad2(c.min)}</MinC> minutes. Each number is 5 minutes: {Array.from({ length: k }, (_, j) => (j + 1) * 5).join(', ')}. The long orange hand points at <Ok>{k}</Ok>.</>, pic: <MtRow><DigiPic c={c} /><ClockPic c={c} size={130} count={k} litM /></MtRow> }] };
     }
     case 'sayDigital': {
       // (with the minutes under 10 more often: 7:05 is "seven oh five")
@@ -208,7 +208,7 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
         ans: { t: 'choice', v: right, opts: o }, answer: `${hm(c)} + ${words} = ${right}`,
         steps: [{ text: add >= 60
           ? <>{add === 90 ? <>1 hour later: <HourC>{hm({ hour: (c.hour % 12) + 1, min: c.min })}</HourC>. Then 30 minutes more: <Ok>{right}</Ok>.</> : <>1 hour later the short hand moves to the next number; the minutes stay the same: <Ok>{right}</Ok>.</>}</>
-          : <>The long hand moves {add / 5} numbers ({add} minutes){c.min + add >= 60 ? <>, past 12 into the next hour</> : null}: <Ok>{right}</Ok>.</>,
+          : <>The long orange hand moves {add / 5} numbers ({add} minutes){c.min + add >= 60 ? <>, past 12 into the next hour</> : null}: <Ok>{right}</Ok>.</>,
           pic: <MtRow><ClockPic c={c} size={120} /><span className="text-zinc-400">→</span><ClockPic c={e} size={120} /></MtRow> }] };
     }
     case 'mil12to24': {

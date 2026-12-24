@@ -1,11 +1,12 @@
 "use client";
 
+import { KeyIcon, KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import SevenSeg, { formatElapsed, timerColor } from '../math/SevenSeg';
 import { TimerBubble } from './TimerBubble';
 import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
-import { AnswerRow, CANCEL, CARRY, CarryRow, ChoicePill, Column, DIV_BOX, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NavButton, Num, PRIMARY, SFrac, START_TEST, Steady, TIGHT, colsFor, gapsOf, markColor, numFont, oneFont, opWord, signOf, widestOperand, zeroDelay, zeroShown } from './testUi';
+import { AnswerRow, CANCEL, CARRY, CHECK, CarryRow, ChoicePill, Column, DIV_BOX, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, markColor, numFont, oneFont, opWord, signOf, widestOperand, zeroDelay, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog / CancelDialog: ./ui/dialogs.tsx
 import { CancelDialog, UnansweredDialog } from './ui/dialogs';
 export { CancelDialog, UnansweredDialog };
@@ -439,7 +440,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {/* (Julian) back and forth through the questions, to change an answer until Finish */}
           {/* (Julian) the question bigger (then 5% smaller again: 0.9975rem), 3px more between it and the «» (gap 0.5rem + 3px); the group 20% bigger (it showed at the 18px minimum font: 18 × 1.2) */}
-          <div className="flex items-center gap-[0.6875rem]">
+          <div className="flex items-center gap-(--k-gap)">
             <NavButton dir="prev" onClick={t.prev} disabled={!t.canPrev} />
             <span className="text-[0.9975rem] font-black text-zinc-100 whitespace-nowrap"><Steady widest={[`Question ${'8'.repeat(String(t.questions.length).length)} / ${t.questions.length}`]}>Question {t.index + 1} / {t.questions.length}</Steady></span>
             <NavButton dir="next" onClick={t.next} disabled={!t.canNext} />
@@ -449,11 +450,12 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       </div>
       {/* (phone) the frame covers the controls while the test runs, so the elapsed time is shown here (Julian: it must
           stay in view), and under it the time left when there is a timer; each on its own line, the digits a little smaller */}
+      {/* (it. 1075) on every screen now: the frame has the whole width, there is no column beside it */}
       {/* (Julian) one time only: with a timer the time left, without one the time from 0 (from md up it is in the controls) */}
-      <div className="md:hidden flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between md:justify-start gap-(--k-label)">
           <span className={`${LABEL} whitespace-nowrap`}>{t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
-          <div className="relative"><div className="[zoom:0.7]"><SevenSeg text={formatElapsed(shownMs)} label={`${t.remaining !== null ? 'Time left' : 'Elapsed time'} ${formatElapsed(shownMs)}`} color={t.remaining !== null && t.limit ? timerColor(t.remaining, t.limit) : undefined} /></div><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
+          <div className="relative"><div className="[zoom:0.7] desk:[zoom:0.9]"><SevenSeg text={formatElapsed(shownMs)} label={`${t.remaining !== null ? 'Time left' : 'Elapsed time'} ${formatElapsed(shownMs)}`} color={t.remaining !== null && t.limit ? timerColor(t.remaining, t.limit) : undefined} /></div><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
         </div>
       </div>
       <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
@@ -506,12 +508,12 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
         : mul2 ? <Fit dep={t.index}><Mul2Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} p1={<AnswerRow n={mw.p1} cell={k => rowBox(0, k)} />} p2={<AnswerRow n={mw.p2} cell={k => rowBox(1, k)} />} sum={<AnswerRow n={nCells} cell={cellBox} />} /></Fit>
         : <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} sub={q.op === 'sub'} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
         {/* (Julian) "Finish test": on a phone the three are a little tighter (less padding, no letter spacing, 4px apart) so they fit on one line */}
-        <div className="flex items-center gap-1 sm:gap-3">
-          <button ref={checkBtn} type="submit" className={`${PRIMARY} ${TIGHT}`} disabled={!anyWritten || !changed}>Check</button>
+        <div className="flex flex-wrap items-center gap-(--k-gap)">
+          <button ref={checkBtn} type="submit" className={CHECK} disabled={!anyWritten || !changed}><KeyWords n="check" t="Check" /></button>
           {/* (Julian) the test ends only here (or when the time is up) */}
           {/* (Julian) "Finish test" */}
-          <button type="button" className={`${START_TEST} ${TIGHT}`} onClick={() => (t.answered < t.questions.length ? setAsk(true) : t.finishNow())}>Finish test</button>
-          <button type="button" className={`${CANCEL} ${TIGHT}`} onClick={() => setAskCancel(true)}>Cancel<span className="max-sm:hidden"> test</span></button>
+          <button type="button" className={NEXT} onClick={() => (t.answered < t.questions.length ? setAsk(true) : t.finishNow())}><KeyWords n="flag" t="Finish test" /></button>
+          <button type="button" className={CANCEL} onClick={() => setAskCancel(true)}><KeyIcon n="close" /><span>Cancel<span className="max-sm:hidden"> test</span></span></button>
         </div>
       </form>
       {/* (Julian) every question answered: said in big letters (then 30% smaller), in the cyan of the +, under the rest — the answers can still

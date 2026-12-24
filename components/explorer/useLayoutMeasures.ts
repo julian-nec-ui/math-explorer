@@ -117,7 +117,8 @@ export function useTimerGap(titleRef: Ref<HTMLHeadingElement>, colRef: Ref<HTMLD
 // Room on the left of the board area that a board may move into (desktop): the area's left padding (md:pl-60) minus
 // the controls column on it, minus 15px kept free next to the column (Julian). 0 when the column is above the board
 // The middle of the page, from the board area's left content edge (nominal px)
-export function usePageRoom(viewRef: Ref<HTMLDivElement>, colRef: Ref<HTMLDivElement>): { leftRoom: number; pageMidX: number | undefined } {
+// (`rows`, it. 1073: the controls over the board — a board held by its N1 / N2 tags starts, its drums first, at the rows' left edge)
+export function usePageRoom(viewRef: Ref<HTMLDivElement>, colRef: Ref<HTMLDivElement>, rows = false): { leftRoom: number; pageMidX: number | undefined } {
   const [leftRoom, setLeftRoom] = useState(0);
   const [pageMidX, setPageMidX] = useState<number | undefined>(undefined);
   useEffect(() => {
@@ -127,6 +128,11 @@ export function usePageRoom(viewRef: Ref<HTMLDivElement>, colRef: Ref<HTMLDivEle
       const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || REM_PX;
       const contentLeft = view.getBoundingClientRect().left + parseFloat(getComputedStyle(view).paddingLeft);
       setPageMidX(Math.round((document.documentElement.clientWidth / 2 - contentLeft) * (REM_PX / rootPx) * 10) / 10);
+      if (rows && window.matchMedia('(min-width: 48rem)').matches) {
+        const r = Math.round((contentLeft - col.getBoundingClientRect().left) * (REM_PX / rootPx) - 66);
+        setLeftRoom(r === 0 ? 0.01 : r);
+        return;
+      }
       if (getComputedStyle(col).position !== 'absolute') { setLeftRoom(0); return; }
       // The room up to where the N1 / N2 tags start. The boards hold the tags there (see FitBoard / useAddSubFit), so the
       // numbers never move, and the digit-count drums hang to the left of the tags (moving them moves nothing else)
@@ -150,7 +156,7 @@ export function usePageRoom(viewRef: Ref<HTMLDivElement>, colRef: Ref<HTMLDivEle
     ro.observe(col);
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, []);
+  }, [viewRef, colRef, rows]);
   return { leftRoom, pageMidX };
 }
 
@@ -185,6 +191,8 @@ export function useScrollFollow(viewRef: Ref<HTMLDivElement>, isAnimating: boole
     if (!isAnimating || !el || (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible')) return;
     const page = document.scrollingElement ?? document.documentElement;
     if (page.scrollHeight <= window.innerHeight + 1) return;
+    // (it. 1074) with the keys in rows over the board: from the page's top — Pause, Back, Next and Stop stay in sight with the board
+    if (document.querySelector('[data-rows]')) { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (el.getBoundingClientRect().top > 8) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [isAnimating, viewRef]);
   useEffect(() => {

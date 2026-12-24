@@ -9,7 +9,8 @@ import { BOARD_LIFT, COL_DROP, DRUM_BOX_H, EDGE_5 } from './constants';
 import type { Problem, SignMode } from './useProblem';
 import { FitScale, SlideToggle } from './ModeToggle';
 import { useColumnLine, usePhoneFit } from './columnLayout';
-import { useGrade } from '../roadmap/grades';
+import { useGradeNumbers } from './useGradeNumbers';
+import { PlusMinus } from './PlusMinus';
 
 // The two switches' slide: the ease of Learning / Testing, shorter (a small switch)
 const TOGGLE_MS = 900;
@@ -22,35 +23,10 @@ const TOGGLE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 // that edge (FLOAT, Redo, Pause, and in division CLASSIC, EQUAL DECIMALS and DECIMALS) reach out the same 6px, so they
 // all end in line with it
 const EDGE_3 = 'md:-mr-[6px]';
+// (it. 1073) a tablet, a desktop and a phone held upright, in Learning: ControlsRows.tsx (rows over the exercise). This column is what is left:
+// the clock in Testing, a phone on its side, Slope & Lines where its board has its own controls
 const LAND_QUERY = '(min-width: 48rem) and (max-height: 37.49rem)';
 const subscribeLand = (cb: () => void) => { const q = window.matchMedia(LAND_QUERY); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
-
-// (Julian, it. 281) The + / − of NATURAL | + / −: drawn, not typed — both bigger and a little bold, and balanced: the minus's
-// bar exactly as long (and as thick) as the plus's (the font's + was much smaller than its −). Sized from the label's
-// font size as it is really drawn (a browser's minimum font size makes the words bigger than their 10px, and `em` would
-// not follow it), so they stay in proportion to NATURAL on every screen
-const PM_K = 1.25;
-function PlusMinus(): ReactElement {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [px, setPx] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el) setPx(PM_K * (parseFloat(getComputedStyle(el).fontSize) || 10));
-  }, []);
-  const size = px ? { width: px, height: px } : { width: `${PM_K}em`, height: `${PM_K}em` };
-  const icon = (d: string) => (
-    <svg viewBox="0 0 12 12" className="block shrink-0 overflow-visible" style={size} aria-hidden="true">
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-  return (
-    <span ref={ref} className="inline-flex items-center gap-[0.3em] align-middle" aria-label="plus or minus">
-      {icon('M1.25 6h9.5M6 1.25v9.5')}
-      <span aria-hidden="true" className="opacity-60 font-bold">/</span>
-      {icon('M1.25 6h9.5')}
-    </span>
-  );
-}
 
 // (it. 625 / 627, Julian) Slope & Lines: Step delay and the buttons under it higher — Step delay 15px under How to
 // use's row (m and b follow the Step delay); the buttons 15px under it (MathExplorer, data-band-col)
@@ -123,7 +99,7 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // top 17 px under the mode switch, their left edge and the drum's on the Learning key's — on every subject. A wide card: placed in
   // the column (`side`); the others: moved there from its own place, which it keeps (`shift`, so nothing under it moves)
   const [sideX, setSideX] = useState(0), [sideTop, setSideTop] = useState<number | null>(null), [shift, setShift] = useState<[number, number] | null>(null), [sideLeft, setSideLeft] = useState(0);
-  const side = !!row && !land && sideTop !== null, free = !row && !land && !testing && !lessons && shift !== null;
+  const side = !!row && !land && sideTop !== null;
   useEffect(() => {
     if (testing || lessons) { setSideTop(null); setShift(null); return; }
     let raf = 0, was = -1, dx = 0, dy = 0, on = false;
@@ -208,27 +184,15 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   // N1 / N2 DECIMALS (Julian, it. 267): right under WHOLE | DECIMAL (desk / tablet; an upright phone: under the row it
   // shares with NATURAL | + / −). DECIMAL chosen: what is under it slides down to make room and the rows slide in from
   // above; WHOLE: back up. Held sideways (land): where they were, at the bottom, their room kept (the column is full)
-  // (it. 671, Julian) grades 1–4 (from the Grades Roadmap): whole numbers only — decimals come in grade 5 — so no
-  // WHOLE | DECIMAL there (its room kept on a phone, as in Fractions) and a decimal choice from before goes back to whole
-  const grade = useGrade();
-  const wholeOnly = !!grade && grade <= 4;
-  // (it. 674, Julian) negative numbers from grade 7 on (the roadmap): below it no NATURAL | + / − (natural numbers only)
-  const naturalOnly = !!grade && grade < 7;
-  // (both switches gone — grades 1–4, + − × ÷ —: no empty row left for them on a phone either)
-  const bothOff = wholeOnly && naturalOnly && activeOp !== 'fractions' && activeOp !== 'probability';
-  useEffect(() => {
-    if (naturalOnly && !isAnimating && problem.signMode === 'integer') problem.chooseSignMode('natural');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [naturalOnly, activeOp, isAnimating]);
-  useEffect(() => {
-    if (wholeOnly && !isAnimating && numberTypes[activeOp] === 'float') chooseType('integer');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wholeOnly, activeOp, isAnimating]);
+  const { wholeOnly, naturalOnly, bothOff } = useGradeNumbers(problem, isAnimating);
   const isFloat = numberTypes[activeOp] === 'float';
   // (it. 399, Julian: they do nothing in Probabilities — not there either)
   // (it. 829) no switch row to sit on (Place value; both switches off, as in grade 1): held sideways the step delay keeps
   // its own row, above the buttons — beside the missing row it stood over Explain to Me / New Numbers
   const noSwitchRow = activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || activeOp === 'radicals' || activeOp === 'quadratic' || activeOp === 'algfrac' || activeOp === 'factoring' || activeOp === 'formulas' || activeOp === 'liketerms' || bothOff;
+  // (it. 1072) with a switch of its own in the column (Whole | Decimal, Natural | + / −: + − × ÷ and fractions, grades 5–7) the step delay
+  // keeps its place under them, on the line under the numbers: moved up under the mode switch it lay over Whole | Decimal
+  const free = !row && !land && !testing && !lessons && shift !== null && (noSwitchRow || activeOp === 'probability' || activeOp === 'lines');
   const showDec = activeOp !== 'fractions' && activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal' && activeOp !== 'radicals' && activeOp !== 'quadratic' && activeOp !== 'algfrac' && activeOp !== 'factoring' && activeOp !== 'formulas' && activeOp !== 'liketerms' && !testing;
   const decSlot = (only: string) => showDec && !land && (
     <div className={`${only} col-span-2 grid transition-[grid-template-rows,margin-top] duration-500 ease-in-out ${isFloat ? 'grid-rows-[1fr] mt-0.5' : 'grid-rows-[0fr] -mt-2'}`} role="group" aria-label="Decimal places" aria-hidden={isFloat ? undefined : true} inert={!isFloat}>
@@ -410,12 +374,12 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
                 type="button"
                 key={m}
                 data-op-drop
-                style={{ '--d': m === 'classic' ? 0 : 1 } as CSSProperties}
+                style={{ '--d': m === 'classic' ? 0 : 1, '--p': '#1f5668' } as CSSProperties}
                 disabled={isAnimating}
                 title={hint}
                 aria-pressed={active}
                 onClick={() => chooseDivisionMethod(m)}
-                className={`col-span-2 land:col-span-1 ${EDGE_3} land:mr-0! whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all hover:-translate-y-px hover:shadow-[0_0_10px_rgba(6,182,212,0.35)] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none ${active ? 'bg-cyan-500/10 border-cyan-500 text-cyan-500 hover:bg-cyan-500/20' : 'border-zinc-700 text-zinc-500 hover:border-cyan-700 hover:text-cyan-300'}`}
+                className={`col-span-2 land:col-span-1 ${EDGE_3} land:mr-0! mxp h-[1.625rem]! px-2! text-xs! disabled:opacity-40 ${active ? 'is-on' : ''}`}
               >
                 {label}
               </button>
@@ -433,12 +397,12 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
                 type="button"
                 key={r}
                 data-op-drop
-                style={{ '--d': 2 } as CSSProperties}
+                style={{ '--d': 2, '--p': '#1f5668' } as CSSProperties}
                 disabled={isAnimating || locked}
                 title={locked ? 'Numbers with decimals always give a result with decimals' : hint}
                 aria-pressed={active}
                 onClick={() => chooseDivisionResult(r)}
-                className={`whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all hover:-translate-y-px hover:shadow-[0_0_10px_rgba(6,182,212,0.35)] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none mt-2 land:mt-0 ${r === 'decimals' ? EDGE_3 : ''} ${active ? 'bg-cyan-500/10 border-cyan-500 text-cyan-500 hover:bg-cyan-500/20' : 'border-zinc-700 text-zinc-500 hover:border-cyan-700 hover:text-cyan-300'}`}
+                className={`mxp h-[1.625rem]! px-2! text-xs! disabled:opacity-40 mt-2 land:mt-0 ${r === 'decimals' ? EDGE_3 : ''} ${active ? 'is-on' : ''}`}
               >
                 {label}
               </button>
