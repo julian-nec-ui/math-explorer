@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1087) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1088) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -779,6 +779,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1088 — Learn / Explain / Explore: brushed, pierced nickel (25 Dec)
+- Julian: "they are out of place on the sign in page"; his rule: **what is pressed is opaque — see-through only for text and decoration.** After many mock-ups (thin edges, glass, plain metal, polished, matte): brushed nickel with the scroll bar's holes, smaller and round, each button its own bevelled piece. Colours he gave: Learn #57afdb, Explain #339966, Explore #cc2900 (after #7326bf and #8a2887, "out of touch": darker and twice as vivid as the other two), "variant C" = a little nickel grey in them, darker (`metal` in TABS: #4e8dae, #317d5b, #b44d2f). The three must stand at one level: lightness 46–56 and chroma 26–55 in Lab; the red at full strength looks painted.
+- TabMetal.tsx (`TabMetalDefs`, `TabMetal`); the brushing = brushed.webp (672 × 80, white / black lines by strength, 16 KB, made with numpy), not an SVG filter. Coarser lines beat against the rows of holes. The chosen piece STAYS PRESSED (Julian: raised again while its window was open was counter-intuitive): 1.7 units down, onto its lip, with the shade of its bed along its top (`tab-sunk`), from the press until its window starts to close (`aim` in GradeChips, not `open`, which changes only after the window before has faded). Under the mouse the others go 13% darker and come up a hair: 0.8, only 0.5 while one is held (first 2.2: "prea mare săltatul"). The word moves with its piece (`tabRise`, `.site-tab-move`). The band of light across it: 0.15 white at its middle (Julian: 5–7% darker than the first 0.24).
+- The window's title and Start's key take the same colours (`color` lighter, `dark`). Phone: the outer two moved 2.5 units, not 5.5.
 
 ### 1087 — Every key goes darker under the mouse, by 13% (25 Dec)
 - keys.css: `.mxk`, `.mxb`, `.mxq` `:hover` = `brightness(0.87)`, one rule (they went lighter: 1.08 / 1.07 / 1.1); Home's Start keys had it first, their own rule is gone. Julian's choice after an inventory with all 21 kinds side by side; "only the face darker, the words white" looked too dark to him.

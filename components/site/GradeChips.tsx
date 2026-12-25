@@ -1,11 +1,13 @@
 "use client";
 
+// (it. 1088, Julian) Learn · Explain · Explore: three pieces of brushed, pierced nickel (TabMetal.tsx). What follows tells how they began.
 // (it. 524, Julian) Grade 1 · Grade 2 · Grade 3 under the title: three chips side by side with one border between
 // each two — an arc, a little bulged, that fades from one grade's colour into the next one's (no gap). Grade 1 starts with
 // the same inward curve (it. 526), Grade 3 is round on the right. A click opens a panel below with what the grade is (ages, difficulty, when a child
 // is ready, what we learn, the operations in the app's colours, an example, Start); the chosen chip stays fuller.
 // A click outside or on the red ✕ closes it with a fade. On a phone the panel scrolls
 import { PlayCut } from './PlayCut';
+import { TabMetal, TabMetalDefs, tabRise } from './TabMetal';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
@@ -19,41 +21,37 @@ const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#0099
 // words, LEARN · EXPLAIN · EXPLORE: what each part of the app does. The look, the panel and its ways of closing unchanged
 const ALL_OPS = Object.keys(OP);
 const SCHOOL = { 'Elementary · 1–5': '#ef964e', 'Middle · 6–8': '#f43f5e', 'High · 9–12': '#38bdf8' } as Record<string, string>;
-const TABS: { color: string; dark: string; title: string; rows: [string, string][]; tagsLabel: string; tags: Record<string, string>; exampleLabel: string; example: string; start: string }[] = [
-  { color: '#22d3ee', dark: '#0891b2', title: 'Learn', rows: [
+// (it. 1088, Julian) `metal`: the chip (his #57afdb, #339966 and #cc2900, a little nickel in them, darker; the red
+// half as vivid, or it looks painted beside the other two); `color`: the same, light enough for
+// words on the dark window; `dark`: Start's key
+const TABS: { color: string; dark: string; metal: string; title: string; rows: [string, string][]; tagsLabel: string; tags: Record<string, string>; exampleLabel: string; example: string; start: string }[] = [
+  { color: '#7fc4e6', dark: '#2f7299', metal: '#4e8dae', title: 'Learn', rows: [
     ['What it is', 'Lessons that teach one idea at a time, from the very beginning.'],
     ['How a lesson goes', 'Learn: read it and hear it. Show me: worked examples, step by step. Try it: your turn, with a hint when you need one.'],
     ['Levels', 'Basic first; Advanced when Basic is done. Finished lessons stay ticked.'],
   ], tagsLabel: 'Lessons in', tags: Object.fromEntries(ALL_OPS.map(o => [o, OP[o as keyof typeof OP]])), exampleLabel: 'A lesson', example: 'm: the slope — 1 to the right, m up', start: 'Start learning' },
-  { color: '#34d399', dark: '#059669', title: 'Explain', rows: [
+  { color: '#66c295', dark: '#1f6e4a', metal: '#317d5b', title: 'Explain', rows: [
     ['What it is', 'Explain to Me: any sum worked out on the board, animated, with a voice.'],
     ['Your numbers', 'Type your own numbers, or press New Numbers — every step is shown and said aloud.'],
     ['At your pace', 'Pause it, go step by step, choose the voice and the size of the words.'],
   ], tagsLabel: 'Explains', tags: Object.fromEntries(ALL_OPS.map(o => [o, OP[o as keyof typeof OP]])), exampleLabel: 'Example', example: '48 + 37: 8 + 7 = 15, write 5, carry 1 … 85', start: 'Start explaining' },
-  { color: '#fbbf24', dark: '#d97706', title: 'Explore', rows: [
+  { color: '#f39a7e', dark: '#7d341e', metal: '#b44d2f', title: 'Explore', rows: [
     ['The Roadmap', 'Elementary, Middle and High School: grades 1 to 12, each with its topics.'],
     ['Testing', 'Tests of 10 questions in four levels, Beginner to Pro, timed, with your last results.'],
     ['Your way', 'Pick a grade, open a topic, and learn, explain or test it.'],
   ], tagsLabel: 'Schools', tags: SCHOOL, exampleLabel: 'A path', example: '7th Grade › Slope & Lines › Pro test', start: 'Start exploring' },
 ];
 
-// the chips in a 352 × 40 box: the borders between them at x = 112 and 222, arcs 8 high (radius 26.6), round ends r 19
-const R = 26.6;
-const PATHS = [
-  // (it. 526, Julian) Grade 1 starts curved inwards too, like the others (plain border): the row reads as progress
-  `M4,1 H112 A${R},${R} 0 0 1 112,39 H4 A${R},${R} 0 0 0 4,1 Z`,
-  `M112,1 H222 A${R},${R} 0 0 1 222,39 H112 A${R},${R} 0 0 0 112,1 Z`,
-  `M222,1 H312 A19,19 0 0 1 312,39 H222 A${R},${R} 0 0 0 222,1 Z`,
-];
-const SEAMS = [112, 222];
+// the chips in a 352 × 40 box, drawn by TabMetal: they meet at x = 112 and 222, arcs 8 high (radius 26.6), the last end round
 // (it. 602, Julian) the box is cut to the chips themselves (x 2.7 … 332.3, the strokes included: VB), so the row is
 // exactly as wide as its box — on a phone as wide as the panel it opens (the same 26rem / full width)
 const VB = '2.7 0 329.6 40';
 // (it. 953, Julian) on a phone the three chips stand 2–3 px apart (the outer two moved out 2.5 units each)
 // (it. 953 fix: 2.5 was eaten by the 2.6-wide borders — they touched) 5.5 units out: ~3 px clear between the borders;
 // the outer names move with their chips
-const GAP = ['phone:-translate-x-[5.5px]', '', 'phone:translate-x-[5.5px]'];
-const GAP_NAME = ['phone:-ml-[6px]', '', 'phone:ml-[6px]'];
+// (it. 1088: 2.5 again, the metal pieces have their own gap of 2.2)
+const GAP = ['phone:-translate-x-[2.5px]', '', 'phone:translate-x-[2.5px]'];
+const GAP_NAME = ['phone:-ml-[3px]', '', 'phone:ml-[3px]'];
 const CUTS = ['0%', '33.16%', '66.54%', '100%']; // where each chip's click area starts and ends (the seams at 112, 222)
 const LABEL_X = ['18.62%', '51.4%', '82.27%'];
 
@@ -108,6 +106,9 @@ export function GradeChips(): ReactElement {
   const [shown, setShown] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [down, setDown] = useState<number | null>(null);
+  // (it. 1088) the word chosen: held down from the press on (`open` changes only after the window before it has faded), let go as its
+  // window starts to close
+  const [aim, setAim] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -323,6 +324,7 @@ export function GradeChips(): ReactElement {
   const [swapping, setSwapping] = useState(false);
   const SWAP_MS = 380;
   const show = (i: number) => {
+    setAim(i);
     if (open !== null && open !== i && shown && !closingRef.current && !swapping) {
       clearTimeout(timer.current);
       setSwapping(true);
@@ -364,6 +366,7 @@ export function GradeChips(): ReactElement {
   const hide = () => {
     if (closingRef.current) return;
     closingRef.current = true;
+    setAim(null);
     clearTimeout(timer.current);
     setClosing(true);
     const id = ++closeId.current;
@@ -428,6 +431,7 @@ export function GradeChips(): ReactElement {
     // card and the hand comes (from where the panel was)
     const phone = onPhone(), fade = quick(phone ? 900 : 650);
     setLeaving(true);
+    setAim(null);
     clearTimeout(timer.current);
     const gone = () => { setOpen(null); setShown(false); setLeaving(false); };
     if (phone) {
@@ -443,7 +447,6 @@ export function GradeChips(): ReactElement {
   // (it. 774, Julian: on a phone the chip flickered — lit while pressed, dark again when the finger left (touch: the
   // pointer leaves at once), lit again only once the panel showed, ~0.7 s later, after the page had glided down) the
   // chosen grade's chip stays lit from the tap on
-  const sel = open;
   const g = open === null ? null : TABS[open];
   return (
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
@@ -451,21 +454,8 @@ export function GradeChips(): ReactElement {
           diffused into the next colour), the words 55% bigger (1.24rem, was 0.8) */}
       <div className="relative w-full max-w-[21.55rem] phone:max-w-[26rem] aspect-[329.6/40]">
         <svg viewBox={VB} className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
-          <defs><filter id="grade-seam" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
-          {PATHS.map((d, i) => (
-            // (it. 527, Julian) hover: the grade's colour clearly darker; pressed: darker still
-            <path key={i} d={d} className={`site-grade-f ${GAP[i]}`} fill={hover === i ? TABS[i].dark : TABS[i].color} stroke={TABS[i].color} strokeWidth="2.6"
-              fillOpacity={hover === i ? (down === i ? 0.75 : 0.55) : sel === i ? 0.38 : 0.14} strokeOpacity={sel === i || hover === i ? 0.9 : 0.7} />
-          ))}
-          {/* the shared borders: this grade's colour on the left melting into the next one's on the right */}
-          <g filter="url(#grade-seam)" fill="none" strokeWidth="4" className="phone:hidden">
-            {SEAMS.map((x, i) => (
-              <g key={x}>
-                <path className={GAP[i]} d={`M${x - 2.1},1 A${R},${R} 0 0 1 ${x - 2.1},39`} stroke={TABS[i].color} />
-                <path className={GAP[i + 1]} d={`M${x + 2.1},1 A${R},${R} 0 0 1 ${x + 2.1},39`} stroke={TABS[i + 1].color} />
-              </g>
-            ))}
-          </g>
+          <TabMetalDefs metals={TABS.map(t => t.metal)} />
+          {TABS.map((t, i) => <TabMetal key={t.title} i={i} metal={t.metal} held={aim === i} any={aim !== null} over={hover === i} down={down === i} className={GAP[i]} />)}
         </svg>
         {TABS.map((gr, i) => (
           <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open === i && shown && !closing ? hide() : show(i))}
@@ -477,8 +467,8 @@ export function GradeChips(): ReactElement {
           </button>
         ))}
         {TABS.map((gr, i) => (
-          <span key={gr.title} aria-hidden="true" className={`${GAP_NAME[i]} site-grade-name pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-bold`}
-            style={{ left: LABEL_X[i], color: `color-mix(in srgb, ${gr.color} 30%, white)` }}>{gr.title}</span>
+          <span key={gr.title} aria-hidden="true" className={`${GAP_NAME[i]} site-grade-name site-tab-move pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[1.24rem] font-bold`}
+            style={{ left: LABEL_X[i], transform: `translateY(${tabRise(hover === i, down === i, aim === i, aim !== null)}px)` }}>{gr.title}</span>
         ))}
       </div>
       {g && (

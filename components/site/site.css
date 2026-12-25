@@ -240,6 +240,8 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 
 /* (it. 524, Julian) Grade chips and their panel (GradeChips.tsx) */
 .site-grade-f { transition: fill-opacity 0.2s, stroke-opacity 0.2s; }
+/* (it. 1088) Learn / Explain / Explore rise under the mouse and go in when pressed (TabMetal.tsx tabRise) */
+.site-tab-move { transition: transform 0.15s cubic-bezier(0.3, 0.7, 0.3, 1); }
 .site-gpanel { background: #0f1d22; border: 1px solid #2a4a52; transition: opacity 0.3s ease; }
 /* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
    the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.
@@ -392,7 +394,7 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-tagline[data-short] { letter-spacing: 0.1em; } /* (and the letters a little closer: it fits even at 320 px) */
 /* (it. 765) a phone: the button's words as big as the row's (they were set apart from it in 0.78rem) */
 @media (width < 48rem) { .site-how { font-size: 1em; letter-spacing: inherit; } .site-tagline-dot { width: 6px; height: 6px; } }
-.site-grade-name { text-shadow: 0 0 6px rgb(5 15 25), 0 0 2px rgb(5 15 25), 0 1px 2px #000; }
+.site-grade-name { color: #fff; text-shadow: 0 0 5px rgba(4, 8, 14, 0.95), 0 0 3px rgba(4, 8, 14, 0.95), 0 0 2px #04080e, 0 1px 2px #000; }
 
 /* (it. 571, Julian) the tabs stay at the top while the page scrolls: their band (dark, a little see-through, the page
    blurred behind it, a hairline and a shadow under it) only once the page has scrolled */
