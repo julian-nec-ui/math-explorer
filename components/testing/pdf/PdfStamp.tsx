@@ -12,32 +12,38 @@
 import { type ReactElement } from 'react';
 import { siteQr, type Stamp } from '../../../lib/exportStamp';
 
+// (it. 1089, Julian: the QR code bigger, the page's number higher, everything further from the page's bottom edge, in harmony with the words)
+// one square rules the foot: the QR code, 45% bigger (74px = 19.6mm; 8 printed dots a module), in the right corner. 33px
+// (8.6mm) under it all to the page's edge (Julian: 35% less than the 50 of a moment before, to use more of the page): DROP of them past the
+// foot's own box, in the page's bottom padding (PAD_Y 40); a whole number, or the line above comes out thinner
+// (Julian, then) "Visit us at:" over the QR code and "Page n of N" under it, the same letters; on that last row, in the page's middle, the
+// page's number between two dashes. The three lines at the left start on the row of "Visit us at:", a quarter of the way down to the last row
+// between them (STEP), so the number in the middle stands clear of them
+const QR = 74.24, CAP = 28, ROW = 20, DROP = 8;
 // (the line's own room above the foot, the foot itself)
-export const STAMP_LINE = 14, STAMP_FOOT = 84;
-const QR = 51;
+export const STAMP_LINE = 0, STAMP_FOOT = CAP + 75 + ROW - DROP;
+const TOP = CAP - 17, STEP = (QR + 26) / 4;
+const SMALL = 'absolute text-[11px] leading-none font-bold whitespace-nowrap text-zinc-700';
 
 export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page: number; pages: number }): ReactElement {
   const qr = siteQr();
   const year = new Date().getFullYear();
   return (
-    <div className="relative flex items-end justify-between gap-4" style={{ height: STAMP_FOOT + STAMP_LINE, paddingTop: STAMP_LINE }}>
+    <div className="relative flex items-start justify-between" style={{ height: STAMP_FOOT + STAMP_LINE, paddingTop: CAP }}>
       <span aria-hidden="true" className="absolute top-0 -left-[3px] -right-[3px] h-[1.5px] rounded-full bg-zinc-300" />
-      <div className="flex flex-col self-end pb-[2px] text-[10.5px] leading-[1.55] text-zinc-500" style={{ visibility: stamp ? 'visible' : 'hidden' }}>
+      <div className="flex flex-col text-[11px] leading-none text-zinc-500" style={{ marginTop: TOP - CAP, gap: STEP - 11, visibility: stamp ? 'visible' : 'hidden' }}>
         <span>Math Explorer · Prepared for <b className="font-bold text-zinc-700">{stamp?.name ?? 'x'}</b>{stamp?.email ? <> · {stamp.email}</> : null}</span>
-        <span>Exported on {stamp?.when ?? 'x'} · Export ID: <b className="font-mono font-bold text-zinc-700">{stamp?.code ?? 'x'}</b></span>
+        <span>Exported on {stamp?.when ?? 'x'} · Export ID: <b className="font-mono leading-[0] font-bold text-zinc-700">{stamp?.code ?? 'x'}</b></span>
         <span>Copyright © Math Explorer {year} — for the personal use of this account only.</span>
       </div>
-      {/* (it. 996, Julian) the page's own number in the middle, right under the line (where the words leave room) */}
-      <span className="absolute left-1/2 -translate-x-1/2 text-[12px] font-bold text-zinc-600" style={{ top: STAMP_LINE + 2 }}>{page}</span>
-      {/* (it. 996, Julian) "Page n of N" no longer under the QR code (too close to the page's bottom edge): beside it,
-          half way up; "Visit at" over the QR code */}
-      <div className="flex flex-none items-center gap-3">
-        <span className="text-[9.5px] font-semibold whitespace-nowrap text-zinc-500">Page {page} of {pages}</span>
-        <div className="flex flex-col items-center gap-[3px]">
-          <span className="text-[7.5px] font-semibold whitespace-nowrap text-cyan-700">Visit at</span>
-          <svg viewBox={`0 0 ${qr.n} ${qr.n}`} width={QR} height={QR} shapeRendering="crispEdges" aria-hidden="true"><path d={qr.d} fill="#111827" /></svg>
-        </div>
+      <div className="relative flex-none" style={{ width: QR, height: QR }}>
+        <span className={`${SMALL} right-0 min-w-full text-center`} style={{ bottom: QR + 6 }}>Visit us at:</span>
+        <svg viewBox={`0 0 ${qr.n} ${qr.n}`} width={QR} height={QR} className="block" shapeRendering="crispEdges" aria-hidden="true"><path d={qr.d} fill="#111827" /></svg>
+        <span className={`${SMALL} right-0 min-w-full text-center`} style={{ top: QR + 9 }}>Page {page} of {pages}</span>
       </div>
+      <span className={`${SMALL} left-1/2 -translate-x-1/2 flex items-center gap-[9px]`} style={{ top: CAP + QR + 9 }}>
+        <span aria-hidden="true" className="h-[1.5px] w-[13px] rounded-full bg-zinc-500" />{page}<span aria-hidden="true" className="h-[1.5px] w-[13px] rounded-full bg-zinc-500" />
+      </span>
     </div>
   );
 }

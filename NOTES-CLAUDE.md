@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1088) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1090) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -568,7 +568,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### R12 — ⚠ VERY IMPORTANT CHANGE: ștampila contului pe fiecare pagină PDF exportată (it. 989, 21 Dec 2026)
 - De ce (Julian, decizie de business): exportul PDF (lecții + teste) e util clientului, dar e o scurgere de venit (PDF-urile se copiază și se dau mai departe). Nu există lacăt pentru PDF (o parolă se dă și ea mai departe) → descurajare: fiecare pagină spune al cui e.
 - Ce: jos pe fiecare pagină — „Prepared for <Nume> · e-mail mascat” (prima + ultima literă; domeniu mare păstrat, domeniu propriu ascuns → `j•••n@•••.ro`), „Exported <zi Lun an, HH:MM:SS fus>” (24h, fusul dispozitivului), „Export MX-XXXX-XXXX” (unic per export), „© … personal use of this account only · Page n of N”, QR „Please visit us” → SITE_URL.
-- Unde: lib/exportStamp.ts (maskEmail, makeStamp, logExport, siteQr, SITE_URL), components/testing/pdf/PdfStamp.tsx (PdfStampFoot, STAMP_FOOT 66), ExportPdf.tsx + TestPdf.tsx (ștampila făcută la apăsarea Export PDF, paginile re-randate cu ea, apoi logExport), lib/vendor/qrcode.js (qrcode-generator, MIT, inclus — nu prin pnpm).
+- Unde: lib/exportStamp.ts (maskEmail, makeStamp, logExport, siteQr, SITE_URL), components/testing/pdf/PdfStamp.tsx (PdfStampFoot, STAMP_FOOT; măsurile de azi: it. 1089), ExportPdf.tsx + TestPdf.tsx (ștampila făcută la apăsarea Export PDF, paginile re-randate cu ea, apoi logExport), lib/vendor/qrcode.js (qrcode-generator, MIT, inclus — nu prin pnpm).
 - De făcut mai târziu: `logExport` scrie DEOCAMDATĂ în localStorage (nu e server) → la mutarea conturilor pe un serviciu real, codurile trebuie trimise în baza de date (doar interiorul lui logExport). SITE_URL de schimbat cu domeniul. Restricții pe plan (export în masă doar pentru planul plătit) — discutate, nefăcute.
 - Nu mai face: nu scoate ștampila de pe vreun tip de export nou; orice PDF nou trebuie să folosească PdfStampFoot.
 
@@ -779,6 +779,16 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1090 — "This one has no carry" said of an addition with carry (25 Dec)
+- Seen in the PDF of lesson 5 of Addition (98 + 54): the first example of a lesson always said "This one has no carry" (lessons 3 and 5; the same words in Show me). Now the first example says it only when it is so (`ctx.first && !q.carry`, demoSteps.tsx, demo/sub.tsx — "no borrow"; mul.tsx had it already); with carry / borrow it gets the words that explain it ("This one has carry: when a column makes, say, 13 …").
+- Seen in the pages of Addition's PDF, all the lessons; Subtraction by the same line, not looked at.
+
+### 1089 — Exported PDFs: the foot of the page (25 Dec)
+- Julian: the QR code bigger, "Page n of N" higher, all of it further from the page's bottom edge and in harmony with the words at the left. `testing/pdf/PdfStamp.tsx` (lessons and tests both).
+- The QR code, 74.24px (was 51; 19.6 mm, exactly 8 printed dots a module at 300 dpi), in the right corner; over it "Visit us at:", under it "Page n of N", the same letters (11px, bold, zinc-700). On that last row, in the page's middle, the page's number between two dashes ("— 12 —").
+- The three lines at the left start on the row of "Visit us at:", a quarter of the way to the last row between them, so the number in the middle stands clear (first they went from the QR code's top to its bottom: the Copyright line sat right on the number). 33px (8.6 mm) to the page's edge — first 50, then Julian: 35% less, the line and all under it lower, more of the page used —; the sides 44. The foot takes 115px, was 98 (its last 8 stand in the page's bottom padding, `DROP`: a whole number, or the line comes out thinner).
+- Seen in files really exported: all the lessons of Addition (37 pages; 38 with the foot higher), a test's results, a long name; no card over the foot. The QR code read back from a picture.
 
 ### 1088 — Learn / Explain / Explore: brushed, pierced nickel (25 Dec)
 - Julian: "they are out of place on the sign in page"; his rule: **what is pressed is opaque — see-through only for text and decoration.** After many mock-ups (thin edges, glass, plain metal, polished, matte): brushed nickel with the scroll bar's holes, smaller and round, each button its own bevelled piece. Colours he gave: Learn #57afdb, Explain #339966, Explore #cc2900 (after #7326bf and #8a2887, "out of touch": darker and twice as vivid as the other two), "variant C" = a little nickel grey in them, darker (`metal` in TABS: #4e8dae, #317d5b, #b44d2f). The three must stand at one level: lightness 46–56 and chroma 26–55 in Lab; the red at full strength looks painted.

@@ -33,7 +33,7 @@ export function demoSteps(q: Question, ctx: DemoCtx): DemoStep[] {
   const push = (s: Omit<DemoStep, 'zeros' | 'cells' | 'carry' | 'marks'>) => steps.push({ ...s, dur: Math.round(s.dur * 1.6) + 300, zeros, cells: [...cells], carry: [...carry], marks: [...marks], ...(err ? { err: true } : {}) });
   const A = showOperand(q, 'a'), B = showOperand(q, 'b');
   if (ctx.firstFloat) push({ target: 'column', dur: 3400, text: <>Now the same with <b>decimal numbers</b>: they are added the same way, column by column — the points stay one under the other.</> });
-  push({ target: 'column', dur: ctx.first || ctx.firstCarry ? 4200 : 2600, text: ctx.first
+  push({ target: 'column', dur: ctx.first || ctx.firstCarry ? 4200 : 2600, text: ctx.first && !q.carry
     ? <>Let&apos;s add <b>{A} + {B}</b>, column by column, starting from the right. This one has <b style={{ color: NO_CARRY }}>no carry</b>.</>
     : ctx.firstCarry
       ? <>Let&apos;s add <b>{A} + {B}</b>. This one <b>has carry</b>: when a column makes, say, 13, write <b>3</b> and carry <b style={{ color: CARRY }}>1</b> into the green box over the next column.</>

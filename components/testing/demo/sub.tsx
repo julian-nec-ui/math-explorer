@@ -31,7 +31,7 @@ export function demoStepsSub(q: Question, ctx: DemoCtx): DemoStep[] {
   const cs = subCols(q);
   const over = (k: number) => (dec > 0 && k === dec - 1 ? <> — over the point</> : null);
   if (ctx.firstFloat) push({ target: 'column', dur: 3400, text: <>Now the same with <b>decimal numbers</b>: they are subtracted the same way, column by column — the points stay one under the other.</> });
-  push({ target: 'column', dur: ctx.first || ctx.firstCarry ? 4200 : 2600, text: ctx.first
+  push({ target: 'column', dur: ctx.first || ctx.firstCarry ? 4200 : 2600, text: ctx.first && !q.carry
     ? <>Let&apos;s subtract <b>{A} − {B}</b>, column by column, starting from the right. This one has <b style={{ color: NO_CARRY }}>no borrow</b>: every top digit is big enough.</>
     : ctx.firstCarry
       ? <>Let&apos;s subtract <b>{A} − {B}</b>. This one <b>has borrow</b>: when the top digit is <b>smaller</b> than the one under it, borrow <b style={{ color: BORROW }}>1</b> from the column on the left — write it in the red box over that column — and the top digit gets <b>10 more</b>.</>
