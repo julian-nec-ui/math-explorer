@@ -158,6 +158,10 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
       <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="cube" /><MathLogo part="sphere" /><MathLogo part="pyramid" />
       </div>
+      {/* (it. 1085, Julian) 1 + 1 and the abacus: a layer of their own, without the glass's glow; not on a phone (site.css) */}
+      <div aria-hidden="true" className={`site-logo-full site-logo-first pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
+        <MathLogo part="first" />
+      </div>
       {/* (it. 817, Julian) the sphere's dotted triangle in a layer of its own, at full strength, with a soft glow */}
       <div aria-hidden="true" className={`site-logo-full site-logo-rad pointer-events-none fixed ${logoZ}`}>
         <MathLogo part="rad" />

@@ -43,7 +43,7 @@ export default function SignUpPage() {
       <p className="text-[0.9rem] text-zinc-300 mb-2">Welcome, {user.trim()}! You can sign in now.</p>
       {/* (it. 578, Julian) a testing app: the account lives only in this browser */}
       <p className="text-[0.8rem] text-zinc-400 mb-5">Remember: this is a test application. You may lose your credentials. You can create a new account at any time, with any name you like. We don’t store your credentials: they’re saved only in this browser, on this device.</p>
-      <Btn icon="go" href="/">Sign in</Btn>
+      <Btn big icon="gate" href="/">Sign in</Btn>
     </div>
   );
   return (

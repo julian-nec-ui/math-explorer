@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1078) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1085) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -779,6 +779,24 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1085 — Home's background: 1 + 1 and an abacus, for the first grades (24 Dec)
+- Julian: "we have nothing for grade 1; 1 + 1 on the axis that comes down from the infinity's crossing, level with the y arrow; under 3 x 4 something else for the small ones", colours in the tone of the rest. MathLogo part 'first' (box in CROP) in a layer of its own, `.site-logo-first`: no glow (the solids' layer has one), opacity 0.31, 0.16 on the other tabs (it stood behind their words), none on phones (only a piece showed beside the card). First too big, too bright, yellow to red: Julian had them made smaller (the plus most of all), with little shade, in metallic jade (seen beside lilac and copper), 1 + 1 then 5% smaller. Not chosen: apple + apple, a number line.
+
+### 1084 — Home's background: the cube and the pyramid as real solids, sharper sphere, thinner formulas (24 Dec)
+- MathLogo: the cube's hidden lines ended half-way up its side edges (wrong since it was first drawn; seen whole since it. 1069 took the fade away). `seen()` = a light perspective (yaw, pitch, distance), CUBE and PYR are worked out from their corners: hidden edges dashed and clear, to the far left / far right corners; the pyramid's lines go on dotted behind, as the sphere's. The cube is turned 33 degrees, not 45: at 45 the hidden corner falls on the front edge.
+- Thinner: edges 0.2 (were 0.47 / 0.35), meridians 0.27 and brighter, pi r squared, root 9, parabola, 3 x 4, the graph and its words, infinity (`inf(0.6)`); the integral sign 6.4 beside 4.4. The font (sans-serif, Georgia) has only two weights: 400 + a hair of stroke, 600 is drawn bold.
+
+### 1083 — Start learning / explaining / exploring: the play sign engraved, darker under the mouse (24 Dec)
+- PlayCut.tsx (plain shapes, no filter: the panel is one layer on a phone). Hover: `brightness(0.87)` on `.mxk.site-start` only; the app's other keys still go lighter (1.08, keys.css): Julian has not said if they should change too.
+
+### 1080–1082 — Sign in is a gate into the app: the arrow, the ping, the ring (24 Dec)
+- signInGate.ts `openGate(key)`: the arrow (GateArrow.tsx, a metal dart with two faces) goes back 12 px in 300 ms while the words are checked; then `through` (right: behind the see-through words, speeds up, strikes; three round pings, the walls light up, a weak echo from the right wall only; ends when the first ping lights the left wall; the light gathers in the key's edge) and `ring` (400 ms, MORPH = `.site-gate-in` in site.css: that edge becomes the ring of "Signing you in…"), or `home` (wrong: springs back, then the red line). null with reduced motion (not tried on a device).
+- Julian on the time: signing in is rare and is the way in, so it may take its 4 seconds; don't shorten it.
+- To see it: a hidden pane runs at 1 frame a second. Film it with the iframe's own clock (its performance.now, setTimeout, requestAnimationFrame replaced, getAnimations paused and set), copying the key at each step.
+
+### 1079 — The sign in card: sizes (24 Dec)
+- Sign in key: words and arrow +20% (`Btn big`), same height. Every card's title 1.5px bigger than those words and 7px higher (as far from the top as the Privacy icon from the bottom), by a `before:` table: a margin of its own took the card's close button with it. Labels +1px, "Don't have an account?" and the links +1px, the password with its label 1px lower.
 
 ### 1078 — A phone on its side: the balloon covers nothing on fractions; the answer in sight at the end; Next during "Done!" (24 Dec)
 - balloonPlace: a phone on its side (not `free`): when the usual place covers a digit, a chip, a multiple or a key, the screen is searched for the place that covers least, the nearest one (`cost`; +12px at its left and top for the fold button); no arrow when it no longer stands under what it speaks of. ExplainBalloon: a held balloon moves there only if something written meanwhile came under it.

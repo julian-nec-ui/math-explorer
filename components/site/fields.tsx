@@ -7,13 +7,14 @@ import { KeyIcon, type KeyIconName } from '../ui/KeyIcon';
 import Link from 'next/link';
 import { useId, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { FieldIcon, type FieldIconKind } from './FieldIcon';
+import { GateArrow } from './GateArrow';
 
 // (it. 676) `icon`: a realistic icon inside the field, on its left (FieldIcon)
 export function Field({ label, value, onChange, type = 'text', autoComplete, state, multiline = false, placeholder, note, icon }: { label: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; state?: 'ok' | 'bad' | 'blue'; multiline?: boolean; placeholder?: string; note?: string | null; icon?: FieldIconKind }): ReactElement {
   const id = useId();
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
-      <label htmlFor={id} className="block text-[0.75rem] text-zinc-200 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-[calc(0.75rem+1px)] text-zinc-200 mb-1">{label}</label>
       {multiline
         ? <textarea id={id} value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} className="site-input site-textarea block" />
         // (it. 523) type="email" would strip the spaces before React sees them, so "only spaces" could not be told
@@ -39,7 +40,7 @@ export function PasswordField({ label, value, onChange, autoComplete = 'current-
   const [show, setShow] = useState(false);
   return (
     <div className={`mb-3 ${state === 'ok' ? 'site-ok' : state === 'bad' ? 'site-bad' : state === 'blue' ? 'site-blue' : ''}`}>
-      <label htmlFor={id} className="block text-[0.75rem] text-zinc-200 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-[calc(0.75rem+1px)] text-zinc-200 mb-1">{label}</label>
       <div className={`relative ${icon ? 'site-has-ic' : ''}`}>
         {icon && <FieldIcon kind={icon} />}
         {/* (a text field always: the browser's own dots can't be squares; ours are drawn under the see-through letters) */}
@@ -61,10 +62,12 @@ export function PasswordField({ label, value, onChange, autoComplete = 'current-
 }
 
 // (it. 1077, Julian) the app's own bevelled key (ui/keys.css `mxk`): Sign in, Create, Send in a calm teal, Cancel as in the app's windows
-export function Btn({ children, icon, onClick, type = 'button', second = false, disabled = false, href }: { children: ReactNode; icon: KeyIconName; onClick?: () => void; type?: 'button' | 'submit'; second?: boolean; disabled?: boolean; href?: string }): ReactElement {
-  const cls = `mxk site-btn ${second ? 'mxk-no' : 'mxk-ho'} flex-1`;
-  if (href) return <Link href={href} className={cls}><KeyIcon n={icon} />{children}</Link>;
-  return <button type={type} onClick={onClick} disabled={disabled} className={cls}><KeyIcon n={icon} />{children}</button>;
+// (it. 1079, Julian) `big`: Sign in, its words and arrow 20% bigger; `gate`: its own arrow (GateArrow)
+export function Btn({ children, icon, onClick, type = 'button', second = false, big = false, disabled = false, href }: { children: ReactNode; icon: KeyIconName | 'gate'; big?: boolean; onClick?: () => void; type?: 'button' | 'submit'; second?: boolean; disabled?: boolean; href?: string }): ReactElement {
+  const cls = `mxk site-btn ${second ? 'mxk-no' : 'mxk-ho'} ${big ? 'site-btn-big' : ''} flex-1`;
+  const ic = icon === 'gate' ? <GateArrow /> : <KeyIcon n={icon} />;
+  if (href) return <Link href={href} className={cls}>{ic}{children}</Link>;
+  return <button type={type} onClick={onClick} disabled={disabled} className={cls}>{ic}{children}</button>;
 }
 
 export const SiteLink = ({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }): ReactElement => (
@@ -74,8 +77,10 @@ export const SiteLink = ({ href, children, className = '' }: { href: string; chi
 // Working: over the card, a ring of colours turning (another inside it, the other way) and what is being done
 // (it. 897, Julian: it flashed on phones just before the app) no backdrop blur: the page fading out under it (opacity)
 // made Chrome drop the blur at once — a flash; the dark plate is a little denser instead
-export const Working = ({ text }: { text: string }): ReactElement => (
-  <div role="status" className="absolute inset-0 z-10 rounded-[inherit] bg-[#0a1014]/90 flex flex-col items-center justify-center gap-4 site-swap">
+// (it. 1082, Julian) `gate`: after Sign in's gate its ring is made of the key's own light (signInGate.ts `ring`), its plate over the
+// whole card (the card's padding, SiteShell)
+export const Working = ({ text, gate = false }: { text: string; gate?: boolean }): ReactElement => (
+  <div role="status" className={`absolute z-10 bg-[#0a1014]/90 flex flex-col items-center justify-center gap-4 ${gate ? '-inset-5 sm:-inset-6 rounded-2xl site-gate-in' : 'inset-0 rounded-[inherit] site-swap'}`}>
     <div className="relative grid place-items-center">
       <div className="site-ring" />
       <div className="site-ring site-ring-in absolute !w-8 !h-8 opacity-70" />
@@ -84,7 +89,10 @@ export const Working = ({ text }: { text: string }): ReactElement => (
   </div>
 );
 
-export const Title = ({ children }: { children: ReactNode }): ReactElement => <h2 className="text-[1.15rem] font-bold text-zinc-100 mb-4">{children}</h2>;
+// (it. 1079, Julian) every card's title 1.5px bigger than Sign in's words on its key (`big` above): a title is never smaller than its key's
+// words. 7px up: its letters stand as far from the card's top as Sign in's last icon (Privacy note) from the card's bottom
+// (inside the title, by `before`: a margin of its own took the card's ✕ up with it)
+export const Title = ({ children }: { children: ReactNode }): ReactElement => <h2 className="before:table before:-mb-[7px] before:content-[''] text-[calc(1.26rem+1.5px)] font-bold text-zinc-100 mb-4">{children}</h2>;
 
 // (it. 518) A page of its own: its big title in its tab's colour (`c`), a line under it
 export const PageHead = ({ title, lede, c }: { title: string; lede: string; c: string }): ReactElement => (

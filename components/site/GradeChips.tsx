@@ -5,7 +5,7 @@
 // the same inward curve (it. 526), Grade 3 is round on the right. A click opens a panel below with what the grade is (ages, difficulty, when a child
 // is ready, what we learn, the operations in the app's colours, an example, Start); the chosen chip stays fuller.
 // A click outside or on the red ✕ closes it with a fade. On a phone the panel scrolls
-import { KeyIcon } from '../ui/KeyIcon';
+import { PlayCut } from './PlayCut';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 import { signedIn } from '@/lib/accounts';
@@ -502,7 +502,7 @@ export function GradeChips(): ReactElement {
                 </dl>
                 {/* (it. 596, Julian) Start Grade N the same distance from the bottom in all three: pushed down (mt-auto), at least 0.75rem under the text */}
                 <span aria-hidden="true" className="h-6 shrink-0" /> {/* (it. 709, Julian) more room above the button: 1.5rem, was 0.75 */}
-                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="mxk site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><KeyIcon n="play" />{gr.start}</button>
+                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="mxk site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><PlayCut />{gr.start}</button>
               </div>
             ))}
           </div>

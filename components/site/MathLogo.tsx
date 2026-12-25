@@ -82,6 +82,41 @@ const sphereRadii = (th: number): { d: string; z: number } => {
   return { d: `M${f(px, py)}L0 0L${f(ex, ey)}M${f(px, py)}L${f(ex, ey)}`, z: ez / 10 };
 };
 const SPH0 = sphereLines(0), RAD0 = sphereRadii(0);
+// (it. 1084, Julian: "the dotted lines behind don't show the space; they should come to the far left and far right corners") the glass
+// cube and pyramid: real solids seen in a light perspective, so every corner, hidden edge and line on a face is where it would be.
+// `view`: a point (x right, y down, z to us) turned by `yaw`, tipped by `pitch`, seen from `d`; then made to fit the drawing's box
+type P3 = [number, number, number];
+const seen = (yaw: number, pitch: number, d: number, corners: P3[], fit: 'w' | 'h', size: number, dy: number) => {
+  const a = (yaw * Math.PI) / 180, b = (pitch * Math.PI) / 180;
+  const at = ([x, y, z]: P3): [number, number] => {
+    const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - x * Math.sin(a);
+    const k = d / (d - (z1 * Math.cos(b) - y * Math.sin(b)));
+    return [x1 * k, (y * Math.cos(b) + z1 * Math.sin(b)) * k];
+  };
+  const q = corners.map(at), xs = q.map(c => c[0]), ys = q.map(c => c[1]);
+  const x0 = Math.min(...xs), x9 = Math.max(...xs), y0 = Math.min(...ys), y9 = Math.max(...ys), s = size / (fit === 'w' ? x9 - x0 : y9 - y0);
+  return (...pts: P3[]) => 'M' + pts.map(c => { const [x, y] = at(c); return `${((x - (x0 + x9) / 2) * s).toFixed(2)} ${((y - (y0 + y9) / 2) * s + dy).toFixed(2)}`; }).join('L');
+};
+const CUBE = (() => {
+  const all = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map((z): P3 => [x, y, z]))), P = seen(33, 28, 12, all, 'w', 20, 0.25);
+  const top = `${P([-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1])}Z`, left = `${P([-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1])}Z`, right = `${P([-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1])}Z`;
+  const grid = [-1 / 3, 1 / 3].map(t => P([t, -1, -1], [t, -1, 1]) + P([-1, -1, t], [1, -1, t]) + P([-1, t, -1], [-1, t, 1]) + P([-1, -1, t], [-1, 1, t]) + P([t, -1, 1], [t, 1, 1]) + P([-1, t, 1], [1, t, 1])).join('');
+  // (the hidden corner: from it, up, to the far left and to the far right)
+  const c: P3 = [1, 1, -1];
+  return { top, left, right, grid, back: P(c, [1, -1, -1]) + P(c, [-1, 1, -1]) + P(c, [1, 1, 1]) };
+})();
+const PYR = (() => {
+  // (a regular tetrahedron: A the top; B in front, C right behind, D left behind)
+  const h = Math.SQRT2, foot = (g: number): P3 => [Math.sin((g * Math.PI) / 180), h / 4, Math.cos((g * Math.PI) / 180)];
+  const A: P3 = [0, -h * 0.75, 0], B = foot(0), C = foot(120), D = foot(240), P = seen(19, 20, 11, [A, B, C, D], 'h', 20.5, -0.6);
+  const on = (q: P3, t: number): P3 => [A[0] + (q[0] - A[0]) * t, A[1] + (q[1] - A[1]) * t, A[2] + (q[2] - A[2]) * t];
+  const level = (q: P3, r: P3) => [1 / 3, 2 / 3].map(t => P(on(q, t), on(r, t))).join('');
+  return { left: `${P(A, D, B)}Z`, right: `${P(A, B, C)}Z`, grid: level(D, B) + level(B, C), backGrid: level(C, D), back: P(C, D) };
+})();
+// (it. 1085, Julian: "we have nothing for grade 1") 1 + 1 on the line that comes down from the middle of the ∞ (the plus on it, level with the
+// tip of the graph's y axis) and an abacus under 3 × 4 (1, 2 and 3 beads set apart), in metallic jade; a little stronger than the formulas, in a layer of their own (SiteShell, .site-logo-first). Drawn, not written: the same in every browser
+const ONES = [56.75, 63.4].map(x => `M${(x - 1).toFixed(2)} 66.2L${(x + 0.2).toFixed(2)} 65.2V68.7`).join(''), PLUS = 'M58.95 67H61.05M60 65.95V68.05';
+const BEADS = [1, 2, 3].flatMap(n => Array.from({ length: 5 }, (_, i) => ({ n, x: Number((i < n ? 74.95 + i * 1.55 : 82 - (4 - i) * 1.55).toFixed(2)), y: Number((64.8 + 2.7 * n).toFixed(1)) })));
 const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? [<tspan key={`${k}${i}`} fontSize="0.7em">•</tspan>, part] : [part]));
 
 // (it. 779, Julian) 'solids': the glass cube, sphere and pyramid alone — the page shows them in a layer of their own, brighter
@@ -90,9 +125,9 @@ const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? 
 // in an svg cut to its own box (CROP, in the emblem's 120 units), standing exactly where it stood. In one emblem-sized svg
 // each layer cost a whole screen of the page's picture memory — Chrome on Android has 256 MB for a page, whatever the
 // phone; past it, pieces of the page are left out for a moment
-type Solid = 'cube' | 'sphere' | 'pyramid' | 'rad';
+type Solid = 'cube' | 'sphere' | 'pyramid' | 'rad' | 'first';
 // (the sphere's box holds it in its three places: as drawn, moved on a phone upright, moved on a phone sideways)
-const CROP: Record<Solid, [number, number, number, number]> = { cube: [83, 83, 30, 32], sphere: [54, 5, 40, 34], pyramid: [-4, 62, 33, 33], rad: [54, 5, 40, 34] };
+const CROP: Record<Solid, [number, number, number, number]> = { cube: [83, 83, 30, 32], sphere: [54, 5, 40, 34], pyramid: [-4, 62, 33, 33], rad: [54, 5, 40, 34], first: [51, 61, 36, 18] };
 const isSolid = (p: string): p is Solid => p in CROP;
 const pc = (v: number) => `${(v * 100).toFixed(4)}%`;
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'ring' | Solid }): ReactElement {
@@ -198,14 +233,13 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   const cube = (
     <>
       <ellipse cx="0" cy="12.4" rx="11" ry="1.8" fill={url('shd')} />
-      {!s && <path d="M0 2.5 0 -10.5 M0 2.5 -10 -2.2 M0 2.5 10 -2.2" fill="none" stroke="#e0f2fe" strokeOpacity={0.6} strokeWidth={0.4} strokeDasharray=".9 .9" />}
-      {/* (it. 779, Julian) the full emblem's glass: its faces 1.7× as bright, its edges clearer */}
-      <g fillOpacity={s ? 0.35 : 0.34} stroke="#e0f2fe" strokeOpacity={s ? 0.7 : 0.77} strokeWidth={s ? 0.9 : 0.47} strokeLinejoin="round">
-        <path d="M0 -10.5 10 -5.5 0 -0.5 -10 -5.5Z" fill={url('lTop')} />
-        <path d="M-10 -5.5 0 -0.5 0 11 -10 6Z" fill={url('lLeft')} />
-        <path d="M10 -5.5 0 -0.5 0 11 10 6Z" fill={url('lRight')} />
+      {/* (it. 779, Julian) the full emblem's glass: its faces brighter. (it. 1084, Julian) thin edges, the hidden ones dashed and clear, over the faces */}
+      <g fillOpacity={s ? 0.35 : 0.3}>
+        <path d={CUBE.top} fill={url('lTop')} /><path d={CUBE.left} fill={url('lLeft')} /><path d={CUBE.right} fill={url('lRight')} />
       </g>
-      {!s && <path d="M-3.33 -8.83 6.67 -3.83 M-6.67 -7.17 3.33 -2.17 M3.33 -8.83 -6.67 -3.83 M6.67 -7.17 -3.33 -2.17 M-6.67 -3.83V7.67 M-3.33 -2.17V9.33 M-10 -1.67 0 3.33 M-10 2.17 0 7.17 M6.67 -3.83V7.67 M3.33 -2.17V9.33 M10 -1.67 0 3.33 M10 2.17 0 7.17" fill="none" stroke="#f0f9ff" strokeOpacity={0.37} strokeWidth={0.34} />}
+      {!s && <path d={CUBE.grid} fill="none" stroke="#f0f9ff" strokeOpacity={0.4} strokeWidth={0.11} />}
+      {!s && <path d={CUBE.back} fill="none" stroke="#fff" strokeOpacity={0.95} strokeWidth={0.2} strokeDasharray=".7 .75" strokeLinecap="round" />}
+      <path d={CUBE.top + CUBE.left + CUBE.right} fill="none" stroke="#eaf6ff" strokeOpacity={s ? 0.7 : 0.95} strokeWidth={s ? 0.9 : 0.2} strokeLinejoin="round" />
       <ellipse cx="-2.5" cy="-6.6" rx="3" ry="1.2" fill={url('hl')} transform="rotate(-26 -2.5 -6.6)" />
     </>
   );
@@ -229,29 +263,49 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
       </g>
       ) : (
         <>
-          {/* (it. 780) behind: dotted, fainter; in front: solid (set every frame while it turns — see the effect below) */}
-          <path ref={sphBack} d={SPH0.back} fill="none" stroke="#f5f3ff" strokeOpacity={0.3} strokeWidth={0.3} strokeDasharray=".55 .55" strokeLinecap="round" />
-          <path ref={sphFront} d={SPH0.front} fill="none" stroke="#f5f3ff" strokeOpacity={0.6} strokeWidth={0.36} strokeLinecap="round" />
+          {/* (it. 780) behind: dotted, fainter; in front: solid (set every frame while it turns — see the effect below). (it. 1084, Julian: sharper) thinner, brighter */}
+          <path ref={sphBack} d={SPH0.back} fill="none" stroke="#f5f3ff" strokeOpacity={0.42} strokeWidth={0.24} strokeDasharray=".55 .55" strokeLinecap="round" />
+          <path ref={sphFront} d={SPH0.front} fill="none" stroke="#f5f3ff" strokeOpacity={0.88} strokeWidth={0.27} strokeLinecap="round" />
         </>
       )}
       {!s && part === 'all' && radii}
-      <circle r="10" fill="none" stroke="#ede9fe" strokeOpacity={s ? 0.75 : 0.85} strokeWidth={s ? 0.9 : 0.47} />
+      <circle r="10" fill="none" stroke="#ede9fe" strokeOpacity={s ? 0.75 : 0.95} strokeWidth={s ? 0.9 : 0.34} />
       <ellipse cx="-3.6" cy="-4.4" rx="2.6" ry="1.6" fill={url('hl')} transform="rotate(-30 -3.6 -4.4)" />
     </>
   );
   // (it. 587, Julian) a regular tetrahedron (four equilateral faces) in the same clear glass as the cube and the sphere,
-  // tinted between their cyan and violet (indigo): apex A, base B (left front), C (right front), D (back, its edge dashed)
+  // tinted between their cyan and violet (indigo): drawn by PYR
   const pyramid = (
     <>
       <ellipse cx="0" cy="11.6" rx="11" ry="1.7" fill={url('shd')} />
-      <path d="M-10 7L10 1.5" fill="none" stroke="#e0e7ff" strokeOpacity={0.4} strokeWidth={0.3} strokeDasharray=".9 .9" />
-      <g fillOpacity={0.68} stroke="#e0e7ff" strokeOpacity={0.7} strokeWidth={0.35} strokeLinejoin="round">
-        <path d="M0 -11L-10 7L4.5 9.5Z" fill={url('pF')} />
-        <path d="M0 -11L4.5 9.5L10 1.5Z" fill={url('pR')} />
-      </g>
-      <path d="M-3.33 -5L1.5 -4.17L3.33 -6.83M-6.67 1L3 3.33L6.67 -2.67" fill="none" stroke="#e0e7ff" strokeOpacity={0.25} strokeWidth={0.25} />
+      {/* (it. 1084, Julian) thin edges; the hidden one dashed and clear, the lines round the faces go on dotted behind, as the sphere's */}
+      <g fillOpacity={0.55}><path d={PYR.left} fill={url('pF')} /><path d={PYR.right} fill={url('pR')} /></g>
+      <path d={PYR.grid} fill="none" stroke="#e0e7ff" strokeOpacity={0.4} strokeWidth={0.11} />
+      <path d={PYR.backGrid} fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={0.11} strokeDasharray=".5 .7" strokeLinecap="round" />
+      <path d={PYR.back} fill="none" stroke="#fff" strokeOpacity={0.95} strokeWidth={0.2} strokeDasharray=".7 .75" strokeLinecap="round" />
+      <path d={PYR.left + PYR.right} fill="none" stroke="#eef2ff" strokeOpacity={0.95} strokeWidth={0.2} strokeLinejoin="round" />
       <ellipse cx="-2.6" cy="-2.5" rx="2.6" ry="1" fill={url('hl')} transform="rotate(-58 -2.6 -2.5)" />
     </>
+  );
+  // (it. 1085) a line in relief: its shade under it, its metal, a thread of light on its upper side
+  const relief = (d: string, w: number, g: string) => (
+    <>
+      <path d={d} transform="translate(.06 .2)" stroke="#0b1016" strokeOpacity={0.6} strokeWidth={w + 0.08} />
+      <path d={d} stroke={url(g)} strokeWidth={w} />
+      <path d={d} transform="translate(-.08 -.14)" stroke="#ffffff" strokeOpacity={0.32} strokeWidth={Number((w * 0.2).toFixed(2))} />
+    </>
+  );
+  const first = (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(3 3.35) scale(.95)">{relief(ONES, 0.72, 'k1')}{relief(PLUS, 0.56, 'k1')}</g>
+      <g transform="translate(24.14 21.76) scale(.69)">
+        {relief('M73.4 65H83.4V75.4H73.4Z', 0.7, 'k2')}
+        <path d="M73.8 67.5H83M73.8 70.2H83M73.8 72.9H83" stroke="#f3e3bd" strokeOpacity={0.75} strokeWidth={0.22} />
+        {BEADS.map(({ n, x, y }) => (
+          <g key={`${n}${x}`} stroke="none"><ellipse cx={x} cy={y + 0.16} rx=".78" ry="1.08" fill="#0b1016" fillOpacity={0.5} /><ellipse cx={x} cy={y} rx=".76" ry="1.08" fill={url(`b${n}`)} /></g>
+        ))}
+      </g>
+    </g>
   );
   return (
     <svg viewBox={crop ? crop.join(' ') : '0 0 120 120'} className={className} aria-hidden="true" focusable="false"
@@ -274,8 +328,15 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
         <radialGradient id={id('shd')} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#000" stopOpacity=".4" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         {/* (it. 810) white metal for the sphere's radii (it. 812, Julian: whiter; it. 813, Julian: yellow; it. 814: the M's cyan; it. 815: bright orange; it. 816: #ffff80; it. 818: #ffffcc; it. 821, Julian: #66d9ff, with only a faint sheen round it): in the sphere's own units (a vertical line has no width to stretch over) */}
         <linearGradient id={id('sRad')} gradientUnits="userSpaceOnUse" x1="-10" y1="-10" x2="10" y2="10"><stop offset="0" stopColor="#c2efff" /><stop offset=".45" stopColor="#66d9ff" /><stop offset=".62" stopColor="#4fc8f0" /><stop offset="1" stopColor="#99e6ff" /></linearGradient>
+        {/* (it. 1085) 1 + 1 and the abacus: metallic jade (the beads: jade, teal, leaf green) */}
+        {part === 'first' && (
+          <>
+            {[['k1', 64, 69.6], ['k2', 64.5, 76]].map(([n, y1, y2]) => <linearGradient key={n} id={id(String(n))} gradientUnits="userSpaceOnUse" x1="0" y1={y1} x2="0" y2={y2}><stop offset="0" stopColor="#d8f5e8" /><stop offset=".5" stopColor="#74c9a8" /><stop offset="1" stopColor="#2f8068" /></linearGradient>)}
+            {[['b1', '#def8ec', '#86d3b4', '#2a6b56'], ['b2', '#d4f1f0', '#66b9bd', '#235c66'], ['b3', '#e6f6d4', '#a3cc7f', '#4c6f34']].map(([n, a, b, c]) => <radialGradient key={n} id={id(n)} cx="36%" cy="30%" r="75%"><stop offset="0" stopColor={a} /><stop offset=".45" stopColor={b} /><stop offset="1" stopColor={c} /></radialGradient>)}
+          </>
+        )}
         <clipPath id={id('sc')}><circle cx="0" cy="0" r="10" /></clipPath>
-        <marker id={id('ar')} viewBox="0 0 6 6" refX="5" refY="3" markerWidth={s ? 2.6 : 3.2} markerHeight={s ? 2.6 : 3.2} orient="auto"><path d="M0 0L6 3L0 6Z" fill="#cbd5e1" /></marker>
+        <marker id={id('ar')} viewBox="0 0 6 6" refX="5" refY="3" markerWidth={s ? 2.6 : 4.4} markerHeight={s ? 2.6 : 4.4} orient="auto"><path d="M0 0L6 3L0 6Z" fill="#cbd5e1" /></marker>
         {/* (it. 586, Julian) the formulas' circle: r 34.5 (was 33) — up against the thick ring, clear of the dotted one */}
         <path id={id('rp')} d="M60 25.5 a34.5 34.5 0 1 1 -0.01 0" fill="none" />
         <linearGradient id={id('silv')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".5" stopColor="#e2e8f0" /><stop offset="1" stopColor="#94a3b8" /></linearGradient>
@@ -339,27 +400,29 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           )}
           {showRest && (
             <>
+          {/* (it. 1084, Julian: "too thick") from here on all thinner: πr² in the font's plain letters with a hair of an outline, √9, the parabola,
+              3 × 4, the graph, ∞ (less glow too); the ∫ bigger than its x dx */}
           {/* (it. 586, Julian) πr² up and to the left (was x 60, y 49); its ² smaller and closer to the r */}
-          <text x="55.57" y="46" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={900}><tspan fontSize="20" fill={url('pm')}>π</tspan><tspan fontSize="12.5" fill="#ef4444" fontStyle="italic" dx="1">r</tspan><tspan fontSize="5.8" fill="#ef4444" dx="-0.2" dy="-7.2">2</tspan></text>
+          <text x="55.57" y="46" textAnchor="middle" fontFamily="Georgia,serif" fontWeight={400} strokeLinejoin="round"><tspan fontSize="20" fill={url('pm')} stroke={url('pm')} strokeWidth={0.16}>π</tspan><tspan fontSize="12.5" fill="#ef4444" stroke="#ef4444" strokeWidth={0.12} fontStyle="italic" dx="1">r</tspan><tspan fontSize="5.8" fill="#ef4444" stroke="#ef4444" strokeWidth={0.08} dx="-0.2" dy="-7.2">2</tspan></text>
           {/* (it. 586, Julian) a 3 × 3 matrix in silver-white, right of r (down and right of it, clear of ² and of 3 × 4) */}
           <path d="M71.05 42.5H70.05V50.25H71.05M79.75 42.5H80.75V50.25H79.75" fill="none" stroke={url('silv')} strokeWidth={0.55} strokeLinejoin="round" />
           {[[2, 0, 1], [4, 3, 5], [1, 7, 2]].map((row, i) => row.map((n, j) => <text key={`m${i}${j}`} x={(72.5 + 2.9 * j).toFixed(2)} y={(44.65 + 2.45 * i).toFixed(2)} textAnchor="middle" fontSize="2.3" fontWeight={700} fontFamily="sans-serif" fill={url('silv')}>{n}</text>))}
           {/* (it. 586, Julian) √9 1.5 higher (was M34 60, y 61.5) — more room above ∫ x dx */}
-          <path d="M34 58.5l1.8 2.3 2.6-7.4h7" fill="none" stroke="#facc15" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
-          <text x="41.8" y="60" textAnchor="middle" fontSize="6.2" fontWeight={800} fill="#facc15" fontFamily="sans-serif">9</text>
+          <path d="M34 58.5l1.8 2.3 2.6-7.4h7" fill="none" stroke="#facc15" strokeWidth={0.75} strokeLinecap="round" strokeLinejoin="round" />
+          <text x="41.8" y="60" textAnchor="middle" fontSize="6.2" fontWeight={400} fill="#facc15" stroke="#facc15" strokeWidth={0.14} fontFamily="sans-serif">9</text>
           {/* (it. 586, Julian — B1) under √9, in its yellow: the graph of x²/2 (∫ x dx = x²/2 + C) on small axes, vertex at
               their origin, and "∫ x dx" under it — between √9 and the ruler, clear of both */}
-          <path d="M36.2 71.5H45.8M41 72.4V63.6" stroke="#cbd5e1" strokeWidth={0.45} fill="none" strokeLinecap="round" />
-          <path d="M37 64.5Q41 78.5 45 64.5" fill="none" stroke="#facc15" strokeWidth={1} strokeLinecap="round" />
-          <text x="41" y="76.6" textAnchor="middle" fontFamily="Georgia,serif" fontStyle="italic" fontWeight={700} fontSize="4.4" fill="#facc15">∫ x dx</text>
-          <text x="81" y="61.5" textAnchor="middle" fontSize="6.2" fontWeight={800} fontFamily="sans-serif" fill="#e4e4e7">3<tspan fill="#4ade80"> × </tspan>4</text>
-          <g stroke="#cbd5e1" strokeWidth={0.8} fill="none"><path d="M44 85H76" markerEnd={url('ar')} /><path d="M50 89V65" markerEnd={url('ar')} /></g>
-          <path d="M45 88.5L71 68" stroke="#3b82f6" strokeWidth={1.5} strokeLinecap="round" />
-          <circle cx="50" cy="84.5" r="1.1" fill="#ef4444" />
-          <text x="61" y="81" fontFamily="Georgia,serif" fontStyle="italic" fontSize="4.8" fontWeight={700} fill="#93c5fd">y = ax + b</text>
+          <path d="M36.2 71.5H45.8M41 72.4V63.6" stroke="#cbd5e1" strokeWidth={0.3} fill="none" strokeLinecap="round" />
+          <path d="M37 64.5Q41 78.5 45 64.5" fill="none" stroke="#facc15" strokeWidth={0.62} strokeLinecap="round" />
+          <text x="41" y="76.6" textAnchor="middle" fontFamily="Georgia,serif" fontStyle="italic" fontWeight={400} fontSize="4.4" fill="#facc15" stroke="#facc15" strokeWidth={0.08}><tspan fontSize="6.4" dy="0.75">∫</tspan><tspan dx="-0.3" dy="-0.75"> x dx</tspan></text>
+          <text x="81" y="61.5" textAnchor="middle" fontSize="6.2" fontWeight={400} fontFamily="sans-serif" fill="#e4e4e7" stroke="#e4e4e7" strokeWidth={0.14}>3<tspan fill="#4ade80" stroke="#4ade80"> × </tspan>4</text>
+          <g stroke="#cbd5e1" strokeWidth={0.48} fill="none"><path d="M44 85H76" markerEnd={url('ar')} /><path d="M50 89V65" markerEnd={url('ar')} /></g>
+          <path d="M45 88.5L71 68" stroke="#3b82f6" strokeWidth={0.9} strokeLinecap="round" />
+          <circle cx="50" cy="84.5" r="0.85" fill="#ef4444" />
+          <text x="61" y="81" fontFamily="Georgia,serif" fontStyle="italic" fontSize="4.8" fontWeight={400} fill="#93c5fd" stroke="#93c5fd" strokeWidth={0.08}>y = ax + b</text>
           <g strokeLinecap="round" strokeWidth={2.2} fill="none" opacity={0.9}><path d="M60 6v8M56 10h8" stroke="#3b82f6" /><path d="M56 110h8" stroke={MINUS} /><path d="M7 57l6 6M13 57l-6 6" stroke="#4ade80" /><path d="M106 60h8" stroke="#5feded" /></g>
           <circle cx="110" cy="55.5" r="1.2" fill="#5feded" opacity={0.9} /><circle cx="110" cy="64.5" r="1.2" fill="#5feded" opacity={0.9} />
-          <g transform="translate(60 57.5) scale(.95)">{inf(1)}</g>
+          <g transform="translate(60 57.5) scale(.95)">{inf(0.6)}</g>
             </>
           )}
           {radOnly && (
@@ -376,6 +439,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           {/* (it. 797, Julian) in a group of its own, so a phone can move and shrink it (site.css .site-sphere) */}
           {showOne('sphere') && <g className="site-sphere"><svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg></g>}
           {/* (it. 587, Julian) the glass pyramid: left, halfway between × and the ruler, tilted 14° */}
+          {showOne('first') && first}
           {showOne('pyramid') && <svg x="2" y="68" width="21" height="21" viewBox="-13 -13 26 28" overflow="visible"><g transform="rotate(-14)">{pyramid}</g></svg>}
         </>
       )}

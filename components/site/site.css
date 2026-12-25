@@ -129,6 +129,11 @@
 
 /* (it. 1077, Julian) the pages' keys are the app's (ui/keys.css `mxk`): only their size here */
 .mxk.site-btn { --kh: 2.75rem; width: 100%; font-size: 1.05rem; }
+.mxk.site-btn-big { position: relative; font-size: 1.26rem; }
+/* (it. 1080) the gate (signInGate.ts): the words over the arrow that passes behind them, the water over the key, under the words */
+.site-btn-big > svg { position: relative; z-index: 0; }
+.site-btn-big > [data-gate-word] { position: relative; z-index: 2; }
+.site-gate-water { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 .mxk.site-btn:disabled { opacity: 0.55; }
 
 /* Links: their underline grows from the left, a glow */
@@ -137,7 +142,7 @@
 .site-link:hover { color: #a5f3fc; text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
 .site-link:hover::after { width: 100%; }
 /* (it. 611) a link with its round icon in front (LinkIcon): in line with it; the underline only under the words */
-.site-link:has(> [data-link-icon]) { display: inline-flex; align-items: center; font-size: 0.9rem; } /* (it. 613: words 12% bigger, was 0.8rem) */
+.site-link:has(> [data-link-icon]) { display: inline-flex; align-items: center; font-size: calc(0.9rem + 1px); } /* (it. 613: words 12% bigger, was 0.8rem; it. 1079: 1px more, the icons with them) */
 .site-link:has(> [data-link-icon])::after { left: 2.3em; }
 .site-link:has(> [data-link-icon]):hover::after { width: calc(100% - 2.3em); }
 
@@ -154,6 +159,13 @@
 }
 .site-ring-in { animation: siteSpin 1.6s linear infinite reverse; }
 .site-pulse { animation: sitePulse 1.4s ease-in-out infinite; }
+/* (it. 1082, Julian) after Sign in's gate (signInGate.ts): the plate comes in while the key's light becomes the ring (400ms, signInGate.ts MORPH); then the
+   inner ring and the words */
+@keyframes siteGateIn { from { opacity: 0; } }
+.site-gate-in { animation: siteGateIn 0.4s ease both; }
+.site-gate-in:not([data-ring]) .site-ring { visibility: hidden; }
+.site-gate-in[data-ring] .site-ring-in { animation: siteSpin 1.6s linear infinite reverse, sitePop 0.25s ease-out; }
+.site-gate-in > .site-pulse { animation: siteGateIn 0.3s 0.3s ease both, sitePulse 1.4s 0.6s ease-in-out infinite; }
 
 /* The tabs (like the operation tabs) */
 .site-tab { transition: color 0.3s, filter 0.3s; }
@@ -251,6 +263,8 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   /* (it. 1077, Julian) the app's bevelled key, in its panel's colour, calmer; ▶ before the words */
   --m: color-mix(in srgb, var(--gd) 78%, #1c232b); --t: color-mix(in srgb, var(--g) 48%, #2a323b); --kh: 2.25rem; padding: 0 0.9rem; font-size: 0.95rem;
 }
+/* (it. 1083, Julian) under the mouse it goes darker (the app's keys go lighter, keys.css: 1.08): 8%, then 3% and 2% more */
+@media (hover: hover) { .mxk.site-start:hover:not(:disabled) { filter: brightness(0.87); } }
 /* (it. 981, Julian) once the page has glided to it: one soft pulse. (it. 983, Julian: a flash just before it, and the
    glow too strong) it grows ~12% and back, eased both ways; the glow is a layer of its own under it that only fades in and
    out (its shadow is never redrawn — animating a box-shadow repainted the button every frame); both made layers BEFORE
@@ -324,6 +338,11 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 /* (it. 1069, Julian: "show the whole cube") no fading edge on them: they stand where the emblem's edge fades, so the cube lost its right side
    and the pyramid its left one */
 .site-logo-full.site-logo-solids { opacity: 0.62; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 0 10px rgba(186, 230, 253, 0.6)); }
+/* (it. 1085) 1 + 1 and the abacus (MathLogo 'first'): a little over the formulas' strength, no glow (Julian); nearly as faint as the
+   formulas behind the other tabs' words; not on a phone: the card leaves only a piece of them */
+.site-logo-full.site-logo-first { opacity: 0.31; filter: none; -webkit-mask-image: none; mask-image: none; }
+.site-logo-full.site-logo-first.site-logo-soft { opacity: 0.16; }
+@media (width < 48rem), (height < 36rem) { .site-logo-full.site-logo-first { display: none; } }
 .site-logo-full.site-logo-solids.site-logo-soft { opacity: 0.47; }
 /* (it. 1069) on a phone and an upright tablet the sphere stands behind the tabs' words: there it keeps its fading edge */
 @media (orientation: portrait), (height < 36rem) { .site-logo-solids > svg:nth-child(2) { -webkit-mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); } }

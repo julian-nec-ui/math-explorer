@@ -4,10 +4,12 @@
 // (it. 518, Julian) no red here: the fields in a metallic blue; Sign in greyed until both are filled in, with
 // "Enter your username and password" under it; a wrong pair: a quiet line under the button
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { lastUser, lockedFor, noteSignIn, signIn } from '@/lib/accounts';
 import { Btn, Field, PasswordField, SiteLink, Title, Working } from '@/components/site/fields';
 import { LinkIcon } from '@/components/site/LinkIcon';
+import { openGate } from '@/components/site/signInGate';
 
 export default function SignInPage() {
   const router = useRouter();
@@ -28,14 +30,27 @@ export default function SignInPage() {
   const ready = id.trim().length > 0 && pw.length > 0;
   // (it. 522) the app is fetched beforehand, so the way into it is smooth
   useEffect(() => { router.prefetch('/roadmap'); }, [router]);
-  const submit = async (e: FormEvent) => {
+  const going = useRef(false);
+  const [gated, setGated] = useState(false);
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!ready || busy || lockedFor() > 0) return;
+    const form = e.currentTarget;
+    if (!ready || busy || going.current || lockedFor() > 0) return;
+    going.current = true;
     setWrong(false);
-    setBusy('Signing you in…');
-    const [user] = await Promise.all([signIn(id, pw), new Promise(r => setTimeout(r, 1400))]);
+    // (it. 1080, Julian) the arrow draws back while the words are checked; right: through the gate (signInGate.ts), then "Signing you
+    // in…"; wrong: it springs home and the line under the key says so
+    const [user, gate] = await Promise.all([
+      new Promise(r => setTimeout(r, 60)).then(() => signIn(id, pw)), // (the arrow sets off first: without Web Crypto the check holds the page)
+      openGate(form.querySelector<HTMLElement>('.site-btn-big')),
+    ]);
     noteSignIn(!!user);
-    if (!user) { setBusy(null); setWrong(true); setWait(lockedFor()); return; }
+    if (!user) { await gate?.home(); going.current = false; setWrong(true); setWait(lockedFor()); return; }
+    await gate?.through();
+    // (it. 1082, Julian) the key's light becomes the ring of "Signing you in…"
+    flushSync(() => { setGated(!!gate); setBusy('Signing you in…'); });
+    void gate?.ring(form.querySelector<HTMLElement>('[role="status"]'));
+    await new Promise(r => setTimeout(r, 1400));
     // (it. 544, Julian) no "Welcome" and no wait here any more: the start page fades out at once and the app greets
     // instead (components/explorer/WelcomeGlide.tsx — the flag below)
     try { sessionStorage.setItem('mx-welcome', user); } catch { /* (storage off: no greeting) */ }
@@ -58,23 +73,24 @@ export default function SignInPage() {
     veil.remove();
   };
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className="relative">
       <Title>Sign in</Title>
       <Field label="Username or email" value={id} onChange={v => { setId(v); setWrong(false); }} autoComplete="username" state="blue" icon="user" placeholder="Enter your username …" />
-      <PasswordField label="Password" value={pw} onChange={v => { setPw(v); setWrong(false); }} state="blue" icon="key" placeholder="Enter your password …" />
-      <Btn icon="go" type="submit" disabled={!ready || !!busy || wait > 0}>Sign in</Btn>
+      {/* (it. 1079, Julian) the password, its words and its field together, 1px lower; nothing else moves */}
+      <div className="relative top-px"><PasswordField label="Password" value={pw} onChange={v => { setPw(v); setWrong(false); }} state="blue" icon="key" placeholder="Enter your password …" /></div>
+      <Btn big icon="gate" type="submit" disabled={!ready || !!busy || wait > 0}><span data-gate-word>Sign in</span></Btn>
       {/* (it. 521, Julian) a wrong pair: in the Contact us tab's red-orange (#ff3300) */}
       <p aria-live="polite" className={`mt-3.5 min-h-5 text-[0.85rem] md:text-[0.98rem] md:font-medium text-center transition-colors ${wrong || wait > 0 ? 'text-[#ff3300]' : 'text-zinc-400'}`}>
         {wait > 0 ? `Too many tries. Please wait ${wait} s and try again.` : wrong ? 'Invalid username or password. Please try again.' : ready ? '' : 'Enter your username and password'}
       </p>
       <div className="mt-3 flex flex-col gap-2">
-        {/* (it. 614, Julian) as big as the links under it (0.9rem), a little room before the "?" and after it */}
-        <p className="text-[0.9rem] text-zinc-400">Don’t have an account<span className="ml-[0.22em]">?</span> <SiteLink href="/signup" className="ml-[0.4em] text-[0.9rem]!">Click here</SiteLink></p>
+        {/* (it. 614, Julian) as big as the links under it (0.9rem; it. 1079: all four 1px bigger), a little room before the "?" and after it */}
+        <p className="text-[calc(0.9rem+1px)] text-zinc-400">Don’t have an account<span className="ml-[0.22em]">?</span> <SiteLink href="/signup" className="ml-[0.4em] text-[calc(0.9rem+1px)]!">Click here</SiteLink></p>
         <SiteLink href="/forgot-username"><LinkIcon kind="user" />Forgot your username?</SiteLink>
         <SiteLink href="/forgot-password"><LinkIcon kind="key" />Forgot your password?</SiteLink>
         <SiteLink href="/privacy"><LinkIcon kind="shield" />Privacy note</SiteLink>
       </div>
-      {busy && <Working text={busy} />}
+      {busy && <Working text={busy} gate={gated} />}
     </form>
   );
 }

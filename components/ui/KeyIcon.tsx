@@ -10,7 +10,6 @@ const ICONS = {
   stop: full(<rect x="4.5" y="4.5" width="15" height="15" rx="2.6" />),
   pause: full(<><rect x="5" y="4" width="5" height="16" rx="1.4" /><rect x="14" y="4" width="5" height="16" rx="1.4" /></>),
   play: full(<path d="M7 4.2v15.6a.8.8 0 0 0 1.2.7l12.4-7.8a.8.8 0 0 0 0-1.4L8.2 3.5a.8.8 0 0 0-1.2.7z" />),
-  go: line(<path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5" />),
   user: line(<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5" />),
   send: line(<path d="M4 12 20 4l-5 16-3.5-6.5z" />),
   back: line(<path d="M12 5l-7 7 7 7M20 5l-7 7 7 7" />),
