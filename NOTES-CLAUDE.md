@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1085) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 24 Dec 2026, after iteration 1087) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -780,6 +780,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
 
+### 1087 — Every key goes darker under the mouse, by 13% (25 Dec)
+- keys.css: `.mxk`, `.mxb`, `.mxq` `:hover` = `brightness(0.87)`, one rule (they went lighter: 1.08 / 1.07 / 1.1); Home's Start keys had it first, their own rule is gone. Julian's choice after an inventory with all 21 kinds side by side; "only the face darker, the words white" looked too dark to him.
+- Lightness at rest (0–100, the page 7): the boards' light key 71, Pause 46, Sign in 41, Explain / New Numbers / Check / Resume / Show me how 34–37, most others 27–31, Reset 22, `mxq` 17: on the last two the hover hardly shows.
+- Still lighter under the mouse, not decided: the tests' digit keys, the test's choices, Bigger numbers, How to use, the carousels' arrows, the board's Back, the subjects' tabs, the breadcrumb, the Roadmap's chapters, the start page's tabs.
+
+### 1086 — Home: any click outside the Learn / Explain / Explore window closes it (24 Dec)
+- GradeChips `out`: outside = all but the window (`panelRef`) and the three words; it was the whole row round them, wider than the window, so a click at its right did nothing. Listens in the capture phase; the page's own scroll bar doesn't count. Tried with the mouse at 1280: right (near, far), above, left, the title, the sign in card (the field takes the caret at once); inside: stays.
+
 ### 1085 — Home's background: 1 + 1 and an abacus, for the first grades (24 Dec)
 - Julian: "we have nothing for grade 1; 1 + 1 on the axis that comes down from the infinity's crossing, level with the y arrow; under 3 x 4 something else for the small ones", colours in the tone of the rest. MathLogo part 'first' (box in CROP) in a layer of its own, `.site-logo-first`: no glow (the solids' layer has one), opacity 0.31, 0.16 on the other tabs (it stood behind their words), none on phones (only a piece showed beside the card). First too big, too bright, yellow to red: Julian had them made smaller (the plus most of all), with little shade, in metallic jade (seen beside lilac and copper), 1 + 1 then 5% smaller. Not chosen: apple + apple, a number line.
 
@@ -788,7 +796,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Thinner: edges 0.2 (were 0.47 / 0.35), meridians 0.27 and brighter, pi r squared, root 9, parabola, 3 x 4, the graph and its words, infinity (`inf(0.6)`); the integral sign 6.4 beside 4.4. The font (sans-serif, Georgia) has only two weights: 400 + a hair of stroke, 600 is drawn bold.
 
 ### 1083 — Start learning / explaining / exploring: the play sign engraved, darker under the mouse (24 Dec)
-- PlayCut.tsx (plain shapes, no filter: the panel is one layer on a phone). Hover: `brightness(0.87)` on `.mxk.site-start` only; the app's other keys still go lighter (1.08, keys.css): Julian has not said if they should change too.
+- PlayCut.tsx (plain shapes, no filter: the panel is one layer on a phone). Hover: `brightness(0.87)` on `.mxk.site-start` only; since it. 1087 the same for every key (keys.css).
 
 ### 1080–1082 — Sign in is a gate into the app: the arrow, the ping, the ring (24 Dec)
 - signInGate.ts `openGate(key)`: the arrow (GateArrow.tsx, a metal dart with two faces) goes back 12 px in 300 ms while the words are checked; then `through` (right: behind the see-through words, speeds up, strikes; three round pings, the walls light up, a weak echo from the right wall only; ends when the first ping lights the left wall; the light gathers in the key's edge) and `ring` (400 ms, MORPH = `.site-gate-in` in site.css: that edge becomes the ring of "Signing you in…"), or `home` (wrong: springs back, then the red line). null with reduced motion (not tried on a device).

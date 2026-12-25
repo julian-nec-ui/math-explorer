@@ -395,11 +395,19 @@ export function GradeChips(): ReactElement {
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (open === null) return;
-    const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) hideRef.current(); };
+    // (it. 1086, Julian: "a click outside the window closes it, always") outside = anything but the window itself and the three words
+    // (they open / close it themselves). It was the whole row round them, wider than the window: a click at its right did nothing.
+    // The page's own scroll bar is not a click outside
+    const out = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (panelRef.current?.contains(t) || (box.current?.contains(t) && t.closest('button'))) return;
+      if (t === document.documentElement && e.clientX >= t.clientWidth) return;
+      hideRef.current();
+    };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hideRef.current(); };
-    document.addEventListener('pointerdown', out);
+    document.addEventListener('pointerdown', out, true);
     window.addEventListener('keydown', key);
-    return () => { document.removeEventListener('pointerdown', out); window.removeEventListener('keydown', key); };
+    return () => { document.removeEventListener('pointerdown', out, true); window.removeEventListener('keydown', key); };
   }, [open]);
 
   const [leaving, setLeaving] = useState(false);

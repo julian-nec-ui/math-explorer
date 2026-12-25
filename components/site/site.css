@@ -263,8 +263,6 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   /* (it. 1077, Julian) the app's bevelled key, in its panel's colour, calmer; ▶ before the words */
   --m: color-mix(in srgb, var(--gd) 78%, #1c232b); --t: color-mix(in srgb, var(--g) 48%, #2a323b); --kh: 2.25rem; padding: 0 0.9rem; font-size: 0.95rem;
 }
-/* (it. 1083, Julian) under the mouse it goes darker (the app's keys go lighter, keys.css: 1.08): 8%, then 3% and 2% more */
-@media (hover: hover) { .mxk.site-start:hover:not(:disabled) { filter: brightness(0.87); } }
 /* (it. 981, Julian) once the page has glided to it: one soft pulse. (it. 983, Julian: a flash just before it, and the
    glow too strong) it grows ~12% and back, eased both ways; the glow is a layer of its own under it that only fades in and
    out (its shadow is never redrawn — animating a box-shadow repainted the button every frame); both made layers BEFORE
