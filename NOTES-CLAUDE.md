@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1119) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1121) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1216,3 +1216,17 @@ Julian: on his phone, going from one word to another flashed; on a computer the 
 - Test: a press with another window open must be tried too, not only the first one (claude-tools/phone-tiles.cjs presses once).
 - Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900. At the start, while the new halves are still almost see-through, the test still finds a few small pieces drawn late (not to be seen in the recorded frames).
 - TO CONFIRM by Julian on his phone (upright; also pressing fast). If it still flashes: read R14 and R1 first, then lighten the first 0.3 s.
+
+### 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec)
+Julian, after 1119: on a computer the open window went too slowly and hid the 3D of the halves; on his phone it still flashed — he thought it was the shade the pressed button gets. He was right about it.
+- This replaces, in 1119, "stays opaque" and "covered, it takes the new words": the window on show now fades (opacity only) in 125 ms (`AWAY`), takes the new words unseen (`turn`), and the halves come over the background, as at the first opening. They start with the press (their slow start: 1121), so there is no empty moment between the two (waiting for the window to be gone made one: the emblem alone, bright — looked like a flash itself).
+- Cause found on the phone (Home in Claude's workspace, layers counted after a press): the pressed button's shade and move (transitions) broke the chips + window layer into about 10, then built it again 0.35 s later, just as the halves came. Now: the chips' row has its own small layer (will-change: transform), and below 48rem / 37.5rem high the press shows at once (site.css: `.site-tab-move`, `.site-grade-f`: no transition).
+- The halves stay 260 ms (were 75) over the finished window: the last piece a phone draws late falls under them. Measured with the phone's memory: out of memory 0; the late pieces (0–2 a press) come before the halves go, apart from one at the very start.
+- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900; three fast presses (the last one wins); a click outside half-way (closes).
+- TO CONFIRM by Julian on his phone.
+
+### 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec)
+Julian first asked for a pause before the halves (tried: 250 ms, the background alone meanwhile), then instead: no pause, but a slower start — they appear smoothly, then go on with their animation.
+- GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
+- From one window to another the halves show while the old one goes: no empty moment.
+- Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.

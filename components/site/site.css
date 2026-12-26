@@ -242,6 +242,8 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .site-grade-f { transition: fill-opacity 0.2s, stroke-opacity 0.2s; }
 /* (it. 1088) Learn / Explain / Explore rise under the mouse and go in when pressed (TabMetal.tsx tabRise) */
 .site-tab-move { transition: transform 0.15s cubic-bezier(0.3, 0.7, 0.3, 1); }
+/* (it. 1120) a phone: pressed at once — each moving piece became a layer for those 0.15 s, while the window comes in */
+@media (width < 48rem), (height < 37.5rem) { .site-tab-move, .site-grade-f { transition: none !important; } }
 .site-gpanel { background: #0f1d22; border: 1px solid #2a4a52; transition: opacity 0.3s ease; }
 /* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
    the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.

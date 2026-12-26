@@ -10,7 +10,6 @@ import { PlayCut } from './PlayCut';
 import { TabMetal, TabMetalDefs, tabRise } from './TabMetal';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
-import { flushSync } from 'react-dom';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
 import { glideScroll, guideToField, onPhone, quick } from './guideHand';
@@ -99,6 +98,13 @@ function revealStart(panel: HTMLElement): void {
 }
 
 // (it. 1119) a copy of the window with the words of tab `i`: all three are in it, one over the other, one seen
+// (it. 1121, Julian: "no delay, but let them start slower: appear smoothly, then go on with their animation") the halves set off at
+// once, from standing still: over SLOW ms they gather their usual speed, and keep it (so the whole takes SLOW / 2 longer); they
+// show softly over SOFT ms meanwhile
+const SLOW = 500, SOFT = 350;
+/** the usual animation's time (ms) after `t` ms, with the slow start */
+const eased = (t: number) => { const u = Math.min(1, t / SLOW); return SLOW * (u ** 3 - u ** 4 / 2) + Math.max(0, t - SLOW); };
+const AWAY = 125; // (ms, Julian) how fast the window on show goes when another word is pressed
 function dress(copy: HTMLElement, i: number): void {
   const t = copy.querySelector<HTMLElement>('[data-gp-title]');
   if (t) { t.textContent = TABS[i].title; t.style.color = TABS[i].color; }
@@ -121,10 +127,9 @@ export function GradeChips(): ReactElement {
   // (it. 1088) the word chosen: held down from the press on (`open` changes only after the window before it has faded), let go as its
   // window starts to close
   const [aim, setAim] = useState<number | null>(null);
-  // (it. 1119, Julian: "the card on show vanishes at once; I want it to turn into the next one") another word pressed while a window is
-  // open: the window STAYS where it is, with its words (`face`), while the new one's halves come in and close over it;
-  // it takes the new words then, covered. One window all along: never an empty moment, no blur, and no layer more than before on a
-  // phone (R14). Before: it faded away (blurred), was taken out, and a new one was built in its place
+  // (it. 1119–1120) another word pressed while a window is open: the SAME window goes on (`face`: the words in it) — it fades in AWAY ms,
+  // takes the new words unseen, and shows again when the new one's halves have met over it. Before: it faded (blurred, 380 ms), was taken
+  // out of the page and a new one was built in its place
   const [face, setFace] = useState(0);
   const [gen, setGen] = useState(0); // (a new window only when none is open, or the open one is closing)
   // an entrance under way, and what was pressed meanwhile (a word, or close): done when the halves have met, a little sooner (`hurry`)
@@ -173,7 +178,9 @@ export function GradeChips(): ReactElement {
     const scrW = document.documentElement.clientWidth;
     const upright = onPhone() && window.innerHeight > window.innerWidth;
     const a = Math.atan2(H, W), L = Math.ceil(Math.hypot(W, H)) + 2, deg = (a * 180) / Math.PI;
-    const ms = quick(onPhone() ? 1000 : 1100);
+    const ms = quick(onPhone() ? 1000 : 1100), dur0 = Math.round(ms * 1.3);
+    // (it. 1119) another window on show: it is this same one, with its words (`face`)
+    const swap = face !== open;
     // (it. 785, Julian: on a phone held upright the page jerked up and down as the panel came) the halves start outside the
     // panel — off the screen's side on a phone: placed in the page they made it wider than the screen for a moment, and
     // the phone re-fitted the page (it jumped). They are in a screen-sized frame now that clips them, fixed: nothing of the
@@ -270,10 +277,10 @@ export function GradeChips(): ReactElement {
       const fxN = parseFloat(fx), fyN = parseFloat(fy);
       // (the arc: across the slide, the share of the move that is NOT the main direction eases out sooner)
       const mainX = Math.abs(fxN) >= Math.abs(fyN);
-      const frames: Keyframe[] = [], edgeFrames: Keyframe[] = [];
+      const frames: Keyframe[] = [], edgeFrames: Keyframe[] = [], K = 30, dur = dur0 + SLOW / 2;
       const rot = q.edge.style.transform.split(' ')[0];
-      for (let k = 0; k <= 24; k++) {
-        const x = k / 24, m = io(x), arc = second || (open === 2 && upright) ? easeArc(x) : m; // (it. 979, Julian) Explore upright: both on arcs, turning toward each other like a carousel
+      for (let k = 0; k <= K; k++) {
+        const at = k / K, x = k === K ? 1 : Math.min(1, eased(at * dur) / dur0), m = io(x), arc = second || (open === 2 && upright) ? easeArc(x) : m; // (it. 979, Julian) Explore upright: both on arcs, turning toward each other like a carousel
         let tl = q.tilt * (1 - ease(Math.min(1, x / 0.8)));
         const dx = fxN * (1 - (mainX ? m : arc)), dy = fyN * (1 - (mainX ? arc : m));
         // (it. 975–976, Julian: the flash shows only on a phone held UPRIGHT, only for Learn and Explore — halves from the
@@ -292,37 +299,31 @@ export function GradeChips(): ReactElement {
         // matrix, nothing in depth: what a phone showed without flicker before the 3D)
         const cutA = (Math.atan2(q.u[1], q.u[0]) * 180) / Math.PI;
         const tilt2d = `rotate(${cutA.toFixed(3)}deg) scaleY(${Math.cos((tl * Math.PI) / 180).toFixed(4)}) rotate(${(-cutA).toFixed(3)}deg)`;
-        frames.push({ offset: x, transform: k === 24 ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : q.flat3d ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ${tilt2d}` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
-        if (q.flat3d) edgeFrames.push({ offset: x, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side > 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
+        frames.push({ offset: at, transform: k === K ? 'none' : x >= 0.8 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` : q.flat3d ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ${tilt2d}` : `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate3d(${q.u[0].toFixed(4)}, ${q.u[1].toFixed(4)}, 0, ${tl.toFixed(2)}deg)` });
+        if (q.flat3d) edgeFrames.push({ offset: at, transform: `${rot} scaleY(${Math.abs(Math.sin((tl * Math.PI) / 180)).toFixed(3)})${q.side > 0 ? ' translateY(-100%)' : ''}`, opacity: x >= 0.8 ? 0 : 1 });
+        else edgeFrames.push({ offset: at, opacity: x < 0.5 ? 1 : Math.max(0, 1 - (x - 0.5) / 0.3) });
       }
-      const dur = Math.round(ms * 1.3);
       anims.push(q.slab.animate(frames, { duration: dur, easing: 'linear', fill: 'backwards' }));
       // (no fade on the window: a see-through layer inside the moving one made a phone redraw it every frame — they come
       // from off their place, tilted, as in the mock)
-      anims.push(q.flat3d ? q.edge.animate(edgeFrames, { duration: dur, easing: 'linear', fill: 'both' })
-        : q.edge.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur, fill: 'both' }));
+      anims.push(q.edge.animate(edgeFrames, { duration: dur, easing: 'linear', fill: 'both' }));
     }
     host.appendChild(frame);
     // (it. 979, Julian: on a phone the halves popped up at their start) the whole group fades in over 300 ms, once, on its
     // own layer — not each half (a see-through half made a phone redraw it every frame)
-    // (it. 1119) turning from one window into another: everywhere, a little slower, and a moment later (they are drawn meanwhile) — over the one on show they would pop up too
-    if (onPhone() || face !== open) { frame.style.willChange = 'opacity'; frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: face !== open ? 420 : 300, delay: face !== open ? 90 : 0, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' }); }
+    // (it. 1121) everywhere now, over SOFT ms
+    frame.style.willChange = 'opacity';
+    const seen = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SOFT, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' });
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
     // while the halves come)
     p.style.willChange = 'opacity';
-    // (it. 1119) the window on show, if there is one, stays whole under the halves until they have closed over it — never see-through: the
-    // emblem behind it showed in the gap, which is what a flash is here —; it takes the new words then, covered. Only its words fade as
-    // the halves come, and not on a phone (a layer more: R14)
-    const swap = face !== open, dur0 = Math.round(ms * 1.3);
-    const hold = swap ? null : p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur0, fill: 'both' });
-    const fades = swap && !onPhone() ? [...p.querySelectorAll<HTMLElement>('[data-gp-title], [data-gp-scroll]')].map(w => w.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2, easing: 'ease-in-out' }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur0, fill: 'both' })) : [];
-    const turn = () => {
-      if (!swap) { hold?.cancel(); return; }
-      flushSync(() => setFace(open));
-      p.querySelector('[data-gp-scroll]')?.scrollTo(0, 0);
-      fades.forEach(f => f.cancel());
-    };
-    hurry.current = () => { for (const a of [...anims, ...fades]) a.updatePlaybackRate(2.2); };
+    // (it. 1120, Julian: "the one behind stays too long: the 3D of those coming is lost") the window on show goes first, softly but at once
+    // (AWAY ms, only see-through: nothing is drawn again), and the halves come in as they always did, against the page; unseen, it takes
+    // the new words, drawn by the time the halves meet
+    const hold = p.animate(swap ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0 }], { duration: swap ? AWAY : dur0, easing: 'ease-out', fill: 'both' });
+    const turn = () => { p.querySelector('[data-gp-scroll]')?.scrollTo(0, 0); setFace(open); };
+    if (swap) void hold.finished.then(turn, () => {});
+    hurry.current = () => { for (const a of [...anims, seen]) a.updatePlaybackRate(2.2); };
     const settle = () => {
       busy.current = false;
       hurry.current = null;
@@ -335,14 +336,15 @@ export function GradeChips(): ReactElement {
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
-      if (now) { stop(); remove(); hold?.cancel(); fades.forEach(f => f.cancel()); }
+      if (now) { stop(); remove(); hold.cancel(); }
       if (done) return;
       done = true;
       if (now) return;
-      // (when they meet: 25 ms, the real panel made whole under them, 75 ms, the halves go — it. 858–862)
+      // (when they meet: 25 ms, the real panel made whole under them, then the halves go — 75 ms, it. 858–862; it. 1120: 260 — a phone may
+      // draw its last piece that late, and it has to be under them. The same picture: nothing is seen)
       gone = window.setTimeout(() => {
-        turn();
-        gone = window.setTimeout(() => { stop(); remove(); if (!settle()) revealStart(p); }, swap ? 160 : 75);
+        hold.cancel();
+        gone = window.setTimeout(() => { stop(); remove(); if (!settle()) revealStart(p); }, 260);
       }, 25);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
@@ -501,7 +503,10 @@ export function GradeChips(): ReactElement {
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
       {/* (it. 570, Julian) a little wider (23rem, was 20), thicker walls (2.6, was 1.5) and seams (4, was 2.6, more
           diffused into the next colour), the words 55% bigger (1.24rem, was 0.8) */}
-      <div className="relative w-full max-w-[21.55rem] phone:max-w-[26rem] aspect-[329.6/40]">
+      {/* (it. 1120, Julian: "the shade the pressed one gets is part of that flash" — it was) a small layer of its own, as big as the three
+          pieces. They were drawn on one with the window (its height changing with it): a press, its shade and its move broke that big one into
+          ten and made it whole again 0.3 s later, all drawn anew just as the halves came in */}
+      <div className="relative w-full max-w-[21.55rem] phone:max-w-[26rem] aspect-[329.6/40] [will-change:transform]">
         <svg viewBox={VB} className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
           <TabMetalDefs metals={TABS.map(t => t.metal)} />
           {TABS.map((t, i) => <TabMetal key={t.title} i={i} metal={t.metal} held={aim === i} any={aim !== null} over={hover === i} down={down === i} className={GAP[i]} />)}
