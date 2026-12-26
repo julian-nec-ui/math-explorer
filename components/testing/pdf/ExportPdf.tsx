@@ -46,6 +46,7 @@ import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
 import { PdfProgress } from './PdfProgress';
+import { lessonFile } from './pdfName';
 import { HEAD, HeadName, LESSONS_CRUMB, PdfHead, crumbsOf, type Crumb } from './PdfHead';
 
 // ——— what goes in ———
@@ -67,7 +68,6 @@ const sectionsOf = (def: LessonDef): Sec[] => {
   if (def.examples && !def.noTry) out.push({ label: 'Try it', pages: [], tries: kinds ? tryProbs(makeRound(kinds, 3, def.plv ?? 1, undefined, make)) : tryCols(def) });
   return out;
 };
-export const slug = (s: string): string => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const schoolOf = (g: number): string => (g <= 5 ? 'Elementary School' : g <= 8 ? 'Middle School' : 'High School');
 // (a lesson with a Show me: its examples, as pages or as worked columns)
 const hasShow = (d: LessonDef): boolean => !!d.examples && !d.soon;
@@ -336,8 +336,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
   // (the lessons, their random numbers made once: what is measured is what is exported)
   const doc = useMemo((): Doc => {
     const pick = at === null ? list.map((def, i) => ({ def, n: i + 1 })).filter(x => !x.def.soon) : [{ def: list[at], n: at + 1 }];
-    const g = grade ? `grade${grade}-` : '';
-    const file = at === null ? `${g}${slug(opLabel)}-all-lessons.pdf` : `${g}${slug(opLabel)}-lesson-${String(at + 1).padStart(2, '0')}-${slug(list[at].title)}.pdf`;
+    const file = lessonFile(grade, opLabel, at === null ? null : { n: at + 1, title: list[at].title });
     return {
       lessons: pick.map(x => ({ ...x, secs: sectionsOf(x.def) })),
       crumb: grade ? `${schoolOf(grade)} › ${grade}${gradeSuffix(grade)} grade › ${opLabel}` : opLabel,

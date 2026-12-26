@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1117) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1118) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1200,3 +1200,8 @@ Julian: "Math Explorer", metal, 3D, with its red feet, on one line; then Middle 
 - Seen: tests of Volume and Union & Intersection; all the lessons of Systems, Tenths, Quadratic, Union & Intersection; one PDF really made (Volume).
 - The "2/4" Julian saw in the bottom right corner of a PDF on his phone is not in the file (checked: the pages' pictures and words): most likely his phone's PDF reader writes it over the page. Nothing to change here.
 - To try, Julian: a new test PDF and a lesson PDF made on his phone.
+
+### 1118 — the exported files' names: MathExplorer first, the subject in short, the second a test ended (26 Dec)
+Julian: the name begins with MathExplorer (one word), then the grade and the subject shortened; the same test taken twice gives two files, to compare them: the date (the month a number) and the time it ended, 24 hours, with the seconds.
+- `pdf/pdfName.ts` makes them all: `MathExplorer-G8-Vol-Test-Beginner-12-26-26_13-58-07.pdf`, `MathExplorer-G8-Vol-Lesson-03-<Title>.pdf`, `MathExplorer-G8-Vol-All-Lessons.pdf`. A new subject: add its short name to `SHORT` (else its whole name is used).
+- month-day-year (Julian's order; sorted by name they are in order within a year). The end of the test, not of the export: the same test exported again has the same name (the browser adds "(1)").
