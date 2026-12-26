@@ -10,6 +10,7 @@ import { PlayCut } from './PlayCut';
 import { TabMetal, TabMetalDefs, tabRise } from './TabMetal';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
 import { glideScroll, guideToField, onPhone, quick } from './guideHand';
@@ -97,6 +98,17 @@ function revealStart(panel: HTMLElement): void {
   }, 300);
 }
 
+// (it. 1119) a copy of the window with the words of tab `i`: all three are in it, one over the other, one seen
+function dress(copy: HTMLElement, i: number): void {
+  const t = copy.querySelector<HTMLElement>('[data-gp-title]');
+  if (t) { t.textContent = TABS[i].title; t.style.color = TABS[i].color; }
+  // (a picture of it, nothing to scroll: a part that scrolls, with its fading edge, is a layer of its own, as big as the copy — on a
+  // phone each half then took twice the memory (R14))
+  const sc = copy.querySelector<HTMLElement>('[data-gp-scroll]');
+  if (sc) { sc.style.overflow = 'clip'; sc.style.maskImage = 'none'; sc.style.webkitMaskImage = 'none'; }
+  copy.querySelectorAll<HTMLElement>('[data-gp-face]').forEach(f => f.classList.toggle('invisible', f.dataset.gpFace !== String(i)));
+}
+
 export function GradeChips(): ReactElement {
   const router = useRouter();
   // (it. 560) the path without the site's base path: on GitHub Pages the address starts with the repo's name, so
@@ -109,6 +121,14 @@ export function GradeChips(): ReactElement {
   // (it. 1088) the word chosen: held down from the press on (`open` changes only after the window before it has faded), let go as its
   // window starts to close
   const [aim, setAim] = useState<number | null>(null);
+  // (it. 1119, Julian: "the card on show vanishes at once; I want it to turn into the next one") another word pressed while a window is
+  // open: the window STAYS where it is, with its words (`face`), while the new one's halves come in and close over it;
+  // it takes the new words then, covered. One window all along: never an empty moment, no blur, and no layer more than before on a
+  // phone (R14). Before: it faded away (blurred), was taken out, and a new one was built in its place
+  const [face, setFace] = useState(0);
+  const [gen, setGen] = useState(0); // (a new window only when none is open, or the open one is closing)
+  // an entrance under way, and what was pressed meanwhile (a word, or close): done when the halves have met, a little sooner (`hurry`)
+  const busy = useRef(false), next = useRef<number | 'close' | null>(null), hurry = useRef<(() => void) | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -189,6 +209,7 @@ export function GradeChips(): ReactElement {
       const copy = p.cloneNode(true) as HTMLElement;
       copy.removeAttribute('id');
       copy.removeAttribute('role');
+      dress(copy, open);
       Object.assign(copy.style, { position: 'absolute', left: `${-pt.x}px`, top: `${-pt.y}px`, width: `${W}px`, height: `${H}px`, margin: '0', opacity: '1', animation: 'none', visibility: 'visible' });
       if (pt.diag) {
         // the window: turned by a about the panel's top-left corner, lying above the diagonal ('up') or below it ('down');
@@ -284,34 +305,57 @@ export function GradeChips(): ReactElement {
     host.appendChild(frame);
     // (it. 979, Julian: on a phone the halves popped up at their start) the whole group fades in over 300 ms, once, on its
     // own layer — not each half (a see-through half made a phone redraw it every frame)
-    if (onPhone()) { frame.style.willChange = 'opacity'; frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' }); }
+    // (it. 1119) turning from one window into another: everywhere, a little slower, and a moment later (they are drawn meanwhile) — over the one on show they would pop up too
+    if (onPhone() || face !== open) { frame.style.willChange = 'opacity'; frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: face !== open ? 420 : 300, delay: face !== open ? 90 : 0, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' }); }
     // (it. 852, kept: the real panel a layer of its own from the start — will-change, never taken away — see-through
     // while the halves come)
     p.style.willChange = 'opacity';
-    const hold = p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(ms * 1.3), fill: 'both' });
+    // (it. 1119) the window on show, if there is one, stays whole under the halves until they have closed over it — never see-through: the
+    // emblem behind it showed in the gap, which is what a flash is here —; it takes the new words then, covered. Only its words fade as
+    // the halves come, and not on a phone (a layer more: R14)
+    const swap = face !== open, dur0 = Math.round(ms * 1.3);
+    const hold = swap ? null : p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur0, fill: 'both' });
+    const fades = swap && !onPhone() ? [...p.querySelectorAll<HTMLElement>('[data-gp-title], [data-gp-scroll]')].map(w => w.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2, easing: 'ease-in-out' }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: dur0, fill: 'both' })) : [];
+    const turn = () => {
+      if (!swap) { hold?.cancel(); return; }
+      flushSync(() => setFace(open));
+      p.querySelector('[data-gp-scroll]')?.scrollTo(0, 0);
+      fades.forEach(f => f.cancel());
+    };
+    hurry.current = () => { for (const a of [...anims, ...fades]) a.updatePlaybackRate(2.2); };
+    const settle = () => {
+      busy.current = false;
+      hurry.current = null;
+      const n = next.current;
+      next.current = null;
+      if (n === 'close') hideRef.current(); else if (n !== null && n !== open) swapRef.current(n); else return false;
+      return true;
+    };
     let done = false;
     let gone = 0;
     const remove = () => { window.clearTimeout(gone); frame.remove(); };
     const end = (now = false) => {
-      if (now) { stop(); remove(); hold.cancel(); }
+      if (now) { stop(); remove(); hold?.cancel(); fades.forEach(f => f.cancel()); }
       if (done) return;
       done = true;
       if (now) return;
       // (when they meet: 25 ms, the real panel made whole under them, 75 ms, the halves go — it. 858–862)
       gone = window.setTimeout(() => {
-        hold.cancel();
-        gone = window.setTimeout(() => { stop(); remove(); revealStart(p); }, 75);
+        turn();
+        gone = window.setTimeout(() => { stop(); remove(); if (!settle()) revealStart(p); }, swap ? 160 : 75);
       }, 25);
     };
     for (const a of anims) a.effect?.updateTiming({ fill: 'both' });
     // (it. 784) the panel's size changes meanwhile (a phone turned, the browser's bars): the halves no longer fit it — they go
     // at once and the panel shows as it is now
-    const ro = new ResizeObserver(() => { const q = p.getBoundingClientRect(); if (Math.abs(q.width - W) > 1 || Math.abs(q.height - H) > 1) { anims.forEach(a => a.cancel()); end(true); } });
+    const ro = new ResizeObserver(() => { const q = p.getBoundingClientRect(); if (Math.abs(q.width - W) > 1 || Math.abs(q.height - H) > 1) { anims.forEach(a => a.cancel()); if (done) return; end(true); if (swap) turn(); settle(); } });
     ro.observe(p);
     // (it. 788: the page settling meanwhile — now nothing to follow: the halves are in the page, with the panel)
     const stop = () => { ro.disconnect(); };
     void Promise.all(anims.map(a => a.finished)).then(() => end(), () => end(true));
     return () => end(true);
+  // (`face` as it is when the halves are made)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, go]);
   const panelRef = useRef<HTMLDivElement>(null);
   // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
@@ -319,27 +363,31 @@ export function GradeChips(): ReactElement {
   const [closing, setClosing] = useState(false);
   const closeMs = () => quick(onPhone() ? 700 : 550); // (it. 603: −100 ms on a phone / tablet, as all below)
   const closeId = useRef(0); // (a grade opened while one closes: that closing doesn't finish)
-  // (it. 836, Julian: "imaginea curentă dispare brusc") another tab pressed while a panel is open: the open one first
-  // fades out gently — a little smaller, a little blurred — and only then does the new one come in, as before
-  const [swapping, setSwapping] = useState(false);
-  const SWAP_MS = 380;
   const show = (i: number) => {
     setAim(i);
-    if (open !== null && open !== i && shown && !closingRef.current && !swapping) {
-      clearTimeout(timer.current);
-      setSwapping(true);
-      timer.current = setTimeout(() => open1(i), quick(SWAP_MS));
-      return;
-    }
+    if (busy.current) { next.current = i; hurry.current?.(); return; }
+    if (open !== null && shown && !closingRef.current) { if (open !== i) swapTo(i); return; }
     open1(i);
   };
+  // the window on show turns into another's
+  const swapTo = (i: number) => {
+    busy.current = true;
+    setGo(false);
+    setOpen(i);
+  };
+  const swapRef = useRef(swapTo);
+  swapRef.current = swapTo;
   const open1 = (i: number) => {
     clearTimeout(timer.current);
-    setSwapping(false);
     closeId.current++;
     closingRef.current = false;
+    busy.current = true;
+    next.current = null;
     setClosing(false);
     setGo(false);
+    setShown(false);
+    setGen(n => n + 1);
+    setFace(i);
     setOpen(i);
   };
   useEffect(() => {
@@ -365,6 +413,7 @@ export function GradeChips(): ReactElement {
   closingRef.current = closing;
   const hide = () => {
     if (closingRef.current) return;
+    if (busy.current) { setAim(null); next.current = 'close'; hurry.current?.(); return; }
     closingRef.current = true;
     setAim(null);
     clearTimeout(timer.current);
@@ -433,7 +482,7 @@ export function GradeChips(): ReactElement {
     setLeaving(true);
     setAim(null);
     clearTimeout(timer.current);
-    const gone = () => { setOpen(null); setShown(false); setLeaving(false); };
+    const gone = () => { busy.current = false; next.current = null; setOpen(null); setShown(false); setLeaving(false); };
     if (phone) {
       // (it. 551) the faded panel keeps its room until the page has glided up: taken away at once, the page got shorter
       // and the browser jumped up in one go
@@ -447,7 +496,7 @@ export function GradeChips(): ReactElement {
   // (it. 774, Julian: on a phone the chip flickered — lit while pressed, dark again when the finger left (touch: the
   // pointer leaves at once), lit again only once the panel showed, ~0.7 s later, after the page had glided down) the
   // chosen grade's chip stays lit from the tap on
-  const g = open === null ? null : TABS[open];
+  const g = open === null ? null : TABS[face];
   return (
     <div ref={box} data-site-keep className="site-from-right mt-5 max-md:order-4 max-md:mt-8 max-md:portrait:mt-4">
       {/* (it. 570, Julian) a little wider (23rem, was 20), thicker walls (2.6, was 1.5) and seams (4, was 2.6, more
@@ -458,7 +507,7 @@ export function GradeChips(): ReactElement {
           {TABS.map((t, i) => <TabMetal key={t.title} i={i} metal={t.metal} held={aim === i} any={aim !== null} over={hover === i} down={down === i} className={GAP[i]} />)}
         </svg>
         {TABS.map((gr, i) => (
-          <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open === i && shown && !closing ? hide() : show(i))}
+          <button key={gr.title} type="button" aria-expanded={open === i} onClick={() => (open !== null && aim === i && shown && !closing ? hide() : show(i))}
             onPointerEnter={() => setHover(i)} onPointerLeave={() => { setHover(h => (h === i ? null : h)); setDown(null); }}
             onPointerDown={() => { setHover(i); setDown(i); }} onPointerUp={() => setDown(null)}
             className="absolute inset-y-0 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -474,19 +523,19 @@ export function GradeChips(): ReactElement {
       {g && (
         // (it. 527, Julian) the panel comes in from its top-left corner, down the diagonal; the three grades' texts are
         // stacked in one grid cell, so it keeps one size whichever grade is open
-        // (it. 528, Julian) keyed by the grade: going from one grade to another, the panel comes in again
-        <div key={open} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60svh] text-[0.85rem] text-zinc-300`}
-          style={swapping ? { opacity: 0, filter: 'blur(2px)', transform: 'scale(0.98)', transition: `opacity ${quick(SWAP_MS)}ms ease-in-out, filter ${quick(SWAP_MS)}ms ease-in-out, transform ${quick(SWAP_MS)}ms ease-in-out`, pointerEvents: 'none' } : leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards`, willChange: 'transform, opacity' } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none', willChange: 'transform, opacity' } : { opacity: go && shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
+        // (it. 528, Julian: keyed by the grade; it. 1119: by `gen` — the same window turns from one into another)
+        <div key={gen} ref={panelRef} role="region" aria-label={g.title} className={`site-gpanel ${go ? `site-gpanel-${open}` : ''} relative mt-3 w-full max-w-[26rem] rounded-2xl flex flex-col phone:max-h-[60svh] text-[0.85rem] text-zinc-300`}
+          style={leaving ? { animation: `gradeOut ${quick(onPhone() ? 900 : 650)}ms cubic-bezier(0.5, 0, 0.25, 1) forwards`, willChange: 'transform, opacity' } : closing ? { animation: `gradeClose${open} ${closeMs()}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`, pointerEvents: 'none', willChange: 'transform, opacity' } : { opacity: shown ? 1 : 0, animationDuration: `${quick(1600)}ms` }}>
           {/* (it. 595, Julian) set into the panel's corner, as on Log out's window — a little smaller, the X a little bigger */}
           <CloseX corner className="mx-corner-grade" onClick={closeX} />
           {/* (it. 601, Julian) the title and the ✕ stay put (on every screen): only what is under the title scrolls, inside
               the panel (a phone: at most 60svh — it. 784: was 60dvh, which changed while the address bar slid away as the page
               glided down, and the panel grew / shrank under its entrance); the ✕ is on the panel itself, not in what scrolls */}
-          <div className="shrink-0 px-4 pt-4 pr-12 text-[1.05rem] font-bold" style={{ color: g.color }}>{g.title}</div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
+          <div data-gp-title className="shrink-0 px-4 pt-4 pr-12 text-[1.05rem] font-bold" style={{ color: g.color }}>{g.title}</div>
+          <div data-gp-scroll className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pr-9 pt-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.45rem)]">
           <div className="grid">
             {TABS.map((gr, i) => (
-              <div key={gr.title} aria-hidden={i !== open || undefined} className={`[grid-area:1/1] flex flex-col ${i === open ? '' : 'invisible'}`}>
+              <div key={gr.title} data-gp-face={i} aria-hidden={i !== face || undefined} className={`[grid-area:1/1] flex flex-col ${i === face ? '' : 'invisible'}`}>
                 <dl>
                   {gr.rows.map(([k, v]) => (
                     <div key={k}><dt className="mt-2 text-[0.75rem] text-[#7d8a96]">{k}</dt><dd>{v}</dd></div>
@@ -500,7 +549,7 @@ export function GradeChips(): ReactElement {
                 </dl>
                 {/* (it. 596, Julian) Start Grade N the same distance from the bottom in all three: pushed down (mt-auto), at least 0.75rem under the text */}
                 <span aria-hidden="true" className="h-6 shrink-0" /> {/* (it. 709, Julian) more room above the button: 1.5rem, was 0.75 */}
-                <button type="button" tabIndex={i === open ? undefined : -1} onClick={start} className="mxk site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><PlayCut />{gr.start}</button>
+                <button type="button" tabIndex={i === face ? undefined : -1} onClick={start} className="mxk site-start mt-auto self-start" style={{ '--g': gr.color, '--gd': gr.dark } as CSSProperties}><PlayCut />{gr.start}</button>
               </div>
             ))}
           </div>
