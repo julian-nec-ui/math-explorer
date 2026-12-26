@@ -12,14 +12,14 @@ import { KeyIcon } from '../../ui/KeyIcon';
 import { calm, keyC } from './bigKey';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { frView, type FrView, type PyrBase } from './pyrBases';
-import { frTurn, type FrKind } from './frTurn';
+import { FR_DIST, frTurn, type FrKind } from './frTurn';
 import { RIGHT, drawnH, marksOf, soft, type Mark, type VolT } from './volGeo';
 import { bringFigure } from './bringFig';
 
 export const VO_TRI = '#70DB70';
 export const VO_COL: [string, string][] = [['#38bdf8', '#7dd3fc'], ['#6fbf8e', '#bfe8cd'], ['#f472b6', '#fbcfe8'], ['#a78bfa', '#ddd6fe'], ['#e6b85c', '#f6dca0'], ['#2dd4bf', '#99f6e4'], ['#f87171', '#fecaca']];
 const COL = VO_COL;
-const N = 56, DIST = 1400;
+const N = 56;
 export type V3 = [number, number, number];
 export type Turn = { ax: number; ay: number; az: number };
 export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
@@ -141,6 +141,8 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const secStart = () => { if (secAt < 0) secAt = out.length; };
   const mix = (p: V3, q: V3, f: number): V3 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
   const lk = frame?.look;
+  // (the eye's distance: a frustum's two heights must look parallel)
+  const DIST = t === 5 || t === 6 ? FR_DIST : 1400;
   const { ax, ay, az } = turn;
   const rot = (p: V3): V3 => {
     let [x, y, z] = p;

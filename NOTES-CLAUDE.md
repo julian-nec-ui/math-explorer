@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1109) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1111) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,7 +388,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1109, 26 Dec 2026)
+### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1111, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
@@ -408,7 +408,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   razelor, piciorul perpendicularei) să nu cadă pe o muchie. Se cheamă prin `turnStart(6, baza, { a, b, h, py })` / `frAt`; în tablă prin `home(t, p)`.
   Regula lui: nicio muchie din spate lipită de una din față, nicio față văzută aproape din muchie, h / l / s / e / muchiile depărtate între ele. Counterclockwise (văzut de sus) = Y crește.
   Dacă schimbi fi / vi: latura / colțul nou trebuie să aibă aceeași lungime din centru, altfel se schimbă numerele din text.
-- **TRUNCHIURILE** — partea de sus între 1/3 și 0,72 din bază (`topOk`, volGeo; Learning, lecții, teste); sus se desenează mereu raza mică (r′ sau R′), paralelă cu cea mare, spre
+- **TRUNCHIURILE** — desenate fără perspectivă (`FR_DIST` 1e6; celelalte corpuri 1400): ce e paralel rămâne exact paralel, oricum le rotești; partea de sus între 1/3 și 0,72 din bază (`topOk`, volGeo; Learning, lecții, teste); sus se desenează mereu raza mică (r′ sau R′), paralelă cu cea mare, spre
   aceeași latură / același colț; la `l` are rândul ei și un pas în Explain to Me.
 - **APUCATUL** — figura se apucă din orice punct; cadrul rândului cu bazele stă peste ea, deci NU ia mouse-ul (`lift` → `pointer-events-none`), doar cartonașele și săgețile. La fel la
   taburi: cadrul nu ia click, doar butonul (un buton înclinat are jumătatea de sus în spatele cadrului).
@@ -1131,3 +1131,11 @@ Julian: "mend what you said must be mended with the pixels and the fonts, and th
 - `frTurn.ts`: `frScore` = the worst of all distances (every point to every line it is not on, the inside lines and the edges between them, slivers of faces), 1 = clear; `frTurn` = the nearest turn to the one picked for the base (`fr`) that is clear, and which of the equal sides / corners the lines go to — on a face we see. Kept by numbers (`kept`), 12 ms the first time.
 - All 4374 shapes New Numbers can give: worst 0.85 (a foot at least 4% of the picture from an edge); on the board at 1440x900, 24 of them: 24 px at least. The six kinds of pyramid (not cut): O and M are 5.7% or more away, left as they were.
 - Lessons and tests too (`FrFig` gives its numbers).
+
+### 1110 — Volume, frustums: the two heights look parallel (26 Dec)
+- Julian: the second height (the drop) seemed to lean towards the centre; "check by calculation". Right: perspective. In his Chrome, Hexagon: 7 px in 307; 1.2 to 2.4 degrees over all bases.
+- `FR_DIST = 9000` (frTurn.ts, used by VolSpin for t 5 and 6; the other solids keep 1400): 0.2 to 0.4 degrees, 0.5 to 2.2 px measured on all bases and on the cone frustum. Every point stays where it belongs (the foot was not moved by hand).
+- `frScore`: with R − R′ the two heights farther apart (0.12), R longer (0.32): the hexagon went to its front corner for some numbers. All 4374 shapes again: worst 0.79 (rhombus, 9 shapes), the rest 0.88 and up.
+
+### 1111 — Volume, frustums: exactly parallel (26 Dec)
+- Julian still saw them not parallel. `FR_DIST = 1e6`: no perspective at all on the frustums; the two heights are 0.002 degrees apart at most in his Chrome (six bases, the cone), and stay parallel when turned by hand. 4374 shapes again: worst 0.79.

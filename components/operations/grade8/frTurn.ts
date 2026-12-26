@@ -6,7 +6,10 @@ import { type FrView } from './pyrBases';
 
 type P2 = [number, number]; type P3 = [number, number, number]; type Seg = [P2, P2];
 export type FrKind = 'g' | 'D' | 'inv' | 'o';
-const DIST = 1400, RAD = Math.PI / 180;
+// (it. 1110–1111, Julian: "the second height leans towards the centre, they don't look parallel") how far the eye is from a frustum: so far that
+// what is parallel stays parallel, however it is turned. (At 1400, as for the other solids, its drop leaned 1.2 to 2.4 degrees by the height)
+export const FR_DIST = 1e6;
+const DIST = FR_DIST, RAD = Math.PI / 180;
 const look = (ax: number, ay: number) => {
   const cx = Math.cos(ax * RAD), sx = Math.sin(ax * RAD), cy = Math.cos(ay * RAD), sy = Math.sin(ay * RAD);
   return ([x, y, z]: P3): { p: P2; z: number } => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx, k = DIST / (DIST - z2); return { p: [x1 * k, -y2 * k], z: z2 }; };
@@ -53,11 +56,11 @@ export function frScore(bp: P2[], k: number, H: number, py: FrKind, v: FrView): 
   if (side) { lat.forEach(s => { need(toSeg(E, s), 0.034); need(toSeg(E2, s), 0.026); }); bot.forEach((s, i) => { if (i !== v.fi) need(toSeg(E, s), 0.03); need(toSeg(E2, s), 0.024); }); top.forEach((s, i) => { need(toSeg(E, s), 0.024); if (i !== v.fi) need(toSeg(E2, s), 0.016); }); }
   else { need(toSeg(E2, [E, E]), 0.05); }
   lat.forEach((s, i) => need(apart(h, s), own(i) ? 0.05 : 0.046));
-  need(Math.hypot(E[0] - O[0], E[1] - O[1]), side ? 0.17 : 0.24); need(Math.hypot(E2[0] - O2[0], E2[1] - O2[1]), 0.08);
+  need(Math.hypot(E[0] - O[0], E[1] - O[1]), side ? 0.17 : 0.32); need(Math.hypot(E2[0] - O2[0], E2[1] - O2[1]), 0.08);
   if (py === 'o') { const l: Seg = [O2, E]; need(apart(l, h), 0.05); lat.forEach(s => need(apart(l, s), 0.045)); bot.forEach(s => need(apart(l, s), 0.045)); }
   else {
     const drop: Seg = [E2, F], slant: Seg = [E2, E];
-    need(apart(drop, h), 0.075); need(toSeg(F, [O, O]), 0.07); need(toSeg(F, [E, E]), 0.045); need(apart(drop, slant), side ? 0.03 : 0.04);
+    need(apart(drop, h), side ? 0.075 : 0.12); need(toSeg(F, [O, O]), side ? 0.07 : 0.12); need(toSeg(F, [E, E]), 0.045); need(apart(drop, slant), side ? 0.03 : 0.04);
     lat.forEach((s, i) => { if (!own(i)) { need(apart(drop, s), 0.036); need(apart(slant, s), 0.036); } });
   }
   [...bot].forEach((s, i) => { if (!(side && i === v.fi)) need(apart(base, s), 0.03); });
