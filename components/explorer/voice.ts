@@ -52,12 +52,14 @@ const ADD_GAP_MS = 200;
 // (it. 1002, Julian) a formula is said as a teacher says it: "πr²h" → "pi times r squared times h", a third power "to the
 // power of 3", and the dot between two terms is "times" (elsewhere it stays a small pause)
 const spokenMath = (t: string) => t
-  .replace(/(?<=[\dπ²³)]|\b[A-Za-z]|area|height) ?· ?(?=[\dπ(√]|[A-Za-z](?![A-Za-z])|height|base)/g, ' times ')
+  .replace(/(?<=[\dπ²³)′]|\b[A-Za-z]|area|height) ?· ?(?=[\dπ(√]|[A-Za-z](?![A-Za-z])|height|base)/g, ' times ')
   .replace(/π(?=[A-Za-z(])/g, 'π times ').replace(/π times ([rR])([shl])(?![A-Za-z])/g, 'π times $1 times $2')
   .replace(/²(?=[A-Za-zπ])/g, '² times ').replace(/³(?=[A-Za-zπ])/g, '³ times ')
   // (it. 1065) the new subjects: "√Δ" is "the square root of delta", "±" "plus or minus"
   .replace(/√/g, ' the square root of ').replace(/Δ/g, ' delta ').replace(/±/g, ' plus or minus ').replace(/≈/g, ' about ')
   .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ')
+  // (it. 1113) "r′", "B′": the natural voice may not know the sign, as with "d₁"
+  .replace(/′/g, ' prime')
   // (it. 1013) "d₁": the natural voice could not read it, and the browser's own voice took over
   .replace(/[₀-₉]/g, c => ` ${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}`).replace(/ +([.,;:!?])/g, '$1');
 // (it. 1028) an interval, a rule: "[−2, 5)" → "minus 2, 5", "≤" → "less than or equal to", "∞" → "infinity"

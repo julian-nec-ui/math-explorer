@@ -2,12 +2,12 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1112) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1113) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-00. (26 Dec 2026) Volume: how its pictures and its window are now = R27 in Repere. Next, when Julian says: Areas of Solids, every shape, on tablets and phones; and Lessons / Testing of Volume, where "6 · 27.7" (`pb.how`) still stands without its explanation (it. 1112).
+00. (26 Dec 2026) Volume: how its pictures and its window are now = R27 in Repere. Next, when Julian says: Areas of Solids, every shape, on tablets and phones. There too: its lessons take the real π ("≈"), Volume takes 3.14.
 0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
@@ -388,7 +388,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1112, 26 Dec 2026)
+### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1113, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
@@ -417,7 +417,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   desen, 27% din ecran; culcat: lângă desen). „V” stă mereu pe rândul lui „=” (`.vo-a`).
 - **DE FĂCUT, a spus Julian că revenim:** Areas of Solids — toate formele, pe tabletă și telefon (fereastra, culorile, literele). De privit și: desenele din Lessons și Testing cu culorile noi.
 - **De unde vine fiecare număr (it. 1112).** `baseRows(pb,a)` în `VolumeBoard.tsx` = rândurile lui r, R, c și ale bazei, la orice bază. Pentagon, hexagon: întâi r, apoi un triunghi (a·r/2), apoi baza (n triunghiuri, cu ≈). Pentagonul: r e dat (ar cere trigonometrie). Romb, paralelogram, triunghi: întâi latura c, apoi r. Trunchi: rândul „On top" (jumătate), baza mică = ½·½·B. Sumele merg din numerele rotunjite scrise pe ecran.
-- **Valorile pe figură.** `valsOf` → `VolSpin vals`: „r ≈ 6.93" lângă linie. În Explain to Me apare întâi litera, valoarea după calcul (`show['=r']`, pusă de `val('r')`). Lecțiile și testele nu dau `vals`: acolo rămâne litera.
+- **Valorile pe figură.** `valsOf` → `VolSpin vals`: „r ≈ 6.93" lângă linie. În Explain to Me apare întâi litera, valoarea după calcul (`show['=r']`, pusă de `val('r')`). În lecții și teste: `FrFig val="r ≈ 6.93|s = 5"`, valorile apar după ce s-a citit pagina; întrebarea testului nu le are.
+- **Lecții și teste = ca pe tablă (it. 1113).** `voModel.tsx`: `regWork` / `regSay` (pentagon, hexagon), `baseWork`, `frWork`, `inside`, `pi314`; `SH_*` = ce linii arată figura (doar cele despre care se vorbește). `regNums` (`pyrBases.ts`) = r și aria unui triunghi, un singur loc pentru tablă, lecții, teste. `WorkText`: „12 · 10 / 2” = fracție, „√(…)” = radical cu bară. Aria mică a trunchiului = **B′** (era b, ca latura).
 
 ### R26 — Clasa a 8-a, Algebra cap. 1 „Real Numbers”: RADICALII (`radicals`, Square Roots) — tablă + lecții + teste; culori metalice (it. 1068, 24 Dec 2026)
 - **Tabla** (`grade8/`): `rdGeo.tsx` (date `RdEx {k,a,b,c,d,v}`, `makeRd`, `rdExamples` — fiecare caz cu tragerea lui; `rdText`, `rdCheck`, `RdSeg`, `RdFig`, `RdIcon`), `rdStory.ts`, `RadicalsBoard.tsx`; tur `tours/rdStops.ts`. 7 cazuri: latura pătratului (cursor „Try √x” 1–100), scoate factorul, bagă factorul (compară arii), radicali asemenea, înmulțit / împărțit, fără radical jos, conjugata. Cazurile 4 și 5 au câte două feluri (`v`, taste rotunde `Way`, cu numerele lor).
@@ -1150,3 +1151,12 @@ Julian: "6 · 27.7 — where does 27.7 come from? The small base's side, the dis
 - Scroll measured: none at 2056×1203 (22px), 1440×900, 1440×780, 820×1180; 1180×820 only the text at the pentagon / hexagon frustum (79–90 px); 768×1024 only the text (up to 248 px); phone: text window as before.
 - Not checked: a phone held sideways, a real phone or tablet; Explain to Me was run with the sound off.
 - Left as is: r′ sometimes stands a little above the top (else it would lie on an edge); the pentagon's r is given.
+
+### 1113 — Volume: Lessons and Testing as the board (26 Dec)
+Julian: "go on with that, and make sure it is uniform and right everywhere."
+- All 14 lessons (Learn, Show me) and the test's kinds: every number has its row — the regular base from one triangle, r and r′, R − r, the squares inside a frustum's bracket, 3 · V for a cone's height, r³; "V = 1/3 · …" as on the board (before: "… / 3"); π put in as 3.14.
+- Pictures: only the lines the page speaks of (before: R, e, d, D with no word about them); the values come once the page is said; the PDF has them too.
+- The frustum's small area is B′ on the board, in the lessons and the tests: "b" was also the side of a rectangle or a triangle.
+- `frbase`: the answer now follows the rounded sum that is written (two decimals), the question says "to one decimal".
+- voice.ts: "′" is said "prime".
+- Seen: every page at 1440×900; the longest ones also at 2056×1203 (22px), 820×1180, 390×760, 844×390; Try it, a Pro test, the PDF's pages. Not listened to with the voice on.

@@ -33,8 +33,8 @@ export const PYR_BASES: PyrBase[] = [
   { id: 'rhombus', name: 'Rhombus', pts: a => [[0, -a / 2], [(a + 2) / 2, 0], [0, a / 2], [-(a + 2) / 2, 0]], area: a => ((a + 2) * a) / 2, how: a => `${a + 2} · ${a} / 2`, rule: 'd₁ · d₂ / 2', say: a => `a rhombus, its diagonals d₁ = ${a + 2} and d₂ = ${a}`, edges: () => [], view: { ax: 18, ay: -162, rho: 1.037, fi: 3, vi: 3, extra: 'diag' }, fr: { ax: 31, ay: 22, fi: 1, vi: 1 } },
   { id: 'para', name: 'Parallelogram', pts: a => { const hb = a - 2; return [[-a / 2 - 1, -hb / 2], [a / 2 - 1, -hb / 2], [a / 2 + 1, hb / 2], [-a / 2 + 1, hb / 2]]; }, area: a => a * (a - 2), how: a => `${a} · ${a - 2}`, rule: 'b · height', say: a => `a parallelogram, side b = ${a}, ${a - 2} between its long sides`, edges: a => [[2, `b = ${a}`]], view: { ax: 26, ay: 21, rho: 0.727, fi: 3, vi: 2, extra: 'none' } },
   { id: 'tri', name: 'Triangle', pts: a => { const b = a + 2, t = a; return [[-b / 2, -t / 3], [b / 2, -t / 3], [0, (2 * t) / 3]]; }, area: a => ((a + 2) * a) / 2, how: a => `${a + 2} · ${a} / 2`, rule: 'b · height / 2', say: a => `a triangle, side b = ${a + 2}, ${a} high`, edges: a => [[0, `b = ${a + 2}`]], view: { ax: 21, ay: -94, rho: 0.799, fi: 1, vi: 1, extra: 'tri' }, fr: { ax: 28, ay: 132, fi: 2, vi: 1 } },
-  { id: 'penta', name: 'Pentagon', pts: a => reg(5, side(a), -Math.PI / 2), area: a => r1(1.7205 * side(a) ** 2), how: a => `5 · ${r1((1.7205 * side(a) ** 2) / 5)}`, rule: '5 equal triangles', say: a => `a regular pentagon, side a = ${side(a)}: five equal triangles from the centre`, edges: a => [[0, `a = ${side(a)}`]], view: { ax: 17, ay: -135, rho: 1.085, fi: 1, vi: 4, extra: 'none' }, fr: { ax: 29, ay: -133, fi: 1, vi: 4 } },
-  { id: 'hexa', name: 'Hexagon', pts: a => reg(6, side(a), 0), area: a => r1(2.5981 * side(a) ** 2), how: a => `6 · ${r1((2.5981 * side(a) ** 2) / 6)}`, rule: '6 equal triangles', say: a => `a regular hexagon, side a = ${side(a)}: six equal triangles from the centre`, edges: a => [[0, `a = ${side(a)}`]], view: { ax: 30, ay: -139, rho: 1, fi: 4, vi: 4, extra: 'hex' }, fr: { ax: 22, ay: -110, fi: 4, vi: 4 } },
+  { id: 'penta', name: 'Pentagon', pts: a => reg(5, side(a), -Math.PI / 2), area: a => r1(1.7205 * side(a) ** 2), how: a => `5 · ${regNums('penta', side(a)).tri}`, rule: '5 equal triangles', say: a => `a regular pentagon, side a = ${side(a)}: five equal triangles from the centre`, edges: a => [[0, `a = ${side(a)}`]], view: { ax: 17, ay: -135, rho: 1.085, fi: 1, vi: 4, extra: 'none' }, fr: { ax: 29, ay: -133, fi: 1, vi: 4 } },
+  { id: 'hexa', name: 'Hexagon', pts: a => reg(6, side(a), 0), area: a => r1(2.5981 * side(a) ** 2), how: a => `6 · ${regNums('hexa', side(a)).tri}`, rule: '6 equal triangles', say: a => `a regular hexagon, side a = ${side(a)}: six equal triangles from the centre`, edges: a => [[0, `a = ${side(a)}`]], view: { ax: 30, ay: -139, rho: 1, fi: 4, vi: 4, extra: 'hex' }, fr: { ax: 22, ay: -110, fi: 4, vi: 4 } },
 ];
 export const frView = (pb: PyrBase): FrView => pb.fr ?? pb.view;
 // V = 1/3 · B · h, a whole number or one decimal
@@ -54,3 +54,9 @@ export function pyrRad(b: PyrBase, a: number): PyrRad {
 }
 // the regular polygons' side (pentagon, hexagon)
 export const pyrSide = side;
+// (it. 1112–1113) a regular base from one of its equal triangles, as Learning, the lessons and the tests all write it: r (from the centre O straight
+// to a side) and that triangle's area, each to two decimals — the area from the r that is written
+export function regNums(id: string, sd: number): { n: number; r: number; r2: number; tri: number } {
+  const n = id === 'penta' ? 5 : 6, r2 = n === 5 ? (sd / (2 * Math.tan(Math.PI / 5))) ** 2 : 0.75 * sd * sd, two = (x: number) => Math.round(x * 100 + 1e-6) / 100, r = two(Math.sqrt(r2));
+  return { n, r, r2, tri: two((sd * r) / 2) };
+}

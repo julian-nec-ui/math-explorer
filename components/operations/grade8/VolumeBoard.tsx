@@ -12,7 +12,7 @@ import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, topOk, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
-import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, setPyrBaseIx, type PyrBase } from './pyrBases';
+import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, setPyrBaseIx, type PyrBase, regNums } from './pyrBases';
 import { PyrCarousel, pyrRowH } from './PyrCarousel';
 import { ShapeCarousel } from './ShapeCarousel';
 import { LinesScroll } from './LinesScroll';
@@ -178,7 +178,7 @@ const sq2 = (x: number): ReactNode => <>{fm(x)}²</>;
 const isMany = (pb: PyrBase) => pb.id === 'penta' || pb.id === 'hexa';
 export function baseRows(pb: PyrBase, a: number): { r: Line[]; tri1: Line[]; B: Line; R: Line; triA: number; c: number } {
   const g = pyrRad(pb, a), sd = pyrSide(a), { R2, r2 } = pyrLens(pb, a), r = Math.sqrt(r2), R = Math.sqrt(R2), B = pb.area(a), n = pb.id === 'penta' ? 5 : 6;
-  const x = Math.abs(g.V[0]), z = Math.abs(g.V[1]), E = (v: number) => (two(v) ? <Q /> : <AP />), triA = (sd * Number(fm(r))) / 2;
+  const x = Math.abs(g.V[0]), z = Math.abs(g.V[1]), E = (v: number) => (two(v) ? <Q /> : <AP />), triA = isMany(pb) ? (sd * regNums(pb.id, sd).r) / 2 : 0;
   const kr = { k: 'From O to a side', kc: PY_S, id: 'r' }, kR = { k: 'From O to a corner', kc: PY_E, id: 'R' };
   // (the slanted side of a rhombus, a parallelogram, a triangle: its two legs)
   const legs: [number, number] = pb.id === 'rhombus' ? [(a + 2) / 2, a / 2] : pb.id === 'para' ? [2, a - 2] : [(a + 2) / 2, a], c2 = legs[0] ** 2 + legs[1] ** 2, c = Math.sqrt(c2);
@@ -196,7 +196,7 @@ export function baseRows(pb: PyrBase, a: number): { r: Line[]; tri1: Line[]; B: 
   return {
     r: rr, R: Rl, triA, c,
     tri1: isMany(pb) ? [{ k: 'One triangle', kc: PY_S, id: 'tri1', l: <M><Fr a="a · r" b={2} /> <Q /> <Fr a={`${sd} · ${fm(r)}`} b={2} /> {E(triA)} {fm(triA)}</M> }] : [],
-    B: isMany(pb) ? { k: 'Base area', id: 'B', l: <M>B <Q /> {n} triangles <Q /> {n} <D /> {fm(triA)} <AP /> {fm(B)}</M> } : { k: 'Base area', id: 'B', l: <M>B <Q /> {over(pb.rule)} <Q /> {over(pb.how(a))} <Q /> {fm(B)}</M> },
+    B: isMany(pb) ? { k: 'Base area', id: 'B', l: <M>B <Q /> {n} triangles <Q /> {n} <D /> {fm(triA)} {Math.abs(n * triA - B) < 1e-6 ? <Q /> : <AP />} {fm(B)}</M> } : { k: 'Base area', id: 'B', l: <M>B <Q /> {over(pb.rule)} <Q /> {over(pb.how(a))} <Q /> {fm(B)}</M> },
   };
 }
 // (it. 1112, Julian: "write them on the picture too, once worked out") the value of each line worked out, as it stands by its letter on the picture
@@ -265,10 +265,10 @@ function frPyrLines(e: Ex, withPy: boolean, pb: PyrBase): Line[] {
   ] : [
     { k: 'On top', id: 'top', l: topSay(pb, F.a) },
     ...(isMany(pb) ? rows.r : []), ...rows.tri1, { ...rows.B, k: 'Big base' },
-    { k: 'Small base', id: 'bA', l: <M>b <Q /> <Fr a={1} b={2} /> <D /> <Fr a={1} b={2} /> <D /> B <Q /> <Fr a={fm(F.B)} b={4} /> {Eq(F.B / 4)} {fm(F.bA)}</M> },
-    { k: 'In between', id: 'mid', l: <M><Rad>B <D /> b</Rad> <Q /> <Rad>B <D /> B/4</Rad> <Q /> <Fr a="B" b={2} /> <Q /> {fm(F.mid)}</M> },
-    { k: 'Their sum', id: 'sum', l: <M>B + b + <Rad>B <D /> b</Rad> <Q /> {fm(F.B)} + {fm(F.bA)} + {fm(F.mid)} <Q /> {fm(F.S)}</M> },
-    { k: 'Volume', id: 'V', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> h <D /> (B + b + <Rad>B <D /> b</Rad>)</M>, big: true },
+    { k: 'Small base', id: 'bA', l: <M>B′ <Q /> <Fr a={1} b={2} /> <D /> <Fr a={1} b={2} /> <D /> B <Q /> <Fr a={fm(F.B)} b={4} /> {Eq(F.B / 4)} {fm(F.bA)}</M> },
+    { k: 'In between', id: 'mid', l: <M><Rad>B <D /> B′</Rad> <Q /> <Rad>B <D /> B/4</Rad> <Q /> <Fr a="B" b={2} /> <Q /> {fm(F.mid)}</M> },
+    { k: 'Their sum', id: 'sum', l: <M>B + B′ + <Rad>B <D /> B′</Rad> <Q /> {fm(F.B)} + {fm(F.bA)} + {fm(F.mid)} <Q /> {fm(F.S)}</M> },
+    { k: 'Volume', id: 'V', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> h <D /> (B + B′ + <Rad>B <D /> B′</Rad>)</M>, big: true },
     { k: 'So', id: 'so', l: <M>V <Q /> <Fr a={1} b={3} /> <D /> {h} <D /> {fm(F.S)} {Eq(F.V)} <Ok>{fm(F.V)}</Ok></M> },
   ];
   // (from O out to the middle of a side r, from O' to the middle of the top's r' — the trapezoid's bases; or to the corners R, R')
@@ -619,7 +619,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
         if (!(await next())) return false;
         await tell(`Now one triangle from O to that side. The side is ${sd}, the height is r. Its area: ${sd} · ${fm(rv)} / 2${ex2(triA) ? ' =' : ', about'} ${fm(triA)}.`, [['triangle', dr('tri1', 500)], ['area', () => set({ f: at('tri1') })]], { fig: true });
         if (!(await next())) return false;
-        await tell(`The base has ${n} triangles like it. B = ${n} · ${fm(triA)}, about ${fm(pb.area(A0))}.`, [['B', () => set({ f: at('B') })]]);
+        await tell(`The base has ${n} triangles like it. B = ${n} · ${fm(triA)}${Math.abs(n * triA - pb.area(A0)) < 1e-6 ? ' =' : ', about'} ${fm(pb.area(A0))}.`, [['B', () => set({ f: at('B') })]]);
         return next();
       };
       // (it. 993, Julian) a pyramid, after its volume: R and the edge e, r and the slanted height s — each right triangle
@@ -782,7 +782,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
         if (F.sq) {
           await tell(`Its volume uses three squares: the big one, a squared, the small one, b squared, and one in between, a · b. Their sum: ${F.a * F.a} + ${F.a * F.b} + ${F.b * F.b} = ${F.S}.`, [['sum', () => set({ f: at('sum') })]]);
         } else {
-          await tell(`The top is half as long and half as wide, so its area is half of a half, a quarter: b = ${fm(F.B)} / 4 = ${about(F.bA)}. In between them, the square root of B · b is half of B: ${fm(F.mid)}. Their sum: ${fm(F.S)}.`, [['quarter', () => set({ f: at('bA') })], ['between', () => set({ f: at('mid') })], ['sum', () => set({ f: at('sum') })]]);
+          await tell(`The top is half as long and half as wide, so its area is half of a half, a quarter: B′ = ${fm(F.B)} / 4 = ${about(F.bA)}. In between them, the square root of B · B′ is half of B: ${fm(F.mid)}. Their sum: ${fm(F.S)}.`, [['quarter', () => set({ f: at('bA') })], ['between', () => set({ f: at('mid') })], ['sum', () => set({ f: at('sum') })]]);
         }
         if (!(await next(900))) return;
         await tell('Like a pyramid, it holds 1/3 · h, times that sum.', [['holds', () => set({ f: at('V') })]]);
@@ -808,7 +808,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           if (!(await triSay(LL, 'l', `Take it out. Pythagoras: l squared = h squared + R squared = ${Hh * Hh} + ${fm(F.R2)} = ${fm(F.v2)}. So l is ${rootSay(F.v2, ex2(F.v2))}.`))) return;
         }
         if (!(await next())) return;
-        await say(F.sq ? 'Done! A pyramid frustum holds 1/3 · h · (a² + a · b + b²).' : 'Done! A pyramid frustum holds 1/3 · h · (B + b + the square root of B · b).', true);
+        await say(F.sq ? 'Done! A pyramid frustum holds 1/3 · h · (a² + a · b + b²).' : 'Done! A pyramid frustum holds 1/3 · h · (B + B′ + the square root of B · B′).', true);
       } else if (t === 3) {
         const q = e0.a;
         await tell(`From one corner straight to the next: that is an edge, a = ${q}. All the edges are the same. A cube is a square lifted up as high as it is wide.`, [...draw('a', 'corner', 'straight', 'next'), ['square', () => set({ f: 1 })]], { fig: true });
