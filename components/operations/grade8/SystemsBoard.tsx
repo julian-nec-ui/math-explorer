@@ -115,15 +115,15 @@ export default function SystemsBoard({ num1, run, onStatus, onDone, availableWid
   const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setX(null); setEnter(q => q + 1); };
   const seg = (a: number, b: number) => { const q = Math.max(0, Math.min(1, (pr - a) / (b - a))); return q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; };
   const v = (k: string) => p[k] ?? 0;
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const ch = low ? 42 : phone ? 62 : w < 520 ? 66 : 84, on1 = run2 ? v('c1') > 0 : true, on2 = run2 ? v('c2') > 0 : true;
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const ch = low ? 42 : phone ? 62 : w < 520 * rk ? 66 * rk : 84 * rk, on1 = run2 ? v('c1') > 0 : true, on2 = run2 ? v('c2') > 0 : true;
     return (
       <div className="w-full h-full">
         <div className={`flex justify-center ${phone ? 'gap-2 px-2.5' : 'gap-4 px-3'}`} style={{ height: ch, perspective: 900 }}>
-          <div className="flex-1 max-w-[20rem]"><SysCard label={low ? '' : 'LINE 1'} c="a" on={on1} small={phone || w < 520} tiny={low}>{eqText(s.m1, s.b1)}</SysCard></div>
-          <div className="flex-1 max-w-[20rem]"><SysCard label={low ? '' : 'LINE 2'} c="b" on={on2} small={phone || w < 520} tiny={low}>{eq2Text(s)}</SysCard></div>
+          <div className="flex-1 max-w-[20rem]"><SysCard label={low ? '' : 'LINE 1'} c="a" on={on1} small={phone || w < 520 * rk} tiny={low}>{eqText(s.m1, s.b1)}</SysCard></div>
+          <div className="flex-1 max-w-[20rem]"><SysCard label={low ? '' : 'LINE 2'} c="b" on={on2} small={phone || w < 520 * rk} tiny={low}>{eq2Text(s)}</SysCard></div>
         </div>
-        <SGraph s={s} id="syb" W={w} H={h - ch - 4} fs={low ? 10 : phone ? 12 : w < 600 ? 13 : 15} pr={run2 ? [v('l1'), v('l2'), v('pt')] : [seg(0.05, 0.5), seg(0.35, 0.8), seg(0.8, 1)]} at={run2 || x === null ? undefined : x} label={x === null || x === s.x} />
+        <SGraph s={s} id="syb" W={w} H={h - ch - 4} fs={low ? 10 : phone ? 12 : w < 600 * rk ? 13 * rk : 15 * rk} pr={run2 ? [v('l1'), v('l2'), v('pt')] : [seg(0.05, 0.5), seg(0.35, 0.8), seg(0.8, 1)]} at={run2 || x === null ? undefined : x} label={x === null || x === s.x} />
       </div>
     );
   };

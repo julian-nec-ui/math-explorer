@@ -5,6 +5,7 @@
 // the interval a glass tube on it, each end a full ball (in) or an empty ring (out) with its bracket standing over it, the
 // notation on a plate above, and numbers tried on it as marbles. Everything is drawn from `p` (0 … 1), so the voice can
 // bring each part at its word; at rest the ends and the marble are dragged with a finger
+import { remK } from '../../math/remK';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 
@@ -54,11 +55,11 @@ export function IvLine({ ex, c, cc, p = IV_ALL, w, h, marbles = [], ints = 0, on
   const id = useId().replace(/[^a-zA-Z0-9]/g, ''), svg = useRef<SVGSVGElement>(null);
   const { iv, lo, hi } = ex, at = (k: string) => cl(p[k] ?? 0);
   const pad = Math.max(24, w * 0.055), u = (w - 2 * pad) / (hi - lo), X = (v: number) => pad + (v - lo) * u;
-  const tr = Math.max(8, Math.min(26, h * 0.055, u * 0.42)), br = tr * 1.42;
-  const wide = Math.max(...[lo, hi, iv.a ?? 0, iv.b ?? 0].map(v => num(v).length)), fs = Math.max(11, Math.min(26, h * (flat ? 0.086 : 0.06), (u - 3) / (wide * 0.6)));
-  const chipF = Math.max(17, Math.min(54, h * 0.125, w * 0.085)), chipH = chipF * 1.62, chipY = Math.max(5, h * 0.025);
+  const tr = Math.max(8, Math.min(26 * remK(), h * 0.055, u * 0.42)), br = tr * 1.42;
+  const wide = Math.max(...[lo, hi, iv.a ?? 0, iv.b ?? 0].map(v => num(v).length)), fs = Math.max(11, Math.min(26 * remK(), h * (flat ? 0.086 : 0.06), (u - 3) / (wide * 0.6)));
+  const chipF = Math.max(17, Math.min(54 * remK(), h * 0.125, w * 0.085)), chipH = chipF * 1.62, chipY = Math.max(5, h * 0.025);
   // (the numbers clear of the dots at the ends)
-  const gapN = Math.max(tr + 9, br + 4), yR = Math.min(h * (flat ? 0.72 : 0.655), h - fs * (flat ? 1.5 : 3.5) - gapN), tagF = Math.max(11, Math.min(26, h * (flat ? 0.085 : 0.062))), tagY = chipY + chipH + tagF * 1.05;
+  const gapN = Math.max(tr + 9, br + 4), yR = Math.min(h * (flat ? 0.72 : 0.655), h - fs * (flat ? 1.5 : 3.5) - gapN), tagF = Math.max(11, Math.min(26 * remK(), h * (flat ? 0.085 : 0.062))), tagY = chipY + chipH + tagF * 1.05;
   const bT = tagY + tagF * 0.75, bB = yR - br - 5, bH = Math.max(12, Math.min(h * 0.24, bB - bT)), sw = Math.max(3.4, Math.min(7, bH * 0.13));
   const x0 = iv.a === null ? 6 : X(iv.a), x1 = iv.b === null ? w - 6 : X(iv.b), f = at('fill');
   // (the tube grows from its end that is there; with both, from the left one)

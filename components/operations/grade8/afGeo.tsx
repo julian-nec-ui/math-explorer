@@ -5,6 +5,7 @@
 // multiplied by what is missing); multiplying joins the two fractions into one; dividing turns the second over first. The figure is a
 // row of chips that move at the story's parts (as Like terms' tiles): each item has a start, moves (`path`), comes in (`ap`), goes
 // (`vz`), may be struck through (`st`). The numbers from a seed
+import { remK } from '../../math/remK';
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 
@@ -133,7 +134,7 @@ export function FracFig({ e, p, w, h }: { e: AfEx; p: Record<string, number>; w:
   // (the room: every place of every item)
   let x0 = 1e9, x1 = -1e9;
   I.forEach(it => [it.at, ...it.path.map(q => q[1])].forEach(q => { x0 = Math.min(x0, q[0] - it.w / 2); x1 = Math.max(x1, q[0] + it.w / 2); }));
-  const fs = Math.min((w - 16) / (x1 - x0 + 0.6), h / 4.4, 44), cx = w / 2 - ((x0 + x1) / 2) * fs, cy = h / 2;
+  const fs = Math.min((w - 16) / (x1 - x0 + 0.6), h / 4.4, 44 * remK()), cx = w / 2 - ((x0 + x1) / 2) * fs, cy = h / 2;
   const X = (v: number) => cx + v * fs, Y = (v: number) => cy + v * fs;
   return (
     <svg data-af-fig viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block overflow-visible" role="img" aria-label="algebraic fractions">

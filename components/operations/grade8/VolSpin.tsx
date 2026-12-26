@@ -7,7 +7,7 @@
 // at every turn. The right triangle h – r – D in green #70DB70 (Julian: only that colour, thin, sharp — no dark line
 // under it); the white diameter stops where the green radius starts (never two lines on top of each other). The labels
 // outside the triangle; a label whose line points at you (too short to read) is left out
-import { remK } from './remK';
+import { remK } from '../../math/remK';
 import { KeyIcon } from '../../ui/KeyIcon';
 import { calm, keyC } from './bigKey';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';

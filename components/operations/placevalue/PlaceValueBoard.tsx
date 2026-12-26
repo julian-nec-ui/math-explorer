@@ -6,6 +6,7 @@
 // each in its column's colour, and the number is written out: 4 tens + 7 ones = 40 + 7. Slow, so a child can follow;
 // every step's words in the balloon and read aloud (the page's explain timing: Pause / Prev / Next as on every board).
 // Drawn in one SVG (it scales with the board, nothing runs into the words under it)
+import { remK } from '../../math/remK';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { barsTop } from '../../explorer/balloonPlace';
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
@@ -126,10 +127,11 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
     const id = window.setInterval(f, 500);
     return () => window.clearInterval(id);
   }, []);
-  const avH = availableHeight ? Math.max(200, availableHeight - (barRoom ? barRoom + 12 : 0)) : availableHeight;
-  const byH = avH ? ((avH - Math.min(250, avH * 0.3)) * VW) / VH : Infinity;
+  const rk = remK(); // (it. 1102: the browser's letters bigger than 16px — the picture as much bigger)
+  const avH = availableHeight ? Math.max(200 * rk, availableHeight * rk - (barRoom ? barRoom + 12 : 0)) : availableHeight;
+  const byH = avH ? ((avH - Math.min(250 * rk, avH * 0.3)) * VW) / VH : Infinity;
   // (with How to use's bar it may be smaller: a phone held sideways had it at its smallest and the number still under the bar)
-  const w = Math.round(Math.max(barRoom ? 200 : 280, Math.min(1000, (availableWidth ?? 640) - 16, byH)));
+  const w = Math.round(Math.max(barRoom ? 200 : 280, Math.min(1000 * rk, (availableWidth ?? 640) * rk - 16, byH)));
   const cube = (s: Spot, i: number) => {
     const c = s.tens ? PV_TENS : PV_ONES;
     const style: CSSProperties = { transform: `translate(${s.x}px, ${s.y}px)`, opacity: s.show ? 1 : 0, transition: 'transform 1.1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s' };

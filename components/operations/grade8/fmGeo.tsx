@@ -5,6 +5,7 @@
 // taken off the top and one off the side, the corner taken twice so given back; (x − b)(x + b) a square x² without its corner b², the
 // rest cut and turned into a rectangle x + b by x − b; (x + p)(x + q) a rectangle of four pieces, px and qx together. The letter x is
 // drawn as a length of its own (longer than any number), the numbers in units. The figure only follows the story's parts
+import { remK } from '../../math/remK';
 import { type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { LtT } from './ltGeo';
@@ -97,8 +98,8 @@ export function AreaFig({ e, p, w, h }: { e: FmEx; p: Record<string, number>; w:
     if (m > 0.8) side.push({ s: `x² − ${b * b}`, x: (L + b) / 2, y: (L - b) / 2, o: cl((m - 0.8) / 0.2) });
   }
   // (the room: the pieces, and the words round them — on the left and on top)
-  const lx0 = -1.75, ty0 = -1.35, by1 = H0 + 0.9, u = Math.min((w - 12) / (W0 - lx0 + 0.4), (h - 8) / (by1 - ty0), 70), ox = (w - (W0 - lx0) * u) / 2 - lx0 * u, oy = (h - (by1 - ty0) * u) / 2 - ty0 * u;
-  const X = (v: number) => ox + v * u, Y = (v: number) => oy + v * u, fs = Math.max(13, Math.min(26, u * 0.8));
+  const lx0 = -1.75, ty0 = -1.35, by1 = H0 + 0.9, u = Math.min((w - 12) / (W0 - lx0 + 0.4), (h - 8) / (by1 - ty0), 70 * remK()), ox = (w - (W0 - lx0) * u) / 2 - lx0 * u, oy = (h - (by1 - ty0) * u) / 2 - ty0 * u;
+  const X = (v: number) => ox + v * u, Y = (v: number) => oy + v * u, fs = Math.max(13, Math.min(26 * remK(), u * 0.8));
   return (
     <svg data-fm-fig viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block overflow-visible" role="img" aria-label="the formula as an area">
       {outline && outline.o > 0.01 && <rect x={X(outline.x)} y={Y(outline.y)} width={outline.w * u} height={outline.h * u} fill="none" stroke="#e2e8f0" strokeWidth={2} strokeDasharray={`${(outline.w + outline.h) * 2 * u}`} strokeDashoffset={(1 - outline.o) * (outline.w + outline.h) * 2 * u} opacity={0.85} />}

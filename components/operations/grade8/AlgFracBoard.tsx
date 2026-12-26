@@ -44,8 +44,8 @@ export default function AlgFracBoard({ num1, run, onStatus, onDone, availableWid
   rk.forEach((key, i) => { const a0 = 0.1 + (i / rk.length) * 0.86, b0 = 0.1 + ((i + 1) / rk.length) * 0.86; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 1 : 0;
   const T = afText(e), C = afAt(e, x), ok = C.qv !== null && C.av !== null && Math.abs(C.qv - C.av) < 1e-9;
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const eh = low ? 44 : phone ? 62 : 84;
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const eh = low ? 44 : phone ? 62 : 84 * rk;
     return (
       <div className="w-full h-full flex flex-col items-center">
         <div data-af-eq className="shrink-0 grid place-items-center font-bold [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '0.95rem' : phone ? '1.2rem' : '1.75rem', lineHeight: 1, fontFamily: "Georgia, 'Times New Roman', serif" }}>

@@ -9,6 +9,7 @@
 //   dots and the minutes after them, and turns the hands of the clock to the same time.
 // Colours tie the two clocks: the hour blue (the short hand), the minutes orange (the long hand). New Numbers picks
 // the amount / the time from N1. Slow, every step's words in the balloon (under the answer, never over the picture)
+import { remK } from '../../math/remK';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { useAlignToBand } from '../../explorer/alignToBand';
 import { barsTop } from '../../explorer/balloonPlace';
@@ -356,25 +357,26 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
     const id = window.setInterval(f, 500);
     return () => window.clearInterval(id);
   }, []);
-  const avW = (availableWidth ?? 640) - 16;
-  const avH = availableHeight ? Math.max(220, availableHeight - (barRoom ? barRoom + 12 : 0)) : 600;
-  const w = Math.round(Math.max(260, Math.min(900, avW)));
+  const rk = remK(); // (it. 1102: the browser's letters bigger than 16px — the pictures as much bigger)
+  const avW = (availableWidth ?? 640) * rk - 16;
+  const avH = availableHeight ? Math.max(220 * rk, availableHeight * rk - (barRoom ? barRoom + 12 : 0)) : 600;
+  const w = Math.round(Math.max(260, Math.min(900 * rk, avW)));
   // Money: the coins' picture, its own units (rows of coins), scaled to the width and to the room in height
   // (the picture's width follows how many coins there are: three coins fill it as well as ten; at most 1.8 times its own
   // size, so a few coins don't become giant)
   const natural = coins.reduce((s, c, i) => s + itemW(c) + (i ? 14 : 0), 0) + 24;
   const VW = narrow ? 360 : Math.min(620, Math.max(320, natural));
   const lay = useMemo(() => layoutCoins(coins, VW), [coins, VW]);
-  const roomH = avH - Math.min(240, avH * 0.42);
-  const moneyW = Math.round(Math.max(240, Math.min(w, (roomH * VW) / lay.VH, narrow ? w : 760, VW * 1.8)));
+  const roomH = avH - Math.min(240 * rk, avH * 0.42);
+  const moneyW = Math.round(Math.max(240, Math.min(w, (roomH * VW) / lay.VH, narrow ? w : 760 * rk, VW * 1.8 * rk)));
   // Time: the clock as big as fits — beside the display on a wide board, above it on a narrow one
   // (it. 1074, Julian) a phone held upright: small enough for the keys, the clock, its display and the balloon to be on the screen together
   // (all but the clock: ~560px)
   const [winH] = useState(() => (typeof window === 'undefined' ? 844 : window.innerHeight));
-  const clockSize = Math.round(Math.max(150, narrow ? Math.max(180, Math.min(w - 8, 300, roomH, winH - 560)) : Math.min(w * 0.48, 340, winH < 600 ? winH - 180 : roomH)));
+  const clockSize = Math.round(Math.max(150, narrow ? Math.max(180, Math.min(w - 8, 300, roomH, winH - 560)) : Math.min(w * 0.48, 340 * rk, winH < 600 ? winH - 180 : roomH)));
   const time = mode !== 'money';
   // (a board under 560px — a phone, a phone held sideways: the switch smaller, in one row, the display smaller)
-  const compact = w < 560;
+  const compact = w < 560 * rk;
   // (it. 880, Julian) a phone held upright: the switches at the Explain to Me box's edges — Money | Time from its left
   // edge, Read clock | Read digital to its right one
   const pillsRef = useRef<HTMLDivElement>(null);

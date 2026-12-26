@@ -41,8 +41,8 @@ export default function FormulasBoard({ num1, run, onStatus, onDone, availableWi
   rk.forEach((key, i) => { const a0 = 0.08 + (i / rk.length) * 0.88, b0 = 0.08 + ((i + 1) / rk.length) * 0.88; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 2 : t > 0.5 ? 1 : 0;
   const T = fmText(e), C = fmAt(e, x);
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const eh = low ? 30 : phone ? 42 : 60;
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const eh = low ? 30 : phone ? 42 : 60 * rk;
     return (
       <div className="w-full h-full flex flex-col items-center">
         <div data-fm-eq className="shrink-0 grid place-items-center font-bold [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1.05rem' : phone ? '1.4rem' : '2rem', lineHeight: 1, fontFamily: "Georgia, 'Times New Roman', serif" }}>

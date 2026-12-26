@@ -5,6 +5,7 @@
 // aloud, its picture on the board (the balls, dice, table or tree counted one by one), Pause / Prev / Next as on every
 // board (the same explain timing). The problem comes from the page's numbers (a seed): the board is made anew for every
 // run, and it keeps its problem
+import { remK } from '../../math/remK';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { PROB_KINDS, type ProbKind, makeProb, rngOf } from '../../testing/model/probModel';
@@ -75,7 +76,7 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
       const d = beside && btn ? Math.max(0, btn.left - a.left) : 0;
       // (as wide as leaves the same room on its right; moved — a transform, nothing else moves — so that its left edge is
       // How to use's: measured where it stands without the move)
-      const w = rows ? Math.round(over.width) : Math.max(280, Math.floor(beside ? a.width - 16 - 2 * d : (availRef.current ? availRef.current - 16 : a.width - 16)));
+      const w = rows ? Math.round(over.width) : Math.max(280, Math.floor(beside ? a.width - 16 * remK() - 2 * d : (availRef.current ? availRef.current - 16 : a.width - 16)));
       const natural = root.getBoundingClientRect().left - txRef.current;
       const tx = (beside || rows) && btn ? Math.round(btn.left - natural) : 0;
       txRef.current = tx;

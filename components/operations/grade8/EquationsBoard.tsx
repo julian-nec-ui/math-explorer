@@ -66,8 +66,8 @@ export default function EquationsBoard({ num1, run, onStatus, onDone, availableW
   const go = () => { window.clearTimeout(wait.current); if (st === 0) { setSt(1); wait.current = window.setTimeout(() => setSt(2), 1100); } else setSt(st >= 4 ? 0 : st === 1 ? 2 : st + 1); };
   const pick = (t: number) => { if (t === tab) return; window.clearTimeout(wait.current); mem.tab = t; setTab(t); setSt(0); setEnter(n => n + 1); };
   const S = run2 ? { rm: p.rm ?? 0, tilt: p.tilt ?? 0, grp: !!p.grp, one: !!p.one, eq: p.eq ?? 0 } : { rm: Math.min(2, st), tilt: st === 1 ? 1 : 0, grp: st >= 3, one: st >= 4, eq: st < 2 ? 0 : st < 4 ? 1 : 2 };
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const near = w < 480, eh = low ? 30 : phone ? 44 : 60, k = Math.min(w / (near ? 460 : 640), (h - eh) / 296);
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const near = w < 480 * rk, eh = low ? 30 : phone ? 44 : 60 * rk, k = Math.min(w / (near ? 460 : 640), (h - eh) / 296);
     return (
       <div className="w-full h-full flex flex-col items-center justify-center overflow-clip">
         <div className="shrink-0 grid place-items-center [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1.2rem' : phone ? '1.8rem' : '2.5rem', lineHeight: 1 }}>

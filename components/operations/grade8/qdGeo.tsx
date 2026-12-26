@@ -4,6 +4,7 @@
 // seen on the curve y = ax² + bx + c, where it meets the x axis. Five tabs: x² = c (a number and its minus), two numbers (factored: a product
 // is 0 when a factor is 0), x in both (x(x − b) = 0), the formula (Δ = b² − 4ac), one or none (the curve touches the axis, then lifted
 // clear of it). The figure follows the story's parts: the curve drawn (`g`), the answers dropped onto the axis (`r`), lifted (`u`)
+import { remK } from '../../math/remK';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 
@@ -57,7 +58,7 @@ export function ParaFig({ e, p, w, h, x, ball = true, zk = true }: { e: QdEx; p:
   // (the whole window: the answers and the bottom of the curve with room round them, 0 always in it)
   const xs = [...r, vx, 0], lo0 = Math.floor(Math.min(...xs) - 2), hi0 = Math.ceil(Math.max(...xs) + 2);
   const vy = fAt(e, vx), ylo0 = Math.min(-1, vy - 1), yhi0 = Math.max(fAt(e, lo0), fAt(e, hi0), 3, (e.up ? e.up + 2 : 0)) * 0.75;
-  const fsz = Math.max(11, Math.min(17, h * 0.05)), padL = fsz * 1.6, padB = fsz * 1.8, PW = w - padL - 10, PH = h - padB - 8;
+  const fsz = Math.max(11, Math.min(17 * remK(), h * 0.05)), padL = fsz * 1.6, padB = fsz * 1.8, PW = w - padL - 10, PH = h - padB - 8;
   // (the answers seen close: the window round them, the same shape as the picture)
   const fx0 = Math.min(...r) - 1.4, fx1 = Math.max(...r) + 1.4, fyr = ((fx1 - fx0) * PH) / PW;
   const F = ease(cl(p.zf ?? 0)) * (1 - ease(cl(p.zb ?? 0)));

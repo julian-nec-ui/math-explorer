@@ -6,7 +6,7 @@
 //   1. what runs the explanation: Explain to Me · New Numbers · Stop in their frame, Step delay (its words and its drum one piece), Back
 //   2. the subject's own choices (`more`: Money | Time, Draw line | Read graph …): in as many rows as they need
 // The distances are the page's variables (app/globals.css, --k-…): none is written here
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { CountDrum, STEP_DELAYS_MS, type NumberType } from '../math/shared';
 import type { FracOp } from '../operations/fractions/model';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
@@ -18,7 +18,7 @@ import { PlusMinus } from './PlusMinus';
 import { useGradeNumbers } from './useGradeNumbers';
 import type { Problem, SignMode } from './useProblem';
 import { useGrade } from '../roadmap/grades';
-import { rawPx } from '../operations/grade8/remK';
+import { rawPx } from '../math/remK';
 
 const MS = 900, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const NUMBER_OPS = ['addition', 'subtraction', 'multiplication', 'division'];
@@ -34,6 +34,11 @@ function useRowsPlace(ref: RefObject<HTMLDivElement | null>): { top: number; lef
     const place = () => {
       const row = document.querySelector<HTMLElement>('[data-mode-row]'), sw = row?.querySelector<HTMLElement>('[role="switch"]'), run = el.firstElementChild as HTMLElement | null;
       if (!row || !sw || !run || !sw.offsetHeight || !el.offsetWidth) return;
+      // (it. 1102) opened without a grade every subject has its tab, on a row of its own under the title, where the mode switch stands: the
+      // switch goes under them, and the keys with it (they lay over the tabs)
+      const tabs = document.querySelector<HTMLElement>('[data-head-row] button[data-op]')?.closest('nav')?.getBoundingClientRect(), was = parseFloat(row.style.marginTop) || 0, own = row.getBoundingClientRect(), y = own.top - was;
+      const down = tabs && tabs.height && tabs.bottom > y - 4 && tabs.top < y + own.height && tabs.left < own.right ? Math.round(tabs.bottom + Math.max(px('--k-layer'), (run.offsetHeight - own.height) / 2 + px('--k-gap')) - y) : 0;
+      if (Math.abs(down - was) > 1) row.style.marginTop = down ? `${down}px` : '';
       const s = sw.getBoundingClientRect(), box = el.getBoundingClientRect(), gap = px('--k-gap');
       const need = [...run.children].reduce((w, c) => w + (c as HTMLElement).offsetWidth, 0) + gap * (run.childElementCount - 1);
       const start = row.offsetWidth + 3 * gap;
@@ -48,6 +53,7 @@ function useRowsPlace(ref: RefObject<HTMLDivElement | null>): { top: number; lef
     const later = [250, 1200].map(ms => window.setTimeout(place, ms));
     return () => { ro.disconnect(); window.removeEventListener('resize', place); later.forEach(window.clearTimeout); };
   }, [ref, at.top, at.left]);
+  useEffect(() => () => { const row = document.querySelector<HTMLElement>('[data-mode-row]'); if (row) row.style.marginTop = ''; }, []);
   return at;
 }
 

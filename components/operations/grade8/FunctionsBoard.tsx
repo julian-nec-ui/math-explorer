@@ -76,9 +76,9 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
   const ball = (key: string, left: number, o: number, s: number, gold: boolean, t: number) => o > 0 && (
     <span key={key} className="absolute top-1/2 grid h-[44px] w-[44px] place-items-center rounded-full text-[1.1rem] font-extrabold tabular-nums" style={{ left: `${left}%`, opacity: o, transform: `translate(-50%,-50%) scale(${s})`, background: gold ? 'radial-gradient(circle at 35% 30%,#fff3c9,#f2b84b 55%,#9c6a12)' : 'radial-gradient(circle at 35% 30%,#efe6ff,#a78bfa 55%,#5b3fb0)', color: gold ? '#1a1204' : '#140a2a', boxShadow: '0 7px 11px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.25)' }}>{neg(t)}</span>
   );
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const mh = Math.round(low ? 62 : Math.max(phone ? 86 : 96, Math.min(136, h * 0.27))), now = p.now ?? -1, a = p[`i${now}`] ?? 0, b = p[`o${now}`] ?? 0, q = r.xs[now];
-    const k = Math.min(1.15, mh / 116, (w * 0.44) / 180);
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const mh = Math.round(low ? 62 : Math.max(phone ? 86 : 96 * rk, Math.min(136 * rk, h * 0.27))), now = p.now ?? -1, a = p[`i${now}`] ?? 0, b = p[`o${now}`] ?? 0, q = r.xs[now];
+    const k = Math.min(1.15 * rk, mh / 116, (w * 0.44) / 180);
     const chute = 'absolute top-1/2 -mt-2.5 h-5 w-[34%] rounded-lg bg-[linear-gradient(180deg,#2a3441,#161d27)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.06)]';
     return (
       <div className="w-full h-full">
@@ -89,7 +89,7 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
           <span className="absolute left-1/2 top-1/2 z-[1]" style={{ transform: `translate(-50%,-56%) scale(${k})` }}><Machine r={r} spin={run2 ? (a > 0 && b < 1) : true} /></span>
           {!low && <><span className="absolute bottom-0 left-[4%] text-[0.62rem] font-extrabold tracking-[0.12em]" style={{ color: FN_X }}>INPUT x</span><span className="absolute bottom-0 right-[4%] text-[0.62rem] font-extrabold tracking-[0.12em]" style={{ color: FN_Y }}>OUTPUT f(x)</span></>}
         </div>
-        <FGraph r={r} n={99} curve W={w} H={h - mh - 4} fs={low ? 10 : phone ? 12 : w < 600 ? 13 : 15} ps={run2 ? r.xs.map((_, i) => p[`p${i}`] ?? 0) : undefined} cv={run2 ? p.cv ?? 0 : cv} step={run2 ? p.step ?? 0 : 0} at={run2 ? undefined : x} />
+        <FGraph r={r} n={99} curve W={w} H={h - mh - 4} fs={low ? 10 : phone ? 12 : w < 600 * rk ? 13 * rk : 15 * rk} ps={run2 ? r.xs.map((_, i) => p[`p${i}`] ?? 0) : undefined} cv={run2 ? p.cv ?? 0 : cv} step={run2 ? p.step ?? 0 : 0} at={run2 ? undefined : x} />
       </div>
     );
   };

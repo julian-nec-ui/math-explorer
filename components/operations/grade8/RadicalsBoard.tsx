@@ -51,8 +51,8 @@ export default function RadicalsBoard({ num1, run, onStatus, onDone, availableWi
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 1 : 0, T = rdText(e);
   // (the slider's number: its square, and what is left over)
   const tried: RdEx | null = !run2 && e.k === 0 && m !== null ? { ...e, a: Math.floor(Math.sqrt(m)), b: m } : null;
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const flat = !low && !phone && h < 340, eh = low ? 44 : phone ? 56 : flat ? 58 : 80; // (a low screen: more room for the picture)
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const flat = !low && !phone && h < 340 * rk, eh = low ? 44 : phone ? 56 : flat ? 58 * rk : 80 * rk; // (a low screen: more room for the picture)
     return (
       <div className="w-full h-full flex flex-col items-center">
         <div data-rd-eq className="shrink-0 grid place-items-center font-bold [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1rem' : phone ? '1.3rem' : flat ? '1.45rem' : '1.8rem', lineHeight: 1, fontFamily: 'Inter, system-ui, sans-serif' }}>

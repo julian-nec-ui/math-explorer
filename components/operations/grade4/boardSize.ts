@@ -2,6 +2,7 @@
 // room for the words under the picture — never past 1400px (it. 1030); How to use's bar at the screen's bottom keeps its room
 import { useEffect, useState } from 'react';
 import { barsTop } from '../../explorer/balloonPlace';
+import { remK } from '../../math/remK';
 
 export function useBoardWidth(VW: number, VH: number, availableWidth?: number, availableHeight?: number): number {
   const [barRoom, setBarRoom] = useState(0);
@@ -11,9 +12,12 @@ export function useBoardWidth(VW: number, VH: number, availableWidth?: number, a
     const id = window.setInterval(f, 500);
     return () => window.clearInterval(id);
   }, []);
-  const avH = availableHeight ? Math.max(200, availableHeight - (barRoom ? barRoom + 12 : 0)) : availableHeight;
-  const byH = avH ? ((avH - ((availableWidth ?? 640) < 480 ? Math.min(250, avH * 0.3) : Math.min(290, avH * 0.36))) * VW) / VH : Infinity;
-  return Math.round(Math.max(barRoom ? 200 : 280, Math.min(1400, (availableWidth ?? 640) - 16, byH)));
+  // (it. 1102: the browser's letters bigger than 16px — Julian's Chrome, 22 — : `available…` are counted at 16px, the board in real px: all as much
+  // bigger, or it stood small in the middle of an empty page)
+  const k = remK(), avW = (availableWidth ?? 640) * k;
+  const avH = availableHeight ? Math.max(200 * k, availableHeight * k - (barRoom ? barRoom + 12 : 0)) : availableHeight;
+  const byH = avH ? ((avH - ((availableWidth ?? 640) < 480 ? Math.min(250 * k, avH * 0.3) : Math.min(290 * k, avH * 0.36))) * VW) / VH : Infinity;
+  return Math.round(Math.max(barRoom ? 200 : 280, Math.min(1400 * k, avW - 16, byH)));
 }
 
 // a phone held upright: a narrow board, taller than wide

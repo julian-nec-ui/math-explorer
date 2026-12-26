@@ -48,8 +48,8 @@ export default function InequalBoard({ num1, run, onStatus, onDone, availableWid
   const L = leftAt(e, x), ok = okAt(e, x), heavy = e.sg === '≥' || e.sg === '>' ? -1 : 1;
   const rest: IvP = { eL: seg(0, 0.3), eR: seg(0, 0.3), kL: seg(0.2, 0.4), kR: seg(0.2, 0.4), fill: seg(0.3, 0.75), inf: seg(0.7, 0.85), bL: seg(0.75, 0.95), bR: seg(0.75, 0.95), chip: seg(0.8, 1) };
   const marbles = run2 ? (p.try ?? 0) === 0 ? [] : [{ x: (p.try === 2) === right ? e.s - 1 : p.try === 2 ? e.s + 2 : right ? e.s + 2 : e.s - 1, d: p[`d${p.try}`] ?? 0, v: p[`v${p.try}`] ?? 0 }] : t >= 1 ? [{ x, d: 1, v: 1 }] : [];
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const near = w < 480, eh = low ? 26 : phone ? 36 : 52, lh = Math.round((h - eh) * (low ? 0.5 : 0.48)), bh = h - eh - lh, k = Math.min(w / (near ? 460 : 640), bh / 196), eq = run2 ? p.eq ?? 0 : 0;
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const near = w < 480 * rk, eh = low ? 26 : phone ? 36 : 52 * rk, lh = Math.round((h - eh) * (low ? 0.5 : 0.48)), bh = h - eh - lh, k = Math.min(w / (near ? 460 : 640), bh / 196), eq = run2 ? p.eq ?? 0 : 0;
     // (the minus: until the numbers jump, the sentence stands big in their place)
     const wait = neg && run2 && !p.jump;
     return (
@@ -58,7 +58,7 @@ export default function InequalBoard({ num1, run, onStatus, onDone, availableWid
           {eq === 0 ? <IqT a={e.a} b={e.b} sg={e.sg} c={e.c} /> : eq === 1 ? <IqT a={e.a} sg={e.sg} c={e.c - e.b} /> : <IqT a={1} sg={outSg(e)} c={e.s} />}
         </div>
         <div className="shrink-0 grid place-items-center" style={{ height: bh }}>
-          {neg ? <div style={{ opacity: run2 ? (p.jump ? 1 : 0) : 1, transition: 'opacity .5s' }}><JumpFig t={run2 ? p.t ?? 0 : jump} w={Math.min(w, 640)} h={bh} /></div>
+          {neg ? <div style={{ opacity: run2 ? (p.jump ? 1 : 0) : 1, transition: 'opacity .5s' }}><JumpFig t={run2 ? p.t ?? 0 : jump} w={Math.min(w, 640 * rk)} h={bh} /></div>
             : <Balance a={e.a} b={e.b} c={e.c} low near={near} scale={k} rm={run2 ? p.rm ?? 0 : 0} grp={run2 && !!p.grp} one={run2 && !!p.one} tilt={run2 ? heavy * 0.85 * (p.tilt ?? 0) : Math.max(-1, Math.min(1, (e.c - L) * 0.28))} />}
         </div>
         <div className="w-full" style={{ height: lh }}><IvLine flat ex={{ ...viewIq(e), x }} c={IQ_COL[tab][0]} cc={IQ_COL[tab][1]} w={w} h={lh} p={run2 ? p : rest} marbles={marbles} still={run2} onSet={(q, v) => { if (q === 'x') setX(Math.max(e.lo, Math.min(e.hi, v))); }} /></div>

@@ -31,7 +31,16 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   // place the path, Grade 1 › Addition (the grade in its school's colour, the topic in its own); another topic: Roadmap
   // (it. 674) a topic of several operations (Decimals, Negative numbers): its operations as the tabs, no path
   const topic = useTopic();
-  const path = !!grade && !all && !topic;
+  // (it. 1102) opened without a grade: every subject, on one row — where they do not fit (a phone, a tablet) they were a letter each, under the
+  // keys: not shown there, as with a grade (Back goes to the roadmap, where a subject is chosen)
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const q = window.matchMedia('(max-width: 87rem)'), see = () => setNarrow(q.matches);
+    see();
+    q.addEventListener('change', see);
+    return () => q.removeEventListener('change', see);
+  }, []);
+  const path = !all && !topic && (!!grade || narrow);
   const ops = path ? [] : grade && !all && topic ? OPERATIONS.filter(o => TOPIC_OPS[topic].includes(o.id)) : OPERATIONS;
   // (the general tour shows no tab chosen — but the one it tells about)
   const none = noneProp && !peek;

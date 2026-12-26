@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1100) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1102) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -374,6 +374,8 @@ Commits: A the board (f7c1cf1), B lessons + tests (e753e6e), C the last checks (
   the sizes above (localStorage `math-explorer-voice`=0, sessionStorage `mx-grade`=8; URL `/explorer?op=radicals&grade=8`).
   The bench needs Sign-in skipped: patch components/RequireSignIn.tsx THERE ONLY — never copy it back to the Mac.
 - Or test in the built-in browser pane on Julian's dev server (§0 7b), localhost:3000.
+- (25 Dec, Julian: "too many tabs pile up at the right, I always have to close them") One browser tab only: use the one that is open again; any other
+  opened for a test is closed at once. Pictures for him: one a reply, always the same file name (`preview.png`), so its tab is used again.
 - Back to the Mac: `tar czf` the changed files → device_commit_files to the project root → on the Mac `tar xzf`, rm the
   tgz, `npx tsc --noEmit -p .`, eslint `NODE_PATH=$(cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd) npx eslint <files>`.
 - After the radicals, the next idea (Julian to choose): the button rule over the whole app; then trigonometry in the right
@@ -1019,7 +1021,7 @@ scrolling is needed; computers, laptops, tablets; upright if it can be". (Before
 ### 1098 — Volume, Areas of Solids: Julian's Chrome writes at 22px, not 16 (25 Dec)
 Seen in his own Chrome (Claude in Chrome): window 2056×1203, root font 22px (Chrome's font size setting). `availableWidth` is counted at 16px, the board's
 width in px: it came out 1427px of 2006 — "you narrowed it again". ALWAYS test at 22px too (his real screen), not only at 16.
-- `remK.ts`: root font / 16. VolumeBoard `R` (1 on phones), `wn` = width at 16px (all the thresholds); `own0`, the row of bases (PyrCarousel `k`), the tabs'
+- `remK.ts` (components/math since 1102): root font / 16. VolumeBoard `R` (1 on phones), `wn` = width at 16px (all the thresholds); `own0`, the row of bases (PyrCarousel `k`), the tabs'
   row (ShapeCarousel `k`: "Example n of 8" was cut at its foot), `CARDS`, `figCol`, `minPx`, the shape's letters (VolSpin) grow by R.
 - The picture follows its room to 1px on a computer (was 3: the page could move by 3px after a load).
 - In his Chrome: from Learning's left edge, 25px at both sides, no scrolling on any shape or base, words 22.7–24.2px; Areas too.
@@ -1038,3 +1040,24 @@ Julian: "move all of it up 2.5–3px, there is too little room under it; no chan
   VolumeBoard, the padding in PageStyles.css). Julian's Chrome: top 200 → 197, height 968 as before, under the 3D steps 6.25 → 9.25px.
 - Other sizes: 18px left under the keys, about 9px under the 3D steps, no scrolling. Upright tablets: the top 3px higher too.
 - 1099's numbers for upright tablets were taken while the window glided: at rest Cylinder 329px, Pyramid (square) about 760.
+
+### 1101 — Like Terms, Algebraic Fractions, Square Roots: the cards have two ends (25 Dec)
+Julian: "no infinite scroll, as we mended it at Volume: at the end it slides a little, shows this is the last, and bounces back".
+- `CardCarousel` moves as PyrCarousel now (carouselMove: useSideSwipe, rubber, bounce): first and last stop in the middle, the arrow there grey, one
+  swipe / drag = one card however hard, past an end 26px (a finger: up to 38) and back. Dots and side cards are pressed as before.
+- `k` = remK off small screens: at 22px the names fit their cards and the icons grow too.
+- Checked with the real mouse in Julian's Chrome, all three subjects; phone (touch events), tablets.
+- Seen, not touched: BoardShell (these subjects and grade 8's others) takes `availableWidth` for px too — at 22px its window is 1427px of 2006, as
+  Volume's was before 1098.
+
+### 1102 — every subject at 22px (Julian's Chrome), and the tabs that lay under the keys (25 Dec)
+Julian: "mend what you said must be mended with the pixels and the fonts, and the ones before". 26 of the 28 subjects (not Subtraction, Division) looked at in his Chrome (2056×1203/1147).
+- The rule: `availableWidth / availableHeight` are counted at 16px; a board that lays itself out in px multiplies them by `remK()` (components/math/remK.ts).
+- `useBoardWidth` (Equal Fractions, Tenths, Ratios, Proportions), PlaceValueBoard, MoneyTimeBoard: in real px now — 1.375 times bigger there, as big a part
+  of the page as at 16px. ProbabilityBoard: 16px of side room → rem (a scroll bar lay along its foot).
+- BoardShell (grade 8, 13 subjects): `R`, `wn` as Volume's; `look.r` for what a figure counts in px (equation's row, cards, graph letters); the letters'
+  upper limits in qdGeo, fmGeo, ivGeo, unGeo, afGeo, rdGeo × remK(). Addition … Fractions, Slope & Lines were right (rem, or measured).
+- No grade in the tab (/explorer?op=… opened by hand): every subject's tab stood on a row under the mode switch and the keys, at every font size.
+  useRowsPlace moves the switch under the tabs (margin-top on [data-mode-row]), the keys follow; under 87rem wide the 28 tabs do not fit: not shown.
+- Volume: counts its height again while the page settles (`again`), for a subject changed by its tab.
+- At 16px nothing changed with a grade. Lessons and Testing were not looked at at 22px.

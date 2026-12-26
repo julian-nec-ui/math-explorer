@@ -4,6 +4,7 @@
 // number is the side of a square with that area. Seven cases on the card carousel — a square of tiles; a square cut into smaller ones
 // (√12 = 2√3); the reverse, to compare; like roots counted as chips; times (a rectangle cut into equal squares) and divided by (how many
 // fit); no root on the bottom; and its other half. Every figure follows the story's parts (`p`, 0 … 1), as FracFig / TileFig
+import { remK } from '../../math/remK';
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { LtT } from './ltGeo';
@@ -128,7 +129,7 @@ function Dim({ a, b, at, s, fs, side, c = '#cbd5e1', o = 1 }: { a: number; b: nu
 
 // (`p.q`: a question's picture — no room kept for what comes later under it)
 export function RdFig({ e, p, w, h }: { e: RdEx; p: Record<string, number>; w: number; h: number }): ReactElement {
-  const E = (k: string) => ease(cl(p[k] ?? 0)), fs = Math.max(13, Math.min(26, Math.min(w * 0.05, h * 0.075))), c = RD_COL[e.k];
+  const E = (k: string) => ease(cl(p[k] ?? 0)), fs = Math.max(13, Math.min(26 * remK(), Math.min(w * 0.05, h * 0.075))), c = RD_COL[e.k];
   const body = e.k === 0 ? tiles(e, p, w, h, fs, c) : e.k === 1 ? cut(e, E, p, w, h, fs, c) : e.k === 2 ? compare(e, E, w, h, fs, c) : e.k === 3 ? chips(e, p, E, w, h, fs, c) : e.k === 4 ? (e.v ? fits(e, p, w, h, fs, c) : rect(e, E, p, w, h, fs, c)) : bottoms(e, E, p, w, h, c);
   return <svg data-rd-fig viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block overflow-visible" role="img" aria-label="square roots">{body}</svg>;
 }
@@ -185,7 +186,7 @@ function compare(e: RdEx, E: (k: string) => number, w: number, h: number, fs: nu
 }
 // 3 · chips, each one √b: (taken out of the bigger roots first,) they slide together and are counted
 function chips(e: RdEx, p: Record<string, number>, E: (k: string) => number, w: number, h: number, fs: number, c: string): ReactNode {
-  const { a, b, c: a2 } = e, n = a + a2, CWd = 1.35, G = 0.2, step = CWd + G, plus = 1.5, L0 = n * step - G + plus, u = Math.min((w - 16) / L0, h / 4.6, 74), H = 1.3 * u, y = h * 0.46, X0 = (w - L0 * u) / 2, X1 = (w - (n * step - G) * u) / 2;
+  const { a, b, c: a2 } = e, n = a + a2, CWd = 1.35, G = 0.2, step = CWd + G, plus = 1.5, L0 = n * step - G + plus, u = Math.min((w - 16) / L0, h / 4.6, 74 * remK()), H = 1.3 * u, y = h * 0.46, X0 = (w - L0 * u) / 2, X1 = (w - (n * step - G) * u) / 2;
   const t = e.v ? E('t') : 1, g = E('g'), num = cl(p.n ?? 0), wide = (m: number) => (m * step - G) * u, c2 = RD_COL[0];
   const start = (i: number) => X0 + (i * step + (i >= a ? plus : 0)) * u, end = (i: number) => X1 + i * step * u;
   return <>
@@ -233,7 +234,7 @@ function items(e: RdEx): It[] {
     { t: 'bar', s: '', at: [0, 0], w: bw(['1'], [Q]), path: [['k', [0, 0], bw(['1', P], [Q, P])], ['m', [0, 0], bw([P], [m])]], ...(a === 2 ? { vz: 'r' } : {}) }];
 }
 function bottoms(e: RdEx, E: (k: string) => number, p: Record<string, number>, w: number, h: number, c: string): ReactNode {
-  const I = items(e), R = Math.max(...I.map(it => Math.max(it.w, ...(it.path ?? []).map(q => q[2] ?? 0), ...[it.at, ...(it.path ?? []).map(q => q[1])].map(q => 2 * Math.abs(q[0]) + it.w)))), u = Math.min((w - 16) / R, h / 4.3, 62), cx = w / 2, cy = h / 2;
+  const I = items(e), R = Math.max(...I.map(it => Math.max(it.w, ...(it.path ?? []).map(q => q[2] ?? 0), ...[it.at, ...(it.path ?? []).map(q => q[1])].map(q => 2 * Math.abs(q[0]) + it.w)))), u = Math.min((w - 16) / R, h / 4.3, 62 * remK()), cx = w / 2, cy = h / 2;
   return I.map((it, i) => {
     let q = it.at, bw = it.w;
     (it.path ?? []).forEach(([k, to, ww]) => { const v = E(k); q = [q[0] + (to[0] - q[0]) * v, q[1] + (to[1] - q[1]) * v]; if (ww !== undefined) bw += (ww - bw) * v; });

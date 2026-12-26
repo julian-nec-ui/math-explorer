@@ -5,6 +5,7 @@
 // the line as a beam of light and becomes A ∩ B; both together melt into A ∪ B. A plumb line tries a number: is it in A, in
 // B? All drawn from `p` (0 … 1), so the voice brings each part at its word; at rest every end is dragged, or tapped to put
 // it in or take it out, and the plumb line is moved
+import { remK } from '../../math/remK';
 import { BIG } from '../../testing/picFit';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
@@ -85,8 +86,8 @@ export function UnLine({ ex, p = UN_ALL, w, h, still = true, onSet, onFlip, hide
   const pad = Math.max(24, w * 0.055), u = (w - 2 * pad) / (ex.hi - ex.lo), X = (v: number) => pad + (v - ex.lo) * u;
   const L = (v: number | null) => (v === null ? 6 : X(v)), Rr = (v: number | null) => (v === null ? w - 6 : X(v));
   const tr = Math.max(6.5, Math.min(19, h * 0.036, u * 0.42)), br = tr * 1.4;
-  const wide = Math.max(num(ex.lo).length, num(ex.hi).length), fs = Math.max(11, Math.min(24, h * 0.056, (u - 3) / (wide * 0.6))), nf = Math.max(12, Math.min(26, h * 0.06));
-  const chipF = Math.max(15, Math.min(46, h * 0.095, w * 0.066)), chipH = chipF * 1.62, chipY = Math.max(4, h * 0.02);
+  const wide = Math.max(num(ex.lo).length, num(ex.hi).length), fs = Math.max(11, Math.min(24 * remK(), h * 0.056, (u - 3) / (wide * 0.6))), nf = Math.max(12, Math.min(26 * remK(), h * 0.06));
+  const chipF = Math.max(15, Math.min(46 * remK(), h * 0.095, w * 0.066)), chipH = chipF * 1.62, chipY = Math.max(4, h * 0.02);
   const yR = h - fs * 1.9 - br - Math.max(4, h * 0.02), tagY = chipY + chipH + nf * 1.05, top = tagY + nf * 1.2, laneH = (yR - br * 1.6 - top) / 2, yA = top + nf * 0.35 + br * 0.9, yB = yA + laneH;
   const mono = { fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 } as const, halo = { paintOrder: 'stroke', stroke: '#0b0f14', strokeLinejoin: 'round' } as const;
   const cap = inter(A, B), cup = union(A, B), cx0 = isPt(cap) ? X(cap.pt) : cap ? L(cap.a) : 0, cx1 = isPt(cap) ? X(cap.pt) : cap ? Rr(cap.b) : 0;

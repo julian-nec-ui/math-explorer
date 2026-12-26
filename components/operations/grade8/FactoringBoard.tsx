@@ -49,8 +49,8 @@ export default function FactoringBoard({ num1, run, onStatus, onDone, availableW
     if (e.k === 2) return <AreaFig e={{ k: 2, p: e.b, q: 0 }} p={{ g: G, c: P.c ?? 0, o: P.o ?? 0, m: P.m ?? 0 }} w={w} h={h} />;
     return <AreaFig e={e.k === 3 ? { k: 0, p: e.b, q: 0 } : { k: 3, p: e.b, q: e.q }} p={{ g: G, h: 0, p: G, o: 1 - (P.b ?? 0), m: 1 - (P.a ?? 0) }} w={w} h={h} />;
   };
-  const figure = (w: number, h: number, { low, phone }: ShellLook) => {
-    const eh = low ? 30 : phone ? 42 : 60;
+  const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
+    const eh = low ? 30 : phone ? 42 : 60 * rk;
     return (
       <div className="w-full h-full flex flex-col items-center">
         <div data-fc-eq className="shrink-0 grid place-items-center font-bold [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1.05rem' : phone ? '1.4rem' : '2rem', lineHeight: 1, fontFamily: "Georgia, 'Times New Roman', serif" }}>

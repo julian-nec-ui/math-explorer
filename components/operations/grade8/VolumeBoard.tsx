@@ -16,7 +16,7 @@ import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, setPyrBaseIx, type PyrBase } fro
 import { PyrCarousel, pyrRowH } from './PyrCarousel';
 import { ShapeCarousel } from './ShapeCarousel';
 import { LinesScroll } from './LinesScroll';
-import { rawPx, remK } from './remK';
+import { rawPx, remK } from '../../math/remK';
 import { pauseState, seek } from '../../math/timing';
 import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
 import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } from './TriFly';
@@ -835,6 +835,15 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     const want = full ? (rowT ? Math.min(rowT + lift, figCol ? Math.round(figCol / 1.25) : 9999) : figMax) : Math.max(room, Math.min(806, numRef.current?.scrollHeight ?? 0));
     if (Math.abs(want - figMax) > (full ? 1 : 3) && want > 180) setFigMax(want);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t, lift, full, rowT, figCol]);
+  // (it. 1102) the page may still settle after this board is drawn (the keys over it, a tab changed): its top moved = its height is counted again
+  const [, again] = useState(0);
+  useEffect(() => {
+    if (!full) return;
+    let was = NaN;
+    const look = () => { const c = cardRef.current, sc = c?.closest('.steps-scroll'); if (!c || !sc) return; const y = Math.round(c.getBoundingClientRect().top + sc.scrollTop); if (y !== was) { was = y; again(n => n + 1); } };
+    const id = window.setInterval(look, 200), stop = window.setTimeout(() => window.clearInterval(id), 4500);
+    return () => { window.clearInterval(id); window.clearTimeout(stop); };
+  }, [full]);
   // (after every drawing: each step measures what the one before made; it stops when all fits)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {

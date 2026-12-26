@@ -4,6 +4,7 @@
 // the raised tabs, a big figure that stays on the screen while it is explained, the working beside it (under it on a phone
 // or a tablet held upright), line by line, the controls. And the kit of Explain to Me: a sentence with what happens at its
 // words, parts moved in step with the voice, held while paused, at once while « / » seeks
+import { remK } from '../../math/remK';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { pauseState, seek } from '../../math/timing';
@@ -23,7 +24,7 @@ export type ShellMem = { w: number; aw: number; fig: number; card: number; numW:
 export const shellMem = (): ShellMem => ({ w: 0, aw: 0, fig: 0, card: 0, numW: 0, num: 0, seen: false, fromRun: false, tab: 0, line: -1 });
 // (the same width but for a scroll bar's)
 const sameW = (a: number, b: number) => Math.abs(a - b) <= 20;
-export type ShellLook = { tall: boolean; low: boolean; phone: boolean; w: number; small: boolean };
+export type ShellLook = { tall: boolean; low: boolean; phone: boolean; w: number; small: boolean; /** the browser's letters bigger than 16px: what a figure counts in px, times this (1 on a small screen) */ r: number };
 
 // ——— Explain to Me ———
 export type Reveal = Record<string, number>;
@@ -115,15 +116,17 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   const w0 = useBoardWidth(tall ? 340 : 720, tall ? 420 : 380, availableWidth, availableHeight);
   const phone = tall && (availableWidth ?? 0) < 420;
   const [reach, setReach] = useState<[number, number]>([0, 0]);
-  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1880, (availableWidth ?? 1000) - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) - 16);
+  // (it. 1102, as Volume's in 1098) `R`: how much bigger than 16px the browser's letters are; `available…` are counted at 16px; `wn`: the width at 16px
+  const R = low || phone ? 1 : remK();
+  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1880 * R, (availableWidth ?? 1000) * R - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) * R - 16);
   // (what was on the board at rest keeps its size while explaining and after "Done!")
-  const w = run && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow, c = cards?.[tab]?.c ?? tabs[tab]?.[1] ?? c0, look: ShellLook = { tall, low, phone, w, small: tall || low };
+  const w = run && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow, c = cards?.[tab]?.c ?? tabs[tab]?.[1] ?? c0, look: ShellLook = { tall, low, phone, w, small: tall || low, r: R }, wn = w / R;
   const rootRef = useRef<HTMLDivElement>(null), cardRef = useRef<HTMLDivElement>(null), figRef = useRef<HTMLDivElement>(null);
-  const avH = availableHeight ?? 800, one = tall || w < 640; // (a tablet held sideways: beside each other too)
+  const avH = availableHeight ?? 800, one = tall || wn < 640; // (a tablet held sideways: beside each other too)
   const [figMax, setFigMax] = useState(9999), [figW, setFigW] = useState(0);
   const colW = one ? w + reach[0] + reach[1] - (phone ? 6 : 24) : w * 0.52, winH = typeof window === 'undefined' ? 800 : window.innerHeight;
   // (a phone: as big as the width gives, but no more than leaves the lines and the voice's box their room under it)
-  const figH0 = Math.round(low ? ratio.low : phone ? Math.min(colW * ratio.phone, winH * 0.46) : tall ? Math.min(760, colW * ratio.wide, avH * 0.5) : Math.max(210, Math.min(820, colW * ratio.wide, run ? 9999 : figMax)));
+  const figH0 = Math.round(low ? ratio.low : phone ? Math.min(colW * ratio.phone, winH * 0.46) : tall ? Math.min(760 * R, colW * ratio.wide, avH * R * 0.5) : Math.max(210, Math.min(820 * R, colW * ratio.wide, run ? 9999 : figMax)));
   const figH = run && sameW(mem.w, w) && mem.fig ? mem.fig : figH0;
   useLayoutEffect(() => {
     const el = figRef.current; if (!el) return;
@@ -185,7 +188,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   // while explaining, and after "Done!", the figure goes up with the page only as far as the screen's top and stays there
   const screenH = typeof window === 'undefined' ? 800 : window.innerHeight;
   const own = typeof window !== 'undefined' && window.matchMedia(OWN_SCROLL).matches;
-  const under = run && one && screenH - figH >= (low ? 190 : 240), beside = run && !one && figH + 24 < (own ? avH : screenH);
+  const under = run && one && screenH - figH >= (low ? 190 : 240), beside = run && !one && figH + 24 < (own ? avH * R : screenH);
   useLayoutEffect(() => {
     const sc = under || beside ? rootRef.current?.closest<HTMLElement>('.steps-scroll') : null;
     if (!sc || own) return;
@@ -211,7 +214,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   const tabBtn = (i: number, inCar = false) => {
     const [t, tc] = tabs[i];
     const on = tab === i;
-            return <button key={t} type="button" data-vo-tab={i} onClick={() => { if (!run) onPick?.(i); }} disabled={run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black ${/\d|²|\(/.test(t) ? 'tracking-[0.03em]' : 'uppercase tracking-[0.1em]'} ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : w > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
+            return <button key={t} type="button" data-vo-tab={i} onClick={() => { if (!run) onPick?.(i); }} disabled={run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black ${/\d|²|\(/.test(t) ? 'tracking-[0.03em]' : 'uppercase tracking-[0.1em]'} ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : wn > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
               style={{ ...(on ? { borderColor: tc, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${tc} 42%, #1b2330), color-mix(in srgb, ${tc} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${tc} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...(inCar ? { transition: TAB_T } : tabGo(i, on)), ...(row2.ix.includes(i) ? { marginTop: row2.down ? 14 : 0 } : {}) }}>{t}{on && (
               <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`} style={{ color: `color-mix(in srgb, ${tc} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {i + 1} of {tabs.length}</span>
             )}</button>;
@@ -219,7 +222,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   const phoneRest = phone && !run, shown = run ? f : 99;
   const line = (x: ShLine, i: number) => (
     <span key={`${tab}-${x.id ?? i}-${enter}`} data-vo-line={x.id} data-wand-answer={x.answer ? '' : undefined}
-      className={`text-balance max-w-full transition-all duration-500 ${x.big ? `${one ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1 text-[0.9rem]' : phone ? 'px-4 py-1.5 text-[1.05rem]' : 'px-6 py-2.5'} ${!low && !phone ? (one ? 'text-[1.3rem]' : w < 800 ? 'text-[1rem] px-4!' : w < 1000 ? 'text-[1.1rem]' : w < 1150 ? 'text-[1.2rem]' : w < 1300 ? 'text-[1.4rem]' : 'text-[1.7rem]') : ''} font-bold text-white` : ''}`}
+      className={`text-balance max-w-full transition-all duration-500 ${x.big ? `${one ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1 text-[0.9rem]' : phone ? 'px-4 py-1.5 text-[1.05rem]' : 'px-6 py-2.5'} ${!low && !phone ? (one ? 'text-[1.3rem]' : wn < 800 ? 'text-[1rem] px-4!' : wn < 1000 ? 'text-[1.1rem]' : wn < 1150 ? 'text-[1.2rem]' : wn < 1300 ? 'text-[1.4rem]' : 'text-[1.7rem]') : ''} font-bold text-white` : ''}`}
       style={{ opacity: i <= shown ? 1 : 0, transform: i <= shown ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(c) : {}), ...(!run && enter ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][way]} 1.4s ${(0.15 + i * 0.09).toFixed(2)}s cubic-bezier(.5,.05,.3,1) both` } : {}) }}>
       {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-300">{x.l}</span></>
         : <>{x.k && <span className="font-extrabold mr-[0.45em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
@@ -245,7 +248,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
             {phoneRest && <div className="w-full">{ctrls(look)}</div>}
           </div>
           {/* (beside the figure: from the top — what is left under the lines is the voice box's place) */}
-          <div ref={numRef} data-vo-num data-wand-zone="lines" aria-live="polite" className={`px-2 max-w-full flex flex-col font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${one ? `items-center text-center gap-1.5 ${low ? 'text-[0.8rem]' : phone ? 'text-[0.92rem]' : 'text-[1.3rem] gap-2.5'}` : `self-start ${w < 800 ? 'text-[0.86rem]' : w < 1000 ? 'text-[0.95rem]' : w < 1150 ? 'text-[1rem]' : w < 1300 ? 'text-[1.12rem]' : 'text-[1.36rem]'} ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`}
+          <div ref={numRef} data-vo-num data-wand-zone="lines" aria-live="polite" className={`px-2 max-w-full flex flex-col font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${one ? `items-center text-center gap-1.5 ${low ? 'text-[0.8rem]' : phone ? 'text-[0.92rem]' : 'text-[1.3rem] gap-2.5'}` : `self-start ${wn < 800 ? 'text-[0.86rem]' : wn < 1000 ? 'text-[0.95rem]' : wn < 1150 ? 'text-[1rem]' : wn < 1300 ? 'text-[1.12rem]' : 'text-[1.36rem]'} ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`}
             style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(!run && numMin && one ? { minHeight: numMin } : {}) }}>
             {lines.map(line)}
           </div>
