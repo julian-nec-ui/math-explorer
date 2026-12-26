@@ -1,41 +1,57 @@
 "use client";
 
-import { KeyWords } from '../ui/KeyIcon';
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
-import { carriesOf, carryRight, carryText, decOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './model/additionModel';
+import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './model/additionModel';
 import { ResultChart } from './ResultChart';
+import { DoneKeys, QSquares } from './DoneParts';
+import { endingOf } from './testEnding';
 import { TestPdfButton, type TestRun } from './pdf/TestPdf';
 import { LEVELS, exprText, type Op } from './model/additionModel';
 
 // (it. 948) the column test's results for the PDF: each question as a line, the answer given and the right one
 const OP_LABEL: Record<Op, string> = { add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division', frac: 'Fractions' };
+const markWord = (q: Question): string => (q.op === 'sub' ? 'borrows' : isMul2(q) ? 'partial rows' : 'carries');
+const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions', 'billions'];
+// (it. 1116, Julian: "and why it was not right") where the answer given goes wrong: one or two digits — which ones; else by how much
+const whyOff = (q: Question, given: string, right: string): string => {
+  const g = given.replace(/,/g, ''), r = right.replace(/,/g, '');
+  if (q.op === 'div') { const m = r.match(/^(\d+)(?: r (\d+))?$/); return m ? `Check: ${q.b} × ${m[1]}${m[2] ? ` + ${m[2]}` : ''} = ${q.a}.` : ''; }
+  if (q.op === 'frac' && q.fr) {
+    const [a, b, c, d] = q.fr, op = fopOf(q);
+    if (op === 'mul') return 'Top times top, bottom times bottom, then simplify.';
+    if (op === 'div') return q.fs ? 'Turn the second fraction over, then multiply.' : `Turn the second fraction over, then multiply: ${a}/${b} × ${d}/${c}.`;
+    let m = Math.max(b, d); while (m % b || m % d) m++;
+    if (b === d) return `The same denominator: only the numerators are ${op === 'sub' ? 'subtracted' : 'added'}.`;
+    return q.fs ? `The same denominator first: ${m}.` : `The same denominator first, ${m}: ${(a * m) / b}/${m} ${op === 'sub' ? '−' : '+'} ${(c * m) / d}/${m}.`;
+  }
+  if (!/^\d+$/.test(g) || !/^\d+$/.test(r)) return '';
+  const G = [...g].reverse(), R = [...r].reverse(), off = R.map((_, k) => k).filter(k => G[k] !== R[k]);
+  if (g.length === r.length && off.length <= 2 && off.every(k => PLACE[k])) return `${off.map(k => `The ${PLACE[k]} digit is ${R[k]}, not ${G[k]}`).join('. ')}.`;
+  const by = Number(g) - Number(r);
+  return `Your answer is ${Math.abs(by).toLocaleString('en-US')} too ${by > 0 ? 'big' : 'small'}.`;
+};
 const columnRun = (t: AdditionTest): TestRun => {
   const L = LEVELS.find(x => x.id === t.level) ?? LEVELS[0];
   const line = (s: string) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{s.replace(' : ', ' ÷ ')} = ?</b>;
   return {
-    op: OP_LABEL[t.op], level: { label: L.label, color: L.color }, total: t.questions.length, ms: t.elapsed, at: Date.now(), stopped: t.answered < t.questions.length, timeUp: t.timeUp,
+    op: OP_LABEL[t.op], level: { label: L.label, color: L.color }, total: t.questions.length, ms: t.elapsed, at: t.history[0]?.at ?? Date.now(), ending: endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit }),
     hist: t.history.filter(h => h.level === t.level).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
     rows: t.questions.map((q, i) => {
       const g = t.answers[i], ok = isRight(q, g, t.carries[i]), res = answerRight(q, g);
-      return { ask: line(exprText(q)), given: g === null || g === undefined ? null : answerText(q, g), right: answerText(q, resultOf(q)), ok,
-        why: <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{answerText(q, resultOf(q))}</b>{res && !ok ? <>. The result was right, but the {q.op === 'sub' ? 'borrows' : isMul2(q) ? 'partial rows' : 'carries'} were not: {carryText(q, t.carries[i])}.</> : '.'}</> };
+      const none = g === null || g === undefined, right = answerText(q, resultOf(q));
+      return { ask: line(exprText(q)), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
+        // (no answer: the right one beside it says it all)
+        why: none ? undefined : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
     }),
   };
 };
 import { type AdditionTest } from './useAdditionTest';
-import { ANS, CarryRow, Column, DivLine, Fit, FracLine, Mul2Column, NEW_TEST, NavButton, Num, RETAKE, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
-// the question squares' rows: as few as fit `per` a row, the squares shared out evenly (the first rows one more when it
-// doesn't divide: 18 by 5 a row → 5 5 4 4)
-export const qRows = (n: number, per: number): [number, number][] => {
-  const rows = Math.max(1, Math.ceil(n / per)), base = Math.floor(n / rows), extra = n % rows;
-  const out: [number, number][] = [];
-  for (let r = 0, at = 0; r < rows; r++) { const len = base + (r < extra ? 1 : 0); out.push([at, at + len]); at += len; }
-  return out;
-};
+import { ANS, CarryRow, Column, DivLine, Fit, FracLine, Mul2Column, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
 export function Done({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.review];
   const dense = widestOperand(t.questions) >= 4;
+  const ending = endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit });
   const given = t.answers[t.review];
   const right = (i: number) => isRight(t.questions[i], t.answers[i], t.carries[i]);
   // (the result and the carries are judged each on its own line; the question is right only with both)
@@ -44,44 +60,15 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
   const cRight = q !== undefined && given !== null && given !== undefined && carryRight(q, t.carries[t.review]);
   const anyCarry = t.questions.some(x => markBoxes(x) > 0);
   const anyRows = t.questions.some(x => isMul2(x) && !x.choice);
-  // (Julian) the question squares in even rows: as many rows as the width needs, then the squares shared out evenly
-  // among them (18 on a phone: 3 rows of 6, not 7 + 7 + 4), centred on a phone; the grid as compact as it can be
-  const nQ = t.questions.length;
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [qPer, setQPer] = useState(nQ);
-  useLayoutEffect(() => {
-    const el = gridRef.current, box = el?.parentElement;
-    if (!el || !box) return;
-    const fit = () => {
-      const sq = el.querySelector('button')?.getBoundingClientRect().width || 1;
-      const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
-      setQPer(Math.max(1, Math.floor((box.clientWidth + gap) / (sq + gap))));
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [nQ]);
   return (
     // (Julian) the result after Finish: in from both sides, meeting in the middle, as Start test and Show me how (1s)
     <div className="animate-demo-in @container flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="text-2xl font-black text-zinc-100">Score {t.score} / {t.questions.length}</span>
-        {t.timeUp && <span className="text-sm font-bold" style={{ color: WRONG }}>{"Time's up"}</span>}
+        {ending.kind !== 'done' && <span className="text-sm font-bold text-[#f2819f]">{ending.title}</span>}
         <span className="text-xs text-zinc-400">in {formatElapsed(t.elapsed)}</span>
       </div>
-      <div ref={gridRef} className="flex flex-col gap-[0.15rem] md:gap-1.5 max-md:items-center" role="list" aria-label="Questions">
-        {qRows(nQ, qPer).map(([from, to]) => (
-        <div key={from} className="flex gap-[0.15rem] md:gap-1.5">
-        {t.questions.slice(from, to).map((_, j) => { const i = from + j; return (
-          <button key={i} type="button" role="listitem" onClick={() => t.setReview(i)} aria-current={i === t.review || undefined}
-            className={`shrink-0 w-[2.1rem] h-[2.1rem] md:w-[2.4rem] md:h-[2.4rem] rounded-md text-[1.17rem] font-black cursor-pointer border ${right(i) ? 'border-emerald-600 bg-emerald-500/15 text-emerald-300' : t.answers[i] === null ? 'border-zinc-600 bg-zinc-800 text-zinc-400' : 'border-[#8f0339] bg-[#c80453] text-white'} ${i === t.review ? 'ring-2 ring-amber-400' : ''}`}>
-            {i + 1}
-          </button>
-        ); })}
-        </div>
-        ))}
-      </div>
+      <QSquares marks={t.questions.map((_, i) => (right(i) ? 'ok' : t.answers[i] === null || t.answers[i] === undefined ? 'none' : 'bad'))} at={t.review} onPick={t.setReview} />
       {q && (
         <div className="flex flex-wrap items-end gap-6">
           {/* (Julian, write) "Correct" on the left of the right result, on its line; "Your answer" on the same line, on the right */}
@@ -125,7 +112,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
             </span>
             {q.choice && (<>
             {/* (Julian) "Your answer" 20% smaller, the answer and its ✓ / ✗ 10% smaller (than 1.25rem / 1.75rem) */}
-              <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? '—' : answerText(q, given, dense)}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
+              <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? 'No answer' : answerText(q, given, dense)}</b>{given === null || given === undefined ? null : resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
             </>)}
             {/* multiple choice: the four answers again — the right one green, the one picked (if wrong) red */}
             {q.choice && (
@@ -168,19 +155,17 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
                 {cRight ? <b className={ANS} style={{ color: RIGHT }}>✓</b> : <b className={ANS} style={{ color: WRONG }}>✗</b>}</span>
             )}
             {/* (Julian, write) last: on the line of the right result, under the carries */}
-            {!q.choice && <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? '—' : answerText(q, given, dense)}</b>{resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}{q.op === 'frac' && resultRight && given !== resultOf(q) && <span className="text-zinc-400"> = {answerText(q, resultOf(q))} simplified</span>}</span>}
+            {!q.choice && <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? 'No answer' : answerText(q, given, dense)}</b>{given === null || given === undefined ? null : resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}{q.op === 'frac' && resultRight && given !== resultOf(q) && <span className="text-zinc-400"> = {answerText(q, resultOf(q))} simplified</span>}</span>}
           </div>
         </div>
       )}
-      <div className="flex flex-wrap gap-(--k-gap) mb-2.5">
-        <button type="button" className={RETAKE} onClick={t.retake}><KeyWords n="again" t="Retake" /></button>
-        {/* (Julian) both go back to the setup: Retake with the same additions, New test with everything free (the level too) */}
-        <button type="button" className={NEW_TEST} onClick={t.newTest}><KeyWords n="dice" t="New test" /></button>
+      {/* (Julian) New test: everything free (the level too); Again: the same additions at once (it. 1116: the same keys at every test) */}
+      <DoneKeys onNew={t.newTest} onAgain={t.retake}>
         {/* (it. 948, Julian) the results as a PDF — a finished test, or one ended early with Finish test; not an empty one */}
         {t.answered > 0 && <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} />}
-      </div>
+      </DoneKeys>
       {/* (Julian) the result as a 3D ring: correct and wrong answers, the score in the middle */}
-      <ResultChart score={t.score} total={t.questions.length} />
+      <ResultChart score={t.score} total={t.questions.length} blank={t.questions.length - t.answered} />
     </div>
   );
 }

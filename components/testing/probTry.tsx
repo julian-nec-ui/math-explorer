@@ -8,11 +8,13 @@ import { KeyWords } from '../ui/KeyIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
-import { radText } from '../operations/grade8/pyGeo';
+import { drawn } from './drawn';
 import { markSaid, nodeText, saidMarker } from './TestDemo';
-import { CANCEL, CHECK, LABEL, NEW_TEST, NEXT, SHOW_ME, START_TEST } from './testUi';
+import { CANCEL, CHECK, LABEL, NEXT, SHOW_ME, START_TEST } from './testUi';
 import { type Ans, type ProbQ, fracRight, freshRng, makeProb, rngOf } from './model/probModel';
 import { TestPdfButton, type TestRun } from './pdf/TestPdf';
+import { ProbDone, givenText, rightText, solved } from './ProbDone';
+import { endingOf } from './testEnding';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
 import type { Rng } from './model/probModel';
 import { GOLD } from './pics/probPics';
@@ -125,7 +127,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
           <button key={o} type="button" disabled={done} onClick={() => { setChosen(o); onCheck(o === ans.v, o); }}
             // (it. 1065, Julian: "the keys that answer a question bevelled on their edges, with that shadow") the answers are push keys, as
             // Show me / Yes / No: blue; once checked the right one green, a wrong pick red
-            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}><span>{radText(o)}</span></button>
+            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}><span>{drawn(o)}</span></button>
         );
       })}
       {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}
@@ -150,7 +152,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
 }
 
 // ——— one question: picture, words, answer; then right / not quite, with the reason ———
-export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean, given: string) => void; nextLabel: string }): ReactElement {
+export function ProbAsk({ q, k, head, onNext, nextLabel, onAnswer }: { q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean, given: string) => void; nextLabel: string; onAnswer?: (ok: boolean, given: string) => void }): ReactElement {
   const [res, setRes] = useState<{ ok: boolean; given: string } | null>(null);
   const at = q.answerStep ?? q.steps.length - 1;
   const why = q.steps[at].text;
@@ -167,7 +169,7 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
     const id = window.setTimeout(() => ansRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), res ? 350 : 600);
     return () => window.clearTimeout(id);
   }, [res, room.h]);
-  const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {typeof res.given === 'string' ? radText(res.given) : res.given}. {why}</>;
+  const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {drawn(res.given)}. {why}</>;
   const pic = res ? q.steps[at].pic : q.pic, work = !res ? undefined : q.allWork ? q.steps.slice(0, at + 1).flatMap(s => s.work ?? []) : q.steps[at].work;
   return (
     <div ref={root} className={`animate-demo-in ${room.two ? 'flex items-start gap-4 land:gap-3' : 'flex flex-col gap-3'}`}>
@@ -180,7 +182,7 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
         {work && <div className="flex flex-col items-center gap-2 land:gap-1">{work.map((w, i) => <WorkLine key={i} w={w} />)}</div>}
         <Balloon text={text} k={k + (res ? 1 : 0)} />
         <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2 pb-1">
-          <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => setRes({ ok, given })}
+          <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => { setRes({ ok, given }); onAnswer?.(ok, given); }}
             next={res ? <button type="button" className={`${NEXT} ${WIDE} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}><KeyWords n="list" t={nextLabel} /></button> : undefined} />
         </div>
       </div>
@@ -232,9 +234,10 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
   const qs = useMemo(() => makeRound(L.kinds, TEST_N, L.lv, seed, make), [L, seed, make]);
   const [i, setI] = useState(0);
   const [marks, setMarks] = useState<boolean[]>([]);
-  // (it. 948) the answers given (for the results' PDF) and whether the test was stopped before its end
+  // (it. 948) the answers given (for the results and their PDF)
   const [givens, setGivens] = useState<string[]>([]);
-  const [stopped, setStopped] = useState(false);
+  // (it. 1116) the question on the screen, answered but « Next » not pressed yet: Stop test counts it too
+  const pending = useRef<{ ok: boolean; given: string } | null>(null);
   const [endAt, setEndAt] = useState(0);
   const [t0, setT0] = useState(0);
   const [now, setNow] = useState(0);
@@ -258,7 +261,7 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
   useEffect(() => () => onRunRef.current?.({ on: false, answered: 0 }), []);
   // (it. 492) the test under way is saved as it goes: each answer, the clock every 3 s, and when the page is left
   const snap = useRef<() => void>(() => {});
-  snap.current = () => store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, total: TEST_N, elapsedMs: Date.now() - t0 });
+  snap.current = () => store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, givens, total: TEST_N, elapsedMs: Date.now() - t0 });
   useEffect(() => {
     if (phase !== 'run') return;
     snap.current();
@@ -275,10 +278,10 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
     const k = u ? levels.findIndex(x => x.id === u.level) : -1;
     if (!u || k < 0 || u.index >= TEST_N) { store.resume.want = false; return; }
     // (the flag is taken in the timer: React's strict mode mounts twice in development, the first one is cancelled)
-    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setGivens([]); setStopped(false); setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
+    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setGivens((u.givens ?? []).slice(0, u.index)); pending.current = null; setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
     return () => window.clearTimeout(id);
   }, []);
-  const start = () => { voiceHush(); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); setStopped(false); setT0(Date.now()); setNow(Date.now()); setPhase('run'); };
+  const start = () => { voiceHush(); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; setT0(Date.now()); setNow(Date.now()); setPhase('run'); };
   const toSetup = () => { voiceHush(); store.discard(); setPhase('setup'); };
   const secs = Math.max(0, Math.round((now - t0) / 1000));
   if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); setPhase('setup'); })}</>;
@@ -313,40 +316,27 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
     </div>
   );
   // (it. 948, Julian) Stop test: the test ends here with what was answered (none answered: back to the set-up, nothing kept)
+  const finish = (m: boolean[], g: string[]) => {
+    const at = Date.now();
+    pending.current = null;
+    store.discard();
+    store.saveResult({ at, level: L.id, score: m.filter(Boolean).length, total: TEST_N, ms: at - t0 });
+    setMarks(m); setGivens(g); setEndAt(at); setNow(at); setPhase('done');
+  };
+  const withOne = (p: { ok: boolean; given: string }): [boolean[], string[]] => [[...marks.slice(0, i), p.ok], [...Array.from({ length: i }, (_, k) => givens[k] ?? ''), p.given]];
   const stopNow = () => {
     voiceHush();
-    if (!marks.length) { toSetup(); return; }
-    store.discard();
-    store.saveResult({ at: Date.now(), level: L.id, score: marks.filter(Boolean).length, total: TEST_N, ms: Date.now() - t0 });
-    setStopped(true); setEndAt(Date.now()); setNow(Date.now()); setPhase('done');
+    const p = pending.current;
+    if (!marks.length && !p) { toSetup(); return; }
+    if (p) finish(...withOne(p)); else finish(marks, givens);
   };
-  // (it. 948) the results for the PDF: every question, the answered ones with the answer given
-  const ansText = (a: ProbQ['ans']): string => (a.t === 'num' ? String(a.v).replace('-', '−') : a.t === 'choice' ? a.v : `${a.n}/${a.d}`);
-  const results = (): TestRun => ({ op: opLabel, level: { label: L.label, color: L.color, what: L.what }, total: TEST_N, ms: (endAt || now) - t0, at: endAt || now, stopped, hist: store.loadHistory().filter(h => h.level === L.id),
-    rows: qs.map((q, k) => { const at = q.answerStep ?? q.steps.length - 1; return { ask: q.ask, pic: q.pic, given: k < marks.length ? (givens[k] ?? '') : null, right: ansText(q.ans), ok: !!marks[k], why: q.steps[at].text, whyPic: q.steps[at].pic }; }) });
   if (phase === 'done') {
-    const score = marks.filter(Boolean).length;
-    return (
-      <div className="animate-demo-in flex flex-col items-start gap-4 py-1">
-        <span className="animate-pop-in text-[1.8rem] sm:text-[2.2rem] font-black leading-none" style={{ color: score >= 8 ? RIGHT_C : score >= 5 ? GOLD : WRONG_C }}>{score} / {TEST_N} <span className="text-[1rem] text-zinc-400">· {Math.round((score / TEST_N) * 100)}% · {mmss(secs)}</span></span>
-        <p className="text-[1rem] text-zinc-200">{score === TEST_N ? 'Perfect!' : score >= 8 ? 'Very good!' : score >= 5 ? 'Good — look at the ones that went wrong.' : 'Keep practising: the lessons show how.'} <span className="text-zinc-400">Level: <b style={{ color: L.color }}>{L.label}</b></span></p>
-        {stopped && <p className="text-[0.9rem] text-[#fca5a5]">Stopped after {marks.length} of {TEST_N}: the others count as not answered.</p>}
-        <ol className="flex flex-col gap-1.5 w-full">
-          {qs.slice(0, stopped ? marks.length : TEST_N).map((q, k) => (
-            <li key={k} className="flex items-start gap-2 text-[0.92rem] leading-snug text-zinc-300">
-              <b className="shrink-0 w-5 text-right text-zinc-500">{k + 1}.</b>
-              <b className="shrink-0" style={{ color: marks[k] ? RIGHT_C : WRONG_C }}>{marks[k] ? '✓' : '✗'}</b>
-              <span>{radText(q.answer)}</span>
-            </li>
-          ))}
-        </ol>
-        <div className="flex flex-wrap gap-(--k-gap)">
-          <button type="button" className={NEW_TEST} onClick={toSetup}><KeyWords n="dice" t="New test" /></button>
-          <button type="button" className={START_TEST} onClick={start}><KeyWords n="again" t="Again" /></button>
-          {marks.length > 0 && <TestPdfButton run={results} opLabel={opLabel} />}
-        </div>
-      </div>
-    );
+    // (these tests have no timer: finished, or stopped before the end)
+    const ending = endingOf({ answered: marks.length, total: TEST_N });
+    // (it. 948) the results for the PDF: every question, the answered ones with the answer given
+    const results = (): TestRun => ({ op: opLabel, level: { label: L.label, color: L.color, what: L.what }, total: TEST_N, ms: endAt - t0, at: endAt, ending, hist: store.loadHistory().filter(h => h.level === L.id),
+      rows: qs.map((q, k) => { const how = solved(q); return { ask: q.ask, pic: q.pic, given: k < marks.length ? givenText(q, givens[k] ?? '') : null, right: rightText(q), ok: !!marks[k], why: how.text, whyPic: how.pic, work: how.work }; }) });
+    return <ProbDone qs={qs} marks={marks} givens={givens} level={L} ms={endAt - t0} ending={ending} onNew={toSetup} onAgain={start} pdf={<TestPdfButton run={results} opLabel={opLabel} />} />;
   }
   return (
     <div className="flex flex-col gap-3 land:gap-2">
@@ -359,15 +349,13 @@ export function ProbTest({ showMe, onRun, make = makeProb, levels = PROB_LEVELS,
       </div>
       <div className="land:hidden h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / TEST_N) * 100}%`, background: L.color }} /></div>
       <ProbAsk key={`${run}-${i}`} q={qs[i]} k={820_000 + (run % 50) * 100 + i * 2} head={<>Question {i + 1} of {TEST_N}</>} nextLabel={i + 1 < TEST_N ? 'Next »' : 'See results'}
+        onAnswer={(ok, given) => { pending.current = { ok, given }; }}
         onNext={(ok, given) => {
-          const m = [...marks, ok];
-          setMarks(m);
-          setGivens(gv => [...gv.slice(0, i), given]);
-          if (i + 1 < TEST_N) { setI(x => x + 1); return; }
+          const [m, g] = withOne({ ok, given });
           // (it. 492) finished: kept in the last results, and no longer a test under way
-          store.discard();
-          store.saveResult({ at: Date.now(), level: L.id, score: m.filter(Boolean).length, total: TEST_N, ms: Date.now() - t0 });
-          setStopped(false); setEndAt(Date.now()); setNow(Date.now()); setPhase('done');
+          if (i + 1 >= TEST_N) { finish(m, g); return; }
+          pending.current = null;
+          setMarks(m); setGivens(g); setI(x => x + 1);
         }} />
       {/* (it. 948, Julian) Stop test: ends it here, with the answers so far (their results can be exported) */}
       <div className="flex justify-end">

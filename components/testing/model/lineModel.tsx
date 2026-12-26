@@ -108,7 +108,7 @@ export function makeLine(kind: LineKind, r: Rng = freshRng(), lv = 1): ProbQ {
       return { kind, ask: <>Two points on the line. <Hl>What is <Mb>m</Mb>?</Hl> (a fraction)</>,
         pic: <LineGraph xMax={8} yMax={top(b + (p / q) * 8)} lines={[{ m: p / q, b }]} pts={[{ x: x1, y: y1, c: LC.p1, label: `(${x1}, ${y1})` }, { x: x2, y: y2, c: LC.p2, label: `(${x2}, ${y2})` }]} />,
         ans: { t: 'frac', n: p, d: q }, answer: `m = ${p}/${q}`,
-        steps: [{ text: <>From one point to the other: <Rb>run = {q}</Rb>, <Mb>rise = {p}</Mb>. <Mb>m</Mb> = {p} ÷ {q} = <Mb>{p}/{q}</Mb>.</>, pic: <Stack><LineGraph xMax={8} yMax={top(b + (p / q) * 8)} lines={[{ m: p / q, b }]} tri={{ x1, x2, m: p / q, b }} /><Row><Frac n={p} d={q} c={LC.m} /></Row></Stack> }] };
+        steps: [{ text: <>From one point to the other: <Rb>run = {q}</Rb>, <Mb>rise = {p}</Mb>. <Mb>m</Mb> = {p} ÷ {q} = <Mb>{`${p}/${q}`}</Mb>.</>, pic: <Stack><LineGraph xMax={8} yMax={top(b + (p / q) * 8)} lines={[{ m: p / q, b }]} tri={{ x1, x2, m: p / q, b }} /><Row><Frac n={p} d={q} c={LC.m} /></Row></Stack> }] };
     }
     case 'yAt': {
       const m = r.int(2, big ? 6 : 4), b = r.int(1, 9), x = r.int(3, big ? 12 : 9), y = m * x + b;

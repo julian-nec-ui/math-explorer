@@ -140,18 +140,21 @@ const drawnWidth = (el: HTMLElement): number => {
   el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
   return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
 };
-export function Pic({ children }: { children: ReactNode }): ReactElement {
+export function Pic({ children, most = 240 }: { children: ReactNode; most?: number }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   // (never wider than its place on the card)
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // (and not taller than 240px: three cards a page, a lesson's pictures not spread over more paper than needed)
+    // (and not taller than 240px, or `most`: three cards a page, a lesson's pictures not spread over more paper than needed)
     // (in a narrower place — three exercises side by side —: its width)
     const room = Math.min(400, el.parentElement?.clientWidth ?? 400);
-    const z = Math.min(1, room / drawnWidth(el), 240 / el.getBoundingClientRect().height);
+    const zOf = (m: number) => Math.min(1, room / drawnWidth(el), m / el.getBoundingClientRect().height);
+    // (it. 1116) a graph's little numbers: kept readable — then up to 240px (the solids' letters are big enough)
+    const small = Math.min(99, ...Array.from(el.querySelectorAll('svg text'), t => t.getBoundingClientRect().height).filter(h => h > 0));
+    const z = !el.querySelector('[data-vo-fig]') && small * zOf(most) < 9 ? zOf(240) : zOf(most);
     if (z < 1) el.style.zoom = String(z);
-  }, []);
+  }, [most]);
   return <div ref={ref}>{children}</div>;
 }
 

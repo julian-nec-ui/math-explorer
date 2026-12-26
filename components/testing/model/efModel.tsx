@@ -71,7 +71,7 @@ export function makeEf(kind: EfKind, r: Rng = freshRng(), lv = 1): ProbQ {
         ans: { t: 'frac', n: a, d: b, exact: true }, answer: `${a * k}/${b * k} = ${a}/${b}`,
         steps: [
           { text: <>Find the biggest number that divides both <PartC>{a * k}</PartC> and <PartC>{b * k}</PartC>: it is <CutC>{k}</CutC>.</>, pic: <EfRow><Fr n={a * k} d={b * k} big /></EfRow> },
-          { text: <>Divide both by <CutC>{k}</CutC>: <PartC>{a * k}</PartC> ÷ {k} = <PartC>{a}</PartC>, <PartC>{b * k}</PartC> ÷ {k} = <PartC>{b}</PartC>. Nothing divides {a} and {b} any more: <Ok>{a}/{b}</Ok>.</>,
+          { text: <>Divide both by <CutC>{k}</CutC>: <PartC>{a * k}</PartC> ÷ {k} = <PartC>{a}</PartC>, <PartC>{b * k}</PartC> ÷ {k} = <PartC>{b}</PartC>. Nothing divides {a} and {b} any more: <Ok>{`${a}/${b}`}</Ok>.</>,
             pic: <EfRow><Fr n={a * k} d={b * k} big /> = <Fr n={a} d={b} big /></EfRow> },
         ], answerStep: 1 };
     }

@@ -3,51 +3,70 @@
 // (it. 948, Julian — mock-up "Test results: Export PDF", 4fc1beb2) a test's results as a PDF, for every test (the column
 // tests of Addition … Fractions and the question tests of Probability … Equations). Shown on the results of a test that
 // was finished or stopped (Finish test / Stop test) with at least one answer — an empty stopped test has nothing to
-// export. The pages: a score card (level, score, time, the date, who), every question with its picture, the answer
-// given beside the right one (✓ / ✗ / not answered), then how to solve the missed ones, then the last results of the
-// level. The window as the lessons' one: All questions | Only the missed ones, Colour | Grey, the pages counted.
+// export. The pages (it. 1116, Julian): how the test ended, its name, level, who, when, the time, the ring with the score; every
+// question with its picture, the answer given and ✓ / ✗ (or No answer), the right one and why; the last results of the level. The window as the lessons' one: All questions | Only the missed ones, Colour | Grey, the pages counted.
 // Made as the lessons' PDF (ExportPdf): the pages laid out off the screen, drawn at 300 dpi, put into a PDF
 import { KeyWords } from '../../ui/KeyIcon';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
 import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
-import { radText } from '../../operations/grade8/pyGeo';
+import { drawn } from '../drawn';
 import { PdfProgress } from './PdfProgress';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot } from './PdfStamp';
+import { fracNodes } from '../../math/inlineFrac';
+import { ResultChart } from '../ResultChart';
+import type { Ending } from '../testEnding';
+import { WorkLine, isWork, samePic, type Work } from '../lessons/work';
 
-export type TestRow = { ask: ReactNode; pic?: ReactNode; given: string | null; right: string; ok: boolean; why?: ReactNode; whyPic?: ReactNode };
-export type TestRun = { op: string; level: { label: string; color: string; what?: string }; total: number; ms: number; at: number; stopped: boolean; timeUp?: boolean; rows: TestRow[]; hist: { at: number; score: number; total: number; ms: number }[] };
+export type TestRow = { ask: ReactNode; pic?: ReactNode; given: string | null; right: string; ok: boolean; why?: ReactNode; whyPic?: ReactNode; work?: Work[]; note?: string };
+export type TestRun = { op: string; level: { label: string; color: string; what?: string }; total: number; ms: number; at: number; ending: Ending; rows: TestRow[]; hist: { at: number; score: number; total: number; ms: number }[] };
 void A4_W;
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-/** (it. 1068) an answer with a root: its bar drawn, as on the page */
-const rt = (v: ReactNode): ReactNode => (typeof v === 'string' ? radText(v) : v);
 const who = (): string => { try { return localStorage.getItem('math-explorer-user') ?? ''; } catch { return ''; } };
 
-type Item = { kind: 'sum' } | { kind: 'sec'; label: string } | { kind: 'row'; i: number } | { kind: 'solve'; i: number } | { kind: 'hist' };
-function ItemView({ it, r, crumb }: { it: Item; r: TestRun; crumb: string }): ReactElement {
-  void crumb;
+// (how it ended, at the head of the pages: finished green, stopped amber, out of time red)
+const END_LOOK = { done: { c: '#86efac', bg: '#0f2e1d', sign: '✓' }, early: { c: '#fcd34d', bg: '#33270b', sign: '!' }, time: { c: '#fda4af', bg: '#3a0f1c', sign: '!' } };
+const Sign = ({ ok, size = 22 }: { ok: boolean; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 22 22" className="flex-none" role="img" aria-label={ok ? 'Right' : 'Not right'}>
+    <circle cx="11" cy="11" r="10" fill={ok ? '#1d8354' : '#a92a52'} />
+    <path d={ok ? 'M6 11.4 9.6 15 16 7.6' : 'M7 7l8 8M15 7l-8 8'} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// (a line with a fraction in it: room above and under)
+const tall = (s: string): CSSProperties => (/\S\/\S/.test(s) ? { lineHeight: 2.1 } : {});
+
+type Item = { kind: 'sum' } | { kind: 'sec'; label: string } | { kind: 'row'; i: number } | { kind: 'hist' };
+function ItemView({ it, r }: { it: Item; r: TestRun }): ReactElement {
   const answered = r.rows.filter(x => x.given !== null).length, score = r.rows.filter(x => x.ok).length;
-  if (it.kind === 'sum') return (
-    <div className="flex items-center gap-6 rounded-[14px] bg-[#0f141b] px-5 py-4 text-zinc-200">
-      <div className="text-center"><div className="text-[40px] font-black leading-none text-white">{score}/{r.total}</div><div className="mt-1 text-[10px] font-black tracking-[0.14em] text-zinc-400">SCORE · {Math.round((score / r.total) * 100)}%</div></div>
-      <div className="flex-1 text-[13px] leading-[1.6]">
-        <div>Level <b style={{ color: r.level.color }}>{r.level.label}</b>{r.level.what ? <span className="text-zinc-400"> · {r.level.what}</span> : null}</div>
-        <div>Time <b className="text-white">{mmss(r.ms)}</b> · {when(r.at)}{who() ? <> · <b className="text-white">{who()}</b></> : null}</div>
-        {(r.stopped || r.timeUp) && <div className="text-[#fca5a5]">{r.timeUp ? "Time's up" : 'Stopped'} after {answered} of {r.total} answers{r.total - answered ? ` · ${r.total - answered} not answered` : ''}</div>}
-        <div className="mt-1.5 h-2 rounded-full bg-[#1f2937] overflow-hidden"><div className="h-full" style={{ width: `${(score / r.total) * 100}%`, background: 'linear-gradient(90deg,#22c55e,#86efac)' }} /></div>
+  if (it.kind === 'sum') {
+    const e = END_LOOK[r.ending.kind];
+    return (
+      // (it. 1116, Julian) the test's name, how it ended, the summary, then the ring with the score
+      <div className="rounded-[14px] bg-[#0f141b] text-zinc-200 overflow-hidden">
+        <div className="flex items-center gap-[10px] px-5 py-[9px] text-[13px] leading-[1.4]" style={{ background: e.bg }} data-pdf-ending={r.ending.kind}>
+          <b className="flex-none grid place-items-center w-[20px] h-[20px] rounded-full text-[12px] font-black" style={{ background: e.c, color: '#0b0d10' }}>{e.sign}</b>
+          <span><b style={{ color: e.c }}>{r.ending.title}.</b> {r.ending.more}</span>
+        </div>
+        <div className="px-5 pt-4 pb-3">
+          <div className="text-[22px] font-black leading-tight text-white">{r.op} test <span style={{ color: r.level.color }}>· {r.level.label}</span></div>
+          {r.level.what && <div className="text-[12.5px] text-zinc-400">{r.level.what}</div>}
+          <div className="mt-2 text-[13px] leading-[1.6]">{who() ? <>Name <b className="text-white">{who()}</b> · </> : null}{when(r.at)} · Time <b className="text-white">{mmss(r.ms)}</b> · Answered <b className="text-white">{answered} of {r.total}</b></div>
+          <div className="mt-2"><ResultChart pdf score={score} total={r.total} blank={r.total - answered} /></div>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
   if (it.kind === 'sec') return <div className="pt-1 text-[12px] font-black uppercase tracking-[0.18em] text-violet-700">{it.label}</div>;
   if (it.kind === 'hist') return (
     <table className="w-full text-[13px] text-zinc-800 border-collapse">
@@ -56,23 +75,34 @@ function ItemView({ it, r, crumb }: { it: Item; r: TestRun; crumb: string }): Re
     </table>
   );
   const x = r.rows[it.i], n = it.i + 1;
-  const badge = <span className="flex-none grid place-items-center w-7 h-7 rounded-lg text-[12px] font-black" style={x.ok ? { background: '#14532d', color: '#86efac' } : { background: '#4c0519', color: '#fda4af' }}>{n}</span>;
-  if (it.kind === 'solve') return (
-    <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3 text-zinc-100">
-      {badge}
-      {x.whyPic && <div className="flex-none w-[240px] flex justify-center overflow-hidden"><Pic>{x.whyPic}</Pic></div>}
-      <div className="flex-1 min-w-0 text-[14px] leading-[1.45] [&_b:not([style])]:text-[#00ccff]">{x.why ?? <>The right answer: <b style={{ color: '#86efac' }}>{rt(x.right)}</b>.</>}</div>
-    </div>
-  );
+  // (the solved picture only when it shows more than the question's)
+  const more = x.whyPic && !isWork(x.whyPic) && !samePic(x.whyPic, x.pic) ? x.whyPic : null;
   return (
-    <div className="flex items-center gap-4 rounded-[14px] border border-[#2a2b33] bg-[#14151a] px-4 py-3 text-zinc-100">
-      {badge}
-      {x.pic && <div className="flex-none w-[240px] flex justify-center overflow-hidden"><Pic>{x.pic}</Pic></div>}
-      <div className="flex-1 min-w-0 text-[14px] leading-[1.45] [&_b:not([style])]:text-[#00ccff]">{x.ask}</div>
-      <div className="flex-none w-[128px] text-right text-[12.5px] leading-[1.5] break-words">
-        {x.given === null ? <div className="text-zinc-400">Not answered</div> : <div>Your answer <b style={{ color: x.ok ? '#86efac' : '#fda4af', textDecoration: x.ok ? undefined : 'line-through' }}>{rt(x.given)}</b>{x.ok ? ' ✓' : ''}</div>}
-        {!x.ok && <div>Right answer <b style={{ color: '#86efac' }}>{rt(x.right)}</b></div>}
+    // (it. 1116, Julian) one card for each question: what was asked (with its picture), the answer given, ✓ or ✗, the right
+    // answer — and, when it isn't right, why, under it
+    <div className="rounded-[14px] border border-[#2a2b33] bg-[#14151a] text-zinc-100 overflow-hidden">
+      <div className="flex items-center gap-4 px-4 py-[9px]">
+        <span className="flex-none grid place-items-center w-7 h-7 rounded-lg text-[12px] font-black" style={x.ok ? { background: '#14532d', color: '#86efac' } : { background: '#4c0519', color: '#fda4af' }}>{n}</span>
+        {x.pic && <div className="flex-none w-[240px] py-[3px] flex justify-center overflow-hidden"><Pic most={150}>{x.pic}</Pic></div>}
+        <div className="flex-1 min-w-0 text-[14px] leading-[1.6] [&_b:not([style])]:text-[#00ccff]">{fracNodes(x.ask)}</div>
+        <div className="flex-none w-[150px] flex items-center gap-[10px] text-[12px] leading-[1.35] break-words">
+          <Sign ok={x.ok} />
+          <div className="min-w-0 flex flex-col gap-[5px]">
+            {x.given === null ? <b className="text-[14px]" style={{ color: '#fda4af' }}>No answer</b> : <div><span className="text-zinc-400">Your answer</span><br /><b className="text-[15px]" style={{ color: x.ok ? '#86efac' : '#fda4af', ...tall(x.given) }}>{drawn(x.given)}</b></div>}
+            {x.note ? <span style={{ color: '#fda4af' }}>{x.note}</span> : !x.ok && <div><span className="text-zinc-400">Correct answer</span><br /><b className="text-[15px]" style={{ color: '#86efac', ...tall(x.right) }}>{drawn(x.right)}</b></div>}
+          </div>
+        </div>
       </div>
+      {!x.ok && (x.why || !!x.work?.length || more) && (
+        <div className="flex items-center gap-4 px-4 py-[10px] border-t border-[#2a2b33] bg-[#191b22]">
+          {more && <div className="flex-none w-[200px] flex justify-center overflow-hidden"><Pic most={132}>{more}</Pic></div>}
+          <div className="flex-1 min-w-0 flex flex-col gap-[5px] text-[13px] leading-[1.6] [&_b:not([style])]:text-[#00ccff]">
+            <span className="text-[10px] font-black uppercase tracking-[0.14em] text-amber-300">{x.given === null ? 'How it is solved' : 'Why it is not right'}</span>
+            {x.why && <div>{fracNodes(x.why)}</div>}
+            {!!x.work?.length && <div className="flex flex-col items-start gap-[5px] text-[13px]">{x.work.map((w, k) => <WorkLine key={k} w={w} small />)}</div>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -80,9 +110,7 @@ function ItemView({ it, r, crumb }: { it: Item; r: TestRun; crumb: string }): Re
 function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; onlyMissed: boolean; crumb: string; onLaid: (n: number) => void; stamp?: Stamp | null }): ReactElement {
   const items = useMemo((): Item[] => {
     const idx = r.rows.map((_, i) => i).filter(i => !onlyMissed || !r.rows[i].ok);
-    const missed = r.rows.map((_, i) => i).filter(i => !r.rows[i].ok);
     return [{ kind: 'sum' }, { kind: 'sec', label: onlyMissed ? 'The ones you missed' : 'The questions' }, ...idx.map((i): Item => ({ kind: 'row', i })),
-      ...(missed.length ? [{ kind: 'sec', label: 'How to solve the ones you missed' } as Item, ...missed.map((i): Item => ({ kind: 'solve', i }))] : []),
       ...(r.hist.length ? [{ kind: 'sec', label: `Your last ${r.level.label} tests` } as Item, { kind: 'hist' } as Item] : [])];
   }, [r, onlyMissed]);
   const col = useRef<HTMLDivElement>(null);
@@ -118,15 +146,15 @@ function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; o
     return () => { live = false; };
   }, [items, slack]);
   useEffect(() => { if (pages) onLaid(pages.length); }, [pages, onLaid]);
-  if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.map((it, i) => <div key={i}><ItemView it={it} r={r} crumb={crumb} /></div>)}</div>;
+  if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.map((it, i) => <div key={i}><ItemView it={it} r={r} /></div>)}</div>;
   return (
     <div ref={wrap}>
       {pages.map((pg, k) => (
         <div key={k} data-pdf-page={k} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
           <div className="flex items-start justify-between gap-4 border-b border-zinc-200 text-[11px] text-zinc-500" style={{ height: HEAD - 10, marginBottom: 10 }}>
-            <span>{crumb}</span><span className="font-bold text-violet-700">Test results · {r.level.label}</span>
+            <span>{crumb}</span><span className="font-bold text-violet-700">Test results · {r.level.label} · {r.ending.title}</span>
           </div>
-          <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} r={r} crumb={crumb} />)}</div>
+          <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} r={r} />)}</div>
           <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
         </div>
       ))}
@@ -140,7 +168,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   const crumb = `${grade ? `${schoolOf(grade)} › ${grade}${gradeSuffix(grade)} grade › ` : ''}${opLabel} › Test · ${r.level.label}`;
   const d = new Date(r.at), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
   const file = `${grade ? `grade${grade}-` : ''}${slug(opLabel)}-test-${slug(r.level.label)}-${stamp}.pdf`;
-  const answered = r.rows.filter(x => x.given !== null).length, score = r.rows.filter(x => x.ok).length, missed = r.rows.length - score;
+  const score = r.rows.filter(x => x.ok).length, missed = r.rows.length - score;
   const [onlyMissed, setOnlyMissed] = useState(false);
   const [grey, setGrey] = useState(false);
   const [pages, setPages] = useState(0);
@@ -223,10 +251,11 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         <h2 id="tpdf-title" className="relative pr-9 text-[1.1rem] sm:text-[1.2rem] font-black leading-tight text-[#c4b5fd]">Export the results as PDF</h2>
         <div className="relative mt-1 text-[0.78rem] text-zinc-400">{crumb}</div>
         <ul className="relative mt-3 space-y-0.5">
-          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Score {score} / {r.total}, time {mmss(r.ms)}, the date{r.stopped ? ` · stopped after ${answered}` : ''}</li>
+          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Score {score} / {r.total}, time {mmss(r.ms)}, the date</li>
+          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>How the test ended: {r.ending.title.toLowerCase()}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{onlyMissed ? `The ${missed} missed` : `All ${r.total} questions`}{r.rows.some(x => x.pic) ? ', with their pictures' : ''}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Your answer beside the right one</li>
-          {missed > 0 && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>How to solve the {missed} you missed</li>}
+          {missed > 0 && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Why, for the {missed} that {missed === 1 ? 'is' : 'are'} not right</li>}
         </ul>
         <div className="relative mt-4 grid grid-cols-2 gap-(--k-gap) text-[0.8rem]">
           <span role="radiogroup" aria-label="Questions" className="mx-cg-tray grid grid-cols-2">

@@ -270,7 +270,7 @@ export function makeAfQ(kind: AfKind, r: Rng = freshRng(), lv = 1): ProbQ {
   }
   const e = makeAfE(r, AF_K[kind] ?? 0, lv), T = afText(e), right = segStr(T.ans);
   return { kind, ask: <><AfSeg s={T.q} />. <Hl>{e.k <= 1 ? 'Simplify it.' : 'Work it out, as simple as it gets.'}</Hl></>, pic: <span className="text-[2rem]"><AfSeg s={T.q} /></span>, ...choice(r, right, afWrong(e)),
-    steps: [{ text: <>{AF_WHY[e.k](e)} So <Ok>{right}</Ok>.</>, pic: <AfPic e={e} open />, work: [{ l: <AfSeg s={T.q} /> }, ...T.steps.map(s => ({ k: s.k, l: <AfSeg s={['=', ...s.s]} />, at: 'So' })), { l: <AfSeg s={['=', ...T.ans]} />, big: true, at: 'So' }] }] };
+    steps: [{ text: <>{AF_WHY[e.k](e)} So <Ok><AfSeg s={T.ans} /></Ok>.</>, pic: <AfPic e={e} open />, work: [{ l: <AfSeg s={T.q} /> }, ...T.steps.map(s => ({ k: s.k, l: <AfSeg s={['=', ...s.s]} />, at: 'So' })), { l: <AfSeg s={['=', ...T.ans]} />, big: true, at: 'So' }] }] };
 }
 export const AF_LEVELS: { id: string; label: string; color: string; kinds: AfKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['zero', 'add', 'simp'], lv: 0, what: 'no 0 on the bottom, the same bottom' },

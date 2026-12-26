@@ -55,7 +55,7 @@ export function discardUnfinished(): void {
 const PROB_HISTORY_KEY = 'math-explorer-prob-history';
 const PROB_UNFINISHED_KEY = 'math-explorer-prob-unfinished';
 export type ProbResult = { at: number; level: string; score: number; total: number; ms: number };
-export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; total: number; elapsedMs: number };
+export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number };
 export function loadProbHistory(): ProbResult[] {
   try {
     const v = JSON.parse(localStorage.getItem(PROB_HISTORY_KEY) ?? '[]');

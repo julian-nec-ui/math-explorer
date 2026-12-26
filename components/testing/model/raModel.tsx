@@ -70,7 +70,7 @@ export function makeRa(kind: RaKind, r: Rng = freshRng(), lv = 1): ProbQ {
       return { kind, ask: <>Blue to green is <Ra a={a} b={b} />. <Hl>What fraction of all the things is blue?</Hl></>,
         pic: <Groups a={a} b={b} />,
         ans: { t: 'frac', n: a, d: a + b }, answer: `${a} of every ${a + b}: ${a}/${a + b}`,
-        steps: [{ text: <>In each group: <BlueC>{a} blue</BlueC> and <GreenC>{b} green</GreenC>, {a + b} things in all. Blue is <Ok>{a}/{a + b}</Ok> of them.</>, pic: <Groups a={a} b={b} /> }] };
+        steps: [{ text: <>In each group: <BlueC>{a} blue</BlueC> and <GreenC>{b} green</GreenC>, {a + b} things in all. Blue is <Ok>{`${a}/${a + b}`}</Ok> of them.</>, pic: <Groups a={a} b={b} /> }] };
     }
     case 'unitRate': {
       const m = r.int(2, lv < 3 ? 5 : 9), n = r.int(2, 6), items = r.pick(['notebooks', 'apples', 'tickets', 'pencils'] as const);

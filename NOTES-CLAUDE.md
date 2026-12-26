@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1115) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1116) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1178,3 +1178,16 @@ Julian: "go on with Areas of Solids, and be sure it comes out well on all device
 - Tests of Volume and Areas: once answered, the working of EVERY step is written (`ProbQ.allWork`), before only the last ("65π + 25π" out of nowhere). The net opens in the answer (it stayed closed: the picture kept the question's state).
 - Seen: 390×760, 820×1180, 768×1024, 1180×820, 844×390, 1440×900, 1440×780, his Chrome 2056×1203 (22px). No scroll but on a phone (upright: page and text window; sideways: page, text up to 63 px).
 - To look at again, Julian will say: on a phone, the net of a tall thin pyramid — "a·s/2" is as wide as its triangle and touches the edges.
+
+### 1116 — every test ends as Addition's, with the ring; the PDF says how it went (26 Dec)
+Julian: the end of every test as at Addition (green / red squares, a click shows the question, the answer, the right one, the ring), with Volume's keys (New test, Again, Export PDF); in the PDF every question with its picture, ✓ / ✗, why, and how the test ended.
+- Before: only the 5 column tests had the ring; the other 23 subjects had a line of words and a list.
+- `ProbDone.tsx` (all question tests): score, `QSquares`, the picture, the words, `DoneKeys`, `ResultChart`. From 1024px wide: picture, keys, ring in one column (34rem), the words beside them (nothing moves, the ring always seen); narrower: one under the other. `Fits` = a long line made smaller, never cut. The solved picture only when it is the same drawing (`sameKind`), else the question's.
+- `DoneParts.tsx`: `QSquares`, `DoneKeys` — TestDone uses them too: Retake is now Again (green), after New test; it still repeats the same questions; at the question tests Again makes new ones (as before).
+- No answer = its own mark: a dashed red square, a dark red slice (`blank`), "No answer".
+- `ResultChart`: turned metal (brushed rings, two soft lights, a groove between slices, numbers sunk in); one colour only → no number on it. `pdf` = sizes in px.
+- `testEnding.ts` `endingOf`: Test completed normally / Ended early by the user / The time ran out — on the results, in each PDF page's head and in its first band.
+- `TestPdf.tsx`: one card a question (asked, picture, answer, right one, why with its working); "How to solve the ones you missed" is gone (each why is in its card). Column tests: which digit is wrong, by how much, a check for division, the common denominator (`whyOff`, TestDone).
+- `drawn.tsx`: an answer's roots and fractions drawn ("(√5 + 1)/4", "7/2x"), also on the test's keys (they had a slash).
+- The question on the screen, answered but « Next » not pressed, now counts at Stop test; a test picked up again keeps the answers given (`givens`).
+- Seen: 23 subjects × 4 levels at 1440×900, Medium and Pro at 390×844; Volume also 820×1180, 1180×820, 844×390, 2056×1203 (22px); the PDF pages of 27 subjects laid out (not Subtraction); one PDF really made (Functions).
