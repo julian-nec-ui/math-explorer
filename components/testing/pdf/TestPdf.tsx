@@ -13,7 +13,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
-import { DPI_RATIO, GAP, HEAD, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
+import { DPI_RATIO, GAP, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, slug, toGrey } from './ExportPdf';
 import { drawn } from '../drawn';
 import { PdfProgress } from './PdfProgress';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
@@ -21,6 +21,7 @@ import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot } from './PdfStamp';
+import { HeadName, PdfHead, TEST_CRUMB, crumbsOf, type Crumb } from './PdfHead';
 import { fracNodes } from '../../math/inlineFrac';
 import { ResultChart } from '../ResultChart';
 import type { Ending } from '../testEnding';
@@ -107,7 +108,7 @@ function ItemView({ it, r }: { it: Item; r: TestRun }): ReactElement {
   );
 }
 
-function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; onlyMissed: boolean; crumb: string; onLaid: (n: number) => void; stamp?: Stamp | null }): ReactElement {
+function TestDoc({ r, onlyMissed, crumbs, onLaid, stamp = null }: { r: TestRun; onlyMissed: boolean; crumbs: Crumb[]; onLaid: (n: number) => void; stamp?: Stamp | null }): ReactElement {
   const items = useMemo((): Item[] => {
     const idx = r.rows.map((_, i) => i).filter(i => !onlyMissed || !r.rows[i].ok);
     return [{ kind: 'sum' }, { kind: 'sec', label: onlyMissed ? 'The ones you missed' : 'The questions' }, ...idx.map((i): Item => ({ kind: 'row', i })),
@@ -151,9 +152,7 @@ function TestDoc({ r, onlyMissed, crumb, onLaid, stamp = null }: { r: TestRun; o
     <div ref={wrap}>
       {pages.map((pg, k) => (
         <div key={k} data-pdf-page={k} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
-          <div className="flex items-start justify-between gap-4 border-b border-zinc-200 text-[11px] text-zinc-500" style={{ height: HEAD - 10, marginBottom: 10 }}>
-            <span>{crumb}</span><span className="font-bold text-violet-700">Test results · {r.level.label} · {r.ending.title}</span>
-          </div>
+          <PdfHead crumbs={crumbs} right={<><HeadName>Test results</HeadName><div>Test type: <b style={{ color: r.level.color }}>{r.level.label}</b></div><div className="font-bold" style={{ color: END_LOOK[r.ending.kind].c }}>{r.ending.title}</div></>} />
           <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} r={r} />)}</div>
           <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
         </div>
@@ -166,6 +165,7 @@ type Phase = { at: 'idle' } | { at: 'run'; done: number; label: string } | { at:
 function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onClose: () => void }): ReactElement {
   const grade = useGrade();
   const crumb = `${grade ? `${schoolOf(grade)} › ${grade}${gradeSuffix(grade)} grade › ` : ''}${opLabel} › Test · ${r.level.label}`;
+  const crumbs = useMemo(() => crumbsOf(grade, opLabel, [TEST_CRUMB, { t: r.level.label, c: r.level.color }]), [grade, opLabel, r]);
   const d = new Date(r.at), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
   const file = `${grade ? `grade${grade}-` : ''}${slug(opLabel)}-test-${slug(r.level.label)}-${stamp}.pdf`;
   const score = r.rows.filter(x => x.ok).length, missed = r.rows.length - score;
@@ -196,7 +196,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
     root.current = createRoot(el);
     return () => { stop.current = true; const rr = root.current; window.setTimeout(() => { rr?.unmount(); el.remove(); }, 0); };
   }, []);
-  useEffect(() => { setPages(0); root.current?.render(<TestDoc r={r} onlyMissed={onlyMissed} crumb={crumb} onLaid={setPages} />); }, [r, onlyMissed, crumb]);
+  useEffect(() => { setPages(0); root.current?.render(<TestDoc r={r} onlyMissed={onlyMissed} crumbs={crumbs} onLaid={setPages} />); }, [r, onlyMissed, crumbs]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !askRef.current) { e.preventDefault(); tryCloseRef.current(); } };
     window.addEventListener('keydown', onKey);
@@ -210,7 +210,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
     try {
       // (it. 989) the stamp at the moment of the export: whose, when, its code — on every page
       const st = makeStamp();
-      root.current?.render(<TestDoc r={r} onlyMissed={onlyMissed} crumb={crumb} onLaid={setPages} stamp={st} />);
+      root.current?.render(<TestDoc r={r} onlyMissed={onlyMissed} crumbs={crumbs} onLaid={setPages} stamp={st} />);
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
       const { toCanvas, getFontEmbedCSS } = await import('html-to-image');
       const els = Array.from(el.querySelectorAll<HTMLElement>('[data-pdf-page]'));

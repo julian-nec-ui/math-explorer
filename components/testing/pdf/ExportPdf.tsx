@@ -46,10 +46,11 @@ import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
 import { PdfProgress } from './PdfProgress';
+import { HEAD, HeadName, LESSONS_CRUMB, PdfHead, crumbsOf, type Crumb } from './PdfHead';
 
 // ——— what goes in ———
 type Sec = { label: 'Learn' | 'Show me' | 'Try it'; pages: Page[]; demos?: DemoChunk[]; tries?: TryEx[] };
-type Doc = { lessons: { n: number; def: LessonDef; secs: Sec[] }[]; crumb: string; file: string; title: string };
+type Doc = { lessons: { n: number; def: LessonDef; secs: Sec[] }[]; crumb: string; crumbs: Crumb[]; file: string; title: string };
 // (it. 947, Julian: every export for every topic) the topics whose Show me / Try it are questions (probTry): their kinds
 // and their maker — Equal Fractions, Tenths, Ratios, Proportions, Pythagoras, Functions and Equations were missing here
 // (their PDF fell through to the column operations' worked examples)
@@ -73,7 +74,7 @@ const hasShow = (d: LessonDef): boolean => !!d.examples && !d.soon;
 
 // ——— the A4 page: 794 × 1123 CSS pixels (96 a inch) ———
 // (it. 989) FOOT: the stamp's room (PdfStampFoot: whose, when, the export code, the QR code) — was 28
-export const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, HEAD = 40, FOOT = STAMP_FOOT + STAMP_LINE, GAP = 12;
+export const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, FOOT = STAMP_FOOT + STAMP_LINE, GAP = 12;
 export const ROOM = PH - 2 * PAD_Y - HEAD - FOOT;
 // (it. 991) room kept free above the foot at first, and how far a drawn page's content runs past its foot (0: it fits)
 export const SLACK = 16;
@@ -267,10 +268,7 @@ function PdfDoc({ doc, onLaid, stamp = null }: { doc: Doc; onLaid: (pages: numbe
         const answers = items[pg[0]].kind === 'anstitle' || items[pg[0]].kind === 'ans';
         return (
           <div key={k} data-pdf-page={k} data-pdf-li={items[pg[0]].li} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
-            <div className="flex items-start justify-between gap-4 border-b border-zinc-200 text-[11px] text-zinc-500" style={{ height: HEAD - 10, marginBottom: 10 }}>
-              <span>{doc.crumb}</span>
-              <span className="font-bold text-violet-700">{answers ? 'Answers' : <>Lesson {l.n} · {l.def.title}</>}</span>
-            </div>
+            <PdfHead crumbs={doc.crumbs} right={answers ? <><HeadName>Answers</HeadName><div>Try it, lesson by lesson</div></> : <><HeadName>Lesson {l.n}</HeadName><div className="font-bold text-zinc-100">{l.def.title}</div></>} />
             <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
             <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
           </div>
@@ -343,6 +341,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
     return {
       lessons: pick.map(x => ({ ...x, secs: sectionsOf(x.def) })),
       crumb: grade ? `${schoolOf(grade)} › ${grade}${gradeSuffix(grade)} grade › ${opLabel}` : opLabel,
+      crumbs: crumbsOf(grade, opLabel, [LESSONS_CRUMB]),
       file,
       title: at === null ? `${opLabel} - all lessons` : `${opLabel} - Lesson ${at + 1}: ${list[at].title}`,
     };

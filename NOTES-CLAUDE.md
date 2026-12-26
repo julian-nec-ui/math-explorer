@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1116) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1117) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1191,3 +1191,12 @@ Julian: the end of every test as at Addition (green / red squares, a click shows
 - `drawn.tsx`: an answer's roots and fractions drawn ("(√5 + 1)/4", "7/2x"), also on the test's keys (they had a slash).
 - The question on the screen, answered but « Next » not pressed, now counts at Stop test; a test picked up again keeps the answers given (`givens`).
 - Seen: 23 subjects × 4 levels at 1440×900, Medium and Pro at 390×844; Volume also 820×1180, 1180×820, 844×390, 2056×1203 (22px); the PDF pages of 27 subjects laid out (not Subtraction); one PDF really made (Functions).
+
+### 1117 — every exported PDF has our brand at its head (26 Dec)
+Julian: "Math Explorer", metal, 3D, with its red feet, on one line; then Middle School, 8th grade, Volume, Test, Beginner, each in its colour; on the right Test results, the test's type, how it ended. On ALL the exports.
+- `PdfHead.tsx` on each page of the lessons' PDF (one, all, Answers) and of a test's results: a dark plate (74 px + 12), because on white the app's light colours can't be read. `Brand` = SiteMark's metal, its styles inline (site.css isn't loaded in the app). `crumbsOf` = school, grade, subject (OPERATIONS' colour), then Test › level, or Lessons. Any new export must use it.
+- `HEAD` lives in PdfHead now (was 40, now 86): a page has 46 px less for its cards.
+- PdfStampFoot is as it was: "— 1 —" in the page's middle AND "Page 1 of 5" under the QR code. Claude had taken the middle one out by mistake (Julian had spoken of a "1/4" in the corner): it stays, it is how he finds a page.
+- Seen: tests of Volume and Union & Intersection; all the lessons of Systems, Tenths, Quadratic, Union & Intersection; one PDF really made (Volume).
+- The "2/4" Julian saw in the bottom right corner of a PDF on his phone is not in the file (checked: the pages' pictures and words): most likely his phone's PDF reader writes it over the page. Nothing to change here.
+- To try, Julian: a new test PDF and a lesson PDF made on his phone.
