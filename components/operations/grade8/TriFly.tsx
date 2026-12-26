@@ -53,7 +53,8 @@ const bands = (P: number[][], w: number): string[] => {
   return [0, 1, 2].map(i => [O[i], O[(i + 1) % 3], I[(i + 1) % 3], I[i]].map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' '));
 };
 const val = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : v.toFixed(2));
-const words = ({ labels: [n0, n1, n2], hh, bb }: TriSpec) => [`${n0} = ${val(hh)}`, `${n1} = ${val(bb)}`, n2];
+const about = (v: number) => (Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? '=' : '≈');
+const words = ({ labels: [n0, n1, n2], hh, bb }: TriSpec) => [`${n0} ${about(hh)} ${val(hh)}`, `${n1} ${about(bb)} ${val(bb)}`, n2];
 const INK = { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3.5, fontFamily: 'Inter, system-ui, sans-serif' } as const;
 export function TriBig({ spec, landed }: { spec: TriSpec; landed: boolean }): ReactElement {
   // (it. 1056, Julian: "the triangle brought down: thin lines, and big — on the phone too") 1.6× on a tablet or computer, 1.3× on a

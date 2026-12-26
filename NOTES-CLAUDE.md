@@ -2,12 +2,12 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1111) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1112) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-00. (26 Dec 2026) Volume: how its pictures and its window are now = R27 in Repere. Next, when Julian says: Areas of Solids, every shape, on tablets and phones.
+00. (26 Dec 2026) Volume: how its pictures and its window are now = R27 in Repere. Next, when Julian says: Areas of Solids, every shape, on tablets and phones; and Lessons / Testing of Volume, where "6 · 27.7" (`pb.how`) still stands without its explanation (it. 1112).
 0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
@@ -388,7 +388,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1111, 26 Dec 2026)
+### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1112, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
@@ -416,6 +416,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   Bazele, titlul, Volume, desenul, X/Y/Z și butoanele stau pe loc. Tableta dreaptă: `stack` (sub 880 px desenul în stânga, bazele în dreapta: `liftS`). Telefon: `cell` (drept: textul sub
   desen, 27% din ecran; culcat: lângă desen). „V” stă mereu pe rândul lui „=” (`.vo-a`).
 - **DE FĂCUT, a spus Julian că revenim:** Areas of Solids — toate formele, pe tabletă și telefon (fereastra, culorile, literele). De privit și: desenele din Lessons și Testing cu culorile noi.
+- **De unde vine fiecare număr (it. 1112).** `baseRows(pb,a)` în `VolumeBoard.tsx` = rândurile lui r, R, c și ale bazei, la orice bază. Pentagon, hexagon: întâi r, apoi un triunghi (a·r/2), apoi baza (n triunghiuri, cu ≈). Pentagonul: r e dat (ar cere trigonometrie). Romb, paralelogram, triunghi: întâi latura c, apoi r. Trunchi: rândul „On top" (jumătate), baza mică = ½·½·B. Sumele merg din numerele rotunjite scrise pe ecran.
+- **Valorile pe figură.** `valsOf` → `VolSpin vals`: „r ≈ 6.93" lângă linie. În Explain to Me apare întâi litera, valoarea după calcul (`show['=r']`, pusă de `val('r')`). Lecțiile și testele nu dau `vals`: acolo rămâne litera.
 
 ### R26 — Clasa a 8-a, Algebra cap. 1 „Real Numbers”: RADICALII (`radicals`, Square Roots) — tablă + lecții + teste; culori metalice (it. 1068, 24 Dec 2026)
 - **Tabla** (`grade8/`): `rdGeo.tsx` (date `RdEx {k,a,b,c,d,v}`, `makeRd`, `rdExamples` — fiecare caz cu tragerea lui; `rdText`, `rdCheck`, `RdSeg`, `RdFig`, `RdIcon`), `rdStory.ts`, `RadicalsBoard.tsx`; tur `tours/rdStops.ts`. 7 cazuri: latura pătratului (cursor „Try √x” 1–100), scoate factorul, bagă factorul (compară arii), radicali asemenea, înmulțit / împărțit, fără radical jos, conjugata. Cazurile 4 și 5 au câte două feluri (`v`, taste rotunde `Way`, cu numerele lor).
@@ -1139,3 +1141,12 @@ Julian: "mend what you said must be mended with the pixels and the fonts, and th
 
 ### 1111 — Volume, frustums: exactly parallel (26 Dec)
 - Julian still saw them not parallel. `FR_DIST = 1e6`: no perspective at all on the frustums; the two heights are 0.002 degrees apart at most in his Chrome (six bases, the cone), and stay parallel when turned by hand. 4374 shapes again: worst 0.79.
+
+### 1112 — Volume: where every number comes from, and its value on the picture (26 Dec)
+Julian: "6 · 27.7 — where does 27.7 come from? The small base's side, the distances from the centre are not shown; write them on the figure once worked out; across the board."
+- Rows (`baseRows`, `topSay` in VolumeBoard.tsx): r, R, c, one triangle, the top's sides, the quarter; cone, sphere, box: their numbers written out. "≈" where rounded; sums and the volume follow the rounded numbers shown.
+- Picture (VolSpin `vals`): values by r, r′, R, R′, s, e, l, D, d, g, c; the top's side (a′, b′); one triangle lit on a pentagon / hexagon; the rhombus frustum shows its diagonals (before: "a = 14" on a side, wrong).
+- Explain to Me: draw the line, work it out, then its value appears (all 18 shapes run to the end).
+- Scroll measured: none at 2056×1203 (22px), 1440×900, 1440×780, 820×1180; 1180×820 only the text at the pentagon / hexagon frustum (79–90 px); 768×1024 only the text (up to 248 px); phone: text window as before.
+- Not checked: a phone held sideways, a real phone or tablet; Explain to Me was run with the sound off.
+- Left as is: r′ sometimes stands a little above the top (else it would lie on an edge); the pentagon's r is given.
