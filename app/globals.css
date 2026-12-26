@@ -25,6 +25,11 @@
 }
 @media not ((width >= 48rem) and (height >= 37.5rem)) { :root { --k-gap: 0.5rem; --k-layer: 0.75rem; --k-exercise: 1.25rem; } }
 .mxr { display: flex; flex-direction: column; gap: var(--k-layer); }
+/* (it. 1091, Julian: on a laptop Learning · Lessons · Testing and How to use couldn't be clicked) the band's box is as wide as the page and, on a
+   desktop, raised beside the title (ControlsRows `top`), over the header's tabs (z 21 over 20): the box itself takes no clicks, only what is in it */
+.mxr { pointer-events: none; }
+.mxr > :not(.mxr-row, .mxr-fold), .mxr-row > * { pointer-events: auto; }
+.mxr-fold.is-folded .mxr-row > * { pointer-events: none; }
 /* (the subject's choices are in the rows: not on the board too) */
 [data-rows] ~ .steps-scroll [data-mt-pills] { display: none; }
 /* (Money & Time under the rows: at the left edge, the answer under the first coin; on a phone the clock in the middle over its display) */

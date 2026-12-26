@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1090) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1091) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -779,6 +779,11 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1091 — ⚠ Laptop: Learning · Lessons · Testing and How to use couldn't be clicked (25 Dec)
+- Julian, urgent. In every subject, on a laptop and on a wide tablet held sideways (1180×820): the box of the band (`.mxr`, ControlsRows) is as wide as the page; raised beside the title (`top`, it. 1070–1077) it lay over the header's tabs (z 21 over 20) and took their clicks. Upright tablets and phones: not raised, not touched by it.
+- Mended in globals.css: `.mxr` takes no clicks (`pointer-events: none`), only what is in it does (the rows' pieces, the times table at the right); folded choices none.
+- How it stayed unseen: tests pressed the tabs with `el.click()`, which goes through anything lying over them. RULE: after any change of layout look for what lies over each button — `document.elementFromPoint` at its middle, on every screen size — or press it with a real mouse click.
 
 ### 1090 — "This one has no carry" said of an addition with carry (25 Dec)
 - Seen in the PDF of lesson 5 of Addition (98 + 54): the first example of a lesson always said "This one has no carry" (lessons 3 and 5; the same words in Show me). Now the first example says it only when it is so (`ctx.first && !q.carry`, demoSteps.tsx, demo/sub.tsx — "no borrow"; mul.tsx had it already); with carry / borrow it gets the words that explain it ("This one has carry: when a column makes, say, 13 …").
