@@ -2,11 +2,12 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1105) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1108) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
+00. (26 Dec 2026) Volume: how its pictures and its window are now = R27 in Repere. Next, when Julian says: Areas of Solids, every shape, on tablets and phones.
 0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
@@ -386,6 +387,33 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1108, 26 Dec 2026)
+Aprobat de Julian. Se schimbă doar dacă cere el.
+- **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
+  h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
+  `#ffe14d` · l, D roz `#ff86d3` · laturile a, b alb. O linie nouă: întâi în `LINE_C`. Punctatele: 1,9 px, 6–4; muchiile ascunse 0,88.
+- **LITERELE** — `put` + `boxTo`: litera stă lângă linia ei, nu pe altă linie și nu mai aproape de alta decât de a ei; liniile gri ale bazei (`faint`) contează mai puțin decât o muchie.
+- **POZIȚIILE DE START** (X, Y în grade; fi = latura spre care merge r, vi = colțul spre care merge R) — `pyrBases.ts`: `view` piramida, `fr` trunchiul (`frView`):
+  | Baza | Pyramid | Cut Pyramid |
+  |---|---|---|
+  | Square | 27, 60 | 28, −153 |
+  | Rectangle | 29, −168 | 31, 34 |
+  | Rhombus | 18, −162 | 31, 22 |
+  | Parallelogram | 26, 21 | — |
+  | Triangle | 21, −94 | 28, 132 |
+  | Pentagon | 17, −135 | 29, −133 |
+  | Hexagon | 30, −139 | 22, −110 |
+  Regula lui: nicio muchie din spate lipită de una din față, nicio față văzută aproape din muchie, h / l / s / e / muchiile depărtate între ele. Counterclockwise (văzut de sus) = Y crește.
+  Dacă schimbi fi / vi: latura / colțul nou trebuie să aibă aceeași lungime din centru, altfel se schimbă numerele din text.
+- **TRUNCHIURILE** — partea de sus între 1/3 și 0,72 din bază (`topOk`, volGeo; Learning, lecții, teste); sus se desenează mereu raza mică (r′ sau R′), paralelă cu cea mare, spre
+  aceeași latură / același colț; la `l` are rândul ei și un pas în Explain to Me.
+- **APUCATUL** — figura se apucă din orice punct; cadrul rândului cu bazele stă peste ea, deci NU ia mouse-ul (`lift` → `pointer-events-none`), doar cartonașele și săgețile. La fel la
+  taburi: cadrul nu ia click, doar butonul (un buton înclinat are jumătatea de sus în spatele cadrului).
+- **FEREASTRA** — se derulează DOAR textul de sub săgețile bazelor (`LinesScroll`), cu bara metalică cărămizie, vizibilă cât are ce derula (hover: degetul și mai închis; apăsat: mâna).
+  Bazele, titlul, Volume, desenul, X/Y/Z și butoanele stau pe loc. Tableta dreaptă: `stack` (sub 880 px desenul în stânga, bazele în dreapta: `liftS`). Telefon: `cell` (drept: textul sub
+  desen, 27% din ecran; culcat: lângă desen). „V” stă mereu pe rândul lui „=” (`.vo-a`).
+- **DE FĂCUT, a spus Julian că revenim:** Areas of Solids — toate formele, pe tabletă și telefon (fereastra, culorile, literele). De privit și: desenele din Lessons și Testing cu culorile noi.
 
 ### R26 — Clasa a 8-a, Algebra cap. 1 „Real Numbers”: RADICALII (`radicals`, Square Roots) — tablă + lecții + teste; culori metalice (it. 1068, 24 Dec 2026)
 - **Tabla** (`grade8/`): `rdGeo.tsx` (date `RdEx {k,a,b,c,d,v}`, `makeRd`, `rdExamples` — fiecare caz cu tragerea lui; `rdText`, `rdCheck`, `RdSeg`, `RdFig`, `RdIcon`), `rdStory.ts`, `RadicalsBoard.tsx`; tur `tours/rdStops.ts`. 7 cazuri: latura pătratului (cursor „Try √x” 1–100), scoate factorul, bagă factorul (compară arii), radicali asemenea, înmulțit / împărțit, fără radical jos, conjugata. Cazurile 4 și 5 au câte două feluri (`v`, taste rotunde `Way`, cu numerele lor).
@@ -1079,3 +1107,19 @@ Julian: "mend what you said must be mended with the pixels and the fonts, and th
 - `cell` (phone upright or sideways, a shape picked, not explaining): the lines in `LinesScroll max={cellH}` (`max`: as high as they are, up to that; at its end the finger moves the page on). Upright: under the picture and its description, 27% of the screen; sideways: at the picture's right, as high as it (two columns). The sliders and the keys under them (`ctrls` stand in one place now for every screen). `[data-vo-cell] .vo-a` keeps "V =" together.
 - Explaining: as before (looked at upright, Hexagon frustum). Measured 390x760, 375x640, 360x640, 844x340: nothing wider than its window. Not tried on a real phone.
 - Open: a finger on a real phone (does the page go on once the lines are at their end); Areas of Solids on a phone and upright seen only at Cylinder.
+
+### 1106 — Volume: frustums with a top that can be read, every solid held from any point, first positions (26 Dec)
+- Asked by Julian (00:36). **To come back to, he said: check Areas of Solids, every shape, on tablets and phones.**
+- `topOk` (volGeo): a frustum's top is 1/3 to 0.72 of its base — Learning (`topOf` in `frustaOf`), lessons, tests. 20000 seeds: none outside, biggest 25, 282 cones, 978 pyramids.
+- The arrow instead of the hand: the picture stands up behind the row of bases and that row's frame (z-3, full width) took the mouse. With `lift` it takes none; the cards, the arrows and the dots still do. Swept every 9px over all 13 pictures: only what lies under a card or an arrow is not the picture's.
+- First positions: `fr` in pyrBases (`frView`) = the frustum's own turn and lines, on every base; other turns too for the parallelogram, pentagon and hexagon pyramids (square, rectangle, rhombus, triangle as he picked them in it. 993). Found by a search: the nearest two edges, faces, lines as far apart as can be, for flat and tall ones; s and e on a face we see.
+- `shapePts` of a frustum: its real corners (a square's before): its size, place and shadow are its own.
+
+### 1107 — Volume: every line its colour, the small radius on every frustum, turns again (26 Dec)
+- `colOf(word)` (VolSpin): h and the drop as long as it purple, R/R′ orange, r/r′/a-half green, slants s, g blue, edge e and the cube's d yellow, l and D pink; sides white. The same for the line, its word, its right triangle (`lab([...])`) and its row of the sums, on every solid (Areas of Solids, the lessons and the tests draw with it too). Dashed lines thicker (1.9) and brighter; hidden edges 0.88.
+- A pyramid frustum by its `l`: R′ drawn on top, parallel to R, towards the same corner; its row, and a step in Explain to Me. (The other kinds had r′ / R′.) Words keep off the solid's edges (`segs`).
+- `fr` turned again: h, l, s and the edges beside them apart (rectangle clockwise, pentagon, triangle, the rest a little). Parallelogram pyramid: X 26, Y 13, its front edge almost level; R to the right corner.
+
+### 1108 — Volume: the hexagons and the parallelogram turned a little counter-clockwise, each word by its own line (26 Dec)
+- Hexagon frustum X 22, Y -110 (l was 1.6 degrees off a base edge, now 14); hexagon pyramid X 30, Y -139 (h 7 degrees off the front edge, 3.7 before); parallelogram pyramid Y 21. The rest as it was (Julian).
+- `put` (VolSpin): a word on another line, or nearer to another line than to its own, hardly ever wins; a thin grey line of the base (`faint`) counts less than an edge; more places along the line.

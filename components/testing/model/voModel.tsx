@@ -8,7 +8,7 @@ import { useContext, useState, type CSSProperties, type ReactElement, type React
 import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { VolSpin, turnStart } from '../../operations/grade8/VolSpin';
-import { VO_CO, VO_CY, VO_SP, VolFig, coneV, cylV, piText, pn, sphV, type VolT } from '../../operations/grade8/volGeo';
+import { VO_CO, VO_CY, VO_SP, VolFig, coneV, cylV, piText, pn, sphV, topOk, type VolT } from '../../operations/grade8/volGeo';
 import { PYR_BASES, pyrSide, pyrVol, type PyrBase } from '../../operations/grade8/pyrBases';
 
 export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story' | 'cube' | 'pyramid' | 'slant' | 'frcone' | 'frslant' | 'frpyr' | 'frpslant' | 'pbase' | 'pbase2' | 'frbase';
@@ -149,7 +149,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'frcone': {
       // V = π · h · (R² + R·r + r²) / 3: the number in front of π whole
       let R = 0, rr = 0, h = 0;
-      do { R = r.int(3, big ? 12 : 8); rr = r.int(1, R - 1); h = r.int(Math.max(3, Math.round(R / 2)), big ? 15 : 10); } while ((h * (R * R + R * rr + rr * rr)) % 3 || h * (R * R + R * rr + rr * rr) > (big ? 6000 : 2400));
+      do { R = r.int(3, big ? 12 : 8); rr = r.int(1, R - 1); h = r.int(Math.max(3, Math.round(R / 2)), big ? 15 : 10); } while (!topOk(rr, R) || (h * (R * R + R * rr + rr * rr)) % 3 || h * (R * R + R * rr + rr * rr) > (big ? 6000 : 2400));
       const S = R * R + R * rr + rr * rr, v = (h * S) / 3;
       return { kind, ask: <>A cone frustum: the big radius R = {R}, the small one r = {rr}, the height h = {h}. <Hl>{QQ}</Hl></>, pic: <FrFig t={5} R={R} b={rr} h={h} show={{ h: 1, R: 1, r: 1 }} />,
         ans: { t: 'num', v }, answer: pn(v),
@@ -157,7 +157,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
           work: [{ s: 'V = π · h · (R² + R · r + r²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${R * R} + ${R * rr} + ${rr * rr} = ${S}`, at: String(R * R) }, { k: 'So', s: `V = π · ${h} · ${S} / 3 = [${pn(v)}]`, at: 'Then' }] }] };
     }
     case 'frslant': {
-      const [d, h, g] = r.pick(big ? FR_BIG : FR_SMALL), rr = r.int(1, big ? 9 : 5), R = rr + d;
+      const [d, h, g] = r.pick(big ? FR_BIG : FR_SMALL), rr = r.int(Math.ceil(d / 2), Math.max(Math.ceil(d / 2), Math.min(big ? 9 : 5, Math.floor(d * 2.5)))), R = rr + d;
       return { kind, ask: <>A cone frustum: R = {R}, r = {rr}, h = {h}. <Hl>How long is its slant g?</Hl></>, pic: <FrFig t={5} R={R} b={rr} h={h} show={{ h: 1, R: 1, r: 1, hg: 1 }} />,
         ans: { t: 'num', v: g }, answer: `g = ${g}`,
         steps: [
@@ -168,7 +168,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
     case 'frpyr': {
       // V = h · (a² + a·b + b²) / 3 on a square base: whole
       let a = 0, b = 0, h = 0;
-      do { a = r.int(4, big ? 14 : 9); b = r.int(2, a - 2); h = r.int(Math.max(3, Math.round(a / 2)), big ? 15 : 10); } while ((h * (a * a + a * b + b * b)) % 3 || h * (a * a + a * b + b * b) > (big ? 6000 : 2400));
+      do { a = r.int(4, big ? 14 : 9); b = r.int(2, a - 2); h = r.int(Math.max(3, Math.round(a / 2)), big ? 15 : 10); } while (!topOk(b, a) || (h * (a * a + a * b + b * b)) % 3 || h * (a * a + a * b + b * b) > (big ? 6000 : 2400));
       const S = a * a + a * b + b * b, v = (h * S) / 3;
       return { kind, ask: <>A frustum of a square pyramid: the bottom a = {a}, the top b = {b}, the height h = {h}. <Hl>What is its volume?</Hl></>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} />,
         ans: { t: 'num', v }, answer: String(v),
@@ -176,7 +176,7 @@ export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
           work: [{ s: 'V = h · (a² + a · b + b²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${a * a} + ${a * b} + ${b * b} = ${S}`, at: 'between' }, { k: 'So', s: `V = ${h} · ${S} / 3 = [${v}]`, at: String(S) }] }] };
     }
     case 'frpslant': {
-      const [p, h, sl] = r.pick(big ? FR_BIG : FR_SMALL), b = 2 * r.int(1, big ? 5 : 3), a = b + 2 * p;
+      const [p, h, sl] = r.pick(big ? FR_BIG : FR_SMALL), b = 2 * r.int(Math.ceil(p / 2), Math.max(Math.ceil(p / 2), Math.min(big ? 5 : 3, Math.floor(p * 2.5)))), a = b + 2 * p;
       return { kind, ask: <>A frustum of a square pyramid: a = {a} at the bottom, b = {b} on top, h = {h}. <Hl>How long is its slanted height s, down the middle of a side?</Hl></>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1, rb: 1, rt: 1 }} />,
         ans: { t: 'num', v: sl }, answer: `s = ${sl}`,
         steps: [

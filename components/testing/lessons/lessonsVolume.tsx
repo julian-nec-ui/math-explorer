@@ -10,7 +10,7 @@ import { type LessonDef } from './lessonExamples';
 import { FB_OTHER, Fig, Fig3, FrFig, PB_REG, PB_WHOLE, pairOf } from '../model/voModel';
 import { pyrSide, pyrVol } from '../../operations/grade8/pyrBases';
 import { freshRng } from '../model/probModel';
-import { Fr, about, coneV, cylV, pn, sphV } from '../../operations/grade8/volGeo';
+import { Fr, about, coneV, cylV, pn, sphV, topOk } from '../../operations/grade8/volGeo';
 import { BuildStrip } from '../../operations/grade8/volBuild';
 import { Rad } from '../../operations/grade8/pyGeo';
 import { type Work } from './work';
@@ -147,8 +147,8 @@ export const VO_LESSONS: LessonDef[] = [
   { id: 'vo12', examples: [], vo: ['frcone', 'frslant'], plv: 2, part: 'advanced', title: 'The cone frustum', sub: 'A cone with its tip cut off', pages: () => {
     const g = freshRng();
     let R = 0, r = 0, h = 0;
-    do { R = g.int(3, 9); r = g.int(1, R - 1); h = g.int(3, 10); } while ((h * (R * R + R * r + r * r)) % 3);
-    const S = R * R + R * r + r * r, v = (h * S) / 3, [d, hh, gg] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13]] as [number, number, number][]), r2 = g.int(1, 5), R2 = r2 + d;
+    do { R = g.int(3, 9); r = g.int(1, R - 1); h = g.int(3, 10); } while (!topOk(r, R) || (h * (R * R + R * r + r * r)) % 3);
+    const S = R * R + R * r + r * r, v = (h * S) / 3, [d, hh, gg] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13]] as [number, number, number][]), r2 = g.int(3, 5), R2 = r2 + d;
     return [
       { text: <>Cut a cone with a plane parallel to its base: the tip goes, and a <b>frustum</b> is left. Two circles: the big one R at the bottom, the small one r on top.</>, pic: <FrFig t={5} R={R} b={r} h={h} show={{ h: 1, R: 1, r: 1 }} /> },
       { text: <>Its volume: <b>V = π · h · (R² + R · r + r²) / 3</b>. With R = {R}, r = {r}, h = {h}: inside the bracket, {R * R} + {R * r} + {r * r} = {S}.</>, pic: <FrFig t={5} R={R} b={r} h={h} show={{ h: 1, R: 1, r: 1 }} />, work: [{ s: 'V = π · h · (R² + R · r + r²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${R * R} + ${R * r} + ${r * r} = ${S}`, at: 'inside' }] },
@@ -159,8 +159,8 @@ export const VO_LESSONS: LessonDef[] = [
   { id: 'vo13', examples: [], vo: ['frpyr', 'frpslant'], plv: 3, part: 'advanced', title: 'The pyramid frustum', sub: 'Two parallel bases', pages: () => {
     const g = freshRng();
     let a = 0, b = 0, h = 0;
-    do { a = g.int(5, 10); b = g.int(2, a - 2); h = g.int(Math.round(a / 2), 10); } while ((h * (a * a + a * b + b * b)) % 3);
-    const S = a * a + a * b + b * b, v = (h * S) / 3, [p, hh, sl] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13]] as [number, number, number][]), b2 = 2 * g.int(1, 3), a2 = b2 + 2 * p;
+    do { a = g.int(5, 10); b = g.int(2, a - 2); h = g.int(Math.round(a / 2), 10); } while (!topOk(b, a) || (h * (a * a + a * b + b * b)) % 3);
+    const S = a * a + a * b + b * b, v = (h * S) / 3, [p, hh, sl] = g.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13]] as [number, number, number][]), b2 = 2 * g.int(3, 4), a2 = b2 + 2 * p;
     return [
       { text: <>Cut a pyramid with a plane parallel to its base: a <b>pyramid frustum</b>. Two bases of the same shape: the big square a at the bottom, the small one b on top.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} /> },
       { text: <>Its volume: <b>V = h · (B + b² + √(B · b²)) / 3</b>; for squares, B = a², and √(a² · b²) = a · b. Here: {a * a} + {b * b} + {a * b} = {S}.</>, pic: <FrFig t={6} a={a} b={b} h={h} show={{ h: 1, a: 1, b: 1 }} />, work: [{ s: 'V = h · (a² + a · b + b²) / 3', big: true, at: 'V' }, { k: 'Inside', s: `${a * a} + ${a * b} + ${b * b} = ${S}`, at: 'Here' }] },

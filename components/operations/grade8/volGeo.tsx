@@ -62,6 +62,9 @@ export const about = (v: number): string => String(Math.round(v * 10) / 10);
 // numbers written on it are the real ones
 export const soft = (q: number, most: number): number => Math.exp(most * Math.tanh(Math.log(q) / most));
 export const drawnH = (t: VolT, r: number, h: number): number => (t === 0 ? 2 * r * soft(h / (2 * r), 0.85) : t === 1 ? 2.5 * r * soft(h / (2 * r), 0.5) : h);
+// (it. 1106, Julian: "not R = 21 with r = 1: it looks like a cone, the small radius can't be read") a frustum's top: from a third to 0.72 of its
+// base, every way — seen, and still smaller (Learning, the lessons, the tests)
+export const topOk = (top: number, big: number): boolean => top / big >= 1 / 3 - 1e-9 && top / big <= 0.72;
 export const cylV = (r: number, h: number) => r * r * h;
 export const coneV = (r: number, h: number) => (r * r * h) / 3;
 export const sphV = (r: number) => (4 * r ** 3) / 3;

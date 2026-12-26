@@ -10,7 +10,7 @@ import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, 
 import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
-import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, type VolT } from './volGeo';
+import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, topOk, type VolT } from './volGeo';
 import { setBoardHold } from '../../explorer/boardHold';
 import { PYR_BASES, pyrBaseIx, pyrRad, pyrSide, setPyrBaseIx, type PyrBase } from './pyrBases';
 import { PyrCarousel, pyrRowH } from './PyrCarousel';
@@ -18,7 +18,7 @@ import { ShapeCarousel } from './ShapeCarousel';
 import { LinesScroll } from './LinesScroll';
 import { rawPx, remK } from '../../math/remK';
 import { pauseState, seek } from '../../math/timing';
-import { PY_E, PY_H, PY_S, VO_COL, VO_TRI, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
+import { PY_E, PY_H, PY_S, VO_COL, colOf, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
 import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { runCues, type Cue } from '../../explorer/wordCues';
@@ -37,6 +37,12 @@ type Ex = { r: number; h: number; a: number; b?: number; py?: FrPy };
 // small radius / side ('inv') — in turn, by New Numbers
 type FrPy = 'g' | 'D' | 'inv' | 'o';
 // (whole-number right triangles: two legs and the long side)
+// (a frustum's top, of a size that can be seen: `topOk`)
+const topOf = (g: ReturnType<typeof rngOf>, big: (top: number) => number, from: number, to: number, step = 1): number => {
+  const L: number[] = [];
+  for (let q = from; q <= to; q += step) if (topOk(q, big(q))) L.push(q);
+  return L[g.int(0, L.length - 1)];
+};
 const TRIPLES: [number, number, number][] = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [10, 24, 26], [20, 21, 29], [12, 5, 13], [4, 3, 5], [8, 6, 10], [12, 9, 15], [15, 8, 17], [16, 12, 20], [24, 7, 25], [20, 15, 25], [24, 10, 26], [21, 20, 29]];
 function frustaOf(g: ReturnType<typeof rngOf>, py: FrPy): [Ex, Ex] {
   // the cone: R − r (slant) or R + r (diagonal) a leg of a whole triangle whose other leg is h
@@ -44,24 +50,24 @@ function frustaOf(g: ReturnType<typeof rngOf>, py: FrPy): [Ex, Ex] {
   let cone: Ex, pyr: Ex;
   if (py === 'D') {
     const [s0, hh] = pickT((d, q) => d >= 3 && d <= 25 && q <= 25);
-    const r = g.int(1, Math.floor((s0 - 1) / 2)), R = s0 - r;
+    const r = topOf(g, q => s0 - q, 1, s0), R = s0 - r;
     cone = { r: R, b: r, h: hh, a: 4, py };
     // the pyramid: D² = h² + (a + b)² / 2 — a + b even, so that half its square is whole
-    const a = 2 * g.int(3, 11), b = 2 * g.int(1, a / 2 - 1), ph = g.int(2, 20);
+    const a = 2 * g.int(3, 11), b = topOf(g, () => a, 2, a, 2), ph = g.int(2, 20);
     pyr = { r: 0, a, b, h: ph, py };
   } else if (py === 'o') {
     // (the line from the top's centre to the bottom's edge over R: R and h a whole triangle's legs)
     const [R, hh] = pickT((d0, q) => d0 >= 2 && d0 <= 25 && q <= 25);
-    cone = { r: R, b: g.int(1, R - 1), h: hh, a: 4, py };
-    const a = 2 * g.int(3, 11), b = g.int(1, a - 1);
+    cone = { r: R, b: topOf(g, () => R, 1, R), h: hh, a: 4, py };
+    const a = 2 * g.int(3, 11), b = topOf(g, () => a, 1, a);
     pyr = { r: 0, a, b, h: g.int(2, 20), py };
   } else {
-    const [d, hh] = pickT((d0, q) => d0 <= 20 && q <= 25);
-    const r = g.int(1, Math.max(1, Math.min(12, 25 - d))), R = r + d;
+    const [d, hh] = pickT((d0, q) => d0 <= 16 && q <= 25);
+    const r = topOf(g, q => q + d, 1, 25 - d), R = r + d;
     cone = { r: R, b: r, h: hh, a: 4, py };
     // the pyramid: (a − b) / 2 a leg of a whole triangle whose other leg is h
-    const [d2, h2] = pickT((d0, q) => d0 <= 9 && q <= 24);
-    const b = g.int(1, Math.max(1, 24 - 2 * d2)), a = b + 2 * d2;
+    const [d2, h2] = pickT((d0, q) => d0 <= 8 && q <= 24);
+    const b = topOf(g, q => q + 2 * d2, 1, 24 - 2 * d2), a = b + 2 * d2;
     pyr = { r: 0, a, b, h: h2, py };
   }
   return [cone, pyr];
@@ -137,7 +143,9 @@ type Line = { k?: string; l: ReactNode; big?: boolean; head?: string; c?: string
 // √32 = √(16 · 2) = √16 · √2 = √(4²) · √2 = 4 · √2, then √2 ≈ 1.414, so 4 · √2 ≈ 4 · 1.414 ≈ 5.66
 // (the last line of a block, found by Explain to Me)
 const endId = (L: Line[], id: string): Line[] => L.map((x, i) => (i === L.length - 1 ? { ...x, id } : x));
-function rootLines(n: number, v: string, kc: string = VO_TRI): Line[] {
+// (it. 1107) a right triangle's words, each in its line's colour
+const lab = (labels: [string, string, string]): { labels: [string, string, string]; cols: [string, string, string] } => ({ labels, cols: labels.map(colOf) as [string, string, string] });
+function rootLines(n: number, v: string, kc: string = colOf(v)): Line[] {
   let k = 1;
   for (let i = 2; i * i <= n; i++) if (n % (i * i) === 0) k = i;
   const m = n / (k * k), val = Math.sqrt(n);
@@ -176,12 +184,12 @@ function pyrPyLines(pb: PyrBase, a: number, h: number): Line[] {
     : { k: 'From O to a side', kc: PY_S, l: <M>r <AP /> {fm(r)}</M> };
   const py = (v: 'e' | 's', base: 'R' | 'r', b2: number, exact: boolean, b: number, kc: string, name: string): Line[] => {
     const v2 = h * h + b2, E = exact ? Q : AP, ok = exact && whole(v2);
-    const L: Line[] = [{ k: name, kc, tri: { kind: v, hh: h, bb: b, labels: ['h', base, v], cols: [PY_H, kc, kc] }, l: <M>{v}² <Q /> h² + {base}² <Q /> {h * h} + {fm(b2)} <E /> {fm(v2)}</M> },
+    const L: Line[] = [{ k: name, kc, tri: { kind: v, hh: h, bb: b, labels: ['h', base, v], cols: [PY_H, colOf(base), kc] }, l: <M>{v}² <Q /> h² + {base}² <Q /> {h * h} + {fm(b2)} <E /> {fm(v2)}</M> },
       ...(ok ? rootLines(Math.round(v2), v, kc) : [{ on: true, k: `√${fm(v2)}`, kc, l: <M>{v} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }])];
     L[L.length - 1] = { ...L[L.length - 1], id: `${v}-end` };
     return L;
   };
-  return [{ ...Rl, id: 'R' }, ...py('e', 'R', R2, exactR, R, PY_E, 'Edge e'), { ...rl, id: 'r' }, ...py('s', 'r', r2, exactr, r, PY_S, 'Slanted height s')];
+  return [{ ...Rl, id: 'R' }, ...py('e', 'R', R2, exactR, R, colOf('e'), 'Edge e'), { ...rl, id: 'r' }, ...py('s', 'r', r2, exactr, r, colOf('s'), 'Slanted height s')];
 }
 // (it. 1058, Julian) a frustum: what it is, its three circles (areas) — the big one, the small one and one in between —, the
 // volume 1/3 · h · their sum; then its Pythagoras: the slant (h and R − r), the diagonal (h and R + r), from the top's centre to
@@ -210,7 +218,7 @@ export function frPyr(pb: PyrBase, e: Ex) {
 }
 const ex2 = (x: number) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
 // a square root: worked out when whole, else about
-const rootOf = (v2: number, nm: string): Line[] => (whole(v2) ? rootLines(Math.round(v2), nm) : [{ on: true, k: `√${fm(v2)}`, kc: VO_TRI, l: <M>{nm} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }]);
+const rootOf = (v2: number, nm: string): Line[] => (whole(v2) ? rootLines(Math.round(v2), nm) : [{ on: true, k: `√${fm(v2)}`, kc: colOf(nm), l: <M>{nm} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }]);
 function frPyrLines(e: Ex, withPy: boolean, pb: PyrBase): Line[] {
   const F = frPyr(pb, e), { h } = e, c = VO_COL[6][0], half = F.k === 0.5;
   const Eq = (x: number) => (ex2(x) ? <Q /> : <AP />);
@@ -239,17 +247,17 @@ function frPyrLines(e: Ex, withPy: boolean, pb: PyrBase): Line[] {
     return [head,
       { k: 'Given', l: <M>s <Q /> {fm(Math.sqrt(s2))}, a <Q /> {F.a}, h <Q /> {h}</M> },
       rb,
-      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 's', hh: h, bb: d, labels: ['h', 'r − r′', 's'], cols: TRI_COLS }, l: <M>(r − r′)² <Q /> s² − h² <Q /> {fm(s2)} − {h * h} <Q /> {fm(F.leg2)}</M> },
-      { k: 'The root', kc: VO_TRI, l: <M>r − r′ <Q /> <Rad>{fm(F.leg2)}</Rad> <Q /> {fm(d)}</M> },
-      { k: 'Small side', kc: VO_TRI, id: 's-end', l: <M>r′ <Q /> {fm(F.r0)} − {fm(d)} <Q /> {fm(F.r0 - d)}, b <Q /> 2r′ <Q /> <Ok>{F.b}</Ok></M> },
+      { k: 'Pythagoras', kc: PY_S, tri: { kind: 's', hh: h, bb: d, ...lab(['h', 'r − r′', 's']) }, l: <M>(r − r′)² <Q /> s² − h² <Q /> {fm(s2)} − {h * h} <Q /> {fm(F.leg2)}</M> },
+      { k: 'The root', kc: PY_S, l: <M>r − r′ <Q /> <Rad>{fm(F.leg2)}</Rad> <Q /> {fm(d)}</M> },
+      { k: 'Small side', kc: PY_S, id: 's-end', l: <M>r′ <Q /> {fm(F.r0)} − {fm(d)} <Q /> {fm(F.r0 - d)}, b <Q /> 2r′ <Q /> <Ok>{F.b}</Ok></M> },
       ...vol];
   }
   if (!withPy) return [head, ...vol];
   const nm = F.name;
-  if (F.py === 'o') return [head, ...vol, Rb, { k: "From O' to a corner", kc: VO_TRI, tri: { kind: 'l', hh: h, bb: F.leg, labels: ['h', 'R', 'l'], cols: TRI_COLS }, l: <M>l² <Q /> h² + R² <Q /> {h * h} + {fm(F.R2)} {Eq(F.v2)} {fm(F.v2)}</M> }, ...endId(rootOf(F.v2, 'l'), 'l-end')];
+  if (F.py === 'o') return [head, ...vol, Rb, Rt, { k: "From O' to a corner", kc: colOf('l'), tri: { kind: 'l', hh: h, bb: F.leg, ...lab(['h', 'R', 'l']) }, l: <M>l² <Q /> h² + R² <Q /> {h * h} + {fm(F.R2)} {Eq(F.v2)} {fm(F.v2)}</M> }, ...endId(rootOf(F.v2, 'l'), 'l-end')];
   const dd = F.py === 'D' ? 'R − R′' : 'r − r′';
   return [head, ...vol, ...(F.py === 'D' ? [Rb, Rt] : [rb, rt]),
-    { k: F.py === 'D' ? 'Edge e' : 'Slanted height s', kc: VO_TRI, tri: { kind: nm, hh: h, bb: F.leg, labels: ['h', dd, nm], cols: TRI_COLS }, l: <M>{nm}² <Q /> h² + ({dd})² <Q /> {h * h} + {fm(F.leg2)} {Eq(F.v2)} {fm(F.v2)}</M> },
+    { k: F.py === 'D' ? 'Edge e' : 'Slanted height s', kc: colOf(nm), tri: { kind: nm, hh: h, bb: F.leg, ...lab(['h', dd, nm]) }, l: <M>{nm}² <Q /> h² + ({dd})² <Q /> {h * h} + {fm(F.leg2)} {Eq(F.v2)} {fm(F.v2)}</M> },
     ...endId(rootOf(F.v2, nm), `${nm}-end`)];
 }
 function frLines(ex: number, e: Ex, withPy: boolean, pb: PyrBase = PYR_BASES[0]): Line[] {
@@ -267,14 +275,14 @@ function frLines(ex: number, e: Ex, withPy: boolean, pb: PyrBase = PYR_BASES[0])
     const g2 = L.v2;
     return [head,
       { k: 'Given', l: <M>g <Q /> {Math.round(Math.sqrt(g2))}, R <Q /> {P}, h <Q /> {h}</M> },
-      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'g', hh: h, bb: L.d, labels: ['h', 'R − r', 'g'], cols: TRI_COLS }, l: <M>(R − r)² <Q /> g² − h² <Q /> {g2} − {h * h} <Q /> {L.d2}</M> },
-      { k: 'The root', kc: VO_TRI, l: <M>R − r <Q /> <Rad>{L.d2}</Rad> <Q /> {L.d}</M> },
-      { k: 'Small radius', kc: VO_TRI, id: 'g-end', l: <M>r <Q /> R − {L.d} <Q /> {P} − {L.d} <Q /> <Ok>{q}</Ok></M> },
+      { k: 'Pythagoras', kc: PY_S, tri: { kind: 'g', hh: h, bb: L.d, ...lab(['h', 'R − r', 'g']) }, l: <M>(R − r)² <Q /> g² − h² <Q /> {g2} − {h * h} <Q /> {L.d2}</M> },
+      { k: 'The root', kc: PY_S, l: <M>R − r <Q /> <Rad>{L.d2}</Rad> <Q /> {L.d}</M> },
+      { k: 'Small radius', kc: PY_S, id: 'g-end', l: <M>r <Q /> R − {L.d} <Q /> {P} − {L.d} <Q /> <Ok>{q}</Ok></M> },
       ...vol];
   }
   if (!withPy) return [head, ...vol];
   const nm = L.name, dd = nm === 'D' ? 'R + r' : nm === 'l' ? 'R' : 'R − r';
-  const first: Line = { k: nm === 'D' ? 'Diagonal D' : nm === 'l' ? 'From the top centre' : 'Slant g', kc: VO_TRI, tri: { kind: nm, hh: h, bb: L.d, labels: ['h', dd, nm], cols: TRI_COLS }, l: <M>{nm}² <Q /> h² + {nm === 'l' ? 'R²' : `(${dd})²`} <Q /> {h}² + {fm(L.d)}² <Q /> {h * h} + {fm(L.d2)} <Q /> {fm(L.v2)}</M> };
+  const first: Line = { k: nm === 'D' ? 'Diagonal D' : nm === 'l' ? 'From the top centre' : 'Slant g', kc: colOf(nm), tri: { kind: nm, hh: h, bb: L.d, ...lab(['h', dd, nm]) }, l: <M>{nm}² <Q /> h² + {nm === 'l' ? 'R²' : `(${dd})²`} <Q /> {h}² + {fm(L.d)}² <Q /> {h * h} + {fm(L.d2)} <Q /> {fm(L.v2)}</M> };
   return [head, ...vol, first, ...endId(rootOf(L.v2, nm), `${nm}-end`)];
 }
 function linesOf(ex: number, e6: Ex, withPy = false, t: VolT = 0, pb: PyrBase = PYR_BASES[0]): Line[] {
@@ -303,8 +311,8 @@ function linesOf(ex: number, e6: Ex, withPy = false, t: VolT = 0, pb: PyrBase = 
     if (cube) {
       const d2 = 2 * a * a, D2 = 3 * a * a;
       // (it. 994) each with its right triangle: a – a – d on the bottom, a – d – D standing up
-      return [...L, { k: 'Bottom diagonal', kc: VO_TRI, tri: { kind: 'd', hh: a, bb: a, labels: ['a', 'a', 'd'], cols: TRI_COLS }, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...endId(rootLines(d2, 'd'), 'd-end'),
-        { k: 'Long diagonal', kc: VO_TRI, tri: { kind: 'D', hh: a, bb: Math.sqrt(d2), labels: ['a', 'd', 'D'], cols: TRI_COLS }, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...endId(rootLines(D2, 'D'), 'D-end')];
+      return [...L, { k: 'Bottom diagonal', kc: colOf('d'), tri: { kind: 'd', hh: a, bb: a, ...lab(['a', 'a', 'd']) }, l: <M>d² <Q /> a² + a² <Q /> {a * a} + {a * a} <Q /> {d2}</M> }, ...endId(rootLines(d2, 'd'), 'd-end'),
+        { k: 'Long diagonal', kc: colOf('D'), tri: { kind: 'D', hh: a, bb: Math.sqrt(d2), ...lab(['a', 'd', 'D']) }, l: <M>D² <Q /> a² + d² <Q /> {a * a} + {d2} <Q /> {D2}</M> }, ...endId(rootLines(D2, 'D'), 'D-end')];
     }
     return [...L, ...pyrPyLines(pb, a, h)];
   }
@@ -331,7 +339,7 @@ function linesOf(ex: number, e6: Ex, withPy = false, t: VolT = 0, pb: PyrBase = 
   if (!withPy) return L;
   // (Julian) Pythagoras for D, the line from the top of h to the end of r: h, r and D make a right triangle
   const hh = t === 2 ? r : h, sq = hh * hh + r * r;
-  return [...L, { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'D', hh, bb: r, labels: [t === 2 ? 'r' : 'h', 'r', 'D'], cols: TRI_COLS }, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 'D'), 'D-end')];
+  return [...L, { k: 'Pythagoras', kc: colOf('D'), tri: { kind: 'D', hh, bb: r, ...lab([t === 2 ? 'r' : 'h', 'r', 'D']) }, l: <M>D² <Q /> h² + r² <Q /> {hh}² + {r}² <Q /> {hh * hh} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 'D'), 'D-end')];
 }
 
 // (it. 959, Julian) the shape picked last: the board is made again for Explain to Me, New Numbers, Stop and « » — it
@@ -348,7 +356,7 @@ const sameW = (a: number, b: number) => Math.abs(a - b) <= 20;
 let seen = false, fromRun = false;
 // (it. 953) never the same way twice in a row — kept across the board being made again
 const lastFig = { tab: [-1, -1, -1, -1, -1], prev: -1 };
-const TRI_COLS: [string, string, string] = ['#60a5fa', '#fbbf24', '#86efac'];
+
 const lastLine = { tab: [-1, -1, -1, -1, -1], prev: -1 };
 const tabState = (t: VolT, area = false): St => ({ ex: t === 3 ? 4 : t === 4 ? 5 : t === 5 ? 6 : t === 6 ? 7 : area ? t : 0, t, fill: 0, disk: false, cyl: t === 2, pour: 0, f: 99, sel: true });
 
@@ -366,7 +374,7 @@ function areaLinesOf(t: VolT, e: Ex): Line[] {
   if (t === 1) {
     const s = slantOf(h, r), sq = h * h + r * r;
     return [head('a circle and a slice of a bigger one'),
-      { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 'D', hh: h, bb: r, labels: ['h', 'r', 's'], cols: TRI_COLS }, l: <M>s² <Q /> h² + r² <Q /> {h * h} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 'D-end'),
+      { k: 'Pythagoras', kc: colOf('s'), tri: { kind: 'D', hh: h, bb: r, ...lab(['h', 'r', 's']) }, l: <M>s² <Q /> h² + r² <Q /> {h * h} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 'D-end'),
       { k: 'Side', kc: sc, id: 'side', l: <M>π <D /> r <D /> s <Q /> π <D /> {r} <D /> {s} <Q /> <Sd t={t}>{pn(A.side)}</Sd></M> },
       { k: 'Base', kc: bc, id: 'base', l: <M>π <D /> r² <Q /> π <D /> {r}² <Q /> <Bs t={t}>{pn(A.base)}</Bs></M> },
       { k: 'Area', id: 'A', big: true, l: <M>A <Q /> <Sd t={t}>π <D /> r <D /> s</Sd> + <Bs t={t}>π <D /> r²</Bs></M> },
@@ -382,7 +390,7 @@ function areaLinesOf(t: VolT, e: Ex): Line[] {
     { k: 'So', id: 'so', l: <M>A <Q /> 6 <D /> <Bs t={t}>{a * a}</Bs> <Q /> <Ok>{A.all}</Ok></M> }];
   const s = slantOf(h, a / 2), sq = h * h + (a * a) / 4;
   return [head('a square and four equal triangles'),
-    { k: 'Pythagoras', kc: VO_TRI, tri: { kind: 's', hh: h, bb: a / 2, labels: ['h', 'a/2', 's'], cols: TRI_COLS }, l: <M>s² <Q /> {h}² + {a / 2}² <Q /> {h * h} + {(a * a) / 4} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 's-end'),
+    { k: 'Pythagoras', kc: colOf('s'), tri: { kind: 's', hh: h, bb: a / 2, ...lab(['h', 'a/2', 's']) }, l: <M>s² <Q /> {h}² + {a / 2}² <Q /> {h * h} + {(a * a) / 4} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 's-end'),
     { k: 'One triangle', kc: sc, id: 'one', l: <M><Fr a="a · s" b={2} /> <Q /> <Fr a={`${a} · ${s}`} b={2} /> <Q /> {(a * s) / 2}</M> },
     { k: 'Four triangles', kc: sc, id: 'side', l: <M>4 <D /> {(a * s) / 2} <Q /> <Sd t={t}>{A.side}</Sd></M> },
     { k: 'Base', kc: bc, id: 'base', l: <M>a² <Q /> {a}² <Q /> <Bs t={t}>{A.base}</Bs></M> },
@@ -721,6 +729,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           if (!(await triSay(LL, 'e', `Take it out. Pythagoras: e squared = h squared + (R − R′) squared = ${Hh * Hh} + ${fm(F.leg2)} = ${fm(F.v2)}. So e is ${rootSay(F.v2, ex2(F.v2))}.`))) return;
         } else if (F.py === 'o') {
           await tell(`From O out to a corner of the base: that is R = ${about(R0)}.`, draw('Rb', 'O', 'out', 'corner'), { fig: true });
+          if (!(await next())) return;
+          await tell(`On top the same way: from O′ out to the corner above it, R′ = ${about(R2t)}. It runs parallel to R.`, draw('Rt', 'O′', 'out', 'above'), { fig: true });
           if (!(await next())) return;
           await tell('From the top centre O′, slanting down to that corner: call it l. The height h, R and l make a right triangle, its right angle at O.', draw('l', 'centre', 'slanting', 'corner'), { fig: true });
           if (!(await next())) return;
@@ -1115,7 +1125,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
             }} />
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
-        <div className="relative z-[3]" style={liftS ? { width: '50%', marginLeft: 'auto' } : undefined}>
+        {/* (it. 1106, Julian: "to be held from any point of it, as the cube") the picture goes up behind this row: only the cards and the arrows take the mouse */}
+        <div className={`relative z-[3] ${lift ? 'pointer-events-none' : ''}`} style={liftS ? { width: '50%', marginLeft: 'auto' } : undefined}>
         {!area && S.t === 6 && S.sel && !run && <PyrCarousel k={R} list={FR_BASES} ix={frIx} small={phone || low} over={lift > 0} away={lift > 0 && wide} onPick={i => { if (i === frIx) return; leave(Math.sign(i - frIx)); frBaseIx = i; setFrIx(i); setFrame(null); animateIn(6, FR_BASES[i]); }} />}
         {!area && S.t === 4 && S.sel && !run && <PyrCarousel k={R} ix={pbIx} small={phone || low} over={lift > 0} away={lift > 0 && wide} onPick={i => { if (i === pbIx) return; leave(Math.sign(i - pbIx)); setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         </div>
