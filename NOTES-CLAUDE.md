@@ -783,6 +783,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1091 — ⚠ Laptop: Learning · Lessons · Testing and How to use couldn't be clicked (25 Dec)
 - Julian, urgent. In every subject, on a laptop and on a wide tablet held sideways (1180×820): the box of the band (`.mxr`, ControlsRows) is as wide as the page; raised beside the title (`top`, it. 1070–1077) it lay over the header's tabs (z 21 over 20) and took their clicks. Upright tablets and phones: not raised, not touched by it.
 - Mended in globals.css: `.mxr` takes no clicks (`pointer-events: none`), only what is in it does (the rows' pieces, the times table at the right); folded choices none.
+- Checked: all 30 subjects at 1280×800, 1440×900, 1920×1080, 1024×768, 1180×820, 820×1180, 390×844, 844×390 (what lies over each button of Learning); real clicks on a laptop, both tablets, a phone.
 - How it stayed unseen: tests pressed the tabs with `el.click()`, which goes through anything lying over them. RULE: after any change of layout look for what lies over each button — `document.elementFromPoint` at its middle, on every screen size — or press it with a real mouse click.
 
 ### 1090 — "This one has no carry" said of an addition with carry (25 Dec)
