@@ -332,12 +332,20 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 /* (it. 1094, Julian) a computer: Volume's and Areas' window goes down to 5px from the page's edge — the board's area over the panel's own
    padding, no room under it but for the window's 3D steps */
 @media (width >= 48rem) and (height >= 37.5rem) {
-  .steps-scroll:has([data-vo-full]) { margin-bottom: -1.5rem; padding-bottom: 0 !important; }
+  .steps-scroll:has([data-vo-full]) { margin-bottom: -1.5rem; padding-bottom: 0 !important; overflow-x: hidden; }
   .steps-scroll [data-op-board]:has([data-vo-full]) { padding-bottom: 0; }
-  .steps-scroll [data-vo-full] { padding-bottom: 20px !important; }
+  .steps-scroll [data-vo-full] { padding-bottom: calc(20px + var(--k-solids-foot)) !important; }
 }
 @media (width >= 64rem) and (height >= 37.5rem) { .steps-scroll:has([data-vo-full]) { margin-bottom: -2rem; } }
 /* a computer: a formula too long for its row breaks at an "=" and fills the first row before it goes down */
+/* (it. 1096) a small tablet held sideways: the keys under the picture closer together, each group on one row — more room for the lines */
+/* (it. 1097) a low window (a laptop's): the layers under the picture 8px apart; the lines that hardly fit: their little triangles lower */
+@media (height < 52rem) { [data-vo-ctrls] { gap: 8px; margin-top: 6px; } }
+[data-vo-snug] [data-vo-tri] { height: 28px !important; width: 36px !important; margin-block: 1px; }
+[data-vo-tight] { --k-gap: 7px; gap: 8px; margin-top: 8px; }
+[data-vo-tight] [data-vo-controls], [data-vo-tight] [data-vo-build] { --k-gap: 7px; }
+[data-vo-tight] button:is(.mxk, .mxq, .mxb) { padding-inline: 0.62rem !important; }
+[data-vo-tight] [data-vo-how] { display: none; }
 [data-vo-fill] .vo-m { display: inline; }
 [data-vo-fill] .vo-m > span { margin-right: 0.4em; vertical-align: middle; }
 [data-vo-fill] .vo-k { display: inline-block; vertical-align: middle; }

@@ -22,9 +22,9 @@ const Arrow = ({ dir, onClick, small, off, end }: { dir: -1 | 1; onClick: () => 
 
 // `order`: the tabs' indexes as the row shows them; `cur`: the picked tab (an index); `render(i, on)`: the tab itself;
 // `show`: how many tabs are seen whole (5, or 3 on a phone); `gone`: explaining — the others out to their sides
-export function ShapeCarousel({ order, cur, onPick, render, show, gone, locked, small, gap, sizeKey }: {
+export function ShapeCarousel({ order, cur, onPick, render, show, gone, locked, small, gap, sizeKey, k = 1 }: {
   order: number[]; cur: number; onPick: (i: number) => void; render: (i: number, on: boolean) => ReactElement;
-  show: number; gone: boolean; locked: boolean; small: boolean; gap: number; sizeKey: string;
+  show: number; gone: boolean; locked: boolean; small: boolean; gap: number; sizeKey: string; k?: number;
 }): ReactElement {
   const n = order.length, at = Math.max(0, order.indexOf(cur));
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -83,7 +83,8 @@ export function ShapeCarousel({ order, cur, onPick, render, show, gone, locked, 
     drawn.current = performance.now();
   };
   const drawn = useRef(-1e9);
-  const fade = small ? 22 : 30, room = hh + (small ? 29 : 33);
+  // (it. 1095) every shape in sight (Areas of Solids: 5 of 5) = nothing goes past the edges, so no fading there: it took the end of "Example 5 of 5"
+  const fade = order.length <= show && !gone ? 0 : small ? 22 : 30 * k, room = hh + (small ? 29 : 9 + 24 * k);
   const T = 'transform 700ms cubic-bezier(.25,.8,.25,1), opacity 600ms ease';
   return (
     <div ref={box} data-vo-carousel data-no-swipe className="flex items-start justify-center gap-1.5 mb-2 select-none max-w-full" style={{ touchAction: 'pan-y' }}>

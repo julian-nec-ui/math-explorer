@@ -7,6 +7,7 @@
 // at every turn. The right triangle h – r – D in green #70DB70 (Julian: only that colour, thin, sharp — no dark line
 // under it); the white diameter stops where the green radius starts (never two lines on top of each other). The labels
 // outside the triangle; a label whose line points at you (too short to read) is left out
+import { remK } from './remK';
 import { KeyIcon } from '../../ui/KeyIcon';
 import { calm, keyC } from './bigKey';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
@@ -174,7 +175,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const hold = (v: number, size: number, lo: number, hi: number) => Math.min(lo - 0.03 * size, Math.max(hi - 0.97 * size, v));
   const vbX0 = (bx0 + bx1) / 2 + (lk ? (lk.cx - (bx0 + bx1) / 2) * lk.k : 0) - vbW / 2, vbY0 = (by0 + by1) / 2 + (lk ? (-lk.cy - (by0 + by1) / 2) * lk.k : 0) - vbH * (0.47 + (lk ? 0.03 * lk.k : 0));
   const vbX = nb ? hold(vbX0, vbW, nb[0], nb[1]) : vbX0, vbY = nb ? hold(vbY0, vbH, nb[2], nb[3]) : vbY0;
-  const k = 1 / sc, fs = (px < 320 ? 12.5 : 15) * k;
+  const k = 1 / sc, fs = (px < 320 ? 12.5 : 15) * remK() * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
   let key = 0;
@@ -667,7 +668,7 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
   );
   return (
     // (it. 1050: while it is being built the sliders and the keys that turn it rest — dimmed, not to be pressed)
-    <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.75rem]'} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
+    <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.82rem]'} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
       {/* (it. 985, Julian) a phone: each slider a 32px finger target (the bar and knob as before), the same 18px of room between the text above, X, Y, Z and the buttons below */}
       <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>

@@ -18,6 +18,7 @@ import { PlusMinus } from './PlusMinus';
 import { useGradeNumbers } from './useGradeNumbers';
 import type { Problem, SignMode } from './useProblem';
 import { useGrade } from '../roadmap/grades';
+import { rawPx } from '../operations/grade8/remK';
 
 const MS = 900, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const NUMBER_OPS = ['addition', 'subtraction', 'multiplication', 'division'];
@@ -158,7 +159,7 @@ export function useExerciseTop(view: RefObject<HTMLElement | null>, box: RefObje
         // (a board that is a picture — Ratios, Tenths, Equal Fractions …: the first thing in it)
         if (first === Infinity) v.querySelectorAll<HTMLElement>('[data-say-left] > :first-child').forEach(at);
         if (first < Infinity && !scroll) {
-          const d = b.getBoundingClientRect().bottom + px(asChoices ? '--k-layer' : '--k-exercise') - first;
+          const d = b.getBoundingClientRect().bottom + px(asChoices ? '--k-layer' : '--k-exercise') - (v.querySelector('[data-vo-board]') ? px('--k-solids-up') + rawPx('--k-solids-foot') : 0) - first;
           if (Math.abs(d) >= 0.75) setM(x => Math.round((x + d) * 2) / 2);
         }
       }

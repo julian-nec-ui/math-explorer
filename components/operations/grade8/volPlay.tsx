@@ -568,7 +568,7 @@ export function VolBuild({ t, r, h, a, b = 0, onFrame, small = false, pb, turn, 
   return (
     <div data-vo-build className="w-full flex flex-col items-center gap-2" style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
       <div className="flex flex-wrap items-center justify-center gap-(--k-gap)">
-        <span className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem]' : 'text-[0.75rem]'}`}>How it is built:</span>
+        <span data-vo-how className={`font-bold text-slate-400 ${small ? 'w-full text-center text-[0.62rem] [@media(min-width:37.5rem)_and_(min-height:37.5rem)]:text-[0.8rem]' : 'text-[0.78rem]'}`}>How it is built:</span>
         {names.map((n, i) => <button key={n} type="button" disabled={playing} aria-pressed={n === way} className={`mxq is-row ${n === way ? 'is-on' : ''}`} style={{ animation: `voChipIn 0.9s ${(0.3 + i * 0.15).toFixed(2)}s cubic-bezier(.3,.6,.2,1) both` }} onClick={() => setWay(n)}>{n}</button>)}
         {/* (it. 1072) Build it: the board's one main key; Stop, as every Stop, red. Both labels share one grid cell: the key keeps its width */}
         <button type="button" data-vo-build-go className={`${playing ? 'mxk mxk-st h-[1.95rem]! text-[0.82rem]! px-[0.8rem]!' : 'mxb is-row'} inline-grid! justify-items-center`} onClick={() => (playing ? stopRef.current() : go())}>

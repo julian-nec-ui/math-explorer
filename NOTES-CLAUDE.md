@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1094) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1100) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -982,3 +982,59 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen
 - Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame". volPlay.tsx printWay `count(k, o, y, m0, m1)` (printWay gets the view now): on the coin's side facing you (round: the angle most towards you; square: the middle of the side most towards you), half way up it, if the coin is thick (≥ 1.15 × the words' height) and wide enough (85% of it ≥ the words' width) — the words' size taken as 4.5% / 28% of the picture's larger side; else beside it to the right as seen, if within 1.15 × the shape's width; else just above it. The falling coin passes its y and widths (`falling` returns y, m0, m1); the last step: on the top coin. Checked on all five shapes, 1440×900, 390×844, 844×390.
 - FloatStop: under anything of the tabs where it would stand (the "Ex. 5 of 6" under Cube in use, upright phone) — 5 px under it; the tabs scrolled up out of sight (a phone sideways): it waits at the screen's top (8 px), by the card's right edge.
+
+### 1095 — Volume, Areas of Solids: words of a tablet not at the limit (25 Dec)
+Julian: 11.5px words on a sideways tablet are too small; "not at the limit with the pixels", sideways and upright; a little scrolling is fine.
+- VolumeBoard: `MIN_PX = 14.9` — the lines are shrunk to fit the window only down to 15px (`kEnd` = last step of KS that keeps it); past that the page
+  scrolls. Computers (1440×900, 1728×1000, 2560×1300): still no scrolling.
+- The small words, off phones: tabs 13.1px, "Example n of 8" 12.5, bases' names 12.5 and "base" 12 (PyrCarousel's big size on an upright tablet too),
+  X Y Z and degrees 13.1, "How it is built" 12.8. Phones as they were.
+- ShapeCarousel: when every shape is in sight (Areas of Solids, 5 of 5) no fading at the edges — it took the end of "Example 5 of 5".
+- Where the lines still do not fit: 1096.
+
+### 1096 — Volume: on a small tablet held sideways only the lines move (25 Dec)
+Julian: "only the text to move, on the small iPads, down to the last row; practical and convenient, not an inconvenience".
+- `LinesScroll.tsx` (new): the lines in their own room, from under the tabs down to the sliders; the shape, tabs, sliders and keys stay. They fade at
+  the edge past which there is more; a thumb of our own at the right (an iPad hides its own). Other numbers / shape / base = from the top.
+  The bases' row (`baseRef`) stands over the first lines and goes up with them, cut at the same edge (transform + clip-path, no re-render).
+- VolumeBoard `ft.more`: at `kEnd` and still too high: 1 = the lines closer together, 2 = LinesScroll (`rolls`). The page itself never scrolls on
+  1024×768, 1080×810, 1133×744, 1180×820 (all shapes and bases). `rowT` is taken as low as 1px when the bases are over it (row + lift > 180).
+- `[data-vo-tight]` (PageStyles.css; board narrower than 1090): the keys under the picture closer, "How it is built:" not shown, so each group is on
+  one row = 45–90px more for the lines.
+- 1180×820 and wider: keys as before; computers: everything fits, no LinesScroll. Upright tablet and phones: unchanged.
+
+### 1097 — Volume, Areas of Solids: the window as wide as from the Learning key's left edge, 3px higher, the lines on the whole width (25 Dec)
+Julian: "raise the window 3px; widen it until it lines up with the Learning button, the same room at the right; the text balanced again so that no
+scrolling is needed; computers, laptops, tablets; upright if it can be". (Before, 1094: from the END of Learning on big screens, 34px in on laptops.)
+- VolumeBoard `sideW` = panel's width less twice the switch's left edge; `out` = how far the board goes past its frame (negative margins). Computers,
+  tablets sideways and upright; phones as they were. `.steps-scroll:has([data-vo-full])` has no scrolling sideways (a part of a px showed a bar).
+- 3px: `--k-solids-up` (globals.css), used by useExerciseTop — not by the board's padding (that is measured away).
+- `figCol`: with two lines on a row (`pair`) the picture's column is as wide as the picture needs, the lines have the rest (at most .4 for the
+  picture); kept while explaining (`mem.col`). `CARDS` 188 (was 236): the lines beside the bases start closer, on small tablets too.
+- `more`: 1 two on a row + low triangles ([data-vo-snug]); 2 closer; 3 LinesScroll. `minPx`: 14.9 a finger's screen; 14.3 a computer; 13.5 its
+  window under 760px high.
+- Measured, all shapes and bases: 1440×780, 1512×830–850, 1728×970, 2560×1290 no scrolling; 1440×720 up to 40px at some pyramids; 1180×820 one
+  case 50; 1080×810 / 1024×768 / 1133×744 pyramids still 10–210 (1096's own room). Areas: none.
+
+### 1098 — Volume, Areas of Solids: Julian's Chrome writes at 22px, not 16 (25 Dec)
+Seen in his own Chrome (Claude in Chrome): window 2056×1203, root font 22px (Chrome's font size setting). `availableWidth` is counted at 16px, the board's
+width in px: it came out 1427px of 2006 — "you narrowed it again". ALWAYS test at 22px too (his real screen), not only at 16.
+- `remK.ts`: root font / 16. VolumeBoard `R` (1 on phones), `wn` = width at 16px (all the thresholds); `own0`, the row of bases (PyrCarousel `k`), the tabs'
+  row (ShapeCarousel `k`: "Example n of 8" was cut at its foot), `CARDS`, `figCol`, `minPx`, the shape's letters (VolSpin) grow by R.
+- The picture follows its room to 1px on a computer (was 3: the page could move by 3px after a load).
+- In his Chrome: from Learning's left edge, 25px at both sides, no scrolling on any shape or base, words 22.7–24.2px; Areas too.
+- Not fixed, seen: /explorer?op=volume opened with no grade in the tab: the row of subjects lies under the keys.
+
+### 1099 — Volume, Areas of Solids: New Numbers no longer makes the window jump (25 Dec)
+- After New Numbers the window was drawn ~400px too high and glided down in under a second (the page could be scrolled meanwhile): on a computer and a
+  tablet sideways its height is always its room, so the glide is only for upright screens now (`shownH`, `full && fill`).
+- Checked with many sets of numbers (New Numbers × every shape × every base): Julian's Chrome 2056×1147 at 22px (12 sets), 1512×850, 1728×970,
+  2560×1290 (6–7 sets each): no scrolling at all. Tablets sideways: only the lines, 1180×820 some pyramids up to 159px, 1080×810 cube and all
+  pyramids 29–245. Upright tablets: the page scrolls on every shape (picture over the lines), as designed. `minPx` 13.5 under 830px of height.
+
+### 1100 — Volume, Areas of Solids: the whole window 3px higher, nothing in it changed (25 Dec)
+Julian: "move all of it up 2.5–3px, there is too little room under it; no change inside; every device but the phone".
+- `--k-solids-foot: 3px` (globals.css, 0 on phones; read by `rawPx`, remK.ts): taken from the window's top (useExerciseTop) and kept under it (`T` in
+  VolumeBoard, the padding in PageStyles.css). Julian's Chrome: top 200 → 197, height 968 as before, under the 3D steps 6.25 → 9.25px.
+- Other sizes: 18px left under the keys, about 9px under the 3D steps, no scrolling. Upright tablets: the top 3px higher too.
+- 1099's numbers for upright tablets were taken while the window glided: at rest Cylinder 329px, Pyramid (square) about 760.
