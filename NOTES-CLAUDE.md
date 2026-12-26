@@ -2,12 +2,12 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1114) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1115) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-00. (26 Dec 2026) Volume: how its pictures and its window are now = R27 in Repere. Next, when Julian says: Areas of Solids, every shape, on tablets and phones. There too: its lessons take the real π ("≈"), Volume takes 3.14.
+00. (26 Dec 2026) Volume and Areas of Solids: how their pictures and window are now = R27 in Repere. Both are done on every size (it. 1112–1115); to try on a real phone / tablet: the strip beside the figure (it. 1114), the voice on "r′", "B′".
 0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
 2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
@@ -1168,3 +1168,13 @@ Julian: the finger slips off the metal bar onto the figure, it turns and the pag
 - Measured from the screen's right edge: phone 390 px 33 → 57 px, tablet 820 px 28 → 52 px. Phone sideways, tablet sideways, computer: no strip, nothing changed. Lessons: 49–55 px free already, left as they were.
 - Areas of Solids: the yellow end dots came 0.6 s behind a shape turned by hand → they go with it (`marksOf(…, !show || !still)`).
 - To feel on a real phone: the page's move under the finger (here only what lies under each point, and the turning, were tried).
+
+### 1115 — Areas of Solids: as Volume, on every size; its lessons and tests too (26 Dec)
+Julian: "go on with Areas of Solids, and be sure it comes out well on all devices."
+- Board: s with its value on the solid; every row with its numbers (2 · π · 6, π · 6², h² + r² = 15² + 20²); the pyramid: a/2 in its own row.
+- Net: each piece says what it comes to under its formula (`v`, `m` on a label: solNets.ts; drawn in VolSpin only with `vals`): two lines, one line on a low rectangle, only the formula where there is no room. "h = 10" no longer touches the rectangle (`end`).
+- Explain to Me: the value of s, of each piece, once worked out (the 5 shapes run to the end, sound off).
+- Lessons, Show me, tests: a row for every number, fractions drawn, π = 3.14; `ArFig known` = values once the page is said. WorkText: "{a · s / 2}" a fraction among other terms.
+- Tests of Volume and Areas: once answered, the working of EVERY step is written (`ProbQ.allWork`), before only the last ("65π + 25π" out of nowhere). The net opens in the answer (it stayed closed: the picture kept the question's state).
+- Seen: 390×760, 820×1180, 768×1024, 1180×820, 844×390, 1440×900, 1440×780, his Chrome 2056×1203 (22px). No scroll but on a phone (upright: page and text window; sideways: page, text up to 63 px).
+- To look at again, Julian will say: on a phone, the net of a tall thin pyramid — "a·s/2" is as wide as its triangle and touches the edges.

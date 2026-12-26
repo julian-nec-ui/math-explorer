@@ -3,7 +3,7 @@
 // cube's six squares and the pyramid's four triangles tip out, the sphere gives four of its own circles. Every shape is a
 // true one at every moment (nothing stretched: a side unrolls bending less and less). `p`: how far each part is (0 … 1):
 // lid (what folds away first), roll (the rest), and the words on it (w, h, side, base …). Drawn by VolSpin (`frame`)
-import type { VolT } from './volGeo';
+import { pn, type VolT } from './volGeo';
 import type { PyrBase } from './pyrBases';
 import { dims, type BFace, type BFrame, type Turn, type V3 } from './VolSpin';
 
@@ -61,9 +61,9 @@ export function netOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase): (
     const labels: Lb[] = [
       say(mid(top), 'circles', at(p, 'base') < 0.5), say([0, 0, R], 'side', at(p, 'side') < 0.5),
       { p: [-(W + R) / 2, H / 2 + q + R * 0.1, R], s: `2πr`, o: cl(at(p, 'w') * 2 - 1), c: GOLD, z: 1.1 },
-      { p: [-W - R * 0.72, 0, R], s: `h = ${h}`, o: cl(at(p, 'h') * 2 - 1), c: GOLD },
-      { p: [0, 0, R], s: '2πr · h', o: at(p, 'side'), z: 1.25 },
-      { p: [0, H / 2 + R, R], s: 'πr²', o: at(p, 'base'), z: 1.2 }, { p: [0, -H / 2 - R, R], s: 'πr²', o: at(p, 'base'), z: 1.2 },
+      { p: [-W - R * 0.16, 0, R], s: `h = ${h}`, end: true, o: cl(at(p, 'h') * 2 - 1), c: GOLD },
+      { p: [0, 0, R], s: '2πr · h', v: `= ${pn(2 * r * h)}`, m: [W * 0.94, H / 2], o: at(p, 'side'), z: 1.25 },
+      { p: [0, H / 2 + R, R], s: 'πr²', v: `= ${pn(r * r)}`, m: [R * 0.84, R], o: at(p, 'base'), z: 1.2 }, { p: [0, -H / 2 - R, R], s: 'πr²', v: `= ${pn(r * r)}`, m: [R * 0.84, R], o: at(p, 'base'), z: 1.2 },
     ];
     return { faces, lines, labels, look: look(p, FRONT, 2 * W + R * 2.4, H + 4 * R, -R * 0.6, 0) };
   };
@@ -90,8 +90,8 @@ export function netOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase): (
       say(mid(lid), 'circle', at(p, 'base') < 0.5), say(pt(0, G * 0.62), 'side', at(p, 'side') < 0.5),
       { p: [m(0.5)[0] - out * Math.cos(al / 2), m(0.5)[1] + out * Math.sin(al / 2), 0], s: `s = ${s}`, o: cl(at(p, 'h') * 2 - 1), c: GOLD },
       { p: [Math.sin(al * 0.33) * G * 1.2, H / 2 - Math.cos(al * 0.33) * G * 1.2, 0], s: '2πr', o: cl(at(p, 'w') * 2 - 1), c: GOLD, z: 1.1 },
-      { p: [0, H / 2 - G * 0.62, 0], s: 'π · r · s', o: at(p, 'side'), z: 1.25 },
-      { p: [0, H / 2 - G - R, 0], s: 'πr²', o: at(p, 'base'), z: 1.2 },
+      { p: [0, H / 2 - G * 0.62, 0], s: 'π · r · s', v: `= ${pn(Math.round(r * s * 100) / 100)}`, m: [G * 0.5 * Math.sin(Math.min(Math.PI / 2, al / 2)), G * 0.25], o: at(p, 'side'), z: 1.25 },
+      { p: [0, H / 2 - G - R, 0], s: 'πr²', v: `= ${pn(r * r)}`, m: [R * 0.84, R], o: at(p, 'base'), z: 1.2 },
     ];
     return { faces, lines, labels, look: look(p, FRONT, wide * 1.32 + R * 0.3, up + down, 0, H / 2 + (up - down) / 2) };
   };
@@ -109,7 +109,7 @@ export function netOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase): (
       faces.push({ p: q, n: [0, 0, 1], c: cb, o: 2.7 * Math.min(1, x * 3) });
       lines.push({ p: q, closed: true, c: '#c6fff2', w: 2.2, front: () => true, o: Math.min(1, x * 3) });
       labels.push({ p: [sx * d * x, sy * d * x, R * 0.1], s: `${i + 1}`, o: Math.min(1, x * 2) * (1 - at(p, 'base')), z: 1.7, c: '#ccfff3' });
-      labels.push({ p: [sx * d, sy * d, R * 0.1], s: 'πr²', o: at(p, 'base') * x, z: 1.2 });
+      labels.push({ p: [sx * d, sy * d, R * 0.1], s: 'πr²', v: `= ${pn(r * r)}`, m: [R * 0.84, R], o: at(p, 'base') * x, z: 1.2 });
     });
     const k = cl(out[0] * 0.4 + out[1] * 0.2 + out[2] * 0.2 + out[3] * 0.2);
     return { faces, lines, labels, look: { turn: FRONT, k, w: 4.4 * R, h: 4.4 * R, cx: 0, cy: 0 } };
@@ -136,7 +136,7 @@ export function netOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase): (
     if (one > 0) Q[0] = { ...Q[0], c: cb, o: o * (0.6 + 0.8 * one) };
     lines.push(...gold([V(-A, -A, A), V(A, -A, A)], at(p, 'w')), ...gold([V(A, -A, A), V(A, A, A)], at(p, 'h')));
     const c = (g: BFace): V3 => g.p.reduce((s, v) => [s[0] + v[0] / 4, s[1] + v[1] / 4, s[2] + v[2] / 4] as V3, [0, 0, 0] as V3);
-    const labels: Lb[] = [...([[1, 'top'], [2, 'bottom'], [3, 'sides'], [0, 'square']] as const).map(([i, w]) => say(c(Q[i]), w, Math.max(one, at(p, 'side')) < 0.5)), ...Q.map((g, i): Lb => ({ p: c(g), s: i ? 'a²' : 'a · a', o: i ? at(p, 'side') : Math.max(one, at(p, 'side')), z: 1.2 }))];
+    const labels: Lb[] = [...([[1, 'top'], [2, 'bottom'], [3, 'sides'], [0, 'square']] as const).map(([i, w]) => say(c(Q[i]), w, Math.max(one, at(p, 'side')) < 0.5)), ...Q.map((g, i): Lb => ({ p: c(g), s: i ? 'a²' : 'a · a', v: `= ${a * a}`, m: [A * 0.94, A], o: i ? at(p, 'side') : Math.max(one, at(p, 'side')), z: 1.2 }))];
     return { faces: Q, lines, labels, look: look(p, FRONT, 4 * S * 1.06, 3 * S * 1.08, A, 0) };
   };
 
@@ -160,8 +160,8 @@ export function netOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase): (
       say(e(1, 0.36), 'triangle', at(p, 'side') < 0.5), say(e(2, 0.3), 'side', at(p, 'side') < 0.5), say([0, lo + 1, -A * 0.1], 'square', at(p, 'base') < 0.5),
       { p: [A * 0.92, lo + 1, A + D * 0.56], s: `s = ${Math.round(s * 100) / 100}`, o: cl(at(p, 'h') * 2 - 1), c: GOLD },
       { p: [0, lo + 1, A * 0.72], s: `a = ${a}`, o: cl(at(p, 'w') * 2 - 1), c: GOLD },
-      { p: [0, lo + 1, -A * 0.1], s: 'a²', o: at(p, 'base'), z: 1.25 },
-      ...[0, 1, 3].map((i): Lb => ({ p: e(i, 0.36), s: 'a·s/2', o: at(p, 'side') })),
+      { p: [0, lo + 1, -A * 0.24], s: 'a²', v: `= ${a * a}`, m: [A * 0.94, A * 0.72], o: at(p, 'base'), z: 1.25 },
+      ...[0, 1, 3].map((i): Lb => ({ p: e(i, 0.36), s: 'a·s/2', v: `= ${Math.round(a * s * 50) / 100}`, m: [Math.min(A * 0.64, D * 0.4), Math.min(D * 0.3, A * 0.5)], o: at(p, 'side') })),
     ];
     return { faces, lines, labels, look: { turn: ABOVE, k: u, w: 2 * (A + D) * 1.05, h: 2 * (A + D) * 1.05, cx: 0, cy: 0 } };
   };

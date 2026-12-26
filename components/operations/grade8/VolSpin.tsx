@@ -39,7 +39,8 @@ export type BFace = { p: V3[]; n: V3; o?: number; c?: string; two?: number };
 // (it. 996) `labels`: words on the picture (the base's numbers, said by the voice), fading in with `o`
 // (it. 1027) `look`: a net opens — by k (0 … 1) the picture draws back so that w × h round (cx, cy) fits (`turn`: from where it is
 // best seen — the board turns it there); a line's `nrm`: the normals at its i-th piece (seen if one faces us); a label's colour and size
-export type BFrame = { look?: { turn: Turn; k: number; w: number; h: number; cx: number; cy: number }; labels?: { p: V3; s: string; o?: number; c?: string; z?: number; ghost?: boolean }[]; faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; nrm?: (i: number) => V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
+// (it. 1115) a label's `v`: what its piece comes to ("= 72π"), under it — or beside it — where the piece has the room (`m`: its half-width, half-height); `end`: the word ends at its place
+export type BFrame = { look?: { turn: Turn; k: number; w: number; h: number; cx: number; cy: number }; labels?: { p: V3; s: string; v?: string; m?: [number, number]; end?: boolean; o?: number; c?: string; z?: number; ghost?: boolean }[]; faces?: BFace[]; lines?: { p: V3[]; front?: (i: number) => boolean; nn?: V3[]; nrm?: (i: number) => V3[]; c?: string; w?: number; closed?: boolean; ring?: boolean; o?: number }[]; flat?: { p: V3[]; o?: number }[]; dots?: V3[]; dotO?: number; wide?: boolean; reach?: number };
 // the sizes in drawing units: the radius / half-side, the height
 // (it. 1058) a frustum: `b` its small radius (5) / small side (6); B its small radius / half side in drawing units
 export function dims(t: VolT, r: number, h: number, a: number, pb?: PyrBase, b = 0): { R: number; H: number; A: number; B: number } {
@@ -297,7 +298,12 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
     (frame.lines ?? []).forEach(L => (L.o ?? 1) > 0.01 && curve(L.p, i => { if (L.front) return L.front(i); if (L.nrm) return L.nrm(i).some(seen); if (L.nn) return L.nn.some(seen); if (!L.ring) return true; const q = L.p[i], w = L.p[(i + 1) % L.p.length], mx = (q[0] + w[0]) / 2, mz = (q[2] + w[2]) / 2, l = Math.hypot(mx, mz) || 1; return seen([mx / l, 0, mz / l]); }, L.c ?? c1, L.w ?? 2.2, !!L.closed, L.o ?? 1));
     (frame.flat ?? []).forEach(F => (F.o ?? 1) > 0.01 && out.push(<polygon key={key++} points={pts(F.p)} fill="#fde68a" fillOpacity={0.55 * (F.o ?? 1)} stroke="#fff" strokeOpacity={F.o ?? 1} strokeWidth={2 * k} strokeLinejoin="round" />));
     (frame.dots ?? []).forEach(d => { const q = pr(d); out.push(<circle key={key++} cx={q[0]} cy={q[1]} r={4.5 * k} fill="#fff" opacity={frame.dotO ?? 1} />); });
-    (frame.labels ?? []).forEach(L => { if ((L.o ?? 1) <= 0.01) return; const q = pr(L.p); out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor="middle" dominantBaseline="middle" fontSize={fs * (L.z ?? 1)} fontWeight={800} fill={L.ghost ? 'transparent' : L.c ?? '#fff'} aria-hidden={L.ghost || undefined} opacity={L.o ?? 1} style={L.ghost ? undefined : { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
+    (frame.labels ?? []).forEach(L0 => {
+      if ((L0.o ?? 1) <= 0.01) return;
+      const S = fs * (L0.z ?? 1), wide = (s: string) => (s.length * 0.29 + 0.1) * S, vz = L0.v && L0.m ? Math.min(1, L0.m[0] / wide(L0.v)) : 0, two = !!vals && L0.m !== undefined && L0.m[1] >= 1.3 * S && vz >= 0.74, one = !two && !!vals && !!L0.v && !!L0.m && L0.m[1] >= 0.6 * S && wide(`${L0.s} ${L0.v}`) <= L0.m[0];
+      const q0 = pr(L0.p);
+      (two ? [{ ...L0, dy: -0.58 }, { ...L0, s: L0.v!, z: (L0.z ?? 1) * vz, dy: 0.62 }] : [{ ...L0, s: one ? `${L0.s} ${L0.v}` : L0.s, dy: 0 }]).forEach(L => { const q = [q0[0], q0[1] + L.dy * S]; out.push(<text key={key++} x={q[0]} y={q[1]} textAnchor={L.end ? 'end' : 'middle'} dominantBaseline="middle" fontSize={fs * (L.z ?? 1)} fontWeight={800} fill={L.ghost ? 'transparent' : L.c ?? '#fff'} aria-hidden={L.ghost || undefined} opacity={L.o ?? 1} style={L.ghost ? undefined : { paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{L.s}</text>); });
+    });
   } else if (t === 5) {
     // ——— (it. 1058, Julian: "the cone frustum as the cylinder, cone, pyramid: the small radius, the big one, how it is built, the
     // two radii worked out with the slant and the diagonal") a cone with its tip cut off: the big circle R at the bottom, the

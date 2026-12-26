@@ -94,7 +94,9 @@ export function pairOf(g: Rng, lv: number, third = false, kind = g.int(0, 2)): [
 const QQ = 'V\u00a0=\u00a0?π';
 const NAMES = ['Cylinder', 'Cone', 'Sphere'] as const;
 
-export function makeVo(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
+// (it. 1115) once answered, the working of every step, not of the last one alone
+export const makeVo = (kind: VoKind, r?: Rng, lv = 1): ProbQ => ({ ...voQ(kind, r, lv), allWork: true });
+function voQ(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
   const big = lv >= 3;
   switch (kind) {
     case 'base': {

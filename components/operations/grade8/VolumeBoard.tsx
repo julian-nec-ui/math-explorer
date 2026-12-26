@@ -115,6 +115,8 @@ const Fr = ({ a, b }: { a: ReactNode; b: ReactNode }) => <span data-wand-unit cl
 // (it. 997, Julian: fractions, never a slash) "6 · 4 / 2" drawn as 6 · 4 over 2
 const over = (s: string | number): ReactNode => { const m = String(s).match(/^(.+) \/ (\S+)$/); return m ? <Fr a={m[1]} b={m[2]} /> : s; };
 const D = () => <span data-wand-op className="text-[#7dd3fc] font-black">·</span>;
+// (a fraction squared: its brackets close to it)
+const Sq2 = ({ children }: { children: ReactNode }) => <span className="inline-flex items-center">({children})²</span>;
 const Q = () => <span data-wand-op className="text-zinc-500">=</span>;
 const AP = () => <span data-wand-op className="text-zinc-500">≈</span>;
 const Ok = ({ children }: { children: ReactNode }) => <span data-wand-result className="text-[#86efac]">{children}</span>;
@@ -192,7 +194,7 @@ export function baseRows(pb: PyrBase, a: number): { r: Line[]; tri1: Line[]; B: 
   const Rl: Line = pb.id === 'hexa' ? { ...kR, l: <M>R <Q /> the side <Q /> {sd}</M> }
     : pb.id === 'penta' ? { ...kR, l: <M>R² <Q /> r² + {sq2(sd / 2)} <AP /> {fm(r2)} + {fm((sd * sd) / 4)} <AP /> {fm(R2)}, R <AP /> {fm(R)}</M> }
     : x < 1e-9 || z < 1e-9 ? { ...kR, l: <M>R <Q /> half the diagonal <Q /> {fm(x + z)}</M> }
-    : { ...kR, l: <M>R² <Q /> {sq2(x)} + {pb.id === 'tri' && !two(z) ? <>(<Fr a={a} b={3} />)²</> : sq2(z)} <Q /> {fm(x * x)} + {fm(z * z)} {E(R2)} {fm(R2)}, R {E(R)} {fm(R)}</M> };
+    : { ...kR, l: <M>R² <Q /> {sq2(x)} + {pb.id === 'tri' && !two(z) ? <Sq2><Fr a={a} b={3} /></Sq2> : sq2(z)} <Q /> {fm(x * x)} + {fm(z * z)} {E(R2)} {fm(R2)}, R {E(R)} {fm(R)}</M> };
   return {
     r: rr, R: Rl, triA, c,
     tri1: isMany(pb) ? [{ k: 'One triangle', kc: PY_S, id: 'tri1', l: <M><Fr a="a · r" b={2} /> <Q /> <Fr a={`${sd} · ${fm(r)}`} b={2} /> {E(triA)} {fm(triA)}</M> }] : [],
@@ -401,15 +403,15 @@ function areaLinesOf(t: VolT, e: Ex): Line[] {
   const { r, h, a } = e, A = areaOf(t, e), c = TABS[t][1], sc = `color-mix(in srgb, ${NET_COL[t][0]} 75%, white)`, bc = `color-mix(in srgb, ${NET_COL[t][1]} 80%, white)`;
   const head = (l: string): Line => ({ head: NAMES[t], c, l });
   if (t === 0) return [head('two circles and a side that unrolls'),
-    { k: 'Around the circle', kc: sc, id: 'edge', l: <M>2 <D /> π <D /> r <Q /> {pn(2 * r)}</M> },
+    { k: 'Around the circle', kc: sc, id: 'edge', l: <M>2 <D /> π <D /> r <Q /> 2 <D /> π <D /> {r} <Q /> {pn(2 * r)}</M> },
     { k: 'Side', kc: sc, id: 'side', l: <M>2πr <D /> h <Q /> {pn(2 * r)} <D /> {h} <Q /> <Sd t={t}>{pn(A.side)}</Sd></M> },
-    { k: 'Two circles', kc: bc, id: 'base', l: <M>2 <D /> πr² <Q /> 2 <D /> {pn(r * r)} <Q /> <Bs t={t}>{pn(A.base)}</Bs></M> },
+    { k: 'Two circles', kc: bc, id: 'base', l: <M>2 <D /> πr² <Q /> 2 <D /> π <D /> {r}² <Q /> 2 <D /> {pn(r * r)} <Q /> <Bs t={t}>{pn(A.base)}</Bs></M> },
     { k: 'Area', id: 'A', big: true, l: <M>A <Q /> <Sd t={t}>2πr <D /> h</Sd> + <Bs t={t}>2πr²</Bs></M> },
     { k: 'So', id: 'so', l: <M>A <Q /> <Sd t={t}>{pn(A.side)}</Sd> + <Bs t={t}>{pn(A.base)}</Bs> <Q /> <Ok>{pn(A.all)}</Ok> {piEnd(A.all)}</M> }];
   if (t === 1) {
     const s = slantOf(h, r), sq = h * h + r * r;
     return [head('a circle and a slice of a bigger one'),
-      { k: 'Pythagoras', kc: colOf('s'), tri: { kind: 'D', hh: h, bb: r, ...lab(['h', 'r', 's']) }, l: <M>s² <Q /> h² + r² <Q /> {h * h} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 'D-end'),
+      { k: 'Pythagoras', kc: colOf('s'), tri: { kind: 'D', hh: h, bb: r, ...lab(['h', 'r', 's']) }, l: <M>s² <Q /> h² + r² <Q /> {h}² + {r}² <Q /> {h * h} + {r * r} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 'D-end'),
       { k: 'Side', kc: sc, id: 'side', l: <M>π <D /> r <D /> s <Q /> π <D /> {r} <D /> {s} <Q /> <Sd t={t}>{pn(A.side)}</Sd></M> },
       { k: 'Base', kc: bc, id: 'base', l: <M>π <D /> r² <Q /> π <D /> {r}² <Q /> <Bs t={t}>{pn(A.base)}</Bs></M> },
       { k: 'Area', id: 'A', big: true, l: <M>A <Q /> <Sd t={t}>π <D /> r <D /> s</Sd> + <Bs t={t}>π <D /> r²</Bs></M> },
@@ -425,7 +427,8 @@ function areaLinesOf(t: VolT, e: Ex): Line[] {
     { k: 'So', id: 'so', l: <M>A <Q /> 6 <D /> <Bs t={t}>{a * a}</Bs> <Q /> <Ok>{A.all}</Ok></M> }];
   const s = slantOf(h, a / 2), sq = h * h + (a * a) / 4;
   return [head('a square and four equal triangles'),
-    { k: 'Pythagoras', kc: colOf('s'), tri: { kind: 's', hh: h, bb: a / 2, ...lab(['h', 'a/2', 's']) }, l: <M>s² <Q /> {h}² + {a / 2}² <Q /> {h * h} + {(a * a) / 4} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 's-end'),
+    { k: 'From O to a side', kc: PY_S, id: 'half', l: <M><Fr a="a" b={2} /> <Q /> <Fr a={a} b={2} /> <Q /> {fm(a / 2)}</M> },
+    { k: 'Pythagoras', kc: colOf('s'), tri: { kind: 's', hh: h, bb: a / 2, ...lab(['h', 'a/2', 's']) }, l: <M>s² <Q /> h² + <Sq2><Fr a="a" b={2} /></Sq2> <Q /> {h}² + {a / 2}² <Q /> {h * h} + {(a * a) / 4} <Q /> {sq}</M> }, ...endId(rootLines(sq, 's'), 's-end'),
     { k: 'One triangle', kc: sc, id: 'one', l: <M><Fr a="a · s" b={2} /> <Q /> <Fr a={`${a} · ${s}`} b={2} /> <Q /> {(a * s) / 2}</M> },
     { k: 'Four triangles', kc: sc, id: 'side', l: <M>4 <D /> {(a * s) / 2} <Q /> <Sd t={t}>{A.side}</Sd></M> },
     { k: 'Base', kc: bc, id: 'base', l: <M>a² <Q /> {a}² <Q /> <Bs t={t}>{A.base}</Bs></M> },
@@ -433,7 +436,7 @@ function areaLinesOf(t: VolT, e: Ex): Line[] {
     { k: 'So', id: 'so', l: <M>A <Q /> <Sd t={t}>{A.side}</Sd> + <Bs t={t}>{A.base}</Bs> <Q /> <Ok>{A.all}</Ok></M> }];
 }
 // (which lines of the solid are drawn, at rest: no diagonal where it is not needed; their ends as gold dots)
-const AREA_SHOW: Record<string, number>[] = [{ h: 1, r: 1, '@h': 3, '@r': 3 }, { h: 1, r: 1, D: 1, '@h': 3, '@r': 3, '@D': 3 }, { r: 1, '@r': 3 }, { a: 1, '@a': 3 }, { a: 1, h: 1, r: 1, s: 1, '@h': 3, '@r': 3, '@s': 3 }];
+const AREA_SHOW: Record<string, number>[] = [{ h: 1, r: 1, '@h': 3, '@r': 3 }, { h: 1, r: 1, D: 1, '@h': 3, '@r': 3, '@D': 3, '=s': 1 }, { r: 1, '@r': 3 }, { a: 1, '@a': 3 }, { a: 1, h: 1, r: 1, s: 1, '@h': 3, '@r': 3, '@s': 3, '=s': 1 }];
 
 export default function VolumeBoard(p: BoardProps): ReactElement { return <SolidsBoard {...p} />; }
 // (it. 1027) one board for Volume and for Areas of solids (`area`): the same tabs, figure, controls, wand and hold
@@ -567,7 +570,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
         const ix = LL.findIndex(l => l.tri?.kind === k), ln = LL[ix], end = LL.findIndex(l => l.id === `${k}-end`);
         let flight: Promise<void> = Promise.resolve();
         const row = numRef.current?.querySelector(`[data-vo-line="${k}"]`);
-        await tell(text, [['So', () => { set({ f: end }); val(k)(); }]], { at: row, first: () => {
+        await tell(text, [['So', () => { set({ f: end }); val(area && k === 'D' ? 's' : k)(); }]], { at: row, first: () => {
           set({ f: ix });
           if (!ln?.tri) return;
           const spec = ln.tri;
@@ -1211,8 +1214,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
           <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="relative w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
             {area ? (S.sel && !run
-              ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
-              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
+              ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
+              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
               : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} dots />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={home(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}

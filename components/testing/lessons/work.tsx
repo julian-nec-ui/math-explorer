@@ -27,9 +27,10 @@ const plainOf = (s: string) => {
 };
 // (it. 1113) as on the board: "12 · 10 / 2" is 12 · 10 over 2, "√(B · B′)" has its bar over B · B′
 const bits = (t: string): ReactNode => {
-  const m = t.match(/^(.+) \/ (\S+)$/);
+  const m = t.includes('{') ? null : t.match(/^(.+) \/ (\S+)$/);
   if (m) return <Frac a={<span className="inline-flex items-center whitespace-nowrap">{bits(m[1])}</span>} b={m[2]} />;
-  return t.split(/(√\([^)]*\))/).map((q, i) => (q.startsWith('√(') ? <Rad key={i}>{plainOf(q.slice(2, -1))}</Rad> : <Fragment key={i}>{plainOf(q)}</Fragment>));
+  // (it. 1115: "4 · {a · s / 2} + a²": the braces' fraction among other terms)
+  return t.split(/(√\([^)]*\)|\{[^}]*\})/).map((q, i) => (q.startsWith('{') ? <Fragment key={i}>{bits(q.slice(1, -1))}</Fragment> : q.startsWith('√(') ? <Rad key={i}>{plainOf(q.slice(2, -1))}</Rad> : <Fragment key={i}>{plainOf(q)}</Fragment>));
 };
 export function WorkText({ s, one = false }: { s: string; one?: boolean }): ReactElement {
   const parts = s.split(/\s*([=≈≠<>])\s*/);

@@ -168,7 +168,7 @@ export function ProbAsk({ q, k, head, onNext, nextLabel }: { q: ProbQ; k: number
     return () => window.clearTimeout(id);
   }, [res, room.h]);
   const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {typeof res.given === 'string' ? radText(res.given) : res.given}. {why}</>;
-  const pic = res ? q.steps[at].pic : q.pic, work = res ? q.steps[at].work : undefined;
+  const pic = res ? q.steps[at].pic : q.pic, work = !res ? undefined : q.allWork ? q.steps.slice(0, at + 1).flatMap(s => s.work ?? []) : q.steps[at].work;
   return (
     <div ref={root} className={`animate-demo-in ${room.two ? 'flex items-start gap-4 land:gap-3' : 'flex flex-col gap-3'}`}>
       <div data-prob-pic data-try-board className="relative shrink-0 flex justify-center items-center rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-hidden" style={{ width: room.two ? room.w : '100%', height: room.h || undefined, '--pic-w': `${room.w - 14}px`, '--pic-h': `${room.h - 26}px` } as CSSProperties}>
