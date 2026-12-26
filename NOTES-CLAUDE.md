@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1091) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1094) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -779,6 +779,31 @@ mai facem, unde e în cod. Cele mai noi sus.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations (older ones: notes/history-*.md)
+
+### 1094 — Volume, Areas of Solids: the window from the end of Learning, down to 5px from the edge, all in it without scrolling (25 Dec)
+- Julian: it begins where the button Learning ends, the same room at the right; higher, its 3D steps 5px from the page's edge; the words placed anew so that everything is seen without scrolling. (Instead of it. 1093's width.)
+- Width `sideW`: measured from the mode switch and `[data-panel]`, used from 1700px on (screens from about 1900); narrower screens keep all the width there is.
+- Height: root `data-vo-full` (a computer, a tablet sideways) → PageStyles.css takes the scrolling area over the panel's padding; `cardT` = the card's height, `rowT` = what is left for the picture and the lines; the same for every shape, so nothing grows any more there.
+- Lines: `KS`, the sizes tried, the biggest that fits (up to 1.3 on a wide screen); from `PAIR` on short lines stand side by side. With the bases shown the lines start beside them: all of them (`beBase`, a wide screen) or the first ones (`split`, `ft.up`). Measured by `offsetTop`, never by getBoundingClientRect: the lines are moving in.
+- Seen: every shape on every base at 2560×1300, 2056×1200, 1728×1000, 1440×900, 1180×820: no scrolling, 5px (+1 the panel's border). Smallest words: 15.5px on 1440×900, but 11.5px on 1180×820 (a tablet sideways). Upright tablets and phones scroll as before. Explain to Me scrolls when its big triangles come, as before; the picture stays where it was when it starts.
+- Phones and upright tablets keep their own layout (`data-vo-full` is not set there). What they did get from it. 1092–1093: the rows with two ends and the bounce, the bases' cards picked by a tap, the few px over the cards, the board and the shape coming smoothly. Looked at again: 390×844, 844×390, 820×1180, 768×1024 — every shape, nothing over anything else, nothing out of the window.
+
+### 1093 — Volume, Areas of Solids: a wider board, the pyramid higher, nothing comes in all of a sudden (25 Dec)
+- Julian: the board wider, its margins half of what they were, equal; the pyramids' picture higher, beside the row of bases, as big as the other shapes'; the lines fill their row before they go down; a click on a base's card; 3–4 px of room over the cards; the board grows smoothly, its sliders and buttons with it; a new shape slides in.
+- Width: above 1896px it stopped at 1880; now `(innerWidth + 1880) / 2` (2560 → 2220: 170 px a side, was 340). Narrower screens: already full. Two equal columns from 1100px (`grid-cols-2`, also while explaining: the picture does not move when it starts).
+- `lift`: with the bases shown on a computer the figure's column starts `pyrRowH + 8` higher (negative margin); the row of bases (`over`) then takes the mouse only on its cards, arrows and dots, the empty places beside them are the figure's; while a build needs the middle of the board the bases fade (`away`). `figMax`: never bigger than what is seen.
+- Lines at rest beside the picture (`fill`, `data-vo-fill`): no more even halves; `Line.on` (the roots' lines) go on in the row of the line before while there is room.
+- ⚠ The cards' and tabs' row wrapper of it. 1092 (`preserve-3d`) lay in front of the cards that lean back and took their clicks: `pointer-events-none` on it, `auto` on them.
+- Smooth: `cardRef` animates its height from the shown one to `cardH()` (the inner box's own height; never read `offsetHeight` of the card for measuring), the controls glide with it and come up from 0.15; `leave()` leaves a copy of the old picture that slides away while the new one comes (`voFigSlide`, from the side it stands on).
+- Seen at 2560×1300 (all shapes the same height, 1027), 1728×1000, 1440×900, 1180×820, 820×1180, 390×844, 844×390; Build it, Explain to Me. On a laptop (1728×1000) the pyramids still need a little scrolling: their lines are long.
+
+### 1092 — Volume, Areas of Solids: the shapes stand in a row with two ends; one swipe, one shape (25 Dec)
+- Julian: the carousel turned non-stop, a child no longer knew where he was; on a Mac two fingers to the right went to the page before; a strong swipe jumped 2–3 shapes. Wanted (as Explore math): the last one stops in the middle; one shape a swipe, however hard; quick swipes one after another each count; past the last the row goes a little and swings back, calmly — and NO bounce when a shape just comes to the middle.
+- `ShapeCarousel` no longer goes round (it. 1057's ring is gone): first Cylinder, last Cut pyramid, each in the middle, the arrow there grey. `PyrCarousel` (bases: had its two ends) moves the same way. Both from the new `carouselMove.ts`: `useSideSwipe` (trackpad: a step at once, the momentum after it ignored; a new push = it slowed down, then grew twice; a pause right after a step may be only the page busy drawing — Sphere was skipped so), `rubber` (38px at most), `bounce` (Web Animations on the row).
+- A finger / the mouse: the row follows to the neighbour and hardly further; let go past 22px = one on.
+- The page before: `html:has([data-vo-carousel], …) { overscroll-behavior-x: none }` in globals.css, and the first tiny wheel events are kept too (let through, Chrome takes the whole swipe).
+- ShapeCarousel is also the phone's tabs of grade 8's boards with four or more tabs: they have two ends now too. `CardCarousel` (Like Terms, Algebraic Fractions, Square Roots: the cases on cards) still goes round — Julian to say.
+- Seen: 1280×860, 1180×820, 820×1180, 390×844, 844×390 — every shape in order both ways, the bounce only at the ends, scrolling down over the cards still moves the page; swipes imitated (no real trackpad here).
 
 ### 1091 — ⚠ Laptop: Learning · Lessons · Testing and How to use couldn't be clicked (25 Dec)
 - Julian, urgent. In every subject, on a laptop and on a wide tablet held sideways (1180×820): the box of the band (`.mxr`, ControlsRows) is as wide as the page; raised beside the title (`top`, it. 1070–1077) it lay over the header's tabs (z 21 over 20) and took their clicks. Upright tablets and phones: not raised, not touched by it.

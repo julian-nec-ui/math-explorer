@@ -24,6 +24,9 @@
   --k-pick: 2.375rem;    /* the subject's choices, all one height, frame included (it. 1074: a little taller) */
 }
 @media not ((width >= 48rem) and (height >= 37.5rem)) { :root { --k-gap: 0.5rem; --k-layer: 0.75rem; --k-exercise: 1.25rem; } }
+/* (it. 1092, Julian) where shapes or cases stand on a row that two fingers move, a sideways swipe never goes to the page before (Volume, Areas,
+   the grade 8 boards) */
+html:has([data-vo-carousel], [data-vo-bases], [data-sh-cards]) { overscroll-behavior-x: none; }
 .mxr { display: flex; flex-direction: column; gap: var(--k-layer); }
 /* (it. 1091, Julian: on a laptop Learning · Lessons · Testing and How to use couldn't be clicked) the band's box is as wide as the page and, on a
    desktop, raised beside the title (ControlsRows `top`), over the header's tabs (z 21 over 20): the box itself takes no clicks, only what is in it */

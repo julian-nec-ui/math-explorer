@@ -327,6 +327,21 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 @keyframes voTriRoom { from { max-height: 0; } to { max-height: 13rem; } }
 /* (it. 1034) the bigger triangle of a tablet or a computer */
 @keyframes voTriRoomBig { from { max-height: 0; } to { max-height: 28rem; } }
+/* (it. 1093, Julian) the other ways (it turns as it comes): slid in from the side it stands on in the row, out of nothing */
+@keyframes voFigSlide { from { opacity: 0; transform: translateX(var(--from, 90px)); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+/* (it. 1094, Julian) a computer: Volume's and Areas' window goes down to 5px from the page's edge — the board's area over the panel's own
+   padding, no room under it but for the window's 3D steps */
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .steps-scroll:has([data-vo-full]) { margin-bottom: -1.5rem; padding-bottom: 0 !important; }
+  .steps-scroll [data-op-board]:has([data-vo-full]) { padding-bottom: 0; }
+  .steps-scroll [data-vo-full] { padding-bottom: 20px !important; }
+}
+@media (width >= 64rem) and (height >= 37.5rem) { .steps-scroll:has([data-vo-full]) { margin-bottom: -2rem; } }
+/* a computer: a formula too long for its row breaks at an "=" and fills the first row before it goes down */
+[data-vo-fill] .vo-m { display: inline; }
+[data-vo-fill] .vo-m > span { margin-right: 0.4em; vertical-align: middle; }
+[data-vo-fill] .vo-k { display: inline-block; vertical-align: middle; }
+[data-vo-fill] .vo-m > span:last-child { margin-right: 0; }
 @keyframes voFigRise { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
 @keyframes voFigFlip { 0% { opacity: 0; transform: scaleX(0.3) skewY(-5deg); } 50% { opacity: 1; } 100% { transform: none; } }
 /* (it. 953, Julian) the lines come like a carousel: from the right, on a curve, settling in the middle */
