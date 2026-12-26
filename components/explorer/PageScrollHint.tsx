@@ -12,6 +12,11 @@ import { createPortal } from 'react-dom';
 import { frameArea } from './stickFig';
 
 export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
+// (it. 1114, Julian: "a layer twice as wide as the bar, not seen, over the figure's edge: the finger slips off the bar and the figure turns instead of the
+// page moving") over the right edge of a figure that is turned with a finger, as high as it: a touch begun here moves the page — once it has, the finger
+// may slide over the figure too. A finger's screen only; its parent `relative`
+export const FIG_STRIP = 24;
+export const FigStrip = (): ReactElement => <i aria-hidden="true" data-fig-strip data-no-swipe className="hidden pointer-coarse:block absolute right-0 inset-y-0 z-[2]" style={{ width: FIG_STRIP, touchAction: 'pan-y' }} />;
 const WIDE = 12; // its width once it is used ((it. 1018, Julian) 15 before)
 const INSET = 6; // the bar's distance from the screen's edge
 // (it. 1019, Julian) one height on every page, however long the page is: what it was on the roadmap's 8th Grade on a phone

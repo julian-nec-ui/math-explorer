@@ -23,7 +23,7 @@ import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } f
 import { VolBuild } from './volPlay';
 import { runCues, type Cue } from '../../explorer/wordCues';
 import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
-import { HINT_STRIP } from '../../explorer/PageScrollHint';
+import { FigStrip, HINT_STRIP } from '../../explorer/PageScrollHint';
 import { Rad, radText } from './pyGeo';
 import { Bs, Sd, areaExamples, areaOf, slantOf } from './areaLines';
 import { areaStory } from './areaStory';
@@ -1209,13 +1209,15 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : Math.max(990, figH), position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, ...(lift ? { marginTop: -lift, alignSelf: 'start' } : liftS ? { marginTop: -liftS, alignSelf: 'start', width: '50%', marginLeft: 0 } : {}), transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           {/* (the lines pass behind it) */}
           {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
-          <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
+          <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="relative w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
             {area ? (S.sel && !run
               ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
               : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
               : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} dots />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={home(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
+            {/* (it. 1114) an upright phone or tablet: the figure is almost as wide as the screen — its right edge moves the page (not where the bases stand at its right) */}
+            {tall && !liftS && <FigStrip />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
               the voice — the picture first; the formulas below, to scroll to */}

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1113) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1114) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,7 +388,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1113, 26 Dec 2026)
+### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1114, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
@@ -418,6 +418,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - **DE FĂCUT, a spus Julian că revenim:** Areas of Solids — toate formele, pe tabletă și telefon (fereastra, culorile, literele). De privit și: desenele din Lessons și Testing cu culorile noi.
 - **De unde vine fiecare număr (it. 1112).** `baseRows(pb,a)` în `VolumeBoard.tsx` = rândurile lui r, R, c și ale bazei, la orice bază. Pentagon, hexagon: întâi r, apoi un triunghi (a·r/2), apoi baza (n triunghiuri, cu ≈). Pentagonul: r e dat (ar cere trigonometrie). Romb, paralelogram, triunghi: întâi latura c, apoi r. Trunchi: rândul „On top" (jumătate), baza mică = ½·½·B. Sumele merg din numerele rotunjite scrise pe ecran.
 - **Valorile pe figură.** `valsOf` → `VolSpin vals`: „r ≈ 6.93" lângă linie. În Explain to Me apare întâi litera, valoarea după calcul (`show['=r']`, pusă de `val('r')`). În lecții și teste: `FrFig val="r ≈ 6.93|s = 5"`, valorile apar după ce s-a citit pagina; întrebarea testului nu le are.
+- **Derularea lângă figură (it. 1114).** Telefon și tabletă pe verticală: `FigStrip` (24 px, nevăzut, `PageScrollHint.tsx`) peste marginea din dreapta a figurii mută pagina; în rest figura se rotește. Nu-l lăți fără să întrebi: ia din locul de rotit.
 - **Lecții și teste = ca pe tablă (it. 1113).** `voModel.tsx`: `regWork` / `regSay` (pentagon, hexagon), `baseWork`, `frWork`, `inside`, `pi314`; `SH_*` = ce linii arată figura (doar cele despre care se vorbește). `regNums` (`pyrBases.ts`) = r și aria unui triunghi, un singur loc pentru tablă, lecții, teste. `WorkText`: „12 · 10 / 2” = fracție, „√(…)” = radical cu bară. Aria mică a trunchiului = **B′** (era b, ca latura).
 
 ### R26 — Clasa a 8-a, Algebra cap. 1 „Real Numbers”: RADICALII (`radicals`, Square Roots) — tablă + lecții + teste; culori metalice (it. 1068, 24 Dec 2026)
@@ -1160,3 +1161,10 @@ Julian: "go on with that, and make sure it is uniform and right everywhere."
 - `frbase`: the answer now follows the rounded sum that is written (two decimals), the question says "to one decimal".
 - voice.ts: "′" is said "prime".
 - Seen: every page at 1440×900; the longest ones also at 2056×1203 (22px), 820×1180, 390×760, 844×390; Try it, a Pro test, the PDF's pages. Not listened to with the voice on.
+
+### 1114 — Volume, Areas of Solids, phone and tablet upright: the page moves from the figure's right edge (26 Dec)
+Julian: the finger slips off the metal bar onto the figure, it turns and the page stops; "a layer twice as wide as the bar, not seen".
+- `FigStrip` (PageScrollHint.tsx): 24 px (`FIG_STRIP`), unseen, over the figure's right edge, as high as it, `touch-action: pan-y`, only on a finger's screen (`pointer-coarse`). In VolumeBoard's figure box when `tall && !liftS` (not where the bases stand at the figure's right). A turn begun beside it and ended over it goes on.
+- Measured from the screen's right edge: phone 390 px 33 → 57 px, tablet 820 px 28 → 52 px. Phone sideways, tablet sideways, computer: no strip, nothing changed. Lessons: 49–55 px free already, left as they were.
+- Areas of Solids: the yellow end dots came 0.6 s behind a shape turned by hand → they go with it (`marksOf(…, !show || !still)`).
+- To feel on a real phone: the page's move under the finger (here only what lies under each point, and the turning, were tried).

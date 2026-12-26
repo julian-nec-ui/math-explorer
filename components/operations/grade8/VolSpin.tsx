@@ -687,7 +687,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
       {out}
       {/* (it. 1003) a triangle taken out to its formula: where it was, its dashed outline */}
       {!frame && cut?.map(kind => ancPts?.tris[kind] && <polygon key={`cut-${kind}`} data-vo-cut={kind} points={ancPts.tris[kind].map(p => `${p[0]},${p[1]}`).join(' ')} fill="#5eead4" fillOpacity={0.12} stroke="none" />)}
-      {marksOf(show ?? (dots && !frame ? Object.fromEntries(Object.keys(ends).map(n => [`@${n}`, 3])) : undefined), ends, k, !show)}
+      {marksOf(show ?? (dots && !frame ? Object.fromEntries(Object.keys(ends).map(n => [`@${n}`, 3])) : undefined), ends, k, !show || !still)}
     </svg>
   );
 }
