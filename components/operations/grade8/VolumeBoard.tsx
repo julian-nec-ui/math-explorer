@@ -117,7 +117,9 @@ const Ok = ({ children }: { children: ReactNode }) => <span data-wand-result cla
 const M = ({ children }: { children: ReactNode }) => {
   const parts: ReactNode[][] = [[]];
   Children.toArray(children).forEach(c => { if (isValidElement(c) && (c.type === Q || c.type === AP) && parts[parts.length - 1].length) parts.push([]); parts[parts.length - 1].push(c); });
-  return <span className="vo-m inline-flex flex-wrap items-center justify-center gap-x-[0.4em] gap-y-1 align-middle">{parts.map((p, i) => <span key={i} className="inline-flex items-center gap-x-[0.4em] whitespace-nowrap">{p}</span>)}</span>;
+  const bits = parts.map((p, i) => <span key={i} className="vo-p inline-flex items-center gap-x-[0.4em] whitespace-nowrap">{p}</span>);
+  // (it. 1104, Julian: "V alone on its row, the = under it: not so") beside the picture what is before the first "=" goes down with it (`vo-a`)
+  return <span className="vo-m inline-flex flex-wrap items-center justify-center gap-x-[0.4em] gap-y-1 align-middle">{bits.length > 1 ? <><span className="vo-a contents">{bits.slice(0, 2)}</span>{bits.slice(2)}</> : bits}</span>;
 };
 // "112π", "112/3 π" as 112 over 3
 const Pi = ({ n, d = 1 }: { n: number; d?: number }) => { const g = gcd(n, d), a = n / g, b = d / g; return b === 1 ? <>{pn(a)}</> : <><Fr a={a} b={b} /> π</>; };
@@ -784,32 +786,40 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const avH = availableHeight ?? 800;
   // (it. 1093, Julian: "the pyramid is pointed: it can go up, beside the bases; it is fine if it passes behind an arrow") a computer, the row of
   // bases shown: the picture starts as high as that row, so it is as big as the other shapes' and the board as high as theirs
+  // (it. 1104, Julian: "only the text moves; the rest stays") a tablet held upright (its window scrolls by itself): the whole board on the screen, the
+  // picture over the lines, two on a row under it, then the sliders and the keys; the lines move where they do not fit
+  const stack = tall && !phone && typeof window !== 'undefined' && window.matchMedia(OWN_SCROLL).matches;
   const lift = !area && (S.t === 4 || S.t === 6) && S.sel && !run && !tall && !low && wn >= 800 ? Math.round(pyrRowH(false) * R) + 8 : 0;
+  // (a smaller one: the picture at the left, the bases at its right — the lines have the room of that row too)
+  const liftS = stack && wn < 880 && !area && (S.t === 4 || S.t === 6) && S.sel && !run ? Math.round(pyrRowH(false) * R) + 8 : 0;
   // (the lines beside the picture: each starts at the left and fills its row before it goes down to the next)
-  const fill = !!S.sel && !run && !tall && !low && wn >= 800;
+  const fill = !!S.sel && !run && !low && (stack || (!tall && wn >= 800));
   // (it. 1094, Julian: "the window down to 5px from the edge, its 3D steps too, and everything in it, no scrolling") a computer: `cardT`, how high
   // the card is then; `rowT`, what is left in it for the picture and the lines. The lines as big as they fit (`KS`), and with the bases shown
   // they start up beside them: all of them at the right of the cards where that is wide enough (`beBase`), else the first ones there (`up`)
-  const full = !tall && !low, kept = !!run || !S.sel;
+  const full = (!tall && !low) || stack, kept = !!run || !S.sel;
   const [cardT, setCardT] = useState(0), [rowT, setRowT] = useState(0);
   const inner = w - 2 - 24 * R, CARDS = 188 * R, right = inner / 2 - CARDS, beBase = lift > 0 && right >= 868 * R;
   const split = lift > 0 && !beBase && right >= 280 * R;
-  const fitKey = `${w}|${S.t}|${S.ex}|${pb.id}|${num1}|${cardT}|${area}`, k0 = Math.max(0, KS.findIndex(k => k <= (wn >= 2200 ? 1.3 : wn >= 1900 ? 1.16 : wn >= 1600 ? 1.08 : 1)));
-  const [fitS, setFitS] = useState<{ key: string; k: number; up: number; more?: 1 | 2 | 3 }>({ key: '', k: 0, up: -1 });
-  const ft = fitS.key === fitKey ? fitS : { key: fitKey, k: k0, up: -1 }, tk = fill ? KS[ft.k] : 1, pair = fill && ft.k >= PAIR;
+  const fitKey = `${w}|${S.t}|${S.ex}|${pb.id}|${num1}|${cardT}|${area}`, k0 = stack ? PAIR : Math.max(0, KS.findIndex(k => k <= (wn >= 2200 ? 1.3 : wn >= 1900 ? 1.16 : wn >= 1600 ? 1.08 : 1)));
+  const [fitS, setFitS] = useState<{ key: string; k: number; up: number; more?: 1 | 2 | 3; swap?: boolean }>({ key: '', k: 0, up: -1 });
+  const ft = fitS.key === fitKey ? fitS : { key: fitKey, k: k0, up: -1 }, tk = fill ? KS[ft.k] : 1, pair = fill && (stack || ft.k >= PAIR);
   // (it. 1097, Julian: "use the width again, so that no scrolling is needed") two lines on a row: the picture takes the width it needs (its
   // height decides it), the lines have all the rest. `figCol`: that width (0: half and half); kept while explaining. `upL`: where the lines
   // beside the bases start, from the left of their own column
-  const figCol = pair && rowT ? Math.round(Math.min(inner / 2 - 6 * R, ft.more ? inner * 0.4 : inner, Math.max(320 * R, (rowT + lift) * 1.3))) : kept && sameW(mem.w, w) ? mem.col : 0;
+  const figCol = stack ? 0 : pair && rowT ? Math.round(Math.min(inner / 2 - 6 * R, ft.more ? inner * 0.4 : inner, Math.max(320 * R, (rowT + lift) * 1.3))) : kept && sameW(mem.w, w) ? mem.col : 0;
   const upL = Math.max(0, Math.round(inner / 2 + CARDS - (figCol ? figCol + 12 * R : inner / 2 + 6 * R)));
+  // (it. 1103, Julian) `rise`: the lines beside the bases start that much over them, the first in line with "Example n of 8" under the tab — more
+  // of them stand there, where nothing moves
+  const rise = split ? Math.round(34.5 * R - 16.8 + 0.75 * (wn < 1000 ? 0.95 : wn < 1150 ? 1 : 1.1) * tk * 16 * R) : 0;
   // (the rest of the words of a tablet too — the tabs, "Example", the bases' names, the degrees —: 12px and more, sizes of their own; a phone's as
   // they were)
   // (it. 1095, Julian: "not at the limit") never under `minPx` (a finger's screen: 15px; a computer: 14.4, its window under 830px high: 13.5). (it. 1096, Julian: "only the text to move") past it, `more` = 2: the lines closer
   // together; 3: they move in their own room (LinesScroll), from under the tabs down to the sliders; the page itself stays still. (1: two on a
   // row, their little triangles lower)
   const minPx = wn < 1200 || (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) ? 14.9 : typeof window !== 'undefined' && window.innerHeight < 830 * R ? 13.5 : 14.3;
-  const baseRem = wn < 1000 ? 0.95 : wn < 1150 ? 1 : 1.1, kEnd = KS.reduce((m, k, i) => (k * baseRem * 16 * R >= minPx ? i : m), 0);
-  const textRef = useRef<HTMLDivElement>(null), upRef = useRef<HTMLDivElement>(null), baseRef = useRef<HTMLDivElement>(null), rolls = fill && ft.more === 3 && rowT > 0;
+  const baseRem = stack ? 1.12 : wn < 1000 ? 0.95 : wn < 1150 ? 1 : 1.1, kEnd = KS.reduce((m, k, i) => (k * baseRem * 16 * R >= minPx ? i : m), 0);
+  const textRef = useRef<HTMLDivElement>(null), upRef = useRef<HTMLDivElement>(null), rolls = fill && ft.more === 3 && rowT > 0;
   // (a phone held upright, a shape picked by hand: as big as the width allows — the page may scroll a little; while
   // explaining, it keeps to the screen's height, for the balloon under it)
   // (the picture's most on a computer, a shape picked: what the scrolling area leaves once the rest of the board is counted —
@@ -817,11 +827,14 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const rootRef = useRef<HTMLDivElement>(null);
   const cardH = (): number => { const c = cardRef.current, i = innerRef.current; if (!c || !i) return 0; const q = getComputedStyle(c); return i.offsetHeight + parseFloat(q.paddingTop) + parseFloat(q.paddingBottom) + parseFloat(q.borderTopWidth) + parseFloat(q.borderBottomWidth); };
   const [figMax, setFigMax] = useState(9999);
-  const figH0 = Math.round(tall && !phone ? Math.min(760, w * 0.95, avH * 0.52) : tall ? (S.sel && !run ? Math.min((w + reach[0] + reach[1]) * 0.98, (typeof window === 'undefined' ? 760 : window.innerHeight) * 0.46) : Math.max(160, Math.min(350, w, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(full ? 1100 * R : 806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  // (it. 1104) upright: the picture takes what the lines leave (`textH`), never under `figLeast`
+  const [textH, setTextH] = useState(0), figLeast = Math.round((typeof window === 'undefined' ? 1000 : window.innerHeight) * (!area && (S.t === 4 || S.t === 6) ? 0.225 : 0.27)), under0 = 12 * R - liftS, spare = 24 * R; // (`spare`: a little less than that rather than a bar for a few px)
+  const figH0 = Math.round(stack && fill && rowT ? rolls ? figLeast : Math.max(figLeast - spare, Math.min(760 * R, liftS ? w * 0.39 : w * 0.95, rowT - under0 - 8 * R - textH)) : tall && !phone ? Math.min(760, w * 0.95, avH * 0.52) : tall ? (S.sel && !run ? Math.min((w + reach[0] + reach[1]) * 0.98, (typeof window === 'undefined' ? 760 : window.innerHeight) * 0.46) : Math.max(160, Math.min(350, w, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(full ? 1100 * R : 806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
   // (it. 1015, Julian: "the shape never shrinks") the size it had stays — while explaining and after "Done!" (not only
   // while running: at the end it fell to 160 px on a phone, then jumped back)
   held.current = kept;
-  const figH = kept && sameW(mem.w, w) && mem.fig ? mem.fig : figH0;
+  // (upright, explaining: its own size, as before — not the one that made room for the lines at rest)
+  const figH = kept && !stack && sameW(mem.w, w) && mem.fig ? mem.fig : figH0;
   // (it. 960) the layout of the board at rest, kept while explaining
   const lay = (S.sel && !run) || !!run;
   useLayoutEffect(() => {
@@ -855,15 +868,20 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     if (split && ft.up < 0 && upRef.current) {
       // (by their places in the layout: they may be on their way in, moved and squeezed)
       const kids = [...upRef.current.children] as HTMLElement[], top = kids[0]?.offsetTop ?? 0;
-      const n = kids.findIndex(x => x.offsetTop + x.offsetHeight - top > lift - 10);
-      setFitS({ ...ft, up: n < 0 ? kids.length : n }); return;
+      const n = kids.findIndex(x => x.offsetTop + x.offsetHeight - top > lift + rise - 4);
+      const up = n < 0 ? kids.length : n;
+      // (the lines are to move: the big formula — Volume — must not: it goes up, right after what the shape is)
+      if (ft.more === 3 && !ft.swap && bigAt >= up) { setFitS({ ...ft, swap: true }); return; }
+      setFitS({ ...ft, up }); return;
     }
-    const row = Math.floor(T - (cardH() - g.offsetHeight)), need = textRef.current?.offsetHeight ?? 0;
+    const row = Math.floor(T - (cardH() - g.offsetHeight)), lines = textRef.current?.offsetHeight ?? 0, need = lines + (stack ? figLeast - spare + under0 + 8 * R : 0);
+    if (stack && Math.abs(lines - textH) > 1) setTextH(lines);
     if (need > (beBase ? row + lift : row) && ft.k < kEnd) { setFitS({ key: fitKey, k: ft.k + 1, up: -1, more: ft.k + 1 >= PAIR ? 1 : undefined }); return; }
     if (need > (beBase ? row + lift : row) && (ft.more ?? 1) < 3) { setFitS({ ...ft, up: -1, more: (ft.more ?? 1) < 2 ? 2 : 3 }); return; }
     if (Math.abs(row - rowT) > 1 && row > 0 && row + lift > 180) setRowT(row);
   });
   const L = area ? areaLinesOf(S.t, e) : S.sel ? linesOf(S.t >= 3 ? S.ex : S.t + 1, e, true, S.t, pb) : linesOf(S.one && S.t < 3 ? S.t + 1 : S.ex, e, true, S.t, pb);
+  const bigAt = L.findIndex(x => x.big); // (the big formula's place)
   // (Julian) the tabs work by hand too, when nothing is being explained
   // (it. 953, Julian: a tab change was too sudden) the new shape comes in one of three ways, picked at random — it spins
   // half a turn into its start, rises from below growing, or turns in like a page (all drawn in 2D / SVG: nothing 3D
@@ -993,7 +1011,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     const from = grow.current?.playState === 'running' ? c.offsetHeight : was, T = { duration: 800, easing: 'cubic-bezier(.45,0,.25,1)' };
     grow.current?.cancel();
     grow.current = c.animate([{ height: `${from}px` }, { height: `${H}px` }], T);
-    if (!phoneSel) ctrlRef.current?.animate([{ translate: `0 ${from - H}px` }, { translate: '0 0' }], T);
+    ctrlRef.current?.animate([{ translate: `0 ${from - H}px` }, { translate: '0 0' }], T);
   });
   // (the sliders and the buttons of the new shape come up out of the background)
   useEffect(() => { if (enter.n && !run) ctrlRef.current?.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 900, easing: 'ease' }); }, [enter.n, run]);
@@ -1038,6 +1056,10 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     spinIn.current = requestAnimationFrame(step);
   });
   const phoneSel = phone && !!S.sel && !run;
+  // (it. 1105, Julian: "on the phone too, both ways") a phone, a shape picked: the lines in a small window of their own, their bar always there —
+  // upright right under the picture (the bases, the picture and the lines together fill one screen), sideways at the picture's right, as high as it;
+  // the sliders and the keys under them. The page still moves, for the rest
+  const cell = (phone || low) && !!S.sel && !run, cellH = low ? figH : Math.round((typeof window === 'undefined' ? 760 : window.innerHeight) * 0.27);
   // (it. 995, Julian) a phone held sideways, explaining: the shape on the left (it stays on the screen while the page
   // scrolls), the formulas on the right — a triangle going to its line is seen leaving the shape
   const side = low && !!run;
@@ -1057,7 +1079,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     sc.style.overflow = 'visible';
     return () => { sc.style.overflow = ''; };
   }, [under, side, beside, own]);
-  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && wn >= 800 && wn < 1122 ? '' : undefined} className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={!tall && !low} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
+  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={(!tall && !low) || stack} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
@@ -1068,7 +1090,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const triOut = (x: Line) => { if (x.tri && tris[x.tri.kind] === undefined) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
-              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} data-wand-answer={area && x.id === 'so' ? '' : undefined} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`${fill ? '' : 'text-balance'} max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : fill ? '' : wn < 1000 ? 'text-[1rem]' : wn < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
+              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} data-wand-answer={area && x.id === 'so' ? '' : undefined} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`${fill && x.head ? '' : 'text-balance'} max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall || cell ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : fill ? '' : wn < 1000 ? 'text-[1rem]' : wn < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
                 style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(x.big && fill ? { fontSize: '1.18em', padding: '0.42em 1.1em' } : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.tri && tris[x.tri.kind] === undefined && <TriIcon spec={x.tri} />}{x.k && <span className="vo-k font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}{x.tri && tris[x.tri.kind] !== undefined && <TriBig spec={x.tri} landed={tris[x.tri.kind]} />}</>}
@@ -1087,18 +1109,18 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
               style={{ ...(on ? { borderColor: c, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${c} 42%, #1b2330), color-mix(in srgb, ${c} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${c} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), transition: TAB_T }}>{t}{on && (
               // (it. 953, Julian) which Explain to Me example this is, right under the picked tab — a child of the tab, so it
               // comes exactly as the tab comes (the same arc, the same moment) — no fade of its own: it is there with the tab from the start
-              <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case ${low || phone ? 'text-[0.55rem] tracking-[0.06em]' : 'text-[0.78rem] tracking-[0.03em]'}`}
+              <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap font-black normal-case ${low || phone ? 'mt-[7px] text-[0.55rem] tracking-[0.06em]' : 'mt-[9px] text-[0.78rem] tracking-[0.03em]'}`}
                 style={{ color: `color-mix(in srgb, ${c} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {area ? S.t + 1 : S.ex + 1} of {area ? 5 : NEX}</span>
             )}</button>;
             }} />
         </div>
         {/* (it. 964, Julian) the pyramid's base, on a carousel (only with the Pyramid tab picked, not while explaining) */}
-        <div ref={baseRef} className="relative z-[3]">
+        <div className="relative z-[3]" style={liftS ? { width: '50%', marginLeft: 'auto' } : undefined}>
         {!area && S.t === 6 && S.sel && !run && <PyrCarousel k={R} list={FR_BASES} ix={frIx} small={phone || low} over={lift > 0} away={lift > 0 && wide} onPick={i => { if (i === frIx) return; leave(Math.sign(i - frIx)); frBaseIx = i; setFrIx(i); setFrame(null); animateIn(6, FR_BASES[i]); }} />}
         {!area && S.t === 4 && S.sel && !run && <PyrCarousel k={R} ix={pbIx} small={phone || low} over={lift > 0} away={lift > 0 && wide} onPick={i => { if (i === pbIx) return; leave(Math.sign(i - pbIx)); setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         </div>
-        <div ref={gridRef} style={{ overflowX: 'clip', minHeight: full && fill && rowT ? rowT : undefined, ...(figCol && full ? { gridTemplateColumns: `${figCol}px minmax(0,1fr)` } : {}) }} className={`${under ? 'flex flex-col' : 'grid'} ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (low && lay && !side) || (!low && wn < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : lay && wn >= 1100 ? 'grid-cols-2' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
-          <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : Math.max(990, figH), position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, ...(lift ? { marginTop: -lift, alignSelf: 'start' } : {}), transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
+        <div ref={gridRef} style={{ overflowX: 'clip', minHeight: full && fill && rowT ? rowT : undefined, ...(figCol && full ? { gridTemplateColumns: `${figCol}px minmax(0,1fr)` } : {}) }} className={`${under ? 'flex flex-col' : 'grid'} ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (!low && wn < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : lay && wn >= 1100 ? 'grid-cols-2' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
+          <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : Math.max(990, figH), position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, ...(lift ? { marginTop: -lift, alignSelf: 'start' } : liftS ? { marginTop: -liftS, alignSelf: 'start', width: '50%', marginLeft: 0 } : {}), transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           {/* (the lines pass behind it) */}
           {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
           <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
@@ -1112,24 +1134,29 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
               the voice — the picture first; the formulas below, to scroll to */}
           {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
-          {phoneSel && <div className="w-full" style={{ marginTop: -10 }}>{ctrls}</div>}
           </div>
-          <div ref={numRef} data-vo-num data-vo-fill={fill ? '' : undefined} data-vo-snug={fill && ft.more ? '' : undefined} data-wand-zone="lines" aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 ${rolls ? '' : 'min-h-[6rem]'} tabular-nums ${tall || (!low && wn < 800 && S.sel && !run) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : wn < 1000 ? 'text-[0.95rem] gap-2' : wn < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(fill ? { fontSize: `${baseRem * tk}rem`, gap: 0 } : {}), ...(beBase ? { marginTop: -lift, alignSelf: 'stretch', justifyContent: 'center' } : split || (rolls && lift) ? { marginTop: -lift, alignSelf: 'start' } : {}), ...(S.sel && !run && numMin && (tall || low || wn < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
-            {!fill ? L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i))) : (() => {
+          <div ref={numRef} data-vo-num data-vo-fill={fill ? '' : undefined} data-vo-cell={cell ? '' : undefined} data-vo-snug={fill && ft.more ? '' : undefined} data-wand-zone="lines" aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 ${rolls || cell ? '' : 'min-h-[6rem]'} tabular-nums ${!(stack && fill) && (tall || (!low && wn < 800 && S.sel && !run)) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : wn < 1000 ? 'text-[0.95rem] gap-2' : wn < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(fill ? { fontSize: `${baseRem * tk}rem`, gap: 0 } : {}), ...(beBase ? { marginTop: -lift, alignSelf: 'stretch', justifyContent: 'center' } : split ? { marginTop: -lift - rise, alignSelf: 'start' } : {}), ...(S.sel && !run && !fill && !cell && numMin && (tall || low || wn < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
+            {cell ? <LinesScroll max={cellH} at={`${S.t}|${S.ex}|${pb.id}|${num1}|${enter.n}`}><div className={`flex flex-col items-center ${low ? 'gap-1' : 'gap-1.5'}`}>{L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}</div></LinesScroll>
+              : !fill ? L.map((x, i) => line(x, i)) : (() => {
               // (a line and those that go on from it: on one row while there is room)
               const rows = L.flatMap((x, i) => (x.on && i ? [] : [i])).map(i => { let to = i + 1; while (L[to]?.on) to++; return [i, to]; });
-              const first = rows.findIndex(([i, to]) => to - i > 1 || !!L[i].tri), can = split ? (first < 0 ? rows.length : first) : 0, up = split ? (ft.up < 0 ? can : Math.min(ft.up, can)) : 0;
+              // (beside the bases, one under the other, up to the first triangle: as many as have room)
               const gap = `${(ft.more === 2 ? 0.2 : ft.more === 1 ? 0.42 : avH < 760 ? 0.3 : 0.55) * tk}em`;
               const draw = ([i, to]: number[]) => (to - i === 1 ? line(L[i], i) : <div key={`g${i}-${enter.n}`} className="flex flex-wrap items-center gap-x-[1.5em] gap-y-[0.3em]">{L.slice(i, to).map((x, j) => line(x, i + j))}</div>);
-              return <LinesScroll h={rolls ? rowT + lift : undefined} at={`${fitKey}|${enter.n}`} c={(area ? NET_COL[S.t] : VO_COL[S.t])[0]} head={baseRef}>
-                {rolls && lift > 0 && !split && !beBase && <div style={{ height: lift }} />}
-                {split && <div ref={upRef} className="flex flex-col items-start" style={{ height: lift, marginLeft: upL, gap }}>{rows.slice(0, up).map(draw)}</div>}
-                <div ref={textRef} className={pair ? 'flex flex-wrap items-center' : 'flex flex-col items-start'} style={{ gap: pair ? `${gap} 1.6em` : gap, marginLeft: beBase ? upL : undefined }}>{pair ? L.slice(rows[up]?.[0] ?? L.length).map((x, j) => line(x, (rows[up]?.[0] ?? 0) + j)) : rows.slice(up).map(draw)}</div>
-              </LinesScroll>;
+              const tri = L.findIndex(x => x.tri), can = split ? (tri < 0 ? L.length : tri) : 0, up = split ? (ft.up < 0 ? can : Math.min(ft.up, can)) : 0;
+              const top = L.map((_, i) => i).slice(0, can), order = ft.swap && bigAt > 0 ? [0, bigAt, ...top.filter(i => i && i !== bigAt)] : top, fixed = order.slice(0, up), rest = L.map((_, i) => i).filter(i => !fixed.includes(i));
+              return <>
+                {split && <div ref={upRef} data-vo-up className="flex flex-col items-start" style={{ height: lift + rise, marginLeft: upL, gap: `max(0px, calc(${gap} - 1.5px))` }}>{fixed.map(i => line(L[i], i))}</div>}
+                <LinesScroll h={rolls ? (stack ? rowT - figLeast - under0 : rowT + (beBase ? lift : 0)) : undefined} at={`${fitKey}|${enter.n}`}>
+                  <div ref={textRef} className={pair ? 'flex flex-wrap items-center' : 'flex flex-col items-start'} style={{ gap: pair ? `${gap} 1.6em` : gap, marginLeft: beBase ? upL : undefined }}>
+                    {pair ? rest.map(i => line(L[i], i)) : rows.map(([a, b]) => [Math.max(a, rest.find(i => i >= a) ?? b), b]).filter(([a, b]) => a < b && rest.includes(a)).map(draw)}
+                  </div>
+                </LinesScroll>
+              </>;
             })()}
           </div>
         </div>
-        {S.sel && !run && !phoneSel && ctrls}
+        {S.sel && !run && ctrls}
         <div ref={ghost} aria-hidden="true" className="absolute pointer-events-none" style={{ zIndex: 1 }} />
         </div>
       </div>

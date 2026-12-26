@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 25 Dec 2026, after iteration 1102) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1105) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1061,3 +1061,21 @@ Julian: "mend what you said must be mended with the pixels and the fonts, and th
   useRowsPlace moves the switch under the tabs (margin-top on [data-mode-row]), the keys follow; under 87rem wide the 28 tabs do not fit: not shown.
 - Volume: counts its height again while the page settles (`again`), for a subject changed by its tab.
 - At 16px nothing changed with a grade. Lessons and Testing were not looked at at 22px.
+
+### 1103 — Volume: only the text under the bases' arrows moves, with a bar that stays (25 Dec)
+- Asked by Julian (23:52): Pyramid / Cut Pyramid: the bases, the words at the top right, the picture, X/Y/Z and the buttons never move; only what is under the two arrows does. Its bar is always there while there is more: 28px, metal, matt, small holes (`FINE`), the colour of the 3D border; it can be drawn with the mouse.
+- `VolumeBoard`: `rise` = the lines beside the bases start in line with "Example n of 8" (`34.5R - 16.8`, fitted at 16px and 22px); "Example" 2px lower (`mt-[9px]`, ShapeCarousel 11 + 24k); these lines 1.5px closer; every line up to the first triangle may stand there ("Their sum" too). `ft.swap`: when the lines must move, Volume goes up right after what the shape is, so it stays still.
+- `LinesScroll`: no `c` / `head` any more; the block beside the bases (`data-vo-up`) is outside it.
+- Measured: his Chrome 2056x1203 at 22px (Cut Pyramid 6 bases, Pyramid 7) nothing moves; 1440x780 Hexagon frustum and Square pyramid neither; 1180x820 only the Hexagon frustum, 39px.
+
+### 1104 — Volume: V never alone on its row, the bar's hand, tablets held upright (26 Dec)
+- `M`: what is before the first "=" goes down with it (`.vo-a`: nowrap in `[data-vo-fill]`, `contents` elsewhere); the lines beside the picture balanced (not the first, which is prose). The first line 1.5px lower.
+- The bar: the 3D border's own shades (#9b3a4c ... #3d1520), finer round holes; hover = pointer + darker, held = grabbing + darker still (PageStyles `[data-vo-pipe]`).
+- `stack` = a tablet held upright whose window scrolls by itself (OWN_SCROLL): counts as `full`; picture over the lines (two on a row), sliders and keys under them; `figLeast` / `spare` / `textH` decide the picture's height; under 880px (`liftS`) the pyramids' picture stands at the left, the bases at its right. While explaining: as before.
+- Measured upright, all 18 shapes/bases: 1032x1280, 924x1366, 820x1180 nothing moves; 768x1024 only the lines, 4–150px. Areas of Solids looked at (Cylinder).
+- Bug found (old, every device): a tab that leans back (ShapeCarousel) took no clicks on its upper half: its frame lay in front. Now the frame takes none, only the tab.
+
+### 1105 — Volume on a phone: the lines in a small window with the same bar (26 Dec)
+- `cell` (phone upright or sideways, a shape picked, not explaining): the lines in `LinesScroll max={cellH}` (`max`: as high as they are, up to that; at its end the finger moves the page on). Upright: under the picture and its description, 27% of the screen; sideways: at the picture's right, as high as it (two columns). The sliders and the keys under them (`ctrls` stand in one place now for every screen). `[data-vo-cell] .vo-a` keeps "V =" together.
+- Explaining: as before (looked at upright, Hexagon frustum). Measured 390x760, 375x640, 360x640, 844x340: nothing wider than its window. Not tried on a real phone.
+- Open: a finger on a real phone (does the page go on once the lines are at their end); Areas of Solids on a phone and upright seen only at Cylinder.

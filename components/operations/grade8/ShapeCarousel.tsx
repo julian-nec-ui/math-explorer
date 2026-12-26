@@ -84,7 +84,7 @@ export function ShapeCarousel({ order, cur, onPick, render, show, gone, locked, 
   };
   const drawn = useRef(-1e9);
   // (it. 1095) every shape in sight (Areas of Solids: 5 of 5) = nothing goes past the edges, so no fading there: it took the end of "Example 5 of 5"
-  const fade = order.length <= show && !gone ? 0 : small ? 22 : 30 * k, room = hh + (small ? 29 : 9 + 24 * k);
+  const fade = order.length <= show && !gone ? 0 : small ? 22 : 30 * k, room = hh + (small ? 29 : 11 + 24 * k);
   const T = 'transform 700ms cubic-bezier(.25,.8,.25,1), opacity 600ms ease';
   return (
     <div ref={box} data-vo-carousel data-no-swipe className="flex items-start justify-center gap-1.5 mb-2 select-none max-w-full" style={{ touchAction: 'pan-y' }}>
@@ -102,9 +102,10 @@ export function ShapeCarousel({ order, cur, onPick, render, show, gone, locked, 
           // (seen whole inside the track; fading out at its edges; past them, gone)
           const inside = trackW / 2 - ws[j] / 2, op = gone && !on ? 0 : Math.max(0, Math.min(1, (inside + ws[j] * 0.55 - a) / (ws[j] * 0.55)));
           const out = gone && !on ? Math.sign(x || 1) * 70 : 0;
+          // (it. 1104: the tab's own frame, like the row, lies in front of a tab that leans back — its upper half took no clicks; only the tab takes them)
           return (
-            <div key={ti} ref={el => { itemRefs.current[j] = el; }} data-vo-seen={op > 0.5 ? '' : undefined} className="absolute top-[8px] left-1/2 whitespace-nowrap"
-              style={{ transform: `translateX(${Math.round(x + out - ws[j] / 2)}px)`, opacity: op, transition: drag ? 'opacity 300ms ease' : T, pointerEvents: op < 0.5 || gone ? 'none' : 'auto', zIndex: on ? 2 : 1, transformStyle: 'preserve-3d' }}>
+            <div key={ti} ref={el => { itemRefs.current[j] = el; }} data-vo-seen={op > 0.5 ? '' : undefined} className={`absolute top-[8px] left-1/2 whitespace-nowrap pointer-events-none ${op < 0.5 || gone ? '' : '[&>button]:pointer-events-auto'}`}
+              style={{ transform: `translateX(${Math.round(x + out - ws[j] / 2)}px)`, opacity: op, transition: drag ? 'opacity 300ms ease' : T, zIndex: on ? 2 : 1, transformStyle: 'preserve-3d' }}>
               {render(ti, on)}
             </div>
           );

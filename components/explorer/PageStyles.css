@@ -346,10 +346,17 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
 [data-vo-tight] [data-vo-controls], [data-vo-tight] [data-vo-build] { --k-gap: 7px; }
 [data-vo-tight] button:is(.mxk, .mxq, .mxb) { padding-inline: 0.62rem !important; }
 [data-vo-tight] [data-vo-how] { display: none; }
+@media (width < 60rem) { [data-vo-tight] [data-vo-controls] span.w-px { display: none; } } /* (the two groups of keys on two rows: no line between them) */
 [data-vo-fill] .vo-m { display: inline; }
-[data-vo-fill] .vo-m > span { margin-right: 0.4em; vertical-align: middle; }
+[data-vo-fill] .vo-p { margin-right: 0.4em; vertical-align: middle; }
+[data-vo-fill] .vo-a { display: inline; white-space: nowrap; }
+[data-vo-cell] .vo-a { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.4em; }
 [data-vo-fill] .vo-k { display: inline-block; vertical-align: middle; }
-[data-vo-fill] .vo-m > span:last-child { margin-right: 0; }
+[data-vo-fill] .vo-m > .vo-p:last-child, [data-vo-fill] .vo-a:last-child > .vo-p:last-child { margin-right: 0; }
+/* (it. 1104) the lines' bar: under the mouse it goes a little darker, held a little more; a hand, then a hand that holds */
+[data-vo-pipe] > span { cursor: pointer; transition: filter 0.18s; }
+[data-vo-pipe] > span:hover { filter: brightness(0.8); }
+[data-vo-pipe] > span:active { cursor: grabbing; filter: brightness(0.68); }
 @keyframes voFigRise { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
 @keyframes voFigFlip { 0% { opacity: 0; transform: scaleX(0.3) skewY(-5deg); } 50% { opacity: 1; } 100% { transform: none; } }
 /* (it. 953, Julian) the lines come like a carousel: from the right, on a curve, settling in the middle */
