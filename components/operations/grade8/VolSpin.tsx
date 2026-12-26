@@ -11,7 +11,8 @@ import { remK } from '../../math/remK';
 import { KeyIcon } from '../../ui/KeyIcon';
 import { calm, keyC } from './bigKey';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import { frView, type PyrBase } from './pyrBases';
+import { frView, type FrView, type PyrBase } from './pyrBases';
+import { frTurn, type FrKind } from './frTurn';
 import { RIGHT, drawnH, marksOf, soft, type Mark, type VolT } from './volGeo';
 import { bringFigure } from './bringFig';
 
@@ -26,7 +27,10 @@ export const TURN0: Turn = { ax: 0.35, ay: 0.35, az: 0 };
 const deg = (x: number, y: number): Turn => ({ ax: (x * Math.PI) / 180, ay: (y * Math.PI) / 180, az: 0 });
 // the start turn (also "Back to the start"): cube X24° Y34°, pyramid X8.92° Y-30.26°, read exactly from Julian's turn in the app
 // (it. 993, Julian) a pyramid on a picked base: that base's own turn (pyrBases' view), so h, R, e, r and s are seen apart
-export const turnStart = (t: VolT, pb?: PyrBase): Turn => (t === 6 ? (pb ? deg(frView(pb).ax, frView(pb).ay) : deg(18, 34)) : t === 3 ? deg(24, 34) : t === 4 ? (pb ? deg(pb.view.ax, pb.view.ay) : deg(8.92, -30.26)) : TURN0);
+// (it. 1109) a frustum: its numbers too (`fr`) — the turn picked for its base, moved a little where a point would stand on an edge
+export type FrNums = { a: number; b: number; h: number; py: FrKind };
+export const frAt = (pb: PyrBase, { a, b, h, py }: FrNums): FrView => { const d = dims(6, 0, h, a, pb, b); return frTurn(`${pb.id}|${a}|${b}|${h}|${py}`, pyrPts(pb, a, d.A), d.B / d.A, d.H, py, frView(pb)); };
+export const turnStart = (t: VolT, pb?: PyrBase, fr?: FrNums): Turn => (t === 6 ? (pb ? (v => deg(v.ax, v.ay))(fr ? frAt(pb, fr) : frView(pb)) : deg(18, 34)) : t === 3 ? deg(24, 34) : t === 4 ? (pb ? deg(pb.view.ax, pb.view.ay) : deg(8.92, -30.26)) : TURN0);
 // a frame of "How it is built": glass faces, lines, a flat figure in light, dots
 // `two` (0 … 1): seen as well from behind — a sheet of paper, not the wall of a closed shape
 export type BFace = { p: V3[]; n: V3; o?: number; c?: string; two?: number };
@@ -160,7 +164,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   // proportion (never stretched) —, measured on the shape as it starts (turnStart), so it keeps its size while turned;
   // worked out again for new numbers or another shape. A build frame that reaches further (sides lying flat) may only
   // make it smaller (its reach must fit too)
-  const st = turnStart(t, pb);
+  const st = turnStart(t, pb, { a, b, h, py: pyK });
   const rotAt = (p: V3, tu: Turn): V3 => {
     let [x, y, z] = p;
     let c = Math.cos(tu.ay), s2 = Math.sin(tu.ay);[x, z] = [x * c + z * s2, -x * s2 + z * c];
@@ -387,7 +391,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
       // h joins O and O′; r from O to the middle M of a side, r′ from O′ to the middle M′ of the top's — the right trapezoid O M M′ O′
       // —, the drop from M′ straight down (as long as h) and the slanted height s from M′ to M on that face; or R, R′ to a corner
       // and its drop, and the edge e; or l from O′ to a bottom corner over R ———
-      const kk = RB / A, vw = pb && frView(pb), fi = (vw?.fi ?? 2) % nb, vi = (vw?.vi ?? 2) % nb;
+      const kk = RB / A, vw = pb && frAt(pb, { a, b, h, py: pyK }), fi = (vw?.fi ?? 2) % nb, vi = (vw?.vi ?? 2) % nb;
       const O: V3 = [0, lo6, 0], T6: V3 = [0, hi6, 0], P1 = V[fi], P2 = V[(fi + 1) % nb];
       const ex6 = P2[0] - P1[0], ez6 = P2[2] - P1[2], tt = -(P1[0] * ex6 + P1[2] * ez6) / (ex6 * ex6 + ez6 * ez6), M: V3 = [P1[0] + ex6 * tt, lo6, P1[2] + ez6 * tt];
       const Mt: V3 = [M[0] * kk, hi6, M[2] * kk], Fs: V3 = [Mt[0], lo6, Mt[2]], Vc = V[vi], Vt = V[nb + vi], Fe: V3 = [Vt[0], lo6, Vt[2]];

@@ -36,7 +36,7 @@ export const Fig = ({ t, r, h, w = 220, cyl, fill = 0, part, ...p }: { t: VolT; 
 // `show`: which lines are drawn (the question's: not the one asked for)
 export const FrFig = ({ t, R = 0, a = 4, b = 0, h, pb, show, w = 220 }: { t: 4 | 5 | 6; R?: number; a?: number; b?: number; h: number; pb?: PyrBase; show?: Record<string, number>; w?: number }): ReactElement => {
   const ctx = useContext(CountCtx);
-  const [turn, setTurn] = useState(() => turnStart(t, pb ?? (t === 6 ? PYR_BASES[0] : undefined)));
+  const [turn, setTurn] = useState(() => turnStart(t, pb ?? (t === 6 ? PYR_BASES[0] : undefined), { a, b, h, py: 'g' }));
   return <span data-vo-fig className="inline-block" style={room(w, w * 0.92)}><VolSpin t={t} r={R} h={h} a={a} b={b} pb={pb ?? (t === 6 ? PYR_BASES[0] : undefined)} px={330} turn={turn} onTurn={setTurn} still={!ctx?.heard} show={show} /></span>;
 };
 const FR_SMALL: [number, number, number][] = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]];

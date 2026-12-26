@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1108) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1109) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -388,7 +388,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1108, 26 Dec 2026)
+### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1109, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
@@ -404,6 +404,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   | Triangle | 21, −94 | 28, 132 |
   | Pentagon | 17, −135 | 29, −133 |
   | Hexagon | 30, −139 | 22, −110 |
+  Cut Pyramid: numerele din tabel sunt punctul de plecare; `frTurn.ts` (it. 1109) mută figura puțin (cel mult 34° / 8°) după numerele exemplului, ca NICIUN punct (centrele, capetele
+  razelor, piciorul perpendicularei) să nu cadă pe o muchie. Se cheamă prin `turnStart(6, baza, { a, b, h, py })` / `frAt`; în tablă prin `home(t, p)`.
   Regula lui: nicio muchie din spate lipită de una din față, nicio față văzută aproape din muchie, h / l / s / e / muchiile depărtate între ele. Counterclockwise (văzut de sus) = Y crește.
   Dacă schimbi fi / vi: latura / colțul nou trebuie să aibă aceeași lungime din centru, altfel se schimbă numerele din text.
 - **TRUNCHIURILE** — partea de sus între 1/3 și 0,72 din bază (`topOk`, volGeo; Learning, lecții, teste); sus se desenează mereu raza mică (r′ sau R′), paralelă cu cea mare, spre
@@ -1123,3 +1125,9 @@ Julian: "mend what you said must be mended with the pixels and the fonts, and th
 ### 1108 — Volume: the hexagons and the parallelogram turned a little counter-clockwise, each word by its own line (26 Dec)
 - Hexagon frustum X 22, Y -110 (l was 1.6 degrees off a base edge, now 14); hexagon pyramid X 30, Y -139 (h 7 degrees off the front edge, 3.7 before); parallelogram pyramid Y 21. The rest as it was (Julian).
 - `put` (VolSpin): a word on another line, or nearer to another line than to its own, hardly ever wins; a thin grey line of the base (`faint`) counts less than an edge; more places along the line.
+
+### 1109 — Volume, Cut Pyramid: no point falls on an edge, for any New Numbers (26 Dec)
+- Julian: the foot of the first height (the drop from M′, not the one between the centres) stood on an edge, and it was not clear which line it was on. Measured: with the kind r − r′ it fell exactly on an edge on five of the six bases for some numbers.
+- `frTurn.ts`: `frScore` = the worst of all distances (every point to every line it is not on, the inside lines and the edges between them, slivers of faces), 1 = clear; `frTurn` = the nearest turn to the one picked for the base (`fr`) that is clear, and which of the equal sides / corners the lines go to — on a face we see. Kept by numbers (`kept`), 12 ms the first time.
+- All 4374 shapes New Numbers can give: worst 0.85 (a foot at least 4% of the picture from an edge); on the board at 1440x900, 24 of them: 24 px at least. The six kinds of pyramid (not cut): O and M are 5.7% or more away, left as they were.
+- Lessons and tests too (`FrFig` gives its numbers).

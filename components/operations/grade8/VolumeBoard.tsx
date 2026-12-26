@@ -439,7 +439,9 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const wn = w / R;
   const out = !low && !phone && w > own0 ? (w - own0) / 2 : 0;
   // (it. 951, Julian) a tab picked by hand: the shape in real 3D, to grab and turn
-  const [turn, setTurn] = useState<Turn>(() => turnStart(lastTab, lastTab === 6 ? FR_BASES[frBaseIx] : PYR_BASES[area ? 0 : pyrBaseIx()]));
+  // (it. 1109) where each solid starts: a frustum's by its numbers too, so no point of it stands on an edge
+  const home = (t: VolT, p: PyrBase): Turn => { if (t !== 6) return turnStart(t, p); const x = exs[7], F = frPyr(p, x); return turnStart(6, p, { a: F.a, b: F.b, h: x.h, py: F.py }); };
+  const [turn, setTurn] = useState<Turn>(() => home(lastTab, lastTab === 6 ? FR_BASES[frBaseIx] : PYR_BASES[area ? 0 : pyrBaseIx()]));
   // (it. 993) where the pyramid's right triangles are on the screen (TriFly)
   const anchors = useRef<TriAnchors | null>(null);
   // (it. 951) "How it is built": the frame being drawn (null: the shape itself)
@@ -932,7 +934,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   };
   // the shape comes in one of its ways (a tab picked, or the board made again by New Numbers / Stop)
   const animateIn = (t: VolT, p: PyrBase = pb) => {
-    const v = pickFresh(lastFig, t, 6), st = turnStart(t, p), lv = pickFresh(lastLine, t) as 0 | 1 | 2;
+    const v = pickFresh(lastFig, t, 6), st = home(t, p), lv = pickFresh(lastLine, t) as 0 | 1 | 2;
     // (the lines too, at random: round the right corner, the left one, or down from the top edge)
     setEnter(o => ({ n: o.n + 1, v, lv }));
     cancelAnimationFrame(spinIn.current);
@@ -987,7 +989,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const opened = netFn && (S.sel && !run ? (net > 0.001 ? netFn(netAt(S.t, net)) : null)
     : (reveal.lid ?? 0) > 0 || (reveal.roll ?? 0) > 0 || (reveal.d0 ?? 0) > 0 ? netFn({ ...reveal, h: reveal.h2 ?? 0 }) : null);
   const openTo = (u: number) => {
-    const at = netFn?.(netAt(S.t, u))?.look, was = netFn?.(netAt(S.t, net))?.look, st = turnStart(S.t, pb);
+    const at = netFn?.(netAt(S.t, u))?.look, was = netFn?.(netAt(S.t, net))?.look, st = home(S.t, pb);
     setNet(u);
     // (it turns to be seen best as it opens, and back as it closes; turned by hand meanwhile, it goes on from there)
     if (at) { const d = at.k - (was?.k ?? 0), to = d > 0 ? at.turn : st, left = d > 0 ? 1 - (was?.k ?? 0) : was?.k ?? 0, q = left > 0.001 ? Math.min(1, Math.abs(d) / left) : 1; setTurn(o => mixTurn(o, to, q)); }
@@ -1057,7 +1059,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const turnLive = useRef(turn);
   turnLive.current = turn;
   const goHome = () => new Promise<Turn>(res => {
-    const st = turnStart(S.t, pb), from = turnLive.current;
+    const st = home(S.t, pb), from = turnLive.current;
     const far = Math.max(Math.abs(from.ax - st.ax), Math.abs(from.ay - st.ay), Math.abs(from.az - st.az));
     cancelAnimationFrame(spinIn.current);
     if (far < 0.01) { setTurn(st); res(st); return; }
@@ -1089,7 +1091,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     sc.style.overflow = 'visible';
     return () => { sc.style.overflow = ''; };
   }, [under, side, beside, own]);
-  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={(!tall && !low) || stack} start={turnStart(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
+  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={(!tall && !low) || stack} start={home(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
@@ -1137,9 +1139,9 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
             {area ? (S.sel && !run
               ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
-              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(turnStart(S.t, pb), opened.look.turn, opened.look.k) : turnStart(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
+              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
               : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} dots />
-              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turnStart(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />
+              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={home(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
