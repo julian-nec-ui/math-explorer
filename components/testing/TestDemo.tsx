@@ -1,41 +1,27 @@
 "use client";
 
-import { KeyIcon, KeyWords } from '../ui/KeyIcon';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { setVoiceOn, setVoiceOnly, useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
-import { SilentNote, useOnlyMorph, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
-import { setAway } from '../math/timing';
-import { wakeHold } from '../explorer/wakeLock';
+import { KeyWords } from '../ui/KeyIcon';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { setVoiceOn, setVoiceOnly, voiceAllowed, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
+import { SilentNote, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { TimesTable, useDeskLayout, type TimesApi } from '../explorer/TimesTable';
 import { carryBoxes, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './model/additionModel';
 import { ResultChart } from './ResultChart';
-import { FitScale, SlideToggle } from '../explorer/ModeToggle';
 import { type AdditionTest } from './useAdditionTest';
 import { markSaid, nodeText, saidMarker } from './demo/said';
 import { useDemoArrow } from './demo/useDemoArrow';
 import { useDemoMotion } from './demo/useDemoMotion';
 import { DemoPane, DemoStep, demoCell, demoSteps, digitAt, mulCol, placeName, subCols, subExpr } from './demoSteps';
-import { AGAIN, AnswerRow, BAND_WAIT, BORROW, CARRY, CHECK, CLOSE, CarryRow, Column, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NAV, NEXT, PAUSE, RESUME, RIGHT, START_TEST, Steady, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
-import { CloseX } from '@/components/ui/CloseX';
+import { AGAIN, AnswerRow, BAND_WAIT, BORROW, CARRY, CHECK, CarryRow, Column, ERR_BOLD, Fit, HelpSign, LeaveTestDialog, NEXT, RIGHT, START_TEST, TestDialog, WRONG, gapsOf, widestOperand, zeroDelay } from './testUi';
 import { lessonsTour } from './lessons/lessonsTour';
-import { onHold } from '../explorer/logoutGuard';
 import { fracNodes } from '../math/inlineFrac';
-export const MOVE_EXTRA = 1500;
-export const movesBand = (items: { n: number; s: DemoStep }[], i: number): boolean => {
-  const a = items[i - 1], b = items[i];
-  return !!a && !!b && a.n === b.n && a.s.target === 'band' && b.s.target === 'band' && a.s.band !== undefined && a.s.band !== b.s.band;
-};
-// (the Step by step help is shown by itself only the first time — remembered here)
-export const STEP_HELP_KEY = 'math-explorer-step-help-seen';
-// Autoplay | Step by step: how long the switch slides — Pause goes / comes in the same time, with the same ease
-export const SWITCH_MS = 850;
-// (the badge's coming in: 22% of its 1.7s — PageStyles runBadge)
-export const BADGE_IN_MS = 375;
-export const SWITCH_MOTION: CSSProperties = { transitionDuration: `${SWITCH_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+import { HINT_KEY } from './demo/demoParts';
+import { demoControls } from './demo/demoControls';
+import { demoMoves } from './demo/demoMoves';
+import { useDemoPlay } from './demo/useDemoPlay';
+import { useDemoHint } from './demo/useDemoHint';
 // (it. 494, refactor) nodeText / markSaid / saidMarker: ./demo/said.tsx
 export { markSaid, nodeText, saidMarker } from './demo/said';
-export const HINT_TEXT = 'Press Play to start the demo.';
-export const HINT_KEY = 999_999;
 // (it. 316, Lessons) the same demo inside a lesson: its own title and colour, and at the end More examples (new random
 // ones of the same kind) and the way on (Try it / the next lesson)
 // (it. 840) the steps of Show me how, every example's (what is told the first time only, where the mistake is shown):
@@ -96,71 +82,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   };
   // (a step played again with no step before it in its example: its frame is built anew)
   const [nonce, setNonce] = useState(0);
-  // (Julian) not started after 3s: a balloon under Play — "Press ▶ PLAY to start the demo" (its little Play starts it
-  // too; X closes it for good). Pressed: the balloon fades away in 0.6s, then it plays
-  const [hint, setHint] = useState<'off' | 'on' | 'leaving'>('off');
-  const [hintClosed, setHintClosed] = useState(false);
-  const hintT = useRef(0);
-  // (kept inside the test frame on every screen — a tablet held sideways had it 16px out on the left: moved as little as
-  // needed, its pointer staying under Play)
-  const hintRef = useRef<HTMLSpanElement>(null);
-  const [hintDx, setHintDx] = useState(0);
-  const hintDxNow = useRef(0);
-  // (Julian) its triangle pulses with Play's ring — the very same beat: its animation started at the ring's start time
-  const triRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const tri = triRef.current, play = tri?.parentElement?.previousElementSibling;
-    if (hint !== 'on' || !tri || !play) return;
-    const ring = play.getAnimations().find(a => (a as CSSAnimation).animationName === 'playHint');
-    const beat = tri.getAnimations().find(a => (a as CSSAnimation).animationName === 'triPulse');
-    if (ring && beat && ring.startTime !== null) beat.startTime = ring.startTime;
-  }, [hint]);
-  useLayoutEffect(() => {
-    const el = hintRef.current, fr = el?.closest('[data-test-frame]');
-    if (hint !== 'on' || !el || !fr) return;
-    const fit = () => {
-      // (its own width and its middle: it may still be growing in, scaled about its middle)
-      const r = el.getBoundingClientRect(), f = fr.getBoundingClientRect();
-      const mid = r.left + r.width / 2 - hintDxNow.current, half = el.offsetWidth / 2;
-      const lo = f.left + 10, hi = f.right - 18;
-      const dx = mid - half < lo ? lo - (mid - half) : mid + half > hi ? hi - (mid + half) : 0;
-      hintDxNow.current = dx;
-      setHintDx(dx);
-    };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, [hint]);
-  // (it. 591, Julian) it starts by itself after a short announcement (see below): no "Press Play" balloon meanwhile
-  const [introOn, setIntroOn] = useState(true);
-  useEffect(() => {
-    if (started || stepMode || hintClosed || introOn) return;
-    const id = window.setTimeout(() => setHint('on'), 3000);
-    return () => window.clearTimeout(id);
-  }, [started, stepMode, hintClosed, introOn]);
-  useEffect(() => () => window.clearTimeout(hintT.current), []);
-  // (it. 315) the Press Play balloon said aloud too (🔊 on): its words turning green, Play lit while "Play" is said
-  const hintVoiceOn = useVoiceOn();
-  useEffect(() => {
-    if (hint !== 'on' || !hintVoiceOn) return;
-    voiceResume();
-    voiceSay(HINT_TEXT, HINT_KEY);
-  }, [hint, hintVoiceOn]);
-  // (Julian) the explanation shows only once it really plays: after the balloon has gone, if it was there
-  const [textOn, setTextOn] = useState(false);
-  const startPlay = () => {
-    setStarted(true);
-    if (hint !== 'on') { setHint('off'); setTextOn(true); setPaused(false); return; }
-    setHint('leaving');
-    hintT.current = window.setTimeout(() => { setHint('off'); setTextOn(true); setPaused(false); }, 600);
-  };
-  // (it. 591, Julian) the child already chose Show me: after 1.2 s "Let's watch some examples." (Testing: "Let's see how
-  // it's done.") is said, then it plays on Autoplay by itself. Play pressed, or Step by step picked, meanwhile: that wins
-  const startedRef = useRef(false);
-  startedRef.current = started;
-  const stepRef = useRef(false);
-  stepRef.current = stepMode;
-  const introVoice = useVoiceOn();
+  const { startedRef, stepRef, startPlay, setIntroOn, introVoice, textOn, hint, setTextOn, hintRef, hintDx, triRef, setHint, setHintClosed } = useDemoHint({ started, stepMode, setStarted, setPaused });
   useEffect(() => {
     let live = true;
     let t2 = 0;
@@ -176,101 +98,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   // (once, when it opens)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const done = i >= items.length;
-  const playing = !paused && !done;
-  // (a lesson's Show me watched to the end: its tick in the lessons' list)
-  const lessonDone = lesson?.onDone;
-  useEffect(() => { if (done) lessonDone?.(); }, [done, lessonDone]);
-  const cur = items[Math.min(i, items.length - 1)];
-  // (it. 484) the times table follows the steps (see ttApi)
-  useEffect(() => {
-    const was = ttWas.current;
-    ttWas.current = i;
-    const t = ttApi.current;
-    if (!t || !hasTT) return;
-    const at = Math.min(i, items.length - 1), n = items[at]?.n;
-    let tt: DemoStep['tt'];
-    for (let j = at; j >= 0 && items[j].n === n; j--) if (items[j].s.tt) { tt = items[j].s.tt; break; }
-    if (!tt) { t.reset(true); return; }
-    if (i === was + 1 && items[at].s.tt) t.look(tt.c, tt.r); else t.jump(tt.c, tt.r);
-  }, [i, nonce, items, hasTT]);
-  // (it. 315, Julian) the voice: 🔊 as in Learning (on / off shared); each step said when it is shown; with the voice on,
-  // Autoplay goes on only once the step's words have all been said (and its time has passed)
-  const voiceOn = useVoiceOn();
-  const only = useVoiceOnly() && voiceOn;
-  // (it. 450, Julian) the voice and the words both off: Autoplay pauses; either one back on — the step again from its
-  // beginning, playing on
-  const silent = useVoiceOnly() && !voiceOn;
-  const morph = useOnlyMorph<HTMLDivElement>(only ? 1 : silent ? 2 : 0);
-  const silentPaused = useRef(false);
-  // (it. 467, Julian) the page hidden — the screen off, another app — while it plays: it pauses; back, Play takes the
-  // step again from its beginning (Play pulses meanwhile)
-  const awayRef = useRef(false);
-  // (it. 470) the screen kept on while Show me plays by itself
-  useEffect(() => { wakeHold('demo', !stepMode && started && !paused && !done); return () => wakeHold('demo', false); }, [stepMode, started, paused, done]);
-  const playRef = useRef({ stepMode, started, paused, done });
-  playRef.current = { stepMode, started, paused, done };
-  // (it. 593) Log out asking: paused as by Pause; on again if it stays
-  const heldRef = useRef(false);
-  useEffect(() => onHold(on => {
-    const P = playRef.current;
-    if (on) { if (!P.stepMode && P.started && !P.paused && !P.done) { voicePause(); setPaused(true); heldRef.current = true; } }
-    else if (heldRef.current) { heldRef.current = false; voiceResume(); setPaused(false); }
-  }), []);
-  useEffect(() => {
-    const onVis = () => {
-      const P = playRef.current;
-      if (document.visibilityState !== 'hidden' || P.stepMode || !P.started || P.paused || P.done) return;
-      voicePause(); setPaused(true); awayRef.current = true; setAway(true);
-    };
-    // (it. 469) back on the page: said too, with the voice on
-    const onBack = () => { if (document.visibilityState === 'visible' && awayRef.current && voiceRef.current) { voiceResume(); voiceSay('Welcome back! Press Resume, and we go on from where we stopped.', 99_469); } };
-    document.addEventListener('visibilitychange', onVis);
-    document.addEventListener('visibilitychange', onBack);
-    return () => { document.removeEventListener('visibilitychange', onVis); document.removeEventListener('visibilitychange', onBack); if (awayRef.current) setAway(false); };
-  }, []);
-  useEffect(() => {
-    if (silent) { if (!stepMode && started && !paused && !done) { silentPaused.current = true; setPaused(true); } }
-    else if (silentPaused.current) { silentPaused.current = false; setNonce(x => x + 1); setPaused(false); }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [silent]);
-  const pg = useVoiceProg();
-  const voiceRef = useRef(voiceOn);
-  voiceRef.current = voiceOn;
-  const voiceDone = useRef(true);
-  const wantNext = useRef(false);
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
-  const stepKey = 1000 + i * 10 + (nonce % 10);
-  useEffect(() => {
-    wantNext.current = false;
-    if (done || !voiceOn || !(textOn || stepMode)) { voiceDone.current = true; return; }
-    voiceDone.current = false;
-    voiceResume();
-    const k = stepKey;
-    const { done: said } = voiceSay(nodeText(cur.s.text), k);
-    void said.then(() => {
-      if (k !== stepKeyRef.current) return;
-      voiceDone.current = true;
-      if (wantNext.current && !pausedRef.current) { wantNext.current = false; window.setTimeout(() => { if (k === stepKeyRef.current && !pausedRef.current) setI(x => x + 1); }, 600); }
-    });
-  // (a new step, the step played again, the voice turned on, the explanation shown)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i, nonce, voiceOn, textOn, stepMode, done]);
-  const stepKeyRef = useRef(stepKey);
-  stepKeyRef.current = stepKey;
-  const hintMark = (w: number): string => (hint === 'on' ? saidMarker(HINT_TEXT, pg, HINT_KEY, voiceOn)(w) : '');
-  const hintWord = (w: string, n: number) => {
-    const m = hintMark(n);
-    return <span className={m ? 'text-[#4ade80] transition-colors duration-200' : 'bg-linear-[180deg,#ffffff_0%,#dfe6ec_45%,#9fadb8_100%] bg-clip-text text-transparent'}>{w}</span>;
-  };
-  useEffect(() => () => voiceHush(), []);
-  useEffect(() => {
-    if (paused || done || help) return;
-    // (Julian) the very first step, once Play is pressed, 30% shorter — counted after its words have come in (1s)
-    const id = window.setTimeout(() => { if (voiceRef.current && !voiceDone.current) { wantNext.current = true; return; } setI(x => x + 1); }, (i === 0 ? 1000 + Math.round(cur.s.dur * 0.7) : cur.s.dur) + (movesBand(items, i) ? MOVE_EXTRA : 0));
-    return () => window.clearTimeout(id);
-  }, [i, paused, done, cur, help]);
+  const { done, cur, playing, hintMark, awayRef, hintWord, voiceOn, morph, stepKey, only, silent, silentPaused, pg } = useDemoPlay({ i, items, paused, lesson, ttWas, ttApi, hasTT, nonce, stepMode, started, setPaused, setNonce, textOn, setI, hint, help });
   // the balloon's pointer: under what the step speaks of
   const wrap = useRef<HTMLDivElement>(null);
   // (it. 494, refactor) the pointer(s) under what a step speaks of: ./demo/useDemoArrow.ts
@@ -303,53 +131,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
     }
     return c ? { from: placeName(q, k - 1), expr, sum, sub: false, carry: '1' } : null;
   })();
-  // (Julian) a step shown with « » is played from its start: from the step before it, as when it plays by itself —
-  // the band slides over, the digits light up, the answer's digit grows, the carry flies up — then it stops
-  const go = (target: number) => {
-    window.clearTimeout(raf.current);
-    window.clearTimeout(busyT.current);
-    setLanded(-1);
-    if (target >= items.length) { setBusy(false); setI(items.length); return; }
-    setBusy(true);
-    busyT.current = window.setTimeout(() => setBusy(false), Math.min(items[target].s.dur, 3100) + (movesBand(items, target) ? MOVE_EXTRA : 0));
-    if (target > 0 && items[target - 1].n === items[target].n) {
-      setI(target - 1);
-      // (a timer, not animation frames: those wait while the page is hidden)
-      raf.current = window.setTimeout(() => setI(target), 40);
-    } else { setNonce(x => x + 1); setI(target); }
-  };
-  const startSteps = () => {
-    window.clearTimeout(startT.current);
-    // (« » wait meanwhile)
-    setBusy(true);
-    const at = Math.min(i, items.length - 1);
-    // (Julian) 500ms after the switch has stopped the badge comes in; the step starts once the badge is fully in (it
-    // announces it, then it happens)
-    startT.current = window.setTimeout(() => {
-      setBadgeKind('run'); setBadgeStep(stepNo(at));
-      setBadge(b => b + 1);
-      startT.current = window.setTimeout(() => go(at), BADGE_IN_MS);
-    }, Math.max(0, SWITCH_MS + 500 - (Date.now() - switchedAt.current)));
-  };
-  const pickMode = (m: 'auto' | 'step') => {
-    window.clearTimeout(startT.current);
-    setTextOn(true);
-    if (m === 'auto') { setStepMode(false); window.clearTimeout(busyT.current); setBusy(false); setPaused(false); return; }
-    switchedAt.current = Date.now();
-    setStarted(true);
-    setStepMode(true);
-    setPaused(true);
-    let seen = false;
-    try { seen = localStorage.getItem(STEP_HELP_KEY) === '1'; } catch { /* no storage: shown each time */ }
-    if (seen) startSteps(); else setHelp('first');
-  };
-  const closeHelp = () => {
-    const first = help === 'first';
-    setHelp(null);
-    if (!first) return;
-    try { localStorage.setItem(STEP_HELP_KEY, '1'); } catch { /* no storage */ }
-    startSteps();
-  };
+  const { pickMode, go, closeHelp } = demoMoves({ raf, busyT, setLanded, items, setBusy, setI, setNonce, startT, i, setBadgeKind, setBadgeStep, stepNo, setBadge, switchedAt, setTextOn, setStepMode, setPaused, setStarted, setHelp, help });
   // (in Step by step: which step of this example)
   const exSteps = items.filter(x => x.n === cur.n).length;
   const exStep = i - items.findIndex(x => x.n === cur.n) + 1;
@@ -357,57 +139,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   // there, as a video player does); » is Step by step's — on Autoplay it stays off
   const prevOff = i === 0 || (stepMode ? busy : playing || !started);
   const nextOff = done || (stepMode ? busy : true);
-  // (on a phone: the switch takes the whole row, the buttons go under it)
-  const modeSwitch = !done && (
-    <div className="flex items-center gap-(--k-gap) max-sm:w-full">
-      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
-        ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
-      {/* (Julian) ? tells about the mode it is in (Autoplay / Step by step); while Autoplay plays it is off — pause first */}
-      <button type="button" aria-label={stepMode ? 'How Step by step works' : 'How Autoplay works'} title={stepMode ? 'How Step by step works' : 'How Autoplay works'} onClick={() => setHelp('again')} disabled={!stepMode && playing}
-        className="shrink-0 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center w-[1.875rem] h-[1.875rem] rounded-full border border-[#4a5059] bg-linear-[180deg,#3a3f46,#23262c] text-[0.95rem] font-black text-zinc-200 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.4)] hover:text-white hover:brightness-125 active:scale-95 transition-[filter,transform]">?</button>
-    </div>
-  );
-  const controls = (
-    <div className="flex flex-wrap items-center gap-(--k-gap)">
-      {/* (Julian) « » first (a step back, a step on), then Pause / Play, then Close; « » only when it stands still — paused, or at the end */}
-      <button type="button" aria-label="Previous step" title="Previous step" className={NAV} onClick={() => { const at = Math.max(0, Math.min(items.length - 1, i - 1)); setPaused(true); announce(at); go(at); }} disabled={prevOff}><KeyIcon n="back" /></button>
-      <button type="button" aria-label="Next step" title="Next step" className={NAV} onClick={() => { const at = Math.min(items.length, i + 1); setPaused(true); announce(at); go(at); }} disabled={nextOff}><KeyIcon n="next" /></button>
-      {/* (Julian) with its icon, as the explanations' Pause / Resume: ⏸ amber while it plays, ▶ green while it stands still */}
-      {/* (Step by step: no Pause / Play — only « ». Julian: it goes with the switch, in the same 850ms — wiped out from
-          left to right while Close slides left into its place (its room shrinks to nothing, the gap too); back on
-          Autoplay the other way round. It keeps its look while it goes) */}
-      <span aria-hidden={stepMode || undefined} className={`grid transition-[grid-template-columns,margin] ${stepMode ? 'grid-cols-[0fr] -mr-1 sm:-mr-2 pointer-events-none' : 'grid-cols-[1fr]'}`} style={SWITCH_MOTION}>
-        <span className="relative min-w-0">
-          <button type="button" data-demo-play tabIndex={stepMode ? -1 : undefined} className={`${paused && !stepMode ? RESUME : PAUSE} ${!started && !stepMode ? `animate-play-hint ${hintMark(1) ? 'scale-100 brightness-125' : 'scale-[0.9]'} relative z-20` : ''}`} onClick={() => { if (!started) { startPlay(); return; } if (paused && awayRef.current) { awayRef.current = false; setAway(false); voiceHush(); voiceResume(); setNonce(x => x + 1); setPaused(false); return; } if (paused) voiceResume(); else voicePause(); setPaused(p => !p); }} disabled={done || hint === 'leaving'}
-            style={{ transitionProperty: 'clip-path, transform, box-shadow, filter, scale', transitionDuration: `${SWITCH_MS}ms, 150ms, 150ms, 150ms, 300ms`, transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1), ease-out, ease-out, ease-out, ease-out', clipPath: stepMode ? 'inset(-1rem 0 -1rem 100%)' : 'inset(-1rem)' }}>
-            {/* (it. 592, Julian) once started, a pause is resumed: Resume, not Play — Play only before the start */}
-            {/* (Julian) Play and Pause the same width — what is beside it never moves (the ring: scale only, no layout) */}
-            <Steady widest={[<span key="pa" className="inline-flex items-center gap-1.5"><KeyIcon n="pause" />Pause</span>, <span key="pl" className="inline-flex items-center gap-1.5"><KeyIcon n="play" />Play</span>, <span key="re" className="inline-flex items-center gap-1.5"><KeyIcon n="play" />Resume</span>]}>
-              <span className="inline-flex items-center justify-center gap-1.5"><KeyIcon n={paused && !stepMode ? 'play' : 'pause'} />{paused && !stepMode ? (started ? 'Resume' : 'Play') : 'Pause'}</span>
-            </Steady>
-          </button>
-          {hint !== 'off' && !stepMode && (
-            <span ref={hintRef} role="status" style={{ marginLeft: hintDx }} className={`${hint === 'leaving' ? 'animate-hint-out' : 'animate-hint-in'} absolute z-40 left-1/2 top-[calc(100%+0.97rem)] -translate-x-[calc(50%+1rem)] flex items-center gap-1.5 whitespace-nowrap max-sm:whitespace-normal max-sm:w-[12rem] max-sm:flex-wrap max-sm:justify-center max-sm:text-center max-sm:gap-y-1 max-sm:text-[0.8rem] rounded-xl border border-[#a7f3be] bg-linear-[160deg,#3b4048_0%,#272b32_45%,#1b1e23_100%] pl-3 pr-[calc(28px+0.5rem)] py-[calc(0.5rem+1px)] text-[0.9rem] font-black uppercase tracking-[0.08em] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5),0_0.6rem_1.4rem_rgba(0,0,0,0.6)]`}>
-              {/* its pointer, up at Play */}
-              {/* (Julian) a triangle only — big, no bar under it (it. 194) — in the green of Play's glowing ring — under Play's middle (the balloon itself is 1rem to the left) */}
-              <span aria-hidden="true" ref={triRef} style={{ left: `calc(50% + 1rem - ${hintDx}px)` }} className="animate-tri-pulse absolute bottom-full -translate-x-1/2 w-0 h-0 border-x-[0.62rem] border-x-transparent border-b-[0.815rem] border-b-[#86efa3]" />
-              {hintWord('Press', 0)}
-              <button type="button" onClick={startPlay} disabled={hint === 'leaving'} aria-label="Play"
-                className={`inline-flex items-center gap-1 uppercase rounded-md border border-[#145c2a] hover:brightness-[0.82] transition-[filter,scale] duration-150 ${hintMark(1) === 'saying' ? 'brightness-125 scale-110' : ''} bg-linear-[90deg,#1d7a3c_0%,#2a9a4e_35%,#4fbf6f_55%,#23864a_80%,#165f30_100%] px-1.5 py-[0.1rem] text-[0.68rem] tracking-[0.06em] text-white cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.25),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-px`} style={{ textShadow: '0 1px 1px rgba(0,0,0,0.45)' }}>
-                <svg viewBox="0 0 12 12" className="w-2 h-2" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z" fill="currentColor" /></svg>Play
-              </button>
-              <span>{['to', 'start', 'the', 'demo'].map((w, n) => <span key={w}>{n ? ' ' : ''}{hintWord(w, n + 2)}</span>)}</span>
-              {/* (it. 315) 🔊 and the voice menu here too, before the demo starts */}
-              <VoiceControls on={voiceOn} onPicked={() => { voiceResume(); voiceSay(HINT_TEXT, HINT_KEY); }} className="-my-1 normal-case tracking-normal" />
-              {/* (it. 524, Julian) the red ✕ of every window, inside the balloon's corner */}
-              <CloseX radius="0.75rem" onClick={() => { setHint('off'); setHintClosed(true); voiceHush(); }} />
-            </span>
-          )}
-        </span>
-      </span>
-      <button type="button" className={`${CLOSE} z-10`} onClick={() => { if (done) { t.endDemo(); return; } setAskWasPaused(paused); setPaused(true); voicePause(); setAskClose(true); }}><KeyWords n="close" t="Close" /></button>
-    </div>
-  );
+  const { modeSwitch, controls } = demoControls({ done, stepMode, pickMode, setHelp, playing, items, i, setPaused, announce, go, prevOff, nextOff, paused, started, hintMark, startPlay, awayRef, setNonce, hint, hintRef, hintDx, triRef, hintWord, voiceOn, setHint, setHintClosed, t, setAskWasPaused, setAskClose });
   return (
     // (Julian) opening: from both sides, meeting in the middle (animate-demo-in, 1s)
     <div className="animate-demo-in @container flex flex-col gap-3 sm:gap-4">

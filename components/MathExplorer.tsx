@@ -5,12 +5,11 @@
 // (useStepsWindow, StepsWindow), the header (Title, OperationTabs, ActionButtons), the controls (ControlsColumn), the
 // board's frame (BoardView) and the measurements that place them (useLayoutMeasures)
 
-import { KeyIcon } from './ui/KeyIcon';
 import { BandWide } from './explorer/BandWide';
 import { MtSwitch } from './operations/moneytime/MtSwitches';
 import { useMtMode } from './operations/moneytime/mtMode';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
-import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
+import { DigitDrums, DrumLayer, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
 import { OPERATIONS, preloadBoards } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
@@ -19,22 +18,16 @@ import { BoardBack, StepBack } from './explorer/BoardBack';
 import { timerColor } from './math/SevenSeg';
 import { TimerBubble } from './testing/TimerBubble';
 import { RoadmapBack } from './explorer/roadmapBack';
-import { useSwipeOps } from './explorer/useSwipeOps';
-import { TOPIC_OPS, useGrade, useTopic } from './roadmap/grades';
-import { useRoadmapEntry } from './explorer/useRoadmapEntry';
-import { setBoardHold, useBoardHold } from './explorer/boardHold';
 import { VoiceLoadingNote, VoiceWaitNote } from './explorer/VoiceControls';
-import { ActionButtons, GROUP_BOX } from './explorer/ActionButtons';
+import { GROUP_BOX } from './explorer/ActionButtons';
 import { BoardView } from './explorer/BoardView';
-import { FRACTION_LABELS, FRACTION_MAX_DIGITS } from './explorer/problem';
-import { ControlsColumn, PauseNav } from './explorer/ControlsColumn';
+import { ControlsColumn } from './explorer/ControlsColumn';
 import { ControlsRows, useExerciseTop } from './explorer/ControlsRows';
 import { ResumeHold } from './explorer/ResumeHold';
 import { PlayerBar } from './explorer/PlayerBar';
 import { ExplainBalloon } from './explorer/ExplainBalloon';
 import { OperationTabs } from './explorer/OperationTabs';
 import { PageStyles } from './explorer/PageStyles';
-import { SignButton } from './explorer/SignButton';
 import { Title } from './explorer/Title';
 import { FitScale, ModeToggle, SlideToggle, type Mode } from './explorer/ModeToggle';
 import { BigSwitch } from './ui/BigSwitch';
@@ -48,7 +41,7 @@ import { TimesTable } from './explorer/TimesTable';
 import { LeaveLessonDialog, LeaveTestDialog, ProbResumeDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
 import { discardProbUnfinished, probResume } from '../lib/testStore';
 import { LessonsResetButton } from './testing/LessonsReset';
-import { useEnterAnimations, useFrameEnter, useLeaveGuards, useTests } from './explorer/usePageModes';
+import { useEnterAnimations, useTests } from './explorer/usePageModes';
 import { useLessons } from './testing/useLessons';
 import { useExplanation } from './explorer/useExplanation';
 import { usePageRoom } from './explorer/useLayoutMeasures';
@@ -59,6 +52,8 @@ import { DESK_QUERY, onMedia } from './math/media';
 import { SLIDE_MS } from './explorer/pageSets';
 import { usePagePlaces } from './explorer/usePagePlaces';
 import { usePageTour } from './explorer/usePageTour';
+import { usePageBoard } from './explorer/usePageBoard';
+import { useModeChange } from './explorer/useModeChange';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
 // first needed (the page starts with less to read); once the page is idle they are fetched anyway (`preload`), so
@@ -196,64 +191,7 @@ export default function MathExplorer(): ReactElement {
     test.newTest();
   };
   const { tour, tourPlayer, general, setTour, takeTour, problemRef, endTour } = usePageTour({ ls, activeOp, problem });
-  // (it. 316) where a confirmed leave goes: Learning, or Lessons
-  const [leaveMode, setLeaveMode] = useState<Mode>('learning');
-  const [lessonAsk, setLessonAsk] = useState(false);
-  const changeMode = (m: Mode) => {
-    if (mode === 'testing' && m !== 'testing' && ((testOp && (test.phase === 'running' || test.demo)) || probLive || probShow)) { setLeaveMode(m); setLeaveAsk(true); return; }
-    goMode(m);
-  };
-  // (Julian, it. 304) another tab while an explanation runs (or is paused): asked first — "Leave the Addition learning
-  // session?" in the test's dialog; Yes stops the explanation, then (once it has really stopped) goes to that tab
-  const [learnLeaveTo, setLearnLeaveTo] = useState<MathOp | null>(null);
-  const [goAfterStop, setGoAfterStop] = useState<MathOp | null>(null);
-  const fromLearning = (op: MathOp) => {
-    if (op === activeOp) return;
-    if (isAnimating) { setLearnLeaveTo(op); return; }
-    problem.selectOp(op);
-  };
-  // (it. 662–663) opened from the Grades Roadmap: the topic set up for the grade; a part not of the grade → its first
-  const grade = useGrade();
-  const topic = useTopic();
-  useRoadmapEntry(problem, activeOp, grade, topic, tour || isAnimating);
-  // (it. 669, Julian) a touch screen: swipe left / right to the next / previous tab, round and round (the tabs shown)
-  // (it. 671: from the roadmap there are no tabs — nothing to swipe to)
-  // (it. 674) a topic of several operations (Decimals, Negative numbers): swipe between its tabs
-  useSwipeOps(grade ? (topic ? TOPIC_OPS[topic] : []) : OPERATIONS.map(o => o.id), activeOp,
-    op => (lessonsOn ? fromLessons : framed ? fromTest : fromLearning)(op), tour || isAnimating);
-  useEffect(() => {
-    if (goAfterStop && !isAnimating) { const op = goAfterStop; setGoAfterStop(null); problem.selectOp(op); }
-  }, [goAfterStop, isAnimating, problem]);
-  // (Julian, it. 329) another operation while Lessons or Testing is open: the frame slides in from the side of the tab
-  // chosen (from the right when it is to the right of the old one), with the title and the board. Entering the mode
-  // keeps its own opening (the frame's key changes with the mode, then)
-  const frameEnter = useFrameEnter(activeOp, mode);
-  // (it. 324) in Lessons another tab shows that operation's lessons (its own tab: back to Learning, as in Testing)
-  const fromLessons = (op: MathOp) => {
-    if (op === activeOp) { changeMode('learning'); return; }
-    problem.selectOp(op);
-  };
-  // (Julian, it. 329) in Testing another tab opens that operation's test (asked first while a test or Show me how is
-  // under way); its own tab goes back to Learning
-  const fromTest = (op: MathOp) => {
-    if (op === activeOp) { changeMode('learning'); return; }
-    if ((testOp && (test.phase === 'running' || test.demo)) || probLive || probShow) { setLeaveTo(op); setLeaveAsk(true); return; }
-    problem.selectOp(op);
-  };
-  // (Julian, it. 261) the phone's Back button during a test or Show me how: our own question (LeaveTestDialog), every
-  // time — the browser's own "Leave site?" has a box that stops it for good, which no page can take away. An extra
-  // history entry catches Back; it is taken away again when the test ends
-  // (it. 707) Back now goes up the breadcrumb, to the Roadmap — asked first while something runs (RoadmapBack)
-  useLeaveGuards(guardLeave, false, () => setLeaveAsk(true));
-  const goMode = (m: Mode) => {
-    x.resetResult();
-    if (m !== 'lessons') ls.close();
-    const back = mode !== 'learning' && m === 'learning';
-    if (back) setLeftFrom(mode);
-    setTestLeaving(back);
-    setEntering(back);
-    setMode(m);
-  };
+  const { changeMode, setLessonAsk, goMode, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter } = useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setLeftFrom, setTestLeaving, setEntering, setMode });
   // (back to Learning: the page slides in; another operation's board comes in — see usePageModes)
   const doneEntering = useCallback(() => { setEntering(false); setEnterFirst(false); }, []);
   useEnterAnimations(panelRef, entering, doneEntering, activeOp, framed, OP_ENTER_MS);
@@ -263,100 +201,7 @@ export default function MathExplorer(): ReactElement {
   const rows = !framed;
   const { leftRoom, pageMidX } = usePageRoom(viewRef, colRef, rows);
   const exTop = useExerciseTop(viewRef, colRef, rows, `${activeOp} ${desk} ${viewWidth > 900}`, activeOp === 'probability');
-
-  const startAnimation = () => {
-    if (isAnimating || !ready || blocked || num1.digits.length === 0 || num2.digits.length === 0) return;
-    
-    const [, b] = problem.cleanOperands();
-    // Fractions: leading zeros left by the drums go too (007 → 7), and the sliders follow the new lengths
-    if (activeOp === 'fractions') {
-      const cleaned = Object.fromEntries(FRAC_PARTS.map(k => [k, cleanNumber(fracParts[k])])) as FractionParts;
-      problem.setFracParts(cleaned);
-      problem.setFracCounts({ n1: cleaned.n1.digits.length, d1: cleaned.d1.digits.length, n2: cleaned.n2.digits.length, d2: cleaned.d2.digits.length });
-    }
-    if (activeOp === 'division' && numberValue(b) === 0) {
-      x.setStatus('We can’t divide by zero. Change N2 first.');
-      return;
-    }
-    // (it. 641, Julian) Slope & Lines, Read graph: every Explain to Me reads a new line, drawn at random from the list of
-    // the Bigger numbers setting (small or big; never the same line twice in a row). Draw line keeps the m and b set on
-    // the drums
-    if (activeOp === 'lines' && problem.lineMode === 'read') problem.regenerate(problem.digitCounts.lines.n1, problem.digitCounts.lines.n2, problem.numberTypes.lines);
-    // The active board runs its own explanation (see operations/registry)
-    x.begin();
-  };
-
-  // (Julian) phone: a digit or a drum grown to be turned: the three buttons are off meanwhile (see setGrown)
-  const grownLock = useGrownLock();
-  const boardHold = useBoardHold();
-  const explainLabel = isAnimating ? 'Processing...' : ready ? 'Explain to Me' : 'Coming soon';
-  const actions = (wide: boolean, row = false) => (
-    <ActionButtons
-      wide={wide}
-      col={wide && !wideCard && !row}
-      label={explainLabel}
-      busy={isAnimating}
-      explainDisabled={isAnimating || !ready || !!blocked}
-      title={blocked ?? undefined}
-      onExplain={startAnimation}
-      onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])}
-      // (it. 960) a board held after "Done!" (Volume): Stop is on and gives the board back at rest
-      stopOn={boardHold}
-      onStop={() => { if (!isAnimating && boardHold) { setBoardHold(false); x.resetResult(); } else x.stopComputation(); }}
-      locked={grownLock}
-      newLabel={activeOp === 'probability' ? 'New Question' : 'New Numbers'}
-      player={isAnimating && !framed ? <PauseNav header compact col={wide && !wideCard && !row} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />
-        // (it. 453) the tour shows them here, as they are while it runs (they do nothing then)
-        : tourPlayer && !framed ? <PauseNav header compact col={wide && !wideCard && !row} isAnimating seeking={false} paused={false} onTogglePause={() => {}} canPrev canNext onPrev={() => {}} onNext={() => {}} /> : undefined}
-    />
-  );
-
-  const board = activeConfig.board?.({
-    num1,
-    num2,
-    run: x.boardRun,
-    onStatus: x.announce,
-    onDone: x.finish,
-    signs: problem.signMode !== 'natural',
-    renderSign: (which, sign) => <SignButton which={which} sign={sign} disabled={isAnimating} onToggle={problem.toggleSign} hidden={problem.signMode === 'natural'} />,
-    onCycleDigit: problem.cycleDigit,
-    hoverEdit: !isAnimating,
-    availableWidth: Math.max(0, boardViewW - 16),
-    smoothFit,
-    availableHeight: viewHeight,
-    stepsExtra,
-    leftRoom,
-    // centred on the page when closed only if the open window pushed the digits (see toggleSteps)
-    stepsClosed: !stepsUi.open && closedCentred,
-    onNaturalWidth,
-    pageMidX,
-    boardKey: x.boardKey,
-    divisionMethod: problem.divisionMethod,
-    divisionResult: problem.effectiveDivisionResult,
-    fraction: fracParts,
-    fracOp: problem.fracOp,
-    lineMode: problem.lineMode,
-    onLineMode: problem.chooseLineMode,
-    readSlope: problem.readSlope,
-    bigNumbers: problem.bigNumbers,
-    onBigNumbers: problem.chooseBigNumbers,
-    fracSlopes: problem.fracSlopes,
-    onFracSlopes: problem.chooseFracSlopes,
-    stepDelay,
-    setStepDelay,
-    onCycleFractionDigit: problem.cycleFractionDigit,
-  }) ?? (
-    // (it. 367) an operation without its board yet (Probability): what it has instead — its Lessons
-    <div className="flex flex-col items-center gap-3 py-16 px-4 text-center">
-      <p className="text-[1.05rem] text-zinc-300">Explain to Me for <b style={{ color: activeConfig.color }}>{activeConfig.label}</b> is coming soon.</p>
-      <button type="button" className="mxk mxk-push mxk-lp" onClick={() => changeMode('lessons')}><KeyIcon n="book" />Open the Lessons</button>
-    </div>
-  );
-
-  // The digit-count drums, drawn on the board next to each number (see OperandDrum)
-  const drums: DigitDrumsValue = activeOp === 'fractions'
-    ? { value: k => problem.fracCounts[k], max: FRACTION_MAX_DIGITS, set: problem.handleFracCountChange, disabled: isAnimating, label: k => FRACTION_LABELS[k], parts: ['n1', 'd1', 'n2', 'd2'] }
-    : { value: k => (activeOp === 'lines' ? numberValue(k === 'n1' ? problem.num1 : problem.num2) : problem.digitCounts[activeOp][k === 'n1' || k === 'd1' ? 'n1' : 'n2']), max: 12, ...(activeOp === 'lines' ? { range: (k: FracPart) => problem.LINE_RANGE[k === 'n1' ? 'n1' : 'n2'], extraW: 5, swipe: true, grow: 1.17 } : {}), set: (k, v) => (activeOp === 'lines' ? problem.setLineValue(k === 'n1' ? 'n1' : 'n2', v) : problem.handleDigitCountChange(k === 'n1' || k === 'd1' ? 'n1' : 'n2', v)), disabled: isAnimating, label: k => (activeOp === 'lines' ? (k === 'n1' ? 'm' : 'b') : `${k.toUpperCase()} Digits`), parts: activeOp === 'lines' && problem.lineMode === 'read' ? [] : ['n1', 'n2'] };
+  const { actions, startAnimation, drums, board } = usePageBoard({ isAnimating, ready, blocked, num1, num2, problem, activeOp, fracParts, x, wideCard, framed, tourPlayer, activeConfig, boardViewW, smoothFit, viewHeight, stepsExtra, leftRoom, stepsUi, closedCentred, onNaturalWidth, pageMidX, stepDelay, setStepDelay, changeMode });
 
   return (
     <div className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col md:flex-row font-sans">
