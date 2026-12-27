@@ -88,11 +88,11 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 
 | I want to change … | Files |
 |---|---|
-| **The page of a subject** (what is where, modes, leaving) | MathExplorer.tsx; explorer/usePageModes.ts, pageMotion.ts, useLayoutMeasures.ts, useHeaderLayout.ts; the subject opened from the Roadmap: useRoadmapEntry.ts |
+| **The page of a subject** (what is where, modes, leaving) | MathExplorer.tsx; explorer/usePageModes.ts, usePagePlaces.ts (where the parts stand), usePageTour.ts, useLogoutCtx.ts, pageSets.ts, pageMotion.ts, useLayoutMeasures.ts, useHeaderLayout.ts; the subject opened from the Roadmap: useRoadmapEntry.ts |
 | which subjects exist, their board, colour, name | operations/registry.tsx; for which grade: roadmap/grades.ts |
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
-| the balloon | explorer/ExplainBalloon.tsx, balloonPlace.ts, AddStrip.tsx |
+| the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
 | the voice, its box and menu; word → action | explorer/voice.ts, VoiceControls.tsx, VoiceDock.tsx; wordCues.ts, wandWords.ts |
 | the pointing hand | explorer/WandPointer.tsx |
 | the keys beside / over the board | explorer/ControlsColumn.tsx, ControlsRows.tsx, columnLayout.ts, ActionButtons.tsx, alignToBand.ts, BoardBack.tsx |
@@ -101,21 +101,21 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the header: title, breadcrumb, avatar, Log out | explorer/Title.tsx, GradePath.tsx, RoadmapButton.tsx, UserBadge.tsx, LogoutButton.tsx, evenSpacing.ts, logoutGuard.ts |
 | **small shared helpers** (look here before writing one) | math/num.ts (gcd, cl, ease, easeCubic), math/nowrap.tsx (nw), math/media.ts (the breakpoints, onMedia), math/timing.ts `waiter`, explorer/wordCues.ts `all`, explorer/tourHelpers.ts (what a tour points at), testing/model/askUi.tsx (Ok, hlOf), operations/grade8/solidParts.ts |
 | the drums and digits | math/Drum.tsx, OperandDrum.tsx, Digit.tsx, SevenSeg.tsx, chips.tsx |
-| **How to use** (the tour) | explorer/HowToUse.tsx (its engine), tourHelpers.ts, tourStops.ts, tours/<xx>Stops.ts; for Lessons: lessonStops.ts |
+| **How to use** (the tour) | explorer/HowToUse.tsx (its engine), tourHelpers.ts, tourStops.ts, tours/<xx>Stops.ts — most only words, given to boardTour.ts (one board) or caseTour.ts (cases on cards / tabs); for Lessons: lessonStops.ts |
 | **+ −** / **×** / **÷** board | operations/basic/AddSubBoard, MultiplicationBoard, DivisionBoard .tsx; what is said and done: addsub/, multiplication/, division/ script.ts; the times table: explorer/TimesTable.tsx |
 | Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
-| Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines (LinesBoard, linesGeo, linesFx, LinesUpload) |
+| Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
-| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board, its lines), VolSpin.tsx (the solid in 3D), volPlay.tsx (how it is built), volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts |
-| a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the cards: CardCarousel.tsx, carouselMove.ts. **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
+| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D), VolSpinControls.tsx, volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts |
+| a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
 | Show me how | testing/TestDemo.tsx, demoSteps.tsx, demo/ |
-| **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx, TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
+| **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx + runningBoxes.tsx (the boxes of the answer), TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
 | the questions | testing/model/: columns additionModel, make, choices, tests; a subject <xx>Model.tsx (ar ef eq fn iq iv line mt pp prob pv py ra sy th un vo; Algebra's g8Model) |
-| **Exported PDF** | testing/pdf/: ExportPdf (lessons), TestPdf (tests), PdfContents, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
+| **Exported PDF** | testing/pdf/: the windows ExportPdf (lessons), TestPdf (tests); what they do and show alike: useExportRun, ExportParts; the pages: LessonPages, TestPages, pdfPage (A4, tools); PdfContents, PdfIcon, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
 | **Home**: Sign in, tabs, background | app/(site)/, site/SiteShell.tsx, SiteTabs.tsx, TabIcon.tsx, MathLogo.tsx, TitleArc.tsx, fields.tsx, signInGate.ts, site.css |
-| Learn · Explain · Explore | site/GradeChips.tsx, TabMetal.tsx, PlayCut.tsx (⚠ R14, R1 first) |
+| Learn · Explain · Explore | site/GradeChips.tsx, chipsTurn.ts (one window turns into the next), chipsParts.tsx (their words, times), TabMetal.tsx, PlayCut.tsx (⚠ R14, R1 first) |
 | Explore math's carousels · How it works | site/GradeCarousel.tsx, guideHand.ts · site/tour/ |
 | **Roadmap** | roadmap/GradesRoadmap.tsx, roadmapScript.ts, units.ts, roadmap.css |
 | animations and css of the app's page | explorer/PageStyles.css; sizes `desk` / `land`, colours: app/globals.css |
@@ -210,13 +210,13 @@ this section, the first unticked step below is where we are; `git log` says whic
 ### The steps (tick here, with the commit, as each is in)
 - [x] **A1. The net for Learning** — claude-tools/refactor/ (its README). The app untouched. The same app played twice: all 28 subjects identical at 1440×900
       (about 35 minutes; 3 needed the pulsing circles, SVG <animate>, put on our clock too, then repeated: identical); one subject each at 412×860 and at 2056×1203 with 22px: identical.
-- [ ] **A2. The net for the rest** — before the first step that touches them: every kind of lesson page and a test clicked through to its result, Home (Learn / Explain / Explore), Roadmap,
+- [x] **A2. The net for the rest** (monkey.cjs, pdf.cjs; done 27 Dec): every kind of lesson page and a test clicked through to its result, Home (Learn / Explain / Explore), Roadmap,
       Sign in's pages, the exported PDF's pages, Pause / Back / Next / Stop, How to use. The html built by build.cjs has all of them; only the clicks are to be written.
 - [x] **B. The notes** — no app code. (Done 26 Dec; every line of the old file checked to be still somewhere.) B1 Journal: the newest 15, newest first; the other 65 moved word for word to notes/history-1054-.md. B2 index made again (its
       script reads only 3 digits of a number: 1054 is taken for 105 — repaired). B3 a map "I want to change X → these files" in §2, kept up by every step below. B4 START HERE down to one page; what goes out of it goes to notes/reference.md, nothing deleted; Repere stay.
 - [x] **C. Small helpers in one place** (done 27 Dec; left apart on purpose: gcd of VolumeBoard, volGeo, Ratios, raModel — no Math.abs — and of fractions/model; the `**` eases of tabSnake, guideHand, scenes; probTry's mmss — seconds) — only the identical ones, one family a step: C1 `Ok` `Hl` (testing/model) · C2 `gcd` · C3 `ease` / `clamp` · C4 `wait` · C5 the tours' finders (`ln`, `fig`, `card`, `bar`) · C6 `all` (*Story) · C7 `drawnWidth` `mmss` subscribe* · C8 `sq` `sqf` `pts`.
-- [ ] **D. Twins** — D1 PDF: the export window and its run shared by ExportPdf and TestPdf · D2 the carousel's dragging as one hook, two drawings · D3 a `useCases` hook for the grade 8 boards (roll / go / pick), each with its own times · D4 ivGeo / unGeo · D5 demo steps · D6 the tours' identical stops.
-- [ ] **E. The giants, by moving** — in this order, the pure parts first, the hooks last:
+- [x] **D. Twins** (27 Dec, 15f6212; left apart on purpose: D4 ivGeo / unGeo — two different drawings —, D5 the demo steps — each with its own words) — D1 PDF: the export window and its run shared by ExportPdf and TestPdf · D2 the carousel's dragging as one hook, two drawings · D3 a `useCases` hook for the grade 8 boards (roll / go / pick), each with its own times · D4 ivGeo / unGeo · D5 demo steps · D6 the tours' identical stops.
+- [ ] **E. The giants, by moving** (27 Dec: E1–E4, E7, E8 done; E6 TestRunning done; E9 begun: 705 → 605 lines. LEFT: E5 ControlsColumn ↔ ControlsRows, E6 TestDemo, the rest of MathExplorer, VolSpin's own 480-line function) — in this order, the pure parts first, the hooks last:
       E1 VolumeBoard: numbers and examples (lines 35–96) → volExamples · signs and words (99–147) → volWords · the worked lines (150–439) → volLines · then SolidsBoard's effects as hooks (window's place, fresh pictures, opening the net), in order. Aim: no file over ~400 lines.
       E2 VolSpin (projection, solids, labels) · E3 volPlay (one file a family of ways; `waysOld` gets an honest name) · E4 LinesBoard (graphEl, params, equation → components; the story of lines 102–352 → its own file, as the others' *Story).
       E5 ControlsColumn ↔ ControlsRows · E6 TestRunning, TestDemo · E7 GradeChips (⚠ R14, R1 first) · E8 ExplainBalloon (glide, fit, voice → hooks) · E9 MathExplorer last: everything goes through it.
@@ -227,6 +227,7 @@ Good places to stop: after any letter. B, C and D are the low risk part; E gives
 ### Found on the way (apart from the steps; each its own commit)
 - make_index.py took 1054 for 105 (repaired in B2).
 - Nothing wrong found in the app itself so far.
+- What was compared before D–E went in (27 Dec): play ×28 at 1440, 3 at 2056 / 22px, 4 at 412 (Volume there: every picture identical, a few timers in another order, as the old app against itself); site ×3, lessons ×4, testing ×4, learning ×4, pdf ×2, tour ×4. Not yet: 844×390, 820×1180, Julian's phone.
 
 ## >>> CENTRAL RULE — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
 The keys drive the app: they are its input. Their place on the page is a central piece, not a detail. Colours and shapes stay as agreed (it. 1070–1072).

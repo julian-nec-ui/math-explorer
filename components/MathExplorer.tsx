@@ -10,7 +10,7 @@ import { BandWide } from './explorer/BandWide';
 import { MtSwitch } from './operations/moneytime/MtSwitches';
 import { useMtMode } from './operations/moneytime/mtMode';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
-import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, useCellSize, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
+import { DigitDrums, DrumLayer, useGrownLock, FRAC_PARTS, cleanNumber, numberValue, type DigitDrumsValue, type FracPart, type FractionParts, type MathOp } from './math/shared';
 import { createPortal } from 'react-dom';
 import { OPERATIONS, preloadBoards } from './operations/registry';
 import { RoadmapButton } from './explorer/RoadmapButton';
@@ -31,7 +31,6 @@ import { ControlsColumn, PauseNav } from './explorer/ControlsColumn';
 import { ControlsRows, useExerciseTop } from './explorer/ControlsRows';
 import { ResumeHold } from './explorer/ResumeHold';
 import { PlayerBar } from './explorer/PlayerBar';
-import { explainKeepDone } from './math/explain';
 import { ExplainBalloon } from './explorer/ExplainBalloon';
 import { OperationTabs } from './explorer/OperationTabs';
 import { PageStyles } from './explorer/PageStyles';
@@ -42,24 +41,24 @@ import { BigSwitch } from './ui/BigSwitch';
 import { FormulaChip } from './ui/FormulaChip';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { LogoutButton } from './explorer/LogoutButton';
-import { setLogoutCtx, type LogoutCtx } from './explorer/logoutGuard';
 import { UserBadge } from './explorer/UserBadge';
-import { useHeaderLayout } from './explorer/useHeaderLayout';
 import { WelcomeGlide } from './explorer/WelcomeGlide';
 import { TestWindow } from './explorer/TestWindow';
-import { TimesTable, timesApi } from './explorer/TimesTable';
+import { TimesTable } from './explorer/TimesTable';
 import { LeaveLessonDialog, LeaveTestDialog, ProbResumeDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
 import { discardProbUnfinished, probResume } from '../lib/testStore';
 import { LessonsResetButton } from './testing/LessonsReset';
 import { useEnterAnimations, useFrameEnter, useLeaveGuards, useTests } from './explorer/usePageModes';
 import { useLessons } from './testing/useLessons';
 import { useExplanation } from './explorer/useExplanation';
-import { useColBottom, useHeaderBand, usePageRoom, useScrollFollow, useTimerGap, useViewSize } from './explorer/useLayoutMeasures';
+import { usePageRoom } from './explorer/useLayoutMeasures';
 import { useProblem } from './explorer/useProblem';
 import { useStepDelay } from './explorer/useStepDelay';
-import { useStepsWindow } from './explorer/useStepsWindow';
-import { useBandGlide, useBoardNudge, useFrameScroll } from './explorer/pageMotion';
+import { useFrameScroll } from './explorer/pageMotion';
 import { DESK_QUERY, onMedia } from './math/media';
+import { SLIDE_MS } from './explorer/pageSets';
+import { usePagePlaces } from './explorer/usePagePlaces';
+import { usePageTour } from './explorer/usePageTour';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
 // first needed (the page starts with less to read); once the page is idle they are fetched anyway (`preload`), so
@@ -73,9 +72,6 @@ const LessonsExportButton = lazy(() => loadLessons().then(m => ({ default: m.Les
 const ProbTestFrame = lazy(() => loadLessons().then(m => ({ default: m.ProbTestFrame })));
 const HowToUseTour = lazy(() => loadTour().then(m => ({ default: m.HowToUseTour })));
 const preload = () => { void loadTests(); void loadLessons(); void loadTour(); preloadBoards(); };
-
-// (it. 255) the board's slide away from the controls: one slow, gentle move (ease-in-out), not a jump
-const SLIDE_MS = 1600; // (it. 258: was 1000 — Julian: still too fast)
 
 // A phone held upright in testing mode (Julian): the panel is exactly the screen's height and the test frame fills what
 // is left under the controls, so nothing scrolls and its closed "Ready to test..." strip stays on the screen
@@ -93,9 +89,6 @@ const OP_LABELS = OPERATIONS.map(o => o.label);
 
 // (it. 280) how long a new operation's board takes to come in (its last part, division's buttons: 0.66s + 0.55s)
 const OP_ENTER_MS = 1800; // (it. 733) the board's entrance 1.6 s (was 0.8), the sign's ends at 1.5 s
-
-// (it. 1030) the subjects whose board is one card, with nothing beside it (Money & Time has its switches there)
-const WIDE_CARDS = new Set<MathOp>(['placevalue', 'equalfrac', 'tenths', 'ratios', 'proportions', 'pythagoras', 'functions', 'equations', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms']);
 export default function MathExplorer(): ReactElement {
   const x = useExplanation();
   const { isAnimating } = x;
@@ -202,40 +195,7 @@ export default function MathExplorer(): ReactElement {
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     test.newTest();
   };
-  // (Julian, it. 269) How to use: a guided tour of the page (addition first)
-  const [tour, setTour] = useState(false);
-  // (it. 987) the last balloon stays (with its Summary) — not during a tour
-  useEffect(() => { explainKeepDone(!tour); }, [tour]);
-  // (it. 453, Julian) a tour's stop showing the explanation's Pause / Prev / Next in Explain to me's place
-  const [tourPlayer, setTourPlayer] = useState(false);
-  useEffect(() => {
-    const on = (e: Event) => setTourPlayer(!!(e as CustomEvent<{ on: boolean }>).detail?.on);
-    window.addEventListener('mx-tour-player', on);
-    return () => window.removeEventListener('mx-tour-player', on);
-  }, []);
-  useEffect(() => { if (!tour) setTourPlayer(false); }, [tour]);
-  // (it. 323) a Lessons tour ends on the list
-  const lsClose = ls.close;
-  // (it. 400, Julian) Take a Tour: the app's common parts, on Addition's board (it has every control), no tab shown as
-  // chosen; at its end the page goes back to the part it was on
-  const [general, setGeneral] = useState(false);
-  const tourFrom = useRef<MathOp | null>(null);
-  const endTour = useCallback(() => {
-    setTour(false); setGeneral(false); lsClose();
-    const from = tourFrom.current;
-    tourFrom.current = null;
-    if (from && from !== problemRef.current.activeOp) problemRef.current.selectOp(from);
-  }, [lsClose]);
-  const takeTour = () => {
-    tourFrom.current = activeOp;
-    if (activeOp !== 'addition') problem.selectOp('addition');
-    setGeneral(true);
-    // (the board of Addition in place first)
-    window.setTimeout(() => setTour(true), activeOp !== 'addition' ? 900 : 0);
-  };
-  // (the tour really presses things: it reaches the latest problem through this)
-  const problemRef = useRef(problem);
-  problemRef.current = problem;
+  const { tour, tourPlayer, general, setTour, takeTour, problemRef, endTour } = usePageTour({ ls, activeOp, problem });
   // (it. 316) where a confirmed leave goes: Learning, or Lessons
   const [leaveMode, setLeaveMode] = useState<Mode>('learning');
   const [lessonAsk, setLessonAsk] = useState(false);
@@ -297,67 +257,7 @@ export default function MathExplorer(): ReactElement {
   // (back to Learning: the page slides in; another operation's board comes in — see usePageModes)
   const doneEntering = useCallback(() => { setEntering(false); setEnterFirst(false); }, []);
   useEnterAnimations(panelRef, entering, doneEntering, activeOp, framed, OP_ENTER_MS);
-
-  // Header: from lg up the control band stays on the title's row while it fits (see useHeaderBand)
-  const headerRef = useRef<HTMLDivElement>(null);
-  const titleSlotRef = useRef<HTMLDivElement>(null);
-  const bandRef = useRef<HTMLDivElement>(null);
-  const tabsRef = useRef<HTMLElement>(null);
-  const bandInline = useHeaderBand(headerRef, titleSlotRef, bandRef, tabsRef);
-  // (it. 488, Julian) the explanation over: the phone's table, if open, closes with the balloon
-  useEffect(() => { if (!isAnimating) timesApi.current?.open(false); }, [isAnimating]);
-  useBandGlide(isAnimating, framed, bandInline);
-
-  const viewRef = useRef<HTMLDivElement>(null);
-  const nudge = useBoardNudge(viewRef, x.boardRun, framed, SLIDE_MS);
-  const { viewWidth, viewHeight } = useViewSize(viewRef);
-  const sw = useStepsWindow(tabsRef, viewWidth, framed);
-  // (it. 803, Julian) Learning's explanation window: closed when the page opens — All steps opens it (AllStepsButton)
-  const swShutOnce = useRef(false);
-  useEffect(() => {
-    if (swShutOnce.current) return;
-    swShutOnce.current = true;
-    if (sw.stepsUi.open) sw.saveSteps({ ...sw.stepsUi, open: false });
-  // (once)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const { stepsUi, stepsExtra, frozenViewW, onNaturalWidth, closedCentred, smoothFit } = sw;
-  // The width the boards lay themselves out for
-  const boardViewW = frozenViewW ?? viewWidth;
-  useScrollFollow(viewRef, isAnimating);
-
-  const activeConfig = OPERATIONS.find(o => o.id === activeOp) ?? OPERATIONS[0];
-  // (it. 593, Julian) what runs, for Log out's question (explorer/logoutGuard.ts) — read when Log out is pressed
-  const runRef = useRef<LogoutCtx | null>(null);
-  runRef.current = tour ? { kind: 'tour' }
-    : probLive ? { kind: 'test', answered: probRun.answered, total: 10 }
-    : testOp && test.phase === 'running' ? { kind: 'test', answered: test.answered, total: test.questions.length }
-    : test.demo || probShow ? { kind: 'demo' }
-    : lessonsOn && ls.open !== null ? { kind: 'lesson', n: ls.open + 1, label: activeConfig.label }
-    : isAnimating ? { kind: 'explain', label: activeConfig.label }
-    : null;
-  useEffect(() => setLogoutCtx(() => runRef.current), []);
-  // An operation is ready once it has a board
-  const ready = !!activeConfig.board;
-  // Numbers that can't be explained (a fraction with the denominator 0): Explain to Me stays disabled, with
-  // the reason as their tooltip, until the numbers change
-  const blocked = activeConfig.blocked?.({ num1, num2, fraction: fracParts, fracOp: problem.fracOp }) ?? null;
-
-  // Digit cell size (px), for placing the controls column next to the first operand
-  const cell = useCellSize();
-  // From md up the controls column floats over the board area (absolute), so the area is kept at least as tall as the column
-  const colRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const timerGap = useTimerGap(titleRef, colRef, activeOp, cell);
-  // (it. 557) the header's layout (Log out, avatar, Take a Tour, the band's height): explorer/useHeaderLayout.ts
-  const tourKeyRef = useRef<HTMLSpanElement>(null);
-  useHeaderLayout({ tourKey: tourKeyRef, title: titleRef, header: headerRef, band: bandRef, tabs: tabsRef, panel: panelRef }, bandInline);
-  // (it. 1030, Julian: "make the window bigger on desktops and tablets") the subjects on a card had a whole column beside them for
-  // Step delay alone (and the buttons, on a tablet): they go on one row above, the card takes all the width
-  const wideCard = !framed && WIDE_CARDS.has(activeOp);
-  // (it. 1074, 1077) a phone on its side: the balloon's room beside the card — while it explains, and while its last balloon stays
-  const cardAside = wideCard && (isAnimating || (!tour && x.canPrev));
-  const colBottom = useColBottom(colRef, cell);
+  const { viewRef, colRef, viewWidth, ready, blocked, wideCard, activeConfig, boardViewW, smoothFit, viewHeight, stepsExtra, stepsUi, closedCentred, onNaturalWidth, headerRef, bandInline, titleSlotRef, titleRef, bandRef, tourKeyRef, tabsRef, colBottom, cell, timerGap, nudge, cardAside } = usePagePlaces({ isAnimating, framed, x, activeOp, tour, probLive, probRun, testOp, test, probShow, lessonsOn, ls, num1, num2, fracParts, problem, panelRef });
   // (Slope & Lines on a touch screen has its controls on its own board: the column there, for now)
   // (it. 1073–1074, Julian) Learning: the controls as rows over the exercise, on every screen (ControlsColumn: Testing's clock)
   const rows = !framed;

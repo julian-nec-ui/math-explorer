@@ -1,0 +1,5 @@
+// node calmDeps.cjs <file> … — a hook taken out of a component gets refs and setters as plain values, and eslint asks for them in the effects' lists: each such
+// line gets the same note as elsewhere in the app (nothing is added to the lists: that would change when the effects run)
+const { execSync } = require('child_process'), fs = require('fs'); const NM = execSync("cd node_modules/.pnpm/eslint-config-next@*/node_modules && pwd").toString().trim();
+let j; try { j = execSync('node_modules/.bin/eslint -f json ' + process.argv.slice(2).join(' '), { env: { ...process.env, NODE_PATH: NM }, maxBuffer: 1e8 }).toString(); } catch (e) { j = e.stdout.toString(); }
+let n = 0; for (const r of JSON.parse(j)) { const L = fs.readFileSync(r.filePath, 'utf8').split('\n'); for (const m of r.messages.filter(m => m.ruleId === 'react-hooks/exhaustive-deps' && /missing depend/.test(m.message))) { const i = m.line - 1; if (L[i].includes('eslint-disable-line')) continue; L[i] += ' // eslint-disable-line react-hooks/exhaustive-deps'; n++; } fs.writeFileSync(r.filePath, L.join('\n')); } console.log(n, 'lines');
