@@ -7,7 +7,8 @@ import { useContext, useEffect, useMemo, useState, type CSSProperties, type Reac
 import { runClock } from '../../math/timing';
 import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
-import { VolSpin, turnStart } from '../../operations/grade8/VolSpin';
+import { VolSpin } from '../../operations/grade8/VolSpin';
+import { turnStart } from '../../operations/grade8/volSpace';
 import { PYR_BASES } from '../../operations/grade8/pyrBases';
 import { mixTurn, netAt, netOf } from '../../operations/grade8/solNets';
 import { TRIPLES, areaOf, slantOf } from '../../operations/grade8/areaLines';

@@ -6,7 +6,8 @@ import { type Question, carriesOf, carryExpectedText, carryRight, carryText, dec
 import { ResultChart } from './ResultChart';
 import { DoneKeys, QSquares } from './DoneParts';
 import { endingOf } from './testEnding';
-import { TestPdfButton, type TestRun } from './pdf/TestPdf';
+import { TestPdfButton } from './pdf/TestPdf';
+import { type TestRun } from './pdf/TestPages';
 import { LEVELS, exprText, type Op } from './model/additionModel';
 
 // (it. 948) the column test's results for the PDF: each question as a line, the answer given and the right one

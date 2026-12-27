@@ -13,7 +13,7 @@ import { stuckBottom } from '../../explorer/stickFig';
 import { BIG } from '../../testing/picFit';
 import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
-import { type TriAnchors } from './VolSpin';
+import { type TriAnchors } from './volSpace';
 import { RIGHT, soft } from './volGeo';
 import { easeCubic as ease } from '../../math/num';
 

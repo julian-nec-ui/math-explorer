@@ -5,7 +5,7 @@
 // lid (what folds away first), roll (the rest), and the words on it (w, h, side, base …). Drawn by VolSpin (`frame`)
 import { pn, type VolT } from './volGeo';
 import type { PyrBase } from './pyrBases';
-import { dims, type BFace, type BFrame, type Turn, type V3 } from './VolSpin';
+import { dims, type BFace, type BFrame, type Turn, type V3 } from './volSpace';
 import { cl } from '../../math/num';
 
 // what covers the sides, and what covers the bases: the shape's colour and the one across from it on the wheel — the same

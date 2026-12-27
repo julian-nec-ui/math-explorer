@@ -22,7 +22,6 @@ import { testFile } from './pdfName';
 import { TEST_CRUMB, crumbsOf } from './PdfHead';
 import { clock as mmss } from '../testEnding';
 import { type TestRun, TestDoc } from './TestPages';
-export { type TestRun } from './TestPages';
 
 function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onClose: () => void }): ReactElement {
   const grade = useGrade();
