@@ -27,6 +27,10 @@ const TOP = CAP - 17, STEP = (QR + 26) / 4;
 // on the QR code. A browser with a big minimum font size (Julian's: 18px) makes them wider than it: then the line reaches a little further
 // (OUT at most, on both sides) and the QR code moves in from the corner by the rest, so nothing goes past the line's end
 const LIFT = 4, OUT = 10;
+/** (it. 1128, Julian: the line had another line right on it) the room between a page's last thing and the foot: AIR clear pixels over the grey line.
+ *  Every page of every export keeps it (pageOver, PdfContents) */
+const AIR = 6;
+export const FOOT_ROOM = LIFT + AIR;
 const SMALL = 'absolute text-[11px] leading-none font-bold whitespace-nowrap text-zinc-700';
 
 export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page: number; pages: number }): ReactElement {

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1127) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1128) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1278,3 +1278,10 @@ Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text ove
 - `PdfProgress.tsx`: one bullet at a time; the first once two pages are made and the bar is at 8% at least; 0.6–1 s each (`flight`, by the way it goes), a rest between; the next takes all the pages made meanwhile. The bar reaches its end, then the file is saved (`onFull`, `FULL_MS` at most). An export of 4 pages at most (`barReady`): one pulse only, straight to the end once they are made, 1.3 s with its landing — Julian wanted a short one noticed (he said 600–700 ms at least); with two pulses it was 2.4 s.
 - `pdfWrite.ts`: a link is `/A << /S /GoTo >>` now (was `/Dest`): the same for the readers that worked, a chance more for the others. Google's own viewers (Drive's preview, its apps on Android and iOS) are known not to follow links inside a document (pdfa.org, "Google's PDF Preview fails"): nothing in the file can force them. TO CONFIRM by Julian: the new PDF on his phone, in Google's viewer and in Adobe Acrobat Reader.
 - The pages of answers said "Exporting lesson 9 of 14…": "Exporting the answers…" now.
+
+### 1128 — PDF: room around the grey line of the foot (26 Dec)
+Julian: on the contents the line under "Answers" lay right on the foot's grey line; about 5 px clear above and under it, on every page of every export.
+- `PdfStamp.tsx` `AIR` = 6 px clear above the line; `FOOT_ROOM` (it and the line's lift) is kept by `pageOver` (every page) and by `PdfContents`. Under the line: 13 px at 11 px letters, 6.5 at his 18 px.
+- A fraction in a row of the contents is scaled to fit between the row's lines (his big minimum font).
+- "Exported on 26 Dec 2026, 18:39:12 …" is on the foot of every page since it. 989: he asked, saw it is there, fine.
+- The line under the last row of the contents stays (offered to take it out; Julian: good enough).

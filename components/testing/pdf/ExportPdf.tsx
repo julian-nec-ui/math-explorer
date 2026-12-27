@@ -44,7 +44,7 @@ import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfLink, type PdfPage, type PdfWord } from '../../../lib/pdfWrite';
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
-import { PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
+import { FOOT_ROOM, PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
 import { FULL_MS, PdfProgress, barReady } from './PdfProgress';
 import { TotalPages, usePagesShown } from './PdfCount';
 import { lessonFile } from './pdfName';
@@ -88,7 +88,7 @@ export function pageOver(pg: HTMLElement): number {
   const top = foot.getBoundingClientRect().top;
   let bottom = 0;
   for (const c of Array.from(body.children)) bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
-  return Math.max(0, Math.ceil(bottom - top + 4));
+  return Math.max(0, Math.ceil(bottom - top + FOOT_ROOM));
 }
 export const DPI_RATIO = 300 / 96;
 
