@@ -462,7 +462,7 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
    next place, the last out. (it. 1125, Julian: fluid, no jerk, no stop) A flight (1.5 beats: it is one of the pile before the next comes over it) is one damped spring, from rest to
    its place, a hair past it and softly back; the next sheet sets off as this one touches the pile, and the pile makes room for
    it as it comes. Every curve written out in small steps (linear between them), so there is no corner in the movement */
-.mx-pdf-fly { --beat: 0.56s; --go: 4.2rem; --edge: 0.17rem; --out: 0.7rem; position: relative; display: block; height: 2.75rem; width: 6.6rem; }
+.mx-pdf-fly { --beat: 0.62s; --go: 4.2rem; --edge: 0.17rem; --out: 0.7rem; position: relative; display: block; height: 2.75rem; width: 6.6rem; }
 @media (width < 380px) { .mx-pdf-fly { --go: 1.9rem; --out: 0.25rem; width: 4rem; } }
 .mx-pdf-fly .fly, .mx-pdf-fly .pile { position: absolute; left: 0; bottom: 0; width: 1.65rem; opacity: 0; will-change: transform, opacity; }
 .mx-pdf-fly .fly > svg, .mx-pdf-fly .pile > svg { display: block; width: 100%; height: auto; overflow: visible; }

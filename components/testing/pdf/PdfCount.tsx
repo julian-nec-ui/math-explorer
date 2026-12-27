@@ -11,8 +11,8 @@
 // (opacity and transform only: the browser goes on with it even while it is busy laying the pages out)
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 
-// (Julian: a second at least, or with 3–5 pages it is over before it is seen) two sheets land (--beat 0.56 s, globals.css .mx-pdf-fly)
-const COUNT_MS = 1150;
+// (Julian: a second at least, or with 3–5 pages it is over before it is seen) two sheets land (--beat 0.62 s, globals.css .mx-pdf-fly)
+const COUNT_MS = 1300;
 
 /** one sheet: its corner folded down, a title, lines of writing, a small triangle */
 function Sheet({ id, cls, at }: { id: string; cls: string; at: number }): ReactElement {
