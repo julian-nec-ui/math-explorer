@@ -132,7 +132,7 @@ NOTES-CLAUDE.md wins if anything here contradicts it. Search here (grep) when wo
   Components and hooks never touch localStorage directly.
   - Now: localStorage keys `math-explorer-test-history` and `math-explorer-test-unfinished`.
   - Later (agreed with Julian): the same functions go through axios (lib/api.ts) to the Express server
-    (server/index.ts, port 4000, `pnpm dev` starts it), then to a database (SQLite → Postgres/Supabase), with
+    (server/index.ts, port 4000, `pnpm dev` starts it), then to a database (SQLite → Postgres/Supabase was the first idea; 27 Dec 2026, Julian: SQL or not is still open), with
     localStorage kept as the offline buffer.
   - Before a DB: decide child profiles / login (whose results?) and hosting (GitHub Pages can't run Express).
 - While a test runs (useAdditionTest), the snapshot is saved on every answer, every 3 s, and on pagehide.

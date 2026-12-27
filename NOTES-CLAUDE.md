@@ -7,7 +7,7 @@ This file is the truth. If notes/reference.md or notes/history-*.md contradict i
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-1. Read START HERE (§0–§8), then the section of what is under way: **now the REFACTOR PLAN below — the first unticked step is where we are** (Julian said yes on 26 Dec 2026, 22:35, a commit for each step included). The rest is looked up when needed: Repere (big changes, hard bugs), the Journal (last 15 iterations), notes/index.md (one line per older iteration).
+1. Read START HERE (§0–§8), then the section of what is under way: **nothing is — the REFACTOR PLAN below is finished (27 Dec 2026, A–G, last commit 37a3fb5)**; its rules, its map (§2) and its tools stay in use. What may come next: Open items (first of all the data on a server, his to decide). The rest is looked up when needed: Repere (big changes, hard bugs), the Journal (last 15 iterations), notes/index.md (one line per older iteration).
 2. The project is on Julian's Mac: device_bash, `$HOME/mnt/math-explorer`. His dev server runs already (`pnpm dev`, port 3000): never stop it. `git status`, `git log -5`, then `timeout 150 node_modules/.bin/tsc --noEmit -p .` once.
 3. To see the app: the BUILT-IN browser pane (mcp__remote-devices__Claude_Browser__*), http://localhost:3000, one tab, closed when done. /explorer and /roadmap need someone signed in: a made-up account in that browser's localStorage (see claude-tools/refactor/run.cjs), never a real password; afterwards localStorage `math-explorer*`, `mx-*` and sessionStorage are cleaned. In Julian's own Chrome he signs in himself; nothing of his is touched.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
@@ -172,10 +172,10 @@ Its number: the START HERE header (line 5). The report of an iteration = the cha
 - `notes/inventory-plan.md` — the inventory and harmonisation of the explanation windows: read it when Julian says "continue the inventory / the optimisation".
 - **Rotation** (Julian, 19 Dec 2026): a new entry goes at the TOP of the Journal; the Journal keeps **15**. One that leaves: (1) if it changed structure, fixed a hard bug or added a real feature, a Repere entry is written / extended; (2) it is moved word for word to the top of the newest history file (now notes/history-1054-.md); (3) `python3 claude-tools/make_index.py`. Nothing is ever deleted.
 
-## >>> REFACTOR PLAN (Julian, 26 Dec 2026, 21:00) — APPROVED (26 Dec, 22:35: "hai să urmăm planul tău"); under way <<<
+## >>> REFACTOR PLAN (Julian, 26 Dec 2026, 21:00) — APPROVED (26 Dec, 22:35: "hai să urmăm planul tău"); FINISHED (27 Dec, A–G) <<<
 **What he asked:** smaller files, shared code in one place, consistent code, notes easier to use — and "nu schimbăm absolut nimic
-din aplicație … se comportă identic, atomic". Mistakes met on the way ARE to be corrected, but apart. If the session breaks: read
-this section, the first unticked step below is where we are; `git log` says which steps are in.
+din aplicație … se comportă identic, atomic". Mistakes met on the way ARE to be corrected, but apart. All of it is in
+(4088886 … 37a3fb5). It stays here for its rules: they hold for any later cutting of files.
 
 ### The rules of every step
 1. One small step = one kind of change = one commit (with his yes). Code is MOVED as it is, not rewritten; no renames, no "better" wording,
@@ -227,7 +227,12 @@ Good places to stop: after any letter. B, C and D are the low risk part; E gives
 ### Found on the way (apart from the steps; each its own commit)
 - make_index.py took 1054 for 105 (repaired in B2).
 - Nothing wrong found in the app itself so far.
-- What was compared before D–E went in (27 Dec): play ×28 at 1440, 3 at 2056 / 22px, 4 at 412 (Volume there: every picture identical, a few timers in another order, as the old app against itself); site ×3, lessons ×4, testing ×4, learning ×4, pdf ×2, tour ×4. The last cut of E (MathExplorer, TestDemo, VolSpin, ControlsColumn): play ×28 at 1440, addition / lines / volume at 412, lessons ×4, testing ×4, learning ×3, all identical. Not yet: 844×390, 820×1180, Julian's phone.
+- What was compared before D–E went in (27 Dec): play ×28 at 1440, 3 at 2056 / 22px, 4 at 412 (Volume there: every picture identical, a few timers in another order, as the old app against itself); site ×3, lessons ×4, testing ×4, learning ×4, pdf ×2, tour ×4. The last cut of E (MathExplorer, TestDemo, VolSpin, ControlsColumn): play ×28 at 1440, addition / lines / volume at 412, lessons ×4, testing ×4, learning ×3, all identical.
+- G, against the commit before it (27 Dec): play ×28 at 1440, 3 at 412; lessons ×5, testing ×5, tour ×2, pdf ×2, Home (1440, 412), Explore math: identical. Lessons of Fractions: two pictures 1 of 255 apart once, identical when played again.
+  Roadmap: one moment of its motion differs, no picture does; the old app differs from itself there too. The committed files = the tested ones (built again, same print).
+- **Never compared: 844×390, 820×1180, a real phone, the real voice.** Asked of Julian: Home (Learn / Explain / Explore) and the Roadmap on his phone.
+- **Time (Julian, 27 Dec, 04:20: "ai zis că durează 30 de minute, ești la 90"):** both versions new, everything = ~95 minutes (site ×3 12, lessons ×5 10, testing ×5 5, play ×28 40, phone 6, pdf 2, tour 3; what differs is played again).
+  Say that number, or offer the short one (~25 minutes: the subjects touched + one of each kind); late = tell him at once.
 
 ## >>> CENTRAL RULE — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
 The keys drive the app: they are its input. Their place on the page is a central piece, not a detail. Colours and shapes stay as agreed (it. 1070–1072).
@@ -691,6 +696,9 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
+  browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
+- `clsx` and `tailwind-merge` in package.json have no user since 27 Dec; told Julian (`pnpm remove clsx tailwind-merge`), his to do.
 - **(12 Dec 2026, after it. 698) State:** branch `main` only (+ `main-backup`); `grade-topics` merged and deleted; all committed (1b7e7b4 = it. 698), NOT pushed yet (Julian pushes).
 - **To fix (offered, Julian didn't answer yet):** the home title's h1 textContent reads "MathExplorerhhhhhhpppppp" — TitleArc's SVG <text> copies (portal into the h1). Move the SVGs out of the h1 (portal to its parent, positioned the same) or draw the copies as paths, so the h1 text stays "Math Explorer". Nothing visible changes.
 - Decimal places (N1 / N2 Decimals) are − / + buttons, not drums; Julian asked about "drums for decimals" (it. 697) — offered to make them drums, no answer yet.
