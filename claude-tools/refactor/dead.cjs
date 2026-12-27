@@ -1,0 +1,14 @@
+const ts=require(process.cwd()+'/node_modules/typescript'),path=require('path');
+const cfg=ts.parseJsonConfigFileContent(ts.readConfigFile('tsconfig.json',ts.sys.readFile).config,ts.sys,'.');
+const names=cfg.fileNames.filter(f=>!f.includes('.next')&&!f.includes('node_modules'));
+const prog=ts.createProgram(names,{...cfg.options,noUnusedLocals:true,incremental:false,noEmit:true});const ck=prog.getTypeChecker();
+const cwd=process.cwd(),rel=f=>path.relative(cwd,f).replace('components/','');
+const mine=prog.getSourceFiles().filter(s=>!s.isDeclarationFile&&!s.fileName.includes('node_modules')&&!s.fileName.includes('.next'));
+const decl=new Map(),used=new Map();
+for(const sf of mine){const sym=ck.getSymbolAtLocation(sf);if(sym)for(const e of ck.getExportsOfModule(sym)){let s=e;if(s.flags&ts.SymbolFlags.Alias)s=ck.getAliasedSymbol(s);const d=s.declarations&&s.declarations[0];if(d&&d.getSourceFile()===sf)decl.set(s,[rel(sf.fileName),e.name,d])}}
+for(const sf of mine){const v=n=>{if(ts.isImportDeclaration(n)||ts.isExportDeclaration(n))return;if(ts.isIdentifier(n)){let s=ck.getSymbolAtLocation(n);if(s&&ts.isShorthandPropertyAssignment(n.parent))s=ck.getShorthandAssignmentValueSymbol(n.parent)||s;if(s){if(s.flags&ts.SymbolFlags.Alias)s=ck.getAliasedSymbol(s);const q=decl.get(s);if(q){const d=q[2];if(!(sf===d.getSourceFile()&&n.getStart()>=d.getStart()&&n.end<=d.end)){const u=used.get(s)||{i:0,o:0};sf===d.getSourceFile()?u.i++:u.o++;used.set(s,u)}}}}ts.forEachChild(n,v)};v(sf)}
+const never=[];let only=0;for(const [s,[f,n,d]] of decl){if(/^app\//.test(f))continue;const u=used.get(s);if(!u)never.push([d.end-d.getStart(),f,n,ts.isTypeAliasDeclaration(d)||ts.isInterfaceDeclaration(d)?'(type)':'']);else if(!u.o)only++}
+never.sort((a,b)=>b[0]-a[0]);console.log('EXPORTS NEVER USED',never.length);never.slice(0,55).forEach(x=>console.log(x.join(' ')));console.log('exported, used only in its own file:',only);
+const un=mine.flatMap(s=>prog.getSemanticDiagnostics(s).filter(d=>[6133,6192,6196,6198].includes(d.code)).map(d=>rel(s.fileName)+':'+(s.getLineAndCharacterOfPosition(d.start).line+1)+' '+ts.flattenDiagnosticMessageText(d.messageText,' ')));console.log('UNUSED LOCALS',un.length);un.slice(0,30).forEach(x=>console.log(x));
+const imp=new Set();for(const sf of mine){const v=n=>{const m=(ts.isImportDeclaration(n)||ts.isExportDeclaration(n))&&n.moduleSpecifier?n.moduleSpecifier:ts.isCallExpression(n)&&n.expression.kind===ts.SyntaxKind.ImportKeyword?n.arguments[0]:null;if(m&&m.text){const r=ts.resolveModuleName(m.text,sf.fileName,cfg.options,ts.sys).resolvedModule;if(r)imp.add(path.resolve(r.resolvedFileName))}ts.forEachChild(n,v)};v(sf)}
+console.log('FILES NOBODY IMPORTS',mine.map(s=>path.resolve(s.fileName)).filter(f=>!imp.has(f)&&!/\/app\/|\/server\//.test(f)).map(rel).join(' '));

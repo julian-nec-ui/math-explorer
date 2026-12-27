@@ -7,6 +7,7 @@ This file is the truth. If notes/reference.md or notes/history-*.md contradict i
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
+000. (26 Dec 2026, 21:00) **UNDER WAY: the refactor.** Section „REFACTOR PLAN” below: rules, steps with ticks, the net (`claude-tools/refactor/README.md`). Julian said yes to the plan (26 Dec, 22:35), a commit for each step included.
 00. (26 Dec 2026) Volume and Areas of Solids: how their pictures and window are now = R27 in Repere. Both are done on every size (it. 1112–1115); to try on a real phone / tablet: the strip beside the figure (it. 1114), the voice on "r′", "B′".
 0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
 1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
@@ -332,6 +333,63 @@ Each iteration (N = the next number):
   (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
   To debug: Repere first, then grep notes/index.md, then open the iteration in history.
 - Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
+
+## >>> REFACTOR PLAN (Julian, 26 Dec 2026, 21:00) — APPROVED (26 Dec, 22:35: "hai să urmăm planul tău"); under way <<<
+**What he asked:** smaller files, shared code in one place, consistent code, notes easier to use — and "nu schimbăm absolut nimic
+din aplicație … se comportă identic, atomic". Mistakes met on the way ARE to be corrected, but apart. If the session breaks: read
+this section, the first unticked step below is where we are; `git log` says which steps are in.
+
+### The rules of every step
+1. One small step = one kind of change = one commit (with his yes). Code is MOVED as it is, not rewritten; no renames, no "better" wording,
+   no changed number, class, text, order of hooks, timer or listener in the same step.
+2. What only LOOKS alike stays apart. Two copies become one only if they are the same letter by letter, or if every
+   difference becomes a named parameter with the value it has today. (Seen: Factoring rests 900 ms a part, Formulas 850; CardCarousel and
+   PyrCarousel differ in sizes, colours, words' size, room — they can share only the dragging, not the drawing.)
+3. Before → after compared with `claude-tools/refactor/` (its README has the commands). A step is done only when ALL say identical: tsc 0;
+   eslint 0 errors, 22 warnings or fewer; snap (5712 prints: every lesson, the generated questions, 27 boards at rest); all.cjs on the subjects touched, on
+   the 5 sizes; all 28 subjects at the end of each letter below. One difference = the step is put back, not explained away.
+4. By hand, for what the net does not see, on the files touched: drag / swipe, Pause · Back · Next, New Numbers in the middle,
+   a lesson and a test clicked through, Stop, leaving the page, How to use; after each letter Julian tries his Chrome and his phone.
+5. Hooks: a hook's body moved into a custom hook keeps its place in the order (effects run in that order). A component cut out of a big one
+   gets no new wrapper element and no new state; `key`s stay (or it is mounted again and its animation starts over).
+   Module memory (`mem`, `lastFig`, `lastLine`, shellMem) stays ONE per module: a copy made twice forgets.
+6. A bug found = a line under "Found on the way", its own step and commit, shown to Julian first if it can be seen.
+7. Old paths keep re-exporting until the letter is finished, so nothing else has to change in the same step.
+
+### What the analysis found (commit da763ff; 368 files, 52,910 lines, 4.1 MB)
+- **Hard to work with** (lines / KB / times changed in the last 200 commits): VolumeBoard 1256/121/49 (SolidsBoard alone 814 lines, 62 hooks) ·
+  VolSpin 758/75/42 · LinesBoard 1072/83 (one function of 1038) · volPlay 638/66/22 · MathExplorer 705/60/27 (74 hooks) · ExplainBalloon 760/55
+  (79 hooks) · ControlsColumn 452/43/19 · GradeChips 566/44/28 · TestDemo 554/46 (66 hooks) · TestRunning 537/41 · ExportPdf 603/43/28 ·
+  roadmapScript 664/53/21 · globals.css 656/62/19, site.css 619/54/19, PageStyles.css 433/39/27. The lines are long too (85–98 characters on average there).
+- **Same letter by letter in many files:** `Ok` ×16 (testing/model), `all` ×14 (grade8 *Story), `wait` ×12, `ln` ×7 (tours), `gcd` ×12 in 4 forms, `nw` ×8,
+  `ease` / `clamp` groups, `say` ×6, `tick` ×4, `roll` / `go` / `pick` in 9 grade 8 boards, `sqf` / `sq` / `pts` (volPlay, volBuild, VolSpin), `drawnWidth` ×2, `mmss`, subscribeWide / Land / Md / Desk ×2 each.
+- **Big blocks twice:** ExportPdf ↔ TestPdf (window, run; ~1100 tokens) · CardCarousel ↔ PyrCarousel (~1060) · ivGeo ↔ unGeo (~620) · Factoring / Formulas / Quadratic /
+  LikeTerms / AlgFrac / Radicals boards (300–600 a pair) · tours *Stops (200–350 a pair) · testing/demo mul, sub ↔ demoSteps (~550) · VolumeBoard ↔ boardShell · ControlsColumn ↔ ControlsRows.
+- **Nobody uses** (check each again before it goes): lib/api `fetchProblem` `checkHealth`; lib/cn.ts; StepsWindow's component and `NO_STEPS_QUERY` (its other exports ARE used); `CATEGORIES`; `scrollSettled`; `PyStack`; `TAB_INSET` `tabMask`;
+  `fracResult`; `decodePy/Eq/Fn`; `NET_ALL`; `Lb`; `NB`; `gradeColor`; `about` `VO_W`; `RETAKE`; `MIN_FIT`; `COMMA_W` `GAP`. 299 more exports are used only in their own file.
+  volPlay's `waysOld` is NOT dead in spite of its name (line 90 uses it).
+- **Notes:** the Journal should hold 15 iterations and holds 80, in two orders; NOTES-CLAUDE.md 200 KB; notes/index.md stops at 1068.
+
+### The steps (tick here, with the commit, as each is in)
+- [x] **A1. The net for Learning** — claude-tools/refactor/ (its README). The app untouched. The same app played twice: all 28 subjects identical at 1440×900
+      (about 35 minutes; 3 needed the pulsing circles, SVG <animate>, put on our clock too, then repeated: identical); one subject each at 412×860 and at 2056×1203 with 22px: identical.
+- [ ] **A2. The net for the rest** — before the first step that touches them: every kind of lesson page and a test clicked through to its result, Home (Learn / Explain / Explore), Roadmap,
+      Sign in's pages, the exported PDF's pages, Pause / Back / Next / Stop, How to use. The html built by build.cjs has all of them; only the clicks are to be written.
+- [ ] **B. The notes** — no app code. B1 Journal: the newest 15, newest first; the other 65 moved word for word to notes/history-1054-.md. B2 index made again (its
+      script reads only 3 digits of a number: 1054 is taken for 105 — repaired). B3 a map "I want to change X → these files" in §2, kept up by every step below. B4 START HERE down to one page; what goes out of it goes to notes/reference.md, nothing deleted; Repere stay.
+- [ ] **C. Small helpers in one place** — only the identical ones, one family a step: C1 `Ok` `Hl` (testing/model) · C2 `gcd` · C3 `ease` / `clamp` · C4 `wait` · C5 the tours' finders (`ln`, `fig`, `card`, `bar`) · C6 `all` (*Story) · C7 `drawnWidth` `mmss` subscribe* · C8 `sq` `sqf` `pts`.
+- [ ] **D. Twins** — D1 PDF: the export window and its run shared by ExportPdf and TestPdf · D2 the carousel's dragging as one hook, two drawings · D3 a `useCases` hook for the grade 8 boards (roll / go / pick), each with its own times · D4 ivGeo / unGeo · D5 demo steps · D6 the tours' identical stops.
+- [ ] **E. The giants, by moving** — in this order, the pure parts first, the hooks last:
+      E1 VolumeBoard: numbers and examples (lines 35–96) → volExamples · signs and words (99–147) → volWords · the worked lines (150–439) → volLines · then SolidsBoard's effects as hooks (window's place, fresh pictures, opening the net), in order. Aim: no file over ~400 lines.
+      E2 VolSpin (projection, solids, labels) · E3 volPlay (one file a family of ways; `waysOld` gets an honest name) · E4 LinesBoard (graphEl, params, equation → components; the story of lines 102–352 → its own file, as the others' *Story).
+      E5 ControlsColumn ↔ ControlsRows · E6 TestRunning, TestDemo · E7 GradeChips (⚠ R14, R1 first) · E8 ExplainBalloon (glide, fit, voice → hooks) · E9 MathExplorer last: everything goes through it.
+- [ ] **F. CSS** — globals / site / PageStyles / roadmap cut by subject, the rules in the same order (the order decides who wins): the css made before and after must be the same text.
+- [ ] **G. Nobody uses** — the list above, checked one by one; Julian says yes to the list first (package.json is his: axios, clsx, tailwind-merge would then have no user).
+Good places to stop: after any letter. B, C and D are the low risk part; E gives the most ease and asks the most care.
+
+### Found on the way (apart from the steps; each its own commit)
+- make_index.py takes 1054 for 105 (in B2).
+- Nothing wrong found in the app itself so far.
 
 ## >>> CENTRAL RULE — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
 The keys drive the app: they are its input. Their place on the page is a central piece, not a detail. Colours and shapes stay as agreed (it. 1070–1072).

@@ -1,0 +1,7 @@
+// node all.cjs <A.html> <B.html> <dir> [w h touch font] [op,op…] — every subject played in A and in B, then compared; two at a time
+const { execFile, execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
+const [A, B, dir, w = '1440', h = '900', touch = '0', font = '16', only] = process.argv.slice(2);
+const G = { addition: 1, subtraction: 2, placevalue: 1, moneytime: 2, multiplication: 3, division: 3, fractions: 3, equalfrac: 4, tenths: 4, ratios: 6, probability: 7, lines: 7, proportions: 7 };
+const ops = only ? only.split(',') : [...Object.keys(G), 'equations', 'pythagoras', 'functions', 'systems', 'volume', 'areas', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'];
+const play = (f, o, op) => new Promise(r => execFile('node', [__dirname + '/play.cjs', f, o, op, String(G[op] ?? 8), w, h, touch, font], { timeout: 400000 }, (e, so) => r((so || String(e)).trim())));
+(async () => { fs.mkdirSync(dir, { recursive: true }); let bad = 0; for (const op of ops) { const a = path.join(dir, op + '.a.json'), b = path.join(dir, op + '.b.json'); const [x] = await Promise.all([play(A, a, op), play(B, b, op)]); let c; try { c = execFileSync('node', [__dirname + '/cmp.cjs', a, b]).toString().trim(); } catch (e) { c = 'NOT COMPARED ' + e.message.slice(0, 80); } if (c !== 'IDENTICAL') bad++; console.log(x + '  →  ' + c); } console.log(bad ? `${bad} subject(s) differ` : `ALL ${ops.length} IDENTICAL`); })();
