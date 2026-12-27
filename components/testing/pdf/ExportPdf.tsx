@@ -41,13 +41,14 @@ import { fracNodes } from '../../math/inlineFrac';
 import { radText } from '../../operations/grade8/pyGeo';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
-import { A4_W, jpegPdf, type PdfPage, type PdfWord } from '../../../lib/pdfWrite';
+import { A4_W, jpegPdf, type PdfLink, type PdfPage, type PdfWord } from '../../../lib/pdfWrite';
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
 import { PdfProgress } from './PdfProgress';
 import { TotalPages, usePagesShown } from './PdfCount';
 import { lessonFile } from './pdfName';
+import { PdfContents, type ContentsRow } from './PdfContents';
 import { HEAD, HeadName, LESSONS_CRUMB, PdfHead, crumbsOf, type Crumb } from './PdfHead';
 
 // ——— what goes in ———
@@ -76,6 +77,8 @@ const hasShow = (d: LessonDef): boolean => !!d.examples && !d.soon;
 // ——— the A4 page: 794 × 1123 CSS pixels (96 a inch) ———
 // (it. 989) FOOT: the stamp's room (PdfStampFoot: whose, when, the export code, the QR code) — was 28
 export const PW = 794, PH = 1123, PAD_X = 44, PAD_Y = 40, FOOT = STAMP_FOOT + STAMP_LINE, GAP = 12;
+/** a page's size and its margins, for the first page (PdfContents) */
+export const PAGE = { w: PW, h: PH, x: PAD_X, y: PAD_Y };
 export const ROOM = PH - 2 * PAD_Y - HEAD - FOOT;
 // (it. 991) room kept free above the foot at first, and how far a drawn page's content runs past its foot (0: it fits)
 export const SLACK = 16;
@@ -121,6 +124,12 @@ export const pageWords = (el: HTMLElement): PdfWord[] => {
     }
   });
   return out;
+};
+
+/** (it. 1126) the places of a page that jump to another one: what has data-pdf-to, the page's number (the rows of the contents) */
+export const pageLinks = (el: HTMLElement): PdfLink[] => {
+  const pr = el.getBoundingClientRect(), f = A4_W / PW;
+  return Array.from(el.querySelectorAll<HTMLElement>('[data-pdf-to]'), a => { const r = a.getBoundingClientRect(); return { x: (r.left - pr.left) * f, y: (r.top - pr.top) * f, w: r.width * f, h: r.height * f, to: Number(a.dataset.pdfTo) }; });
 };
 
 // (html-to-image copies an <svg> whole, as it is written: what its parts look like by their classes (the page's styles)
@@ -223,6 +232,32 @@ const PageView = memo(function PageView({ pg, k, of, items, doc, stamp }: { pg: 
   );
 });
 
+// (it. 1125) the table of contents, from the pages as they are laid out (`pages`: each one's cards; the contents are page 1, so the
+// first of these is page 2): every lesson, then the answers; of one lesson alone, its parts
+const PART_ABOUT: Record<Sec['label'], string> = { Learn: 'the idea, step by step', 'Show me': 'examples, worked out', 'Try it': 'exercises for you' };
+function contentsOf(doc: Doc, items: Item[], pages: number[][]): ContentsRow[] {
+  const pageOf = new Map<number, number>();
+  pages.forEach((pg, k) => pg.forEach(i => pageOf.set(i, k + 2)));
+  const on = (i: number) => pageOf.get(i) ?? 2;
+  const ans = items.findIndex(it => it.kind === 'anstitle'), end = ans < 0 ? items.length : ans;
+  const rows: ContentsRow[] = [];
+  if (doc.lessons.length > 1) {
+    const adv = doc.lessons.some(l => l.def.part === 'advanced');
+    doc.lessons.forEach((l, li) => {
+      const part = l.def.part === 'advanced' ? 'Advanced' : 'Basic';
+      if (adv && (li === 0 || (doc.lessons[li - 1].def.part === 'advanced') !== (l.def.part === 'advanced'))) rows.push({ group: part });
+      const from = items.findIndex(it => it.kind === 'title' && it.li === li), next = items.findIndex((it, i) => i > from && it.kind === 'title');
+      const at = on(from), last = on((next < 0 ? end : next) - 1);
+      rows.push({ n: l.n, name: l.def.title, about: fracNodes(l.def.sub), pages: last - at + 1, at });
+    });
+  } else {
+    const secs = items.flatMap((it, i) => (it.kind === 'sec' ? [{ i, label: it.label as Sec['label'] }] : []));
+    secs.forEach((s, k) => rows.push({ n: k + 1, name: s.label, about: PART_ABOUT[s.label], pages: on((secs[k + 1]?.i ?? end) - 1) - on(s.i) + 1, at: on(s.i) }));
+  }
+  if (ans >= 0) rows.push({ n: '✓', tone: { bg: '#dcfce7', c: '#15803d' }, name: 'Answers', about: 'to the Try it exercises', pages: on(items.length - 1) - on(ans) + 1, at: on(ans) });
+  return rows;
+}
+
 // (it. 1122) how long one go at the pages may keep the browser busy
 const BUSY_MS = 40;
 
@@ -295,11 +330,13 @@ function PdfDoc({ doc, onLaid, stamp = null }: { doc: Doc; onLaid: (pages: numbe
     })();
     return () => { live = false; };
   }, [items, slack, pages, upto]);
-  useEffect(() => { if (pages && upto >= pages.length && !again.current) onLaid(pages.length); }, [pages, upto, onLaid]);
+  useEffect(() => { if (pages && upto >= pages.length && !again.current) onLaid(pages.length + 1); }, [pages, upto, onLaid]);
   if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.slice(0, upto).map((it, i) => <div key={i}><ItemView it={it} doc={doc} /></div>)}</div>;
   return (
-    <div ref={wrap}>
-      {pages.slice(0, upto).map((pg, k) => <PageView key={k} pg={pg} k={k} of={pages.length} items={items} doc={doc} stamp={stamp} />)}
+    <div>
+      <PdfContents crumbs={doc.crumbs} line={doc.lessons.length === 1 ? <>Lesson {doc.lessons[0].n} · {doc.lessons[0].def.title}</> : undefined} rows={contentsOf(doc, items, pages)} pages={pages.length + 1} stamp={stamp} size={PAGE}
+        note={`${doc.lessons.length > 1 ? `${doc.lessons.length} lessons · ` : ''}${pages.length + 1} pages`} />
+      <div ref={wrap}>{pages.slice(0, upto).map((pg, k) => <PageView key={k} pg={pg} k={k + 1} of={pages.length + 1} items={items} doc={doc} stamp={stamp} />)}</div>
     </div>
   );
 }
@@ -435,7 +472,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         if (grey) toGrey(c);
         const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/jpeg', 0.92));
         if (!blob) throw new Error('A page could not be drawn.');
-        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]) });
+        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]), links: pageLinks(els[k]) });
       }
       if (stop.current) return;
       setPhase({ at: 'run', done: els.length, label: 'Saving…' });
@@ -470,6 +507,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         <h2 id="pdf-title" className="relative pr-9 text-[1.1rem] sm:text-[1.2rem] font-black leading-tight text-[#c4b5fd]">{at === null ? 'Export lessons as PDF' : 'Export this lesson as PDF'}</h2>
         <div className="relative mt-1 text-[0.78rem] text-zinc-400">{doc.crumb}</div>
         <ul className="relative mt-3 space-y-0.5">
+          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>A first page with the contents</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{what}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{parts}</li>
           {tries && <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Try it answers on the last {at === null ? 'pages' : 'page'}</li>}

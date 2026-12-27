@@ -1,0 +1,53 @@
+"use client";
+
+// (it. 1125, Julian) The first page of every exported PDF (one lesson, all of a subject's, a test's results): our brand, big — as at
+// the head of the other pages —, what the file is ("8th grade · Volume · Lessons") and a table of contents: what is in it, how many
+// pages each part has and at which page it starts (it. 1126: a click on a row, in the PDF, goes there: data-pdf-to, pageLinks). This page is page 1. The rows share the room there is: always one page
+import type { ReactElement, ReactNode } from 'react';
+import type { Stamp } from '../../../lib/exportStamp';
+import { PdfStampFoot } from './PdfStamp';
+import { Brand, metal, type Crumb } from './PdfHead';
+
+/** a row: `n` in the small square at its left, its name, a few words about it, how many pages, the page it starts at; or a group's name */
+export type ContentsRow = { group: string } | { n?: ReactNode; tone?: { bg: string; c: string }; name: ReactNode; about?: ReactNode; pages?: number; at: number };
+
+const PLATE = 232, GAP = 22, VIOLET = { bg: '#ede9fe', c: '#6d28d9' };
+const many = (n: number) => `${n} page${n === 1 ? '' : 's'}`;
+
+export function PdfContents({ crumbs, line, note, rows, pages, stamp, size }: { crumbs: Crumb[]; line?: ReactNode; note: ReactNode; rows: ContentsRow[]; pages: number; stamp: Stamp | null; size: { w: number; h: number; x: number; y: number } }): ReactElement {
+  const school = /School$/.test(crumbs[0]?.t ?? '') ? crumbs[0] : null, what = school ? crumbs.slice(1) : crumbs;
+  // (the title in one line, however long the subject's name)
+  const big = Math.min(34, 1080 / what.map(k => k.t).join(' · ').length);
+  return (
+    <div data-pdf-page={0} data-pdf-li={0} data-pdf-contents className="flex flex-col bg-white text-zinc-900" style={{ width: size.w, height: size.h, padding: `${size.y}px ${size.x}px`, boxSizing: 'border-box' }}>
+      <div className="flex-none flex flex-col items-center justify-center rounded-[18px] px-[24px] text-center" style={{ height: PLATE, marginBottom: GAP, background: 'linear-gradient(165deg, #1b2b34 0%, #111a21 55%, #0d1319 100%)', boxShadow: 'inset 0 1px 0 rgba(190, 236, 242, 0.28), inset 0 0 0 1px rgba(92, 195, 207, 0.28)' }}>
+        <Brand size={66} />
+        {school && <div className="mt-[14px] text-[13px] font-bold uppercase leading-none tracking-[0.14em]"><span className="inline-block" style={metal(school.c)}>{school.t}</span></div>}
+        <div className="mt-[10px] flex items-center justify-center font-black leading-[1.2] whitespace-nowrap" style={{ fontSize: big }}>
+          {what.map((k, i) => <span key={i} className="inline-flex items-center">{i > 0 && <b className="mx-[0.3em]" style={{ color: '#6d828e' }}>·</b>}<span className="inline-block" style={metal(k.c)}>{k.t}</span></span>)}
+        </div>
+        {line && <div className="mt-[5px] text-[18px] font-bold leading-[1.3] text-zinc-100">{line}</div>}
+        <div className="mt-[8px] text-[13px] leading-none text-zinc-400">{note}</div>
+      </div>
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-none flex items-end justify-between pb-[7px] border-b-2 border-zinc-300">
+          <span className="text-[24px] font-black leading-none text-zinc-900">Contents</span>
+          <span className="text-[11px] font-black uppercase leading-none tracking-[0.14em] text-zinc-500">Page</span>
+        </div>
+        {rows.map((r, i) => 'group' in r
+          ? <div key={i} className="flex-1 min-h-0 max-h-[38px] flex items-end pb-[5px] text-[12px] font-black uppercase leading-none tracking-[0.18em] text-sky-700">{r.group}</div>
+          : (
+            <div key={i} data-pdf-to={r.at} className="flex-1 min-h-0 max-h-[46px] flex items-center gap-[12px] border-b border-zinc-200 text-[15px] leading-[1.15]">
+              {r.n !== undefined && <span className="flex-none grid place-items-center w-[24px] h-[24px] rounded-[7px] text-[12.5px] font-black" style={{ background: (r.tone ?? VIOLET).bg, color: (r.tone ?? VIOLET).c }}>{r.n}</span>}
+              <span className="flex-none font-black text-zinc-900 whitespace-nowrap">{r.name}</span>
+              {r.about && <span className="min-w-0 text-[13px] text-zinc-500 whitespace-nowrap [overflow-x:clip]">{r.about}</span>}
+              <span aria-hidden="true" className="flex-1 min-w-[20px] h-0 self-center translate-y-[5px] border-b-[2px] border-dotted border-zinc-300" />
+              {r.pages !== undefined && <span className="flex-none text-[13px] text-zinc-500">{many(r.pages)}</span>}
+              <span className="flex-none w-[34px] text-right text-[16px] font-black tabular-nums text-zinc-900">{r.at}</span>
+            </div>
+          ))}
+      </div>
+      <PdfStampFoot stamp={stamp} page={1} pages={pages} />
+    </div>
+  );
+}

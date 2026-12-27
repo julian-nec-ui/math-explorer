@@ -28,7 +28,7 @@ export const crumbsOf = (grade: number | null, opLabel: string, more: Crumb[]): 
 export const TEST_CRUMB: Crumb = { t: 'Test', c: SILVER }, LESSONS_CRUMB: Crumb = { t: 'Lessons', c: SILVER };
 
 // a colour as a metal: lighter on top, the colour in the middle, a little darker at the foot (GradePath's)
-const metal = (c: string): CSSProperties => ({
+export const metal = (c: string): CSSProperties => ({
   backgroundImage: `linear-gradient(180deg, color-mix(in srgb, ${c} 35%, #fff) 0%, ${c} 60%, color-mix(in srgb, ${c} 82%, #000) 100%)`,
   WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
 });
@@ -37,13 +37,15 @@ const metal = (c: string): CSSProperties => ({
 const Foot = ({ x, y }: { x: number; y: number }) => (
   <i aria-hidden="true" style={{ position: 'absolute', left: `${x}em`, top: `${y}em`, width: '0.185em', height: '0.08em', visibility: 'visible', background: 'linear-gradient(180deg, #ff5c93 0%, #e0306f 30%, #b30047 65%, #7a0030 100%)' }} />
 );
-function Brand(): ReactElement {
-  const word: CSSProperties = { display: 'inline-block', fontWeight: 900, fontSize: 31, lineHeight: 1, letterSpacing: '-0.01em', whiteSpace: 'nowrap', paddingBottom: '0.22em' };
+/** the brand in one line, its letters `size` px (31 at the head of a page, bigger on the first page, PdfContents) */
+export function Brand({ size = 31 }: { size?: number }): ReactElement {
+  const z = Math.max(1, size / 45); // (the letters' depth, thicker on the big one)
+  const word: CSSProperties = { display: 'inline-block', fontWeight: 900, fontSize: size, lineHeight: 1, letterSpacing: '-0.01em', whiteSpace: 'nowrap', paddingBottom: '0.22em' };
   return (
-    <span style={{ position: 'relative', display: 'inline-block', height: 37 }}>
+    <span style={{ position: 'relative', display: 'inline-block', height: Math.round((size * 37) / 31) }}>
       <span style={{ ...word, backgroundImage: 'linear-gradient(180deg, #d8f4f6 0%, #9fdfe6 25%, #5cc3cf 55%, #2a9fae 80%, #1f8a97 100%)', backgroundSize: '100% 1em', backgroundRepeat: 'no-repeat', backgroundColor: '#1f8a97',
         WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
-        filter: 'drop-shadow(0 1px 0 #0a8795) drop-shadow(0 1px 0 #0b545e) drop-shadow(0 1px 0 #03252a) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6))' }}>Math Explorer</span>
+        filter: `drop-shadow(0 ${z}px 0 #0a8795) drop-shadow(0 ${z}px 0 #0b545e) drop-shadow(0 ${z}px 0 #03252a) drop-shadow(0 ${3 * z}px ${4 * z}px rgba(0, 0, 0, 0.6))` }}>Math Explorer</span>
       {/* (a copy, unseen, that only places the two feet: outside the metal's filter; hidden words are not copied into the PDF's text) */}
       <span aria-hidden="true" style={{ ...word, position: 'absolute', left: 0, top: 0, visibility: 'hidden' }}>
         Mat<span style={{ position: 'relative' }}>h<Foot x={0.39} y={0.955} /></span> Ex<span style={{ position: 'relative' }}>p<Foot x={0.04} y={1.142} /></span>lorer

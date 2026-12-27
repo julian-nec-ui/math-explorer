@@ -13,7 +13,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
 import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
-import { DPI_RATIO, GAP, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, toGrey } from './ExportPdf';
+import { DPI_RATIO, GAP, PAGE, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageLinks, pageOver, pageWords, schoolOf, toGrey } from './ExportPdf';
 import { drawn } from '../drawn';
 import { PdfProgress } from './PdfProgress';
 import { TotalPages, usePagesShown } from './PdfCount';
@@ -23,6 +23,7 @@ import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot } from './PdfStamp';
 import { testFile } from './pdfName';
+import { PdfContents, type ContentsRow } from './PdfContents';
 import { HeadName, PdfHead, TEST_CRUMB, crumbsOf, type Crumb } from './PdfHead';
 import { fracNodes } from '../../math/inlineFrac';
 import { ResultChart } from '../ResultChart';
@@ -110,6 +111,18 @@ function ItemView({ it, r }: { it: Item; r: TestRun }): ReactElement {
   );
 }
 
+// (it. 1125) the table of contents: the result, every question (✓ / ✗, and where it is), the last results
+function contentsOf(r: TestRun, items: Item[], pages: number[][]): ContentsRow[] {
+  const at = (i: number) => pages.findIndex(pg => pg.includes(i)) + 2; // (the contents are page 1)
+  return items.flatMap((it, i): ContentsRow[] => {
+    if (it.kind === 'sum') return [{ name: 'The result', about: 'how the test ended, the score', at: at(i) }];
+    if (it.kind === 'hist') return [{ name: `Your last ${r.level.label} tests`, at: at(i) }];
+    if (it.kind === 'sec') return items[i + 1]?.kind === 'row' ? [{ group: it.label }] : [];
+    const x = r.rows[it.i];
+    return [{ n: it.i + 1, tone: x.ok ? { bg: '#dcfce7', c: '#15803d' } : { bg: '#ffe4e6', c: '#be123c' }, name: `Question ${it.i + 1}`, about: x.ok ? 'right' : x.given === null ? 'no answer' : 'not right', at: at(i) }];
+  });
+}
+
 function TestDoc({ r, onlyMissed, crumbs, onLaid, stamp = null }: { r: TestRun; onlyMissed: boolean; crumbs: Crumb[]; onLaid: (n: number) => void; stamp?: Stamp | null }): ReactElement {
   const items = useMemo((): Item[] => {
     const idx = r.rows.map((_, i) => i).filter(i => !onlyMissed || !r.rows[i].ok);
@@ -148,17 +161,19 @@ function TestDoc({ r, onlyMissed, crumbs, onLaid, stamp = null }: { r: TestRun; 
     })();
     return () => { live = false; };
   }, [items, slack]);
-  useEffect(() => { if (pages) onLaid(pages.length); }, [pages, onLaid]);
+  useEffect(() => { if (pages) onLaid(pages.length + 1); }, [pages, onLaid]);
   if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.map((it, i) => <div key={i}><ItemView it={it} r={r} /></div>)}</div>;
   return (
-    <div ref={wrap}>
-      {pages.map((pg, k) => (
-        <div key={k} data-pdf-page={k} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
+    <div>
+      <PdfContents crumbs={crumbs} line="Test results" rows={contentsOf(r, items, pages)} pages={pages.length + 1} stamp={stamp} size={PAGE}
+        note={`Score ${r.rows.filter(x => x.ok).length} / ${r.total} · ${when(r.at)} · ${pages.length + 1} pages`} />
+      <div ref={wrap}>{pages.map((pg, k) => (
+        <div key={k} data-pdf-page={k + 1} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
           <PdfHead crumbs={crumbs} right={<><HeadName>Test results</HeadName><div>Test type: <b style={{ color: r.level.color }}>{r.level.label}</b></div><div className="font-bold" style={{ color: END_LOOK[r.ending.kind].c }}>{r.ending.title}</div></>} />
           <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} r={r} />)}</div>
-          <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
+          <PdfStampFoot stamp={stamp} page={k + 2} pages={pages.length + 1} />
         </div>
-      ))}
+      ))}</div>
     </div>
   );
 }
@@ -226,7 +241,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         if (grey) toGrey(c);
         const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/jpeg', 0.92));
         if (!blob) throw new Error('A page could not be drawn.');
-        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]) });
+        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]), links: pageLinks(els[k]) });
       }
       if (stop.current) return;
       // (it. 990) the question still open: the file waits for the answer — Yes: nothing is saved; No: saved now
@@ -253,6 +268,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         <h2 id="tpdf-title" className="relative pr-9 text-[1.1rem] sm:text-[1.2rem] font-black leading-tight text-[#c4b5fd]">Export the results as PDF</h2>
         <div className="relative mt-1 text-[0.78rem] text-zinc-400">{crumb}</div>
         <ul className="relative mt-3 space-y-0.5">
+          <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>A first page with the contents</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>Score {score} / {r.total}, time {mmss(r.ms)}, the date</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>How the test ended: {r.ending.title.toLowerCase()}</li>
           <li className="flex gap-2"><span className="text-green-400" aria-hidden="true">✓</span>{onlyMissed ? `The ${missed} missed` : `All ${r.total} questions`}{r.rows.some(x => x.pic) ? ', with their pictures' : ''}</li>

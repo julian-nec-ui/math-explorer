@@ -5,7 +5,10 @@
 // (a word: where it starts and its baseline, in points from the page's top left; its size; how wide it is drawn, in %
 // of Helvetica's own width for it)
 export type PdfWord = { x: number; y: number; size: number; tz: number; s: string };
-export type PdfPage = { jpeg: Uint8Array; w: number; h: number; words: PdfWord[] };
+// (it. 1126, Julian) a place on a page that jumps to another page as it is clicked (the hand shows over it): its box, in points
+// from the page's top left, and the page it goes to (1: the first)
+export type PdfLink = { x: number; y: number; w: number; h: number; to: number };
+export type PdfPage = { jpeg: Uint8Array; w: number; h: number; words: PdfWord[]; links?: PdfLink[] };
 
 // (A4 in points, 1/72 inch)
 export const A4_W = 595.28, A4_H = 841.89;
@@ -45,9 +48,13 @@ export function jpegPdf(pages: PdfPage[], title: string): Blob {
   obj(2, [`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + 3 * i} 0 R`).join(' ')}] >>`]);
   obj(3, [`<< /Title (${ascii(title)}) /Producer (Math Explorer) >>`]);
   obj(4, ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']);
+  // (the links after all of the pages; one to a page that isn't there is left out)
+  const links = pages.map(p => (p.links ?? []).filter(l => l.to >= 1 && l.to <= pages.length));
+  let link = 5 + 3 * pages.length;
+  const first = links.map(ls => { const n = link; link += ls.length; return n; });
   pages.forEach((p, i) => {
     const a = 5 + 3 * i;
-    obj(a, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_W} ${A4_H}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> /Font << /F1 4 0 R >> >> /Contents ${a + 1} 0 R >>`]);
+    obj(a, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_W} ${A4_H}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> /Font << /F1 4 0 R >> >> /Contents ${a + 1} 0 R${links[i].length ? ` /Annots [${links[i].map((_, k) => `${first[i] + k} 0 R`).join(' ')}]` : ''} >>`]);
     // (the picture over the whole page; then the words, invisible — text render mode 3)
     const bytes: number[] = [];
     const add = (s: string) => { for (let k = 0; k < s.length; k++) bytes.push(s.charCodeAt(k)); };
@@ -64,7 +71,9 @@ export function jpegPdf(pages: PdfPage[], title: string): Blob {
     obj(a + 1, [`<< /Length ${draw.length} >>\nstream\n`, draw, '\nendstream']);
     obj(a + 2, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`, p.jpeg, '\nendstream']);
   });
-  const last = 4 + 3 * pages.length;
+  // (to the top of the page, the reader's own zoom kept)
+  links.forEach((ls, i) => ls.forEach((l, k) => obj(first[i] + k, [`<< /Type /Annot /Subtype /Link /Rect [${num(l.x)} ${num(A4_H - l.y - l.h)} ${num(l.x + l.w)} ${num(A4_H - l.y)}] /Border [0 0 0] /F 4 /Dest [${5 + 3 * (l.to - 1)} 0 R /XYZ 0 ${A4_H} 0] >>`])));
+  const last = link - 1;
   const xref = len;
   push(`xref\n0 ${last + 1}\n0000000000 65535 f \n`);
   for (let k = 1; k <= last; k++) push(`${String(offs[k]).padStart(10, '0')} 00000 n \n`);

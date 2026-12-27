@@ -456,24 +456,125 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   background: radial-gradient(circle, #fff 0%, rgba(196, 181, 253, 0.8) 40%, transparent 70%); }
 .mx-pdf-fill.mx-pdf-full { background: linear-gradient(90deg, #22c55e, #4ade80); }
 .mx-pdf-fill.mx-pdf-full::after { display: none; }
-/* (it. 1122, Julian) the pages being counted (PdfCount): five small dots, a metallic white light going through them and back.
-   Each dot has the light of the way to the right (::before) and of the way back (::after; the two ends have only one), the same
-   pulse, each in its turn: 8 steps there and back; as one goes out the next comes up */
-.mx-pdf-dots { --step: 0.12s; display: inline-flex; align-items: center; gap: 0.1rem; height: 1.5rem; }
-.mx-pdf-dots i { position: relative; width: 0.36rem; height: 0.36rem; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #7b7d80 0%, #6c6a80 38%, #4d427d 100%); }
-.mx-pdf-dots i::before, .mx-pdf-dots i:not(:first-child):not(:last-child)::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #fff 0%, #f1f4f8 45%, #b4bcc6 100%); box-shadow: 0 0 0.32rem 0.07rem rgba(232, 238, 250, 0.7);
-  opacity: 0; will-change: transform, opacity; animation: mxPdfLight calc(8 * var(--step)) ease-in-out infinite; animation-delay: calc((var(--k) - 8) * var(--step)); }
-.mx-pdf-dots i:not(:first-child):not(:last-child)::after { animation-delay: calc(var(--k) * -1 * var(--step)); }
-@keyframes mxPdfLight { 0%, 100% { opacity: 1; transform: scale(1.07); } 18%, 82% { opacity: 0; transform: scale(1); } }
-/* (then the dots go out, and the three lines come softly from above, one after another) */
+/* (it. 1124, Julian) the pages being counted (PdfCount): sheets flying in an arc from the left, growing, onto a pile at the
+   right. --beat: from one landing to the next. --go: how far they go; --edge: how much of a sheet under the top one is seen;
+   --out: how far the last one goes as it fades. The pile: --i 0 the top one, 1 and 2 the edges; in a beat each moves to the
+   next place, the last out. (it. 1125, Julian: fluid, no jerk, no stop) A flight (1.5 beats: it is one of the pile before the next comes over it) is one damped spring, from rest to
+   its place, a hair past it and softly back; the next sheet sets off as this one touches the pile, and the pile makes room for
+   it as it comes. Every curve written out in small steps (linear between them), so there is no corner in the movement */
+.mx-pdf-fly { --beat: 0.56s; --go: 4.2rem; --edge: 0.17rem; --out: 0.7rem; position: relative; display: block; height: 2.75rem; width: 6.6rem; }
+@media (width < 380px) { .mx-pdf-fly { --go: 1.9rem; --out: 0.25rem; width: 4rem; } }
+.mx-pdf-fly .fly, .mx-pdf-fly .pile { position: absolute; left: 0; bottom: 0; width: 1.65rem; opacity: 0; will-change: transform, opacity; }
+.mx-pdf-fly .fly > svg, .mx-pdf-fly .pile > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mx-pdf-fly .fly { animation: mxPdfArc calc(2 * var(--beat)) linear calc(var(--i) * var(--beat)) infinite; }
+.mx-pdf-fly .pile { animation: mxPdfPile var(--beat) linear calc((1.5 + var(--i)) * var(--beat)) infinite; }
+.mx-pdf-fly .pile.out { animation-name: mxPdfOut; }
+@keyframes mxPdfArc {
+  0% { opacity: 0.000; transform: translate(calc(var(--go) * 0.0000), 0.9500rem) perspective(7rem) rotateY(-58.00deg) rotateZ(-20.00deg) scale(0.2000); }
+  1.562% { opacity: 0.010; transform: translate(calc(var(--go) * 0.0071), 0.9244rem) perspective(7rem) rotateY(-57.75deg) rotateZ(-19.83deg) scale(0.2027); }
+  3.125% { opacity: 0.065; transform: translate(calc(var(--go) * 0.0265), 0.8542rem) perspective(7rem) rotateY(-57.05deg) rotateZ(-19.37deg) scale(0.2123); }
+  4.688% { opacity: 0.180; transform: translate(calc(var(--go) * 0.0558), 0.7489rem) perspective(7rem) rotateY(-55.99deg) rotateZ(-18.67deg) scale(0.2289); }
+  6.25% { opacity: 0.347; transform: translate(calc(var(--go) * 0.0928), 0.6177rem) perspective(7rem) rotateY(-54.66deg) rotateZ(-17.79deg) scale(0.2519); }
+  7.812% { opacity: 0.539; transform: translate(calc(var(--go) * 0.1356), 0.4700rem) perspective(7rem) rotateY(-53.12deg) rotateZ(-16.79deg) scale(0.2804); }
+  9.375% { opacity: 0.725; transform: translate(calc(var(--go) * 0.1826), 0.3152rem) perspective(7rem) rotateY(-51.43deg) rotateZ(-15.70deg) scale(0.3132); }
+  10.94% { opacity: 0.873; transform: translate(calc(var(--go) * 0.2324), 0.1622rem) perspective(7rem) rotateY(-49.63deg) rotateZ(-14.56deg) scale(0.3494); }
+  12.5% { opacity: 0.965; transform: translate(calc(var(--go) * 0.2839), 0.0187rem) perspective(7rem) rotateY(-47.78deg) rotateZ(-13.40deg) scale(0.3880); }
+  14.06% { opacity: 0.998; transform: translate(calc(var(--go) * 0.3360), -0.1090rem) perspective(7rem) rotateY(-45.90deg) rotateZ(-12.23deg) scale(0.4283); }
+  15.62% { opacity: 1.000; transform: translate(calc(var(--go) * 0.3880), -0.2165rem) perspective(7rem) rotateY(-44.03deg) rotateZ(-11.10deg) scale(0.4693); }
+  17.19% { opacity: 1.000; transform: translate(calc(var(--go) * 0.4391), -0.3016rem) perspective(7rem) rotateY(-42.19deg) rotateZ(-9.99deg) scale(0.5105); }
+  18.75% { opacity: 1.000; transform: translate(calc(var(--go) * 0.4888), -0.3639rem) perspective(7rem) rotateY(-40.40deg) rotateZ(-8.94deg) scale(0.5513); }
+  20.31% { opacity: 1.000; transform: translate(calc(var(--go) * 0.5367), -0.4042rem) perspective(7rem) rotateY(-38.68deg) rotateZ(-7.94deg) scale(0.5911); }
+  21.88% { opacity: 1.000; transform: translate(calc(var(--go) * 0.5825), -0.4250rem) perspective(7rem) rotateY(-37.03deg) rotateZ(-7.01deg) scale(0.6297); }
+  23.44% { opacity: 1.000; transform: translate(calc(var(--go) * 0.6259), -0.4290rem) perspective(7rem) rotateY(-35.47deg) rotateZ(-6.15deg) scale(0.6667); }
+  25% { opacity: 1.000; transform: translate(calc(var(--go) * 0.6668), -0.4194rem) perspective(7rem) rotateY(-34.00deg) rotateZ(-5.35deg) scale(0.7019); }
+  26.56% { opacity: 1.000; transform: translate(calc(var(--go) * 0.7050), -0.3995rem) perspective(7rem) rotateY(-32.62deg) rotateZ(-4.62deg) scale(0.7352); }
+  28.12% { opacity: 1.000; transform: translate(calc(var(--go) * 0.7405), -0.3722rem) perspective(7rem) rotateY(-31.34deg) rotateZ(-3.96deg) scale(0.7663); }
+  29.69% { opacity: 1.000; transform: translate(calc(var(--go) * 0.7733), -0.3401rem) perspective(7rem) rotateY(-30.16deg) rotateZ(-3.37deg) scale(0.7952); }
+  31.25% { opacity: 1.000; transform: translate(calc(var(--go) * 0.8034), -0.3055rem) perspective(7rem) rotateY(-29.08deg) rotateZ(-2.84deg) scale(0.8220); }
+  32.81% { opacity: 1.000; transform: translate(calc(var(--go) * 0.8309), -0.2700rem) perspective(7rem) rotateY(-28.09deg) rotateZ(-2.37deg) scale(0.8465); }
+  34.38% { opacity: 1.000; transform: translate(calc(var(--go) * 0.8559), -0.2349rem) perspective(7rem) rotateY(-27.19deg) rotateZ(-1.96deg) scale(0.8689); }
+  35.94% { opacity: 1.000; transform: translate(calc(var(--go) * 0.8784), -0.2014rem) perspective(7rem) rotateY(-26.38deg) rotateZ(-1.60deg) scale(0.8892); }
+  37.5% { opacity: 1.000; transform: translate(calc(var(--go) * 0.8986), -0.1700rem) perspective(7rem) rotateY(-25.65deg) rotateZ(-1.28deg) scale(0.9074); }
+  39.06% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9165), -0.1411rem) perspective(7rem) rotateY(-25.01deg) rotateZ(-1.02deg) scale(0.9237); }
+  40.62% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9324), -0.1149rem) perspective(7rem) rotateY(-24.43deg) rotateZ(-0.79deg) scale(0.9381); }
+  42.19% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9463), -0.0917rem) perspective(7rem) rotateY(-23.93deg) rotateZ(-0.60deg) scale(0.9508); }
+  43.75% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9584), -0.0712rem) perspective(7rem) rotateY(-23.50deg) rotateZ(-0.44deg) scale(0.9619); }
+  45.31% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9689), -0.0534rem) perspective(7rem) rotateY(-23.12deg) rotateZ(-0.31deg) scale(0.9714); }
+  46.88% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9778), -0.0382rem) perspective(7rem) rotateY(-22.80deg) rotateZ(-0.21deg) scale(0.9796); }
+  48.44% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9852), -0.0254rem) perspective(7rem) rotateY(-22.53deg) rotateZ(-0.13deg) scale(0.9864); }
+  50% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9914), -0.0147rem) perspective(7rem) rotateY(-22.31deg) rotateZ(-0.07deg) scale(0.9921); }
+  51.56% { opacity: 1.000; transform: translate(calc(var(--go) * 0.9965), -0.0061rem) perspective(7rem) rotateY(-22.13deg) rotateZ(-0.02deg) scale(0.9967); }
+  53.12% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0005), 0.0008rem) perspective(7rem) rotateY(-21.98deg) rotateZ(-0.00deg) scale(1.0000); }
+  54.69% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0035), 0.0061rem) perspective(7rem) rotateY(-21.87deg) rotateZ(-0.00deg) scale(1.0000); }
+  56.25% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0058), 0.0099rem) perspective(7rem) rotateY(-21.79deg) rotateZ(-0.00deg) scale(1.0000); }
+  57.81% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0073), 0.0125rem) perspective(7rem) rotateY(-21.74deg) rotateZ(-0.00deg) scale(1.0000); }
+  59.38% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0082), 0.0141rem) perspective(7rem) rotateY(-21.70deg) rotateZ(-0.00deg) scale(1.0000); }
+  60.94% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0086), 0.0148rem) perspective(7rem) rotateY(-21.69deg) rotateZ(-0.00deg) scale(1.0000); }
+  62.5% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0085), 0.0147rem) perspective(7rem) rotateY(-21.69deg) rotateZ(-0.00deg) scale(1.0000); }
+  64.06% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0081), 0.0139rem) perspective(7rem) rotateY(-21.71deg) rotateZ(-0.00deg) scale(1.0000); }
+  65.62% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0074), 0.0127rem) perspective(7rem) rotateY(-21.73deg) rotateZ(-0.00deg) scale(1.0000); }
+  67.19% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0064), 0.0110rem) perspective(7rem) rotateY(-21.77deg) rotateZ(-0.00deg) scale(1.0000); }
+  68.75% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0053), 0.0091rem) perspective(7rem) rotateY(-21.81deg) rotateZ(-0.00deg) scale(1.0000); }
+  70.31% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0040), 0.0069rem) perspective(7rem) rotateY(-21.86deg) rotateZ(-0.00deg) scale(1.0000); }
+  71.88% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0027), 0.0047rem) perspective(7rem) rotateY(-21.90deg) rotateZ(-0.00deg) scale(1.0000); }
+  73.44% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0013), 0.0023rem) perspective(7rem) rotateY(-21.95deg) rotateZ(-0.00deg) scale(1.0000); }
+  75% { opacity: 1.000; transform: translate(calc(var(--go) * 1.0000), 0.0000rem) perspective(7rem) rotateY(-22.00deg) rotateZ(-0.00deg) scale(1.0000); }
+  75.01%, 100% { opacity: 0; transform: translate(var(--go), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+}
+@keyframes mxPdfPile {
+  0% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.0000) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  5% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.0016) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  10% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.0115) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  15% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.0355) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  20% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.0764) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  25% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.1350) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  30% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.2099) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  35% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.2984) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  40% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.3967) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  45% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.5000) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  50% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.6033) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  55% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.7016) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  60% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.7901) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  65% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.8650) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  70% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.9236) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  75% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.9645) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  80% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.9885) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  85% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 0.9984) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  90% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 1.0000) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  95% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 1.0000) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  100% { opacity: 1; transform: translate(calc(var(--go) + (var(--i) + 1.0000) * var(--edge)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+}
+@keyframes mxPdfOut {
+  0% { opacity: 1.000; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.0000 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  5% { opacity: 0.998; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.0016 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  10% { opacity: 0.988; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.0115 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  15% { opacity: 0.965; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.0355 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  20% { opacity: 0.924; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.0764 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  25% { opacity: 0.865; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.1350 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  30% { opacity: 0.790; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.2099 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  35% { opacity: 0.702; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.2984 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  40% { opacity: 0.603; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.3967 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  45% { opacity: 0.500; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.5000 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  50% { opacity: 0.397; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.6033 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  55% { opacity: 0.298; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.7016 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  60% { opacity: 0.210; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.7901 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  65% { opacity: 0.135; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.8650 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  70% { opacity: 0.076; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.9236 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  75% { opacity: 0.035; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.9645 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  80% { opacity: 0.012; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.9885 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  85% { opacity: 0.002; transform: translate(calc(var(--go) + 2 * var(--edge) + 0.9984 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  90% { opacity: 0.000; transform: translate(calc(var(--go) + 2 * var(--edge) + 1.0000 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  95% { opacity: 0.000; transform: translate(calc(var(--go) + 2 * var(--edge) + 1.0000 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+  100% { opacity: 0.000; transform: translate(calc(var(--go) + 2 * var(--edge) + 1.0000 * var(--out)), 0rem) perspective(7rem) rotateY(-22deg) rotateZ(0deg) scale(1); }
+}
+/* (it. 1122: then they go out, and the three lines come softly from above, one after another) */
 .mx-pdf-count:not(.is-done) .mx-pdf-total { visibility: hidden; }
-.mx-pdf-work { transition: opacity 0.18s ease-out; }
-.is-done > .mx-pdf-work { opacity: 0; pointer-events: none; }
-.is-done > .mx-pdf-work .mx-pdf-dots i::before, .is-done > .mx-pdf-work .mx-pdf-dots i::after { animation-play-state: paused; }
-.is-done > .mx-pdf-total > * { animation: mxPdfFall 0.5s cubic-bezier(0.22, 0.9, 0.3, 1) 0.08s backwards; }
-.is-done > .mx-pdf-total > :nth-child(2) { animation-delay: 0.2s; }
-.is-done > .mx-pdf-total > :nth-child(3) { animation-delay: 0.32s; }
+.is-done > .mx-pdf-work { transition: opacity 0.14s ease-out, visibility 0s 0.14s; }
+.is-done > .mx-pdf-work { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.is-done > .mx-pdf-total > * { animation: mxPdfFall 0.5s cubic-bezier(0.22, 0.9, 0.3, 1) 0.14s backwards; }
+.is-done > .mx-pdf-total > :nth-child(2) { animation-delay: 0.26s; }
+.is-done > .mx-pdf-total > :nth-child(3) { animation-delay: 0.38s; }
 @keyframes mxPdfFall { from { opacity: 0; transform: translateY(-0.9rem); } }
 @keyframes mxPdfPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
 @keyframes mxPdfSweep { from { left: -40px; } to { left: 100%; } }
