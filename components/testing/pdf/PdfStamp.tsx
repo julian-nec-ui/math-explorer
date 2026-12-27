@@ -20,8 +20,8 @@ type Sizes = { text: number; qr: number; num: number };
 const SIZE: Sizes = { text: 9, qr: 63, num: 14.2 };
 // (the foot's own height, unchanged: the pages keep their cards; STAMP_LINE: the line's own room above it)
 export const STAMP_LINE = 0, STAMP_FOOT = 115;
-// (it. 1127) the grey line LIFT over the foot's top; it reaches at most OUT past the page's content on each side
-const LIFT = 4, OUT = 10;
+// (it. 1127) the grey line LIFT over the foot's top (0 since it. 1131: Julian, all of the foot 4 px lower); it reaches at most OUT past the page's content on each side
+const LIFT = 0, OUT = 10;
 /** (it. 1128, Julian: the line had another line right on it) the room between a page's last thing and the foot: AIR clear pixels over the grey line.
  *  Every page of every export keeps it (pageOver, PdfContents) */
 const AIR = 6;
@@ -38,7 +38,7 @@ export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page
   useLayoutEffect(() => { setPast(Math.max(0, Math.ceil(((wide.current?.offsetWidth ?? 0) / K - S.qr) / 2))); }, [pages, S.qr]);
   const line = Math.max(3, Math.min(OUT, past + 3)), inward = Math.max(0, past + 3 - line);
   // (from the top: "Visit us at:", the QR code, "Page n of N"; the three lines at the left start with the first)
-  const TOP = 9, qrTop = TOP + S.text + 5, last = qrTop + S.qr + 6;
+  const TOP = 13, qrTop = TOP + S.text + 5, last = qrTop + S.qr + 6;
   const small: CSSProperties = { position: 'absolute', fontSize: px(S.text), lineHeight: 1, fontWeight: 700, whiteSpace: 'nowrap', left: '50%', transform: 'translateX(-50%)', color: '#3f3f46' };
   const dash: CSSProperties = { height: px(1.3), width: px(S.num * 0.72), borderRadius: 999, background: '#71717a' };
   return (

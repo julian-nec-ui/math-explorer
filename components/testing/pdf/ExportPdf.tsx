@@ -476,10 +476,11 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]), links: pageLinks(els[k]) });
       }
       if (stop.current) return;
-      setPhase({ at: 'run', done: els.length, label: 'Saving…' });
+      setPhase(p => ({ at: 'run', done: els.length, label: p.at === 'run' ? p.label : '' }));
       // (it. 1127) the bar comes to its end first, then the file is saved
       await new Promise<void>(res => { full.current = res; window.setTimeout(res, FULL_MS); });
       if (stop.current) return;
+      setPhase({ at: 'run', done: els.length, label: 'Saving…' });
       // (it. 990) the question still open: the file waits for the answer — Yes: nothing is saved; No: saved now
       while (askRef.current && !stop.current) await new Promise(res => window.setTimeout(res, 100));
       if (stop.current) return;
@@ -559,8 +560,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         </div>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">
-            <PdfProgress pct={pct} ready={barReady(phase.done, pages)} onFull={onFull} />
-            <div className="mt-1.5 flex justify-between text-[0.78rem] text-zinc-300"><span>{phase.label}</span><span className="tabular-nums">{pct}%</span></div>
+            <PdfProgress pct={pct} label={phase.label} ready={barReady(phase.done, pages)} onFull={onFull} />
           </div>
         )}
         {phase.at === 'done' && <div className="relative mt-4 mx-pdf-track"><div className="mx-pdf-fill mx-pdf-full" style={{ width: '100%' }} /></div>}

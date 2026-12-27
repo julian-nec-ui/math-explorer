@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1130) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1131) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -623,6 +623,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - ⚠⚠ **IMPORTANT (Julian, 26 Dec 2026) — NIMIC NU SE TERMINĂ PREA REPEDE CA SĂ FIE VĂZUT.** Când aplicația lucrează la ceva (numără pagini, exportă), omul trebuie să vadă că se lucrează și apoi că s-a terminat, **chiar dacă sunt doar 3–4 pagini și treaba e gata pe loc**. O animație care clipește și dispare e ca și cum nu s-ar fi întâmplat nimic. Minimele de acum, **de păstrat la orice export, și la unul nou**:
   - „Working on pages” (numărarea): cel puțin **1,3 s** (`COUNT_MS`, PdfCount) — se așază două foi;
   - bara de export, cel mult 4 pagini: **un singur puls liniștit** până la capăt, **1,3 s** cu oprirea lui (`barReady`, `flight`, `SETTLE`, PdfProgress), abia apoi se salvează fișierul și apare „Done”;
+  - **procentul și bara merg mână în mână** (it. 1131): numărul e scris de bară, 100% apare exact când ajunge la capăt, apoi „Saving…”;
   - mai multe pagini: pulsuri rare, câte unul, pornite după primele 2 pagini (și 8% din bară), niciodată unul peste altul.
   Nici invers: un export mic nu așteaptă mult degeaba (două pulsuri = 2,4 s a fost prea mult). Animațiile merg și cât browserul e ocupat (doar opacity / transform).
 - **Orice export PDF, de orice fel (și unul nou), are (Julian, 26 Dec 2026):** (1) prima pagină = `PdfContents`: bannerul Math Explorer (h și p cu piciorul roșu), școala, „8th grade · Volume · Lessons”, cuprinsul (ce, câte pagini, la ce pagină), numerele luate din paginile așezate (`contentsOf`), niciodată scrise de mână; (2) rândurile cuprinsului sar la pagină (`data-pdf-to` → `pageLinks` → `PdfPage.links` → `lib/pdfWrite.ts`); (3) `PdfHead` sus și `PdfStampFoot` jos pe fiecare pagină (numărul din mijloc ȘI „Page n of N” rămân); (4) numele fișierului din `pdfName.ts`; (5) în fereastră, cât se numără paginile: `PdfCount` („Working on pages”, foile care zboară pe teanc, cel puțin o secundă), apoi „Total pages” vine de sus.
@@ -1297,3 +1298,9 @@ The same minimum font size had swollen the head's words: at the right "Lesson 1 
 - `PdfHead` and the banner of `PdfContents` are in `Fixed` now (`Brand` takes `size` and `k`). Their sizes are those written in the code: 9.5 px free over and under the words of every head.
 - Left as they are at his 18 px: the words of the lessons, the rows of the contents (they read well, the cards are measured with them).
 - Seen with 18 px letters: all 9 lessons and a test of Union & Intersection (the longest name), the pictures inside the PDF.
+
+### 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec)
+Julian: the grey line, "Visit us at:", the QR code and the words 4 px lower, all together; and "100%" was there before the bar was at its end — the two in sync, on every export.
+- `PdfStamp.tsx`: `LIFT` 0 (was 4), `TOP` 13 (was 9): everything of the foot moved by the same 4 px; `AIR` over the line stays.
+- `PdfProgress.tsx`: the number is written by the bar itself, frame by frame, from where its colour ends (before: from the pages made, which the calm bullets follow later); the colour grows with the bullet's head. The words under it ("Exporting page 3 of 6…") are still the page being made; "Saving…" only once the bar is full.
+- Measured every 8 ms: the number and the bar never more than 0.5% apart (the rounding), 100 in the same moment; a lesson and a test.

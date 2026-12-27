@@ -245,10 +245,11 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]), links: pageLinks(els[k]) });
       }
       if (stop.current) return;
-      setPhase({ at: 'run', done: els.length, label: 'Saving…' });
+      setPhase(p => ({ at: 'run', done: els.length, label: p.at === 'run' ? p.label : '' }));
       // (it. 1127) the bar comes to its end first, then the file is saved
       await new Promise<void>(res => { full.current = res; window.setTimeout(res, FULL_MS); });
       if (stop.current) return;
+      setPhase({ at: 'run', done: els.length, label: 'Saving…' });
       // (it. 990) the question still open: the file waits for the answer — Yes: nothing is saved; No: saved now
       while (askRef.current && !stop.current) await new Promise(res => window.setTimeout(res, 100));
       if (stop.current) return;
@@ -303,8 +304,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         </div>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">
-            <PdfProgress pct={pct} ready={barReady(phase.done, pages)} onFull={onFull} />
-            <div className="mt-1.5 flex justify-between text-[0.78rem] text-zinc-300"><span>{phase.label}</span><span className="tabular-nums">{pct}%</span></div>
+            <PdfProgress pct={pct} label={phase.label} ready={barReady(phase.done, pages)} onFull={onFull} />
           </div>
         )}
         {phase.at === 'error' && <div className="relative mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-red-300">{phase.text}</div>}

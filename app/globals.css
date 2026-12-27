@@ -448,7 +448,7 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
 .mx-pdf { position: fixed; left: -30000px; top: 0; pointer-events: none; }
 .mx-pdf *, .mx-pdf *::before, .mx-pdf *::after { animation-delay: 0s !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 .mx-pdf-track { height: 12px; border-radius: 999px; background: #2a2a36; border: 1px solid #3a3a48; overflow: hidden; }
-.mx-pdf-fill { position: relative; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6d4fe0, #8b6cf6); transition: width 0.3s cubic-bezier(0.25, 0.8, 0.35, 1); }
+.mx-pdf-fill { position: relative; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6d4fe0, #8b6cf6); }
 /* (it. 991, Julian) at every page a bullet shoots to the new end, a flash where it lands (PdfProgress) */
 .mx-pdf-bullet { position: absolute; top: -3px; bottom: -3px; left: 0; width: 34px; border-radius: 999px; opacity: 0; pointer-events: none;
   background: radial-gradient(ellipse at 80% 50%, #fff 0%, rgba(216, 204, 255, 0.95) 25%, rgba(167, 139, 250, 0.5) 55%, transparent 75%); }
