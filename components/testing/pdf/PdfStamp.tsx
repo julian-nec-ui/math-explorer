@@ -20,11 +20,12 @@ type Sizes = { text: number; qr: number; num: number };
 const SIZE: Sizes = { text: 9, qr: 63, num: 14.2 };
 // (the foot's own height, unchanged: the pages keep their cards; STAMP_LINE: the line's own room above it)
 export const STAMP_LINE = 0, STAMP_FOOT = 115;
-// (it. 1131–1132, Julian: all of the foot lower, 4 px and then 4 more) the grey line DOWN px under the foot's top, everything else as far under it; it reaches at most OUT past the page's content on each side
-const DOWN = 4, OUT = 10;
-/** (it. 1128, Julian: the line had another line right on it) the room between a page's last thing and the foot: AIR clear pixels over the grey line.
+// (it. 1131–1132, 1134, Julian: all of the foot lower, 4 px, 4 more, then 15) the grey line DOWN px under the foot's top, everything else as far under it; it reaches at most OUT past the page's content on each side
+const DOWN = 19, OUT = 10;
+/** (it. 1128, Julian: the line had another line right on it) the room between a page's last thing and the foot: AIR clear pixels over the grey line (it. 1134: 21, was 6:
+ *  only the foot went down, what is over it stayed; AIR and DOWN change together, or the cards move).
  *  Every page of every export keeps it (pageOver, PdfContents) */
-const AIR = 6;
+const AIR = 21;
 export const FOOT_ROOM = AIR - DOWN;
 
 export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page: number; pages: number }): ReactElement {

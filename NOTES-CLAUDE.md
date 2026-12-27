@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1133) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1134) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -724,6 +724,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec)
+Julian: the small words ("How much a shape holds") and "5 pages" about 7% smaller; the grey line under the contents three times as far from the last row as it was, then 3 px more (samples of the real PDF shown twice).
+- `PdfContents.tsx` `ABOUT` 13.95 (was 15). `PdfStamp.tsx` `DOWN` 19 (was 4), `AIR` 21 (was 6): the foot alone goes 15 px down, on every page of every export; what stands over it doesn't move.
+- Why the line seemed to be up again: in 1131–1132 the rows went down together with it, so the room between them stayed 6 px. To make that room bigger change both numbers by the same amount.
+- 27 px (7 mm) are left under the page's number to the edge of the paper: not much lower than this (printers).
+
 ### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
 Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
 - `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).
@@ -807,14 +813,3 @@ Julian, after 1119: on a computer the open window went too slowly and hid the 3D
 - The halves stay 260 ms (were 75) over the finished window: the last piece a phone draws late falls under them. Measured with the phone's memory: out of memory 0; the late pieces (0–2 a press) come before the halves go, apart from one at the very start.
 - Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900; three fast presses (the last one wins); a click outside half-way (closes).
 - TO CONFIRM by Julian on his phone.
-
-### 1119 — Home, Learn · Explain · Explore: the open window turns into the next one (26 Dec)
-Julian: on his phone, going from one word to another flashed; on a computer the window on show vanished at once, then the animation came. It must turn into the next one, with the same animation.
-- Cause: the open window faded away (with a blur), was taken out, and a new one was built: for about half a second only the emblem behind showed, bright, between the halves — the flash. Made again without his phone (Home bundled in Claude's workspace, Chrome with the phone's memory, frames recorded): the card's ground missing on 55% of it; now never.
-- GradeChips: ONE window all along (`gen` = its key; `open` = the word asked, `face` = the words in it). Going to another word (`swapTo`) it stays opaque; the new one's halves (copies `dress`ed with the new words) close over it; covered, it takes the new words (`turn`, flushSync), then the halves go. From 768 px its words fade meanwhile; not on a phone (a layer more).
-- Memory (R14): the copies don't scroll any more (`dress`: overflow clip, no mask) — each was two layers as big as the window. Without that, the opaque window ran past the phone's limit (out of memory 1–4 times a press); with it 0, as before the change.
-- Pressed while one is coming: kept (`next`), the one under way hurried (`hurry`), then done; a click outside the same. Before, the halves vanished.
-- The first opening (none open) and the closing: as they were.
-- Test: a press with another window open must be tried too, not only the first one (claude-tools/phone-tiles.cjs presses once).
-- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900. At the start, while the new halves are still almost see-through, the test still finds a few small pieces drawn late (not to be seen in the recorded frames).
-- TO CONFIRM by Julian on his phone (upright; also pressing fast). If it still flashes: read R14 and R1 first, then lighten the first 0.3 s.

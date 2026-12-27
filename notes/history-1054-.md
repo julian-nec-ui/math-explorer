@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1119 — Home, Learn · Explain · Explore: the open window turns into the next one (26 Dec)
+Julian: on his phone, going from one word to another flashed; on a computer the window on show vanished at once, then the animation came. It must turn into the next one, with the same animation.
+- Cause: the open window faded away (with a blur), was taken out, and a new one was built: for about half a second only the emblem behind showed, bright, between the halves — the flash. Made again without his phone (Home bundled in Claude's workspace, Chrome with the phone's memory, frames recorded): the card's ground missing on 55% of it; now never.
+- GradeChips: ONE window all along (`gen` = its key; `open` = the word asked, `face` = the words in it). Going to another word (`swapTo`) it stays opaque; the new one's halves (copies `dress`ed with the new words) close over it; covered, it takes the new words (`turn`, flushSync), then the halves go. From 768 px its words fade meanwhile; not on a phone (a layer more).
+- Memory (R14): the copies don't scroll any more (`dress`: overflow clip, no mask) — each was two layers as big as the window. Without that, the opaque window ran past the phone's limit (out of memory 1–4 times a press); with it 0, as before the change.
+- Pressed while one is coming: kept (`next`), the one under way hurried (`hurry`), then done; a click outside the same. Before, the halves vanished.
+- The first opening (none open) and the closing: as they were.
+- Test: a press with another window open must be tried too, not only the first one (claude-tools/phone-tiles.cjs presses once).
+- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900. At the start, while the new halves are still almost see-through, the test still finds a few small pieces drawn late (not to be seen in the recorded frames).
+- TO CONFIRM by Julian on his phone (upright; also pressing fast). If it still flashes: read R14 and R1 first, then lighten the first 0.3 s.
+
 ### 1118 — the exported files' names: MathExplorer first, the subject in short, the second a test ended (26 Dec)
 Julian: the name begins with MathExplorer (one word), then the grade and the subject shortened; the same test taken twice gives two files, to compare them: the date (the month a number) and the time it ended, 24 hours, with the seconds.
 - `pdf/pdfName.ts` makes them all: `MathExplorer-G8-Vol-Test-Beginner-12-26-26_13-58-07.pdf`, `MathExplorer-G8-Vol-Lesson-03-<Title>.pdf`, `MathExplorer-G8-Vol-All-Lessons.pdf`. A new subject: add its short name to `SHORT` (else its whole name is used).

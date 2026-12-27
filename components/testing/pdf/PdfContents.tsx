@@ -14,7 +14,7 @@ export type ContentsRow = { group: string } | { n?: ReactNode; tone?: { bg: stri
 
 const PLATE = 232, GAP = 22, VIOLET = { bg: '#ede9fe', c: '#6d28d9' };
 // (a row's name, its page, the groups; its grey words)
-const NAME = 18, ABOUT = 15;
+const NAME = 18, ABOUT = 13.95;
 const many = (n: number) => `${n} page${n === 1 ? '' : 's'}`;
 
 export function PdfContents({ crumbs, line, note, rows, pages, stamp, size }: { crumbs: Crumb[]; line?: ReactNode; note: ReactNode; rows: ContentsRow[]; pages: number; stamp: Stamp | null; size: { w: number; h: number; x: number; y: number } }): ReactElement {
@@ -42,7 +42,7 @@ export function PdfContents({ crumbs, line, note, rows, pages, stamp, size }: { 
         <div className="text-zinc-400" style={{ marginTop: px(8), fontSize: px(13), lineHeight: 1 }}>{note}</div>
         </Fixed>
       </div>
-      {/* (it. 1133, Julian) the grey words of a row (what it is about, how many pages) smaller than its name; the rows keep their height */}
+      {/* (it. 1133, Julian) the grey words of a row (what it is about, how many pages) smaller than its name (it. 1134: 7% smaller still); the rows keep their height */}
       <div className="relative flex-1 min-h-0">
         <Fixed>
           <div ref={body} className="h-full flex flex-col" style={{ paddingBottom: px(FOOT_ROOM) }}>
