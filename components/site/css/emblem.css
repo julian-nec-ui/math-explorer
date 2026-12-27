@@ -1,0 +1,38 @@
+/* (it. 779, Julian — mock-up B5) a desktop / tablet held sideways: lower and a little to the left — the solids in the
+   corners show more, the sphere clear of the sign in card. (A tablet held upright keeps the middle: there the emblem is
+   much wider than the screen, and moved left its pyramid would go off it) */
+@media (width >= 48rem) and (height >= 36rem) and (orientation: landscape) { .site-logo-full { top: 57%; top: 57lvh; left: 44%; } }
+/* (it. 797, Julian) the sphere on a phone. Moved in the emblem's own units (it is turned −16°: a move straight down on the
+   screen is (−0.28, 0.96) in them), so it follows the emblem's size. Held upright: 20% smaller and ~15 px lower, under
+   How it works, above the words under the title */
+.site-sphere { transform-box: fill-box; transform-origin: center; }
+@media (width < 48rem) and (orientation: portrait) { .site-logo-solids .site-sphere, .site-logo-rad .site-sphere { translate: -0.56px 1.94px; scale: 0.8; } }
+/* held sideways (a low landscape screen): the emblem smaller, ~94% of its big ring on the screen (160 screen heights /
+   120 — the ring is 80 of the emblem's 120), in the middle; the sphere (off the screen above, before) brought down into
+   the top, between How it works and the tabs (clear of πr²), a third smaller */
+@media (orientation: landscape) and (height < 36rem) {
+  /* (its middle no further right than on an 812 px phone: on a wider one the sphere stays just after How it works and
+     clear of the tabs, which keep to the left) */
+  .site-logo-full { width: 160vh; top: 50%; top: 50lvh; left: min(50%, 25.375rem); }
+  .site-logo-solids .site-sphere, .site-logo-rad .site-sphere { translate: -20.65px 12.83px; scale: 0.65; }
+}
+/* (it. 576, Julian) the other tabs (What we do, Explore math, Contact us): fainter — (it. 588) 15% (was 12%) */
+.site-logo-full.site-logo-soft { opacity: 0.15; }
+/* (it. 779, Julian) the solids' own layer: ~3× as bright as the emblem (0.62, 0.47 on the other tabs), a soft pale-blue light */
+/* (it. 1069, Julian: "show the whole cube") no fading edge on them: they stand where the emblem's edge fades, so the cube lost its right side
+   and the pyramid its left one */
+.site-logo-full.site-logo-solids { opacity: 0.62; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 0 10px rgba(186, 230, 253, 0.6)); }
+/* (it. 1085) 1 + 1 and the abacus (MathLogo 'first'): a little over the formulas' strength, no glow (Julian); nearly as faint as the
+   formulas behind the other tabs' words; not on a phone: the card leaves only a piece of them */
+.site-logo-full.site-logo-first { opacity: 0.31; filter: none; -webkit-mask-image: none; mask-image: none; }
+.site-logo-full.site-logo-first.site-logo-soft { opacity: 0.16; }
+@media (width < 48rem), (height < 36rem) { .site-logo-full.site-logo-first { display: none; } }
+.site-logo-full.site-logo-solids.site-logo-soft { opacity: 0.47; }
+/* (it. 1069) on a phone and an upright tablet the sphere stands behind the tabs' words: there it keeps its fading edge */
+@media (orientation: portrait), (height < 36rem) { .site-logo-solids > svg:nth-child(2) { -webkit-mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); mask-image: radial-gradient(var(--fade), #000 55%, transparent 100%); } }
+/* (it. 817, Julian) the sphere's dotted triangle: full strength, no fading edge, a soft glow in its own yellow */
+.site-logo-full.site-logo-rad { opacity: 1; -webkit-mask-image: none; mask-image: none;
+  filter: drop-shadow(0 0 1.5px rgba(102, 217, 255, 0.9)) drop-shadow(0 0 5px rgba(102, 217, 255, 0.45)); } /* (it. 821: #66d9ff's glow) */
+
+/* (it. 575, Julian) the words over the background a little stronger: the tagline light with a halo; the title a dark
+   halo behind its letters (its green glow kept); the grades' names (GradeChips) a halo */

@@ -1,0 +1,83 @@
+/* The explorer page's own CSS (keyframes of the boards' animations, the steps window's scrollbar …).
+   (it. 558) moved here unchanged from the <style> in PageStyles.tsx, which imports this file */
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes fadeOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.5); }
+}
+@keyframes carryFlight {
+  0% { transform: translate(0, 0) scale(1); animation-timing-function: ease-in-out; }
+  40% { transform: translate(var(--tx), 0) scale(1); animation-timing-function: linear; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1.4); }
+}
+@keyframes rollUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes rollDown {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+.animate-roll-up { animation: rollUp 0.16s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+.animate-roll-down { animation: rollDown 0.16s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+.animate-pop-in { animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+/* The test frame (Julian): the same pop as popIn, but slower and softer — it grows out gently, overshoots only a
+   little and settles calmly */
+@keyframes testIn {
+  0% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.42, 0, 0.3, 1); }
+  72% { opacity: 1; transform: scale(1.025); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* (it. 341, Julian: Lessons / Testing came in too suddenly) it starts slowly (ease-in-out, was ease-out: half of the
+   growth in the first ~150ms), 1.8s (was 1.5s); the small overshoot and the settling as before */
+.animate-test-in { animation: testIn 1.8s forwards; }
+/* (it. 556, Julian) Testing comes in from the right, sliding left (Lessons keeps growing out, testIn) */
+@keyframes testFromRight { from { opacity: 0; transform: translateX(45%); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.animate-test-from-right { animation: testFromRight 1.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+/* (it. 344) Voice only: the speaker's waves while it speaks */
+@keyframes voiceWave { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+/* (it. 348) a thing just counted in a lesson's picture: a short pulse */
+@keyframes countPulse { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 1; } }
+/* (it. 350) the balloon's new content after Aa, while the balloon glides to its new size */
+@keyframes fadeSlow { from { opacity: 0; } to { opacity: 1; } }
+/* (it. 367) Probability: the balls shaken in the bag before one is picked */
+/* (it. 372) Probabilities' board: another problem comes in gently */
+/* (it. 392) One colour: the fraction's place opening beside the bag, and a fraction sliding in from the bag */
+@keyframes slotOpen { from { grid-template-columns: 0fr; } to { grid-template-columns: 1fr; } }
+/* (it. 411) How to use's finger tapping, and the ring from its tip; it. 421: quicker, with a little wiggle */
+@keyframes handTap { 0%, 100% { translate: 0 -1.6px; scale: 1; rotate: -6deg; } 28% { translate: 0 1.6px; scale: 0.86; rotate: 0deg; } 40% { translate: 0 1.6px; scale: 0.86; rotate: 0deg; } 65% { translate: 0 -2px; scale: 1.06; rotate: 7deg; } 82% { translate: 0 -1.2px; scale: 1; rotate: -3deg; } }
+@keyframes tapRing { 0%, 26% { opacity: 0; scale: 0.3; } 32% { opacity: 0.95; scale: 0.5; } 100% { opacity: 0; scale: 2.1; } }
+/* (it. 405) …spinning round, overshooting, settling on north; its pin pulsing */
+@keyframes needleSpin { 0% { rotate: 0deg; } 38% { rotate: 600deg; } 55% { rotate: 750deg; } 68% { rotate: 705deg; } 80% { rotate: 730deg; } 90% { rotate: 716deg; } 100% { rotate: 720deg; } }
+@keyframes needleDrift { 0%, 12% { rotate: 0deg; } 62%, 100% { rotate: 360deg; } }
+@keyframes pinPulse { 0%, 100% { scale: 1; } 50% { scale: 1.1; } }
+@keyframes ansGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,239,143,0); } 50% { box-shadow: 0 0 0 3px rgba(239,239,143,0.55), 0 0 18px rgba(239,239,143,0.35); } }
+@keyframes fracSlide { from { opacity: 0; translate: -1.8rem 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes probIn { from { opacity: 0; translate: 0 0.6rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes ballShake { 0%, 100% { translate: 0 0; } 25% { translate: -2px -3px; } 50% { translate: 1px -1px; } 75% { translate: 2px 1px; } }
+/* (it. 382) Voice only's equalizer: a bar going up and down */
+@keyframes voiceBtnRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); } 50% { box-shadow: 0 0 0 4px rgba(34,211,238,0.4), 0 0 12px rgba(34,211,238,0.35); } }
+@keyframes awayPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } 50% { box-shadow: 0 0 0 5px rgba(74,222,128,0.45), 0 0 14px rgba(74,222,128,0.4); } }
+html[data-away] button[title="Go on from here"], html[data-away] [role="group"][aria-label="How to use"] button[aria-label="Resume"], html[data-away] [data-demo-play] { animation: awayPulse 1.4s ease-in-out infinite; }
+@keyframes eqBar { 0% { transform: scaleY(0.18); } 35% { transform: scaleY(0.75); } 60% { transform: scaleY(0.4); } 100% { transform: scaleY(1); } }
+@keyframes voiceRing { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
+/* (it. 329) another operation in Lessons / Testing: the frame slides in from the side of the tab chosen, in step
+   with the title and the board (0.8s, the same curve) */
+/* (it. 334) from a little visible (0.15), not from nothing: the old frame is gone at once, so the page doesn't
+   flash empty */
+@keyframes frameFromLeft { from { opacity: 0.15; translate: -2.5rem 0; } }
+@keyframes frameFromRight { from { opacity: 0.15; translate: 2.5rem 0; } }
+/* (it. 336, Julian: it started too suddenly) eased in AND out: it starts slowly, glides, and settles; 1.5s */
+.animate-frame-from-left { animation: frameFromLeft 1.5s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+.animate-frame-from-right { animation: frameFromRight 1.5s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+/* (it. 334, Julian: "a bit abrupt") slower — 1.2s — and a gentler start (ease-out cubic, not quint), the title with it */
+/* …and back to learning (Julian): it closes from the left towards the right (its left edge slides over to the
+   right one; clipped, so the text isn't squeezed) while it fades out */
+@keyframes testOut {
+  from { opacity: 1; clip-path: inset(0 0 0 0 round var(--test-r)); }
+  to { opacity: 0; clip-path: inset(0 0 0 100% round var(--test-r)); }
+}

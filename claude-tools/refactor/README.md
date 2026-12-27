@@ -23,6 +23,7 @@ Nothing here is part of the app. It answers one question: does the app after a s
 3. The tools that move code (from the project's root; each says what it does in its first lines): cut.cjs (top-level things to a new file), lift.cjs (an effect's
    body or a drawn piece out of a component), range.cjs (neighbouring hooks of a component into one hook, their order kept), useShared.cjs (identical one-liners from
    one place), repoint.cjs, dropImports.cjs, calmDeps.cjs. Work in a copy (/tmp/d), put it in the project only when identical.
+- `splitcss.cjs <file.css> <folder> name:firstLine …` — a css file in parts, the same order; says no inside a rule. Then compare the css text of the two html files, and .next/static/css before / after.
 4. an.cjs / clone.cjs / dead.cjs: sizes, copies between files, exports nobody uses (the numbers of the analysis).
 
 Proved on 26 Dec with deliberate mistakes in a copy: one word, one pixel of an icon, a pause of 1400 → 1401 ms, a CSS transition

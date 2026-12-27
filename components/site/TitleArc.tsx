@@ -10,13 +10,13 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-// the title's gradient (site.css .site-title), stretched ×1.3 so it goes on past the bottom, a touch darker
+// the title's gradient (site/css .site-title), stretched ×1.3 so it goes on past the bottom, a touch darker
 const STOPS: [number, string][] = [[0, '#b6e5ea'], [0.22, '#6cc5cf'], [0.48, '#0e9cac'], [0.5, '#085c67'], [0.72, '#0896a6'], [1, '#0c4550'], [1.3, '#0a3d47']];
 // (it. 696, Julian) the 3D edge under the bent strokes: #b30047 (was #ff0066 in 694–695, #0c9892 in 693), shaded top to
 // bottom for depth (a light line along the top, darker below), a touch shorter (4 px of the 5)
 const CAP = '#b30047';
 const CAP_H = 4;
-// the title's 3D edge, 1 px a step down (site.css .site-title-in's stacked drop-shadows)
+// the title's 3D edge, 1 px a step down (site/css .site-title-in's stacked drop-shadows)
 const EDGE = ['#0a8795', '#096d78', '#0b545e', '#0b414a', '#03252a'];
 
 type Geo = { x: number; y: number; w: number; h: number; base: number; fs: number; font: string; weight: string; L: number; sw: number; top: number; bot: number; oy: number; hh: number };
@@ -105,7 +105,7 @@ export function TitleArc({ ch, arc, ext = 0 }: { ch: 'h' | 'p'; arc: number; ext
         {[...EDGE.keys()].reverse().map(i => <g key={i} transform={`translate(0 ${i + 1})`}>{shape(EDGE[i])}</g>)}
         {shape(`url(#${id}g)`)}
         {/* (it. 789, Julian) the pink bar comes down the stroke from its top and settles at its foot, with a small bounce
-            (site.css .site-title-cap) — drawn over the letter now, so it is seen sliding down it */}
+            (site/css .site-title-cap) — drawn over the letter now, so it is seen sliding down it */}
         {/* (it. 794, Julian: both bars at the same speed, and both at the foot at the same time) the time is the drop over one
             speed for both letters (0.7 font sizes in 1.2 s — the same easing), and each starts so it lands at 2.45 s: a
             shorter stroke starts a little later */}

@@ -1,0 +1,62 @@
+/* (it. 746, Julian) the emblem's dotted circle and the formulas on it: a slow clockwise turn, one in 90 s, round the
+   emblem's middle (60, 60 in its viewBox); held still when the device asks for less motion */
+@keyframes siteRingSpin { to { rotate: 360deg; } }
+/* (it. 747, Julian: a little slower — less of a pull on the eye) a computer / a tablet: 1.75 min a turn (105 s); a phone:
+   1.6 min (96 s) */
+/* (it. 750, Julian: computer / tablet 75 more — 1.825 min, 109.5 s a turn; the phone stays at 96 s) */
+/* (it. 780, Julian) 5% faster: 104.3 s a turn (was 109.5); (it. 784, Julian) on a phone 5% slower again: 96 s */
+.site-ring-spin { transform-box: view-box; transform-origin: 60px 60px; animation: siteRingSpin 104.3s linear infinite; }
+@media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-spin { animation-duration: 96s; } }
+@media (prefers-reduced-motion: reduce) { .site-ring-spin { animation: none; } }
+/* (it. 805, Julian: a flicker while moving the page on a phone) the ring holds still while the page moves (SiteShell
+   html.site-moving), and the big background keeps a layer of its own, so scrolling never repaints it */
+.site-moving .site-ring-spin { animation-play-state: paused; }
+.site-logo-full { will-change: transform; backface-visibility: hidden; }
+
+/* (it. 809, Julian: the background flickered on a phone) the ring with its formulas turned as one layer (MathLogo
+   part="ring"): the graphics card turns it, the emblem is not redrawn at every frame. Same pace as before; held while
+   the page moves and while the tour is open (tour.css: every animation in .site-logo-full) */
+@keyframes siteRingTurn { to { rotate: 360deg; } }
+.site-ring-layer { transform-origin: 50% 50%; animation: siteRingTurn 104.3s linear infinite; will-change: rotate; }
+@media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-layer { animation-duration: 96s; } }
+@media (prefers-reduced-motion: reduce) { .site-ring-layer { animation: none; } }
+.site-moving .site-ring-layer { animation-play-state: paused; }
+
+/* (it. 875, Julian — his tests on the phone: the flash as the Learn / Explain / Explore panel's halves came and went was
+   the emblem's glow; without it (?gc=nofilter) nothing flashed) a phone held upright: the emblem's three layers without
+   their glow (drop-shadow) — the costliest thing the graphics card had to keep for them; at 20% (the solids at 62%) on a
+   small screen it hardly shows. A phone sideways, a tablet, a desktop: as before */
+@media (width < 48rem) and (orientation: portrait) {
+  .site-logo-full, .site-logo-full.site-logo-solids, .site-logo-full.site-logo-rad { filter: none; }
+  /* (it. 1012, Julian: a dark band at the screen's foot, now and then, just as Learn's / Explore's halves met) measured: the
+     emblem alone took five screen-sized layers, over half of the 256 MB Chrome on Android gives a page; the halves took the
+     rest and, when they met, the lowest pieces of the page were left out for a moment. Its edge fades inside each layer
+     (a fade over a turning part needs one more layer), and each solid is a layer of its own size (MathLogo CROP) */
+  .site-logo-full { -webkit-mask-image: none; mask-image: none; }
+  .site-logo-flat, .site-ring-layer > svg { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
+  .site-logo-rad > svg { will-change: transform; }
+  .site-logo-solids > svg { will-change: transform; }
+}
+
+/* (it. 916, Julian) the app's name on What we do, Explore math, Contact us (SiteMark): normal letters (not the row's
+   capitals), the title's metal; the h's and p's red foot (the title's #b30047 bars) */
+.site-mark { display: inline-flex; align-items: center; text-transform: none; letter-spacing: 0; line-height: 1; transition: translate 0.2s, filter 0.2s; }
+.site-mark:hover { translate: 0 -1px; filter: brightness(1.12); }
+.site-mark:active { translate: 0 1px; }
+.site-mark-stack { position: relative; display: inline-block; }
+@media (width < 48rem) { .site-mark-stack { display: none; } } /* (a phone: the ME monogram instead — this rule, not max-md:hidden, which display above overrode) */
+/* (it. 919, Julian — variant B) a lighter, polished metal: one even gradient, no hard line across the middle */
+.site-mark-word { position: relative; display: inline-block; font-weight: 900; font-size: 1.85rem; letter-spacing: -0.01em; padding-bottom: 0.2em; margin-bottom: -0.2em;
+  background: linear-gradient(180deg, #d8f4f6 0%, #9fdfe6 25%, #5cc3cf 55%, #2a9fae 80%, #1f8a97 100%);
+  background-size: 100% 1em; background-repeat: no-repeat; background-color: #1f8a97;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 #0a8795) drop-shadow(0 1px 0 #0b545e) drop-shadow(0 1px 0 #03252a); }
+.site-mark-word.site-mark-ov { position: absolute; left: 0; top: 0; background: none; filter: none; color: transparent; }
+.site-mark-c { position: relative; }
+/* the Home title's bar (TitleArc): 1/20 of the letter's size, from the foot of the h's right stem / the p's tail end */
+.site-mark-c::after { content: ''; position: absolute; width: 0.185em; height: 0.05em; -webkit-text-fill-color: initial;
+  background: linear-gradient(180deg, #ff5c93 0%, #e0306f 22%, #b30047 55%, #5c0024 100%); }
+.site-mark-h::after { left: 0.39em; top: 0.965em; }
+.site-mark-p::after { left: 0.04em; top: 1.152em; }
+.site-mark-me { display: block; height: 1.9rem; width: auto; filter: drop-shadow(0 1px 0 #03252a) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+@media (width < 48rem) { .site-mark-me { height: 1.75rem; } }

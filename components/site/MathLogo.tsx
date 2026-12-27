@@ -132,7 +132,7 @@ const isSolid = (p: string): p is Solid => p in CROP;
 const pc = (v: number) => `${(v * 100).toFixed(4)}%`;
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'ring' | Solid }): ReactElement {
   // (it. 809, Julian: the background flickered on a phone, at random) 'ring': the turning dotted circle and its formulas
-  // alone, in an svg of their own that the page turns as a whole (site.css .site-ring-layer) — the graphics card turns
+  // alone, in an svg of their own that the page turns as a whole (site/css .site-ring-layer) — the graphics card turns
   // it, nothing is redrawn; before, the ring turned inside the big emblem and the whole emblem (its glow, its fading
   // edge, every formula) was redrawn at every frame. 'rest' is then without it
   const showTools = part === 'all' || part === 'tools', showRest = part === 'all' || part === 'rest', crop = isSolid(part) ? CROP[part] : null;
@@ -140,7 +140,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   const ringOnly = part === 'ring', showRing = part === 'all' || ringOnly;
   // (it. 817, Julian: the sphere's dotted triangle lost its shine under the solids' 62% and the emblem's fading edge)
   // 'rad': the triangle alone, where the sphere is, in a layer of its own at full strength with a soft glow (SiteShell,
-  // site.css .site-logo-rad); 'solids' is then without it
+  // site/css .site-logo-rad); 'solids' is then without it
   const radOnly = part === 'rad';
   // (it. 586, Julian) the ring's √ is drawn (a real radical, its bar over the 9 — the font's √ looked like a ✓): placed on
   // the hidden glyph's spot, measured in the browser (the font differs between systems); these numbers are Georgia's
@@ -310,7 +310,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
   return (
     <svg viewBox={crop ? crop.join(' ') : '0 0 120 120'} className={className} aria-hidden="true" focusable="false"
       style={crop ? { position: 'absolute', left: pc(crop[0] / 120), top: pc(crop[1] / 120), width: pc(crop[2] / 120), height: pc(crop[3] / 120),
-        // (site.css: on a phone and an upright tablet the sphere fades by the emblem's own edge — the same circle, seen from its box)
+        // (site/css: on a phone and an upright tablet the sphere fades by the emblem's own edge — the same circle, seen from its box)
         '--fade': `${pc(60 / crop[2])} ${pc(60 / crop[3])} at ${pc((60 - crop[0]) / crop[2])} ${pc((60 - crop[1]) / crop[3])}` } as CSSProperties : undefined}>
       <defs>
         <linearGradient id={id('rc')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#67e8f9" /><stop offset="1" stopColor="#0e7490" /></linearGradient>
@@ -380,7 +380,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           {showRest && <circle cx="60" cy="60" r="40" fill="rgba(8,20,24,.6)" stroke={url('rc')} strokeWidth={2.6} />}
           {showRing && (
             <>
-          {/* (it. 746, Julian) the dotted circle and the formulas on it turn slowly clockwise (one turn in 90 s — site.css
+          {/* (it. 746, Julian) the dotted circle and the formulas on it turn slowly clockwise (one turn in 90 s — site/css
               .site-ring-spin); the big ring and all the rest stay */}
           <g className={ringOnly ? undefined : 'site-ring-spin'}>
           <circle cx="60" cy="60" r="33" fill="none" stroke={url('rc')} strokeWidth={0.9} strokeDasharray="2 4" />
@@ -427,7 +427,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
           )}
           {radOnly && (
             // (it. 817) the triangle alone, where the sphere is; the sphere's outline and shadow drawn as nothing, so the
-            // group's box is the sphere's and a phone moves and shrinks it with the sphere (site.css .site-sphere)
+            // group's box is the sphere's and a phone moves and shrinks it with the sphere (site/css .site-sphere)
             <g className="site-sphere"><svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">
               <ellipse cx="1" cy="11.2" rx="8" ry="1.6" fill="none" /><circle r="10" fill="none" />{radii}
             </svg></g>
@@ -436,7 +436,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
               little closer (and 2–3 px back along the diagonal), the sphere smaller (14.5, was 24) and moved left along the
               ring — out from under the sign in card */}
           {showOne('cube') && <svg x="85.06" y="84.98" width="26" height="28" viewBox="-13 -13 26 28">{cube}</svg>}
-          {/* (it. 797, Julian) in a group of its own, so a phone can move and shrink it (site.css .site-sphere) */}
+          {/* (it. 797, Julian) in a group of its own, so a phone can move and shrink it (site/css .site-sphere) */}
           {showOne('sphere') && <g className="site-sphere"><svg x="76.26" y="9.19" width="14.5" height="15.71" viewBox="-12 -12 24 26">{sphere}</svg></g>}
           {/* (it. 587, Julian) the glass pyramid: left, halfway between × and the ruler, tilted 14° */}
           {showOne('first') && first}

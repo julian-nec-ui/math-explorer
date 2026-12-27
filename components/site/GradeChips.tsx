@@ -61,7 +61,7 @@ export function GradeChips(): ReactElement {
   // (moved, never redrawn: no flicker on phones, it. 775); the real panel shows when they meet
   useLayoutEffect(() => chipsTurn({ panelRef, open, go, face, setFace, hurry, busy, next, hideRef, swapRef }), [open, go]); // eslint-disable-line react-hooks/exhaustive-deps
   const panelRef = useRef<HTMLDivElement>(null);
-  // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site.css): back toward
+  // (it. 599, Julian: closing was too abrupt) closing plays its own animation (gradeClose0/1/2 in site/css): back toward
   // the grade it came from, a little smaller, fading and blurring; the panel goes only when it has finished
   const [closing, setClosing] = useState(false);
   const closeMs = () => quick(onPhone() ? 700 : 550); // (it. 603: −100 ms on a phone / tablet, as all below)

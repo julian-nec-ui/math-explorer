@@ -1,0 +1,71 @@
+/* (it. 516, Julian) The start page and its pages (sign in, sign up, forgot…, contact…): the app's dark metal, a soft
+   "scientific" gradient (teal, cyan, violet, a little green), nothing loud; things come in from the sides and out of
+   the background; fields and buttons that answer the pointer with light and shadow; buttons pressed in a little */
+
+.site-bg {
+  background:
+    radial-gradient(ellipse 55% 65% at 0% 25%, rgba(34, 211, 238, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 100% 75%, rgba(167, 139, 250, 0.13), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 60% 0%, rgba(52, 211, 153, 0.09), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 30% 100%, rgba(56, 189, 248, 0.07), transparent 70%),
+    linear-gradient(160deg, #0b1016 0%, #111a22 55%, #0a0f14 100%);
+}
+
+@keyframes siteFromLeft { from { opacity: 0; translate: -3rem 0; } }
+@keyframes siteFromRight { from { opacity: 0; translate: 2.5rem 0; } }
+@keyframes siteGrow { from { opacity: 0; scale: 0.88; } }
+@keyframes siteSwap { from { opacity: 0; translate: 0 0.6rem; } }
+@keyframes sitePop { from { opacity: 0; scale: 0.3; } }
+@keyframes siteSpin { to { rotate: 360deg; } }
+@keyframes sitePulse { 50% { opacity: 0.45; } }
+/* (it. 530, Julian) the tabs' page changes all 125ms slower; (it. 531) another 100ms; (it. 533) all eased in — they
+   start slowly, speed up and settle (the tabs' pages keep a small overshoot) */
+.site-from-left { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.site-from-right { animation: siteFromRight 1.225s 0.2s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.site-grow { animation: siteGrow 1.025s 0.25s cubic-bezier(0.5, 0, 0.25, 1) both; }
+.site-swap { animation: siteSwap 0.675s cubic-bezier(0.5, 0, 0.25, 1) both; }
+/* (it. 560, Julian) Contact us: the thank-you slides away to the right when it is closed */
+@keyframes siteSentOut { to { opacity: 0; translate: 3rem 0; } }
+.site-sent-out { animation: siteSentOut 0.6s cubic-bezier(0.5, 0, 0.25, 1) forwards; }
+/* (it. 527, Julian) each top tab's page comes in its own way (Home keeps .site-swap). (it. 529, Julian: they looked
+   alike — now far apart) What we do slides in from the left and settles; Explore math falls in from above; Contact us
+   comes from the right, falling a little, slightly turned */
+@keyframes siteInLeft { from { opacity: 0; translate: -45vw 0; scale: 0.96; } 70% { opacity: 1; } }
+@keyframes siteInTop { from { opacity: 0; translate: 0 -55vh; } 60% { opacity: 1; } }
+@keyframes siteInRight { from { opacity: 0; translate: 45vw -12vh; rotate: -2deg; scale: 0.95; } 70% { opacity: 1; } }
+/* (it. 733, Julian) What we do opens out of its tab: a circle from the tab (--tx, SiteShell measures it) spreads over the
+   page; Explore math and Contact us come as before. All three 1.6 s */
+@keyframes siteOpen { from { clip-path: circle(0 at var(--tx, 50%) 0); opacity: 0.3; } to { clip-path: circle(150% at var(--tx, 50%) 0); opacity: 1; } }
+.site-in-1 { animation: siteOpen 1.6s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+.site-in-2 { animation: siteInTop 1.6s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
+.site-in-3 { transform-origin: top right; animation: siteInRight 1.6s cubic-bezier(0.5, 0, 0.25, 1.12) both; }
+
+/* The title: green metal, like the operations' titles */
+.site-title { position: relative; }
+/* (it. 695) the metal moved to an inner block (.site-title-in), so TitleArc's two letters can sit beside it, outside
+   its filter, and draw their own 3D edge (the pink one under their strokes) */
+.site-title-in {
+  display: block;
+  /* (it. 521, Julian: its top a touch darker and calmer — #a7f3d0 → #93d9b6) */
+  /* (it. 589, Julian — variant D) polished metal: a bright band at the top, a sharp "horizon" mid-letter, like chrome */
+  /* (it. 687, Julian) in the Home tab's cyan, a little darker (was green: #ecfdf5 #a7f3d0 #4ade80 | #15803d #22c55e #166534) */
+  /* (it. 688, Julian) "Math" (the top half, 0–48%) a little darker, top and bottom (was #d9f4f7 #82d6df #11b0c1) */
+  background: linear-gradient(180deg, #b6e5ea 0%, #6cc5cf 22%, #0e9cac 48%, #085c67 50%, #0896a6 72%, #0c4550 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* (it. 690) the box ended above the descenders (line-height 0.95), so the "p"'s tail was cut off: the box goes 0.3em
+     lower (the layout unchanged — the same negative margin), the gradient keeps its old height and the tail below it
+     is the gradient's last shade */
+  padding-bottom: 0.3em; margin-bottom: -0.3em; background-size: 100% calc(100% - 0.3em); background-repeat: no-repeat;
+  background-color: #0b414b;
+  /* (it. 575, Julian) a dark halo, so it stands out from the background emblem; (it. 589) cast in metal: five 1px hard
+     shadows in deepening greens stack into ~5px of depth under the letters, then the halo and a softer, longer drop */
+  filter: drop-shadow(0 1px 0 #0a8795) drop-shadow(0 1px 0 #096d78) drop-shadow(0 1px 0 #0b545e) drop-shadow(0 1px 0 #0b414a) drop-shadow(0 1px 0 #03252a) drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(0, 204, 204, 0.26));
+}
+
+/* The card */
+.site-card {
+  border: 1px solid color-mix(in srgb, var(--site-accent, #22d3ee) 45%, transparent);
+  background: linear-gradient(160deg, rgba(28, 52, 64, 0.92), rgba(20, 35, 44, 0.95));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--site-accent, #22d3ee) 14%, transparent), 0 14px 30px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.5s, box-shadow 0.5s;
+}

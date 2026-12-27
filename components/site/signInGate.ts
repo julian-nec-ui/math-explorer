@@ -17,7 +17,7 @@ const PINGS = [{ at: 0, a: 1, tail: 30 }, { at: 170, a: 0.62, tail: 22 }, { at: 
 // behind it fade in REST)
 const CROSS = 880, REST = 180, ECHO = 0.34;
 
-// (Julian: "it morphs into that ring"; 300 ms, then 100 slower. site.css .site-gate-in keeps the same time)
+// (Julian: "it morphs into that ring"; 300 ms, then 100 slower. site/css .site-gate-in keeps the same time)
 const MORPH = 400;
 
 export interface Gate { home: () => Promise<void>; through: () => Promise<void>; ring: (working: HTMLElement | null) => Promise<void> }
@@ -142,7 +142,7 @@ function frame(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h
   g.beginPath(); g.moveTo(l + k, t); g.arcTo(l + w, t, l + w, t + h, k); g.arcTo(l + w, t + h, l, t + h, k); g.arcTo(l, t + h, l, t, k); g.arcTo(l, t, l + w, t, k); g.closePath();
 }
 
-// the key's lit edge draws together, rises and is the ring that turns over "Signing you in…" (site.css .site-ring: its colours, its
+// the key's lit edge draws together, rises and is the ring that turns over "Signing you in…" (site/css .site-ring: its colours, its
 // thickness, its pace), while the dark plate comes in under it. Then the real ring takes its place, turned as far as the drawn one
 function intoRing(btn: HTMLElement, working: HTMLElement): Promise<void> {
   const ring = working.querySelector<HTMLElement>('.site-ring'), host = working.offsetParent;

@@ -34,7 +34,7 @@ for (const [id, file] of Object.entries(LIBS)) {
 }
 
 const idOf = rel => rel.replace(/\.tsx?$/, '');
-const CSS_FILES = []; // (it. 558) CSS files the components import (e.g. explorer/PageStyles.css): added after Tailwind's CSS, as in Next
+const CSS_FILES = []; // (it. 558) CSS files the components import (e.g. explorer/css/index.ts): added after Tailwind's CSS, as in Next
 for (const rel of SOURCES) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   const out = ts.transpileModule(src, {
@@ -90,7 +90,7 @@ client.createRoot(document.getElementById('root')).render(React.createElement(Ap
   const compiler = await tw.compile(read(path.join(ROOT, 'app/globals.css')), {
     base: '/',
     loadStylesheet: async (id, base) => {
-      const file = id === 'tailwindcss' ? path.join(TWDIR, 'index.css') : path.join(TWDIR, id.replace(/^\.\//, ''));
+      const file = id === 'tailwindcss' ? path.join(TWDIR, 'index.css') : /^\.\/css\//.test(id) ? path.join(ROOT, 'app', id) : path.join(TWDIR, id.replace(/^\.\//, ''));
       return { path: file, base: TWDIR, content: read(file) };
     },
     loadModule: async () => { throw new Error('no plugins'); },

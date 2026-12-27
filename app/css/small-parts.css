@@ -1,0 +1,23 @@
+/* (it. 651, Julian) Slope & Lines, Draw line: the "Formula y = mx + b" plate under Draw line | Read graph
+   (components/ui/FormulaChip.tsx); lit while Explain to Me speaks of it */
+.mx-formula {
+  box-sizing: border-box; width: 100%; height: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; border-radius: 999px; background: #1a1f26; border: 1px solid #39424d; color: #e6ebef; user-select: none;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.mx-formula-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #7c8794; }
+.mx-formula-eq { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.mx-formula.mx-formula-lit { border-color: #a78bfa; box-shadow: 0 0 12px rgba(167, 139, 250, 0.45); }
+/* (it. 652) Draw line on a phone: the calculation's one row, each new point's coming in */
+@keyframes mxRowIn { from { opacity: 0; translate: 0 5px; } }
+.mx-row-in { animation: mxRowIn 0.45s ease-out both; }
+/* (it. 669, Julian) the operation tabs: while the outline moves like a snake (tabSnake.ts), the real one is hidden — as on the start site (site/css) */
+nav[data-snaking] path[data-u] { opacity: 0 !important; }
+/* (it. 675, Julian, macheta 08923abe) an added 0's digit: a dark metallic white — light on top, a darker steel below — with
+   a fine shadow (Digit's ghost / ghostHighlight / placeholder; the tests' and lessons' 0 boxes: .mx-zero-box) */
+.mx-zero-metal { color: #c3c9cf; }
+.mx-zero-metal :where(span) , .mx-zero-text {
+  color: transparent; background-image: linear-gradient(180deg, #e9edf0 0%, #c3c9cf 45%, #8d959d 55%, #b4bbc2 100%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.mx-zero-box { border: 1px dashed #b04a55 !important; background: transparent !important; box-shadow: 0 0 10px rgba(176, 74, 85, 0.28); }

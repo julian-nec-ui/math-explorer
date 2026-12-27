@@ -1,0 +1,15 @@
+/* The tabs (like the operation tabs) */
+.site-tab { transition: color 0.3s, filter 0.3s; }
+.site-tab[aria-current]:hover { filter: brightness(1.25); }
+/* (it. 609, Julian) the tabs not chosen: bigger (16px, a phone 13px — was 13 / 11), closer together (sm: px-2, was px-3),
+   their words a metallic white with a little shadow (raised a touch); under the pointer a darker, greyer metal */
+.site-tab-metal-text {
+  background: linear-gradient(180deg, #ffffff 0%, #e9edf1 38%, #b9c2ca 52%, #dde3e8 70%, #f7f9fb 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.site-tab-metal:hover .site-tab-metal-text { background-image: linear-gradient(180deg, #c7ced5 0%, #9aa4ad 45%, #6f7a84 55%, #a9b2ba 100%); }
+/* (it. 610) the chosen tab's words in its colour (a layer over the metal one, SiteTabs), a little shadow too */
+.site-tab-color-text { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); }
+/* (it. 610) while the outline moves like a snake (tabSnake.ts) the real one is hidden */
+nav[data-snaking] path[data-u] { opacity: 0 !important; }

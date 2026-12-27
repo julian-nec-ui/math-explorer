@@ -11,7 +11,7 @@
 // - the screen's edges are ours too: a swipe that starts there changes the tab as well, and its touchstart is
 //   cancelled (unless it is on a link / button / field), so the browser's own back / forward swipe doesn't take the
 //   page out of the site (works in Chrome / Android; iPhone Safari may still keep its own edge gesture). The
-//   overscroll back / forward is off on these pages (site.css: html:has(.site-bg));
+//   overscroll back / forward is off on these pages (site/css: html:has(.site-bg));
 // - every tab's page is fetched beforehand, so the next one shows at once.
 // (it. 583, Julian: the fields fill half the card, a swipe there did nothing) a swipe over a text field counts too —
 // unless that field is the one being typed in (focused: the keyboard is up; the swipe is then the field's own — the

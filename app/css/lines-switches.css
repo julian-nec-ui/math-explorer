@@ -1,0 +1,43 @@
+/* (it. 629, Julian) Slope & Lines on a phone / tablet (a touch screen or a narrow window — LinesBoard's COMPACT): the
+   controls column's Step delay and Draw line | Read graph are drawn on the board instead */
+@media (hover: none) and (pointer: coarse), (max-width: 47.99rem), (max-height: 37.49rem) { .mx-lines-desk-only { display: none !important; } }
+
+/* (it. 633, Julian) the Bigger numbers switch (components/ui/BigSwitch.tsx) */
+/* (it. 638–639, Julian) the key (as tall as Draw line | Read graph, its track 15% bigger than at first) at the left, the
+   words on one row at the right, ending where the Read graph half ends; grey off, violet on */
+.mx-big {
+  box-sizing: border-box; width: 100%; height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 0 3px 0 0; border: 0; background: none; cursor: pointer; user-select: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+}
+.mx-big-key {
+  box-sizing: border-box; flex-shrink: 0; height: 30px; padding: 0 6px; display: flex; align-items: center; justify-content: center;
+  border-radius: 12px; border: 1px solid #0e1014;
+  background: linear-gradient(180deg, #3a414c 0%, #262b33 48%, #1b1f25 100%);
+  /* (it. 728, Julian) a thinner edge and shadow under it (were 3px + 5…10px): it looked lower than its words, lopsided */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1.5px 0 #0a0c0f, 0 2px 5px rgba(0, 0, 0, 0.35);
+  transition: translate 0.08s, box-shadow 0.08s, filter 0.2s;
+}
+.mx-big:hover:not(:disabled) .mx-big-key { filter: brightness(1.18); }
+.mx-big:active:not(:disabled) .mx-big-key { translate: 0 1.5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 #0a0c0f, 0 1px 2px rgba(0, 0, 0, 0.4); }
+.mx-big:focus-visible { outline: none; }
+.mx-big:focus-visible .mx-big-key { outline: 2px solid #a78bfa; outline-offset: 3px; }
+/* (it. 728, Julian) not to be used now (an explanation running): clearly greyed — washed out and faded, on every screen */
+.mx-big:disabled { opacity: 0.4; filter: grayscale(0.75); cursor: default; }
+.mx-big:disabled .mx-big-led { box-shadow: none; }
+.mx-big-trk { position: relative; flex-shrink: 0; width: 44px; height: 25px; border-radius: 999px; background: linear-gradient(180deg, #0b0d10, #1a1e24);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.06); transition: background 0.3s; }
+.mx-big-knob { position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4f4f5, #a1a1aa 55%, #52525b 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.3); transition: left 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.mx-big-led { position: absolute; top: 9.5px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3f3f46;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); transition: background 0.3s, box-shadow 0.3s; }
+.mx-big-txt { white-space: nowrap; text-align: right; font-size: 10.5px; line-height: 1; font-weight: 900; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #6b7280; transition: color 0.3s, text-shadow 0.3s; }
+.mx-big[aria-pressed="true"] .mx-big-txt { color: #8b5cf6; text-shadow: 0 0 8px rgba(139, 92, 246, 0.45); }
+.mx-big[aria-pressed="true"] .mx-big-trk { background: linear-gradient(180deg, #5b21b6, #8b5cf6); }
+.mx-big[aria-pressed="true"] .mx-big-knob { left: 21px; }
+.mx-big[aria-pressed="true"] .mx-big-led { left: 7px; right: auto; background: #ede9fe; box-shadow: 0 0 6px 2px rgba(196, 181, 253, 0.9); }
+.mx-big.mx-big-compact .mx-big-txt { font-size: 10px; letter-spacing: 0.03em; }
+/* (it. 717, Julian) Bigger numbers / Decimal (Slope & Lines, its only switches): the words on the left, right after the switch */
+.mx-big { justify-content: flex-start; }
+.mx-big .mx-big-txt { text-align: left; }

@@ -1,0 +1,98 @@
+/* (it. 916, Julian) Explore math's carousels (GradeCarousel) */
+.site-car-h { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 900; margin: 0 0 2px; color: #f4f4f5; }
+.site-car-h small { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8; }
+/* (it. 920, Julian) 25% bigger, a gradient of the school's colour and a raised shadow */
+.site-car-sw { width: 15px; height: 15px; flex: none; border-radius: 5px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 45%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 60%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); }
+.site-car-stage { position: relative; height: 350px; perspective: 900px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.site-car-stage:active { cursor: grabbing; }
+.site-car-stage:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; border-radius: 16px; }
+.site-car-card { position: absolute; left: 50%; top: 22px; width: var(--cw, min(330px, 84vw)); height: 390px; margin-left: calc(var(--cw, min(330px, 84vw)) / -2);
+  transform-style: preserve-3d; cursor: pointer; }
+/* (it. 921) the drum is moved frame by frame (GradeCarousel paint); only the turn-over is a CSS transition */
+.site-car-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.95s cubic-bezier(0.45, 0.05, 0.25, 1); }
+
+/* (it. 917) opacity / brightness on the faces and the rim, not on the card: either on the card would flatten its 3D */
+.site-car-face, .site-car-rim { opacity: var(--op, 1); } /* (it. 921: no transition — painted every frame) */
+.site-car-face { filter: brightness(var(--br, 1)); transform: translateZ(13px); }
+.site-car-back { transform: rotateY(180deg) translateZ(13px); }
+.site-car-face.site-car-strip { filter: brightness(calc(var(--br, 1) * var(--sh, 1))); }
+.site-car-rim { position: absolute; left: 0; top: 0; display: block; pointer-events: none; filter: brightness(calc(var(--lit, 1) * var(--br, 1)));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, #06080b), color-mix(in srgb, var(--c) 70%, #2a3440) 30%, color-mix(in srgb, var(--c) 55%, #141a22) 55%, color-mix(in srgb, var(--c) 70%, #2a3440) 75%, color-mix(in srgb, var(--c) 30%, #05070a)); }
+.site-car-face { position: absolute; inset: 0; border-radius: 18px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid color-mix(in srgb, var(--c) 45%, #27272a);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 16%, #161d27), #0f141b 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.35); }
+.site-car-back { overflow: auto; }
+.site-car-lv { font-size: 11px; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; color: #94a3b8; }
+.site-car-g { font-weight: 900; font-size: 34px; line-height: 1; background: linear-gradient(180deg, #fff, var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.site-car-g sup { font-size: 0.5em; vertical-align: 0.6em; }
+.site-car-t { font-size: 14px; line-height: 1.4; color: #cbd5e1; }
+.site-car-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.site-car-chips li { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  color: color-mix(in srgb, var(--c) 70%, white); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.site-car-stat { display: flex; gap: 14px; font-size: 13px; color: #cbd5e1; }
+.site-car-stat b { display: block; font-size: 20px; color: #fff; }
+.site-car-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; color: color-mix(in srgb, var(--c) 60%, #94a3b8); }
+.site-car-soon { margin-top: auto; align-self: flex-start; font-size: 12px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; border: 1px dashed #334155; border-radius: 999px; padding: 4px 10px; }
+.site-car-list { display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.3; color: #e4e4e7; }
+.site-car-list li { display: flex; gap: 8px; }
+.site-car-list small { font-size: 12px; color: #94a3b8; }
+.site-car-sg { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 900;
+  background: color-mix(in srgb, var(--c) 22%, transparent); color: color-mix(in srgb, var(--c) 70%, white); }
+/* (it. 1077, Julian) Back / Next as everywhere in the app: the one blue, « » (it. 918: round, turquoise) */
+.site-car-nav { display: flex; align-items: center; justify-content: center; gap: var(--k-gap); margin-top: 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.site-car-dots button[aria-current] { cursor: grab; } .site-car-dots button[aria-current]:active { cursor: grabbing; }
+.mxk.site-car-arr { --kh: 2.25rem; width: 2.9rem; padding: 0; flex: none; font-size: 1.05rem; }
+.site-car-dots { display: flex; justify-content: center; gap: 4px; }
+.site-car-dots button { width: 24px; height: 24px; display: grid; place-items: center; }
+.site-car-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #334155; }
+.site-car-dots button[aria-current]::before { background: var(--c); }
+@media (prefers-reduced-motion: reduce) { .site-car-flip { transition: none; } }
+/* (it. 918) a short screen (phone sideways): the 240px cards with tighter type, so all of a card fits */
+.site-car-short .site-car-face { padding: 13px 15px 11px; gap: 5px; }
+.site-car-short .site-car-g { font-size: 27px; }
+.site-car-short .site-car-t { font-size: 13px; line-height: 1.3; }
+.site-car-short .site-car-chips { gap: 4px; }
+.site-car-short .site-car-chips li { font-size: 11.5px; padding: 2px 8px; }
+.site-car-short .site-car-stat b { font-size: 17px; }
+.site-car-short .site-car-stat { font-size: 12px; }
+.site-car-short .site-car-list { gap: 4px; font-size: 12px; }
+.site-car-short .site-car-list small { font-size: 11px; }
+.site-car-short .site-car-sg { width: 20px; height: 20px; border-radius: 6px; }
+.site-car-fi { width: 28px; height: 22px; flex: none; }
+/* (it. 941, Julian) the icon and its words stay on one line — the words used to wrap under the icon on narrower faces */
+.site-car-hk { display: inline-flex; align-items: center; gap: inherit; white-space: nowrap; }
+.site-car-short .site-car-hint { display: none; } /* the page's lede says "tap one" */
+/* (it. 922, Julian) a phone upright: narrow cards, the type a touch tighter so they needn't be so tall */
+.site-car-narrow .site-car-face { padding: 15px 14px 13px; gap: 6px; }
+.site-car-narrow .site-car-g { font-size: 30px; }
+.site-car-narrow .site-car-t { font-size: 13.5px; line-height: 1.35; }
+.site-car-narrow .site-car-chips { gap: 5px; }
+.site-car-narrow .site-car-chips li { font-size: 12px; padding: 2px 8px; }
+.site-car-narrow .site-car-list { gap: 5px; font-size: 12.5px; }
+.site-car-narrow .site-car-list small { font-size: 11.5px; }
+.site-car-narrow .site-car-hint { font-size: 12px; gap: 5px; }
+.site-car-narrow .site-car-fi { width: 24px; height: 19px; }
+/* (it. 923, Julian) a phone upright: Explore math's first carousel higher, so its arrows show without scrolling — less room
+   above the title's block, under it, and around the cards */
+@media (width < 40rem) and (orientation: portrait) {
+  [data-site-main]:has(.site-explore) { margin-top: 0.85rem; }
+  .site-explore > header { margin-bottom: 1rem; }
+  .site-explore > header p { margin-top: 0.4rem; line-height: 1.45; }
+  .site-explore .site-car-h { margin-bottom: 0; }
+  .site-explore .site-car-narrow .site-car-card { top: 10px; }
+  .site-explore .site-car + .site-car { margin-top: -0.25rem; }
+}
+/* (it. 924, Julian) carved letters on the carousel cards, their colours as before: a thin cut round the letters only */
+.site-car-g { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28)); }
+.site-car-lv, .site-car-stat b, .site-car-list b { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.16); }
+.site-car-chips li, .site-car-hint { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.12); }
+/* (it. 927, Julian) the focused school's square: a slow, soft pulse of light from within (2.8 s), nothing else moving */
+@keyframes siteSwPulse { 0%, 100% { filter: brightness(1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 6px color-mix(in srgb, var(--c) 35%, transparent); }
+  50% { filter: brightness(1.35); box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 16px 3px color-mix(in srgb, var(--c) 60%, transparent); } }
+.site-car-sw-on { animation: siteSwPulse 3.75s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .site-car-sw-on { animation: none; } }
+/* (it. 941) the smallest phones (< 360px): the icon line still fits on one line */
+@media (max-width: 359.98px) { .site-car-narrow .site-car-hint { font-size: 10.5px; letter-spacing: 0.02em; gap: 4px; } .site-car-narrow .site-car-fi { width: 20px; height: 16px; } }

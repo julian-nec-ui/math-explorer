@@ -50,7 +50,7 @@ function App(){var p=N.usePathname(),g=P[p.replace(/(.)\\/$/,'$1')]||P['/'],C=h(
 load('react-dom/client').createRoot(document.getElementById('root')).render(h(App));})();`;
 (async () => {
   const tw = require(pn(/^tailwindcss@/, 'tailwindcss/dist/lib.js')), TD = pn(/^tailwindcss@/, 'tailwindcss');
-  const c = await tw.compile(fs.readFileSync(path.join(ROOT, 'app/globals.css'), 'utf8'), { base: '/', loadModule: async () => { throw new Error('no plugins') }, loadStylesheet: async i => { const f = i === 'tailwindcss' ? TD + '/index.css' : path.join(TD, i.replace(/^\.\//, '')); return { path: f, base: TD, content: fs.readFileSync(f, 'utf8') }; } });
+  const c = await tw.compile(fs.readFileSync(path.join(ROOT, 'app/globals.css'), 'utf8'), { base: '/', loadModule: async () => { throw new Error('no plugins') }, loadStylesheet: async i => { const f = i === 'tailwindcss' ? TD + '/index.css' : /^\.\/css\//.test(i) ? path.join(ROOT, 'app', i) : path.join(TD, i.replace(/^\.\//, '')); return { path: f, base: TD, content: fs.readFileSync(f, 'utf8') }; } });
   const cand = new Set(); srcs.forEach(t => t.split(/[\s"'`]+/).forEach(w => { if (w && w.length < 300) cand.add(w.replace(/^\$\{|\}$/g, '')); }));
   const style = c.build([...cand].sort()) + css.map(f => '\n' + fs.readFileSync(f, 'utf8')).join('');
   fs.writeFileSync(OUT, `<!DOCTYPE html><html lang="en" data-ownscroll=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Math Explorer</title><style>${style.replace(/<\/style/g, '')}</style></head><body class="antialiased"><div id="root" style="display:contents"></div><script>${bundle.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script></body></html>`);

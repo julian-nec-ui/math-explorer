@@ -1,0 +1,26 @@
+/* (it. 702, Julian) the header's round and square buttons all one size: the avatar's disc (its teal ring counted in),
+   Log out's and Roadmap's plates exactly as tall and as wide as the back-to-grade button — 36px on a desktop / tablet,
+   30px on a phone — all centred on one line, the same gap between them (no padding of their own); a phone held upright
+   shows the icons alone (the user's name too goes) */
+.mx-logout, .mx-roadmap { padding: 0; }
+.mx-user-ring { width: 33px !important; height: 33px !important; }
+.mx-logout-plate, .mx-roadmap-plate { width: 36px !important; height: 36px !important; border-radius: 9px !important; }
+.mx-logout-plate svg, .mx-roadmap-plate svg { width: 21px !important; height: 21px !important; }
+.mx-user-ini { font-size: 1.05rem !important; }
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-user-ring { width: 27px !important; height: 27px !important; }
+  .mx-logout-plate, .mx-roadmap-plate { width: 30px !important; height: 30px !important; border-radius: 7.5px !important; }
+  .mx-logout-plate svg, .mx-roadmap-plate svg { width: 17px !important; height: 17px !important; }
+  .mx-user-ini { font-size: 0.9rem !important; }
+}
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-user .mx-user-name { display: none !important; } }
+@media (orientation: landscape) and (not ((width >= 48rem) and (height >= 37.5rem))) {
+  [data-take-tour] [data-tour-words] { display: none; }
+  [data-head-row]:not([data-below]) div:has(> [data-mode-row]) { margin-inline: 0; }
+  [data-head-row][data-below] div:has(> div > [data-mode-row]) { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
+  .mx-crumbs-top .mx-crumb-ic { display: block; } .mx-crumbs-top .mx-crumb-rw { display: none; }
+  [data-tight] .mx-crumbs-top .mx-crumb-road, [data-tight] .mx-crumbs-top .mx-crumbs > b { display: none; }
+}
+/* (it. 721, Julian) Take a Tour's words folded away (useHeaderLayout): their box goes too, or the button's gap stayed
+   before the compass — on a phone, Slope & Lines (no avatar), Log out → compass was 17px, the others 8px */
+[data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none; }

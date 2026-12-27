@@ -1,0 +1,80 @@
+/* (it. 523, Julian) a close button: a red metallic ✕ that darkens a little under the pointer, pressed in on a click */
+
+/* (it. 524, Julian) Grade chips and their panel (GradeChips.tsx) */
+.site-grade-f { transition: fill-opacity 0.2s, stroke-opacity 0.2s; }
+/* (it. 1088) Learn / Explain / Explore rise under the mouse and go in when pressed (TabMetal.tsx tabRise) */
+.site-tab-move { transition: transform 0.15s cubic-bezier(0.3, 0.7, 0.3, 1); }
+/* (it. 1120) a phone: pressed at once — each moving piece became a layer for those 0.15 s, while the window comes in */
+@media (width < 48rem), (height < 37.5rem) { .site-tab-move, .site-grade-f { transition: none !important; } }
+.site-gpanel { background: #0f1d22; border: 1px solid #2a4a52; transition: opacity 0.3s ease; }
+/* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
+   the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.
+   (it. 533, Julian: it started too abruptly) eased in: starts slowly, speeds up, then settles */
+@keyframes gradeIn0 { from { opacity: 0; translate: -2.5rem -1.75rem; scale: 0.8; } }
+@keyframes gradeIn1 { from { opacity: 0; translate: 0 -2.25rem; scale: 0.85; } }
+@keyframes gradeIn2 { from { opacity: 0; translate: 2.5rem -1.75rem; scale: 0.8; } }
+/* (it. 599, Julian: the close was too abrupt) closing: half-way back toward its grade, a little smaller, fading, blurring */
+/* (it. 788, Julian: on a phone everything flickered while a panel closed) no blur any more — a phone draws a blur anew for
+   every frame; the panel only moves, shrinks and fades (and on its own layer: GradeChips) */
+@keyframes gradeClose0 { to { opacity: 0; translate: -1.25rem -0.9rem; scale: 0.9; } }
+@keyframes gradeClose1 { to { opacity: 0; translate: 0 -1.1rem; scale: 0.92; } }
+@keyframes gradeClose2 { to { opacity: 0; translate: 1.25rem -0.9rem; scale: 0.9; } }
+/* (it. 733, Julian) Learn opens out of its chip: a circle from under the word Learn spreads over the whole panel
+   (--gx: GradeChips measures it; here only in case). Explain and Explore come as before. All three 1.6 s (GradeChips:
+   animationDuration, quick() — 100 ms less on a phone / tablet, as all there) */
+/* (it. 781–782, Julian) the three panels come in as two halves meeting — Learn from left and right, Explain from above
+   and below, Explore along its diagonal from the top right and the bottom left; GradeChips moves two copies of the panel
+   (each a half) in and the panel itself shows when they meet (gradeIn0/1/2 no longer used) */
+.mxk.site-start {
+  /* (it. 1077, Julian) the app's bevelled key, in its panel's colour, calmer; ▶ before the words */
+  --m: color-mix(in srgb, var(--gd) 78%, #1c232b); --t: color-mix(in srgb, var(--g) 48%, #2a323b); --kh: 2.25rem; padding: 0 0.9rem; font-size: 0.95rem;
+}
+/* (it. 981, Julian) once the page has glided to it: one soft pulse. (it. 983, Julian: a flash just before it, and the
+   glow too strong) it grows ~12% and back, eased both ways; the glow is a layer of its own under it that only fades in and
+   out (its shadow is never redrawn — animating a box-shadow repainted the button every frame); both made layers BEFORE
+   the pulse (.site-start-prep, while the page glides), so nothing is drawn anew the moment it starts — the flash */
+.site-start { position: relative; }
+.site-start::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--g) 45%, transparent); }
+.site-start-prep { will-change: scale; }
+.site-start-prep::after { will-change: opacity; }
+/* (it. 984, Julian) ~10%, the same number of pixels for all three buttons: --pulse-s set per button (GradeChips) */
+@keyframes siteStartPulse { 0%, 100% { scale: 1; } 50% { scale: var(--pulse-s, 1.1); } }
+@keyframes siteStartGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.site-start-pulse { animation: siteStartPulse 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
+.site-start-pulse::after { animation: siteStartGlow 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
+
+/* (it. 546, Julian) Start Grade N before signing in: the panel fades away, a hand shows the way to the first field */
+@keyframes gradeOut { to { opacity: 0; scale: 0.92; } } /* (it. 788: no blur either) */
+.site-hand { position: fixed; left: 0; top: 0; z-index: 210; width: 2.1rem; height: 2.1rem; pointer-events: none; opacity: 0;
+  color: #fde68a; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); transform-origin: 30% 10%; }
+.site-hand svg { width: 100%; height: 100%; }
+.site-hand-tip { position: fixed; left: 0; top: 0; z-index: 210; pointer-events: none; opacity: 0; white-space: nowrap;
+  padding: 0.45rem 0.8rem; border-radius: 0.65rem; font-size: 0.8rem; font-weight: 600; color: #e8fbff;
+  background: linear-gradient(160deg, #3b4048 0%, #1b1e23 100%); border: 1px solid #5eead4; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5); }
+
+/* (it. 549) a phone: the hero section is display: contents (the card goes between the words and the grades), so its
+   slide-in from the left goes to the title */
+@media (width < 48rem) { .site-hero > h1 { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; } }
+
+
+/* (it. 569, Julian) the emblem behind the sign in page (SiteShell, MathLogo); it fades in as the page comes in.
+   (it. 575, Julian) now the page's whole background: centred, turned −16°, 16% (both layers whole), slightly diffused,
+   a soft cyan glow, its edges fading out. As tall as ~1.2 screens on a desktop / tablet; on a phone (or a low screen)
+   at least the screen's width, so it spreads over it there too */
+@keyframes siteLogoIn { from { opacity: 0; scale: 0.96; } }
+.site-logo-full {
+  /* (it. 783, Julian: on a phone the picture jerked up when the page moved — Learn glides it down) placed in the screen's
+     LARGE height (lvh, the one with the browser's bars hidden): when a phone's address bar slides away while the page
+     moves, % of the screen changed and the emblem jumped; lvh stays the same */
+  left: 50%; top: 52%; top: 52lvh;
+  width: max(110vh, 95vw); aspect-ratio: 1;
+  translate: -50% -50%; rotate: -16deg;
+  /* (it. 588, Julian) clearer: no blur (it changed next to nothing — the emblem is vector), 20% (was 16%) */
+  opacity: 0.2;
+  filter: drop-shadow(0 0 24px rgba(34, 211, 238, 0.5));
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  animation: siteLogoIn 1.6s 0.35s cubic-bezier(0.5, 0, 0.25, 1) both;
+}
+@media (width >= 48rem) and (height >= 36rem) { .site-logo-full { width: 118vh; top: 54%; top: 54lvh; } }

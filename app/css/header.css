@@ -1,0 +1,169 @@
+/* (it. 536, Julian) Log out (components/explorer/LogoutButton.tsx): no background — the red metallic plate and the words */
+.mx-logout {
+  display: inline-flex; align-items: center; gap: 7px; height: 1.875rem; padding: 0 4px; border: 0; background: none;
+  cursor: pointer; color: #e6ebef; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); transition: filter 0.2s, translate 0.1s;
+}
+.mx-logout-plate {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; flex: none;
+  /* (it. 643, Julian) the garnet of the windows' No (DIALOG_NO), its metal sheen at the two edges, light on top */
+  /* (it. 807, Julian) a little lighter (was #42090f / #c5656a / #79161f) */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.16)),
+    linear-gradient(90deg, #520d14 0%, #d27479 9%, #8c1c26 22%, #8c1c26 78%, #d27479 91%, #520d14 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 #32070b, 0 3px 8px rgba(121, 22, 31, 0.35);
+  transition: box-shadow 0.1s;
+}
+/* (it. 541, Julian) the words back in the middle. (it. 548, Julian) the plate as big as the avatar's disc: 28px on a
+   desktop or a tablet, 22px on a phone */
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .mx-logout { font-size: 0.9rem; gap: 8px; }
+  .mx-logout-plate { width: 28px; height: 28px; border-radius: 7px; }
+  .mx-logout-plate svg { width: 17px; height: 17px; }
+}
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-logout-plate { width: 22px; height: 22px; border-radius: 6px; }
+  .mx-logout-plate svg { width: 13px; height: 13px; }
+}
+/* (it. 548) a phone held upright: the plate and the disc alone; (it. 553, Julian: the title is smaller now) the words
+   too, while they fit — MathExplorer's place() takes them away one by one when they would reach the title */
+/* (it. 554, Julian: too crowded) a phone held upright: Log out is its plate alone; the avatar keeps its name */
+/* (it. 1074: sideways too — Learning · Lessons · Testing stand on that row) */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-logout [data-logout-label] { display: none !important; } }
+.mx-logout:hover { filter: brightness(0.8); }
+.mx-logout:active { translate: 0 2px; }
+.mx-logout:active .mx-logout-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #7f1d1d, 0 1px 4px rgba(220, 38, 38, 0.3); }
+.mx-logout:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; border-radius: 6px; }
+/* (it. 663, Julian) Back to the Grades Roadmap (components/explorer/RoadmapButton.tsx): Log out's look, in the
+   roadmap's sky blue (High School's), its metal sheen at the two edges */
+.mx-roadmap {
+  display: inline-flex; align-items: center; gap: 7px; height: 1.875rem; padding: 0 4px; border: 0; background: none;
+  cursor: pointer; color: #e6ebef; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); transition: filter 0.2s, translate 0.1s;
+}
+.mx-roadmap-plate {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; flex: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.18)),
+    linear-gradient(90deg, #0b3a55 0%, #7cc6ec 9%, #1677a8 22%, #1677a8 78%, #7cc6ec 91%, #0b3a55 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 #072a3e, 0 3px 8px rgba(22, 119, 168, 0.35);
+  transition: box-shadow 0.1s;
+}
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .mx-roadmap { font-size: 0.9rem; gap: 8px; }
+  .mx-roadmap-plate { width: 28px; height: 28px; border-radius: 7px; }
+  .mx-roadmap-plate svg { width: 17px; height: 17px; }
+}
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-roadmap [data-roadmap-label] { display: none !important; } }
+.mx-roadmap:hover { filter: brightness(0.8); }
+.mx-roadmap:active { translate: 0 2px; }
+.mx-roadmap:active .mx-roadmap-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 #072a3e, 0 1px 4px rgba(22, 119, 168, 0.3); }
+.mx-roadmap:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; border-radius: 6px; }
+/* (it. 673, Julian, macheta 1230033e, mostra 4) Back to the grade (RoadmapButton, a grade chosen): "‹ 1st Grade" in the
+   school's colour; the left end round with Log out's lit metal edge (going back), the right end straight (3px corners)
+   with just a hint of the same sheen, light on top; pressed: 2px down. 36px tall on a desktop / tablet — a little more
+   than the avatar's disc with its ring —, 30px on a phone; "‹ 1st" on a phone held upright.
+   The st / nd / rd / th: a browser's minimum font size (Chrome's setting) would keep it as big as the digits, so it is
+   made small by a scale, not by font-size, and raised to about 1.5px under the top edge; the room it no longer needs
+   given back */
+/* (it. 800, Julian — mock-up style 1) the breadcrumb under the title (GradePath.tsx): metal letters, no pills */
+.mx-crumbs-slot { margin-top: 0.2rem; padding-left: 0.15rem; max-width: 100%; }
+@media (width >= 64rem) and (height >= 37.5rem) { .mx-crumbs-slot { position: absolute; left: 0; top: 100%; margin-top: -0.1rem; z-index: 31; } }
+.mx-crumbs { display: flex; align-items: center; min-width: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+.mx-crumbs > b { color: #52626b; font-size: 14px; margin: 0 2px; flex: none; }
+.mx-crumb, .mx-crumb-here { position: relative; padding: 3px 5px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.mx-crumb { flex: none; cursor: pointer; transition: translate 0.2s, filter 0.2s; }
+.mx-crumb > span, .mx-crumb-here > span { background: var(--gr); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mx-crumb::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gr); transform: scaleX(0); transform-origin: left; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.mx-crumb:hover { translate: 0 -1px; filter: brightness(1.25) drop-shadow(0 0 6px var(--gl)); }
+.mx-crumb:hover::after { transform: scaleX(1); }
+.mx-crumb:focus-visible { outline: 2px solid #fff; outline-offset: 1px; border-radius: 4px; }
+.mx-crumb-road { --gr: linear-gradient(180deg, #f4fbff 0%, #a9d2e6 55%, #6f9fbd 100%); --gl: rgba(159, 195, 209, 0.5); }
+.mx-crumb-here { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* (it. 804, Julian) at the top right, before the user: a thin line after it */
+.mx-crumbs-top { display: flex; align-items: center; }
+.mx-crumbs-top::after { content: ""; width: 1px; height: 1.2rem; margin-left: 0.45rem; background: linear-gradient(180deg, transparent, #3a4a53 25%, #3a4a53 75%, transparent); }
+/* the topic itself is the page's title, right there on the left: up here only the way back, Roadmap › 7th Grade (on a
+   phone 7th) — with the topic too the row grew so wide that Explain to Me left the title's row for the controls column */
+.mx-crumbs-top .mx-crumb-tail { display: none; }
+/* (and "7th", the word Grade folded away, a little tighter: the row keeps room for Explain to Me beside the title) */
+.mx-crumbs-top .mx-crumb-word { display: none; }
+.mx-crumbs-top .mx-crumbs { letter-spacing: 0.08em; }
+.mx-crumb-ic { display: none; width: 15px; height: 15px; }
+/* a phone held upright: the road's picture for Roadmap — with the word the title shrank to half its size */
+@media (width < 48rem) and (orientation: portrait) { .mx-crumbs-top .mx-crumb-ic { display: block; } .mx-crumbs-top .mx-crumb-rw { display: none; } .mx-crumbs-top .mx-crumb::after { left: 3px; right: 3px; } }
+.mx-crumb-tail { display: contents; }
+/* a phone: smaller, "7th" (Grade folds away) */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-crumbs { font-size: 10.5px; letter-spacing: 0.08em; } .mx-crumbs > b { font-size: 12.5px; } }
+@media (width < 40rem) { .mx-crumb-word { display: none; } }
+
+.mx-grade-back {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px 0 13px; border: 0; border-radius: 18px 3px 3px 18px;
+  cursor: pointer; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1; letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.2)),
+    linear-gradient(90deg, var(--d) 0, var(--l) 5px, var(--m) 12px, var(--m) calc(100% - 12px), color-mix(in srgb, var(--m) 66%, var(--l)) calc(100% - 5px), color-mix(in srgb, var(--m) 75%, var(--d)) 100%); /* (it. 906) a fixed bevel */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 2px 0 var(--d), 0 3px 10px color-mix(in srgb, var(--m) 40%, transparent);
+  transition: filter 0.2s, translate 0.1s;
+}
+.mx-grade-back > span { line-height: 1; }
+.mx-grade-back svg { width: 18px; height: 18px; margin-left: 4.5px; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+.mx-grade-back sup { display: inline-block; position: static; top: auto; font-size: 1em; line-height: 1; vertical-align: baseline; transform: translateY(-0.68em) scale(0.68); transform-origin: left bottom; margin: 0 -0.3em 0 1px; letter-spacing: 0; }
+.mx-grade-back.is-el { --d: #6b2405; --l: #fdc08a; --m: #e2620f; }
+.mx-grade-back.is-mi { --d: #4c0519; --l: #fda4af; --m: #be123c; }
+.mx-grade-back.is-hi { --d: #0b3a55; --l: #a5e3fb; --m: #0284c7; }
+.mx-grade-back:hover { filter: brightness(0.85); }
+.mx-grade-back:active { translate: 0 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 var(--d), 0 1px 4px color-mix(in srgb, var(--m) 35%, transparent); }
+.mx-grade-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-grade-back { height: 30px; padding: 0 8px 0 6px; gap: 4px; font-size: 0.8rem; border-radius: 15px 3px 3px 15px; }
+  .mx-grade-back svg { width: 14px; height: 14px; margin-left: 3px; }
+}
+@media (orientation: portrait) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mx-grade-back [data-roadmap-label] { display: none !important; } }
+
+/* (it. 544, Julian) Who is signed in (components/explorer/UserBadge.tsx): a metallic disc with the initial, a teal ring,
+   the name; only a hover */
+.mx-user { display: inline-flex; align-items: center; gap: 8px; cursor: default; white-space: nowrap; transition: filter 0.2s; }
+.mx-user:hover { filter: brightness(1.18); }
+.mx-user-ring {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; transition: box-shadow 0.2s;
+  background: radial-gradient(circle at 35% 28%, #7b828a 0%, #3a3f46 42%, #15171a 100%);
+  box-shadow: 0 0 0 1.5px #5eead4, 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.mx-user:hover .mx-user-ring { box-shadow: 0 0 0 2px #5eead4, 0 0 14px rgba(94, 234, 212, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.mx-user-ini {
+  font-weight: 700; font-size: 0.85rem; line-height: 1;
+  background: linear-gradient(180deg, #e6fffb 0%, #5eead4 55%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.mx-user-name {
+  font-size: 0.8rem; font-weight: 700;
+  background: linear-gradient(180deg, #ffffff 0%, #a7f3e4 45%, #2dd4bf 70%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 #0a4a44) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+@media (width >= 48rem) and (height >= 37.5rem) {
+  .mx-user-ring { width: 28px; height: 28px; }
+  .mx-user-ini { font-size: 0.9rem; }
+  .mx-user-name { font-size: 0.9rem; }
+}
+/* (it. 548) the disc as big as Log out's plate */
+@media not ((width >= 48rem) and (height >= 37.5rem)) { .mx-user-ring { width: 22px; height: 22px; } .mx-user-ini { font-size: 0.75rem; } }
+/* (WelcomeGlide) while the greeting glides into it */
+html[data-welcome] [data-user] { opacity: 0; }
+.mx-welcome { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.mx-welcome-w { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; opacity: 0; font-weight: 700; line-height: 1.15;
+  font-size: clamp(1.6rem, 6.5vw, 3rem); }
+@media (max-height: 30rem) { .mx-welcome-w { font-size: clamp(1.4rem, 5vw, 2.2rem); } }
+.mx-welcome-ring { position: fixed; opacity: 0; }
+.mx-welcome-shade { position: absolute; width: min(46rem, 96vw); height: 9rem; translate: -50% -50%; opacity: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 10, 14, 0.82) 0%, rgba(8, 10, 14, 0.6) 45%, rgba(8, 10, 14, 0) 100%); }
+/* the greeting's 3D green metal: a gradient fill, a raised edge under it, a soft shadow */
+.mx-metal-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #a7f3e4 45%, #2dd4bf 70%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 #0d5c55) drop-shadow(0 1px 0 #0a4a44) drop-shadow(0 1px 0 #073833) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+}
+
+/* (it. 552, Julian) the operation's name on a phone: a thinner 3D relief (three edge layers, not eight, and a shorter
+   cast shadow) — the inline filter of Title.tsx is replaced here */
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .mx-title {
+    filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0.3px 1px 0 #898995) drop-shadow(0.3px 1px 0 #666671)
+      drop-shadow(0.3px 1px 0 #45454d) drop-shadow(1px 5px 5px rgba(0, 0, 0, 0.7)) !important;
+  }
+}

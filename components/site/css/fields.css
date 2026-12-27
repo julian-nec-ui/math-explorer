@@ -1,0 +1,96 @@
+/* Fields */
+.site-input {
+  width: 100%; height: 2.6rem; border-radius: 0.55rem; border: 1.5px solid #3f4a54; background: #0d151b;
+  color: #e4e4e7; padding: 0 2.6rem 0 0.75rem; font-size: 1rem; outline: none;
+  /* (it. 679–680, Julian) under the pointer the light comes slowly from inside, as if from behind (1.2 s in it. 680, 0.25 s in 681, 0.325 s since 682) */
+  transition: border-color 0.325s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.325s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.325s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.site-input:hover { border-color: #22d3ee; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1); }
+/* (it. 676, Julian) a realistic icon on the field's left (FieldIcon), no background; the field under the pointer or being
+   typed in: the person a little darker (it. 677), the key brighter with a soft gold glow */
+.site-has-ic .site-input { padding-left: 2.85rem; }
+.site-has-ic .site-dots { left: calc(2.85rem + 1.5px) !important; }
+.site-ic { position: absolute; z-index: 1; top: 50%; translate: 0 -50%; pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.75)) brightness(0.9);
+  /* (it. 679, Julian) the change under the pointer comes gradually, not at once */
+  transition: filter 0.325s cubic-bezier(0.4, 0, 0.2, 1), scale 0.325s cubic-bezier(0.4, 0, 0.2, 1), translate 0.325s cubic-bezier(0.4, 0, 0.2, 1); }
+/* (it. 680, Julian) under the pointer the icon "comes out of the asphalt": it rises a little towards you, its shadow
+   grows longer and its colour reaches its full strength slowly */
+.site-has-ic:hover .site-ic, .site-has-ic:focus-within .site-ic { scale: 1.08; translate: 0 calc(-50% - 1px); }
+/* (it. 677, Julian) the person: as sharp as the rest (only a hard 1px shadow), no glow anywhere */
+.site-ic-user { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.site-ic-user { left: 0.68rem; width: 1.58rem; height: 1.58rem; }
+.site-ic-key { left: 0.77rem; width: 1.43rem; height: 0.71rem; } /* (it. 708, Julian) 17% smaller, its centre where it was (under the person's) */
+/* (it. 681) the same list of effects at rest as under the pointer, so the change is gradual, not at once.
+   (it. 683, Julian) in sync with the user icon: lighter at rest, a little darker (×0.77) under the pointer / while typing */
+.site-ic-key { filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 0 rgba(245, 158, 11, 0)) brightness(1.15) saturate(1.1); }
+/* (it. 677, Julian) the field under the pointer / typed in: the person just a little darker (77%), still sharp */
+.site-has-ic:hover .site-ic-user, .site-has-ic:focus-within .site-ic-user { filter: drop-shadow(0 3px 2.5px rgba(0, 0, 0, 0.7)) brightness(0.77); }
+.site-has-ic:hover .site-ic-key, .site-has-ic:focus-within .site-ic-key { filter: drop-shadow(0 3.5px 2.5px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 0 rgba(245, 158, 11, 0)) brightness(0.885) saturate(1.1); }
+.site-input:focus { border-color: #22d3ee; background: #0f1a21; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18), 0 0 14px rgba(34, 211, 238, 0.25); }
+.site-ok .site-input, .site-ok .site-input:hover, .site-ok .site-input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 0 14px rgba(52, 211, 153, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.site-bad .site-input, .site-bad .site-input:hover, .site-bad .site-input:focus {
+  border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+/* A password, hidden: its characters see-through and each 14px wide (a monospace font, letter spacing filling the rest),
+   the glowing rounded squares drawn under them, one per character — the caret falls between two squares
+   (it. 520: 18px squares, 5px apart: 23px per character) */
+/* (it. 520, Julian: the squares twice as big — 18px, 23px per character) */
+.site-pw-hidden { color: transparent; caret-color: #e4e4e7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: calc(23px - 1ch); }
+.site-dot {
+  width: 18px; height: 18px; flex: none; border-radius: 5px;
+  background: linear-gradient(135deg, #a5f3fc 0%, #22d3ee 60%, #0e7490 100%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.65), inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 -1.5px 2px rgba(8, 51, 68, 0.5);
+  animation: sitePop 0.25s ease-out both;
+}
+.site-dots { gap: 5px; }
+/* (it. 535, Julian) on a phone (portrait and landscape) the squares 15% smaller: 15.3px, 4.25px apart, 19.55px per
+   character — the letters' spacing follows, so the caret still falls between two squares */
+@media not ((width >= 48rem) and (height >= 37.5rem)) {
+  .site-pw-hidden { letter-spacing: calc(19.55px - 1ch); }
+  .site-dot { width: 15.3px; height: 15.3px; border-radius: 4.25px; }
+  .site-dots { gap: 4.25px; }
+}
+
+/* (it. 1077, Julian) the pages' keys are the app's (ui/keys.css `mxk`): only their size here */
+.mxk.site-btn { --kh: 2.75rem; width: 100%; font-size: 1.05rem; }
+.mxk.site-btn-big { position: relative; font-size: 1.26rem; }
+/* (it. 1080) the gate (signInGate.ts): the words over the arrow that passes behind them, the water over the key, under the words */
+.site-btn-big > svg { position: relative; z-index: 0; }
+.site-btn-big > [data-gate-word] { position: relative; z-index: 2; }
+.site-gate-water { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+.mxk.site-btn:disabled { opacity: 0.55; }
+
+/* Links: their underline grows from the left, a glow */
+.site-link { position: relative; color: #67e8f9; cursor: pointer; transition: color 0.2s, text-shadow 0.2s; width: fit-content; }
+.site-link::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 1px; width: 0; background: #5eead4; transition: width 0.3s; }
+.site-link:hover { color: #a5f3fc; text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
+.site-link:hover::after { width: 100%; }
+/* (it. 611) a link with its round icon in front (LinkIcon): in line with it; the underline only under the words */
+.site-link:has(> [data-link-icon]) { display: inline-flex; align-items: center; font-size: calc(0.9rem + 1px); } /* (it. 613: words 12% bigger, was 0.8rem; it. 1079: 1px more, the icons with them) */
+.site-link:has(> [data-link-icon])::after { left: 2.3em; }
+.site-link:has(> [data-link-icon]):hover::after { width: calc(100% - 2.3em); }
+
+/* The eye */
+.site-eye { color: #71717a; transition: color 0.2s, scale 0.15s; }
+.site-eye:hover { color: #5eead4; scale: 1.12; }
+
+/* Working: a ring of colours turning, its glow, the words pulsing */
+.site-ring {
+  width: 3.4rem; height: 3.4rem; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, #22d3ee 120deg, #a78bfa 220deg, #34d399 320deg, transparent 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%);
+  animation: siteSpin 1s linear infinite; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6));
+}
+.site-ring-in { animation: siteSpin 1.6s linear infinite reverse; }
+.site-pulse { animation: sitePulse 1.4s ease-in-out infinite; }
+/* (it. 1082, Julian) after Sign in's gate (signInGate.ts): the plate comes in while the key's light becomes the ring (400ms, signInGate.ts MORPH); then the
+   inner ring and the words */
+@keyframes siteGateIn { from { opacity: 0; } }
+.site-gate-in { animation: siteGateIn 0.4s ease both; }
+.site-gate-in:not([data-ring]) .site-ring { visibility: hidden; }
+.site-gate-in[data-ring] .site-ring-in { animation: siteSpin 1.6s linear infinite reverse, sitePop 0.25s ease-out; }
+.site-gate-in > .site-pulse { animation: siteGateIn 0.3s 0.3s ease both, sitePulse 1.4s 0.6s ease-in-out infinite; }

@@ -3,7 +3,7 @@
 // (it. 1117, Julian: "our brand has to be on every export") The head of every exported PDF page (lessons, tests): MATH EXPLORER in
 // its metal, in 3D, with the red foot of the h and of the p (as on Home and SiteMark), on one line; under it where the page belongs —
 // school › grade › subject › …, each in its own colour, as the breadcrumb of the app; on the right what it is. On a dark plate, so
-// the colours are the app's own (on white paper the light ones could not be read). Its styles are here, not in site.css: the app
+// the colours are the app's own (on white paper the light ones could not be read). Its styles are here, not in site/css: the app
 // doesn't load that one. Sizes in px, through Fixed: a page is the same whatever the screen
 // and the browser's own letters it is made with
 import type { CSSProperties, ReactElement, ReactNode } from 'react';

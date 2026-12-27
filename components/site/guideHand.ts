@@ -1,6 +1,6 @@
 // (it. 546, Julian) Start Grade N before signing in: a yellow pointing hand comes up where the button was, glides to the
 // sign in card's first field and presses it, "You have to log in first" shows over the field, then both go and the
-// caret stays in the field. Drawn straight into <body> (nothing of React's), removed at the end. Styles: site.css
+// caret stays in the field. Drawn straight into <body> (nothing of React's), removed at the end. Styles: site/css
 // .site-hand, .site-hand-tip
 const EASE = 'cubic-bezier(0.5, 0, 0.25, 1)';
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));

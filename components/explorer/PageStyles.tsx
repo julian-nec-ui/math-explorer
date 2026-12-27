@@ -2,9 +2,9 @@
 
 import type { ReactElement } from 'react';
 import { RESULT_GRADIENT } from './StepsWindow';
-import './PageStyles.css'; // (it. 558) the page's own CSS, was a <style> here
+import './css'; // (it. 558) the page's own CSS, was a <style> here
 
-// The page's own CSS (PageStyles.css: keyframes of the boards' animations, the steps window's scrollbar) and the SVG
+// The page's own CSS (explorer/css: keyframes of the boards' animations, the steps window's scrollbar) and the SVG
 // gradients the arrows use
 export function PageStyles(): ReactElement {
   return (

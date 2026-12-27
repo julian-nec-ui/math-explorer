@@ -1,0 +1,41 @@
+/* HOW THE KEYS ARE LAID OUT (it. 1073, Julian; NOTES-CLAUDE.md, CENTRAL RULE) — the only place the distances are written.
+   Layers from the top: where we are (Learning · Lessons · Testing, How to use) · what runs the explanation (Explain to Me, New Numbers,
+   Stop, Step delay, Back) · the subject's choices · the exercise. */
+:root {
+  --k-gap: 0.75rem;      /* between two keys of a layer, across and down */
+  --k-layer: 1rem;       /* between two layers: 4px more */
+  --k-exercise: 1.5rem;  /* before the exercise */
+  --k-solids-up: 0.1875rem; /* Volume, Areas of Solids: their window that much higher (it. 1097, Julian: 3px) */
+  --k-solids-foot: 3px; /* … and all of it moved up by this too, as it is: that much more room under it (it. 1100, Julian). In px */
+  --k-group: 3px;        /* between the keys of one family, in their frame */
+  --k-label: 0.5rem;     /* a label and its input, whatever the input */
+  --k-pick: 2.375rem;    /* the subject's choices, all one height, frame included (it. 1074: a little taller) */
+}
+@media not ((width >= 48rem) and (height >= 37.5rem)) { :root { --k-gap: 0.5rem; --k-layer: 0.75rem; --k-exercise: 1.25rem; --k-solids-up: 0rem; --k-solids-foot: 0px; } }
+/* (it. 1092, Julian) where shapes or cases stand on a row that two fingers move, a sideways swipe never goes to the page before (Volume, Areas,
+   the grade 8 boards) */
+html:has([data-vo-carousel], [data-vo-bases], [data-sh-cards]) { overscroll-behavior-x: none; }
+.mxr { display: flex; flex-direction: column; gap: var(--k-layer); }
+/* (it. 1091, Julian: on a laptop Learning · Lessons · Testing and How to use couldn't be clicked) the band's box is as wide as the page and, on a
+   desktop, raised beside the title (ControlsRows `top`), over the header's tabs (z 21 over 20): the box itself takes no clicks, only what is in it */
+.mxr { pointer-events: none; }
+.mxr > :not(.mxr-row, .mxr-fold), .mxr-row > * { pointer-events: auto; }
+.mxr-fold.is-folded .mxr-row > * { pointer-events: none; }
+/* (the subject's choices are in the rows: not on the board too) */
+[data-rows] ~ .steps-scroll [data-mt-pills] { display: none; }
+/* (Money & Time under the rows: at the left edge, the answer under the first coin; on a phone the clock in the middle over its display) */
+[data-rows] ~ .steps-scroll { --k-left: 1; }
+[data-rows] ~ .steps-scroll [data-mt-board], [data-rows] ~ .steps-scroll [data-mt-coins] + [data-mt-answer] { align-items: flex-start; }
+@media (width < 48rem) { [data-rows] ~ .steps-scroll [data-mt-time] { align-self: center; } }
+@media (width >= 48rem) { [data-rows] ~ .steps-scroll [data-mt-board] { margin-left: -0.5rem; } }
+[data-choices] [role="switch"], [data-choices] [role="radiogroup"], [data-choices] .mx-formula { height: var(--k-pick) !important; }
+/* (it. 1074, Julian) on a phone the choices fold away while it explains (they are off then): the exercise and the balloon have the room */
+.mxr-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.7s ease-in-out, opacity 0.5s ease-in-out, margin-top 0.7s ease-in-out; }
+.mxr-fold > * { min-height: 0; }
+.mxr-fold.is-folded { grid-template-rows: 0fr; opacity: 0; margin-top: calc(-1 * var(--k-layer)); pointer-events: none; }
+.mxr-fold.is-folded > * { overflow: hidden; }
+.mxr-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-gap); }
+/* a label and its input: one piece, in line at the middle (a field of several lines: `is-tall`, at its top) */
+.mxr-field { display: inline-flex; align-items: center; gap: var(--k-label); }
+.mxr-field.is-tall { align-items: flex-start; }
+.mxr-label { font-size: 0.6875rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }

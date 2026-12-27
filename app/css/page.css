@@ -1,0 +1,39 @@
+html,
+body {
+  background: #09090b;
+}
+
+/* (it. 1014, 1018, Julian) the browser's own bar is hidden on every page: PageScrollHint (app/layout.tsx) is the only one.
+   The page scrolls as before. In the boards' window only the upright bar goes: a wide board keeps its flat one */
+html[data-ownscroll], html[data-ownscroll] body { scrollbar-width: none; }
+html[data-ownscroll]::-webkit-scrollbar, html[data-ownscroll] body::-webkit-scrollbar { display: none; }
+html[data-ownscroll] .steps-scroll[data-enter="f"]::-webkit-scrollbar, html[data-ownscroll] [data-test-frame] .steps-scroll::-webkit-scrollbar { width: 0; }
+@supports (-moz-appearance: none) { html[data-ownscroll] .steps-scroll[data-enter="f"], html[data-ownscroll] [data-test-frame] .steps-scroll { scrollbar-width: none; } }
+
+/* Prev / Next (see seek in components/math/timing.ts): while the explanation is run again up to a step, nothing takes time */
+html.mx-seek *, html.mx-seek *::before, html.mx-seek *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+/* Prev: while the explanation is run again up to the step before, a still copy of the board covers it (see makeCover in useExplanation) */
+html.mx-covered .steps-scroll, html.mx-covered [data-mx-overlays] { visibility: hidden; }
+html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
+.mx-cover-clone, .mx-cover-clone * { animation: none !important; transition: none !important; pointer-events: none !important; }
+
+/* (it. 522, Julian) coming from Sign in: the app fades in slowly, from the dark (its own entrance animations run too) */
+@keyframes explorerIn { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+/* (it. 982, Julian — mock-up "Aurora + Ocean, more diffuse and darker") the background of the window that holds
+   Learning / Lessons / Testing (its old slate gradient underneath): a soft teal (top left) and violet (top right) light,
+   and a deep, diffuse ocean blue rising from the bottom-right corner. Painted once on the window's own box (no fixed
+   attachment — a phone would repaint it as it scrolls); the boards, figures and words sit on their own cards over it */
+.explorer-panel-bg {
+  background:
+    radial-gradient(ellipse 65% 55% at 0% 10%, rgba(45, 212, 191, 0.09), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 85% 0%, rgba(167, 139, 250, 0.08), transparent 70%),
+    radial-gradient(ellipse 120% 95% at 105% 105%, rgba(9, 32, 62, 0.5) 0%, rgba(9, 28, 54, 0.28) 40%, transparent 78%),
+    linear-gradient(135deg, #191a23 0%, #15161e 50%, #111219 100%);
+}
+.explorer-in { animation: explorerIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }

@@ -2,7 +2,7 @@
 // for the head with a white gleam, shoulders lit on their edge) and a realistic gold key lying flat (the round bow with
 // its hole, the shaft, two teeth; light on top, dark lower, a darker outline), each with a small shadow under it. No
 // background. The field under the pointer or being typed in: the person a touch brighter (no glow), the key brighter
-// with a soft gold glow (.site-ic in site.css). The same shapes as Sign in's link icons (LinkIcon: user, key)
+// with a soft gold glow (.site-ic in site/css). The same shapes as Sign in's link icons (LinkIcon: user, key)
 import { useId, type ReactElement } from 'react';
 
 export type FieldIconKind = 'user' | 'key';

@@ -14,7 +14,7 @@ import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
 import { useSmoothKeyboard } from './useSmoothKeyboard';
 import { TourHost, openTour, prefetchTour } from './tour/TourHost';
-import './site.css';
+import './css';
 
 // (it. 615) set once the site's frame has been shown in this document: only its very first page may go back to Home
 let openedOnce = false;
@@ -55,7 +55,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     document.querySelector<HTMLElement>('[data-site-main]')?.style.removeProperty('opacity');
     hidAt = null;
   }, [tab]);
-  // (it. 733, Julian) What we do opens out of its tab (site.css .site-in-1): where the tab's middle is, across the page
+  // (it. 733, Julian) What we do opens out of its tab (site/css .site-in-1): where the tab's middle is, across the page
   const pageRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const page = pageRef.current;
@@ -119,7 +119,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
     const on = () => setStuck(s => (s ? window.scrollY > 2 : window.scrollY > 12));
     on();
     // (it. 805) and while the page moves (a scroll, a finger on the screen) the emblem's turning ring and sphere hold
-    // still (html.site-moving, site.css / MathLogo): each of their frames repainted the whole big background — its glow
+    // still (html.site-moving, site/css / MathLogo): each of their frames repainted the whole big background — its glow
     // and its fading edge — under a page being scrolled, the flicker on a phone; they go on 300ms after it stops
     const root = document.documentElement;
     let t = 0;
@@ -151,14 +151,14 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
           <MathLogo part="rest" className="relative block w-full h-auto" />
         </div>
-        {/* (it. 809) the turning ring in a layer of its own, turned as a whole (site.css .site-ring-layer) */}
+        {/* (it. 809) the turning ring in a layer of its own, turned as a whole (site/css .site-ring-layer) */}
         <div className="site-ring-layer absolute inset-0"><MathLogo part="ring" className="block w-full h-auto" /></div>
       </div>
       {/* (it. 779, Julian) the glass cube, sphere and pyramid in a layer of their own, brighter, with a soft light round them */}
       <div aria-hidden="true" className={`site-logo-full site-logo-solids pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="cube" /><MathLogo part="sphere" /><MathLogo part="pyramid" />
       </div>
-      {/* (it. 1085, Julian) 1 + 1 and the abacus: a layer of their own, without the glass's glow; not on a phone (site.css) */}
+      {/* (it. 1085, Julian) 1 + 1 and the abacus: a layer of their own, without the glass's glow; not on a phone (site/css) */}
       <div aria-hidden="true" className={`site-logo-full site-logo-first pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
         <MathLogo part="first" />
       </div>
@@ -174,7 +174,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
             {/* (it. 916, Julian) the other tabs: the app's name in place of the three words (SiteMark) */}
             {full ? <SiteMark /> : <><span className="site-tagline-w">Learn</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explain</span><i className="site-tagline-dot" aria-hidden="true" /><span className="site-tagline-w">Explore</span></>}
             {/* (it. 759, Julian) after Explore, one more glossy dot and the tour's button: a dark metal pill, a glossy play
-                disc, shadows; under the pointer it lifts and its rim and disc light up (site.css .site-how). The tour itself
+                disc, shadows; under the pointer it lifts and its rim and disc light up (site/css .site-how). The tour itself
                 comes next. A tablet (md to lg): the disc alone, so the tabs keep their room; a phone: the words too (the row
                 is on its own line there, above the tabs) */}
             <i className="site-tagline-dot" aria-hidden="true" />
@@ -199,7 +199,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           {/* (it. 546, Julian) 20px higher (more room, phones above all); the title's letters start level with the card's top */}
           {/* (it. 549, Julian) a phone (narrower than md): the title, its words, then the card, then the grades under it —
               so Start Grade N's hand goes UP from the grade's panel to the card. (the section's children join the column:
-              display: contents; its slide-in is given to the title instead, site.css .site-hero) */}
+              display: contents; its slide-in is given to the title instead, site/css .site-hero) */}
           {/* (it. 571, Julian) further right: md from the column's left edge (was 4rem before it), a phone 2.5rem in */}
           <section className="site-from-left site-hero max-md:contents">
             <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]"><span className="site-title-in">Mat<TitleArc ch="h" arc={0.05} /><br />Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer</span></h1>
