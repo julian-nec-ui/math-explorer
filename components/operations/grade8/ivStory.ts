@@ -3,8 +3,8 @@
 // tried, then an end itself; the whole numbers, one by one; how long it is
 import type { StoryKit } from './boardShell';
 import { has, ivText, kindOf, num, par, ruleText, wholes, type IvEx } from './ivGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 // (the two numbers tried: one inside; then an end, one left out if there is one)
 export const triesOf = ({ iv, x }: IvEx): [number, number] => [x, iv.a !== null && !iv.li ? iv.a : iv.b !== null ? iv.b : iv.a!];
 

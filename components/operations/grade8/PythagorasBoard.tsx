@@ -10,6 +10,8 @@ import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
 import { BigKey } from './bigKey';
 import { PY_A, PY_B, PY_C, PyFigure, Rad, TRIPLES } from './pyGeo';
+import { nw } from '../../math/nowrap';
+import { all } from '../../explorer/wordCues';
 
 export const decodePy = (v: number): [number, number] => TRIPLES[Math.abs(Math.round(v)) % TRIPLES.length];
 const COL = ['#f87171', '#f2b84b', '#38bdf8', '#a78bfa'];
@@ -20,7 +22,6 @@ const A = ({ children }: { children: ReactNode }) => <span style={{ color: PY_A 
 const B = ({ children }: { children: ReactNode }) => <span style={{ color: PY_B }}>{children}</span>;
 const C = ({ children }: { children: ReactNode }) => <span style={{ color: PY_C }}>{children}</span>;
 const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
-const nw = (x: ReactNode) => <span className="whitespace-nowrap">{x}</span>;
 
 export function pyLines(a: number, b: number): ShLine[] {
   const c = Math.round(Math.hypot(a, b));
@@ -36,7 +37,6 @@ export function pyLines(a: number, b: number): ShLine[] {
   ];
 }
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 async function pyStory(a: number, b: number, { say, tell, put, next, line }: StoryKit): Promise<boolean | void> {
   const c = Math.round(Math.hypot(a, b)), s = (n: number) => put('s', n);
   await tell('This is a right triangle: one corner is a right angle, 90 degrees.', [['triangle', s(1)]], { fig: true });

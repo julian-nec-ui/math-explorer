@@ -3,7 +3,7 @@
 // (it. 1027) Areas of solids' questions (grade 8) for Show me, Try it and the test (`make = makeAr`), as Volume's: the
 // answer is the number in front of π, or a whole number. From easy to tough: which solid a net folds into; one face, a
 // cube; the side of a cylinder, all of it; a sphere; a cone; a square pyramid; backwards; stories (a label, a tent, a ball)
-import { useContext, useEffect, useMemo, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import { runClock } from '../../math/timing';
 import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
@@ -14,10 +14,10 @@ import { TRIPLES, areaOf, slantOf } from '../../operations/grade8/areaLines';
 import { Rad } from '../../operations/grade8/pyGeo';
 import { piText, pn, type VolT } from '../../operations/grade8/volGeo';
 import { pi314 } from './voModel';
+import { Ok, hlOf } from './askUi';
 
 export type ArKind = 'net' | 'cube' | 'cylSide' | 'cyl' | 'sphere' | 'coneSide' | 'cone' | 'pyramid' | 'pyramidH' | 'back' | 'story';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#fbbf24]/[0.2] shadow-[inset_0_-0.14em_0_rgba(251,191,36,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#fbbf24]/[0.2] shadow-[inset_0_-0.14em_0_rgba(251,191,36,0.8)]');
 
 // the solid, in the room the lesson gives it: closed; `net`: flat, `open`: it opens before the child's eyes (in a lesson; at
 // once in a test or on paper), `words`: what each piece covers, written on it

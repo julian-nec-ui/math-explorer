@@ -1,6 +1,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, doneMessage } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, doneMessage } from '../../math/shared';
 import { FR_HOP_MS, FR_HOP_PAUSE, FR_LAND_MS, type Frac, type Hop, MAX_MULTIPLES, MAX_WHOLE_PIECES, type Mark, listLength, listOf, powerText, showFrac } from './model';
+import { waiter } from '../../math/timing';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
 export interface FractionScript {
@@ -45,7 +46,7 @@ export function runFractions({ run, ready, refs, setHop, valid, onStatus, onDone
   if (!run || !ready) return;
   let alive = true;
   let seq = 0;
-  const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+  const wait = waiter(() => alive);
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child in the balloon
   // under the board
   // (with the voice on, a step waits for the voice to finish first: explainGate)

@@ -9,6 +9,7 @@ import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
 import { Plate, TryBar } from './bigKey';
 import { FGraph, FN_F, FN_X, FN_Y, FTable, Machine, RULES, neg, putIn, type FnRule } from './fnGeo';
+import { all } from '../../explorer/wordCues';
 
 export const decodeFn = (v: number) => RULES[Math.abs(Math.round(v)) % RULES.length];
 const COL = ['#38bdf8', '#f2b84b', '#f472b6', '#a78bfa'];
@@ -32,7 +33,6 @@ export function fnLines(r: FnRule, small: boolean): ShLine[] {
   ];
 }
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 async function fnStory(r: FnRule, { say, tell, dr, put, next, line }: StoryKit): Promise<boolean | void> {
   const lin = r.m !== undefined;
   await tell(`A function is a machine with a rule: ${r.t}. One number goes in, one number comes out.`, [['rule', put('spin', 1)]], { fig: true });

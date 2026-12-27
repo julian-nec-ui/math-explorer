@@ -11,6 +11,7 @@ import { FitScale, SlideToggle } from './ModeToggle';
 import { useColumnLine, usePhoneFit } from './columnLayout';
 import { useGradeNumbers } from './useGradeNumbers';
 import { PlusMinus } from './PlusMinus';
+import { LAND_QUERY, onMedia } from '../math/media';
 
 // The two switches' slide: the ease of Learning / Testing, shorter (a small switch)
 const TOGGLE_MS = 900;
@@ -25,8 +26,7 @@ const TOGGLE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const EDGE_3 = 'md:-mr-[6px]';
 // (it. 1073) a tablet, a desktop and a phone held upright, in Learning: ControlsRows.tsx (rows over the exercise). This column is what is left:
 // the clock in Testing, a phone on its side, Slope & Lines where its board has its own controls
-const LAND_QUERY = '(min-width: 48rem) and (max-height: 37.49rem)';
-const subscribeLand = (cb: () => void) => { const q = window.matchMedia(LAND_QUERY); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); };
+const subscribeLand = onMedia(LAND_QUERY);
 
 // (it. 625 / 627, Julian) Slope & Lines: Step delay and the buttons under it higher — Step delay 15px under How to
 // use's row (m and b follow the Step delay); the buttons 15px under it (MathExplorer, data-band-col)

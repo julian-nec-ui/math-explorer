@@ -13,8 +13,8 @@
 // drawn. On a desktop the board stays put: m on the Step delay's line (centre on centre), the graph's top (the y
 // arrow's tip) level with the drums' top, sized so the board area never scrolls.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
-import { runClock } from '../../math/timing';
+import { CountDrum, OperandDrum, STEP_DELAYS_MS, explainGate, explainSay, explainSpoken, explainWhenShown, type BoardProps } from '../../math/shared';
+import { runClock, waiter } from '../../math/timing';
 import { FitScale, SlideToggle } from '../../explorer/ModeToggle';
 import { BigSwitch } from '../../ui/BigSwitch';
 import { FormulaChip } from '../../ui/FormulaChip';
@@ -102,7 +102,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const say = async (text: string, kid: string, last = false, onShow?: () => void) => {
       await explainGate();
       if (!alive) return;

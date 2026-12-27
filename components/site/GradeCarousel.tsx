@@ -7,6 +7,7 @@
 // The lesson counts are the app's (components/testing/lessons*.tsx); 0: the topic uses the operations' own lessons
 import { KeyIcon } from '../ui/KeyIcon';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { easeCubic as ease } from '../math/num';
 
 type Topic = [sign: string, name: string, lessons: number];
 type Grade = { g: number; text: string; topics: Topic[] | null };
@@ -192,7 +193,6 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
     cancelAnimationFrame(raf.current);
     if (live.current) { vis.current = pos; paint(); return; }
     const a = vis.current, b = pos, t0 = performance.now(), dur = Math.min(1300, 750 + 250 * Math.abs(b - a));
-    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const f = (now: number) => {
       const t = Math.min(1, (now - t0) / dur);
       vis.current = a + (b - a) * ease(t);

@@ -1,9 +1,9 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { timesApi } from '../../../explorer/TimesTable';
-import { seek } from '../../../math/timing';
+import { seek, waiter } from '../../../math/timing';
 import { explainStrip, explainVoiceOn, stripMs } from '../../../math/explain';
 import { whenSaying } from '../../../explorer/voice';
-import { nav, columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, paced, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
+import { nav, columnIntro, explainAdd, explainGate, explainSay, explainWhenShown, explainSpoken, pausableTimeout, HOP_MS, doneMessage, formatNumber, CARRY_CHIP } from '../../../math/shared';
 import type { NumberData } from '../../../math/shared';
 import { type Cell, type Chip } from './model';
 
@@ -62,7 +62,7 @@ export function runMultiplication({ run, layout, setChips, setPop, setHop, num1,
   // wait — before, a wait already under way let it open the phone's table over the new run's
   const myGen = nav.gen;
   const live = () => { if (nav.gen !== myGen) alive = false; return alive; };
-  const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(live()), paced(ms)));
+  const wait = waiter(live);
   // (a pause that leaves the step delay and the reading time to the next `wait`)
   const rawWait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(live()), ms));
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, doneMessage } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, doneMessage } from '../../math/shared';
 import { type Frac, type FracOp, type Mark, showFrac } from './model';
+import { waiter } from '../../math/timing';
 
 // (it. 472, Julian) × and ÷ of two fractions, step by step: ÷ first turns the second fraction upside down (and ÷
 // becomes ×); then the numerators are multiplied, the denominators too, the result simplified and, when it is more
@@ -25,7 +26,7 @@ export interface MulDivScript {
 export function runFracMulDiv({ run, ready, op, f1, f2, second, s, pn, pd, g, mn, md, whole, rem, onStatus, onDone, setHl, setMd }: MulDivScript) {
   if (!run || !ready) return;
   let alive = true;
-  const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+  const wait = waiter(() => alive);
   const say = async (text: string, kid?: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last || text.startsWith('Done'), onShow); await explainWhenShown(); };
   const st: MulDivState = { flip: false, top: false, bot: false, res: false, simp: null, clean: false, final: false };
   const show = () => setMd({ ...st });

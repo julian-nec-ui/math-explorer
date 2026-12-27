@@ -12,6 +12,7 @@
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { CountDrum } from './Drum';
 import type { FracPart } from './types';
+import { LAND_QUERY, MD_QUERY, onMedia } from './media';
 
 export interface DigitDrumsValue {
   value: (part: FracPart) => number;
@@ -34,19 +35,9 @@ export const DigitDrums = createContext<DigitDrumsValue | null>(null);
 
 // A phone (narrower than md, the controls column above the board): the boards start at the area's left edge, so the
 // digit-count drums line up with the left edge of the Explain to Me box (Julian), in every operation
-const MD_QUERY = '(min-width: 48rem)';
-const subscribeMd = (cb: () => void) => {
-  const q = window.matchMedia(MD_QUERY);
-  q.addEventListener('change', cb);
-  return () => q.removeEventListener('change', cb);
-};
+const subscribeMd = onMedia(MD_QUERY);
 // A phone held sideways (Julian): wide enough for md, too short for desk. The boards may grow there (see LAND_FIT)
-const LAND_QUERY = '(min-width: 48rem) and (max-height: 37.49rem)';
-const subscribeLand = (cb: () => void) => {
-  const q = window.matchMedia(LAND_QUERY);
-  q.addEventListener('change', cb);
-  return () => q.removeEventListener('change', cb);
-};
+const subscribeLand = onMedia(LAND_QUERY);
 export const useLand = (): boolean => useSyncExternalStore(subscribeLand, () => window.matchMedia(LAND_QUERY).matches, () => false);
 // How much bigger than normal the boards may be drawn on a phone held sideways (room permitting)
 export const LAND_FIT = 1.4;
@@ -54,21 +45,13 @@ export const LAND_FIT = 1.4;
 // more room across, so the boards may grow past their upright size too (up to LAND_FIT), as tall as the screen above
 // the steps window (the page scrolls to show them)
 const SIDE_QUERY = '(max-width: 47.99rem) and (orientation: landscape)';
-const subscribeSide = (cb: () => void) => {
-  const q = window.matchMedia(SIDE_QUERY);
-  q.addEventListener('change', cb);
-  return () => q.removeEventListener('change', cb);
-};
+const subscribeSide = onMedia(SIDE_QUERY);
 export const usePhoneSide = (): boolean => useSyncExternalStore(subscribeSide, () => window.matchMedia(SIDE_QUERY).matches, () => false);
 export const usePhone = (): boolean => useSyncExternalStore(subscribeMd, () => !window.matchMedia(MD_QUERY).matches, () => false);
 // How far the controls column (and so the Explain to Me box) sits left of the board area on a phone: EDGE_5 — 2px,
 // 10px from sm (40rem) up. Nominal px
 const SM_QUERY = '(min-width: 40rem)';
-const subscribeSm = (cb: () => void) => {
-  const q = window.matchMedia(SM_QUERY);
-  q.addEventListener('change', cb);
-  return () => q.removeEventListener('change', cb);
-};
+const subscribeSm = onMedia(SM_QUERY);
 // Something grown under a finger on a phone (Julian): a drum or a digit made bigger to turn it. While one is, the
 // Explain to Me / New Numbers / Stop buttons are off, so a tap meant for a digit can't start anything; they come back a
 // moment (400ms) after the last one shrinks back (the tap outside that shrinks it must not press them)

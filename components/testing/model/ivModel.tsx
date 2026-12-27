@@ -7,11 +7,11 @@ import { runClock } from '../../math/timing';
 import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { IV_ALL, IV_COL, IvLine, has, ivText, kindOf, num, par, ruleText, viewOf, wholes, type Iv, type IvP } from '../../operations/grade8/ivGeo';
+import { Ok, hlOf } from './askUi';
 
 // (inside: no brackets yet; readC, endC: closed ones only; readO, endO: both ends in or both out — a lesson asks only what it taught)
 export type IvKind = 'inside' | 'readC' | 'endC' | 'readO' | 'endO' | 'in' | 'inEnd' | 'read' | 'toRule' | 'toName' | 'ray' | 'rayIn' | 'count' | 'biggest' | 'length' | 'story';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#a78bfa]/[0.22] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.85)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#a78bfa]/[0.22] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.85)]');
 const N = ({ iv }: { iv: Iv }) => <span className="whitespace-nowrap">{ivText(iv)}</span>;
 // (its brackets in the colour of its ends, as on the line)
 export const IvName = ({ iv }: { iv: Iv }): ReactElement => { const t = ivText(iv), b = { color: `color-mix(in srgb, ${IV_COL[kindOf(iv)][1]} 85%, white)` }; return <span className="whitespace-nowrap"><span style={b}>{t[0]}</span>{t.slice(1, -1)}<span style={b}>{t.at(-1)}</span></span>; };

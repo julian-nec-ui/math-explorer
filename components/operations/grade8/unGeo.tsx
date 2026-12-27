@@ -10,6 +10,7 @@ import { BIG } from '../../testing/picFit';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { has, ivText, num, type Iv } from './ivGeo';
+import { cl } from '../../math/num';
 
 export type Pt = { pt: number };
 export type Cap = Iv | Pt | null;
@@ -76,7 +77,6 @@ export const unExamples = (seed: number): UnEx[] => { const g = rngOf(Math.max(1
 export type UnP = Record<string, number>;
 /** everything of the two intervals there; `cap` / `cup`: what is under them is added by the board */
 export const UN_ALL: UnP = { A: 1, B: 1 };
-const cl = (x: number) => Math.max(0, Math.min(1, x));
 const back = (x: number) => { const t = cl(x), c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 export type UnKey = 'Aa' | 'Ab' | 'Ba' | 'Bb' | 'x';
 

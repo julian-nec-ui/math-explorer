@@ -2,6 +2,7 @@
 // for the current screen, and how much the lower part of a tall board shrinks to fit
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { MD_QUERY, onMedia } from './media';
 
 // Digit cells: 36px on phones, 43px from the md breakpoint (48rem) up
 export const CELL_W = 'w-9 md:w-10.75';
@@ -62,12 +63,7 @@ export const toRem = (style: Record<string, number>): CSSProperties => {
 };
 
 // The cell size in px follows the same breakpoint as CELL (md = 48rem)
-const MD_QUERY = '(min-width: 48rem)';
-const subscribeMd = (cb: () => void) => {
-  const mq = window.matchMedia(MD_QUERY);
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
+const subscribeMd = onMedia(MD_QUERY);
 const isMd = () => window.matchMedia(MD_QUERY).matches;
 const isMdServer = () => false;
 export function useCellSize(): number {

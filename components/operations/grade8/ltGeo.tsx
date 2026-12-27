@@ -8,6 +8,7 @@
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { Rad } from './pyGeo';
+import { cl, ease } from '../../math/num';
 
 export type Kind = 'x' | 'y' | '1' | 'x2';
 export const LT_TABS = ['Add', 'Take away', 'x and numbers', 'Two letters', 'Times', 'x times x', 'Brackets'] as const;
@@ -155,8 +156,6 @@ export function ltTiles(e: LtEx, line = false): { tiles: Tile[]; marks: Mark[] }
 // the order of the parts at rest (one run of them, as the story does)
 export const REST: string[][] = [['g', 'n'], ['g', 'z', 'h', 'n'], ['g', 'n', 'n2'], ['g', 'n', 'n2'], ['g', 'n'], ['g', 'n'], ['g', 'h', 'n', 'n2']];
 
-const ease = (v: number) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
-const cl = (v: number) => Math.max(0, Math.min(1, v));
 // (the room every place of every tile needs, start to end, and the tile size that fits it)
 function fitOf(L: { tiles: Tile[]; marks: Mark[] }, w: number, h: number) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;

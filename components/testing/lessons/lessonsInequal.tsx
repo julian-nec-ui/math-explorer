@@ -9,8 +9,8 @@ import { IvFig } from '../model/ivModel';
 import { freshRng } from '../model/probModel';
 import { ivText, num } from '../../operations/grade8/ivGeo';
 import { IqT, SGS, iqText, leftAt, makeIq, outSg, setOf, tried, turn, type IqEx, type Sg } from '../../operations/grade8/iqGeo';
+import { nw } from '../../math/nowrap';
 
-const nw = (t: React.ReactNode) => <span className="whitespace-nowrap">{t}</span>;
 const T = ({ e }: { e: IqEx }) => <IqT a={e.a} b={e.b} sg={e.sg} c={e.c} />;
 const X = (sg: Sg, s: number) => ({ l: <IqT a={1} sg={sg} c={s} />, big: true });
 

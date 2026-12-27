@@ -8,11 +8,11 @@ import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { has, ivText, num, wholes, type Iv } from '../../operations/grade8/ivGeo';
 import { A_COL, B_COL, CAP_COL, CUP_COL, UnLine, capText, cupText, inter, isPt, oneOf, pairOf, relOf, spanOf, tryOf, union, viewUn } from '../../operations/grade8/unGeo';
+import { nw } from '../../math/nowrap';
+import { Ok, hlOf } from './askUi';
 
 export type UnKind = 'both' | 'either' | 'cap' | 'cup' | 'capIn' | 'cupIn' | 'capFar' | 'cupFar' | 'capRay' | 'cupRay' | 'count' | 'sign' | 'story';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#4ade80]/[0.2] shadow-[inset_0_-0.14em_0_rgba(74,222,128,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
-const nw = (t: ReactNode) => <span className="whitespace-nowrap">{t}</span>;
+const Hl = hlOf('bg-[#4ade80]/[0.2] shadow-[inset_0_-0.14em_0_rgba(74,222,128,0.8)]');
 const soft = (c: string) => ({ color: `color-mix(in srgb, ${c} 72%, white)` });
 /** "A ∩ B = [2, 4]", in the board's colours: a line of working */
 export const UnName = ({ A, B, op }: { A: Iv; B: Iv; op: 0 | 1 }): ReactElement => <span className="whitespace-nowrap"><span style={soft(A_COL)}>A</span> <span style={soft(op ? CUP_COL : CAP_COL)}>{op ? '∪' : '∩'}</span> <span style={soft(B_COL)}>B</span> = <span style={soft(op ? CUP_COL : CAP_COL)}>{op ? cupText(union(A, B)) : capText(inter(A, B))}</span></span>;

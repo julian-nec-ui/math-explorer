@@ -6,8 +6,9 @@
 // the number line from 0 to 1 marks it; and 0.47 = 4/10 + 7/100 = 47/100. Every step's words in the balloon and read
 // aloud, as on Place Value. One SVG in two shapes (wide; tall for a phone held upright)
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, pausableTimeout, type BoardProps } from '../../math/shared';
 import { G4_EDGE, G4_EMPTY, G4_HUND, G4_TENTH, isUpright, useBoardWidth } from './boardSize';
+import { waiter } from '../../math/timing';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 type Geo = { VW: number; VH: number; gx: number; gy: number; c: number; cx: number; cy: number; cw: number; ch: number; lx: number; ly: number; lw: number; tall: boolean };
@@ -33,7 +34,7 @@ export default function TenthsBoard({ num1, run, onStatus, onDone, availableWidt
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const tick = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     const cap = (x: string) => x[0].toUpperCase() + x.slice(1);

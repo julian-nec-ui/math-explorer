@@ -3,14 +3,13 @@
 // (it. 943) Pythagoras' questions (grade 8, 8.G.6–8) for Show me, Try it and the test (probTry, `make = makePy`). From
 // easy to tough: a square's area; a square root; a² + b²; the hypotenuse; a leg; right triangle or not; a ladder; the
 // distance between two points on a grid
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { Rad } from '../../operations/grade8/pyGeo';
 import { AC, BC, CC, PyEq, PyGrid, PyLadder, PySquare, PyTri } from '../pics/pyPics';
+import { Ok, hlOf } from './askUi';
 
 export type PyKind = 'square' | 'root' | 'sumSq' | 'findC' | 'findLeg' | 'isRight' | 'ladder' | 'distance';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#ef7d6d]/[0.2] shadow-[inset_0_-0.14em_0_rgba(239,125,109,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#ef7d6d]/[0.2] shadow-[inset_0_-0.14em_0_rgba(239,125,109,0.8)]');
 const YES = 'Yes, a right triangle', NO = 'No, not a right triangle';
 const BASE: [number, number, number][] = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
 // a Pythagorean triple: easy ones first (3·4·5 and its doubles), then bigger

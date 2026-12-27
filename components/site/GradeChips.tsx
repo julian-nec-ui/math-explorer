@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { signedIn } from '@/lib/accounts';
 import { CloseX } from '@/components/ui/CloseX';
 import { glideScroll, guideToField, onPhone, quick } from './guideHand';
+import { easeCubic as ease } from '../math/num';
 
 
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
@@ -78,7 +79,6 @@ function revealStart(panel: HTMLElement): void {
     // (it. 983) the button and its glow on layers of their own now, while the page glides — not when the pulse starts
     btn.classList.add('site-start-prep');
     const i0 = box?.scrollTop ?? 0, y0 = window.scrollY, ms = 1400, t0 = performance.now();
-    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const step = (now: number) => {
       if (stopped || !btn.isConnected) { off(); btn.classList.remove('site-start-prep'); return; }
       const f = ease(Math.min(1, (now - t0) / ms));

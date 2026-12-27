@@ -6,13 +6,13 @@
 import { pn, type VolT } from './volGeo';
 import type { PyrBase } from './pyrBases';
 import { dims, type BFace, type BFrame, type Turn, type V3 } from './VolSpin';
+import { cl } from '../../math/num';
 
 // what covers the sides, and what covers the bases: the shape's colour and the one across from it on the wheel — the same
 // two in the formulas
 export const NET_COL: [string, string][] = [['#38bdf8', '#fbbf24'], ['#5fd08c', '#fb7a93'], ['#f472b6', '#5eead4'], ['#a78bfa', '#facc15'], ['#f0b429', '#60a5fa']];
 const GOLD = '#fde68a';
 export type NetP = Record<string, number>;
-const cl = (x: number) => Math.max(0, Math.min(1, x));
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const norm = (p: V3[]): V3 => { const u = sub(p[1], p[0]), v = sub(p[2], p[0]), n: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; return [n[0] / l, n[1] / l, n[2] / l]; };
 const neg = (n: V3): V3 => [-n[0], -n[1], -n[2]];

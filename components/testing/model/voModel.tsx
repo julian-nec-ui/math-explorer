@@ -4,17 +4,17 @@ import { Rad } from '../../operations/grade8/pyGeo';
 // (it. 950) Volume's questions (grade 8, 8.G.9) for Show me, Try it and the test (`make = makeVo`). The answer is the
 // number in front of π (exact, whole numbers). From easy to tough: the base's area; a cylinder; the diameter instead of the
 // radius; a cone as a third of its cylinder; a cone; a sphere; the height from the volume; which holds the most; stories
-import { useContext, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useContext, useState, type CSSProperties, type ReactElement } from 'react';
 import { CountCtx } from '../lessons/lessonCount';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { VolSpin, turnStart } from '../../operations/grade8/VolSpin';
 import { VO_CO, VO_CY, VO_SP, VolFig, coneV, cylV, piText, pn, sphV, topOk, type VolT } from '../../operations/grade8/volGeo';
 import { type Work } from '../lessons/work';
 import { PYR_BASES, pyrSide, pyrVol, regNums, type PyrBase } from '../../operations/grade8/pyrBases';
+import { Ok, hlOf } from './askUi';
 
 export type VoKind = 'base' | 'cyl' | 'diam' | 'third' | 'cone' | 'sphere' | 'findH' | 'compare' | 'story' | 'cube' | 'pyramid' | 'slant' | 'frcone' | 'frslant' | 'frpyr' | 'frpslant' | 'pbase' | 'pbase2' | 'frbase';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)]');
 // (it. 1025, Julian: "the picture as big as in Learning") the shapes are Learning's own (VolSpin); they fill the room the
 // lesson or the test gives them (--pic-w, --pic-h: LearnPages, probTry), `w` elsewhere (the PDF). In a lesson, once its
 // words are said, they turn with a finger, as there

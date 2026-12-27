@@ -11,12 +11,13 @@ import { rngOf } from '../../testing/model/probModel';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
 import { Plate, TryBar } from './bigKey';
 import { SGraph, SY_A, SY_B, SY_P, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from './sysGeo';
+import { nw } from '../../math/nowrap';
+import { all } from '../../explorer/wordCues';
 
 export const examplesOf = (seed: number): Sys[] => { const r = rngOf(Math.max(1, Math.round(seed)) * 7919); return [makeSys(r, 'one'), makeSys(r, 'one'), makeSys(r, 'none'), makeSys(r, 'many')]; };
 const TABS = [['Three ways', '#f472b6'], ['Cross', '#38bdf8'], ['Parallel', '#f2b84b'], ['Same line', '#a78bfa']] as const;
 const mem = shellMem();
 const soft = (c: string) => `color-mix(in srgb, ${c} 72%, white)`;
-const nw = (x: ReactNode) => <span className="whitespace-nowrap">{x}</span>;
 const res = (x: ReactNode) => <b data-wand-result style={{ color: soft(SY_P) }}>{x}</b>;
 const by = (m: number, x: number) => `${m === 1 ? '' : m === -1 ? '−' : `${n(m)} · `}${x < 0 ? `(${n(x)})` : n(x)}`;
 const pt = (s: Sys) => `(${n(s.x)}, ${n(s.y)})`;
@@ -57,7 +58,6 @@ export function sysLines(s: Sys, tab: number): ShLine[] {
   ];
 }
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 async function sysStory(s: Sys, tab: number, { say, tell, dr, next, line }: StoryKit): Promise<boolean | void> {
   const e1 = eqText(s.m1, s.b1), e2 = eq2Text(s), dm = s.m1 - s.m2, db = s.b2 - s.b1;
   await tell('A system is two equations at the same time. Which x and y make both of them true?', [], { fig: true });

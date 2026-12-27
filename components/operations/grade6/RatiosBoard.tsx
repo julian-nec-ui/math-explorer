@@ -6,8 +6,9 @@
 // simplest form, the part of the whole and the unit rate. Every step's words in the balloon and read aloud, as on Place
 // Value. One SVG in two shapes (wide; tall for a phone held upright)
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, type BoardProps } from '../../math/shared';
 import { isUpright, useBoardWidth } from '../grade4/boardSize';
+import { waiter } from '../../math/timing';
 
 // (Julian) the marbles #005EEB, their words and numbers a step lighter (#4C8FF5); the stars #35A111; ×k in sand
 export const RA_BLUE = { light: '#abcaf8', mid: '#005eeb', dark: '#00327e', edge: '#002866', text: '#5c9dff' };
@@ -66,7 +67,7 @@ export default function RatiosBoard({ num1, run, onStatus, onDone, availableWidt
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     const bl = (n: number) => `${n} blue`, gr = (n: number) => `${n} green`;
     (async () => {

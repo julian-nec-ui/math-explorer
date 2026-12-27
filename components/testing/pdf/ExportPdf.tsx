@@ -50,6 +50,7 @@ import { TotalPages, usePagesShown } from './PdfCount';
 import { lessonFile } from './pdfName';
 import { PdfContents, type ContentsRow } from './PdfContents';
 import { HEAD, HeadName, LESSONS_CRUMB, PdfHead, crumbsOf, type Crumb } from './PdfHead';
+import { drawnWidth } from '../picFit';
 
 // ——— what goes in ———
 type Sec = { label: 'Learn' | 'Show me' | 'Try it'; pages: Page[]; demos?: DemoChunk[]; tries?: TryEx[] };
@@ -144,13 +145,6 @@ export const freezeSvgs = (page: HTMLElement): void => {
   page.querySelectorAll('svg style').forEach(st => st.remove());
 };
 
-// (how wide a picture is drawn, words sticking out of its SVG included — as Lessons' drawnWidth)
-const drawnWidth = (el: HTMLElement): number => {
-  const r = el.getBoundingClientRect();
-  let l = r.left, rt = r.right;
-  el.querySelectorAll('svg text, svg foreignObject').forEach(t => { const b = t.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } });
-  return r.width + 2 * Math.max(0, r.left - l, rt - r.right);
-};
 export function Pic({ children, most = 240 }: { children: ReactNode; most?: number }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   // (never wider than its place on the card)

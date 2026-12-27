@@ -4,8 +4,8 @@
 import type { StoryKit } from './boardShell';
 import { has, ivText, num } from './ivGeo';
 import { capText, cupText, inter, isPt, oneOf, relOf, tryOf, union, type UnEx } from './unGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 export async function unStory(ex: UnEx, k: StoryKit, setX: (x: number) => void): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { A, B } = ex, cap = inter(A, B), cup = union(A, B), rel = relOf(A, B), pt = isPt(cap);
   await tell(`Two intervals on the same line. The first one is A = ${ivText(A)}.`, [['first', dr('A', 1300)], ['A', line('A')]], { fig: true });

@@ -1,13 +1,10 @@
 // (it. 1031) How to use for Inequalities: the four signs and the minus, the balance and the line, a number tried, the lines, then
 // Explain to Me, New Numbers
-import { one, all, els, drum, byText, type Stop } from '../tourHelpers';
+import { els, drum, byText, type Stop, fig, tryBar as bar, lineOf as ln } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
 import { bringLines, press, slide, tab, tabRow, voStops, workLines } from './voStops';
 
-const fig = () => one('[data-wand-zone="figure"]');
-const bar = () => one('[data-try-x]') as HTMLInputElement | null;
-const ln = (id: string) => all(`[data-vo-line="${id}"]`)[0] as HTMLElement | undefined ?? null;
 
 export const iqStops = (): Stop[] => {
   const vo = voStops('inequal');

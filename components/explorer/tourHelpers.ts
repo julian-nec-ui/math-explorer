@@ -17,6 +17,14 @@ export const all = (sel: string) => [...document.querySelectorAll(sel)];
 export const one = (sel: string) => visible(all(sel));
 // (it. 627: an operation tab shows a short name on a phone / tablet — its full one is in data-tab-label)
 export const byText = (re: RegExp) => visible(all('button').filter(b => re.test(b.getAttribute('data-tab-label') ?? b.textContent?.trim() ?? '')));
+// (refactor step C5) what the tours of the common board point at: the figure, a case's card or tab, the number tried, a worked line
+export const fig = () => one('[data-wand-zone="figure"]');
+export const cards = () => one('[data-sh-cards]');
+export const card = (i: number) => one(`[data-sh-card="${i}"]`);
+export const tabN = (i: number) => one(`[data-vo-tab="${i}"]`);
+export const tryBar = () => one('[data-try-x]') as HTMLInputElement | null;
+export const ivBar = () => one('[data-iv-x-bar]') as HTMLInputElement | null;
+export const lineOf = (id: string) => all(`[data-vo-line="${id}"]`)[0] as HTMLElement | undefined ?? null;
 export const els = (...e: (HTMLElement | null | undefined)[]) => e.filter((x): x is HTMLElement => !!x);
 
 // What a stop does on the page: the hand moves (screen points), taps, and the page really changes

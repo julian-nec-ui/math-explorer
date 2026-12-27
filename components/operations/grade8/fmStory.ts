@@ -2,8 +2,8 @@
 // with the voice; the like pieces put together; the rule in letters; and a check at x = 2
 import type { StoryKit } from './boardShell';
 import { fmAt, fmText, type FmEx } from './fmGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 export async function fmStory(e: FmEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, b = e.p, q = e.k === 3 ? e.q : e.p, T = fmText(e), C = fmAt(e, 2);
   if (e.k === 0 || e.k === 3) {

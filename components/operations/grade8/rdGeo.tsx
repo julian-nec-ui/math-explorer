@@ -8,6 +8,7 @@ import { remK } from '../../math/remK';
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { LtT } from './ltGeo';
+import { cl, ease } from '../../math/num';
 
 export const RD_TABS = ['Side of a square', 'Take it out', 'Put it in', 'Like roots', 'Times, divided', 'No root below', 'The other half'] as const;
 /** steel, sage, bronze, pewter, teal, dusty rose, copper */
@@ -74,8 +75,6 @@ export function RdSeg({ s }: { s: RSeg[] }): ReactElement {
 export const rdKeys = (e: RdEx): string[] => (e.k === 0 ? (e.b === e.a * e.a ? ['g', 's'] : ['g', 's', 'b']) : e.k === 1 ? ['g', 's', 'r'] : e.k === 2 ? ['g', 'h', 'w'] : e.k === 3 ? (e.v ? ['t', 'g', 'n'] : ['g', 'n']) : e.k === 4 ? ['g', 'n'] : ['k', 'm', 'r']);
 
 // ——— the drawing ———
-const cl = (v: number) => Math.max(0, Math.min(1, v));
-const ease = (v: number) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
 const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 /** two colours mixed (t of the second) — worked out here, so a PDF's picture has it too */
 const mix = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return `#${A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };

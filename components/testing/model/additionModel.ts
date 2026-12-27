@@ -7,6 +7,8 @@
 // Medium (Julian): 4, 5 and 6 digits; Advanced: 7, 8, 9; Pro: 10, 11, 12 — each 3 no carry then 3 with carry, 18 in all.
 // Each level has its colour (Julian): Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd (was #3f7876, #687e7d, #728d8d, #1188d4).
 
+import { gcd } from '../../math/num';
+
 export type Level = 'beginner' | 'medium' | 'advanced' | 'pro';
 export const LEVELS: { id: Level; label: string; ready: boolean; color: string }[] = [
   { id: 'beginner', label: 'Beginner', ready: true, color: '#dbaf57' },
@@ -114,7 +116,7 @@ export const fopOf = (q: { fop?: FOp; carry?: boolean }): FOp => q.fop ?? (q.car
 // decimals the result in thousandths, cut after the 3rd decimal as in Learning (59 : 7 → 8428 = 8.428)
 export const DIV_SCALE = 1000;
 // (fractions, it. 311) a fraction as one number: numerator·1000 + denominator (5/6 → 5006)
-export const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
+export { gcd };
 // (it. 313: a negative fraction is the negative of its number — −5/6 → −5006; the numerator carries the sign)
 export const fracOf = (v: number): [number, number] => { const s = v < 0 ? -1 : 1, a = Math.abs(v); return [s * Math.floor(a / DIV_SCALE), a % DIV_SCALE]; };
 export const fracVal = (n: number, d: number): number => (n < 0 ? -1 : 1) * (Math.abs(n) * DIV_SCALE + d);

@@ -10,11 +10,11 @@
 import { type ReactElement, type ReactNode } from 'react';
 import { fopOf, type Question } from './model/additionModel';
 import { Multiples, PrimeChip, PrimeRows, primeFactors, primesNeeded } from './pics/lessonPics';
+import { gcd } from '../math/num';
 
 export type NumAsk = { kind: 'num'; id: string; expect: number; say: ReactNode; why: ReactNode };
 export type ChoiceAsk = { kind: 'choice'; options: string[]; expect: number; say: ReactNode; why: ReactNode; id?: string };
 const DIVIDE = '#fbbf24', REM = '#ffb84d', MINUS = '#ff6b9a', GOOD = '#4ade80', TOP2 = '#f472b6';
-const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
 const D = () => <b style={{ color: DIVIDE }}>÷</b>;
 
 // ——— division ———

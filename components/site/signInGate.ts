@@ -3,10 +3,10 @@
 // key and sends out a radar's "ping": round waves, the same in all directions; the key's walls light up where a wave strikes them and send
 // a weak echo back (not the far one). The light gathers in the key's edge, leaves it and closes into the
 // ring of "Signing you in…" (`ring`). Wrong words: the arrow, drawn back, just springs home
+import { cl as clamp } from '../math/num';
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
 // (a page in the background stops its animations: never waited for longer than they last)
 const over = (a: Animation, ms: number) => Promise.race([a.finished.then(() => {}, () => {}), wait(ms + 60)]);
-const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 
 // (Julian: "let it be seen that it went back")

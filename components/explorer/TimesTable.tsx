@@ -11,12 +11,12 @@
 // `timesApi`: the explanation presses the keys itself (it. 478+).
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactElement, type RefObject } from 'react';
+import { DESK_QUERY, onMedia } from '../math/media';
 
 type Kind = 'c' | 'r';
 // (it. 484) the `desk` layout (globals.css): the whole table there, the small one elsewhere (phone, tablets at a big font)
-const DESK_MQ = '(min-width: 48rem) and (min-height: 37.5rem)';
-const subscribeDesk = (f: () => void) => { const m = window.matchMedia(DESK_MQ); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
-export const useDeskLayout = (): boolean => useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_MQ).matches, () => true);
+const subscribeDesk = onMedia(DESK_QUERY);
+export const useDeskLayout = (): boolean => useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_QUERY).matches, () => true);
 // pick: one key, as a child presses it; look(c, r): the column c and the row r, animated, the other kept when it is
 // already pressed — returns about how long until the answer is fully shown (ms); jump(c, r): at once, no animation
 // (Prev / Next going through the explanation)

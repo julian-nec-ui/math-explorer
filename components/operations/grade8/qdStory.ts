@@ -2,12 +2,12 @@
 // x in both; the formula with Δ; a square, then lifted) and dropped onto the axis as the voice says them; a check
 import type { StoryKit } from './boardShell';
 import { fAt, fv, qdText, sn, type QdEx } from './qdGeo';
+import { all } from '../../explorer/wordCues';
 
 // a factor said: x minus 3, x plus 2
 const sx = (v: number) => (v < 0 ? `x plus ${-v}` : `x minus ${v}`);
 const lw = (v: number) => `${fv(Math.abs(v)).replace('/', ' over ').split(' ').pop()}`;
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 const say2 = (s: string) => s.replace('/', ' over ').replace('−', 'minus ');
 export async function qdStory(e: QdEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { b, c, p, q } = e, r = e.roots, T = qdText(e);

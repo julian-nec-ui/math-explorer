@@ -3,13 +3,13 @@
 // (it. 949) Systems of equations' questions (grade 8, 8.EE.8) for Show me, Try it and the test (`make = makeSy`). From easy
 // to tough: read the crossing point; is a point a solution; how many solutions (from the graph, then from the
 // equations); substitution for x, then y; elimination with x + y and x − y; a story (two plans costing the same)
-import { type ReactElement, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { SGraph, SY_A, SY_B, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from '../../operations/grade8/sysGeo';
+import { Ok, hlOf } from './askUi';
 
 export type SyKind = 'read' | 'check' | 'count' | 'countEq' | 'substX' | 'substY' | 'elim' | 'story';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#f472b6]/[0.2] shadow-[inset_0_-0.14em_0_rgba(244,114,182,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#f472b6]/[0.2] shadow-[inset_0_-0.14em_0_rgba(244,114,182,0.8)]');
 const ONE = 'One solution', NONE = 'No solution', MANY = 'Infinitely many';
 const Gr = ({ s, label = false }: { s: Sys; label?: boolean }) => <span className="inline-block w-[270px] max-w-full"><SGraph s={s} label={label} id={`q${s.m1}${s.b1}${s.m2}${s.b2}`} /></span>;
 const Cards = ({ s }: { s: Sys }) => <span className="inline-flex flex-col gap-2 min-w-[12rem]"><SysCard label="LINE 1" c="a" small>{eqText(s.m1, s.b1)}</SysCard><SysCard label="LINE 2" c="b" small>{eq2Text(s)}</SysCard></span>;

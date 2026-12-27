@@ -9,6 +9,7 @@ import { remK } from '../../math/remK';
 import { type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { LtT } from './ltGeo';
+import { cl, ease } from '../../math/num';
 
 export const FM_TABS = ['(a + b)²', '(a − b)²', '(a − b)(a + b)', '(x + p)(x + q)'] as const;
 export const FM_COL = ['#60a5fa', '#f472b6', '#facc15', '#4ade80'];
@@ -36,8 +37,6 @@ export const FmT = LtT;
 // the order of the parts at rest
 export const FM_REST: string[][] = [['g', 'h', 'p', 'o', 'm'], ['g', 'p', 'c', 'f'], ['g', 'c', 'o', 'm'], ['g', 'h', 'p', 'o', 'm']];
 
-const ease = (v: number) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
-const cl = (v: number) => Math.max(0, Math.min(1, v));
 const C = { x2: ['#60a5fa', '#bfdbfe'], bx: ['#a78bfa', '#ddd6fe'], qx: ['#2dd4bf', '#99f6e4'], b2: ['#fbbf24', '#fde68a'], neg: ['#f87171', '#fecaca'], back: ['#4ade80', '#bbf7d0'] } as const;
 // (a piece that turns, `m` 0 … 1: from its place (x, y — w by h) to (tx, ty) standing up — h by w —, turning about its middle as it goes)
 type Pc = { x: number; y: number; w: number; h: number; c: readonly [string, string]; l: string; o: number; tx?: number; ty?: number; m?: number; glow?: number };

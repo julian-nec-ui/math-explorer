@@ -18,6 +18,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
 import { DrumZoom, LAND_FIT, REM_PX, drumExtra, drumScaleFor, solveFit, toRem, useLand, usePhone, usePhoneEdge, usePhoneSide } from './shared';
+import { onMedia, WIDE_QUERY } from './media';
 
 const MIN_FIT_DESK = 0.5;
 // Height (Julian): when the board is still too tall with what is under its operands already at 70% (see lowerScale),
@@ -25,12 +26,7 @@ const MIN_FIT_DESK = 0.5;
 const MIN_FIT_HEIGHT = 0.85;
 const MIN_FIT_SMALL = 0.45;
 const EDGE_GAP = 1;
-const WIDE_QUERY = '(min-width: 64rem)';
-const subscribeWide = (cb: () => void) => {
-  const mq = window.matchMedia(WIDE_QUERY);
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
+const subscribeWide = onMedia(WIDE_QUERY);
 
 interface FitBoardProps {
   children: ReactNode;

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom';
 import { GROUP_BOX } from './ActionButtons';
 import { PauseNav } from './ControlsColumn';
+import { onMedia } from '../math/media';
 
 // (it. 433, Julian) Pause / Back (Prev) / Next as a player bar at the bottom of the screen, in the middle — like How to
 // use's own bar — shown while an explanation runs or can be stepped through. It frees the controls column (only the
@@ -65,7 +66,7 @@ function useUnderCard(on: boolean, ref: RefObject<HTMLDivElement | null>): numbe
 // panel's end" — the bar was cut by the screen's edge, or under it. There it goes in <body>, as the times table does, and at the right: the boards start at the left (`left`: a wide card,
 // which stands at the right, its balloon beside it)
 const SIDE_MQ = '(orientation: landscape) and (max-width: 47.99rem), (orientation: landscape) and (max-height: 37.49rem)';
-const subscribeSide = (f: () => void) => { const m = window.matchMedia(SIDE_MQ); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
+const subscribeSide = onMedia(SIDE_MQ);
 
 export function PlayerBar({ show, lift, top = false, left = false, ...nav }: { top?: boolean; left?: boolean; show: boolean; lift: boolean; isAnimating: boolean; seeking: boolean; paused: boolean; onTogglePause: () => void; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void }): ReactElement {
   const barRef = useRef<HTMLDivElement>(null);

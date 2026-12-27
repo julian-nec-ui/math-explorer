@@ -7,7 +7,7 @@
 // Five 3D tabs over the shape (a tab picked by hand: the shape to turn, its controls, "How it is built" animated with
 // voice), the formulas beside it (under it on a phone held upright), line by line
 import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, pausableTimeout, type BoardProps } from '../../math/shared';
 import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
 import { rngOf } from '../../testing/model/probModel';
 import { VO_CO, VO_CY, VO_SP, VolFig, cylV, piText, pn, topOk, type VolT } from './volGeo';
@@ -17,7 +17,7 @@ import { PyrCarousel, pyrRowH } from './PyrCarousel';
 import { ShapeCarousel } from './ShapeCarousel';
 import { LinesScroll } from './LinesScroll';
 import { rawPx, remK } from '../../math/remK';
-import { pauseState, seek } from '../../math/timing';
+import { pauseState, seek, waiter } from '../../math/timing';
 import { PY_E, PY_H, PY_S, VO_COL, colOf, VolSpin, VolSpinControls, turnStart, type BFrame, type TriAnchors, type Turn } from './VolSpin';
 import { TriIcon, TriBig, flyTri, glidePage, roomUnder, OUT_MS, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
@@ -29,6 +29,7 @@ import { Bs, Sd, areaExamples, areaOf, slantOf } from './areaLines';
 import { areaStory } from './areaStory';
 import { NET_COL, mixTurn, netAt, netOf } from './solNets';
 import { NetCtrl } from './NetCtrl';
+import { easeCubic as ease } from '../../math/num';
 
 // (it. 951) six examples: 1. cylinder → cone → sphere, 2. a cylinder, 3. a cone, 4. a sphere, 5. a cube (a), 6. a square
 // pyramid (a even, h below a — Julian: not tall over a small base)
@@ -536,7 +537,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
       document.body.dataset.pageHeld = String(performance.now() + 60000);
       glidePage(top - 8, 800);
     };
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     // (it. 994: a Pythagoras line — the balloon by that line, never over it: its triangle comes there)
     const say = async (text: string, last = false, onShow?: () => void, at?: Element | null) => { await drawing; await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [at ?? numRef.current], last, onShow); await explainWhenShown(); };
     // a sentence and what happens at its words. A line `k`: `lit(k)` lights where it starts, `dr(k)` draws it
@@ -1023,7 +1024,6 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     else {
       // (it. 958) the swings and the tilt: the figure turns in its own way and comes back to where it started
       const t0 = performance.now(), D = v === 5 ? 1700 : 1900;
-      const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
       const SWING = 0.9, TILT = 0.61;
       const step = () => {
         const x = Math.min(1, (performance.now() - t0) / D), e = ease(x);

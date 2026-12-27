@@ -4,18 +4,19 @@
 // (it tips), b off the right (level again); the right shared into a groups; one box: x; the check.
 // (it. 1030, Julian: "bigger, the explanation sliding under the figure") on the shared shell: the four equations on tabs, a big
 // balance, the working beside it (under it, held upright); at rest the child solves it with one big button, step by step
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
 import { BigKey } from './bigKey';
 import { Balance, EQS, EQ_N, EQ_OK, EQ_X, EqText } from './eqGeo';
+import { nw } from '../../math/nowrap';
+import { all } from '../../explorer/wordCues';
 
 export const decodeEq = (v: number): [number, number, number] => EQS[Math.abs(Math.round(v)) % EQS.length];
 const COL = ['#a78bfa', '#38bdf8', '#f2b84b', '#f472b6'];
 const TABS = EQS.map(([a, b, c], i) => [`${a}x + ${b} = ${c}`, COL[i]] as const);
 const mem = shellMem();
 let last = -1;
-const nw = (x: ReactNode) => <span className="whitespace-nowrap">{x}</span>;
 const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
 const X = ({ k }: { k?: number }) => <><span style={{ color: EQ_N }}>{k}</span><i style={{ color: EQ_X, fontFamily: 'Georgia, serif' }}>x</i></>;
 
@@ -32,7 +33,6 @@ export function eqLines(a: number, b: number, c: number): ShLine[] {
   ];
 }
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 async function eqStory(a: number, b: number, c: number, { say, tell, put, next, line }: StoryKit): Promise<boolean | void> {
   const x = (c - b) / a;
   await tell(`An equation is a balance. On the left, ${a} boxes and ${b} little weights. On the right, ${c} little weights.`, [['balance', line('q')]], { fig: true });

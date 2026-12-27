@@ -59,6 +59,7 @@ import { useProblem } from './explorer/useProblem';
 import { useStepDelay } from './explorer/useStepDelay';
 import { useStepsWindow } from './explorer/useStepsWindow';
 import { useBandGlide, useBoardNudge, useFrameScroll } from './explorer/pageMotion';
+import { DESK_QUERY, onMedia } from './math/media';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
 // first needed (the page starts with less to read); once the page is idle they are fetched anyway (`preload`), so
@@ -82,8 +83,7 @@ const PHONE_TEST_FIT = (testing: boolean, cls: string): string => (testing ? cls
 
 // (it. 480) the `desk` layout (globals.css): the times table sits under the band there; otherwise (phone, and tablets at
 // Julian's big font) the small one in the screen's bottom-right corner, over the steps strip
-const DESK_MQ = '(min-width: 48rem) and (min-height: 37.5rem)';
-const subscribeDesk = (f: () => void) => { const m = window.matchMedia(DESK_MQ); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
+const subscribeDesk = onMedia(DESK_QUERY);
 
 // (the subjects held by their N1 / N2 tags, the digit-count drums hanging on their left)
 const TAGGED = new Set<MathOp>(['addition', 'subtraction', 'multiplication', 'division', 'fractions']);
@@ -113,7 +113,7 @@ export default function MathExplorer(): ReactElement {
   const framed = mode !== 'learning';
   const testing = mode === 'testing';
   const ls = useLessons();
-  const desk = useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_MQ).matches, () => true);
+  const desk = useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_QUERY).matches, () => true);
   // (switching clears what the last explanation left: its steps, the counter, the board)
   // Back to learning (Julian): the test frame doesn't vanish at once, it closes towards the right and fades (TestWindow
   // `leaving`), over the board that is already back; then it is gone

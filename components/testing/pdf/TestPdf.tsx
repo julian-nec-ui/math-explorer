@@ -27,14 +27,13 @@ import { PdfContents, type ContentsRow } from './PdfContents';
 import { HeadName, PdfHead, TEST_CRUMB, crumbsOf, type Crumb } from './PdfHead';
 import { fracNodes } from '../../math/inlineFrac';
 import { ResultChart } from '../ResultChart';
-import type { Ending } from '../testEnding';
+import { clock as mmss, type Ending } from '../testEnding';
 import { WorkLine, isWork, samePic, type Work } from '../lessons/work';
 
 export type TestRow = { ask: ReactNode; pic?: ReactNode; given: string | null; right: string; ok: boolean; why?: ReactNode; whyPic?: ReactNode; work?: Work[]; note?: string };
 export type TestRun = { op: string; level: { label: string; color: string; what?: string }; total: number; ms: number; at: number; ending: Ending; rows: TestRow[]; hist: { at: number; score: number; total: number; ms: number }[] };
 void A4_W;
 
-const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const who = (): string => { try { return localStorage.getItem('math-explorer-user') ?? ''; } catch { return ''; } };
 

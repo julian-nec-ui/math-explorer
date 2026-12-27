@@ -4,18 +4,17 @@
 // examples), Try it and the test (probTry's ProbAsk / ProbTry / ProbTest, `make = makeMt`). From easy to tough, with the
 // traps children fall into: more coins is not always more money; the short and the long hand swapped; 7:05 said
 // "seven oh five"; 12 PM is noon; 1600 hours is 4 PM, not 6 PM; 0705 keeps its 0
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { ApC, ClockPic, CoinRow, DigiPic, HourC, MilC, MilPic, MinC, MoneyC, MtRow } from '../pics/mtPics';
 import { NAME, VALUE, coinsFor, dollarsOf, mil24, milText, milWords, minWords, partOfDay, timeText, timeWords, type Clock, type Coin } from '../../operations/moneytime/MoneyTimeBoard';
+import { Ok, hlOf } from './askUi';
 
 export type MtKind =
   | 'coinValue' | 'countSame' | 'countMix' | 'countDollar' | 'dollarForm' | 'fewest' | 'moreMoney' | 'change' | 'enough'
   | 'hourHand' | 'minutes' | 'readClock' | 'digitalHands' | 'sayDigital' | 'ampm' | 'noonMid' | 'later' | 'mil12to24' | 'mil24to12';
 
 // what is asked, lit as with a highlighter (in the money's gold)
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#e7c35a]/[0.2] shadow-[inset_0_-0.14em_0_rgba(231,195,90,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#e7c35a]/[0.2] shadow-[inset_0_-0.14em_0_rgba(231,195,90,0.8)]');
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const hm = (c: { hour: number; min: number }) => `${c.hour}:${pad2(c.min)}`;
 const nm = (k: Coin, n: number) => `${n} ${NAME[k][n === 1 ? 0 : 1]}`;

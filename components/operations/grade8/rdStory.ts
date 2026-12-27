@@ -2,9 +2,9 @@
 // a rectangle of equal squares, or how many fit; the bottom made a plain number. In step with the voice, then the answer and a check
 import type { StoryKit } from './boardShell';
 import { rdCheck, rdText, type RdEx } from './rdGeo';
+import { all } from '../../explorer/wordCues';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 export async function rdStory(e: RdEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { a, b, c, d } = e, T = rdText(e), C = rdCheck(e), fig = { fig: true };
   if (e.k === 0) {

@@ -7,10 +7,11 @@
 // run, and it keeps its problem
 import { remK } from '../../math/remK';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, type BoardProps } from '../../math/shared';
 import { PROB_KINDS, type ProbKind, makeProb, rngOf } from '../../testing/model/probModel';
 import { CountCtx, countTotalMs } from '../../testing/lessons/lessonCount';
 import { nodeText } from '../../testing/TestDemo';
+import { waiter } from '../../math/timing';
 
 // the kind chosen last (the board is remade for each run and each new problem: it stays)
 let lastKind: ProbKind = 'one';
@@ -32,7 +33,7 @@ export default function ProbabilityBoard({ num1, num2, run, onStatus, onDone, av
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     // (it. 393, Julian: no "Done" heard) `kid`: what the balloon shows and the voice says, when not the steps window's line
     const say = async (text: string, last = false, onShow?: () => void, kid?: string) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(kid ?? text, 'aside', last, onShow); await explainWhenShown(); };
     (async () => {

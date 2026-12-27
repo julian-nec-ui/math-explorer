@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type ReactElement } from 'react';
 import { CELL, COMMA_STYLE, intLength, type NumberData, type BadgeKind, type BoardProps } from '../../../math/shared';
+import { onMedia, WIDE_QUERY } from '../../../math/media';
 
 export type DotState = 'on' | 'dim' | 'hidden';
 export interface ResultDigit { value: number; id: string; }
@@ -66,12 +67,8 @@ export const ADD_SHIFT_MAX = 20; // px left of the centre with 12 digits (reache
 export const ADD_EDGE_GAP = 1; // px between the last digit and the board area's edge when the board is as wide as it gets
 export const ADD_GROW_LEFT_FROM = 11; // from this many digits on, more digits only grow the board to the left
 export const ADD_MIN_FIT_SMALL = 0.45;
-export const WIDE_QUERY = '(min-width: 64rem)';
-export const subscribeWide = (cb: () => void) => {
-  const mq = window.matchMedia(WIDE_QUERY);
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
+export { WIDE_QUERY };
+export const subscribeWide = onMedia(WIDE_QUERY);
 // Room between the cells of a row: 6px (half the 11px of the other boards) and 12px thousands commas (instead of 20px),
 // so long numbers fit at a bigger size
 export const G = 6;

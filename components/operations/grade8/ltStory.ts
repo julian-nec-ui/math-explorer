@@ -3,8 +3,8 @@
 // check with x = 2 (y = 3): the start and the answer give the same number
 import type { StoryKit } from './boardShell';
 import { ltAt, ltText, type LtEx } from './ltGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 const nums = (n: number) => Array.from({ length: n }, (_, i) => `${i + 1}`).join(', ');
 export async function ltStory(e: LtEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { a, b, c, d } = e, T = ltText(e), C = ltAt(e, 2);

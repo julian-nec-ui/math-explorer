@@ -1,13 +1,9 @@
 // (it. 1061) How to use for Short formulas: the four formulas on tabs, the area, a number tried, the lines, then Explain to Me, New Numbers
-import { one, all, els, drum, byText, type Stop } from '../tourHelpers';
+import { els, drum, byText, type Stop, fig, tabN, tryBar as bar, lineOf as ln } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
 import { bringLines, press, slide, tabRow, voStops, workLines } from './voStops';
 
-const fig = () => one('[data-wand-zone="figure"]');
-const tabN = (i: number) => one(`[data-vo-tab="${i}"]`);
-const bar = () => one('[data-try-x]') as HTMLInputElement | null;
-const ln = (id: string) => all(`[data-vo-line="${id}"]`)[0] as HTMLElement | undefined ?? null;
 
 export const fmStops = (): Stop[] => {
   const vo = voStops('formulas');

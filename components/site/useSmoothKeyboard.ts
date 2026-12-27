@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { easeCubic as ease } from '../math/num';
 
 // (it. 999, 1001, Julian: on a phone held upright the page flashed and jumped when the username or password was tapped)
 // The keyboard's own slide is the system's; the page's move is ours. A tap on a field: the page first glides so the whole
@@ -13,7 +14,6 @@ const MS = 480;
 const KEYBOARD = 0.45;
 
 const isIOS = (): boolean => /iP(hone|od|ad)/.test(navigator.userAgent);
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 export function useSmoothKeyboard(): void {
   useEffect(() => {

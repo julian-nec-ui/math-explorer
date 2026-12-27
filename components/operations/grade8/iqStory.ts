@@ -4,8 +4,8 @@
 import type { StoryKit } from './boardShell';
 import { ivText, num } from './ivGeo';
 import { SG_WORDS, coef, holds, iqText, leftAt, okAt, outSg, setOf, tried, type IqEx } from './iqGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 export async function iqStory(e: IqEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { a, b, c, sg, s } = e, o = outSg(e), iv = setOf(e), right = iv.b === null, isIn = right ? iv.li : iv.ri, neg = a < 0, more = sg === '≥' || sg === '>';
   await tell(`Look: ${iqText(a, b, sg, c)}. This is an inequality: the left side must be ${SG_WORDS[sg]} ${num(c)}.`, [['Look', line('q')]], { fig: true });

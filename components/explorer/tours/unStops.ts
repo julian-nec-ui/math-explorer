@@ -1,13 +1,11 @@
 // (it. 1029) How to use for Union & intersection: the five ways two intervals can stand, the ends dragged and tapped, ∩ and ∪,
 // a number tried, the lines, then Explain to Me, New Numbers
-import { one, all, els, drum, byText, type Stop } from '../tourHelpers';
+import { one, all, els, drum, byText, type Stop, fig, ivBar as bar } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
 import { num, press, slide, tab, tabRow, voStops } from './voStops';
 
-const fig = () => one('[data-wand-zone="figure"]');
 const opBtn = (s: '∩' | '∪') => one(`[data-un-op="${s}"]`);
-const bar = () => one('[data-iv-x-bar]') as HTMLInputElement | null;
 const dot = (k: string) => one(`[data-iv-grab="${k}"]`);
 const keyOn = (k: string, key: string) => dot(k)?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 

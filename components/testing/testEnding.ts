@@ -3,7 +3,7 @@
 // `limitMs`: the time it had (null: no timer)
 export type EndKind = 'done' | 'early' | 'time';
 export type Ending = { kind: EndKind; title: string; more: string };
-const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export function endingOf({ answered, total, timeUp = false, limitMs = null }: { answered: number; total: number; timeUp?: boolean; limitMs?: number | null }): Ending {
   const left = total - answered;
   const none = left ? ` ${left} ${left === 1 ? 'question has' : 'questions have'} no answer.` : ' Every question was answered.';

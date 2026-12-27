@@ -2,14 +2,14 @@
 
 // (it. 946) Equations' questions (grade 8, 8.EE.7) for Show me, Try it and the test (probTry, `make = makeEq`). From easy
 // to tough: read a balance; x + b = c; ax = c; ax + b = c; ax − b = c; is it the answer?; x on both sides; a story
-import { type ReactElement, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { BIG } from '../picFit';
 import { Balance, EqText, XB } from '../../operations/grade8/eqGeo';
+import { Ok, hlOf } from './askUi';
 
 export type EqKind = 'balance' | 'addOne' | 'mulOne' | 'twoStep' | 'minus' | 'check' | 'both' | 'story';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)]');
 const Big = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.45rem] max-w-full">{children}</span>;
 const W = ({ children }: { children: ReactNode }) => <span className="text-[1.15rem] font-bold italic text-zinc-300" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
 const Bal = (p: { a: number; b: number; c: number; rm?: number; grp?: boolean; one?: boolean }) => <span className="inline-block max-w-full"><Balance {...p} scale={0.46} big={BIG()} /></span>;

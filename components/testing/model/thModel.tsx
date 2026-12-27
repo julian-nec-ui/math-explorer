@@ -5,15 +5,14 @@
 // From easy to tough: read the tenths; read the hundredths; how many tenths / hundredths in a decimal; a decimal as a
 // fraction and back; the number line; tenths are hundredths too (3/10 + 4/100); comparing (0.5 or 0.45 — the trap);
 // money (0.25 of a dollar)
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { Dec, Grid, HundC, NumLine, PlaceChart, TenthC, ThRow, ThStack } from '../pics/thPics';
 import { Fr } from '../pics/efPics';
+import { Ok, hlOf } from './askUi';
 
 export type ThKind = 'readTenths' | 'readHund' | 'digits' | 'toFrac' | 'fromFrac' | 'line' | 'addFrac' | 'compare' | 'money';
 // what is asked, lit as with a highlighter (in the tenths' teal)
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#5fb3a6]/[0.2] shadow-[inset_0_-0.14em_0_rgba(95,179,166,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#5fb3a6]/[0.2] shadow-[inset_0_-0.14em_0_rgba(95,179,166,0.8)]');
 const d2 = (v: number) => (v / 100).toFixed(2);
 const tw = (t: number) => `${t} ${t === 1 ? 'tenth' : 'tenths'}`;
 const hw = (h: number) => `${h} ${h === 1 ? 'hundredth' : 'hundredths'}`;

@@ -3,16 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { LAND_FIT, usePhoneEdge, usePhoneSide } from '../../math/shared';
 import { EXPR_GAP } from './model';
+import { MD_QUERY, onMedia } from '../../math/media';
 
 // (it. 559) the fractions board's fit (its zoom, and how it glides to a new one), moved unchanged from FractionBoard.tsx
 
-const MD_QUERY = '(min-width: 48rem)';
 // tablet / desktop (wide and tall enough for the fixed-height panel, see `desk` in globals.css)
-const subscribeMd = (cb: () => void) => {
-  const q = window.matchMedia(MD_QUERY);
-  q.addEventListener('change', cb);
-  return () => q.removeEventListener('change', cb);
-};
+const subscribeMd = onMedia(MD_QUERY);
 let lastFit = 1;
 export const FIT_MS = 600;
 

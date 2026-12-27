@@ -2,8 +2,8 @@
 // into one rectangle (square) as the voice says it; its sides are the factors; the rule; a check at x = 2
 import type { StoryKit } from './boardShell';
 import { fcAt, fcText, pairsOf, type FcEx } from './fcGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 export async function fcStory(e: FcEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { a, b, q } = e, T = fcText(e), C = fcAt(e, 2);
   if (e.k === 0) {

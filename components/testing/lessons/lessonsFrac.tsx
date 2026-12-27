@@ -7,8 +7,8 @@ import { type ReactElement, type ReactNode } from 'react';
 import { type LessonDef, gf, rnd } from './lessonExamples';
 import { countWords as countTo } from './lessonCount';
 import { Amplify, Bar, FactorTree, Frac, MINUS, Mixed, Multiples, Pie, PrimeChip, PrimeRows, primeFactors } from '../pics/lessonPics';
+import { gcd } from '../../math/num';
 
-const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
 const pick = <T,>(xs: T[]): T => xs[rnd(0, xs.length - 1)];
 // a numerator for d that makes a fraction in its simplest form (no 4/6)
 const simpleTop = (d: number): number => { let n = rnd(1, d - 1); for (let i = 0; i < 50 && gcd(n, d) > 1; i++) n = rnd(1, d - 1); return n; };

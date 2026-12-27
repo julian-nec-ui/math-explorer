@@ -13,9 +13,10 @@ import { remK } from '../../math/remK';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { useAlignToBand } from '../../explorer/alignToBand';
 import { barsTop } from '../../explorer/balloonPlace';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, pausableTimeout, type BoardProps } from '../../math/shared';
 import { MtSwitch } from './MtSwitches';
 import { useMtMode } from './mtMode';
+import { waiter } from '../../math/timing';
 
 export const HOUR_C = '#7dd3fc';
 export const MIN_C = '#fbbf6b';
@@ -240,7 +241,7 @@ export default function MoneyTimeBoard({ num1, run, onStatus, onDone, availableW
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const tick = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     const money = async () => {

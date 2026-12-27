@@ -8,11 +8,11 @@
 import { remK } from '../../math/remK';
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
+import { gcd, cl, ease } from '../../math/num';
 
 export const AF_TABS = ['Simplify', 'Common factor', 'Add', 'Add, other bottoms', 'Multiply', 'Divide'] as const;
 export const AF_COL = ['#60a5fa', '#a78bfa', '#4ade80', '#2dd4bf', '#f472b6', '#fb923c'];
 export type AfEx = { k: number; a: number; b: number; c: number };
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 export const makeAf = (g: Rng, k: number): AfEx => {
   if (k === 0 || k === 4) return { k, a: 0, b: g.int(2, 6), c: 0 };
   if (k === 1) { for (;;) { const a = g.pick([2, 3, 4, 5, 7]), c = g.pick([2, 3, 4, 5, 7]); if (a !== c && gcd(a, c) === 1) return { k, a, b: g.int(1, 5), c }; } }
@@ -127,8 +127,6 @@ export function afItems(e: AfEx): It[] {
 }
 export const AF_REST: string[][] = [['f', 'c', 'r'], ['f', 'c', 'r'], ['s', 'r'], ['k', 'm', 's', 'r'], ['m', 'c', 'r'], ['v', 'm', 'f', 'c', 'r']];
 
-const ease = (v: number) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
-const cl = (v: number) => Math.max(0, Math.min(1, v));
 export function FracFig({ e, p, w, h }: { e: AfEx; p: Record<string, number>; w: number; h: number }): ReactElement {
   const I = afItems(e), E = (k?: string) => (k ? ease(cl(p[k] ?? 0)) : 0);
   // (the room: every place of every item)

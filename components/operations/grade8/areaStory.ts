@@ -4,6 +4,7 @@
 import type { Cue } from '../../explorer/wordCues';
 import { type VolT, pn } from './volGeo';
 import { areaOf, slantOf, type AreaEx } from './areaLines';
+import { all } from '../../explorer/wordCues';
 
 export type StoryKit = {
   say: (text: string, last?: boolean) => Promise<void>;
@@ -18,7 +19,6 @@ export type StoryKit = {
   line: (id: string) => () => void;
   root: (n: number) => string; pi: (n: number) => string;
 };
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 
 export async function areaStory(t: VolT, e: AreaEx, k: StoryKit): Promise<void> {
   const { say, tell, draw, dr, next, line } = k, { r, h, a } = e, A = areaOf(t, e);

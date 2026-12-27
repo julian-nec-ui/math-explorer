@@ -11,11 +11,11 @@ import { IvFig } from './ivModel';
 import { Balance } from '../../operations/grade8/eqGeo';
 import { ivText, num, type Iv } from '../../operations/grade8/ivGeo';
 import { IqT, JumpFig, SG_WORDS, SGS, iqText, leftAt, makeIq, okAt, outSg, setOf, tried, turn, type IqEx, type Sg } from '../../operations/grade8/iqGeo';
+import { nw } from '../../math/nowrap';
+import { Ok, hlOf } from './askUi';
 
 export type IqKind = 'true' | 'words' | 'line' | 'take' | 'share' | 'solve' | 'answer' | 'keep' | 'minus' | 'whole' | 'story';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
-const nw = (t: ReactNode) => <span className="whitespace-nowrap">{t}</span>;
+const Hl = hlOf('bg-[#38bdf8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(56,189,248,0.8)]');
 const YN = ['Yes', 'No'] as const;
 
 /** the balance that leans the way its sign says */

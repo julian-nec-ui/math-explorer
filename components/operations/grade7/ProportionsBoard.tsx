@@ -6,8 +6,9 @@
 // y = kx. Every step's words in the balloon and read aloud, as on Place Value. One SVG in two shapes (wide; tall for a
 // phone held upright)
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, type BoardProps } from '../../math/shared';
 import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
+import { waiter } from '../../math/timing';
 
 // (Julian's mock-up) x warm gold, y coral, k and the line teal
 export const PP_X = '#f2b84b', PP_Y = '#ef7d6d', PP_K = '#3cc4b4';
@@ -73,7 +74,7 @@ export default function ProportionsBoard({ num1, run, onStatus, onDone, availabl
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     (async () => {
       await Promise.resolve();

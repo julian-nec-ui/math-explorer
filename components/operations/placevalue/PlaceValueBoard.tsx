@@ -9,7 +9,8 @@
 import { remK } from '../../math/remK';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { barsTop } from '../../explorer/balloonPlace';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, pausableTimeout, type BoardProps } from '../../math/shared';
+import { waiter } from '../../math/timing';
 
 // the two colours (variant A): tens a cool blue, ones a warm orange — each a little metal: light, colour, shade, edge
 export const PV_TENS = { light: '#d7f2fe', mid: '#56b8e8', dark: '#1f6f9c', edge: '#164f6e', text: '#7dd3fc' };
@@ -50,7 +51,7 @@ export default function PlaceValueBoard({ num1, run, onStatus, onDone, available
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const tick = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     (async () => {

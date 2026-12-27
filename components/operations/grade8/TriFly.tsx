@@ -15,10 +15,10 @@ import { type ReactElement } from 'react';
 import { pauseState, seek } from '../../math/timing';
 import { type TriAnchors } from './VolSpin';
 import { RIGHT, soft } from './volGeo';
+import { easeCubic as ease } from '../../math/num';
 
 // what a triangle is: its name, its two legs' real lengths (its shape), its three sides' names and colours
 export type TriSpec = { kind: string; hh: number; bb: number; labels: [string, string, string]; cols: [string, string, string] };
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 export const OUT_MS = 1350; // (it. 1013: landed as the voice says "Pythagoras"; 1500 before)
 const BACK_MS = 1500, MIN_HOLD_MS = 900;
 const NS = 'http://www.w3.org/2000/svg';

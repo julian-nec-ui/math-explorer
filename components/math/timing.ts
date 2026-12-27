@@ -103,6 +103,8 @@ export const pausableTimeout = (fn: () => void, ms: number): void => {
   timers.add(t);
   if (!pauseState.paused) arm(t, ms);
 };
+// what a board waits with between two moments of its explanation: true when it may go on (`alive`: the board is still the one explained)
+export const waiter = (alive: () => boolean) => (ms: number): Promise<boolean> => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive()), paced(ms)));
 // (it. 1021) an animation drawn frame by frame: how long it has run, the time paused / held left out
 export const runClock = (): (() => number) => {
   let ms = 0, last = performance.now();

@@ -17,8 +17,9 @@ import { createPortal } from 'react-dom';
 import { type VolT } from './volGeo';
 import { VO_COL, dims, pyrPts, type BFace, type BFrame, type Turn, type V3 } from './VolSpin';
 import { type PyrBase } from './pyrBases';
+import { ease } from '../../math/num';
+import { sq, sqf } from './solidParts';
 
-const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 const frus = (r0: number, r1: number, y0: number, y1: number, th = 2 * Math.PI, n = 48): BFace[] => {
   const F: BFace[] = [];
   for (let i = 0; i < n; i++) {
@@ -27,17 +28,9 @@ const frus = (r0: number, r1: number, y0: number, y1: number, th = 2 * Math.PI, 
   }
   return F;
 };
-const sqf = (s0: number, s1: number, y0: number, y1: number): BFace[] => {
-  const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  return c.map(([x0, z0], i) => {
-    const [x1, z1] = c[(i + 1) % 4], mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, dy = y1 - y0, dr = s0 - s1, L = Math.hypot(dy, dr) || 1;
-    return { p: [[x0 * s0, y0, z0 * s0], [x1 * s0, y0, z1 * s0], [x1 * s1, y1, z1 * s1], [x0 * s1, y1, z0 * s1]] as V3[], n: [(mx * dy) / L, dr / L, (mz * dy) / L] as V3 };
-  });
-};
 // (it. 1059) a polygon's frustum: its sides, the base's corners × m0 at y0 up to × m1 at y1
 const polyFr = (bp: number[][], m0: number, m1: number, y0: number, y1: number): BFace[] => bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return face([[q[0] * m0, y0, q[1] * m0], [w[0] * m0, y0, w[1] * m0], [w[0] * m1, y1, w[1] * m1], [q[0] * m1, y1, q[1] * m1]], [0, (y0 + y1) / 2 - 1e-3, 0]); });
 const circ = (r: number, y: number, th = 2 * Math.PI, n = 48, centre = false): V3[] => { const p = [...Array(n + 1)].map((_, i) => [r * Math.cos((i / n) * th), y, r * Math.sin((i / n) * th)] as V3); return centre ? [[0, y, 0], ...p] : p; };
-const sq = (s: number, y: number): V3[] => [[-s, y, -s], [s, y, -s], [s, y, s], [-s, y, s]];
 const ball = (R: number, top: number, th = 2 * Math.PI, nn = 32, layers = 22): BFace[] => { const F: BFace[] = []; for (let i = 0; i < layers; i++) { const y0 = -R + ((top + R) * i) / layers, y1 = -R + ((top + R) * (i + 1)) / layers; F.push(...frus(Math.sqrt(Math.max(0, R * R - y0 * y0)), Math.sqrt(Math.max(0, R * R - y1 * y1)), y0, y1, th, nn)); } return F; };
 // a rim: its back half dashed (VolSpin works out which half faces away, at every turn)
 const rim = (r: number, y: number) => ({ p: circ(r, y).slice(0, 48), closed: true, ring: true });

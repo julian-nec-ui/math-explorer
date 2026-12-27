@@ -37,3 +37,6 @@ export async function runCues(text: string, cues: Cue[], alive: () => boolean): 
     act();
   }
 }
+
+/** several things at the same word */
+export const all = (...f: (() => void)[]) => () => f.forEach(x => x());

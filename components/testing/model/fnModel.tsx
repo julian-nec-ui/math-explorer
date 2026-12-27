@@ -3,13 +3,13 @@
 // (it. 945) Functions' questions (grade 8, 8.F.1–3) for Show me, Try it and the test (probTry, `make = makeFn`). From easy
 // to tough: put a number in; a missing output in a table; function or not; read the graph; linear or not; the slope;
 // where it crosses the y-axis; the rule from a table
-import { type ReactElement, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { FGraph, FN_F, FTable, Fx, Machine, RuleText, linRule, neg, putIn, sqRule, type FnRule } from '../../operations/grade8/fnGeo';
+import { Ok, hlOf } from './askUi';
 
 export type FnKind = 'evaluate' | 'table' | 'isFunc' | 'graph' | 'linear' | 'slope' | 'yint' | 'rule';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#3cc4b4]/[0.2] shadow-[inset_0_-0.14em_0_rgba(60,196,180,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#3cc4b4]/[0.2] shadow-[inset_0_-0.14em_0_rgba(60,196,180,0.8)]');
 const FC = ({ children }: { children: ReactNode }) => <b style={{ color: FN_F }}>{children}</b>;
 const YES = 'Yes, a function', NO = 'No, not a function', LIN = 'Linear', NONLIN = 'Nonlinear';
 const Row = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-wrap items-center justify-center gap-3 text-[1.4rem] max-w-full">{children}</span>;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { pauseState } from '../math/timing';
 import { stuckArea, stuckBottom } from './stickFig';
 import { REM_PX, type MathOp } from '../math/shared';
+import { DESK_QUERY } from '../math/media';
 
 type Ref<T extends HTMLElement> = RefObject<T | null>;
 
@@ -46,7 +47,6 @@ export function useHeaderBand(headerRef: Ref<HTMLDivElement>, titleSlotRef: Ref<
 }
 
 // The board area's size, stored in nominal px (at a 16px root font size), the unit the boards compute their geometry in
-const DESK_QUERY = '(min-width: 48rem) and (min-height: 37.5rem)';
 // a phone held sideways, narrower than md (see usePhoneSide)
 const SIDE_QUERY = '(max-width: 47.99rem) and (orientation: landscape)';
 export function useViewSize(viewRef: Ref<HTMLDivElement>): { viewWidth: number; viewHeight: number } {

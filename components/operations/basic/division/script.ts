@@ -1,6 +1,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { columnIntro, explainAdd, explainGate, explainSay, explainSpoken, explainWhenShown, paced, pausableTimeout, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
+import { columnIntro, explainAdd, explainGate, explainSay, explainSpoken, explainWhenShown, HOP_MS, CARRY_CHIP, type NumberData, doneMessage, formatNumber } from '../../../math/shared';
 import { type Cell, type Chip, type DivisionMethod, type DivisionResult, type Line, type Mover, type SideMul, TEN, type WorkRow, ZERO, planDivision, quotientUpTo } from './model';
+import { waiter } from '../../../math/timing';
 
 // What the explanation works with: the board's props, state setters, refs and measurements
 export interface DivisionScript {
@@ -34,7 +35,7 @@ export interface DivisionScript {
 export function runDivision({ run, setChips, num1, num2, method, result, layout, setRows, onStatus, setShifted, setHl, setQuot, setLines, setHop, setPop, setFadingCells, setUsedD, setMover, setFinalRow, setQSign, setSide, setFrames, onDone, showQuotient }: DivisionScript) {
   if (!run) return;
   let alive = true;
-  const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+  const wait = waiter(() => alive);
   // A step: its line in the steps window, and (Julian, it. 234) the same in a few easy words for a child of 6–7 in the
   // balloon under the board, pointing at the lit digits
   // (with the voice on, a step waits for the voice to finish first: explainGate)

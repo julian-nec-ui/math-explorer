@@ -4,16 +4,16 @@
 // every kind the lessons teach — for Show me (worked examples), Try it and the test (probTry's ProbAsk / ProbTry /
 // ProbTest, `make = makeEf`). From easy to tough: the missing top or bottom (×k); equal or not; making it simpler (÷);
 // the simplest form; comparing — the same bottom made first, then any two; and comparing with one half
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { CutC, EfRow, EfStack, FracBar, Fr, PartC } from '../pics/efPics';
+import { Ok, hlOf } from './askUi';
+import { gcd } from '../../math/num';
 
 export type EfKind = 'missNum' | 'missDen' | 'equalQ' | 'divide' | 'simplify' | 'compareSame' | 'compareDiff' | 'half';
 // what is asked, lit as with a highlighter (in the grade 4 orange)
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#ec683c]/[0.2] shadow-[inset_0_-0.14em_0_rgba(236,104,60,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#ec683c]/[0.2] shadow-[inset_0_-0.14em_0_rgba(236,104,60,0.8)]');
 const Q = () => <span className="text-[#7fbfcc]">?</span>;
-export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+export { gcd };
 // a fraction a/b in its simplest form, b from 2 to `maxB`
 const simple = (r: Rng, maxB: number): [number, number] => { for (;;) { const b = r.int(2, maxB), a = r.int(1, b - 1); if (gcd(a, b) === 1) return [a, b]; } };
 const bars = (d: number) => d <= 12; // (a bar of more pieces would be too thin to read)

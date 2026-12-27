@@ -1,13 +1,11 @@
 // (it. 1028) How to use for Intervals: the four kinds, the line — a dot dragged, the marble dragged —, the two buttons that put
 // an end in or take it out (the tab follows), the slider that tries a number, the lines, then Explain to Me, New Numbers
-import { one, all, els, drum, byText, type Act, type Stop } from '../tourHelpers';
+import { one, all, els, drum, byText, type Act, type Stop, fig, ivBar as bar } from '../tourHelpers';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
 import { num, press, slide, tab, tabRow, voStops } from './voStops';
 
-const fig = () => one('[data-wand-zone="figure"]');
 const btn = (k: 'a' | 'b') => one(`[data-iv-btn="${k}"]`);
-const bar = () => one('[data-iv-x-bar]') as HTMLInputElement | null;
 const dot = (k: 'a' | 'b' | 'x') => one(`[data-iv-grab="${k}"]`);
 // an end really moved, as with the arrow keys
 const nudge = async (a: Act, k: 'a' | 'b', d: 1 | -1, times: number): Promise<boolean> => {

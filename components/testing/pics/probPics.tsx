@@ -5,6 +5,7 @@
 import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { rnd } from '../lessons/lessonExamples';
 import { fracNodes } from '../../math/inlineFrac';
+import { gcd } from '../../math/num';
 import { useCount, useCountPast } from '../lessons/lessonCount';
 
 // (it. 752, Julian) a branch's probability on a tree: a fraction with a horizontal bar (1 over 2), not 1/2 — its bottom
@@ -23,7 +24,7 @@ function BranchP({ s, x, y, fs, k = 0.85, ...rest }: { s: string; x: number; y: 
   );
 }
 
-export const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x));
+export { gcd };
 export const f = (n: number, d: number) => `${n}/${d}`;
 // " = 1/2" when it can be made simpler (nothing otherwise)
 // (it. 390, Julian: "4/10 = 2/5 e confuzant — să arătăm simplificarea cu 2") the number it is simplified by, said

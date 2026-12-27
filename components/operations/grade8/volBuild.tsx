@@ -5,6 +5,7 @@
 // the cylinder, a circle lifted straight up; the cone, a circle lifted and shrinking to a point; the sphere, a circle
 // growing from a point to the full radius and back. Same glass colours as the board, one fixed view
 import { type ReactElement } from 'react';
+import { sq, sqf } from './solidParts';
 
 type V3 = [number, number, number];
 type Face = { p: V3[]; n: V3 };
@@ -27,8 +28,6 @@ const frus = (r0: number, r1: number, y0: number, y1: number, n = 40): Face[] =>
 const circ = (r: number, y: number, n = 40): V3[] => [...Array(n)].map((_, i) => [r * Math.cos((i / n) * 2 * Math.PI), y, r * Math.sin((i / n) * 2 * Math.PI)]);
 const ball = (R: number, top: number): Face[] => { const F: Face[] = []; const n = 16; for (let i = 0; i < n; i++) { const y0 = -R + ((top + R) * i) / n, y1 = -R + ((top + R) * (i + 1)) / n; F.push(...frus(Math.sqrt(Math.max(0, R * R - y0 * y0)), Math.sqrt(Math.max(0, R * R - y1 * y1)), y0, y1, 28)); } return F; };
 // (it. 951) square layers for the cube and the pyramid
-const sqf = (s0: number, s1: number, y0: number, y1: number): Face[] => { const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; return c.map(([x0, z0], i) => { const [x1, z1] = c[(i + 1) % 4], mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, dy = y1 - y0, dr = s0 - s1, L = Math.hypot(dy, dr) || 1; return { p: [[x0 * s0, y0, z0 * s0], [x1 * s0, y0, z1 * s0], [x1 * s1, y1, z1 * s1], [x0 * s1, y1, z0 * s1]] as V3[], n: [(mx * dy) / L, dr / L, (mz * dy) / L] as V3 }; }); };
-const sq = (s: number, y: number): V3[] => [[-s, y, -s], [s, y, -s], [s, y, s], [-s, y, s]];
 const pts = (ps: V3[]) => ps.map(p => rot(p)).map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
 
 function Frame({ faces, flat, dot, color, edge, ring }: { faces: Face[]; flat?: V3[]; dot?: V3; color: string; edge: string; ring?: number }): ReactElement {

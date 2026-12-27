@@ -4,15 +4,14 @@
 // Show me (worked examples), Try it and, later, the test (probTry's ProbAsk / ProbTry / ProbTest, `make = makePlace`).
 // From easy to tough: count the bars and cubes; how many tens / ones; build a number; the order trap (5 ones and 6
 // tens); 40 + 7; what a digit is worth; compare; 10 more / 10 less; trading 10 ones for a ten (3 tens 14 ones); 100.
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { Blocks, Chart, OnesC, PvNum, PvRow, PvStack, TensC } from '../pics/pvPics';
 import { PV_TENS } from '../../operations/placevalue/PlaceValueBoard';
+import { Ok, hlOf } from './askUi';
 
 export type PlaceKind = 'count' | 'tens' | 'ones' | 'build' | 'order' | 'expanded' | 'digit' | 'compare' | 'tenMore' | 'regroup' | 'hundred';
 // what is asked, lit as with a highlighter (in the tens' blue)
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#56b8e8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(86,184,232,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#56b8e8]/[0.2] shadow-[inset_0_-0.14em_0_rgba(86,184,232,0.8)]');
 const tw = (t: number) => `${t} ${t === 1 ? 'ten' : 'tens'}`;
 const on = (o: number) => `${o} ${o === 1 ? 'one' : 'ones'}`;
 // a number from 10 to 99 (`noZero`: its ones digit never 0)

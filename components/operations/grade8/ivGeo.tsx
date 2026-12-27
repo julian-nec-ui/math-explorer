@@ -8,6 +8,7 @@
 import { remK } from '../../math/remK';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
+import { cl } from '../../math/num';
 
 export type Iv = { a: number | null; b: number | null; li: boolean; ri: boolean };
 // what covers the line, and what its ends are drawn with: the two colours, on the figure and in the lines
@@ -45,7 +46,6 @@ export type IvP = Record<string, number>;
 export const IV_ALL: IvP = { eL: 1, eR: 1, fill: 1, kL: 1, kR: 1, bL: 1, bR: 1, chip: 1 };
 // a number tried: d how far it has fallen (0 … 1), v its verdict shown (0 … 1)
 export type Marble = { x: number; d: number; v: number };
-const cl = (x: number) => Math.max(0, Math.min(1, x));
 const back = (x: number) => { const t = cl(x), c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const drop = (x: number) => { const t = cl(x); return t < 0.62 ? (t / 0.62) ** 2 : 1 - 0.13 * Math.sin(((t - 0.62) / 0.38) * Math.PI); };
 

@@ -7,6 +7,7 @@
 import { remK } from '../../math/remK';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
+import { cl, ease } from '../../math/num';
 
 export const QD_TABS = ['x² = c', 'Two numbers', 'x in both', 'The formula', 'One or none'] as const;
 export const QD_COL = ['#60a5fa', '#f472b6', '#a78bfa', '#facc15', '#4ade80'];
@@ -45,8 +46,6 @@ export function qdText(e: QdEx): { q: string; steps: { k: string; s: string }[];
 }
 export const QD_REST: string[][] = [['g', 'r'], ['g', 'r'], ['g', 'r'], ['g', 'r'], ['g', 'r', 'u']];
 
-const ease = (v: number) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
-const cl = (v: number) => Math.max(0, Math.min(1, v));
 // (it. 1065, Julian: "zoom in and out on the graphs, as on Slope & Lines") the window can be zoomed: the keys + / − / ↺ in its corner, two
 // fingers pinching, a trackpad's pinch (ctrl + wheel); zoomed in, a finger or the mouse moves it. Explaining, it glides in on the answers as
 // they are dropped (`zf`) and back out (`zb`)

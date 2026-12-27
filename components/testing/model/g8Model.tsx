@@ -14,12 +14,12 @@ import { fcText, pairsOf, type FcEx } from '../../operations/grade8/fcGeo';
 import { AF_REST, AfSeg, FracFig, afText, type AfEx, type Seg } from '../../operations/grade8/afGeo';
 import { RdFig, RdSeg, makeRd, rdKeys, rdText, type RdEx, type RSeg } from '../../operations/grade8/rdGeo';
 import { ParaFig, QD_REST, eqText, fAt, fv, makeQd, qdText, xm, type QdEx } from '../../operations/grade8/qdGeo';
+import { gcd } from '../../math/num';
+import { Ok, hlOf } from './askUi';
 
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)]');
 const M = ({ s }: { s: string }) => <span className="whitespace-nowrap"><LtT s={s} /></span>;
 const YN = ['Yes', 'No'] as const;
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 
 /** the right answer and three wrong ones, all different, shuffled */
 function opts4(r: Rng, right: string, wrong: string[]): string[] {

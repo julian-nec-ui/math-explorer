@@ -6,8 +6,9 @@
 // just as long — so a/b = (a×k)/(b×k). Every step's words in the balloon and read aloud, as on Place Value. One SVG,
 // in two shapes (wide; tall for a phone held upright)
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { explainGate, explainSay, explainWhenShown, numberValue, paced, pausableTimeout, type BoardProps } from '../../math/shared';
+import { explainGate, explainSay, explainWhenShown, numberValue, pausableTimeout, type BoardProps } from '../../math/shared';
 import { G4_CUT, G4_EDGE, G4_EMPTY, G4_GUIDE, G4_PART, isUpright, useBoardWidth } from './boardSize';
+import { waiter } from '../../math/timing';
 
 export function decodeEqualFrac(v: number): { a: number; b: number; k: number } {
   const a = Math.floor(v / 100), b = Math.floor(v / 10) % 10, k = v % 10;
@@ -36,7 +37,7 @@ export default function EqualFractionsBoard({ num1, run, onStatus, onDone, avail
   useEffect(() => {
     if (!run) return;
     let alive = true;
-    const wait = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), paced(ms)));
+    const wait = waiter(() => alive);
     const tick = (ms: number) => new Promise<boolean>(resolve => pausableTimeout(() => resolve(alive), ms));
     const say = async (text: string, last = false, onShow?: () => void) => { await explainGate(); if (!alive) return; onStatus(text); explainSay(text, [numRef.current], last, onShow); await explainWhenShown(); };
     (async () => {

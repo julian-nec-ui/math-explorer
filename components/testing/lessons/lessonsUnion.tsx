@@ -8,8 +8,8 @@ import { AB, UnFig, UnName } from '../model/unModel';
 import { freshRng, type Rng } from '../model/probModel';
 import { has, ivText, num, wholes, type Iv } from '../../operations/grade8/ivGeo';
 import { capText, cupText, inter, isPt, oneOf, pairOf, tryOf, union } from '../../operations/grade8/unGeo';
+import { nw } from '../../math/nowrap';
 
-const nw = (t: React.ReactNode) => <span className="whitespace-nowrap">{t}</span>;
 const cl = (a: number, b: number, li = true, ri = true): Iv => ({ a, b, li, ri });
 // (a clear pair: they share at least one whole step)
 const clear = (g: Rng, t: number, lv: number) => pairOf(g, t, lv);

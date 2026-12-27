@@ -2,8 +2,8 @@
 // 1 —; adding: the same bottom first; multiplying: one fraction; dividing: the second turned over. In step with the voice; a check
 import type { StoryKit } from './boardShell';
 import { afAt, afText, fmtV, type AfEx } from './afGeo';
+import { all } from '../../explorer/wordCues';
 
-const all = (...f: (() => void)[]) => () => f.forEach(x => x());
 export async function afStory(e: AfEx, k: StoryKit): Promise<boolean | void> {
   const { say, tell, dr, put, next, line } = k, { a, b, c } = e, T = afText(e), X = e.k === 0 || e.k === 4 ? b + 2 : 2, C = afAt(e, X);
   await tell(`Look: ${T.say.q}.`, [['Look', line('q')]], { fig: true });

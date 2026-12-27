@@ -3,13 +3,12 @@
 // (it. 910) Ratios' questions (grade 6, 6.RP.1–3) for Show me, Try it and the test (probTry, `make = makeRa`). From easy
 // to tough: read a ratio from the groups (the order matters); the missing number in an equal ratio; a ratio table;
 // equal or not; the simplest form; the part of the whole; the unit rate; a total shared in a ratio
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { BlueC, DLine, Groups, GreenC, KC, Ra, RaRow, RTable } from '../pics/raPics';
+import { Ok, hlOf } from './askUi';
 
 export type RaKind = 'read' | 'scaleMiss' | 'table' | 'equalQ' | 'simplify' | 'part' | 'unitRate' | 'total';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#5c9dff]/[0.2] shadow-[inset_0_-0.14em_0_rgba(92,157,255,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#5c9dff]/[0.2] shadow-[inset_0_-0.14em_0_rgba(92,157,255,0.8)]');
 const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : x);
 const pair = (r: Rng, max = 6): [number, number] => { for (;;) { const a = r.int(1, max), b = r.int(1, max); if (a !== b) return [a, b]; } };
 const s = (x: number, y: number) => `${x} : ${y}`;

@@ -3,14 +3,13 @@
 // (it. 913) Proportions' questions (grade 7, 7.RP.2) for Show me, Try it and the test (probTry, `make = makePp`). From
 // easy to tough: k from a table; y for a given x; x for a given y; proportional or not; k from a graph; the equation;
 // solving a proportion; a unit rate from a story
-import { type ReactElement, type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { Fr } from '../pics/efPics';
 import { KC, PEq, PGraphPic, PpRow, PTable, XC, YC } from '../pics/ppPics';
+import { Ok, hlOf } from './askUi';
 
 export type PpKind = 'findK' | 'missY' | 'missX' | 'isProp' | 'graphK' | 'equation' | 'solve' | 'unitRate';
-const Hl = ({ children }: { children: ReactNode }): ReactElement => <span data-ask className="rounded-[0.3rem] px-[0.2em] -mx-[0.05em] bg-[#3cc4b4]/[0.2] shadow-[inset_0_-0.14em_0_rgba(60,196,180,0.8)] [box-decoration-break:clone]">{children}</span>;
-const Ok = ({ children }: { children: ReactNode }) => <b style={{ color: '#4ade80' }}>{children}</b>;
+const Hl = hlOf('bg-[#3cc4b4]/[0.2] shadow-[inset_0_-0.14em_0_rgba(60,196,180,0.8)]');
 const YES = 'Yes, proportional', NO = 'No, not proportional';
 const xsOf = (r: Rng, n = 4): number[] => { const a = r.int(1, 3); return Array.from({ length: n }, (_, i) => a + i * r.pick([1, 1, 2])).sort((x, y) => x - y).filter((v, i, s) => s.indexOf(v) === i); };
 
