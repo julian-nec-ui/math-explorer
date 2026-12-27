@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { runClock } from '../../math/timing';
 import { SANS, X, Y, W, H, PL, PB } from './linesGeo';
 
-type VB = [number, number, number, number];
+export type VB = [number, number, number, number];
 
 // (it. 637, Julian) Read graph: the value found flying from the plaque into the equation
 export const flyValue = (plaque: HTMLElement | null, to: HTMLElement | null, text: string, color: string) => new Promise<void>(done => {

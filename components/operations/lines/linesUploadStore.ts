@@ -55,7 +55,7 @@ export function readLinesFile(name: string, text: string, bytes: number): UpRead
 }
 
 // ——— the lines kept (the page's session: while it is open) ———
-type State = { file: string; lines: UpLine[] } | null;
+export type State = { file: string; lines: UpLine[] } | null;
 let state: State = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach(f => f());
