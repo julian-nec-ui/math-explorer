@@ -6,7 +6,7 @@ for f in sorted(glob.glob('notes/history-*.md')) + ['NOTES-CLAUDE.md']:
     txt = open(f, encoding='utf8').read()
     if f == 'NOTES-CLAUDE.md': txt = txt[txt.index('## Journal'):]
     for e in re.split(r'(?m)^(?=### )', txt):
-        m = re.match(r'### (?:Itera\S*\s*)?(\d{3})[^\n]*', e)
+        m = re.match(r'### (?:Itera\S*\s*)?(\d{3,4})[^\n]*', e)
         if not m: continue
         title = re.sub(r'^### (?:Itera\S*\s*)?', '', e.split('\n')[0]).strip()
         files = list(dict.fromkeys(re.findall(r'[\w.-]+\.(?:tsx|ts|css)\b', e)))[:6]

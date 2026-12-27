@@ -7,34 +7,13 @@ This file is the truth. If notes/reference.md or notes/history-*.md contradict i
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-000. (26 Dec 2026, 21:00) **UNDER WAY: the refactor.** Section „REFACTOR PLAN” below: rules, steps with ticks, the net (`claude-tools/refactor/README.md`). Julian said yes to the plan (26 Dec, 22:35), a commit for each step included.
-00. (26 Dec 2026) Volume and Areas of Solids: how their pictures and window are now = R27 in Repere. Both are done on every size (it. 1112–1115); to try on a real phone / tablet: the strip beside the figure (it. 1114), the voice on "r′", "B′".
-0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
-1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
-2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
-   `$HOME/mnt/math-explorer`. Chrome is reached with Claude in Chrome: Julian's tab on http://localhost:3000; the dev
-   server is already running (`pnpm dev`; port 3000).
-3. Run `npx tsc --noEmit -p .` once to see that the project is clean.
-4. The cloud pipeline (/home/claude/...) is LOST in a new session. Rebuild it as in §5 before the first publish.
-5. Get the changes page's live version: Artifact read on https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (§7). That gives the
-   base_version for the next publish. If this session can't republish that slug, create a new artifact and write the
-   new slug here.
-6. Iteration number: the last one is written in §7. The next request is +1.
-7. (10 Dec 2026, it. 571) Claude in Chrome: if `list_connected_browsers` is empty, Julian reconnects the extension; then
-   `tabs_context_mcp {createIfEmpty: true}` and work in a NEW tab of the session's group (localhost:3000). The app is at
-   /explorer behind Sign in: Julian signs in himself (Claude never types passwords). Phone sizes in his Chrome: a hidden
-   iframe of w·22/16 × h·22/16 (his root font is 22px), measured from the parent page.
-7b. (12 Dec 2026, after it. 698) Use the BUILT-IN browser pane of the Claude desktop app (tools
-   mcp__remote-devices__Claude_Browser__*), tab on http://localhost:3000. Julian signed in there himself (user "admin"),
-   so Claude can open /explorer and /roadmap and test alone (phone: resize_window preset mobile, then back to desktop).
-   Accounts live only in that browser's localStorage. Pages with a password field come out grey in screenshots: check
-   them by computed styles / DOM. Claude in Chrome often disconnects — the pane is the default now.
-7c. Git on the Mac (device_bash): rm is blocked until Julian allows deleting in the folder
-   (device_request_delete_permission), and git needs it for its .lock files — ask once per session before git commands.
-   Commit as `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Claude can't push (Julian does).
-8. Rebuilding the cloud copy (done 10 Dec, it. 571): stage ALL of components/, app/, lib/, claude-tools/, NOTES and
-   next.config.ts (4 calls of ≤ 50 files; ~165 files), keep node_modules in uploads, copy claude-tools/build.js →
-   /home/claude/appbuild/ and build_changes.py + shot.py → /home/claude/mxiter/, build once, then `prev` = this copy.
+1. Read START HERE (§0–§8), then the section of what is under way: **now the REFACTOR PLAN below — the first unticked step is where we are** (Julian said yes on 26 Dec 2026, 22:35, a commit for each step included). The rest is looked up when needed: Repere (big changes, hard bugs), the Journal (last 15 iterations), notes/index.md (one line per older iteration).
+2. The project is on Julian's Mac: device_bash, `$HOME/mnt/math-explorer`. His dev server runs already (`pnpm dev`, port 3000): never stop it. `git status`, `git log -5`, then `timeout 150 node_modules/.bin/tsc --noEmit -p .` once.
+3. To see the app: the BUILT-IN browser pane (mcp__remote-devices__Claude_Browser__*), http://localhost:3000, one tab, closed when done. /explorer and /roadmap need someone signed in: a made-up account in that browser's localStorage (see claude-tools/refactor/run.cjs), never a real password; afterwards localStorage `math-explorer*`, `mx-*` and sessionStorage are cleaned. In Julian's own Chrome he signs in himself; nothing of his is touched.
+4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
+5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
+6. The next request = the last iteration + 1 (line 5).
+7. Subjects all built, up to Square Roots (R26); Volume and Areas = R27. To try on a real phone / tablet: the strip beside the figure (it. 1114), the voice on "r′", "B′". Later, his to choose: trigonometry, geometry in space.
 
 ### 0b. Repere (Julian, 17 Dec 2026)
 Secțiunea „Repere” (înainte de Decisions) e permanentă: nu se șterge și nu se mută în history. După orice schimbare
@@ -103,117 +82,48 @@ un reper Rn; retușurile mărunte merg doar în Journal. Când depanezi ceva, ca
 - Only one thing scrolls the page at a time (balloon code never on the dock's box; the wand waits while a triangle
   flies). Check for up/down shaking where the page can scroll: a phone upright and sideways.
 
-### 2. Where things are
-- (it. 956) Since the refactor of it. 954: components/testing/ has `lessons/` (lessons*.tsx, lessonExamples, lessonCount, lessonsTour), `model/` (*Model, make / choices / tests), `pics/` (*Pics, lessonPics, linePics), `pdf/` (ExportPdf, TestPdf, pdfDemo); boards are React.lazy in operations/registry.tsx (`B`, preloadBoard / preloadBoards) except AddSub / Multiplication / Division; Slope & Lines geometry in operations/lines/linesGeo.tsx.
-- Project: `/Users/julian/react/nextjs/math-explorer`. In device_bash: `$HOME/mnt/math-explorer`. Stack: Next.js 15
-  (app router), React 19, Tailwind CSS 4, TypeScript strict (`noUnusedLocals`/`noUnusedParameters`), pnpm.
-- The app runs at the ROOT: http://localhost:3000/ — there is no basePath. Requests to /math-explorer give a 404 locally;
-  that is the GitHub Pages path, and it's not a bug.
-- Deleting files on the device needs device_request_delete_permission (granted per session for the project folder).
-- `claude-tools/` (in the project) holds:
-  - `build.js` — builds the real app into one HTML file;
-  - `build_changes.py` — the changes page;
-  - `shot.py` — a playwright screenshot plus page errors;
-  - `chrome-helpers.js` — openStep / check for the Chrome tests (old; prefer layout-tests.js).
-  - `layout-tests.js` (it. 330) — the saved checks, object `T` (see §3, point 4).
-- Main files (state after it. 334):
-  - `components/MathExplorer.tsx` — the page; mode logic (Learning · Lessons · Testing: changeMode, backFromFrame,
-    fromLearning / fromLessons / fromTest, the Leave dialogs); `framed` = Lessons or Testing (frame look), `testing` =
-    the test only, `lessonsOn`. Tests, lessons and the tour are React.lazy (loaded on idle, it. 333).
-  - `components/explorer/usePageModes.ts` — useTests (the 5 tests), useLeaveGuards, useFrameEnter, useEnterAnimations.
-  - `components/explorer/` — ModeToggle.tsx (SlideToggle, N parts; ModeToggle 3 parts, 14rem), PageStyles.tsx (ALL
-    keyframes / animation classes), OperationTabs (sliding tint, it. 317), Title (name slides in / out, it. 319–320),
-    TestWindow (the frame of Lessons AND Testing: one placement rule, it. 325–327; `enter` slide, it. 329), HowToUse
-    (the tour's engine; it. 335: its stops are in tourStops.ts — Learning, STOPS + TOURS — and lessonStops.ts — Lessons;
-    the finders, Act / Stop and TOUR_SPOKEN_MS in tourHelpers.ts) + HowToUseButton, ControlsColumn, ExplainBalloon (only
-    the balloon since it. 335; the voice — voiceSay, useVoiceProg, Kokoro, on / off — is in voice.ts, 🔊 ▾ and Tip in
-    VoiceControls.tsx; Lessons / TryIt / TestDemo import from there), …
-  - `components/testing/` — the tests, split (it. 330): AdditionTest.tsx (entry + re-exports), testUi.tsx (buttons,
-    colours, Column / Num / Frac, TestDialog, Leave / Resume / LeaveLesson dialogs), TestSetup, TestRunning, TestDone,
-    demoSteps.tsx (Show me how's steps, all operations, demoStepsSigned), TestDemo.tsx (Demo; markSaid / saidMarker /
-    nodeText), additionModel.ts (questions, makeExamples, Question.sx / sr / sn / sneg / sv for signs),
-    useAdditionTest.ts, ResultChart.tsx.
-  - Reset progress (it. 355): testing/LessonsReset.tsx (LessonsResetButton, lessonIdsDone — ids by letter a/s/m/d/f, light:
-    MathExplorer loads it at once), in TestWindow's `extra` left of How to use; useLessons.reset(ids).
-  - Voice only (it. 344): voice.ts useVoiceOnly / setVoiceOnly (localStorage `math-explorer-voice-only`), VoiceControls
-    `words` (the Aa button) and VoiceOnly (speaker + Say it again) — used by the balloons of Learn, Show me (TestDemo, also
-    in Testing) and Try it.
-  - Counting in Learn pictures (it. 348): testing/lessons/lessonCount.tsx — CountCtx (Learn gives key, words, voice, heard), useCount(g, n)
-    (how far the g-th „Let's count: 1, 2, 3.” sentence has got), countWords(n). Blocks has h (hundreds) and cH / cTen / cTens / cUnits; Dots cA / cB / cAll; AwayDots cAll / cLeft; Groups cGroups / cAll;
-    Share cAll / cEach / cRest; PlaceNum cPlaces (from the right). Dots counted: red ring + number inside (DotNum).
-  - Lessons (it. 316–331, 337): Lessons.tsx (list, lesson, Learn), testing/pics/lessonPics.tsx (pictures; it. 337 adds Groups,
-    TableRow, MulColumn, TIMES), testing/lessons/lessonExamples.tsx (random examples, LessonDef — `op: 'sub' | 'mul'`, `noTry`; mulExamples,
-    gm), testing/lessons/lessonsAdd.tsx (a1–a10), testing/lessons/lessonsSub.tsx (s1–s8), testing/lessons/lessonsMul.tsx (m1–m9, it. 337), testing/lessons/lessonsDiv.tsx (d1–d8) and testing/lessons/lessonsFrac.tsx (f1–f8, it. 338; pics Share, DivLine, Frac, Pie, Bar; examples opExamples / gd / gf), useLessons.tsx (open lesson, progress in
-    localStorage `math-explorer-lessons`), TryIt.tsx (Try it: plan(q) → asks; division / fractions: tryDivFrac.tsx — planDiv / planFrac, DivBoard / FracBoard, 'num' asks), testing/lessons/lessonsTour.ts (the tour's handle).
-    A new operation's lessons (recipe, as done for multiplication in it. 337):
-    1. `lessonsXxx.tsx` with LessonDef[] (id, part basic/advanced, op, title, sub, examples, pages: () => Page[] — text JSX
-       read aloud, pic a picture from lessonPics); `noTry: true` when Try it can't do that kind; no `examples` = Learn only.
-    2. testing/lessons/lessonExamples.tsx: an `xxxExamples(list)` built on additionModel's makeQuestion(g, used, …, op) (as the test makes
-       them), and the `op` value in LessonDef.
-    3. Lessons.tsx: `lessonsOf`, the intro verb (Learn to …), `makeQs` (op → xxxExamples), the TryIt `word`, `tryAt`
-       (the lesson the Lessons tour opens for Try it — one with a carry / borrow, that has Try it).
-    4. MathExplorer.tsx: add the op to `onAddition={…}` (else "coming soon") and to the HowToUseButton `extra` condition.
-    5. TryIt.tsx: a branch in plan(q) for the op (asks: digit / carry / choice), the Board's sign and the "✓ Correct!" text.
-       Show me needs nothing: it is the Testing demo (demoSteps has every op).
-    6. Check: list, every Learn page (pic fits: scrollWidth = clientWidth), Show me plays, Try it solved with one wrong
-       answer (data-try-keypad data-expect), the Lessons tour — on 1456×828, 390×844, 844×390, 820×1180, 1180×820.
-       Lessons are lazy-loaded: after editing them, RELOAD the page (HMR keeps the old chunk).
-  - Times table (it. 477): explorer/TimesTable.tsx — Multiplication / Learning, under Explain to Me's band in the controls
-    column (ControlsColumn `under`, not on a phone yet). 11 × 11 (1–10 keys, radio), or 3 × 3 (the number ± 1, re-centres)
-    when the column has no room (key < 20px). (it. 478) Exactly as wide as the band's frame ([data-band-col]), keys a
-    fraction of a pixel if needed. Lines (#ccffff / #222b2b) on the chosen column's / row's edges; the answer
-    green. `timesApi`: pick / reset / look(c, r) (animated, returns ms until the answer shows) / jump(c, r) (at once,
-    for Prev / Next). (it. 479) multiplication/script.ts uses it for every digit product (stage 2 done).
-    (it. 480) Phone (not desk): `compact` — a pop-up in <body> (portal: the panel's backdrop blur breaks `fixed`), bottom
-    right over the steps strip, z-42: opens only at the explanation's first product (look) for ms + 1.5 s, or by its
-    "× Table" key when nothing runs (`popup: true` → the script doesn't use it for the other products). The small table
-    has dot strips (⋯ / ⋮) where numbers are left out. (it. 483) Tours: tourStops `timesStop` (How to use, Multiplication)
-    and in Take a Tour's "Some parts…" stop (after Fractions): showTimesTable — the hand presses 4 on top, 6 on the left,
-    each when the words say it (a.at), 24. `timesApi.open(on)` opens the phone's table for them; `[data-times]` is the
-    table's box (find). (it. 484) Show me (TestDemo — Lessons and Testing): `sizeRem` (size from outside) and
-    `apiRef` (its own remote); DemoStep `tt` (c on top, r on the left; `look`: the step that says so) in demoStepsMul1 /
-    Mul2; TestDemo follows the steps (going on: look, else jump). `useDeskLayout()` exported from TimesTable.
-    (it. 485) Lesson m2, a new 3rd Learn page: `TablePic` (TimesTable.tsx) presses c on top and r on the left
-    by itself 1.6 s after the page shows. The times-table plan is done; next: the old open items (Try it m6–m9 done it. 486–487; Voice only
-    in the tours, Learning's band at 1456×828). Lines: edges #ff0066 (it. 481; were #f1fefe), core white (it. 499; was #222b2b). Second number (it. 499): its line runs out while the first one's part past the answer slides back, together (`syncMs`); no fading tail any more. Its CSS is in the file (`.tt-*`). Disabled while an
-    explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
-    [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
-    Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
-    the first time; 0 without the table; old answers vanish), voice modes as everywhere; 3) phone: the 3 × 3 table in a
-    free corner, portrait and landscape.
-    Julian's way of working (8 Dec): look and behaviour are tuned first in an inline mock-up in the chat (fast), then put
-    in the app in one iteration. Note: Julian's real Chrome window is ~2056×1169 CSS px (root 22px); 1180×820, 1280×800
-    and 820×1180 count as `phone` there (not desk).
-  - `components/math/` — the Learning boards, SevenSeg, shared.tsx, …
+### 2. Where things are — the map ("I want to change X → these files")
+Paths from `components/`. Kept up by every step of the refactor. The older, longer description: notes/reference.md, "Moved out of START HERE".
+Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnpm. The app is at the ROOT, http://localhost:3000/ (`/math-explorer` is GitHub Pages' path: a 404 here is not a bug).
 
-- (it. 494, refactor — split files, nothing changed in behaviour; the old files re-export, so imports elsewhere stay):
-  testing/demoSteps.tsx → testing/demo/{core,sub,mul,div,frac,signed,pane,said}.tsx (demoSteps.tsx keeps the dispatcher
-  and the addition steps); explorer/tourStops.ts → explorer/tours/{addStops,shared,probStops,generalStops}.ts
-  (tourStops.ts keeps TOURS); testing/testUi.tsx → testing/ui/dialogs.tsx (TestDialog, Leave / Resume / ProbResume /
-  LeaveLesson dialogs); testing/model/additionModel.ts → testing/model/{make,choices,tests}.ts; explorer/ControlsColumn.tsx →
-  explorer/PauseNav.tsx; explorer/ExplainBalloon.tsx → explorer/AddStrip.tsx.
-  (it. 497, part 2 — hooks taken out of the big components, unchanged inside): ExplainBalloon → explorer/balloonPlace.ts
-  (`placeBalloon(say, view, box, panel)`, `Pos`, `barsTop`); ControlsColumn → explorer/columnLayout.ts (`useColumnLine`,
-  `usePhoneFit`); TestDemo → testing/demo/useDemoArrow.ts (the pointers, Play / balloon into view) and
-  testing/demo/useDemoMotion.ts (carry down / up, band flash, digits fitted); MathExplorer → explorer/pageMotion.ts
-  (`useFrameScroll`, `useBandGlide`, `useBoardNudge`); TestRunning → its two dialogs in testing/ui/dialogs.tsx. Biggest
-  files now ~44 KB (MathExplorer, TestDemo), the Running / Demo components themselves still one piece each.
+| I want to change … | Files |
+|---|---|
+| **The page of a subject** (what is where, modes, leaving) | MathExplorer.tsx; explorer/usePageModes.ts, pageMotion.ts, useLayoutMeasures.ts, useHeaderLayout.ts; the subject opened from the Roadmap: useRoadmapEntry.ts |
+| which subjects exist, their board, colour, name | operations/registry.tsx; for which grade: roadmap/grades.ts |
+| the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
+| **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
+| the balloon | explorer/ExplainBalloon.tsx, balloonPlace.ts, AddStrip.tsx |
+| the voice, its box and menu; word → action | explorer/voice.ts, VoiceControls.tsx, VoiceDock.tsx; wordCues.ts, wandWords.ts |
+| the pointing hand | explorer/WandPointer.tsx |
+| the keys beside / over the board | explorer/ControlsColumn.tsx, ControlsRows.tsx, columnLayout.ts, ActionButtons.tsx, alignToBand.ts, BoardBack.tsx |
+| the look of all keys, their icons | ui/keys.css, ui/KeyIcon.tsx; a board's big keys: operations/grade8/bigKey.tsx |
+| Learning · Lessons · Testing, the subject tabs | explorer/ModeToggle.tsx, OperationTabs.tsx, ui/snakeTabs.tsx |
+| the header: title, breadcrumb, avatar, Log out | explorer/Title.tsx, GradePath.tsx, RoadmapButton.tsx, UserBadge.tsx, LogoutButton.tsx, evenSpacing.ts, logoutGuard.ts |
+| the drums and digits | math/Drum.tsx, OperandDrum.tsx, Digit.tsx, SevenSeg.tsx, chips.tsx |
+| **How to use** (the tour) | explorer/HowToUse.tsx (its engine), tourHelpers.ts, tourStops.ts, tours/<xx>Stops.ts; for Lessons: lessonStops.ts |
+| **+ −** / **×** / **÷** board | operations/basic/AddSubBoard, MultiplicationBoard, DivisionBoard .tsx; what is said and done: addsub/, multiplication/, division/ script.ts; the times table: explorer/TimesTable.tsx |
+| Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
+| Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines (LinesBoard, linesGeo, linesFx, LinesUpload) |
+| Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
+| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board, its lines), VolSpin.tsx (the solid in 3D), volPlay.tsx (how it is built), volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts |
+| a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the cards: CardCarousel.tsx, carouselMove.ts. **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
+| **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
+| Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
+| Show me how | testing/TestDemo.tsx, demoSteps.tsx, demo/ |
+| **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx, TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
+| the questions | testing/model/: columns additionModel, make, choices, tests; a subject <xx>Model.tsx (ar ef eq fn iq iv line mt pp prob pv py ra sy th un vo; Algebra's g8Model) |
+| **Exported PDF** | testing/pdf/: ExportPdf (lessons), TestPdf (tests), PdfContents, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
+| **Home**: Sign in, tabs, background | app/(site)/, site/SiteShell.tsx, SiteTabs.tsx, TabIcon.tsx, MathLogo.tsx, TitleArc.tsx, fields.tsx, signInGate.ts, site.css |
+| Learn · Explain · Explore | site/GradeChips.tsx, TabMetal.tsx, PlayCut.tsx (⚠ R14, R1 first) |
+| Explore math's carousels · How it works | site/GradeCarousel.tsx, guideHand.ts · site/tour/ |
+| **Roadmap** | roadmap/GradesRoadmap.tsx, roadmapScript.ts, units.ts, roadmap.css |
+| animations and css of the app's page | explorer/PageStyles.css; sizes `desk` / `land`, colours: app/globals.css |
+| accounts · what is kept in the browser | lib/accounts.ts · lib/testStore.ts, testing/useLessons.tsx |
 
-- **(Julian, 8 Dec 2026 — the sizes to check from now on; this replaces the older lists of 9 / 17 sizes below)**
-  Tablets of 10–13 inch (iPad, Galaxy Tab) get the desktop layout at a real tablet's 16px font, so they are not checked
-  one by one. Check only:
-  1. phone, at a real phone's font (`T.root16 = true` — it. 500: opens a w·22/16 × h·22/16 window, because media queries
-     use the BROWSER's font, not the page's; setting the page's font to 16px — as before it. 500 — was wrong): portrait
-     390×844 and 360×800, landscape 844×390 and 667×375;
-  2. desktop: 2056×1169 (Julian's) and 1456×828;
-  3. one tablet: iPad held upright, 820×1180 (16px) — the narrow desktop (steps window under the board); covers the
-     Galaxy tabs too.
-  Hover (balloon hold, button names) can't be seen on a tablet: say so when it matters.
+`claude-tools/` (not part of the app): `refactor/` — compares the app before and after (README there; FIRST CHOICE for "did anything change?"); `layout-tests.js` — checks in the browser (object `T`, §3); `chrome-helpers.js` — `mxOverlaps`, `mxAuditFor`; `addop.py` — a new subject; `make_index.py` — notes/index.md; `split.py`, `perf.py`, `shot.py`, `phone-tiles.cjs`, `build.js` + `build_changes.py` (the old changes page).
 
-- (it. 516) Start page: `app/(site)/` (sign in `/`, signup, forgot-*, privacy, what-we-do, explore-math, contact) with
-  `components/site/` (SiteShell, SiteTabs, fields, ForgotForm, site.css); shared tabs `components/ui/snakeTabs.tsx`;
-  accounts `lib/accounts.ts` (hard-coded, PBKDF2 fingerprints; passwords never written in the project); the app at
-  `app/explorer/page.tsx`. Details: notes/history-395-424.md, it. 516–518.
+**Sizes to check** (Julian, 8 Dec, and since): phone 390×844, 360×800, 844×390, 667×375 at 16px; his Chrome 2056×1203 with the root at 22px and nothing written under 18px; 1456×828; a tablet upright 820×1180. Hover can't be seen on a tablet: say so when it matters.
+**Lessons are loaded lazily:** after editing them RELOAD the page (the old piece stays otherwise).
 
 ### 3. Mandatory checks before reporting
 1. `npx tsc --noEmit -p .` → no output.
@@ -229,30 +139,6 @@ un reper Rn; retușurile mărunte merg doar în Journal. Când depanezi ceva, ca
    9 sizes (495×1100, 536×1160, 917×516, 1160×536, 1280×800, 1280×900, 1056×1408, 1456×828, 1920×1080). Real voice:
    only after a REAL click (computer left_click at screenshot px = CSS px × 1456 / innerWidth).
    Speed (it. 333): /home/claude/mxiter/perf.py (playwright on app.html, CPU ×4).
-   Older: Chrome, in Julian's tab on localhost:3000. Paste the helpers from `claude-tools/chrome-helpers.js`; keep their
-   source in sessionStorage, because the tab reloads on every file save. They test inside an iframe of a given size.
-   - Sizes always: desktop **1456×828**, tablet **820×1180** and **1180×820**, phone **384×824** and **824×384**.
-   - **The full device list (Julian, 30 Nov: "every phone, Apple and Android, every desktop") — 17 sizes:**
-     - phones portrait: iPhone SE 375×667, iPhone 390×844, Pro Max 430×932, Android 360×800, Pixel 412×915, 384×824;
-     - phones sideways: 667×375, 824×384, 932×430;
-     - tablets: iPad mini 768×1024, 820×1180, 1180×820;
-     - desktops: 1280×720, 1366×768, 1456×828 (his), 1920×1080, 2560×1440.
-   - Scripted checks in `claude-tools/chrome-helpers.js` (paste, keep the source in sessionStorage, eval again after each
-     reload):
-     - `check2(W,H)` — Show me how: layout (balloon, X, buttons, ? dialog, switch, badge) and the Play/explanation logic;
-     - `check3(W,H)` — the write-mode test: types an answer and the last carry, which must come down by itself; Check
-       on, boxes inside the frame, no overlap, no overflow.
-     Run BOTH on all 17 sizes after any change in Testing (each call < 45 s: one or two sizes per call). Then LOOK at
-     screenshots of at least the smallest phone (360×800), the short sideways phone (667×375) and one desktop.
-   - When done, `location.reload()` the tab: it is Julian's own app and must not be left on a test iframe.
-   - Last full run: 30 Nov 2026, iteration 206 — all 17 sizes OK for check3 (check2 at it. 205).
-   - Look at screenshots (zoom on the region). Screenshot coordinates are in a 1456-wide frame.
-   - To look at a moment of an animation, freeze it (see chrome-helpers.js).
-   - **Test history:** before a run that finishes a test, save `localStorage['math-explorer-test-history']` in
-     sessionStorage.savedHist, and put it back afterwards.
-   - Each javascript_tool call must finish in under 45 s. Split long runs, or run them in the background and read
-     window.LOG later. Timers in a hidden tab are throttled: odd timings there aren't bugs.
-   - Real phones can't be driven from here; sizes are emulated. Say so when asked about devices.
 5. Digit alignment: the digits of a column must sit exactly under each other (measured glyph centres, ~0 px).
 6. **Overlap / visibility audit (Julian, 2 Dec 2026 — mandatory for anything that shows, moves or animates):** paste
    `mxOverlaps` and `mxAuditFor` from `claude-tools/chrome-helpers.js`. `mxOverlaps(W)` lists every floating thing
@@ -274,65 +160,15 @@ un reper Rn; retușurile mărunte merg doar în Journal. Când depanezi ceva, ca
   transitionProperty / transitionDuration inline.
 - Play / Pause keep ONE width (Steady with both labels), so their neighbours never move.
 
-### 5. The iteration pipeline (cloud workspace) — and rebuilding it from scratch
-Layout:
-- `/home/claude/appbuild/build.js` (a copy of claude-tools/build.js);
-- `/home/claude/mxiter/`, containing build_changes.py, shot.py, `iteration` (the number), `site/` (app.html +
-  index.html), and `prev/` (snapshot of the last published iteration).
+### 7. The last iteration
+Its number: the START HERE header (line 5). The report of an iteration = the chat + this file. (The changes page of the old days is no longer made; how it was: notes/reference.md.)
 
-Rebuild:
-1. Stage into `/mnt/user-data/uploads/math-explorer/` with device_stage_files (max 50 files per call, so several
-   calls):
-   - all of `components/**` (~51 files), `app/globals.css`, `app/layout.tsx`, `lib/testStore.ts` + `lib/api.ts` (build.js bundles
-     lib/testStore.ts since it. 226; build_changes.py also diffs lib/), NOTES-CLAUDE.md, claude-tools/*;
-   - these 11 node_modules files (paths under node_modules/.pnpm/, versions as in build.js):
-     - react@19.3.1 …/react/cjs/react.production.js and react-jsx-runtime.production.js
-     - react-dom@19.3.1_react@19.3.1 …/react-dom/cjs/react-dom.production.js and react-dom-client.production.js
-     - scheduler@0.28.0 …/scheduler/cjs/scheduler.production.js
-     - typescript@5.9.3 …/typescript/lib/typescript.js
-     - tailwindcss@4.3.4 …/tailwindcss/dist/lib.js, index.css, theme.css, preflight.css, utilities.css
-   - If the versions changed (pnpm update), fix the paths in build.js.
-2. `mkdir -p /home/claude/appbuild /home/claude/mxiter/site`, then copy the scripts into place.
-3. `cp -r /mnt/user-data/uploads/math-explorer /home/claude/mxiter/prev`. The first diff will then be empty; that's fine.
-   Playwright with chromium is needed by shot.py; if it is missing, skip shot.py.
-
-Each iteration (N = the next number):
-1. device_stage_files of the changed files (plus NOTES-CLAUDE.md).
-2. Run:
-   `sleep 2; cd /home/claude/mxiter && grep -c "<something new>" /mnt/user-data/uploads/math-explorer/<file> && echo N > iteration && node /home/claude/appbuild/build.js /mnt/user-data/uploads/math-explorer site/app.html && python3 build_changes.py prev /mnt/user-data/uploads/math-explorer site/app.html site/index.html "Iterația N — <titlu scurt>" && python3 shot.py`
-   (shot.py must print `[]`, meaning no page errors).
-3. Publish with the Artifact tool: file_path /home/claude/mxiter/site/index.html, url = the changes page (§7), label
-   "Iterația N".
-4. ONLY AFTER publishing: `cd /home/claude/mxiter && rm -rf prev && cp -r /mnt/user-data/uploads/math-explorer prev`.
-   If you copy it before the build, the diff comes out empty.
-5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
-
-### 7. Changes page and the last iteration
-- **Last iteration: see the START HERE header (line 5).** The changes page has not been rebuilt since it. 675 — the iteration report is the chat + this file; rebuild it only if Julian asks.
-- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796962096-ff64 = it. 616 (uncommitted changes vs HEAD df52f20d). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
-- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
-- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
-- https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
-  sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
-- Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
-  and the real app below. The older slugs in notes/history-*.md are no longer used.
-
-
-### 8. Where the rest of the notes are (since it. 340)
-- ⚠ (it. 1033, 22 Dec 2026) **notes/inventory-plan.md** — the big inventory and harmonisation of the explanation windows (lessons, Explain to Me) on every subject and screen: the strategy, the steps, the tools and the status. READ IT FIRST when Julian says "continue the inventory / the optimisation".
-- **This file** stays short (aim: ~600 lines): rules, map, pipeline, current state, decisions, open items, and the
-  journal of the LAST 5 iterations only.
-- `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
-  steps window, Prev/Next, phone layouts, …). Grep it when you work on one of these parts.
-- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md`, `notes/history-701-918.md`, `notes/history-919-980.md`, `notes/history-981-.md` — the old journal, unchanged.
-  Open only to find why something was decided.
-- **Rotation (Julian, 19 Dec 2026, it. 956):** the new entry goes at the TOP of the Journal; the Journal keeps the last
-  **15** iterations. When one leaves it: (1) if it changed structure, fixed a hard bug or added a real feature, write /
-  extend a Repere entry (cause + fix + where in code); (2) move it unchanged to the current `notes/history-*.md`
-  (newest file: notes/history-981-.md, filling up); (3) add its line to `notes/index.md`
-  (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
-  To debug: Repere first, then grep notes/index.md, then open the iteration in history.
-- Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.
+### 8. Where the rest of the notes are
+- **This file**: rules, map, what is under way, Repere, decisions, open items, the last 15 iterations. Aim: START HERE on two or three screens; what is no longer needed every day goes to reference.md, word for word.
+- `notes/reference.md` — how things work, by topic (Testing, Show me how, saving tests, boards, drums, Prev / Next, phone layouts, the older parts of this file). Grep it.
+- `notes/index.md` — one line per iteration, newest first; the full text in `notes/history-*.md`. To debug: Repere first, then grep the index, then the iteration.
+- `notes/inventory-plan.md` — the inventory and harmonisation of the explanation windows: read it when Julian says "continue the inventory / the optimisation".
+- **Rotation** (Julian, 19 Dec 2026): a new entry goes at the TOP of the Journal; the Journal keeps **15**. One that leaves: (1) if it changed structure, fixed a hard bug or added a real feature, a Repere entry is written / extended; (2) it is moved word for word to the top of the newest history file (now notes/history-1054-.md); (3) `python3 claude-tools/make_index.py`. Nothing is ever deleted.
 
 ## >>> REFACTOR PLAN (Julian, 26 Dec 2026, 21:00) — APPROVED (26 Dec, 22:35: "hai să urmăm planul tău"); under way <<<
 **What he asked:** smaller files, shared code in one place, consistent code, notes easier to use — and "nu schimbăm absolut nimic
@@ -375,7 +211,7 @@ this section, the first unticked step below is where we are; `git log` says whic
       (about 35 minutes; 3 needed the pulsing circles, SVG <animate>, put on our clock too, then repeated: identical); one subject each at 412×860 and at 2056×1203 with 22px: identical.
 - [ ] **A2. The net for the rest** — before the first step that touches them: every kind of lesson page and a test clicked through to its result, Home (Learn / Explain / Explore), Roadmap,
       Sign in's pages, the exported PDF's pages, Pause / Back / Next / Stop, How to use. The html built by build.cjs has all of them; only the clicks are to be written.
-- [ ] **B. The notes** — no app code. B1 Journal: the newest 15, newest first; the other 65 moved word for word to notes/history-1054-.md. B2 index made again (its
+- [x] **B. The notes** — no app code. (Done 26 Dec; every line of the old file checked to be still somewhere.) B1 Journal: the newest 15, newest first; the other 65 moved word for word to notes/history-1054-.md. B2 index made again (its
       script reads only 3 digits of a number: 1054 is taken for 105 — repaired). B3 a map "I want to change X → these files" in §2, kept up by every step below. B4 START HERE down to one page; what goes out of it goes to notes/reference.md, nothing deleted; Repere stay.
 - [ ] **C. Small helpers in one place** — only the identical ones, one family a step: C1 `Ok` `Hl` (testing/model) · C2 `gcd` · C3 `ease` / `clamp` · C4 `wait` · C5 the tours' finders (`ln`, `fig`, `card`, `bar`) · C6 `all` (*Story) · C7 `drawnWidth` `mmss` subscribe* · C8 `sq` `sqf` `pts`.
 - [ ] **D. Twins** — D1 PDF: the export window and its run shared by ExportPdf and TestPdf · D2 the carousel's dragging as one hook, two drawings · D3 a `useCases` hook for the grade 8 boards (roll / go / pick), each with its own times · D4 ivGeo / unGeo · D5 demo steps · D6 the tours' identical stops.
@@ -388,7 +224,7 @@ this section, the first unticked step below is where we are; `git log` says whic
 Good places to stop: after any letter. B, C and D are the low risk part; E gives the most ease and asks the most care.
 
 ### Found on the way (apart from the steps; each its own commit)
-- make_index.py takes 1054 for 105 (in B2).
+- make_index.py took 1054 for 105 (repaired in B2).
 - Nothing wrong found in the app itself so far.
 
 ## >>> CENTRAL RULE — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
@@ -883,397 +719,91 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   fișier mare: `python3 split.py <fișier> <dir> <assign.json>`), claude-tools/perf.py (viteză), claude-tools/build.js
   (acceptă și importurile lazy, it. 333).
 
-## Journal — the last 15 iterations (older ones: notes/history-*.md)
+## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
-### 1094 — Volume, Areas of Solids: the window from the end of Learning, down to 5px from the edge, all in it without scrolling (25 Dec)
-- Julian: it begins where the button Learning ends, the same room at the right; higher, its 3D steps 5px from the page's edge; the words placed anew so that everything is seen without scrolling. (Instead of it. 1093's width.)
-- Width `sideW`: measured from the mode switch and `[data-panel]`, used from 1700px on (screens from about 1900); narrower screens keep all the width there is.
-- Height: root `data-vo-full` (a computer, a tablet sideways) → PageStyles.css takes the scrolling area over the panel's padding; `cardT` = the card's height, `rowT` = what is left for the picture and the lines; the same for every shape, so nothing grows any more there.
-- Lines: `KS`, the sizes tried, the biggest that fits (up to 1.3 on a wide screen); from `PAIR` on short lines stand side by side. With the bases shown the lines start beside them: all of them (`beBase`, a wide screen) or the first ones (`split`, `ft.up`). Measured by `offsetTop`, never by getBoundingClientRect: the lines are moving in.
-- Seen: every shape on every base at 2560×1300, 2056×1200, 1728×1000, 1440×900, 1180×820: no scrolling, 5px (+1 the panel's border). Smallest words: 15.5px on 1440×900, but 11.5px on 1180×820 (a tablet sideways). Upright tablets and phones scroll as before. Explain to Me scrolls when its big triangles come, as before; the picture stays where it was when it starts.
-- Phones and upright tablets keep their own layout (`data-vo-full` is not set there). What they did get from it. 1092–1093: the rows with two ends and the bounce, the bases' cards picked by a tap, the few px over the cards, the board and the shape coming smoothly. Looked at again: 390×844, 844×390, 820×1180, 768×1024 — every shape, nothing over anything else, nothing out of the window.
+### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
+Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
+- `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).
 
-### 1093 — Volume, Areas of Solids: a wider board, the pyramid higher, nothing comes in all of a sudden (25 Dec)
-- Julian: the board wider, its margins half of what they were, equal; the pyramids' picture higher, beside the row of bases, as big as the other shapes'; the lines fill their row before they go down; a click on a base's card; 3–4 px of room over the cards; the board grows smoothly, its sliders and buttons with it; a new shape slides in.
-- Width: above 1896px it stopped at 1880; now `(innerWidth + 1880) / 2` (2560 → 2220: 170 px a side, was 340). Narrower screens: already full. Two equal columns from 1100px (`grid-cols-2`, also while explaining: the picture does not move when it starts).
-- `lift`: with the bases shown on a computer the figure's column starts `pyrRowH + 8` higher (negative margin); the row of bases (`over`) then takes the mouse only on its cards, arrows and dots, the empty places beside them are the figure's; while a build needs the middle of the board the bases fade (`away`). `figMax`: never bigger than what is seen.
-- Lines at rest beside the picture (`fill`, `data-vo-fill`): no more even halves; `Line.on` (the roots' lines) go on in the row of the line before while there is room.
-- ⚠ The cards' and tabs' row wrapper of it. 1092 (`preserve-3d`) lay in front of the cards that lean back and took their clicks: `pointer-events-none` on it, `auto` on them.
-- Smooth: `cardRef` animates its height from the shown one to `cardH()` (the inner box's own height; never read `offsetHeight` of the card for measuring), the controls glide with it and come up from 0.15; `leave()` leaves a copy of the old picture that slides away while the new one comes (`voFigSlide`, from the side it stands on).
-- Seen at 2560×1300 (all shapes the same height, 1027), 1728×1000, 1440×900, 1180×820, 820×1180, 390×844, 844×390; Build it, Explain to Me. On a laptop (1728×1000) the pyramids still need a little scrolling: their lines are long.
+### 1132 — PDF: the foot 4 px lower still (26 Dec)
+Julian: the grey line and everything under it, the page's number too, 4 px more. `PdfStamp.tsx` `DOWN` = 4 (it was `LIFT`): one number moves the whole foot; the foot's height (115) and the cards' room are unchanged. Then the number in the middle alone ("— 2 —") 3 px lower than "Page 2 of 7" (shown both ways, he chose this one).
 
-### 1092 — Volume, Areas of Solids: the shapes stand in a row with two ends; one swipe, one shape (25 Dec)
-- Julian: the carousel turned non-stop, a child no longer knew where he was; on a Mac two fingers to the right went to the page before; a strong swipe jumped 2–3 shapes. Wanted (as Explore math): the last one stops in the middle; one shape a swipe, however hard; quick swipes one after another each count; past the last the row goes a little and swings back, calmly — and NO bounce when a shape just comes to the middle.
-- `ShapeCarousel` no longer goes round (it. 1057's ring is gone): first Cylinder, last Cut pyramid, each in the middle, the arrow there grey. `PyrCarousel` (bases: had its two ends) moves the same way. Both from the new `carouselMove.ts`: `useSideSwipe` (trackpad: a step at once, the momentum after it ignored; a new push = it slowed down, then grew twice; a pause right after a step may be only the page busy drawing — Sphere was skipped so), `rubber` (38px at most), `bounce` (Web Animations on the row).
-- A finger / the mouse: the row follows to the neighbour and hardly further; let go past 22px = one on.
-- The page before: `html:has([data-vo-carousel], …) { overscroll-behavior-x: none }` in globals.css, and the first tiny wheel events are kept too (let through, Chrome takes the whole swipe).
-- ShapeCarousel is also the phone's tabs of grade 8's boards with four or more tabs: they have two ends now too. `CardCarousel` (Like Terms, Algebraic Fractions, Square Roots: the cases on cards) still goes round — Julian to say.
-- Seen: 1280×860, 1180×820, 820×1180, 390×844, 844×390 — every shape in order both ways, the bounce only at the ends, scrolling down over the cards still moves the page; swipes imitated (no real trackpad here).
+### 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec)
+Julian: the grey line, "Visit us at:", the QR code and the words 4 px lower, all together; and "100%" was there before the bar was at its end — the two in sync, on every export.
+- `PdfStamp.tsx`: `LIFT` 0 (was 4), `TOP` 13 (was 9): everything of the foot moved by the same 4 px; `AIR` over the line stays.
+- `PdfProgress.tsx`: the number is written by the bar itself, frame by frame, from where its colour ends (before: from the pages made, which the calm bullets follow later); the colour grows with the bullet's head. The words under it ("Exporting page 3 of 6…") are still the page being made; "Saving…" only once the bar is full.
+- Measured every 8 ms: the number and the bar never more than 0.5% apart (the rounding), 100 in the same moment; a lesson and a test.
 
-### 1091 — ⚠ Laptop: Learning · Lessons · Testing and How to use couldn't be clicked (25 Dec)
-- Julian, urgent. In every subject, on a laptop and on a wide tablet held sideways (1180×820): the box of the band (`.mxr`, ControlsRows) is as wide as the page; raised beside the title (`top`, it. 1070–1077) it lay over the header's tabs (z 21 over 20) and took their clicks. Upright tablets and phones: not raised, not touched by it.
-- Mended in globals.css: `.mxr` takes no clicks (`pointer-events: none`), only what is in it does (the rows' pieces, the times table at the right); folded choices none.
-- Checked: all 30 subjects at 1280×800, 1440×900, 1920×1080, 1024×768, 1180×820, 820×1180, 390×844, 844×390 (what lies over each button of Learning); real clicks on a laptop, both tablets, a phone.
-- How it stayed unseen: tests pressed the tabs with `el.click()`, which goes through anything lying over them. RULE: after any change of layout look for what lies over each button — `document.elementFromPoint` at its middle, on every screen size — or press it with a real mouse click.
+### 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec)
+The same minimum font size had swollen the head's words: at the right "Lesson 1 · What volume is" broke on more lines and touched the plate's edges; on the first page "7 pages" was nearly on the banner's edge.
+- `PdfHead` and the banner of `PdfContents` are in `Fixed` now (`Brand` takes `size` and `k`). Their sizes are those written in the code: 9.5 px free over and under the words of every head.
+- Left as they are at his 18 px: the words of the lessons, the rows of the contents (they read well, the cards are measured with them).
+- Seen with 18 px letters: all 9 lessons and a test of Union & Intersection (the longest name), the pictures inside the PDF.
 
-### 1090 — "This one has no carry" said of an addition with carry (25 Dec)
-- Seen in the PDF of lesson 5 of Addition (98 + 54): the first example of a lesson always said "This one has no carry" (lessons 3 and 5; the same words in Show me). Now the first example says it only when it is so (`ctx.first && !q.carry`, demoSteps.tsx, demo/sub.tsx — "no borrow"; mul.tsx had it already); with carry / borrow it gets the words that explain it ("This one has carry: when a column makes, say, 13 …").
-- Seen in the pages of Addition's PDF, all the lessons; Subtraction by the same line, not looked at.
+### 1129 — PDF: the words of the foot much smaller (26 Dec)
+Julian: the foot's words were as big as the lesson's own explanation; the page's room stays as it is. Three samples shown (−40 / −50 / −60%); chosen: the middle one.
+- `PdfStamp.tsx` `SIZE`: the words, "Visit us at:" and "Page n of N" 9 px (he saw 18), the QR code 63 (−15%), the page's number in the middle 14.2 with its dashes (−25% of the samples' first size). The foot's height (115) is unchanged.
+- They were 11 px in the code, 18 in his PDF: his Chrome's minimum font size. The foot is laid out `K` = 4 times bigger and drawn at 1/4 (`pdf/Fixed.tsx`: every size inside goes through `px()`), so a minimum font size can't reach it and it is the same from every browser. The way to do it for any small text of the PDF that must keep its size.
 
-### 1089 — Exported PDFs: the foot of the page (25 Dec)
-- Julian: the QR code bigger, "Page n of N" higher, all of it further from the page's bottom edge and in harmony with the words at the left. `testing/pdf/PdfStamp.tsx` (lessons and tests both).
-- The QR code, 74.24px (was 51; 19.6 mm, exactly 8 printed dots a module at 300 dpi), in the right corner; over it "Visit us at:", under it "Page n of N", the same letters (11px, bold, zinc-700). On that last row, in the page's middle, the page's number between two dashes ("— 12 —").
-- The three lines at the left start on the row of "Visit us at:", a quarter of the way to the last row between them, so the number in the middle stands clear (first they went from the QR code's top to its bottom: the Copyright line sat right on the number). 33px (8.6 mm) to the page's edge — first 50, then Julian: 35% less, the line and all under it lower, more of the page used —; the sides 44. The foot takes 115px, was 98 (its last 8 stand in the page's bottom padding, `DROP`: a whole number, or the line comes out thinner).
-- Seen in files really exported: all the lessons of Addition (37 pages; 38 with the foot higher), a test's results, a long name; no card over the foot. The QR code read back from a picture.
+### 1128 — PDF: room around the grey line of the foot (26 Dec)
+Julian: on the contents the line under "Answers" lay right on the foot's grey line; about 5 px clear above and under it, on every page of every export.
+- `PdfStamp.tsx` `AIR` = 6 px clear above the line; `FOOT_ROOM` (it and the line's lift) is kept by `pageOver` (every page) and by `PdfContents`. Under the line: 13 px at 11 px letters, 6.5 at his 18 px.
+- A fraction in a row of the contents is scaled to fit between the row's lines (his big minimum font).
+- "Exported on 26 Dec 2026, 18:39:12 …" is on the foot of every page since it. 989: he asked, saw it is there, fine.
+- The line under the last row of the contents stays (offered to take it out; Julian: good enough).
 
-### 1088 — Learn / Explain / Explore: brushed, pierced nickel (25 Dec)
-- Julian: "they are out of place on the sign in page"; his rule: **what is pressed is opaque — see-through only for text and decoration.** After many mock-ups (thin edges, glass, plain metal, polished, matte): brushed nickel with the scroll bar's holes, smaller and round, each button its own bevelled piece. Colours he gave: Learn #57afdb, Explain #339966, Explore #cc2900 (after #7326bf and #8a2887, "out of touch": darker and twice as vivid as the other two), "variant C" = a little nickel grey in them, darker (`metal` in TABS: #4e8dae, #317d5b, #b44d2f). The three must stand at one level: lightness 46–56 and chroma 26–55 in Lab; the red at full strength looks painted.
-- TabMetal.tsx (`TabMetalDefs`, `TabMetal`); the brushing = brushed.webp (672 × 80, white / black lines by strength, 16 KB, made with numpy), not an SVG filter. Coarser lines beat against the rows of holes. The chosen piece STAYS PRESSED (Julian: raised again while its window was open was counter-intuitive): 1.7 units down, onto its lip, with the shade of its bed along its top (`tab-sunk`), from the press until its window starts to close (`aim` in GradeChips, not `open`, which changes only after the window before has faded). Under the mouse the others go 13% darker and come up a hair: 0.8, only 0.5 while one is held (first 2.2: "prea mare săltatul"). The word moves with its piece (`tabRise`, `.site-tab-move`). The band of light across it: 0.15 white at its middle (Julian: 5–7% darker than the first 0.24).
-- The window's title and Start's key take the same colours (`color` lighter, `dark`). Phone: the outer two moved 2.5 units, not 5.5.
+### 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec)
+Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text over the middle of the QR code, the line a few px longer; the pulses of the export too quick at first; on his phone (opened with Google) a row of the contents doesn't jump.
+- `PdfStamp.tsx`: at 11 px it WAS centred; his Chrome's minimum font (18 px) made the two texts wider than the QR code and they grew to the left only. Now centred at any size; the line 4 px higher (`LIFT`), its ends as far as the widest text needs (3 px, up to `OUT` 10), and the QR code moves in from the corner by the rest. Check any change of the PDF at 11 AND at 18 px (a <style> with `font-size: 18px !important` on `.mx-pdf [class*="text-[11px]"]`).
+- `PdfProgress.tsx`: one bullet at a time; the first once two pages are made and the bar is at 8% at least; 0.6–1 s each (`flight`, by the way it goes), a rest between; the next takes all the pages made meanwhile. The bar reaches its end, then the file is saved (`onFull`, `FULL_MS` at most). An export of 4 pages at most (`barReady`): one pulse only, straight to the end once they are made, 1.3 s with its landing — Julian wanted a short one noticed (he said 600–700 ms at least); with two pulses it was 2.4 s.
+- `pdfWrite.ts`: a link is `/A << /S /GoTo >>` now (was `/Dest`): the same for the readers that worked, a chance more for the others. Google's own viewers (Drive's preview, its apps on Android and iOS) are known not to follow links inside a document (pdfa.org, "Google's PDF Preview fails"): nothing in the file can force them. TO CONFIRM by Julian: the new PDF on his phone, in Google's viewer and in Adobe Acrobat Reader.
+- The pages of answers said "Exporting lesson 9 of 14…": "Exporting the answers…" now.
 
-### 1087 — Every key goes darker under the mouse, by 13% (25 Dec)
-- keys.css: `.mxk`, `.mxb`, `.mxq` `:hover` = `brightness(0.87)`, one rule (they went lighter: 1.08 / 1.07 / 1.1); Home's Start keys had it first, their own rule is gone. Julian's choice after an inventory with all 21 kinds side by side; "only the face darker, the words white" looked too dark to him.
-- Lightness at rest (0–100, the page 7): the boards' light key 71, Pause 46, Sign in 41, Explain / New Numbers / Check / Resume / Show me how 34–37, most others 27–31, Reset 22, `mxq` 17: on the last two the hover hardly shows.
-- Still lighter under the mouse, not decided: the tests' digit keys, the test's choices, Bigger numbers, How to use, the carousels' arrows, the board's Back, the subjects' tabs, the breadcrumb, the Roadmap's chapters, the start page's tabs.
+### 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec)
+Julian: in the finished PDF the hand shows over a row and a click goes to that page.
+- A row has `data-pdf-to` (the page's number); `pageLinks` (ExportPdf) reads their boxes, `PdfPage.links`; `lib/pdfWrite.ts` writes them as PDF links (/Annot /Link, /Dest the page's top, the reader's zoom kept). The whole row is the link. Anything on any page with `data-pdf-to` becomes one.
+- Checked: the boxes and pages in a PDF really made (Volume, lesson 1); pdfWrite's file with qpdf and pypdf, and clicked in pdf.js (Firefox's reader). TO CONFIRM by Julian: Preview / Chrome, his phone's reader (some small readers inside other apps don't follow links).
 
-### 1086 — Home: any click outside the Learn / Explain / Explore window closes it (24 Dec)
-- GradeChips `out`: outside = all but the window (`panelRef`) and the three words; it was the whole row round them, wider than the window, so a click at its right did nothing. Listens in the capture phase; the page's own scroll bar doesn't count. Tried with the mouse at 1280: right (near, far), above, left, the title, the sign in card (the field takes the caret at once); inside: stays.
+### 1125 — Every exported PDF begins with a page of contents (26 Dec)
+Julian: on every export our brand as a banner (the h and the p with their red foot), what it is (8th grade, Volume, Lessons), then a table of contents: what is in it, how many pages each, at which page.
+- `pdf/PdfContents.tsx`, page 1 of all of them: the plate (`Brand size={66}` — PdfHead's own, now with a size), school, "8th grade · Volume · Lessons", the lesson's name or "Test results", then the rows; the foot as on the other pages. The rows share the room: always one page (15 lessons at most today).
+- The rows come from the pages as laid out (`contentsOf` in ExportPdf and in TestPdf), so the numbers are always the real ones: all lessons = each lesson (Basic / Advanced) and Answers; one lesson = Learn, Show me, Try it, Answers (two parts can share a page: their page counts can add up to one more); a test = the result, every question (right / not right / no answer), the last results.
+- Everything after it is one page further: "Total pages", "Page n of N" and the bar count it. The window's list says "A first page with the contents".
+- A new kind of export must begin with it too.
+- Seen, the pictures inside the PDF itself: Volume lesson 1, a test of Union & Intersection; laid out: all of Volume (60 pages, every number checked against the pages).
 
-### 1085 — Home's background: 1 + 1 and an abacus, for the first grades (24 Dec)
-- Julian: "we have nothing for grade 1; 1 + 1 on the axis that comes down from the infinity's crossing, level with the y arrow; under 3 x 4 something else for the small ones", colours in the tone of the rest. MathLogo part 'first' (box in CROP) in a layer of its own, `.site-logo-first`: no glow (the solids' layer has one), opacity 0.31, 0.16 on the other tabs (it stood behind their words), none on phones (only a piece showed beside the card). First too big, too bright, yellow to red: Julian had them made smaller (the plus most of all), with little shade, in metallic jade (seen beside lilac and copper), 1 + 1 then 5% smaller. Not chosen: apple + apple, a number line.
+### 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec)
+Julian: a small page, detailed (its corner folded, written on), a little turned in 3D, goes from left to right in an arc as it grows; there the pages gather without growing, one or two seen only by their edge as in a book, then they go out to the right. For every PDF export (lessons, tests): one component.
+- `pdf/PdfCount.tsx` `Sheet` (SVG in a span), `Pages`; globals.css `.mx-pdf-fly`: `--beat` 0.62 s from one landing to the next (0.5 at first; Julian: 12% slower, then 10% more), `--go`, `--edge`, `--out`. (Julian, then: fluid, no jerk, no stop, as quick; the next one starts as this one lands, a little cushioned on the pile.) A flight = 1.5 beats, one damped spring written out in 48 small steps (`mxPdfArc`); two sheets take turns. The pile = three sheets in a fixed order; in each beat each glides to the next one's place while the new one comes, and starts again as that one becomes the top (`mxPdfPile`, `mxPdfOut`). 1.5 beats and not more: the flying one must be of the pile before the next is over it, or that one passes under it. Opacity and transform only.
+- `COUNT_MS` 1300 (two sheets land): a second at least, for 3–5 pages too (Julian: else it is over before it is seen).
+- The words go out (0.14 s) before "Total pages" comes, so the two are never read one over the other.
+- Seen (frames stopped, not in motion): 1440×900, 844×390, 390 and 320 wide; all lessons, one lesson, a test. The bar while the file itself is made ("Exporting page 3 of 6…") is as it was.
 
-### 1084 — Home's background: the cube and the pyramid as real solids, sharper sphere, thinner formulas (24 Dec)
-- MathLogo: the cube's hidden lines ended half-way up its side edges (wrong since it was first drawn; seen whole since it. 1069 took the fade away). `seen()` = a light perspective (yaw, pitch, distance), CUBE and PYR are worked out from their corners: hidden edges dashed and clear, to the far left / far right corners; the pyramid's lines go on dotted behind, as the sphere's. The cube is turned 33 degrees, not 45: at 45 the hidden corner falls on the front edge.
-- Thinner: edges 0.2 (were 0.47 / 0.35), meridians 0.27 and brighter, pi r squared, root 9, parabola, 3 x 4, the graph and its words, infinity (`inf(0.6)`); the integral sign 6.4 beside 4.4. The font (sans-serif, Georgia) has only two weights: 400 + a hair of stroke, 600 is drawn bold.
+### 1123 — Learning · Lessons · Testing: a hover (26 Dec)
+Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
+- `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.
+- This goes, for this switch, over "no hover on the option already chosen" (17 Dec), which stays for Colour | Grey. The other switches (Autoplay | Step by step …) have no hover still: not asked.
 
-### 1083 — Start learning / explaining / exploring: the play sign engraved, darker under the mouse (24 Dec)
-- PlayCut.tsx (plain shapes, no filter: the panel is one layer on a phone). Hover: `brightness(0.87)` on `.mxk.site-start` only; since it. 1087 the same for every key (keys.css).
+### 1122 — Export PDF: something moves while the pages are counted (26 Dec)
+Julian: Export PDF off and a still "…" for about 4 s (Volume, all 14 lessons, 59 pages): nobody knows what is happening. Dots like ping-pong, a short one for a few pages too; the number and the key when the pages are ready.
+- `pdf/PdfCount.tsx`, in both windows (lessons, test results): "Working on pages" over five small dots close together; a metallic white light goes through them, one to the next (each glows, 7% bigger, then goes out), and bounces back and forth (globals.css `.mx-pdf-dots`, `--step` 0.12 s, `mxPdfLight`; opacity and transform only). Ready: "Total pages", the number, "Format A4" come softly from above one after another (`mxPdfFall`), Export PDF lights up. The two lie one over the other, so nothing in the window moves. `usePagesShown`: one way of the light at least (`COUNT_MS` 480 = 4 steps) — one lesson takes about that anyway. (Tried first: three dots growing small → biggest, there and back: Julian wanted this instead.)
+- The still "…" was not all: PdfDoc made every card, then every page, in one go, and the browser stood still 1.8 + 1.4 + 1.3 s (no animation, no Cancel). Now a few at a time (`upto`, `go`, about `BUSY_MS` = 40 ms a go; ItemView and PageView are `memo`): the longest stop is 0.25–0.4 s, all of it 3.6–4.4 s instead of 5 (Julian's dev server), Cancel answers meanwhile. The count is told only once the last page is drawn and none runs over its foot.
+- Measuring in the built-in browser while its pane is hidden: requestAnimationFrame comes once a second (false "gaps" of 1000 ms); use a MessageChannel beat.
+- Seen: Volume, all lessons and one lesson (exported to the end, the file not saved), a test's results, All / Missed; 1440×900, 844×390, 390, 380, 360 and 320 wide (under 380: "Working / on pages" on two lines, clear of Cancel).
 
-### 1080–1082 — Sign in is a gate into the app: the arrow, the ping, the ring (24 Dec)
-- signInGate.ts `openGate(key)`: the arrow (GateArrow.tsx, a metal dart with two faces) goes back 12 px in 300 ms while the words are checked; then `through` (right: behind the see-through words, speeds up, strikes; three round pings, the walls light up, a weak echo from the right wall only; ends when the first ping lights the left wall; the light gathers in the key's edge) and `ring` (400 ms, MORPH = `.site-gate-in` in site.css: that edge becomes the ring of "Signing you in…"), or `home` (wrong: springs back, then the red line). null with reduced motion (not tried on a device).
-- Julian on the time: signing in is rare and is the way in, so it may take its 4 seconds; don't shorten it.
-- To see it: a hidden pane runs at 1 frame a second. Film it with the iframe's own clock (its performance.now, setTimeout, requestAnimationFrame replaced, getAnimations paused and set), copying the key at each step.
+### 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec)
+Julian first asked for a pause before the halves (tried: 250 ms, the background alone meanwhile), then instead: no pause, but a slower start — they appear smoothly, then go on with their animation.
+- GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
+- From one window to another the halves show while the old one goes: no empty moment.
+- Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.
 
-### 1079 — The sign in card: sizes (24 Dec)
-- Sign in key: words and arrow +20% (`Btn big`), same height. Every card's title 1.5px bigger than those words and 7px higher (as far from the top as the Privacy icon from the bottom), by a `before:` table: a margin of its own took the card's close button with it. Labels +1px, "Don't have an account?" and the links +1px, the password with its label 1px lower.
-
-### 1078 — A phone on its side: the balloon covers nothing on fractions; the answer in sight at the end; Next during "Done!" (24 Dec)
-- balloonPlace: a phone on its side (not `free`): when the usual place covers a digit, a chip, a multiple or a key, the screen is searched for the place that covers least, the nearest one (`cost`; +12px at its left and top for the fold button); no arrow when it no longer stands under what it speaks of. ExplainBalloon: a held balloon moves there only if something written meanwhile came under it.
-- PlayerBar: the explanation over, on a phone, the page goes up by itself once the choices are back (0.9 and 1.9 s): on its side just enough to show the answer, upright to its end when a card's last line is under the balloon.
-- Ratios on a phone: the four equal ratios on one line, the line under them smaller.
-- FIXED, old bug (useExplanation): Next pressed while "Done!" was still being said waited for a step that never came: a still copy of the board (`.mx-cover-clone`) stayed on the screen and Pause / Back / Next were gone. `endNow` ends the explanation at once.
-- To test sideways: iframes only of ONE grade at a time (they share sessionStorage `mx-grade`: another grade changes the subject in all of them).
-
-### 1077 — Home, Explore math, the How it works tour and the Roadmap get the app's keys; every subject checked (24 Dec)
-- `fields.tsx` Btn = `mxk mxk-ho` (calm teal, new in keys.css) with an `icon`; Cancel = `mxk-no`. `.mxk.site-start` takes --m / --t from its panel's colours, ▶ before the words (the pulse as it was). Explore's arrows and the Roadmap's = `mxk-nv`, « ». Tour: `mxk-pa / re / ag / cl`, Create an account `mxk-ck`. Roadmap's chapters: keys that pick (roadmap.css `.u-chap`). KeyIcon: go, user, send.
-- FIXED on the way: the start pages' tabs were cut ("Ho…") at 820 px (the row's gaps; SiteTabs' fit counts a cut word too); quadratic's long line cut on a small phone (it breaks after its comma); "1x = 5" in the Equations test; the icons over How to use beside a long name on an upright phone (Title: the row keeps its height; useHeaderLayout: the header's top read again after the name shrinks — a scrolled page moves).
-- PlayerBar (Pause / Back / Next once an explanation is over): a phone sideways: in <body> (in the panel `fixed` counts from the panel's end — it was off the screen), at the right, or at the left (`left`) with a wide card; a phone upright: `bottom-3`. The × Table key stands over it.
-- Phone sideways, wide cards: `cardAside` keeps the balloon's room while the last balloon stays too; the balloon is narrow there (`data-say-left`); 20.75rem on a small phone with the voice's box. VoiceDock at the window's foot: above the bar when they would meet (820). The last balloon is never narrower than Summary + the round buttons.
-- CHECKED, automatically + looked at (an iframe per size, a script that clicks and lists: page overflow, keys over keys, keys off the screen, cut words, console errors): all 28 subjects — Explain to Me from start to end at 1440×900, 390×844, 360×740, 820×1180, 844×390, 667×375; every lesson's Learn / Show me / Try it, a whole test with its results page, How to use to its end at 390×844, 844×390, 820×1180. No errors.
-- (the two small things left open here: mended in it. 1078)
-
-### 1076 — The clock's words and the second hand's tip (24 Dec)
-- The clock's words: "the long orange hand" everywhere (board, lessons, tests); the second hand's tip a brighter, metallic red.
-
-### 1075 — The clock's second hand; the keys' distances in the boards, lessons and tests (24 Dec)
-- `SecondHand` (MoneyTimeBoard.tsx): metallic blue, a sharp red tip, thin, the longest hand. It ticks while the board is at rest (`ticking`); while the clock is read, and in the pictures of the lessons and tests, it stands still between two numbers, far from the other two. Words changed with it: "three hands … the thin one counts the seconds" (board, lesson 4).
-- Fractions: the rows Multiples of / Prime factors / LCM are `data-keep-clear`: the balloon goes under them.
-- Slope & Lines sideways: the whole graph under the keys (min 200px), m and b at its left on every phone sideways (`isCompact` leaves out landscape too).
-- Wide cards sideways: the balloon's room beside them on a small phone too (18.5rem).
-- Rows of keys in the boards, lessons, tests and dialogs take `gap-(--k-gap)`; the lessons' / tests' frame stands `--k-layer` under the mode switch; How to use is `--k-gap` from the switch (was 13 / 23px).
-- Tests of + − × ÷ and fractions: the frame has the whole width on every screen (`landFull` always in Testing); the clock is in the frame (TestRunning). It was a narrow strip at the right on an upright tablet, since the long names came. ControlsColumn is now hidden everywhere: it can be taken out in a clean-up.
-- To audit: list every container with two keys in it and its gaps (in an iframe per state), as in the check of it. 1073.
-
-### 1074 — Phone on its side; the choices one height, taller; folded while explaining (24 Dec)
-- `--k-pick: 2.375rem` (app/globals.css): the subject's choices, frame included, one height for all — Classic | Equal, Remainder | Decimals, Whole | Decimal, Natural | ±, Money | Time, Formula, Probability's kinds, and the tests' set-up (`.mxp` takes its height from it).
-- Rows on EVERY screen in Learning now (`rows = !framed`; ROWS_MQ is gone); ControlsColumn serves only Testing's clock. Variants: `up` = phone upright, `side` = phone sideways.
-- Sideways: Learning · Lessons · Testing · How to use on the title's row (Title `under`), the words of Log out / name / tour away, the road folded to the grade; useHeaderLayout makes a long name smaller, and under 18px (`data-below`) puts them on the next row.
-- A phone, while it explains: the choices fold away (`.mxr-fold`), not in the tour, not on Slope & Lines (its formula is used). The page starts from its top, not from the board's (useScrollFollow), so Pause / Back / Next / Stop stay in sight; the balloon's scroll waits for the fold.
-- Sideways, wide cards: `isLowBoard` (boardSize.ts) = also a screen under 600px; while explaining the card leaves 20rem at its left for the balloon.
-- useBoardNudge does nothing with the rows (it would have pushed a scrolled long division by the whole width). Clock: an upright phone's height − 560px; sideways height − 180px.
-- CHECK: 26 subjects x 360, 390, 667×375, 844×390, 820, 1180, 1440: gaps equal.
-- (the three things left open here: mended in it. 1075)
-
-### 1073 — The keys' layout: rows over the exercise (24 Dec)
-- `components/explorer/ControlsRows.tsx`: Learning on a tablet, a desktop and a phone upright (`rows` = ROWS_MQ in MathExplorer). Row 1: Explain to Me's frame, Step delay (words + drum), Back; on a window ≥ 64rem it stands beside the mode switch, in line. Row 2: the subject's choices. The distances only from `--k-gap / --k-layer / --k-exercise / --k-group / --k-label` (app/globals.css). (it. 1074: a phone on its side too.)
-- `useExerciseTop`: the first thing drawn on the board stands `--k-exercise` under the rows (a board of its own kind: put `data-first` on it).
-- While explaining the frame keeps its width, so Step delay does not move. Back (BackKey `inline`) is on row 1 on every subject; BoardBack / StepBack only without rows.
-- Slope & Lines: a tablet, touch too, has the desktop's layout; a phone upright has the rows, then m and b on one row, the equation and Upload under them (`isCompact()` / `rowsOver()` in linesGeo). On a phone it has a Back key now.
-- Money & Time: one row of switches, 30px like the others; the coins and the clock from the left edge. Probability on a phone: as wide as the rows, words from the left.
-- Breadcrumb beside a long title on an upright tablet: shorter forms, then only the grade, then nothing — never under the title (it touched the mode switch).
-- CHECK used (repeat after any change here): a page of the app's origin with one iframe per size, `/explorer?op=…`, measuring the gaps: 26 subjects x 360, 390, 820, 1180, 1440 — all equal. A project edit reloads that page: don't edit during a run.
-- Open, for Julian: phone on its side; the picture boards (Ratios, Proportions, Tenths, Equal Fractions, Place Value) are still centred; on a phone Division's choices keep their three rows while it explains; the clock's explanation scrolls the keys off a phone's screen.
-
-### 1072 — The keys: the tour's bar, the boards; Division on a tablet no longer falls (24 Dec)
-- `keys.css`: `mxb` the board's one main key (light metal, dark words), `mxh` its helpers (dark, 17% of the lesson's colour), `mxq` a key that picks or switches and stays (round, `is-on` lit and pressed); all take `--c` = `calm(colour)` (bigKey.tsx: same hue, ≤ 40% strong, 60–66% light — Square Roots' tone). `BigKey icon=…`, `PickKey`.
-- Volume / Areas: Back to the start, From the top / side = helpers; Spin slowly, Spin around X / Y / Z, Draw / Print / … = picks; Build it, Unfold it = main key; Stop red as everywhere; sliders and letters in the shape's colour (`c`). Union's ∩ / ∪ and Intervals' ends = picks. Lines' Upload m and b, its arrows, ✕; Money | Time; Probability's kinds; Division's CLASSIC / EQUAL DECIMALS …
-- The tour's bar: the page's own keys; on a phone held upright signs only for Pause, Back, Next, Exit keeps its word. The JS push animation is gone (`mxk` presses by itself).
-- FIXED, old bugs found on the way (tablet / desktop, grades 5–7): (1) Division fell with "Maximum update depth": `useColumnLine` gave the step delay a gap that was never put on it while it stood moved (`free`), so the gap grew without end; now no gap when its position is relative / absolute. (2) The step delay lay over Whole | Decimal (since it. 1032): with a switch of its own in the column it keeps its place under them. (3) Probability's board could be measured during the page's slide, 40 px too far left, under Explain to Me's frame: measured again at 0.9 and 2 s and after each transition.
-- Explain to Me's frame beside the drums: 12.1rem inside, keys 12 px.
-
-### 1071 — The keys: Lessons, Testing, windows, PDF (24 Dec)
-- `testing/testUi.tsx`: the constants (START_TEST, CHECK, NEXT, SHOW_ME, AGAIN, RETAKE, NEW_TEST, CANCEL, RESUME, PAUSE, CLOSE, DIALOG_YES, DIALOG_CANCEL, NAV) are now only names of `mxk` keys (ui/keys.css); PRIMARY, TIGHT, DIALOG_HOVER, DIALOG_YES_SOFT, PlayPauseIcon, Chevrons, PICKED_SEG are gone. Words + icon: `<KeyWords n="check" t="Check" />` (ui/KeyIcon.tsx; a « or » in the words becomes the arrow, on that side).
-- Colours: Back / Next / Next lesson / See results / Finish test = the one blue (`mxk-nv`); Start test, Check, More examples, 3 more, Try more = green (the test's Check was amber); Watch again = the violet of Say it again; Show me how and the answers = the lighter blue. Export PDF's round violet key = `mxk-lp`; a lesson's Learn / Show me / Try it and Reset = `mxk-mini mxk-dk`.
-- Keys that pick, in the test's set-up: `.mxp-tray` / `.mxp` (round corners, raised, the chosen one lit and pressed).
-- Beside the drums (tablet, small desktop) the band's keys are smaller (`mxk-col`) and its frame keeps one width (13.2rem) at rest and while explaining: at 36 px tall it ran over the N2 drum.
-- Seen at 1440, 820×1180, 390, 360, 844×390 (Square Roots, Addition); not opened: the other subjects.
-
-### 1070 — The keys: shared file, Learning (24 Dec)
-- NEW `ui/keys.css` (`.mxk`), `ui/KeyIcon.tsx`; ActionButtons, PauseNav (Prev → Back), VoiceControls, ExplainBalloon, ResumeHold use them; the old looks (`.mx-act`, `.mx-vbtn` colours) removed from PageStyles.css.
-
-### 1069 — Home: the cube and the pyramid shown whole (Julian, 24 Dec: "I don't want that blur, show the whole cube")
-- The fade was there since it. 779 (15 Dec): the solids' layer had the emblem's fading edge, and they stand on it. `site.css` `.site-logo-solids`: no mask; only the sphere keeps it (`--fade`) on a phone and an upright tablet, where it lies behind the tabs' words.
-- `next build` while `next dev` runs spoils the dev server (both write `.next`: 500s, pages with no style). Stop dev first; mended with `rm -rf .next && pnpm dev`.
-
-### 1068 — Square Roots (radicals): a new subject in grade 8 Algebra, chapter 1 Real Numbers — board, lessons, tests
-- Everything is in R26. Seen on 320, 390×844, 844×390, 820×1180, 1180×820, 1440×900; Explain to Me to "Done!" on all nine ways; a whole test on Beginner, Medium and Advanced, Pro's questions; the test's PDF.
-- Found by the last checks and mended: (1) How to use, the stop "Explain to Me", showed the Inequalities board in Square Roots and in the five subjects of it. 1060–1065 — `voStops(op)` needs the subject's OWN op (type MathOp); (2) the tour's stop on the lines: `workLines` + `bringLines` (voStops) light all the lines and bring them to the middle, clear of the bar; (3) the lessons' PDF, Try it: a question's picture had no light colour (`text-zinc-100`), so its roots were black on black; four options with roots or long ones ran off the page (`len`, one under the other over 13 letters); their circles were squashed; (4) `ExportPdf` `PicWork`: the working under the picture or beside it, whichever comes out bigger.
-- Not checked: with the voice on, in Safari and Firefox, a production build.
-- On a low wide board (`h < 340`) the equation over the picture is smaller, so the picture keeps its size.
-
-### 1067 — Volume: the pyramid on a pentagon / hexagon and the frustum on any base, in the lessons and the tests (answers to one decimal)
-- `voModel.tsx`: `PB_REG` (penta, hexa), `FB_OTHER` (every base but the parallelogram and the square), `vOpts` (the right volume and the usual mistakes — no 1/3, ÷ 2, the square's area — as picks: the keypad has no decimal point). Kinds `pbase2` (V = 1/3 · B · h, B ≈ `pb.area`, `pyrVol`) and `frbase` (the top half as big every way: b = B/4, √(B · b) = B/2, V = h · 1.75 B / 3; `FrFig t={6} b={a / 2} pb`). Advanced + pbase2; Pro + pbase2, frbase.
-- `lessonsVolume.tsx`: vo14 "Any base, any frustum" (plv 3). `voice.ts`: ≈ said "about".
-
-### 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D)
-- `voModel.tsx`: `FrFig` (Learning's `VolSpin` for t 4 with `pb`, t 5 cone frustum R / b = r, t 6 square pyramid frustum a / b; `show` = which lines — a question's picture leaves out the one asked), `PB_WHOLE` (square, rectangle, rhombus, triangle: whole areas), kinds `frcone` (π · h · (R² + Rr + r²) / 3, the number in front of π), `frslant` (g² = h² + (R − r)²), `frpyr` (h · (a² + ab + b²) / 3), `frpslant` (s² = h² + (a/2 − b/2)²), `pbase` (1/3 · B · h, B from `pb.how`). Triples whose floor leg is not much longer than h (`FR_BIG`), h ≥ R/2, a/2 — a flat frustum hid its lines. VO_LEVELS: Advanced + pbase, frcone, frpyr; Pro + all five.
-- `lessonsVolume.tsx`: vo11 Pyramids on other bases (plv 2), vo12 The cone frustum (plv 2), vo13 The pyramid frustum (plv 3). `Lessons.tsx`: the tour's words for Volume.
-- RULE (Julian, 23 Dec): keys that DO something — answer a question, Check, Close, Yes / No / Cancel — are bevelled push keys (`testUi` PUSH family: SHOW_ME, START_TEST, CANCEL, DIALOG_*; BigKey); keys that PICK something and stay on screen (tabs, levels, toggles) are rounded with a 3D raise, the chosen one lit and pressed. `probTry`: the answer options are now SHOW_ME (right → START_TEST, a wrong pick → CANCEL, `disabled:opacity-100!` on those two), CHECK_BTN bevelled like Start test, the test's levels raised and rounded (the chosen one glows in its colour, pressed 1 px).
-
-### 1065 — The five new subjects: lessons and tests; the radical's bar; bevelled keys; Quadratic's graph zooms; more examples
-- Julian: "the radical's arm as long as all that is under it". `pyGeo.radText` now takes √ of a bracket, a number, Δ or letters (RX); `boardShell` keys go through it; `ltGeo.LtT` turns `√…` into `<Rad>` (bar over all of it). Quadratic: x² = c gets the step "x = ±√c = ±p"; the formula's Δ and √Δ are two lines (`√D = s`), the story reveals s1, s2, s3.
-- `bigKey.tsx` (Show it again and the other big keys): bevelled edges (lit top/left, dark bottom/right, a thin inner ring) and the words bigger (1rem small / 1.2rem large, leading 1.25) — the key no taller.
-- `qdGeo.ParaFig`: zoom like Slope & Lines — keys + / − / ↺ (bevelled, top right; `zk={false}` hides them), two fingers pinch, a trackpad's pinch (ctrl + wheel), one finger / the mouse drags when zoomed (touch-action pan-y at 1×, none zoomed). It zooms about the answers on the axis (they stay put); the axes stay at the window's edge; the curve, answers and ball clipped. Explaining, it glides in on the answers (`zf`, as they are dropped) and back out with the answer (`zb`). Ticks: ½ only when there is room (st·sx ≥ 3.6·fsz).
-- More examples: answers can be negative (Two numbers, x in both, the formula, one or none: `xm` writes x + 2, `sn` says "minus 2", `sayEq` says the equation); the formula's answers at least 1½ apart and Δ ≥ 9.
-- Lessons and tests (`SOON_TESTS` now empty): `testing/model/g8Model.tsx` — the questions of all five (LT/FM/FC/AF/QD kinds and LEVELS, Beginner…Pro; wrong options = the usual mistakes, `opts4`), `Grow` (a board's figure growing part by part as the page is read; `q`: the question's picture shows only its first part, the answer not given away), `G8_MAKE`, `G8_LEVELS`, `g8MakeById`. `testing/lessons/lessonsG8.tsx` — Like terms 7 lessons, Short formulas 5, Factoring 5, Algebraic fractions 5, Quadratic 5 (`g8` kinds on LessonDef). `Lessons.tsx`: lessonsOf, Show me / Try it by `def.g8`, ProbTestFrame by `G8_MAKE[op]`, words for the list and the tour (`G8W`). `lib/testStore.ts`: `probStore(op)`, `G8_STORES`. `ExportPdf`: the maker by the lesson's id. `voice.ts`: √ "the square root of", Δ "delta", ± "plus or minus". `probTry`: choice options with x, ², √, / not upper-cased.
-
-### 1064 — Algebra › Equations: Quadratic Equations (op `quadratic`) on the curve — chapters 2 and 3's Learning boards complete
-- `qdGeo.tsx`: 5 tabs — x² = c (±s), Two numbers ((x − p)(x − q) = 0), x in both (x(x − b) = 0), The formula (2x² + bx + c, Δ a perfect square: roots r and m/2), One or none ((x − b)² = 0 touches the axis; lifted by `up`: Δ < 0, no answer) —; `qdText` (steps, answer, what the voice says), `fAt`, `fv` (halves as n/2); `ParaFig`: the axes with their numbers, the curve drawn (`g`), the answers dropped onto the axis one after the other (`r`; two close ones: the second word higher), lifted clear (`u`) with "no answer"; at rest a ball rides the curve at the slider's x (green where the left side is 0). `qdStory.ts`, `QuadraticBoard.tsx` (at rest "One or none" stays touching — the lift is the story's), tour `qdStops`.
-
-### 1063 — Algebra › Working with Letters: Algebraic Fractions (op `algfrac`) as chips that cancel
-- `afGeo.tsx`: 6 cases on the card carousel — Simplify ((x² − b²)/(x − b)), Common factor ((ax + ab)/(cx + cb)), Add (a/x + b/x), Add other bottoms (a/x + b/(cx), b and c coprime), Multiply ((x + b)/(x − b) · (x − b)/x), Divide (a/x ÷ b/x², a and b coprime) —; `afText` (fractions as Seg [top, bottom] / op), `afAt` (null where a bottom is 0), `AfSeg` / `AfW` (fractions in the lines). `afItems`: chips (factors), bars, signs — each with a path at the story's parts (f: as products, c: the same chip top and bottom struck out, r: what is left closes up, s: the same bottom — tops over one bar, k / m: the first one times c and its numbers made one, v: the second turned over, ÷ → ·); `FracFig`. `afStory.ts`, `AlgFracBoard.tsx` (the slider says when a bottom is 0), tour `afStops`.
-
-### 1062 — Algebra › Working with Letters: Factoring (op `factoring`); a phone's tabs on a carousel when they would wrap
-- `fcGeo.ts`: 5 tabs — Common number (ax + ab), Common x (x² + bx), Two squares (x² − b²), Perfect square (x² + 2bx + b²), Two numbers (x² + (p + q)x + pq, `pairsOf`) —, `fcText`, `fcAt`; the figures are the earlier ones played the other way (`FactoringBoard` maps the story's parts): Like terms' Brackets tiles (h 1 → 0: the groups become a rows of (x + b)), Short formulas' areas — AreaFig kind 4 new (x² and b bars come together: x by x + b), kind 2 as it is, kinds 0 / 3 from apart (o = 1, m = 1) back into one square / rectangle. `fcStory.ts` (what they share, or the pairs tried, the voice placing the pieces), tour `fcStops`.
-- BoardShell: on a phone (upright or sideways) four or more tabs go on the round carousel (ShapeCarousel, 3 seen) — Inequalities, Factoring … no more two or three rows of tabs. `tabBtn(i, inCar)`.
-
-### 1061 — Algebra › Working with Letters: Short Formulas (op `formulas`) as areas
-- The second Learning board of chapter 2 (Julian: "go on, and do it well"). `fmGeo.tsx`: 4 tabs — (a + b)², (a − b)², (a − b)(a + b), (x + p)(x + q) —, `fmExamples`, `fmText` (start, pieces, answer, the rule in letters, what the voice says), `fmAt` (both sides at x); `AreaFig`: x drawn as a length of its own (L ≥ 5, longer than any number), the numbers in units. (x + b)² / (x + p)(x + q): the square (rectangle) drawn (`g`), cut where x ends (`h`), the four pieces as the voice names them (`p` ×¼), parted (`o`) and the bottom strip turned up beside the other (`m`: 2bx / (p + q)x) — a piece turns about its middle (`tx`, `ty`, `m`). (x − b)²: x², a red strip off the top and one off the side, the corner given back (green), (x − b)² lit. (x − b)(x + b): the corner b² slides off, the bottom piece turned and set at the side: x + b by x − b. The room counts the words left and on top.
-- `fmStory.ts` (each piece named as it comes, the rule read out, a check at x = 2), `FormulasBoard.tsx` (tabs — four fit —, builds itself once at rest, "Show it again", a slider tries x 1 … 9), tour `fmStops`. BoardShell: a tab with a bracket keeps its letters' case. `claude-tools/addop.py` rewritten: anchored on 'inequal' with regexes (it broke on the second op).
-
-### 1060 — Algebra › Working with Letters: Like Terms (op `liketerms`) on algebra tiles; the case card carousel on the shell
-- Julian: "grade 8 Algebra, chapters 2 and 3 (Working with Letters, Equations): calibrated on every device, bevelled keys, a carousel where the cases are too many — like Explore's, with its dots —, the animation in step with the voice, the drawing room used well; do it as you think best". Plan (Claude's, Julian agreed): the Learning boards first, one subject at a time — Like terms, Short formulas, Factoring, Algebraic fractions, Quadratic equations —, the lessons and tests after.
-- `ltGeo.tsx`: 7 cases (Add, Take away, x and numbers, Two letters, Times, x times x, Brackets), `ltExamples(seed)`, `ltText` (start / middle / answer, and what the voice says), `ltAt` (both at x), `LtT` (the words in colour), `ltTiles(e, line)` — every tile a path: a start, a move at each part (`g`, `h`), coming in (`ap`), vanishing (`vz`, a red one on a plain one), its count (`cnt`); `TileFig` picks rows or side by side, whichever gives bigger tiles (cap 90 px). `ltStory.ts`: counting WITH the voice (each number a cue), Times by rows (b, 2b …), a check at x = 2 (y = 3). `LikeTermsBoard.tsx`: at rest the tiles do it once by themselves (REST order), "Show it again", a slider tries x (both give the same number).
-- `CardCarousel.tsx` (new, shared): the cases on 3D cards that go round, ‹ › bevelled keys, the dots (picked, or drawn by a finger / the mouse), the word "case n of N"; `BoardShell` `cards` = it instead of tabs (explaining: the picked case alone, raised). Tour `ltStops`. Testing: `SOON_TESTS` in Lessons.tsx ("coming soon", not the probability test) for the five new ops. `claude-tools/addop.py`: adds a new op to every list (types, MathExplorer, useProblem, ControlsColumn, tours' NAMES, registry, grades, units).
-
-### 1059 — The pyramid frustum on every base, from the centres; the cone frustum's line from the top centre; Pythagoras' triangle big and thin
-- Julian: "Pythagoras' triangle (all shapes) bigger on tablet and desktop, the phone in proportion, thin sides — do it". TriFly TriBig: 2.2× on a tablet or computer (column-capped), 1.3× on a phone; sides 1.7 px; words ~24 / 20 px (fz); voTriRoomBig 28rem; the flight's landing bands 1.7 (were 3).
-- "The pyramid frustum on triangle, rectangle, square, rhombus, pentagon, hexagon — the top similar, parallel, right above; from the centres: h joins them, O to the middle of a side, O′ to the top's (the right trapezoid's bases), then Pythagoras; the cone frustum: from the centres to the big circle's edge, Pythagoras with h, R and that line". FR_BASES (PYR_BASES without the parallelogram) on PyrCarousel (`list`), frIx / frBaseIx; frPyr: the square as given (a, b), any other base a made even and k = 1/2; V = 1/3 · h · (B + b + √(B·b)); py rotation g / D / inv / o (n % 4): s over r − r′ (rb, rt, hg, g), the edge e over R − R′ (Rb, Rt, hD, D), l from O′ to a corner over R (o; the cone: l from the top centre to the big circle's edge). VolSpin t 6 general (pyrPts, top ×k, faces, pb.view's fi / vi), dims(…, pb) for 6; volPlay Print / Draw / old ways on any base (polyFr). The figure may be as tall as the formulas beside it (figMax ≥ the lines' height). Explain run through (hexagon, o), Print and the cut way on a pentagon and hexagon, phone views.
-
-### 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes
-- Julian: "do for the cone frustum and the pyramid frustum what you did for the cylinder, cone, pyramid: the small radius, the big one, how it is built, the radii worked out with the diagonal …; both ways — the slant and the diagonal — are separate cases, show them". VolT 5 (cone frustum, colour VO_COL[5] teal), 6 (pyramid frustum, VO_COL[6] red); tabs "Cut cone", "Cut pyramid"; examples 7 and 8 (NEX = 8); Ex gets `b` (small radius / side) and `py`: 'g' the slant (g² = h² + (R − r)²; the pyramid's s with (a − b)/2), 'D' the diagonal (D² = h² + (R + r)²; the pyramid's from a top corner to the opposite bottom one, h² + (a + b)²/2), 'inv' the slant given, back to r (b) first — by New Numbers in turn (seed % 3); whole-number triangles (TRIPLES).
-- VolumeBoard: frLines (three circles / squares R² + R·r + r², V = 1/3 · π · h · sum; the Pythagoras lines with their triangle), the Explain story (h, R, r — a, b —, volume, then the slant or diagonal with the drop from the top edge and the floor's piece, the triangle taken out; inv: the slant first, r from it). VolSpin: dims(…, b) → B; a frustum block (t 5) and t 6 in the polyhedral branch; lines h, R, r, g + hg (drop), D + hD + d (floor); by hand only its own Pythagoras' lines (FR_DEF by `pyK`). volPlay: Print (coins from R to r, a to b), frDraw (base, sides leaning in, small top), frOld ("Cut the top off a cone/pyramid", "Lift a shrinking circle/square" that stops). arModel: its pick typed 0 | 1 | 3 | 4. Explain run through on a computer (both), Print and Draw seen, the phone and tablet views.
-
-### 1057 — Volume: the shape tabs on a round carousel
-- Julian: "the shapes on the buttons are many — a carousel, a nice arrow left and right, sliding with the finger and the mouse; computer, laptop, tablet (upright, sideways) 5 at a time, a phone 3, smaller; the picked one to the middle". ShapeCarousel.tsx: the tabs measured, laid out round the picked one (the row goes round: TAB_ORDER 0, 1, 5, 2, 3, 4, 6), the track as wide as the widest group of `show` (5; 3 on a phone or sideways phone), its edges masked (fading), slides 0.7 s; drawn by a finger / the mouse (past halfway to a neighbour that one is the middle — on and on), let go: the nearest picked (a flick of 26 px: one); a trackpad's swipe one; round bevelled ‹ › keys beside it; explaining (`gone`): the others out to their sides, the arrows fade. Areas of solids (5 tabs, all seen): the row stands still (`fixed`), the picked one to the middle only while explaining. The phone's wrapped-row logic (pyrDown, row2, tabGo) gone. FloatStop: a tablet or wider, the card's left corner before the left arrow; a phone, under the right arrow.
-
-### 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone
-- Julian: "when the triangle comes down (Pythagoras, volumes) — thin lines, yours are too thick; and big enough, on the phone too, and on desktop". TriFly.tsx TriBig: sides as bands 1.7 px as seen (`bands(P, 1.7 / sc)`, 3 units before), the right-angle mark 1.2 px; size `sc` 1.6× on a tablet or computer (as before), 1.3× on a phone (1× before; there it fills the column); room animation voTriRoomBig for both. The flight lines thinner too (1.4 dashed, 1.8 the hypotenuse). The span `relative z-10`: on the phone the figure's floor shadow hid its tip.
-
-### 1055 — Print: each landed coin keeps its number; the floating Stop in the corner left of Cylinder on a tablet or wider
-- Julian: "leave each coin that came down with its number — 1, 2, 3 … — and when all melts into one, the numbers go; everywhere in layers". volPlay.tsx printWay `nums(k, o)`: the landed coins' numbers (`count(…, num = true)`: only "k", the same place rule with narrower words); the falling one still "coin k of N"; the end: the numbers fade out (first 45% of it) while the coins melt.
-- "On a computer, laptop, tablet (upright and sideways) not under Pyramid — in the corner left of Cylinder, in the way of nothing; the phone keeps it where it is". FloatStop: DESK and room before the first tab → the card's left corner (10 px in), centred on the tabs' row. Checked 768×1024, 1024×768, 1366×768, 1440×900; the phone unchanged.
-
-### 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen
-- Julian: "the words go down with the coin — on its edge if there is room, else beside it, never out of the frame". volPlay.tsx printWay `count(k, o, y, m0, m1)` (printWay gets the view now): on the coin's side facing you (round: the angle most towards you; square: the middle of the side most towards you), half way up it, if the coin is thick (≥ 1.15 × the words' height) and wide enough (85% of it ≥ the words' width) — the words' size taken as 4.5% / 28% of the picture's larger side; else beside it to the right as seen, if within 1.15 × the shape's width; else just above it. The falling coin passes its y and widths (`falling` returns y, m0, m1); the last step: on the top coin. Checked on all five shapes, 1440×900, 390×844, 844×390.
-- FloatStop: under anything of the tabs where it would stand (the "Ex. 5 of 6" under Cube in use, upright phone) — 5 px under it; the tabs scrolled up out of sight (a phone sideways): it waits at the screen's top (8 px), by the card's right edge.
-
-### 1095 — Volume, Areas of Solids: words of a tablet not at the limit (25 Dec)
-Julian: 11.5px words on a sideways tablet are too small; "not at the limit with the pixels", sideways and upright; a little scrolling is fine.
-- VolumeBoard: `MIN_PX = 14.9` — the lines are shrunk to fit the window only down to 15px (`kEnd` = last step of KS that keeps it); past that the page
-  scrolls. Computers (1440×900, 1728×1000, 2560×1300): still no scrolling.
-- The small words, off phones: tabs 13.1px, "Example n of 8" 12.5, bases' names 12.5 and "base" 12 (PyrCarousel's big size on an upright tablet too),
-  X Y Z and degrees 13.1, "How it is built" 12.8. Phones as they were.
-- ShapeCarousel: when every shape is in sight (Areas of Solids, 5 of 5) no fading at the edges — it took the end of "Example 5 of 5".
-- Where the lines still do not fit: 1096.
-
-### 1096 — Volume: on a small tablet held sideways only the lines move (25 Dec)
-Julian: "only the text to move, on the small iPads, down to the last row; practical and convenient, not an inconvenience".
-- `LinesScroll.tsx` (new): the lines in their own room, from under the tabs down to the sliders; the shape, tabs, sliders and keys stay. They fade at
-  the edge past which there is more; a thumb of our own at the right (an iPad hides its own). Other numbers / shape / base = from the top.
-  The bases' row (`baseRef`) stands over the first lines and goes up with them, cut at the same edge (transform + clip-path, no re-render).
-- VolumeBoard `ft.more`: at `kEnd` and still too high: 1 = the lines closer together, 2 = LinesScroll (`rolls`). The page itself never scrolls on
-  1024×768, 1080×810, 1133×744, 1180×820 (all shapes and bases). `rowT` is taken as low as 1px when the bases are over it (row + lift > 180).
-- `[data-vo-tight]` (PageStyles.css; board narrower than 1090): the keys under the picture closer, "How it is built:" not shown, so each group is on
-  one row = 45–90px more for the lines.
-- 1180×820 and wider: keys as before; computers: everything fits, no LinesScroll. Upright tablet and phones: unchanged.
-
-### 1097 — Volume, Areas of Solids: the window as wide as from the Learning key's left edge, 3px higher, the lines on the whole width (25 Dec)
-Julian: "raise the window 3px; widen it until it lines up with the Learning button, the same room at the right; the text balanced again so that no
-scrolling is needed; computers, laptops, tablets; upright if it can be". (Before, 1094: from the END of Learning on big screens, 34px in on laptops.)
-- VolumeBoard `sideW` = panel's width less twice the switch's left edge; `out` = how far the board goes past its frame (negative margins). Computers,
-  tablets sideways and upright; phones as they were. `.steps-scroll:has([data-vo-full])` has no scrolling sideways (a part of a px showed a bar).
-- 3px: `--k-solids-up` (globals.css), used by useExerciseTop — not by the board's padding (that is measured away).
-- `figCol`: with two lines on a row (`pair`) the picture's column is as wide as the picture needs, the lines have the rest (at most .4 for the
-  picture); kept while explaining (`mem.col`). `CARDS` 188 (was 236): the lines beside the bases start closer, on small tablets too.
-- `more`: 1 two on a row + low triangles ([data-vo-snug]); 2 closer; 3 LinesScroll. `minPx`: 14.9 a finger's screen; 14.3 a computer; 13.5 its
-  window under 760px high.
-- Measured, all shapes and bases: 1440×780, 1512×830–850, 1728×970, 2560×1290 no scrolling; 1440×720 up to 40px at some pyramids; 1180×820 one
-  case 50; 1080×810 / 1024×768 / 1133×744 pyramids still 10–210 (1096's own room). Areas: none.
-
-### 1098 — Volume, Areas of Solids: Julian's Chrome writes at 22px, not 16 (25 Dec)
-Seen in his own Chrome (Claude in Chrome): window 2056×1203, root font 22px (Chrome's font size setting). `availableWidth` is counted at 16px, the board's
-width in px: it came out 1427px of 2006 — "you narrowed it again". ALWAYS test at 22px too (his real screen), not only at 16.
-- `remK.ts` (components/math since 1102): root font / 16. VolumeBoard `R` (1 on phones), `wn` = width at 16px (all the thresholds); `own0`, the row of bases (PyrCarousel `k`), the tabs'
-  row (ShapeCarousel `k`: "Example n of 8" was cut at its foot), `CARDS`, `figCol`, `minPx`, the shape's letters (VolSpin) grow by R.
-- The picture follows its room to 1px on a computer (was 3: the page could move by 3px after a load).
-- In his Chrome: from Learning's left edge, 25px at both sides, no scrolling on any shape or base, words 22.7–24.2px; Areas too.
-- Not fixed, seen: /explorer?op=volume opened with no grade in the tab: the row of subjects lies under the keys.
-
-### 1099 — Volume, Areas of Solids: New Numbers no longer makes the window jump (25 Dec)
-- After New Numbers the window was drawn ~400px too high and glided down in under a second (the page could be scrolled meanwhile): on a computer and a
-  tablet sideways its height is always its room, so the glide is only for upright screens now (`shownH`, `full && fill`).
-- Checked with many sets of numbers (New Numbers × every shape × every base): Julian's Chrome 2056×1147 at 22px (12 sets), 1512×850, 1728×970,
-  2560×1290 (6–7 sets each): no scrolling at all. Tablets sideways: only the lines, 1180×820 some pyramids up to 159px, 1080×810 cube and all
-  pyramids 29–245. Upright tablets: the page scrolls on every shape (picture over the lines), as designed. `minPx` 13.5 under 830px of height.
-
-### 1100 — Volume, Areas of Solids: the whole window 3px higher, nothing in it changed (25 Dec)
-Julian: "move all of it up 2.5–3px, there is too little room under it; no change inside; every device but the phone".
-- `--k-solids-foot: 3px` (globals.css, 0 on phones; read by `rawPx`, remK.ts): taken from the window's top (useExerciseTop) and kept under it (`T` in
-  VolumeBoard, the padding in PageStyles.css). Julian's Chrome: top 200 → 197, height 968 as before, under the 3D steps 6.25 → 9.25px.
-- Other sizes: 18px left under the keys, about 9px under the 3D steps, no scrolling. Upright tablets: the top 3px higher too.
-- 1099's numbers for upright tablets were taken while the window glided: at rest Cylinder 329px, Pyramid (square) about 760.
-
-### 1101 — Like Terms, Algebraic Fractions, Square Roots: the cards have two ends (25 Dec)
-Julian: "no infinite scroll, as we mended it at Volume: at the end it slides a little, shows this is the last, and bounces back".
-- `CardCarousel` moves as PyrCarousel now (carouselMove: useSideSwipe, rubber, bounce): first and last stop in the middle, the arrow there grey, one
-  swipe / drag = one card however hard, past an end 26px (a finger: up to 38) and back. Dots and side cards are pressed as before.
-- `k` = remK off small screens: at 22px the names fit their cards and the icons grow too.
-- Checked with the real mouse in Julian's Chrome, all three subjects; phone (touch events), tablets.
-- Seen, not touched: BoardShell (these subjects and grade 8's others) takes `availableWidth` for px too — at 22px its window is 1427px of 2006, as
-  Volume's was before 1098.
-
-### 1102 — every subject at 22px (Julian's Chrome), and the tabs that lay under the keys (25 Dec)
-Julian: "mend what you said must be mended with the pixels and the fonts, and the ones before". 26 of the 28 subjects (not Subtraction, Division) looked at in his Chrome (2056×1203/1147).
-- The rule: `availableWidth / availableHeight` are counted at 16px; a board that lays itself out in px multiplies them by `remK()` (components/math/remK.ts).
-- `useBoardWidth` (Equal Fractions, Tenths, Ratios, Proportions), PlaceValueBoard, MoneyTimeBoard: in real px now — 1.375 times bigger there, as big a part
-  of the page as at 16px. ProbabilityBoard: 16px of side room → rem (a scroll bar lay along its foot).
-- BoardShell (grade 8, 13 subjects): `R`, `wn` as Volume's; `look.r` for what a figure counts in px (equation's row, cards, graph letters); the letters'
-  upper limits in qdGeo, fmGeo, ivGeo, unGeo, afGeo, rdGeo × remK(). Addition … Fractions, Slope & Lines were right (rem, or measured).
-- No grade in the tab (/explorer?op=… opened by hand): every subject's tab stood on a row under the mode switch and the keys, at every font size.
-  useRowsPlace moves the switch under the tabs (margin-top on [data-mode-row]), the keys follow; under 87rem wide the 28 tabs do not fit: not shown.
-- Volume: counts its height again while the page settles (`again`), for a subject changed by its tab.
-- At 16px nothing changed with a grade. Lessons and Testing were not looked at at 22px.
-
-### 1103 — Volume: only the text under the bases' arrows moves, with a bar that stays (25 Dec)
-- Asked by Julian (23:52): Pyramid / Cut Pyramid: the bases, the words at the top right, the picture, X/Y/Z and the buttons never move; only what is under the two arrows does. Its bar is always there while there is more: 28px, metal, matt, small holes (`FINE`), the colour of the 3D border; it can be drawn with the mouse.
-- `VolumeBoard`: `rise` = the lines beside the bases start in line with "Example n of 8" (`34.5R - 16.8`, fitted at 16px and 22px); "Example" 2px lower (`mt-[9px]`, ShapeCarousel 11 + 24k); these lines 1.5px closer; every line up to the first triangle may stand there ("Their sum" too). `ft.swap`: when the lines must move, Volume goes up right after what the shape is, so it stays still.
-- `LinesScroll`: no `c` / `head` any more; the block beside the bases (`data-vo-up`) is outside it.
-- Measured: his Chrome 2056x1203 at 22px (Cut Pyramid 6 bases, Pyramid 7) nothing moves; 1440x780 Hexagon frustum and Square pyramid neither; 1180x820 only the Hexagon frustum, 39px.
-
-### 1104 — Volume: V never alone on its row, the bar's hand, tablets held upright (26 Dec)
-- `M`: what is before the first "=" goes down with it (`.vo-a`: nowrap in `[data-vo-fill]`, `contents` elsewhere); the lines beside the picture balanced (not the first, which is prose). The first line 1.5px lower.
-- The bar: the 3D border's own shades (#9b3a4c ... #3d1520), finer round holes; hover = pointer + darker, held = grabbing + darker still (PageStyles `[data-vo-pipe]`).
-- `stack` = a tablet held upright whose window scrolls by itself (OWN_SCROLL): counts as `full`; picture over the lines (two on a row), sliders and keys under them; `figLeast` / `spare` / `textH` decide the picture's height; under 880px (`liftS`) the pyramids' picture stands at the left, the bases at its right. While explaining: as before.
-- Measured upright, all 18 shapes/bases: 1032x1280, 924x1366, 820x1180 nothing moves; 768x1024 only the lines, 4–150px. Areas of Solids looked at (Cylinder).
-- Bug found (old, every device): a tab that leans back (ShapeCarousel) took no clicks on its upper half: its frame lay in front. Now the frame takes none, only the tab.
-
-### 1105 — Volume on a phone: the lines in a small window with the same bar (26 Dec)
-- `cell` (phone upright or sideways, a shape picked, not explaining): the lines in `LinesScroll max={cellH}` (`max`: as high as they are, up to that; at its end the finger moves the page on). Upright: under the picture and its description, 27% of the screen; sideways: at the picture's right, as high as it (two columns). The sliders and the keys under them (`ctrls` stand in one place now for every screen). `[data-vo-cell] .vo-a` keeps "V =" together.
-- Explaining: as before (looked at upright, Hexagon frustum). Measured 390x760, 375x640, 360x640, 844x340: nothing wider than its window. Not tried on a real phone.
-- Open: a finger on a real phone (does the page go on once the lines are at their end); Areas of Solids on a phone and upright seen only at Cylinder.
-
-### 1106 — Volume: frustums with a top that can be read, every solid held from any point, first positions (26 Dec)
-- Asked by Julian (00:36). **To come back to, he said: check Areas of Solids, every shape, on tablets and phones.**
-- `topOk` (volGeo): a frustum's top is 1/3 to 0.72 of its base — Learning (`topOf` in `frustaOf`), lessons, tests. 20000 seeds: none outside, biggest 25, 282 cones, 978 pyramids.
-- The arrow instead of the hand: the picture stands up behind the row of bases and that row's frame (z-3, full width) took the mouse. With `lift` it takes none; the cards, the arrows and the dots still do. Swept every 9px over all 13 pictures: only what lies under a card or an arrow is not the picture's.
-- First positions: `fr` in pyrBases (`frView`) = the frustum's own turn and lines, on every base; other turns too for the parallelogram, pentagon and hexagon pyramids (square, rectangle, rhombus, triangle as he picked them in it. 993). Found by a search: the nearest two edges, faces, lines as far apart as can be, for flat and tall ones; s and e on a face we see.
-- `shapePts` of a frustum: its real corners (a square's before): its size, place and shadow are its own.
-
-### 1107 — Volume: every line its colour, the small radius on every frustum, turns again (26 Dec)
-- `colOf(word)` (VolSpin): h and the drop as long as it purple, R/R′ orange, r/r′/a-half green, slants s, g blue, edge e and the cube's d yellow, l and D pink; sides white. The same for the line, its word, its right triangle (`lab([...])`) and its row of the sums, on every solid (Areas of Solids, the lessons and the tests draw with it too). Dashed lines thicker (1.9) and brighter; hidden edges 0.88.
-- A pyramid frustum by its `l`: R′ drawn on top, parallel to R, towards the same corner; its row, and a step in Explain to Me. (The other kinds had r′ / R′.) Words keep off the solid's edges (`segs`).
-- `fr` turned again: h, l, s and the edges beside them apart (rectangle clockwise, pentagon, triangle, the rest a little). Parallelogram pyramid: X 26, Y 13, its front edge almost level; R to the right corner.
-
-### 1108 — Volume: the hexagons and the parallelogram turned a little counter-clockwise, each word by its own line (26 Dec)
-- Hexagon frustum X 22, Y -110 (l was 1.6 degrees off a base edge, now 14); hexagon pyramid X 30, Y -139 (h 7 degrees off the front edge, 3.7 before); parallelogram pyramid Y 21. The rest as it was (Julian).
-- `put` (VolSpin): a word on another line, or nearer to another line than to its own, hardly ever wins; a thin grey line of the base (`faint`) counts less than an edge; more places along the line.
-
-### 1109 — Volume, Cut Pyramid: no point falls on an edge, for any New Numbers (26 Dec)
-- Julian: the foot of the first height (the drop from M′, not the one between the centres) stood on an edge, and it was not clear which line it was on. Measured: with the kind r − r′ it fell exactly on an edge on five of the six bases for some numbers.
-- `frTurn.ts`: `frScore` = the worst of all distances (every point to every line it is not on, the inside lines and the edges between them, slivers of faces), 1 = clear; `frTurn` = the nearest turn to the one picked for the base (`fr`) that is clear, and which of the equal sides / corners the lines go to — on a face we see. Kept by numbers (`kept`), 12 ms the first time.
-- All 4374 shapes New Numbers can give: worst 0.85 (a foot at least 4% of the picture from an edge); on the board at 1440x900, 24 of them: 24 px at least. The six kinds of pyramid (not cut): O and M are 5.7% or more away, left as they were.
-- Lessons and tests too (`FrFig` gives its numbers).
-
-### 1110 — Volume, frustums: the two heights look parallel (26 Dec)
-- Julian: the second height (the drop) seemed to lean towards the centre; "check by calculation". Right: perspective. In his Chrome, Hexagon: 7 px in 307; 1.2 to 2.4 degrees over all bases.
-- `FR_DIST = 9000` (frTurn.ts, used by VolSpin for t 5 and 6; the other solids keep 1400): 0.2 to 0.4 degrees, 0.5 to 2.2 px measured on all bases and on the cone frustum. Every point stays where it belongs (the foot was not moved by hand).
-- `frScore`: with R − R′ the two heights farther apart (0.12), R longer (0.32): the hexagon went to its front corner for some numbers. All 4374 shapes again: worst 0.79 (rhombus, 9 shapes), the rest 0.88 and up.
-
-### 1111 — Volume, frustums: exactly parallel (26 Dec)
-- Julian still saw them not parallel. `FR_DIST = 1e6`: no perspective at all on the frustums; the two heights are 0.002 degrees apart at most in his Chrome (six bases, the cone), and stay parallel when turned by hand. 4374 shapes again: worst 0.79.
-
-### 1112 — Volume: where every number comes from, and its value on the picture (26 Dec)
-Julian: "6 · 27.7 — where does 27.7 come from? The small base's side, the distances from the centre are not shown; write them on the figure once worked out; across the board."
-- Rows (`baseRows`, `topSay` in VolumeBoard.tsx): r, R, c, one triangle, the top's sides, the quarter; cone, sphere, box: their numbers written out. "≈" where rounded; sums and the volume follow the rounded numbers shown.
-- Picture (VolSpin `vals`): values by r, r′, R, R′, s, e, l, D, d, g, c; the top's side (a′, b′); one triangle lit on a pentagon / hexagon; the rhombus frustum shows its diagonals (before: "a = 14" on a side, wrong).
-- Explain to Me: draw the line, work it out, then its value appears (all 18 shapes run to the end).
-- Scroll measured: none at 2056×1203 (22px), 1440×900, 1440×780, 820×1180; 1180×820 only the text at the pentagon / hexagon frustum (79–90 px); 768×1024 only the text (up to 248 px); phone: text window as before.
-- Not checked: a phone held sideways, a real phone or tablet; Explain to Me was run with the sound off.
-- Left as is: r′ sometimes stands a little above the top (else it would lie on an edge); the pentagon's r is given.
-
-### 1113 — Volume: Lessons and Testing as the board (26 Dec)
-Julian: "go on with that, and make sure it is uniform and right everywhere."
-- All 14 lessons (Learn, Show me) and the test's kinds: every number has its row — the regular base from one triangle, r and r′, R − r, the squares inside a frustum's bracket, 3 · V for a cone's height, r³; "V = 1/3 · …" as on the board (before: "… / 3"); π put in as 3.14.
-- Pictures: only the lines the page speaks of (before: R, e, d, D with no word about them); the values come once the page is said; the PDF has them too.
-- The frustum's small area is B′ on the board, in the lessons and the tests: "b" was also the side of a rectangle or a triangle.
-- `frbase`: the answer now follows the rounded sum that is written (two decimals), the question says "to one decimal".
-- voice.ts: "′" is said "prime".
-- Seen: every page at 1440×900; the longest ones also at 2056×1203 (22px), 820×1180, 390×760, 844×390; Try it, a Pro test, the PDF's pages. Not listened to with the voice on.
-
-### 1114 — Volume, Areas of Solids, phone and tablet upright: the page moves from the figure's right edge (26 Dec)
-Julian: the finger slips off the metal bar onto the figure, it turns and the page stops; "a layer twice as wide as the bar, not seen".
-- `FigStrip` (PageScrollHint.tsx): 24 px (`FIG_STRIP`), unseen, over the figure's right edge, as high as it, `touch-action: pan-y`, only on a finger's screen (`pointer-coarse`). In VolumeBoard's figure box when `tall && !liftS` (not where the bases stand at the figure's right). A turn begun beside it and ended over it goes on.
-- Measured from the screen's right edge: phone 390 px 33 → 57 px, tablet 820 px 28 → 52 px. Phone sideways, tablet sideways, computer: no strip, nothing changed. Lessons: 49–55 px free already, left as they were.
-- Areas of Solids: the yellow end dots came 0.6 s behind a shape turned by hand → they go with it (`marksOf(…, !show || !still)`).
-- To feel on a real phone: the page's move under the finger (here only what lies under each point, and the turning, were tried).
-
-### 1115 — Areas of Solids: as Volume, on every size; its lessons and tests too (26 Dec)
-Julian: "go on with Areas of Solids, and be sure it comes out well on all devices."
-- Board: s with its value on the solid; every row with its numbers (2 · π · 6, π · 6², h² + r² = 15² + 20²); the pyramid: a/2 in its own row.
-- Net: each piece says what it comes to under its formula (`v`, `m` on a label: solNets.ts; drawn in VolSpin only with `vals`): two lines, one line on a low rectangle, only the formula where there is no room. "h = 10" no longer touches the rectangle (`end`).
-- Explain to Me: the value of s, of each piece, once worked out (the 5 shapes run to the end, sound off).
-- Lessons, Show me, tests: a row for every number, fractions drawn, π = 3.14; `ArFig known` = values once the page is said. WorkText: "{a · s / 2}" a fraction among other terms.
-- Tests of Volume and Areas: once answered, the working of EVERY step is written (`ProbQ.allWork`), before only the last ("65π + 25π" out of nowhere). The net opens in the answer (it stayed closed: the picture kept the question's state).
-- Seen: 390×760, 820×1180, 768×1024, 1180×820, 844×390, 1440×900, 1440×780, his Chrome 2056×1203 (22px). No scroll but on a phone (upright: page and text window; sideways: page, text up to 63 px).
-- To look at again, Julian will say: on a phone, the net of a tall thin pyramid — "a·s/2" is as wide as its triangle and touches the edges.
-
-### 1116 — every test ends as Addition's, with the ring; the PDF says how it went (26 Dec)
-Julian: the end of every test as at Addition (green / red squares, a click shows the question, the answer, the right one, the ring), with Volume's keys (New test, Again, Export PDF); in the PDF every question with its picture, ✓ / ✗, why, and how the test ended.
-- Before: only the 5 column tests had the ring; the other 23 subjects had a line of words and a list.
-- `ProbDone.tsx` (all question tests): score, `QSquares`, the picture, the words, `DoneKeys`, `ResultChart`. From 1024px wide: picture, keys, ring in one column (34rem), the words beside them (nothing moves, the ring always seen); narrower: one under the other. `Fits` = a long line made smaller, never cut. The solved picture only when it is the same drawing (`sameKind`), else the question's.
-- `DoneParts.tsx`: `QSquares`, `DoneKeys` — TestDone uses them too: Retake is now Again (green), after New test; it still repeats the same questions; at the question tests Again makes new ones (as before).
-- No answer = its own mark: a dashed red square, a dark red slice (`blank`), "No answer".
-- `ResultChart`: turned metal (brushed rings, two soft lights, a groove between slices, numbers sunk in); one colour only → no number on it. `pdf` = sizes in px.
-- `testEnding.ts` `endingOf`: Test completed normally / Ended early by the user / The time ran out — on the results, in each PDF page's head and in its first band.
-- `TestPdf.tsx`: one card a question (asked, picture, answer, right one, why with its working); "How to solve the ones you missed" is gone (each why is in its card). Column tests: which digit is wrong, by how much, a check for division, the common denominator (`whyOff`, TestDone).
-- `drawn.tsx`: an answer's roots and fractions drawn ("(√5 + 1)/4", "7/2x"), also on the test's keys (they had a slash).
-- The question on the screen, answered but « Next » not pressed, now counts at Stop test; a test picked up again keeps the answers given (`givens`).
-- Seen: 23 subjects × 4 levels at 1440×900, Medium and Pro at 390×844; Volume also 820×1180, 1180×820, 844×390, 2056×1203 (22px); the PDF pages of 27 subjects laid out (not Subtraction); one PDF really made (Functions).
-
-### 1117 — every exported PDF has our brand at its head (26 Dec)
-Julian: "Math Explorer", metal, 3D, with its red feet, on one line; then Middle School, 8th grade, Volume, Test, Beginner, each in its colour; on the right Test results, the test's type, how it ended. On ALL the exports.
-- `PdfHead.tsx` on each page of the lessons' PDF (one, all, Answers) and of a test's results: a dark plate (74 px + 12), because on white the app's light colours can't be read. `Brand` = SiteMark's metal, its styles inline (site.css isn't loaded in the app). `crumbsOf` = school, grade, subject (OPERATIONS' colour), then Test › level, or Lessons. Any new export must use it.
-- `HEAD` lives in PdfHead now (was 40, now 86): a page has 46 px less for its cards.
-- PdfStampFoot is as it was: "— 1 —" in the page's middle AND "Page 1 of 5" under the QR code. Claude had taken the middle one out by mistake (Julian had spoken of a "1/4" in the corner): it stays, it is how he finds a page.
-- Seen: tests of Volume and Union & Intersection; all the lessons of Systems, Tenths, Quadratic, Union & Intersection; one PDF really made (Volume).
-- The "2/4" Julian saw in the bottom right corner of a PDF on his phone is not in the file (checked: the pages' pictures and words): most likely his phone's PDF reader writes it over the page. Nothing to change here.
-- To try, Julian: a new test PDF and a lesson PDF made on his phone.
-
-### 1118 — the exported files' names: MathExplorer first, the subject in short, the second a test ended (26 Dec)
-Julian: the name begins with MathExplorer (one word), then the grade and the subject shortened; the same test taken twice gives two files, to compare them: the date (the month a number) and the time it ended, 24 hours, with the seconds.
-- `pdf/pdfName.ts` makes them all: `MathExplorer-G8-Vol-Test-Beginner-12-26-26_13-58-07.pdf`, `MathExplorer-G8-Vol-Lesson-03-<Title>.pdf`, `MathExplorer-G8-Vol-All-Lessons.pdf`. A new subject: add its short name to `SHORT` (else its whole name is used).
-- month-day-year (Julian's order; sorted by name they are in order within a year). The end of the test, not of the export: the same test exported again has the same name (the browser adds "(1)").
+### 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec)
+Julian, after 1119: on a computer the open window went too slowly and hid the 3D of the halves; on his phone it still flashed — he thought it was the shade the pressed button gets. He was right about it.
+- This replaces, in 1119, "stays opaque" and "covered, it takes the new words": the window on show now fades (opacity only) in 125 ms (`AWAY`), takes the new words unseen (`turn`), and the halves come over the background, as at the first opening. They start with the press (their slow start: 1121), so there is no empty moment between the two (waiting for the window to be gone made one: the emblem alone, bright — looked like a flash itself).
+- Cause found on the phone (Home in Claude's workspace, layers counted after a press): the pressed button's shade and move (transitions) broke the chips + window layer into about 10, then built it again 0.35 s later, just as the halves came. Now: the chips' row has its own small layer (will-change: transform), and below 48rem / 37.5rem high the press shows at once (site.css: `.site-tab-move`, `.site-grade-f`: no transition).
+- The halves stay 260 ms (were 75) over the finished window: the last piece a phone draws late falls under them. Measured with the phone's memory: out of memory 0; the late pieces (0–2 a press) come before the halves go, apart from one at the very start.
+- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900; three fast presses (the last one wins); a click outside half-way (closes).
+- TO CONFIRM by Julian on his phone.
 
 ### 1119 — Home, Learn · Explain · Explore: the open window turns into the next one (26 Dec)
 Julian: on his phone, going from one word to another flashed; on a computer the window on show vanished at once, then the animation came. It must turn into the next one, with the same animation.
@@ -1285,87 +815,3 @@ Julian: on his phone, going from one word to another flashed; on a computer the 
 - Test: a press with another window open must be tried too, not only the first one (claude-tools/phone-tiles.cjs presses once).
 - Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900. At the start, while the new halves are still almost see-through, the test still finds a few small pieces drawn late (not to be seen in the recorded frames).
 - TO CONFIRM by Julian on his phone (upright; also pressing fast). If it still flashes: read R14 and R1 first, then lighten the first 0.3 s.
-
-### 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec)
-Julian, after 1119: on a computer the open window went too slowly and hid the 3D of the halves; on his phone it still flashed — he thought it was the shade the pressed button gets. He was right about it.
-- This replaces, in 1119, "stays opaque" and "covered, it takes the new words": the window on show now fades (opacity only) in 125 ms (`AWAY`), takes the new words unseen (`turn`), and the halves come over the background, as at the first opening. They start with the press (their slow start: 1121), so there is no empty moment between the two (waiting for the window to be gone made one: the emblem alone, bright — looked like a flash itself).
-- Cause found on the phone (Home in Claude's workspace, layers counted after a press): the pressed button's shade and move (transitions) broke the chips + window layer into about 10, then built it again 0.35 s later, just as the halves came. Now: the chips' row has its own small layer (will-change: transform), and below 48rem / 37.5rem high the press shows at once (site.css: `.site-tab-move`, `.site-grade-f`: no transition).
-- The halves stay 260 ms (were 75) over the finished window: the last piece a phone draws late falls under them. Measured with the phone's memory: out of memory 0; the late pieces (0–2 a press) come before the halves go, apart from one at the very start.
-- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900; three fast presses (the last one wins); a click outside half-way (closes).
-- TO CONFIRM by Julian on his phone.
-
-### 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec)
-Julian first asked for a pause before the halves (tried: 250 ms, the background alone meanwhile), then instead: no pause, but a slower start — they appear smoothly, then go on with their animation.
-- GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
-- From one window to another the halves show while the old one goes: no empty moment.
-- Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.
-
-### 1122 — Export PDF: something moves while the pages are counted (26 Dec)
-Julian: Export PDF off and a still "…" for about 4 s (Volume, all 14 lessons, 59 pages): nobody knows what is happening. Dots like ping-pong, a short one for a few pages too; the number and the key when the pages are ready.
-- `pdf/PdfCount.tsx`, in both windows (lessons, test results): "Working on pages" over five small dots close together; a metallic white light goes through them, one to the next (each glows, 7% bigger, then goes out), and bounces back and forth (globals.css `.mx-pdf-dots`, `--step` 0.12 s, `mxPdfLight`; opacity and transform only). Ready: "Total pages", the number, "Format A4" come softly from above one after another (`mxPdfFall`), Export PDF lights up. The two lie one over the other, so nothing in the window moves. `usePagesShown`: one way of the light at least (`COUNT_MS` 480 = 4 steps) — one lesson takes about that anyway. (Tried first: three dots growing small → biggest, there and back: Julian wanted this instead.)
-- The still "…" was not all: PdfDoc made every card, then every page, in one go, and the browser stood still 1.8 + 1.4 + 1.3 s (no animation, no Cancel). Now a few at a time (`upto`, `go`, about `BUSY_MS` = 40 ms a go; ItemView and PageView are `memo`): the longest stop is 0.25–0.4 s, all of it 3.6–4.4 s instead of 5 (Julian's dev server), Cancel answers meanwhile. The count is told only once the last page is drawn and none runs over its foot.
-- Measuring in the built-in browser while its pane is hidden: requestAnimationFrame comes once a second (false "gaps" of 1000 ms); use a MessageChannel beat.
-- Seen: Volume, all lessons and one lesson (exported to the end, the file not saved), a test's results, All / Missed; 1440×900, 844×390, 390, 380, 360 and 320 wide (under 380: "Working / on pages" on two lines, clear of Cancel).
-
-### 1123 — Learning · Lessons · Testing: a hover (26 Dec)
-Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
-- `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.
-- This goes, for this switch, over "no hover on the option already chosen" (17 Dec), which stays for Colour | Grey. The other switches (Autoplay | Step by step …) have no hover still: not asked.
-
-### 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec)
-Julian: a small page, detailed (its corner folded, written on), a little turned in 3D, goes from left to right in an arc as it grows; there the pages gather without growing, one or two seen only by their edge as in a book, then they go out to the right. For every PDF export (lessons, tests): one component.
-- `pdf/PdfCount.tsx` `Sheet` (SVG in a span), `Pages`; globals.css `.mx-pdf-fly`: `--beat` 0.62 s from one landing to the next (0.5 at first; Julian: 12% slower, then 10% more), `--go`, `--edge`, `--out`. (Julian, then: fluid, no jerk, no stop, as quick; the next one starts as this one lands, a little cushioned on the pile.) A flight = 1.5 beats, one damped spring written out in 48 small steps (`mxPdfArc`); two sheets take turns. The pile = three sheets in a fixed order; in each beat each glides to the next one's place while the new one comes, and starts again as that one becomes the top (`mxPdfPile`, `mxPdfOut`). 1.5 beats and not more: the flying one must be of the pile before the next is over it, or that one passes under it. Opacity and transform only.
-- `COUNT_MS` 1300 (two sheets land): a second at least, for 3–5 pages too (Julian: else it is over before it is seen).
-- The words go out (0.14 s) before "Total pages" comes, so the two are never read one over the other.
-- Seen (frames stopped, not in motion): 1440×900, 844×390, 390 and 320 wide; all lessons, one lesson, a test. The bar while the file itself is made ("Exporting page 3 of 6…") is as it was.
-
-### 1125 — Every exported PDF begins with a page of contents (26 Dec)
-Julian: on every export our brand as a banner (the h and the p with their red foot), what it is (8th grade, Volume, Lessons), then a table of contents: what is in it, how many pages each, at which page.
-- `pdf/PdfContents.tsx`, page 1 of all of them: the plate (`Brand size={66}` — PdfHead's own, now with a size), school, "8th grade · Volume · Lessons", the lesson's name or "Test results", then the rows; the foot as on the other pages. The rows share the room: always one page (15 lessons at most today).
-- The rows come from the pages as laid out (`contentsOf` in ExportPdf and in TestPdf), so the numbers are always the real ones: all lessons = each lesson (Basic / Advanced) and Answers; one lesson = Learn, Show me, Try it, Answers (two parts can share a page: their page counts can add up to one more); a test = the result, every question (right / not right / no answer), the last results.
-- Everything after it is one page further: "Total pages", "Page n of N" and the bar count it. The window's list says "A first page with the contents".
-- A new kind of export must begin with it too.
-- Seen, the pictures inside the PDF itself: Volume lesson 1, a test of Union & Intersection; laid out: all of Volume (60 pages, every number checked against the pages).
-
-### 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec)
-Julian: in the finished PDF the hand shows over a row and a click goes to that page.
-- A row has `data-pdf-to` (the page's number); `pageLinks` (ExportPdf) reads their boxes, `PdfPage.links`; `lib/pdfWrite.ts` writes them as PDF links (/Annot /Link, /Dest the page's top, the reader's zoom kept). The whole row is the link. Anything on any page with `data-pdf-to` becomes one.
-- Checked: the boxes and pages in a PDF really made (Volume, lesson 1); pdfWrite's file with qpdf and pypdf, and clicked in pdf.js (Firefox's reader). TO CONFIRM by Julian: Preview / Chrome, his phone's reader (some small readers inside other apps don't follow links).
-
-### 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec)
-Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text over the middle of the QR code, the line a few px longer; the pulses of the export too quick at first; on his phone (opened with Google) a row of the contents doesn't jump.
-- `PdfStamp.tsx`: at 11 px it WAS centred; his Chrome's minimum font (18 px) made the two texts wider than the QR code and they grew to the left only. Now centred at any size; the line 4 px higher (`LIFT`), its ends as far as the widest text needs (3 px, up to `OUT` 10), and the QR code moves in from the corner by the rest. Check any change of the PDF at 11 AND at 18 px (a <style> with `font-size: 18px !important` on `.mx-pdf [class*="text-[11px]"]`).
-- `PdfProgress.tsx`: one bullet at a time; the first once two pages are made and the bar is at 8% at least; 0.6–1 s each (`flight`, by the way it goes), a rest between; the next takes all the pages made meanwhile. The bar reaches its end, then the file is saved (`onFull`, `FULL_MS` at most). An export of 4 pages at most (`barReady`): one pulse only, straight to the end once they are made, 1.3 s with its landing — Julian wanted a short one noticed (he said 600–700 ms at least); with two pulses it was 2.4 s.
-- `pdfWrite.ts`: a link is `/A << /S /GoTo >>` now (was `/Dest`): the same for the readers that worked, a chance more for the others. Google's own viewers (Drive's preview, its apps on Android and iOS) are known not to follow links inside a document (pdfa.org, "Google's PDF Preview fails"): nothing in the file can force them. TO CONFIRM by Julian: the new PDF on his phone, in Google's viewer and in Adobe Acrobat Reader.
-- The pages of answers said "Exporting lesson 9 of 14…": "Exporting the answers…" now.
-
-### 1128 — PDF: room around the grey line of the foot (26 Dec)
-Julian: on the contents the line under "Answers" lay right on the foot's grey line; about 5 px clear above and under it, on every page of every export.
-- `PdfStamp.tsx` `AIR` = 6 px clear above the line; `FOOT_ROOM` (it and the line's lift) is kept by `pageOver` (every page) and by `PdfContents`. Under the line: 13 px at 11 px letters, 6.5 at his 18 px.
-- A fraction in a row of the contents is scaled to fit between the row's lines (his big minimum font).
-- "Exported on 26 Dec 2026, 18:39:12 …" is on the foot of every page since it. 989: he asked, saw it is there, fine.
-- The line under the last row of the contents stays (offered to take it out; Julian: good enough).
-
-### 1129 — PDF: the words of the foot much smaller (26 Dec)
-Julian: the foot's words were as big as the lesson's own explanation; the page's room stays as it is. Three samples shown (−40 / −50 / −60%); chosen: the middle one.
-- `PdfStamp.tsx` `SIZE`: the words, "Visit us at:" and "Page n of N" 9 px (he saw 18), the QR code 63 (−15%), the page's number in the middle 14.2 with its dashes (−25% of the samples' first size). The foot's height (115) is unchanged.
-- They were 11 px in the code, 18 in his PDF: his Chrome's minimum font size. The foot is laid out `K` = 4 times bigger and drawn at 1/4 (`pdf/Fixed.tsx`: every size inside goes through `px()`), so a minimum font size can't reach it and it is the same from every browser. The way to do it for any small text of the PDF that must keep its size.
-
-### 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec)
-The same minimum font size had swollen the head's words: at the right "Lesson 1 · What volume is" broke on more lines and touched the plate's edges; on the first page "7 pages" was nearly on the banner's edge.
-- `PdfHead` and the banner of `PdfContents` are in `Fixed` now (`Brand` takes `size` and `k`). Their sizes are those written in the code: 9.5 px free over and under the words of every head.
-- Left as they are at his 18 px: the words of the lessons, the rows of the contents (they read well, the cards are measured with them).
-- Seen with 18 px letters: all 9 lessons and a test of Union & Intersection (the longest name), the pictures inside the PDF.
-
-### 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec)
-Julian: the grey line, "Visit us at:", the QR code and the words 4 px lower, all together; and "100%" was there before the bar was at its end — the two in sync, on every export.
-- `PdfStamp.tsx`: `LIFT` 0 (was 4), `TOP` 13 (was 9): everything of the foot moved by the same 4 px; `AIR` over the line stays.
-- `PdfProgress.tsx`: the number is written by the bar itself, frame by frame, from where its colour ends (before: from the pages made, which the calm bullets follow later); the colour grows with the bullet's head. The words under it ("Exporting page 3 of 6…") are still the page being made; "Saving…" only once the bar is full.
-- Measured every 8 ms: the number and the bar never more than 0.5% apart (the rounding), 100 in the same moment; a lesson and a test.
-
-### 1132 — PDF: the foot 4 px lower still (26 Dec)
-Julian: the grey line and everything under it, the page's number too, 4 px more. `PdfStamp.tsx` `DOWN` = 4 (it was `LIFT`): one number moves the whole foot; the foot's height (115) and the cards' room are unchanged. Then the number in the middle alone ("— 2 —") 3 px lower than "Page 2 of 7" (shown both ways, he chose this one).
-
-### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
-Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
-- `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).

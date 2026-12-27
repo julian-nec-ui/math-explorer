@@ -778,3 +778,232 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Graficul rezultatului (Julian): `components/testing/ResultChart.tsx`, sub Retake / New test / Change level — un inel 3D în SVG (elipsă înclinată: fețele de sus, peretele exterior al jumătății din față, peretele interior al jumătății din spate văzut prin gaură, umbră pe „podea”), verde (#00994c, gradient 3D) = corecte, roșu (#c80453) = greșite (și cele fără răspuns), scorul în mijloc, legendă „Correct answers / Wrong answers” cu număr și procent. Gradientele `userSpaceOnUse` pe tot inelul (altfel fiecare bucată de sfert avea gradientul ei și se vedeau dungi). Pe telefon legenda pe un rând (nowrap, text-sm).
 - Atenție la `device_commit_files`: poate scrie o copie veche din outputs dacă fișierul tocmai a fost schimbat; verific cu md5sum după commit.
 - Telefon (Julian): legenda graficului întâi, la 0.25rem (4px nominal) sub butoane și aliniată cu Retake, inelul la 0.3125rem (5px) sub ea (`max-md:flex-col`, legenda `max-md:order-first`, `max-md:-mt-[0.75rem]` față de gap-4). Verificat 384×824.
+
+## Moved out of START HERE (26 Dec 2026, refactor step B) — word for word; where it contradicts NOTES-CLAUDE.md, that one wins
+
+### 2. Where things are
+- (it. 956) Since the refactor of it. 954: components/testing/ has `lessons/` (lessons*.tsx, lessonExamples, lessonCount, lessonsTour), `model/` (*Model, make / choices / tests), `pics/` (*Pics, lessonPics, linePics), `pdf/` (ExportPdf, TestPdf, pdfDemo); boards are React.lazy in operations/registry.tsx (`B`, preloadBoard / preloadBoards) except AddSub / Multiplication / Division; Slope & Lines geometry in operations/lines/linesGeo.tsx.
+- Project: `/Users/julian/react/nextjs/math-explorer`. In device_bash: `$HOME/mnt/math-explorer`. Stack: Next.js 15
+  (app router), React 19, Tailwind CSS 4, TypeScript strict (`noUnusedLocals`/`noUnusedParameters`), pnpm.
+- The app runs at the ROOT: http://localhost:3000/ — there is no basePath. Requests to /math-explorer give a 404 locally;
+  that is the GitHub Pages path, and it's not a bug.
+- Deleting files on the device needs device_request_delete_permission (granted per session for the project folder).
+- `claude-tools/` (in the project) holds:
+  - `build.js` — builds the real app into one HTML file;
+  - `build_changes.py` — the changes page;
+  - `shot.py` — a playwright screenshot plus page errors;
+  - `chrome-helpers.js` — openStep / check for the Chrome tests (old; prefer layout-tests.js).
+  - `layout-tests.js` (it. 330) — the saved checks, object `T` (see §3, point 4).
+- Main files (state after it. 334):
+  - `components/MathExplorer.tsx` — the page; mode logic (Learning · Lessons · Testing: changeMode, backFromFrame,
+    fromLearning / fromLessons / fromTest, the Leave dialogs); `framed` = Lessons or Testing (frame look), `testing` =
+    the test only, `lessonsOn`. Tests, lessons and the tour are React.lazy (loaded on idle, it. 333).
+  - `components/explorer/usePageModes.ts` — useTests (the 5 tests), useLeaveGuards, useFrameEnter, useEnterAnimations.
+  - `components/explorer/` — ModeToggle.tsx (SlideToggle, N parts; ModeToggle 3 parts, 14rem), PageStyles.tsx (ALL
+    keyframes / animation classes), OperationTabs (sliding tint, it. 317), Title (name slides in / out, it. 319–320),
+    TestWindow (the frame of Lessons AND Testing: one placement rule, it. 325–327; `enter` slide, it. 329), HowToUse
+    (the tour's engine; it. 335: its stops are in tourStops.ts — Learning, STOPS + TOURS — and lessonStops.ts — Lessons;
+    the finders, Act / Stop and TOUR_SPOKEN_MS in tourHelpers.ts) + HowToUseButton, ControlsColumn, ExplainBalloon (only
+    the balloon since it. 335; the voice — voiceSay, useVoiceProg, Kokoro, on / off — is in voice.ts, 🔊 ▾ and Tip in
+    VoiceControls.tsx; Lessons / TryIt / TestDemo import from there), …
+  - `components/testing/` — the tests, split (it. 330): AdditionTest.tsx (entry + re-exports), testUi.tsx (buttons,
+    colours, Column / Num / Frac, TestDialog, Leave / Resume / LeaveLesson dialogs), TestSetup, TestRunning, TestDone,
+    demoSteps.tsx (Show me how's steps, all operations, demoStepsSigned), TestDemo.tsx (Demo; markSaid / saidMarker /
+    nodeText), additionModel.ts (questions, makeExamples, Question.sx / sr / sn / sneg / sv for signs),
+    useAdditionTest.ts, ResultChart.tsx.
+  - Reset progress (it. 355): testing/LessonsReset.tsx (LessonsResetButton, lessonIdsDone — ids by letter a/s/m/d/f, light:
+    MathExplorer loads it at once), in TestWindow's `extra` left of How to use; useLessons.reset(ids).
+  - Voice only (it. 344): voice.ts useVoiceOnly / setVoiceOnly (localStorage `math-explorer-voice-only`), VoiceControls
+    `words` (the Aa button) and VoiceOnly (speaker + Say it again) — used by the balloons of Learn, Show me (TestDemo, also
+    in Testing) and Try it.
+  - Counting in Learn pictures (it. 348): testing/lessons/lessonCount.tsx — CountCtx (Learn gives key, words, voice, heard), useCount(g, n)
+    (how far the g-th „Let's count: 1, 2, 3.” sentence has got), countWords(n). Blocks has h (hundreds) and cH / cTen / cTens / cUnits; Dots cA / cB / cAll; AwayDots cAll / cLeft; Groups cGroups / cAll;
+    Share cAll / cEach / cRest; PlaceNum cPlaces (from the right). Dots counted: red ring + number inside (DotNum).
+  - Lessons (it. 316–331, 337): Lessons.tsx (list, lesson, Learn), testing/pics/lessonPics.tsx (pictures; it. 337 adds Groups,
+    TableRow, MulColumn, TIMES), testing/lessons/lessonExamples.tsx (random examples, LessonDef — `op: 'sub' | 'mul'`, `noTry`; mulExamples,
+    gm), testing/lessons/lessonsAdd.tsx (a1–a10), testing/lessons/lessonsSub.tsx (s1–s8), testing/lessons/lessonsMul.tsx (m1–m9, it. 337), testing/lessons/lessonsDiv.tsx (d1–d8) and testing/lessons/lessonsFrac.tsx (f1–f8, it. 338; pics Share, DivLine, Frac, Pie, Bar; examples opExamples / gd / gf), useLessons.tsx (open lesson, progress in
+    localStorage `math-explorer-lessons`), TryIt.tsx (Try it: plan(q) → asks; division / fractions: tryDivFrac.tsx — planDiv / planFrac, DivBoard / FracBoard, 'num' asks), testing/lessons/lessonsTour.ts (the tour's handle).
+    A new operation's lessons (recipe, as done for multiplication in it. 337):
+    1. `lessonsXxx.tsx` with LessonDef[] (id, part basic/advanced, op, title, sub, examples, pages: () => Page[] — text JSX
+       read aloud, pic a picture from lessonPics); `noTry: true` when Try it can't do that kind; no `examples` = Learn only.
+    2. testing/lessons/lessonExamples.tsx: an `xxxExamples(list)` built on additionModel's makeQuestion(g, used, …, op) (as the test makes
+       them), and the `op` value in LessonDef.
+    3. Lessons.tsx: `lessonsOf`, the intro verb (Learn to …), `makeQs` (op → xxxExamples), the TryIt `word`, `tryAt`
+       (the lesson the Lessons tour opens for Try it — one with a carry / borrow, that has Try it).
+    4. MathExplorer.tsx: add the op to `onAddition={…}` (else "coming soon") and to the HowToUseButton `extra` condition.
+    5. TryIt.tsx: a branch in plan(q) for the op (asks: digit / carry / choice), the Board's sign and the "✓ Correct!" text.
+       Show me needs nothing: it is the Testing demo (demoSteps has every op).
+    6. Check: list, every Learn page (pic fits: scrollWidth = clientWidth), Show me plays, Try it solved with one wrong
+       answer (data-try-keypad data-expect), the Lessons tour — on 1456×828, 390×844, 844×390, 820×1180, 1180×820.
+       Lessons are lazy-loaded: after editing them, RELOAD the page (HMR keeps the old chunk).
+  - Times table (it. 477): explorer/TimesTable.tsx — Multiplication / Learning, under Explain to Me's band in the controls
+    column (ControlsColumn `under`, not on a phone yet). 11 × 11 (1–10 keys, radio), or 3 × 3 (the number ± 1, re-centres)
+    when the column has no room (key < 20px). (it. 478) Exactly as wide as the band's frame ([data-band-col]), keys a
+    fraction of a pixel if needed. Lines (#ccffff / #222b2b) on the chosen column's / row's edges; the answer
+    green. `timesApi`: pick / reset / look(c, r) (animated, returns ms until the answer shows) / jump(c, r) (at once,
+    for Prev / Next). (it. 479) multiplication/script.ts uses it for every digit product (stage 2 done).
+    (it. 480) Phone (not desk): `compact` — a pop-up in <body> (portal: the panel's backdrop blur breaks `fixed`), bottom
+    right over the steps strip, z-42: opens only at the explanation's first product (look) for ms + 1.5 s, or by its
+    "× Table" key when nothing runs (`popup: true` → the script doesn't use it for the other products). The small table
+    has dot strips (⋯ / ⋮) where numbers are left out. (it. 483) Tours: tourStops `timesStop` (How to use, Multiplication)
+    and in Take a Tour's "Some parts…" stop (after Fractions): showTimesTable — the hand presses 4 on top, 6 on the left,
+    each when the words say it (a.at), 24. `timesApi.open(on)` opens the phone's table for them; `[data-times]` is the
+    table's box (find). (it. 484) Show me (TestDemo — Lessons and Testing): `sizeRem` (size from outside) and
+    `apiRef` (its own remote); DemoStep `tt` (c on top, r on the left; `look`: the step that says so) in demoStepsMul1 /
+    Mul2; TestDemo follows the steps (going on: look, else jump). `useDeskLayout()` exported from TimesTable.
+    (it. 485) Lesson m2, a new 3rd Learn page: `TablePic` (TimesTable.tsx) presses c on top and r on the left
+    by itself 1.6 s after the page shows. The times-table plan is done; next: the old open items (Try it m6–m9 done it. 486–487; Voice only
+    in the tours, Learning's band at 1456×828). Lines: edges #ff0066 (it. 481; were #f1fefe), core white (it. 499; was #222b2b). Second number (it. 499): its line runs out while the first one's part past the answer slides back, together (`syncMs`); no fading tail any more. Its CSS is in the file (`.tt-*`). Disabled while an
+    explanation runs; rises (FLIP) when the band leaves the column. Band glide: MathExplorer `bandWas` ([data-band-head] /
+    [data-band-col]) — the band switches column ↔ title row when Pause/«/» fit there (useHeaderBand), now animated.
+    Plan agreed with Julian: 2) the explanation presses the table for each digit product ("Let's look in the table" only
+    the first time; 0 without the table; old answers vanish), voice modes as everywhere; 3) phone: the 3 × 3 table in a
+    free corner, portrait and landscape.
+    Julian's way of working (8 Dec): look and behaviour are tuned first in an inline mock-up in the chat (fast), then put
+    in the app in one iteration. Note: Julian's real Chrome window is ~2056×1169 CSS px (root 22px); 1180×820, 1280×800
+    and 820×1180 count as `phone` there (not desk).
+  - `components/math/` — the Learning boards, SevenSeg, shared.tsx, …
+
+- (it. 494, refactor — split files, nothing changed in behaviour; the old files re-export, so imports elsewhere stay):
+  testing/demoSteps.tsx → testing/demo/{core,sub,mul,div,frac,signed,pane,said}.tsx (demoSteps.tsx keeps the dispatcher
+  and the addition steps); explorer/tourStops.ts → explorer/tours/{addStops,shared,probStops,generalStops}.ts
+  (tourStops.ts keeps TOURS); testing/testUi.tsx → testing/ui/dialogs.tsx (TestDialog, Leave / Resume / ProbResume /
+  LeaveLesson dialogs); testing/model/additionModel.ts → testing/model/{make,choices,tests}.ts; explorer/ControlsColumn.tsx →
+  explorer/PauseNav.tsx; explorer/ExplainBalloon.tsx → explorer/AddStrip.tsx.
+  (it. 497, part 2 — hooks taken out of the big components, unchanged inside): ExplainBalloon → explorer/balloonPlace.ts
+  (`placeBalloon(say, view, box, panel)`, `Pos`, `barsTop`); ControlsColumn → explorer/columnLayout.ts (`useColumnLine`,
+  `usePhoneFit`); TestDemo → testing/demo/useDemoArrow.ts (the pointers, Play / balloon into view) and
+  testing/demo/useDemoMotion.ts (carry down / up, band flash, digits fitted); MathExplorer → explorer/pageMotion.ts
+  (`useFrameScroll`, `useBandGlide`, `useBoardNudge`); TestRunning → its two dialogs in testing/ui/dialogs.tsx. Biggest
+  files now ~44 KB (MathExplorer, TestDemo), the Running / Demo components themselves still one piece each.
+
+- **(Julian, 8 Dec 2026 — the sizes to check from now on; this replaces the older lists of 9 / 17 sizes below)**
+  Tablets of 10–13 inch (iPad, Galaxy Tab) get the desktop layout at a real tablet's 16px font, so they are not checked
+  one by one. Check only:
+  1. phone, at a real phone's font (`T.root16 = true` — it. 500: opens a w·22/16 × h·22/16 window, because media queries
+     use the BROWSER's font, not the page's; setting the page's font to 16px — as before it. 500 — was wrong): portrait
+     390×844 and 360×800, landscape 844×390 and 667×375;
+  2. desktop: 2056×1169 (Julian's) and 1456×828;
+  3. one tablet: iPad held upright, 820×1180 (16px) — the narrow desktop (steps window under the board); covers the
+     Galaxy tabs too.
+  Hover (balloon hold, button names) can't be seen on a tablet: say so when it matters.
+
+- (it. 516) Start page: `app/(site)/` (sign in `/`, signup, forgot-*, privacy, what-we-do, explore-math, contact) with
+  `components/site/` (SiteShell, SiteTabs, fields, ForgotForm, site.css); shared tabs `components/ui/snakeTabs.tsx`;
+  accounts `lib/accounts.ts` (hard-coded, PBKDF2 fingerprints; passwords never written in the project); the app at
+  `app/explorer/page.tsx`. Details: notes/history-395-424.md, it. 516–518.
+
+### 3 (part of point 4)
+   Older: Chrome, in Julian's tab on localhost:3000. Paste the helpers from `claude-tools/chrome-helpers.js`; keep their
+   source in sessionStorage, because the tab reloads on every file save. They test inside an iframe of a given size.
+   - Sizes always: desktop **1456×828**, tablet **820×1180** and **1180×820**, phone **384×824** and **824×384**.
+   - **The full device list (Julian, 30 Nov: "every phone, Apple and Android, every desktop") — 17 sizes:**
+     - phones portrait: iPhone SE 375×667, iPhone 390×844, Pro Max 430×932, Android 360×800, Pixel 412×915, 384×824;
+     - phones sideways: 667×375, 824×384, 932×430;
+     - tablets: iPad mini 768×1024, 820×1180, 1180×820;
+     - desktops: 1280×720, 1366×768, 1456×828 (his), 1920×1080, 2560×1440.
+   - Scripted checks in `claude-tools/chrome-helpers.js` (paste, keep the source in sessionStorage, eval again after each
+     reload):
+     - `check2(W,H)` — Show me how: layout (balloon, X, buttons, ? dialog, switch, badge) and the Play/explanation logic;
+     - `check3(W,H)` — the write-mode test: types an answer and the last carry, which must come down by itself; Check
+       on, boxes inside the frame, no overlap, no overflow.
+     Run BOTH on all 17 sizes after any change in Testing (each call < 45 s: one or two sizes per call). Then LOOK at
+     screenshots of at least the smallest phone (360×800), the short sideways phone (667×375) and one desktop.
+   - When done, `location.reload()` the tab: it is Julian's own app and must not be left on a test iframe.
+   - Last full run: 30 Nov 2026, iteration 206 — all 17 sizes OK for check3 (check2 at it. 205).
+   - Look at screenshots (zoom on the region). Screenshot coordinates are in a 1456-wide frame.
+   - To look at a moment of an animation, freeze it (see chrome-helpers.js).
+   - **Test history:** before a run that finishes a test, save `localStorage['math-explorer-test-history']` in
+     sessionStorage.savedHist, and put it back afterwards.
+   - Each javascript_tool call must finish in under 45 s. Split long runs, or run them in the background and read
+     window.LOG later. Timers in a hidden tab are throttled: odd timings there aren't bugs.
+   - Real phones can't be driven from here; sizes are emulated. Say so when asked about devices.
+
+### 5. The iteration pipeline (cloud workspace) — and rebuilding it from scratch
+Layout:
+- `/home/claude/appbuild/build.js` (a copy of claude-tools/build.js);
+- `/home/claude/mxiter/`, containing build_changes.py, shot.py, `iteration` (the number), `site/` (app.html +
+  index.html), and `prev/` (snapshot of the last published iteration).
+
+Rebuild:
+1. Stage into `/mnt/user-data/uploads/math-explorer/` with device_stage_files (max 50 files per call, so several
+   calls):
+   - all of `components/**` (~51 files), `app/globals.css`, `app/layout.tsx`, `lib/testStore.ts` + `lib/api.ts` (build.js bundles
+     lib/testStore.ts since it. 226; build_changes.py also diffs lib/), NOTES-CLAUDE.md, claude-tools/*;
+   - these 11 node_modules files (paths under node_modules/.pnpm/, versions as in build.js):
+     - react@19.3.1 …/react/cjs/react.production.js and react-jsx-runtime.production.js
+     - react-dom@19.3.1_react@19.3.1 …/react-dom/cjs/react-dom.production.js and react-dom-client.production.js
+     - scheduler@0.28.0 …/scheduler/cjs/scheduler.production.js
+     - typescript@5.9.3 …/typescript/lib/typescript.js
+     - tailwindcss@4.3.4 …/tailwindcss/dist/lib.js, index.css, theme.css, preflight.css, utilities.css
+   - If the versions changed (pnpm update), fix the paths in build.js.
+2. `mkdir -p /home/claude/appbuild /home/claude/mxiter/site`, then copy the scripts into place.
+3. `cp -r /mnt/user-data/uploads/math-explorer /home/claude/mxiter/prev`. The first diff will then be empty; that's fine.
+   Playwright with chromium is needed by shot.py; if it is missing, skip shot.py.
+
+Each iteration (N = the next number):
+1. device_stage_files of the changed files (plus NOTES-CLAUDE.md).
+2. Run:
+   `sleep 2; cd /home/claude/mxiter && grep -c "<something new>" /mnt/user-data/uploads/math-explorer/<file> && echo N > iteration && node /home/claude/appbuild/build.js /mnt/user-data/uploads/math-explorer site/app.html && python3 build_changes.py prev /mnt/user-data/uploads/math-explorer site/app.html site/index.html "Iterația N — <titlu scurt>" && python3 shot.py`
+   (shot.py must print `[]`, meaning no page errors).
+3. Publish with the Artifact tool: file_path /home/claude/mxiter/site/index.html, url = the changes page (§7), label
+   "Iterația N".
+4. ONLY AFTER publishing: `cd /home/claude/mxiter && rm -rf prev && cp -r /mnt/user-data/uploads/math-explorer prev`.
+   If you copy it before the build, the diff comes out empty.
+5. Write the new version into §7 (sed on the device), add the entry to the Journal, rotate (§8).
+
+### 7. Changes page and the last iteration
+- **Last iteration: see the START HERE header (line 5).** The changes page has not been rebuilt since it. 675 — the iteration report is the chat + this file; rebuild it only if Julian asks.
+- (10 Dec 2026, after it. 577, new session) PC7xy… is NOT found from this session → new page: https://claude.ai/artifact/As8e1RKbPeVDiuaMhuLr4W (slug 4fe224c0-479c-4d11-a792-ef4bf17a7367), version 1796962096-ff64 = it. 616 (uncommitted changes vs HEAD df52f20d). Built on the device: `git archive HEAD components app lib` → $HOME/mxw/prev, build.js + build_changes.py run there, page copied to .mxbase/changes/ (gitignored) to stage it. Use THIS slug next.
+- (it. 477) published again to the OLD slug 4a8cc00b-3744-4fe8-9bee-f9c599011a4d (https://claude.ai/artifact/ACw4xhBL7HTGmsyQRApazQ) — the one Julian has open; PC7xy… could not be found from this session. Last version after iteration 570: 1796890317-987c. Try get_artifact on both; use the one that answers.
+- (it. 571) the session of 10 Dec publishes to https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (= the page Julian has open, claude.ai/code/artifact/b3b6863c-993b-40a2-9ca6-726347039868; ACw4… can't be read from that session); last version after iteration 577: 1796919355-32f1
+- https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (since it. 335: the old slug 4a8cc00b… / ACw4… can't be read from new
+  sessions; publish with the Artifact tool to this URL; last version after iteration 476: 1796738737-92e0)
+- Left: a tree of the files changed in this iteration. Right: a GitHub-style diff against the previous iteration,
+  and the real app below. The older slugs in notes/history-*.md are no longer used.
+
+### 0. Resuming after an interruption — do this first
+000. (26 Dec 2026, 21:00) **UNDER WAY: the refactor.** Section „REFACTOR PLAN” below: rules, steps with ticks, the net (`claude-tools/refactor/README.md`). Julian said yes to the plan (26 Dec, 22:35), a commit for each step included.
+00. (26 Dec 2026) Volume and Areas of Solids: how their pictures and window are now = R27 in Repere. Both are done on every size (it. 1112–1115); to try on a real phone / tablet: the strip beside the figure (it. 1114), the voice on "r′", "B′".
+0. (24 Dec 2026) Square Roots (`radicals`) is built: board, lessons, tests (it. 1068, Repere R26). Julian saw it on the phone: nothing to change. The buttons of the whole app, their layout and the check of every subject are DONE too (it. 1069–1077; the rules: CENTRAL RULE and THE BUTTONS below). Later, his to choose: trigonometry, geometry in space.
+1. Read this whole file (it is short on purpose). The Journal at the bottom has the last 15 iterations; big changes / hard bugs are in Repere; every older iteration is one line in notes/index.md.
+2. The project is on Julian's Mac. Reach it with the device tools (mcp__remote-devices__*): device_bash in
+   `$HOME/mnt/math-explorer`. Chrome is reached with Claude in Chrome: Julian's tab on http://localhost:3000; the dev
+   server is already running (`pnpm dev`; port 3000).
+3. Run `npx tsc --noEmit -p .` once to see that the project is clean.
+4. The cloud pipeline (/home/claude/...) is LOST in a new session. Rebuild it as in §5 before the first publish.
+5. Get the changes page's live version: Artifact read on https://claude.ai/artifact/PC7xyUKBvgMZVzLvdQwmYK (§7). That gives the
+   base_version for the next publish. If this session can't republish that slug, create a new artifact and write the
+   new slug here.
+6. Iteration number: the last one is written in §7. The next request is +1.
+7. (10 Dec 2026, it. 571) Claude in Chrome: if `list_connected_browsers` is empty, Julian reconnects the extension; then
+   `tabs_context_mcp {createIfEmpty: true}` and work in a NEW tab of the session's group (localhost:3000). The app is at
+   /explorer behind Sign in: Julian signs in himself (Claude never types passwords). Phone sizes in his Chrome: a hidden
+   iframe of w·22/16 × h·22/16 (his root font is 22px), measured from the parent page.
+7b. (12 Dec 2026, after it. 698) Use the BUILT-IN browser pane of the Claude desktop app (tools
+   mcp__remote-devices__Claude_Browser__*), tab on http://localhost:3000. Julian signed in there himself (user "admin"),
+   so Claude can open /explorer and /roadmap and test alone (phone: resize_window preset mobile, then back to desktop).
+   Accounts live only in that browser's localStorage. Pages with a password field come out grey in screenshots: check
+   them by computed styles / DOM. Claude in Chrome often disconnects — the pane is the default now.
+7c. Git on the Mac (device_bash): rm is blocked until Julian allows deleting in the folder
+   (device_request_delete_permission), and git needs it for its .lock files — ask once per session before git commands.
+   Commit as `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Claude can't push (Julian does).
+8. Rebuilding the cloud copy (done 10 Dec, it. 571): stage ALL of components/, app/, lib/, claude-tools/, NOTES and
+   next.config.ts (4 calls of ≤ 50 files; ~165 files), keep node_modules in uploads, copy claude-tools/build.js →
+   /home/claude/appbuild/ and build_changes.py + shot.py → /home/claude/mxiter/, build once, then `prev` = this copy.
+
+### 8. Where the rest of the notes are (since it. 340)
+- ⚠ (it. 1033, 22 Dec 2026) **notes/inventory-plan.md** — the big inventory and harmonisation of the explanation windows (lessons, Explain to Me) on every subject and screen: the strategy, the steps, the tools and the status. READ IT FIRST when Julian says "continue the inventory / the optimisation".
+- **This file** stays short (aim: ~600 lines): rules, map, pipeline, current state, decisions, open items, and the
+  journal of the LAST 5 iterations only.
+- `notes/reference.md` — how things work, by topic (Testing mode, Show me how, saving tests, Learning boards, drums,
+  steps window, Prev/Next, phone layouts, …). Grep it when you work on one of these parts.
+- `notes/history-to-301.md`, `notes/history-302-334.md`, `notes/history-335-364.md`, `notes/history-365-394.md`, then `notes/history-395-424.md`, `notes/history-701-918.md`, `notes/history-919-980.md`, `notes/history-981-.md` — the old journal, unchanged.
+  Open only to find why something was decided.
+- **Rotation (Julian, 19 Dec 2026, it. 956):** the new entry goes at the TOP of the Journal; the Journal keeps the last
+  **15** iterations. When one leaves it: (1) if it changed structure, fixed a hard bug or added a real feature, write /
+  extend a Repere entry (cause + fix + where in code); (2) move it unchanged to the current `notes/history-*.md`
+  (newest file: notes/history-981-.md, filling up); (3) add its line to `notes/index.md`
+  (`python3 claude-tools/make_index.py` rebuilds the index from all history files). Nothing is ever deleted.
+  To debug: Repere first, then grep notes/index.md, then open the iteration in history.
+- Learning mode (Explain to Me) and the Testing / Show me how specs that were §6 / §8 are in notes/reference.md.

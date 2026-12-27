@@ -1,5 +1,136 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec) — PdfContents.tsx — NOTES-CLAUDE.md
+- 1132 — PDF: the foot 4 px lower still (26 Dec) — PdfStamp.tsx — NOTES-CLAUDE.md
+- 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec) — PdfStamp.tsx, PdfProgress.tsx — NOTES-CLAUDE.md
+- 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec) — – — NOTES-CLAUDE.md
+- 1129 — PDF: the words of the foot much smaller (26 Dec) — PdfStamp.tsx, Fixed.tsx — NOTES-CLAUDE.md
+- 1128 — PDF: room around the grey line of the foot (26 Dec) — PdfStamp.tsx — NOTES-CLAUDE.md
+- 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec) — PdfStamp.tsx, PdfProgress.tsx, pdfWrite.ts — NOTES-CLAUDE.md
+- 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec) — pdfWrite.ts — NOTES-CLAUDE.md
+- 1125 — Every exported PDF begins with a page of contents (26 Dec) — PdfContents.tsx — NOTES-CLAUDE.md
+- 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec) — PdfCount.tsx, globals.css — NOTES-CLAUDE.md
+- 1123 — Learning · Lessons · Testing: a hover (26 Dec) — ModeToggle.tsx, keys.css — NOTES-CLAUDE.md
+- 1122 — Export PDF: something moves while the pages are counted (26 Dec) — PdfCount.tsx, globals.css — NOTES-CLAUDE.md
+- 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec) — – — NOTES-CLAUDE.md
+- 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec) — site.css — NOTES-CLAUDE.md
+- 1119 — Home, Learn · Explain · Explore: the open window turns into the next one (26 Dec) — – — NOTES-CLAUDE.md
+- 1118 — the exported files' names: MathExplorer first, the subject in short, the second a test ended (26 Dec) — pdfName.ts — notes/history-1054-.md
+- 1117 — every exported PDF has our brand at its head (26 Dec) — PdfHead.tsx, site.css — notes/history-1054-.md
+- 1116 — every test ends as Addition's, with the ring; the PDF says how it went (26 Dec) — ProbDone.tsx, DoneParts.tsx, testEnding.ts, TestPdf.tsx, drawn.tsx — notes/history-1054-.md
+- 1115 — Areas of Solids: as Volume, on every size; its lessons and tests too (26 Dec) — solNets.ts — notes/history-1054-.md
+- 1114 — Volume, Areas of Solids, phone and tablet upright: the page moves from the figure's right edge (26 Dec) — PageScrollHint.tsx — notes/history-1054-.md
+- 1113 — Volume: Lessons and Testing as the board (26 Dec) — voice.ts — notes/history-1054-.md
+- 1112 — Volume: where every number comes from, and its value on the picture (26 Dec) — VolumeBoard.tsx — notes/history-1054-.md
+- 1111 — Volume, frustums: exactly parallel (26 Dec) — – — notes/history-1054-.md
+- 1110 — Volume, frustums: the two heights look parallel (26 Dec) — frTurn.ts — notes/history-1054-.md
+- 1109 — Volume, Cut Pyramid: no point falls on an edge, for any New Numbers (26 Dec) — frTurn.ts — notes/history-1054-.md
+- 1108 — Volume: the hexagons and the parallelogram turned a little counter-clockwise, each word by its own line (26 Dec) — – — notes/history-1054-.md
+- 1107 — Volume: every line its colour, the small radius on every frustum, turns again (26 Dec) — – — notes/history-1054-.md
+- 1106 — Volume: frustums with a top that can be read, every solid held from any point, first positions (26 Dec) — – — notes/history-1054-.md
+- 1105 — Volume on a phone: the lines in a small window with the same bar (26 Dec) — – — notes/history-1054-.md
+- 1104 — Volume: V never alone on its row, the bar's hand, tablets held upright (26 Dec) — – — notes/history-1054-.md
+- 1103 — Volume: only the text under the bases' arrows moves, with a bar that stays (25 Dec) — – — notes/history-1054-.md
+- 1102 — every subject at 22px (Julian's Chrome), and the tabs that lay under the keys (25 Dec) — remK.ts — notes/history-1054-.md
+- 1101 — Like Terms, Algebraic Fractions, Square Roots: the cards have two ends (25 Dec) — – — notes/history-1054-.md
+- 1100 — Volume, Areas of Solids: the whole window 3px higher, nothing in it changed (25 Dec) — globals.css, remK.ts, PageStyles.css — notes/history-1054-.md
+- 1099 — Volume, Areas of Solids: New Numbers no longer makes the window jump (25 Dec) — – — notes/history-1054-.md
+- 1098 — Volume, Areas of Solids: Julian's Chrome writes at 22px, not 16 (25 Dec) — remK.ts — notes/history-1054-.md
+- 1097 — Volume, Areas of Solids: the window as wide as from the Learning key's left edge, 3px higher, the lines on the whole width (25 Dec) — globals.css — notes/history-1054-.md
+- 1096 — Volume: on a small tablet held sideways only the lines move (25 Dec) — LinesScroll.tsx, PageStyles.css — notes/history-1054-.md
+- 1095 — Volume, Areas of Solids: words of a tablet not at the limit (25 Dec) — – — notes/history-1054-.md
+- 1094 — Volume, Areas of Solids: the window from the end of Learning, down to 5px from the edge, all in it without scrolling (25 Dec) — PageStyles.css — notes/history-1054-.md
+- 1093 — Volume, Areas of Solids: a wider board, the pyramid higher, nothing comes in all of a sudden (25 Dec) — – — notes/history-1054-.md
+- 1092 — Volume, Areas of Solids: the shapes stand in a row with two ends; one swipe, one shape (25 Dec) — carouselMove.ts, globals.css — notes/history-1054-.md
+- 1091 — ⚠ Laptop: Learning · Lessons · Testing and How to use couldn't be clicked (25 Dec) — globals.css — notes/history-1054-.md
+- 1090 — "This one has no carry" said of an addition with carry (25 Dec) — demoSteps.tsx, sub.tsx, mul.tsx — notes/history-1054-.md
+- 1089 — Exported PDFs: the foot of the page (25 Dec) — PdfStamp.tsx — notes/history-1054-.md
+- 1088 — Learn / Explain / Explore: brushed, pierced nickel (25 Dec) — TabMetal.tsx — notes/history-1054-.md
+- 1087 — Every key goes darker under the mouse, by 13% (25 Dec) — keys.css — notes/history-1054-.md
+- 1086 — Home: any click outside the Learn / Explain / Explore window closes it (24 Dec) — – — notes/history-1054-.md
+- 1085 — Home's background: 1 + 1 and an abacus, for the first grades (24 Dec) — – — notes/history-1054-.md
+- 1084 — Home's background: the cube and the pyramid as real solids, sharper sphere, thinner formulas (24 Dec) — – — notes/history-1054-.md
+- 1083 — Start learning / explaining / exploring: the play sign engraved, darker under the mouse (24 Dec) — PlayCut.tsx, keys.css — notes/history-1054-.md
+- 1080–1082 — Sign in is a gate into the app: the arrow, the ping, the ring (24 Dec) — signInGate.ts, GateArrow.tsx, site.css — notes/history-1054-.md
+- 1079 — The sign in card: sizes (24 Dec) — – — notes/history-1054-.md
+- 1078 — A phone on its side: the balloon covers nothing on fractions; the answer in sight at the end; Next during "Done!" (24 Dec) — – — notes/history-1054-.md
+- 1077 — Home, Explore math, the How it works tour and the Roadmap get the app's keys; every subject checked (24 Dec) — fields.tsx, keys.css, roadmap.css — notes/history-1054-.md
+- 1076 — The clock's words and the second hand's tip (24 Dec) — – — notes/history-1054-.md
+- 1075 — The clock's second hand; the keys' distances in the boards, lessons and tests (24 Dec) — MoneyTimeBoard.tsx — notes/history-1054-.md
+- 1074 — Phone on its side; the choices one height, taller; folded while explaining (24 Dec) — globals.css, boardSize.ts — notes/history-1054-.md
+- 1073 — The keys' layout: rows over the exercise (24 Dec) — ControlsRows.tsx, globals.css — notes/history-1054-.md
+- 1072 — The keys: the tour's bar, the boards; Division on a tablet no longer falls (24 Dec) — keys.css, bigKey.tsx — notes/history-1054-.md
+- 1071 — The keys: Lessons, Testing, windows, PDF (24 Dec) — testUi.tsx, keys.css, KeyIcon.tsx — notes/history-1054-.md
+- 1070 — The keys: shared file, Learning (24 Dec) — keys.css, KeyIcon.tsx, PageStyles.css — notes/history-1054-.md
+- 1069 — Home: the cube and the pyramid shown whole (Julian, 24 Dec: "I don't want that blur, show the whole cube") — site.css — notes/history-1054-.md
+- 1068 — Square Roots (radicals): a new subject in grade 8 Algebra, chapter 1 Real Numbers — board, lessons, tests — – — notes/history-1054-.md
+- 1067 — Volume: the pyramid on a pentagon / hexagon and the frustum on any base, in the lessons and the tests (answers to one decimal) — voModel.tsx, lessonsVolume.tsx, voice.ts — notes/history-1054-.md
+- 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D) — voModel.tsx, lessonsVolume.tsx, Lessons.tsx — notes/history-1054-.md
+- 1065 — The five new subjects: lessons and tests; the radical's bar; bevelled keys; Quadratic's graph zooms; more examples — bigKey.tsx, g8Model.tsx, lessonsG8.tsx, Lessons.tsx, testStore.ts, voice.ts — notes/history-1054-.md
+- 1064 — Algebra › Equations: Quadratic Equations (op `quadratic`) on the curve — chapters 2 and 3's Learning boards complete — qdGeo.tsx, qdStory.ts, QuadraticBoard.tsx — notes/history-1054-.md
+- 1063 — Algebra › Working with Letters: Algebraic Fractions (op `algfrac`) as chips that cancel — afGeo.tsx, afStory.ts, AlgFracBoard.tsx — notes/history-1054-.md
+- 1062 — Algebra › Working with Letters: Factoring (op `factoring`); a phone's tabs on a carousel when they would wrap — fcGeo.ts, fcStory.ts — notes/history-1054-.md
+- 1061 — Algebra › Working with Letters: Short Formulas (op `formulas`) as areas — fmGeo.tsx, fmStory.ts, FormulasBoard.tsx — notes/history-1054-.md
+- 1060 — Algebra › Working with Letters: Like Terms (op `liketerms`) on algebra tiles; the case card carousel on the shell — ltGeo.tsx, ltStory.ts, LikeTermsBoard.tsx, CardCarousel.tsx, Lessons.tsx — notes/history-1054-.md
+- 1059 — The pyramid frustum on every base, from the centres; the cone frustum's line from the top centre; Pythagoras' triangle big and thin — – — notes/history-1054-.md
+- 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes — – — notes/history-1054-.md
+- 1057 — Volume: the shape tabs on a round carousel — ShapeCarousel.tsx — notes/history-1054-.md
+- 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone — TriFly.tsx — notes/history-1054-.md
+- 1055 — Print: each landed coin keeps its number; the floating Stop in the corner left of Cylinder on a tablet or wider — volPlay.tsx — notes/history-1054-.md
+- 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen — volPlay.tsx — notes/history-1054-.md
+- 1053 — The floating Stop 20% smaller, at the tab box's right — volPlay.tsx — notes/history-981-.md
+- 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built — volPlay.tsx, wakeLock.ts — notes/history-981-.md
+- 1051 — A phone: the glide to the shape slower before a build — bringFig.ts — notes/history-981-.md
+- 1050 — Volume: the shape locked while it is built; a floating Stop by the shape tabs — VolSpin.tsx, volPlay.tsx — notes/history-981-.md
+- 1049 — A phone: the shape brought into view, gliding, before a view, a spin or a way starts — bringFig.ts — notes/history-981-.md
+- 1048 — The page comes in by groups from its sides; Back goes with its group (its own slide gone); a refresh shows only the current title — MathExplorer.tsx, BoardBack.tsx, Title.tsx — notes/history-981-.md
+- 1047 — The Back key comes in from the left — BoardBack.tsx, globals.css — notes/history-981-.md
+- 1045–1046 — StepBack 10 px lower — BoardBack.tsx — notes/history-981-.md
+- 1044 — A Back key on every subject: under the framed board where there is one, under Step delay elsewhere — BoardBack.tsx — notes/history-981-.md
+- 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels — VolSpin.tsx — notes/history-981-.md
+- 1042 — The Back key 4 px higher — BoardBack.tsx — notes/history-981-.md
+- 1041 — Spin slowly / Stop: the same width — VolSpin.tsx — notes/history-981-.md
+- 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape — VolSpin.tsx, volPlay.tsx, PageStyles.css — notes/history-981-.md
+- 1039 — Volume: "Print", the shape built of coins falling from above — volPlay.tsx — notes/history-981-.md
+- 1038 — The Back key's arrow: 7% bigger, longer on hover — BoardBack.tsx, globals.css — notes/history-981-.md
+- 1037 — The right-angle mark on the radius; the little triangle before "Pythagoras" bigger; Back on the left — VolSpin.tsx, TriFly.tsx, BoardBack.tsx — notes/history-981-.md
+- 1036 — Volume: the radius level on the screen, out to where the side starts — volPlay.tsx, VolSpin.tsx — notes/history-981-.md
+- 1035 — Step delay: its words' top on the top edge of the board card — ControlsColumn.tsx — notes/history-981-.md
+- 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle — picFit.ts, eqGeo.tsx, WandPointer.tsx, stickFig.ts, unGeo.tsx, TriFly.tsx — notes/history-981-.md
+- 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows — volPlay.tsx — notes/history-981-.md
+- 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board — Title.tsx, globals.css, BoardBack.tsx — notes/history-981-.md
+- 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — notes/history-981-.md
+- 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — notes/history-981-.md
+- 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection — – — notes/history-981-.md
+- 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come — – — notes/history-981-.md
+- 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat — – — notes/history-981-.md
+- 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters — – — notes/history-981-.md
+- 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject — – — notes/history-981-.md
+- 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box — stickFig.ts — notes/history-981-.md
+- 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it — – — notes/history-981-.md
+- 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — notes/history-981-.md
+- 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — notes/history-981-.md
+- 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held — – — notes/history-981-.md
+- 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen — – — notes/history-981-.md
+- 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx — layout.tsx, PageStyles.css, globals.css — notes/history-981-.md
+- 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — notes/history-981-.md
+- 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — notes/history-981-.md
+- 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — notes/history-981-.md
+- 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — notes/history-981-.md
+- 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box — wordCues.ts, voice.ts — notes/history-981-.md
+- 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — notes/history-981-.md
+- 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — notes/history-981-.md
+- 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — notes/history-981-.md
+- 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — notes/history-981-.md
+- 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter — – — notes/history-981-.md
+- 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change) — – — notes/history-981-.md
+- 1006 — Voice box: the current word is cyan — – — notes/history-981-.md
+- 1005 — Voice box: engraved letters, no background — – — notes/history-981-.md
+- 1004 — Voice box: yellow marker on the said words; no text when folded — – — notes/history-981-.md
+- 1003 — Volume explanation: the package agreed in the mock-ups — – — notes/history-981-.md
+- 1002 — Voice: formulas said properly — voice.ts — notes/history-981-.md
+- 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — notes/history-981-.md
+- 1000 — Say it again: Summary is away until it has been said — voice.ts — notes/history-981-.md
 - 999 — Sign in on a phone held upright: no jump when the keyboard comes or goes — useSmoothKeyboard.ts — notes/history-981-.md
 - 998 — the pointing hand moves smoothly — – — notes/history-981-.md
 - 997 — Volume: mâna cu bagheta care arată cuvântul rostit; cutia vocii pliabilă și mutabilă (în locul balonului care umbla); fracții — WandPointer.tsx, wandWords.ts, VoiceDock.tsx, TriFly.tsx, inlineFrac.tsx, voStops.ts — notes/history-981-.md
@@ -419,71 +550,3 @@
 - 304 — alt tab în timpul unei explicații: întrebat întâi (Julian) — AdditionTest.tsx — notes/history-302-334.md
 - 303 — testul de scădere (pasul 1 din 2; Julian: scădere, apoi înmulțire, împărțire, fracții, una câte una) — additionModel.ts — notes/history-302-334.md
 - 302 — telefon portrait: butoanele mai late cu 3px pe fiecare parte — – — notes/history-302-334.md
-- 1068 — Square Roots (radicals): a new subject in grade 8 Algebra, chapter 1 Real Numbers — board, lessons, tests — – — NOTES-CLAUDE.md
-- 1067 — Volume: the pyramid on a pentagon / hexagon and the frustum on any base, in the lessons and the tests (answers to one decimal) — voModel.tsx, lessonsVolume.tsx, voice.ts — NOTES-CLAUDE.md
-- 1066 — Volume: lessons and tests for the frustums and the pyramids on other bases; the keys' rule (answer = bevelled, pick = rounded 3D) — voModel.tsx, lessonsVolume.tsx, Lessons.tsx — NOTES-CLAUDE.md
-- 1065 — The five new subjects: lessons and tests; the radical's bar; bevelled keys; Quadratic's graph zooms; more examples — bigKey.tsx, g8Model.tsx, lessonsG8.tsx, Lessons.tsx, testStore.ts, voice.ts — NOTES-CLAUDE.md
-- 1064 — Algebra › Equations: Quadratic Equations (op `quadratic`) on the curve — chapters 2 and 3's Learning boards complete — qdGeo.tsx, qdStory.ts, QuadraticBoard.tsx — NOTES-CLAUDE.md
-- 1063 — Algebra › Working with Letters: Algebraic Fractions (op `algfrac`) as chips that cancel — afGeo.tsx, afStory.ts, AlgFracBoard.tsx — NOTES-CLAUDE.md
-- 1062 — Algebra › Working with Letters: Factoring (op `factoring`); a phone's tabs on a carousel when they would wrap — fcGeo.ts, fcStory.ts — NOTES-CLAUDE.md
-- 1061 — Algebra › Working with Letters: Short Formulas (op `formulas`) as areas — fmGeo.tsx, fmStory.ts, FormulasBoard.tsx — NOTES-CLAUDE.md
-- 1060 — Algebra › Working with Letters: Like Terms (op `liketerms`) on algebra tiles; the case card carousel on the shell — ltGeo.tsx, ltStory.ts, LikeTermsBoard.tsx, CardCarousel.tsx, Lessons.tsx — NOTES-CLAUDE.md
-- 1050 — Volume: the shape locked while it is built; a floating Stop by the shape tabs — VolSpin.tsx, volPlay.tsx — notes/history-981-.md
-- 1051 — A phone: the glide to the shape slower before a build — bringFig.ts — notes/history-981-.md
-- 1052 — Print: "coin k of N" under the stack; the screen kept on while a shape is built — volPlay.tsx, wakeLock.ts — notes/history-981-.md
-- 1053 — The floating Stop 20% smaller, at the tab box's right — volPlay.tsx — notes/history-981-.md
-- 1059 — The pyramid frustum on every base, from the centres; the cone frustum's line from the top centre; Pythagoras' triangle big and thin — – — NOTES-CLAUDE.md
-- 1058 — Volume: the cone frustum and the square pyramid frustum, as the other shapes — – — NOTES-CLAUDE.md
-- 1057 — Volume: the shape tabs on a round carousel — ShapeCarousel.tsx — NOTES-CLAUDE.md
-- 1056 — Pythagoras' triangle brought down: thin lines, and bigger on the phone — TriFly.tsx — NOTES-CLAUDE.md
-- 1055 — Print: each landed coin keeps its number; the floating Stop in the corner left of Cylinder on a tablet or wider — volPlay.tsx — NOTES-CLAUDE.md
-- 1054 — Print: "coin k of N" rides on the coin; the Stop clear of "Ex. k of 6" and kept on the screen — volPlay.tsx — NOTES-CLAUDE.md
-- 1040 — Volume: the section turns with the shape (30°), steady edge names, the words' box animated, Print in real slices that melt into the shape — VolSpin.tsx, volPlay.tsx, PageStyles.css — notes/history-981-.md
-- 1041 — Spin slowly / Stop: the same width — VolSpin.tsx — notes/history-981-.md
-- 1042 — The Back key 4 px higher — BoardBack.tsx — notes/history-981-.md
-- 1043 — Volume: the section fades in after a way is built; the pyramid's words at different levels — VolSpin.tsx — notes/history-981-.md
-- 1044 — A Back key on every subject: under the framed board where there is one, under Step delay elsewhere — BoardBack.tsx — notes/history-981-.md
-- 1045–1046 — StepBack 10 px lower — BoardBack.tsx — notes/history-981-.md
-- 1047 — The Back key comes in from the left — BoardBack.tsx, globals.css — notes/history-981-.md
-- 1048 — The page comes in by groups from its sides; Back goes with its group (its own slide gone); a refresh shows only the current title — MathExplorer.tsx, BoardBack.tsx, Title.tsx — notes/history-981-.md
-- 1049 — A phone: the shape brought into view, gliding, before a view, a spin or a way starts — bringFig.ts — notes/history-981-.md
-- 1030 — ⚠ (R23) Bigger boards on every screen; Functions, Systems, Pythagoras, Equations on the shared board — – — notes/history-981-.md
-- 1031 — ⚠ (R23) Inequalities: solved on a balance that leans, the answer an interval on the line — – — notes/history-981-.md
-- 1032 — (R23) Tablet / laptop / desktop: the breadcrumb beside the title, Step delay back on the left, a Back key under the board — Title.tsx, globals.css, BoardBack.tsx — notes/history-981-.md
-- 1033 — Volume: "Draw", the shape drawn by an unseen hand; the inventory of the explanation windows — volPlay.tsx — notes/history-981-.md
-- 1034 — The inventory's fixes 1–5: bigger pictures, a bigger balance, the wand always seen, no tiny letters, a bigger triangle — picFit.ts, eqGeo.tsx, WandPointer.tsx, stickFig.ts, unGeo.tsx, TriFly.tsx — notes/history-981-.md
-- 1035 — Step delay: its words' top on the top edge of the board card — ControlsColumn.tsx — notes/history-981-.md
-- 1036 — Volume: the radius level on the screen, out to where the side starts — volPlay.tsx, VolSpin.tsx — notes/history-981-.md
-- 1037 — The right-angle mark on the radius; the little triangle before "Pythagoras" bigger; Back on the left — VolSpin.tsx, TriFly.tsx, BoardBack.tsx — notes/history-981-.md
-- 1038 — The Back key's arrow: 7% bigger, longer on hover — BoardBack.tsx, globals.css — notes/history-981-.md
-- 1039 — Volume: "Print", the shape built of coins falling from above — volPlay.tsx — notes/history-981-.md
-- 1020 — ⚠ (R16) The hold that sometimes did not hold: while "Let's resume …" is said; time limits running while held — – — notes/history-981-.md
-- 1021 — ⚠ (R16) The hold on every subject: scroll = everything stops; Resume from a word back — – — notes/history-981-.md
-- 1022 — Two more built-in test accounts: adi, vlad — accounts.ts — notes/history-981-.md
-- 1023 — ⚠ (R17) Volume: the shape stays on the screen while explaining, the lines go on under it — – — notes/history-981-.md
-- 1024 — ⚠ (R17) Volume: Resume and "Done!" bring back what the wand was on, between the shape and the box — stickFig.ts — notes/history-981-.md
-- 1025 — ⚠ (R18) Volume: numbers from 1 to 25; the lessons laid out as Learning, on every subject — – — notes/history-981-.md
-- 1026 — (R19) 8th grade: Algebra and Geometry on the Roadmap, with chapters and subchapters — – — notes/history-981-.md
-- 1027 — ⚠ (R20) Areas of Solids: a new subject in 8th grade, the solids opened flat — – — notes/history-981-.md
-- 1028 — ⚠ (R21) Intervals: the first new subject of Algebra, on a shared board for the subjects to come — – — notes/history-981-.md
-- 1029 — ⚠ (R22) The chapters of Algebra and Geometry are slides; Union & intersection — – — notes/history-981-.md
-- 1010 — Volume on a portrait phone: nothing hidden while it is explained — – — notes/history-981-.md
-- 1011 — Volume on a desktop: the box off the last lines; the pyramid no longer shakes — – — notes/history-981-.md
-- 1012 — Home, phone upright: the dark band as Learn's / Explore's halves met — the page ran out of picture memory — – — notes/history-981-.md
-- 1013 — Volume, Explain to Me: word by word with the voice; π's value; ends, right angle, clean dashes; the box — wordCues.ts, voice.ts — notes/history-981-.md
-- 1014 — ⚠ (R15) Volume: our scroll bar is the only one, on every screen; its thumb 15% shorter — PageStyles.css — notes/history-981-.md
-- 1015 — ⚠ (R16) Volume: a scroll by hand HOLDS the explanation; green Resume button; one word back; the board never shrinks — timing.ts, voice.ts, ResumeHold.tsx — notes/history-981-.md
-- 1016 — ⚠ (R16) Resume explanation: one fixed place at 58% of the screen, draggable, pops in softly — ResumeHold.tsx, PageStyles.css — notes/history-981-.md
-- 1017 — Resume: the button dissolves (450 ms), 250 ms of quiet, then "Let's resume our explanation." — voice.ts, PageStyles.css — notes/history-981-.md
-- 1018 — ⚠ (R15) Our scroll bar on every page, 12 px wide, once in app/layout.tsx — layout.tsx, PageStyles.css, globals.css — notes/history-981-.md
-- 1019 — ⚠ (R15) The scroll bar's height the same on every page: 208 px, at most 25.6% of the screen — – — notes/history-981-.md
-- 1000 — Say it again: Summary is away until it has been said — voice.ts — notes/history-981-.md
-- 1001 — Sign in, phone upright: no flash when a field is tapped; the group glides to the middle and stays — layout.tsx, useSmoothKeyboard.ts — notes/history-981-.md
-- 1002 — Voice: formulas said properly — voice.ts — notes/history-981-.md
-- 1003 — Volume explanation: the package agreed in the mock-ups — – — notes/history-981-.md
-- 1004 — Voice box: yellow marker on the said words; no text when folded — – — notes/history-981-.md
-- 1005 — Voice box: engraved letters, no background — – — notes/history-981-.md
-- 1006 — Voice box: the current word is cyan — – — notes/history-981-.md
-- 1007 — Voice box on a portrait phone keeps its width (Julian's decision, no code change) — – — notes/history-981-.md
-- 1008 — Portrait scroll bar: dark steel, fine square holes, 40% shorter — – — notes/history-981-.md
-- 1009 — Voice box drag on a portrait phone: not stuck, the page stays put — – — notes/history-981-.md
