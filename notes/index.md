@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec) — CardScroll.tsx, carousels.css — NOTES-CLAUDE.md
 - 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec) — PdfContents.tsx, PdfStamp.tsx — NOTES-CLAUDE.md
 - 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec) — PdfContents.tsx — NOTES-CLAUDE.md
 - 1132 — PDF: the foot 4 px lower still (26 Dec) — PdfStamp.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1123 — Learning · Lessons · Testing: a hover (26 Dec) — ModeToggle.tsx, keys.css — NOTES-CLAUDE.md
 - 1122 — Export PDF: something moves while the pages are counted (26 Dec) — PdfCount.tsx, globals.css — NOTES-CLAUDE.md
 - 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec) — – — NOTES-CLAUDE.md
-- 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec) — site.css — NOTES-CLAUDE.md
+- 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec) — site.css — notes/history-1054-.md
 - 1119 — Home, Learn · Explain · Explore: the open window turns into the next one (26 Dec) — – — notes/history-1054-.md
 - 1118 — the exported files' names: MathExplorer first, the subject in short, the second a test ended (26 Dec) — pdfName.ts — notes/history-1054-.md
 - 1117 — every exported PDF has our brand at its head (26 Dec) — PdfHead.tsx, site.css — notes/history-1054-.md

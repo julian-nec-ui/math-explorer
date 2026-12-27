@@ -96,3 +96,21 @@
 @media (prefers-reduced-motion: reduce) { .site-car-sw-on { animation: none; } }
 /* (it. 941) the smallest phones (< 360px): the icon line still fits on one line */
 @media (max-width: 359.98px) { .site-car-narrow .site-car-hint { font-size: 10.5px; letter-spacing: 0.02em; gap: 4px; } .site-car-narrow .site-car-fi { width: 20px; height: 16px; } }
+/* (it. 1135, Julian) a turned card whose words don't fit: a small bar on its right edge, the edge's line through the bar's middle, in the edge's colour, a
+   little lighter to be seen (CardScroll.tsx). It lies in the plane of the back face; the browser's own bar is hidden there */
+.site-car-back { scrollbar-width: none; }
+.site-car-back::-webkit-scrollbar { display: none; }
+.site-car-sb { position: absolute; inset: 0; pointer-events: none; transform: rotateY(180deg) translateZ(14px); backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s 0.4s; }
+.site-car-sb.is-on { opacity: 1; visibility: visible; transition-delay: 0.1s, 0s; }
+/* (Julian) with a mouse: only while it is over the card (or holds the bar); back on the card, the words and the bar are where they were left. A finger has no hover: there it stays */
+@media (hover: hover) { .site-car-card:not(:hover) .site-car-sb.is-on:not(:has(:active)) { opacity: 0; visibility: hidden; transition-delay: 0s, 0.4s; } }
+/* (from one round corner — 18px — to the other: at the end of the words its foot is at the foot of the straight line; 5px wide, the 1px line in the middle) */
+.site-car-sb > div { position: absolute; top: 18px; bottom: 18px; right: -2px; width: 5px; }
+.site-car-sb span { position: absolute; left: 0; top: 0; width: 5px; height: 58px; border-radius: 3px; background: color-mix(in srgb, var(--c) 68%, #27272a); box-shadow: 0 0 0 1px rgba(10, 14, 19, 0.55); cursor: grab; transition: background 0.2s; }
+.site-car-sb span:active { cursor: grabbing; }
+.site-car-sb span:hover { background: color-mix(in srgb, var(--c) 60%, #18181b); }
+/* (a mouse: the whole line can be taken hold of, wider than it looks. A finger: nothing here, it scrolls the words or goes to another card) */
+.site-car-sb > div::after { content: ''; position: absolute; inset: 0 -9px; }
+.site-car-sb span { z-index: 1; }
+.site-car-sb span::after { content: ''; position: absolute; inset: 0 -9px; }
+@media (hover: hover) { .site-car-sb.is-on > div { pointer-events: auto; } }

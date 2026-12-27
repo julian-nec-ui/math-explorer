@@ -7,6 +7,7 @@
 // The lesson counts are the app's (components/testing/lessons*.tsx); 0: the topic uses the operations' own lessons
 import { KeyIcon } from '../ui/KeyIcon';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { CardScroll } from './CardScroll';
 import { easeCubic as ease } from '../math/num';
 
 type Topic = [sign: string, name: string, lessons: number];
@@ -153,7 +154,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
   const raf = useRef(0);
   const live = useRef(false); // a finger / trackpad is moving it: drawn straight at pos, no easing
   const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; p0: number; id: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; p0: number; id: number } | null>(null);
   const moved = useRef(false);
   const wheelT = useRef(0);
   const navDrag = useRef<{ x: number; p0: number; id: number; mouse: boolean } | null>(null);
@@ -244,8 +245,19 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
+    // (it. 1135, Julian: "I scroll 2–3 times and the card turns back by itself") on a turned card a gesture is one thing from its beginning to its end
+    // (180 ms with nothing): it reads the words, up and down, or it goes to another card; fingers going down slip a little sideways, that is no swipe
+    const way = { x: 0, y: 0, at: 0, is: '' };
     const wheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (e.timeStamp - way.at > 180) { way.x = 0; way.y = 0; way.is = ''; }
+      way.at = e.timeStamp;
+      if (way.is !== 'side' && (way.is || (flipRef.current >= 0 && (e.target as Element).closest('.site-car-back')))) {
+        way.x += e.deltaX; way.y += e.deltaY;
+        if (!way.is && Math.max(Math.abs(way.x), Math.abs(way.y)) >= 14) way.is = Math.abs(way.x) > 1.5 * Math.abs(way.y) ? 'side' : 'read';
+        if (way.is !== 'side') { if (side) e.preventDefault(); return; } // (nor the browser's page before)
+      }
+      if (!side) return;
       e.preventDefault();
       live.current = true; setFlip(-1);
       setPos(p => clamp(p + e.deltaX / step));
@@ -265,14 +277,15 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
         onKeyDown={e => { if (e.key === 'ArrowLeft') go(k - 1); if (e.key === 'ArrowRight') go(k + 1); }}
         onPointerDown={e => {
           if ((e.target as Element).closest('button')) return;
-          drag.current = { x: e.clientX, p0: posRef.current, id: e.pointerId };
+          drag.current = { x: e.clientX, y: e.clientY, p0: posRef.current, id: e.pointerId };
           moved.current = false;
         }}
         onPointerMove={e => {
           const d = drag.current;
           if (!d || d.id !== e.pointerId) return;
           const dx = e.clientX - d.x;
-          if (!moved.current && Math.abs(dx) > 6) {
+          // (it. 1135) a turned card, its words scrolled by a finger a little aslant: only a clear move sideways goes to another card
+          if (!moved.current && Math.abs(dx) > (flipRef.current >= 0 ? Math.max(14, 1.5 * Math.abs(e.clientY - d.y)) : 6)) {
             moved.current = true; live.current = true; setFlip(-1);
             try { stage.current?.setPointerCapture(e.pointerId); } catch { /* the pointer already gone */ }
           }
@@ -325,6 +338,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
                     <p className="site-car-hint">Every topic: Explain to me · Lessons · Tests (Beginner → Pro) · <span className="site-car-hk"><FlipIcon />tap to turn back</span></p>
                   </div>
                 )}
+                {g.topics && <CardScroll on={flip === i} />}
               </div>
             </div>
           );

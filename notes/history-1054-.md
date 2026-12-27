@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec)
+Julian, after 1119: on a computer the open window went too slowly and hid the 3D of the halves; on his phone it still flashed — he thought it was the shade the pressed button gets. He was right about it.
+- This replaces, in 1119, "stays opaque" and "covered, it takes the new words": the window on show now fades (opacity only) in 125 ms (`AWAY`), takes the new words unseen (`turn`), and the halves come over the background, as at the first opening. They start with the press (their slow start: 1121), so there is no empty moment between the two (waiting for the window to be gone made one: the emblem alone, bright — looked like a flash itself).
+- Cause found on the phone (Home in Claude's workspace, layers counted after a press): the pressed button's shade and move (transitions) broke the chips + window layer into about 10, then built it again 0.35 s later, just as the halves came. Now: the chips' row has its own small layer (will-change: transform), and below 48rem / 37.5rem high the press shows at once (site.css: `.site-tab-move`, `.site-grade-f`: no transition).
+- The halves stay 260 ms (were 75) over the finished window: the last piece a phone draws late falls under them. Measured with the phone's memory: out of memory 0; the late pieces (0–2 a press) come before the halves go, apart from one at the very start.
+- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900; three fast presses (the last one wins); a click outside half-way (closes).
+- TO CONFIRM by Julian on his phone.
+
 ### 1119 — Home, Learn · Explain · Explore: the open window turns into the next one (26 Dec)
 Julian: on his phone, going from one word to another flashed; on a computer the window on show vanished at once, then the animation came. It must turn into the next one, with the same animation.
 - Cause: the open window faded away (with a blur), was taken out, and a new one was built: for about half a second only the emblem behind showed, bright, between the halves — the flash. Made again without his phone (Home bundled in Claude's workspace, Chrome with the phone's memory, frames recorded): the card's ground missing on 55% of it; now never.

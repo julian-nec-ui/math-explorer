@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1134) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1135) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -116,7 +116,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Exported PDF** | testing/pdf/: the windows ExportPdf (lessons), TestPdf (tests); what they do and show alike: useExportRun, ExportParts; the pages: LessonPages, TestPages, pdfPage (A4, tools); PdfContents, PdfIcon, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
 | **Home**: Sign in, tabs, background | app/(site)/, site/SiteShell.tsx, SiteTabs.tsx, TabIcon.tsx, MathLogo.tsx, TitleArc.tsx, fields.tsx, signInGate.ts; css: site/css/ (frame, fields, tabs, pages, windows, emblem, title, ring, carousels) |
 | Learn · Explain · Explore | site/GradeChips.tsx, chipsTurn.ts (one window turns into the next), chipsParts.tsx (their words, times), TabMetal.tsx, PlayCut.tsx (⚠ R14, R1 first) |
-| Explore math's carousels · How it works | site/GradeCarousel.tsx, guideHand.ts · site/tour/ |
+| Explore math's carousels · How it works | site/GradeCarousel.tsx, CardScroll.tsx (the bar of a turned card), guideHand.ts · site/tour/ |
 | **Roadmap** | roadmap/GradesRoadmap.tsx, roadmapScript.ts, units.ts, roadmap.css |
 | animations and css of the app's page | explorer/css/: lessons, coming-in (a mode, a subject comes in), balloon-test, windows, volume, voice |
 | css of the whole app | app/globals.css: only Tailwind and the sizes `desk` / `land` / `phone` / `up` / `side`; the rules in app/css/: keys-rows (`--k-…`), page, close-x, lines-switches, header, small-parts, header-round, pdf, test-clock, back-key. **In every css/ folder the order of the files (globals.css, index.ts) decides who wins.** Older notes that say globals.css, site.css or PageStyles.css: grep the class in these folders |
@@ -731,6 +731,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec)
+Julian: a turned card whose words don't fit said nothing about it. First a round arrow in the corner (shown, not liked), then his idea: a small bar ON the card's right edge, the line through its middle, in the edge's colour.
+- `site/CardScroll.tsx` + css at the end of site/css/carousels.css: 5 × 58 px, between the two round corners; only where the words don't fit. With a mouse only while it is over the card, back where it was left; on a touch screen always there (no hover).
+- **The bar goes down exactly as far as the words go up** (`path`): it begins that far over the foot of the edge and ends at the foot with the last line ("tap to turn back"). I had made it run down the whole edge: much too fast for a few lines, he had to say it twice.
+- **The card turned back while scrolling** (an old fault, felt now): on a trackpad the fingers slip a little sideways at the end of a swipe, and each `deltaX` over `deltaY` was "another card" (`setFlip(-1)`). On a turned card a gesture is now read as one thing from its beginning
+  to 180 ms of nothing: up and down = reading, clearly sideways = another card. A finger too: over 14 px and 1.5 times more sideways than down. Beside the bar a click brings the bar there, it never turns the card.
+- Seen: his size with 18 px letters (7 of 8 cards need the bar), 1440, 844×390; 15 gestures (made by a script). TO CONFIRM by Julian: his own trackpad, his phone.
+
 ### 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec)
 Julian: the small words ("How much a shape holds") and "5 pages" about 7% smaller; the grey line under the contents three times as far from the last row as it was, then 3 px more (samples of the real PDF shown twice).
 - `PdfContents.tsx` `ABOUT` 13.95 (was 15). `PdfStamp.tsx` `DOWN` 19 (was 4), `AIR` 21 (was 6): the foot alone goes 15 px down, on every page of every export; what stands over it doesn't move.
@@ -812,11 +820,3 @@ Julian first asked for a pause before the halves (tried: 250 ms, the background 
 - GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
 - From one window to another the halves show while the old one goes: no empty moment.
 - Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.
-
-### 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec)
-Julian, after 1119: on a computer the open window went too slowly and hid the 3D of the halves; on his phone it still flashed — he thought it was the shade the pressed button gets. He was right about it.
-- This replaces, in 1119, "stays opaque" and "covered, it takes the new words": the window on show now fades (opacity only) in 125 ms (`AWAY`), takes the new words unseen (`turn`), and the halves come over the background, as at the first opening. They start with the press (their slow start: 1121), so there is no empty moment between the two (waiting for the window to be gone made one: the emblem alone, bright — looked like a flash itself).
-- Cause found on the phone (Home in Claude's workspace, layers counted after a press): the pressed button's shade and move (transitions) broke the chips + window layer into about 10, then built it again 0.35 s later, just as the halves came. Now: the chips' row has its own small layer (will-change: transform), and below 48rem / 37.5rem high the press shows at once (site.css: `.site-tab-move`, `.site-grade-f`: no transition).
-- The halves stay 260 ms (were 75) over the finished window: the last piece a phone draws late falls under them. Measured with the phone's memory: out of memory 0; the late pieces (0–2 a press) come before the halves go, apart from one at the very start.
-- Seen: phone 412×860 and 844×390, tablet 820×1180, computer 1440×900; three fast presses (the last one wins); a click outside half-way (closes).
-- TO CONFIRM by Julian on his phone.
