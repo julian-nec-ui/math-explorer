@@ -4,8 +4,10 @@
 // its metal, in 3D, with the red foot of the h and of the p (as on Home and SiteMark), on one line; under it where the page belongs —
 // school › grade › subject › …, each in its own colour, as the breadcrumb of the app; on the right what it is. On a dark plate, so
 // the colours are the app's own (on white paper the light ones could not be read). Its styles are here, not in site.css: the app
-// doesn't load that one. Sizes in px: a page is the same whatever the screen it is made on
+// doesn't load that one. Sizes in px, through Fixed: a page is the same whatever the screen
+// and the browser's own letters it is made with
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { Fixed, K, px } from './Fixed';
 import { OPERATIONS } from '../../operations/registry';
 import { gradeSuffix } from '../../roadmap/grades';
 
@@ -37,9 +39,9 @@ export const metal = (c: string): CSSProperties => ({
 const Foot = ({ x, y }: { x: number; y: number }) => (
   <i aria-hidden="true" style={{ position: 'absolute', left: `${x}em`, top: `${y}em`, width: '0.185em', height: '0.08em', visibility: 'visible', background: 'linear-gradient(180deg, #ff5c93 0%, #e0306f 30%, #b30047 65%, #7a0030 100%)' }} />
 );
-/** the brand in one line, its letters `size` px (31 at the head of a page, bigger on the first page, PdfContents) */
-export function Brand({ size = 31 }: { size?: number }): ReactElement {
-  const z = Math.max(1, size / 45); // (the letters' depth, thicker on the big one)
+/** the brand in one line, its letters `size` px (31 at the head of a page, bigger on the first page, PdfContents), in a part laid out `k` times bigger (Fixed) */
+export function Brand({ size, k }: { size: number; k: number }): ReactElement {
+  const z = k * Math.max(1, size / k / 45); // (the letters' depth, thicker on the big one)
   const word: CSSProperties = { display: 'inline-block', fontWeight: 900, fontSize: size, lineHeight: 1, letterSpacing: '-0.01em', whiteSpace: 'nowrap', paddingBottom: '0.22em' };
   return (
     <span style={{ position: 'relative', display: 'inline-block', height: Math.round((size * 37) / 31) }}>
@@ -56,16 +58,18 @@ export function Brand({ size = 31 }: { size?: number }): ReactElement {
 
 export function PdfHead({ crumbs, right }: { crumbs: Crumb[]; right: ReactNode }): ReactElement {
   return (
-    <div data-pdf-head className="flex-none flex items-center justify-between gap-[18px] rounded-[14px] px-[18px]" style={{ height: PLATE, marginBottom: HEAD - PLATE, background: 'linear-gradient(165deg, #1b2b34 0%, #111a21 55%, #0d1319 100%)', boxShadow: 'inset 0 1px 0 rgba(190, 236, 242, 0.28), inset 0 0 0 1px rgba(92, 195, 207, 0.28)' }}>
-      <div className="flex-none flex flex-col gap-[6px]">
-        <Brand />
-        <div className="flex items-center text-[10.5px] font-bold uppercase leading-none tracking-[0.08em] whitespace-nowrap">
-          {crumbs.map((k, i) => <span key={i} className="inline-flex items-center">{i > 0 && <b className="mx-[6px] text-[12px] font-bold" style={{ color: '#6d828e' }}>›</b>}<span className="inline-block text-center" style={metal(k.c)}>{k.t}</span></span>)}
+    <div data-pdf-head className="relative flex-none rounded-[14px] overflow-hidden" style={{ height: PLATE, marginBottom: HEAD - PLATE, background: 'linear-gradient(165deg, #1b2b34 0%, #111a21 55%, #0d1319 100%)', boxShadow: 'inset 0 1px 0 rgba(190, 236, 242, 0.28), inset 0 0 0 1px rgba(92, 195, 207, 0.28)' }}>
+      <Fixed h={PLATE} className="flex items-center justify-between" style={{ gap: px(18), padding: `0 ${px(18)}px` }}>
+        <div className="flex-none flex flex-col" style={{ gap: px(6) }}>
+          <Brand size={px(31)} k={K} />
+          <div className="flex items-center font-bold uppercase whitespace-nowrap" style={{ fontSize: px(10.5), lineHeight: 1, letterSpacing: '0.08em' }}>
+            {crumbs.map((c, i) => <span key={i} className="inline-flex items-center">{i > 0 && <b style={{ margin: `0 ${px(6)}px`, fontSize: px(12), color: '#6d828e' }}>›</b>}<span className="inline-block text-center" style={metal(c.c)}>{c.t}</span></span>)}
+          </div>
         </div>
-      </div>
-      <div className="min-w-0 text-right text-[11.5px] leading-[1.45] text-zinc-300">{right}</div>
+        <div className="min-w-0 text-right text-zinc-300" style={{ fontSize: px(11.5), lineHeight: 1.45 }}>{right}</div>
+      </Fixed>
     </div>
   );
 }
 /** the first line of the right side: what the page is ("Test results", "Lesson 3") */
-export const HeadName = ({ children }: { children: ReactNode }): ReactElement => <div className="text-[14px] font-black leading-[1.3]"><span style={metal(VIOLET)}>{children}</span></div>;
+export const HeadName = ({ children }: { children: ReactNode }): ReactElement => <div className="font-black" style={{ fontSize: px(14), lineHeight: 1.3 }}><span style={metal(VIOLET)}>{children}</span></div>;

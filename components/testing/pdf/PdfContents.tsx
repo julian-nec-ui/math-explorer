@@ -6,6 +6,7 @@
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import type { Stamp } from '../../../lib/exportStamp';
 import { FOOT_ROOM, PdfStampFoot } from './PdfStamp';
+import { Fixed, K, px } from './Fixed';
 import { Brand, metal, type Crumb } from './PdfHead';
 
 /** a row: `n` in the small square at its left, its name, a few words about it, how many pages, the page it starts at; or a group's name */
@@ -28,14 +29,16 @@ export function PdfContents({ crumbs, line, note, rows, pages, stamp, size }: { 
   const big = Math.min(34, 1080 / what.map(k => k.t).join(' · ').length);
   return (
     <div data-pdf-page={0} data-pdf-li={0} data-pdf-contents className="flex flex-col bg-white text-zinc-900" style={{ width: size.w, height: size.h, padding: `${size.y}px ${size.x}px`, boxSizing: 'border-box' }}>
-      <div className="flex-none flex flex-col items-center justify-center rounded-[18px] px-[24px] text-center" style={{ height: PLATE, marginBottom: GAP, background: 'linear-gradient(165deg, #1b2b34 0%, #111a21 55%, #0d1319 100%)', boxShadow: 'inset 0 1px 0 rgba(190, 236, 242, 0.28), inset 0 0 0 1px rgba(92, 195, 207, 0.28)' }}>
-        <Brand size={66} />
-        {school && <div className="mt-[14px] text-[13px] font-bold uppercase leading-none tracking-[0.14em]"><span className="inline-block" style={metal(school.c)}>{school.t}</span></div>}
-        <div className="mt-[10px] flex items-center justify-center font-black leading-[1.2] whitespace-nowrap" style={{ fontSize: big }}>
+      <div className="relative flex-none rounded-[18px] overflow-hidden" style={{ height: PLATE, marginBottom: GAP, background: 'linear-gradient(165deg, #1b2b34 0%, #111a21 55%, #0d1319 100%)', boxShadow: 'inset 0 1px 0 rgba(190, 236, 242, 0.28), inset 0 0 0 1px rgba(92, 195, 207, 0.28)' }}>
+        <Fixed h={PLATE} className="flex flex-col items-center justify-center text-center" style={{ padding: `0 ${px(24)}px` }}>
+        <Brand size={px(66)} k={K} />
+        {school && <div className="font-bold uppercase" style={{ marginTop: px(14), fontSize: px(13), lineHeight: 1, letterSpacing: '0.14em' }}><span className="inline-block" style={metal(school.c)}>{school.t}</span></div>}
+        <div className="flex items-center justify-center font-black whitespace-nowrap" style={{ marginTop: px(10), fontSize: px(big), lineHeight: 1.2 }}>
           {what.map((k, i) => <span key={i} className="inline-flex items-center">{i > 0 && <b className="mx-[0.3em]" style={{ color: '#6d828e' }}>·</b>}<span className="inline-block" style={metal(k.c)}>{k.t}</span></span>)}
         </div>
-        {line && <div className="mt-[5px] text-[18px] font-bold leading-[1.3] text-zinc-100">{line}</div>}
-        <div className="mt-[8px] text-[13px] leading-none text-zinc-400">{note}</div>
+        {line && <div className="font-bold text-zinc-100" style={{ marginTop: px(5), fontSize: px(18), lineHeight: 1.3 }}>{line}</div>}
+        <div className="text-zinc-400" style={{ marginTop: px(8), fontSize: px(13), lineHeight: 1 }}>{note}</div>
+        </Fixed>
       </div>
       <div ref={body} className="flex-1 min-h-0 flex flex-col" style={{ paddingBottom: FOOT_ROOM }}>
         <div className="flex-none flex items-end justify-between pb-[7px] border-b-2 border-zinc-300">

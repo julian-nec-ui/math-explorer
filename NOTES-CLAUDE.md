@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1128) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1130) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -627,6 +627,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   Nici invers: un export mic nu așteaptă mult degeaba (două pulsuri = 2,4 s a fost prea mult). Animațiile merg și cât browserul e ocupat (doar opacity / transform).
 - **Orice export PDF, de orice fel (și unul nou), are (Julian, 26 Dec 2026):** (1) prima pagină = `PdfContents`: bannerul Math Explorer (h și p cu piciorul roșu), școala, „8th grade · Volume · Lessons”, cuprinsul (ce, câte pagini, la ce pagină), numerele luate din paginile așezate (`contentsOf`), niciodată scrise de mână; (2) rândurile cuprinsului sar la pagină (`data-pdf-to` → `pageLinks` → `PdfPage.links` → `lib/pdfWrite.ts`); (3) `PdfHead` sus și `PdfStampFoot` jos pe fiecare pagină (numărul din mijloc ȘI „Page n of N” rămân); (4) numele fișierului din `pdfName.ts`; (5) în fereastră, cât se numără paginile: `PdfCount` („Working on pages”, foile care zboară pe teanc, cel puțin o secundă), apoi „Total pages” vine de sus.
 - Cuprinsul e pagina 1: prima lecție începe la pagina 2; „Total pages” îl numără.
+- **Literele mici din PDF** (antet, banner, subsol) se scriu în `pdf/Fixed.tsx` (`px()`): Chrome-ul lui Julian nu lasă niciun text sub 18 px, așa că un text mic scris normal îi iese mare în PDF. Orice schimbare la PDF se verifică și cu literele de 18 px (it. 1127, 1129–1130). Subsolul: textul 9 px, QR 63, numărul din mijloc 14,2 (alese de Julian dintre trei mostre).
 - Paginile se fac câteva odată (`upto`, `BUSY_MS`, it. 1122), nu toate deodată: altfel browserul stă blocat secunde întregi (60 de pagini la Volume), fără animație și fără Cancel.
 - `testing/pdf/ExportPdf.tsx` (fereastra, PdfIcon, Colour | Grey), `TestPdf.tsx` (rezultatele testului), `pdfDemo.tsx` (Show me pas cu pas pe hârtie). Lecții: una sau toate, text selectabil; Try it pe hârtie cu răspunsurile la final. La un subiect nou: pozele trebuie să se deseneze fără animație (verifică „nimic în afara paginii”, fără NaN).
 - Comutatorul Colour | Grey (.mx-cg-tray / .mx-cg-key): o pastilă, fără hover pe jumătatea aleasă (Decisions).
@@ -1285,3 +1286,14 @@ Julian: on the contents the line under "Answers" lay right on the foot's grey li
 - A fraction in a row of the contents is scaled to fit between the row's lines (his big minimum font).
 - "Exported on 26 Dec 2026, 18:39:12 …" is on the foot of every page since it. 989: he asked, saw it is there, fine.
 - The line under the last row of the contents stays (offered to take it out; Julian: good enough).
+
+### 1129 — PDF: the words of the foot much smaller (26 Dec)
+Julian: the foot's words were as big as the lesson's own explanation; the page's room stays as it is. Three samples shown (−40 / −50 / −60%); chosen: the middle one.
+- `PdfStamp.tsx` `SIZE`: the words, "Visit us at:" and "Page n of N" 9 px (he saw 18), the QR code 63 (−15%), the page's number in the middle 14.2 with its dashes (−25% of the samples' first size). The foot's height (115) is unchanged.
+- They were 11 px in the code, 18 in his PDF: his Chrome's minimum font size. The foot is laid out `K` = 4 times bigger and drawn at 1/4 (`pdf/Fixed.tsx`: every size inside goes through `px()`), so a minimum font size can't reach it and it is the same from every browser. The way to do it for any small text of the PDF that must keep its size.
+
+### 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec)
+The same minimum font size had swollen the head's words: at the right "Lesson 1 · What volume is" broke on more lines and touched the plate's edges; on the first page "7 pages" was nearly on the banner's edge.
+- `PdfHead` and the banner of `PdfContents` are in `Fixed` now (`Brand` takes `size` and `k`). Their sizes are those written in the code: 9.5 px free over and under the words of every head.
+- Left as they are at his 18 px: the words of the lessons, the rows of the contents (they read well, the cards are measured with them).
+- Seen with 18 px letters: all 9 lessons and a test of Union & Intersection (the longest name), the pictures inside the PDF.

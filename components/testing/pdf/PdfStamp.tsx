@@ -9,55 +9,57 @@
 // visit us" (smaller) over the QR code (15% bigger), and "Page n of N" under it
 // (it. 996, Julian) "Visit at" over the QR code, "Page n of N" beside it (half way up, away from the page's edge), the
 // page's number alone in the middle under the line
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { Fixed, K, px } from './Fixed';
 import { siteQr, type Stamp } from '../../../lib/exportStamp';
 
-// (it. 1089, Julian: the QR code bigger, the page's number higher, everything further from the page's bottom edge, in harmony with the words)
-// one square rules the foot: the QR code, 45% bigger (74px = 19.6mm; 8 printed dots a module), in the right corner. 33px
-// (8.6mm) under it all to the page's edge (Julian: 35% less than the 50 of a moment before, to use more of the page): DROP of them past the
-// foot's own box, in the page's bottom padding (PAD_Y 40); a whole number, or the line above comes out thinner
-// (Julian, then) "Visit us at:" over the QR code and "Page n of N" under it, the same letters; on that last row, in the page's middle, the
-// page's number between two dashes. The three lines at the left start on the row of "Visit us at:", a quarter of the way down to the last row
-// between them (STEP), so the number in the middle stands clear of them
-const QR = 74.24, CAP = 28, ROW = 20, DROP = 8;
-// (the line's own room above the foot, the foot itself)
-export const STAMP_LINE = 0, STAMP_FOOT = CAP + 75 + ROW - DROP;
-const TOP = CAP - 17, STEP = (QR + 26) / 4;
-// (it. 1127, Julian: "Visit us at:" too near the line, and not over the QR code's middle) the line LIFT higher; the two texts always centred
-// on the QR code. A browser with a big minimum font size (Julian's: 18px) makes them wider than it: then the line reaches a little further
-// (OUT at most, on both sides) and the QR code moves in from the corner by the rest, so nothing goes past the line's end
+// (it. 1129, Julian: the words much smaller — no bigger than what the page teaches —, the QR code only a little; the page's room stays as it is)
+// the sizes on the paper, in px of the page (794 wide): the words, the QR code, the page's number in the middle. A browser's minimum font size
+// (Julian's Chrome: 18px) would make the small words big again: Fixed
+type Sizes = { text: number; qr: number; num: number };
+const SIZE: Sizes = { text: 9, qr: 63, num: 14.2 };
+// (the foot's own height, unchanged: the pages keep their cards; STAMP_LINE: the line's own room above it)
+export const STAMP_LINE = 0, STAMP_FOOT = 115;
+// (it. 1127) the grey line LIFT over the foot's top; it reaches at most OUT past the page's content on each side
 const LIFT = 4, OUT = 10;
 /** (it. 1128, Julian: the line had another line right on it) the room between a page's last thing and the foot: AIR clear pixels over the grey line.
  *  Every page of every export keeps it (pageOver, PdfContents) */
 const AIR = 6;
 export const FOOT_ROOM = LIFT + AIR;
-const SMALL = 'absolute text-[11px] leading-none font-bold whitespace-nowrap text-zinc-700';
 
 export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page: number; pages: number }): ReactElement {
-  const qr = siteQr();
+  const S = SIZE;
+  const code = siteQr();
   const year = new Date().getFullYear();
-  // (how far the widest text — the last page's number, the same on every page — goes past the QR code on each side)
+  // (how far the widest text — the last page's number, the same on every page — goes past the QR code on each side: the line reaches that far,
+  // and the QR code moves in from the corner by what is over OUT)
   const wide = useRef<HTMLSpanElement>(null);
   const [past, setPast] = useState(0);
-  useLayoutEffect(() => { setPast(Math.max(0, Math.ceil(((wide.current?.offsetWidth ?? 0) - QR) / 2))); }, [pages]);
+  useLayoutEffect(() => { setPast(Math.max(0, Math.ceil(((wide.current?.offsetWidth ?? 0) / K - S.qr) / 2))); }, [pages, S.qr]);
   const line = Math.max(3, Math.min(OUT, past + 3)), inward = Math.max(0, past + 3 - line);
+  // (from the top: "Visit us at:", the QR code, "Page n of N"; the three lines at the left start with the first)
+  const TOP = 9, qrTop = TOP + S.text + 5, last = qrTop + S.qr + 6;
+  const small: CSSProperties = { position: 'absolute', fontSize: px(S.text), lineHeight: 1, fontWeight: 700, whiteSpace: 'nowrap', left: '50%', transform: 'translateX(-50%)', color: '#3f3f46' };
+  const dash: CSSProperties = { height: px(1.3), width: px(S.num * 0.72), borderRadius: 999, background: '#71717a' };
   return (
-    <div className="relative flex items-start justify-between" style={{ height: STAMP_FOOT + STAMP_LINE, paddingTop: CAP }}>
+    <div className="relative" style={{ height: STAMP_FOOT + STAMP_LINE }}>
       <span aria-hidden="true" className="absolute h-[1.5px] rounded-full bg-zinc-300" style={{ top: -LIFT, left: -line, right: -line }} />
-      <div className="flex flex-col text-[11px] leading-none text-zinc-500" style={{ marginTop: TOP - CAP, gap: STEP - 11, visibility: stamp ? 'visible' : 'hidden' }}>
-        <span>Math Explorer · Prepared for <b className="font-bold text-zinc-700">{stamp?.name ?? 'x'}</b>{stamp?.email ? <> · {stamp.email}</> : null}</span>
-        <span>Exported on {stamp?.when ?? 'x'} · Export ID: <b className="font-mono leading-[0] font-bold text-zinc-700">{stamp?.code ?? 'x'}</b></span>
-        <span>Copyright © Math Explorer {year} — for the personal use of this account only.</span>
-      </div>
-      <div className="relative flex-none" style={{ width: QR, height: QR, marginRight: inward }}>
-        <span ref={wide} aria-hidden="true" className={`${SMALL} invisible left-0 top-0`}>Page {pages} of {pages}</span>
-        <span className={`${SMALL} left-1/2 -translate-x-1/2`} style={{ bottom: QR + 6 }}>Visit us at:</span>
-        <svg viewBox={`0 0 ${qr.n} ${qr.n}`} width={QR} height={QR} className="block" shapeRendering="crispEdges" aria-hidden="true"><path d={qr.d} fill="#111827" /></svg>
-        <span className={`${SMALL} left-1/2 -translate-x-1/2`} style={{ top: QR + 9 }}>Page {page} of {pages}</span>
-      </div>
-      <span className={`${SMALL} left-1/2 -translate-x-1/2 flex items-center gap-[9px]`} style={{ top: CAP + QR + 9 }}>
-        <span aria-hidden="true" className="h-[1.5px] w-[13px] rounded-full bg-zinc-500" />{page}<span aria-hidden="true" className="h-[1.5px] w-[13px] rounded-full bg-zinc-500" />
-      </span>
+      <Fixed h={STAMP_FOOT}>
+        <div className="absolute left-0 flex flex-col text-zinc-500" style={{ top: px(TOP), fontSize: px(S.text), lineHeight: 1, gap: px(4 + S.text * 0.75), whiteSpace: 'nowrap', visibility: stamp ? 'visible' : 'hidden' }}>
+          <span>Math Explorer · Prepared for <b className="font-bold text-zinc-700">{stamp?.name ?? 'x'}</b>{stamp?.email ? <> · {stamp.email}</> : null}</span>
+          <span>Exported on {stamp?.when ?? 'x'} · Export ID: <b className="font-mono leading-[0] font-bold text-zinc-700">{stamp?.code ?? 'x'}</b></span>
+          <span>Copyright © Math Explorer {year} — for the personal use of this account only.</span>
+        </div>
+        <div className="absolute top-0" style={{ right: px(inward), width: px(S.qr) }}>
+          <span ref={wide} aria-hidden="true" style={{ ...small, visibility: 'hidden' }}>Page {pages} of {pages}</span>
+          <span style={{ ...small, top: px(TOP) }}>Visit us at:</span>
+          <svg viewBox={`0 0 ${code.n} ${code.n}`} width={px(S.qr)} height={px(S.qr)} className="absolute left-0 block" style={{ top: px(qrTop) }} shapeRendering="crispEdges" aria-hidden="true"><path d={code.d} fill="#111827" /></svg>
+          <span style={{ ...small, top: px(last) }}>Page {page} of {pages}</span>
+        </div>
+        <span className="flex items-center text-zinc-700" style={{ position: 'absolute', left: '50%', top: px(last + S.text / 2), transform: 'translate(-50%, -50%)', gap: px(S.num * 0.5), fontSize: px(S.num), lineHeight: 1, fontWeight: 700 }}>
+          <span aria-hidden="true" style={dash} />{page}<span aria-hidden="true" style={dash} />
+        </span>
+      </Fixed>
     </div>
   );
 }
