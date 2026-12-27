@@ -10,7 +10,6 @@ import { countWords as countTo } from './lessonCount';
 import { Frac } from '../pics/lessonPics';
 import { Bag, Bars, type Br, COL, Coin, Dice, Flips, GOLD, K, OK, P, Row, Scale, Table, Tree, TXT, bagOf, f, shuffle, simpler, tint, type Cn } from '../pics/probPics';
 
-
 const RAW_LESSONS: LessonDef[] = [
   { id: 'p1', examples: [], prob: ['one'], plv: 0, part: 'basic', title: 'What probability is', sub: 'One ball out of two', pages: () => {
     const balls: Cn[] = ['green', 'white'];

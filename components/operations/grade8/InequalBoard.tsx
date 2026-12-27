@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { useCases, useRoll } from './cases';
 import { BigKey, Plate, TryBar } from './bigKey';
 import { Balance } from './eqGeo';
 import { IvLine, ivText, num, type IvP } from './ivGeo';
@@ -34,16 +35,14 @@ export function iqLines(e: IqEx, tab: number): ShLine[] {
 
 export default function InequalBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), exs = useMemo(() => iqExamples(seed), [seed]), run2 = !!run;
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [t, setT] = useState(1), [jump, setJump] = useState(1);
+  const { tab, enter, pick: pickCase } = useCases(mem, run), [t, setT] = useState(1), [jump, setJump] = useState(1);
   const e = exs[tab], neg = e.a < 0, iv = setOf(e), right = iv.b === null, lines = iqLines(e, tab), numRef = useRef<HTMLDivElement>(null);
   const [x, setX] = useState(e.x);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => iqStory(e, k) });
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
-  const roll = (ms: number, set: (v: number) => void) => { cancelAnimationFrame(raf.current); let q = 0, l = performance.now(); const go = (n: number) => { q += Math.min(50, n - l); l = n; const v = Math.min(1, q / ms); set(v); if (v < 1) raf.current = requestAnimationFrame(go); }; set(0); raf.current = requestAnimationFrame(go); };
+  const { roll } = useRoll();
   // (new numbers, another tab: the answer comes onto the line anew)
-  useEffect(() => { if (!run && enter) roll(2200, setT); }, [enter, run]);
-  const pick = (i: number) => { if (i === tab) return; mem.tab = i; setTab(i); setX(exs[i].x); setJump(1); setEnter(n => n + 1); };
+  useEffect(() => { if (!run && enter) roll(2200, setT); }, [enter, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (i: number) => pickCase(i, () => { setX(exs[i].x); setJump(1); });
   const seg = (a: number, b: number) => { const v = Math.max(0, Math.min(1, (t - a) / (b - a))); return v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; };
   const L = leftAt(e, x), ok = okAt(e, x), heavy = e.sg === '≥' || e.sg === '>' ? -1 : 1;
   const rest: IvP = { eL: seg(0, 0.3), eR: seg(0, 0.3), kL: seg(0.2, 0.4), kR: seg(0.2, 0.4), fill: seg(0.3, 0.75), inf: seg(0.7, 0.85), bL: seg(0.75, 0.95), bR: seg(0.75, 0.95), chip: seg(0.8, 1) };

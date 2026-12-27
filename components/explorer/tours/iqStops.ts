@@ -5,7 +5,6 @@ import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
 import { bringLines, press, slide, tab, tabRow, voStops, workLines } from './voStops';
 
-
 export const iqStops = (): Stop[] => {
   const vo = voStops('inequal');
   return [

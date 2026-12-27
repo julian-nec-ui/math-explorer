@@ -3,9 +3,10 @@
 // (it. 1068, Julian: "grade 8, Algebra › Real Numbers") Square Roots: seven cases on the card carousel, each on areas or chips (rdGeo). At
 // rest it does the case once by itself; two cases have a second way (like roots: take out first; times: divided by), picked with two
 // small round keys; the first one has a slider — any number's tiles, between which two squares it is
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { restOf, useCases, useRest } from './cases';
 import { BigKey, PickKey } from './bigKey';
 import { LtT } from './ltGeo';
 import { RD_COL, RD_TABS, RdFig, RdIcon, RdSeg, rdCheck, rdExamples, rdKeys, rdText, type RdEx } from './rdGeo';
@@ -33,21 +34,16 @@ export function rdLines(e: RdEx): ShLine[] {
 export default function RadicalsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), run2 = !!run;
   const [way, setWay] = useState(ways), exs = useMemo(() => rdExamples(seed, way), [seed, way]);
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [t, setT] = useState(run ? 0 : 1);
+  const { tab, enter, setEnter, pick } = useCases(mem, run);
   // (the two ways' keys say their own numbers)
   const waysOf = useMemo(() => { const A = rdExamples(seed), B = rdExamples(seed, [0, 0, 0, 1, 1]); return { 3: [A[3], B[3]], 4: [A[4], B[4]] } as Record<number, RdEx[]>; }, [seed]);
   const e = exs[tab], [m, setM] = useState<number | null>(null);
   const lines = useMemo(() => rdLines(e), [e]), numRef = useRef<HTMLDivElement>(null);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => rdStory(e, k) });
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const keys = rdKeys(e), dur = 1200 + keys.length * 1250;
-  const roll = (ms: number) => { setM(null); cancelAnimationFrame(raf.current); let q = 0, l = performance.now(); const go = (n: number) => { q += Math.min(50, n - l); l = n; const v = Math.min(1, q / ms); setT(v); if (v < 1) raf.current = requestAnimationFrame(go); }; setT(0); raf.current = requestAnimationFrame(go); };
-  useEffect(() => { if (!run && enter) roll(dur); }, [enter, run]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (i: number) => { if (i === tab) return; mem.tab = i; setTab(i); setEnter(n => n + 1); };
+  const { t, again, whole } = useRest(run, enter, dur, () => setM(null));
   const pickWay = (v: number) => { if (v === way[e.k]) return; ways = way.map((x, i) => (i === e.k ? v : x)); setWay(ways); setEnter(n => n + 1); };
-  const rest: Record<string, number> = {};
-  keys.forEach((key, i) => { const a0 = 0.1 + (i / keys.length) * 0.86, b0 = 0.1 + ((i + 1) / keys.length) * 0.86; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
+  const rest = restOf(keys, t, 0.1, 0.86);
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 1 : 0, T = rdText(e);
   // (the slider's number: its square, and what is left over)
   const tried: RdEx | null = !run2 && e.k === 0 && m !== null ? { ...e, a: Math.floor(Math.sqrt(m)), b: m } : null;
@@ -69,10 +65,10 @@ export default function RadicalsBoard({ num1, run, onStatus, onDone, availableWi
       {e.k === 0 && (
         <label className={`w-full max-w-[44rem] flex items-center gap-3 font-extrabold text-slate-200 tabular-nums ${small ? 'text-[0.95rem]' : 'text-[1.05rem]'}`}>
           <span className="shrink-0 min-w-[5.2em] text-right whitespace-nowrap">Try <LtT s={`√${x}`} /></span>
-          <input type="range" data-try-x min={1} max={100} step={1} value={x} aria-label="a number to try" className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: c }} onChange={ev => { cancelAnimationFrame(raf.current); setT(1); setM(Number(ev.target.value)); }} />
+          <input type="range" data-try-x min={1} max={100} step={1} value={x} aria-label="a number to try" className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: c }} onChange={ev => { whole(); setM(Number(ev.target.value)); }} />
         </label>
       )}
-      <div className="w-full flex justify-center"><BigKey c={c} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={c} icon="again" small={small} onClick={again}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} cards={CARDS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.72, phone: 0.92, low: 220 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

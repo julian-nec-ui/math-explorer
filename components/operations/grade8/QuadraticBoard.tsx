@@ -3,9 +3,10 @@
 // (it. 1064, Julian: "grade 8, Algebra › Equations") Quadratic equations: two answers, one or none — the curve and where it meets the x axis.
 // Five tabs (four or more: a carousel on a phone). At rest the curve draws itself and its answers drop onto the axis; a slider rolls a ball
 // along the curve — where it touches the axis, that x is an answer
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { Fragment, useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { restOf, useCases, useRest } from './cases';
 import { BigKey, Plate, TryBar } from './bigKey';
 import { LtT } from './ltGeo';
 import { ParaFig, QD_COL, QD_REST, QD_TABS, fAt, fv, qdExamples, qdText, type QdEx } from './qdGeo';
@@ -29,17 +30,13 @@ export function qdLines(e: QdEx): ShLine[] {
 
 export default function QuadraticBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), exs = useMemo(() => qdExamples(seed), [seed]), run2 = !!run;
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [t, setT] = useState(run ? 0 : 1), [x, setX] = useState(0);
+  const { tab, enter, pick: pickCase } = useCases(mem, run), [x, setX] = useState(0);
   const e = exs[tab], lines = qdLines(e), numRef = useRef<HTMLDivElement>(null);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => qdStory(e, k) });
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const dur = 1300 + QD_REST[e.k].length * 1000;
-  const roll = (ms: number) => { cancelAnimationFrame(raf.current); let q = 0, l = performance.now(); const go = (n: number) => { q += Math.min(50, n - l); l = n; const v = Math.min(1, q / ms); setT(v); if (v < 1) raf.current = requestAnimationFrame(go); }; setT(0); raf.current = requestAnimationFrame(go); };
-  useEffect(() => { if (!run && enter) roll(dur); }, [enter, run]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (i: number) => { if (i === tab) return; mem.tab = i; setTab(i); setX(0); setEnter(n => n + 1); };
-  const rk = QD_REST[e.k], rest: Record<string, number> = {};
-  rk.forEach((key, i) => { const a0 = 0.06 + (i / rk.length) * 0.9, b0 = 0.06 + ((i + 1) / rk.length) * 0.9; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
+  const { t, again } = useRest(run, enter, dur);
+  const pick = (i: number) => pickCase(i, () => setX(0));
+  const rest = restOf(QD_REST[e.k], t, 0.06, 0.9);
   // (at rest, "One or none" ends touching — the lifting is the story's)
   if (!run2 && e.k === 4) rest.u = 0;
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 1 : 0;
@@ -60,7 +57,7 @@ export default function QuadraticBoard({ num1, run, onStatus, onDone, availableW
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={lo} hi={hi} step={e.k === 3 ? 0.5 : 1} c={QD_COL[e.k]} small={small} label="the x tried" onX={setX}><Plate ok={ok}>{ok ? 'answer ✓' : 'not 0'}</Plate></TryBar>
       <div data-qd-try className={`font-extrabold tabular-nums text-center ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`} style={{ color: ok ? '#86efac' : '#e2e8f0' }}>x = {fv(x)}: the left side is {fv(y)}{ok ? ' — an answer!' : ''}</div>
-      <div className="w-full flex justify-center"><BigKey c={QD_COL[e.k]} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={QD_COL[e.k]} icon="again" small={small} onClick={again}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} tabs={TABS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.68, phone: 0.95, low: 220 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

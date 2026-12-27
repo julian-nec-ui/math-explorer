@@ -3,9 +3,10 @@
 // (it. 1063, Julian: "grade 8, Algebra › Working with Letters") Algebraic fractions: tops and bottoms as chips (factors) that move, are struck
 // out in pairs, get multiplied to the same bottom, or turned over — six cases on the card carousel. At rest it does it once by itself;
 // a slider tries any x: the start and the answer give the same number (where the bottom is not 0)
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { restOf, useCases, useRest } from './cases';
 import { BigKey, Plate, TryBar } from './bigKey';
 import { AF_COL, AF_REST, AF_TABS, AfSeg, FracFig, afAt, afExamples, afText, fmtV, type AfEx } from './afGeo';
 import { afStory } from './afStory';
@@ -31,17 +32,12 @@ export function afLines(e: AfEx): ShLine[] {
 
 export default function AlgFracBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), exs = useMemo(() => afExamples(seed), [seed]), run2 = !!run;
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [t, setT] = useState(run ? 0 : 1), [x, setX] = useState(7);
+  const { tab, enter, pick } = useCases(mem, run), [x, setX] = useState(7);
   const e = exs[tab], lines = afLines(e), numRef = useRef<HTMLDivElement>(null);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => afStory(e, k) });
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const dur = 1300 + AF_REST[e.k].length * 950;
-  const roll = (ms: number) => { cancelAnimationFrame(raf.current); let q = 0, l = performance.now(); const go = (n: number) => { q += Math.min(50, n - l); l = n; const v = Math.min(1, q / ms); setT(v); if (v < 1) raf.current = requestAnimationFrame(go); }; setT(0); raf.current = requestAnimationFrame(go); };
-  useEffect(() => { if (!run && enter) roll(dur); }, [enter, run]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (i: number) => { if (i === tab) return; mem.tab = i; setTab(i); setEnter(n => n + 1); };
-  const rk = AF_REST[e.k], rest: Record<string, number> = {};
-  rk.forEach((key, i) => { const a0 = 0.1 + (i / rk.length) * 0.86, b0 = 0.1 + ((i + 1) / rk.length) * 0.86; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
+  const { t, again } = useRest(run, enter, dur);
+  const rest = restOf(AF_REST[e.k], t, 0.1, 0.86);
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 1 : 0;
   const T = afText(e), C = afAt(e, x), ok = C.qv !== null && C.av !== null && Math.abs(C.qv - C.av) < 1e-9;
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
@@ -59,7 +55,7 @@ export default function AlgFracBoard({ num1, run, onStatus, onDone, availableWid
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={1} hi={9} step={1} c={AF_COL[e.k]} small={small} label="the x tried" onX={setX}><Plate ok={ok}>{ok ? 'same ✓' : 'bottom 0'}</Plate></TryBar>
       <div data-af-try className={`font-extrabold tabular-nums text-center text-[#e2e8f0] ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`}>{ok ? <>start = <span className="text-[#86efac]">{fmtV(C.qv)}</span><span className="text-slate-500 mx-2">·</span>answer = <span className="text-[#86efac]">{fmtV(C.av)}</span></> : <span className="text-[#fca5a5]">x = {x}: a bottom is 0 — no value. Try another x.</span>}</div>
-      <div className="w-full flex justify-center"><BigKey c={AF_COL[e.k]} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={AF_COL[e.k]} icon="again" small={small} onClick={again}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} cards={CARDS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.62, phone: 0.9, low: 210 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

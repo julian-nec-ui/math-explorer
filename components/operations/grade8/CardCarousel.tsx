@@ -5,8 +5,8 @@
 // ends (it. 1101, Julian: "as at Volume, no endless scroll"): the first and the last each stop in the middle, their arrow grey, one swipe =
 // one card, and past an end the row gives way a little and swings back (carouselMove); ‹ › round bevelled keys and a row of dots under it (a dot picked, or the dots drawn by a
 // finger / the mouse); the cards follow a finger, the mouse or a trackpad's swipe. Each card: its own little picture and name
-import { useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { bounce, rubber, useSideSwipe } from './carouselMove';
+import { type ReactElement, type ReactNode } from 'react';
+import { useCardRow } from './carouselMove';
 import { remK } from '../../math/remK';
 
 export type Card = { key: string; name: string; icon: ReactNode; c: string };
@@ -19,39 +19,14 @@ const Nav = ({ dir, onClick, small, off }: { dir: -1 | 1; onClick: () => void; s
 );
 
 export function CardCarousel({ items, ix, onPick, small = false, word = 'case' }: { items: Card[]; ix: number; onPick: (i: number) => void; small?: boolean; word?: string }): ReactElement {
-  const n = items.length, go = (i: number) => { const j = Math.max(0, Math.min(n - 1, i)); if (j !== ix) onPick(j); };
+  const n = items.length;
   // (`k`: the browser's letters bigger than 16px — the whole row as much bigger, it. 1098)
   const k = small ? 1 : remK(), W = (small ? 84 : 104) * k, Hh = (small ? 80 : 98) * k, step = (small ? 88 : 110) * k;
-  const drag = useRef<{ x: number; id: number; moved: boolean; raw: number } | null>(null);
-  // (`dx`: towards the neighbour, hardly further; `pull`: the whole row past its end)
-  const [dx, setDx] = useState(0), [pull, setPull] = useState(0);
-  const box = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), drawn = useRef(-1e9);
-  const turn = (dir: -1 | 1) => { if (ix + dir < 0 || ix + dir >= n) bounce(row.current, 0, -dir * (small ? 20 : 26)); else go(ix + dir); };
-  useSideSwipe(box, turn);
-  const move = (raw: number) => {
-    const nb = ix + (raw < 0 ? 1 : -1), len = Math.abs(raw);
-    if (nb < 0 || nb >= n) { setDx(0); setPull(rubber(raw)); return; }
-    setPull(0); setDx(len <= step ? raw : Math.sign(raw) * (step + Math.abs(rubber(len - step)) * 0.4));
-  };
-  // let go: one card on, however far or fast it was drawn; at an end it swings back
-  const end = (e: React.PointerEvent) => {
-    const d = drag.current; if (!d || d.id !== e.pointerId) return;
-    drag.current = null;
-    if (!d.moved) return;
-    setDx(0); setPull(0);
-    if (pull) bounce(row.current, pull); else if (e.type !== 'pointercancel' && Math.abs(d.raw) > 22) go(ix + (d.raw < 0 ? 1 : -1));
-    drawn.current = performance.now();
-  };
-  const dragging = dx !== 0;
-  const dots = useRef(false);
-  const pickDot = (e: React.PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * (n - 1))); };
+  const { go, dx, pull, dragging, box, row, hold, dots } = useCardRow(n, ix, onPick, step, small);
   const cur = items[ix];
   return (
     <div ref={box} data-sh-cards data-no-swipe className="relative mx-auto mb-1 w-full max-w-[44rem] select-none" style={{ height: Math.round(Hh + ((small ? 26 : 30) + (small ? 40 : 46)) * k), touchAction: 'pan-y' }}
-      onPointerDown={e => { if ((e.target as HTMLElement).closest('[data-nav], [data-dots]')) return; if (e.button > 0) return; row.current?.getAnimations().forEach(a => a.cancel()); drag.current = { x: e.clientX, id: e.pointerId, moved: false, raw: 0 }; }}
-      onPointerMove={e => { const d = drag.current; if (!d || d.id !== e.pointerId) return; const m = e.clientX - d.x; if (!d.moved && Math.abs(m) > 6) { d.moved = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } } if (d.moved) { d.raw = m; move(m); } }}
-      onPointerUp={end} onPointerCancel={end}
-      onClickCapture={e => { if (drag.current?.moved || performance.now() - drawn.current < 80) { e.stopPropagation(); e.preventDefault(); } }}>
+      {...hold}>
       <div className="absolute top-0 inset-x-0 overflow-hidden" style={{ height: Hh + (small ? 22 : 26) * k, perspective: 640 * k }}>
         {/* (it lies in front of the cards that lean back: it takes no clicks itself) */}
         <div ref={row} className="absolute inset-0 pointer-events-none" style={{ transformStyle: 'preserve-3d', transform: pull ? `translateX(${pull.toFixed(1)}px)` : undefined }}>
@@ -73,9 +48,7 @@ export function CardCarousel({ items, ix, onPick, small = false, word = 'case' }
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3" style={{ height: (small ? 40 : 46) * k }}>
         <Nav dir={-1} onClick={() => go(ix - 1)} small={small} off={ix <= 0} />
         <span data-dots role="group" aria-label="Cases" className="relative flex items-center gap-2 px-2 py-2 cursor-grab active:cursor-grabbing touch-none"
-          onPointerDown={e => { dots.current = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } pickDot(e); }}
-          onPointerMove={e => { if (dots.current) pickDot(e); }}
-          onPointerUp={() => { dots.current = false; }} onPointerCancel={() => { dots.current = false; }}>
+          {...dots}>
           {items.map((it, i) => <span key={it.key} aria-hidden="true" className="block rounded-full transition-[width,background-color,box-shadow] duration-300" style={{ width: i === ix ? 18 : 8, height: 8, background: i === ix ? it.c : '#4b5563', boxShadow: i === ix ? `0 0 8px color-mix(in srgb, ${it.c} 60%, transparent)` : 'none' }} />)}
         </span>
         <Nav dir={1} onClick={() => go(ix + 1)} small={small} off={ix >= n - 1} />

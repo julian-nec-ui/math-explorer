@@ -3,9 +3,10 @@
 // (it. 1062, Julian: "grade 8, Algebra › Working with Letters") Factoring: the short formulas read backwards — the pieces of a sum put
 // together into one rectangle (or square), its sides the factors. Five tabs; the tiles of Like terms (a common number) and the areas
 // of Short formulas (the rest), played the other way. At rest it builds itself once; a slider tries any x — sum and product agree
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { restOf, useCases, useRest } from './cases';
 import { BigKey, Plate, TryBar } from './bigKey';
 import { LtT, TileFig } from './ltGeo';
 import { AreaFig } from './fmGeo';
@@ -29,17 +30,12 @@ export function fcLines(e: FcEx): ShLine[] {
 
 export default function FactoringBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), exs = useMemo(() => fcExamples(seed), [seed]), run2 = !!run;
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [t, setT] = useState(run ? 0 : 1), [x, setX] = useState(3);
+  const { tab, enter, pick } = useCases(mem, run), [x, setX] = useState(3);
   const e = exs[tab], lines = fcLines(e), numRef = useRef<HTMLDivElement>(null);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => fcStory(e, k) });
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const dur = 1400 + FC_REST[e.k].length * 900;
-  const roll = (ms: number) => { cancelAnimationFrame(raf.current); let q = 0, l = performance.now(); const go = (n: number) => { q += Math.min(50, n - l); l = n; const v = Math.min(1, q / ms); setT(v); if (v < 1) raf.current = requestAnimationFrame(go); }; setT(0); raf.current = requestAnimationFrame(go); };
-  useEffect(() => { if (!run && enter) roll(dur); }, [enter, run]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (i: number) => { if (i === tab) return; mem.tab = i; setTab(i); setEnter(n => n + 1); };
-  const rk = FC_REST[e.k], rest: Record<string, number> = {};
-  rk.forEach((key, i) => { const a0 = 0.06 + (i / rk.length) * 0.9, b0 = 0.06 + ((i + 1) / rk.length) * 0.9; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
+  const { t, again } = useRest(run, enter, dur);
+  const rest = restOf(FC_REST[e.k], t, 0.06, 0.9);
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 2 : t > 0.6 ? 1 : 0, G = P.g ?? 0;
   const T = fcText(e), C = fcAt(e, x);
   // the figure of each case: the parts of the story turned into those of Like terms' tiles or Short formulas' areas
@@ -64,7 +60,7 @@ export default function FactoringBoard({ num1, run, onStatus, onDone, availableW
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={1} hi={9} step={1} c={FC_COL[e.k]} small={small} label="the x tried" onX={setX}><Plate ok>{C.qv === C.av ? 'same ✓' : '≠'}</Plate></TryBar>
       <div data-fc-try className={`font-extrabold tabular-nums text-center text-[#e2e8f0] ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`}>{C.q} = <span className="text-[#86efac]">{C.qv}</span><span className="text-slate-500 mx-2">·</span>{C.ans} = <span className="text-[#86efac]">{C.av}</span></div>
-      <div className="w-full flex justify-center"><BigKey c={FC_COL[e.k]} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={FC_COL[e.k]} icon="again" small={small} onClick={again}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} tabs={TABS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.7, phone: 1.0, low: 220 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

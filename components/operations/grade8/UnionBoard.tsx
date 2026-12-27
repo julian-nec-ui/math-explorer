@@ -7,6 +7,7 @@ import { PickKey, Plate } from './bigKey';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { useCases } from './cases';
 import { has, ivText, num, type Iv } from './ivGeo';
 import { A_COL, B_COL, CAP_COL, CUP_COL, UN_COL, UN_TABS, UnLine, capText, cupText, inter, isPt, relOf, union, unExamples, type UnEx, type UnKey } from './unGeo';
 import { unStory } from './unStory';
@@ -37,7 +38,7 @@ export function unLines({ A, B }: UnEx): ShLine[] {
 export default function UnionBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), base = useMemo(() => unExamples(seed), [seed]), run2 = !!run;
   const [exs, setExs] = useState<UnEx[]>(() => { if (kept.seed !== seed) kept = { seed, exs: unExamples(seed), op: kept.op }; return kept.exs; });
-  const [op, setOp] = useState<0 | 1>(kept.op), [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0));
+  const [op, setOp] = useState<0 | 1>(kept.op), { tab, setTab, enter, pick } = useCases(mem, run);
   const numRef = useRef<HTMLDivElement>(null);
   const ex = exs[tab], { A, B } = ex, lines = unLines(ex);
   const [tryX, setTryX] = useState(ex.x);
@@ -54,7 +55,6 @@ export default function UnionBoard({ num1, run, onStatus, onDone, availableWidth
   const rest = { A: ez(seg(intro, 0, 0.4)), B: ez(seg(intro, 0.18, 0.58)), op, chip: Math.min(seg(intro, 0.75, 1), seg(mix, 0.35, 0.8)),
     cap: got, cup: op ? got * m : 1 - m > 0.001 && got >= 1 ? 1 - m : 0, kL: seg(intro, 0.85, 1), kR: seg(intro, 0.9, 1), x: seg(intro, 0.8, 1), vA: seg(intro, 0.9, 1), vB: seg(intro, 0.9, 1), vx: intro >= 1 ? 1 : 0 };
   const save = (x: UnEx[], t = tab) => { kept = { seed, exs: x, op }; setExs(x); if (t !== tab) { mem.tab = t; setTab(t); } };
-  const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setEnter(n => n + 1); };
   // (one of them changed: the two may stand differently now — they go to that tab, and this one gets its own example back)
   const put = (n: UnEx) => { const t = relOf(n.A, n.B); save(exs.map((x, i) => (i === t ? n : i === tab ? { ...base[tab] } : x)), t); };
   const onSet = (k: UnKey, v: number) => {

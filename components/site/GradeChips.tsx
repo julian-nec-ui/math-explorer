@@ -15,7 +15,6 @@ import { CloseX } from '@/components/ui/CloseX';
 import { glideScroll, guideToField, onPhone, quick } from './guideHand';
 import { easeCubic as ease } from '../math/num';
 
-
 // the operations' colours: as in components/operations/registry.tsx (not imported: the start site stays small)
 const OP = { Addition: '#00cccc', Subtraction: '#ff0066', Multiplication: '#009900', Division: '#5feded', Fractions: '#ff3300', Probabilities: '#efef8f', 'Slope & Lines': '#a78bfa' } as const;
 // (it. 709, Julian) the three chips were Grade 1 · Grade 2 · Grade 3 (from before the Roadmap); now the page's own three

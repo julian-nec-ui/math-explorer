@@ -7,6 +7,7 @@ import { PickKey, Plate } from './bigKey';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { useCases } from './cases';
 import { IV_ALL, IV_COL, IV_TABS, IvLine, has, ivExamples, ivText, kindOf, num, par, ruleText, wholes, type Iv, type IvEx, type IvP } from './ivGeo';
 import { ivStory, triesOf } from './ivStory';
 
@@ -58,7 +59,7 @@ export default function IntervalsBoard({ num1, run, onStatus, onDone, availableW
   const seed = numberValue(num1);
   const base = useMemo(() => ivExamples(seed), [seed]);
   const [exs, setExs] = useState<IvEx[]>(() => { if (kept.seed !== seed) kept = { seed, exs: ivExamples(seed) }; return kept.exs; });
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0));
+  const { tab, setTab, enter, pick } = useCases(mem, run);
   const numRef = useRef<HTMLDivElement>(null);
   const ex = exs[tab], { iv } = ex, [c, cc] = IV_COL[tab], lines = ivLines(ex);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => ivStory(ex, k) });
@@ -74,7 +75,6 @@ export default function IntervalsBoard({ num1, run, onStatus, onDone, availableW
   const seg = (from: number, to: number) => Math.max(0, Math.min(1, (intro - from) / (to - from))), ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
   const rest: IvP = intro >= 1 ? { ...IV_ALL, len: 1 } : { eL: seg(0.05, 0.3), eR: seg(0.4, 0.65), kL: seg(0.15, 0.3), kR: seg(0.5, 0.65), fill: ease(seg(0.15, 0.62)), bL: seg(0.5, 0.75), bR: seg(0.6, 0.85), chip: seg(0.7, 0.95), len: ease(seg(0.75, 1)) };
   const save = (x: IvEx[], t = tab) => { kept = { seed, exs: x }; setExs(x); if (t !== tab) { mem.tab = t; setTab(t); } };
-  const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setEnter(n => n + 1); };
   const put = (next: IvEx) => save(exs.map((x, i) => (i === tab ? next : x)));
   const onSet = (k: 'a' | 'b' | 'x', v: number) => {
     const { lo, hi } = ex;

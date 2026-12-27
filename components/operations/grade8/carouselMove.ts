@@ -3,7 +3,7 @@
 // (it. 1092, Julian: "it turns non-stop, a child no longer knows where he is; it must stop — the last one in the middle; one swipe, one
 // shape, however hard; past the last it goes a little and comes back, calmly, to say: this is the last") how a row with two ends is moved,
 // the shapes' (ShapeCarousel) and the pyramid's bases (PyrCarousel): a trackpad's sideways swipe, a finger or the mouse, and the bounce
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from 'react';
 
 // drawn where there is nothing more: it gives way less and less, 38px at most
 export const rubber = (x: number): number => Math.sign(x) * 38 * (1 - Math.exp(-Math.abs(x) / 90));
@@ -57,4 +57,46 @@ export function useSideSwipe(box: RefObject<HTMLElement | null>, step: (dir: -1 
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
   }, [box]);
+}
+
+/** a row of cards with two ends (CardCarousel, PyrCarousel — each draws its own cards): picked one a swipe, following a finger / the mouse,
+ *  or by the dots under it, a press or drawn along. `step`: from a card to the next (px). `hold` goes on the row's box, `dots` on the dots */
+export function useCardRow(n: number, ix: number, onPick: (i: number) => void, step: number, small: boolean) {
+  const go = (i: number) => { const j = Math.max(0, Math.min(n - 1, i)); if (j !== ix) onPick(j); };
+  const drag = useRef<{ x: number; id: number; moved: boolean; raw: number } | null>(null);
+  // (`dx`: towards the neighbour, hardly further; `pull`: the whole row past its end)
+  const [dx, setDx] = useState(0), [pull, setPull] = useState(0);
+  const box = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), drawn = useRef(-1e9);
+  const turn = (dir: -1 | 1) => { if (ix + dir < 0 || ix + dir >= n) bounce(row.current, 0, -dir * (small ? 20 : 26)); else go(ix + dir); };
+  useSideSwipe(box, turn);
+  const move = (raw: number) => {
+    const nb = ix + (raw < 0 ? 1 : -1), len = Math.abs(raw);
+    if (nb < 0 || nb >= n) { setDx(0); setPull(rubber(raw)); return; }
+    setPull(0); setDx(len <= step ? raw : Math.sign(raw) * (step + Math.abs(rubber(len - step)) * 0.4));
+  };
+  // let go: one on, however far or fast it was drawn; at an end it swings back
+  const end = (e: PointerEvent) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!d.moved) return;
+    setDx(0); setPull(0);
+    if (pull) bounce(row.current, pull); else if (e.type !== 'pointercancel' && Math.abs(d.raw) > 22) go(ix + (d.raw < 0 ? 1 : -1));
+    drawn.current = performance.now();
+  };
+  const dragging = dx !== 0;
+  // (the dots drawn under a finger / the mouse: the one under it is picked, the cards follow)
+  const onDots = useRef(false);
+  const pickDot = (e: PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * (n - 1))); };
+  const hold = {
+    onPointerDown: (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-nav], [data-dots]')) return; if (e.button > 0) return; row.current?.getAnimations().forEach(a => a.cancel()); drag.current = { x: e.clientX, id: e.pointerId, moved: false, raw: 0 }; },
+    onPointerMove: (e: PointerEvent) => { const d = drag.current; if (!d || d.id !== e.pointerId) return; const m = e.clientX - d.x; if (!d.moved && Math.abs(m) > 6) { d.moved = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } } if (d.moved) { d.raw = m; move(m); } },
+    onPointerUp: end, onPointerCancel: end,
+    onClickCapture: (e: MouseEvent) => { if (drag.current?.moved || performance.now() - drawn.current < 80) { e.stopPropagation(); e.preventDefault(); } },
+  };
+  const dots = {
+    onPointerDown: (e: PointerEvent) => { onDots.current = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* (no such pointer) */ } pickDot(e); },
+    onPointerMove: (e: PointerEvent) => { if (onDots.current) pickDot(e); },
+    onPointerUp: () => { onDots.current = false; }, onPointerCancel: () => { onDots.current = false; },
+  };
+  return { go, dx, pull, dragging, box, row, hold, dots };
 }

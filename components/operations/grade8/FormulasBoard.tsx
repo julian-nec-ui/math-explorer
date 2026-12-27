@@ -3,9 +3,10 @@
 // (it. 1061, Julian: "grade 8, Algebra › Working with Letters") Short formulas: each one drawn as an area, its pieces coming as the voice
 // names them. Four tabs: (a + b)², (a − b)², (a − b)(a + b), (x + p)(x + q). At rest it builds itself once; a slider tries any x — both
 // sides give the same number. Stands on the shell like Like terms
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
+import { restOf, useCases, useRest } from './cases';
 import { BigKey, Plate, TryBar } from './bigKey';
 import { AreaFig, FM_COL, FM_REST, FM_TABS, FmT, fmAt, fmExamples, fmText, type FmEx } from './fmGeo';
 import { fmStory } from './fmStory';
@@ -28,17 +29,12 @@ export function fmLines(e: FmEx): ShLine[] {
 
 export default function FormulasBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
   const seed = numberValue(num1), exs = useMemo(() => fmExamples(seed), [seed]), run2 = !!run;
-  const [tab, setTab] = useState(mem.tab), [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [t, setT] = useState(run ? 0 : 1), [x, setX] = useState(3);
+  const { tab, enter, pick } = useCases(mem, run), [x, setX] = useState(3);
   const e = exs[tab], lines = fmLines(e), numRef = useRef<HTMLDivElement>(null);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => fmStory(e, k) });
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const dur = 1400 + FM_REST[e.k].length * 850;
-  const roll = (ms: number) => { cancelAnimationFrame(raf.current); let q = 0, l = performance.now(); const go = (n: number) => { q += Math.min(50, n - l); l = n; const v = Math.min(1, q / ms); setT(v); if (v < 1) raf.current = requestAnimationFrame(go); }; setT(0); raf.current = requestAnimationFrame(go); };
-  useEffect(() => { if (!run && enter) roll(dur); }, [enter, run]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (i: number) => { if (i === tab) return; mem.tab = i; setTab(i); setEnter(n => n + 1); };
-  const rk = FM_REST[e.k], rest: Record<string, number> = {};
-  rk.forEach((key, i) => { const a0 = 0.08 + (i / rk.length) * 0.88, b0 = 0.08 + ((i + 1) / rk.length) * 0.88; rest[key] = Math.max(0, Math.min(1, (t - a0) / (b0 - a0))); });
+  const { t, again } = useRest(run, enter, dur);
+  const rest = restOf(FM_REST[e.k], t, 0.08, 0.88);
   const P = run2 ? p : rest, eq = run2 ? p.eq ?? 0 : t > 0.97 ? 2 : t > 0.5 ? 1 : 0;
   const T = fmText(e), C = fmAt(e, x);
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
@@ -56,7 +52,7 @@ export default function FormulasBoard({ num1, run, onStatus, onDone, availableWi
     <div className="w-full flex flex-col items-center gap-2 pt-1" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <TryBar x={x} lo={1} hi={9} step={1} c={FM_COL[e.k]} small={small} label="the x tried" onX={setX}><Plate ok>{C.qv === C.av ? 'same ✓' : '≠'}</Plate></TryBar>
       <div data-fm-try className={`font-extrabold tabular-nums text-center text-[#e2e8f0] ${small ? 'text-[0.9rem]' : 'text-[1.05rem]'}`}>{C.q} = <span className="text-[#86efac]">{C.qv}</span><span className="text-slate-500 mx-2">·</span>{C.ans} = <span className="text-[#86efac]">{C.av}</span></div>
-      <div className="w-full flex justify-center"><BigKey c={FM_COL[e.k]} icon="again" small={small} onClick={() => roll(dur)}>Show it again</BigKey></div>
+      <div className="w-full flex justify-center"><BigKey c={FM_COL[e.k]} icon="again" small={small} onClick={again}>Show it again</BigKey></div>
     </div>
   );
   return <BoardShell mem={mem} tabs={TABS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.7, phone: 1.0, low: 220 }} availableWidth={availableWidth} availableHeight={availableHeight} />;
