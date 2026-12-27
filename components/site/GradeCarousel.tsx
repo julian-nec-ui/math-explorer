@@ -285,7 +285,7 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
           if (!d || d.id !== e.pointerId) return;
           const dx = e.clientX - d.x;
           // (it. 1135) a turned card, its words scrolled by a finger a little aslant: only a clear move sideways goes to another card
-          if (!moved.current && Math.abs(dx) > (flipRef.current >= 0 ? Math.max(14, 1.5 * Math.abs(e.clientY - d.y)) : 6)) {
+          if (!moved.current && Math.abs(dx) > (flipRef.current >= 0 ? Math.max(14, (e.pointerType === 'mouse' ? 1.5 : 1) * Math.abs(e.clientY - d.y)) : 6)) {
             moved.current = true; live.current = true; setFlip(-1);
             try { stage.current?.setPointerCapture(e.pointerId); } catch { /* the pointer already gone */ }
           }

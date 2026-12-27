@@ -98,7 +98,9 @@
 @media (max-width: 359.98px) { .site-car-narrow .site-car-hint { font-size: 10.5px; letter-spacing: 0.02em; gap: 4px; } .site-car-narrow .site-car-fi { width: 20px; height: 16px; } }
 /* (it. 1135, Julian) a turned card whose words don't fit: a small bar on its right edge, the edge's line through the bar's middle, in the edge's colour, a
    little lighter to be seen (CardScroll.tsx). It lies in the plane of the back face; the browser's own bar is hidden there */
-.site-car-back { scrollbar-width: none; }
+/* (it. 1136, Julian: on a phone the first swipe on a turned card only turned it back) the back scrolls by itself, so the stage's touch-action doesn't reach
+   it: the browser took the sideways swipe for a scroll and cut ours off. Up and down is its, sideways is the carousel's */
+.site-car-back { scrollbar-width: none; touch-action: pan-y; }
 .site-car-back::-webkit-scrollbar { display: none; }
 .site-car-sb { position: absolute; inset: 0; pointer-events: none; transform: rotateY(180deg) translateZ(14px); backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s 0.4s; }
 .site-car-sb.is-on { opacity: 1; visibility: visible; transition-delay: 0.1s, 0s; }

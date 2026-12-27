@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec)
+Julian first asked for a pause before the halves (tried: 250 ms, the background alone meanwhile), then instead: no pause, but a slower start — they appear smoothly, then go on with their animation.
+- GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
+- From one window to another the halves show while the old one goes: no empty moment.
+- Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.
+
 ### 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec)
 Julian, after 1119: on a computer the open window went too slowly and hid the 3D of the halves; on his phone it still flashed — he thought it was the shade the pressed button gets. He was right about it.
 - This replaces, in 1119, "stays opaque" and "covered, it takes the new words": the window on show now fades (opacity only) in 125 ms (`AWAY`), takes the new words unseen (`turn`), and the halves come over the background, as at the first opening. They start with the press (their slow start: 1121), so there is no empty moment between the two (waiting for the window to be gone made one: the emblem alone, bright — looked like a flash itself).

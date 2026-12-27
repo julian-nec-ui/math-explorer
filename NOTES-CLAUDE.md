@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1135) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1136) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -731,6 +731,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec)
+Julian: on his phone the first swipe on a turned card only turned it back, the second one moved the carousel; wanted: the drum goes round and the card turns back at the same time.
+- Cause: the back of a card scrolls by itself (`overflow: auto`), so the stage's `touch-action: pan-y` doesn't reach it: the browser took the sideways swipe for a scroll and sent `pointercancel`. **Anything that scrolls inside a swiped thing needs its own `touch-action`.**
+- site/css/carousels.css `.site-car-back { touch-action: pan-y }`; GradeCarousel: with a finger, more sideways than down is enough (1.5 times stays for the mouse).
+- Seen with made-up touches, old / new: 844×390, 412×860, 820×1180, 1180×820, swipes left, right, aslant: none of them moved the drum before, all do now; up and down still reads. The 12 mouse gestures of 1135 as before. TO CONFIRM by Julian: his phone.
+
 ### 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec)
 Julian: a turned card whose words don't fit said nothing about it. First a round arrow in the corner (shown, not liked), then his idea: a small bar ON the card's right edge, the line through its middle, in the edge's colour.
 - `site/CardScroll.tsx` + css at the end of site/css/carousels.css: 5 × 58 px, between the two round corners; only where the words don't fit. With a mouse only while it is over the card, back where it was left; on a touch screen always there (no hover).
@@ -814,9 +820,3 @@ Julian: Export PDF off and a still "…" for about 4 s (Volume, all 14 lessons, 
 - The still "…" was not all: PdfDoc made every card, then every page, in one go, and the browser stood still 1.8 + 1.4 + 1.3 s (no animation, no Cancel). Now a few at a time (`upto`, `go`, about `BUSY_MS` = 40 ms a go; ItemView and PageView are `memo`): the longest stop is 0.25–0.4 s, all of it 3.6–4.4 s instead of 5 (Julian's dev server), Cancel answers meanwhile. The count is told only once the last page is drawn and none runs over its foot.
 - Measuring in the built-in browser while its pane is hidden: requestAnimationFrame comes once a second (false "gaps" of 1000 ms); use a MessageChannel beat.
 - Seen: Volume, all lessons and one lesson (exported to the end, the file not saved), a test's results, All / Missed; 1440×900, 844×390, 390, 380, 360 and 320 wide (under 380: "Working / on pages" on two lines, clear of Cancel).
-
-### 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec)
-Julian first asked for a pause before the halves (tried: 250 ms, the background alone meanwhile), then instead: no pause, but a slower start — they appear smoothly, then go on with their animation.
-- GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
-- From one window to another the halves show while the old one goes: no empty moment.
-- Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.
