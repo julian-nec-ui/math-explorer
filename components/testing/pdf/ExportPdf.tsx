@@ -11,7 +11,7 @@
 // How: the pages are laid out off the screen (the cards measured, then put on pages), each page drawn to a picture at
 // 300 dpi (html-to-image), and the pictures put into a PDF (pdfWrite)
 import { KeyWords } from '../../ui/KeyIcon';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
@@ -46,6 +46,7 @@ import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
 import { PdfProgress } from './PdfProgress';
+import { TotalPages, usePagesShown } from './PdfCount';
 import { lessonFile } from './pdfName';
 import { HEAD, HeadName, LESSONS_CRUMB, PdfHead, crumbsOf, type Crumb } from './PdfHead';
 
@@ -179,7 +180,8 @@ function PicWork({ page }: { page: Page }): ReactElement {
 
 type Item = { kind: 'title'; li: number } | { kind: 'sec'; li: number; label: string } | { kind: 'step'; li: number; page: Page } | { kind: 'demo'; li: number; c: DemoChunk }
   | { kind: 'trycols'; li: number; xs: TryCol[] } | { kind: 'tryprob'; li: number; x: TryProb } | { kind: 'anstitle'; li: number } | { kind: 'ans'; li: number; lines: string[] };
-function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
+// (memo: a card made once stays as it is while the next ones come — PdfDoc)
+const ItemView = memo(function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
   const l = doc.lessons[it.li];
   if (it.kind === 'title') return (
     <div className="pb-1">
@@ -207,7 +209,22 @@ function ItemView({ it, doc }: { it: Item; doc: Doc }): ReactElement {
       <div className="flex-1 min-w-[220px] text-[15px] leading-[1.45] text-zinc-100 [&_b:not([style])]:text-[#00ccff] [text-wrap:pretty]">{fracNodes(it.page.text)}</div>
     </div>
   );
-}
+});
+
+const PageView = memo(function PageView({ pg, k, of, items, doc, stamp }: { pg: number[]; k: number; of: number; items: Item[]; doc: Doc; stamp: Stamp | null }): ReactElement {
+  const l = doc.lessons[items[pg[0]].li];
+  const answers = items[pg[0]].kind === 'anstitle' || items[pg[0]].kind === 'ans';
+  return (
+    <div data-pdf-page={k} data-pdf-li={items[pg[0]].li} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
+      <PdfHead crumbs={doc.crumbs} right={answers ? <><HeadName>Answers</HeadName><div>Try it, lesson by lesson</div></> : <><HeadName>Lesson {l.n}</HeadName><div className="font-bold text-zinc-100">{l.def.title}</div></>} />
+      <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
+      <PdfStampFoot stamp={stamp} page={k + 1} pages={of} />
+    </div>
+  );
+});
+
+// (it. 1122) how long one go at the pages may keep the browser busy
+const BUSY_MS = 40;
 
 // the whole document, off the screen: first the cards in one column (to measure them), then put on pages
 function PdfDoc({ doc, onLaid, stamp = null }: { doc: Doc; onLaid: (pages: number) => void; stamp?: Stamp | null }): ReactElement {
@@ -231,13 +248,30 @@ function PdfDoc({ doc, onLaid, stamp = null }: { doc: Doc; onLaid: (pages: numbe
   // the pages are drawn each is checked: a card still past the foot → more room kept, the pages laid out again
   const [slack, setSlack] = useState(SLACK);
   const wrap = useRef<HTMLDivElement>(null);
+  // (it. 1122, Julian: 60 pages took seconds with nothing moving) the cards, then the pages, a few at a time (`upto`: made so
+  // far) — all at once they held the browser for 1–2 seconds, three times: no dots, no Cancel. Each go is as many as fit in
+  // about BUSY_MS, by how long the last one took
+  const [upto, setUpto] = useState(0);
+  const go = useRef({ at: 0, n: 0, size: 2 });
+  const again = useRef(false); // (a page ran over its foot: this count isn't the one)
+  const all = pages ? pages.length : items.length;
   useLayoutEffect(() => {
-    if (!pages || !wrap.current) return;
-    let over = 0;
-    wrap.current.querySelectorAll<HTMLElement>('[data-pdf-page]').forEach(pg => over = Math.max(over, pageOver(pg)));
-    if (over > 0 && slack < 400) { setSlack(x => x + over + 8); setPages(null); }
-  }, [pages, slack]);
+    if (!pages) { if (col.current && upto) void col.current.offsetHeight; }
+    else if (wrap.current) {
+      let over = 0;
+      for (const pg of Array.from(wrap.current.children).slice(upto >= all ? 0 : go.current.n)) over = Math.max(over, pageOver(pg as HTMLElement));
+      again.current = over > 0 && slack < 400;
+      if (again.current) { setSlack(x => x + over + 8); setPages(null); setUpto(0); return; }
+    }
+    if (upto) { const ms = Math.max(1, performance.now() - go.current.at), g = go.current; g.size = Math.max(1, Math.min(g.size * 2, 10, Math.round(((upto - g.n) * BUSY_MS) / ms))); }
+  }, [pages, slack, upto, all]);
   useEffect(() => {
+    if (upto >= all) return;
+    const t = window.setTimeout(() => { go.current.at = performance.now(); go.current.n = upto; setUpto(Math.min(all, upto + go.current.size)); }, 0);
+    return () => window.clearTimeout(t);
+  }, [upto, all, pages]);
+  useEffect(() => {
+    if (pages || upto < items.length) return;
     let live = true;
     void (async () => {
       await document.fonts.ready;
@@ -255,25 +289,17 @@ function PdfDoc({ doc, onLaid, stamp = null }: { doc: Doc; onLaid: (pages: numbe
         cur.push(i);
       });
       brk();
+      go.current.size = 1;
+      setUpto(0);
       setPages(out);
     })();
     return () => { live = false; };
-  }, [items, slack]);
-  useEffect(() => { if (pages) onLaid(pages.length); }, [pages, onLaid]);
-  if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.map((it, i) => <div key={i}><ItemView it={it} doc={doc} /></div>)}</div>;
+  }, [items, slack, pages, upto]);
+  useEffect(() => { if (pages && upto >= pages.length && !again.current) onLaid(pages.length); }, [pages, upto, onLaid]);
+  if (!pages) return <div ref={col} className="flex flex-col" style={{ width: PW - 2 * PAD_X }}>{items.slice(0, upto).map((it, i) => <div key={i}><ItemView it={it} doc={doc} /></div>)}</div>;
   return (
     <div ref={wrap}>
-      {pages.map((pg, k) => {
-        const l = doc.lessons[items[pg[0]].li];
-        const answers = items[pg[0]].kind === 'anstitle' || items[pg[0]].kind === 'ans';
-        return (
-          <div key={k} data-pdf-page={k} data-pdf-li={items[pg[0]].li} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
-            <PdfHead crumbs={doc.crumbs} right={answers ? <><HeadName>Answers</HeadName><div>Try it, lesson by lesson</div></> : <><HeadName>Lesson {l.n}</HeadName><div className="font-bold text-zinc-100">{l.def.title}</div></>} />
-            <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
-            <PdfStampFoot stamp={stamp} page={k + 1} pages={pages.length} />
-          </div>
-        );
-      })}
+      {pages.slice(0, upto).map((pg, k) => <PageView key={k} pg={pg} k={k} of={pages.length} items={items} doc={doc} stamp={stamp} />)}
     </div>
   );
 }
@@ -346,6 +372,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
     };
   }, [list, at, opLabel, grade]);
   const [pages, setPages] = useState(0);
+  const shown = usePagesShown(pages);
   const [phase, setPhase] = useState<Phase>({ at: 'idle' });
   // (it. 879, Julian) A4 in colour or in grey (a black-and-white printer; a smaller file)
   const [grey, setGrey] = useState(false);
@@ -450,13 +477,11 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         {/* (it. 888, Julian) Colour | Grey exactly as wide as Cancel · Export PDF under it, its two halves equal, Colour over
             Cancel; 24px from the last line above, 24px to the buttons. (it. 889, Julian) the two stand 10px from the window's
             right edge and its bottom edge (the same both ways); at their left, Total pages — the number big, A4 under it.
-            While the pages are counted: "…" (a long "Counting the pages…" pushed them out of the window for a moment) */}
+            While the pages are counted: "Working on pages" and the dots (it. 1122, PdfCount) */}
         <div className={`relative mt-6 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-6 -mr-[6px] sm:-mr-[10px] ${phase.at === 'idle' ? '-mb-[6px] sm:-mb-[10px]' : ''}`}>
           <div className="row-span-2 self-stretch flex flex-col justify-center min-w-0">
-            <span className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-zinc-500">Total pages</span>
             {/* (it. 889, Julian) 25% smaller (2 → 1.5rem), etched metallic white; "Format A4", so it says what it is */}
-            <span className="mt-1 text-[1.5rem] leading-none font-black tabular-nums bg-linear-[180deg,#ffffff_0%,#d9dee5_55%,#a9b1bb_100%] bg-clip-text text-transparent [filter:drop-shadow(0_-1px_0_rgba(0,0,0,0.75))_drop-shadow(0_1px_0_rgba(255,255,255,0.18))]">{pages || '…'}</span>
-            <span className="mt-1.5 text-[0.78rem] text-zinc-400">Format A4</span>
+            <TotalPages n={shown} look="bg-linear-[180deg,#ffffff_0%,#d9dee5_55%,#a9b1bb_100%] bg-clip-text text-transparent [filter:drop-shadow(0_-1px_0_rgba(0,0,0,0.75))_drop-shadow(0_1px_0_rgba(255,255,255,0.18))]" />
           </div>
           {/* (it. 890, Julian: too flat — which one is pressed?) two keys in a sunken tray (globals.css .mx-cg-*): the one not
               chosen stands up (a key with its edge under it, faded); the chosen one is pressed in — down 2px, its edge
@@ -486,7 +511,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
           {phase.at !== 'done' && (
             <div className="col-start-2 row-start-2 flex justify-end gap-(--k-gap)">
               <button type="button" className={DIALOG_CANCEL} onClick={tryClose}><KeyWords n="close" t="Cancel" /></button>
-              <button type="button" disabled={!pages || phase.at === 'run'} className={DIALOG_YES} onClick={() => void run()}><KeyWords n="download" t={phase.at === 'run' ? 'Exporting…' : 'Export PDF'} /></button>
+              <button type="button" disabled={!shown || phase.at === 'run'} className={DIALOG_YES} onClick={() => void run()}><KeyWords n="download" t={phase.at === 'run' ? 'Exporting…' : 'Export PDF'} /></button>
             </div>
           )}
         </div>

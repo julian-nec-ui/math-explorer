@@ -456,6 +456,25 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   background: radial-gradient(circle, #fff 0%, rgba(196, 181, 253, 0.8) 40%, transparent 70%); }
 .mx-pdf-fill.mx-pdf-full { background: linear-gradient(90deg, #22c55e, #4ade80); }
 .mx-pdf-fill.mx-pdf-full::after { display: none; }
+/* (it. 1122, Julian) the pages being counted (PdfCount): five small dots, a metallic white light going through them and back.
+   Each dot has the light of the way to the right (::before) and of the way back (::after; the two ends have only one), the same
+   pulse, each in its turn: 8 steps there and back; as one goes out the next comes up */
+.mx-pdf-dots { --step: 0.12s; display: inline-flex; align-items: center; gap: 0.1rem; height: 1.5rem; }
+.mx-pdf-dots i { position: relative; width: 0.36rem; height: 0.36rem; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #7b7d80 0%, #6c6a80 38%, #4d427d 100%); }
+.mx-pdf-dots i::before, .mx-pdf-dots i:not(:first-child):not(:last-child)::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0%, #f1f4f8 45%, #b4bcc6 100%); box-shadow: 0 0 0.32rem 0.07rem rgba(232, 238, 250, 0.7);
+  opacity: 0; will-change: transform, opacity; animation: mxPdfLight calc(8 * var(--step)) ease-in-out infinite; animation-delay: calc((var(--k) - 8) * var(--step)); }
+.mx-pdf-dots i:not(:first-child):not(:last-child)::after { animation-delay: calc(var(--k) * -1 * var(--step)); }
+@keyframes mxPdfLight { 0%, 100% { opacity: 1; transform: scale(1.07); } 18%, 82% { opacity: 0; transform: scale(1); } }
+/* (then the dots go out, and the three lines come softly from above, one after another) */
+.mx-pdf-count:not(.is-done) .mx-pdf-total { visibility: hidden; }
+.mx-pdf-work { transition: opacity 0.18s ease-out; }
+.is-done > .mx-pdf-work { opacity: 0; pointer-events: none; }
+.is-done > .mx-pdf-work .mx-pdf-dots i::before, .is-done > .mx-pdf-work .mx-pdf-dots i::after { animation-play-state: paused; }
+.is-done > .mx-pdf-total > * { animation: mxPdfFall 0.5s cubic-bezier(0.22, 0.9, 0.3, 1) 0.08s backwards; }
+.is-done > .mx-pdf-total > :nth-child(2) { animation-delay: 0.2s; }
+.is-done > .mx-pdf-total > :nth-child(3) { animation-delay: 0.32s; }
+@keyframes mxPdfFall { from { opacity: 0; transform: translateY(-0.9rem); } }
 @keyframes mxPdfPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
 @keyframes mxPdfSweep { from { left: -40px; } to { left: 100%; } }
 

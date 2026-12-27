@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 export type Mode = 'learning' | 'lessons' | 'testing';
 
@@ -23,11 +23,13 @@ export const FitScale = ({ children, pad = 12, left = false }: { children: React
 // A two-way switch (Julian): a knob slides between the two halves; the active half's name is lit (the first: cyan, the
 // second: amber). A click picks the half under it, clicking the active half does nothing; the keyboard (detail 0)
 // toggles. `ms`: how long the knob takes to slide over
+// (it. 1123, Julian) `hovers`: with the mouse over it, the chosen part's knob darkens (also while it slides), another part gets
+// its own colour, very dark — one for each part (ui/keys.css .mx-seg)
 // (it. 316) also three parts (Learning · Lessons · Testing): the knob a third wide; `knobs`: each part's knob colours
 const CYAN_KNOB = 'bg-linear-to-b from-cyan-500 to-cyan-700 shadow-[0_0_10px_rgba(6,182,212,0.45),inset_0_1px_0_rgba(255,255,255,0.3)]';
 const AMBER_KNOB = 'bg-linear-to-b from-amber-500 to-amber-700 shadow-[0_0_10px_rgba(245,158,11,0.45),inset_0_1px_0_rgba(255,255,255,0.3)]';
 export const VIOLET_KNOB = 'bg-linear-to-b from-violet-500 to-violet-700 shadow-[0_0_10px_rgba(139,92,246,0.5),inset_0_1px_0_rgba(255,255,255,0.3)]';
-export function SlideToggle<T extends string>({ value, options, labels, onChange, disabled = false, ms = 300, ariaLabel, className = 'w-[13rem]', labelClass = 'text-[11px] tracking-wider', ease, knobs, square = false }: { value: T; options: readonly T[]; labels: readonly ReactNode[]; onChange: (v: T) => void; disabled?: boolean; ms?: number; ariaLabel: string; className?: string; labelClass?: string; ease?: string; knobs?: readonly string[] ; square?: boolean }): ReactElement {
+export function SlideToggle<T extends string>({ value, options, labels, onChange, disabled = false, ms = 300, ariaLabel, className = 'w-[13rem]', labelClass = 'text-[11px] tracking-wider', ease, knobs, square = false, hovers }: { value: T; options: readonly T[]; labels: readonly ReactNode[]; onChange: (v: T) => void; disabled?: boolean; ms?: number; ariaLabel: string; className?: string; labelClass?: string; ease?: string; knobs?: readonly string[] ; square?: boolean; hovers?: readonly string[] }): ReactElement {
   const n = options.length;
   const at = Math.max(0, options.indexOf(value));
   const second = at > 0;
@@ -84,17 +86,17 @@ export function SlideToggle<T extends string>({ value, options, labels, onChange
         if (v !== value) onChange(v);
       }}
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-      className={`relative grid shrink-0 ${className} h-[1.875rem] p-[3px] ${square ? 'rounded-[0.6rem]' : 'rounded-full'} border border-zinc-700 bg-zinc-900/80 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] cursor-pointer touch-pan-y select-none disabled:cursor-default disabled:opacity-40 disabled:grayscale-[0.75] focus-visible:outline-2 focus-visible:outline-cyan-400`}
+      className={`${hovers ? 'mx-seg ' : ''}relative grid shrink-0 ${className} h-[1.875rem] p-[3px] ${square ? 'rounded-[0.6rem]' : 'rounded-full'} border border-zinc-700 bg-zinc-900/80 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] cursor-pointer touch-pan-y select-none disabled:cursor-default disabled:opacity-40 disabled:grayscale-[0.75] focus-visible:outline-2 focus-visible:outline-cyan-400`}
     >
       {/* the knob: under the active half, sliding from one to the other */}
       <span
         ref={knobRef}
         aria-hidden="true"
         style={{ width: `calc((100% - 6px) / ${n})`, ...(drag !== null ? { translate: `${drag}px 0`, transitionDuration: '0ms' } : { ...motion, translate: `${at * 100}% 0` }) }}
-        className={`absolute top-[3px] bottom-[3px] left-[3px] ${square ? 'rounded-[0.42rem]' : 'rounded-full'} transition-[translate,background-color,box-shadow] ${knobLook}`}
+        className={`mx-seg-knob absolute top-[3px] bottom-[3px] left-[3px] ${square ? 'rounded-[0.42rem]' : 'rounded-full'} transition-[translate,background-color,box-shadow] ${knobLook}`}
       />
       {options.map((o, n) => (
-        <span key={o} style={{ transitionDuration: `${Math.min(ms, 600)}ms` }} className={`relative z-10 flex items-center justify-center ${labelClass} font-black uppercase whitespace-nowrap transition-colors ${value === o ? 'text-white' : 'text-zinc-500'}`}>
+        <span key={o} data-on={value === o || undefined} style={{ transitionDuration: `${Math.min(ms, 600)}ms`, ...(hovers ? { '--seg': hovers[n] } : {}) } as CSSProperties} className={`mx-seg-part relative z-10 flex items-center justify-center ${labelClass} font-black uppercase whitespace-nowrap transition-colors ${value === o ? 'text-white' : 'text-zinc-500'}`}>
           {labels[n]}
         </span>
       ))}
@@ -112,7 +114,7 @@ const MODES = ['learning', 'lessons', 'testing'] as const;
 export function ModeToggle({ mode, onChange, disabled = false }: { mode: Mode; onChange: (m: Mode) => void; disabled?: boolean }): ReactElement {
   return (
     <SlideToggle value={mode} options={MODES} labels={[<FitScale key="l" pad={6}>Learning</FitScale>, <FitScale key="s" pad={6}>Lessons</FitScale>, <FitScale key="t" pad={6}>Testing</FitScale>]} onChange={onChange} disabled={disabled} ms={1500} ease="cubic-bezier(0.16, 1, 0.3, 1)"
-      square knobs={[CYAN_KNOB, VIOLET_KNOB, AMBER_KNOB]} className="w-[14rem] max-[23.75rem]:w-[12.75rem]" labelClass="text-[10px] tracking-wide max-[23.75rem]:tracking-normal"
+      square knobs={[CYAN_KNOB, VIOLET_KNOB, AMBER_KNOB]} hovers={['#0b3440', '#2a1a52', '#45260a']} className="w-[14rem] max-[23.75rem]:w-[12.75rem]" labelClass="text-[10px] tracking-wide max-[23.75rem]:tracking-normal"
       ariaLabel={mode === 'testing' ? 'Testing mode (switch to learning mode)' : mode === 'lessons' ? 'Lessons mode (switch to testing mode)' : 'Learning mode (switch to lessons or testing mode)'} />
   );
 }

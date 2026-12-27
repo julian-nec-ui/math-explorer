@@ -16,6 +16,7 @@ import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
 import { DPI_RATIO, GAP, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageOver, pageWords, schoolOf, toGrey } from './ExportPdf';
 import { drawn } from '../drawn';
 import { PdfProgress } from './PdfProgress';
+import { TotalPages, usePagesShown } from './PdfCount';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
@@ -172,6 +173,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   const [onlyMissed, setOnlyMissed] = useState(false);
   const [grey, setGrey] = useState(false);
   const [pages, setPages] = useState(0);
+  const shown = usePagesShown(pages);
   const [phase, setPhase] = useState<Phase>({ at: 'idle' });
   // (it. 990, Julian) while exporting, Colour / Grey and Export PDF are off and only Cancel answers — it asks first:
   // "Do you really want to cancel this export?" (Yes stops it and closes; No goes on). The ✕, Esc and a click outside
@@ -269,14 +271,12 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         </div>
         <div className="relative mt-5 flex items-end justify-between gap-3">
           <div className="flex flex-col">
-            <span className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-zinc-500">Total pages</span>
-            <span className="mt-1 text-[1.5rem] leading-none font-black tabular-nums text-white">{pages || '…'}</span>
-            <span className="mt-1.5 text-[0.78rem] text-zinc-400">Format A4</span>
+            <TotalPages n={shown} look="text-white" />
           </div>
           {phase.at !== 'done' && (
             <div className="flex gap-(--k-gap)">
               <button type="button" className={DIALOG_CANCEL} onClick={tryClose}><KeyWords n="close" t="Cancel" /></button>
-              <button type="button" disabled={!pages || phase.at === 'run'} className={DIALOG_YES} onClick={() => void run()}><KeyWords n="download" t={phase.at === 'run' ? 'Exporting…' : 'Export PDF'} /></button>
+              <button type="button" disabled={!shown || phase.at === 'run'} className={DIALOG_YES} onClick={() => void run()}><KeyWords n="download" t={phase.at === 'run' ? 'Exporting…' : 'Export PDF'} /></button>
             </div>
           )}
         </div>

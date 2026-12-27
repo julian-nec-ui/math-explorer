@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1121) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1123) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1230,3 +1230,15 @@ Julian first asked for a pause before the halves (tried: 250 ms, the background 
 - GradeChips: no delay any more (1120's 50 ms gone too). `eased(t)`: over `SLOW` = 500 ms the halves gather their usual speed from standing still, then the movement is exactly the one before; the whole takes 250 ms longer. The group shows softly over `SOFT` = 350 ms, everywhere and at the first opening too (before: 150 / 300, and at once on a computer's first opening). The computer's edge is sampled with the same frames now.
 - From one window to another the halves show while the old one goes: no empty moment.
 - Fast presses: the fade is hurried with the halves. Phone's memory: out of memory 0; one small piece late at the very start or under the halves at the end, as in 1120.
+
+### 1122 — Export PDF: something moves while the pages are counted (26 Dec)
+Julian: Export PDF off and a still "…" for about 4 s (Volume, all 14 lessons, 59 pages): nobody knows what is happening. Dots like ping-pong, a short one for a few pages too; the number and the key when the pages are ready.
+- `pdf/PdfCount.tsx`, in both windows (lessons, test results): "Working on pages" over five small dots close together; a metallic white light goes through them, one to the next (each glows, 7% bigger, then goes out), and bounces back and forth (globals.css `.mx-pdf-dots`, `--step` 0.12 s, `mxPdfLight`; opacity and transform only). Ready: "Total pages", the number, "Format A4" come softly from above one after another (`mxPdfFall`), Export PDF lights up. The two lie one over the other, so nothing in the window moves. `usePagesShown`: one way of the light at least (`COUNT_MS` 480 = 4 steps) — one lesson takes about that anyway. (Tried first: three dots growing small → biggest, there and back: Julian wanted this instead.)
+- The still "…" was not all: PdfDoc made every card, then every page, in one go, and the browser stood still 1.8 + 1.4 + 1.3 s (no animation, no Cancel). Now a few at a time (`upto`, `go`, about `BUSY_MS` = 40 ms a go; ItemView and PageView are `memo`): the longest stop is 0.25–0.4 s, all of it 3.6–4.4 s instead of 5 (Julian's dev server), Cancel answers meanwhile. The count is told only once the last page is drawn and none runs over its foot.
+- Measuring in the built-in browser while its pane is hidden: requestAnimationFrame comes once a second (false "gaps" of 1000 ms); use a MessageChannel beat.
+- Seen: Volume, all lessons and one lesson (exported to the end, the file not saved), a test's results, All / Missed; 1440×900, 844×390, 390, 380, 360 and 320 wide (under 380: "Working / on pages" on two lines, clear of Cancel).
+
+### 1123 — Learning · Lessons · Testing: a hover (26 Dec)
+Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
+- `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.
+- This goes, for this switch, over "no hover on the option already chosen" (17 Dec), which stays for Colour | Grey. The other switches (Autoplay | Step by step …) have no hover still: not asked.
