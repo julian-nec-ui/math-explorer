@@ -71,8 +71,8 @@ export function jpegPdf(pages: PdfPage[], title: string): Blob {
     obj(a + 1, [`<< /Length ${draw.length} >>\nstream\n`, draw, '\nendstream']);
     obj(a + 2, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`, p.jpeg, '\nendstream']);
   });
-  // (to the top of the page, the reader's own zoom kept)
-  links.forEach((ls, i) => ls.forEach((l, k) => obj(first[i] + k, [`<< /Type /Annot /Subtype /Link /Rect [${num(l.x)} ${num(A4_H - l.y - l.h)} ${num(l.x + l.w)} ${num(A4_H - l.y)}] /Border [0 0 0] /F 4 /Dest [${5 + 3 * (l.to - 1)} 0 R /XYZ 0 ${A4_H} 0] >>`])));
+  // (to the top of the page, the reader's own zoom kept; it. 1127: written as an action, "go to" — some readers on phones look only for that)
+  links.forEach((ls, i) => ls.forEach((l, k) => obj(first[i] + k, [`<< /Type /Annot /Subtype /Link /Rect [${num(l.x)} ${num(A4_H - l.y - l.h)} ${num(l.x + l.w)} ${num(A4_H - l.y)}] /Border [0 0 0] /F 4 /A << /Type /Action /S /GoTo /D [${5 + 3 * (l.to - 1)} 0 R /XYZ 0 ${A4_H} 0] >> >>`])));
   const last = link - 1;
   const xref = len;
   push(`xref\n0 ${last + 1}\n0000000000 65535 f \n`);

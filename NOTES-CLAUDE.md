@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1126) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1127) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -266,6 +266,7 @@ un reper Rn; retușurile mărunte merg doar în Journal. Când depanezi ceva, ca
 - Julian's Chrome has a big **minimum font size**: tiny text doesn't get smaller. To fit text into a box, use the `Fit`
   component (zoom), not a smaller font size.
 - The Learning↔Testing page animations don't change. Never use `cursor-not-allowed`.
+- ⚠ **IMPORTANT (Julian, 26 Dec 2026): work the user waits for is always SEEN — at least about a second of a calm animation, then a clear end — even when it is done at once.** The numbers for PDF: R9.
 - Hover = buttons darken. Use an overlay ::before (DIALOG_HOVER), not brightness, which dims white text; the small
   balloon Play uses brightness 0.82.
 - If a class's transition is overridden by another class (PUSH has its own transition), set
@@ -619,6 +620,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - probTry.tsx e generalizat (make, levels, store) — testele noilor subiecte îl refolosesc (it. 704).
 
 ### R9 — Export PDF (it. 839–841, 879, 888–892, 947–948; ⚠ schimbări mari 1116–1126)
+- ⚠⚠ **IMPORTANT (Julian, 26 Dec 2026) — NIMIC NU SE TERMINĂ PREA REPEDE CA SĂ FIE VĂZUT.** Când aplicația lucrează la ceva (numără pagini, exportă), omul trebuie să vadă că se lucrează și apoi că s-a terminat, **chiar dacă sunt doar 3–4 pagini și treaba e gata pe loc**. O animație care clipește și dispare e ca și cum nu s-ar fi întâmplat nimic. Minimele de acum, **de păstrat la orice export, și la unul nou**:
+  - „Working on pages” (numărarea): cel puțin **1,3 s** (`COUNT_MS`, PdfCount) — se așază două foi;
+  - bara de export, cel mult 4 pagini: **un singur puls liniștit** până la capăt, **1,3 s** cu oprirea lui (`barReady`, `flight`, `SETTLE`, PdfProgress), abia apoi se salvează fișierul și apare „Done”;
+  - mai multe pagini: pulsuri rare, câte unul, pornite după primele 2 pagini (și 8% din bară), niciodată unul peste altul.
+  Nici invers: un export mic nu așteaptă mult degeaba (două pulsuri = 2,4 s a fost prea mult). Animațiile merg și cât browserul e ocupat (doar opacity / transform).
 - **Orice export PDF, de orice fel (și unul nou), are (Julian, 26 Dec 2026):** (1) prima pagină = `PdfContents`: bannerul Math Explorer (h și p cu piciorul roșu), școala, „8th grade · Volume · Lessons”, cuprinsul (ce, câte pagini, la ce pagină), numerele luate din paginile așezate (`contentsOf`), niciodată scrise de mână; (2) rândurile cuprinsului sar la pagină (`data-pdf-to` → `pageLinks` → `PdfPage.links` → `lib/pdfWrite.ts`); (3) `PdfHead` sus și `PdfStampFoot` jos pe fiecare pagină (numărul din mijloc ȘI „Page n of N” rămân); (4) numele fișierului din `pdfName.ts`; (5) în fereastră, cât se numără paginile: `PdfCount` („Working on pages”, foile care zboară pe teanc, cel puțin o secundă), apoi „Total pages” vine de sus.
 - Cuprinsul e pagina 1: prima lecție începe la pagina 2; „Total pages” îl numără.
 - Paginile se fac câteva odată (`upto`, `BUSY_MS`, it. 1122), nu toate deodată: altfel browserul stă blocat secunde întregi (60 de pagini la Volume), fără animație și fără Cancel.
@@ -1265,3 +1271,10 @@ Julian: on every export our brand as a banner (the h and the p with their red fo
 Julian: in the finished PDF the hand shows over a row and a click goes to that page.
 - A row has `data-pdf-to` (the page's number); `pageLinks` (ExportPdf) reads their boxes, `PdfPage.links`; `lib/pdfWrite.ts` writes them as PDF links (/Annot /Link, /Dest the page's top, the reader's zoom kept). The whole row is the link. Anything on any page with `data-pdf-to` becomes one.
 - Checked: the boxes and pages in a PDF really made (Volume, lesson 1); pdfWrite's file with qpdf and pypdf, and clicked in pdf.js (Firefox's reader). TO CONFIRM by Julian: Preview / Chrome, his phone's reader (some small readers inside other apps don't follow links).
+
+### 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec)
+Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text over the middle of the QR code, the line a few px longer; the pulses of the export too quick at first; on his phone (opened with Google) a row of the contents doesn't jump.
+- `PdfStamp.tsx`: at 11 px it WAS centred; his Chrome's minimum font (18 px) made the two texts wider than the QR code and they grew to the left only. Now centred at any size; the line 4 px higher (`LIFT`), its ends as far as the widest text needs (3 px, up to `OUT` 10), and the QR code moves in from the corner by the rest. Check any change of the PDF at 11 AND at 18 px (a <style> with `font-size: 18px !important` on `.mx-pdf [class*="text-[11px]"]`).
+- `PdfProgress.tsx`: one bullet at a time; the first once two pages are made and the bar is at 8% at least; 0.6–1 s each (`flight`, by the way it goes), a rest between; the next takes all the pages made meanwhile. The bar reaches its end, then the file is saved (`onFull`, `FULL_MS` at most). An export of 4 pages at most (`barReady`): one pulse only, straight to the end once they are made, 1.3 s with its landing — Julian wanted a short one noticed (he said 600–700 ms at least); with two pulses it was 2.4 s.
+- `pdfWrite.ts`: a link is `/A << /S /GoTo >>` now (was `/Dest`): the same for the readers that worked, a chance more for the others. Google's own viewers (Drive's preview, its apps on Android and iOS) are known not to follow links inside a document (pdfa.org, "Google's PDF Preview fails"): nothing in the file can force them. TO CONFIRM by Julian: the new PDF on his phone, in Google's viewer and in Adobe Acrobat Reader.
+- The pages of answers said "Exporting lesson 9 of 14…": "Exporting the answers…" now.

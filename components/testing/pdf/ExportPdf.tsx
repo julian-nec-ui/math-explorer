@@ -11,7 +11,7 @@
 // How: the pages are laid out off the screen (the cards measured, then put on pages), each page drawn to a picture at
 // 300 dpi (html-to-image), and the pictures put into a PDF (pdfWrite)
 import { KeyWords } from '../../ui/KeyIcon';
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
@@ -45,7 +45,7 @@ import { A4_W, jpegPdf, type PdfLink, type PdfPage, type PdfWord } from '../../.
 import { logExport, makeStamp, type Stamp } from '../../../lib/exportStamp';
 import { signedIn } from '../../../lib/accounts';
 import { PdfStampFoot, STAMP_FOOT, STAMP_LINE } from './PdfStamp';
-import { PdfProgress } from './PdfProgress';
+import { FULL_MS, PdfProgress, barReady } from './PdfProgress';
 import { TotalPages, usePagesShown } from './PdfCount';
 import { lessonFile } from './pdfName';
 import { PdfContents, type ContentsRow } from './PdfContents';
@@ -224,7 +224,7 @@ const PageView = memo(function PageView({ pg, k, of, items, doc, stamp }: { pg: 
   const l = doc.lessons[items[pg[0]].li];
   const answers = items[pg[0]].kind === 'anstitle' || items[pg[0]].kind === 'ans';
   return (
-    <div data-pdf-page={k} data-pdf-li={items[pg[0]].li} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
+    <div data-pdf-page={k} data-pdf-li={items[pg[0]].li} data-pdf-answers={answers || undefined} className="flex flex-col bg-white text-zinc-900" style={{ width: PW, height: PH, padding: `${PAD_Y}px ${PAD_X}px`, boxSizing: 'border-box' }}>
       <PdfHead crumbs={doc.crumbs} right={answers ? <><HeadName>Answers</HeadName><div>Try it, lesson by lesson</div></> : <><HeadName>Lesson {l.n}</HeadName><div className="font-bold text-zinc-100">{l.def.title}</div></>} />
       <div className="flex flex-col flex-1" style={{ gap: GAP }}>{pg.map(i => <ItemView key={i} it={items[i]} doc={doc} />)}</div>
       <PdfStampFoot stamp={stamp} page={k + 1} pages={of} />
@@ -418,6 +418,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
   const host = useRef<HTMLDivElement | null>(null);
   const root = useRef<Root | null>(null);
   const stop = useRef(false);
+  const full = useRef<(() => void) | null>(null), onFull = useCallback(() => full.current?.(), []);
   // (laid out once, when the window opens: the pages counted before Export PDF is pressed)
   useEffect(() => {
     const el = document.createElement('div');
@@ -466,7 +467,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
       for (let k = 0; k < els.length; k++) {
         if (stop.current) return;
         const li = Number(els[k].dataset.pdfLi ?? 0);
-        setPhase({ at: 'run', done: k, label: at === null ? `Exporting lesson ${li + 1} of ${lessonsN}…` : `Exporting page ${k + 1} of ${els.length}…` });
+        setPhase({ at: 'run', done: k, label: at === null ? (els[k].dataset.pdfAnswers ? 'Exporting the answers…' : `Exporting lesson ${li + 1} of ${lessonsN}…`) : `Exporting page ${k + 1} of ${els.length}…` });
         freezeSvgs(els[k]);
         const c = await toCanvas(els[k], { pixelRatio: DPI_RATIO, backgroundColor: '#ffffff', fontEmbedCSS, width: PW, height: PH });
         if (grey) toGrey(c);
@@ -476,6 +477,9 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
       }
       if (stop.current) return;
       setPhase({ at: 'run', done: els.length, label: 'Saving…' });
+      // (it. 1127) the bar comes to its end first, then the file is saved
+      await new Promise<void>(res => { full.current = res; window.setTimeout(res, FULL_MS); });
+      if (stop.current) return;
       // (it. 990) the question still open: the file waits for the answer — Yes: nothing is saved; No: saved now
       while (askRef.current && !stop.current) await new Promise(res => window.setTimeout(res, 100));
       if (stop.current) return;
@@ -555,7 +559,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
         </div>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">
-            <PdfProgress pct={pct} />
+            <PdfProgress pct={pct} ready={barReady(phase.done, pages)} onFull={onFull} />
             <div className="mt-1.5 flex justify-between text-[0.78rem] text-zinc-300"><span>{phase.label}</span><span className="tabular-nums">{pct}%</span></div>
           </div>
         )}

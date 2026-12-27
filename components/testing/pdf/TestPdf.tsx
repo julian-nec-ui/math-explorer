@@ -7,7 +7,7 @@
 // question with its picture, the answer given and ✓ / ✗ (or No answer), the right one and why; the last results of the level. The window as the lessons' one: All questions | Only the missed ones, Colour | Grey, the pages counted.
 // Made as the lessons' PDF (ExportPdf): the pages laid out off the screen, drawn at 300 dpi, put into a PDF
 import { KeyWords } from '../../ui/KeyIcon';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { CloseX } from '@/components/ui/CloseX';
@@ -15,7 +15,7 @@ import { TestDialog } from '../ui/dialogs';
 import { DIALOG_CANCEL, DIALOG_YES } from '../testUi';
 import { DPI_RATIO, GAP, PAGE, PAD_X, PAD_Y, PH, PW, PdfIcon, Pic, ROOM, SLACK, freezeSvgs, pageLinks, pageOver, pageWords, schoolOf, toGrey } from './ExportPdf';
 import { drawn } from '../drawn';
-import { PdfProgress } from './PdfProgress';
+import { FULL_MS, PdfProgress, barReady } from './PdfProgress';
 import { TotalPages, usePagesShown } from './PdfCount';
 import { gradeSuffix, useGrade } from '../../roadmap/grades';
 import { A4_W, jpegPdf, type PdfPage } from '../../../lib/pdfWrite';
@@ -204,6 +204,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   const host = useRef<HTMLDivElement | null>(null);
   const root = useRef<Root | null>(null);
   const stop = useRef(false);
+  const full = useRef<(() => void) | null>(null), onFull = useCallback(() => full.current?.(), []);
   useEffect(() => {
     const el = document.createElement('div');
     el.className = 'mx-pdf';
@@ -243,6 +244,10 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         if (!blob) throw new Error('A page could not be drawn.');
         out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, words: pageWords(els[k]), links: pageLinks(els[k]) });
       }
+      if (stop.current) return;
+      setPhase({ at: 'run', done: els.length, label: 'Saving…' });
+      // (it. 1127) the bar comes to its end first, then the file is saved
+      await new Promise<void>(res => { full.current = res; window.setTimeout(res, FULL_MS); });
       if (stop.current) return;
       // (it. 990) the question still open: the file waits for the answer — Yes: nothing is saved; No: saved now
       while (askRef.current && !stop.current) await new Promise(res => window.setTimeout(res, 100));
@@ -298,7 +303,7 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
         </div>
         {phase.at === 'run' && (
           <div className="relative mt-4" aria-live="polite">
-            <PdfProgress pct={pct} />
+            <PdfProgress pct={pct} ready={barReady(phase.done, pages)} onFull={onFull} />
             <div className="mt-1.5 flex justify-between text-[0.78rem] text-zinc-300"><span>{phase.label}</span><span className="tabular-nums">{pct}%</span></div>
           </div>
         )}
