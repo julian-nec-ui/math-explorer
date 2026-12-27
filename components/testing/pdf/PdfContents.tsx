@@ -13,15 +13,17 @@ import { Brand, metal, type Crumb } from './PdfHead';
 export type ContentsRow = { group: string } | { n?: ReactNode; tone?: { bg: string; c: string }; name: ReactNode; about?: ReactNode; pages?: number; at: number };
 
 const PLATE = 232, GAP = 22, VIOLET = { bg: '#ede9fe', c: '#6d28d9' };
+// (a row's name, its page, the groups; its grey words)
+const NAME = 18, ABOUT = 15;
 const many = (n: number) => `${n} page${n === 1 ? '' : 's'}`;
 
 export function PdfContents({ crumbs, line, note, rows, pages, stamp, size }: { crumbs: Crumb[]; line?: ReactNode; note: ReactNode; rows: ContentsRow[]; pages: number; stamp: Stamp | null; size: { w: number; h: number; x: number; y: number } }): ReactElement {
   const school = /School$/.test(crumbs[0]?.t ?? '') ? crumbs[0] : null, what = school ? crumbs.slice(1) : crumbs;
-  // (a fraction in a row's words, with a big minimum font size in the browser: made to fit between the row's lines)
+  // (a fraction in a row's words: made to fit between the row's lines)
   const body = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     body.current?.querySelectorAll<HTMLElement>('[data-about]').forEach(el => {
-      const room = (el.parentElement?.clientHeight ?? 0) - 5, h = el.scrollHeight;
+      const room = (el.parentElement?.clientHeight ?? 0) - px(5), h = el.scrollHeight;
       el.style.transform = room > 0 && h > room ? `scale(${(room / h).toFixed(3)})` : '';
     });
   }, [rows.length]);
@@ -40,23 +42,28 @@ export function PdfContents({ crumbs, line, note, rows, pages, stamp, size }: { 
         <div className="text-zinc-400" style={{ marginTop: px(8), fontSize: px(13), lineHeight: 1 }}>{note}</div>
         </Fixed>
       </div>
-      <div ref={body} className="flex-1 min-h-0 flex flex-col" style={{ paddingBottom: FOOT_ROOM }}>
-        <div className="flex-none flex items-end justify-between pb-[7px] border-b-2 border-zinc-300">
-          <span className="text-[24px] font-black leading-none text-zinc-900">Contents</span>
-          <span className="text-[11px] font-black uppercase leading-none tracking-[0.14em] text-zinc-500">Page</span>
-        </div>
-        {rows.map((r, i) => 'group' in r
-          ? <div key={i} className="flex-1 min-h-0 max-h-[38px] flex items-end pb-[5px] text-[12px] font-black uppercase leading-none tracking-[0.18em] text-sky-700">{r.group}</div>
-          : (
-            <div key={i} data-pdf-to={r.at} className="flex-1 min-h-0 max-h-[46px] flex items-center gap-[12px] border-b border-zinc-200 text-[15px] leading-[1.15]">
-              {r.n !== undefined && <span className="flex-none grid place-items-center w-[24px] h-[24px] rounded-[7px] text-[12.5px] font-black" style={{ background: (r.tone ?? VIOLET).bg, color: (r.tone ?? VIOLET).c }}>{r.n}</span>}
-              <span className="flex-none font-black text-zinc-900 whitespace-nowrap">{r.name}</span>
-              {r.about && <span data-about className="min-w-0 origin-left text-[13px] text-zinc-500 whitespace-nowrap [overflow-x:clip]">{r.about}</span>}
-              <span aria-hidden="true" className="flex-1 min-w-[20px] h-0 self-center translate-y-[5px] border-b-[2px] border-dotted border-zinc-300" />
-              {r.pages !== undefined && <span className="flex-none text-[13px] text-zinc-500">{many(r.pages)}</span>}
-              <span className="flex-none w-[34px] text-right text-[16px] font-black tabular-nums text-zinc-900">{r.at}</span>
+      {/* (it. 1133, Julian) the grey words of a row (what it is about, how many pages) smaller than its name; the rows keep their height */}
+      <div className="relative flex-1 min-h-0">
+        <Fixed>
+          <div ref={body} className="h-full flex flex-col" style={{ paddingBottom: px(FOOT_ROOM) }}>
+            <div className="flex-none flex items-end justify-between border-zinc-300" style={{ paddingBottom: px(7), borderBottomWidth: px(2) }}>
+              <span className="font-black text-zinc-900" style={{ fontSize: px(24), lineHeight: 1 }}>Contents</span>
+              <span className="font-black uppercase text-zinc-500" style={{ fontSize: px(NAME), lineHeight: 1, letterSpacing: '0.14em' }}>Page</span>
             </div>
-          ))}
+            {rows.map((r, i) => 'group' in r
+              ? <div key={i} className="flex-1 min-h-0 flex items-end font-black uppercase text-sky-700" style={{ maxHeight: px(38), paddingBottom: px(5), fontSize: px(NAME), lineHeight: 1, letterSpacing: '0.18em' }}>{r.group}</div>
+              : (
+                <div key={i} data-pdf-to={r.at} className="flex-1 min-h-0 flex items-center border-zinc-200" style={{ maxHeight: px(46), gap: px(12), borderBottomWidth: px(1), fontSize: px(NAME), lineHeight: 1.15 }}>
+                  {r.n !== undefined && <span className="flex-none grid place-items-center font-black" style={{ width: px(24), height: px(24), borderRadius: px(7), background: (r.tone ?? VIOLET).bg, color: (r.tone ?? VIOLET).c }}>{r.n}</span>}
+                  <span className="flex-none font-black text-zinc-900 whitespace-nowrap">{r.name}</span>
+                  {r.about && <span data-about className="min-w-0 origin-left text-zinc-500 whitespace-nowrap [overflow-x:clip]" style={{ fontSize: px(ABOUT) }}>{r.about}</span>}
+                  <span aria-hidden="true" className="flex-1 h-0 self-center border-dotted border-zinc-300" style={{ minWidth: px(20), transform: `translateY(${px(5)}px)`, borderBottomWidth: px(2) }} />
+                  {r.pages !== undefined && <span className="flex-none text-zinc-500" style={{ fontSize: px(ABOUT) }}>{many(r.pages)}</span>}
+                  <span className="flex-none text-right font-black tabular-nums text-zinc-900" style={{ width: px(34) }}>{r.at}</span>
+                </div>
+              ))}
+          </div>
+        </Fixed>
       </div>
       <PdfStampFoot stamp={stamp} page={1} pages={pages} />
     </div>

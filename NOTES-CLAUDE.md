@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1131) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 26 Dec 2026, after iteration 1133) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -628,7 +628,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   Nici invers: un export mic nu așteaptă mult degeaba (două pulsuri = 2,4 s a fost prea mult). Animațiile merg și cât browserul e ocupat (doar opacity / transform).
 - **Orice export PDF, de orice fel (și unul nou), are (Julian, 26 Dec 2026):** (1) prima pagină = `PdfContents`: bannerul Math Explorer (h și p cu piciorul roșu), școala, „8th grade · Volume · Lessons”, cuprinsul (ce, câte pagini, la ce pagină), numerele luate din paginile așezate (`contentsOf`), niciodată scrise de mână; (2) rândurile cuprinsului sar la pagină (`data-pdf-to` → `pageLinks` → `PdfPage.links` → `lib/pdfWrite.ts`); (3) `PdfHead` sus și `PdfStampFoot` jos pe fiecare pagină (numărul din mijloc ȘI „Page n of N” rămân); (4) numele fișierului din `pdfName.ts`; (5) în fereastră, cât se numără paginile: `PdfCount` („Working on pages”, foile care zboară pe teanc, cel puțin o secundă), apoi „Total pages” vine de sus.
 - Cuprinsul e pagina 1: prima lecție începe la pagina 2; „Total pages” îl numără.
-- **Literele mici din PDF** (antet, banner, subsol) se scriu în `pdf/Fixed.tsx` (`px()`): Chrome-ul lui Julian nu lasă niciun text sub 18 px, așa că un text mic scris normal îi iese mare în PDF. Orice schimbare la PDF se verifică și cu literele de 18 px (it. 1127, 1129–1130). Subsolul: textul 9 px, QR 63, numărul din mijloc 14,2 (alese de Julian dintre trei mostre).
+- **Literele mici din PDF** (antet, banner, subsol) se scriu în `pdf/Fixed.tsx` (`px()`): Chrome-ul lui Julian nu lasă niciun text sub 18 px, așa că un text mic scris normal îi iese mare în PDF. Orice schimbare la PDF se verifică și cu literele de 18 px (it. 1127, 1129–1130). Subsolul: textul 9 px, QR 63, numărul din mijloc 14,2 (alese de Julian dintre trei mostre). Tot subsolul se mută dintr-un singur număr (`DOWN`, PdfStamp). Cuprinsul: titlurile 18 px, cuvintele gri 15.
 - Paginile se fac câteva odată (`upto`, `BUSY_MS`, it. 1122), nu toate deodată: altfel browserul stă blocat secunde întregi (60 de pagini la Volume), fără animație și fără Cancel.
 - `testing/pdf/ExportPdf.tsx` (fereastra, PdfIcon, Colour | Grey), `TestPdf.tsx` (rezultatele testului), `pdfDemo.tsx` (Show me pas cu pas pe hârtie). Lecții: una sau toate, text selectabil; Try it pe hârtie cu răspunsurile la final. La un subiect nou: pozele trebuie să se deseneze fără animație (verifică „nimic în afara paginii”, fără NaN).
 - Comutatorul Colour | Grey (.mx-cg-tray / .mx-cg-key): o pastilă, fără hover pe jumătatea aleasă (Decisions).
@@ -1304,3 +1304,10 @@ Julian: the grey line, "Visit us at:", the QR code and the words 4 px lower, all
 - `PdfStamp.tsx`: `LIFT` 0 (was 4), `TOP` 13 (was 9): everything of the foot moved by the same 4 px; `AIR` over the line stays.
 - `PdfProgress.tsx`: the number is written by the bar itself, frame by frame, from where its colour ends (before: from the pages made, which the calm bullets follow later); the colour grows with the bullet's head. The words under it ("Exporting page 3 of 6…") are still the page being made; "Saving…" only once the bar is full.
 - Measured every 8 ms: the number and the bar never more than 0.5% apart (the rounding), 100 in the same moment; a lesson and a test.
+
+### 1132 — PDF: the foot 4 px lower still (26 Dec)
+Julian: the grey line and everything under it, the page's number too, 4 px more. `PdfStamp.tsx` `DOWN` = 4 (it was `LIFT`): one number moves the whole foot; the foot's height (115) and the cards' room are unchanged. Then the number in the middle alone ("— 2 —") 3 px lower than "Page 2 of 7" (shown both ways, he chose this one).
+
+### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
+Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
+- `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).

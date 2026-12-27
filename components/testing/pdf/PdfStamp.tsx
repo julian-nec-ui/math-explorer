@@ -20,12 +20,12 @@ type Sizes = { text: number; qr: number; num: number };
 const SIZE: Sizes = { text: 9, qr: 63, num: 14.2 };
 // (the foot's own height, unchanged: the pages keep their cards; STAMP_LINE: the line's own room above it)
 export const STAMP_LINE = 0, STAMP_FOOT = 115;
-// (it. 1127) the grey line LIFT over the foot's top (0 since it. 1131: Julian, all of the foot 4 px lower); it reaches at most OUT past the page's content on each side
-const LIFT = 0, OUT = 10;
+// (it. 1131–1132, Julian: all of the foot lower, 4 px and then 4 more) the grey line DOWN px under the foot's top, everything else as far under it; it reaches at most OUT past the page's content on each side
+const DOWN = 4, OUT = 10;
 /** (it. 1128, Julian: the line had another line right on it) the room between a page's last thing and the foot: AIR clear pixels over the grey line.
  *  Every page of every export keeps it (pageOver, PdfContents) */
 const AIR = 6;
-export const FOOT_ROOM = LIFT + AIR;
+export const FOOT_ROOM = AIR - DOWN;
 
 export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page: number; pages: number }): ReactElement {
   const S = SIZE;
@@ -37,13 +37,14 @@ export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page
   const [past, setPast] = useState(0);
   useLayoutEffect(() => { setPast(Math.max(0, Math.ceil(((wide.current?.offsetWidth ?? 0) / K - S.qr) / 2))); }, [pages, S.qr]);
   const line = Math.max(3, Math.min(OUT, past + 3)), inward = Math.max(0, past + 3 - line);
-  // (from the top: "Visit us at:", the QR code, "Page n of N"; the three lines at the left start with the first)
-  const TOP = 13, qrTop = TOP + S.text + 5, last = qrTop + S.qr + 6;
+  // (from the top: "Visit us at:", the QR code, "Page n of N"; the three lines at the left start with the first; the number in the middle
+  // 3 px lower than "Page n of N": Julian, it. 1132)
+  const TOP = DOWN + 13, qrTop = TOP + S.text + 5, last = qrTop + S.qr + 6;
   const small: CSSProperties = { position: 'absolute', fontSize: px(S.text), lineHeight: 1, fontWeight: 700, whiteSpace: 'nowrap', left: '50%', transform: 'translateX(-50%)', color: '#3f3f46' };
   const dash: CSSProperties = { height: px(1.3), width: px(S.num * 0.72), borderRadius: 999, background: '#71717a' };
   return (
     <div className="relative" style={{ height: STAMP_FOOT + STAMP_LINE }}>
-      <span aria-hidden="true" className="absolute h-[1.5px] rounded-full bg-zinc-300" style={{ top: -LIFT, left: -line, right: -line }} />
+      <span aria-hidden="true" className="absolute h-[1.5px] rounded-full bg-zinc-300" style={{ top: DOWN, left: -line, right: -line }} />
       <Fixed h={STAMP_FOOT}>
         <div className="absolute left-0 flex flex-col text-zinc-500" style={{ top: px(TOP), fontSize: px(S.text), lineHeight: 1, gap: px(4 + S.text * 0.75), whiteSpace: 'nowrap', visibility: stamp ? 'visible' : 'hidden' }}>
           <span>Math Explorer · Prepared for <b className="font-bold text-zinc-700">{stamp?.name ?? 'x'}</b>{stamp?.email ? <> · {stamp.email}</> : null}</span>
@@ -56,7 +57,7 @@ export function PdfStampFoot({ stamp, page, pages }: { stamp: Stamp | null; page
           <svg viewBox={`0 0 ${code.n} ${code.n}`} width={px(S.qr)} height={px(S.qr)} className="absolute left-0 block" style={{ top: px(qrTop) }} shapeRendering="crispEdges" aria-hidden="true"><path d={code.d} fill="#111827" /></svg>
           <span style={{ ...small, top: px(last) }}>Page {page} of {pages}</span>
         </div>
-        <span className="flex items-center text-zinc-700" style={{ position: 'absolute', left: '50%', top: px(last + S.text / 2), transform: 'translate(-50%, -50%)', gap: px(S.num * 0.5), fontSize: px(S.num), lineHeight: 1, fontWeight: 700 }}>
+        <span className="flex items-center text-zinc-700" style={{ position: 'absolute', left: '50%', top: px(last + S.text / 2 + 3), transform: 'translate(-50%, -50%)', gap: px(S.num * 0.5), fontSize: px(S.num), lineHeight: 1, fontWeight: 700 }}>
           <span aria-hidden="true" style={dash} />{page}<span aria-hidden="true" style={dash} />
         </span>
       </Fixed>

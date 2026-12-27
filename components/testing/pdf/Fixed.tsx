@@ -8,7 +8,7 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react';
 export const K = 4;
 export const px = (n: number): number => n * K;
 
-/** fills its parent (position: relative, `h` px high); `style`, `className`: of the big inside */
-export function Fixed({ h, className = '', style, children }: { h: number; className?: string; style?: CSSProperties; children: ReactNode }): ReactElement {
-  return <div className={`absolute left-0 top-0 ${className}`} style={{ width: `${K * 100}%`, height: px(h), transform: `scale(${1 / K})`, transformOrigin: '0 0', ...style }}>{children}</div>;
+/** fills its parent (position: relative, `h` px high, or as high as it is); `style`, `className`: of the big inside */
+export function Fixed({ h, className = '', style, children }: { h?: number; className?: string; style?: CSSProperties; children: ReactNode }): ReactElement {
+  return <div className={`absolute left-0 top-0 ${className}`} style={{ width: `${K * 100}%`, height: h === undefined ? `${K * 100}%` : px(h), transform: `scale(${1 / K})`, transformOrigin: '0 0', ...style }}>{children}</div>;
 }
