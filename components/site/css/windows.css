@@ -10,9 +10,6 @@
 /* (it. 527, Julian) the panel comes in; (it. 529) slower, and from its own grade's side: Grade 1 down the diagonal from
    the top-left, Grade 2 straight down from under its chip, Grade 3 down the diagonal from the top-right. (it. 532) 150ms slower: 1s.
    (it. 533, Julian: it started too abruptly) eased in: starts slowly, speeds up, then settles */
-@keyframes gradeIn0 { from { opacity: 0; translate: -2.5rem -1.75rem; scale: 0.8; } }
-@keyframes gradeIn1 { from { opacity: 0; translate: 0 -2.25rem; scale: 0.85; } }
-@keyframes gradeIn2 { from { opacity: 0; translate: 2.5rem -1.75rem; scale: 0.8; } }
 /* (it. 599, Julian: the close was too abrupt) closing: half-way back toward its grade, a little smaller, fading, blurring */
 /* (it. 788, Julian: on a phone everything flickered while a panel closed) no blur any more — a phone draws a blur anew for
    every frame; the panel only moves, shrinks and fades (and on its own layer: GradeChips) */
@@ -24,7 +21,7 @@
    animationDuration, quick() — 100 ms less on a phone / tablet, as all there) */
 /* (it. 781–782, Julian) the three panels come in as two halves meeting — Learn from left and right, Explain from above
    and below, Explore along its diagonal from the top right and the bottom left; GradeChips moves two copies of the panel
-   (each a half) in and the panel itself shows when they meet (gradeIn0/1/2 no longer used) */
+   (each a half) in and the panel itself shows when they meet (chipsTurn.ts) */
 .mxk.site-start {
   /* (it. 1077, Julian) the app's bevelled key, in its panel's colour, calmer; ▶ before the words */
   --m: color-mix(in srgb, var(--gd) 78%, #1c232b); --t: color-mix(in srgb, var(--g) 48%, #2a323b); --kh: 2.25rem; padding: 0 0.9rem; font-size: 0.95rem;

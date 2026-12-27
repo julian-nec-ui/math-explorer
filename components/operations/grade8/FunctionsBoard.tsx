@@ -11,7 +11,6 @@ import { Plate, TryBar } from './bigKey';
 import { FGraph, FN_F, FN_X, FN_Y, FTable, Machine, RULES, neg, putIn, type FnRule } from './fnGeo';
 import { all } from '../../explorer/wordCues';
 
-export const decodeFn = (v: number) => RULES[Math.abs(Math.round(v)) % RULES.length];
 const COL = ['#38bdf8', '#f2b84b', '#f472b6', '#a78bfa'];
 const TABS = RULES.map((r, i) => [r.t, COL[i]] as const);
 const mem = shellMem();

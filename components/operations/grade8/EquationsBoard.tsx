@@ -12,7 +12,6 @@ import { Balance, EQS, EQ_N, EQ_OK, EQ_X, EqText } from './eqGeo';
 import { nw } from '../../math/nowrap';
 import { all } from '../../explorer/wordCues';
 
-export const decodeEq = (v: number): [number, number, number] => EQS[Math.abs(Math.round(v)) % EQS.length];
 const COL = ['#a78bfa', '#38bdf8', '#f2b84b', '#f472b6'];
 const TABS = EQS.map(([a, b, c], i) => [`${a}x + ${b} = ${c}`, COL[i]] as const);
 const mem = shellMem();

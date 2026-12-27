@@ -131,7 +131,6 @@ export const fracCalc = (fr: [number, number, number, number], fop: FOp, fs: [nu
   const g = gcd(n, d) || 1;
   return [n / g, d / g];
 };
-export const fracResult = (fr: [number, number, number, number], sub: boolean): [number, number] => fracCalc(fr, sub ? 'sub' : 'add');
 const fracSymbol = (f: FOp): string => ({ add: '+', sub: '−', mul: '×', div: '÷' }[f]);
 export const resultOf = (q: { a: number; b: number; op?: Op; dm?: boolean }): number => (q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b
   : q.op === 'frac' && (q as Question).fr ? fracVal(...fracCalc((q as Question).fr!, fopOf(q as Question), (q as Question).fs))

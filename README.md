@@ -61,7 +61,6 @@ In the app, the server is called with Axios through the functions in `lib/api.ts
 - `components/AlgorithmFlow.tsx` is the interactive diagram for addition.
 - `components/Mermaid.tsx` renders Mermaid diagrams from text.
 - `lib/api.ts` holds the Axios client for the Express server.
-- `lib/cn.ts` combines Tailwind classes without conflicts.
 - `server/index.ts` is the Express server.
 - `pnpm-workspace.yaml` holds the pnpm settings (packages approved at install time).
 - `global.d.ts` tells TypeScript that importing CSS files is allowed.
@@ -75,6 +74,5 @@ In the app, the server is called with Axios through the functions in `lib/api.ts
 - **Motion** for animations in React (the successor of Framer Motion).
 - **React Flow** (`@xyflow/react`) for interactive diagrams and flowcharts.
 - **Mermaid** for diagrams written as text.
-- **clsx** and **tailwind-merge** for conditional CSS classes.
 - **pnpm** as the package manager.
 - **tsx** and **concurrently** to run the TypeScript server and both servers together.

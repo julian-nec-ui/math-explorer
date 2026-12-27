@@ -10,7 +10,6 @@ export const EQS: [number, number, number][] = [[2, 3, 11], [3, 2, 14], [4, 1, 1
 const serif = "Georgia, 'Times New Roman', serif";
 
 export const XB = ({ children }: { children: ReactNode }) => <b style={{ color: EQ_X, fontFamily: serif, fontStyle: 'italic' }}>{children}</b>;
-export const NB = ({ children }: { children: ReactNode }) => <b style={{ color: EQ_N }}>{children}</b>;
 // "2x + 3 = 11" in colour
 export function EqText({ a, b, c, big = false }: { a: number; b: number; c: number | string; big?: boolean }): ReactElement {
   return (

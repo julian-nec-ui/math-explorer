@@ -15,7 +15,6 @@ export const CHECK = `${PUSH} mxk-ck`;
 export const NEXT = `${PUSH} mxk-nv`;
 export const SHOW_ME = `${PUSH} mxk-sm`;
 export const AGAIN = `${PUSH} mxk-ag`;
-export const RETAKE = `${PUSH} mxk-rt`;
 export const NEW_TEST = `${PUSH} mxk-nw`;
 export const CANCEL = `${PUSH} mxk-ca`;
 export const RESUME = `${PUSH} mxk-re`;

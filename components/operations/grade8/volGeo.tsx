@@ -13,7 +13,7 @@ export const Fr = ({ children }: { children: ReactNode }): ReactElement => {
   const [a, b] = nodeText(children).split('/');
   return <span className="inline-flex flex-col items-center align-middle leading-none text-[0.8em] mx-[0.08em] not-italic" aria-label={`${a}/${b}`}><span className="border-b-2 border-current px-[0.2em] pb-[2px]">{a}</span><span className="px-[0.2em] pt-[2px]">{b}</span></span>;
 };
-export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6', VO_W = '#3cc4b4';
+export const VO_CY = '#38bdf8', VO_CO = '#6fbf8e', VO_SP = '#f472b6';
 // (it. 951) 3 cube, 4 square pyramid (drawn by VolSpin)
 // (it. 1058) 5 a cone frustum, 6 a square pyramid frustum (drawn by VolSpin too)
 export type VolT = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -55,7 +55,6 @@ export const piText = (num: number, den = 1): string => { const g = gcd(Math.abs
 // (it. 1025: r = 1) "π", not "1π"
 export const pn = (n: number): string => (n === 1 ? 'π' : `${n}π`);
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-export const about = (v: number): string => String(Math.round(v * 10) / 10);
 // (it. 1025, Julian: numbers from 1 to 25, "h = 1, r = 3 or h = 3, r = 1 — but the picture must fit") how high a shape is
 // DRAWN, in the units of its r (a pyramid: of its base's reach): about as it is while it is near as high as wide, then
 // less and less — a flat one stays flat and a tall one tall, never so thin that its lines and words have no room. The

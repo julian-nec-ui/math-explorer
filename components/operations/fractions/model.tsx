@@ -27,8 +27,7 @@ export const FR_LAND_MS = 300;
 // A mixed number with up to this many wholes is split piece by piece ((8 + 8 + 7)/8); more wholes are written as a
 // product ((8 × 9 + 8)/9)
 export const MAX_WHOLE_PIECES = 3;
-// Fit to the board area: the whole board shrinks down to 75% at most; the gap between the parts of the row (gap-x-5)
-export const MIN_FIT = 0.75;
+// the gap between the parts of the row (gap-x-5)
 export const EXPR_GAP = 20;
 
 // While a denominator is 0 the page keeps Explain to Me and Redo disabled (see `blocked` in operations/registry), and

@@ -7,10 +7,7 @@ import { MD_QUERY, onMedia } from './media';
 // Digit cells: 36px on phones, 43px from the md breakpoint (48rem) up
 export const CELL_W = 'w-9 md:w-10.75';
 export const CELL = 'w-9 h-9 md:w-10.75 md:h-10.75';
-export const GAP = 11;
 export const REM_PX = 16;
-
-export const COMMA_W = 20;
 
 // Pixel geometry written as rem, so the boards scale with the root font size
 // What is under the operands (multiplication: the partial products and the sum; division: the subtractions) is drawn

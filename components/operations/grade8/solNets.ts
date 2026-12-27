@@ -166,8 +166,6 @@ export function netOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase): (
     return { faces, lines, labels, look: { turn: ABOVE, k: u, w: 2 * (A + D) * 1.05, h: 2 * (A + D) * 1.05, cx: 0, cy: 0 } };
   };
 }
-// every part open, every word on it (the picture of a lesson)
-export const NET_ALL: NetP = { lid: 1, roll: 1, w: 1, h: 1, side: 1, base: 1, d0: 1, d1: 1, d2: 1, d3: 1 };
 // one number (0 closed … 1 open), as the slider and the button have it: what folds away first, then the rest, then the words
 const ez = (x: number) => { const v = cl(x); return v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; };
 export const netAt = (t: VolT, u: number): NetP => {

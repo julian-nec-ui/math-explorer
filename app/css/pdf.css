@@ -131,8 +131,6 @@
 .is-done > .mx-pdf-total > :nth-child(2) { animation-delay: 0.26s; }
 .is-done > .mx-pdf-total > :nth-child(3) { animation-delay: 0.38s; }
 @keyframes mxPdfFall { from { opacity: 0; transform: translateY(-0.9rem); } }
-@keyframes mxPdfPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-@keyframes mxPdfSweep { from { left: -40px; } to { left: 100%; } }
 
 /* (it. 890, Julian) Export PDF's Colour | Grey: one toggle, the two halves joined (a thin seam between them), with a push:
    the half not chosen stands out (light on its top edge, a shade at its foot, faded); the chosen one is pushed in (a deep

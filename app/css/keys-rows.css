@@ -35,7 +35,6 @@ html:has([data-vo-carousel], [data-vo-bases], [data-sh-cards]) { overscroll-beha
 .mxr-fold.is-folded { grid-template-rows: 0fr; opacity: 0; margin-top: calc(-1 * var(--k-layer)); pointer-events: none; }
 .mxr-fold.is-folded > * { overflow: hidden; }
 .mxr-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-gap); }
-/* a label and its input: one piece, in line at the middle (a field of several lines: `is-tall`, at its top) */
+/* a label and its input: one piece, in line at the middle */
 .mxr-field { display: inline-flex; align-items: center; gap: var(--k-label); }
-.mxr-field.is-tall { align-items: flex-start; }
 .mxr-label { font-size: 0.6875rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }

@@ -74,13 +74,6 @@ if (typeof window !== 'undefined') {
 
 export type CategoryId = 'basic' | 'fractions' | 'probability' | 'algebra';
 
-export const CATEGORIES: { id: CategoryId; label: string }[] = [
-  { id: 'basic', label: 'Basic math' },
-  { id: 'fractions', label: 'Fractions' },
-  { id: 'probability', label: 'Probabilities' },
-  { id: 'algebra', label: 'Algebra' },
-];
-
 // What the page gives every board: the common board props, plus the key that clears it (a new key remounts it) and
 // the page's options that some boards use
 export interface BoardContext extends BoardProps {

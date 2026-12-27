@@ -74,7 +74,7 @@ export function useFractionFit({ availableWidth, availableHeight, compact }: { a
     const margin = parseFloat(getComputedStyle(el).marginLeft) * fit || 0;
     // the room on screen: up to 3px before the steps window (the board area's right edge); else as before
     const room = mdUp && area ? area.right - 3 - start - margin : (availableWidth - 16);
-    // (down to 40%, not MIN_FIT: on a phone 12 digits must still fit, drums included, or the drums went off the screen —
+    // (down to 40%, not 75% as at first: on a phone 12 digits must still fit, drums included, or the drums went off the screen —
     // Julian; the drums themselves shrink much less, see drumZoom)
     // (it. 501, Julian) from md up not below 60%: past that the calculations wrap onto a second row instead — but not
     // on a short screen (a phone held sideways): there a second row has no room under it, so it shrinks as before

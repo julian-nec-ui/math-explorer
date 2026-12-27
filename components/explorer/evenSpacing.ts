@@ -18,7 +18,7 @@ export function evenSpacing(box: HTMLElement | null | undefined): void {
   const plate = lo.querySelector('.mx-logout-plate');
   // (it. 721, Julian) the avatar folded away (a long title on a phone): Log out → Take a Tour as far as the button
   // before Log out (‹ 7th Grade / Roadmap) → Log out
-  const back = box.querySelector('.mx-grade-back, .mx-roadmap');
+  const back = box.querySelector('.mx-roadmap');
   const g1 = shown(user) ? left([plate]) - right([user.querySelector('[data-user-ring]'), user.querySelector('[data-user-name]')]) : left([plate]) - right([back]);
   const g2 = left([tour.querySelector('[data-tour-label]'), tour.querySelector('span[aria-hidden="true"]')]) - right([plate, lo.querySelector('[data-logout-label]')]);
   if (!Number.isFinite(g1) || !Number.isFinite(g2)) return;

@@ -12,7 +12,6 @@ export const LC = { m: '#22d3ee', b: '#f472b6', run: '#fbbf24', line: '#a78bfa',
 export const Mb = ({ children }: { children: ReactNode }) => <b style={{ color: LC.m }}>{children}</b>;
 export const Bb = ({ children }: { children: ReactNode }) => <b style={{ color: LC.b }}>{children}</b>;
 export const Rb = ({ children }: { children: ReactNode }) => <b style={{ color: LC.run }}>{children}</b>;
-export const Lb = ({ children }: { children: ReactNode }) => <b style={{ color: LC.line }}>{children}</b>;
 export const Xv = () => <i style={{ fontFamily: 'Georgia, serif' }}>x</i>;
 export const Yv = () => <i style={{ fontFamily: 'Georgia, serif' }}>y</i>;
 // y = mx + b, its parts in their colours (m and b may be given as text: "1/2", "−2")

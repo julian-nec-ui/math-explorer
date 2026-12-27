@@ -203,8 +203,7 @@ this section, the first unticked step below is where we are; `git log` says whic
   `ease` / `clamp` groups, `say` ×6, `tick` ×4, `roll` / `go` / `pick` in 9 grade 8 boards, `sqf` / `sq` / `pts` (volPlay, volBuild, VolSpin), `drawnWidth` ×2, `mmss`, subscribeWide / Land / Md / Desk ×2 each.
 - **Big blocks twice:** ExportPdf ↔ TestPdf (window, run; ~1100 tokens) · CardCarousel ↔ PyrCarousel (~1060) · ivGeo ↔ unGeo (~620) · Factoring / Formulas / Quadratic /
   LikeTerms / AlgFrac / Radicals boards (300–600 a pair) · tours *Stops (200–350 a pair) · testing/demo mul, sub ↔ demoSteps (~550) · VolumeBoard ↔ boardShell · ControlsColumn ↔ ControlsRows.
-- **Nobody uses** (check each again before it goes): lib/api `fetchProblem` `checkHealth`; lib/cn.ts; StepsWindow's component and `NO_STEPS_QUERY` (its other exports ARE used); `CATEGORIES`; `scrollSettled`; `PyStack`; `TAB_INSET` `tabMask`;
-  `fracResult`; `decodePy/Eq/Fn`; `NET_ALL`; `Lb`; `NB`; `gradeColor`; `about` `VO_W`; `RETAKE`; `MIN_FIT`; `COMMA_W` `GAP`. 299 more exports are used only in their own file.
+- **Nobody used**: a list of 23 names, gone on 27 Dec (step G).
   volPlay's `waysOld` is NOT dead in spite of its name (line 90 uses it).
 - **Notes:** the Journal should hold 15 iterations and holds 80, in two orders; NOTES-CLAUDE.md 200 KB; notes/index.md stops at 1068.
 
@@ -222,7 +221,7 @@ this section, the first unticked step below is where we are; `git log` says whic
       E2 VolSpin (projection, solids, labels) · E3 volPlay (one file a family of ways; `waysOld` gets an honest name) · E4 LinesBoard (graphEl, params, equation → components; the story of lines 102–352 → its own file, as the others' *Story).
       E5 ControlsColumn ↔ ControlsRows · E6 TestRunning, TestDemo · E7 GradeChips (⚠ R14, R1 first) · E8 ExplainBalloon (glide, fit, voice → hooks) · E9 MathExplorer last: everything goes through it.
 - [x] **F. CSS** (27 Dec) — globals.css → app/css/ (10 files), site.css → site/css/ (9), PageStyles.css → explorer/css/ (6), with refactor/splitcss.cjs; the rules one after another = the old ones, letter by letter, also in what the dev server gives. Only globals.css uses @import: any other css file with @import would go through Tailwind, which rewrites it; so those folders have an index.ts. roadmap.css (299 lines, one subject) stays whole.
-- [ ] **G. Nobody uses** — the list above, checked one by one; Julian says yes to the list first (package.json is his: axios, clsx, tailwind-merge would then have no user).
+- [x] **G. Nobody uses** (27 Dec, Julian: "ștergem exact ce trebuie și nimic mai mult") — gone: lib/cn.ts, the old explanation window (StepsWindow; the file keeps only `RESULT_GRADIENT`, `noStepsWindow`), the 18 small exports, the css nobody named. **KEPT ON PURPOSE: lib/api.ts, axios and server/** — for saving on a server with a database (SQL or not: not decided yet); don't offer to delete them again. Trap: `gradeClose0–2` looked unused but its name is put together in GradeChips (`gradeClose${open}`): before deleting css, search the beginnings of names followed by `${`. `.steps-scroll` is the board's own area, not the old window's.
 Good places to stop: after any letter. B, C and D are the low risk part; E gives the most ease and asks the most care.
 
 ### Found on the way (apart from the steps; each its own commit)

@@ -16,7 +16,7 @@ export function RoadmapButton({ here = '', color = '#a78bfa', hidden = false }: 
     <>
       {/* (it. 673, Julian, macheta 1230033e) a grade chosen on the roadmap: "‹ 1st Grade" — back to it — in its school's
           colour (Elementary orange, Middle ruby, High sky): round and lit on the left (going back), straight on the right
-          with only a faint sheen; on a phone held upright "‹ 1st" (the word folds away as Log out's). Styles: .mx-grade-back */}
+          with only a faint sheen; on a phone held upright "‹ 1st" (the word folds away as Log out's) */}
       {/* (it. 804, Julian) a grade chosen on the roadmap: the breadcrumb, Roadmap › 7th Grade › Slope & Lines, in the
           place of "‹ 7th Grade" (it went to the same place); a thin line between it and the user */}
       {grade ? (

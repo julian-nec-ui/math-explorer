@@ -31,10 +31,6 @@ export type Snake = { base: string; close: string; active: string; w: number; h:
 // The chosen tab's tint: darker towards the middle, its colour towards the edges (a = middle %, b = edge %)
 export const tabTint = (c: string, a = 10, b = 18): string =>
   `radial-gradient(ellipse 75% 90% at 50% 50%, rgba(0,0,0,0.38) 0%, color-mix(in srgb, ${c} ${a}%, transparent) 70%, color-mix(in srgb, ${c} ${b}%, transparent) 100%)`;
-// …its inner shadow (pushed in a little, like a radio's band key)
-export const TAB_INSET = 'inset 0 2px 5px rgba(0,0,0,0.6), inset 1px 0 2px rgba(0,0,0,0.35), inset -1px 0 2px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.07)';
-// …and its fade towards its open side (the top of the 1st, 3rd, 5th tab, the bottom of the 2nd, 4th)
-export const tabMask = (i: number): string => `linear-gradient(${i % 2 === 0 ? 'to top' : 'to bottom'}, #000 35%, transparent 100%)`;
 
 // The line, measured on the tabs (again when they change size)
 // (it. 663) `count`: how many tabs there are (the explorer's tabs of a grade: they change), so it is measured anew

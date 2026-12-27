@@ -13,7 +13,6 @@ import { PY_A, PY_B, PY_C, PyFigure, Rad, TRIPLES } from './pyGeo';
 import { nw } from '../../math/nowrap';
 import { all } from '../../explorer/wordCues';
 
-export const decodePy = (v: number): [number, number] => TRIPLES[Math.abs(Math.round(v)) % TRIPLES.length];
 const COL = ['#f87171', '#f2b84b', '#38bdf8', '#a78bfa'];
 const TABS = TRIPLES.map(([a, b], i) => [`${a} · ${b} · ${Math.round(Math.hypot(a, b))}`, COL[i]] as const);
 const mem = shellMem();

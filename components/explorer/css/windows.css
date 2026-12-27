@@ -18,11 +18,6 @@
   .animate-pop-in, .animate-fade-out, .animate-carry-flight, .animate-roll-up, .animate-roll-down { animation-duration: 1ms; }
 }
 
-/* (it. 699, Julian) Learning's explanation window: none on a phone (upright or sideways) or a tablet held upright — the
-   balloon and the voice say every step; desktops and tablets held sideways keep it (StepsWindow NO_STEPS_QUERY) */
-@media (pointer: coarse) and (max-width: 1023.98px), (pointer: coarse) and (orientation: portrait) {
-  .mx-steps-learn { display: none !important; }
-}
 /* (it. 745, Julian) on a phone the voice-only box (Pause, Say it again; the speaker, ▾ the voices, Aa the words) is
    smaller: lower and narrower buttons, smaller round buttons, less room round them — it takes less of the small graph */
 @media (max-width: 47.99rem), (max-height: 37.49rem) {
@@ -34,9 +29,6 @@
   [data-explain-box]:has([data-voice-only]) > div.absolute.flex-col > button { width: 1.45rem; height: 1.45rem; }
   [data-explain-box]:has([data-voice-only]) > div.absolute.flex-col > button svg { scale: 0.85; }
 }
-
-/* (it. 803) a shut explanation window is not drawn. (it. 986, Julian) the All steps button is gone with Learning's window */
-.mx-steps-shut { display: none !important; }
 
 /* (it. 822) Place value: a bar of ten welds in — it grows up from its foot */
 @keyframes pvRodIn { from { opacity: 0; scale: 1 0.3; } to { opacity: 1; scale: 1 1; } }
