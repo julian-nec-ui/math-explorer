@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1138 — Explore math: the cards of the three schools all as high as Elementary's; the last row of a front is never cut (27 Dec) — – — NOTES-CLAUDE.md
 - 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec) — CalcWindow.tsx — NOTES-CLAUDE.md
 - 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec) — carousels.css — NOTES-CLAUDE.md
 - 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec) — CardScroll.tsx, carousels.css — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec) — pdfWrite.ts — NOTES-CLAUDE.md
 - 1125 — Every exported PDF begins with a page of contents (26 Dec) — PdfContents.tsx — NOTES-CLAUDE.md
 - 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec) — PdfCount.tsx, globals.css — NOTES-CLAUDE.md
-- 1123 — Learning · Lessons · Testing: a hover (26 Dec) — ModeToggle.tsx, keys.css — NOTES-CLAUDE.md
+- 1123 — Learning · Lessons · Testing: a hover (26 Dec) — ModeToggle.tsx, keys.css — notes/history-1054-.md
 - 1122 — Export PDF: something moves while the pages are counted (26 Dec) — PdfCount.tsx, globals.css — notes/history-1054-.md
 - 1121 — Home, Learn · Explain · Explore: the halves start slowly, then go on at their speed (26 Dec) — – — notes/history-1054-.md
 - 1120 — Home, Learn · Explain · Explore: the open window goes in 125 ms, the 3D halves are seen again (26 Dec) — site.css — notes/history-1054-.md

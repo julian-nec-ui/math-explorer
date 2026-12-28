@@ -138,7 +138,9 @@ const FlipIcon = () => (
 
 const ord = (g: number) => (g % 100 >= 11 && g % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][g % 10] ?? 'th');
 
-function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
+// `lead`: this school's height (a phone upright) is told, `as`: … and taken by the others; `least`: what the fullest front of all takes (a browser with big
+// letters — Julian's, 18px —: "Tap the card to turn it over" was cut at the foot)
+function Carousel({ s, focus, lead, as, least }: { s: School; focus: boolean; lead?: (h: number) => void; as?: number; least: number }): ReactElement {
   const n = s.grades.length;
   const [pos, setPos] = useState(0);
   const [flip, setFlip] = useState(-1);
@@ -204,13 +206,14 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
     return () => cancelAnimationFrame(raf.current);
   }, [pos, paint]);
   useLayoutEffect(() => { paint(); });
-  // (it. 922, Julian: not so tall on a phone upright) there each school's cards are as tall as its fullest face needs
-  // (the sum of a face's rows, measured untransformed) — at least 300px; Middle School's back with 5 topics sets its own
+  // (it. 922, Julian: not so tall on a phone upright) there the cards are as tall as its fullest face needs
+  // (the sum of a face's rows, measured untransformed) — at least 300px
   const [fitH, setFitH] = useState(0);
   const narrow = w < 300 && h >= 300;
   useLayoutEffect(() => {
     const el = stage.current;
-    if (!el || !narrow) { setFitH(0); return; }
+    // (it. 1138, Julian: "all three as high as Elementary's") only the first school measures; a back with more words than that scrolls (CardScroll)
+    if (!el || !narrow || !lead) { setFitH(0); return; }
     const measure = () => {
       let mx = 0;
       el.querySelectorAll<HTMLElement>('.site-car-face').forEach(f => {
@@ -219,12 +222,12 @@ function Carousel({ s, focus }: { s: School; focus: boolean }): ReactElement {
         for (const ch of Array.from(f.children)) used += (ch as HTMLElement).offsetHeight;
         mx = Math.max(mx, used);
       });
-      setFitH(Math.max(300, Math.ceil(mx)));
+      setFitH(Math.max(300, Math.ceil(mx))); lead(Math.max(300, Math.ceil(mx)));
     };
     measure();
     void document.fonts?.ready.then(measure);
-  }, [narrow, w]);
-  const ch = narrow && fitH ? fitH : h;
+  }, [narrow, w, lead]);
+  const own = lead ? fitH : as, ch = narrow && own ? own : h < 300 ? h : Math.max(h, least);
   const slabs = rimSlabs(w, ch);
   const go = useCallback((i: number) => { live.current = false; setFlip(-1); setPos(Math.max(0, Math.min(n - 1, i))); }, [n]);
   useEffect(() => {
@@ -429,10 +432,28 @@ function useFocusedSchool(n: number): [number, React.RefObject<HTMLDivElement | 
 }
 
 export function GradeCarousels(): ReactElement {
-  const [on, box] = useFocusedSchool(SCHOOLS.length);
+  const [on, box] = useFocusedSchool(SCHOOLS.length), [cardH, setCardH] = useState(0), [least, setLeast] = useState(0);
+  // (it. 1138) the fullest front, measured untransformed, again when the width or the letters change
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      let mx = 0;
+      el.querySelectorAll<HTMLElement>('.site-car-strip:not([aria-hidden])').forEach(f => {
+        const cs = getComputedStyle(f), rows = ([...f.children] as HTMLElement[]).filter(x => x.offsetHeight);
+        mx = Math.max(mx, parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + (rows.length - 1) * (parseFloat(cs.rowGap) || 0) + rows.reduce((a, x) => a + x.offsetHeight, 0) + 2);
+      });
+      setLeast(Math.ceil(mx));
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    const ro = new ResizeObserver(measure);
+    el.querySelectorAll('.site-car-strip:not([aria-hidden]) > ul').forEach(x => ro.observe(x));
+    return () => ro.disconnect();
+  }, [box]);
   return (
     <div ref={box} className="flex flex-col gap-6 pb-10">
-      {SCHOOLS.map((s, i) => <Carousel key={s.name} s={s} focus={i === on} />)}
+      {SCHOOLS.map((s, i) => <Carousel key={s.name} s={s} focus={i === on} lead={i ? undefined : setCardH} as={cardH} least={least} />)}
     </div>
   );
 }

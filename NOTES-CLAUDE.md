@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1137) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1138) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -731,6 +731,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1138 — Explore math: the cards of the three schools all as high as Elementary's; the last row of a front is never cut (27 Dec)
+Julian: on an upright phone the three schools' cards were not equal (412 px: 337, 423, 300); all as Elementary's, checked on every screen.
+- `GradeCarousel`: on an upright phone only the first school measures its height (`lead`), the others take it (`as`); a back with more words scrolls, with its bar (1135). All the other screens were equal already.
+- `least`: on a tablet and a computer the cards are never lower than the fullest front of all three takes: with his 18 px letters "Tap the card to turn it over" was cut on 4th and 7th Grade (390 → 429 px there, all three). At usual letters nothing changes.
+- Seen on 13 screens (5 upright phones, 2 sideways, tablets both ways, 1440, his size): the three always equal. In headless Chromium the right ninth of a front isn't drawn (old and new alike): look at the cards in a real browser.
+
 ### 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec)
 Julian: on a phone and a tablet, both ways, the keys that turn and build the shape stood under all the sums. Wanted (mock-up in the chat first): the shape and its keys; Explain to Me slides the keys down and the sums come "in the window we had, with its scroll"; they stay until New Numbers. The computer as it was.
 - `CalcWindow.tsx`: `isHand()` = `(pointer: coarse)`, decides everything; the window (LinesScroll in it) opens in 1 s, the page glides only as far as the shape, the window and the voice's box (`VOICE_ROOM` 190) take; `mark` = a new line: the window follows it down; `useCloseCalc` closes it as the board is made again.
@@ -817,8 +823,3 @@ Julian: a small page, detailed (its corner folded, written on), a little turned 
 - `COUNT_MS` 1300 (two sheets land): a second at least, for 3–5 pages too (Julian: else it is over before it is seen).
 - The words go out (0.14 s) before "Total pages" comes, so the two are never read one over the other.
 - Seen (frames stopped, not in motion): 1440×900, 844×390, 390 and 320 wide; all lessons, one lesson, a test. The bar while the file itself is made ("Exporting page 3 of 6…") is as it was.
-
-### 1123 — Learning · Lessons · Testing: a hover (26 Dec)
-Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
-- `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.
-- This goes, for this switch, over "no hover on the option already chosen" (17 Dec), which stays for Colour | Grey. The other switches (Autoplay | Step by step …) have no hover still: not asked.

@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1123 — Learning · Lessons · Testing: a hover (26 Dec)
+Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
+- `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.
+- This goes, for this switch, over "no hover on the option already chosen" (17 Dec), which stays for Colour | Grey. The other switches (Autoplay | Step by step …) have no hover still: not asked.
+
 ### 1122 — Export PDF: something moves while the pages are counted (26 Dec)
 Julian: Export PDF off and a still "…" for about 4 s (Volume, all 14 lessons, 59 pages): nobody knows what is happening. Dots like ping-pong, a short one for a few pages too; the number and the key when the pages are ready.
 - `pdf/PdfCount.tsx`, in both windows (lessons, test results): "Working on pages" over five small dots close together; a metallic white light goes through them, one to the next (each glows, 7% bigger, then goes out), and bounces back and forth (globals.css `.mx-pdf-dots`, `--step` 0.12 s, `mxPdfLight`; opacity and transform only). Ready: "Total pages", the number, "Format A4" come softly from above one after another (`mxPdfFall`), Export PDF lights up. The two lie one over the other, so nothing in the window moves. `usePagesShown`: one way of the light at least (`COUNT_MS` 480 = 4 steps) — one lesson takes about that anyway. (Tried first: three dots growing small → biggest, there and back: Julian wanted this instead.)
