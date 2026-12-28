@@ -15,7 +15,7 @@ const C1 = '#f2b84b', C2 = '#3cc4b4', CP = '#f472b6';
 
 export const systemsKind = (pad: Pad, { lines, any, touch, drew }: SysAsk): Kind => {
   const T = lines.map(l => ({ ...linear(l.m, l.b), eq: l.eq })), same = lines[0].m === lines[1].m, once = !any && same && lines[0].b === lines[1].b;
-  let a: Axes, got: Shown[] = [], ghost: Shown | null = null, trace: Pt[] | null = null, meet: { at: Pt; r: number; tag: string; glow?: number } | null = null;
+  let a: Axes, got: Shown[] = [], ghost: Shown | null = null, trace: Pt[] | null = null, meet: { at: Pt; r: number; tag: string; glow?: number; wave?: number } | null = null;
   const crossing = (p: Curve, q: Curve): Pt | null => (p.a === q.a ? null : P((q.b - p.b) / (p.a - q.a), p.f((q.b - p.b) / (p.a - q.a))));
   const fit = () => {
     const c = any || same ? null : crossing(T[0], T[1]);
@@ -49,7 +49,7 @@ export const systemsKind = (pad: Pad, { lines, any, touch, drew }: SysAsk): Kind
       const p = bar(g, BOTH.in, BOTH.heart), gap = (BOTH.dot.gap * THIN * pad.k) / 4; pad.line([p[0], p[p.length - 1]], BOTH.dot.c, (THIN * BOTH.dot.r) / 2, false, [0.01, gap]);
     }); });
     if (named && twice()) legend();
-    if (meet) pad.dot(a.toS(meet.at), MEET, meet.r, meet.glow);
+    if (meet) pad.dot(a.toS(meet.at), MEET, meet.r, meet.glow, meet.wave);
   };
   const head = (): Part[] => { const l = any ? [got[0]?.n.eq ?? 'line 1', got[1]?.n.eq ?? 'line 2'] : T.map(t => t.eq); return [{ t: l[0], c: C1 }, { t: '   ' }, { t: l[1], c: C2 }]; };
   // (a new stroke: when both are there, or none, from the beginning; the second one keeps the first)
@@ -62,7 +62,7 @@ export const systemsKind = (pad: Pad, { lines, any, touch, drew }: SysAsk): Kind
     await pad.tween(550, t => { g.from = mix(from, a.x[0], ease(t)); g.to = mix(to, a.x[1], ease(t)); });
   };
   const dashed = (n: Curve, c: string) => () => { ghost = { n, from: a.x[0], to: a.x[0], c }; void pad.tween(900, t => { if (ghost) ghost.to = mix(a.x[0], a.x[1], ease(t)); }); };
-  const dotAt = (p: Pt) => () => { trace = null; meet = { at: p, r: 0, tag: `(${num(p.x)}, ${num(p.y)})` }; label(); void pad.tween(480, t => { if (meet) meet.r = 5.5 * (t < 0.7 ? (1.3 * t) / 0.7 : 1.3 - t + 0.7); }).then(() => pad.tween(7200, t => { if (meet) meet.glow = (1 - Math.cos(t * 6 * Math.PI)) / 2; })); };
+  const dotAt = (p: Pt) => () => { trace = null; meet = { at: p, r: 0, tag: `(${num(p.x)}, ${num(p.y)})` }; label(); void pad.tween(480, t => { if (meet) meet.r = 5.5 * (t < 0.7 ? (1.3 * t) / 0.7 : 1.3 - t + 0.7); }).then(() => pad.tween(14400, t => { if (meet) { meet.glow = (0.45 * (1 - Math.cos(t * 6 * Math.PI))) / 2; meet.wave = (t * 3) % 1; } })); };
   const pair = (n: Curve) => { const b = `Start at ${num(n.b)} on the y axis`; return n.a ? `${b}. Go ${num(Math.abs(n.a))} ${n.a < 0 ? 'down' : 'up'} for each 1 to the right.` : `${b}, and stay level.`; };
   const askNow = () => pad.tell('', any ? (got.length ? 'Now the second line' : `Draw the first line${touch ? ' with your finger' : ''}`) : `Draw line ${got.length + 1}: ${T[got.length].eq}`, any ? (got.length ? 'It may cross the first one, or not.' : 'From left to right, up, down or level.') : lines[1].eq !== T[1].eq || got.length === 0 || !same ? pair(T[got.length]) : pair(T[1]));
   const end = async () => {

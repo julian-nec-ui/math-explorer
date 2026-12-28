@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1149) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1150) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -302,7 +302,7 @@ Cerut de Julian; valabil pentru toate materiile de pe tabla comună (`boardShell
 - **Fereastra**: pe calculator 5 px la stânga, la dreapta și jos (jos socotit de sub muchia 3D); sus rămâne. Un singur loc: `grade8/fullWindow.ts` (`EDGE`, `STEPS_3D`, `roomW`, `cardRoom`, `isRoomy`, `useSettles`) + marginile din `volume.css` (`[data-vo-full]`) + `--k-solids-up`, `--k-solids-foot` din `keys-rows.css`. Telefonul și tableta rămân cum erau.
 - **Așezarea**: figura și sub ea controalele la stânga, rândurile la dreapta (cu aer între ele când e loc: `airy`), cutia vocii jos în dreapta. În timpul explicației nu se mută nimic.
 - **Plăcile** (f(x), Line 1 / Line 2, rezultatul, [a, b], A ∩ B): cât textul lor, în rem. În lecții și teste nu mai cresc cât camera: `data-plate` pe placă, limita în `picFit.ts` (`most`).
-- **Liniile graficelor**: `thin(k)` din `fnGeo.tsx` (−30%); tabla de desen: `THIN` în `pad.ts`. Punctele (it. 1147): `graphPoint.tsx`, miez alb într-un inel colorat; unde se întâlnesc linii, `beat` (miezul alb NU se schimbă deloc, se umflă doar inelul, cu o lumină mică și estompată în jur, 2,4 s; NU un inel mare care se deschide: Julian l-a scos). Culoarea întâlnirii: `MEET`.
+- **Liniile graficelor**: `thin(k)` din `fnGeo.tsx` (−30%); tabla de desen: `THIN` în `pad.ts`. Punctele (it. 1147): `graphPoint.tsx`, miez alb într-un inel colorat; unde se întâlnesc linii, `beat` (DOAR la Systems, it. 1150: mic și lent, 4,8 s, inelul +9%; în rest punctul stă nemișcat; miezul alb NU se schimbă deloc; NU un inel mare care se deschide: Julian l-a scos). Culoarea întâlnirii: `MEET`.
 - **Aceeași linie de două ori** (it. 1148–1149): `twice.tsx`, albastru lat, cu portocaliu punctat pe mijloc, și o legendă în colțul liber; la Systems, pe tabla de desen, la Slope & Lines (din fișier: de 3 ori = ne oprim și avertizăm).
 - **Etichete**: `beside()` din `sysGeo.tsx` pune coordonatele în colțul liber dintre cele două drepte; la Union numele A, B se dau la o parte din calea liniei lui x, și pe telefon.
 - **Capcane**: `availableWidth` e camera fără 16 px (`roomW` îi pune la loc); o literă în rem nu se mai înmulțește cu R (la 22 px iese dublu); `(pointer: fine)` e fals în Chrome fără ecran → `not (pointer: coarse)`. Se măsoară cu rădăcina de 22 px și litera minimă de 18 px, altfel numerele nu sunt cele de pe ecranul lui.
@@ -759,6 +759,10 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec)
+Julian: only the point, without its beat; on Systems of Equations the beat much smaller and slower. `GraphPoint` (`beat`): 4.8 s (was 2.4), the ring +9% (was +32%), the light half as strong. Quadratic's two answers no longer beat.
+Then: with each beat a black, metallic wave (`WAVE`): a dot in the centre, a ring that opens to the point's edge and is gone there, the centre white again behind it. The drawing board of Systems: three beats of the same size, then still.
+
 ### 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec)
 Julian: accept m1, b1 = m2, b2, one line on the other; a triplet: stop and warn that something is wrong.
 - `readLinesFile`: counted in the whole file, also past the five that are drawn; three or more = a red note with the rows, nothing drawn; two = `twin`, a yellow note says which lines they are.
@@ -855,11 +859,3 @@ Julian: on his phone the first swipe on a turned card only turned it back, the s
 - Cause: the back of a card scrolls by itself (`overflow: auto`), so the stage's `touch-action: pan-y` doesn't reach it: the browser took the sideways swipe for a scroll and sent `pointercancel`. **Anything that scrolls inside a swiped thing needs its own `touch-action`.**
 - site/css/carousels.css `.site-car-back { touch-action: pan-y }`; GradeCarousel: with a finger, more sideways than down is enough (1.5 times stays for the mouse).
 - Seen with made-up touches, old / new: 844×390, 412×860, 820×1180, 1180×820, swipes left, right, aslant: none of them moved the drum before, all do now; up and down still reads. The 12 mouse gestures of 1135 as before. TO CONFIRM by Julian: his phone.
-
-### 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec)
-Julian: a turned card whose words don't fit said nothing about it. First a round arrow in the corner (shown, not liked), then his idea: a small bar ON the card's right edge, the line through its middle, in the edge's colour.
-- `site/CardScroll.tsx` + css at the end of site/css/carousels.css: 5 × 58 px, between the two round corners; only where the words don't fit. With a mouse only while it is over the card, back where it was left; on a touch screen always there (no hover).
-- **The bar goes down exactly as far as the words go up** (`path`): it begins that far over the foot of the edge and ends at the foot with the last line ("tap to turn back"). I had made it run down the whole edge: much too fast for a few lines, he had to say it twice.
-- **The card turned back while scrolling** (an old fault, felt now): on a trackpad the fingers slip a little sideways at the end of a swipe, and each `deltaX` over `deltaY` was "another card" (`setFlip(-1)`). On a turned card a gesture is now read as one thing from its beginning
-  to 180 ms of nothing: up and down = reading, clearly sideways = another card. A finger too: over 14 px and 1.5 times more sideways than down. Beside the bar a click brings the bar there, it never turns the card.
-- Seen: his size with 18 px letters (7 of 8 cards need the bar), 1440, 844×390; 15 gestures (made by a script). TO CONFIRM by Julian: his own trackpad, his phone.

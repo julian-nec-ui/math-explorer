@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec)
+Julian: a turned card whose words don't fit said nothing about it. First a round arrow in the corner (shown, not liked), then his idea: a small bar ON the card's right edge, the line through its middle, in the edge's colour.
+- `site/CardScroll.tsx` + css at the end of site/css/carousels.css: 5 × 58 px, between the two round corners; only where the words don't fit. With a mouse only while it is over the card, back where it was left; on a touch screen always there (no hover).
+- **The bar goes down exactly as far as the words go up** (`path`): it begins that far over the foot of the edge and ends at the foot with the last line ("tap to turn back"). I had made it run down the whole edge: much too fast for a few lines, he had to say it twice.
+- **The card turned back while scrolling** (an old fault, felt now): on a trackpad the fingers slip a little sideways at the end of a swipe, and each `deltaX` over `deltaY` was "another card" (`setFlip(-1)`). On a turned card a gesture is now read as one thing from its beginning
+  to 180 ms of nothing: up and down = reading, clearly sideways = another card. A finger too: over 14 px and 1.5 times more sideways than down. Beside the bar a click brings the bar there, it never turns the card.
+- Seen: his size with 18 px letters (7 of 8 cards need the bar), 1440, 844×390; 15 gestures (made by a script). TO CONFIRM by Julian: his own trackpad, his phone.
+
 ### 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec)
 Julian: the small words ("How much a shape holds") and "5 pages" about 7% smaller; the grey line under the contents three times as far from the last row as it was, then 3 px more (samples of the real PDF shown twice).
 - `PdfContents.tsx` `ABOUT` 13.95 (was 15). `PdfStamp.tsx` `DOWN` 19 (was 4), `AIR` 21 (was 6): the foot alone goes 15 px down, on every page of every export; what stands over it doesn't move.

@@ -1,6 +1,7 @@
 // (it. 1144) The drawing board: a canvas, a hand on it, what it draws, and the words said meanwhile. It knows nothing of a subject: a `Kind`
 // (lines.ts …) says what is asked, reads the stroke and paints. Rules (Julian): every line sharp; a word never lies on a line, an axis or
 // an edge (`tag` looks for the free place); the picture comes at the word that names it, or with it, never seconds before or after
+import { WAVE } from '../operations/grade8/graphPoint';
 import { all, runCues, type Cue } from '../explorer/wordCues';
 import { voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { pauseState } from '../math/timing';
@@ -87,7 +88,11 @@ export function createPad(cv: HTMLCanvasElement, out: (u: Partial<Ui>) => void, 
   const path = (p: Pt[], close = false) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y))); if (close) g.closePath(); };
   const line = (p: Pt[], c: string | CanvasGradient, w = 3.9, close = false, dash: number[] = []) => { if (p.length < 2) return; path(p, close); g.setLineDash(dash); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = c; g.lineWidth = w * opt.k; g.stroke(); g.setLineDash([]); };
   // (it. 1147: a white heart in its ring, as the graphs' `GraphPoint`; `glow` 0 … 1: the small soft light around it)
-  const dot = (q: Pt, c: string, r = 5.5, glow = 0) => { if (glow > 0) { const R = r * opt.k * (1.8 + 0.6 * glow), l = g.createRadialGradient(q.x, q.y, R * 0.45, q.x, q.y, R); l.addColorStop(0, `${c}bf`); l.addColorStop(1, `${c}00`); g.globalAlpha = glow; g.beginPath(); g.arc(q.x, q.y, R, 0, 7); g.fillStyle = l; g.fill(); g.globalAlpha = 1; } g.beginPath(); g.arc(q.x, q.y, r * opt.k + 2, 0, 7); g.fillStyle = COL.bg; g.fill(); g.beginPath(); g.arc(q.x, q.y, r * opt.k * (1 + 0.3 * glow), 0, 7); g.fillStyle = c; g.fill(); g.beginPath(); g.arc(q.x, q.y, r * opt.k * 0.72, 0, 7); g.fillStyle = '#fff'; g.fill(); };
+  const dot = (q: Pt, c: string, r = 5.5, glow = 0, wave = 0) => { if (glow > 0) { const R = r * opt.k * (1.8 + 0.6 * glow), l = g.createRadialGradient(q.x, q.y, R * 0.45, q.x, q.y, R); l.addColorStop(0, `${c}bf`); l.addColorStop(1, `${c}00`); g.globalAlpha = glow; g.beginPath(); g.arc(q.x, q.y, R, 0, 7); g.fillStyle = l; g.fill(); g.globalAlpha = 1; } g.beginPath(); g.arc(q.x, q.y, r * opt.k + 2, 0, 7); g.fillStyle = COL.bg; g.fill(); g.beginPath(); g.arc(q.x, q.y, r * opt.k * (1 + 0.2 * glow), 0, 7); g.fillStyle = c; g.fill(); g.beginPath(); g.arc(q.x, q.y, r * opt.k * 0.72, 0, 7); g.fillStyle = '#fff'; g.fill();
+    // (a beat's black metal wave, from the centre to the edge: the same as `GraphPoint`'s)
+    const i = WAVE.at.findIndex((t, n) => n > 0 && wave <= t), u = (wave - WAVE.at[i - 1]) / (WAVE.at[i] - WAVE.at[i - 1]), v = (l: readonly number[]) => mix(l[i - 1], l[i], u), R = r * opt.k * 0.85;
+    if (wave > 0 && wave < 0.6) { const m = g.createLinearGradient(q.x - R, q.y - R, q.x + R, q.y + R); WAVE.metal.forEach((k, n) => m.addColorStop(n / 4, k)); g.globalAlpha = v(WAVE.o); g.beginPath(); g.arc(q.x, q.y, v(WAVE.far) * R, 0, 7); g.setLineDash([]); g.lineWidth = v(WAVE.wide) * R; g.strokeStyle = m; g.stroke(); g.globalAlpha = 1; }
+  };
   const word = (t: string, x: number, y: number, c: string, px = 14, at: CanvasTextAlign = 'center', serif = false) => { g.font = serif ? `italic 700 ${px * opt.k}px Georgia, serif` : `700 ${px * opt.k}px ${FONT}`; g.textAlign = at; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
   // a word on the board: on a small plate of the board's own colour, so not even a grid line runs through it
   const drawTag = (t: Tag) => { const b = t.box; if (!b || (t.a ?? 1) <= 0) return; g.globalAlpha = t.a ?? 1; g.fillStyle = COL.bg; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 5); g.fill(); word(t.t, b.x + b.w / 2, b.y + b.h / 2 + 1, t.c, t.px ?? 16); g.globalAlpha = 1; };
