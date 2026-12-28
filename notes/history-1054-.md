@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1125 — Every exported PDF begins with a page of contents (26 Dec)
+Julian: on every export our brand as a banner (the h and the p with their red foot), what it is (8th grade, Volume, Lessons), then a table of contents: what is in it, how many pages each, at which page.
+- `pdf/PdfContents.tsx`, page 1 of all of them: the plate (`Brand size={66}` — PdfHead's own, now with a size), school, "8th grade · Volume · Lessons", the lesson's name or "Test results", then the rows; the foot as on the other pages. The rows share the room: always one page (15 lessons at most today).
+- The rows come from the pages as laid out (`contentsOf` in ExportPdf and in TestPdf), so the numbers are always the real ones: all lessons = each lesson (Basic / Advanced) and Answers; one lesson = Learn, Show me, Try it, Answers (two parts can share a page: their page counts can add up to one more); a test = the result, every question (right / not right / no answer), the last results.
+- Everything after it is one page further: "Total pages", "Page n of N" and the bar count it. The window's list says "A first page with the contents".
+- A new kind of export must begin with it too.
+- Seen, the pictures inside the PDF itself: Volume lesson 1, a test of Union & Intersection; laid out: all of Volume (60 pages, every number checked against the pages).
+
 ### 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec)
 Julian: a small page, detailed (its corner folded, written on), a little turned in 3D, goes from left to right in an arc as it grows; there the pages gather without growing, one or two seen only by their edge as in a book, then they go out to the right. For every PDF export (lessons, tests): one component.
 - `pdf/PdfCount.tsx` `Sheet` (SVG in a span), `Pages`; globals.css `.mx-pdf-fly`: `--beat` 0.62 s from one landing to the next (0.5 at first; Julian: 12% slower, then 10% more), `--go`, `--edge`, `--out`. (Julian, then: fluid, no jerk, no stop, as quick; the next one starts as this one lands, a little cushioned on the pile.) A flight = 1.5 beats, one damped spring written out in 48 small steps (`mxPdfArc`); two sheets take turns. The pile = three sheets in a fixed order; in each beat each glides to the next one's place while the new one comes, and starts again as that one becomes the top (`mxPdfPile`, `mxPdfOut`). 1.5 beats and not more: the flying one must be of the pile before the next is over it, or that one passes under it. Opacity and transform only.

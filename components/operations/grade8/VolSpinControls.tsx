@@ -15,7 +15,7 @@ const IcStop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 
 const IcTop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.2Q12 1 19 6.2Q12 11.4 5 6.2Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="6.2" r="1.9" fill="currentColor" /><path d="M12 10.2v4.3m-2.2-2.1 2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><ellipse cx="12" cy="19" rx="7" ry="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="19" r="1" fill="currentColor" /></svg>;
 const IcSide = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12Q5 7.5 8.5 12Q5 16.5 1.5 12Z" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5" cy="12" r="1.4" fill="currentColor" /><path d="M9.6 12h2.6m-1.3-1.3 1.4 1.3-1.4 1.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M14 6.5v11M22 6.5v11" stroke="currentColor" strokeWidth="1.8" /><ellipse cx="18" cy="6.5" rx="4" ry="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M14 17.5a4 1.6 0 0 0 8 0" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
 const wrapDeg = (a: number) => Math.round(((((a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
-export function VolSpinControls({ turn, onTurn, small = false, wide = false, touch = false, start = TURN0, busy = false, c = VO_COL[0][0] }: { c?: string; turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; touch?: boolean; start?: Turn; busy?: boolean }): ReactElement {
+export function VolSpinControls({ turn, onTurn, small = false, wide = false, touch = false, low = false, start = TURN0, busy = false, c = VO_COL[0][0] }: { c?: string; turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; touch?: boolean; low?: boolean; start?: Turn; busy?: boolean }): ReactElement {
   const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
@@ -29,7 +29,18 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
   const ic = 21;
   // (it. 1072) what turns it once: bevelled; what it goes round until stopped: round, lit while it goes
   const btn = 'mxk mxh', pick = (x: boolean) => `mxq is-row ${x ? 'is-on' : ''}`;
-  const row = (k: 'ax' | 'ay' | 'az', name: string) => (
+  // (it. 1140, Julian: "too small to work with") a phone: the degrees over the middle of their slider, the slider longer by their room and
+  // a little lower (1.5px, held sideways 2.5) so they fit; sideways the first slider starts in line with Back to the start (`low`)
+  const over = touch && small, down = low ? 2.5 : 1.5;
+  const row = (k: 'ax' | 'ay' | 'az', name: string) => over ? (
+    <label key={k} className="contents">
+      <span className={`font-black ${k === 'ax' ? 'justify-self-end' : 'pl-[10px]'}`} style={{ color: `color-mix(in srgb, ${calm(c)} 60%, white)`, translate: `0 ${down}px` }}>{name}</span>
+      <span className="relative h-8" style={{ marginTop: down }}>
+        <input type="range" min={-180} max={180} value={wrapDeg(turn[k])} aria-label={`turn around ${name}`} className="block w-full h-8 cursor-pointer" style={{ accentColor: calm(c) }} onChange={e => { setSpin(null); onTurn({ ...turn, [k]: (+e.target.value * Math.PI) / 180 }); }} />
+        <span className="absolute inset-x-0 text-center leading-none text-slate-300 tabular-nums pointer-events-none" style={{ bottom: 'calc(50% + 0.6rem)' }}>{wrapDeg(turn[k])}°</span>
+      </span>
+    </label>
+  ) : (
     <label key={k} className="contents">
       <span className="font-black " style={{ color: `color-mix(in srgb, ${calm(c)} 60%, white)` }}>{name}</span>
       <input type="range" min={-180} max={180} value={wrapDeg(turn[k])} aria-label={`turn around ${name}`} className={`w-full cursor-pointer ${wide ? '' : 'h-8'}`} style={{ accentColor: calm(c) }} onChange={e => { setSpin(null); onTurn({ ...turn, [k]: (+e.target.value * Math.PI) / 180 }); }} />
@@ -39,10 +50,10 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
   );
   return (
     // (it. 1050: while it is being built the sliders and the keys that turn it rest — dimmed, not to be pressed)
-    <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.82rem]'} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
+    <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.82rem]'} ${over ? 'not-first:mt-1.5' : ''} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
       {/* (it. 985, Julian) a phone: each slider a 32px finger target (the bar and knob as before), the same 18px of room between the text above, X, Y, Z and the buttons below */}
-      <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : touch ? 'grid-cols-[auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_1.9rem] gap-x-1!' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
+      <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : over ? `gap-x-1! ${low ? 'grid-cols-[max(0.5rem,calc(50%-11.25rem))_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]' : 'grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]'}` : touch ? 'grid-cols-[auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_1.9rem] gap-x-1!' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
       {/* (it. 1137) a finger's screen: what it goes round first, right under the shape; its words on the same line */}
       <div className={`flex flex-wrap items-center justify-center gap-(--k-gap) ${wide ? '' : touch ? 'flex-col-reverse' : 'flex-col'}`}>
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons

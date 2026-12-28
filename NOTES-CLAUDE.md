@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1139) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1140) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -731,6 +731,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec)
+Julian: on the phone the sliders were too small to work with; the degrees over the middle of each, the sliders 1.5 px lower upright, 2.5 held sideways, and longer; sideways the first one in line with Back to the start.
+- VolSpinControls `over` (touch and small: a phone only), `low` (held sideways, from VolumeBoard): the degrees' columns are gone, their number stands over the slider (absolute, slate-300). Upright 69 → 98 px, sideways 102 → 118 (the last one reaches the window's edge, past the keys, or there was nothing to gain). First column sideways: `max(0.5rem, calc(50% - 11.25rem))` = where the 22 rem of keys start.
+- Areas uses the same sliders; upright the numbers came too near Unfold it: 6 px more (`not-first:mt-1.5`).
+- A tablet as it was, both ways (170 and 132 px): Julian expected so, checked. A computer untouched.
+- Checked on 412×860, 360×700, 844×390, 740×360: places, a finger's tap at both ends and the middle of each, the explanation to its end. TO CONFIRM by Julian: his phone.
+
 ### 1139 — Learning · Lessons · Testing: the window open fades out first, then the other comes in, a different way each time (27 Dec)
 Julian: Lessons → Learning had a motion too many (the lessons folded away, then Learning), on the phone a flash. "The window open diffuses, 200–300 ms, and only then the other one, with its animation; 3–4 kinds, from above, below, the sides, at random."
 - Why: back to Learning a second TestWindow (`leaving`) was made from nothing — its list played its own coming-in — and folded away (testOut, 1.5 s) over the page already coming in; the switch and the tabs went out and slid back in too. From Testing the same.
@@ -816,11 +823,3 @@ Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text ove
 Julian: in the finished PDF the hand shows over a row and a click goes to that page.
 - A row has `data-pdf-to` (the page's number); `pageLinks` (ExportPdf) reads their boxes, `PdfPage.links`; `lib/pdfWrite.ts` writes them as PDF links (/Annot /Link, /Dest the page's top, the reader's zoom kept). The whole row is the link. Anything on any page with `data-pdf-to` becomes one.
 - Checked: the boxes and pages in a PDF really made (Volume, lesson 1); pdfWrite's file with qpdf and pypdf, and clicked in pdf.js (Firefox's reader). TO CONFIRM by Julian: Preview / Chrome, his phone's reader (some small readers inside other apps don't follow links).
-
-### 1125 — Every exported PDF begins with a page of contents (26 Dec)
-Julian: on every export our brand as a banner (the h and the p with their red foot), what it is (8th grade, Volume, Lessons), then a table of contents: what is in it, how many pages each, at which page.
-- `pdf/PdfContents.tsx`, page 1 of all of them: the plate (`Brand size={66}` — PdfHead's own, now with a size), school, "8th grade · Volume · Lessons", the lesson's name or "Test results", then the rows; the foot as on the other pages. The rows share the room: always one page (15 lessons at most today).
-- The rows come from the pages as laid out (`contentsOf` in ExportPdf and in TestPdf), so the numbers are always the real ones: all lessons = each lesson (Basic / Advanced) and Answers; one lesson = Learn, Show me, Try it, Answers (two parts can share a page: their page counts can add up to one more); a test = the result, every question (right / not right / no answer), the last results.
-- Everything after it is one page further: "Total pages", "Page n of N" and the bar count it. The window's list says "A first page with the contents".
-- A new kind of export must begin with it too.
-- Seen, the pictures inside the PDF itself: Volume lesson 1, a test of Union & Intersection; laid out: all of Volume (60 pages, every number checked against the pages).
