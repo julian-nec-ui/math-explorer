@@ -41,11 +41,11 @@ export function RuleText({ r, name = true }: { r: FnRule; name?: boolean }): Rea
 // the machine: a teal plate, 3D (stacked edges), its rule on the front; the chutes either side
 export function Machine({ r, spin = false, style }: { r: FnRule; spin?: boolean; style?: CSSProperties }): ReactElement {
   return (
-    <span className="relative inline-flex items-center justify-center rounded-[14px] border border-[#5eead4] px-5 text-[1.35rem] text-[#e6fffb]"
-      style={{ height: 88, minWidth: 180, background: 'linear-gradient(180deg,#25695f,#103a35)', transform: 'perspective(600px) rotateX(10deg)', textShadow: '0 2px 0 rgba(0,0,0,.5)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.25),inset 0 -6px 14px rgba(0,0,0,.35),0 2px 0 #1f7f75,0 4px 0 #1a6b63,0 6px 0 #155a53,0 8px 0 #104842,0 10px 0 #0b3632,0 12px 0 #05100f,0 22px 26px rgba(0,0,0,.6)', ...style }}>
+    <span data-plate="" className="relative inline-flex items-center justify-center rounded-[0.8rem] border border-[#5eead4] px-[0.95rem] text-[1.14rem] text-[#e6fffb]"
+      style={{ height: '3.9rem', minWidth: '8.4rem', background: 'linear-gradient(180deg,#25695f,#103a35)', transform: 'perspective(600px) rotateX(10deg)', textShadow: '0 2px 0 rgba(0,0,0,.5)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.25),inset 0 -6px 14px rgba(0,0,0,.35),0 2px 0 #1f7f75,0 4px 0 #17625a,0 6px 0 #104842,0 8px 0 #0b3632,0 9px 0 #05100f,0 16px 18px rgba(0,0,0,.55)', ...style }}>
       <RuleText r={r} />
-      <span aria-hidden="true" className="absolute right-2.5 top-2 h-[18px] w-[18px] rounded-full border-[3px] border-dashed border-[#9ff3e7] opacity-60"
+      <span aria-hidden="true" className="absolute right-[0.4rem] top-[0.34rem] h-[0.8rem] w-[0.8rem] rounded-full border-2 border-dashed border-[#9ff3e7] opacity-60"
         style={{ animation: 'fnSpin 4s linear infinite', animationPlayState: spin ? 'running' : 'paused' }} />
     </span>
   );
@@ -54,10 +54,13 @@ export function Machine({ r, spin = false, style }: { r: FnRule; spin?: boolean;
 // the graph: x across (gold numbers), f(x) up (violet numbers), n points, the line / curve drawn in
 // (it. 1030) `ps`: each point 0 … 1 (first across to x, then up to f(x)); `cv`: the line drawn as far as this; `step`: its slope as a
 // stair, 0 … 1; `at`: a number tried, a gold ball on the line
+/** (it. 1146, Julian: the graphs' lines 30% thinner, their points smaller with them) how thick a graph draws for letters `k` times 11px: big letters no longer make
+ *  thick lines */
+export const thin = (k: number): number => Math.min(k, 1.36) * 0.7;
 export function FGraph({ r, n, curve, W = 320, H = 300, fs = 11, ps, cv, step = 0, at }: { r: FnRule; n: number; curve: boolean; W?: number; H?: number; fs?: number; ps?: number[]; cv?: number; step?: number; at?: number }): ReactElement {
   const ys = r.xs.map(r.f), lo = Math.min(0, ...ys) - 1, hi = Math.max(0, ...ys) + 1, xl = Math.min(0, ...r.xs) - 1, xh = Math.max(...r.xs) + 1;
-  const L = 19 + fs, T = 10, R = W - 10, B = H - 15 - fs, k = fs / 11;
-  const dash = { stroke: FN_X, strokeWidth: 1.6 * k, strokeDasharray: '5 5', strokeLinecap: 'round' as const };
+  const L = 19 + fs, T = 10, R = W - 10, B = H - 15 - fs, k = fs / 11, t = thin(k);
+  const dash = { stroke: FN_X, strokeWidth: 1.9 * t, strokeDasharray: '5 5', strokeLinecap: 'round' as const };
   const X = (x: number) => L + ((x - xl) / (xh - xl)) * (R - L), Y = (y: number) => B - ((y - lo) / (hi - lo)) * (B - T);
   let d = '';
   for (let i = 0; i <= 80; i++) { const x = xl + 0.3 + ((xh - xl - 0.6) * i) / 80, y = r.f(x); if (y < lo || y > hi) continue; d += `${d ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; }
@@ -72,28 +75,28 @@ export function FGraph({ r, n, curve, W = 320, H = 300, fs = 11, ps, cv, step = 
       <rect x={L} y={T} width={R - L} height={B - T} rx={10} fill="#0d151b" stroke="#22333b" />
       {xt.map(x => <g key={`x${x}`}><line x1={X(x)} x2={X(x)} y1={T} y2={B} stroke={x === 0 ? '#3b4a56' : '#1c2a33'} /><text x={X(x)} y={B + 5 + fs} textAnchor="middle" fontSize={fs} fontWeight={700} fill={FN_X}>{neg(x)}</text></g>)}
       {yt.map(y => <g key={`y${y}`}><line y1={Y(y)} y2={Y(y)} x1={L} x2={R} stroke={y === 0 ? '#3b4a56' : '#1c2a33'} />{((yt.length < 12 && (B - T) / yt.length > fs * 1.2) || y % 2 === 0) && <text x={L - 6} y={Y(y) + 4} textAnchor="end" fontSize={fs} fontWeight={700} fill={FN_Y}>{neg(y)}</text>}</g>)}
-      <path d={d} clipPath="url(#fnclip)" fill="none" stroke={FN_F} strokeWidth={4 * k} strokeLinecap="round" pathLength={1} strokeDasharray="1"
+      <path d={d} clipPath="url(#fnclip)" fill="none" stroke={FN_F} strokeWidth={4 * t} strokeLinecap="round" pathLength={1} strokeDasharray="1"
         style={{ strokeDashoffset: cv !== undefined ? 1 - cv : curve ? 0 : 1, opacity: (cv ?? (curve ? 1 : 0)) > 0 ? 1 : 0, transition: cv !== undefined ? 'none' : 'stroke-dashoffset 1.4s ease, opacity .3s', filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.6))' }} />
       {step > 0 && r.m !== undefined && r.b !== undefined && (() => { const s1 = Math.min(1, step * 2), s2 = Math.max(0, step * 2 - 1); return (
         <g fontSize={fs * 1.15} fontWeight={800} fill="#fda4af" stroke="#0b0f14" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
-          <path d={`M${X(0)} ${Y(r.b)}H${X(0) + (X(1) - X(0)) * s1}V${Y(r.b) + (Y(r.b + r.m) - Y(r.b)) * s2}`} fill="none" stroke="#fb7185" strokeWidth={3.5 * k} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={`M${X(0)} ${Y(r.b)}H${X(0) + (X(1) - X(0)) * s1}V${Y(r.b) + (Y(r.b + r.m) - Y(r.b)) * s2}`} fill="none" stroke="#fb7185" strokeWidth={3.5 * t} strokeLinejoin="round" strokeLinecap="round" />
           <text x={(X(0) + X(1)) / 2} y={Y(r.b) + (r.m > 0 ? fs * 1.5 : -fs * 0.7)} textAnchor="middle" opacity={s1}>1</text>
           <text x={X(1) + fs * 0.7} y={(Y(r.b) + Y(r.b + r.m)) / 2 + fs * 0.4} opacity={s2}>{r.m > 0 ? `+${r.m}` : neg(r.m)}</text>
         </g>); })()}
       {ps?.map((v, i) => { const x = r.xs[i], y = r.f(x), a = Math.min(1, v * 2), b = Math.max(0, v * 2 - 1); return v > 0 && v < 1 ? <g key={`g${x}`}>
-        <line x1={X(0)} x2={X(0) + (X(x) - X(0)) * a} y1={Y(0)} y2={Y(0)} {...dash} strokeWidth={3 * k} />
-        <line x1={X(x)} x2={X(x)} y1={Y(0)} y2={Y(0) + (Y(y) - Y(0)) * b} {...dash} stroke={FN_Y} strokeWidth={3 * k} />
-        <circle cx={X(0) + (X(x) - X(0)) * a} cy={Y(0) + (Y(y) - Y(0)) * b} r={8 * k} fill="url(#fnpt)" stroke="#2e1d66" /></g> : null; })}
+        <line x1={X(0)} x2={X(0) + (X(x) - X(0)) * a} y1={Y(0)} y2={Y(0)} {...dash} strokeWidth={3 * t} />
+        <line x1={X(x)} x2={X(x)} y1={Y(0)} y2={Y(0) + (Y(y) - Y(0)) * b} {...dash} stroke={FN_Y} strokeWidth={3 * t} />
+        <circle cx={X(0) + (X(x) - X(0)) * a} cy={Y(0) + (Y(y) - Y(0)) * b} r={8 * t} fill="url(#fnpt)" stroke="#2e1d66" /></g> : null; })}
       {at !== undefined && <g>
         <line x1={X(at)} x2={X(at)} y1={Y(0)} y2={Y(r.f(at))} {...dash} /><line x1={X(0)} x2={X(at)} y1={Y(r.f(at))} y2={Y(r.f(at))} {...dash} stroke={FN_Y} />
       </g>}
       {r.xs.map((x, i) => (
         <g key={x} style={ps ? { opacity: (ps[i] ?? 0) >= 1 ? 1 : 0 } : { opacity: i < n ? 1 : 0, transition: 'opacity .5s' }}>
-          <circle cx={X(x)} cy={Y(r.f(x)) + 2} r={8 * k} fill="#000" opacity={0.5} />
-          <circle cx={X(x)} cy={Y(r.f(x))} r={7.5 * k} fill="url(#fnpt)" stroke="#2e1d66" />
+          <circle cx={X(x)} cy={Y(r.f(x)) + 1.5} r={8 * t} fill="#000" opacity={0.5} />
+          <circle cx={X(x)} cy={Y(r.f(x))} r={7.5 * t} fill="url(#fnpt)" stroke="#2e1d66" />
         </g>
       ))}
-      {at !== undefined && <g><circle cx={X(at)} cy={Y(r.f(at)) + 2.5 * k} r={10 * k} fill="#000" opacity={0.5} /><circle cx={X(at)} cy={Y(r.f(at))} r={10 * k} fill="url(#fngold)" stroke="#6b4a12" strokeWidth={1.5} /></g>}
+      {at !== undefined && <g><circle cx={X(at)} cy={Y(r.f(at)) + 2 * t} r={10 * t} fill="#000" opacity={0.5} /><circle cx={X(at)} cy={Y(r.f(at))} r={10 * t} fill="url(#fngold)" stroke="#6b4a12" strokeWidth={1.5} /></g>}
     </svg>
   );
 }

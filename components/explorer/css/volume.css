@@ -18,6 +18,8 @@
   .steps-scroll [data-vo-full] { padding-bottom: calc(20px + var(--k-solids-foot)) !important; }
 }
 @media (width >= 64rem) and (height >= 37.5rem) { .steps-scroll:has([data-vo-full]) { margin-bottom: -2rem; } }
+/* (it. 1146) … and 5px from its left and right edges too, with a mouse: the area over the panel's padding there as well (fullWindow.ts) */
+@media (width >= 64rem) and (height >= 37.5rem) and (not (pointer: coarse)) { .steps-scroll:has([data-vo-full]) { margin-left: -2rem !important; margin-right: -0.625rem !important; } }
 /* a computer: a formula too long for its row breaks at an "=" and fills the first row before it goes down */
 /* (it. 1096) a small tablet held sideways: the keys under the picture closer together, each group on one row — more room for the lines */
 /* (it. 1097) a low window (a laptop's): the layers under the picture 8px apart; the lines that hardly fit: their little triangles lower */

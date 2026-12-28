@@ -76,11 +76,11 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
   useEffect(() => { if (run || !enter) return; let raf = 0, t = 0, l = performance.now(); const go = (n: number) => { t += Math.min(50, n - l); l = n; const q = Math.min(1, t / 1500); setCv(q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2); if (q < 1) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf); }, [enter, run]);
   const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setX(rules[t].xs[rules[t].xs.length - 1] - 1); setEnter(n => n + 1); };
   const ball = (key: string, left: number, o: number, s: number, gold: boolean, t: number) => o > 0 && (
-    <span key={key} className="absolute top-1/2 grid h-[44px] w-[44px] place-items-center rounded-full text-[1.1rem] font-extrabold tabular-nums" style={{ left: `${left}%`, opacity: o, transform: `translate(-50%,-50%) scale(${s})`, background: gold ? 'radial-gradient(circle at 35% 30%,#fff3c9,#f2b84b 55%,#9c6a12)' : 'radial-gradient(circle at 35% 30%,#efe6ff,#a78bfa 55%,#5b3fb0)', color: gold ? '#1a1204' : '#140a2a', boxShadow: '0 7px 11px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.25)', ...(neg(t).length > 3 ? { fontSize: `${Math.max(0.6, 3.6 / neg(t).length)}rem` } : {}) }}>{neg(t)}</span>
+    <span key={key} className="absolute top-1/2 grid h-[2.3rem] w-[2.3rem] place-items-center rounded-full text-[0.98rem] font-extrabold tabular-nums" style={{ left: `${left}%`, opacity: o, transform: `translate(-50%,-50%) scale(${s})`, background: gold ? 'radial-gradient(circle at 35% 30%,#fff3c9,#f2b84b 55%,#9c6a12)' : 'radial-gradient(circle at 35% 30%,#efe6ff,#a78bfa 55%,#5b3fb0)', color: gold ? '#1a1204' : '#140a2a', boxShadow: '0 7px 11px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.25)', ...(neg(t).length > 3 ? { fontSize: `${Math.max(0.5, 3.1 / neg(t).length)}rem` } : {}) }}>{neg(t)}</span>
   );
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
-    const mh = Math.round(low ? 62 : Math.max(phone ? 86 : 96 * rk, Math.min(136 * rk, h * 0.27))), now = p.now ?? -1, a = p[`i${now}`] ?? 0, b = p[`o${now}`] ?? 0, q = r.xs[now];
-    const k = Math.min(1.15 * rk, mh / 116, (w * 0.44) / 180);
+    const mh = Math.round(low ? 56 : Math.max(phone ? 74 : 78 * rk, Math.min(98 * rk, h * 0.2))), now = p.now ?? -1, a = p[`i${now}`] ?? 0, b = p[`o${now}`] ?? 0, q = r.xs[now];
+    const k = Math.min(1.12, mh / (84 * rk), (w * 0.44) / (140 * rk));
     const chute = 'absolute top-1/2 -mt-2.5 h-5 w-[34%] rounded-lg bg-[linear-gradient(180deg,#2a3441,#161d27)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.06)]';
     return (
       <div className="w-full h-full">

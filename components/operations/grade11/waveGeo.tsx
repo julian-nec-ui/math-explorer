@@ -23,8 +23,8 @@ export const WV_REST = ['x1', 'x2', 'x3', 'x4', 'h', 'w'];
 export function WaveFig({ e, p, w, h, at, id = 'wv' }: { e: WvEx; p: Record<string, number>; w: number; h: number; at?: number; id?: string }): ReactElement {
   const P = (n: string) => cl(p[n] ?? 0), fs = Math.max(12, Math.min(17 * remK(), h * 0.055)), top = e.up + e.A, low = Math.min(0, e.up - e.A), pad = fs * 1.5, mark = fs * 2.2;
   // the circle at the left, the wave at the right, on the same heights
-  const gone = at ?? ((['x1', 'x2', 'x3', 'x4'] as const).reduce((s, n) => s + P(n), 0) / 4) * 2 * Math.PI, uy = Math.min((h - pad - mark - fs * 2.6) / (top - low + 0.4), (w * 0.3) / (2 * e.A)), R = e.A * uy, cx = pad * 0.6 + R + fs * 0.6, X0 = cx + R + fs * 3.2, X1 = w - fs * 2.2, Y0 = pad + (top + 0.2) * uy + fs * 0.4, mid = Y0 - e.up * uy, ux = (X1 - X0) / (2 * Math.PI);
-  const X = (x: number) => X0 + x * ux, Y = (y: number) => Y0 - y * uy, lw = Math.max(2.8, fs * 0.22), y = wvAt(e, gone), ang = e.w * gone + (e.cos ? Math.PI / 2 : 0), px = cx + R * Math.cos(ang), py = mid - R * Math.sin(ang), col = WV_COL[e.k];
+  const gone = at ?? ((['x1', 'x2', 'x3', 'x4'] as const).reduce((s, n) => s + P(n), 0) / 4) * 2 * Math.PI, uy = Math.min((h - pad - mark - fs * 2.6) / (top - low + 0.4), (w * 0.32) / (2 * e.A)), R = e.A * uy, cx = pad * 0.6 + R + fs * 0.6, X0 = cx + R + fs * 3.2, X1 = w - fs * 2.2, Y0 = pad + (top + 0.2) * uy + fs * 0.4 + Math.max(0, h - pad - mark - fs * 2.6 - (top - low + 0.4) * uy) * 0.38, mid = Y0 - e.up * uy, ux = (X1 - X0) / (2 * Math.PI);
+  const X = (x: number) => X0 + x * ux, Y = (y: number) => Y0 - y * uy, lw = Math.max(2, Math.min(3.3, fs * 0.154)), y = wvAt(e, gone), ang = e.w * gone + (e.cos ? Math.PI / 2 : 0), px = cx + R * Math.cos(ang), py = mid - R * Math.sin(ang), col = WV_COL[e.k];
   const path = (to: number) => Array.from({ length: 121 }, (_, i) => { const x = (to * i) / 120; return `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(wvAt(e, x)).toFixed(1)}`; }).join('');
   const ys = Array.from({ length: top - low + 1 }, (_, i) => low + i), H = ease(P('h')), W = ease(P('w')), len = (2 * Math.PI) / e.w, foot = Y(low) + fs * 1.9, on = at !== undefined || (gone > 0 && gone < 2 * Math.PI - 1e-6);
   return (
@@ -39,9 +39,9 @@ export function WaveFig({ e, p, w, h, at, id = 'wv' }: { e: WvEx; p: Record<stri
       <line x1={cx} y1={mid} x2={px} y2={py} stroke="#8aa0b4" strokeWidth={lw * 0.7} strokeLinecap="round" /><line x1={px} y1={mid} x2={px} y2={py} stroke={col} strokeWidth={lw} strokeLinecap="round" />
       {/* (not through the numbers beside the axis) */}
       {on && <path d={`M${px} ${py}H${Math.max(px, X0 - fs * 2.2)}M${X0} ${py}H${X(gone)}`} fill="none" stroke={col} strokeWidth={1.6} strokeDasharray="4 6" opacity={0.75} />}
-      <circle cx={px} cy={py} r={fs * 0.42} fill={`url(#${id}b)`} />
+      <circle cx={px} cy={py} r={fs * 0.34} fill={`url(#${id}b)`} />
       <path d={path(at !== undefined ? 2 * Math.PI : gone)} fill="none" stroke={col} strokeWidth={lw * 1.15} strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.6))' }} />
-      {on && <><line x1={X(gone)} y1={mid} x2={X(gone)} y2={Y(y)} stroke={col} strokeWidth={lw * 0.8} opacity={0.8} /><circle cx={X(gone)} cy={Y(y)} r={fs * 0.42} fill={`url(#${id}b)`} /></>}
+      {on && <><line x1={X(gone)} y1={mid} x2={X(gone)} y2={Y(y)} stroke={col} strokeWidth={lw * 0.8} opacity={0.8} /><circle cx={X(gone)} cy={Y(y)} r={fs * 0.34} fill={`url(#${id}b)`} /></>}
       {/* its height, at the right of the graph; one wave's length, under it: both outside the grid */}
       {H > 0 && <g opacity={H}><path d={`M${X1 + fs * 0.35} ${mid}h${fs * 0.7}M${X1 + fs * 0.35} ${Y(top)}h${fs * 0.7}M${X1 + fs * 0.7} ${mid}V${mid - (mid - Y(top)) * H}`} stroke={WV_H} strokeWidth={lw * 0.7} fill="none" /><text x={X1 + fs * 1.25} y={(mid + Y(top)) / 2 + fs * 0.35} fontSize={fs} fontWeight={800} fill={WV_H}>{e.A}</text></g>}
       {W > 0 && <g opacity={W}><path d={`M${X0} ${foot + fs * 0.7}v${fs * 0.7}M${X(len * W)} ${foot + fs * 0.7}v${fs * 0.7}M${X0} ${foot + fs * 1.05}H${X(len * W)}`} stroke={WV_W} strokeWidth={lw * 0.7} fill="none" /><text x={(X0 + X(len)) / 2} y={foot + fs * 2.35} textAnchor="middle" fontSize={fs} fontWeight={800} fill={WV_W}>one wave: {LONG(e.w)}</text></g>}

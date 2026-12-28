@@ -3,7 +3,7 @@
 import { along, inGrid, paper, plane, type Axes } from './axes';
 import { linear, neatCurves, offTo, readGraph, type Curve, type Scale } from './curves';
 import { even, P, type Pt } from './engine';
-import { COL, ease, int, mix, num, type Kind, type Pad, type Part, type Tag } from './pad';
+import { COL, ease, int, mix, num, type Kind, type Pad, type Part, type Tag, THIN } from './pad';
 
 /** a line, and its equation as the page writes it (the same line twice: 2y = 4x + 8) */
 export type SysLine = { m: number; b: number; eq: string };
@@ -25,7 +25,7 @@ export const systemsKind = (pad: Pad, { lines, any, touch, drew }: SysAsk): Kind
   const line = (g: Shown) => along(a, g.n.f, g.from, g.to, 60);
   const paint = () => {
     paper(pad, a);
-    inGrid(pad, a, () => { if (ghost) pad.line(line(ghost), ghost.c, 2.6, false, [9, 8]); if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2.6, false, [1, 7]); for (const g of got) pad.line(line(g), g.c, 3.9, false, g.dash ? [14, 12] : []); });
+    inGrid(pad, a, () => { if (ghost) pad.line(line(ghost), ghost.c, 2, false, [9, 8]); if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2, false, [1, 7]); for (const g of got) pad.line(line(g), g.c, THIN, false, g.dash ? [14, 12] : []); });
     if (meet) pad.dot(a.toS(meet.at), CP, meet.r);
   };
   const head = (): Part[] => { const l = any ? [got[0]?.n.eq ?? 'line 1', got[1]?.n.eq ?? 'line 2'] : T.map(t => t.eq); return [{ t: l[0], c: C1 }, { t: '   ' }, { t: l[1], c: C2 }]; };
@@ -39,7 +39,7 @@ export const systemsKind = (pad: Pad, { lines, any, touch, drew }: SysAsk): Kind
     await pad.tween(550, t => { g.from = mix(from, a.x[0], ease(t)); g.to = mix(to, a.x[1], ease(t)); });
   };
   const dashed = (n: Curve, c: string) => () => { ghost = { n, from: a.x[0], to: a.x[0], c }; void pad.tween(900, t => { if (ghost) ghost.to = mix(a.x[0], a.x[1], ease(t)); }); };
-  const dotAt = (p: Pt) => () => { trace = null; meet = { at: p, r: 0, tag: `(${num(p.x)}, ${num(p.y)})` }; label(); void pad.tween(480, t => { if (meet) meet.r = 8 * (t < 0.7 ? (1.3 * t) / 0.7 : 1.3 - t + 0.7); }); };
+  const dotAt = (p: Pt) => () => { trace = null; meet = { at: p, r: 0, tag: `(${num(p.x)}, ${num(p.y)})` }; label(); void pad.tween(480, t => { if (meet) meet.r = 5.5 * (t < 0.7 ? (1.3 * t) / 0.7 : 1.3 - t + 0.7); }); };
   const pair = (n: Curve) => { const b = `Start at ${num(n.b)} on the y axis`; return n.a ? `${b}. Go ${num(Math.abs(n.a))} ${n.a < 0 ? 'down' : 'up'} for each 1 to the right.` : `${b}, and stay level.`; };
   const askNow = () => pad.tell('', any ? (got.length ? 'Now the second line' : `Draw the first line${touch ? ' with your finger' : ''}`) : `Draw line ${got.length + 1}: ${T[got.length].eq}`, any ? (got.length ? 'It may cross the first one, or not.' : 'From left to right, up, down or level.') : lines[1].eq !== T[1].eq || got.length === 0 || !same ? pair(T[got.length]) : pair(T[1]));
   const end = async () => {

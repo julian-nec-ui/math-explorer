@@ -58,7 +58,7 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
       else {
         const k = remK() * 16, a = (viewRef.current?.querySelector('[data-draw-here]') ?? viewRef.current)?.getBoundingClientRect();
         if (!a) return;
-        const right = Math.min(pr.right, W) - 1.25 * k, bottom = Math.min(pr.bottom, H) - 0.9 * k, w = right - a.left, h = Math.max(20 * k, bottom - a.top);
+        const full = !!viewRef.current?.querySelector('[data-vo-full]'), right = full ? a.right : Math.min(pr.right, W) - 1.25 * k, bottom = full ? Math.min(pr.bottom, H) - 6 : Math.min(pr.bottom, H) - 0.9 * k, w = right - a.left, h = Math.max(20 * k, bottom - a.top);
         to = { l: a.left - x0, t: a.top - y0, w, h, way: w >= 46 * k && w > h * 0.9 ? 'right' : 'under' };
       }
       setAt(o => (o && o.way === to.way && Math.abs(o.l - to.l) + Math.abs(o.t - to.t) + Math.abs(o.w - to.w) + Math.abs(o.h - to.h) < 2 ? o : to));

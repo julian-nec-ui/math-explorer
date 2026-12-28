@@ -5,8 +5,8 @@
   --k-gap: 0.75rem;      /* between two keys of a layer, across and down */
   --k-layer: 1rem;       /* between two layers: 4px more */
   --k-exercise: 1.5rem;  /* before the exercise */
-  --k-solids-up: 0.1875rem; /* Volume, Areas of Solids: their window that much higher (it. 1097, Julian: 3px) */
-  --k-solids-foot: 3px; /* … and all of it moved up by this too, as it is: that much more room under it (it. 1100, Julian). In px */
+  --k-solids-up: 0.325rem; /* (it. 1146: the 3px of the foot are here now, the window's top is where it was) Volume, Areas of Solids: their window that much higher (it. 1097, Julian: 3px) */
+  --k-solids-foot: 0px; /* (it. 1146: 5px at the foot, as at the sides) … and all of it moved up by this too, as it is: that much more room under it (it. 1100, Julian). In px */
   --k-group: 3px;        /* between the keys of one family, in their frame */
   --k-label: 0.5rem;     /* a label and its input, whatever the input */
   --k-pick: 2.375rem;    /* the subject's choices, all one height, frame included (it. 1074: a little taller) */

@@ -45,6 +45,8 @@ export const clamp = (v: number, a: number, b: number): number => Math.max(a, Ma
 export const int = (a: number, b: number): number => a + Math.floor(Math.random() * (b - a + 1));
 // right, right and down, down … : sixteen ways
 const ROUND = [0, 45, 90, 180, -90, 135, -45, -135, 22, 67, 112, 157, -22, -67, -112, -157].map(d => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)].map(v => (Math.abs(v) > 0.7 ? Math.sign(v) : v)));
+/** (it. 1146) how thick a graph's line is */
+export const THIN = 2.8;
 const FONT = 'Inter, system-ui, sans-serif';
 let keyN = 5_000_000;
 
@@ -111,14 +113,14 @@ export function createPad(cv: HTMLCanvasElement, out: (u: Partial<Ui>) => void, 
     g.beginPath(); g.moveTo(p[0].x, p[0].y);
     for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
     g.lineTo(p[p.length - 1].x, p[p.length - 1].y);
-    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = inkCol; g.lineWidth = 4.2 * opt.k; g.stroke();
+    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = inkCol; g.lineWidth = 3.4 * opt.k; g.stroke();
   };
   const draw = () => {
     if (!W || !kind) return;
     g.clearRect(0, 0, W, H);
     kind.paint();
     tags.forEach(drawTag);
-    if (morph) line(morph.p, morph.c, 4.2);
+    if (morph) line(morph.p, morph.c, 3.2);
     if (ink?.length) { g.globalAlpha = inkA; strokeInk(ink); g.globalAlpha = 1; }
     if (finger) { g.beginPath(); g.arc(finger.x, finger.y, 15 * opt.k, 0, 7); g.fillStyle = '#ffffff33'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffffffaa'; g.stroke(); }
   };

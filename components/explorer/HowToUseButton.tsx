@@ -8,12 +8,12 @@ import { useRef, useEffect, useId, type ReactElement } from 'react';
 export function HowToUseButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }): ReactElement {
   return (
     <button type="button" data-howto onClick={onClick} disabled={disabled} title="How this part works, with an example"
-      className="group shrink-0 flex items-center gap-1.5 h-[1.875rem] pl-1 pr-3 max-[23.75rem]:pr-2 max-[23.75rem]:gap-1 rounded-full border border-cyan-500/50 bg-zinc-900/80 text-[11px] font-black uppercase tracking-wider max-[23.75rem]:tracking-wide text-cyan-300 whitespace-nowrap cursor-pointer transition-[filter,translate] hover:brightness-125 hover:-translate-y-px active:translate-y-px disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0">
-      <span aria-hidden="true" className="w-[1.375rem] h-[1.375rem] rounded-full bg-linear-[180deg,#5eead4_0%,#06b6d4_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.5)] text-zinc-950 flex items-center justify-center">
+      className="group shrink-0 flex items-center gap-1.5 h-[2.1rem] pl-1 pr-3 max-[23.75rem]:pr-2 max-[23.75rem]:gap-1 rounded-full border border-cyan-500/50 bg-zinc-900/80 text-[0.7rem] font-black uppercase tracking-wider max-[23.75rem]:tracking-wide text-cyan-300 whitespace-nowrap cursor-pointer transition-[filter,translate] hover:brightness-125 hover:-translate-y-px active:translate-y-px disabled:opacity-40 disabled:cursor-default disabled:hover:translate-y-0">
+      <span aria-hidden="true" className="w-[1.55rem] h-[1.55rem] rounded-full bg-linear-[180deg,#5eead4_0%,#06b6d4_100%] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_1px_2px_rgba(0,0,0,0.5)] text-zinc-950 flex items-center justify-center">
         {/* (it. 411, Julian: "click în jos, o mică animație faină") under the pointer the finger taps — down, a ring spreading
             from its tip, back up — again and again */}
         {/* (it. 439, Julian: the hand bigger, the long finger as long as before) drawn 1.17× bigger, the finger 1.17× shorter in the drawing */}
-        <svg viewBox="0 0 24 24" className="w-[1.05rem] h-[1.05rem] overflow-visible">
+        <svg viewBox="0 0 24 24" className="w-[1.16rem] h-[1.16rem] overflow-visible">
           <circle cx="10.6" cy="4.5" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.4" className="opacity-0 origin-center [transform-box:fill-box] group-hover:animate-[tapRing_0.8s_ease-out_infinite] group-disabled:animate-none!" />
           <g className="origin-[50%_90%] [transform-box:fill-box] group-hover:animate-[handTap_0.8s_cubic-bezier(0.34,1.5,0.5,1)_infinite] group-disabled:animate-none!"><path d="M9 4.45a1.6 1.6 0 0 1 3.2 0V10l.1-.05a1.6 1.6 0 0 1 2.2.9 1.6 1.6 0 0 1 2.3 1 1.6 1.6 0 0 1 2.4 1.3v3.6c0 3-2.2 5.25-5.3 5.25h-1.2c-1.7 0-3-.7-4-2L4.6 15.5a1.55 1.55 0 0 1 2.3-2.1L9 15.2z" fill="currentColor" /></g></svg>
       </span>

@@ -6,6 +6,7 @@
 // Used by the board, the lessons and the test
 import { type ReactElement, type ReactNode } from 'react';
 import { type Rng } from '../../testing/model/probModel';
+import { thin } from './fnGeo';
 
 export const SY_A = '#f2b84b', SY_B = '#3cc4b4', SY_P = '#f472b6';
 export type Sys = { m1: number; b1: number; m2: number; b2: number; kind: 'one' | 'none' | 'many'; x: number; y: number; k?: number; /** its x, its y are rounded */ near?: [x: boolean, y: boolean] };
@@ -33,21 +34,28 @@ export function makeSys(r: Rng, kind: Sys['kind'] = 'one', big = false): Sys {
 export function SysCard({ label, children, c, on = true, small = false, tiny = false }: { label: string; children: ReactNode; c: 'a' | 'b' | 'p'; on?: boolean; small?: boolean; tiny?: boolean }): ReactElement {
   const pal = { a: ['#6b4a12', '#3a2708', SY_A, '#8a6418', '#6e4f12', '#533b0d', '#2a1d06'], b: ['#155a53', '#0b2f2b', SY_B, '#1f7f75', '#18665e', '#124d47', '#082320'], p: ['#4a1d3a', '#24101c', SY_P, '#7a2d5c', '#5a2044', '#3a1530', '#2a0f20'] }[c];
   return (
-    <span className={`block rounded-2xl text-center text-white ${tiny ? 'px-2 py-1 text-[0.78rem] whitespace-nowrap' : small ? 'px-3 py-1.5 text-[1.05rem]' : 'px-4 py-2.5 text-[1.4rem]'}`}
+    <span data-plate="" className={`${tiny || small ? 'block' : ''} rounded-xl text-center text-white ${tiny ? 'px-2 py-0.5 text-[0.78rem] whitespace-nowrap' : small ? 'px-2.5 py-1 text-[0.98rem] leading-snug' : 'inline-flex items-center gap-[0.6em] px-[0.9rem] py-[0.42rem] text-[1.14rem] leading-tight whitespace-nowrap'}`}
       style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', fontWeight: 700, textShadow: '0 2px 0 rgba(0,0,0,.5)', background: `linear-gradient(180deg,${pal[0]},${pal[1]})`, border: `1px solid ${pal[2]}`,
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 ${pal[3]},0 4px 0 ${pal[4]},0 6px 0 ${pal[5]},0 8px 0 ${pal[6]},0 16px 22px rgba(0,0,0,.55)`,
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 ${pal[3]},0 3px 0 ${pal[4]},0 5px 0 ${pal[5]},0 6px 0 ${pal[6]},0 11px 14px rgba(0,0,0,.5)`,
         opacity: on ? 1 : 0, transform: on ? 'none' : 'perspective(700px) rotateY(-80deg) translateX(-40px)', transition: 'transform .9s cubic-bezier(.2,1,.3,1), opacity .5s' }}>
-      {label && <span className="block not-italic font-black text-[0.6rem] tracking-[0.16em] text-white/60" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{label}</span>}
+      {label && <span className="block not-italic font-black text-[0.6rem] tracking-[0.12em] text-white/65" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{label}</span>}
       {children}
     </span>
   );
 }
 
+// (it. 1146, Julian: "the best places for the words") the middle of a box of half-sizes hw, hh beside a point where two lines cross (their angles on
+// the screen): in the corner between them where it can stand nearest, clear of both, inside the graph
+export const beside = ([px, py]: [number, number], lines: number[], hw: number, hh: number, off: number, [x0, y0, x1, y1]: [number, number, number, number]): [number, number] => {
+  const TAU = 2 * Math.PI, a = lines.flatMap(v => [v, v + Math.PI]).map(v => ((v % TAU) + TAU) % TAU).sort((p, q) => p - q);
+  const all = a.map((v, i) => { const w = (((a[(i + 1) % a.length] - v) % TAU) + TAU) % TAU, m = v + w / 2, u = [Math.cos(m), Math.sin(m)], far = Math.max(off + hh, ...[v, v + w].map(q => (hw * Math.abs(Math.sin(q)) + hh * Math.abs(Math.cos(q))) / Math.max(0.05, Math.sin(Math.min(w / 2, Math.PI / 2))))), x = px + u[0] * far, y = py + u[1] * far; return { x, y, cost: far + (x - hw < x0 || x + hw > x1 || y - hh < y0 || y + hh > y1 ? 1e4 : 0) }; });
+  const best = all.sort((p, q) => p.cost - q.cost)[0]; return [Math.max(x0 + hw, Math.min(x1 - hw, best.x)), Math.max(y0 + hh, Math.min(y1 - hh, best.y))];
+};
 // the graph: x −1 … 7 (wider when the solution is), y −4 … 12; line 1, line 2 (drawn in), the crossing point
 // (it. 1030) `pr`: line 1, line 2, the crossing point moved by the story (0 … 1); `at`: an x tried, a plumb line with both y's
 export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, fs = 11, pr, at }: { s: Sys; st?: number; label?: boolean; id?: string; W?: number; H?: number; fs?: number; pr?: [number, number, number]; at?: number }): ReactElement {
   const xl = Math.min(-1, Math.floor(s.x - 1)), xh = Math.max(7, Math.ceil(s.x + 1)), yl = Math.min(-4, Math.floor(s.y - 2)), yh = Math.max(12, Math.ceil(s.y + 2));
-  const L = 23 + fs, T = 10, R = W - 10, B = H - 17 - fs, k = fs / 11, lit = pr ? pr[2] : st >= 3 ? 1 : 0;
+  const L = 23 + fs, T = 10, R = W - 10, B = H - 17 - fs, k = fs / 11, t = thin(k), lit = pr ? pr[2] : st >= 3 ? 1 : 0;
   const X = (x: number) => L + ((x - xl) / (xh - xl)) * (R - L), Y = (y: number) => B - ((y - yl) / (yh - yl)) * (B - T);
   const xs: number[] = [], ys: number[] = [];
   // (the hand's own can cross far away: fewer lines)
@@ -55,7 +63,7 @@ export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, f
   for (let x = Math.ceil(xl / sx) * sx; x <= xh; x += sx) xs.push(x);
   for (let y = Math.ceil(yl / sy) * sy; y <= yh; y += sy) ys.push(y);
   const line = (m: number, b: number, c: string, on: boolean, w: number, v?: number) => (
-    <line clipPath={`url(#${id}c)`} x1={X(xl)} y1={Y(m * xl + b)} x2={X(xh)} y2={Y(m * xh + b)} stroke={c} strokeWidth={w * k} opacity={v === 0 ? 0 : 1} strokeLinecap="round" pathLength={1} strokeDasharray="1"
+    <line clipPath={`url(#${id}c)`} x1={X(xl)} y1={Y(m * xl + b)} x2={X(xh)} y2={Y(m * xh + b)} stroke={c} strokeWidth={w * t} opacity={v === 0 ? 0 : 1} strokeLinecap="round" pathLength={1} strokeDasharray="1"
       style={{ strokeDashoffset: v !== undefined ? 1 - v : on ? 0 : 1, transition: v !== undefined ? 'none' : 'stroke-dashoffset 1.3s ease', filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.6))' }} />
   );
   return (
@@ -70,15 +78,15 @@ export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, f
       {line(s.m1, s.b1, SY_A, st >= 1, s.kind === 'many' ? 9 : 4, pr?.[0])}
       {line(s.m2, s.b2, SY_B, st >= 2, 4, pr?.[1])}
       {at !== undefined && <g fontSize={fs * 1.25} fontWeight={800} stroke="#0b0f14" strokeWidth={4} paintOrder="stroke">
-        <line x1={X(at)} x2={X(at)} y1={T} y2={B} stroke="#e2e8f0" strokeWidth={1.8 * k} strokeDasharray="5 5" />
-        {([[s.m1 * at + s.b1, '#ffe7a8', SY_A], [s.m2 * at + s.b2, '#b8f5ea', SY_B]] as const).map(([y, l, c], i) => y >= yl && y <= yh && <circle key={i} cx={X(at)} cy={Y(y)} r={(i ? 6 : 9) * k} fill={i ? c : l} stroke="#0b0f14" strokeWidth={2} />)}
+        <line x1={X(at)} x2={X(at)} y1={T} y2={B} stroke="#e2e8f0" strokeWidth={1.8 * t} strokeDasharray="5 5" />
+        {([[s.m1 * at + s.b1, '#ffe7a8', SY_A], [s.m2 * at + s.b2, '#b8f5ea', SY_B]] as const).map(([y, l, c], i) => y >= yl && y <= yh && <circle key={i} cx={X(at)} cy={Y(y)} r={(i ? 5.5 : 8) * t} fill={i ? c : l} stroke="#0b0f14" strokeWidth={2} />)}
       </g>}
       {s.kind === 'one' && (
         <g style={{ opacity: lit, transition: pr ? 'none' : 'opacity .5s' }}>
-          <circle cx={X(s.x)} cy={Y(s.y) + 2} r={10 * k} fill="#000" opacity={0.5} />
-          <circle cx={X(s.x)} cy={Y(s.y)} r={9 * k} fill={`url(#${id}p)`} stroke="#500724"><animate attributeName="r" values={`${9 * k};${12 * k};${9 * k}`} dur="1.6s" repeatCount="indefinite" /></circle>
-          {label && (() => { const f2 = fs * 1.4, t = `${s.near ? '≈ ' : ''}(${n(s.x)}, ${n(s.y)})`, wd = t.length * f2 * 0.56 + f2 * 0.8, side = X(s.x) + 16 * k + wd > R ? -1 : 1, cx = X(s.x) + side * (15 * k + wd / 2), up = Y(s.y) - f2 * 2.1 > T ? -1 : 1, cy = Y(s.y) + up * f2 * 1.15;
-            return <g><rect x={cx - wd / 2} y={cy - f2 * 0.78} width={wd} height={f2 * 1.56} rx={f2 * 0.45} fill="#2a0f20" fillOpacity={0.92} stroke={SY_P} strokeWidth={1.3} /><text x={cx} y={cy + f2 * 0.35} textAnchor="middle" fontSize={f2} fontWeight={800} fill="#fbcfe8">{t}</text></g>; })()}
+          <circle cx={X(s.x)} cy={Y(s.y) + 1.5} r={7.4 * t} fill="#000" opacity={0.5} />
+          <circle cx={X(s.x)} cy={Y(s.y)} r={7 * t} fill={`url(#${id}p)`} stroke="#500724"><animate attributeName="r" values={`${7 * t};${8.7 * t};${7 * t}`} dur="2.4s" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1" repeatCount="indefinite" /></circle>
+          {label && (() => { const f2 = fs * 1.2, txt = `${s.near ? '≈ ' : ''}(${n(s.x)}, ${n(s.y)})`, wd = txt.length * f2 * 0.56 + f2 * 0.8, [cx, cy] = beside([X(s.x), Y(s.y)], [s.m1, s.m2].map(m => Math.atan2(Y(m) - Y(0), X(1) - X(0))), wd / 2 + 4, f2 * 0.78 + 4, 11 * t, [L, T, R, B]);
+            return <g><rect x={cx - wd / 2} y={cy - f2 * 0.78} width={wd} height={f2 * 1.56} rx={f2 * 0.45} fill="#2a0f20" fillOpacity={0.92} stroke={SY_P} strokeWidth={1.3} /><text x={cx} y={cy + f2 * 0.35} textAnchor="middle" fontSize={f2} fontWeight={800} fill="#fbcfe8">{txt}</text></g>; })()}
         </g>
       )}
     </svg>

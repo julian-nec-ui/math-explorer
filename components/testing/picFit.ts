@@ -13,7 +13,8 @@ const MOST = 2.1;
 // (it. 1034, Julian: "the pictures as big as the screen lets them") a tablet, a laptop, a desktop: up to 4.4 times, to 92% of
 // the room — the phone (upright or sideways) keeps what it had
 export const BIG = (): boolean => typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerHeight >= 600;
-const most = () => (BIG() ? 4.4 : MOST), fill = () => (BIG() ? 0.92 : 1);
+// (it. 1146, Julian: the cards with a rule or an equation "too big, smaller above all in width") a picture made of such cards: in proportion with the page
+const most = (plates: boolean) => (plates ? (BIG() ? 2.2 : 1.3) : BIG() ? 4.4 : MOST), fill = () => (BIG() ? 0.92 : 1);
 // the shapes of Volume fill --pic-w × --pic-h by themselves; anything else is zoomed to that room, MOST times at most
 export function usePicFit(ref: RefObject<HTMLElement | null>, w: number, h: number, dep: unknown): void {
   useLayoutEffect(() => {
@@ -23,7 +24,7 @@ export function usePicFit(ref: RefObject<HTMLElement | null>, w: number, h: numb
       if (el.querySelector('[data-vo-fig]')) { el.style.zoom = ''; return; }
       const was = el.style.zoom;
       el.style.zoom = '1';
-      const f = fill(), z = Math.max(0.35, Math.min(most(), (w * f) / Math.max(1, drawnWidth(el)), (h * f) / Math.max(1, el.getBoundingClientRect().height)));
+      const f = fill(), z = Math.max(0.35, Math.min(most(!!el.querySelector('[data-plate]')), (w * f) / Math.max(1, drawnWidth(el)), (h * f) / Math.max(1, el.getBoundingClientRect().height)));
       el.style.zoom = Math.abs(z - Number(was || 0)) < 0.004 ? was : z.toFixed(3);
     };
     run();

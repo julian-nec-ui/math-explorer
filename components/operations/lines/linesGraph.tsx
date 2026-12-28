@@ -122,10 +122,10 @@ export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, z
 
       {read ? <>
         {/* the line to read, there from the start */}
-        {ln(0, b, r.xEnd, b + m * r.xEnd, C.line, true, 'line', zoomable ? fs(2.2) : 3)}
+        {ln(0, b, r.xEnd, b + m * r.xEnd, C.line, true, 'line', zoomable ? fs(1.7) : 2.2)}
         {r.run > 0 && <>
-          {ln(r.x1, r.y1, r.x2, r.y1, C.run, stage >= 4, 'run', zoomable ? fs(2.2) : 2.5)}
-          {ln(r.x2, r.y1, r.x2, r.y2, C.m, stage >= 5, 'rise', zoomable ? fs(2.2) : 2.5)}
+          {ln(r.x1, r.y1, r.x2, r.y1, C.run, stage >= 4, 'run', zoomable ? fs(1.7) : 1.9)}
+          {ln(r.x2, r.y1, r.x2, r.y2, C.m, stage >= 5, 'rise', zoomable ? fs(1.7) : 1.9)}
           {dotAt(r.x1, r.y1, C.p1, stage >= 2, 'p1', zoomable ? fs(4) : 5)}
           {dotAt(r.x2, r.y2, C.p2, stage >= 3, 'p2', zoomable ? fs(4) : 5)}
         </>}
@@ -159,7 +159,7 @@ export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, z
               const on = l.m === m && l.b === b;
               if (on && run) return null;
               const x2 = Math.min(NX, (NY + 1 - l.b) / l.m);
-              return <line key={`up${i}`} x1={X(0)} y1={Y(l.b)} x2={X(x2)} y2={Y(l.b + l.m * x2)} stroke={l.color} strokeWidth={zoomable ? fs(on ? 3 : 2) : on ? 4 : 2.5} strokeLinecap="round" style={{ opacity: on ? 0.95 : run ? 0.18 : 0.45, transition: 'opacity 400ms' }} />;
+              return <line key={`up${i}`} x1={X(0)} y1={Y(l.b)} x2={X(x2)} y2={Y(l.b + l.m * x2)} stroke={l.color} strokeWidth={zoomable ? fs(on ? 2.1 : 1.4) : on ? 2.8 : 1.8} strokeLinecap="round" style={{ opacity: on ? 0.95 : run ? 0.18 : 0.45, transition: 'opacity 400ms' }} />;
             })}
           </g>
           {upPts.length > 0 && <g data-lines-up-pts>
@@ -184,7 +184,7 @@ export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, z
         })}
         {/* the line, through the steps */}
         {/* (it. 724, Julian) drawn slowly (LINE_MS), in 7th Grade's red */}
-        {ln(0, b, d.xEnd, b + m * d.xEnd, C.drawn, stage >= 20, 'line', 3.5, false, '5 4', LINE_MS)}
+        {ln(0, b, d.xEnd, b + m * d.xEnd, C.drawn, stage >= 20, 'line', 2.5, false, '5 4', LINE_MS)}
         {/* the check: up from the x-axis to the point, then across to the y-axis, then the point and its (x, y) */}
         {d.xc > 0 && (() => { const yc = b + m * d.xc, dash = zoomable ? `${fs(6)} ${fs(4)}` : '6 4', w = zoomable ? fs(1.8) : 2; return <>
           {/* (it. 743, Julian: on a phone the balloon stood over the dashed line going up) the check's whole path, unseen,
@@ -226,7 +226,7 @@ export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, z
                 : Math.max(0.2, xMax * 0.72);
               return (
                 <g key={mm}>
-                  <line data-curve x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + mm * xe)} stroke={c} strokeWidth={zoomable ? fs(2.6) : 3} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
+                  <line data-curve x1={X(0)} y1={Y(b)} x2={X(xe)} y2={Y(b + mm * xe)} stroke={c} strokeWidth={zoomable ? fs(1.8) : 2.1} strokeDasharray={zoomable ? `${fs(8)} ${fs(5)}` : '10 6'} strokeLinecap="round" />
                   {/* (its name once it has grown past it — the value itself, never a number in between) */}
                   <text x={left ? X(xl) - (zoomable ? fs(8) : 10) : X(xl) + (zoomable ? fs(8) : 10)} y={left ? Y(b + mm * xl) - (zoomable ? fs(2) : 3) : Y(b + mm * xl) + (zoomable ? fs(14) : 18)} textAnchor={left ? 'end' : 'start'}
                     fill={c} fontSize={lfs} fontWeight={900} fontFamily={SANS}

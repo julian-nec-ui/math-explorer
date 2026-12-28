@@ -3,7 +3,7 @@
 import { along, axes, inGrid, paper, plane, type Axes } from './axes';
 import { linear, neatCurves, offTo, others, parabola, plus, readGraph, times, wave, type Curve, type Good, type Scale } from './curves';
 import { even, P, type Pt } from './engine';
-import { COL, clamp, ease, int, mix, num, type Kind, type Pad, type Part, type Tag, type Val } from './pad';
+import { COL, clamp, ease, int, mix, num, type Kind, type Pad, type Part, type Tag, type Val, THIN } from './pad';
 
 const PI = Math.PI, X_C = '#f2b84b', Y_C = '#c3a8ff';
 export type Quad = Curve & { q: [number, number, number]; roots: number[]; zero: string };
@@ -45,9 +45,9 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
   const paint = () => {
     paper(pad, a);
     inGrid(pad, a, () => {
-      if (ghost) pad.line(line(ghost), ghost.c, 2.6, false, [9, 8]);
-      if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2.6, false, [1, 7]);
-      if (curve) pad.line(line(curve), curve.c, 3.9);
+      if (ghost) pad.line(line(ghost), ghost.c, 2, false, [9, 8]);
+      if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2, false, [1, 7]);
+      if (curve) pad.line(line(curve), curve.c, THIN);
     });
     for (const d of dots) if (d.r > 0 && d.at.y >= a.y[0] - 0.01 && d.at.y <= a.y[1] + 0.01 && d.at.x >= a.x[0] - 0.01 && d.at.x <= a.x[1] + 0.01) pad.dot(a.toS(d.at), d.c, d.r);
   };
@@ -65,7 +65,7 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
 
   // ——— what happens at a word ———
   const pop = (d: Dot[], each = 240) => () => { const all = d.length > 1; dots = d.map(q => ({ ...q, r: 0 })); label(); d.forEach((q, i) => { void pad.rest(i * each + 1).then(() => { if (all) table(now ?? T, i + 1); return pad.tween(380, t => { if (dots[i]) dots[i].r = q.r * (t < 0.7 ? (1.25 * t) / 0.7 : 1.25 - (0.25 * (t - 0.7)) / 0.3); }); }); }); };
-  const points = (n: Curve): Dot[] => mark(n).map(at => ({ at, c: COL.right, r: 5.5, ...(isQuad(n) ? { c: COL.b, r: 6.5, tag: `x = ${num(at.x)}` } : {}) }));
+  const points = (n: Curve): Dot[] => mark(n).map(at => ({ at, c: COL.right, r: 4.6, ...(isQuad(n) ? { c: COL.b, r: 5, tag: `x = ${num(at.x)}` } : {}) }));
   const dashed = () => { ghost = { n: T, from: a.x[0], to: a.x[0], c: COL.right }; label(); void pad.tween(1000, t => { if (ghost) ghost.to = mix(a.x[0], a.x[1], ease(t)); }); };
   const lay = async (raw: Pt[], q: Pt[], n: Curve, c: string) => {
     const p = even(q, 120), xs = p.map(v => v.x);
@@ -80,9 +80,9 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
   const LONG: Record<number, string> = { 0.5: '4π', 1: '2π', 1.5: '4π/3', 2: 'π', 2.5: '4π/5', 3: '2π/3', 3.5: '4π/7', 4: 'π/2' };
   const about = (n: Curve): [string, string] => (isQuad(n) ? answers(n) : isWave ? [`It goes ${num(Math.abs(n.A))} up and ${num(Math.abs(n.A))} down${n.up ? ` from ${num(n.up)}` : ''}. One whole wave is ${LONG[n.w] ?? num((2 * PI) / n.w)} long.`, 'goes'] : any ? [n.kind === 'parabola' ? 'A curve through these points: the function is not linear.' : 'All its points on a straight line: the function is linear.', 'points'] : [`It goes through ${list(pairs(mark(n)))}.`, 'through']);
   const how = (): [string, [string, () => void][]] => {
-    if (isQuad(T)) { const q = T, low: Dot = { at: P(q.h, q.k), c: X_C, r: 6, tag: `(${num(q.h)}, ${num(q.k)})` }, at = points(q), side = q.a > 0 ? 'lowest' : 'highest'; return q.roots.length === 2 ? [`It meets the x axis at ${num(q.roots[0])} and ${num(q.roots[1])}. Its ${side} point is halfway between them, at (${num(q.h)}, ${num(q.k)}).`, [['meets', pop(at)], [side, () => { dots = [...at, low]; label(); }]]] : q.roots.length ? [`Its ${side} point is on the x axis, at ${num(q.h)}.`, [[side, pop(at)]]] : [`Its ${side} point is at (${num(q.h)}, ${num(q.k)}). It never meets the x axis.`, [[side, pop([low])]]]; }
-    if (isWave) { const p = mark(T).map((at): Dot => ({ at, c: COL.right, r: 5.5 })), A = num(Math.abs(T.A)); return [`At 0 it is ${num(T.f(0))}. It goes up to ${A} and down to −${A}. One whole wave is ${LONG[T.w]} long.`, [['0', pop([p[2]])], ['goes', pop(p)]]]; }
-    const p = mark(T).map((at): Dot => ({ at, c: COL.right, r: 5.5 })); return T.kind === 'parabola' ? ['Its lowest point is at (0, 0). Then through (1, 1) and (2, 4), and the same on the left.', [['lowest', pop([p[2]])], ['through', pop(p)]]] : [`Start at ${num(T.b)} on the y axis. Go ${num(Math.abs(T.a))} ${T.a < 0 ? 'down' : 'up'} for each 1 to the right.`, [['Start', pop([p[0]])], ['Go', pop(p)]]];
+    if (isQuad(T)) { const q = T, low: Dot = { at: P(q.h, q.k), c: X_C, r: 5, tag: `(${num(q.h)}, ${num(q.k)})` }, at = points(q), side = q.a > 0 ? 'lowest' : 'highest'; return q.roots.length === 2 ? [`It meets the x axis at ${num(q.roots[0])} and ${num(q.roots[1])}. Its ${side} point is halfway between them, at (${num(q.h)}, ${num(q.k)}).`, [['meets', pop(at)], [side, () => { dots = [...at, low]; label(); }]]] : q.roots.length ? [`Its ${side} point is on the x axis, at ${num(q.h)}.`, [[side, pop(at)]]] : [`Its ${side} point is at (${num(q.h)}, ${num(q.k)}). It never meets the x axis.`, [[side, pop([low])]]]; }
+    if (isWave) { const p = mark(T).map((at): Dot => ({ at, c: COL.right, r: 4.6 })), A = num(Math.abs(T.A)); return [`At 0 it is ${num(T.f(0))}. It goes up to ${A} and down to −${A}. One whole wave is ${LONG[T.w]} long.`, [['0', pop([p[2]])], ['goes', pop(p)]]]; }
+    const p = mark(T).map((at): Dot => ({ at, c: COL.right, r: 4.6 })); return T.kind === 'parabola' ? ['Its lowest point is at (0, 0). Then through (1, 1) and (2, 4), and the same on the left.', [['lowest', pop([p[2]])], ['through', pop(p)]]] : [`Start at ${num(T.b)} on the y axis. Go ${num(Math.abs(T.a))} ${T.a < 0 ? 'down' : 'up'} for each 1 to the right.`, [['Start', pop([p[0]])], ['Go', pop(p)]]];
   };
   const why = (n: Curve): string => {
     const w = T;

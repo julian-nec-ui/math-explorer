@@ -6,7 +6,6 @@
 // B? All drawn from `p` (0 … 1), so the voice brings each part at its word; at rest every end is dragged, or tapped to put
 // it in or take it out, and the plumb line is moved
 import { remK } from '../../math/remK';
-import { BIG } from '../../testing/picFit';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { has, ivText, num, type Iv } from './ivGeo';
@@ -85,9 +84,9 @@ export function UnLine({ ex, p = UN_ALL, w, h, still = true, onSet, onFlip, hide
   const { A, B } = ex, at = (k: string) => cl(p[k] ?? 0);
   const pad = Math.max(24, w * 0.055), u = (w - 2 * pad) / (ex.hi - ex.lo), X = (v: number) => pad + (v - ex.lo) * u;
   const L = (v: number | null) => (v === null ? 6 : X(v)), Rr = (v: number | null) => (v === null ? w - 6 : X(v));
-  const tr = Math.max(6.5, Math.min(19, h * 0.036, u * 0.42)), br = tr * 1.4;
+  const tr = Math.max(6, Math.min(15, h * 0.03, u * 0.36)), br = tr * 1.4;
   const wide = Math.max(num(ex.lo).length, num(ex.hi).length), fs = Math.max(11, Math.min(24 * remK(), h * 0.056, (u - 3) / (wide * 0.6))), nf = Math.max(12, Math.min(26 * remK(), h * 0.06));
-  const chipF = Math.max(15, Math.min(46 * remK(), h * 0.095, w * 0.066)), chipH = chipF * 1.62, chipY = Math.max(4, h * 0.02);
+  const chipF = Math.max(15, Math.min(30 * remK(), h * 0.075, w * 0.055)), chipH = chipF * 1.62, chipY = Math.max(4, h * 0.02);
   const yR = h - fs * 1.9 - br - Math.max(4, h * 0.02), tagY = chipY + chipH + nf * 1.05, top = tagY + nf * 1.2, laneH = (yR - br * 1.6 - top) / 2, yA = top + nf * 0.35 + br * 0.9, yB = yA + laneH;
   const mono = { fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 } as const, halo = { paintOrder: 'stroke', stroke: '#0b0f14', strokeLinejoin: 'round' } as const;
   const cap = inter(A, B), cup = union(A, B), cx0 = isPt(cap) ? X(cap.pt) : cap ? L(cap.a) : 0, cx1 = isPt(cap) ? X(cap.pt) : cap ? Rr(cap.b) : 0;
@@ -147,7 +146,7 @@ export function UnLine({ ex, p = UN_ALL, w, h, still = true, onSet, onFlip, hide
     const x0 = L(v.a), x1 = Rr(v.b), name = `${n} = ${ivText(v)}`, tw = name.length * nf * 0.56, clamp = (q: number) => Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, q));
     // (it. 1034: "A = (2, 7]" ran into "x = 5.5" and the plumb line: a number tried moves the name to the side of it)
     let cx = clamp((Math.max(0, x0) + Math.min(w, x1)) / 2);
-    if (plumb > 0 && BIG() && Math.abs(cx - xx) < tw / 2 + 8) { // (the phone stays as it was)
+    if (plumb > 0 && Math.abs(cx - xx) < tw / 2 + 8) {
       const ok = (q: number) => q >= tw / 2 + 4 && q <= w - tw / 2 - 4, r = xx + tw / 2 + 12, l = xx - tw / 2 - 12;
       cx = [r, l].filter(ok).sort((p, q) => Math.abs(p - cx) - Math.abs(q - cx))[0] ?? cx;
     }

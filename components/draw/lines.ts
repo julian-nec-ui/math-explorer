@@ -4,7 +4,7 @@ import { drawScale } from '../operations/lines/linesGeo';
 import { along, axes, inGrid, paper, type Axes } from './axes';
 import { readGraph } from './curves';
 import { even, P, rms, solve, type Pt } from './engine';
-import { COL, ease, int, mix, type Kind, type Pad, type Part, type Tag, type Val } from './pad';
+import { COL, ease, int, mix, type Kind, type Pad, type Part, type Tag, type Val, THIN } from './pad';
 
 export type LineAsk = { m: number; b: number; any: boolean; touch: boolean; range: { n1: [number, number]; n2: [number, number] }; onValues: (m: number, b: number) => void };
 type Ln = { m: number; b: number; off: number };
@@ -34,17 +34,17 @@ export const linesKind = (pad: Pad, ask: LineAsk): Kind => {
   const paint = () => {
     paper(pad, a);
     inGrid(pad, a, () => {
-      if (ghost) pad.line(pts(ghost), ghost.c, 2.6, false, [9, 8]);
-      if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2.6, false, [1, 7]);
-      for (const s of steps) { const p = stepPts(s); pad.line(p.slice(0, 2), COL.right, 2.8); if (p.length > 2) pad.line(p.slice(1), COL.m, 2.8); }
-      if (curve) pad.line(pts(curve), curve.c, 3.9);
+      if (ghost) pad.line(pts(ghost), ghost.c, 2, false, [9, 8]);
+      if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2, false, [1, 7]);
+      for (const s of steps) { const p = stepPts(s); pad.line(p.slice(0, 2), COL.right, 2); if (p.length > 2) pad.line(p.slice(1), COL.m, 2); }
+      if (curve) pad.line(pts(curve), curve.c, THIN);
     });
     if (begin) pad.dot(a.toS(P(0, begin.b)), begin.c, begin.r);
   };
   const wipe = () => { curve = ghost = trace = begin = now = null; steps = []; if (any) pad.out({ head: head('m', 'b', false), vals: vals(null) }); };
 
   // ——— what happens at a word ———
-  const startAt = (b: number) => () => { begin = { b, r: 0, c: COL.b }; label(); void pad.tween(420, t => { if (begin) begin.r = 6 * (t < 0.7 ? (1.25 * t) / 0.7 : 1.25 - (0.25 * (t - 0.7)) / 0.3); }); };
+  const startAt = (b: number) => () => { begin = { b, r: 0, c: COL.b }; label(); void pad.tween(420, t => { if (begin) begin.r = 5 * (t < 0.7 ? (1.25 * t) / 0.7 : 1.25 - (0.25 * (t - 0.7)) / 0.3); }); };
   const stepUp = (m: number, b: number, n = 1) => () => { void (async () => { steps = []; for (let i = 0; i < n; i++) { const s: Step = { at: i, m, b, t: 0 }; if (b + m * (i + 1) > a.y[1]) break; steps = [...steps, s]; await pad.tween(n > 1 ? 620 : 900, t => { const was = s.t; s.t = ease(t) * 2; if (!i && ((was < 1 && s.t >= 1) || (was < 2 && s.t >= 2))) label(); }); } })(); };
   const dashed = () => { ghost = { m: ask.m, b: ask.b, from: 0, to: 0, c: COL.right }; label(); void pad.tween(900, t => { if (ghost) ghost.to = 10 * ease(t); }); };
   /** the stroke becomes the line, and the line goes on to the edges of the graph */

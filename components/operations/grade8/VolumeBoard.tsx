@@ -16,7 +16,8 @@ import { PyrCarousel, pyrRowH } from './PyrCarousel';
 import { ShapeCarousel } from './ShapeCarousel';
 import { LinesScroll } from './LinesScroll';
 import { CalcWindow, VOICE_ROOM, isHand, useCloseCalc } from './CalcWindow';
-import { rawPx, remK } from '../../math/remK';
+import { remK } from '../../math/remK';
+import { cardRoom, isRoomy, roomW, useSettles } from './fullWindow';
 import { VolSpin } from './VolSpin';
 import { VO_COL, turnStart, type BFrame, type TriAnchors, type Turn } from './volSpace';
 import { VolSpinControls } from './VolSpinControls';
@@ -94,8 +95,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // (it. 1098: Julian's Chrome writes at 22px, not 16 — the window came out 1427px of 2006 there) `R`: how much bigger the browser's letters are.
   // `availableWidth` is counted at 16px; the board's own px (the row of bases, the picture's column …) grow by it, and `wn` is the width at 16px
   const R = low || phone ? 1 : remK();
-  const own0 = (availableWidth ?? 1000) * R - 16, lined = !low && !phone && sideW > own0 && sideW - own0 < 60 * R;
-  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : phone ? w0 : lined ? sideW : Math.max(w0, own0);
+  const roomy = !tall && !low && isRoomy(), own0 = (availableWidth ?? 1000) * R - 16, lined = !low && !phone && sideW > own0 && sideW - own0 < 60 * R;
+  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : phone ? w0 : roomy ? roomW(availableWidth ?? 1000, R) : lined ? sideW : Math.max(w0, own0);
   // (it. 1015) the board keeps the width it had while explaining and after "Done!": the bar coming at the end left less
   // height, and on a phone the whole board fell from 340 to 200 px (a turned screen changes `availableWidth`: then anew)
   const held = useRef(false);
@@ -204,21 +205,11 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     const want = full ? (rowT ? Math.min(rowT + lift, figCol ? Math.round(figCol / 1.25) : 9999) : figMax) : Math.max(room, Math.min(806, numRef.current?.scrollHeight ?? 0));
     if (Math.abs(want - figMax) > (full ? 1 : 3) && want > 180) setFigMax(want);
   }, [S.sel, run, tall, low, figH, figMax, w, avH, S.t, lift, full, rowT, figCol]);
-  // (it. 1102) the page may still settle after this board is drawn (the keys over it, a tab changed): its top moved = its height is counted again
-  const [, again] = useState(0);
-  useEffect(() => {
-    if (!full) return;
-    let was = NaN;
-    const look = () => { const c = cardRef.current, sc = c?.closest('.steps-scroll'); if (!c || !sc) return; const y = Math.round(c.getBoundingClientRect().top + sc.scrollTop); if (y !== was) { was = y; again(n => n + 1); } };
-    const id = window.setInterval(look, 200), stop = window.setTimeout(() => window.clearInterval(id), 4500);
-    return () => { window.clearInterval(id); window.clearTimeout(stop); };
-  }, [full]);
   // (after every drawing: each step measures what the one before made; it stops when all fits)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    const c = cardRef.current, g = gridRef.current, sc = c?.closest<HTMLElement>('.steps-scroll'), p = c?.closest('[data-panel]')?.getBoundingClientRect();
-    if (!full || !fill || !c || !g || !sc || !p) return;
-    const T = Math.floor(p.bottom - 1 - 5 - 15 - rawPx('--k-solids-foot') - (c.getBoundingClientRect().top + sc.scrollTop));
+    const c = cardRef.current, g = gridRef.current, T = c && cardRoom(c);
+    if (!full || !fill || !c || !g || !T) return;
     if (Math.abs(T - cardT) > 1 && T > 300) { setCardT(T); return; }
     // (which lines fit beside the bases: counted once, with all that could be there)
     if (split && ft.up < 0 && upRef.current) {
@@ -319,6 +310,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const wideNum: CSSProperties = { transition: 'transform 1s cubic-bezier(.45,0,.25,1), opacity .7s', ...(wide && !tall ? { transform: 'translateX(70%)', opacity: 0, pointerEvents: 'none' } : {}) };
   // (it. 960) the sizes at rest, for the explanation
   const cardRef = useRef<HTMLDivElement>(null), innerRef = useRef<HTMLDivElement>(null), ctrlRef = useRef<HTMLDivElement>(null);
+  useSettles(full, cardRef);
   // (it. 1093, Julian: "the window must grow smoothly, the sliders and the buttons under it too") how high the card is by what is in it; when
   // another shape makes it higher or lower it glides there, and what stands at its foot with it
   const shownH = useRef(0), grow = useRef<Animation | null>(null);
@@ -431,7 +423,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
               <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} data-wand-answer={area && x.id === 'so' ? '' : undefined} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`${fill && x.head ? '' : 'text-balance'} max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall || cell || hand ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : fill ? '' : wn < 1000 ? 'text-[1rem]' : wn < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
-                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(hand && run ? { animation: 'voCalcIn .8s cubic-bezier(.3,.6,.2,1) both' } : {}), ...(x.big ? box3(TABS[S.t][1]) : {}), ...(x.big && fill ? { fontSize: '1.18em', padding: '0.42em 1.1em' } : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
+                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(hand && run ? { animation: 'voCalcIn .8s cubic-bezier(.3,.6,.2,1) both' } : {}), ...(x.big ? box3(TABS[S.t][1]) : {}), ...(x.big && fill ? { fontSize: '1.08em', padding: '0.3em 0.8em' } : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.tri && tris[x.tri.kind] === undefined && <TriIcon spec={x.tri} />}{x.k && <span className="vo-k font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}{x.tri && tris[x.tri.kind] !== undefined && <TriBig spec={x.tri} landed={tris[x.tri.kind]} />}</>}
               </span>

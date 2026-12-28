@@ -60,7 +60,8 @@ export function BackKey({ ref, grade, style, className = '', small = false, inli
     <button ref={ref} type="button" data-board-back onClick={() => askRoadmap()} aria-label={`Back to ${to}, on the Roadmap`} title={`Back to ${to}`}
       className={`mx-board-back ${inline ? 'inline-flex phone:[zoom:0.9]' : 'fixed z-30'} ${className}`} style={{ ...style, ...(small ? { transform: 'scale(.9)', transformOrigin: '0 0' } : {}) }}>
       <span aria-hidden="true" className="mx-board-back-arrow">
-        <svg viewBox="0 0 24 24" width="18.2" height="18.2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" overflow="visible"><path className="mx-bb-shaft" d="M19 12H6" /><path className="mx-bb-head" d="M11.5 5.5 5 12l6.5 6.5" /></svg>
+        {/* (it. 1146, Julian: a bigger, more modern arrow in a smaller disc) as big as the words are: it was in px, small beside big letters */}
+        <svg viewBox="0 0 24 24" className="w-[1.24rem] h-[1.24rem]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" overflow="visible"><path className="mx-bb-shaft" d="M20 12H4.6" /><path className="mx-bb-head" d="M10.6 5.2C9.4 8.4 7.2 10.8 4 12c3.2 1.2 5.4 3.6 6.6 6.8" /></svg>
       </span>
       <span className="mx-board-back-word leading-none">Back</span>
     </button>

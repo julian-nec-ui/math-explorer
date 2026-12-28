@@ -88,8 +88,8 @@ export function ParaFig({ e, p, w, h, x, ball = true, zk = true }: { e: QdEx; p:
   const col = QD_COL[e.k], Y0 = Math.max(8, Math.min(8 + PH, Y(0)));
   // (the hand's own that never meets the axis: the words inside the curve, where it is already wider than they are; no such place: fewer words)
   const no = ['no answer: it never meets the axis', 'no answer'].map(t => { const half = (t.length * 0.3 * fsz * 1.05 + fsz) / sx, y = Y(vy + e.a * half * half); return { t, half: half * sx, y: e.a > 0 ? y - fsz * 0.5 : y + fsz * 1.2 }; }).find((q, i) => i || (q.y > fsz * 1.4 && q.y < PH && X(vx) - q.half > padL && X(vx) + q.half < padL + PW - 34))!;
-  // (the hand's own: an answer's words beside it, where the curve is not — opened up, between the two, one higher when they have little room there; opened down, outside)
-  const apart = r.length > 1 ? X(r[1]) - X(r[0]) : 0, side = (i: number): number => (e.k !== 5 || r.length < 2 ? 0 : e.a < 0 ? (i ? 1 : -1) : apart > fsz * 5.4 ? (i ? -1 : 1) : 0);
+  // (an answer's words beside it, where the curve is not — opened up, between the two, one higher when they have little room there; opened down, outside)
+  const apart = r.length > 1 ? X(r[1]) - X(r[0]) : 0, side = (i: number): number => (r.length < 2 ? 0 : e.a < 0 ? (i ? 1 : -1) : apart > fsz * 5.4 ? (i ? -1 : 1) : 0);
   // the hands: two fingers pinch, one drags (zoomed in); a trackpad's pinch
   const box = useRef<HTMLDivElement>(null), live = useRef({ zm, sx, sy });
   live.current = { zm, sx, sy };
@@ -114,21 +114,21 @@ export function ParaFig({ e, p, w, h, x, ball = true, zk = true }: { e: QdEx; p:
     <svg data-qd-fig viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block overflow-hidden" role="img" aria-label="the curve and where it meets the x axis">
       <defs><clipPath id={`qdc${e.k}`}><rect x={padL - 2} y={2} width={PW + 12} height={PH + 8} /></clipPath></defs>
       {/* the axes (kept at the window's edge when 0 is out of it) */}
-      <line x1={X(lo)} x2={X(hi)} y1={Y0} y2={Y0} stroke="#94a3b8" strokeWidth={2} />
+      <line x1={X(lo)} x2={X(hi)} y1={Y0} y2={Y0} stroke="#94a3b8" strokeWidth={1.5} />
       {X(0) >= padL && X(0) <= padL + PW && <line x1={X(0)} x2={X(0)} y1={Y(yhi)} y2={Y(ylo)} stroke="#475569" strokeWidth={1.5} />}
       {ticks.map(t => <g key={t}><line x1={X(t)} x2={X(t)} y1={Y0 - 4} y2={Y0 + 4} stroke="#94a3b8" strokeWidth={t ? 1.2 : 2} />{<text x={X(t)} y={Y0 + fsz * 1.35} textAnchor="middle" fontSize={fsz * 0.85} fill="#94a3b8" style={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>{fv(t)}</text>}</g>)}
       <text x={X(hi) - 4} y={Y0 - 8} textAnchor="end" fontSize={fsz} fill="#cbd5e1" style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic' }}>x</text>
       {/* the curve */}
       <g clipPath={`url(#qdc${e.k})`}>
-      {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke={col} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 4px ${col})` }} />}
+      {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke={col} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 2.5px ${col})` }} />}
       {/* the answers: dropped onto the axis, one after the other (gone again when lifted clear) */}
       {r.map((v, i) => { const t = cl(R * r.length - i), o = ease(t) * (1 - U); if (o <= 0.01) return null; const yy = Y(0) - (1 - ease(t)) * fsz * 3, close = r.length > 1 && Math.abs(X(r[1]) - X(r[0])) < fsz * 5, ly = yy - fsz * (i === 1 && (close || (side(1) < 0 && apart < fsz * 10.2)) ? 2.3 : 1.05);
-        return <g key={i} opacity={o}><circle cx={X(v)} cy={yy} r={fsz * 0.55} fill="#fde68a" stroke="#0b0f14" strokeWidth={2} /><text x={X(v) + side(i) * fsz * 0.8} y={ly} textAnchor={side(i) > 0 ? 'start' : side(i) < 0 ? 'end' : 'middle'} fontSize={fsz * 1.05} fontWeight={900} fill="#fde68a" style={{ fontFamily: 'Inter, system-ui, sans-serif', paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3 }}>x {e.k === 5 && near(v) ? '≈' : '='} {e.k === 5 ? dv(v) : fv(v)}</text></g>; })}
+        return <g key={i} opacity={o}><circle cx={X(v)} cy={yy} r={fsz * 0.38} fill="#fde68a" stroke="#0b0f14" strokeWidth={1.5} /><text x={X(v) + side(i) * fsz * 0.8} y={ly} textAnchor={side(i) > 0 ? 'start' : side(i) < 0 ? 'end' : 'middle'} fontSize={fsz * 1.05} fontWeight={900} fill="#fde68a" style={{ fontFamily: 'Inter, system-ui, sans-serif', paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3 }}>x {e.k === 5 && near(v) ? '≈' : '='} {e.k === 5 ? dv(v) : fv(v)}</text></g>; })}
       {(U > 0.5 || (!r.length && R > 0)) && <text x={X(vx)} y={r.length ? Y(fAt(e, vx, up)) - fsz * 1.2 : no.y} textAnchor="middle" fontSize={fsz * 1.05} fontWeight={900} fill="#fca5a5" opacity={r.length ? cl((U - 0.5) / 0.5) : R} style={{ fontFamily: 'Inter, system-ui, sans-serif', paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 3 }}>{r.length ? 'no answer: it never meets the axis' : no.t}</text>}
       {/* the x tried: a ball on the curve, its height dropped to the axis */}
       {ball && G >= 1 && <g>
         <line x1={X(x)} x2={X(x)} y1={Y(0)} y2={Y(yv)} stroke="#e2e8f0" strokeWidth={1.4} strokeDasharray="4 4" opacity={0.7} />
-        <circle cx={X(x)} cy={Y(yv)} r={fsz * 0.5} fill={on ? '#4ade80' : '#f8fafc'} stroke="#0b0f14" strokeWidth={2} />
+        <circle cx={X(x)} cy={Y(yv)} r={fsz * 0.38} fill={on ? '#4ade80' : '#f8fafc'} stroke="#0b0f14" strokeWidth={2} />
       </g>}
       </g>
     </svg>

@@ -46,10 +46,10 @@ export default function QuadraticBoard({ num1, run, onStatus, onDone, availableW
   const T = qdText(e), r = e.roots, vx = -e.b / (2 * e.a), lo = Math.floor(Math.min(...r, vx, 0) - 2), hi = Math.ceil(Math.max(...r, vx, 0) + 2);
   const y = fAt(e, x), ok = Math.abs(y) < 1e-9;
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
-    const eh = low ? 30 : phone ? 42 : 58 * rk;
+    const eh = low ? 28 : phone ? 36 : 46 * rk;
     return (
       <div className="w-full h-full flex flex-col items-center">
-        <div data-qd-eq className="shrink-0 grid place-items-center font-bold [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1rem' : phone ? '1.35rem' : '1.9rem', lineHeight: 1, fontFamily: "Georgia, 'Times New Roman', serif" }}>
+        <div data-qd-eq className="shrink-0 grid place-items-center font-bold [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '0.95rem' : phone ? '1.2rem' : '1.5rem', lineHeight: 1, fontFamily: "Georgia, 'Times New Roman', serif" }}>
           <span key={eq} style={{ animation: 'fadeSlow .5s ease-out both' }}><LtT s={eq === 0 ? T.q : T.ans} /></span>
         </div>
         <div className="w-full" style={{ height: h - eh }}><ParaFig e={e} p={P} w={w} h={h - eh} x={x} ball={!run2} /></div>

@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { explainGate, explainSay, explainWhenShown, paced, pausableTimeout, type BoardProps } from '../../math/shared';
 import { pauseState, seek } from '../../math/timing';
 import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
+import { cardRoom, isRoomy, roomW, useSettles } from './fullWindow';
 import { setBoardHold } from '../../explorer/boardHold';
 import { runCues, type Cue } from '../../explorer/wordCues';
 import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
@@ -20,8 +21,8 @@ import { radText } from './pyGeo';
 
 export type ShLine = { id?: string; k?: string; kc?: string; l: ReactNode; big?: boolean; head?: string; c?: string; answer?: boolean };
 /** what a board keeps while it is made again (New Numbers, Explain to Me, Stop): its sizes, its tab, which ways it came in */
-export type ShellMem = { w: number; aw: number; fig: number; card: number; numW: number; num: number; seen: boolean; fromRun: boolean; tab: number; line: number };
-export const shellMem = (): ShellMem => ({ w: 0, aw: 0, fig: 0, card: 0, numW: 0, num: 0, seen: false, fromRun: false, tab: 0, line: -1 });
+export type ShellMem = { w: number; aw: number; fig: number; card: number; numW: number; num: number; /** (it. 1146) the row of the picture and the lines, on a computer */ row: number; seen: boolean; fromRun: boolean; tab: number; line: number };
+export const shellMem = (): ShellMem => ({ w: 0, aw: 0, fig: 0, card: 0, numW: 0, num: 0, row: 0, seen: false, fromRun: false, tab: 0, line: -1 });
 // (the same width but for a scroll bar's)
 const sameW = (a: number, b: number) => Math.abs(a - b) <= 20;
 export type ShellLook = { tall: boolean; low: boolean; phone: boolean; w: number; small: boolean; /** the browser's letters bigger than 16px: what a figure counts in px, times this (1 on a small screen) */ r: number };
@@ -118,15 +119,20 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   const [reach, setReach] = useState<[number, number]>([0, 0]);
   // (it. 1102, as Volume's in 1098) `R`: how much bigger than 16px the browser's letters are; `available…` are counted at 16px; `wn`: the width at 16px
   const R = low || phone ? 1 : remK();
-  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, Math.min(1880 * R, (availableWidth ?? 1000) * R - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) * R - 16);
+  // (it. 1146) `full`: a computer — the window takes all the page's room, its picture what the tabs and the controls leave
+  const full = !tall && !low && isRoomy();
+  const wNow = low ? Math.max(w0, (availableWidth ?? 640) - 16) : !tall ? Math.max(w0, full ? roomW(availableWidth ?? 1000, R) : Math.min(1880 * R, (availableWidth ?? 1000) * R - 16)) : phone ? w0 : Math.max(w0, (availableWidth ?? 480) * R - 16);
   // (what was on the board at rest keeps its size while explaining and after "Done!")
   const w = run && mem.w && sameW(mem.aw, availableWidth ?? 0) ? mem.w : wNow, c = cards?.[tab]?.c ?? tabs[tab]?.[1] ?? c0, look: ShellLook = { tall, low, phone, w, small: tall || low, r: R }, wn = w / R;
-  const rootRef = useRef<HTMLDivElement>(null), cardRef = useRef<HTMLDivElement>(null), figRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null), cardRef = useRef<HTMLDivElement>(null), figRef = useRef<HTMLDivElement>(null), rowRef = useRef<HTMLDivElement>(null), ctrlRef = useRef<HTMLDivElement>(null);
   const avH = availableHeight ?? 800, one = tall || wn < 640; // (a tablet held sideways: beside each other too)
   const [figMax, setFigMax] = useState(9999), [figW, setFigW] = useState(0);
-  const colW = one ? w + reach[0] + reach[1] - (phone ? 6 : 24) : w * 0.52, winH = typeof window === 'undefined' ? 800 : window.innerHeight;
+  // (`cardT`, `rowT`: how high the window is, and what is left in it for the picture and the lines; the controls stand under the picture)
+  const [cardT, setCardT] = useState(0), [rowT, setRowT] = useState(0);
+  useSettles(full && !run, cardRef);
+  const colW = one ? w + reach[0] + reach[1] - (phone ? 6 : 24) : full ? w * 0.555 : w * 0.52, winH = typeof window === 'undefined' ? 800 : window.innerHeight;
   // (a phone: as big as the width gives, but no more than leaves the lines and the voice's box their room under it)
-  const figH0 = Math.round(low ? ratio.low : phone ? Math.min(colW * ratio.phone, winH * 0.46) : tall ? Math.min(760 * R, colW * ratio.wide, avH * R * 0.5) : Math.max(210, Math.min(820 * R, colW * ratio.wide, run ? 9999 : figMax)));
+  const figH0 = Math.round(low ? ratio.low : phone ? Math.min(colW * ratio.phone, winH * 0.46) : tall ? Math.min(760 * R, colW * ratio.wide, avH * R * 0.5) : Math.max(full ? 180 : 210, Math.min(820 * R, colW * (full ? 0.9 : ratio.wide), run ? 9999 : figMax)));
   const figH = run && sameW(mem.w, w) && mem.fig ? mem.fig : figH0;
   useLayoutEffect(() => {
     const el = figRef.current; if (!el) return;
@@ -140,6 +146,15 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   useLayoutEffect(() => {
     const el = rootRef.current, sc = el?.closest('.steps-scroll') as HTMLElement | null;
     if (!el || !sc || run || tall || low) { if (figMax !== 9999) setFigMax(9999); return; }
+    const card = cardRef.current, grid = rowRef.current, T = full && card ? cardRoom(card) : null;
+    if (full && card && grid && T) {
+      if (Math.abs(T - cardT) > 1 && T > 300) { setCardT(T); return; }
+      const cs = getComputedStyle(card), kids = [...card.children] as HTMLElement[], end = kids[kids.length - 1], rest = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) + end.offsetTop + end.offsetHeight - kids[0].offsetTop - grid.offsetHeight;
+      const row = Math.floor(T - rest), fig = row - (ctrlRef.current ? ctrlRef.current.offsetHeight + Math.ceil(8 * R) : 0);
+      if (Math.abs(row - rowT) > 1 && row > 200) setRowT(row);
+      if (Math.abs(fig - figMax) > 1 && fig > 180) setFigMax(fig);
+      return;
+    }
     const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH, room = Math.floor((sc.clientHeight - parseFloat(getComputedStyle(sc).paddingBottom || '0')) - (el.offsetHeight - row) - 24);
     if (Math.abs(room - figMax) > 3 && room > 180) setFigMax(room);
   });
@@ -157,7 +172,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [phone, w]);
-  useLayoutEffect(() => { if (!run && cardRef.current) { mem.aw = availableWidth ?? 0; mem.w = w; mem.fig = figH; mem.card = cardRef.current.offsetHeight; } });
+  useLayoutEffect(() => { if (!run && cardRef.current) { mem.aw = availableWidth ?? 0; mem.w = w; mem.fig = figH; mem.card = cardRef.current.offsetHeight; mem.row = rowT; } });
   // (the lines' room: as tall as the tallest tab's, so the controls under them never jump)
   const [numMin, setNumMin] = useState(() => (mem.numW === w ? mem.num : 0));
   const numW = useRef(w);
@@ -174,7 +189,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const tabGo = (i: number, on: boolean): CSSProperties => (gone && !on
-    ? { transition: TAB_T, maxWidth: 0, paddingLeft: 0, paddingRight: 0, borderWidth: 0, marginLeft: '-0.375rem', opacity: 0, overflow: 'hidden', transform: `translateX(${i < tab ? -60 : 60}px) rotateY(${i < tab ? 60 : -60}deg)`, pointerEvents: 'none' }
+    ? { transition: TAB_T, maxWidth: 0, paddingLeft: 0, paddingRight: 0, borderWidth: 0, marginLeft: '-0.375rem', opacity: 0, overflow: 'hidden', whiteSpace: 'nowrap', transform: `translateX(${i < tab ? -60 : 60}px) rotateY(${i < tab ? 60 : -60}deg)`, pointerEvents: 'none' }
     : { transition: TAB_T, maxWidth: '14rem' });
   // (a phone upright, a tab wrapped to a second row: it moves down while the picked tab's "Ex. n of 4" would sit over it)
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -215,23 +230,25 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   const tabBtn = (i: number, inCar = false) => {
     const [t, tc] = tabs[i];
     const on = tab === i;
-            return <button key={t} type="button" data-vo-tab={i} onClick={() => { if (!run) onPick?.(i); }} disabled={run} aria-pressed={on} className={`relative ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black ${/\d|²|\(/.test(t) ? 'tracking-[0.03em]' : 'uppercase tracking-[0.1em]'} ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : wn > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
+            return <button key={t} type="button" data-vo-tab={i} onClick={() => { if (!run) onPick?.(i); }} disabled={run} aria-pressed={on} className={`relative ${inCar ? 'min-w-[3.4rem]' : ''} ${run ? '' : 'cursor-pointer hover:text-white'} rounded-[0.6rem] border px-2.5 py-1 font-black ${/\d|²|\(/.test(t) ? 'tracking-[0.03em]' : 'uppercase tracking-[0.1em]'} ${low ? 'text-[0.6rem]' : tall ? 'text-[0.7rem]' : wn > 1000 ? 'text-[0.85rem] px-4 py-1.5' : 'text-[0.75rem] px-3 py-1'} ${on ? 'text-white' : 'text-slate-400 border-slate-700'}`}
               style={{ ...(on ? { borderColor: tc, borderRadius: '1.1rem', transform: 'translateY(-3px) rotateX(0deg) scale(1.04)', animation: 'voTabArc 1.2s cubic-bezier(.3,.7,.3,1) both', background: `linear-gradient(180deg, color-mix(in srgb, ${tc} 42%, #1b2330), color-mix(in srgb, ${tc} 22%, #141a22))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 color-mix(in srgb, ${tc} 55%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` } : { transform: 'rotateX(28deg)', background: 'linear-gradient(180deg,#273241,#161d27)', boxShadow: '0 4px 0 #0a0e13, 0 6px 3px rgba(0,0,0,.4)' }), ...(inCar ? { transition: TAB_T } : tabGo(i, on)), ...(row2.ix.includes(i) ? { marginTop: row2.down ? 14 : 0 } : {}) }}>{t}{on && (
               <span aria-hidden="true" className={`pointer-events-none absolute left-1/2 top-full mt-[7px] -translate-x-1/2 whitespace-nowrap font-black normal-case tracking-[0.06em] ${low || phone ? 'text-[0.55rem]' : 'text-[0.62rem]'}`} style={{ color: `color-mix(in srgb, ${tc} 75%, white)` }}>{low || phone ? 'Ex.' : 'Example'} {i + 1} of {tabs.length}</span>
             )}</button>;
   };
+  // (it. 1146) a computer: the lines a little further apart when the window is high, the room of the voice's box left under them
+  const roomRow = run ? mem.row : rowT, airy = `${Math.max(avH < 760 ? 0.25 : 0.5, Math.min(1.05, (roomRow / R / 16 - 12 - lines.length * 2.15) / lines.length)).toFixed(2)}rem`;
   const phoneRest = phone && !run, shown = run ? f : 99;
   const line = (x: ShLine, i: number) => (
     <span key={`${tab}-${x.id ?? i}-${enter}`} data-vo-line={x.id} data-wand-answer={x.answer ? '' : undefined}
-      className={`text-balance max-w-full transition-all duration-500 ${x.big ? `${one ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1 text-[0.9rem]' : phone ? 'px-4 py-1.5 text-[1.05rem]' : 'px-6 py-2.5'} ${!low && !phone ? (one ? 'text-[1.3rem]' : wn < 800 ? 'text-[1rem] px-4!' : wn < 1000 ? 'text-[1.1rem]' : wn < 1150 ? 'text-[1.2rem]' : wn < 1300 ? 'text-[1.4rem]' : 'text-[1.7rem]') : ''} font-bold text-white` : ''}`}
+      className={`text-balance max-w-full transition-all duration-500 ${x.big ? `${one ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-2.5 py-0.5 text-[0.86rem]' : phone ? 'px-3 py-1 text-[0.98rem]' : 'px-4 py-1.5'} ${!low && !phone ? (one ? 'text-[1.2rem]' : wn < 800 ? 'text-[0.95rem] px-3!' : wn < 1000 ? 'text-[1.02rem]' : wn < 1150 ? 'text-[1.08rem]' : wn < 1300 ? 'text-[1.2rem]' : 'text-[1.4rem]') : ''} font-bold text-white` : ''}`}
       style={{ opacity: i <= shown ? 1 : 0, transform: i <= shown ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(c) : {}), ...(!run && enter ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][way]} 1.4s ${(0.15 + i * 0.09).toFixed(2)}s cubic-bezier(.5,.05,.3,1) both` } : {}) }}>
       {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-300">{x.l}</span></>
         : <>{x.k && <span className="font-extrabold mr-[0.45em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
     </span>
   );
   return (
-    <div ref={rootRef} data-say-left data-say-wand className={`flex flex-col items-center gap-2 pb-4 ${phone ? 'pt-3' : 'pt-4'} desk:pt-[26px] desk:pb-3`} style={{ width: w, paddingBottom: under && !phone && !low ? 200 : undefined }}>
-      <div ref={cardRef} data-vo-board data-draw-here data-tour-avoid style={{ minHeight: run && !under && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }}
+    <div ref={rootRef} data-vo-full={full ? '' : undefined} data-say-left data-say-wand className={`flex flex-col items-center gap-2 pb-4 ${phone ? 'pt-3' : 'pt-4'} desk:pt-[26px] desk:pb-3`} style={{ width: w, ...(full ? { marginInline: -Math.max(0, (w - (availableWidth ?? 1000) * R + 16) / 2) } : {}), paddingBottom: under && !phone && !low ? 200 : undefined }}>
+      <div ref={cardRef} data-vo-board data-draw-here data-tour-avoid style={{ minHeight: run && !under && sameW(mem.w, w) && mem.card ? mem.card : full && !run && cardT ? cardT : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }}
         className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         {top}
         {cards && !run && <CardCarousel items={cards} ix={tab} onPick={i => onPick?.(i)} small={tall || low} />}
@@ -241,20 +258,22 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
           {tabs.map((_, i) => tabBtn(i))}
         </div>}
         {tabCar && <ShapeCarousel order={tabs.map((_, i) => i)} cur={tab} onPick={i => { if (!run) onPick?.(i); }} render={(i) => tabBtn(i, true)} show={3} gone={gone} locked={run} small gap={6} sizeKey={`${low}-${phone}-${tabs.length}`} />}
-        <div style={{ overflowX: 'clip' }} className={`${phone ? '-mx-2.5 px-2.5' : ''} ${under ? 'flex flex-col' : 'grid'} items-center gap-3 ${one ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
+        <div ref={rowRef} style={{ overflowX: 'clip', minHeight: full ? (run ? (sameW(mem.w, w) ? mem.row : 0) : rowT) || undefined : undefined }} className={`${phone ? '-mx-2.5 px-2.5' : ''} ${under ? 'flex flex-col' : 'grid'} ${full ? 'items-start' : 'items-center'} gap-3 ${one ? 'grid-cols-1' : full ? 'grid-cols-[minmax(0,1.27fr)_minmax(0,1fr)] gap-x-6!' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
           <div data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ position: under || beside ? 'sticky' : 'relative', top: beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2 }}>
             {/* (the lines pass behind it) */}
             {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
             <div ref={figRef} data-wand-zone="figure" className={phone ? 'self-stretch -mx-2.5' : 'w-full'} style={{ height: figH }}>{figW > 0 && figure(figW, figH, look)}</div>
             {phoneRest && <div className="w-full">{ctrls(look)}</div>}
+            {/* (it. 1146) a computer: the controls under the picture they move, the lines have their own column to its foot */}
+            {full && !run && <div ref={ctrlRef} className="w-full flex justify-center">{ctrls(look)}</div>}
           </div>
           {/* (beside the figure: from the top — what is left under the lines is the voice box's place) */}
           <div ref={numRef} data-vo-num data-wand-zone="lines" aria-live="polite" className={`px-2 max-w-full flex flex-col font-semibold text-zinc-200 min-h-[6rem] tabular-nums ${one ? `items-center text-center gap-1.5 ${low ? 'text-[0.8rem]' : phone ? 'text-[0.92rem]' : 'text-[1.3rem] gap-2.5'}` : `self-start ${wn < 800 ? 'text-[0.86rem]' : wn < 1000 ? 'text-[0.95rem]' : wn < 1150 ? 'text-[1rem]' : wn < 1300 ? 'text-[1.12rem]' : 'text-[1.36rem]'} ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`}
-            style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(!run && numMin && one ? { minHeight: numMin } : {}) }}>
+            style={{ fontFamily: 'Inter, system-ui, sans-serif', ...(full ? { rowGap: airy } : {}), ...(!run && numMin && one ? { minHeight: numMin } : {}) }}>
             {lines.map(line)}
           </div>
         </div>
-        {!run && !phoneRest && <div className="mt-2">{ctrls(look)}</div>}
+        {!run && !phoneRest && !full && <div className="mt-2">{ctrls(look)}</div>}
       </div>
     </div>
   );

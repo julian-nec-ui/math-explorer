@@ -83,6 +83,8 @@
 .mx-cols .mxk, .mx-cols .mxq { --kh: 2.15rem; height: 2.15rem; width: 100%; min-width: 0; padding: 0 0.3rem; font-size: 0.78rem; }
 /* the band in the controls column (tablet, small desktop): smaller, the frame ends before the drums */
 @media (width >= 48rem) and (height >= 37.5rem) { .mxk-col { --kh: 2rem; padding: 0 0.42rem; font-size: 0.75rem; gap: 0.3em; } }
+/* (it. 1146, Julian: 5% lower, 1.5% narrower) the row's keys on a computer and a tablet */
+@media (width >= 48rem) and (height >= 37.5rem) { .mxk-band:not(.mxk-col) { --kh: 2.14rem; padding: 0 1.12em; font-size: 0.87rem; } }
 /* the band's keys on a phone: the height they always had, the words as big as one row allows */
 @media not ((width >= 48rem) and (height >= 37.5rem)) { .mxk-band { --kh: 1.9rem; padding: 0 0.7em; font-size: 0.8125rem; gap: 0.4em; } }
 @media (orientation: landscape) and (not ((width >= 48rem) and (height >= 37.5rem))) { .mxk-band { font-size: 0.75rem; padding: 0 0.5rem; } }

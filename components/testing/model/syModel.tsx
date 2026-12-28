@@ -12,7 +12,7 @@ export type SyKind = 'read' | 'check' | 'count' | 'countEq' | 'substX' | 'substY
 const Hl = hlOf('bg-[#f472b6]/[0.2] shadow-[inset_0_-0.14em_0_rgba(244,114,182,0.8)]');
 const ONE = 'One solution', NONE = 'No solution', MANY = 'Infinitely many';
 const Gr = ({ s, label = false }: { s: Sys; label?: boolean }) => <span className="inline-block w-[270px] max-w-full"><SGraph s={s} label={label} id={`q${s.m1}${s.b1}${s.m2}${s.b2}`} /></span>;
-const Cards = ({ s }: { s: Sys }) => <span className="inline-flex flex-col gap-2 min-w-[12rem]"><SysCard label="LINE 1" c="a" small>{eqText(s.m1, s.b1)}</SysCard><SysCard label="LINE 2" c="b" small>{eq2Text(s)}</SysCard></span>;
+const Cards = ({ s }: { s: Sys }) => <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label="LINE 1" c="a" small>{eqText(s.m1, s.b1)}</SysCard><SysCard label="LINE 2" c="b" small>{eq2Text(s)}</SysCard></span>;
 const W = ({ children }: { children: ReactNode }) => <span className="text-[1.2rem] font-bold italic text-zinc-100" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
 const L1 = ({ children }: { children: ReactNode }) => <b style={{ color: SY_A }}>{children}</b>;
 const L2 = ({ children }: { children: ReactNode }) => <b style={{ color: SY_B }}>{children}</b>;
@@ -59,7 +59,7 @@ export function makeSy(kind: SyKind, r: Rng = freshRng(), lv = 1): ProbQ {
     }
     case 'elim': {
       const x = r.int(2, big ? 12 : 8), y = r.int(1, x - 1), sum = x + y, dif = x - y, askX = r.int(0, 1) === 1;
-      const pic = <span className="inline-flex flex-col gap-2 min-w-[11rem]"><SysCard label="" c="a" small>x + y = {sum}</SysCard><SysCard label="" c="b" small>x − y = {dif}</SysCard></span>;
+      const pic = <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label="" c="a" small>x + y = {sum}</SysCard><SysCard label="" c="b" small>x − y = {dif}</SysCard></span>;
       return { kind, ask: <><Hl>Solve by elimination. What is {askX ? 'x' : 'y'}?</Hl></>, pic,
         ans: { t: 'num', v: askX ? x : y }, answer: `x = ${x}, y = ${y}`,
         steps: [
@@ -72,7 +72,7 @@ export function makeSy(kind: SyKind, r: Rng = freshRng(), lv = 1): ProbQ {
       for (;;) { m = r.int(2, big ? 9 : 6); ma = r.int(2, 6); mb = ma + r.int(1, 4); a = r.int(10, 40); b = a - (mb - ma) * m; if (b >= 0) break; }
       const st = r.pick([['Gym A', 'Gym B', 'a sign-up fee', 'month', 'months'], ['Plan A', 'Plan B', 'a start fee', 'week', 'weeks']] as const);
       return { kind, ask: <>{st[0]}: <L1>${a}</L1> {st[2]} and <L1>${ma}</L1> a {st[3]}. {st[1]}: <L2>${b}</L2> {st[2]} and <L2>${mb}</L2> a {st[3]}. <Hl>After how many {st[4]} do they cost the same?</Hl></>,
-        pic: <span className="inline-flex flex-col gap-2 min-w-[12rem]"><SysCard label={st[0].toUpperCase()} c="a" small>y = {ma}x{tail(a)}</SysCard><SysCard label={st[1].toUpperCase()} c="b" small>y = {mb}x{tail(b)}</SysCard></span>,
+        pic: <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label={st[0].toUpperCase()} c="a" small>y = {ma}x{tail(a)}</SysCard><SysCard label={st[1].toUpperCase()} c="b" small>y = {mb}x{tail(b)}</SysCard></span>,
         ans: { t: 'num', v: m }, answer: `${ma}x + ${a} = ${mb}x + ${b}, x = ${m}`,
         steps: [{ text: <>{ma}x + {a} = {mb}x + {b}: {mb - ma}x = {a - b}, x = <Ok>{m}</Ok> {st[4]}. Then both cost ${ma * m + a}.</>, pic: <W>{ma}x + {a} = {mb}x + {b}</W> }] };
     }
