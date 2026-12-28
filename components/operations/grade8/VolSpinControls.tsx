@@ -15,7 +15,7 @@ const IcStop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 
 const IcTop = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.2Q12 1 19 6.2Q12 11.4 5 6.2Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="6.2" r="1.9" fill="currentColor" /><path d="M12 10.2v4.3m-2.2-2.1 2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><ellipse cx="12" cy="19" rx="7" ry="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="19" r="1" fill="currentColor" /></svg>;
 const IcSide = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12Q5 7.5 8.5 12Q5 16.5 1.5 12Z" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="5" cy="12" r="1.4" fill="currentColor" /><path d="M9.6 12h2.6m-1.3-1.3 1.4 1.3-1.4 1.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M14 6.5v11M22 6.5v11" stroke="currentColor" strokeWidth="1.8" /><ellipse cx="18" cy="6.5" rx="4" ry="1.6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M14 17.5a4 1.6 0 0 0 8 0" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
 const wrapDeg = (a: number) => Math.round(((((a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
-export function VolSpinControls({ turn, onTurn, small = false, wide = false, start = TURN0, busy = false, c = VO_COL[0][0] }: { c?: string; turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; start?: Turn; busy?: boolean }): ReactElement {
+export function VolSpinControls({ turn, onTurn, small = false, wide = false, touch = false, start = TURN0, busy = false, c = VO_COL[0][0] }: { c?: string; turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; touch?: boolean; start?: Turn; busy?: boolean }): ReactElement {
   const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
@@ -42,8 +42,9 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
     <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.82rem]'} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
       {/* (it. 985, Julian) a phone: each slider a 32px finger target (the bar and knob as before), the same 18px of room between the text above, X, Y, Z and the buttons below */}
-      <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
-      <div className={`flex flex-wrap items-center justify-center gap-(--k-gap) ${wide ? '' : 'flex-col'}`}>
+      <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : touch ? 'grid-cols-[auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_1.9rem] gap-x-1!' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
+      {/* (it. 1137) a finger's screen: what it goes round first, right under the shape; its words on the same line */}
+      <div className={`flex flex-wrap items-center justify-center gap-(--k-gap) ${wide ? '' : touch ? 'flex-col-reverse' : 'flex-col'}`}>
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
           below in three equal columns, the same width as the rows above */}
       <div className={wide ? 'flex flex-wrap justify-center gap-(--k-gap)' : 'mx-cols grid w-full max-w-[22rem] grid-cols-2 gap-(--k-gap)'}>
@@ -57,9 +58,9 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, sta
         <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn({ ...turn, ax: 0, az: 0 })); }}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />From the side</span></button>
       </div>
       {wide && <span className="h-5 w-px bg-slate-600" aria-hidden="true" />}
-      <div className={wide ? 'flex flex-wrap items-center justify-center gap-(--k-gap)' : 'mx-cols grid w-full max-w-[22rem] grid-cols-3 gap-(--k-gap)'}>
-        <span className={`font-bold text-slate-400 ${wide ? '' : 'col-span-3 text-center'}`}>Spin around:</span>
-        {([['y', 'its axis (Y)'], ['x', 'X'], ['z', wide ? 'Z (facing you)' : 'Z (to you)']] as const).map(([a, n]) => <button key={a} type="button" className={pick(spin === a)} onClick={() => { if (spin === a) setSpin(null); else void bringFigure().then(() => setSpin(a)); }}>{n}</button>)}
+      <div className={wide ? 'flex flex-wrap items-center justify-center gap-(--k-gap)' : `mx-cols grid w-full max-w-[22rem] ${touch ? 'grid-cols-[auto_1fr_1fr_1fr] items-center' : 'grid-cols-3'} gap-(--k-gap)`}>
+        <span className={`font-bold text-slate-400 ${wide ? '' : touch ? 'whitespace-nowrap' : 'col-span-3 text-center'}`}>Spin around:</span>
+        {([['y', 'Y axis'], ['x', 'X axis'], ['z', 'Z axis']] as const).map(([a, n]) => <button key={a} type="button" className={pick(spin === a)} onClick={() => { if (spin === a) setSpin(null); else void bringFigure().then(() => setSpin(a)); }}>{n}</button>)}
       </div>
       </div>
     </div>

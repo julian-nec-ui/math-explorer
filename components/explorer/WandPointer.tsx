@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { linesPlace, linesRoof, stuckArea, stuckBottom, wandAt, ownArea } from './stickFig';
+import { calcWindow, linesPlace, linesRoof, stuckArea, stuckBottom, wandAt, ownArea } from './stickFig';
 import { pauseState } from '../math/timing';
 import { useVoiceHeld, useVoiceProg } from './voice';
 import { barsTop } from './balloonPlace';
@@ -123,7 +123,8 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
       // (it. 1023: the page scrolled by hand, its word behind the figure that stays — it. 1034, Julian: "the wand always to be
       // seen": the hand goes to the figure that stays, and only the light is put out)
       const roof = zone?.getAttribute('data-wand-zone') === 'lines' ? linesRoof() : 0;
-      const seen = !roof || g.t + g.h > roof ? '' : 'hidden'; // (where it goes, not where it is: it may come from the figure)
+      const win = roof ? calcWindow()?.getBoundingClientRect() : undefined;
+      const seen = !roof || (g.t + g.h > roof && !(win && g.t > win.bottom - 4)) ? '' : 'hidden'; // (where it goes, not where it is: it may come from the figure)
       if (seen) {
         const f = document.querySelector('[data-stick-fig] [data-wand-zone="figure"] svg, [data-stick-fig] svg, [data-wand-zone="figure"] svg')?.getBoundingClientRect();
         if (f && f.width && f.bottom > 0) g = { x: f.left + f.width * 0.62, y: f.top + f.height * 0.7, l: g.l, t: g.t, w: g.w, h: g.h };
@@ -169,6 +170,13 @@ export function WandPointer({ viewRef, sayKey, sentences, talk, dockRef }: { vie
     if (!spot || held || pauseState.paused || performance.now() - lastScroll.current < 900) return;
     // (a triangle in flight has scrolled the page to where it lands: not scrolled back under it — up and down, it looked)
     if (document.querySelector('[data-tri-fly]') || performance.now() < Number(document.body.dataset.pageHeld ?? 0)) return;
+    // (it. 1137) a word in the window of the sums: that one moves, never the page ("Done! …": back to the answer)
+    const win = token.current?.node.parentElement?.closest('[data-vo-calc]') ? calcWindow() : null;
+    if (win) {
+      const wr = win.getBoundingClientRect(), need = spot.t < wr.top + 6 ? spot.t - wr.top - wr.height * 0.35 : spot.y > wr.bottom - 6 ? spot.y - wr.bottom + wr.height * 0.35 : 0;
+      if (need && /^done/i.test(flatRef.current[0] ?? '')) { lastScroll.current = performance.now(); win.scrollBy({ top: need, behavior: 'smooth' }); }
+      return;
+    }
     const dock = dockRef.current?.getBoundingClientRect();
     let floor = Math.min(window.innerHeight, barsTop()) - 40;
     // (it. 1009, Julian) a box put somewhere by hand never scrolls the page: it is moved again if it is in the way

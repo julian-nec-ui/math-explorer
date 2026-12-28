@@ -15,6 +15,7 @@ import { PYR_BASES, pyrBaseIx, setPyrBaseIx, type PyrBase } from './pyrBases';
 import { PyrCarousel, pyrRowH } from './PyrCarousel';
 import { ShapeCarousel } from './ShapeCarousel';
 import { LinesScroll } from './LinesScroll';
+import { CalcWindow, VOICE_ROOM, isHand, useCloseCalc } from './CalcWindow';
 import { rawPx, remK } from '../../math/remK';
 import { VolSpin } from './VolSpin';
 import { VO_COL, turnStart, type BFrame, type TriAnchors, type Turn } from './volSpace';
@@ -50,7 +51,7 @@ let frBaseIx = 0;
 // (it. 960, Julian) the board keeps its size while explaining: the picture's height and the card's height seen at rest
 // (at this width) are kept for the explanation; `seen`: a board was shown before (New Numbers / Stop make it again —
 // the shape then comes in with one of its ways); `fromRun`: the last one was explaining (the tabs come back)
-const mem = { w: 0, aw: 0, fig: 0, card: 0, col: 0, numW: 0, num: 0 };
+const mem = { w: 0, aw: 0, fig: 0, card: 0, col: 0, numW: 0, num: 0, hand: 0, keys: 0 };
 // (it. 1011) the same width but for a scroll bar's: else the bar came, the width no longer matched, the board grew short,
 // the bar went, it matched again… — the pyramid shook, up and down, at every frame
 const sameW = (a: number, b: number) => Math.abs(a - b) <= 20;
@@ -72,6 +73,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // (Julian, it. 951: the board 40% bigger on desktop and tablet, the phone as it is) a wide screen / a tablet held
   // upright: all the width there is (up to 1500px on desktop); a phone: as before
   const phone = tall && (availableWidth ?? 0) < 420;
+  // (it. 1137) a finger's screen: the keys right by the shape, the sums only while it explains and after (CalcWindow)
+  const hand = isHand();
   // (it. 972) the card's reach to the screen's edges on a phone (see below)
   const [reach, setReach] = useState<[number, number]>([0, 0]);
   const [sideW, setSideW] = useState(0);
@@ -123,7 +126,10 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // (it. 1003, Julian) the right triangles taken out to their formulas, big, and staying there (false: still flying)
   const [tris, setTris] = useState<Record<string, boolean>>({});
   const picked = () => lastTab; // (read when the explanation starts, not when it is asked for)
-  useEffect(() => explainVolume({ run, setReveal, cardRef, onStatus, numRef, area, picked, exs, setS, set, setTris, flyTo, pb, onDone }), [run]); // eslint-disable-line react-hooks/exhaustive-deps -- (remounted for every run)
+  // (it. 1137) `over`: explained to the end — on a finger's screen the shape and its keys work again then, the sums staying
+  const [over, setOver] = useState(false), [netBy, setNetBy] = useState(false);
+  const lookNow = useRef<Turn | null>(null);
+  useEffect(() => explainVolume({ run, setReveal, cardRef, onStatus, numRef, area, picked, exs, setS, set, setTris, flyTo, pb, onDone: () => { if (hand) { if (lookNow.current) setTurn(lookNow.current); setOver(true); } onDone(); } }), [run]); // eslint-disable-line react-hooks/exhaustive-deps -- (remounted for every run)
 
   const e: Ex = exs[S.ex], r = e.r, h = S.t === 2 ? 2 * e.r : e.h;
   // (it. 1059) the pyramid frustum's own numbers on its base
@@ -139,7 +145,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // (a smaller one: the picture at the left, the bases at its right — the lines have the room of that row too)
   const liftS = stack && wn < 880 && !area && (S.t === 4 || S.t === 6) && S.sel && !run ? Math.round(pyrRowH(false) * R) + 8 : 0;
   // (the lines beside the picture: each starts at the left and fills its row before it goes down to the next)
-  const fill = !!S.sel && !run && !low && (stack || (!tall && wn >= 800));
+  const fill = !hand && !!S.sel && !run && !low && (stack || (!tall && wn >= 800));
   // (it. 1094, Julian: "the window down to 5px from the edge, its 3D steps too, and everything in it, no scrolling") a computer: `cardT`, how high
   // the card is then; `rowT`, what is left in it for the picture and the lines. The lines as big as they fit (`KS`), and with the bases shown
   // they start up beside them: all of them at the right of the cards where that is wide enough (`beBase`), else the first ones there (`up`)
@@ -176,16 +182,18 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // (it. 1104) upright: the picture takes what the lines leave (`textH`), never under `figLeast`
   const [textH, setTextH] = useState(0), figLeast = Math.round((typeof window === 'undefined' ? 1000 : window.innerHeight) * (!area && (S.t === 4 || S.t === 6) ? 0.225 : 0.27)), under0 = 12 * R - liftS, spare = 24 * R; // (`spare`: a little less than that rather than a bar for a few px)
   const figH0 = Math.round(stack && fill && rowT ? rolls ? figLeast : Math.max(figLeast - spare, Math.min(760 * R, liftS ? w * 0.39 : w * 0.95, rowT - under0 - 8 * R - textH)) : tall && !phone ? Math.min(760, w * 0.95, avH * 0.52) : tall ? (S.sel && !run ? Math.min((w + reach[0] + reach[1]) * 0.98, (typeof window === 'undefined' ? 760 : window.innerHeight) * 0.46) : Math.max(160, Math.min(350, w, avH - 380))) : low ? (S.sel && !run ? 210 : Math.max(150, Math.min(230, avH - 70))) : Math.max(S.sel && !run ? 180 : 260, Math.min(full ? 1100 * R : 806, w * 0.64, S.sel && !run ? figMax : 9999))); // (it. 953, Julian: the shape 30% bigger on a computer — was 620 / 0.48)
+  // (it. 1137) by hand: what the screen has left once the tabs and the keys are counted (`handH`, measured), never too small
+  const [handH, setHandH] = useState(() => mem.hand);
   // (it. 1015, Julian: "the shape never shrinks") the size it had stays — while explaining and after "Done!" (not only
   // while running: at the end it fell to 160 px on a phone, then jumped back)
   held.current = kept;
   // (upright, explaining: its own size, as before — not the one that made room for the lines at rest)
-  const figH = kept && !stack && sameW(mem.w, w) && mem.fig ? mem.fig : figH0;
+  const figH = kept && (!stack || hand) && sameW(mem.w, w) && mem.fig ? mem.fig : hand && handH ? handH : figH0;
   // (it. 960) the layout of the board at rest, kept while explaining
   const lay = (S.sel && !run) || !!run;
   useLayoutEffect(() => {
     const el = rootRef.current, sc = el?.closest('.steps-scroll') as HTMLElement | null;
-    if (!el || !sc || !S.sel || run || tall || low) { if (figMax !== 9999) setFigMax(9999); return; }
+    if (!el || !sc || !S.sel || run || tall || low || hand) { if (figMax !== 9999) setFigMax(9999); return; }
     // (the rest of the board = all but the row of the picture and the formulas — the taller of the two sets that row)
     const row = (numRef.current?.parentElement as HTMLElement | null)?.offsetHeight ?? figH;
     const rest = el.offsetHeight - (cardRef.current?.offsetHeight ?? 0) + cardH() - row, room = Math.floor((sc.clientHeight - parseFloat(getComputedStyle(sc).paddingBottom || '0')) - rest - 16);
@@ -283,14 +291,16 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // formulas slide out to the right, the picture moves to the middle of the board
   // (it. 1027) the net: opened by hand (`net`), or by Explain to Me part by part (`reveal`)
   const netFn = useMemo(() => (area ? netOf(S.t, r, h, e.a, S.t === 4 ? pb : undefined) : null), [area, S.t, r, h, e.a, pb]);
-  const opened = netFn && (S.sel && !run ? (net > 0.001 ? netFn(netAt(S.t, net)) : null)
+  const opened = netFn && ((S.sel && !run) || (over && hand && netBy) ? (net > 0.001 ? netFn(netAt(S.t, net)) : null)
     : (reveal.lid ?? 0) > 0 || (reveal.roll ?? 0) > 0 || (reveal.d0 ?? 0) > 0 ? netFn({ ...reveal, h: reveal.h2 ?? 0 }) : null);
   const openTo = (u: number) => {
-    const at = netFn?.(netAt(S.t, u))?.look, was = netFn?.(netAt(S.t, net))?.look, st = home(S.t, pb);
-    setNet(u);
+    const u0 = over && !netBy ? (opened ? 1 : 0) : net;
+    const at = netFn?.(netAt(S.t, u))?.look, was = netFn?.(netAt(S.t, u0))?.look, st = home(S.t, pb);
+    setNet(u); setNetBy(true);
     // (it turns to be seen best as it opens, and back as it closes; turned by hand meanwhile, it goes on from there)
     if (at) { const d = at.k - (was?.k ?? 0), to = d > 0 ? at.turn : st, left = d > 0 ? 1 - (was?.k ?? 0) : was?.k ?? 0, q = left > 0.001 ? Math.min(1, Math.abs(d) / left) : 1; setTurn(o => mixTurn(o, to, q)); }
   };
+  lookNow.current = area && opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb);
   const wide = !!frame?.wide;
   const gridRef = useRef<HTMLDivElement>(null), figColRef = useRef<HTMLDivElement>(null);
   const [wideT, setWideT] = useState('none');
@@ -368,7 +378,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   // (it. 1105, Julian: "on the phone too, both ways") a phone, a shape picked: the lines in a small window of their own, their bar always there —
   // upright right under the picture (the bases, the picture and the lines together fill one screen), sideways at the picture's right, as high as it;
   // the sliders and the keys under them. The page still moves, for the rest
-  const cell = (phone || low) && !!S.sel && !run, cellH = low ? figH : Math.round((typeof window === 'undefined' ? 760 : window.innerHeight) * 0.27);
+  const cell = !hand && (phone || low) && !!S.sel && !run, cellH = low ? figH : Math.round((typeof window === 'undefined' ? 760 : window.innerHeight) * 0.27);
   // (it. 995, Julian) a phone held sideways, explaining: the shape on the left (it stays on the screen while the page
   // scrolls), the formulas on the right — a triangle going to its line is seen leaving the shape
   const side = low && !!run;
@@ -388,7 +398,25 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     sc.style.overflow = 'visible';
     return () => { sc.style.overflow = ''; };
   }, [under, side, beside, own]);
-  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} className="mt-3 flex flex-col gap-3">{area && <NetCtrl u={net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={(!tall && !low) || stack} start={home(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
+  // (it. 1137) while it explains they rest, dimmed, under the window
+  const busyKeys = !!run && !over;
+  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} inert={hand && busyKeys} className={hand ? `${stack ? 'mt-3 gap-3' : 'gap-2'} flex flex-col transition-opacity duration-500 ${busyKeys ? 'opacity-40' : ''}` : 'mt-3 flex flex-col gap-3'}>{area && <NetCtrl u={over && !netBy ? (opened ? 1 : 0) : net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={hand ? stack : (!tall && !low) || stack} touch={hand && !stack} start={home(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
+  // (it. 1137) the window: what is left of the screen under the shape (beside it: the shape's own height, the keys still in sight on a tablet)
+  const [opens] = useState(() => !!run && !fromRun);
+  const [winH] = useState(() => { const H = typeof window === 'undefined' ? 800 : window.innerHeight, a = own ? avH * R : H; return Math.round(low ? Math.min(300, H * 0.7) : tall ? Math.max(a * 0.3, Math.min(a * 0.5, a - figH - VOICE_ROOM - 24)) : Math.max(240, Math.min(figH, a - 120 - (mem.keys || 220)))); });
+  useCloseCalc(hand && !run, cardRef, ctrlRef, tall);
+  // (the shape at rest: as high as leaves the keys on the screen; measured after every drawing, it settles at once)
+  useLayoutEffect(() => {
+    const f = figBox.current, k = ctrlRef.current;
+    if (!hand || !S.sel || run || low || !f || !k) return;
+    const H = window.innerHeight, sc = own ? rootRef.current?.closest<HTMLElement>('.steps-scroll') : null, c = cardRef.current!, r0 = c.getBoundingClientRect();
+    // (by its place in the layout: it may be on its way in, moved and squeezed)
+    let y = 0; for (let e: HTMLElement | null = f; e && e !== c; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+    const top = y + (sc ? r0.top - sc.getBoundingClientRect().top + sc.scrollTop : r0.top + window.scrollY), room = sc ? sc.clientHeight : H;
+    mem.keys = k.offsetHeight;
+    const want = Math.round(tall ? Math.max(room * (!area && (S.t === 4 || S.t === 6) ? 0.27 : 0.32), Math.min(room * (phone ? 0.46 : 0.5), w * 0.95, room - top - k.offsetHeight - (phone ? 66 : 84))) : Math.max(260, Math.min(f.offsetWidth * 0.95, room - top - 74)));
+    if (Math.abs(want - figH) > 2) { mem.hand = want; setHandH(want); }
+  });
   // (it. 953, Julian) the lines come together, as one block, like a carousel; only the last two a little later
   // (a soft start, gathering pace, then settling — 1.5 s)
   // (it. 993, Julian) a Pythagoras line tapped (a shape picked by hand): its right triangle comes out of the pyramid to it,
@@ -399,11 +427,34 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const triOut = (x: Line) => { if (x.tri && tris[x.tri.kind] === undefined) void flyTo(x.tri, new Promise(res => window.setTimeout(res, 2600))); };
   const lineDelay = (i: number) => (i < L.length - 2 ? 0.2 : i === L.length - 2 ? 0.7 : 1.15).toFixed(2);
   const line = (x: (typeof L)[number], i: number) => (
-              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} data-wand-answer={area && x.id === 'so' ? '' : undefined} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`${fill && x.head ? '' : 'text-balance'} max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall || cell ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : fill ? '' : wn < 1000 ? 'text-[1rem]' : wn < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
-                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(TABS[S.t][1]) : {}), ...(x.big && fill ? { fontSize: '1.18em', padding: '0.42em 1.1em' } : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
+              <span key={`${S.ex}-${i}-${enter.n}`} data-vo-line={x.tri?.kind} data-wand-answer={area && x.id === 'so' ? '' : undefined} onClick={x.tri && !run ? () => triOut(x) : undefined} title={x.tri && !run ? 'Show its right triangle' : undefined} className={`${fill && x.head ? '' : 'text-balance'} max-w-full transition-all duration-500 ${x.tri && !run ? 'cursor-pointer' : ''} ${x.head ? 'mt-1 first:mt-0' : ''} ${x.big ? `${tall || cell || hand ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-3 py-1' : phone ? 'px-4 py-1.5' : 'px-6 py-2.5'} ${low ? 'text-[0.8rem]' : tall ? (!phone ? 'text-[1.25rem]' : 'text-[0.95rem]') : fill ? '' : wn < 1000 ? 'text-[1rem]' : wn < 1150 ? 'text-[1.15rem]' : 'text-[1.3rem]'} font-bold text-white` : ''}`}
+                style={{ opacity: i <= S.f ? 1 : 0, transform: i <= S.f ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(hand && run ? { animation: 'voCalcIn .8s cubic-bezier(.3,.6,.2,1) both' } : {}), ...(x.big ? box3(TABS[S.t][1]) : {}), ...(x.big && fill ? { fontSize: '1.18em', padding: '0.42em 1.1em' } : {}), ...(S.sel && !run && enter.n ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][enter.lv]} 1.4s ${lineDelay(i)}s cubic-bezier(.5,.05,.3,1) both, ${enter.lv === 2 ? 'voLineSide' : 'voLineUp'} 1.4s ${lineDelay(i)}s cubic-bezier(.55,0,.35,1) both` } : {}) }}>
                 {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-400">{x.l}</span></>
                   : <>{x.tri && tris[x.tri.kind] === undefined && <TriIcon spec={x.tri} />}{x.k && <span className="vo-k font-extrabold mr-[0.4em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}{x.tri && tris[x.tri.kind] !== undefined && <TriBig spec={x.tri} landed={tris[x.tri.kind]} />}</>}
               </span>
+  );
+  const lines = (
+          <div ref={numRef} data-vo-num data-vo-fill={fill ? '' : undefined} data-vo-cell={cell ? '' : undefined} data-vo-snug={fill && ft.more ? '' : undefined} data-wand-zone="lines" aria-live="polite" className={`${hand ? 'w-full' : 'px-2'} flex flex-col gap-1.5 font-semibold text-zinc-200 ${rolls || cell || hand ? '' : 'min-h-[6rem]'} tabular-nums ${!(stack && fill) && (tall || (!low && wn < 800 && S.sel && !run)) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : wn < 1000 ? 'text-[0.95rem] gap-2' : wn < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(fill ? { fontSize: `${baseRem * tk}rem`, gap: 0 } : {}), ...(beBase ? { marginTop: -lift, alignSelf: 'stretch', justifyContent: 'center' } : split ? { marginTop: -lift - rise, alignSelf: 'start' } : {}), ...(S.sel && !run && !fill && !cell && numMin && (tall || low || wn < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
+            {hand ? <CalcWindow h={winH} glide={opens} mark={`${S.f}|${Object.keys(tris).join()}`} at="calc"><div className={`flex flex-col items-center text-center ${low ? 'gap-1' : 'gap-1.5'}`}>{L.map((x, i) => (i <= S.f ? line(x, i) : null))}</div></CalcWindow>
+              : cell ? <LinesScroll max={cellH} at={`${S.t}|${S.ex}|${pb.id}|${num1}|${enter.n}`}><div className={`flex flex-col items-center ${low ? 'gap-1' : 'gap-1.5'}`}>{L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}</div></LinesScroll>
+              : !fill ? L.map((x, i) => line(x, i)) : (() => {
+              // (a line and those that go on from it: on one row while there is room)
+              const rows = L.flatMap((x, i) => (x.on && i ? [] : [i])).map(i => { let to = i + 1; while (L[to]?.on) to++; return [i, to]; });
+              // (beside the bases, one under the other, up to the first triangle: as many as have room)
+              const gap = `${(ft.more === 2 ? 0.2 : ft.more === 1 ? 0.42 : avH < 760 ? 0.3 : 0.55) * tk}em`;
+              const draw = ([i, to]: number[]) => (to - i === 1 ? line(L[i], i) : <div key={`g${i}-${enter.n}`} className="flex flex-wrap items-center gap-x-[1.5em] gap-y-[0.3em]">{L.slice(i, to).map((x, j) => line(x, i + j))}</div>);
+              const tri = L.findIndex(x => x.tri), can = split ? (tri < 0 ? L.length : tri) : 0, up = split ? (ft.up < 0 ? can : Math.min(ft.up, can)) : 0;
+              const top = L.map((_, i) => i).slice(0, can), order = ft.swap && bigAt > 0 ? [0, bigAt, ...top.filter(i => i && i !== bigAt)] : top, fixed = order.slice(0, up), rest = L.map((_, i) => i).filter(i => !fixed.includes(i));
+              return <>
+                {split && <div ref={upRef} data-vo-up className="flex flex-col items-start" style={{ height: lift + rise, marginLeft: upL, gap: `max(0px, calc(${gap} - 1.5px))` }}>{fixed.map(i => line(L[i], i))}</div>}
+                <LinesScroll h={rolls ? (stack ? rowT - figLeast - under0 : rowT + (beBase ? lift : 0)) : undefined} at={`${fitKey}|${enter.n}`}>
+                  <div ref={textRef} className={pair ? 'flex flex-wrap items-center' : 'flex flex-col items-start'} style={{ gap: pair ? `${gap} 1.6em` : gap, marginLeft: beBase ? upL : undefined }}>
+                    {pair ? rest.map(i => line(L[i], i)) : rows.map(([a, b]) => [Math.max(a, rest.find(i => i >= a) ?? b), b]).filter(([a, b]) => a < b && rest.includes(a)).map(draw)}
+                  </div>
+                </LinesScroll>
+              </>;
+            })()}
+          </div>
   );
   return (
     <div ref={rootRef} data-vo-full={full ? '' : undefined} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w, ...(out ? { marginLeft: -out, marginRight: -out } : {}) }}>
@@ -429,46 +480,27 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
         {!area && S.t === 6 && S.sel && !run && <PyrCarousel k={R} list={FR_BASES} ix={frIx} small={phone || low} over={lift > 0} away={lift > 0 && wide} onPick={i => { if (i === frIx) return; leave(Math.sign(i - frIx)); frBaseIx = i; setFrIx(i); setFrame(null); animateIn(6, FR_BASES[i]); }} />}
         {!area && S.t === 4 && S.sel && !run && <PyrCarousel k={R} ix={pbIx} small={phone || low} over={lift > 0} away={lift > 0 && wide} onPick={i => { if (i === pbIx) return; leave(Math.sign(i - pbIx)); setPyrBaseIx(i); setPbIx(i); setFrame(null); animateIn(4, PYR_BASES[i]); }} />}
         </div>
-        <div ref={gridRef} style={{ overflowX: 'clip', minHeight: full && fill && rowT ? rowT : undefined, ...(figCol && full ? { gridTemplateColumns: `${figCol}px minmax(0,1fr)` } : {}) }} className={`${under ? 'flex flex-col' : 'grid'} ${side ? 'items-start' : 'items-center'} gap-3 ${tall || (!low && wn < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : lay && wn >= 1100 ? 'grid-cols-2' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
-          <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : Math.max(990, figH), position: side || under || beside ? 'sticky' : 'relative', top: side || beside ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, ...(lift ? { marginTop: -lift, alignSelf: 'start' } : liftS ? { marginTop: -liftS, alignSelf: 'start', width: '50%', marginLeft: 0 } : {}), transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
+        <div ref={gridRef} style={{ overflowX: 'clip', minHeight: full && fill && rowT ? rowT : undefined, ...(figCol && full ? { gridTemplateColumns: `${figCol}px minmax(0,1fr)` } : {}) }} className={`${under ? 'flex flex-col' : 'grid'} ${side || (hand && run) ? 'items-start' : 'items-center'} gap-3 ${tall || (!low && wn < 800 && lay) ? 'grid-cols-1' : low ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : lay && wn >= 1100 ? 'grid-cols-2' : 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
+          <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : Math.max(990, figH), position: side || under || beside ? 'sticky' : 'relative', top: side || beside || (under && hand) ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, ...(lift ? { marginTop: -lift, alignSelf: 'start' } : liftS ? { marginTop: -liftS, alignSelf: 'start', width: '50%', marginLeft: 0 } : {}), transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           {/* (the lines pass behind it) */}
-          {under && <i aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-3 -z-10" style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
+          {under && <i aria-hidden="true" className={`absolute inset-x-0 ${hand ? '-top-2' : 'top-0'} -bottom-3 -z-10`} style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
           <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="relative w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
             {area ? (S.sel && !run
               ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
-              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
+              : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={over && hand ? turn : opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still={!over || !hand} onTurn={over && hand ? setTurn : undefined} show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
               : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} dots />
-              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={home(S.t, pb)} still show={reveal} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} cut={Object.keys(tris)} />
+              : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={over && hand ? turn : home(S.t, pb)} still={!over || !hand} onTurn={over && hand ? setTurn : undefined} frame={over && hand ? frame : undefined} show={reveal} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
             {/* (it. 1114) an upright phone or tablet: the figure is almost as wide as the screen — its right edge moves the page (not where the bases stand at its right) */}
             {tall && !liftS && <FigStrip />}
           </div>
           {/* (it. 953, Julian) a phone: right under the picture its description, then the turning controls, the build and
               the voice — the picture first; the formulas below, to scroll to */}
-          {phoneSel && L[0] && <div className="w-full flex flex-col items-center text-center text-[0.84rem] font-semibold text-zinc-200 px-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
+          {(hand ? !!S.sel && !run : phoneSel) && L[0] && <div className={`w-full flex flex-col items-center text-center ${hand && !phone && !low ? 'text-[1.05rem]' : 'text-[0.84rem]'} font-semibold text-zinc-200 px-2`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>{line(L[0], 0)}</div>}
           </div>
-          <div ref={numRef} data-vo-num data-vo-fill={fill ? '' : undefined} data-vo-cell={cell ? '' : undefined} data-vo-snug={fill && ft.more ? '' : undefined} data-wand-zone="lines" aria-live="polite" className={`px-2 flex flex-col gap-1.5 font-semibold text-zinc-200 ${rolls || cell ? '' : 'min-h-[6rem]'} tabular-nums ${!(stack && fill) && (tall || (!low && wn < 800 && S.sel && !run)) ? `items-center text-center ${!phone ? 'text-[1.12rem]' : 'text-[0.84rem]'}` : low ? (S.sel && !run ? 'items-center text-center text-[0.78rem] gap-1' : 'text-[0.66rem] gap-1') : wn < 1000 ? 'text-[0.95rem] gap-2' : wn < 1150 ? `text-[1rem] ${avH < 760 ? 'gap-1' : 'gap-2'}` : `text-[1.1rem] ${avH < 760 ? 'gap-1' : 'gap-2.5'}`}`} style={{ ...wideNum, fontFamily: 'Inter, system-ui, sans-serif', ...(fill ? { fontSize: `${baseRem * tk}rem`, gap: 0 } : {}), ...(beBase ? { marginTop: -lift, alignSelf: 'stretch', justifyContent: 'center' } : split ? { marginTop: -lift - rise, alignSelf: 'start' } : {}), ...(S.sel && !run && !fill && !cell && numMin && (tall || low || wn < 800) ? { minHeight: numMin, justifyContent: 'flex-start' } : {}), ...(S.sel && !run ? { clipPath: ['inset(-60px 0 -60px -2000px)', 'inset(-60px -2000px -60px 0)', 'inset(0 -2000px -60px -2000px)'][enter.lv] } : {}) }}>
-            {cell ? <LinesScroll max={cellH} at={`${S.t}|${S.ex}|${pb.id}|${num1}|${enter.n}`}><div className={`flex flex-col items-center ${low ? 'gap-1' : 'gap-1.5'}`}>{L.map((x, i) => (phoneSel && i === 0 ? null : line(x, i)))}</div></LinesScroll>
-              : !fill ? L.map((x, i) => line(x, i)) : (() => {
-              // (a line and those that go on from it: on one row while there is room)
-              const rows = L.flatMap((x, i) => (x.on && i ? [] : [i])).map(i => { let to = i + 1; while (L[to]?.on) to++; return [i, to]; });
-              // (beside the bases, one under the other, up to the first triangle: as many as have room)
-              const gap = `${(ft.more === 2 ? 0.2 : ft.more === 1 ? 0.42 : avH < 760 ? 0.3 : 0.55) * tk}em`;
-              const draw = ([i, to]: number[]) => (to - i === 1 ? line(L[i], i) : <div key={`g${i}-${enter.n}`} className="flex flex-wrap items-center gap-x-[1.5em] gap-y-[0.3em]">{L.slice(i, to).map((x, j) => line(x, i + j))}</div>);
-              const tri = L.findIndex(x => x.tri), can = split ? (tri < 0 ? L.length : tri) : 0, up = split ? (ft.up < 0 ? can : Math.min(ft.up, can)) : 0;
-              const top = L.map((_, i) => i).slice(0, can), order = ft.swap && bigAt > 0 ? [0, bigAt, ...top.filter(i => i && i !== bigAt)] : top, fixed = order.slice(0, up), rest = L.map((_, i) => i).filter(i => !fixed.includes(i));
-              return <>
-                {split && <div ref={upRef} data-vo-up className="flex flex-col items-start" style={{ height: lift + rise, marginLeft: upL, gap: `max(0px, calc(${gap} - 1.5px))` }}>{fixed.map(i => line(L[i], i))}</div>}
-                <LinesScroll h={rolls ? (stack ? rowT - figLeast - under0 : rowT + (beBase ? lift : 0)) : undefined} at={`${fitKey}|${enter.n}`}>
-                  <div ref={textRef} className={pair ? 'flex flex-wrap items-center' : 'flex flex-col items-start'} style={{ gap: pair ? `${gap} 1.6em` : gap, marginLeft: beBase ? upL : undefined }}>
-                    {pair ? rest.map(i => line(L[i], i)) : rows.map(([a, b]) => [Math.max(a, rest.find(i => i >= a) ?? b), b]).filter(([a, b]) => a < b && rest.includes(a)).map(draw)}
-                  </div>
-                </LinesScroll>
-              </>;
-            })()}
-          </div>
+          {hand ? <div data-vo-side className="min-w-0 w-full">{!!run && lines}{ctrls}{/* (explained: the voice's box stays at the foot — room, so the keys can be brought up over it) */}{over && own && <div aria-hidden="true" style={{ height: VOICE_ROOM + 50 }} />}</div> : lines}
         </div>
-        {S.sel && !run && ctrls}
+        {!hand && S.sel && !run && ctrls}
         <div ref={ghost} aria-hidden="true" className="absolute pointer-events-none" style={{ zIndex: 1 }} />
         </div>
       </div>

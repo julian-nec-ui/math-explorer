@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1136) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1137) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -106,7 +106,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
 | Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
-| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts |
+| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
@@ -731,6 +731,15 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec)
+Julian: on a phone and a tablet, both ways, the keys that turn and build the shape stood under all the sums. Wanted (mock-up in the chat first): the shape and its keys; Explain to Me slides the keys down and the sums come "in the window we had, with its scroll"; they stay until New Numbers. The computer as it was.
+- `CalcWindow.tsx`: `isHand()` = `(pointer: coarse)`, decides everything; the window (LinesScroll in it) opens in 1 s, the page glides only as far as the shape, the window and the voice's box (`VOICE_ROOM` 190) take; `mark` = a new line: the window follows it down; `useCloseCalc` closes it as the board is made again.
+- `VolumeBoard`: `hand` — no sums at rest, `fill` off, the picture's height from what the keys leave (`handH`), lines past `S.f` are not drawn at all in the window; `over` (after "Done!"): the shape turns, Build it, Unfold it work again, the sums staying (`netBy`: the net stays open until it is touched). While it explains the keys are `inert`, dimmed.
+- `VolSpinControls` `touch`: the three sliders on one row, the axes right under them. Names everywhere, the computer too: **Y axis, X axis, Z axis** (were "its axis (Y)", "X", "Z (facing you)").
+- stickFig `calcWindow()`: WandPointer moves that window, not the page; `data-follow-hold` keeps the page still. How to use skips the stop about the formulas where there are none at rest (voStops, arStops `skip`).
+- Compared: the computer (1440×900) Volume and Areas = the old ones but for the three names. Made-up touch screens 412×860, 360×700, 844×390, 820×1180, 1180×820: cylinder, pyramid, cone, cube; the newest line always in sight; the tour of Volume on 412×860 to its end. TO CONFIRM by Julian: a real phone, the real voice.
+- Pyramids: the row of bases pushes the keys down on an upright phone (sliders and axes in sight, the rest a little lower).
+
 ### 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec)
 Julian: on his phone the first swipe on a turned card only turned it back, the second one moved the carousel; wanted: the drum goes round and the card turns back at the same time.
 - Cause: the back of a card scrolls by itself (`overflow: auto`), so the stage's `touch-action: pan-y` doesn't reach it: the browser took the sideways swipe for a scroll and sent `pointercancel`. **Anything that scrolls inside a swiped thing needs its own `touch-action`.**
@@ -813,10 +822,3 @@ Julian: a small page, detailed (its corner folded, written on), a little turned 
 Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
 - `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.
 - This goes, for this switch, over "no hover on the option already chosen" (17 Dec), which stays for Colour | Grey. The other switches (Autoplay | Step by step …) have no hover still: not asked.
-
-### 1122 — Export PDF: something moves while the pages are counted (26 Dec)
-Julian: Export PDF off and a still "…" for about 4 s (Volume, all 14 lessons, 59 pages): nobody knows what is happening. Dots like ping-pong, a short one for a few pages too; the number and the key when the pages are ready.
-- `pdf/PdfCount.tsx`, in both windows (lessons, test results): "Working on pages" over five small dots close together; a metallic white light goes through them, one to the next (each glows, 7% bigger, then goes out), and bounces back and forth (globals.css `.mx-pdf-dots`, `--step` 0.12 s, `mxPdfLight`; opacity and transform only). Ready: "Total pages", the number, "Format A4" come softly from above one after another (`mxPdfFall`), Export PDF lights up. The two lie one over the other, so nothing in the window moves. `usePagesShown`: one way of the light at least (`COUNT_MS` 480 = 4 steps) — one lesson takes about that anyway. (Tried first: three dots growing small → biggest, there and back: Julian wanted this instead.)
-- The still "…" was not all: PdfDoc made every card, then every page, in one go, and the browser stood still 1.8 + 1.4 + 1.3 s (no animation, no Cancel). Now a few at a time (`upto`, `go`, about `BUSY_MS` = 40 ms a go; ItemView and PageView are `memo`): the longest stop is 0.25–0.4 s, all of it 3.6–4.4 s instead of 5 (Julian's dev server), Cancel answers meanwhile. The count is told only once the last page is drawn and none runs over its foot.
-- Measuring in the built-in browser while its pane is hidden: requestAnimationFrame comes once a second (false "gaps" of 1000 ms); use a MessageChannel beat.
-- Seen: Volume, all lessons and one lesson (exported to the end, the file not saved), a test's results, All / Missed; 1440×900, 844×390, 390, 380, 360 and 320 wide (under 380: "Working / on pages" on two lines, clear of Cancel).

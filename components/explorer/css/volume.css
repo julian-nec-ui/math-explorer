@@ -74,3 +74,8 @@
 /* (it. 987) open, the balloon widens for the list (it was as narrow as its "Done!" line) */
 [data-explain-box]:has(.mx-summary.is-open) { width: auto !important; max-width: min(26rem, calc(100vw - 2rem)) !important; }
 .mx-summary.is-open > ol { width: min(23rem, calc(100vw - 5rem)); }
+/* (it. 1137) the window of the sums on a finger's screen (CalcWindow): a line comes in; a triangle taken out to its line, no higher than leaves its line in sight */
+@keyframes voCalcIn { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+[data-vo-calc] span[data-vo-tri].block { max-width: min(100%, calc(var(--win) * 0.8)) !important; }
+[data-vo-calc] span[data-vo-tri].block text { font-size: 15.5px; }
+[data-vo-calc] .vo-a { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.4em; }

@@ -133,7 +133,7 @@ export const voStops = (op: MathOp = 'volume'): Stop[] => [
       return a.heard();
     } },
   { find: () => els(ctrlBtn(/Back to the start/), ctrlBtn(/Spin slowly/), ctrlBtn(/From the top/), ctrlBtn(/From the side/)),
-    kid: 'From the top shows it as seen from above. From the side shows it at eye level. Back to the start brings it back to where it began. Spin slowly turns it by itself; press it again, and it stops. And Spin around chooses what it spins about: its own axis, X, or Z.',
+    kid: 'From the top shows it as seen from above. From the side shows it at eye level. Back to the start brings it back to where it began. Spin slowly turns it by itself; press it again, and it stops. And Spin around chooses what it spins about: the Y axis, the X axis, or the Z axis.',
     act: async a => {
       if (!(await a.at(/From the top/))) return false;
       if (!(await press(a, ctrlBtn(/From the top/)))) return false;
@@ -146,13 +146,14 @@ export const voStops = (op: MathOp = 'volume'): Stop[] => [
       if (!(await a.at(/it stops/))) return false;
       if (!(await press(a, ctrlBtn(/^Stop$/)))) return false;
       if (!(await a.at(/Spin around/))) return false;
-      if (!(await press(a, ctrlBtn(/^X$/)))) return false;
+      if (!(await press(a, ctrlBtn(/^X axis$/)))) return false;
       if (!(await a.wait(1800))) return false;
-      if (!(await press(a, ctrlBtn(/^X$/)))) return false;
+      if (!(await press(a, ctrlBtn(/^X axis$/)))) return false;
       if (!(await press(a, ctrlBtn(/Back to the start/)))) return false;
       return a.heard();
     } },
-  { find: () => els(num()),
+  // (it. 1137: on a phone, a tablet they come only with Explain to Me)
+  { find: () => els(num()), skip: () => !num(),
     kid: 'Here are the formulas, line by line: what the shape is, its base area, its volume, then Pythagoras for the edge e and for the slanted height s. A line with a little triangle can be tapped: its right triangle comes out of the pyramid to that line, and then goes back.',
     act: async a => {
       a.light(els(num()));

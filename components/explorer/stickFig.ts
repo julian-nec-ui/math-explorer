@@ -16,7 +16,9 @@ export const stuckBottom = (): number => {
 /** the area that scrolls under such a figure, if it is not the page */
 export const stuckArea = (): HTMLElement | null => (stuckBottom() ? ownArea() : null);
 /** what a line scrolled up goes behind: the figure that stays, or the top of the board's own area */
-export const linesRoof = (): number => stuckBottom() || (ownArea()?.getBoundingClientRect().top ?? 0);
+export const linesRoof = (): number => calcWindow()?.getBoundingClientRect().top ?? (stuckBottom() || (ownArea()?.getBoundingClientRect().top ?? 0));
+/** (it. 1137) Volume's window of the sums on a finger's screen: its lines move in it, the page stays */
+export const calcWindow = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-vo-calc] [data-vo-scroll]');
 
 /** what the wand points at now (WandPointer says it) */
 export const wandAt: { el: Element | null } = { el: null };
@@ -25,7 +27,7 @@ export const wandAt: { el: Element | null } = { el: null };
     stays — moved from `from` only as much as that takes. null: a board without the wand's lines */
 export const linesPlace = (from: number): number | null => {
   const zone = document.querySelector<HTMLElement>('[data-wand-zone="lines"]');
-  if (!zone) return null;
+  if (!zone || calcWindow()) return null;
   const lines = [...zone.children].filter(l => l.getBoundingClientRect().height > 1 && Number(getComputedStyle(l).opacity) > 0.4);
   const last = lines.at(-1);
   if (!last) return null;
