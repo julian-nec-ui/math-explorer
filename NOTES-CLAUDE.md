@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1142) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1143) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -434,7 +434,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - `under` nu ține `minHeight`-ul tablei: la „Done!” pagina cobora într-un gol și figura ieșea.
 
 ### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (TOATE subiectele; it. 1015–1021, 22 Dec 2026)
-- **(it. 1142, 27 dec, la cererea lui Julian — schimbă ce e mai jos)** cu DEGETUL nu se mai oprește la prima mișcare: abia la două alunecări la sub 2,5 s una de alta sau la una lungă (40% din ecran); rotița, tastele și bara noastră opresc pe loc, ca înainte. Butonul stă la mijlocul ecranului; cheia nouă: `math-explorer-resume-at`.
+- **(it. 1142–1143, 27 dec, la cererea lui Julian — schimbă ce e mai jos)** cu DEGETUL nu se mai oprește la prima mișcare: derulările adună puncte (scurtă 1, lungă 1,5; la 3 se oprește), numai dacă vin repede una după alta (sub 1,2 s; 2 s după una lungă); după 2,5 s de liniște, la orice pauză și la orice Resume, de la 0. Rotița, tastele și mouse-ul pe bara noastră opresc pe loc, ca înainte. Butonul: fix în mijlocul ecranului, calculat o singură dată; nu urmărește nimic, nu se ferește, nu se trage.
 - CERUT de Julian, regulă generală pentru toate subiectele: când
   copilul derulează în timpul explicației, se opresc vocea, textul, bagheta și desenul, exact unde sunt. Derularea făcută de
   explicație NU oprește nimic.
@@ -732,6 +732,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec)
+Julian, on his phone: two slides are too few (three short or two long); after Resume ONE slide stopped it again; the key seemed to follow the page. Then: slides far apart are not messing about — "a cumulative effect?".
+- **Why one slide after Resume:** slides made while it was held stayed counted. Now every pause and every Resume empties the count (`afresh`), and nothing is counted while it is held.
+- ResumeHold: a short slide 1, a long one (`LONG`, 40% of the screen, the finger's way or the page's after a flick) 1.5; at `FULL` 3 it holds. By the time since the finger was lifted: under `QUICK` 1.2 s (`QUICK_LONG` 2 s after a long one: its page still runs) it adds; up to `CALM` 2.5 s it adds nothing, the sum stays; later the sum begins again. So one slide every 2 s never stops it. The times are guesses, not measured on children.
+- The key: the middle of the screen, reckoned once as it comes; again only if the screen's WIDTH changes (turned): a phone's address bar coming and going is a `resize` too — that moved it. No stepping aside for the voice's box (sideways it covers its corner by a few px), no dragging, nothing remembered.
+- A finger on our own scroll bar was a hold at once: now a slide like any other (`mx-user-scroll` says `finger`). The wheel, the keys, a mouse on the bar: at once, as before.
+- Checked with made-up fingers on Volume, 412×860, 844×390, 1180×820 (820×1180: the long ones and after Resume), and three slides in a lesson. For such tests: a fresh explanation before each one — Volume's ends after 56 s, then everything "goes on". TO CONFIRM by Julian: the 1.2 s.
+
 ### 1142 — A phone held sideways: the explanation's window at the left, gliding there; a finger holds the explanation only when the child means to go (27 Dec)
 Julian: at Explain to Me the window with the cylinder jumped to the right; he wants it at the left, coming there in one flow, the picture a little smaller. And one small slide stopped the explanation: "two slides one after the other, or a long one — then the child leaves; Resume in the middle of the screen".
 - The room for the voice's box (`cardAside`, MathExplorer) is at the right now for every board with the teacher's wand ([data-say-wand]: Volume, Areas, boardShell's subjects), VoiceDock and the Back / Next bar with it. Boards with a balloon (Ratios, Proportions …) as they were: window right, balloon left.
@@ -818,10 +826,3 @@ The same minimum font size had swollen the head's words: at the right "Lesson 1 
 Julian: the foot's words were as big as the lesson's own explanation; the page's room stays as it is. Three samples shown (−40 / −50 / −60%); chosen: the middle one.
 - `PdfStamp.tsx` `SIZE`: the words, "Visit us at:" and "Page n of N" 9 px (he saw 18), the QR code 63 (−15%), the page's number in the middle 14.2 with its dashes (−25% of the samples' first size). The foot's height (115) is unchanged.
 - They were 11 px in the code, 18 in his PDF: his Chrome's minimum font size. The foot is laid out `K` = 4 times bigger and drawn at 1/4 (`pdf/Fixed.tsx`: every size inside goes through `px()`), so a minimum font size can't reach it and it is the same from every browser. The way to do it for any small text of the PDF that must keep its size.
-
-### 1128 — PDF: room around the grey line of the foot (26 Dec)
-Julian: on the contents the line under "Answers" lay right on the foot's grey line; about 5 px clear above and under it, on every page of every export.
-- `PdfStamp.tsx` `AIR` = 6 px clear above the line; `FOOT_ROOM` (it and the line's lift) is kept by `pageOver` (every page) and by `PdfContents`. Under the line: 13 px at 11 px letters, 6.5 at his 18 px.
-- A fraction in a row of the contents is scaled to fit between the row's lines (his big minimum font).
-- "Exported on 26 Dec 2026, 18:39:12 …" is on the foot of every page since it. 989: he asked, saw it is there, fine.
-- The line under the last row of the contents stays (offered to take it out; Julian: good enough).

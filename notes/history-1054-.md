@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1128 — PDF: room around the grey line of the foot (26 Dec)
+Julian: on the contents the line under "Answers" lay right on the foot's grey line; about 5 px clear above and under it, on every page of every export.
+- `PdfStamp.tsx` `AIR` = 6 px clear above the line; `FOOT_ROOM` (it and the line's lift) is kept by `pageOver` (every page) and by `PdfContents`. Under the line: 13 px at 11 px letters, 6.5 at his 18 px.
+- A fraction in a row of the contents is scaled to fit between the row's lines (his big minimum font).
+- "Exported on 26 Dec 2026, 18:39:12 …" is on the foot of every page since it. 989: he asked, saw it is there, fine.
+- The line under the last row of the contents stays (offered to take it out; Julian: good enough).
+
 ### 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec)
 Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text over the middle of the QR code, the line a few px longer; the pulses of the export too quick at first; on his phone (opened with Google) a row of the contents doesn't jump.
 - `PdfStamp.tsx`: at 11 px it WAS centred; his Chrome's minimum font (18 px) made the two texts wider than the QR code and they grew to the left only. Now centred at any size; the line 4 px higher (`LIFT`), its ends as far as the widest text needs (3 px, up to `OUT` 10), and the QR code moves in from the corner by the rest. Check any change of the PDF at 11 AND at 18 px (a <style> with `font-size: 18px !important` on `.mx-pdf [class*="text-[11px]"]`).

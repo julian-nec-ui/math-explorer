@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec) — – — NOTES-CLAUDE.md
 - 1142 — A phone held sideways: the explanation's window at the left, gliding there; a finger holds the explanation only when the child means to go (27 Dec) — pageMotion.ts — NOTES-CLAUDE.md
 - 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec) — – — NOTES-CLAUDE.md
 - 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec) — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec) — PdfStamp.tsx, PdfProgress.tsx — NOTES-CLAUDE.md
 - 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec) — – — NOTES-CLAUDE.md
 - 1129 — PDF: the words of the foot much smaller (26 Dec) — PdfStamp.tsx, Fixed.tsx — NOTES-CLAUDE.md
-- 1128 — PDF: room around the grey line of the foot (26 Dec) — PdfStamp.tsx — NOTES-CLAUDE.md
+- 1128 — PDF: room around the grey line of the foot (26 Dec) — PdfStamp.tsx — notes/history-1054-.md
 - 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec) — PdfStamp.tsx, PdfProgress.tsx, pdfWrite.ts — notes/history-1054-.md
 - 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec) — pdfWrite.ts — notes/history-1054-.md
 - 1125 — Every exported PDF begins with a page of contents (26 Dec) — PdfContents.tsx — notes/history-1054-.md
