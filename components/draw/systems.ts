@@ -1,7 +1,7 @@
 // (it. 1144) Systems of Equations on the drawing board: the two lines drawn one after the other, then the point that is on both. "These lines": the
 // page's system (crossing, parallel, or the same line twice); "Any two": the hand's own, and where they meet
 import { MEET } from '../operations/grade8/graphPoint';
-import { BOTH, corner } from '../operations/grade8/sysGeo';
+import { BOTH, corner } from '../operations/grade8/twice';
 import { along, inGrid, paper, plane, type Axes } from './axes';
 import { linear, neatCurves, offTo, readGraph, type Curve, type Scale } from './curves';
 import { even, P, type Pt } from './engine';

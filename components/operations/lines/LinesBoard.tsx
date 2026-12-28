@@ -20,12 +20,14 @@ import { FormulaChip } from '../../ui/FormulaChip';
 import { DigitDrums } from '../../math/OperandDrum';
 import { LinesUploadControls } from './LinesUpload';
 import { useAlignToBand } from '../../explorer/alignToBand';
-import { useUploaded } from './linesUploadStore';
+import { BOTH, legendSize } from '../grade8/twice';
+import { remK } from '../../math/remK';
+import { upIndex, useUploaded } from './linesUploadStore';
 import { flyValue, useViewBoxGlide, aroundView } from './linesFx';
 
 import { value, N, CELL, W, NX, setScale, EASE_MODE, X, readScale, YD, drawScale, nice, C, DRAW_MS, isCompact, rowsOver, SANS, hit, planDraw, planRead, Var, Tag, PL, PB, H, NY, Y, type Mode, type Rect } from './linesGeo';
 import { explainLines } from './linesScript';
-import { linesGraph } from './linesGraph';
+import { linesGraph, TWICE } from './linesGraph';
 import { fitLines } from './linesFit';
 
 // (it. 645) the mode of the last board drawn (see the mode change's animation)
@@ -332,7 +334,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   // numbers, far apart but on the graph, each with dashed lines to both axes and its (x, y) beside it — no background, on
   // the side where no line, no dashed line and not the other label is; its x and y on the axes in its colour (the axis'
   // own numbers close to them hidden). Not while it is explained (the explanation draws its own check)
-  const upAt = !read && up ? up.lines.findIndex(l => l.m === m && l.b === b) : -1;
+  const upAt = read ? -1 : upIndex(up, m, b);
   const upCol = upAt >= 0 && up ? up.lines[upAt].color : '';
   const upPts: { x: number; y: number }[] = [];
   if (upAt >= 0 && !run) {
@@ -342,20 +344,27 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
   }
   const upFz = fs(14);
   const upLabels: { x: number; y: number; t: string }[] = [];
+  // (a line through a box: the line's y at the box's two sides, against the box's top and bottom)
+  const cuts = (bx: Rect) => (up?.lines ?? []).filter(l => {
+    const gx = (sx: number) => ((sx - X(0)) * NX) / (X(NX) - X(0));
+    const g1 = Math.max(0, gx(bx.x1)), g2 = Math.min(NX, gx(bx.x2));
+    if (g2 < g1) return false;
+    const ya = Y(l.b + l.m * g1), yb = Y(l.b + l.m * g2), wide = Math.max(1, X(g2) - X(g1));
+    const half = l.twin ? (fs(TWICE) * BOTH.w * Math.hypot(yb - ya, wide)) / 2 / wide : 0; // (the same line twice is a wide one)
+    return Math.min(ya, yb) - half <= bx.y2 && Math.max(ya, yb) + half >= bx.y1;
+  }).length;
+  const dashes: Rect[] = upPts.flatMap(pt => [
+    { x1: X(pt.x) - fs(3), y1: Y(pt.y), x2: X(pt.x) + fs(3), y2: Y(0) },
+    { x1: X(0), y1: Y(pt.y) - fs(3), x2: X(pt.x), y2: Y(pt.y) + fs(3) },
+    { x1: X(pt.x) - fs(6), y1: Y(pt.y) - fs(6), x2: X(pt.x) + fs(6), y2: Y(pt.y) + fs(6) },
+  ]);
+  // (it. 1149) the same line twice in the file: the legend, in the corner no line and no dashed line comes to — the top left first, always in sight
+  const upTwin = (upAt >= 0 ? up?.lines[upAt] : up?.lines.find(l => l.twin))?.twin, lgF = fs(12.5 * remK()), lg = legendSize(lgF), lgX = [X(0) + fs(8), X(NX) - lg.w - fs(8)], lgY = [Y(NY) + fs(8), Y(0) - lg.h - fs(8)];
+  const lgBox = !read && !run && upTwin ? ([[0, 0], [1, 1], [1, 0], [0, 1]] as const).map(([i, j], n) => { const o = { x1: lgX[i], y1: lgY[j], x2: lgX[i] + lg.w, y2: lgY[j] + lg.h }; return { ...o, bad: cuts(o) * 10 + dashes.filter(q => hit(o, q)).length * 3 + n * 0.1 }; }).reduce((p, q) => (q.bad < p.bad ? q : p)) : null;
+  // (no free corner on a small graph: the list beside it, with the same bits of line, says it; a phone upright has no list)
+  const upLegend = lgBox && upTwin && (lgBox.bad < 1 || compact) ? { at: [lgBox.x1, lgBox.y1] as [number, number], f: lgF, names: upTwin.map(i => `Line ${i + 1}`) as [string, string] } : null;
   if (upPts.length && up) {
-    const taken: Rect[] = upPts.flatMap(pt => [
-      { x1: X(pt.x) - fs(3), y1: Y(pt.y), x2: X(pt.x) + fs(3), y2: Y(0) },
-      { x1: X(0), y1: Y(pt.y) - fs(3), x2: X(pt.x), y2: Y(pt.y) + fs(3) },
-      { x1: X(pt.x) - fs(6), y1: Y(pt.y) - fs(6), x2: X(pt.x) + fs(6), y2: Y(pt.y) + fs(6) },
-    ]);
-    // (a line through a box: the line's y at the box's two sides, against the box's top and bottom)
-    const cuts = (bx: Rect) => up.lines.filter(l => {
-      const gx = (sx: number) => ((sx - X(0)) * NX) / (X(NX) - X(0));
-      const g1 = Math.max(0, gx(bx.x1)), g2 = Math.min(NX, gx(bx.x2));
-      if (g2 < g1) return false;
-      const ya = Y(l.b + l.m * g1), yb = Y(l.b + l.m * g2);
-      return Math.min(ya, yb) <= bx.y2 && Math.max(ya, yb) >= bx.y1;
-    }).length;
+    const taken: Rect[] = lgBox && upLegend ? [...dashes, lgBox] : [...dashes];
     for (const pt of upPts) {
       const t = `(${pt.x}, ${pt.y})`, w = t.length * upFz * 0.56, px = X(pt.x), py = Y(pt.y);
       // (around the point, nearest first; then further out — lines crossing close by (y = x + 12 through (2, 14)); and if
@@ -401,7 +410,7 @@ export default function LinesBoard({ num1, num2, run, onStatus, onDone, availabl
     </>
   );
   const graphEl = (
-    linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, zoomable, vb, FULL, read, m, b, nx, gx, fs, ny, gy, axisFs, tf, pinX, ticksX, nearUpX, ticksY, nearUpY, bOn, ly, axisAt, ln, r, stage, dotAt, near, zl, up, run, upPts, upCol, upLabels, upFz, d, chk, dl, demo, view, plq, plaqueRef, pPos, pfs })
+    linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, zoomable, vb, FULL, read, m, b, nx, gx, fs, ny, gy, axisFs, tf, pinX, ticksX, nearUpX, ticksY, nearUpY, bOn, ly, axisAt, ln, r, stage, dotAt, near, zl, up, run, upPts, upCol, upLegend, upLabels, upFz, d, chk, dl, demo, view, plq, plaqueRef, pPos, pfs })
   );
 
   if (compact) return (

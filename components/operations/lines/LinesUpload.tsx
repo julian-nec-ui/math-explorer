@@ -9,7 +9,8 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import { createPortal } from 'react-dom';
 import { CloseX } from '@/components/ui/CloseX';
 import { DIALOG_CANCEL, DIALOG_YES } from '../../testing/testUi';
-import { readLinesFile, setUploaded, useUploaded, UP_KB, UP_MAX, type UpRead } from './linesUploadStore';
+import { TwiceBit } from '../grade8/twice';
+import { readLinesFile, setUploaded, upIndex, useUploaded, UP_KB, UP_MAX, type UpRead } from './linesUploadStore';
 
 const M_C = '#22d3ee', B_C = '#f472b6';
 const Mm = ({ children }: { children: ReactNode }) => <span style={{ color: M_C }}>{children}</span>;
@@ -65,6 +66,7 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
           <li>Numbers on a row go in pairs. A number left alone at the end is not used.</li>
           <li>Commas, semicolons, spaces or tabs between numbers.</li>
           <li>At most {UP_MAX} lines are drawn.</li>
+          <li>The same <Mm>m</Mm> and <Bb>b</Bb> twice: one line on the other. Three times or more: a mistake, nothing is drawn.</li>
           <li>Files up to <b className="text-white">{UP_KB} KB</b>. A bigger file is not read.</li>
         </ul>
         {/* what the file gave: green — all good, yellow — drawn, something left out, red — a mistake, nothing drawn */}
@@ -95,11 +97,12 @@ function UploadWindow({ onClose, onDraw }: { onClose: () => void; onDraw: (r: Up
 export function LinesUploadControls({ m, b, disabled, setLine, legend = false, compact = false }: { m: number; b: number; disabled: boolean; setLine: (m: number, b: number) => void; legend?: boolean; compact?: boolean }): ReactElement {
   const up = useUploaded();
   const [open, setOpen] = useState(false);
-  const at = up ? up.lines.findIndex(l => l.m === m && l.b === b) : -1;
+  const at = upIndex(up, m, b);
+  const pick = (i: number) => { if (up) { setUploaded({ ...up, at: i }); setLine(up.lines[i].m, up.lines[i].b); } };
   const go = (d: number) => {
     if (!up) return;
     const i = ((at < 0 ? (d > 0 ? -1 : 0) : at) + d + up.lines.length) % up.lines.length;
-    setLine(up.lines[i].m, up.lines[i].b);
+    pick(i);
   };
   const arrow = 'mxk mxk-nav mxk-nv h-7! w-7!';
   const upBtn = 'mxk mxk-mini mxk-lp';
@@ -130,16 +133,16 @@ export function LinesUploadControls({ m, b, disabled, setLine, legend = false, c
         <ul className="flex flex-col gap-0.5 text-[0.82rem] font-bold" aria-label={`The lines of ${up.file}`}>
           {up.lines.map((l, i) => (
             <li key={i}>
-              <button type="button" disabled={disabled} onClick={() => setLine(l.m, l.b)} aria-current={i === at || undefined}
+              <button type="button" disabled={disabled} onClick={() => pick(i)} aria-current={i === at || undefined}
                 className={`flex items-center gap-1.5 whitespace-nowrap rounded px-1 cursor-pointer disabled:cursor-default ${i === at ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}>
-                <span className="inline-block w-2.5 h-[3px] rounded-full" style={{ background: l.color, opacity: i === at ? 1 : 0.6 }} />
+                {l.twin ? <TwiceBit i={l.twin[0] === i ? 0 : 1} /> : <span className="inline-block w-2.5 h-[3px] rounded-full" style={{ background: l.color, opacity: i === at ? 1 : 0.6 }} />}
                 <span className="font-serif italic">y</span> = {l.m}<span className="font-serif italic">x</span> + {l.b}
               </button>
             </li>
           ))}
         </ul>
       )}
-      {open && <UploadWindow onClose={() => setOpen(false)} onDraw={(r, file) => { setUploaded({ file, lines: r.lines }); setLine(r.lines[0].m, r.lines[0].b); setOpen(false); }} />}
+      {open && <UploadWindow onClose={() => setOpen(false)} onDraw={(r, file) => { setUploaded({ file, lines: r.lines, at: 0 }); setLine(r.lines[0].m, r.lines[0].b); setOpen(false); }} />}
     </div>
   );
 }

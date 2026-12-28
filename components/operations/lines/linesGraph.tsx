@@ -7,6 +7,10 @@ import { type CSSProperties, type ReactNode } from 'react';
 import { N, CELL, W, NX, X, C, LINE_MS, SANS, SERIF, Txt, PL, PB, PT, PR, H, NY, Y , planDraw, planRead } from './linesGeo';
 import type { VB } from './linesFx';
 import type { State as Uploaded } from './linesUploadStore';
+import { TwiceBar, TwiceDefs, TwiceLegend } from '../grade8/twice';
+
+/** how thick the same line twice is drawn (times `BOTH`'s sizes) */
+export const TWICE = 0.62;
 
 export type LinesGraph = {
   graphWrapRef: RefObject<HTMLDivElement | null>;
@@ -47,6 +51,7 @@ export type LinesGraph = {
   run: boolean;
   upPts: { x: number; y: number; }[];
   upCol: string;
+  upLegend: { at: [number, number]; f: number; names: [string, string] } | null;
   upLabels: { x: number; y: number; t: string; }[];
   upFz: number;
   d: ReturnType<typeof planDraw>;
@@ -60,7 +65,7 @@ export type LinesGraph = {
   pfs: number;
 };
 
-export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, zoomable, vb, FULL, read, m, b, nx, gx, fs, ny, gy, axisFs, tf, pinX, ticksX, nearUpX, ticksY, nearUpY, bOn, ly, axisAt, ln, r, stage, dotAt, near, zl, up, run, upPts, upCol, upLabels, upFz, d, chk, dl, demo, view, plq, plaqueRef, pPos, pfs }: LinesGraph) {
+export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, zoomable, vb, FULL, read, m, b, nx, gx, fs, ny, gy, axisFs, tf, pinX, ticksX, nearUpX, ticksY, nearUpY, bOn, ly, axisAt, ln, r, stage, dotAt, near, zl, up, run, upPts, upCol, upLegend, upLabels, upFz, d, chk, dl, demo, view, plq, plaqueRef, pPos, pfs }: LinesGraph) {
   return (
     <>
     {/* the graph */}
@@ -153,15 +158,17 @@ export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, z
         {/* (it. 837) a file's lines, each in its colour, cut at the plot's edges: the one on the drums bold, the others
             faint; while it is explained only the others, fainter (the explanation draws its own) */}
         {up && <>
-          <defs><clipPath id="lines-up-clip"><rect x={X(0)} y={Y(NY)} width={X(NX) - X(0)} height={Y(0) - Y(NY)} /></clipPath></defs>
+          <defs><clipPath id="lines-up-clip"><rect x={X(0)} y={Y(NY)} width={X(NX) - X(0)} height={Y(0) - Y(NY)} /></clipPath>{up.lines.some(l => l.twin) && <TwiceDefs id="lup" t={fs(TWICE)} />}</defs>
           <g clipPath="url(#lines-up-clip)" data-lines-up-graph>
             {up.lines.map((l, i) => {
               const on = l.m === m && l.b === b;
               if (on && run) return null;
               const x2 = Math.min(NX, (NY + 1 - l.b) / l.m);
+              if (l.twin) return l.twin[0] === i ? <g key={`up${i}`} style={{ opacity: on ? 1 : run ? 0.18 : 0.5, transition: 'opacity 400ms' }}><TwiceBar id="lup" from={[X(0), Y(l.b)]} to={[X(x2), Y(l.b + l.m * x2)]} t={fs(TWICE)} /></g> : null;
               return <line key={`up${i}`} x1={X(0)} y1={Y(l.b)} x2={X(x2)} y2={Y(l.b + l.m * x2)} stroke={l.color} strokeWidth={zoomable ? fs(on ? 2.1 : 1.4) : on ? 2.8 : 1.8} strokeLinecap="round" style={{ opacity: on ? 0.95 : run ? 0.18 : 0.45, transition: 'opacity 400ms' }} />;
             })}
           </g>
+          {upLegend && <TwiceLegend id="lup" {...upLegend} />}
           {upPts.length > 0 && <g data-lines-up-pts>
             {upPts.map(pt => <g key={`upp${pt.x}`}>
               <line x1={X(pt.x)} y1={Y(0)} x2={X(pt.x)} y2={Y(pt.y)} stroke={upCol} strokeWidth={fs(1.4)} strokeDasharray={`${fs(5)} ${fs(4)}`} />

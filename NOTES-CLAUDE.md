@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1148) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1149) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -13,7 +13,7 @@ where). The newest entries are in the Journal at the very bottom.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
 5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
 6. The next request = the last iteration + 1 (line 5).
-7. Subjects all built, up to Square Roots (R26); Volume and Areas = R27. To try on a real phone / tablet: the strip beside the figure (it. 1114), the voice on "r′", "B′". Later, his to choose: trigonometry, geometry in space.
+7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), the voice on "r′", "B′".
 
 ### 0b. Repere (Julian, 17 Dec 2026)
 Secțiunea „Repere” (înainte de Decisions) e permanentă: nu se șterge și nu se mută în history. După orice schimbare
@@ -94,6 +94,9 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
 | **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
+| the explanation's window on a computer, its size (R29) | operations/grade8/fullWindow.ts, boardShell.tsx; explorer/css/volume.css, app/css/keys-rows.css (`--k-solids-*`) |
+| a graph's points, how thick its lines are | operations/grade8/graphPoint.tsx (`GraphPoint`, `MEET`), fnGeo.tsx (`thin`); the drawing board: draw/pad.ts (`dot`, `THIN`) |
+| the same line twice, its legend | operations/grade8/twice.tsx; a file's lines: operations/lines/linesUploadStore.ts |
 | the voice, its box and menu; word → action | explorer/voice.ts, VoiceControls.tsx, VoiceDock.tsx; wordCues.ts, wandWords.ts |
 | the pointing hand | explorer/WandPointer.tsx |
 | the keys beside / over the board | explorer/ControlsColumn.tsx (useColumnPlace.ts: where it stands; columnParts.ts), ControlsRows.tsx, columnLayout.ts, ActionButtons.tsx, alignToBand.ts, BoardBack.tsx |
@@ -300,6 +303,7 @@ Cerut de Julian; valabil pentru toate materiile de pe tabla comună (`boardShell
 - **Așezarea**: figura și sub ea controalele la stânga, rândurile la dreapta (cu aer între ele când e loc: `airy`), cutia vocii jos în dreapta. În timpul explicației nu se mută nimic.
 - **Plăcile** (f(x), Line 1 / Line 2, rezultatul, [a, b], A ∩ B): cât textul lor, în rem. În lecții și teste nu mai cresc cât camera: `data-plate` pe placă, limita în `picFit.ts` (`most`).
 - **Liniile graficelor**: `thin(k)` din `fnGeo.tsx` (−30%); tabla de desen: `THIN` în `pad.ts`. Punctele (it. 1147): `graphPoint.tsx`, miez alb într-un inel colorat; unde se întâlnesc linii, `beat` (miezul alb NU se schimbă deloc, se umflă doar inelul, cu o lumină mică și estompată în jur, 2,4 s; NU un inel mare care se deschide: Julian l-a scos). Culoarea întâlnirii: `MEET`.
+- **Aceeași linie de două ori** (it. 1148–1149): `twice.tsx`, albastru lat, cu portocaliu punctat pe mijloc, și o legendă în colțul liber; la Systems, pe tabla de desen, la Slope & Lines (din fișier: de 3 ori = ne oprim și avertizăm).
 - **Etichete**: `beside()` din `sysGeo.tsx` pune coordonatele în colțul liber dintre cele două drepte; la Union numele A, B se dau la o parte din calea liniei lui x, și pe telefon.
 - **Capcane**: `availableWidth` e camera fără 16 px (`roomW` îi pune la loc); o literă în rem nu se mai înmulțește cu R (la 22 px iese dublu); `(pointer: fine)` e fals în Chrome fără ecran → `not (pointer: coarse)`. Se măsoară cu rădăcina de 22 px și litera minimă de 18 px, altfel numerele nu sunt cele de pe ecranul lui.
 
@@ -721,6 +725,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 ## Open items
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
+- **Volume, the cylinder at the start (told Julian 28 Dec, no answer yet):** "D = 15" touches the circle's front edge and "r = 12" the thin line of the base. The words are placed by `put` / `beside` in VolSpin.tsx, tuned with him many times: move them only if he asks.
 - `clsx` and `tailwind-merge` in package.json have no user since 27 Dec; told Julian (`pnpm remove clsx tailwind-merge`), his to do.
 - **(12 Dec 2026, after it. 698) State:** branch `main` only (+ `main-backup`); `grade-topics` merged and deleted; all committed (1b7e7b4 = it. 698), NOT pushed yet (Julian pushes).
 - **To fix (offered, Julian didn't answer yet):** the home title's h1 textContent reads "MathExplorerhhhhhhpppppp" — TitleArc's SVG <text> copies (portal into the h1). Move the SVGs out of the h1 (portal to its parent, positioned the same) or draw the copies as paths, so the h1 text stays "Math Explorer". Nothing visible changes.
@@ -754,9 +759,15 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec)
+Julian: accept m1, b1 = m2, b2, one line on the other; a triplet: stop and warn that something is wrong.
+- `readLinesFile`: counted in the whole file, also past the five that are drawn; three or more = a red note with the rows, nothing drawn; two = `twin`, a yellow note says which lines they are.
+- `grade8/twice.tsx`: what draws the same line twice (`BOTH`, `TwiceDefs`, `TwiceBar`, `TwiceLegend`, `TwiceBit`, `corner`), moved out of `sysGeo.tsx`: Systems, its drawing board and Slope & Lines use the same. Here a little narrower (`TWICE` 0.62); the legend stands in the first free corner, top left first; on a phone held sideways, with no free corner, the list beside the graph says it (`TwiceBit`).
+- Repaired: « n / N » stood still on such a pair (both have the same m and b): the one picked is kept (`at`, `upIndex`).
+
 ### 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec)
 Julian: with infinitely many solutions the two lines (gold under teal) could not be told apart; then: which is line 1, which is line 2, clearly.
-- `BOTH` in `sysGeo.tsx`: line 2 metal blue on both sides, line 1 metal orange inside with small black dots (the colours go ACROSS the line: a turned bar with a gradient). Julian then had the blue made twice as wide and the orange 50% wider, centred (`w` 28.1, `in` 8.85, beside 4 of a line). Tried and refused: red with white, red with black, slanted stripes.
+- `BOTH` in `twice.tsx`: line 2 metal blue on both sides, line 1 metal orange inside with small black dots (the colours go ACROSS the line: a turned bar with a gradient). Julian then had the blue made twice as wide and the orange 50% wider, centred (`w` 28.1, `in` 8.85, beside 4 of a line). Tried and refused: red with white, red with black, slanted stripes.
 - Which is which: a legend in the graph's free corner (`legend`, `corner`: out of the line's way and off the axes), a bit of each line and its name. The cards, the words at the right and the plates stay gold and teal: Julian saw them orange and blue and wanted them back as they were.
 - Explain to Me: line 1 comes orange with its dots, line 2 blue along both its sides; the sentence there says which is which. The same on the drawing board. In a test's question the graph has no legend.
 
@@ -852,9 +863,3 @@ Julian: a turned card whose words don't fit said nothing about it. First a round
 - **The card turned back while scrolling** (an old fault, felt now): on a trackpad the fingers slip a little sideways at the end of a swipe, and each `deltaX` over `deltaY` was "another card" (`setFlip(-1)`). On a turned card a gesture is now read as one thing from its beginning
   to 180 ms of nothing: up and down = reading, clearly sideways = another card. A finger too: over 14 px and 1.5 times more sideways than down. Beside the bar a click brings the bar there, it never turns the card.
 - Seen: his size with 18 px letters (7 of 8 cards need the bar), 1440, 844×390; 15 gestures (made by a script). TO CONFIRM by Julian: his own trackpad, his phone.
-
-### 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec)
-Julian: the small words ("How much a shape holds") and "5 pages" about 7% smaller; the grey line under the contents three times as far from the last row as it was, then 3 px more (samples of the real PDF shown twice).
-- `PdfContents.tsx` `ABOUT` 13.95 (was 15). `PdfStamp.tsx` `DOWN` 19 (was 4), `AIR` 21 (was 6): the foot alone goes 15 px down, on every page of every export; what stands over it doesn't move.
-- Why the line seemed to be up again: in 1131–1132 the rows went down together with it, so the room between them stayed 6 px. To make that room bigger change both numbers by the same amount.
-- 27 px (7 mm) are left under the page's number to the edge of the paper: not much lower than this (printers).

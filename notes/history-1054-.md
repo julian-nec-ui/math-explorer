@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec)
+Julian: the small words ("How much a shape holds") and "5 pages" about 7% smaller; the grey line under the contents three times as far from the last row as it was, then 3 px more (samples of the real PDF shown twice).
+- `PdfContents.tsx` `ABOUT` 13.95 (was 15). `PdfStamp.tsx` `DOWN` 19 (was 4), `AIR` 21 (was 6): the foot alone goes 15 px down, on every page of every export; what stands over it doesn't move.
+- Why the line seemed to be up again: in 1131–1132 the rows went down together with it, so the room between them stayed 6 px. To make that room bigger change both numbers by the same amount.
+- 27 px (7 mm) are left under the page's number to the edge of the paper: not much lower than this (printers).
+
 ### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
 Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
 - `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).
