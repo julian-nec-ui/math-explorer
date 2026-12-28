@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1138) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1139) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -88,7 +88,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 
 | I want to change … | Files |
 |---|---|
-| **The page of a subject** (what is where, modes, leaving) | MathExplorer.tsx; explorer/usePageModes.ts, usePagePlaces.ts (where the parts stand), usePageTour.ts, useLogoutCtx.ts, pageSets.ts, pageMotion.ts, usePageBoard.tsx (which board, with what), useModeChange.ts (Learning ↔ Lessons ↔ Testing), useLayoutMeasures.ts, useHeaderLayout.ts; the subject opened from the Roadmap: useRoadmapEntry.ts |
+| **The page of a subject** (what is where, modes, leaving) | MathExplorer.tsx; explorer/usePageModes.ts, usePagePlaces.ts (where the parts stand), usePageTour.ts, useLogoutCtx.ts, pageSets.ts, pageMotion.ts, usePageBoard.tsx (which board, with what), useModeChange.ts (Learning ↔ Lessons ↔ Testing), modeWay.ts (how one goes and the other comes), useLayoutMeasures.ts, useHeaderLayout.ts; the subject opened from the Roadmap: useRoadmapEntry.ts |
 | which subjects exist, their board, colour, name | operations/registry.tsx; for which grade: roadmap/grades.ts |
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
@@ -731,6 +731,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1139 — Learning · Lessons · Testing: the window open fades out first, then the other comes in, a different way each time (27 Dec)
+Julian: Lessons → Learning had a motion too many (the lessons folded away, then Learning), on the phone a flash. "The window open diffuses, 200–300 ms, and only then the other one, with its animation; 3–4 kinds, from above, below, the sides, at random."
+- Why: back to Learning a second TestWindow (`leaving`) was made from nothing — its list played its own coming-in — and folded away (testOut, 1.5 s) over the page already coming in; the switch and the tabs went out and slid back in too. From Testing the same.
+- Now `explorer/modeWay.ts`: `fadeOut` (240 ms, WAAPI over whatever still moves, so a half-way window goes from where it is; kept at 0 until the new mode is on the page: `stay` in a layout effect, or the board's area flashes), `nextWay` (never this window's last way, nor the last window's). `goMode(m, first)` in useModeChange: the switch goes over at once (`shown`), the page changes after the fade; `first` = what stops with the old window (a test left), done unseen. Pressed again meanwhile: the last press wins.
+- Ways: Learning `sides` (as before) / above / below / right; Lessons grows (as before) / above / below / left; Testing right (as before) / above / below / left. data-entering="first" (the page opened) is as it was. The name, the switch, the tabs stay; How to use and Take a Tour fade (`data-enter-mode`). `leaving`, phoneBox, testOut are gone. This replaces the rule of 26 Nov ("Learning ↔ Testing motions don't change"), at his word.
+- The board moves by its own `translate` ([data-op-board]). Volume and boardShell measured their card's reach to the screen while it slid from the right (96 px off, then a jump): `slidIn(el)` (PageScrollHint.tsx) takes the slide off. A new measure of a board against the screen: take it off too.
+- Checked (net's clock): 20 subjects × 4 ways on 412×860 and 1440×900 (Volume, Areas, Intervals not on 1440 in all ways), a few on 820×1180 and 844×390: 1.3 s after coming in everything is where it stays. Quick presses, a test / Show me how / an open lesson left: fine. TO CONFIRM by Julian: the real phone, the flash gone.
+
 ### 1138 — Explore math: the cards of the three schools all as high as Elementary's; the last row of a front is never cut (27 Dec)
 Julian: on an upright phone the three schools' cards were not equal (412 px: 337, 423, 300); all as Elementary's, checked on every screen.
 - `GradeCarousel`: on an upright phone only the first school measures its height (`lead`), the others take it (`as`); a back with more words scrolls, with its bar (1135). All the other screens were equal already.
@@ -816,10 +824,3 @@ Julian: on every export our brand as a banner (the h and the p with their red fo
 - Everything after it is one page further: "Total pages", "Page n of N" and the bar count it. The window's list says "A first page with the contents".
 - A new kind of export must begin with it too.
 - Seen, the pictures inside the PDF itself: Volume lesson 1, a test of Union & Intersection; laid out: all of Volume (60 pages, every number checked against the pages).
-
-### 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec)
-Julian: a small page, detailed (its corner folded, written on), a little turned in 3D, goes from left to right in an arc as it grows; there the pages gather without growing, one or two seen only by their edge as in a book, then they go out to the right. For every PDF export (lessons, tests): one component.
-- `pdf/PdfCount.tsx` `Sheet` (SVG in a span), `Pages`; globals.css `.mx-pdf-fly`: `--beat` 0.62 s from one landing to the next (0.5 at first; Julian: 12% slower, then 10% more), `--go`, `--edge`, `--out`. (Julian, then: fluid, no jerk, no stop, as quick; the next one starts as this one lands, a little cushioned on the pile.) A flight = 1.5 beats, one damped spring written out in 48 small steps (`mxPdfArc`); two sheets take turns. The pile = three sheets in a fixed order; in each beat each glides to the next one's place while the new one comes, and starts again as that one becomes the top (`mxPdfPile`, `mxPdfOut`). 1.5 beats and not more: the flying one must be of the pile before the next is over it, or that one passes under it. Opacity and transform only.
-- `COUNT_MS` 1300 (two sheets land): a second at least, for 3–5 pages too (Julian: else it is over before it is seen).
-- The words go out (0.14 s) before "Total pages" comes, so the two are never read one over the other.
-- Seen (frames stopped, not in motion): 1440×900, 844×390, 390 and 320 wide; all lessons, one lesson, a test. The bar while the file itself is made ("Exporting page 3 of 6…") is as it was.

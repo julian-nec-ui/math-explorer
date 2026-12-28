@@ -1,9 +1,21 @@
-/* Learning coming back (Julian; see MathExplorer `entering`): once the test frame is half closed, each part slides in
-   slowly from its side and fades in. Only `from`: they end on their own look (Pause stays dimmed when disabled) */
+/* Learning coming in (MathExplorer `entering`). Only `from`: the parts end on their own look (Pause stays dimmed when disabled).
+   (it. 1139) from Lessons or Testing: the old window has already faded out (modeWay.ts), so it comes in at once, one of four ways
+   (data-entering on the panel): `sides` each part from its own side, `t` / `b` / `r` all of it from above, below, the right — the
+   board too, with its own `translate` (another subject's move, below), so its digits are still measured right */
 @keyframes enterFromLeft { from { opacity: 0; transform: translateX(-2.5rem); } }
 @keyframes enterFromRight { from { opacity: 0; transform: translateX(2.5rem); } }
-[data-entering] [data-enter-dir="l"] { animation: enterFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
-[data-entering] [data-enter-dir="r"] { animation: enterFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
+@keyframes enterFromTop { from { opacity: 0; transform: translateY(-2.5rem); } }
+@keyframes enterFromBelow { from { opacity: 0; transform: translateY(2.5rem); } }
+[data-entering] [data-enter-dir] { animation: enterFromLeft 1.1s cubic-bezier(0.33, 0, 0.2, 1) both; }
+[data-entering] [data-enter-dir="r"] { animation-name: enterFromRight; }
+[data-entering] [data-enter-dir="t"] { animation-name: enterFromTop; }
+[data-entering] [data-enter-dir="b"] { animation-name: enterFromBelow; }
+[data-entering] [data-enter-dir="f"] { animation-name: enterFade; }
+[data-entering="t"] [data-op-board], [data-entering="b"] [data-op-board], [data-entering="r"] [data-op-board] { animation: opBoardT 1.1s cubic-bezier(0.33, 0, 0.2, 1) backwards; }
+[data-entering="b"] [data-op-board] { animation-name: opBoardB; }
+[data-entering="r"] [data-op-board] { animation-name: opBoardR; }
+/* (nothing may make the page longer, or wider, while it comes in) */
+[data-mode-in], [data-mode-in] .steps-scroll[data-enter="f"], [data-entering]:not([data-entering="first"]), [data-entering]:not([data-entering="first"]) .steps-scroll[data-enter="f"] { overflow: clip; }
 @keyframes enterFade { from { opacity: 0; } }
 /* (Julian, it. 291) the balloon's words turn green as they are said — the whole word, one plain metallic green, no
    underline, no gradient — and stay green (cumulative) */

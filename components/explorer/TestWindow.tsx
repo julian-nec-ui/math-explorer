@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import type { Way } from './modeWay';
 
 // Testing mode (Julian): the board area shows the test instead of the numbers. For now an empty window with its name;
 // the test itself comes next. `children`: the explanation window, inside the frame (see StepsWindow `inFrame`): on the
@@ -27,11 +28,6 @@ const TITLE_GAP = 1.25; // rem: 20px nominal
 // width); it stops TITLE_GAP short of the operation's own title (a long one, MULTIPLICATION, keeps it more to the right)
 const MORE_LEFT = 55 / 22; // rem: 55px at Julian's 22px root
 
-// `leaving` (back to learning): the closing animation (testOut) over the board, then `onLeft`. On a phone the frame closes
-// exactly where it was (`phoneBox`, its place in the panel, kept while it was shown), drawn in the panel: the board area
-// moves down when learning comes back (Explain to Me / New Numbers / Stop above it), the closing frame doesn't
-let phoneBox: { top: number; left: number; width: number; height: number } | null = null;
-
 // `content`: the test itself (addition, Julian); without it the frame only says the test will appear there
 // `cover` (a test under way, Julian): on a phone (upright or sideways — with the keyboard open an upright phone is
 // wider than tall) the frame covers the whole panel (3px in), over the title and
@@ -39,12 +35,13 @@ let phoneBox: { top: number; left: number; width: number; height: number } | nul
 // keyboard. The same element, only `fixed` (the panel's backdrop filter makes it the frame's containing block), so the
 // frame isn't mounted again and its entrance animation doesn't play again
 const WIDER = 1.25;
+const IN: Record<Way, string> = { grow: 'animate-test-in', r: 'animate-test-from-right', l: 'animate-test-from-left', t: 'animate-test-from-top', b: 'animate-test-from-below', sides: 'animate-test-in' };
 // (it. 325) the gap between the frame and the widest title / the mode switch
 const FIXED_GAP = 0.6;
 // (it. 326) Lessons: 20px wider again, to the left
 const MORE_LESSONS = 20 / 22;
 // `backLabel` (Julian, it. 314): "Back to Testing" while a test, its result or Show me how is open — back to the test's set-up
-export function TestWindow({ label, color, labels, leaving = false, onLeft, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', extra, enter = null, landFull = false, children }: { label: string; color: string; labels: string[]; leaving?: boolean; onLeft?: () => void; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; extra?: ReactNode; enter?: 'l' | 'r' | null; landFull?: boolean; children?: ReactNode }): ReactElement {
+export function TestWindow({ label, color, labels, content, cover = false, onBack, backLabel = 'Back to Learning', kind = 'Test', extra, enter = null, way = null, landFull = false, children }: { label: string; color: string; labels: string[]; content?: ReactNode; cover?: boolean; onBack?: () => void; backLabel?: string; kind?: string; extra?: ReactNode; enter?: 'l' | 'r' | null; way?: Way | null; landFull?: boolean; children?: ReactNode }): ReactElement {
   const markRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
@@ -140,30 +137,12 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
   }, [wide, panel, labels, label, kind, landFull]);
-  // gone when the animation ends (and in any case a little after it: no animation, a hidden tab)
-  const leftRef = useRef(onLeft);
-  useEffect(() => { leftRef.current = onLeft; });
-  useEffect(() => {
-    if (!leaving) return;
-    const id = window.setTimeout(() => leftRef.current?.(), 1800);
-    return () => window.clearTimeout(id);
-  }, [leaving]);
-  const phoneRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = phoneRef.current;
-    if (leaving || !el || !panel) return;
-    // its real box, not the one its opening animation is scaling (scaled about its centre: the centre stays put)
-    const r = el.getBoundingClientRect(), p = panel.getBoundingClientRect();
-    const w = el.offsetWidth, h = el.offsetHeight;
-    phoneBox = { top: r.top + r.height / 2 - h / 2 - p.top - panel.clientTop, left: r.left + r.width / 2 - w / 2 - p.left - panel.clientLeft, width: w, height: h };
-  });
-  const onEnd = (e: AnimationEvent<HTMLDivElement>) => { if (leaving && e.target === e.currentTarget) onLeft?.(); };
   const body = (
     <>
       <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 land:p-3 flex flex-col gap-4 max-md:gap-2 land:gap-2">
         {/* (Julian, it. 277) the way back, clear: ← Back to Learning (asked first when a test or Show me how would stop) */}
         <div className="flex items-center gap-(--k-gap) flex-wrap">
-          {onBack && !leaving && (
+          {onBack && (
             <button type="button" onClick={onBack} title={backLabel}
               className="group shrink-0 flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-full border bg-zinc-950/60 text-[11px] font-black uppercase tracking-[1.5px] cursor-pointer transition-[background-color,box-shadow,border-color] duration-200 hover:bg-zinc-800/80"
               style={{ color, borderColor: `color-mix(in srgb, ${color} 55%, transparent)`, boxShadow: `0 0 0 0 transparent` }}
@@ -177,32 +156,28 @@ export function TestWindow({ label, color, labels, leaving = false, onLeft, cont
           <div className={`text-xs font-black uppercase tracking-[0.2em] ${(kind === 'Lessons' && backLabel === 'Back to Lessons') || landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
           {/* (it. 826) sideways, an open lesson: its parts take this row's right side — Reset / How to use stay on the list */}
-          {extra && !leaving && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}
+          {extra && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}
         </div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>
       {children}
     </>
   );
-  const look = `border border-zinc-700 bg-zinc-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col desk:lg:flex-row ${leaving ? 'animate-test-out' : enter === 'l' ? 'animate-frame-from-left' : enter === 'r' ? 'animate-frame-from-right' : kind === 'Lessons' ? 'animate-test-in' : 'animate-test-from-right'}`;
+  const look = `border border-zinc-700 bg-zinc-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col desk:lg:flex-row ${enter === 'l' ? 'animate-frame-from-left' : enter === 'r' ? 'animate-frame-from-right' : IN[way ?? (kind === 'Lessons' ? 'grow' : 'r')]}`;
   // (it. 556, Julian) from Learning: Lessons grows out as before; Testing slides in from the right, towards the left
+  // (it. 1139: now one of four ways, by chance: `way`, modeWay.ts)
   // (`enter`, it. 329: another operation chosen while the frame is open — it slides in from that side instead)
   return (
     <>
       <div ref={markRef} className="w-0 shrink-0" aria-hidden="true" />
       {wide && panel ? (left !== null && createPortal(
         // concentric with the panel's corners (1rem) at 3px in
-        <div data-test-frame onAnimationEnd={onEnd} className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: `${top}rem`, right: `${GAP}rem`, bottom: `${GAP}rem`, left: `${left}rem`, '--test-r': '0.8125rem' } as CSSProperties}>
-          {body}
-        </div>,
-        panel,
-      )) : leaving ? (panel && phoneBox && createPortal(
-        <div data-test-frame onAnimationEnd={onEnd} className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: phoneBox.top, left: phoneBox.left, width: phoneBox.width, height: phoneBox.height, '--test-r': '0.8125rem' } as CSSProperties}>
+        <div data-test-frame className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: `${top}rem`, right: `${GAP}rem`, bottom: `${GAP}rem`, left: `${left}rem` }}>
           {body}
         </div>,
         panel,
       )) : (
-        <div ref={phoneRef} data-test-frame onAnimationEnd={onEnd} style={{ '--test-r': '0.8125rem' } as CSSProperties} className={`mt-[0.1875rem] up:-mt-[0.75rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
+        <div data-test-frame className={`mt-[0.1875rem] up:-mt-[0.75rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
           {body}
         </div>
       )}

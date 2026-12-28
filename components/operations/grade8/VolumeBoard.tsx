@@ -23,7 +23,7 @@ import { VolSpinControls } from './VolSpinControls';
 import { TriIcon, TriBig, flyTri, type TriSpec } from './TriFly';
 import { VolBuild } from './volPlay';
 import { OWN_SCROLL } from '../../explorer/stickFig';
-import { FigStrip, HINT_STRIP } from '../../explorer/PageScrollHint';
+import { FigStrip, HINT_STRIP, slidIn } from '../../explorer/PageScrollHint';
 import { radText } from './pyGeo';
 import { areaExamples } from './areaLines';
 import { NET_COL, mixTurn, netAt, netOf } from './solNets';
@@ -347,7 +347,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
     if (!phone || !el) { setReach(r => (r[0] || r[1] ? [0, 0] : r)); return; }
     const fit = () => {
       const r = el.getBoundingClientRect(), k = el.offsetWidth ? r.width / el.offsetWidth : 1;
-      const L = Math.max(0, Math.round((r.left - 8) / k)), R = Math.max(0, Math.round((window.innerWidth - HINT_STRIP - r.right) / k));
+      const x = slidIn(el); // (it. 1139: the board may still be coming in from a side)
+      const L = Math.max(0, Math.round((r.left - x - 8) / k)), R = Math.max(0, Math.round((window.innerWidth - HINT_STRIP - r.right + x) / k));
       setReach(p => (p[0] === L && p[1] === R ? p : [L, R]));
     };
     fit();

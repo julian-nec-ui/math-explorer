@@ -103,8 +103,7 @@ export default function MathExplorer(): ReactElement {
   const ls = useLessons();
   const desk = useSyncExternalStore(subscribeDesk, () => window.matchMedia(DESK_QUERY).matches, () => true);
   // (switching clears what the last explanation left: its steps, the counter, the board)
-  // Back to learning (Julian): the test frame doesn't vanish at once, it closes towards the right and fades (TestWindow
-  // `leaving`), over the board that is already back; then it is gone
+  // (it. 1139) going from one mode to another: the window open now fades out, then the other comes in (useModeChange, modeWay.ts)
   // The addition test (Julian; the other operations: later). A fresh test (setup) each time testing mode is entered or
   // the operation changes
   // (it. 303, Julian) and the subtraction test: the same test, its own state
@@ -155,23 +154,15 @@ export default function MathExplorer(): ReactElement {
   const lsOpenRef = useRef(ls.open);
   lsOpenRef.current = ls.open;
   useEffect(() => { if (lsOpenRef.current !== null) lsCloseOp(); }, [activeOp, lsCloseOp]);
-  // (which frame closes on the way back to Learning)
-  const [leftFrom, setLeftFrom] = useState<Mode>('testing');
   // A test under way (Julian, phone): the frame covers the panel, which is then exactly the visible height whichever way
   // the screen is — with the keyboard open a phone held upright is wider than tall ("landscape" for media queries)
   const testCover = testOp && test.phase === 'running';
-  const [testLeaving, setTestLeaving] = useState(false);
-  // …and learning comes in (Julian): nothing of it shows at first; when the frame is half closed, the numbers fade in
-  // exactly where they will stay ("f": they don't move — the board places its digits from measured positions, a moving
-  // area would put them off and they would jump back at the end), what is on the left (step delay, Pause, …) slides in
-  // slowly from the left and what is on the right (the tabs, the steps
-  // window) from the right, fading in, while the frame fades away. `entering`: the panel's data-entering, and each
-  // [data-enter] element gets its side (data-enter-dir: "l" given, or by where its centre is in the panel); the slide
-  // itself is CSS (PageStyles: enterFromLeft / enterFromRight)
-  // (it. 1048, Julian: "the page comes all at once — let the groups come in from their sides") opened in Learning, the page comes
-  // in the same way as back from a test, only sooner (data-entering="first": PageStyles)
+  // Learning comes in (`entering`): the panel's data-entering says which way (modeWay.ts; "first": the page just opened, it. 1048,
+  // Julian: "let the groups come in from their sides"), and each [data-enter] element gets its side (data-enter-dir: "l" given, or
+  // by where its centre is in the panel); the slide itself is CSS (coming-in.css). The board's area only fades in ("f": the board
+  // places its digits from measured positions, a moving area would put them off); from above, below or the right the board in it
+  // moves, as when another subject is chosen
   const [entering, setEntering] = useState(true);
-  const [enterFirst, setEnterFirst] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   // (Julian) back to Learning with a test or a Show me how under way: asked first (LeaveTestDialog)
   const [leaveAsk, setLeaveAsk] = useState(false);
@@ -191,10 +182,10 @@ export default function MathExplorer(): ReactElement {
     test.newTest();
   };
   const { tour, tourPlayer, general, setTour, takeTour, problemRef, endTour } = usePageTour({ ls, activeOp, problem });
-  const { changeMode, setLessonAsk, goMode, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter } = useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setLeftFrom, setTestLeaving, setEntering, setMode });
+  const { changeMode, setLessonAsk, goMode, shown, way, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter } = useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setEntering, setMode });
   // (back to Learning: the page slides in; another operation's board comes in — see usePageModes)
-  const doneEntering = useCallback(() => { setEntering(false); setEnterFirst(false); }, []);
-  useEnterAnimations(panelRef, entering, doneEntering, activeOp, framed, OP_ENTER_MS);
+  const doneEntering = useCallback(() => { setEntering(false); }, []);
+  useEnterAnimations(panelRef, entering, way, doneEntering, activeOp, framed, OP_ENTER_MS);
   const { viewRef, colRef, viewWidth, ready, blocked, wideCard, activeConfig, boardViewW, smoothFit, viewHeight, stepsExtra, stepsUi, closedCentred, onNaturalWidth, headerRef, bandInline, titleSlotRef, titleRef, bandRef, tourKeyRef, tabsRef, colBottom, cell, timerGap, nudge, cardAside } = usePagePlaces({ isAnimating, framed, x, activeOp, tour, probLive, probRun, testOp, test, probShow, lessonsOn, ls, num1, num2, fracParts, problem, panelRef });
   // (Slope & Lines on a touch screen has its controls on its own board: the column there, for now)
   // (it. 1073–1074, Julian) Learning: the controls as rows over the exercise, on every screen (ControlsColumn: Testing's clock)
@@ -227,7 +218,7 @@ export default function MathExplorer(): ReactElement {
               bottom (min-h-dvh, border included): the page only scrolls when the content is taller (Julian).
               Tablet and desktop (`desk`: at least 48rem wide and 37.5rem tall, see globals.css): 99% of the screen width
               and the full height less 0.625rem above and below (Julian, it. 278: was 97%; its content 0.625rem under its top edge); the board scrolls inside the middle area */}
-          <div ref={panelRef} data-panel data-op-now={activeOp} data-framed={framed || undefined} data-entering={entering ? (enterFirst ? 'first' : '') : undefined} className={`${PHONE_TEST_FIT(framed, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 explorer-panel-bg border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
+          <div ref={panelRef} data-panel data-op-now={activeOp} data-framed={framed || undefined} data-entering={entering ? way ?? 'first' : undefined} className={`${PHONE_TEST_FIT(framed, 'max-md:portrait:h-dvh max-md:portrait:overflow-hidden')} ${testCover ? 'max-md:h-dvh max-md:overflow-hidden' : ''} relative min-h-dvh desk:min-h-0 desk:h-[calc(100dvh-1.25rem)] flex flex-col gap-3 2xl:gap-0 explorer-panel-bg border-zinc-800 border rounded-2xl phone:overflow-clip p-3 sm:p-5 md:p-6 lg:p-8 md:pr-2.5 lg:pr-2.5 desk:pt-[0.625rem]! land:pt-3! phone:pb-0! backdrop-blur-xl shadow-2xl`}>
             {/* 3D title (same for every operation): metallic light-to-shade gradient on the letters, an extruded
                 edge built from stacked 1px shadows that get darker downwards, and a soft cast shadow. Raised 5px */}
             {/* Header. The operation tabs always keep the same look (one row, full names) at the top right.
@@ -237,7 +228,7 @@ export default function MathExplorer(): ReactElement {
             {/* (it. 953, Julian) the header above what scrolls under it: the board slid OVER the Explain to Me band (its tabs and
                 boxes are layers of their own); now it goes under the band */}
             <div ref={headerRef} data-head-row className={`relative z-20 shrink-0 flex flex-wrap ${bandInline ? 'lg:flex-nowrap' : ''} items-center desk:items-start justify-between gap-x-4 gap-y-3`}>
-            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} beside={general && tour ? undefined : <GradePath label={activeConfig.label} color={activeConfig.color} />} index={OPERATIONS.indexOf(activeConfig)} under={<div data-mode-row data-enter="l" className="flex flex-wrap items-center gap-(--k-gap) w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={mode} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 1075: the keys' one distance, --k-gap; it was 13px, 23 on Slope & Lines) */}{!framed && <span className="flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
+            <Title slotRef={titleSlotRef} titleRef={titleRef} label={activeConfig.label} color={activeConfig.color} beside={general && tour ? undefined : <GradePath label={activeConfig.label} color={activeConfig.color} />} index={OPERATIONS.indexOf(activeConfig)} under={<div data-mode-row data-enter="l" className="flex flex-wrap items-center gap-(--k-gap) w-max max-md:max-w-[calc(100vw-0.75rem)]"><ModeToggle mode={shown} onChange={changeMode} disabled={isAnimating || tour} />{/* (it. 1075: the keys' one distance, --k-gap; it was 13px, 23 on Slope & Lines) */}{!framed && <span data-enter-mode className="flex"><HowToUseButton onClick={() => setTour(true)} disabled={isAnimating || tour || general} /></span>}</div>} />
             {tests.some(([h]) => h.pending) && (() => {
               // (the unfinished test's own operation: Continue goes there)
               const [pt, pop] = tests.find(([h]) => h.pending)!;
@@ -254,7 +245,14 @@ export default function MathExplorer(): ReactElement {
             {leaveAsk && <LeaveTestDialog t={test} demo={probShow} count={probLive ? { answered: probRun.answered, total: 10 } : undefined} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
               onStay={() => { setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); }}
               toTesting={leaveToTesting}
-              onLeave={() => { const to = leaveTo, back = leaveToTesting, where = leaveMode; setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); if (probLive) discardProbUnfinished(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); if (back) return; if (to) { problem.selectOp(to); return; } goMode(where); }} />}
+              onLeave={() => {
+                const to = leaveTo, back = leaveToTesting, where = leaveMode;
+                setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning');
+                const stop = () => { if (probLive) discardProbUnfinished(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); };
+                if (!back && !to) { goMode(where, stop); return; }
+                stop();
+                if (!back && to) problem.selectOp(to);
+              }} />}
             <RoadmapBack />
             {lessonAsk && <LeaveLessonDialog onStay={() => setLessonAsk(false)} onLeave={() => { setLessonAsk(false); ls.close(); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
@@ -270,8 +268,8 @@ export default function MathExplorer(): ReactElement {
                 and held sideways, where the tabs share the title's row); on a phone or a tablet, where the tabs fill their own
                 row, a round key at the top right, by the title */}
             {/* (it. 536, Julian) Log out on every operation, before Take a Tour (in a test or a lesson: alone) */}
-            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><span className="contents desk:hidden"><RoadmapButton here={activeConfig.label} color={activeConfig.color} hidden={general && tour} /></span><UserBadge /><LogoutButton />{!framed && <TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>
-            <OperationTabs navRef={tabsRef} none={general && tour} all={general && tour} lead={<span className="flex items-center gap-4"><span className="contents desk:hidden"><RoadmapButton here={activeConfig.label} color={activeConfig.color} hidden={general && tour} /></span><UserBadge /><LogoutButton />{!framed && <TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} />}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
+            <span ref={tourKeyRef} className={`absolute right-0 top-0.5 ${general && tour ? 'z-[36]' : 'z-10'} flex items-center gap-3 phone:gap-2`}><span className="contents desk:hidden"><RoadmapButton here={activeConfig.label} color={activeConfig.color} hidden={general && tour} /></span><UserBadge /><LogoutButton />{!framed && <span data-enter-mode className="flex"><TakeTourButton compact touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} /></span>}</span>
+            <OperationTabs navRef={tabsRef} none={general && tour} all={general && tour} lead={<span className="flex items-center gap-4"><span className="contents desk:hidden"><RoadmapButton here={activeConfig.label} color={activeConfig.color} hidden={general && tour} /></span><UserBadge /><LogoutButton />{!framed && <span data-enter-mode className="flex"><TakeTourButton touring={general && tour} onClick={takeTour} disabled={isAnimating || tour || general} /></span>}</span>} activeOp={activeOp} color={activeConfig.color} isAnimating={isAnimating} bandInline={bandInline} onSelect={lessonsOn ? fromLessons : framed ? fromTest : fromLearning} dim={framed} askWhileBusy={!framed && !tour} />
             </div>
             {/* Middle area. Desk (tall enough) and lg up: the board on the left keeps its full height and the steps window
                 sits on the right. Otherwise: the board on top and the steps window under it, full width */}
@@ -395,9 +393,9 @@ export default function MathExplorer(): ReactElement {
               {framed ? (
                 // (Julian) no explanation window while testing — not on the right, not at the bottom: what is right or wrong
                 // is explained going through the answers at the end
-                lessonsOn ? <TestWindow key={`frame-lessons-${activeOp}`} enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={lessonsContent} onBack={backFromFrame} backLabel={ls.open !== null ? 'Back to Lessons' : 'Back to Learning'} kind="Lessons"
+                lessonsOn ? <TestWindow key={`frame-lessons-${activeOp}`} enter={frameEnter} way={way} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={lessonsContent} onBack={backFromFrame} backLabel={ls.open !== null ? 'Back to Lessons' : 'Back to Learning'} kind="Lessons"
                   extra={<div className="flex items-center gap-(--k-gap)">{/* (it. 839) the list: Export PDF · All N lessons */}{ls.open === null && <Suspense fallback={null}><LessonsExportButton op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /></Suspense>}{(activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability') && <><LessonsResetButton ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} /><HowToUseButton onClick={() => { ls.close(); setTour(true); }} disabled={tour} /></>}</div>} />
-                : <TestWindow key={`frame-test-${activeOp}`} landFull enter={frameEnter} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
+                : <TestWindow key={`frame-test-${activeOp}`} landFull enter={frameEnter} way={way} label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={testContent} cover={testCover} onBack={backFromFrame} backLabel={inTest ? 'Back to Testing' : 'Back to Learning'} />
               ) : (
               <DigitDrums.Provider value={drums}>
               {/* (it. 1021, Julian) a scroll by hand holds the explanation, on every subject */}
@@ -419,9 +417,6 @@ export default function MathExplorer(): ReactElement {
               <DrumLayer host={viewRef} />
               </DigitDrums.Provider>
               )}
-              {!framed && testLeaving && (
-                <TestWindow label={activeConfig.label} color={activeConfig.color} labels={OP_LABELS} content={leftFrom === 'lessons' ? lessonsContent : testContent} kind={leftFrom === 'lessons' ? 'Lessons' : 'Test'} leaving onLeft={() => setTestLeaving(false)} />
-              )}
             </div>
 
             </div>
@@ -434,7 +429,7 @@ export default function MathExplorer(): ReactElement {
                 over the tour's bar (it. 483); over Pause / Back / Next on an upright phone, which it covered (it. 1077) */}
             {!framed && activeOp === 'multiplication' && !desk && (
               // (in <body>: the panel's backdrop blur would make `fixed` mean "in the panel", which runs past a low screen)
-              createPortal(<div className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : !isAnimating && (x.canPrev || x.canNext) ? 'bottom-[4rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
+              createPortal(<div data-mode-out className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : !isAnimating && (x.canPrev || x.canNext) ? 'bottom-[4rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
             )}
             {!framed && <PlayerBar left={cardAside} top={activeOp === 'lines'} show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 986, Julian) Learning's explanation window ("Ready to explain…", opened by All steps) is gone: the balloon,

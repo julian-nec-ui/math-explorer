@@ -1,7 +1,7 @@
 "use client";
 
 // (refactor step E9, moved from MathExplorer.tsx as it was) Learning, Lessons, Testing: going from one to another, another subject's tab pressed — asked first when something is under way
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { type MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
 import { useSwipeOps } from './useSwipeOps';
@@ -9,6 +9,7 @@ import { TOPIC_OPS, useGrade, useTopic } from '../roadmap/grades';
 import { useRoadmapEntry } from './useRoadmapEntry';
 import { type Mode } from './ModeToggle';
 import { useFrameEnter, useLeaveGuards } from './usePageModes';
+import { OUT_MS, fadeOut, nextWay, type Way } from './modeWay';
 import type { useExplanation } from './useExplanation';
 import type { AdditionTest } from '../testing/useAdditionTest';
 import type { LessonsState } from '../testing/useLessons';
@@ -31,13 +32,11 @@ export type UseModeChangeIn = {
   guardLeave: boolean;
   x: ReturnType<typeof useExplanation>;
   ls: LessonsState;
-  setLeftFrom: Dispatch<SetStateAction<Mode>>;
-  setTestLeaving: Dispatch<SetStateAction<boolean>>;
   setEntering: Dispatch<SetStateAction<boolean>>;
   setMode: Dispatch<SetStateAction<Mode>>;
 };
 
-export function useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setLeftFrom, setTestLeaving, setEntering, setMode }: UseModeChangeIn) {
+export function useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setEntering, setMode }: UseModeChangeIn) {
   // (it. 316) where a confirmed leave goes: Learning, or Lessons
   const [leaveMode, setLeaveMode] = useState<Mode>('learning');
   const [lessonAsk, setLessonAsk] = useState(false);
@@ -87,14 +86,39 @@ export function useModeChange({ mode, testOp, test, probLive, probShow, setLeave
   // history entry catches Back; it is taken away again when the test ends
   // (it. 707) Back now goes up the breadcrumb, to the Roadmap — asked first while something runs (RoadmapBack)
   useLeaveGuards(guardLeave, false, () => setLeaveAsk(true));
-  const goMode = (m: Mode) => {
-    x.resetResult();
-    if (m !== 'lessons') ls.close();
-    const back = mode !== 'learning' && m === 'learning';
-    if (back) setLeftFrom(mode);
-    setTestLeaving(back);
-    setEntering(back);
-    setMode(m);
+  // (it. 1139, Julian) the window open now fades out first (modeWay.ts), then the page changes and the other one comes in its way.
+  // `shown`: the switch goes over at once, with the press. `first`: what must stop with the old window (a test left), done when it
+  // is no longer seen, or its first page would show for a moment
+  const [going, setGoing] = useState<Mode | null>(null);
+  const [way, setWay] = useState<Way | null>(null);
+  const out = useRef<{ t: number; fades: Animation[] } | null>(null);
+  const stay = () => { if (!out.current) return; window.clearTimeout(out.current.t); out.current.fades.forEach(a => a.cancel()); out.current = null; };
+  const goMode = (m: Mode, first?: () => void) => {
+    stay();
+    if (m === mode) { setGoing(null); first?.(); return; }
+    setGoing(m);
+    const t = window.setTimeout(() => {
+      first?.();
+      x.resetResult();
+      if (m !== 'lessons') ls.close();
+      setEntering(m === 'learning');
+      setWay(nextWay(m));
+      setMode(m);
+      setGoing(null);
+    }, OUT_MS);
+    out.current = { t, fades: fadeOut(mode) };
   };
-  return { changeMode, setLessonAsk, goMode, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter };
+  // (the parts kept from one mode to the other are seen again only with the new window in place)
+  useLayoutEffect(() => {
+    stay();
+    const panel = document.querySelector<HTMLElement>('[data-panel]');
+    if (mode === 'learning' || !panel) return;
+    // (while a frame comes in, from below or a side, the page doesn't grow with it: coming-in.css)
+    panel.dataset.modeIn = '';
+    const t = window.setTimeout(() => { delete panel.dataset.modeIn; }, 1900);
+    return () => { window.clearTimeout(t); delete panel.dataset.modeIn; };
+  }, [mode]);
+  useEffect(() => stay, []);
+  const shown = going ?? mode;
+  return { changeMode, setLessonAsk, goMode, shown, way, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter };
 }

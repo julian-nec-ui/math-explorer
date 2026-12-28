@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec)
+Julian: a small page, detailed (its corner folded, written on), a little turned in 3D, goes from left to right in an arc as it grows; there the pages gather without growing, one or two seen only by their edge as in a book, then they go out to the right. For every PDF export (lessons, tests): one component.
+- `pdf/PdfCount.tsx` `Sheet` (SVG in a span), `Pages`; globals.css `.mx-pdf-fly`: `--beat` 0.62 s from one landing to the next (0.5 at first; Julian: 12% slower, then 10% more), `--go`, `--edge`, `--out`. (Julian, then: fluid, no jerk, no stop, as quick; the next one starts as this one lands, a little cushioned on the pile.) A flight = 1.5 beats, one damped spring written out in 48 small steps (`mxPdfArc`); two sheets take turns. The pile = three sheets in a fixed order; in each beat each glides to the next one's place while the new one comes, and starts again as that one becomes the top (`mxPdfPile`, `mxPdfOut`). 1.5 beats and not more: the flying one must be of the pile before the next is over it, or that one passes under it. Opacity and transform only.
+- `COUNT_MS` 1300 (two sheets land): a second at least, for 3–5 pages too (Julian: else it is over before it is seen).
+- The words go out (0.14 s) before "Total pages" comes, so the two are never read one over the other.
+- Seen (frames stopped, not in motion): 1440×900, 844×390, 390 and 320 wide; all lessons, one lesson, a test. The bar while the file itself is made ("Exporting page 3 of 6…") is as it was.
+
 ### 1123 — Learning · Lessons · Testing: a hover (26 Dec)
 Julian: the switch had none; the colour a little darker under the mouse, also as it moves.
 - `SlideToggle` (ModeToggle.tsx) takes `hovers`, one very dark colour a part; only `ModeToggle` gives them. ui/keys.css `.mx-seg`: over the chosen part its knob is 20% darker (a shade over it, not a filter), at once as another part is pressed, so also while it slides over; over another part, a box of its own colour, very dark, its word a little lighter so it reads. Not on a touch screen.

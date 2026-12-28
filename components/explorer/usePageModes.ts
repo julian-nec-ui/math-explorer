@@ -9,6 +9,7 @@ import type { MathOp } from '../math/shared';
 import { OPERATIONS } from '../operations/registry';
 import { useAdditionTest } from '../testing/useAdditionTest';
 import type { Mode } from './ModeToggle';
+import type { Way } from './modeWay';
 import type { Problem } from './useProblem';
 
 // (it. 303–311) a test for every operation, each with its own state; (it. 328) Whole / Decimal chosen in its set-up
@@ -65,10 +66,11 @@ export function useFrameEnter(activeOp: MathOp, mode: Mode): 'l' | 'r' | null {
 }
 
 // Back to Learning: each [data-enter] element slides in from its side (data-enter-dir: "l" / "r" / "f" given, or by
-// where its centre is in the panel), 1.5s like the frame's own entrance and exit; `done` after (layouts measure again).
+// where its centre is in the panel); `done` after (layouts measure again). (it. 1139) `way`: from another mode, all of them from
+// that side (`sides`: each from its own); the switch and the tabs, there in every mode, stay where they are
 // (it. 280) another operation in Learning: the panel's data-op-enter for `opMs` (PageStyles: opBoardIn …) — not on the
 // way back from Testing / Lessons, nor at the start
-export function useEnterAnimations(panelRef: RefObject<HTMLDivElement | null>, entering: boolean, done: () => void, activeOp: MathOp, framed: boolean, opMs: number): void {
+export function useEnterAnimations(panelRef: RefObject<HTMLDivElement | null>, entering: boolean, way: Way | null, done: () => void, activeOp: MathOp, framed: boolean, opMs: number): void {
   const doneRef = useRef(done);
   doneRef.current = done;
   useLayoutEffect(() => {
@@ -76,16 +78,18 @@ export function useEnterAnimations(panelRef: RefObject<HTMLDivElement | null>, e
     if (!entering || !panel) return;
     const p = panel.getBoundingClientRect();
     const mid = p.left + p.width / 2;
-    const els = [...panel.querySelectorAll<HTMLElement>('[data-enter]')];
+    const els = [...panel.querySelectorAll<HTMLElement>(way ? '[data-enter]:not([data-mode-row], nav), [data-enter-mode]' : '[data-enter]')];
     for (const el of els) {
       // (it. 1048: what is hidden there — the band waiting off the title's row — is not slid in: its slide showed it, behind the title)
       if (el.getAttribute('aria-hidden') === 'true' || getComputedStyle(el).opacity === '0' || getComputedStyle(el).visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
+      if (el.hasAttribute('data-enter-mode')) { el.dataset.enterDir = 'f'; continue; }
+      if (way && way !== 'sides' && el.dataset.enter !== 'f') { el.dataset.enterDir = way; continue; }
       el.dataset.enterDir = ['l', 'r', 'f'].includes(el.dataset.enter ?? '') ? el.dataset.enter : r.left + r.width / 2 < mid - 1 ? 'l' : 'r';
     }
     const id = window.setTimeout(() => { doneRef.current(); window.dispatchEvent(new Event('resize')); }, 1700);
     return () => { window.clearTimeout(id); for (const el of els) delete el.dataset.enterDir; };
-  }, [entering, panelRef]);
+  }, [entering, way, panelRef]);
   const skip = useRef({ first: true, framed, entering });
   skip.current.framed = framed;
   skip.current.entering = entering;

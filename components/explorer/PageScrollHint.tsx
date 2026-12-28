@@ -12,6 +12,8 @@ import { createPortal } from 'react-dom';
 import { frameArea } from './stickFig';
 
 export const HINT_STRIP = 20; // px of the screen's right side left free for a finger
+// how far to the right of its place the board that holds `el` is now, px: it slides in with `translate` (coming-in.css)
+export const slidIn = (el: Element): number => { const b = el.closest('[data-op-board]'); return (b && parseFloat(getComputedStyle(b).translate)) || 0; };
 // (it. 1114, Julian: "a layer twice as wide as the bar, not seen, over the figure's edge: the finger slips off the bar and the figure turns instead of the
 // page moving") over the right edge of a figure that is turned with a finger, as high as it: a touch begun here moves the page — once it has, the finger
 // may slide over the figure too. A finger's screen only; its parent `relative`

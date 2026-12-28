@@ -12,7 +12,7 @@ import { isLowBoard, isUpright, useBoardWidth } from '../grade4/boardSize';
 import { setBoardHold } from '../../explorer/boardHold';
 import { runCues, type Cue } from '../../explorer/wordCues';
 import { OWN_SCROLL, stuckBottom } from '../../explorer/stickFig';
-import { HINT_STRIP } from '../../explorer/PageScrollHint';
+import { HINT_STRIP, slidIn } from '../../explorer/PageScrollHint';
 import { glidePage } from './TriFly';
 import { CardCarousel, type Card } from './CardCarousel';
 import { ShapeCarousel } from './ShapeCarousel';
@@ -149,7 +149,8 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
     if (!phone || !el) { setReach(r => (r[0] || r[1] ? [0, 0] : r)); return; }
     const fit = () => {
       const r = el.getBoundingClientRect(), k = el.offsetWidth ? r.width / el.offsetWidth : 1;
-      const L = Math.max(0, Math.round((r.left - 8) / k)), R = Math.max(0, Math.round((window.innerWidth - HINT_STRIP - r.right) / k));
+      const x = slidIn(el); // (it. 1139: the board may still be coming in from a side)
+      const L = Math.max(0, Math.round((r.left - x - 8) / k)), R = Math.max(0, Math.round((window.innerWidth - HINT_STRIP - r.right + x) / k));
       setReach(p => (p[0] === L && p[1] === R ? p : [L, R]));
     };
     fit();

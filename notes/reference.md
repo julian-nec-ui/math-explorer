@@ -726,6 +726,7 @@ Totul arată și se comportă exact ca înainte (verificat: HTML-ul paginii iden
 - Apoi (Julian): toată tabla fracțiilor (rotițe + fracții) cu 5px mai la stânga pe tabletă / desktop (`deskNudge` în marginLeft-ul conținutului). Net: rotițele sunt unde erau inițial, fracțiile cu 5px mai la stânga.
 - Corectat (Julian: „am greșit eu”): toată tabla fracțiilor cu 20px mai la dreapta față de pasul de mai sus, adică 15px mai la dreapta decât inițial (`deskNudge` = −15), pe tabletă / desktop.
 
+> **(Înlocuită de it. 1139, 27 dec 2026, la cererea lui Julian: fereastra se stinge în 240 ms, apoi vine cealaltă, în 4 feluri — `explorer/modeWay.ts`; testOut / `leaving` nu mai există.)**
 > **REGULĂ (Julian, 26 nov 2026): animațiile Learning ↔ Testing NU se mai schimbă.** Intrarea ramei (testIn), închiderea ei (testOut), intrarea Learning din stânga / dreapta cu fade (enterFromLeft / enterFromRight / enterFade, `entering`, `data-enter`), duratele și ordinea rămân exact cum sunt. Orice modificare din jur (conținutul testului, layout) trebuie verificată că nu le atinge.
 
 ## Learning mode / Testing mode (25 nov 2026)

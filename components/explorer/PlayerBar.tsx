@@ -96,7 +96,7 @@ export function PlayerBar({ show, lift, top = false, left = false, ...nav }: { t
     return () => { window.clearTimeout(a); window.clearTimeout(b); };
   }, [show, side, lift]);
   const bar = (
-    <div ref={barRef} role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
+    <div ref={barRef} data-mode-out role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
       style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : under !== null ? { bottom: under } : undefined}
       className={`fixed z-[60] ${side && !at ? (left ? 'left-3' : 'right-3') : 'left-1/2 -translate-x-1/2'} ${at ? '' : lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-3'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
       <PauseNav header {...nav} />

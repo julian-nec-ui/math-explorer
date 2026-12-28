@@ -2,7 +2,6 @@
    behind the title; the band that takes its place, made after the slides were given out, comes in from the left with the rest */
 [data-entering] .invisible[data-enter-dir] { animation: none !important; }
 [data-entering="first"] [data-band-col]:not([data-enter-dir]) { animation: enterFromLeft 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
-.animate-test-out { animation: testOut 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }
 /* Steps window scrollbar: 8px, no track, a rounded #456175 thumb, always shown once the steps overflow. The track keeps
    16px clear at the top and bottom, so it stops where the window's rounded corners begin */
 .steps-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
