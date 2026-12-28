@@ -64,7 +64,7 @@ export function linesGraph({ graphWrapRef, tip, k, compact, side, graphRef, z, z
   return (
     <>
     {/* the graph */}
-    <div ref={graphWrapRef} className="relative shrink-0" style={{ ...(tip ? { marginTop: Math.max(0, tip - 6 * k) } : {}), ...(compact && !side ? { marginInline: -8 } : {}) }}>
+    <div ref={graphWrapRef} data-draw-here className="relative shrink-0" style={{ ...(tip ? { marginTop: Math.max(0, tip - 6 * k) } : {}), ...(compact && !side ? { marginInline: -8 } : {}) }}>
     {/* (it. 653) its size follows the room frame by frame while the steps window slides (see `fit`) */}
     {/* (it. 717) data-plot: where the plot is in it (left, top, right, bottom margins as parts of its size) — the
         explanation balloon goes inside it, where it covers least (explorer/balloonPlace.ts) */}

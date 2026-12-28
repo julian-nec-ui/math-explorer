@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode
 import { numberValue, type BoardProps } from '../../math/shared';
 import { rngOf } from '../../testing/model/probModel';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
+import { useAsks } from '../../draw/asked';
 import { Plate, TryBar } from './bigKey';
 import { SGraph, SY_A, SY_B, SY_P, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from './sysGeo';
 import { nw } from '../../math/nowrap';
@@ -110,6 +111,7 @@ export default function SystemsBoard({ num1, run, onStatus, onDone, availableWid
   const s = exs[tab], lines = sysLines(s, tab), numRef = useRef<HTMLDivElement>(null);
   const lo = Math.min(-1, s.x - 1), hi = Math.max(7, s.x + 1);
   const [x, setX] = useState<number | null>(null);
+  useAsks('systems', [{ m: s.m1, b: s.b1, eq: eqText(s.m1, s.b1) }, { m: s.m2, b: s.b2, eq: eq2Text(s) }]);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => sysStory(s, tab, k) });
   useEffect(() => { if (run || !enter) return; let raf = 0, t = 0, l = performance.now(); const go = (q: number) => { t += Math.min(50, q - l); l = q; const v = Math.min(1, t / 2200); setPr(v); if (v < 1) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf); }, [enter, run]);
   const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setX(null); setEnter(q => q + 1); };

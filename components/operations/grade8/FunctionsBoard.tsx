@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
+import { useAsks } from '../../draw/asked';
 import { Plate, TryBar } from './bigKey';
 import { FGraph, FN_F, FN_X, FN_Y, FTable, Machine, RULES, neg, putIn, type FnRule } from './fnGeo';
 import { all } from '../../explorer/wordCues';
@@ -62,6 +63,7 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
   const v = Math.abs(Math.round(numberValue(num1))) % RULES.length, run2 = !!run;
   const [tab, setTab] = useState(() => { if (last !== v) { last = v; mem.tab = v; } return mem.tab; });
   const [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0));
+  useAsks('functions', { m: RULES[tab].m, b: RULES[tab].b });
   const r = RULES[tab], lo = r.xs[0], hi = r.xs[r.xs.length - 1];
   const [x, setX] = useState(hi - 1), [cv, setCv] = useState(1);
   const numRef = useRef<HTMLDivElement>(null);

@@ -250,6 +250,9 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
     // (it. 828) what a board asks the tour not to cover — Place value's cubes and columns (data-tour-avoid)
     avoid.push(...shown([...panel.querySelectorAll('[data-tour-avoid]')].filter(e => !box.contains(e))).map(r => ({ r, k: 10 })));
     document.querySelectorAll('[role="group"][aria-label="How to use"], [role="group"][aria-label="Step controls"]:not([aria-hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) avoid.push({ r, k: 60 }); });
+    // (it. 1144) the drawing board open: what lies under it does not count, its canvas weighs most, then its ✕
+    const draws = panel.querySelector('[data-draw-board]');
+    if (draws) { const own = shown([...draws.querySelectorAll('.dw-cv')]), x = shown([...draws.querySelectorAll('.dw-x')]); avoid.splice(0, avoid.length, ...avoid.filter(q => q.k === 60), ...shown([...draws.querySelectorAll('button')]).map(r => ({ r, k: 1 })), ...x.map(r => ({ r, k: 8 })), ...own.map(r => ({ r, k: 40 }))); }
     const cost = (l: number, t: number) => avoid.reduce((s, { r: o, k }) => s + k * Math.max(0, Math.min(l + w, o.right) - Math.max(l, o.left)) * Math.max(0, Math.min(t + bh, o.bottom) - Math.max(t, o.top)), 0);
     const cx = (ar.l + ar.r) / 2;
     const tries: { l: number; t: number; side: boolean; up: boolean; left?: boolean; far?: boolean }[] = [];

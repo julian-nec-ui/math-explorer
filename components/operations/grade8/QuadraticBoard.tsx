@@ -7,6 +7,7 @@ import { Fragment, useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook } from './boardShell';
 import { restOf, useCases, useRest } from './cases';
+import { useAsks } from '../../draw/asked';
 import { BigKey, Plate, TryBar } from './bigKey';
 import { LtT } from './ltGeo';
 import { ParaFig, QD_COL, QD_REST, QD_TABS, fAt, fv, qdExamples, qdText, type QdEx } from './qdGeo';
@@ -32,6 +33,7 @@ export default function QuadraticBoard({ num1, run, onStatus, onDone, availableW
   const seed = numberValue(num1), exs = useMemo(() => qdExamples(seed), [seed]), run2 = !!run;
   const { tab, enter, pick: pickCase } = useCases(mem, run), [x, setX] = useState(0);
   const e = exs[tab], lines = qdLines(e), numRef = useRef<HTMLDivElement>(null);
+  useAsks('quadratic', { a: e.a, b: e.b, c: e.c });
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => qdStory(e, k) });
   const dur = 1300 + QD_REST[e.k].length * 1000;
   const { t, again } = useRest(run, enter, dur);

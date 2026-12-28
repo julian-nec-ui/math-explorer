@@ -3,6 +3,8 @@
 // Volume's last stops (Explain to Me, New Numbers). Each gives its own words
 import type { MathOp } from '../../math/types';
 import { byText, card, cards, drum, els, fig, lineOf, type Stop, tabN, tryBar as bar } from '../tourHelpers';
+import { DRAWN } from '../../draw/asked';
+import { drawStop } from './drawStop';
 import { STOPS } from './addStops';
 import { DELAY, short, tabsStop } from './shared';
 import { bringLines, press, slide, tabRow, voStops, workLines } from './voStops';
@@ -79,6 +81,7 @@ export const caseTour = ({ op, name, tabs, cases, words, figure, points, tried, 
         }
         return a.heard();
       } },
+    ...(DRAWN.has(op) ? [drawStop(op)] : []),
     { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
     { ...vo[9], kid: explain },
     { ...vo[10], kid: 'Last, New Numbers gives you new numbers every time. Have fun!' },

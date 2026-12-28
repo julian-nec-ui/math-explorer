@@ -28,6 +28,7 @@ import { radText } from './pyGeo';
 import { areaExamples } from './areaLines';
 import { NET_COL, mixTurn, netAt, netOf } from './solNets';
 import { NetCtrl } from './NetCtrl';
+import { useAsks } from '../../draw/asked';
 import { type Ex, examplesOf } from './volExamples';
 import { type Line } from './volWords';
 import { TABS, valsOf, FR_BASES, frPyr, linesOf } from './volLines';
@@ -131,6 +132,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const lookNow = useRef<Turn | null>(null);
   useEffect(() => explainVolume({ run, setReveal, cardRef, onStatus, numRef, area, picked, exs, setS, set, setTris, flyTo, pb, onDone: () => { if (hand) { if (lookNow.current) setTurn(lookNow.current); setOver(true); } onDone(); } }), [run]); // eslint-disable-line react-hooks/exhaustive-deps -- (remounted for every run)
 
+  useAsks(area ? 'areas' : 'volume', S.t);
   const e: Ex = exs[S.ex], r = e.r, h = S.t === 2 ? 2 * e.r : e.h;
   // (it. 1059) the pyramid frustum's own numbers on its base
   const f6 = !area && S.t === 6 ? frPyr(pb, e) : null, A6 = f6 ? f6.a : e.a, B6 = f6 ? f6.b : e.b, K6 = f6 ? f6.py : e.py;
@@ -459,7 +461,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   );
   return (
     <div ref={rootRef} data-vo-full={full ? '' : undefined} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w, ...(out ? { marginLeft: -out, marginRight: -out } : {}) }}>
-      <div ref={cardRef} style={{ minHeight: kept && !under && sameW(mem.w, w) && mem.card ? mem.card : full && fill && cardT ? cardT : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
+      <div ref={cardRef} style={{ minHeight: kept && !under && sameW(mem.w, w) && mem.card ? mem.card : full && fill && cardT ? cardT : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-draw-here data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={innerRef} className="relative flow-root">
         {/* (it. 1057, Julian) the shape tabs on a round carousel (ShapeCarousel): 5 seen at a time, 3 on a phone */}
         <div ref={tabsRef}>

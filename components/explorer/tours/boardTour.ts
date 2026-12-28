@@ -3,6 +3,8 @@
 import type { MathOp } from '../../math/types';
 import { explainHold, explainSpoken } from '../../math/shared';
 import { byText, drum, els, one, type Stop, TOUR_SPOKEN_MS } from '../tourHelpers';
+import { DRAWN } from '../../draw/asked';
+import { drawStop } from './drawStop';
 import { STOPS } from './addStops';
 import { DELAY, balloonText, newNumbersStop, short, tabsStop } from './shared';
 
@@ -34,6 +36,7 @@ export const boardTour = ({ op, name, board: sel, tabs, look, first, then, expla
         a.caption(null);
         return a.wait(700);
       } },
+    ...(DRAWN.has(op) ? [drawStop(op)] : []),
     { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
     { find: STOPS[6].find, said: true,
       kid: explain,

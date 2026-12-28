@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
+import { useAsks } from '../../draw/asked';
 import { BigKey } from './bigKey';
 import { PY_A, PY_B, PY_C, PyFigure, Rad, TRIPLES } from './pyGeo';
 import { nw } from '../../math/nowrap';
@@ -67,6 +68,7 @@ export default function PythagorasBoard({ num1, run, onStatus, onDone, available
   const [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0)), [inC, setInC] = useState(() => run2 || !mem.seen);
   const [a, b] = TRIPLES[tab], c = Math.round(Math.hypot(a, b)), lines = pyLines(a, b);
   const numRef = useRef<HTMLDivElement>(null);
+  useAsks('pythagoras', { a, b });
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => pyStory(a, b, k) });
   // a triangle comes in with its squares on the legs; then they fly into c²
   useEffect(() => { if (run || !enter) return; setInC(false); const t = window.setTimeout(() => setInC(true), 1300); return () => window.clearTimeout(t); }, [enter, run]);

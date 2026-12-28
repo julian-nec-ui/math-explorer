@@ -57,12 +57,14 @@ function useRowsPlace(ref: RefObject<HTMLDivElement | null>): { top: number; lef
   return at;
 }
 
-export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepDelay, actions, back, more, aside, fold = false }: {
+export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepDelay, actions, back, more, aside, draw, fold = false }: {
   boxRef: RefObject<HTMLDivElement | null>; problem: Problem; isAnimating: boolean; stepDelay: number; setStepDelay: (v: number) => void;
   /** Explain to Me · New Numbers · Stop (or Pause · Back · Next · Stop while it explains) */
   actions: ReactNode;
   /** Back to the roadmap: shown (its room is kept while it is not) */
   back: boolean;
+  /** (it. 1144) Draw it, before Back: on the subjects that have it */
+  draw?: ReactNode;
   /** the subject's own choices, after the numbers' */
   more?: ReactNode;
   /** a up: the choices fold away (while it explains) */
@@ -131,7 +133,8 @@ export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepD
           <CountDrum value={stepDelay} min={0} max={STEP_DELAYS_MS.length - 1} onChange={setStepDelay} grow={1.3} color="cyan" label={`Step delay: ${STEP_DELAYS_MS[stepDelay] / 1000} seconds`} format={i => String(STEP_DELAYS_MS[i] / 1000)}
             textStyle={i => (STEP_DELAYS_MS[i] === 2000 ? { fontSize: '26.75px' } : undefined)} />
         </div>
-        <span data-enter className={`shrink-0 ${left === null ? 'ml-auto' : ''}`} style={{ visibility: back ? undefined : 'hidden' }}><BackKey inline grade={grade} /></span>
+        {draw && <span data-enter className={`shrink-0 ${left === null ? 'up:ml-auto' : ''}`}>{draw}</span>}
+        <span data-enter className={`shrink-0 ${left === null ? (draw ? 'ml-auto up:ml-0' : 'ml-auto') : ''}`} style={{ visibility: back ? undefined : 'hidden' }}><BackKey inline grade={grade} /></span>
       </div>
       {choices.length > 0 && <div className={`mxr-fold ${fold ? 'is-folded' : ''}`} inert={fold}><div key={op} data-enter data-choices className="mxr-row">{choices}</div></div>}
       {aside && <div className="absolute right-0 top-[calc(100%+var(--k-exercise))] w-[13.875rem]">{aside}</div>}

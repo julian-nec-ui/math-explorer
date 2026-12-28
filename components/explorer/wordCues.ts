@@ -12,7 +12,8 @@ export const READ_MS = 380;
 const bare = (w: string) => w.replace(/^[("“]+|[).,;:!?…"”]+$/g, '');
 const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 
-export async function runCues(text: string, cues: Cue[], alive: () => boolean): Promise<void> {
+/** (`voiced`: whether these words are read aloud; the drawing board says its own, it. 1144) */
+export async function runCues(text: string, cues: Cue[], alive: () => boolean, voiced: () => boolean = explainVoiceOn): Promise<void> {
   const S = sentences(text).map(norm);
   const all = S.flatMap((t, s) => t.split(' ').map((w, i) => ({ s, i, w: bare(w) })));
   const now = () => performance.now();
@@ -22,7 +23,7 @@ export async function runCues(text: string, cues: Cue[], alive: () => boolean): 
     last = t;
     if (pauseState.paused) return false;
     spent += dt;
-    if (!explainVoiceOn()) return spent >= g * READ_MS;
+    if (!voiced()) return spent >= g * READ_MS;
     const { text: said, prog } = getSaid(), at = prog ? S.indexOf(norm(said)) : -1, c = all[g];
     if (prog && at >= 0) { silent = 0; return at > c.s || (at === c.s && prog.w >= c.i); }
     // (the voice stopped, or never came: nothing stays waiting)

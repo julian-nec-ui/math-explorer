@@ -53,7 +53,8 @@ export interface Act {
   at: (re: RegExp) => Promise<boolean>;
   // (it. 395, Julian: the voice stop told bit by bit, each bit then shown) new words in the balloon, read aloud; `heard`
   // waits until they have been said to their end (no voice: their reading time)
-  say: (text: string) => Promise<boolean>;
+  // (`at`, it. 1144: from now on the words stand by this)
+  say: (text: string, at?: HTMLElement | null) => Promise<boolean>;
   heard: () => Promise<boolean>;
 }
 // (`said`: its act already took the time — no reading time after it)

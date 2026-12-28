@@ -231,7 +231,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
   );
   return (
     <div ref={rootRef} data-say-left data-say-wand className={`flex flex-col items-center gap-2 pb-4 ${phone ? 'pt-3' : 'pt-4'} desk:pt-[26px] desk:pb-3`} style={{ width: w, paddingBottom: under && !phone && !low ? 200 : undefined }}>
-      <div ref={cardRef} data-vo-board data-tour-avoid style={{ minHeight: run && !under && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }}
+      <div ref={cardRef} data-vo-board data-draw-here data-tour-avoid style={{ minHeight: run && !under && sameW(mem.w, w) && mem.card ? mem.card : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }}
         className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         {top}
         {cards && !run && <CardCarousel items={cards} ix={tab} onPick={i => onPick?.(i)} small={tall || low} />}

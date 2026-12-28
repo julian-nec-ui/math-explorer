@@ -54,6 +54,8 @@ import { usePagePlaces } from './explorer/usePagePlaces';
 import { usePageTour } from './explorer/usePageTour';
 import { usePageBoard } from './explorer/usePageBoard';
 import { useModeChange } from './explorer/useModeChange';
+import { DrawKey } from './draw/DrawKey';
+import { DRAWN, useAsked } from './draw/asked';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
 // first needed (the page starts with less to read); once the page is idle they are fetched anyway (`preload`), so
@@ -61,12 +63,14 @@ import { useModeChange } from './explorer/useModeChange';
 const loadTests = () => import('./testing/AdditionTest');
 const loadLessons = () => import('./testing/Lessons');
 const loadTour = () => import('./explorer/HowToUse');
+const loadDraw = () => import('./draw/DrawBoard');
 const AdditionTestView = lazy(() => loadTests().then(m => ({ default: m.AdditionTestView })));
 const LessonsView = lazy(() => loadLessons().then(m => ({ default: m.LessonsView })));
 const LessonsExportButton = lazy(() => loadLessons().then(m => ({ default: m.LessonsExportButton })));
 const ProbTestFrame = lazy(() => loadLessons().then(m => ({ default: m.ProbTestFrame })));
 const HowToUseTour = lazy(() => loadTour().then(m => ({ default: m.HowToUseTour })));
-const preload = () => { void loadTests(); void loadLessons(); void loadTour(); preloadBoards(); };
+const DrawBoard = lazy(() => loadDraw().then(m => ({ default: m.DrawBoard })));
+const preload = () => { void loadTests(); void loadLessons(); void loadTour(); void loadDraw(); preloadBoards(); };
 
 // A phone held upright in testing mode (Julian): the panel is exactly the screen's height and the test frame fills what
 // is left under the controls, so nothing scrolls and its closed "Ready to test..." strip stays on the screen
@@ -111,7 +115,7 @@ export default function MathExplorer(): ReactElement {
   const { test, all: tests } = useTests(problem);
   // (it. 367, 369) Probability has its own test (ProbTestFrame), not the shared one
   // (it. 704) Slope & Lines too (the same test as Probabilities', with its own questions)
-  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal' && activeOp !== 'radicals' && activeOp !== 'quadratic' && activeOp !== 'algfrac' && activeOp !== 'factoring' && activeOp !== 'formulas' && activeOp !== 'liketerms';
+  const testOp = activeOp !== 'probability' && activeOp !== 'lines' && activeOp !== 'placevalue' && activeOp !== 'moneytime' && activeOp !== 'equalfrac' && activeOp !== 'tenths' && activeOp !== 'ratios' && activeOp !== 'proportions' && activeOp !== 'pythagoras' && activeOp !== 'functions' && activeOp !== 'equations' && activeOp !== 'systems' && activeOp !== 'volume' && activeOp !== 'areas' && activeOp !== 'intervals' && activeOp !== 'unions' && activeOp !== 'inequal' && activeOp !== 'radicals' && activeOp !== 'quadratic' && activeOp !== 'algfrac' && activeOp !== 'factoring' && activeOp !== 'formulas' && activeOp !== 'liketerms' && activeOp !== 'shapes' && activeOp !== 'waves';
   const resetTest = test.reset;
   useEffect(() => { if (testing) resetTest(); }, [testing, activeOp, resetTest]);
   // (Julian, it. 227) the browser's "Leave site?" also while Show me how is open, and while an explanation runs in
@@ -143,7 +147,7 @@ export default function MathExplorer(): ReactElement {
   const testContent = testOp ? <Suspense fallback={null}><AdditionTestView key={activeOp} t={test} /></Suspense>
     : <Suspense fallback={null}><ProbTestFrame key={`${activeOp}-${probKey}`} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label} onRun={setProbRun} /></Suspense>;
   // (it. 316) the lessons: addition's for now
-  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || activeOp === 'radicals' || activeOp === 'quadratic' || activeOp === 'algfrac' || activeOp === 'factoring' || activeOp === 'formulas' || activeOp === 'liketerms' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
+  const lessonsContent = <Suspense fallback={null}><LessonsView ls={ls} op={activeOp} opLabel={OPERATIONS.find(o => o.id === activeOp)?.label ?? ''} onAddition={activeOp === 'addition' || activeOp === 'subtraction' || activeOp === 'multiplication' || activeOp === 'division' || activeOp === 'fractions' || activeOp === 'probability' || activeOp === 'lines' || activeOp === 'placevalue' || activeOp === 'moneytime' || activeOp === 'equalfrac' || activeOp === 'tenths' || activeOp === 'ratios' || activeOp === 'proportions' || activeOp === 'pythagoras' || activeOp === 'functions' || activeOp === 'equations' || activeOp === 'systems' || activeOp === 'volume' || activeOp === 'areas' || activeOp === 'intervals' || activeOp === 'unions' || activeOp === 'inequal' || activeOp === 'radicals' || activeOp === 'quadratic' || activeOp === 'algfrac' || activeOp === 'factoring' || activeOp === 'formulas' || activeOp === 'liketerms' || activeOp === 'shapes' || activeOp === 'waves' ? undefined : () => problem.selectOp('addition')} /></Suspense>;
   // (it. 324) another operation: its own lessons — the one open is closed
   // (it. 428, Julian) only when one is open: close() also hushes the voice, and How to use changes tab mid-sentence
   // ("Now we are in Addition…") — its words were cut off there and the hand ran ahead of them
@@ -194,6 +198,14 @@ export default function MathExplorer(): ReactElement {
   useSideGlide(viewRef, cardAside);
   const exTop = useExerciseTop(viewRef, colRef, rows, `${activeOp} ${desk} ${viewWidth > 900}`, activeOp === 'probability');
   const { actions, startAnimation, drums, board } = usePageBoard({ isAnimating, ready, blocked, num1, num2, problem, activeOp, fracParts, x, wideCard, framed, tourPlayer, activeConfig, boardViewW, smoothFit, viewHeight, stepsExtra, leftRoom, stepsUi, closedCentred, onNaturalWidth, pageMidX, stepDelay, setStepDelay, changeMode });
+
+  // (it. 1144) Draw it: the drawing board (draw/). Away as soon as something else begins: an explanation, another subject, Lessons …
+  const [drawing, setDrawing] = useState(false);
+  const readsGraph = activeOp === 'lines' && problem.lineMode === 'read';
+  useEffect(() => setDrawing(false), [activeOp, framed, isAnimating, readsGraph]);
+  const askedNow = useAsked();
+  const closeDrawing = useCallback(() => setDrawing(false), []);
+  const drawn = drawing && !framed && !isAnimating && DRAWN.has(activeOp) && (activeOp === 'lines' || askedNow?.op === activeOp);
 
   return (
     <div className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col md:flex-row font-sans">
@@ -254,6 +266,8 @@ export default function MathExplorer(): ReactElement {
                 stop();
                 if (!back && to) problem.selectOp(to);
               }} />}
+            {drawn && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { setDrawing(false); startAnimation(); }}
+              onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}
             <RoadmapBack />
             {lessonAsk && <LeaveLessonDialog onStay={() => setLessonAsk(false)} onLeave={() => { setLessonAsk(false); ls.close(); }} />}
           {/* Control band: Explain to Me, New Numbers and Stop on their own background, with the same padding on both sides.
@@ -280,7 +294,7 @@ export default function MathExplorer(): ReactElement {
             <div className={`flex flex-col gap-3 flex-1 desk:min-h-0 ${bandInline || rows ? '' : 'desk:lg:mt-[2.875rem]'} ${wideCard && !bandInline ? 'desk:lg:mt-0!' : ''} desk:lg:flex-row desk:lg:gap-0.5 ${PHONE_TEST_FIT(framed, 'max-md:portrait:min-h-0')}`}>
             <div className={`relative flex flex-col ${rows ? '' : wideCard ? 'desk:flex-col! desk:gap-2 md:flex-row' : 'md:flex-row'} flex-1 min-w-0 min-h-0`} style={wideCard || rows ? undefined : colBottom && !framed ? { minHeight: colBottom } : undefined}>
               {rows ? (
-                <ControlsRows boxRef={colRef} problem={problem} isAnimating={isAnimating} stepDelay={stepDelay} setStepDelay={setStepDelay}
+                <ControlsRows draw={DRAWN.has(activeOp) ? <DrawKey on={drawing} off={isAnimating || readsGraph} hint={readsGraph ? 'Draw it: with Draw line' : 'Draw it by hand: your line becomes the exact one'} onClick={() => setDrawing(o => !o)} /> : undefined} boxRef={colRef} problem={problem} isAnimating={isAnimating} stepDelay={stepDelay} setStepDelay={setStepDelay}
                   actions={actions(!desk, true)} back={!isAnimating && !tour && !general} fold={isAnimating && !tour && !desk && activeOp !== 'lines'}
                   aside={activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
                   more={activeOp === 'moneytime' ? <>

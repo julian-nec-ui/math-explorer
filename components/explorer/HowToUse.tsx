@@ -312,7 +312,8 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
     // (it. 394) the words reaching a place in them: the voice's sentence and word, or — no voice — the time it takes to
     // read up to there, counted from when the words came
     let heardFrom = 0, seen = false, words = stop.kid, sayAt: Element[] = [];
-    const say = async (text: string) => {
+    const say = async (text: string, by?: HTMLElement | null) => {
+      if (by) sayAt = [by];
       words = text; seen = false;
       // (it. 396, Julian: "absolut interzis" to move) the balloon stays where the stop's words put it — for the voice stop,
       // not under its own buttons (that took it down to the bottom)

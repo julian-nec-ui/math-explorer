@@ -1,6 +1,7 @@
 // (it. 1027) How to use for Areas of solids: Volume's tour (the same board), with what is new here — the net: Unfold it,
 // Fold it up, the slider that stops it on the way — and its own working; then the step delay, Explain to Me, New Numbers
 import { one, els, drum, byText, type Stop } from '../tourHelpers';
+import { drawStop } from './drawStop';
 import { STOPS } from './addStops';
 import { tabsStop, short, DELAY } from './shared';
 import { num, press, shape, slide, slider, tab, tabRow, triLine, voStops } from './voStops';
@@ -79,6 +80,7 @@ export const arStops = (): Stop[] => {
         if (!(await a.heard())) return false;
         return a.wait(4200);
       } },
+    drawStop('areas'),
     { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
     { ...vo[9], kid: 'Now the big button. It explains the shape that is on the board, step by step: its lines, then it opens it flat, measures every piece, and adds them up. Watch!' },
     vo[10],

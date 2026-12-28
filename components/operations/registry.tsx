@@ -38,6 +38,8 @@ const B = {
   FactoringBoard: () => import('./grade8/FactoringBoard'),
   FormulasBoard: () => import('./grade8/FormulasBoard'),
   LikeTermsBoard: () => import('./grade8/LikeTermsBoard'),
+  ShapesBoard: () => import('./grade6/ShapesBoard'),
+  WavesBoard: () => import('./grade11/WavesBoard'),
   FractionBoard: () => import('./fractions/FractionBoard'),
 };
 const ProbabilityBoard = lazy(B.ProbabilityBoard);
@@ -63,10 +65,12 @@ const AlgFracBoard = lazy(B.AlgFracBoard);
 const FactoringBoard = lazy(B.FactoringBoard);
 const FormulasBoard = lazy(B.FormulasBoard);
 const LikeTermsBoard = lazy(B.LikeTermsBoard);
+const ShapesBoard = lazy(B.ShapesBoard);
+const WavesBoard = lazy(B.WavesBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -225,4 +229,9 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 1060) like terms on algebra tiles
   { id: 'liketerms', label: 'Like Terms', short: '3x', icon: '3x', color: '#a78bfa', category: 'algebra', framed: true,
     board: c => <LikeTermsBoard key={`liketerms-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1144) grade 6: flat shapes, how far round and how much inside; grade 11: sine and cosine as waves
+  { id: 'shapes', label: 'Flat Shapes', short: 'Shapes', icon: '▱', color: '#5fd0a5', category: 'algebra', framed: true,
+    board: c => <ShapesBoard key={`shapes-${c.boardKey}`} {...props(c)} /> },
+  { id: 'waves', label: 'Sine & Cosine', short: 'Waves', icon: '∿', color: '#c3a8ff', category: 'algebra', framed: true,
+    board: c => <WavesBoard key={`waves-${c.boardKey}`} {...props(c)} /> },
 ];

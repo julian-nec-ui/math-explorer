@@ -12,9 +12,10 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet
   // (it. 674) grades 5–6: Decimals — the four operations with decimals; grade 7: Negative numbers — the four with signs
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
-  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios'], // (it. 910) Ratios
+  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios', 'shapes'], // (it. 910) Ratios
   7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division', 'proportions'], // (it. 913) Proportions
   8: ['equations', 'pythagoras', 'functions', 'systems', 'volume', 'areas', 'lines', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'], // (it. 943, 945–946, 949; it. 1026: Slope & Lines, from Algebra › Functions)
+  11: ['waves'], // (it. 1144) Sine & Cosine; grade 6: Flat Shapes
 };
 
 // (it. 673) 1st, 2nd, 3rd, 4th … 11th, 12th

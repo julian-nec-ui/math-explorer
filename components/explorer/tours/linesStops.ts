@@ -5,6 +5,7 @@
 // Bigger numbers are on the board (under the buttons): found wherever they are shown
 import { all, visible, els, drum, UP, type Stop } from '../tourHelpers';
 import { STOPS } from './addStops';
+import { drawStop } from './drawStop';
 import { tabsStop, fullExplainStop, newNumbersStop, short, DELAY } from './shared';
 
 const modeSwitch = () => visible(all('[aria-label^="Draw the line from m and b"]'));
@@ -52,6 +53,8 @@ export const linesStops = (): Stop[] => [
   { find: () => els(bDrum()),
     kid: 'b is where the line starts, on the y-axis. A bigger b moves the line up. Let\'s turn it up too.',
     act: turn('n2', bDrum, /turn it up/i, 'b') },
+  // (it. 1144) Draw it
+  drawStop('lines'),
   // (the step delay: addition's stop, its drum wherever it is shown — on a phone it is on the board)
   { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
   fullExplainStop('Now the big button. Let us try y = 2x + 3. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('lines', [2], [3])),

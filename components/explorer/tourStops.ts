@@ -30,7 +30,12 @@ import { fcStops } from './tours/fcStops';
 import { afStops } from './tours/afStops';
 import { rdStops } from './tours/rdStops';
 import { qdStops } from './tours/qdStops';
+import { shStops } from './tours/shStops';
+import { wvStops } from './tours/wvStops';
+import { drawStop } from './tours/drawStop';
 
+// (it. 1144) Volume's Draw it, before its step delay (its stops are taken by number elsewhere: they stay as they are)
+const withDraw = (vo: Stop[]): Stop[] => [...vo.slice(0, 8), drawStop('volume'), ...vo.slice(8)];
 export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   probability: probStops(),
   lines: linesStops(),
@@ -53,7 +58,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   equations: eqStops(),
   systems: syStops(),
   // (it. 950) Volume's own tour
-  volume: voStops(),
+  volume: withDraw(voStops()),
   // (it. 1027) Areas of solids' own tour
   areas: arStops(),
   // (it. 1028) Intervals' own tour
@@ -64,6 +69,9 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   inequal: iqStops(),
   // (it. 1060) Like terms' own tour
   liketerms: ltStops(),
+  // (it. 1144)
+  shapes: shStops(),
+  waves: wvStops(),
   // (it. 1061) Short formulas' own tour
   formulas: fmStops(),
   // (it. 1062) Factoring's own tour
