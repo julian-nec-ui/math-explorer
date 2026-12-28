@@ -42,7 +42,7 @@ export function radText(s: string): ReactNode {
 
 // stage: 1 the triangle, 2 + its sides' names, 3 + the square on a, 4 + on b, 5 + on c (empty), 6 the little squares
 // moved into c², 7 c known
-export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: number; b: number; stage?: number; fs?: number; cLabel?: boolean; id?: string }): ReactElement {
+export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py', pour = false }: { a: number; b: number; stage?: number; fs?: number; cLabel?: boolean; id?: string; /** (it. 1145) c is not whole: the little squares can't lie in c², they go and it is filled */ pour?: boolean }): ReactElement {
   const c = Math.round(hyp(a, b)), whole = Number.isInteger(hyp(a, b));
   const minX = -b, maxX = a + b, minY = -a, maxY = a + b, pad = 1.6;
   const W = maxX - minX + pad * 2, H = maxY - minY + pad * 2;
@@ -50,10 +50,10 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
   const P = (x: number, y: number) => `${X(x).toFixed(3)},${Y(y).toFixed(3)}`;
   const th = 0.38, sw = Math.max(0.06, W / 260), fs = fsIn ?? Math.max(1.1, W / 15);
   const on = (s: number) => ({ opacity: stage >= s ? 1 : 0, transition: 'opacity 0.6s' });
-  const slab = (pts: [number, number][], col: string, s: number) => (
+  const full = pour && !whole && stage >= 6, slab = (pts: [number, number][], col: string, s: number) => (
     <g style={on(s)}>
       <polygon points={pts.map(p => P(...p)).join(' ')} fill="#000" opacity={0.45} transform={`translate(0 ${th})`} />
-      <polygon points={pts.map(p => P(...p)).join(' ')} fill={col} fillOpacity={0.1} stroke={col} strokeWidth={sw * 1.6} strokeLinejoin="round" filter={`url(#${id}-sh)`} />
+      <polygon points={pts.map(p => P(...p)).join(' ')} fill={col} fillOpacity={full && s === 5 ? 0.5 : 0.1} style={pour ? { transition: 'fill-opacity 1.2s ease .3s' } : undefined} stroke={col} strokeWidth={sw * 1.6} strokeLinejoin="round" filter={`url(#${id}-sh)`} />
     </g>
   );
   // the little squares: home in a² / b², target in c² (only for a whole c)
@@ -66,7 +66,7 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
   // (a and b's names sit in their squares: hidden while the little squares fill them, back once they have flown)
   const lab = (x: number, y: number, t: string, col: string, st: number, size = fs, until = 99) => (
     <text x={X(x)} y={Y(y)} textAnchor="middle" dominantBaseline="middle" fill={col} fontSize={size} fontWeight={800} fontStyle="italic" fontFamily="Georgia, 'Times New Roman', serif"
-      stroke="#0b0f14" strokeWidth={size * 0.18} strokeLinejoin="round" paintOrder="stroke" style={{ opacity: stage >= st && !(stage >= until && !fly) ? 1 : 0, transition: 'opacity 0.6s' }}>{t}</text>
+      stroke="#0b0f14" strokeWidth={size * 0.18} strokeLinejoin="round" paintOrder="stroke" style={{ opacity: stage >= st && !(stage >= until && !fly && !full) ? 1 : 0, transition: 'opacity 0.6s' }}>{t}</text>
   );
   const r = Math.min(a, b) * 0.18 + 0.3;
   return (
@@ -87,7 +87,7 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
       <g>
         {cells.map((q, i) => {
           const p = fly ? q.t : [...q.home, 0];
-          const vis = q.k === 'a' ? stage >= 3 : stage >= 4;
+          const vis = !full && (q.k === 'a' ? stage >= 3 : stage >= 4);
           return (
             <g key={i} style={{ transform: `translate(${p[0]}px, ${p[1]}px) rotate(${p[2]}deg)`, opacity: vis ? 1 : 0, transition: 'transform 1.1s cubic-bezier(.45,0,.25,1), opacity .4s', transitionDelay: fly ? `${((i / n) * 0.9).toFixed(3)}s` : '0s' }}>
               <rect x={-s / 2} y={-s / 2 + 0.12} width={s} height={s} rx={0.14} fill="#000" opacity={0.45} />
@@ -105,7 +105,7 @@ export function PyFigure({ a, b, stage = 7, fs: fsIn, cLabel, id = 'py' }: { a: 
       {lab(-b / 2, b / 2, `b = ${b}`, PY_B, 2, fs, 4)}
       {/* (it. 1025, Julian: the words not on top of anything) c in the middle of its own square, as a and b are in theirs; it was
           squeezed in the triangle, over the long side */}
-      {stage >= 5 ? lab((a + b) / 2, (a + b) / 2, stage >= 7 || cLabel ? `c = ${whole ? c : '?'}` : 'c = ?', PY_C, 5) : lab(a / 2 + (b / c) * fs * 1.75, b / 2 + (a / c) * fs * 1.1, 'c = ?', PY_C, 2)}
+      {stage >= 5 ? lab((a + b) / 2, (a + b) / 2, stage >= 7 || cLabel ? whole ? `c = ${c}` : pour ? `c ≈ ${Math.round(hyp(a, b) * 100) / 100}` : 'c = ?' : 'c = ?', PY_C, 5) : lab(a / 2 + (b / c) * fs * 1.75, b / 2 + (a / c) * fs * 1.1, 'c = ?', PY_C, 2)}
     </svg>
   );
 }

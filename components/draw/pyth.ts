@@ -3,7 +3,7 @@
 import { dist, even, neat, P, readShape, type Pt } from './engine';
 import { COL, clamp, ease, int, mix, num, type Kind, type Pad, type Part, type Tag, type Val } from './pad';
 
-export type PythAsk = { a: number; b: number; any: boolean; touch: boolean };
+export type PythAsk = { a: number; b: number; any: boolean; touch: boolean; drew?: (v: { a: number; b: number }) => void };
 const A_C = '#f2b84b', B_C = '#3cc4b4', C_C = '#ef7d6d';
 type Tri = { p: [Pt, Pt, Pt]; a: number; b: number; k: number; kc: number; ink: number };
 
@@ -14,7 +14,7 @@ export const roundFrom = (raw: Pt[], pts: Pt[], n = 120): Pt[] => {
   return Array.from({ length: n }, (_, i) => L[(((at + d * Math.round((399 * i) / (n - 1))) % 399) + 399) % 399]);
 };
 
-export const pythKind = (pad: Pad, { a: a0, b: b0, any, touch }: PythAsk): Kind => {
+export const pythKind = (pad: Pad, { a: a0, b: b0, any, touch, drew }: PythAsk): Kind => {
   let T = { a: a0, b: b0 }, u = 30, tri: Tri | null = null, guide = 0, now: { a: number; b: number } | null = null;
   // one square = the room between two dots
   const fit = () => { u = any ? Math.min(pad.W, pad.H) / 11 : Math.min(pad.W / (Math.max(T.a, 6) + 3), pad.H / (Math.max(T.b, 6) + 3), 60 * pad.k); if (tri) settle(); label(); };
@@ -59,6 +59,7 @@ export const pythKind = (pad: Pad, { a: a0, b: b0, any, touch }: PythAsk): Kind 
   // the squares, one word at a time
   const squares = async (first: string) => {
     const t = tri!, { a, b } = t, from = t.p, c = Math.hypot(a, b), to = big(a, b);
+    if (any) drew?.({ a, b });
     pad.out({ drawn: true, head: head({ a, b }), vals: vals({ a, b }) });
     await pad.tell('ok', first, 'Build a square on each leg.', [['square', () => { void pad.tween(700, x => { const e = ease(x); t.p = from.map((v, i) => P(mix(v.x, to[i].x, e), mix(v.y, to[i].y, e))) as Tri['p']; t.ink = e; pad.tags = []; }).then(() => pad.tween(700, x => { t.k = ease(x); })).then(() => { t.k = 1; label(); }); }]]);
     while (t.k < 1) await pad.rest(60);
@@ -90,7 +91,7 @@ export const pythKind = (pad: Pad, { a: a0, b: b0, any, touch }: PythAsk): Kind 
       if (!any && !tri) { T = L; fit(); pad.start(); return; }
       if (!any) T = L;
       // (the triangle and its squares are made again with the new legs)
-      pad.stop(); now = L; tri = { p: big(L.a, L.b), a: L.a, b: L.b, k: 1, kc: 1, ink: 1 }; label(); const c = root(L.a, L.b), whole = !c.startsWith('≈');
+      pad.stop(); now = L; if (any) drew?.(L); tri = { p: big(L.a, L.b), a: L.a, b: L.b, k: 1, kc: 1, ink: 1 }; label(); const c = root(L.a, L.b), whole = !c.startsWith('≈');
       pad.out({ drawn: true, vals: vals(L, c.replace('≈ ', '')), head: head(L, whole ? c : '?') }); pad.wake();
       void pad.tell('ok', `${L.a ** 2} + ${L.b ** 2} = ${L.a ** 2 + L.b ** 2}`, `So c ${whole ? '=' : '≈'} ${c.replace('≈ ', '')}.`);
     },

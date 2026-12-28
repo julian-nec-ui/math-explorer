@@ -22,7 +22,7 @@ import { makeAr } from '../model/arModel';
 import { makeIv } from '../model/ivModel';
 import { makeUn } from '../model/unModel';
 import { makeIqQ } from '../model/iqModel';
-import { g8MakeById } from '../model/g8Model';
+import { g8MakeById } from '../model/askMakers';
 import { fracNodes } from '../../math/inlineFrac';
 import { radText } from '../../operations/grade8/pyGeo';
 import { DemoCard, demoChunks, tryAnswer, tryCols, tryProbs, TryColsCard, TryProbCard, type DemoChunk, type TryCol, type TryEx, type TryProb } from './pdfDemo';

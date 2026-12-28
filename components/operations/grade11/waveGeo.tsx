@@ -1,7 +1,7 @@
 // (it. 1144) Sine & Cosine as waves, grade 11 (HSF.TF.5): a point goes round a circle; how high it is, drawn along, makes the wave. The figure follows the story's
 // parts: x1 … x4 the four quarters of the way round, h the height's mark, w one wave's length
 import type { ReactElement } from 'react';
-import { rngOf } from '../../testing/model/probModel';
+import { rngOf, type Rng } from '../../testing/model/probModel';
 import { cl, ease } from '../../math/num';
 import { remK } from '../../math/remK';
 
@@ -10,7 +10,9 @@ export const WV_COL = ['#c3a8ff', '#5eead4', '#fbbf24', '#f472b6'];
 export const WV_X = '#fbbf24', WV_H = '#22d3ee', WV_W = '#f472b6';
 /** y = A sin wx + up (`cos`: cosine) */
 export type WvEx = { k: number; A: number; w: number; up: number; cos: boolean };
-export const wvExamples = (seed: number): WvEx[] => { const g = rngOf(Math.max(1, Math.round(seed)) * 4211 + 3); return [{ k: 0, A: g.int(1, 3), w: 1, up: 0, cos: false }, { k: 1, A: g.int(1, 3), w: 1, up: 0, cos: true }, { k: 2, A: g.int(1, 2), w: g.int(2, 3), up: 0, cos: g.int(0, 2) === 0 }, { k: 3, A: g.int(1, 2), w: 1, up: g.int(1, 2), cos: g.int(0, 2) === 0 }]; };
+/** 0 sine, 1 cosine, 2 faster, 3 moved up */
+export const makeWv = (g: Rng, k: number, lv = 1): WvEx => (k < 2 ? { k, A: g.int(1, lv > 1 ? 4 : 3), w: 1, up: 0, cos: k === 1 } : k === 2 ? { k, A: g.int(1, 2), w: g.int(2, 3), up: 0, cos: g.int(0, 2) === 0 } : { k, A: g.int(1, 2), w: 1, up: g.int(1, lv > 1 ? 3 : 2), cos: g.int(0, 2) === 0 });
+export const wvExamples = (seed: number): WvEx[] => { const g = rngOf(Math.max(1, Math.round(seed)) * 4211 + 3); return WV_TABS.map((_, k) => makeWv(g, k)); };
 export const wvAt = (e: WvEx, x: number): number => e.A * (e.cos ? Math.cos(e.w * x) : Math.sin(e.w * x)) + e.up;
 export const wvEq = (e: WvEx): string => `y = ${e.A === 1 ? '' : `${e.A} `}${e.cos ? 'cos' : 'sin'} ${e.w === 1 ? 'x' : `${e.w}x`}${e.up ? ` + ${e.up}` : ''}`;
 export const LONG = (w: number): string => (w === 1 ? '2π' : w === 2 ? 'π' : '2π/3');
@@ -35,7 +37,8 @@ export function WaveFig({ e, p, w, h, at, id = 'wv' }: { e: WvEx; p: Record<stri
       {/* the circle, and the point that goes round it */}
       <circle cx={cx} cy={mid} r={R} fill="#0d151b" stroke="#4a6072" strokeWidth={lw * 0.8} /><line x1={cx - R} x2={cx + R} y1={mid} y2={mid} stroke="#2f4354" strokeWidth={1.2} /><circle cx={cx} cy={mid} r={lw * 0.7} fill="#8aa0b4" />
       <line x1={cx} y1={mid} x2={px} y2={py} stroke="#8aa0b4" strokeWidth={lw * 0.7} strokeLinecap="round" /><line x1={px} y1={mid} x2={px} y2={py} stroke={col} strokeWidth={lw} strokeLinecap="round" />
-      {on && <line x1={px} y1={py} x2={X(gone)} y2={Y(y)} stroke={col} strokeWidth={1.6} strokeDasharray="4 6" opacity={0.75} />}
+      {/* (not through the numbers beside the axis) */}
+      {on && <path d={`M${px} ${py}H${Math.max(px, X0 - fs * 2.2)}M${X0} ${py}H${X(gone)}`} fill="none" stroke={col} strokeWidth={1.6} strokeDasharray="4 6" opacity={0.75} />}
       <circle cx={px} cy={py} r={fs * 0.42} fill={`url(#${id}b)`} />
       <path d={path(at !== undefined ? 2 * Math.PI : gone)} fill="none" stroke={col} strokeWidth={lw * 1.15} strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.6))' }} />
       {on && <><line x1={X(gone)} y1={mid} x2={X(gone)} y2={Y(y)} stroke={col} strokeWidth={lw * 0.8} opacity={0.8} /><circle cx={X(gone)} cy={Y(y)} r={fs * 0.42} fill={`url(#${id}b)`} /></>}

@@ -4,12 +4,12 @@
 // gold ball), its f(x) comes out (a violet ball); the pairs become points; the line (linear) or the curve (nonlinear).
 // (it. 1030, Julian: "the board bigger, the explanation sliding under the figure") on the shared shell: the four rules on tabs, the
 // machine over a big graph, the working beside it (under it, held upright); at rest a slider sends any x through the machine
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { numberValue, type BoardProps } from '../../math/shared';
 import { BoardShell, shellMem, useStory, type ShLine, type ShellLook, type StoryKit } from './boardShell';
-import { useAsks } from '../../draw/asked';
+import { YOURS, useAsks, useYours } from '../../draw/asked';
 import { Plate, TryBar } from './bigKey';
-import { FGraph, FN_F, FN_X, FN_Y, FTable, Machine, RULES, neg, putIn, type FnRule } from './fnGeo';
+import { FGraph, FN_F, FN_X, FN_Y, FTable, Machine, RULES, RuleText, drawnRule, neg, putIn, type FnDrawn, type FnRule } from './fnGeo';
 import { all } from '../../explorer/wordCues';
 
 const COL = ['#38bdf8', '#f2b84b', '#f472b6', '#a78bfa'];
@@ -18,7 +18,7 @@ const mem = shellMem();
 let last = -1;
 const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
 const serif = { fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic' as const };
-const yText = (r: FnRule) => (r.m === undefined ? <>y<Eq /><i style={{ color: FN_X }}>x</i>²</>
+const yText = (r: FnRule) => (r.m === 0 || r.b === 0 || (r.m === undefined && r.t !== 'x²') ? <>y<Eq /><RuleText r={r} name={false} /></> : r.m === undefined ? <>y<Eq /><i style={{ color: FN_X }}>x</i>²</>
   : <>y<Eq /><span style={{ color: '#fda4af' }}>{r.m === 1 ? '' : r.m === -1 ? '−' : neg(r.m)}</span><i style={{ color: FN_X }}>x</i> {r.b! < 0 ? '−' : '+'} <span style={{ color: FN_F }}>{Math.abs(r.b!)}</span></>);
 
 export function fnLines(r: FnRule, small: boolean): ShLine[] {
@@ -51,7 +51,7 @@ async function fnStory(r: FnRule, { say, tell, dr, put, next, line }: StoryKit):
   if (lin) {
     await tell('They all lie on one straight line. So this function is called linear.', [['straight', dr('cv', 1500)], ['linear', line('g')]], { fig: true });
     if (!(await next())) return false;
-    await tell(`Its slope is ${neg(r.m!)}: one step to the right, ${Math.abs(r.m!)} ${r.m! < 0 ? 'down' : 'up'}. And it crosses the y-axis at ${neg(r.b!)}.`, [['slope', dr('step', 1600)], ['crosses', line('m')]], { fig: true });
+    await tell(`Its slope is ${neg(r.m!)}: ${r.m ? `one step to the right, ${Math.abs(r.m)} ${r.m < 0 ? 'down' : 'up'}` : 'it stays level'}. And it crosses the y-axis at ${neg(r.b!)}.`, [['slope', dr('step', 1600)], ['crosses', line('m')]], { fig: true });
   } else await tell('They make a curve, not a straight line. So this function is called nonlinear.', [['curve', dr('cv', 1700)], ['nonlinear', line('g')]], { fig: true });
   if (!(await next())) return false;
   await tell(`The rule, the table and the graph say the same thing: y = ${r.t}.`, [['same', line('e')]]);
@@ -60,11 +60,12 @@ async function fnStory(r: FnRule, { say, tell, dr, put, next, line }: StoryKit):
 }
 
 export default function FunctionsBoard({ num1, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps): ReactElement {
-  const v = Math.abs(Math.round(numberValue(num1))) % RULES.length, run2 = !!run;
-  const [tab, setTab] = useState(() => { if (last !== v) { last = v; mem.tab = v; } return mem.tab; });
+  const v = Math.abs(Math.round(numberValue(num1))) % RULES.length, run2 = !!run, yours = useYours<FnDrawn>('functions', mem, RULES.length);
+  const [tab0, setTab] = useState(() => { if (last !== v) { last = v; mem.tab = v; } return mem.tab; }), tab = tab0 >= RULES.length && !yours ? v : tab0;
   const [enter, setEnter] = useState(() => (!run && mem.seen ? 1 : 0));
-  useAsks('functions', { m: RULES[tab].m, b: RULES[tab].b });
-  const r = RULES[tab], lo = r.xs[0], hi = r.xs[r.xs.length - 1];
+  const rules = useMemo(() => (yours ? [...RULES, drawnRule(yours)] : RULES), [yours]), r = rules[tab], ask = tab < RULES.length ? r : RULES[v];
+  useAsks('functions', { m: ask.m, b: ask.b });
+  const lo = r.xs[0], hi = r.xs[r.xs.length - 1];
   const [x, setX] = useState(hi - 1), [cv, setCv] = useState(1);
   const numRef = useRef<HTMLDivElement>(null);
   const [small, setSmall] = useState((availableWidth ?? 640) < 900);
@@ -73,9 +74,9 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: k => fnStory(r, k) });
   // at rest the line is drawn anew when a rule comes in
   useEffect(() => { if (run || !enter) return; let raf = 0, t = 0, l = performance.now(); const go = (n: number) => { t += Math.min(50, n - l); l = n; const q = Math.min(1, t / 1500); setCv(q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2); if (q < 1) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf); }, [enter, run]);
-  const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setX(RULES[t].xs[RULES[t].xs.length - 1] - 1); setEnter(n => n + 1); };
+  const pick = (t: number) => { if (t === tab) return; mem.tab = t; setTab(t); setX(rules[t].xs[rules[t].xs.length - 1] - 1); setEnter(n => n + 1); };
   const ball = (key: string, left: number, o: number, s: number, gold: boolean, t: number) => o > 0 && (
-    <span key={key} className="absolute top-1/2 grid h-[44px] w-[44px] place-items-center rounded-full text-[1.1rem] font-extrabold tabular-nums" style={{ left: `${left}%`, opacity: o, transform: `translate(-50%,-50%) scale(${s})`, background: gold ? 'radial-gradient(circle at 35% 30%,#fff3c9,#f2b84b 55%,#9c6a12)' : 'radial-gradient(circle at 35% 30%,#efe6ff,#a78bfa 55%,#5b3fb0)', color: gold ? '#1a1204' : '#140a2a', boxShadow: '0 7px 11px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.25)' }}>{neg(t)}</span>
+    <span key={key} className="absolute top-1/2 grid h-[44px] w-[44px] place-items-center rounded-full text-[1.1rem] font-extrabold tabular-nums" style={{ left: `${left}%`, opacity: o, transform: `translate(-50%,-50%) scale(${s})`, background: gold ? 'radial-gradient(circle at 35% 30%,#fff3c9,#f2b84b 55%,#9c6a12)' : 'radial-gradient(circle at 35% 30%,#efe6ff,#a78bfa 55%,#5b3fb0)', color: gold ? '#1a1204' : '#140a2a', boxShadow: '0 7px 11px rgba(0,0,0,.55), inset 0 -3px 5px rgba(0,0,0,.25)', ...(neg(t).length > 3 ? { fontSize: `${Math.max(0.6, 3.6 / neg(t).length)}rem` } : {}) }}>{neg(t)}</span>
   );
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
     const mh = Math.round(low ? 62 : Math.max(phone ? 86 : 96 * rk, Math.min(136 * rk, h * 0.27))), now = p.now ?? -1, a = p[`i${now}`] ?? 0, b = p[`o${now}`] ?? 0, q = r.xs[now];
@@ -100,5 +101,5 @@ export default function FunctionsBoard({ num1, run, onStatus, onDone, availableW
       <p className={`text-center text-slate-400 font-semibold ${s ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>Slide x: watch what comes out, and where it is on the graph.</p>
     </div>
   );
-  return <BoardShell mem={mem} tabs={TABS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.8, phone: 1, low: 226 }} availableWidth={availableWidth} availableHeight={availableHeight} />;
+  return <BoardShell mem={mem} tabs={yours ? [...TABS, YOURS] : TABS} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.8, phone: 1, low: 226 }} availableWidth={availableWidth} availableHeight={availableHeight} />;
 }

@@ -8,11 +8,14 @@ import { type ReactElement, type ReactNode } from 'react';
 import { type Rng } from '../../testing/model/probModel';
 
 export const SY_A = '#f2b84b', SY_B = '#3cc4b4', SY_P = '#f472b6';
-export type Sys = { m1: number; b1: number; m2: number; b2: number; kind: 'one' | 'none' | 'many'; x: number; y: number; k?: number };
+export type Sys = { m1: number; b1: number; m2: number; b2: number; kind: 'one' | 'none' | 'many'; x: number; y: number; k?: number; /** its x, its y are rounded */ near?: [x: boolean, y: boolean] };
+const r2 = (v: number) => Math.round(v * 100) / 100 || 0;
+/** (it. 1145) the hand's own two lines */
+export const drawnSys = ({ m1, b1, m2, b2 }: { m1: number; b1: number; m2: number; b2: number }): Sys => { const l = { m1, b1, m2, b2 }; if (m1 === m2) return { ...l, kind: b1 === b2 ? 'many' : 'none', x: 0, y: 0 }; const x = (b2 - b1) / (m1 - m2), y = m1 * x + b1; return { ...l, kind: 'one', x: r2(x), y: r2(y), ...(Math.abs(x - r2(x)) > 1e-9 || Math.abs(y - r2(y)) > 1e-9 ? { near: [Math.abs(x - r2(x)) > 1e-9, Math.abs(y - r2(y)) > 1e-9] } : {}) }; };
 export const n = (v: number): string => (v < 0 ? `−${-v}` : String(v));
 export const co = (m: number): string => (m === 1 ? '' : m === -1 ? '−' : n(m));
 export const tail = (b: number): string => (b === 0 ? '' : ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}`);
-export const eqText = (m: number, b: number): string => `y = ${co(m)}x${tail(b)}`;
+export const eqText = (m: number, b: number): string => (m ? `y = ${co(m)}x${tail(b)}` : `y = ${n(b)}`);
 // the second equation as written: "same line" is shown multiplied by k (2y = 4x + 8)
 export const eq2Text = (s: Sys): string => (s.kind === 'many' && s.k ? `${s.k}y = ${co(s.k * s.m1)}x${tail(s.k * s.b1)}` : eqText(s.m2, s.b2));
 
@@ -43,12 +46,14 @@ export function SysCard({ label, children, c, on = true, small = false, tiny = f
 // the graph: x −1 … 7 (wider when the solution is), y −4 … 12; line 1, line 2 (drawn in), the crossing point
 // (it. 1030) `pr`: line 1, line 2, the crossing point moved by the story (0 … 1); `at`: an x tried, a plumb line with both y's
 export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, fs = 11, pr, at }: { s: Sys; st?: number; label?: boolean; id?: string; W?: number; H?: number; fs?: number; pr?: [number, number, number]; at?: number }): ReactElement {
-  const xl = Math.min(-1, s.x - 1), xh = Math.max(7, s.x + 1), yl = Math.min(-4, s.y - 2), yh = Math.max(12, s.y + 2);
+  const xl = Math.min(-1, Math.floor(s.x - 1)), xh = Math.max(7, Math.ceil(s.x + 1)), yl = Math.min(-4, Math.floor(s.y - 2)), yh = Math.max(12, Math.ceil(s.y + 2));
   const L = 23 + fs, T = 10, R = W - 10, B = H - 17 - fs, k = fs / 11, lit = pr ? pr[2] : st >= 3 ? 1 : 0;
   const X = (x: number) => L + ((x - xl) / (xh - xl)) * (R - L), Y = (y: number) => B - ((y - yl) / (yh - yl)) * (B - T);
   const xs: number[] = [], ys: number[] = [];
-  for (let x = xl; x <= xh; x++) xs.push(x);
-  for (let y = yl; y <= yh; y++) ys.push(y);
+  // (the hand's own can cross far away: fewer lines)
+  const by = (d: number, most: number) => (d <= most ? 1 : [2, 5, 10, 20, 50, 100].find(q => d / q <= 12) ?? 200), sx = by(xh - xl, 14), sy = by(yh - yl, 24);
+  for (let x = Math.ceil(xl / sx) * sx; x <= xh; x += sx) xs.push(x);
+  for (let y = Math.ceil(yl / sy) * sy; y <= yh; y += sy) ys.push(y);
   const line = (m: number, b: number, c: string, on: boolean, w: number, v?: number) => (
     <line clipPath={`url(#${id}c)`} x1={X(xl)} y1={Y(m * xl + b)} x2={X(xh)} y2={Y(m * xh + b)} stroke={c} strokeWidth={w * k} opacity={v === 0 ? 0 : 1} strokeLinecap="round" pathLength={1} strokeDasharray="1"
       style={{ strokeDashoffset: v !== undefined ? 1 - v : on ? 0 : 1, transition: v !== undefined ? 'none' : 'stroke-dashoffset 1.3s ease', filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.6))' }} />
@@ -72,7 +77,7 @@ export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, f
         <g style={{ opacity: lit, transition: pr ? 'none' : 'opacity .5s' }}>
           <circle cx={X(s.x)} cy={Y(s.y) + 2} r={10 * k} fill="#000" opacity={0.5} />
           <circle cx={X(s.x)} cy={Y(s.y)} r={9 * k} fill={`url(#${id}p)`} stroke="#500724"><animate attributeName="r" values={`${9 * k};${12 * k};${9 * k}`} dur="1.6s" repeatCount="indefinite" /></circle>
-          {label && (() => { const f2 = fs * 1.4, t = `(${n(s.x)}, ${n(s.y)})`, wd = t.length * f2 * 0.56 + f2 * 0.8, side = X(s.x) + 16 * k + wd > R ? -1 : 1, cx = X(s.x) + side * (15 * k + wd / 2), up = Y(s.y) - f2 * 2.1 > T ? -1 : 1, cy = Y(s.y) + up * f2 * 1.15;
+          {label && (() => { const f2 = fs * 1.4, t = `${s.near ? '≈ ' : ''}(${n(s.x)}, ${n(s.y)})`, wd = t.length * f2 * 0.56 + f2 * 0.8, side = X(s.x) + 16 * k + wd > R ? -1 : 1, cx = X(s.x) + side * (15 * k + wd / 2), up = Y(s.y) - f2 * 2.1 > T ? -1 : 1, cy = Y(s.y) + up * f2 * 1.15;
             return <g><rect x={cx - wd / 2} y={cy - f2 * 0.78} width={wd} height={f2 * 1.56} rx={f2 * 0.45} fill="#2a0f20" fillOpacity={0.92} stroke={SY_P} strokeWidth={1.3} /><text x={cx} y={cy + f2 * 0.35} textAnchor="middle" fontSize={f2} fontWeight={800} fill="#fbcfe8">{t}</text></g>; })()}
         </g>
       )}

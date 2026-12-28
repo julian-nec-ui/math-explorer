@@ -3,7 +3,7 @@ import { num } from './pad';
 
 export type FigKind = 'cylinder' | 'cone' | 'cutcone' | 'sphere' | 'cube' | 'cuboid' | 'pyramid' | 'cutpyramid' | 'triangle' | 'rectangle' | 'square' | 'circle' | 'parallelogram' | 'trapezoid';
 export type Nums = Record<string, number>;
-export const LET: Record<string, string> = { r: '#46e08a', R: '#ffa552', h: '#c3a8ff', a: '#ffe066', b: '#46e08a', c: '#ffa552', B: '#ffa552', A: '#ffa552' };
+export const LET: Record<string, string> = { r: '#46e08a', R: '#ffa552', h: '#c3a8ff', a: '#ffe066', b: '#46e08a', c: '#ffa552', B: '#ffa552', A: '#ffa552', s: '#ff9ed2' };
 /** how much we look at them from above, and what is left of a height seen so */
 export const K = 0.34, C = 0.94;
 const P3 = 3.14, f = num;

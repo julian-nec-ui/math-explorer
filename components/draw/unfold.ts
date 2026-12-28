@@ -78,7 +78,7 @@ export const unfoldKind = (pad: Pad, { touch }: { touch: boolean }): Kind => {
     keeps: () => { keep = !!net && !done; return keep; },
     set: (n, v) => {
       if (!net || !want || !done) return; const m = net, a = { r: m.r, h: m.h, k: m.k }, b = { ...want, [n]: clamp(v, 1, 40) }, kb = size(b.r, b.h); want = b; pad.stop(); pad.tags = [];
-      pad.out({ vals: vals(), drawn: true });
+      pad.out({ vals: vals(), drawn: true, head: [] }); void pad.tell('', `${n} = ${num(b[n as 'r' | 'h'])}`);
       void pad.tween(650, t => { m.roll = 1 - ease(t); }).then(() => pad.tween(450, t => { const e = ease(t); m.r = mix(a.r, b.r, e); m.h = mix(a.h, b.h, e); m.k = mix(a.k, kb, e); })).then(() => { m.r = b.r; m.h = b.h; m.k = kb; label(); return pad.rest(500); }).then(() => roll(1100)).then(end);
     },
     show: async how => {

@@ -7,11 +7,11 @@ import { COL, ease, int, mix, num, type Kind, type Pad, type Part, type Tag } fr
 
 /** a line, and its equation as the page writes it (the same line twice: 2y = 4x + 8) */
 export type SysLine = { m: number; b: number; eq: string };
-export type SysAsk = { lines: [SysLine, SysLine]; any: boolean; touch: boolean };
+export type SysAsk = { lines: [SysLine, SysLine]; any: boolean; touch: boolean; drew?: (p: Curve, q: Curve) => void };
 type Shown = { n: Curve; from: number; to: number; c: string; dash?: boolean };
 const C1 = '#f2b84b', C2 = '#3cc4b4', CP = '#f472b6';
 
-export const systemsKind = (pad: Pad, { lines, any, touch }: SysAsk): Kind => {
+export const systemsKind = (pad: Pad, { lines, any, touch, drew }: SysAsk): Kind => {
   const T = lines.map(l => ({ ...linear(l.m, l.b), eq: l.eq })), same = lines[0].m === lines[1].m;
   let a: Axes, got: Shown[] = [], ghost: Shown | null = null, trace: Pt[] | null = null, meet: { at: Pt; r: number; tag: string } | null = null;
   const crossing = (p: Curve, q: Curve): Pt | null => (p.a === q.a ? null : P((q.b - p.b) / (p.a - q.a), p.f((q.b - p.b) / (p.a - q.a))));
@@ -43,7 +43,7 @@ export const systemsKind = (pad: Pad, { lines, any, touch }: SysAsk): Kind => {
   const pair = (n: Curve) => { const b = `Start at ${num(n.b)} on the y axis`; return n.a ? `${b}. Go ${num(Math.abs(n.a))} ${n.a < 0 ? 'down' : 'up'} for each 1 to the right.` : `${b}, and stay level.`; };
   const askNow = () => pad.tell('', any ? (got.length ? 'Now the second line' : `Draw the first line${touch ? ' with your finger' : ''}`) : `Draw line ${got.length + 1}: ${T[got.length].eq}`, any ? (got.length ? 'It may cross the first one, or not.' : 'From left to right, up, down or level.') : lines[1].eq !== T[1].eq || got.length === 0 || !same ? pair(T[got.length]) : pair(T[1]));
   const end = async () => {
-    const [p, q] = got.map(g => g.n), at = crossing(p, q); pad.out({ drawn: true });
+    const [p, q] = got.map(g => g.n), at = crossing(p, q); if (any) drew?.(p, q); pad.out({ drawn: true });
     if (!at) return p.b === q.b ? pad.tell('ok', 'The same line twice', 'Every point is on both: endless answers.') : pad.tell('ok', 'They never meet', `Both go ${p.a === 0 ? 'level' : `${num(Math.abs(p.a))} ${p.a < 0 ? 'down' : 'up'} for each 1 to the right`}: parallel lines, no answer.`);
     const seen = at.x >= a.x[0] && at.x <= a.x[1] && at.y >= a.y[0] && at.y <= a.y[1];
     return pad.tell('ok', `They meet at (${num(at.x)}, ${num(at.y)})`, seen ? `x = ${num(at.x)} and y = ${num(at.y)}: that point is on both lines, the answer.` : 'That point is outside the board.', [['meet', dotAt(at)]]);

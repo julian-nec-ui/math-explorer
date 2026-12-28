@@ -28,7 +28,7 @@ function opts4(r: Rng, right: string, wrong: string[]): string[] {
   for (let i = 1; o.length < 4; i++) { const w = `${right} + ${i}`; if (!o.includes(w)) o.push(w); }
   return r.shuffle(o);
 }
-const choice = (r: Rng, right: string, wrong: string[]) => ({ ans: { t: 'choice' as const, v: right, opts: opts4(r, right, wrong) }, answer: right });
+export const choice = (r: Rng, right: string, wrong: string[]) => ({ ans: { t: 'choice' as const, v: right, opts: opts4(r, right, wrong) }, answer: right });
 
 // ——— a board's picture, its parts growing one after the other while the page is read (all there at once elsewhere) ———
 export function Grow({ keys: k0, open = false, q = false, w = 330, h = 210, children }: { keys: string[]; open?: boolean; q?: boolean; w?: number; h?: number; children: (p: Record<string, number>, w: number, h: number) => ReactNode }): ReactElement {
@@ -372,10 +372,3 @@ export const RD_LEVELS: { id: string; label: string; color: string; kinds: RdKin
   { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['mixlike', 'mul', 'div', 'rat'], lv: 2, what: 'times, divided by, no root on the bottom' },
   { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['mixlike', 'rat', 'conj', 'cmp', 'div'], lv: 3, what: 'the other half, bigger numbers' },
 ];
-
-/** the makers of the six, by subject, and by a lesson's id (lt1 → Like terms) */
-type AnyMaker = (kind: never, r: Rng, lv: number) => ProbQ;
-export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ, radicals: makeRdQ };
-export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS, radicals: RD_LEVELS };
-const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic', rd: 'radicals' };
-export const g8MakeById = (id: string): AnyMaker | undefined => G8_MAKE[BY_ID[id.slice(0, 2)]];

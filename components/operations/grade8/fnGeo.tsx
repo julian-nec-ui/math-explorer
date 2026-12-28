@@ -7,6 +7,10 @@ import { type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 export const FN_X = '#f2b84b', FN_Y = '#a78bfa', FN_F = '#3cc4b4';
 export type FnRule = { t: string; f: (x: number) => number; xs: number[]; m?: number; b?: number };
+const r4 = (v: number) => Math.round(v * 10000) / 10000 || 0;
+/** (it. 1145) the hand's own: a line, or a parabola as its equation is written there */
+export type FnDrawn = { m: number; b: number } | { a: number; h: number; k: number; t: string };
+export const drawnRule = (d: FnDrawn): FnRule => { if ('m' in d) return { ...linRule(d.m, d.b), ...(d.m ? {} : { t: `0x${d.b ? ` ${d.b < 0 ? '−' : '+'} ${Math.abs(d.b)}` : ''}` }), f: x => r4(d.m * x + d.b) }; const c = Math.round(d.h); return { t: d.t, f: x => r4(d.a * (x - d.h) ** 2 + d.k), xs: [-2, -1, 0, 1, 2].map(i => c + i) }; };
 // a linear rule y = mx + b, written as a child reads it
 export const linRule = (m: number, b: number, xs = [0, 1, 2, 3]): FnRule => ({
   t: `${m === 1 ? '' : m === -1 ? '−' : m < 0 ? `−${-m}` : m}x${b === 0 ? '' : b < 0 ? ` − ${-b}` : ` + ${b}`}`, f: x => m * x + b, xs, m, b,
@@ -17,7 +21,8 @@ export const neg = (v: number): string => (v < 0 ? `−${-v}` : String(v));
 // f(2) = 2·2 + 1 (the rule with x put in)
 export const putIn = (r: FnRule, x: number): string => {
   const sx = x < 0 ? `(${neg(x)})` : String(x);
-  return r.t.replace(/^(\d+)x/, `$1·${sx}`).replace(/^−(\d+)x/, `−$1·${sx}`).replace(/^−x/, `−${sx}`).replace(/^x²/, `${sx}²`).replace(/^x/, sx);
+  // (in a bracket, (x − 1)², a minus needs none of its own)
+  return r.t.replace(/(\d)(?=[x(])/, '$1·').replace('x', r.t.includes('(x') ? neg(x) : sx);
 };
 
 const serif = "Georgia, 'Times New Roman', serif";
@@ -50,7 +55,7 @@ export function Machine({ r, spin = false, style }: { r: FnRule; spin?: boolean;
 // (it. 1030) `ps`: each point 0 … 1 (first across to x, then up to f(x)); `cv`: the line drawn as far as this; `step`: its slope as a
 // stair, 0 … 1; `at`: a number tried, a gold ball on the line
 export function FGraph({ r, n, curve, W = 320, H = 300, fs = 11, ps, cv, step = 0, at }: { r: FnRule; n: number; curve: boolean; W?: number; H?: number; fs?: number; ps?: number[]; cv?: number; step?: number; at?: number }): ReactElement {
-  const ys = r.xs.map(r.f), lo = Math.min(0, ...ys) - 1, hi = Math.max(...ys) + 1, xl = Math.min(0, ...r.xs) - 1, xh = Math.max(...r.xs) + 1;
+  const ys = r.xs.map(r.f), lo = Math.min(0, ...ys) - 1, hi = Math.max(0, ...ys) + 1, xl = Math.min(0, ...r.xs) - 1, xh = Math.max(...r.xs) + 1;
   const L = 19 + fs, T = 10, R = W - 10, B = H - 15 - fs, k = fs / 11;
   const dash = { stroke: FN_X, strokeWidth: 1.6 * k, strokeDasharray: '5 5', strokeLinecap: 'round' as const };
   const X = (x: number) => L + ((x - xl) / (xh - xl)) * (R - L), Y = (y: number) => B - ((y - lo) / (hi - lo)) * (B - T);
@@ -58,7 +63,9 @@ export function FGraph({ r, n, curve, W = 320, H = 300, fs = 11, ps, cv, step = 
   for (let i = 0; i <= 80; i++) { const x = xl + 0.3 + ((xh - xl - 0.6) * i) / 80, y = r.f(x); if (y < lo || y > hi) continue; d += `${d ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; }
   const xt: number[] = [], yt: number[] = [];
   for (let x = Math.ceil(xl); x <= xh; x++) xt.push(x);
-  for (let y = Math.ceil(lo); y <= hi; y++) yt.push(y);
+  // (a steep one of the hand's own: fewer lines)
+  const ys1 = hi - lo > 30 ? [5, 10, 20, 50, 100].find(s => (hi - lo) / s <= 14) ?? 200 : 1;
+  for (let y = Math.ceil(lo / ys1) * ys1; y <= hi; y += ys1) yt.push(y);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block' }} role="img" aria-label="the graph of the function">
       <defs><radialGradient id="fngold" cx=".35" cy=".3"><stop offset="0" stopColor="#fff3c9" /><stop offset=".5" stopColor={FN_X} /><stop offset="1" stopColor="#9c6a12" /></radialGradient><clipPath id="fnclip"><rect x={L} y={T} width={R - L} height={B - T} rx={10} /></clipPath><radialGradient id="fnpt" cx=".35" cy=".3"><stop offset="0" stopColor="#e9dcff" /><stop offset=".55" stopColor={FN_Y} /><stop offset="1" stopColor="#5b3fb0" /></radialGradient></defs>

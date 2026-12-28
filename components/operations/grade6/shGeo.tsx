@@ -2,7 +2,7 @@
 // piece that moves and makes a rectangle of it, the little squares inside. The figure only follows the story's parts: g outline, s letters, t the way
 // round, m the piece that moves, q the squares
 import type { ReactElement } from 'react';
-import { rngOf } from '../../testing/model/probModel';
+import { rngOf, type Rng } from '../../testing/model/probModel';
 import { cl, ease } from '../../math/num';
 import { remK } from '../../math/remK';
 
@@ -12,11 +12,17 @@ export const L = { a: '#ffe066', b: '#46e08a', h: '#c3a8ff', c: '#ffa552', B: '#
 /** `d`: how far the top left corner stands from the bottom left one */
 export type ShEx = { k: number; v: Record<string, number>; d: number };
 const LEAN = [[3, 4, 5], [6, 8, 10], [4, 3, 5], [5, 12, 13], [8, 6, 10]], TRI = [[6, 4, 3, 5, 5], [14, 12, 5, 13, 15], [21, 8, 6, 10, 17], [9, 12, 0, 15, 12], [4, 3, 0, 5, 3], [8, 6, 0, 10, 6], [12, 8, 6, 10, 10], [10, 12, 5, 13, 13], [16, 6, 8, 10, 10]];
-export const shExamples = (seed: number): ShEx[] => {
-  const g = rngOf(Math.max(1, Math.round(seed)) * 6101 + 5), a = g.int(4, 11), [d, h, b] = LEAN[g.int(0, 4)], [c, th, td, ta, tb] = TRI[g.int(0, 8)], [e, zh, zl] = LEAN[g.int(0, 4)], zb = g.int(3, 8);
-  return [{ k: 0, v: { a, b: g.int(0, 4) === 0 ? a : g.int(2, Math.max(2, a - 1)) }, d: 0 }, { k: 1, v: { a: d + g.int(2, 6), b, h }, d }, { k: 2, v: { a: ta, b: tb, c, h: th }, d: td }, { k: 3, v: { B: zb + 2 * e, b: zb, h: zh, l: zl }, d: e }, { k: 4, v: { r: g.int(2, 9) }, d: 0 }];
+/** one of them: a whole height, whole sides. `lv` 0: small ones, easy to count */
+export const makeSh = (g: Rng, k: number, lv = 1): ShEx => {
+  const lean = LEAN[lv ? g.int(0, 4) : g.pick([0, 2])];
+  if (k === 0) { const a = g.int(4, lv ? 11 : 8); return { k, v: { a, b: g.int(0, 4) === 0 ? a : g.int(2, Math.min(lv ? 10 : 5, a - 1)) }, d: 0 }; }
+  if (k === 1) { const [d, h, b] = lean; return { k, v: { a: d + g.int(2, 6), b, h }, d }; }
+  if (k === 2) { const [c, h, d, a, b] = TRI[lv ? g.int(0, 8) : g.pick([0, 4, 5, 8])]; return { k, v: { a, b, c, h }, d }; }
+  if (k === 3) { const [d, h, l] = lean, b = g.int(3, 8); return { k, v: { B: b + 2 * d, b, h, l }, d }; }
+  return { k, v: { r: g.int(2, lv ? 9 : 5) }, d: 0 };
 };
-const f2 = (x: number) => String(Math.round(x * 100) / 100);
+export const shExamples = (seed: number): ShEx[] => { const g = rngOf(Math.max(1, Math.round(seed)) * 6101 + 5); return SH_TABS.map((_, k) => makeSh(g, k)); };
+export const f2 = (x: number) => String(Math.round(x * 100) / 100);
 export type ShText = { sides: string; round: string; inside: string; ans: string; rule: string };
 export const shText = ({ k, v }: ShEx): ShText => (k === 0 ? { sides: `a = ${v.a}, b = ${v.b}`, round: `2 · (${v.a} + ${v.b}) = ${2 * (v.a + v.b)}`, inside: `${v.b} rows of ${v.a} squares`, ans: `${v.a} · ${v.b} = ${v.a * v.b}`, rule: 'a · b' }
   : k === 1 ? { sides: `a = ${v.a}, b = ${v.b}, h = ${v.h}`, round: `2 · (${v.a} + ${v.b}) = ${2 * (v.a + v.b)}`, inside: `a rectangle ${v.a} by ${v.h}`, ans: `${v.a} · ${v.h} = ${v.a * v.h}`, rule: 'a · h' }
@@ -27,13 +33,20 @@ export const SH_REST = ['g', 's', 't', 'm', 'q'];
 
 type Q = [number, number];
 const pt = (p: Q[]) => p.map(q => q.map(x => x.toFixed(2)).join(',')).join(' ');
-export function ShapeFig({ e, p, w, h, id = 'shf' }: { e: ShEx; p: Record<string, number>; w: number; h: number; id?: string }): ReactElement {
+/** `room`: keep the place for what moves (a twin, a circle's slices); without it the shape is as big as it can be */
+export function ShapeFig({ e, p, w, h, id = 'shf', room = true }: { e: ShEx; p: Record<string, number>; w: number; h: number; id?: string; room?: boolean }): ReactElement {
   const { k, v, d } = e, P = (n: string) => cl(p[n] ?? 0), m = ease(P('m')), q = P('q'), g = P('g'), s = P('s'), t = P('t'), H = v.h ?? v.b, r = v.r ?? 0, fs = Math.max(12.5, Math.min(19 * remK(), h * 0.062));
   // what it is made of, in units, y up: its corners, the piece that moves, the rectangle it makes
   const C: Q[] = k === 0 ? [[0, 0], [v.a, 0], [v.a, v.b], [0, v.b]] : k === 1 ? [[0, 0], [v.a, 0], [v.a + d, H], [d, H]] : k === 2 ? [[0, 0], [v.c, 0], [d, H]] : k === 3 ? [[0, 0], [v.B, 0], [v.B - d, H], [d, H]] : [];
-  const wide = k === 0 ? v.a : k === 1 ? v.a + d : k === 2 ? v.c + d : k === 3 ? v.B + v.b + d : 2 * r + Math.PI * r + 1.2 * r, tall = k === 4 ? 2 * r : H, pad = fs * 2.7, u = Math.min((w - 2 * fs * (k === 4 ? 2 : 4.1)) / wide, (h - 2 * pad) / tall);
-  const x0 = (w - wide * u) / 2, y0 = (h + tall * u) / 2, S = ([x, y]: Q): Q => [x0 + x * u, y0 - y * u], line = { fill: 'none', strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }, lw = Math.max(2.6, fs * 0.2), col = SH_COL[k];
-  const letter = (n: string, a: Q, b: Q, out: Q, val = v[n], on = s) => { const A = S(a), B = S(b), gap = fs * 1.05, wd = String(val).length + 4; return <g key={n} opacity={on}><line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={L[n]} strokeWidth={lw * 1.15} strokeLinecap="round" /><text x={(A[0] + B[0]) / 2 + out[0] * (gap * 0.6 + wd * fs * 0.27)} y={(A[1] + B[1]) / 2 - out[1] * gap + fs * 0.35} textAnchor="middle" fontSize={fs} fontWeight={800} fill={L[n]}>{n} = {val}</text></g>; };
+  const wide = k === 0 ? v.a : k === 1 ? v.a + d : k === 2 ? v.c + (room ? d : 0) : k === 3 ? v.B + (room ? v.b + d : 0) : 2 * r + (room ? Math.PI * r + 1.2 * r : 0), tall = k === 4 ? 2 * r : H, pad = fs * 2.7;
+  // (a triangle's left side is steep: its letter needs room before the height's measuring line — `ex` further left)
+  const half = (n: string) => (String(v[n]).length + 4) * 0.3 * fs, off = (n: string, nx: number, ny: number) => half(n) * Math.abs(nx) + fs * (0.42 * Math.abs(ny) + 0.6), size = (more: number) => Math.min((w - 2 * fs * (k === 4 ? 2 : 4.1) - more) / wide, (h - 2 * pad) / tall);
+  const len = Math.hypot(d, H), need = k === 2 ? off('b', H / len, d / len) * (H / len) + half('b') - fs * 0.6 : 0, ex = k === 2 ? Math.max(0, need - (d * size(need)) / 2) : 0, u = size(ex);
+  const x0 = (w - wide * u + ex) / 2, y0 = (h + tall * u) / 2, S = ([x, y]: Q): Q => [x0 + x * u, y0 - y * u], line = { fill: 'none', strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }, lw = Math.max(2.6, fs * 0.2), col = SH_COL[k];
+  // (while a twin turns over the shape, no words in its way)
+  const hush = k > 1 && k < 4 ? cl(1 - 5 * Math.min(m, 1 - m)) : 1;
+  // (a side's letter stands off it along its own normal, by half the word's box: never on the line, however it leans)
+  const letter = (n: string, a: Q, b: Q, out: Q, val = v[n], on = s) => { const A = S(a), B = S(b), l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx0 = (B[1] - A[1]) / l, ny0 = (A[0] - B[0]) / l, sg = nx0 * out[0] - ny0 * out[1] < 0 ? -1 : 1, nx = nx0 * sg, ny = ny0 * sg, far = off(n, nx, ny); return <g key={n} opacity={on}><line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={L[n]} strokeWidth={lw * 1.15} strokeLinecap="round" /><text x={(A[0] + B[0]) / 2 + nx * far} y={(A[1] + B[1]) / 2 + ny * far + fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight={800} fill={L[n]} opacity={hush}>{n} = {val}</text></g>; };
   const cells = (x: number, y: number, cw: number, ch: number, on: number) => { const all = cw * ch, n = Math.round(all * on), out: ReactElement[] = []; if (!n) return null; for (let i = 0; i < n; i++) { const [X, Y] = S([x + (i % cw), y + Math.floor(i / cw) + 1]); out.push(<rect key={i} x={X + 0.6} y={Y + 0.6} width={Math.max(0.5, u - 1.2)} height={Math.max(0.5, u - 1.2)} rx={Math.min(3, u * 0.12)} fill={col} opacity={0.34} />); } return <g>{out}</g>; };
   // (the way round: a gold line that runs along the edge and fades at its end)
   const round = (d0: string) => t > 0 && t < 1 && <path d={d0} {...line} stroke="#fff3c9" strokeWidth={lw * 1.9} pathLength={1} strokeDasharray={`${t} 1`} opacity={t > 0.92 ? (1 - t) / 0.08 : 1} />;
@@ -51,7 +64,7 @@ export function ShapeFig({ e, p, w, h, id = 'shf' }: { e: ShEx; p: Record<string
         </g>
         {/* (r under the circle's own middle line: outside it, clear of its edge) */}
         <g opacity={s}><line x1={O[0]} y1={O[1]} x2={O[0] + R} y2={O[1]} stroke={L.r} strokeWidth={lw * 1.15} strokeLinecap="round" /><circle cx={O[0]} cy={O[1]} r={lw * 1.3} fill={L.r} /><text x={O[0]} y={O[1] + R + fs * 1.5} textAnchor="middle" fontSize={fs} fontWeight={800} fill={L.r}>r = {r}</text></g>
-        <g opacity={cl(m * 6 - 5)}><text x={at[0] + step * N * 0.5} y={O[1] + R / 2 + fs * 1.5} textAnchor="middle" fontSize={fs} fontWeight={800} fill="#fff3c9">{f2(3.14 * r)}</text><text x={at[0] + step * (N + 0.6) + fs * 0.6} y={O[1] + fs * 0.35} fontSize={fs} fontWeight={800} fill={L.r}>r</text></g>
+        {m > 0.84 && <g opacity={cl(m * 6 - 5)}><text x={at[0] + step * N * 0.5} y={O[1] + R / 2 + fs * 1.5} textAnchor="middle" fontSize={fs} fontWeight={800} fill="#fff3c9">{f2(3.14 * r)}</text><text x={at[0] + step * (N + 0.6) + fs * 0.6} y={O[1] + fs * 0.35} fontSize={fs} fontWeight={800} fill={L.r}>r</text></g>}
       </svg>
     );
   }
@@ -78,7 +91,7 @@ export function ShapeFig({ e, p, w, h, id = 'shf' }: { e: ShEx; p: Record<string
       {k === 2 && <>{letter('c', C[0], C[1], [0, -1])}{m <= 0 && <>{letter('a', C[1], C[2], [1, 0.2])}{letter('b', C[0], C[2], [-1, 0.2])}</>}</>}
       {k === 3 && <>{letter('B', C[0], C[1], [0, -1])}{letter('b', C[2], C[3], [0, 1])}</>}
       {/* (the height: dashed inside, its own measuring line at the left) */}
-      {k > 0 && (() => { const top = k === 2 ? d : d, A = S([top, 0]), B = S([top, H]), X = S([k === 2 || k === 3 ? Math.min(0, d) : 0, 0])[0] - fs * 1.1; return <g opacity={s}><line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={L.h} strokeWidth={lw} strokeDasharray="7 7" /><path d={`M${X - 4} ${A[1]}h8M${X - 4} ${B[1]}h8M${X} ${A[1]}V${B[1]}`} stroke={L.h} strokeWidth={lw * 0.6} fill="none" /><text x={X} y={B[1] - fs * 0.6} textAnchor="middle" fontSize={fs} fontWeight={800} fill={L.h}>h = {H}</text></g>; })()}
+      {k > 0 && (() => { const top = k === 2 ? d : d, A = S([top, 0]), B = S([top, H]), X = S([0, 0])[0] - fs * 1.1 - ex; return <g opacity={s}><line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={L.h} strokeWidth={lw} strokeDasharray="7 7" /><path d={`M${X - 4} ${A[1]}h8M${X - 4} ${B[1]}h8M${X} ${A[1]}V${B[1]}`} stroke={L.h} strokeWidth={lw * 0.6} fill="none" /><text x={X} y={B[1] - fs * 0.6} textAnchor="middle" fontSize={fs} fontWeight={800} fill={L.h} opacity={hush}>h = {H}</text></g>; })()}
     </svg>
   );
 }

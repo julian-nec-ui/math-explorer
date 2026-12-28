@@ -19,7 +19,7 @@ const DRAW_WORDS: Partial<Record<MathOp, DrawWords>> = {
   shapes: { it: 'the shape' },
   waves: { it: 'the wave', any: [/Any wave/, 'Any wave: you draw one, and the board reads its height and its length.'] },
   volume: { it: 'the solid, one part after the other,' },
-  areas: { it: 'a cylinder, opened out,' },
+  areas: { it: 'a solid, opened out,' },
   pythagoras: { it: 'the triangle', any: [/Any/, 'Any: you draw a right triangle, and the board measures its sides.'] },
 };
 export const drawStop = (op: MathOp): Stop => { const { it, any } = DRAW_WORDS[op]!; return {

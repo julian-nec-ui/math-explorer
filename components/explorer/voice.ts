@@ -57,6 +57,8 @@ const spokenMath = (t: string) => t
   .replace(/²(?=[A-Za-zπ])/g, '² times ').replace(/³(?=[A-Za-zπ])/g, '³ times ')
   // (it. 1065) the new subjects: "√Δ" is "the square root of delta", "±" "plus or minus"
   .replace(/√/g, ' the square root of ').replace(/Δ/g, ' delta ').replace(/±/g, ' plus or minus ').replace(/≈/g, ' about ')
+  // (it. 1145) "π/2", "sin 2x": pi over 2, sine 2 x
+  .replace(/π\/(\d)/g, 'π over $1').replace(/\bsin(?= (?:\d*x\b|π|\d))/g, 'sine').replace(/\bcos(?= (?:\d*x\b|π|\d))/g, 'cosine')
   .replace(/²/g, ' squared').replace(/³/g, ' to the power of 3').replace(/π/g, ' pi ')
   // (it. 1113) "r′", "B′": the natural voice may not know the sign, as with "d₁"
   .replace(/′/g, ' prime')

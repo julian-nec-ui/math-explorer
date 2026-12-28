@@ -12,7 +12,7 @@ export const quad = (a: number, b: number, c: number): Quad => {
   const h = -b / 2 / a, k = c - (b * b) / 4 / a, D = b * b - 4 * a * c, s = `${times(a, 'x²')}${b ? plus(b, 'x') : ''}${plus(c)}`;
   return { ...parabola(a, h, k), eq: `y = ${s}`, q: [a, b, c], zero: `${s} = 0`, roots: D < -1e-9 ? [] : D > 1e-9 ? [(-b - Math.sqrt(D)) / 2 / a, (-b + Math.sqrt(D)) / 2 / a].sort((x, y) => x - y) : [h] };
 };
-export type GraphAsk = { sort: 'functions' | 'quadratic' | 'waves'; T: Curve | Quad; any: boolean; touch: boolean };
+export type GraphAsk = { sort: 'functions' | 'quadratic' | 'waves'; T: Curve | Quad; any: boolean; touch: boolean; /** the hand's own one was read, or changed */ drew?: (n: Curve) => void };
 type Shown = { n: Curve; from: number; to: number; c: string };
 type Dot = { at: Pt; c: string; r: number; tag?: string; to?: [number, number] };
 const isQuad = (n: Curve): n is Quad => 'roots' in n;
@@ -99,6 +99,8 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
     for (const A of [1, 2, 3, -1, -2, -3]) if (A * a0 > 0 && A / a0 > 0.5 && A / a0 < 2.1) for (let i = -2; i <= 2; i++) for (let j = -reach; j <= reach; j++) { const B = Math.round(-2 * A * h) + i, C = Math.round(A * h * h + k) + j; if (Math.abs(B) > 12 || Math.abs(C) > 50) continue; const n = quad(A, B, C), whole = n.roots.length > 0 && n.roots.every(x => Math.abs(x - Math.round(x)) < 1e-9); out.push({ ...n, off: offTo(r.p, n.f, n.d, sc), cost: (whole ? 0 : 0.035) + (Math.abs(A) === 1 ? 0 : 0.03) }); }
     return out.sort((x, y) => x.off + x.cost - y.off - y.cost);
   };
+  // (none with whole numbers lies near, it is too wide: the neat one, written the same way)
+  const asQuad = (n: Curve): Curve => (n.kind === 'parabola' ? { ...quad(n.a, -2 * n.a * n.h, Math.round((n.a * n.h * n.h + n.k) * 4) / 4), off: n.off, cost: n.cost } : n);
   const read = async (raw: Pt[]) => {
     const q = raw.map(a.toG), sc = s(), r = readGraph(q, sc);
     if (!r.ok) return r.why === 'back' ? pad.nope(raw, 'It turns back', 'One x would have two values of y. Go from left to right only once.') : r.why === 'steep' ? pad.nope(raw, 'Too short or too steep', 'Go from left to right, over more of the board.') : pad.nope(raw, 'Too wavy to read', 'Try again, a little slower, in one go.');
@@ -106,11 +108,11 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
     if (any && quads && g.kind !== 'parabola') return pad.nope(raw, `That is ${NAME[g.kind]}`, 'Here we draw parabolas: down and up again, or up and down.');
     if (any && isWave && g.kind !== 'wave') return pad.nope(raw, `That is ${NAME[g.kind]}`, 'Draw at least one whole wave: up, down, and back to the middle.');
     if (any && sort === 'functions' && g.kind === 'wave') { const p = g.tried.find(t => t.kind === 'parabola'); if (!p || p.off > 0.42) return pad.nope(raw, 'That is a wave', 'Here we draw lines and parabolas.'); g = { ...g, ...p }; }
-    const wholes = quads && g.kind === 'parabola' ? wholeQuad(g) : null, near: Curve[] = wholes?.length ? wholes : neatCurves(g, g, sc), n = near[0], off = offTo(even(q, 120), T.f, T.d, sc);
+    const wholes = quads && g.kind === 'parabola' ? wholeQuad(g) : null, near: Curve[] = wholes?.length ? wholes : quads ? neatCurves(g, g, sc).map(asQuad) : neatCurves(g, g, sc), n = near[0], off = offTo(even(q, 120), T.f, T.d, sc);
     if (!n) return pad.nope(raw, 'Too steep to read', 'Draw it a little wider.');
     pad.out({ drawn: true });
     if (any) {
-      now = n;
+      now = n; ask.drew?.(n);
       const more = (wholes ? wholes.slice(1).filter(m => m.off < n.off + 0.14) : others(g, near, sc).filter(m => !isWave || /sin|cos/.test(m.eq))).slice(0, 2), [t, at] = about(n);
       await pad.tell('ok', `Yours: ${n.eq}`, t, [['Yours', () => { void lay(raw, q, n, COL.yours).then(() => show(n)); }], [at, pop(points(n))]]);
       pad.out({ chips: more.map(m => ({ t: m.eq, pick: () => turnTo(m) })) });
@@ -123,7 +125,7 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
   /** the curve bends to this one */
   const turnTo = (n: Curve) => {
     const c = curve; if (!c) return;
-    pad.stop(); trace = null; ghost = null; dots = []; pad.tags = []; now = n; show(n); table(n); pad.out({ chips: [], drawn: true });
+    pad.stop(); trace = null; ghost = null; dots = []; pad.tags = []; now = n; ask.drew?.(n); show(n); table(n); pad.out({ chips: [], drawn: true });
     const was = c.n, b0 = a; fit(); const b1 = a; a = b0;
     const same = b0.x[0] === b1.x[0] && b0.x[1] === b1.x[1] && b0.y[0] === b1.y[0] && b0.y[1] === b1.y[1];
     c.from = Math.min(b0.x[0], b1.x[0]); c.to = Math.max(b0.x[1], b1.x[1]); c.n = { ...n };

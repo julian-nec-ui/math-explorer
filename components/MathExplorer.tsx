@@ -55,7 +55,7 @@ import { usePageTour } from './explorer/usePageTour';
 import { usePageBoard } from './explorer/usePageBoard';
 import { useModeChange } from './explorer/useModeChange';
 import { DrawKey } from './draw/DrawKey';
-import { DRAWN, useAsked } from './draw/asked';
+import { DRAWN, useAsked, giveDrawn } from './draw/asked';
 
 // (Julian, it. 333 — for slow phones) the tests, the lessons and the How to use tour are loaded only when they are
 // first needed (the page starts with less to read); once the page is idle they are fetched anyway (`preload`), so
@@ -266,7 +266,7 @@ export default function MathExplorer(): ReactElement {
                 stop();
                 if (!back && to) problem.selectOp(to);
               }} />}
-            {drawn && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { setDrawing(false); startAnimation(); }}
+            {drawn && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { giveDrawn(activeOp); setDrawing(false); startAnimation(); }}
               onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}
             <RoadmapBack />
             {lessonAsk && <LeaveLessonDialog onStay={() => setLessonAsk(false)} onLeave={() => { setLessonAsk(false); ls.close(); }} />}

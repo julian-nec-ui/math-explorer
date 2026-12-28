@@ -1,3 +1,4 @@
+import { forgetDrawn } from '../draw/asked';
 import { useEffect, useRef, useState } from 'react';
 import { cleanNumber, computeNumber, type FracPart, type FractionParts, type MathOp, type NumberData, type NumberType } from '../math/shared';
 import type { DivisionMethod, DivisionResult } from '../operations/basic/DivisionBoard';
@@ -81,6 +82,7 @@ export function useProblem({ isAnimating, resetResult }: { isAnimating: boolean;
 
   // (`keep`: the board stays mounted if it hasn't run, so it can animate the change — WHOLE | DECIMAL, decimal places)
   const regenerate = (n1: number, n2: number, type: NumberType, op: MathOp = activeOp, decs: DigitCounts = decimalCounts[op], keep = false, mode: 'draw' | 'read' = lineMode, big: boolean = bigNumbers, fr: boolean = fracSlopes) => {
+    forgetDrawn(); // (the hand's own case, on the page's board, goes with the old numbers)
     // Floats get the decimal places chosen for each number. New numbers are never ones the operation can't explain
     // (its `blocked` in the registry, e.g. a fraction with the denominator 0): they are drawn again until they can be
     const blockedFor = OPERATIONS.find(o => o.id === op)?.blocked;
