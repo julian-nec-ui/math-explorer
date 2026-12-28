@@ -3,6 +3,7 @@
 // (it. 945, Julian — mock-up "Functions board", 27d5769c) Functions, grade 8 (8.F.1–3): the rules, the function machine
 // (a 3D plate with its rule; x goes in, f(x) comes out) and the graph (the points, then the line or the curve). Used by
 // the board and by the lessons' pictures
+import { GraphPoint } from './graphPoint';
 import { type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 export const FN_X = '#f2b84b', FN_Y = '#a78bfa', FN_F = '#3cc4b4';
@@ -54,6 +55,7 @@ export function Machine({ r, spin = false, style }: { r: FnRule; spin?: boolean;
 // the graph: x across (gold numbers), f(x) up (violet numbers), n points, the line / curve drawn in
 // (it. 1030) `ps`: each point 0 … 1 (first across to x, then up to f(x)); `cv`: the line drawn as far as this; `step`: its slope as a
 // stair, 0 … 1; `at`: a number tried, a gold ball on the line
+const FN_PT = '#b18cff';
 /** (it. 1146, Julian: the graphs' lines 30% thinner, their points smaller with them) how thick a graph draws for letters `k` times 11px: big letters no longer make
  *  thick lines */
 export const thin = (k: number): number => Math.min(k, 1.36) * 0.7;
@@ -71,7 +73,7 @@ export function FGraph({ r, n, curve, W = 320, H = 300, fs = 11, ps, cv, step = 
   for (let y = Math.ceil(lo / ys1) * ys1; y <= hi; y += ys1) yt.push(y);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block' }} role="img" aria-label="the graph of the function">
-      <defs><radialGradient id="fngold" cx=".35" cy=".3"><stop offset="0" stopColor="#fff3c9" /><stop offset=".5" stopColor={FN_X} /><stop offset="1" stopColor="#9c6a12" /></radialGradient><clipPath id="fnclip"><rect x={L} y={T} width={R - L} height={B - T} rx={10} /></clipPath><radialGradient id="fnpt" cx=".35" cy=".3"><stop offset="0" stopColor="#e9dcff" /><stop offset=".55" stopColor={FN_Y} /><stop offset="1" stopColor="#5b3fb0" /></radialGradient></defs>
+      <defs><radialGradient id="fngold" cx=".35" cy=".3"><stop offset="0" stopColor="#fff3c9" /><stop offset=".5" stopColor={FN_X} /><stop offset="1" stopColor="#9c6a12" /></radialGradient><clipPath id="fnclip"><rect x={L} y={T} width={R - L} height={B - T} rx={10} /></clipPath></defs>
       <rect x={L} y={T} width={R - L} height={B - T} rx={10} fill="#0d151b" stroke="#22333b" />
       {xt.map(x => <g key={`x${x}`}><line x1={X(x)} x2={X(x)} y1={T} y2={B} stroke={x === 0 ? '#3b4a56' : '#1c2a33'} /><text x={X(x)} y={B + 5 + fs} textAnchor="middle" fontSize={fs} fontWeight={700} fill={FN_X}>{neg(x)}</text></g>)}
       {yt.map(y => <g key={`y${y}`}><line y1={Y(y)} y2={Y(y)} x1={L} x2={R} stroke={y === 0 ? '#3b4a56' : '#1c2a33'} />{((yt.length < 12 && (B - T) / yt.length > fs * 1.2) || y % 2 === 0) && <text x={L - 6} y={Y(y) + 4} textAnchor="end" fontSize={fs} fontWeight={700} fill={FN_Y}>{neg(y)}</text>}</g>)}
@@ -86,14 +88,13 @@ export function FGraph({ r, n, curve, W = 320, H = 300, fs = 11, ps, cv, step = 
       {ps?.map((v, i) => { const x = r.xs[i], y = r.f(x), a = Math.min(1, v * 2), b = Math.max(0, v * 2 - 1); return v > 0 && v < 1 ? <g key={`g${x}`}>
         <line x1={X(0)} x2={X(0) + (X(x) - X(0)) * a} y1={Y(0)} y2={Y(0)} {...dash} strokeWidth={3 * t} />
         <line x1={X(x)} x2={X(x)} y1={Y(0)} y2={Y(0) + (Y(y) - Y(0)) * b} {...dash} stroke={FN_Y} strokeWidth={3 * t} />
-        <circle cx={X(0) + (X(x) - X(0)) * a} cy={Y(0) + (Y(y) - Y(0)) * b} r={8 * t} fill="url(#fnpt)" stroke="#2e1d66" /></g> : null; })}
+        <GraphPoint x={X(0) + (X(x) - X(0)) * a} y={Y(0) + (Y(y) - Y(0)) * b} r={6.4 * t} c={FN_PT} /></g> : null; })}
       {at !== undefined && <g>
         <line x1={X(at)} x2={X(at)} y1={Y(0)} y2={Y(r.f(at))} {...dash} /><line x1={X(0)} x2={X(at)} y1={Y(r.f(at))} y2={Y(r.f(at))} {...dash} stroke={FN_Y} />
       </g>}
       {r.xs.map((x, i) => (
         <g key={x} style={ps ? { opacity: (ps[i] ?? 0) >= 1 ? 1 : 0 } : { opacity: i < n ? 1 : 0, transition: 'opacity .5s' }}>
-          <circle cx={X(x)} cy={Y(r.f(x)) + 1.5} r={8 * t} fill="#000" opacity={0.5} />
-          <circle cx={X(x)} cy={Y(r.f(x))} r={7.5 * t} fill="url(#fnpt)" stroke="#2e1d66" />
+          <GraphPoint x={X(x)} y={Y(r.f(x))} r={6.4 * t} c={FN_PT} />
         </g>
       ))}
       {at !== undefined && <g><circle cx={X(at)} cy={Y(r.f(at)) + 2 * t} r={10 * t} fill="#000" opacity={0.5} /><circle cx={X(at)} cy={Y(r.f(at))} r={10 * t} fill="url(#fngold)" stroke="#6b4a12" strokeWidth={1.5} /></g>}

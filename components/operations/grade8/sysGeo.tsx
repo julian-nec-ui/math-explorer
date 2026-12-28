@@ -4,6 +4,7 @@
 // the system's numbers (random, whole solution on the graph; now and then parallel lines or the same line), the two
 // equations as 3D cards (line 1 gold, line 2 teal), the graph with both lines and the crossing point (a pink ball).
 // Used by the board, the lessons and the test
+import { GraphPoint, MEET } from './graphPoint';
 import { type ReactElement, type ReactNode } from 'react';
 import { type Rng } from '../../testing/model/probModel';
 import { thin } from './fnGeo';
@@ -70,7 +71,6 @@ export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, f
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block' }} role="img" aria-label={`the lines ${eqText(s.m1, s.b1)} and ${eq2Text(s)}`}>
       <defs>
         <clipPath id={`${id}c`}><rect x={L} y={T} width={R - L} height={B - T} rx={10} /></clipPath>
-        <radialGradient id={`${id}p`} cx=".35" cy=".3"><stop offset="0" stopColor="#ffd6ec" /><stop offset=".55" stopColor={SY_P} /><stop offset="1" stopColor="#9d174d" /></radialGradient>
       </defs>
       <rect x={L} y={T} width={R - L} height={B - T} rx={10} fill="#0d151b" stroke="#22333b" />
       {xs.map(x => <g key={`x${x}`}><line x1={X(x)} x2={X(x)} y1={T} y2={B} stroke={x ? '#1c2a33' : '#3b4a56'} /><text x={X(x)} y={B + 5 + fs} textAnchor="middle" fontSize={fs} fontWeight={700} fill="#94a3b8">{n(x)}</text></g>)}
@@ -83,9 +83,8 @@ export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, f
       </g>}
       {s.kind === 'one' && (
         <g style={{ opacity: lit, transition: pr ? 'none' : 'opacity .5s' }}>
-          <circle cx={X(s.x)} cy={Y(s.y) + 1.5} r={7.4 * t} fill="#000" opacity={0.5} />
-          <circle cx={X(s.x)} cy={Y(s.y)} r={7 * t} fill={`url(#${id}p)`} stroke="#500724"><animate attributeName="r" values={`${7 * t};${8.7 * t};${7 * t}`} dur="2.4s" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1" repeatCount="indefinite" /></circle>
-          {label && (() => { const f2 = fs * 1.2, txt = `${s.near ? '≈ ' : ''}(${n(s.x)}, ${n(s.y)})`, wd = txt.length * f2 * 0.56 + f2 * 0.8, [cx, cy] = beside([X(s.x), Y(s.y)], [s.m1, s.m2].map(m => Math.atan2(Y(m) - Y(0), X(1) - X(0))), wd / 2 + 4, f2 * 0.78 + 4, 11 * t, [L, T, R, B]);
+          <GraphPoint x={X(s.x)} y={Y(s.y)} r={6.6 * t} c={MEET} beat />
+          {label && (() => { const f2 = fs * 1.2, txt = `${s.near ? '≈ ' : ''}(${n(s.x)}, ${n(s.y)})`, wd = txt.length * f2 * 0.56 + f2 * 0.8, [cx, cy] = beside([X(s.x), Y(s.y)], [s.m1, s.m2].map(m => Math.atan2(Y(m) - Y(0), X(1) - X(0))), wd / 2 + 4, f2 * 0.78 + 4, 13 * t, [L, T, R, B]);
             return <g><rect x={cx - wd / 2} y={cy - f2 * 0.78} width={wd} height={f2 * 1.56} rx={f2 * 0.45} fill="#2a0f20" fillOpacity={0.92} stroke={SY_P} strokeWidth={1.3} /><text x={cx} y={cy + f2 * 0.35} textAnchor="middle" fontSize={f2} fontWeight={800} fill="#fbcfe8">{txt}</text></g>; })()}
         </g>
       )}
