@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1140) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1141) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -731,6 +731,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec)
+An old fault, on every screen (Julian had seen it too, thought it a glitch): dragged to the right end, 180° was written -180° and the knob jumped to the left end; the shape did not move (the same place).
+- `wrapDeg` in VolSpinControls: from -180 to 180 the number is kept as it is; only past an end (spinning) it goes over to the other.
+- Checked: a drag to each end, past it and back, on 1440×900 and 820×1180 (Areas on 1440×900), taps at the ends on 412×860 and 844×390, spinning on from 180°.
+
 ### 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec)
 Julian: on the phone the sliders were too small to work with; the degrees over the middle of each, the sliders 1.5 px lower upright, 2.5 held sideways, and longer; sideways the first one in line with Back to the start.
 - VolSpinControls `over` (touch and small: a phone only), `low` (held sideways, from VolumeBoard): the degrees' columns are gone, their number stands over the slider (absolute, slate-300). Upright 69 → 98 px, sideways 102 → 118 (the last one reaches the window's edge, past the keys, or there was nothing to gain). First column sideways: `max(0.5rem, calc(50% - 11.25rem))` = where the 22 rem of keys start.
@@ -818,8 +823,3 @@ Julian: the grey line 3–4 px higher ("Visit us at:" too near it), the text ove
 - `PdfProgress.tsx`: one bullet at a time; the first once two pages are made and the bar is at 8% at least; 0.6–1 s each (`flight`, by the way it goes), a rest between; the next takes all the pages made meanwhile. The bar reaches its end, then the file is saved (`onFull`, `FULL_MS` at most). An export of 4 pages at most (`barReady`): one pulse only, straight to the end once they are made, 1.3 s with its landing — Julian wanted a short one noticed (he said 600–700 ms at least); with two pulses it was 2.4 s.
 - `pdfWrite.ts`: a link is `/A << /S /GoTo >>` now (was `/Dest`): the same for the readers that worked, a chance more for the others. Google's own viewers (Drive's preview, its apps on Android and iOS) are known not to follow links inside a document (pdfa.org, "Google's PDF Preview fails"): nothing in the file can force them. TO CONFIRM by Julian: the new PDF on his phone, in Google's viewer and in Adobe Acrobat Reader.
 - The pages of answers said "Exporting lesson 9 of 14…": "Exporting the answers…" now.
-
-### 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec)
-Julian: in the finished PDF the hand shows over a row and a click goes to that page.
-- A row has `data-pdf-to` (the page's number); `pageLinks` (ExportPdf) reads their boxes, `PdfPage.links`; `lib/pdfWrite.ts` writes them as PDF links (/Annot /Link, /Dest the page's top, the reader's zoom kept). The whole row is the link. Anything on any page with `data-pdf-to` becomes one.
-- Checked: the boxes and pages in a PDF really made (Volume, lesson 1); pdfWrite's file with qpdf and pypdf, and clicked in pdf.js (Firefox's reader). TO CONFIRM by Julian: Preview / Chrome, his phone's reader (some small readers inside other apps don't follow links).

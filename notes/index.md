@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec) — – — NOTES-CLAUDE.md
 - 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec) — – — NOTES-CLAUDE.md
 - 1139 — Learning · Lessons · Testing: the window open fades out first, then the other comes in, a different way each time (27 Dec) — modeWay.ts, PageScrollHint.tsx — NOTES-CLAUDE.md
 - 1138 — Explore math: the cards of the three schools all as high as Elementary's; the last row of a front is never cut (27 Dec) — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1129 — PDF: the words of the foot much smaller (26 Dec) — PdfStamp.tsx, Fixed.tsx — NOTES-CLAUDE.md
 - 1128 — PDF: room around the grey line of the foot (26 Dec) — PdfStamp.tsx — NOTES-CLAUDE.md
 - 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec) — PdfStamp.tsx, PdfProgress.tsx, pdfWrite.ts — NOTES-CLAUDE.md
-- 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec) — pdfWrite.ts — NOTES-CLAUDE.md
+- 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec) — pdfWrite.ts — notes/history-1054-.md
 - 1125 — Every exported PDF begins with a page of contents (26 Dec) — PdfContents.tsx — notes/history-1054-.md
 - 1124 — Export PDF, "Working on pages": sheets flying onto a pile, instead of the five dots (26 Dec) — PdfCount.tsx, globals.css — notes/history-1054-.md
 - 1123 — Learning · Lessons · Testing: a hover (26 Dec) — ModeToggle.tsx, keys.css — notes/history-1054-.md

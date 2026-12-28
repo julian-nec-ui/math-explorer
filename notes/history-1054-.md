@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec)
+Julian: in the finished PDF the hand shows over a row and a click goes to that page.
+- A row has `data-pdf-to` (the page's number); `pageLinks` (ExportPdf) reads their boxes, `PdfPage.links`; `lib/pdfWrite.ts` writes them as PDF links (/Annot /Link, /Dest the page's top, the reader's zoom kept). The whole row is the link. Anything on any page with `data-pdf-to` becomes one.
+- Checked: the boxes and pages in a PDF really made (Volume, lesson 1); pdfWrite's file with qpdf and pypdf, and clicked in pdf.js (Firefox's reader). TO CONFIRM by Julian: Preview / Chrome, his phone's reader (some small readers inside other apps don't follow links).
+
 ### 1125 — Every exported PDF begins with a page of contents (26 Dec)
 Julian: on every export our brand as a banner (the h and the p with their red foot), what it is (8th grade, Volume, Lessons), then a table of contents: what is in it, how many pages each, at which page.
 - `pdf/PdfContents.tsx`, page 1 of all of them: the plate (`Brand size={66}` — PdfHead's own, now with a size), school, "8th grade · Volume · Lessons", the lesson's name or "Test results", then the rows; the foot as on the other pages. The rows share the room: always one page (15 lessons at most today).
