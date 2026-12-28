@@ -5,8 +5,10 @@
 // trackpad, keys, our bar) HOLDS everything where it is — voice, words, drawing —, and a green "Resume explanation"
 // button comes up on the screen. It takes the page back where the explanation was and goes on from a word back. The
 // page's own scrolling (the board following the voice) never holds anything.
-// (it. 1016, Julian) the button has ONE place, whatever scrolls under it: in the middle, a little under half of the screen
-// (where a child's thumb reaches), or where it was dragged (remembered); always whole on the screen
+// (it. 1142, Julian: "too sensitive: one little slide and it stops") a FINGER holds it only when the child means to go: two slides soon
+// one after the other, however short, whichever way, or one long slide (LONG of the screen). A single short one lets it go on
+// (it. 1016, Julian) the button has ONE place, whatever scrolls under it: the middle of the screen (it. 1142; it was a little lower),
+// or where it was dragged (remembered); always whole on the screen
 
 import { KeyIcon } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
@@ -22,10 +24,13 @@ const canScroll = () => {
 };
 const here = () => ({ y: window.scrollY, v: boardBox()?.scrollTop ?? 0 });
 
-const KEY = 'math-explorer-resume-place';
+const LONG = 0.4; // of the screen's height: the finger's way, or the page's after a flick
+const SOON = 2500; // ms from one slide to the next: still "one after the other"
+
+const KEY = 'math-explorer-resume-at';
 // (its middle, as a share of the screen: it holds when a phone is turned)
 interface Place { x: number; y: number }
-const HOME: Place = { x: 0.5, y: 0.58 };
+const HOME: Place = { x: 0.5, y: 0.5 };
 const saved = (): Place | null => { try { const a = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Place | null; return a && Number.isFinite(a.x) && Number.isFinite(a.y) ? a : null; } catch { return null; } };
 
 export function ResumeHold(): ReactElement | null {
@@ -57,15 +62,33 @@ export function ResumeHold(): ReactElement | null {
     // (it. 1020, Julian: "it doesn't stop at once") a finger: the browser tells it takes the finger to move the page with
     // `pointercancel`, at that very moment. The finger's own moves come late then (Chrome on Android: every 200 ms), and
     // of a quick flick none may come: those are the second and the third way to know
-    let touch: { x: number; y: number; dx: number; dy: number; from: { y: number; v: number } } | null = null;
+    let touch: { x: number; y: number; dx: number; dy: number; from: { y: number; v: number }; slid: boolean } | null = null;
+    // (the slide before: where the page stood when it began, when it was let go, which way)
+    let last: { from: { y: number; v: number }; end: number; dir: number } | null = null;
     const far = (t: Touch) => { if (!touch) return; touch.dx = t.clientX - touch.x; touch.dy = t.clientY - touch.y; };
     const upright = () => !!touch && Math.abs(touch.dy) >= Math.abs(touch.dx);
-    const go = () => { if (touch && hold(touch.from)) touch = null; };
-    const start = (e: TouchEvent) => { const t = e.touches[0]; touch = mine(e.target) && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, dx: 0, dy: 0, from: here() } : null; };
-    const move = (e: TouchEvent) => { far(e.touches[0]); if (touch && Math.abs(touch.dy) > 8 && upright()) go(); };
+    const go = () => { if (last && hold(last.from)) { last = null; touch = null; } };
+    const look = () => {
+      if (!touch || !upright()) return;
+      if (!touch.slid) {
+        const again = !!last && Math.abs(performance.now() - last.end) < SOON;
+        touch.slid = true;
+        last = { from: again ? last!.from : touch.from, end: Infinity, dir: 0 };
+        if (again) { go(); return; }
+      }
+      if (Math.abs(touch.dy) > LONG * window.innerHeight) go();
+    };
+    const start = (e: TouchEvent) => { const t = e.touches[0]; touch = mine(e.target) && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, dx: 0, dy: 0, from: here(), slid: false } : null; };
+    const move = (e: TouchEvent) => { far(e.touches[0]); if (touch && Math.abs(touch.dy) > 8) look(); };
     const slid = (e: PointerEvent) => { if (touch && e.pointerType === 'touch') { touch.dx = e.clientX - touch.x; touch.dy = e.clientY - touch.y; } };
-    const taken = (e: PointerEvent) => { if (e.pointerType === 'touch' && upright()) go(); };
-    const end = (e: TouchEvent) => { if (e.changedTouches[0]) far(e.changedTouches[0]); if (touch && Math.abs(touch.dy) > 8 && upright()) go(); touch = null; };
+    const taken = (e: PointerEvent) => { if (e.pointerType === 'touch') look(); };
+    const end = (e: TouchEvent) => { if (e.changedTouches[0]) far(e.changedTouches[0]); if (touch && Math.abs(touch.dy) > 8) look(); if (touch?.slid && last) { last.end = performance.now(); last.dir = -Math.sign(touch.dy); } touch = null; };
+    // (a quick flick: the finger's way is short, the page's long — while it still runs from it, the way the finger sent it)
+    const runs = () => {
+      if (!last || touch || performance.now() - last.end > 1200) return;
+      const h = here();
+      if ((h.y - last.from.y + h.v - last.from.v) * last.dir > LONG * window.innerHeight) go();
+    };
     const key = (e: KeyboardEvent) => { if (/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/.test(e.key) && mine(e.target)) hold(here()); };
     const bar = () => hold(here());
     // (paused some other way — the Pause button: the place kept is where it stood)
@@ -94,6 +117,8 @@ export function ResumeHold(): ReactElement | null {
     window.addEventListener('touchstart', start, early);
     window.addEventListener('touchmove', move, early);
     window.addEventListener('touchend', end, early);
+    window.addEventListener('touchcancel', end, early);
+    document.addEventListener('scroll', runs, early);
     window.addEventListener('pointermove', slid, early);
     window.addEventListener('pointercancel', taken, early);
     window.addEventListener('keydown', key);
@@ -102,7 +127,7 @@ export function ResumeHold(): ReactElement | null {
     return () => {
       off();
       window.removeEventListener('wheel', wheel, early); window.removeEventListener('touchstart', start, early); window.removeEventListener('touchmove', move, early);
-      window.removeEventListener('touchend', end, early); window.removeEventListener('pointermove', slid, early); window.removeEventListener('pointercancel', taken, early);
+      window.removeEventListener('touchend', end, early); window.removeEventListener('touchcancel', end, early); document.removeEventListener('scroll', runs, early); window.removeEventListener('pointermove', slid, early); window.removeEventListener('pointercancel', taken, early);
       window.removeEventListener('keydown', key); window.removeEventListener('mx-user-scroll', bar); window.removeEventListener('mx-resuming', resuming);
     };
   }, []);
@@ -125,7 +150,7 @@ export function ResumeHold(): ReactElement | null {
       const dock = own ? null : document.querySelector('[data-voice-dock]')?.getBoundingClientRect();
       const says = own || dock ? null : document.querySelector('[data-explain-box]')?.getBoundingClientRect();
       const over = (d: DOMRect) => q.x < d.right + 8 && q.x + w > d.left - 8 && q.y < d.bottom + 8 && q.y + h > d.top - 18;
-      if (dock && over(dock)) q = window.innerHeight < 500 && dock.right + w + 24 < document.documentElement.clientWidth ? fit(dock.right + 16, q.y) : fit(q.x, dock.top - h - 20);
+      if (dock && over(dock)) q = window.innerHeight < 500 && dock.left - w - 24 > 0 ? fit(dock.left - w - 16, q.y) : fit(q.x, dock.top - h - 20);
       else if (says && over(says)) q = says.bottom + 14 + h < window.innerHeight - 8 ? fit(q.x, says.bottom + 14) : fit(q.x, says.top - h - 24);
       setAt(q);
     };

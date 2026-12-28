@@ -101,3 +101,66 @@ export function useBoardNudge(viewRef: RefObject<HTMLDivElement | null>, boardRu
   }, [x.boardRun, framed, viewRef, SLIDE_MS]);
   return nudge;
 }
+
+// (it. 1142, Julian: "the window with the cylinder comes to the side, animated, the picture a little smaller, all in one flow") a phone held
+// sideways, a subject with the teacher's wand: Explain to Me narrows its window at the left — the voice's box takes the right —, and its end
+// widens it again. It was a jump. The new layout is there at once (and settles in the next frames); what is seen goes over to it: a copy of the
+// empty window, its edge gliding; the picture, from its old place and size; the row above with the window's middle; the keys from the side
+const SIDEWAYS = '(orientation: landscape) and (max-height: 37.49rem), (orientation: landscape) and (max-width: 47.99rem)';
+const GLIDE_MS = 1000;
+interface Stood { w: number; x: number; y: number; h: number; side: number | null }
+const card = (v: HTMLElement | null) => v?.querySelector<HTMLElement>('[data-say-wand] [data-vo-board]') ?? null;
+const stands = (v: HTMLElement | null): Stood | null => {
+  const c = card(v), f = c?.querySelector<HTMLElement>('[data-wand-zone="figure"]');
+  if (!c || !f || !window.matchMedia(SIDEWAYS).matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const r = c.getBoundingClientRect(), q = f.getBoundingClientRect(), s = c.querySelector('[data-vo-side]')?.getBoundingClientRect();
+  return { w: r.width, x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top, h: q.height, side: s ? s.left - r.left : null };
+};
+export function useSideGlide(viewRef: RefObject<HTMLDivElement | null>, aside: boolean): void {
+  // (looked at while the old layout is still on the page)
+  const was = useRef<{ aside: boolean; from: Stood | null }>({ aside, from: null });
+  if (was.current.aside !== aside) was.current = { aside, from: stands(viewRef.current) };
+  useLayoutEffect(() => {
+    const from = was.current.from, c = card(viewRef.current), f = c?.querySelector<HTMLElement>('[data-wand-zone="figure"]');
+    was.current.from = null;
+    if (!from || !c || !f) return;
+    const ghost = document.createElement('div'), look = getComputedStyle(c);
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = `position:absolute;left:-1px;top:-1px;z-index:-1;height:calc(100% + 2px);width:${from.w}px;pointer-events:none;border-radius:${look.borderRadius};border:${look.border};background:${look.background};box-shadow:${look.boxShadow}`;
+    // (what stands round the picture, level by level up to the window)
+    const above: HTMLElement[] = [], beside: HTMLElement[] = [], cuts: HTMLElement[] = [];
+    for (let e: HTMLElement = f; e !== c && e.parentElement; e = e.parentElement) { if (e.style.overflowX === 'clip') cuts.push(e); for (const s of e.parentElement.children) if (s !== e && s instanceof HTMLElement && s !== ghost && getComputedStyle(s).position !== 'absolute') (s.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING ? above : beside).push(s); }
+    cuts.forEach(e => { e.style.overflowX = 'visible'; });
+    const bare = { background: 'transparent', borderColor: 'transparent', boxShadow: 'none', position: 'relative', isolation: 'isolate' };
+    Object.assign(c.style, bare);
+    c.append(ghost);
+    const t0 = performance.now();
+    let raf = 0, tx = 0, ty = 0, sx = 0;
+    const clear = () => {
+      cancelAnimationFrame(raf); ghost.remove();
+      Object.keys(bare).forEach(k => { c.style[k as 'position'] = ''; });
+      f.style.translate = f.style.scale = '';
+      cuts.forEach(e => { e.style.overflowX = 'clip'; });
+      [...above, ...beside].forEach(e => { e.style.translate = e.style.opacity = ''; });
+    };
+    const step = () => {
+      const all = (performance.now() - t0) / GLIDE_MS, x = Math.min(1, all);
+      if (all >= (aside ? 1 : 1.2) || !c.isConnected) { clear(); return; }
+      const k = x * x * (3 - 2 * x), W = c.offsetWidth;
+      const r = c.getBoundingClientRect(), q = f.getBoundingClientRect();
+      ghost.style.width = `${from.w + (W - from.w) * k}px`;
+      const s = (from.h / (f.offsetHeight || from.h)) * (1 - k) + k, nx = (from.x - (q.left + q.width / 2 - tx - r.left)) * (1 - k), ny = (from.y - (q.top + q.height / 2 - ty - r.top)) * (1 - k);
+      tx = nx; ty = ny;
+      f.style.translate = `${tx}px ${ty}px`; f.style.scale = `${s}`;
+      above.forEach(e => { e.style.translate = `${((from.w - W) / 2) * (1 - k)}px 0`; });
+      // (narrowing: from where it stood; widening: it comes when the window has room for it)
+      beside.forEach(e => {
+        if (aside && from.side !== null && e.hasAttribute('data-vo-side')) { sx = (from.side - (e.getBoundingClientRect().left - sx - r.left)) * (1 - k); e.style.translate = `${sx}px 0`; }
+        else { const a = aside ? 0.3 : 0.72, z = aside ? 1 : 1.2; e.style.opacity = `${Math.max(0, Math.min(1, (all - a) / (z - a)))}`; }
+      });
+      raf = requestAnimationFrame(step);
+    };
+    step();
+    return clear;
+  }, [aside, viewRef]);
+}

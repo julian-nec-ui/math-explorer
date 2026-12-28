@@ -91,8 +91,8 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, l
   const barR = document.querySelector('[role="group"][aria-label="Step controls"]:not([aria-hidden])')?.getBoundingClientRect();
   const beside = !barR || !size || barR.right < window.innerWidth - size.width - 16;
   const floor = at ? 6 : foot && !left && beside ? 10 : upright() ? 10 : bars > window.innerHeight / 2 && bars < window.innerHeight ? window.innerHeight - bars + 8 : 10;
-  // (never dragged: the bottom-right corner; a phone held sideways — the formulas are on the right there —: bottom-left,
-  // under the buttons)
+  // (never dragged: the bottom-right corner. (it. 1142, Julian) a phone held sideways too: its window goes to the left while it
+  // explains, the room beside it, on the right, is this box's)
   const sideways = !lesson && window.innerHeight < 500 && window.innerWidth > window.innerHeight;
   // (it. 1003, Julian: "inside the board's window") a wide screen, never dragged: in the board's bottom-right corner
   // (it. 1023: not under a figure that stays at the top — there the lines pass, the box stands at the window's foot)
@@ -105,7 +105,7 @@ export function VoiceDock({ dockRef, boxRef, small, corner, onEnter, children, l
     document.querySelectorAll('[data-say-wand] [data-wand-zone="figure"] svg :is(polygon, polyline, path, ellipse, circle, text)').forEach(e => { if ((e as SVGElement).style.filter || e.closest('defs')) return; const q = e.getBoundingClientRect(); if (q.width && Number(getComputedStyle(e).opacity) > 0.05) { sl = Math.min(sl, q.left); sb = Math.max(sb, q.bottom); } });
     if (sb > card.bottom - 10 - size.height) aside = Math.max(0, Math.min(card.left + 10 - 8, card.left + 10 + size.width - (sl - 8)));
   }
-  const r = Math.max(6, Math.min(at?.r ?? (left && card ? window.innerWidth - card.left - 10 - (size?.width ?? 60) + aside : sideways ? window.innerWidth : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - (aside ? 8 : 14)));
+  const r = Math.max(6, Math.min(at?.r ?? (left && card ? window.innerWidth - card.left - 10 - (size?.width ?? 60) + aside : card ? window.innerWidth - card.right + 10 : 14), window.innerWidth - (size?.width ?? 60) - (aside ? 8 : 14)));
   const b = Math.max(floor, Math.min(at?.b ?? (foot && !left ? 10 : card ? Math.max(14, window.innerHeight - card.bottom + 10) : 14), window.innerHeight - (size?.height ?? 60) - 14));
   const dragged = useRef(false);
   const down = (e: React.PointerEvent) => {
