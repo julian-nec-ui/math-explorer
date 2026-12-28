@@ -102,7 +102,7 @@ async function sysStory(s: Sys, tab0: number, { say, tell, dr, next, line }: Sto
     if (!(await next())) return false;
     await tell('Parallel lines never meet. No point is on both of them: there is no solution.', [['no', line('end')]]);
   } else {
-    await tell('Only one line can be seen! The second one lies on top of the first.', [], { fig: true });
+    await tell('Look: the second line lies exactly on the first. The orange one, with the dots, is line 1. The blue one is line 2.', [], { fig: true });
     if (!(await next())) return false;
     if (s.k) await tell(`Why? Divide the second equation by ${s.k}, on both sides: ${e1}. It is the same equation!`, [['Divide', line('p')], ['same', line('q')]]);
     else await tell(`Why? Read the second equation: ${e2}. It is the same equation!`, [['second', line('p')], ['same', line('q')]]);

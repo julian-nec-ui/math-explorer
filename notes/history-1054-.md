@@ -1,5 +1,29 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
+Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
+- `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).
+
+### 1132 — PDF: the foot 4 px lower still (26 Dec)
+Julian: the grey line and everything under it, the page's number too, 4 px more. `PdfStamp.tsx` `DOWN` = 4 (it was `LIFT`): one number moves the whole foot; the foot's height (115) and the cards' room are unchanged. Then the number in the middle alone ("— 2 —") 3 px lower than "Page 2 of 7" (shown both ways, he chose this one).
+
+### 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec)
+Julian: the grey line, "Visit us at:", the QR code and the words 4 px lower, all together; and "100%" was there before the bar was at its end — the two in sync, on every export.
+- `PdfStamp.tsx`: `LIFT` 0 (was 4), `TOP` 13 (was 9): everything of the foot moved by the same 4 px; `AIR` over the line stays.
+- `PdfProgress.tsx`: the number is written by the bar itself, frame by frame, from where its colour ends (before: from the pages made, which the calm bullets follow later); the colour grows with the bullet's head. The words under it ("Exporting page 3 of 6…") are still the page being made; "Saving…" only once the bar is full.
+- Measured every 8 ms: the number and the bar never more than 0.5% apart (the rounding), 100 in the same moment; a lesson and a test.
+
+### 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec)
+The same minimum font size had swollen the head's words: at the right "Lesson 1 · What volume is" broke on more lines and touched the plate's edges; on the first page "7 pages" was nearly on the banner's edge.
+- `PdfHead` and the banner of `PdfContents` are in `Fixed` now (`Brand` takes `size` and `k`). Their sizes are those written in the code: 9.5 px free over and under the words of every head.
+- Left as they are at his 18 px: the words of the lessons, the rows of the contents (they read well, the cards are measured with them).
+- Seen with 18 px letters: all 9 lessons and a test of Union & Intersection (the longest name), the pictures inside the PDF.
+
+### 1129 — PDF: the words of the foot much smaller (26 Dec)
+Julian: the foot's words were as big as the lesson's own explanation; the page's room stays as it is. Three samples shown (−40 / −50 / −60%); chosen: the middle one.
+- `PdfStamp.tsx` `SIZE`: the words, "Visit us at:" and "Page n of N" 9 px (he saw 18), the QR code 63 (−15%), the page's number in the middle 14.2 with its dashes (−25% of the samples' first size). The foot's height (115) is unchanged.
+- They were 11 px in the code, 18 in his PDF: his Chrome's minimum font size. The foot is laid out `K` = 4 times bigger and drawn at 1/4 (`pdf/Fixed.tsx`: every size inside goes through `px()`), so a minimum font size can't reach it and it is the same from every browser. The way to do it for any small text of the PDF that must keep its size.
+
 ### 1128 — PDF: room around the grey line of the foot (26 Dec)
 Julian: on the contents the line under "Answers" lay right on the foot's grey line; about 5 px clear above and under it, on every page of every export.
 - `PdfStamp.tsx` `AIR` = 6 px clear above the line; `FOOT_ROOM` (it and the line's lift) is kept by `pageOver` (every page) and by `PdfContents`. Under the line: 13 px at 11 px letters, 6.5 at his 18 px.

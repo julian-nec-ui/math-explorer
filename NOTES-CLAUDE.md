@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 27 Dec 2026, after iteration 1143) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1148) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -93,6 +93,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
+| **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
 | the voice, its box and menu; word → action | explorer/voice.ts, VoiceControls.tsx, VoiceDock.tsx; wordCues.ts, wandWords.ts |
 | the pointing hand | explorer/WandPointer.tsx |
 | the keys beside / over the board | explorer/ControlsColumn.tsx (useColumnPlace.ts: where it stands; columnParts.ts), ControlsRows.tsx, columnLayout.ts, ActionButtons.tsx, alignToBand.ts, BoardBack.tsx |
@@ -156,6 +157,9 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
   component (zoom), not a smaller font size.
 - The Learning↔Testing page animations don't change. Never use `cursor-not-allowed`.
 - ⚠ **IMPORTANT (Julian, 26 Dec 2026): work the user waits for is always SEEN — at least about a second of a calm animation, then a clear end — even when it is done at once.** The numbers for PDF: R9.
+- ⚠ **GENERAL RULE (Julian, 28 Dec 2026): everything always in proportion.** No card, plate, dot or line bigger than its words and its
+  picture need; each label, word and field in the best free place, never on a line, an axis or an edge; the page easy to use, practical
+  and good looking, on a computer, a tablet and a phone. How it is done on the boards: R29.
 - Hover = buttons darken. Use an overlay ::before (DIALOG_HOVER), not brightness, which dims white text; the small
   balloon Play uses brightness 0.82.
 - If a class's transition is overridden by another class (PUSH has its own transition), set
@@ -289,6 +293,24 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R29 — ⚠ FEREASTRA EXPLICAȚIEI pe calculator și PROPORȚIILE tablelor (it. 1146, 28 Dec 2026)
+Cerut de Julian; valabil pentru toate materiile de pe tabla comună (`boardShell.tsx`), Volume și Areas.
+- **Fereastra**: pe calculator 5 px la stânga, la dreapta și jos (jos socotit de sub muchia 3D); sus rămâne. Un singur loc: `grade8/fullWindow.ts` (`EDGE`, `STEPS_3D`, `roomW`, `cardRoom`, `isRoomy`, `useSettles`) + marginile din `volume.css` (`[data-vo-full]`) + `--k-solids-up`, `--k-solids-foot` din `keys-rows.css`. Telefonul și tableta rămân cum erau.
+- **Așezarea**: figura și sub ea controalele la stânga, rândurile la dreapta (cu aer între ele când e loc: `airy`), cutia vocii jos în dreapta. În timpul explicației nu se mută nimic.
+- **Plăcile** (f(x), Line 1 / Line 2, rezultatul, [a, b], A ∩ B): cât textul lor, în rem. În lecții și teste nu mai cresc cât camera: `data-plate` pe placă, limita în `picFit.ts` (`most`).
+- **Liniile graficelor**: `thin(k)` din `fnGeo.tsx` (−30%); tabla de desen: `THIN` în `pad.ts`. Punctele (it. 1147): `graphPoint.tsx`, miez alb într-un inel colorat; unde se întâlnesc linii, `beat` (miezul alb NU se schimbă deloc, se umflă doar inelul, cu o lumină mică și estompată în jur, 2,4 s; NU un inel mare care se deschide: Julian l-a scos). Culoarea întâlnirii: `MEET`.
+- **Etichete**: `beside()` din `sysGeo.tsx` pune coordonatele în colțul liber dintre cele două drepte; la Union numele A, B se dau la o parte din calea liniei lui x, și pe telefon.
+- **Capcane**: `availableWidth` e camera fără 16 px (`roomW` îi pune la loc); o literă în rem nu se mai înmulțește cu R (la 22 px iese dublu); `(pointer: fine)` e fals în Chrome fără ecran → `not (pointer: coarse)`. Se măsoară cu rădăcina de 22 px și litera minimă de 18 px, altfel numerele nu sunt cele de pe ecranul lui.
+
+### R28 — ⚠ „Draw it”: TABLA DE DESEN (`components/draw/`); două materii noi, Flat Shapes și Sine & Cosine (it. 1144, 27–28 Dec 2026)
+Copilul desenează cu mâna, linia tremurată devine cea exactă. Fără AI: geometrie simplă (cele mai mici pătrate).
+- **Straturile**: `engine.ts` (forme: linie, cerc, oval, colțuri), `curves.ts` (nivel, dreaptă, parabolă, val; numerele „curate” = toate variantele din jur măsurate, cea mai simplă dintre cele apropiate; `Scale` = câți px are o unitate, ca „aproape” să fie ce vede ochiul), `pad.ts` (canvasul: mâna, timpul oprit la pauză, `tell` = cuvinte + cue-uri prin `runCues`, `place` = textul caută loc liber; fără loc liber NU se scrie), `axes.ts` (numerele axelor stau mereu în AFARA grilei), `figures.ts` + `model.ts` (figura cu litere, valori schimbabile; cele imposibile așteaptă și spun de ce), `DrawBoard.tsx` + `draw.css` (telefon: tot ecranul, `data-way` up / side; tabletă, desktop: right / under, peste `[data-draw-here]`), `NumPad.tsx`, `subjects.ts` (ce are fiecare materie), `asked.ts` (`DRAWN`; tabla paginii spune ce arată: `useAsks`).
+- **Un `Kind`** pe materie: `lines.ts`, `graph.ts` (Functions, Quadratic, Sine & Cosine), `systems.ts`, `pyth.ts`, `volume.ts` (8 corpuri, pas cu pas), `unfold.ts` (Areas: cilindrul), `nets.ts` + `slice.ts` (Areas: conul, sfera, cubul, piramida; it. 1145), `flat.ts`.
+- **`nets.ts`**: un `Plan` pe corp — bucățile desfășurate (`pieces`: colțuri în spațiu, `roll` 0 = deschis, 1 = închis, `flip` = vin singure de sub prima), literele, privirea (`see`). Nimic nu se întinde: se îndoaie sau se rostogolește. Numerele lui sunt r și s la con, a și s la piramidă (ce se vede pe hârtia desfășurată), nu h.
+- **„Explain it” la toate cinci cu „Any” (it. 1145)**: `asked.ts` — tabla de desen spune ce a citit (`handDrew`), Explain it îl dă paginii (`giveDrawn`), tabla paginii îl ia cu `useYours(op, mem, n)` ca un caz în plus, „Yours”, după cele n ale ei; New Numbers îl uită (`forgetDrawn` în `regenerate`). Cazul poate avea orice numere: `drawnRule`, `drawnQd` (k 5: formula, și fără răspuns), `drawnSys` (`near` = rotunjit, atunci „≈”, „about”), Pitagora cu c neîntreg (`pour`: pătrățelele nu încap întregi, c² se umple). Slope & Lines scrie ca înainte m și b în pagină; Sine & Cosine nu are cheia.
+- **Capcane**: textul care își schimbă înălțimea mișca canvasul sub deget → `.dw-say` are înălțime fixă; o atingere scurtă nu șterge nimic, abia o linie nouă; lățimea unei figuri se măsoară din tot ce e în SVG, și din ce are opacitatea 0 (`picFit`): ce nu se vede nu se desenează deloc. How to use: `tours/drawStop.ts` prin `ctl.ts`; balonul nu stă peste canvas (`balloonPlace.ts`).
+- **Materii noi**: `shapes` (clasa 6, `grade6/ShapesBoard`, `shGeo`), `waves` (clasa 11, `grade11/WavesBoard`, `waveGeo`), pe `BoardShell`. Lecțiile (6 și 5) și testele lor (4 niveluri), PDF-urile (it. 1145): `testing/model/geoModel.tsx`, `testing/lessons/lessonsGeo.tsx`; legate în `testing/model/askMakers.ts` (materia și id-ul lecției → cine face întrebările), aici intră orice materie nouă de felul acesta.
 
 ### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1114, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
@@ -732,6 +754,40 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec)
+Julian: with infinitely many solutions the two lines (gold under teal) could not be told apart; then: which is line 1, which is line 2, clearly.
+- `BOTH` in `sysGeo.tsx`: line 2 metal blue on both sides, line 1 metal orange inside with small black dots (the colours go ACROSS the line: a turned bar with a gradient). Julian then had the blue made twice as wide and the orange 50% wider, centred (`w` 28.1, `in` 8.85, beside 4 of a line). Tried and refused: red with white, red with black, slanted stripes.
+- Which is which: a legend in the graph's free corner (`legend`, `corner`: out of the line's way and off the axes), a bit of each line and its name. The cards, the words at the right and the plates stay gold and teal: Julian saw them orange and blue and wanted them back as they were.
+- Explain to Me: line 1 comes orange with its dots, line 2 blue along both its sides; the sentence there says which is which. The same on the drawing board. In a test's question the graph has no legend.
+
+### 1147 — Graphs: the points brighter, the one where lines meet beats, lime (28 Dec)
+Julian: the meeting point does not stand out; not red, more evident when it pulses, on every graph.
+- `graphPoint.tsx`: a white heart in a coloured ring, brighter than any line. Systems: lime `MEET`, it beats: the white heart never changes (Julian), only the ring swells, with a small soft light around it. Quadratic: the two answers on the x axis, yellow, the same beat. Functions: its points, violet, without a beat (four at once would be too much). The drawing board: all its points; where two lines meet, three beats, then still.
+- He was shown four colours (violet, lime, blue, orange) and chose white with lime, without the big ring that opened from it.
+
+### 1146 — The explanation's window fills the page; cards, lines, dots and keys in proportion (28 Dec)
+Julian: the cards too big, above all too wide; the graphs' lines 30% thinner; the red point half as big and calmer; the window 5 px from the left, the right and the foot; the keys a little smaller; Learning · Lessons · Testing and How to Use a little higher. And the general rule, now in section 4. How it is made: R29.
+- Explain to Me / New Numbers / Stop: 5% less high, 1.5% narrower; Back smaller, its circle too, a new arrow, a little bigger. The mode's window and How to Use: 2.1rem high.
+- Found on the way and repaired: on a short tab of a phone the "Ex. 4 of 4" was cut at its left (`min-w` on the carousel's tabs); on a phone the names A and B of Union stood on x's dashed line.
+- Before → after on his screen: 33 px → 5 px at the sides, 92 → 5 at the foot.
+- Checked on 2056×1203, 1920×1080, 1440×900, 1280×720, 820×1180, 1180×820, 412×860, 844×390 (not every subject on every size), an explanation to its end, the drawing board, lessons, a test, a PDF, How to use.
+- Left open: on Volume, at the start, "D = 15" touches the circle's front edge and "r = 12" the thin line of the base (so before too).
+
+### 1145 — Draw it, the three things left: lessons and tests of the two new subjects, all of Areas' solids, Explain it on four more (28 Dec)
+Julian: "let's go on with what you had to do". One after the other, each shown to him.
+- **Lessons and tests**: Flat Shapes 6 lessons, Sine & Cosine 5, each Learn / Show me / Try it and its PDF; the test with its four levels. The makers of the six subjects of grade 8 and of these two are one table now (`askMakers.ts`, moved out of g8Model.tsx).
+- `ShapeFig`: a letter stands off its side by half its own box along the side's normal (it touched slanted sides, and crossed the height's line on a right triangle); no words while a twin turns over them. `WaveFig`: the dashed line stops before the axis's numbers. "π/2", "sin", "cos" are said right (`voice.ts`).
+- **Areas**: cone, sphere, cube, pyramid too, with ‹ › (`nets.ts`). **Explain it**: Functions, Quadratic, Systems, Pythagoras, the drawing as the case "Yours" (R28).
+- Repaired on the way: on Quadratic, "Any", a wide parabola with no whole numbers near it was read as Functions reads it ("not linear"), without its answers.
+- Checked with made-up hands and the voice off, mostly 412×860 and 1440×900, some on the other sizes. TO CHECK by Julian: a real finger, the real voice, the words of the lessons.
+
+### 1144 — Draw it: a line, a curve, a shape or a solid drawn by hand becomes the exact one; two new subjects (27–28 Dec)
+Julian approved the mock-up ("Draw by hand"), then: do them all, excellent on a phone both ways, the voice in step with the drawing, new values, no text over lines.
+- The key Draw it before Back, on nine subjects: Slope & Lines, Functions, Quadratic, Systems, Pythagoras, Volume, Areas, Flat Shapes, Sine & Cosine. How it is made: R28.
+- On a tablet held upright the row of keys had no room for it (Back fell on a second row): there the key has no icon.
+- Checked with made-up hands on 412×860, 360×640, 844×390, 740×360, 820×1180, 1180×820, 1440×900, 2056×1203 (not every subject on every size). TO CHECK by Julian: a real finger, the real voice.
+- Left open here, done in 1145: the lessons and tests, the other solids of Areas, Explain it on the other subjects.
+
 ### 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec)
 Julian, on his phone: two slides are too few (three short or two long); after Resume ONE slide stopped it again; the key seemed to follow the page. Then: slides far apart are not messing about — "a cumulative effect?".
 - **Why one slide after Resume:** slides made while it was held stayed counted. Now every pause and every Resume empties the count (`afresh`), and nothing is counted while it is held.
@@ -802,27 +858,3 @@ Julian: the small words ("How much a shape holds") and "5 pages" about 7% smalle
 - `PdfContents.tsx` `ABOUT` 13.95 (was 15). `PdfStamp.tsx` `DOWN` 19 (was 4), `AIR` 21 (was 6): the foot alone goes 15 px down, on every page of every export; what stands over it doesn't move.
 - Why the line seemed to be up again: in 1131–1132 the rows went down together with it, so the room between them stayed 6 px. To make that room bigger change both numbers by the same amount.
 - 27 px (7 mm) are left under the page's number to the edge of the paper: not much lower than this (printers).
-
-### 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec)
-Julian: only what is not highlighted ("How much a shape holds", "5 pages") a little smaller; the rows, the names and the page as they are.
-- `PdfContents.tsx`: the table is in `Fixed` too now. `NAME` 18 (the names, the pages' numbers, the groups: as big as he saw them, now from every browser), `ABOUT` 15 for the grey words (13.5 shown too; Julian chose 15, to try). The rows' height doesn't depend on them (37.5 px at Volume, all lessons, before and after).
-
-### 1132 — PDF: the foot 4 px lower still (26 Dec)
-Julian: the grey line and everything under it, the page's number too, 4 px more. `PdfStamp.tsx` `DOWN` = 4 (it was `LIFT`): one number moves the whole foot; the foot's height (115) and the cards' room are unchanged. Then the number in the middle alone ("— 2 —") 3 px lower than "Page 2 of 7" (shown both ways, he chose this one).
-
-### 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec)
-Julian: the grey line, "Visit us at:", the QR code and the words 4 px lower, all together; and "100%" was there before the bar was at its end — the two in sync, on every export.
-- `PdfStamp.tsx`: `LIFT` 0 (was 4), `TOP` 13 (was 9): everything of the foot moved by the same 4 px; `AIR` over the line stays.
-- `PdfProgress.tsx`: the number is written by the bar itself, frame by frame, from where its colour ends (before: from the pages made, which the calm bullets follow later); the colour grows with the bullet's head. The words under it ("Exporting page 3 of 6…") are still the page being made; "Saving…" only once the bar is full.
-- Measured every 8 ms: the number and the bar never more than 0.5% apart (the rounding), 100 in the same moment; a lesson and a test.
-
-### 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec)
-The same minimum font size had swollen the head's words: at the right "Lesson 1 · What volume is" broke on more lines and touched the plate's edges; on the first page "7 pages" was nearly on the banner's edge.
-- `PdfHead` and the banner of `PdfContents` are in `Fixed` now (`Brand` takes `size` and `k`). Their sizes are those written in the code: 9.5 px free over and under the words of every head.
-- Left as they are at his 18 px: the words of the lessons, the rows of the contents (they read well, the cards are measured with them).
-- Seen with 18 px letters: all 9 lessons and a test of Union & Intersection (the longest name), the pictures inside the PDF.
-
-### 1129 — PDF: the words of the foot much smaller (26 Dec)
-Julian: the foot's words were as big as the lesson's own explanation; the page's room stays as it is. Three samples shown (−40 / −50 / −60%); chosen: the middle one.
-- `PdfStamp.tsx` `SIZE`: the words, "Visit us at:" and "Page n of N" 9 px (he saw 18), the QR code 63 (−15%), the page's number in the middle 14.2 with its dashes (−25% of the samples' first size). The foot's height (115) is unchanged.
-- They were 11 px in the code, 18 in his PDF: his Chrome's minimum font size. The foot is laid out `K` = 4 times bigger and drawn at 1/4 (`pdf/Fixed.tsx`: every size inside goes through `px()`), so a minimum font size can't reach it and it is the same from every browser. The way to do it for any small text of the PDF that must keep its size.

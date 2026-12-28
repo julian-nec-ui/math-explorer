@@ -1,5 +1,10 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec) — sysGeo.tsx — NOTES-CLAUDE.md
+- 1147 — Graphs: the points brighter, the one where lines meet beats, lime (28 Dec) — graphPoint.tsx — NOTES-CLAUDE.md
+- 1146 — The explanation's window fills the page; cards, lines, dots and keys in proportion (28 Dec) — – — NOTES-CLAUDE.md
+- 1145 — Draw it, the three things left: lessons and tests of the two new subjects, all of Areas' solids, Explain it on four more (28 Dec) — askMakers.ts, g8Model.tsx, voice.ts, nets.ts — NOTES-CLAUDE.md
+- 1144 — Draw it: a line, a curve, a shape or a solid drawn by hand becomes the exact one; two new subjects (27–28 Dec) — – — NOTES-CLAUDE.md
 - 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec) — – — NOTES-CLAUDE.md
 - 1142 — A phone held sideways: the explanation's window at the left, gliding there; a finger holds the explanation only when the child means to go (27 Dec) — pageMotion.ts — NOTES-CLAUDE.md
 - 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec) — – — NOTES-CLAUDE.md
@@ -10,11 +15,11 @@
 - 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec) — carousels.css — NOTES-CLAUDE.md
 - 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec) — CardScroll.tsx, carousels.css — NOTES-CLAUDE.md
 - 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec) — PdfContents.tsx, PdfStamp.tsx — NOTES-CLAUDE.md
-- 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec) — PdfContents.tsx — NOTES-CLAUDE.md
-- 1132 — PDF: the foot 4 px lower still (26 Dec) — PdfStamp.tsx — NOTES-CLAUDE.md
-- 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec) — PdfStamp.tsx, PdfProgress.tsx — NOTES-CLAUDE.md
-- 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec) — – — NOTES-CLAUDE.md
-- 1129 — PDF: the words of the foot much smaller (26 Dec) — PdfStamp.tsx, Fixed.tsx — NOTES-CLAUDE.md
+- 1133 — PDF, the contents: the grey words of the rows a little smaller (26 Dec) — PdfContents.tsx — notes/history-1054-.md
+- 1132 — PDF: the foot 4 px lower still (26 Dec) — PdfStamp.tsx — notes/history-1054-.md
+- 1131 — PDF: the foot 4 px lower; the bar and its percent together (26 Dec) — PdfStamp.tsx, PdfProgress.tsx — notes/history-1054-.md
+- 1130 — PDF: the head of the pages and the banner, the same repair (26 Dec) — – — notes/history-1054-.md
+- 1129 — PDF: the words of the foot much smaller (26 Dec) — PdfStamp.tsx, Fixed.tsx — notes/history-1054-.md
 - 1128 — PDF: room around the grey line of the foot (26 Dec) — PdfStamp.tsx — notes/history-1054-.md
 - 1127 — PDF: the foot, calmer pulses, links as actions (26 Dec) — PdfStamp.tsx, PdfProgress.tsx, pdfWrite.ts — notes/history-1054-.md
 - 1126 — In the PDF, a click on a row of the contents jumps to its page (26 Dec) — pdfWrite.ts — notes/history-1054-.md
