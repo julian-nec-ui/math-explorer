@@ -1,10 +1,9 @@
-// (it. 524, Julian) The one close button of every window and balloon: a small red metallic plate, 7px in from the
-// window's top and right edges (it. 526); its top-right corner follows the window's corner (the window's radius − 7px), so the
-// two curves run side by side. (it. 525) 28×26px around a 13px X; darker on hover, pressed down 2px when clicked.
-// Styles: .mx-close in app/globals.css. `radius` = the window's corner radius (a CSS length)
+// (it. 524, Julian) The one close button of every window and balloon: a small red metallic plate set into the window's top-right corner,
+// flush with its edges, its outer corner the window's own curve (it. 593; it. 1155: every one of them, none stands inside the window any more);
+// darker on hover, sunk in when pressed. Styles: .mx-close in app/css/close-x.css. `radius` = the window's corner radius (a CSS length)
 import type { CSSProperties, ReactElement } from 'react';
 
-// (it. 593) `corner`: set into the window's corner (.mx-corner), the X a little bigger and bolder
+// `corner`: a window's (.mx-corner), the plate and the X bigger and bolder; without it: a balloon's, a warning's
 export function CloseX({ onClick, label = 'Close', radius = '1rem', className = '', corner = false }: { onClick: () => void; label?: string; radius?: string; className?: string; corner?: boolean }): ReactElement {
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick} className={`mx-close ${corner ? 'mx-corner' : ''} ${className}`} style={{ '--win-r': radius } as CSSProperties}>

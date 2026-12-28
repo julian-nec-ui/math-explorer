@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1154) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1155) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -326,6 +326,7 @@ Copilul desenează cu mâna, linia tremurată devine cea exactă. Fără AI: geo
 - **Un `Kind`** pe materie: `lines.ts`, `graph.ts` (Functions, Quadratic, Sine & Cosine), `systems.ts`, `pyth.ts`, `volume.ts` (8 corpuri, pas cu pas), `unfold.ts` (Areas: cilindrul), `nets.ts` + `slice.ts` (Areas: conul, sfera, cubul, piramida; it. 1145), `flat.ts`.
 - **`nets.ts`**: un `Plan` pe corp — bucățile desfășurate (`pieces`: colțuri în spațiu, `roll` 0 = deschis, 1 = închis, `flip` = vin singure de sub prima), literele, privirea (`see`). Nimic nu se întinde: se îndoaie sau se rostogolește. Numerele lui sunt r și s la con, a și s la piramidă (ce se vede pe hârtia desfășurată), nu h.
 - **„Explain it” la toate cinci cu „Any” (it. 1145)**: `asked.ts` — tabla de desen spune ce a citit (`handDrew`), Explain it îl dă paginii (`giveDrawn`), tabla paginii îl ia cu `useYours(op, mem, n)` ca un caz în plus, „Yours”, după cele n ale ei; New Numbers îl uită (`forgetDrawn` în `regenerate`). Cazul poate avea orice numere: `drawnRule`, `drawnQd` (k 5: formula, și fără răspuns), `drawnSys` (`near` = rotunjit, atunci „≈”, „about”), Pitagora cu c neîntreg (`pour`: pătrățelele nu încap întregi, c² se umple). Slope & Lines scrie ca înainte m și b în pagină; Sine & Cosine nu are cheia.
+- **Fereastra ei** (it. 1155): are rama ei ca Testing (`DrawBoard.tsx` `place`: 3 px de marginile paginii, conținutul cu ~1 rem mai înăuntru; pe telefon, tot ecranul, rama e `::before`, `--ft/--fr/--fb/--fl` țin cont de decupajul ecranului) și ✕-ul în colțul ramei. **✕-ul ORICĂREI ferestre stă în colțul ei, lipit de margine, pe curba ei, niciodată înăuntru** (`ui/CloseX.tsx`, `app/css/close-x.css`): `corner` + `radius` = raza ferestrei pentru o fereastră; fără `corner`, placa mică a unui balon sau a unui avertisment, tot în colț. O fereastră nouă are nevoie deci de ramă, `position` și de rază.
 - **Capcane**: textul care își schimbă înălțimea mișca canvasul sub deget → `.dw-say` are înălțime fixă; o atingere scurtă nu șterge nimic, abia o linie nouă; lățimea unei figuri se măsoară din tot ce e în SVG, și din ce are opacitatea 0 (`picFit`): ce nu se vede nu se desenează deloc. How to use: `tours/drawStop.ts` prin `ctl.ts`; balonul nu stă peste canvas (`balloonPlace.ts`).
 - **Materii noi**: `shapes` (clasa 6, `grade6/ShapesBoard`, `shGeo`), `waves` (clasa 11, `grade11/WavesBoard`, `waveGeo`), pe `BoardShell`. Lecțiile (6 și 5) și testele lor (4 niveluri), PDF-urile (it. 1145): `testing/model/geoModel.tsx`, `testing/lessons/lessonsGeo.tsx`; legate în `testing/model/askMakers.ts` (materia și id-ul lecției → cine face întrebările), aici intră orice materie nouă de felul acesta.
 
@@ -772,6 +773,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec)
+Julian: on Draw it the ✕ stood inside the window, not in its corner, as at the others; look at all of them.
+- Draw it had no frame at all, so its ✕ had no corner to go into: `DrawBoard.tsx`, `draw.css` (R28). The place it chooses (beside / under) is the same as before on every size (a tablet upright had changed: the limits are measured with the frame now).
+- `close-x.css`: the ✕ without `corner` (the warning of Fractions, the « Press Play » balloon) stood 7 px in on a computer; it is in the corner on every screen now. The others already were: dialogs, PDF, Upload, Log out, Grade, How it works, the site's cards.
+- The sentence at Draw it's foot was cut on a small phone (Areas, held sideways): on two lines there now.
+- Looked at: Draw it on 9 subjects on the two smallest phones, 4 of them on 10 sizes; a line drawn by mouse and by finger is still read right, the ✕ closes.
+
 ### 1154 — Testing: the window that is there goes first, then the next one comes in (28 Dec)
 Julian: on Stop test the test goes away beautifully, and only then the levels come in (nothing answered), or the results with Export (something answered).
 - New `explorer/windowSwap.ts` (R30), the way of 1139 inside Testing. Used by `AdditionTest.tsx` (the five operations: the view's own `t`, the hook stays as it was), `useAdditionTest.ts` (time's up), `probTry.tsx` (the other subjects), `MathExplorer.tsx` (Back to Testing). Before, the page changed in one frame.
@@ -861,10 +869,3 @@ Julian: at Explain to Me the window with the cylinder jumped to the right; he wa
 An old fault, on every screen (Julian had seen it too, thought it a glitch): dragged to the right end, 180° was written -180° and the knob jumped to the left end; the shape did not move (the same place).
 - `wrapDeg` in VolSpinControls: from -180 to 180 the number is kept as it is; only past an end (spinning) it goes over to the other.
 - Checked: a drag to each end, past it and back, on 1440×900 and 820×1180 (Areas on 1440×900), taps at the ends on 412×860 and 844×390, spinning on from 180°.
-
-### 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec)
-Julian: on the phone the sliders were too small to work with; the degrees over the middle of each, the sliders 1.5 px lower upright, 2.5 held sideways, and longer; sideways the first one in line with Back to the start.
-- VolSpinControls `over` (touch and small: a phone only), `low` (held sideways, from VolumeBoard): the degrees' columns are gone, their number stands over the slider (absolute, slate-300). Upright 69 → 98 px, sideways 102 → 118 (the last one reaches the window's edge, past the keys, or there was nothing to gain). First column sideways: `max(0.5rem, calc(50% - 11.25rem))` = where the 22 rem of keys start.
-- Areas uses the same sliders; upright the numbers came too near Unfold it: 6 px more (`not-first:mt-1.5`).
-- A tablet as it was, both ways (170 and 132 px): Julian expected so, checked. A computer untouched.
-- Checked on 412×860, 360×700, 844×390, 740×360: places, a finger's tap at both ends and the middle of each, the explanation to its end. TO CONFIRM by Julian: his phone.

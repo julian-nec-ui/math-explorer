@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec)
+Julian: on the phone the sliders were too small to work with; the degrees over the middle of each, the sliders 1.5 px lower upright, 2.5 held sideways, and longer; sideways the first one in line with Back to the start.
+- VolSpinControls `over` (touch and small: a phone only), `low` (held sideways, from VolumeBoard): the degrees' columns are gone, their number stands over the slider (absolute, slate-300). Upright 69 → 98 px, sideways 102 → 118 (the last one reaches the window's edge, past the keys, or there was nothing to gain). First column sideways: `max(0.5rem, calc(50% - 11.25rem))` = where the 22 rem of keys start.
+- Areas uses the same sliders; upright the numbers came too near Unfold it: 6 px more (`not-first:mt-1.5`).
+- A tablet as it was, both ways (170 and 132 px): Julian expected so, checked. A computer untouched.
+- Checked on 412×860, 360×700, 844×390, 740×360: places, a finger's tap at both ends and the middle of each, the explanation to its end. TO CONFIRM by Julian: his phone.
+
 ### 1139 — Learning · Lessons · Testing: the window open fades out first, then the other comes in, a different way each time (27 Dec)
 Julian: Lessons → Learning had a motion too many (the lessons folded away, then Learning), on the phone a flash. "The window open diffuses, 200–300 ms, and only then the other one, with its animation; 3–4 kinds, from above, below, the sides, at random."
 - Why: back to Learning a second TestWindow (`leaving`) was made from nothing — its list played its own coming-in — and folded away (testOut, 1.5 s) over the page already coming in; the switch and the tabs went out and slid back in too. From Testing the same.

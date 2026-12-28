@@ -58,8 +58,9 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
       else {
         const k = remK() * 16, a = (viewRef.current?.querySelector('[data-draw-here]') ?? viewRef.current)?.getBoundingClientRect();
         if (!a) return;
-        const full = !!viewRef.current?.querySelector('[data-vo-full]'), right = full ? a.right : Math.min(pr.right, W) - 1.25 * k, bottom = full ? Math.min(pr.bottom, H) - 6 : Math.min(pr.bottom, H) - 0.9 * k, w = right - a.left, h = Math.max(20 * k, bottom - a.top);
-        to = { l: a.left - x0, t: a.top - y0, w, h, way: w >= 46 * k && w > h * 0.9 ? 'right' : 'under' };
+        // (it. 1155) the board has its own frame, as Testing's: 3 px from the panel's sides and its bottom, what is in it 1 rem further in
+        const gap = 0.1875 * k, left = Math.max(pr.left + gap, a.left - k), top = a.top - 0.5 * k, w = Math.min(pr.right, W) - gap - left, h = Math.max(22 * k, Math.min(pr.bottom, H) - gap - top);
+        to = { l: left - x0, t: top - y0, w, h, way: w >= 48 * k && w > h * 0.95 ? 'right' : 'under' };
       }
       setAt(o => (o && o.way === to.way && Math.abs(o.l - to.l) + Math.abs(o.t - to.t) + Math.abs(o.w - to.w) + Math.abs(o.h - to.h) < 2 ? o : to));
     };
@@ -114,7 +115,6 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
       <canvas ref={cv} className="dw-cv" role="img" aria-label="The drawing board: draw here with a finger, a pen or the mouse" />
       <div className="dw-ask">
         <h2 aria-live="polite"><span className="dw-verb">{ui.verb ?? (any ? 'Yours' : 'Draw')}</span><span className={`dw-eq ${ui.head.reduce((n, p) => n + p.t.length, 0) > 17 ? 'is-long' : ''}`}>{ui.head.map((p, i) => <span key={`${i}${p.t}`} className={`${p.i ? 'dw-it' : ''} ${p.c ? 'dw-roll' : ''}`} style={p.c ? { color: p.c } : undefined}>{p.t}</span>)}</span></h2>
-        <CloseX onClick={close} label="Close the drawing board" className="dw-x" />
         <div className="dw-row">
           {subject.modes && <SlideToggle<'this' | 'any'> value={any ? 'any' : 'this'} options={['this', 'any']} labels={subject.modes.map(m => <FitScale key={m}>{m}</FitScale>)} onChange={v => setAny(v === 'any')} ariaLabel="Draw the one asked, or any you like" className="dw-modes" labelClass="text-[11px] tracking-wider" />}
           {subject.picks && <div className="dw-pick" role="group" aria-label="What to draw">
@@ -123,6 +123,8 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
           <VoiceControls words on={voiceOn} onPicked={again} className="ml-auto" />
         </div>
       </div>
+      {/* (it. 1155, Julian) set into the corner of the board's own frame, as in every window */}
+      <CloseX corner radius="0.8125rem" onClick={close} label="Close the drawing board" className="dw-x" />
       <div className="dw-rest">
         <div className={`dw-say ${say.kind}`} role="status" aria-live="polite" key={say.key}>
           <b>{markSaid(whole(say.b), whole(say.b), mark)}</b>

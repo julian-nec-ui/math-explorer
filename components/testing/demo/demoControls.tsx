@@ -90,7 +90,7 @@ export function demoControls({ done, stepMode, pickMode, setHelp, playing, items
               <span>{['to', 'start', 'the', 'demo'].map((w, n) => <span key={w}>{n ? ' ' : ''}{hintWord(w, n + 2)}</span>)}</span>
               {/* (it. 315) 🔊 and the voice menu here too, before the demo starts */}
               <VoiceControls on={voiceOn} onPicked={() => { voiceResume(); voiceSay(HINT_TEXT, HINT_KEY); }} className="-my-1 normal-case tracking-normal" />
-              {/* (it. 524, Julian) the red ✕ of every window, inside the balloon's corner */}
+              {/* (it. 524, Julian) the red ✕ of every window, in the balloon's corner */}
               <CloseX radius="0.75rem" onClick={() => { setHint('off'); setHintClosed(true); voiceHush(); }} />
             </span>
           )}

@@ -362,7 +362,7 @@ export default function FractionBoard({ num1, num2, run, onStatus, onDone, rende
       {alertOpen && (
         <div ref={alertRef} role="alert" className="relative mt-2 max-w-md rounded-xl border border-[#ff7a7a]/50 bg-[#e73131] py-2.5 pl-12 pr-9 text-center text-[#f2f2f2] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(231,49,49,0.45)] animate-pop-in">
           <WarningIcon />
-          {/* (it. 524, Julian) the red ✕ of every window, 6px in from the corner */}
+          {/* (it. 524, Julian) the red ✕ of every window, in its corner */}
           <CloseX label="Close the warning" radius="0.75rem" onClick={() => setClosedFor(zeroKey)} />
           <div className="text-sm font-black">We can&apos;t divide by zero!</div>
           <div className="text-[13px] font-semibold">The denominator (the bottom number) can&apos;t be 0. Choose a different number, from 1 to 9, for {zeroWhere}.</div>
