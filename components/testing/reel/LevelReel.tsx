@@ -1,6 +1,7 @@
 'use client';
-// (it. 1151, Julian) Testing, before the test: the four levels on a drum that turns like a slot machine, from above (drum.ts), the level's
-// name and words beside it (under it on a phone, a tablet), how many questions (10, 15, 20, from middle school up) and the two keys
+// (it. 1151, Julian) Testing, before the test: the four levels on a drum that turns like a slot machine, from above (drum.ts). (it. 1153,
+// Julian) everything on the level's own card: how many questions (10, 15, 20, from middle school up), the test's choices and the two keys
+// (`.dk`: these are the real ones, over the card that stands in front; the cards that turn carry a picture of them, drawn by drum.ts)
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { KeyIcon, KeyWords } from '../../ui/KeyIcon';
 import { SHOW_ME, START_TEST } from '../testUi';
@@ -23,7 +24,7 @@ type Props = {
   options?: ReactNode; fitKey?: string;
 };
 export function LevelReel({ shields, level, onLevel, count, onCount, more, time = 'No time limit', hint, spin, onStart, onShow, last = [], options, fitKey = '' }: Props): ReactElement {
-  const root = useRef<HTMLDivElement>(null), drum = useRef<Drum | null>(null);
+  const root = useRef<HTMLDivElement>(null), dock = useRef<HTMLDivElement>(null), drum = useRef<Drum | null>(null);
   // (what the drum tells, and the numbers it starts with: read when it needs them)
   const now = useRef({ onLevel, count, level, spin });
   useEffect(() => { now.current = { onLevel, count, level, spin }; });
@@ -31,8 +32,8 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
   // (it turns round on coming in, not when a choice of the test changes the shields)
   const came = useRef(shields);
   useLayoutEffect(() => {
-    if (!root.current) return;
-    const d = drum.current = makeDrum({ root: root.current, levels: shields, at: now.current.level, count: now.current.count, elem: !more, time, intro: now.current.spin && came.current === shields, onLevel: n => now.current.onLevel(n) });
+    if (!root.current || !dock.current) return;
+    const d = drum.current = makeDrum({ root: root.current, dock: dock.current, levels: shields, at: now.current.level, count: now.current.count, elem: !more, time, intro: now.current.spin && came.current === shields, onLevel: n => now.current.onLevel(n) });
     return () => { d.stop(); drum.current = null; };
   }, [shields, more]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { drum.current?.count(count); }, [count]);
@@ -42,6 +43,8 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
   useLayoutEffect(() => { if (last.length) drum.current?.fit(); }, [last.length]);
   const fitted = useRef(fitKey);
   useLayoutEffect(() => { if (fitted.current !== fitKey) { fitted.current = fitKey; drum.current?.fit(); } }, [fitKey]);
+  // (the cards that turn: the same keys as the real ones, whatever was picked)
+  useEffect(() => { drum.current?.sync(); });
   const at = Math.max(0, (COUNTS as readonly number[]).indexOf(count));
   const pick = (n: number) => { setMoved(true); onCount(n); };
   const seg = useRef<HTMLDivElement>(null);
@@ -51,26 +54,28 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
       <p className="lead"><span className="more">A test of <b><span key={count} className={`qn ${moved ? 'roll' : ''}`}>{count}</span> questions</b>. </span>Choose a level, then press <b className="g">Start&nbsp;test</b>.<span className="more"> {hint}</span></p>
       <div className="stage">
         <div className="machine" tabIndex={0} role="group" aria-label="Level: the arrows up and down turn it">
-          <div className="well"><div className="reel" /><div className="shade" /></div>
-          <div className="rail" />
-        </div>
-        <div className="side">
-          <div className="now" aria-live="polite" />
-          <div className="qs">
-            <span className="ql"><KeyIcon n="list" />Questions</span>
-            <div ref={seg} className="seg" role="radiogroup" aria-label="How many questions"
-              onKeyDown={e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = Math.max(0, Math.min(2, at + d)); pick(COUNTS[k]); (e.currentTarget.querySelectorAll('button')[k] as HTMLElement).focus(); }}>
-              <i className="th" aria-hidden="true"><span className="on">{COUNTS.map(n => <span key={n}>{n}</span>)}</span></i>
-              {COUNTS.map(n => <button key={n} type="button" role="radio" aria-checked={n === count} tabIndex={n === count ? 0 : -1} onClick={() => pick(n)}>{n}</button>)}
+          <div className="well">
+            <div className="reel" /><div className="shade" />
+            <div ref={dock} className="dk">
+              {options && <div className="opts">{options}</div>}
+              {more && <div className="qs">
+                <span className="ql"><KeyIcon n="list" />Questions</span>
+                <div ref={seg} className="seg" role="radiogroup" aria-label="How many questions"
+                  onKeyDown={e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = Math.max(0, Math.min(2, at + d)); pick(COUNTS[k]); (e.currentTarget.querySelectorAll('button')[k] as HTMLElement).focus(); }}>
+                  <i className="th" aria-hidden="true"><span className="on">{COUNTS.map(n => <span key={n}>{n}</span>)}</span></i>
+                  {COUNTS.map(n => <button key={n} type="button" role="radio" aria-checked={n === count} tabIndex={n === count ? 0 : -1} onClick={() => pick(n)}>{n}</button>)}
+                </div>
+              </div>}
+              <div className="keys">
+                <button type="button" className={START_TEST} onClick={onStart}><KeyWords n="play" t="Start test" /></button>
+                <button type="button" className={SHOW_ME} onClick={onShow}><KeyWords n="eye" t="Show me how" /></button>
+              </div>
             </div>
           </div>
-          {options && <div className="opts">{options}</div>}
-          <div className="keys">
-            <button type="button" className={START_TEST} onClick={onStart}><KeyWords n="play" t="Start test" /></button>
-            <button type="button" className={SHOW_ME} onClick={onShow}><KeyWords n="eye" t="Show me how" /></button>
-          </div>
-          {last.length > 0 && <div className="hist" data-prob-history><span>Last results</span>{last.slice(0, 3).map(h => <div key={h.at}>{h.body}</div>)}</div>}
+          <div className="rail" />
         </div>
+        <p className="sr-only" aria-live="polite">{shields[level]?.label}. {shields[level]?.tag}. {count} questions</p>
+        {last.length > 0 && <div className="hist" data-prob-history><span>Last results</span>{last.slice(0, 3).map(h => <div key={h.at}>{h.body}</div>)}</div>}
       </div>
     </div>
   );

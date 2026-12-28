@@ -1,8 +1,8 @@
 // (it. 1152, Julian) how many questions, by a swipe: left and right ANYWHERE in the window (up and down turns the levels: drum.ts), one finger on a
-// phone or a tablet, two on a trackpad: one swipe, one number, to the right the bigger one. On the numbers themselves, and on the level's name
-// beside them, the light also stays under the finger (or the mouse) as far as it goes, and up and down works too. A press still picks a number
+// phone or a tablet, two on a trackpad: one swipe, one number, to the right the bigger one. On the numbers themselves
+// the light also stays under the finger (or the mouse) as far as it goes, and up and down works too. A press still picks a number
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { onePush } from './onePush';
+import { noClick, onePush } from './onePush';
 
 export function useCountSlide(seg: RefObject<HTMLDivElement | null>, on: boolean, at: number, last: number, pick: (k: number) => void): void {
   const now = useRef({ at, pick }), held = useRef(false);
@@ -12,7 +12,7 @@ export function useCountSlide(seg: RefObject<HTMLDivElement | null>, on: boolean
   useLayoutEffect(() => { if (!held.current) put(at); }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = seg.current, root = el?.closest<HTMLElement>('.mxdr'), box = root?.closest<HTMLElement>('.steps-scroll') ?? root; if (!el || !box || !on) return;
-    const near = (e: Event) => !!(e.target as HTMLElement).closest('.qs, .now');
+    const near = (e: Event) => !!(e.target as HTMLElement).closest('.qs');
     type Hand = { x: number; y: number; id: number; from: number; near: boolean; way: '' | 'x' | 'y'; p: number; t: number; v: number };
     let h = null as Hand | null;
     const to = (k: number) => { const n = Math.max(0, Math.min(last, k)); if (n !== now.current.at) { now.current.at = n; now.current.pick(n); } return n; };
@@ -39,8 +39,7 @@ export function useCountSlide(seg: RefObject<HTMLDivElement | null>, on: boolean
       // (a short or a quick swipe goes to the next number that way, even if the light didn't get there)
       const off = d.p - d.from, quick = performance.now() - d.t < 80 && Math.abs(d.v) > 0.0025 && Math.sign(d.v) === Math.sign(off), far = Math.abs(off) > (d.near ? 0.5 : 0.28);
       put(to(e.type === 'pointercancel' ? d.from : Math.round(d.p) !== d.from ? Math.round(d.p) : quick || far ? d.from + Math.sign(off) : d.from));
-      // (a swipe that began on a key doesn't press it)
-      const no = (c: Event) => { c.preventDefault(); c.stopPropagation(); }; window.addEventListener('click', no, true); window.setTimeout(() => window.removeEventListener('click', no, true), 60);
+      noClick();
     };
     const push = onePush(d => { to(now.current.at + d); }, true), wheel = (e: WheelEvent) => { if (near(e) || Math.abs(e.deltaX) > Math.abs(e.deltaY)) push(e); };
     box.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift); box.addEventListener('wheel', wheel, { passive: false });

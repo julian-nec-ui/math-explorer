@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1138 — Explore math: the cards of the three schools all as high as Elementary's; the last row of a front is never cut (27 Dec)
+Julian: on an upright phone the three schools' cards were not equal (412 px: 337, 423, 300); all as Elementary's, checked on every screen.
+- `GradeCarousel`: on an upright phone only the first school measures its height (`lead`), the others take it (`as`); a back with more words scrolls, with its bar (1135). All the other screens were equal already.
+- `least`: on a tablet and a computer the cards are never lower than the fullest front of all three takes: with his 18 px letters "Tap the card to turn it over" was cut on 4th and 7th Grade (390 → 429 px there, all three). At usual letters nothing changes.
+- Seen on 13 screens (5 upright phones, 2 sideways, tablets both ways, 1440, his size): the three always equal. In headless Chromium the right ninth of a front isn't drawn (old and new alike): look at the cards in a real browser.
+
 ### 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec)
 Julian: on a phone and a tablet, both ways, the keys that turn and build the shape stood under all the sums. Wanted (mock-up in the chat first): the shape and its keys; Explain to Me slides the keys down and the sums come "in the window we had, with its scroll"; they stay until New Numbers. The computer as it was.
 - `CalcWindow.tsx`: `isHand()` = `(pointer: coarse)`, decides everything; the window (LinesScroll in it) opens in 1 s, the page glides only as far as the shape, the window and the voice's box (`VOICE_ROOM` 190) take; `mark` = a new line: the window follows it down; `useCloseCalc` closes it as the board is made again.

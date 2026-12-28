@@ -14,3 +14,5 @@ export function onePush(go: (d: 1 | -1) => void, sideways = false): (e: WheelEve
     was = size; if (went) return; acc += d; if (Math.abs(acc) > 22) { went = acc > 0 ? 1 : -1; peak = size; go(went > 0 ? -1 : 1); }
   };
 }
+/** A hand that dragged something doesn't also press the key it began on */
+export const noClick = (): void => { const no = (c: Event) => { c.preventDefault(); c.stopPropagation(); }; window.addEventListener('click', no, true); window.setTimeout(() => window.removeEventListener('click', no, true), 60); };
