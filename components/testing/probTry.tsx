@@ -20,6 +20,7 @@ import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume,
 import type { Rng } from './model/probModel';
 import { GOLD } from './pics/probPics';
 import { onHold } from '../explorer/logoutGuard';
+import { swapToTest, swapWindow } from '../explorer/windowSwap';
 import { fracNodes } from '../math/inlineFrac';
 import { usePicFit, useRoom } from './picFit';
 import { COUNTS, LevelReel, shieldsOf } from './reel/LevelReel';
@@ -295,21 +296,24 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setTotal(u.total); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setGivens((u.givens ?? []).slice(0, u.index)); pending.current = null; setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
     return () => window.clearTimeout(id);
   }, []);
-  const start = () => { voiceHush(); setFirst(false); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; setT0(Date.now()); setNow(Date.now()); setPhase('run'); };
-  const toSetup = () => { voiceHush(); store.discard(); setPhase('setup'); };
+  // (it. 1154, Julian) from one window to the other: the old one goes, then the new one comes in (windowSwap.ts)
+  const start = () => { voiceHush(); swapToTest(() => { setFirst(false); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; setT0(Date.now()); setNow(Date.now()); setPhase('run'); }); };
+  const toSetup = () => { voiceHush(); swapWindow(() => { store.discard(); setPhase('setup'); }); };
   const secs = Math.max(0, Math.round((now - t0) / 1000));
-  if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); setPhase('setup'); })}</>;
+  if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); swapWindow(() => setPhase('setup')); })}</>;
   if (phase === 'setup') return (
-    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first} onStart={start} onShow={() => { voiceHush(); setFirst(false); setPhase('show'); }}
+    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first} onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}
       last={hist.map(h => { const lv = levels.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}</span> · <b>{h.score} / {h.total}</b> · {mmss(Math.round(h.ms / 1000))}</> }; })} />
   );
   // (it. 948, Julian) Stop test: the test ends here with what was answered (none answered: back to the set-up, nothing kept)
   const finish = (m: boolean[], g: string[]) => {
     const at = Date.now();
-    pending.current = null;
-    store.discard();
-    store.saveResult({ at, level: L.id, score: m.filter(Boolean).length, total, ms: at - t0 });
-    setMarks(m); setGivens(g); setEndAt(at); setNow(at); setPhase('done');
+    swapWindow(() => {
+      pending.current = null;
+      store.discard();
+      store.saveResult({ at, level: L.id, score: m.filter(Boolean).length, total, ms: at - t0 });
+      setMarks(m); setGivens(g); setEndAt(at); setNow(at); setPhase('done');
+    });
   };
   const withOne = (p: { ok: boolean; given: string }): [boolean[], string[]] => [[...marks.slice(0, i), p.ok], [...Array.from({ length: i }, (_, k) => givens[k] ?? ''), p.given]];
   const stopNow = () => {

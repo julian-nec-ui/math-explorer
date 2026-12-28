@@ -1,3 +1,4 @@
+import { swapWindow } from '../explorer/windowSwap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onHold } from '../explorer/logoutGuard';
 import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, exprText, type Level, type Op, type Question } from './model/additionModel';
@@ -159,7 +160,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     if (b === null) return;
     window.clearTimeout(bubbleTimer.current);
     bubbleRef.current = null; setBubble(null);
-    if (b === 0) { finish(answersRef.current, carriesRef.current, true); return; }
+    if (b === 0) { swapWindow(() => finish(answersRef.current, carriesRef.current, true)); return; }
     resumeAt.current = performance.now() + 2000;
   }, [finish]);
   const closeRef = useRef(closeBubble);

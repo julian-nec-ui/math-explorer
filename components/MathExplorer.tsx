@@ -53,6 +53,7 @@ import { SLIDE_MS } from './explorer/pageSets';
 import { usePagePlaces } from './explorer/usePagePlaces';
 import { usePageTour } from './explorer/usePageTour';
 import { usePageBoard } from './explorer/usePageBoard';
+import { swapWindow } from './explorer/windowSwap';
 import { useModeChange } from './explorer/useModeChange';
 import { DrawKey } from './draw/DrawKey';
 import { DRAWN, useAsked, giveDrawn } from './draw/asked';
@@ -183,7 +184,7 @@ export default function MathExplorer(): ReactElement {
     if (probLive || probShow) { setLeaveAsk(true); return; }
     if (!inTest) { changeMode('learning'); return; }
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
-    test.newTest();
+    swapWindow(test.newTest);
   };
   const { tour, tourPlayer, general, setTour, takeTour, problemRef, endTour } = usePageTour({ ls, activeOp, problem });
   const { changeMode, setLessonAsk, goMode, shown, way, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter } = useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setEntering, setMode });
@@ -263,8 +264,9 @@ export default function MathExplorer(): ReactElement {
                 setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning');
                 const stop = () => { if (probLive) discardProbUnfinished(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); };
                 if (!back && !to) { goMode(where, stop); return; }
+                if (back) { swapWindow(stop); return; }
                 stop();
-                if (!back && to) problem.selectOp(to);
+                if (to) problem.selectOp(to);
               }} />}
             {drawn && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { giveDrawn(activeOp); setDrawing(false); startAnimation(); }}
               onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}

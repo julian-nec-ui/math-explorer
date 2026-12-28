@@ -6,6 +6,7 @@
 // entry: the view, and what the rest of the app takes from the tests
 
 import { useState, type ReactElement } from 'react';
+import { swapToTest, swapWindow } from '../explorer/windowSwap';
 import { type AdditionTest } from './useAdditionTest';
 import { Demo } from './TestDemo';
 import { Done } from './TestDone';
@@ -15,7 +16,10 @@ export { LeaveTestDialog, ResumeTestDialog, TestDialog, NEXT, START_TEST, SHOW_M
 export { Demo, markSaid, nodeText, saidMarker, type DemoLesson } from './TestDemo';
 export { widestOperand, widestResult } from './testUi';
 
-export function AdditionTestView({ t }: { t: AdditionTest }): ReactElement {
+export function AdditionTestView({ t: test }: { t: AdditionTest }): ReactElement {
+  // (it. 1154, Julian) from one window to the other: the old one goes, then the new one comes in (windowSwap.ts)
+  const t: AdditionTest = { ...test, start: () => swapToTest(test.start), retake: () => swapToTest(test.retake), newTest: () => swapWindow(test.newTest), cancel: () => swapWindow(test.cancel), finishNow: () => swapWindow(test.finishNow),
+    showMe: () => swapWindow(test.showMe, 0), endDemo: () => swapWindow(test.endDemo) };
   // (the set-up animated only when coming back to it — not when Testing opens: the frame has its own entrance then)
   const view = t.phase === 'setup' ? (t.demo ? 'demo' : 'setup') : t.phase;
   const [seen, setSeen] = useState(view);
