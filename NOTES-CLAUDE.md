@@ -434,6 +434,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - `under` nu ține `minHeight`-ul tablei: la „Done!” pagina cobora într-un gol și figura ieșea.
 
 ### R16 — ⚠ Copilul derulează = explicația se OPREȘTE pe loc; butonul verde „Resume explanation” (TOATE subiectele; it. 1015–1021, 22 Dec 2026)
+- **(it. 1142, 27 dec, la cererea lui Julian — schimbă ce e mai jos)** cu DEGETUL nu se mai oprește la prima mișcare: abia la două alunecări la sub 2,5 s una de alta sau la una lungă (40% din ecran); rotița, tastele și bara noastră opresc pe loc, ca înainte. Butonul stă la mijlocul ecranului; cheia nouă: `math-explorer-resume-at`.
 - CERUT de Julian, regulă generală pentru toate subiectele: când
   copilul derulează în timpul explicației, se opresc vocea, textul, bagheta și desenul, exact unde sunt. Derularea făcută de
   explicație NU oprește nimic.
