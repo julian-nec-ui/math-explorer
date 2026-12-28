@@ -70,7 +70,7 @@
 .mxdr .ql svg { width: 1.3rem; height: 1.3rem; color: #8b93a1; flex: none; }
 .mxdr .seg { position: relative; display: grid; grid-template-columns: repeat(3,3.5rem); padding: .25rem; border-radius: 99px; background: #0d0f14; box-shadow: inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06); }
 .mxdr .seg button { position: relative; height: 2.4rem; font-weight: 900; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: #9aa1ad; transition: color .3s; }
-.mxdr .seg button[aria-checked=true] { color: #0a0d12; }
+.mxdr .seg .on { font-size: 1.15rem; }
 @media (hover: hover) { .mxdr .seg button:not([aria-checked=true]):hover { color:#e4e4e7 } }
 .mxdr .seg .th { position: absolute; left: .25rem; top: .25rem; bottom: .25rem; width: 3.5rem; border-radius: 99px; background: var(--lc,#4ade80); box-shadow: 0 0 12px color-mix(in srgb,var(--lc,#4ade80) 45%,transparent); transform: translateX(calc(var(--at,0)*100%)); transition: transform .55s cubic-bezier(.35,.9,.3,1); }
 .mxdr.elem .qs { display: none; }
@@ -140,6 +140,7 @@
 .mxdr.ph .seg, .mxdr.ph.under .seg { grid-template-columns: repeat(3,3.35rem); padding: .2rem; }
 .mxdr.ph .seg .th, .mxdr.ph.under .seg .th { left: .2rem; top: .2rem; bottom: .2rem; width: 3.35rem; }
 .mxdr.ph .seg button, .mxdr.ph.under .seg button { height: 2.5rem; font-size: 1.1rem; }
+.mxdr.ph .seg .on, .mxdr.ph.under .seg .on { font-size: 1.1rem; }
 .mxdr.ph .side .mxk, .mxdr.ph.under .side .mxk { flex: 1; --kh: 2.8rem; padding: 0 .4em; font-size: 1.04rem; }
 .mxdr.ph .stage, .mxdr.ph.under .stage { align-content: start; justify-content: stretch; grid-template-columns: minmax(0,1fr); gap: .7rem; }
 .mxdr.fl .lead { display: none; }
@@ -151,6 +152,7 @@
 .mxdr.fl .seg { grid-template-columns: repeat(3,1fr); width: 100%; padding: .2rem; }
 .mxdr.fl .seg .th { left: .2rem; top: .2rem; bottom: .2rem; width: calc((100% - .4rem)/3); }
 .mxdr.fl .seg button { height: 2.4rem; font-size: 1.05rem; }
+.mxdr.fl .seg .on { font-size: 1.05rem; }
 .mxdr.fl .keys { gap: .5rem; }
 .mxdr.fl .side .mxk { --kh: 2.75rem; font-size: 1.04rem; }
 .mxdr.fl .now b { font-size: 1.2rem; }
@@ -211,6 +213,16 @@
 .mxdr.ph .lead { padding-inline: 0.55rem; }
 .mxdr.ph .ft { flex-wrap: nowrap; }
 .mxdr.ph .ft .f > svg { display: none; }
+/* (it. 1152) the numbers' light can be taken and slid: useCountSlide.ts */
+.mxdr .seg { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+/* (left and right belongs to the numbers, all over the window; up and down still scrolls it) */
+.steps-scroll:has(.mxdr:not(.elem)) { touch-action: pan-y; }
+.mxdr:not(.elem) .now, .mxdr .qs { touch-action: none; user-select: none; -webkit-user-select: none; }
+.mxdr .seg.held, .mxdr .seg.held button { cursor: grabbing; }
+.mxdr .seg.held .th, .mxdr .seg.held .on { transition: none; }
+/* the numbers a second time, dark, seen only through the light: clear wherever it is while it slides */
+.mxdr .seg .th { overflow: hidden; pointer-events: none; z-index: 1; }
+.mxdr .seg .on { position: absolute; inset: 0 auto 0 0; width: 300%; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; font-weight: 900; font-style: normal; line-height: 1; font-variant-numeric: tabular-nums; color: #0a0d12; transform: translateX(calc(var(--at, 0) * -100% / 3)); transition: transform .55s cubic-bezier(.35,.9,.3,1); }
 /* the test's own choices (the operations): their name, then two keys that pick */
 /* (as wide as the words and the keys, never wider: the drum keeps its place when the timer comes in) */
 .mxdr .opts { display: flex; flex-direction: column; gap: 0.55rem; width: 0; min-width: 100%; }

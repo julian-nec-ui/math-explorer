@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1152 — Testing: 10, 15 or 20 by a swipe anywhere in the window; the drum comes in and stops together with the window (28 Dec) — useCountSlide.ts, onePush.ts, drum.ts — NOTES-CLAUDE.md
 - 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec) — probTry.tsx, TestSetup.tsx, grades.ts, additionModel.ts — NOTES-CLAUDE.md
 - 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec) — – — NOTES-CLAUDE.md
 - 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec) — twice.tsx, sysGeo.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec) — – — NOTES-CLAUDE.md
 - 1139 — Learning · Lessons · Testing: the window open fades out first, then the other comes in, a different way each time (27 Dec) — modeWay.ts, PageScrollHint.tsx — NOTES-CLAUDE.md
 - 1138 — Explore math: the cards of the three schools all as high as Elementary's; the last row of a front is never cut (27 Dec) — – — NOTES-CLAUDE.md
-- 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec) — CalcWindow.tsx — NOTES-CLAUDE.md
+- 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec) — CalcWindow.tsx — notes/history-1054-.md
 - 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec) — carousels.css — notes/history-1054-.md
 - 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec) — CardScroll.tsx, carousels.css — notes/history-1054-.md
 - 1134 — PDF, the contents: the grey words 7% smaller, more room over the foot's grey line (27 Dec) — PdfContents.tsx, PdfStamp.tsx — notes/history-1054-.md

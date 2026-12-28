@@ -1,10 +1,11 @@
 'use client';
 // (it. 1151, Julian) Testing, before the test: the four levels on a drum that turns like a slot machine, from above (drum.ts), the level's
 // name and words beside it (under it on a phone, a tablet), how many questions (10, 15, 20, from middle school up) and the two keys
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { KeyIcon, KeyWords } from '../../ui/KeyIcon';
 import { SHOW_ME, START_TEST } from '../testUi';
 import { makeDrum, type Drum, type DrumLevel } from './drum';
+import { useCountSlide } from './useCountSlide';
 import { REEL_WORDS, type ReelShield } from './reelWords';
 import './reel.css';
 
@@ -43,6 +44,8 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
   useLayoutEffect(() => { if (fitted.current !== fitKey) { fitted.current = fitKey; drum.current?.fit(); } }, [fitKey]);
   const at = Math.max(0, (COUNTS as readonly number[]).indexOf(count));
   const pick = (n: number) => { setMoved(true); onCount(n); };
+  const seg = useRef<HTMLDivElement>(null);
+  useCountSlide(seg, more, at, COUNTS.length - 1, k => pick(COUNTS[k]));
   return (
     <div ref={root} className="mxdr" data-level-reel>
       <p className="lead"><span className="more">A test of <b><span key={count} className={`qn ${moved ? 'roll' : ''}`}>{count}</span> questions</b>. </span>Choose a level, then press <b className="g">Start&nbsp;test</b>.<span className="more"> {hint}</span></p>
@@ -55,9 +58,9 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
           <div className="now" aria-live="polite" />
           <div className="qs">
             <span className="ql"><KeyIcon n="list" />Questions</span>
-            <div className="seg" role="radiogroup" aria-label="How many questions" style={{ '--at': at } as CSSProperties}
+            <div ref={seg} className="seg" role="radiogroup" aria-label="How many questions"
               onKeyDown={e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = Math.max(0, Math.min(2, at + d)); pick(COUNTS[k]); (e.currentTarget.querySelectorAll('button')[k] as HTMLElement).focus(); }}>
-              <i className="th" />
+              <i className="th" aria-hidden="true"><span className="on">{COUNTS.map(n => <span key={n}>{n}</span>)}</span></i>
               {COUNTS.map(n => <button key={n} type="button" role="radio" aria-checked={n === count} tabIndex={n === count ? 0 : -1} onClick={() => pick(n)}>{n}</button>)}
             </div>
           </div>

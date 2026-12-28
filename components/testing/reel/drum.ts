@@ -3,12 +3,18 @@
 // fingers on a trackpad, the wheel, the arrows, the ladder of icons. LevelReel.tsx puts it on the page; the looks: reel.css
 import { REEL_ICONS } from './reelIcons';
 import type { ReelThing } from './reelWords';
+import { onePush } from './onePush';
 
 export type DrumLevel = { label: string; color: string; icon: string; tag: string; say: string; k: readonly ReelThing[] };
 export type DrumOptions = { root: HTMLElement; levels: readonly DrumLevel[]; at: number; count: number; elem: boolean; time: string; intro: boolean; onLevel: (n: number) => void };
 export type Drum = { count: (n: number) => void; to: (n: number) => void; time: (t: string) => void; fit: () => void; stop: () => void };
 
 const N = 24; // strips in a shield
+// (Julian: "slot machine speed" was too fast; "it ends when the whole window's animation has ended") coming in, the drum turns with the window: the
+// same 1.5 s, the same way of starting and stopping (css/lessons.css, animate-test-from-…), at rest in the same instant. TURN: how many shields go by:
+// two, so that the names can be read and all four have been seen
+const TURN = 2, WINDOW = 1500;
+const easeIn = (u: number) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2, x = 3 * (1 - m) * (1 - m) * m * 0.45 + 3 * (1 - m) * m * m * 0.25 + m * m * m; if (x < u) a = m; else b = m; } const m = (a + b) / 2; return 3 * (1 - m) * m * m + m * m * m; }; // cubic-bezier(0.45, 0, 0.25, 1)
 const PHONE = '(max-width: 39.9rem) and (min-height: 30.01rem)', FLAT = '(max-height: 30rem)', ROOMY = '(min-width: 60rem) and (min-height: 37.5rem)', BIG = '(min-width: 64rem) and (min-height: 46rem)', WIDE = '(min-width: 64rem)';
 const is = (q: string) => window.matchMedia(q).matches;
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -30,7 +36,7 @@ export function makeDrum({ root, levels, at, count, elem, time, intro: spin, onL
   const says = [...now.children] as HTMLElement[], stops = [...rail.querySelectorAll<HTMLElement>('.stop')], disc = rail.querySelector('.disc') as HTMLElement;
   type Card = { strips: HTMLElement[]; solid: HTMLElement };
   type Geo = { H: number; S: number; flat: number; up: number; dn: number; h: number; top: number; HH: number };
-  type Hand = { y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number };
+  type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number };
   let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, h: 1, top: 0, HH: 1 }, cards: Card[] = [];
   let to = at, pos = at, vel = 0, lag = at, lagV = 0, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null;
 
@@ -188,7 +194,7 @@ export function makeDrum({ root, levels, at, count, elem, time, intro: spin, onL
   // ——— the moving ———
   function tick(t: number) {
     raf = 0; const dt = Math.min(0.032, Math.max(0, (t - then) / 1000)); then = t;
-    if (intro !== null) { const u = Math.max(0, Math.min(1, (t - intro) / 2300)), e = 1 - (1 - u) ** 3.2; pos = to - 9 + 9.05 * e; if (u >= 1) { intro = null; vel = 0; } }
+    if (intro !== null) { const u = Math.max(0, Math.min(1, (t - intro) / WINDOW)); pos = to - TURN * (1 - easeIn(u)); if (u >= 1) { intro = null; pos = lag = to; vel = lagV = 0; draw(); return; } }
     // (the light and the words: a slower wheel behind the drum, calm, never past its place)
     if (intro !== null) { lag = to === 0 ? Math.min(0, pos) : -1 + clamp(pos - to + 1) * (to + 1); lagV = 0; } else for (let i = 0; i < 4; i++) { lagV += (-62 * (lag - pos) - 15.75 * lagV) * dt / 4; lag += lagV * dt / 4; }
     const calm = Math.abs(lag - pos) < 0.002 && Math.abs(lagV) < 0.01; if (calm && intro === null) lag = pos;
@@ -200,13 +206,15 @@ export function makeDrum({ root, levels, at, count, elem, time, intro: spin, onL
   }
   function go() { if (!raf) { then = performance.now(); raf = requestAnimationFrame(tick); } }
   const level = (n: number) => { if (n === to) return; to = n; onLevel(n); };
-  const step = (d: number) => { if (intro !== null) return; const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
+  // (touched while it still comes in: it no longer waits, it falls into place)
+  const settle = () => { if (intro === null) return; intro = null; pos -= levels.length * Math.round((pos - to) / levels.length); vel = 0; lag = Math.max(-1, Math.min(last, lag)); go(); };
+  const step = (d: number) => { settle(); const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
 
   // the hand: a finger or the mouse holds the drum; drawn down, the next one comes from above
-  const down = (e: PointerEvent) => { if (intro !== null || e.button || (e.target as HTMLElement).closest('.stop')) return; drag = { y: e.clientY, p: pos, id: e.pointerId, moved: false, t: performance.now(), ly: e.clientY, v: 0 }; vel = 0; };
+  const down = (e: PointerEvent) => { if (e.button || (e.target as HTMLElement).closest('.stop')) return; settle(); drag = { x: e.clientX, y: e.clientY, p: pos, id: e.pointerId, moved: false, t: performance.now(), ly: e.clientY, v: 0 }; vel = 0; };
   const move = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const d = e.clientY - drag.y; if (!drag.moved) { if (Math.abs(d) < 4) return; drag.moved = true; machine.setPointerCapture(drag.id); machine.classList.add('held'); }
+    const d = e.clientY - drag.y; if (!drag.moved) { const x = Math.abs(e.clientX - drag.x); if (Math.max(Math.abs(d), x) < 5) return; if (x > Math.abs(d)) { drag = null; go(); return; } drag.moved = true; machine.setPointerCapture(drag.id); machine.classList.add('held'); }
     const n = performance.now(); drag.v = (e.clientY - drag.ly) / Math.max(1, n - drag.t); drag.t = n; drag.ly = e.clientY;
     const lo = Math.max(0, to - 1), hi = Math.min(last, to + 1), give = (x: number) => 0.16 * (1 - Math.exp(-x / 0.35)); let p = drag.p + d / G.S;
     if (p < lo) p = lo - give(lo - p); if (p > hi) p = hi + give(p - hi);
@@ -219,16 +227,9 @@ export function makeDrum({ root, levels, at, count, elem, time, intro: spin, onL
     vel = d.v * 1000 / G.S * 0.6; go();
   };
   // two fingers on a trackpad, or a mouse wheel: up, the next one; one push, one shield
-  let acc = 0, was = 0, lastT = 0, went = 0, peak = 0, fell = false, rise = 0;
-  const anew = () => { acc = 0; went = 0; peak = 0; fell = false; rise = 0; };
-  const wheel = (e: WheelEvent) => {
-    if (e.ctrlKey) return; e.preventDefault(); const d = e.deltaY * (e.deltaMode === 1 ? 30 : 1), size = Math.abs(d), n = e.timeStamp;
-    if (n - lastT > (went ? 260 : 160)) { anew(); was = 0; } lastT = n;
-    if (went) { peak = Math.max(peak, size); if (size < peak * 0.6) fell = true; rise = size > was * 1.15 + 3 ? rise + 1 : 0; if ((fell && rise > 1) || (size > 3 && Math.sign(d) === -went)) anew(); }
-    was = size; if (went) return; acc += d; if (Math.abs(acc) > 22) { went = acc > 0 ? 1 : -1; peak = size; step(-went); }
-  };
+  const push = onePush(step), wheel = (e: WheelEvent) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) push(e); }; // (left and right: how many questions, useCountSlide.ts)
   const key = (e: KeyboardEvent) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); step(d); } };
-  const pick = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.stop'); if (b && intro === null) { level(Number(b.dataset.i)); go(); } };
+  const pick = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.stop'); if (b) { settle(); level(Number(b.dataset.i)); go(); } };
   machine.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift);
   machine.addEventListener('wheel', wheel, { passive: false }); machine.addEventListener('keydown', key); rail.addEventListener('click', pick);
   // the frame changes size (a phone turned, the window drawn): measured again
@@ -239,7 +240,11 @@ export function makeDrum({ root, levels, at, count, elem, time, intro: spin, onL
   const ro = new ResizeObserver(again); ro.observe(frame); window.addEventListener('resize', again);
 
   const calm = is('(prefers-reduced-motion: reduce)');
-  if (spin && !calm) { intro = performance.now(); pos = to - 9; lag = -1; }
+  if (spin && !calm) {
+    // (the window may have set off a moment before: the drum joins it where it is; if it already stands, the drum turns by itself)
+    const frame = root.closest('[data-test-frame]')?.getAnimations?.().find(a => a.playState === 'running' && Number(a.effect?.getTiming().duration) === WINDOW), ago = Number(frame?.currentTime ?? 0);
+    intro = performance.now() - (ago < WINDOW * 0.6 ? ago : 0); pos = to - TURN; lag = -1;
+  }
   seen = size(); build(); if (intro !== null) go();
   return {
     count(n) { if (n === Q) return; Q = n; root.querySelectorAll<HTMLElement>('.machine .qn, .now .qn').forEach(e => { e.textContent = String(n); e.classList.remove('roll'); void e.offsetWidth; e.classList.add('roll'); }); },

@@ -1,5 +1,14 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1137 — Volume, Areas of Solids on a phone and a tablet: the keys by the shape, the sums only with Explain to Me (27 Dec)
+Julian: on a phone and a tablet, both ways, the keys that turn and build the shape stood under all the sums. Wanted (mock-up in the chat first): the shape and its keys; Explain to Me slides the keys down and the sums come "in the window we had, with its scroll"; they stay until New Numbers. The computer as it was.
+- `CalcWindow.tsx`: `isHand()` = `(pointer: coarse)`, decides everything; the window (LinesScroll in it) opens in 1 s, the page glides only as far as the shape, the window and the voice's box (`VOICE_ROOM` 190) take; `mark` = a new line: the window follows it down; `useCloseCalc` closes it as the board is made again.
+- `VolumeBoard`: `hand` — no sums at rest, `fill` off, the picture's height from what the keys leave (`handH`), lines past `S.f` are not drawn at all in the window; `over` (after "Done!"): the shape turns, Build it, Unfold it work again, the sums staying (`netBy`: the net stays open until it is touched). While it explains the keys are `inert`, dimmed.
+- `VolSpinControls` `touch`: the three sliders on one row, the axes right under them. Names everywhere, the computer too: **Y axis, X axis, Z axis** (were "its axis (Y)", "X", "Z (facing you)").
+- stickFig `calcWindow()`: WandPointer moves that window, not the page; `data-follow-hold` keeps the page still. How to use skips the stop about the formulas where there are none at rest (voStops, arStops `skip`).
+- Compared: the computer (1440×900) Volume and Areas = the old ones but for the three names. Made-up touch screens 412×860, 360×700, 844×390, 820×1180, 1180×820: cylinder, pyramid, cone, cube; the newest line always in sight; the tour of Volume on 412×860 to its end. TO CONFIRM by Julian: a real phone, the real voice.
+- Pyramids: the row of bases pushes the keys down on an upright phone (sliders and axes in sight, the rest a little lower).
+
 ### 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec)
 Julian: on his phone the first swipe on a turned card only turned it back, the second one moved the carousel; wanted: the drum goes round and the card turns back at the same time.
 - Cause: the back of a card scrolls by itself (`overflow: auto`), so the stage's `touch-action: pan-y` doesn't reach it: the browser took the sideways swipe for a scroll and sent `pointercancel`. **Anything that scrolls inside a swiped thing needs its own `touch-action`.**
