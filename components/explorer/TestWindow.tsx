@@ -153,7 +153,7 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
             </button>
           )}
           {/* (it. 826) sideways, an open lesson: its own title and parts take this row (the operation's name is above) */}
-          <div className={`text-xs font-black uppercase tracking-[0.2em] ${(kind === 'Lessons' && backLabel === 'Back to Lessons') || landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
+          <div data-frame-name className={`text-xs font-black uppercase tracking-[0.2em] ${(kind === 'Lessons' && backLabel === 'Back to Lessons') || landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
           {/* (it. 826) sideways, an open lesson: its parts take this row's right side — Reset / How to use stay on the list */}
           {extra && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}

@@ -122,6 +122,6 @@ export function makeIv(kind: IvKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const IV_LEVELS: { id: string; label: string; color: string; kinds: IvKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['in', 'read', 'inEnd'], lv: 0, what: 'in or out, reading the picture' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['read', 'inEnd', 'toRule', 'toName', 'count'], lv: 1, what: 'rules, brackets, whole numbers' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['toRule', 'ray', 'rayIn', 'count', 'length'], lv: 2, what: 'infinity, below zero, how long' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['toName', 'ray', 'count', 'biggest', 'length', 'story'], lv: 3, what: 'everything, and stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['toRule', 'ray', 'rayIn', 'count', 'length'], lv: 2, what: 'infinity, below zero, how long' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['toName', 'ray', 'count', 'biggest', 'length', 'story'], lv: 3, what: 'everything, and stories' },
 ];

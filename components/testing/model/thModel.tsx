@@ -119,6 +119,6 @@ export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const TH_LEVELS: { id: string; label: string; color: string; kinds: ThKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['readTenths', 'readHund', 'digits'], lv: 0, what: 'tenths and hundredths in the square, the digits' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['readHund', 'digits', 'toFrac', 'fromFrac', 'line'], lv: 1, what: 'decimals and fractions, the number line' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['toFrac', 'fromFrac', 'line', 'addFrac', 'compare'], lv: 2, what: 'hundredths on the line, 3/10 + 4/100, comparing' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['compare', 'addFrac', 'money', 'fromFrac', 'line'], lv: 3, what: 'tricky comparing, money, everything' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['toFrac', 'fromFrac', 'line', 'addFrac', 'compare'], lv: 2, what: 'hundredths on the line, 3/10 + 4/100, comparing' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['compare', 'addFrac', 'money', 'fromFrac', 'line'], lv: 3, what: 'tricky comparing, money, everything' },
 ];

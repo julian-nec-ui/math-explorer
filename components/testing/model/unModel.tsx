@@ -103,6 +103,6 @@ export function makeUn(kind: UnKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const UN_LEVELS: { id: string; label: string; color: string; kinds: UnKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['both', 'either', 'cap'], lv: 0, what: 'in both, in one, what they share' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['cap', 'cup', 'capIn', 'cupIn', 'sign'], lv: 1, what: '∩ and ∪, one inside the other' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cap', 'cup', 'capFar', 'cupFar', 'count'], lv: 2, what: 'touching, apart, whole numbers' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['capFar', 'cupFar', 'capRay', 'cupRay', 'count', 'story'], lv: 3, what: 'infinity, everything, and stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['cap', 'cup', 'capFar', 'cupFar', 'count'], lv: 2, what: 'touching, apart, whole numbers' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['capFar', 'cupFar', 'capRay', 'cupRay', 'count', 'story'], lv: 3, what: 'infinity, everything, and stories' },
 ];

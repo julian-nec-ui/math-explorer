@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec)
+Julian: on his phone the first swipe on a turned card only turned it back, the second one moved the carousel; wanted: the drum goes round and the card turns back at the same time.
+- Cause: the back of a card scrolls by itself (`overflow: auto`), so the stage's `touch-action: pan-y` doesn't reach it: the browser took the sideways swipe for a scroll and sent `pointercancel`. **Anything that scrolls inside a swiped thing needs its own `touch-action`.**
+- site/css/carousels.css `.site-car-back { touch-action: pan-y }`; GradeCarousel: with a finger, more sideways than down is enough (1.5 times stays for the mouse).
+- Seen with made-up touches, old / new: 844×390, 412×860, 820×1180, 1180×820, swipes left, right, aslant: none of them moved the drum before, all do now; up and down still reads. The 12 mouse gestures of 1135 as before. TO CONFIRM by Julian: his phone.
+
 ### 1135 — Explore math: a small scroll bar on a turned card; it no longer turns back by itself (27 Dec)
 Julian: a turned card whose words don't fit said nothing about it. First a round arrow in the corner (shown, not liked), then his idea: a small bar ON the card's right edge, the line through its middle, in the edge's colour.
 - `site/CardScroll.tsx` + css at the end of site/css/carousels.css: 5 × 58 px, between the two round corners; only where the words don't fit. With a mouse only while it is over the card, back where it was left; on a touch screen always there (no hover).

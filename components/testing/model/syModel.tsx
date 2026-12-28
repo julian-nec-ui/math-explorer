@@ -82,6 +82,6 @@ export function makeSy(kind: SyKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const SY_LEVELS: { id: string; label: string; color: string; kinds: SyKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['read', 'check', 'count'], lv: 0, what: 'read the crossing, check a point, how many' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['read', 'count', 'substX', 'check'], lv: 1, what: 'substitution, how many from the graph' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['substX', 'substY', 'countEq', 'elim'], lv: 2, what: 'substitution, elimination, how many from the equations' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['story', 'elim', 'substY', 'countEq'], lv: 3, what: 'everything, with stories and negative solutions' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['substX', 'substY', 'countEq', 'elim'], lv: 2, what: 'substitution, elimination, how many from the equations' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['story', 'elim', 'substY', 'countEq'], lv: 3, what: 'everything, with stories and negative solutions' },
 ];

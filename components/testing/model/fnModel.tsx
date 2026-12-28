@@ -85,6 +85,6 @@ export function makeFn(kind: FnKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const FN_LEVELS: { id: string; label: string; color: string; kinds: FnKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['evaluate', 'table'], lv: 0, what: 'put a number in, fill a table' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['evaluate', 'table', 'isFunc', 'graph'], lv: 1, what: 'function or not, read a graph' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['linear', 'slope', 'yint', 'graph'], lv: 2, what: 'linear or not, slope, crossing the y-axis' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['rule', 'slope', 'evaluate', 'isFunc'], lv: 3, what: 'everything, the rule from a table' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['linear', 'slope', 'yint', 'graph'], lv: 2, what: 'linear or not, slope, crossing the y-axis' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['rule', 'slope', 'evaluate', 'isFunc'], lv: 3, what: 'everything, the rule from a table' },
 ];

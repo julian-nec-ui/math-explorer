@@ -239,6 +239,6 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const MT_LEVELS: { id: string; label: string; color: string; kinds: MtKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['coinValue', 'countSame', 'hourHand', 'minutes'], lv: 0, what: 'coins, counting by 5s and 10s, the hour, the minutes' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['countMix', 'countDollar', 'readClock', 'digitalHands', 'ampm'], lv: 1, what: 'mixed coins, a dollar, reading clocks, AM and PM' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['dollarForm', 'fewest', 'change', 'readClock', 'sayDigital', 'later', 'mil12to24'], lv: 2, what: '$ and ¢, fewest coins, change, later, 24-hour time' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['moreMoney', 'enough', 'change', 'readClock', 'noonMid', 'later', 'mil12to24', 'mil24to12'], lv: 3, what: 'everything: tricky coins, noon and midnight, 24-hour time both ways' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['dollarForm', 'fewest', 'change', 'readClock', 'sayDigital', 'later', 'mil12to24'], lv: 2, what: '$ and ¢, fewest coins, change, later, 24-hour time' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['moreMoney', 'enough', 'change', 'readClock', 'noonMid', 'later', 'mil12to24', 'mil24to12'], lv: 3, what: 'everything: tricky coins, noon and midnight, 24-hour time both ways' },
 ];

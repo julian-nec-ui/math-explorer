@@ -119,6 +119,6 @@ export function makeIqQ(kind: IqKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const IQ_LEVELS: { id: string; label: string; color: string; kinds: IqKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['words', 'true', 'line'], lv: 0, what: 'at least, at most, is it right' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['take', 'share', 'solve', 'line', 'true'], lv: 1, what: 'solving on the balance' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['solve', 'answer', 'keep', 'minus'], lv: 2, what: 'the answer as an interval, a minus' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['minus', 'answer', 'whole', 'story'], lv: 3, what: 'minus, whole numbers, stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['solve', 'answer', 'keep', 'minus'], lv: 2, what: 'the answer as an interval, a minus' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['minus', 'answer', 'whole', 'story'], lv: 3, what: 'minus, whole numbers, stories' },
 ];

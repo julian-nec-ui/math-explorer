@@ -117,8 +117,8 @@ export function makeLtQ(kind: LtKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const LT_LEVELS: { id: string; label: string; color: string; kinds: LtKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['like', 'add', 'take'], lv: 0, what: 'like terms, adding, taking away' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['add', 'take', 'mix', 'two'], lv: 1, what: 'x terms and numbers, two letters' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['mix', 'two', 'times', 'xx', 'brk'], lv: 2, what: 'times, x times x, brackets' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['two', 'xx', 'brk', 'value'], lv: 3, what: 'brackets and the value at x' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['mix', 'two', 'times', 'xx', 'brk'], lv: 2, what: 'times, x times x, brackets' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['two', 'xx', 'brk', 'value'], lv: 3, what: 'brackets and the value at x' },
 ];
 
 // ════════════════════ Short formulas ════════════════════
@@ -173,8 +173,8 @@ export function makeFmQ(kind: FmKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const FM_LEVELS: { id: string; label: string; color: string; kinds: FmKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['sqp', 'rule', 'mid'], lv: 0, what: 'the square of a sum' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['sqp', 'sqm', 'diff', 'mid'], lv: 1, what: 'the three formulas' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['sqm', 'diff', 'pq', 'rule'], lv: 2, what: 'bigger numbers, (x + p)(x + q)' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['pq', 'diff', 'value', 'mid'], lv: 3, what: 'the value at x, quick' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['sqm', 'diff', 'pq', 'rule'], lv: 2, what: 'bigger numbers, (x + p)(x + q)' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['pq', 'diff', 'value', 'mid'], lv: 3, what: 'the value at x, quick' },
 ];
 
 // ════════════════════ Factoring ════════════════════
@@ -221,8 +221,8 @@ export function makeFcQ(kind: FcKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const FC_LEVELS: { id: string; label: string; color: string; kinds: FcKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['common', 'num', 'xx'], lv: 0, what: 'the common factor' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['num', 'xx', 'two', 'sq'], lv: 1, what: 'two squares, a perfect square' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['two', 'sq', 'pair', 'pq'], lv: 2, what: 'the two numbers' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['pq', 'sq', 'two', 'num'], lv: 3, what: 'all of them, bigger numbers' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['two', 'sq', 'pair', 'pq'], lv: 2, what: 'the two numbers' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['pq', 'sq', 'two', 'num'], lv: 3, what: 'all of them, bigger numbers' },
 ];
 
 // ════════════════════ Algebraic fractions ════════════════════
@@ -275,8 +275,8 @@ export function makeAfQ(kind: AfKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const AF_LEVELS: { id: string; label: string; color: string; kinds: AfKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['zero', 'add', 'simp'], lv: 0, what: 'no 0 on the bottom, the same bottom' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['simp', 'cf', 'add', 'value'], lv: 1, what: 'simplifying' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['add2', 'mul', 'div', 'cf'], lv: 2, what: 'other bottoms, times, divided by' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['add2', 'div', 'mul', 'simp', 'zero'], lv: 3, what: 'all of them' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['add2', 'mul', 'div', 'cf'], lv: 2, what: 'other bottoms, times, divided by' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['add2', 'div', 'mul', 'simp', 'zero'], lv: 3, what: 'all of them' },
 ];
 
 // ════════════════════ Quadratic equations ════════════════════
@@ -324,8 +324,8 @@ export function makeQdQ(kind: QdKind, r: Rng = freshRng(), _lv = 1): ProbQ {
 export const QD_LEVELS: { id: string; label: string; color: string; kinds: QdKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['sq', 'check', 'both'], lv: 0, what: 'x² = c, is it an answer' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['both', 'two', 'sq', 'check'], lv: 1, what: 'a product is 0' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['two', 'delta', 'formula', 'count'], lv: 2, what: 'Δ and the formula' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['formula', 'count', 'square', 'two'], lv: 3, what: 'one or none, the formula' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['two', 'delta', 'formula', 'count'], lv: 2, what: 'Δ and the formula' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['formula', 'count', 'square', 'two'], lv: 3, what: 'one or none, the formula' },
 ];
 
 // ════════════════════ Square roots ════════════════════
@@ -369,6 +369,6 @@ export function makeRdQ(kind: RdKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const RD_LEVELS: { id: string; label: string; color: string; kinds: RdKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['sq', 'between', 'like'], lv: 0, what: 'the root of a square, like roots' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['out', 'in', 'like', 'cmp'], lv: 1, what: 'taking out, putting in' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['mixlike', 'mul', 'div', 'rat'], lv: 2, what: 'times, divided by, no root on the bottom' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['mixlike', 'rat', 'conj', 'cmp', 'div'], lv: 3, what: 'the other half, bigger numbers' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['mixlike', 'mul', 'div', 'rat'], lv: 2, what: 'times, divided by, no root on the bottom' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['mixlike', 'rat', 'conj', 'cmp', 'div'], lv: 3, what: 'the other half, bigger numbers' },
 ];

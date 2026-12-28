@@ -12,7 +12,7 @@ import { Ok, hlOf } from './askUi';
 const HlS = hlOf('bg-[#5fd0a5]/[0.2] shadow-[inset_0_-0.14em_0_rgba(95,208,165,0.8)]'), HlW = hlOf('bg-[#c3a8ff]/[0.2] shadow-[inset_0_-0.14em_0_rgba(195,168,255,0.8)]');
 const N = ({ s }: { s: string }): ReactElement => <span className="whitespace-nowrap">{s}</span>;
 type Lv = { id: string; label: string; color: string; lv: number; what: string };
-const LEVEL: Pick<Lv, 'id' | 'label' | 'color' | 'lv'>[] = [{ id: 'beginner', label: 'Beginner', color: '#4ade80', lv: 0 }, { id: 'medium', label: 'Medium', color: '#38bdf8', lv: 1 }, { id: 'advanced', label: 'Advanced', color: '#f59e0b', lv: 2 }, { id: 'pro', label: 'Pro', color: '#f472b6', lv: 3 }];
+const LEVEL: Pick<Lv, 'id' | 'label' | 'color' | 'lv'>[] = [{ id: 'beginner', label: 'Beginner', color: '#4ade80', lv: 0 }, { id: 'medium', label: 'Medium', color: '#38bdf8', lv: 1 }, { id: 'advanced', label: 'Advanced', color: '#a78bfa', lv: 2 }, { id: 'pro', label: 'Pro', color: '#fbbf24', lv: 3 }];
 
 // ════════════════════ Flat Shapes ════════════════════
 export type ShKind = 'around' | 'rect' | 'side' | 'para' | 'tri' | 'trap' | 'circ' | 'disc' | 'twin';

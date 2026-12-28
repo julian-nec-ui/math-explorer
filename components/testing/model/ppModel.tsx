@@ -80,6 +80,6 @@ export function makePp(kind: PpKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const PP_LEVELS: { id: string; label: string; color: string; kinds: PpKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['findK', 'missY'], lv: 0, what: 'k from a table, the missing y' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['findK', 'missY', 'missX', 'isProp'], lv: 1, what: 'missing x or y, proportional or not' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['graphK', 'equation', 'solve', 'isProp'], lv: 2, what: 'k from a graph, y = kx, solving a proportion' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['solve', 'unitRate', 'missX', 'equation'], lv: 3, what: 'everything, with stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['graphK', 'equation', 'solve', 'isProp'], lv: 2, what: 'k from a graph, y = kx, solving a proportion' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['solve', 'unitRate', 'missX', 'equation'], lv: 3, what: 'everything, with stories' },
 ];

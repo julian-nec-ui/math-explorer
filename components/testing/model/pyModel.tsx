@@ -100,6 +100,6 @@ export function makePy(kind: PyKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const PY_LEVELS: { id: string; label: string; color: string; kinds: PyKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['square', 'root', 'sumSq'], lv: 0, what: 'squares, square roots, a² + b²' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['sumSq', 'findC', 'root'], lv: 1, what: 'the hypotenuse' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['findC', 'findLeg', 'isRight'], lv: 2, what: 'a missing leg, right triangle or not' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['findLeg', 'ladder', 'distance', 'isRight'], lv: 3, what: 'everything, with ladders and grids' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['findC', 'findLeg', 'isRight'], lv: 2, what: 'a missing leg, right triangle or not' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['findLeg', 'ladder', 'distance', 'isRight'], lv: 3, what: 'everything, with ladders and grids' },
 ];

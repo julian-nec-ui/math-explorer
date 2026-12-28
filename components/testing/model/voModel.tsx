@@ -270,6 +270,6 @@ function voQ(kind: VoKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const VO_LEVELS: { id: string; label: string; color: string; kinds: VoKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['base', 'cyl', 'third'], lv: 0, what: 'the base, cylinders, a cone as a third' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['cyl', 'diam', 'third', 'cone', 'cube'], lv: 1, what: 'cylinders, cones and cubes, the diameter' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cone', 'sphere', 'findH', 'compare', 'pyramid', 'pbase', 'pbase2', 'frcone', 'frpyr'], lv: 2, what: 'spheres, pyramids on any base, frustums, the height' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['sphere', 'findH', 'story', 'slant', 'pbase', 'pbase2', 'frcone', 'frpyr', 'frbase', 'frslant', 'frpslant'], lv: 3, what: 'frustums and their slants, stories, bigger numbers' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['cone', 'sphere', 'findH', 'compare', 'pyramid', 'pbase', 'pbase2', 'frcone', 'frpyr'], lv: 2, what: 'spheres, pyramids on any base, frustums, the height' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['sphere', 'findH', 'story', 'slant', 'pbase', 'pbase2', 'frcone', 'frpyr', 'frbase', 'frslant', 'frpslant'], lv: 3, what: 'frustums and their slants, stories, bigger numbers' },
 ];

@@ -94,6 +94,6 @@ export function makeRa(kind: RaKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const RA_LEVELS: { id: string; label: string; color: string; kinds: RaKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['read', 'table', 'scaleMiss'], lv: 0, what: 'read a ratio, ratio tables, × 2 or × 3' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['read', 'table', 'scaleMiss', 'equalQ', 'part'], lv: 1, what: 'equal ratios, part of the whole' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['simplify', 'unitRate', 'part', 'equalQ', 'table'], lv: 2, what: 'the simplest form, the unit rate' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['total', 'unitRate', 'simplify', 'scaleMiss'], lv: 3, what: 'sharing a total, rates, both ways' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['simplify', 'unitRate', 'part', 'equalQ', 'table'], lv: 2, what: 'the simplest form, the unit rate' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['total', 'unitRate', 'simplify', 'scaleMiss'], lv: 3, what: 'sharing a total, rates, both ways' },
 ];

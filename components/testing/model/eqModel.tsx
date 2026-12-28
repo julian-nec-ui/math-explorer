@@ -81,6 +81,6 @@ export function makeEq(kind: EqKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const EQ_LEVELS: { id: string; label: string; color: string; kinds: EqKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['balance', 'addOne', 'mulOne'], lv: 0, what: 'balances and one-step equations' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['twoStep', 'addOne', 'mulOne', 'check'], lv: 1, what: 'two steps, checking an answer' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['twoStep', 'minus', 'check'], lv: 2, what: 'two steps with − and bigger numbers' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['both', 'story', 'minus', 'twoStep'], lv: 3, what: 'x on both sides, stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['twoStep', 'minus', 'check'], lv: 2, what: 'two steps with − and bigger numbers' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['both', 'story', 'minus', 'twoStep'], lv: 3, what: 'x on both sides, stories' },
 ];

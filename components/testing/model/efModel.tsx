@@ -123,6 +123,6 @@ export function makeEf(kind: EfKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const EF_LEVELS: { id: string; label: string; color: string; kinds: EfKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['missNum', 'missDen'], lv: 0, what: 'the missing number, × 2 or × 3, with bars' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['missNum', 'missDen', 'equalQ'], lv: 1, what: 'the missing number up to × 5, equal or not' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['divide', 'simplify', 'compareSame', 'equalQ'], lv: 2, what: 'making it simpler, comparing with the same bottom' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['simplify', 'compareDiff', 'half', 'missDen'], lv: 3, what: 'the simplest form, any two compared, one half' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['divide', 'simplify', 'compareSame', 'equalQ'], lv: 2, what: 'making it simpler, comparing with the same bottom' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['simplify', 'compareDiff', 'half', 'missDen'], lv: 3, what: 'the simplest form, any two compared, one half' },
 ];

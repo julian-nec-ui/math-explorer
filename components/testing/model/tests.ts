@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { groupsOf, groupSize, fopOf, gcd, fracCalc, resultOf, isMul2, partialsOf, mul2Widths, decOf, columnsOf, carriesOf, hasCarry, type Level, type Group, type Op, type Question } from './additionModel';
+import { groupsOf, sharesOf, fopOf, gcd, fracCalc, resultOf, isMul2, partialsOf, mul2Widths, decOf, columnsOf, carriesOf, hasCarry, type Level, type Group, type Op, type Question } from './additionModel';
 import { makeQuestion } from './make';
 import { smallFromBig, makeChoices } from './choices';
 
@@ -55,11 +55,12 @@ export function makeDemo(level: Level, op: Op = 'add', dm = false, sg = false): 
   return [...groupsOf(level).map(g => pick(g, false)), ...groupsOf(level, true).map(g => pick(g, true))];
 }
 
-export function makeTest(level: Level, choice = false, float = false, op: Op = 'add', dm = false, sg = false): Question[] {
+export function makeTest(level: Level, choice = false, float = false, op: Op = 'add', dm = false, sg = false, count = 10): Question[] {
   const used = new Set<string>();
   // (multiplication, division: whole numbers for now — their decimal numbers come later, it. 308 / 309)
   const fl = float && op !== 'mul' && op !== 'div' && op !== 'frac';
-  return groupsOf(level, fl, op).flatMap(g => Array.from({ length: groupSize(g) }, () => {
+  const gs = groupsOf(level, fl, op), shares = sharesOf(gs, count);
+  return gs.flatMap((g, i) => Array.from({ length: shares[i] }, () => {
     const q = makeQuestion(g, used, fl ? level : undefined, op, dm, sg);
     return choice ? { ...q, choice: makeChoices(q) } : q;
   }));

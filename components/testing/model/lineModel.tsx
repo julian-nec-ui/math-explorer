@@ -144,6 +144,6 @@ export function makeLine(kind: LineKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const LINE_LEVELS: { id: string; label: string; color: string; kinds: LineKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['point', 'b', 'm', 'draw'], lv: 0, what: 'points, b, m, drawing a line' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['m', 'b', 'table', 'origin', 'taxi', 'yAt'], lv: 1, what: 'tables, y = mx, a taxi, y for x' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['steep', 'onLine', 'frac', 'two', 'yAt'], lv: 2, what: 'steeper, on the line, fraction slopes, two points' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['frac', 'two', 'flat', 'neg', 'onLine', 'table', 'taxi'], lv: 3, what: 'everything, flat lines and lines going down' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['steep', 'onLine', 'frac', 'two', 'yAt'], lv: 2, what: 'steeper, on the line, fraction slopes, two points' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['frac', 'two', 'flat', 'neg', 'onLine', 'table', 'taxi'], lv: 3, what: 'everything, flat lines and lines going down' },
 ];

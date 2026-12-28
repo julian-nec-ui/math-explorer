@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1150) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1151) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -13,7 +13,7 @@ where). The newest entries are in the Journal at the very bottom.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
 5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
 6. The next request = the last iteration + 1 (line 5).
-7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), the voice on "r′", "B′".
+7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum under a finger (it. 1151), the voice on "r′", "B′".
 
 ### 0b. Repere (Julian, 17 Dec 2026)
 Secțiunea „Repere” (înainte de Decisions) e permanentă: nu se șterge și nu se mută în history. După orice schimbare
@@ -115,6 +115,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
 | Show me how | testing/TestDemo.tsx, demoSteps.tsx; demo/: a subject's steps, useDemoPlay.tsx (it plays), useDemoHint.ts (Press Play), demoMoves.ts, demoParts.tsx, demoControls.tsx |
+| **Tests: the levels on the drum** (what comes before a test, every subject) | testing/reel/: LevelReel.tsx (the page's part), drum.ts (the engine: layout, drawing, gestures), reel.css, reelWords.ts (each subject's shields), basicWords.ts (the five operations'), reelIcons.ts, ReelOption.tsx; who may have 15 / 20 questions: roadmap/grades.ts `manyQuestions` |
 | **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx + runningBoxes.tsx (the boxes of the answer), TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
 | the questions | testing/model/: columns additionModel, make, choices, tests; a subject <xx>Model.tsx (ar ef eq fn iq iv line mt pp prob pv py ra sy th un vo; Algebra's g8Model) |
 | **Exported PDF** | testing/pdf/: the windows ExportPdf (lessons), TestPdf (tests); what they do and show alike: useExportRun, ExportParts; the pages: LessonPages, TestPages, pdfPage (A4, tools); PdfContents, PdfIcon, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
@@ -296,6 +297,16 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R30 — ⚠ TESTING: cele patru niveluri pe un TAMBUR ca la păcănele, la toate materiile; 10 / 15 / 20 de întrebări; culorile ca la jocuri (it. 1151, 28 Dec 2026)
+Cerut de Julian, ales pe mostre. Unde: `components/testing/reel/` (harta, §2). Un singur tambur pentru toate: `probTry.tsx` (materiile) și `TestSetup.tsx` (cele cinci operații).
+- **Tamburul** (`drum.ts`, fără React): se rotește de sus în jos; la intrare vine rotindu-se (2,3 s) și se oprește pe Beginner; se vede mereu că mai e unul deasupra. Un gest = un nivel (deget, mouse, trackpad, săgeți, scara cu iconițe). La întoarcerea din test sau din Show me how nu se mai rotește, rămâne nivelul.
+- **Lumina și textul** (`link`, roata `lag`): lumina alunecă pe scară și își schimbă culoarea, textul coboară ca un tambur mic, ~0,7 s, la fel pentru toate patru. Fără salturi, fără alte direcții.
+- **Culorile nivelurilor**, aceleași peste tot (scut, test, rezultate, PDF): verde #4ade80, albastru #38bdf8, violet #a78bfa, auriu #fbbf24. Roșul rămâne pentru greșit.
+- **Întrebările**: până la clasa a 5-a mereu 10; de la clasa a 6-a 10, 15 sau 20 (`manyQuestions`: clasa aleasă, altfel prima clasă a materiei). Alt nivel = iar 10. Cele cinci operații aveau 18: acum aceeași regulă, `sharesOf` împarte grupele, fiecare tip apare. `makeRound` nu mai repetă aceeași întrebare cât timp nivelul mai are altele (Formulas, Proportions, Waves la Beginner nu au 20).
+- **Cuvintele** de pe scuturi spun ce întreabă nivelul (`kinds` din model): titlu ≤ 18 litere, explicația ≤ 29, exemplul ≤ 30. Schimbi întrebările → schimbi și scutul. **O materie nouă fără intrare în `REEL_WORDS` cade la Testing.**
+- **Așezarea** (`build`): lângă tambur pe calculator și pe tableta culcată, sub el pe tableta și telefonul în picioare; pe calculator 3 lucruri unul lângă altul, altfel unul sub altul. Când nu e loc pe înălțime pleacă pe rând: exemplele, propoziția, explicațiile mici, subsolul (`s1`–`s6`). Pe telefon opțiunile operațiilor sunt un singur buton fiecare (`cmp`). Pentru deget: butoane 44 px, iconițele și numerele ~40 px.
+- **Capcane**: măsurarea se face într-o copie pusă pe pagină (`lab`), pentru că fereastra vine cu animație și e strâmbă atunci; umbra de pe tambur e un singur strat (`shade`), nu una pe fâșie (se redesena totul la fiecare cadru); Georgia de pe Mac e mai lată decât fontul din testele din cloud, deci exemplul se micșorează singur lângă titlu (`--f2`).
 
 ### R29 — ⚠ FEREASTRA EXPLICAȚIEI pe calculator și PROPORȚIILE tablelor (it. 1146, 28 Dec 2026)
 Cerut de Julian; valabil pentru toate materiile de pe tabla comună (`boardShell.tsx`), Volume și Areas.
@@ -545,7 +556,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 ### R10 — Un subiect nou (clasa 1–8): rețeta folosită de la Place value la Volume (it. 822–835, 902–913, 943–952)
 - Pașii, fiecare o iterație: (1) machetă în chat → (2) tabla `operations/.../XxxBoard.tsx` cu Explain to Me (voce, cuvinte verzi, Pause / « »), înregistrată în `operations/registry.tsx` (lazy prin `B`) → (3) lecțiile `testing/lessons/lessonsXxx.tsx` (Learn / Show me / Try it) + pozele `testing/pics/xxPics.tsx` → (4) testele: `testing/model/xxModel.tsx` (Maker, niveluri Beginner…Pro, la Advanced / Pro poza nu arată răspunsul — it. 905) + store propriu în lib/testStore.ts → (5) How to use (`explorer/tours/xxStops.ts`) → (6) verificare pe toate ecranele + PDF. Apoi: grades.ts, roadmapScript T[g] (OPEN), GradeCarousel SCHOOLS (numărul lecțiilor).
 - Tablele cu card (Place Value … Volume) au pe desk `desk:pt-[52px]` și ControlsColumn `CARD_UP` (it. 951) — un subiect nou cu card face la fel.
-- probTry.tsx e generalizat (make, levels, store) — testele noilor subiecte îl refolosesc (it. 704).
+- probTry.tsx e generalizat (make, levels, store) — testele noilor subiecte îl refolosesc (it. 704). ⚠ Din it. 1151 materia are nevoie și de scuturile ei: `testing/reel/reelWords.ts` (R30).
 
 ### R9 — Export PDF (it. 839–841, 879, 888–892, 947–948; ⚠ schimbări mari 1116–1126)
 - ⚠⚠ **IMPORTANT (Julian, 26 Dec 2026) — NIMIC NU SE TERMINĂ PREA REPEDE CA SĂ FIE VĂZUT.** Când aplicația lucrează la ceva (numără pagini, exportă), omul trebuie să vadă că se lucrează și apoi că s-a terminat, **chiar dacă sunt doar 3–4 pagini și treaba e gata pe loc**. O animație care clipește și dispare e ca și cum nu s-ar fi întâmplat nimic. Minimele de acum, **de păstrat la orice export, și la unul nou**:
@@ -759,6 +770,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec)
+Julian: like a slot machine, shields full of explanations and icons, a finger, the trackpad or the mouse turn it; tuned with him on a sample first (width, the keys' place, the animation of the light and the words, the colours).
+- New: `testing/reel/` (R30). `probTry.tsx` and `TestSetup.tsx` show it in place of the four keys; `TestSetup.tsx` keeps the test's own choices beside the keys (Answers, Numbers, Result, Timer); its list of exercises is now what the shields say.
+- Questions: `manyQuestions` (grades.ts), `sharesOf` (additionModel.ts), `makeTest(…, count)`, `count` in useAdditionTest; `makeRound`: no question twice while the level has others. A test kept under way comes back with its own number of questions. The hint of the child's own pace goes by the time of one question, since tests have different lengths.
+- Gone: the rest of the old set-up of a retake (Again starts the same questions at once). Last results: three, none on a phone held sideways.
+- Looked at: all 30 subjects at 3 to 17 sizes, nothing cut; whole paths on Systems, Volume, Subtraction, Division; on localhost Systems, Fractions, Division, Factoring. To try by Julian: a real phone. Phones under 768 px wide held sideways (iPhone SE) scroll a little to the keys: the page's name and switch take two rows there.
+
 ### 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec)
 Julian: only the point, without its beat; on Systems of Equations the beat much smaller and slower. `GraphPoint` (`beat`): 4.8 s (was 2.4), the ring +9% (was +32%), the light half as strong. Quadratic's two answers no longer beat.
 Then: with each beat a black, metallic wave (`WAVE`): a dot in the centre, a ring that opens to the point's edge and is gone there, the centre white again behind it. The drawing board of Systems: three beats of the same size, then still.
@@ -853,9 +871,3 @@ Julian: on a phone and a tablet, both ways, the keys that turn and build the sha
 - stickFig `calcWindow()`: WandPointer moves that window, not the page; `data-follow-hold` keeps the page still. How to use skips the stop about the formulas where there are none at rest (voStops, arStops `skip`).
 - Compared: the computer (1440×900) Volume and Areas = the old ones but for the three names. Made-up touch screens 412×860, 360×700, 844×390, 820×1180, 1180×820: cylinder, pyramid, cone, cube; the newest line always in sight; the tour of Volume on 412×860 to its end. TO CONFIRM by Julian: a real phone, the real voice.
 - Pyramids: the row of bases pushes the keys down on an upright phone (sliders and axes in sight, the rest a little lower).
-
-### 1136 — Explore math, touch screens: one swipe on a turned card goes to the next one, as on a computer (27 Dec)
-Julian: on his phone the first swipe on a turned card only turned it back, the second one moved the carousel; wanted: the drum goes round and the card turns back at the same time.
-- Cause: the back of a card scrolls by itself (`overflow: auto`), so the stage's `touch-action: pan-y` doesn't reach it: the browser took the sideways swipe for a scroll and sent `pointercancel`. **Anything that scrolls inside a swiped thing needs its own `touch-action`.**
-- site/css/carousels.css `.site-car-back { touch-action: pan-y }`; GradeCarousel: with a finger, more sideways than down is enough (1.5 times stays for the mouse).
-- Seen with made-up touches, old / new: 844×390, 412×860, 820×1180, 1180×820, swipes left, right, aslant: none of them moved the drum before, all do now; up and down still reads. The 12 mouse gestures of 1135 as before. TO CONFIRM by Julian: his phone.

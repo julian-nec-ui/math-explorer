@@ -5,16 +5,17 @@
 //   3 digits, with carry
 // "With carry": at least one column carries (a mix: sometimes one column, sometimes all of them).
 // Medium (Julian): 4, 5 and 6 digits; Advanced: 7, 8, 9; Pro: 10, 11, 12 — each 3 no carry then 3 with carry, 18 in all.
-// Each level has its colour (Julian): Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd (was #3f7876, #687e7d, #728d8d, #1188d4).
+// (it. 1151, Julian) a test has 10 questions now (from middle school up 15 or 20 too), shared out between these groups: sharesOf below; and
+// the levels have the same colours in every subject, as in games: green, blue, violet, gold.
 
 import { gcd } from '../../math/num';
 
 export type Level = 'beginner' | 'medium' | 'advanced' | 'pro';
 export const LEVELS: { id: Level; label: string; ready: boolean; color: string }[] = [
-  { id: 'beginner', label: 'Beginner', ready: true, color: '#dbaf57' },
-  { id: 'medium', label: 'Medium', ready: true, color: '#b3e798' },
-  { id: 'advanced', label: 'Advanced', ready: true, color: '#67c936' },
-  { id: 'pro', label: 'Pro', ready: true, color: '#0091bd' },
+  { id: 'beginner', label: 'Beginner', ready: true, color: '#4ade80' },
+  { id: 'medium', label: 'Medium', ready: true, color: '#38bdf8' },
+  { id: 'advanced', label: 'Advanced', ready: true, color: '#a78bfa' },
+  { id: 'pro', label: 'Pro', ready: true, color: '#fbbf24' },
 ];
 
 // (multiplication, it. 308) `bd`: the second number's digits (1, or 2 at Advanced / Pro); `n`: how many questions of
@@ -74,6 +75,13 @@ const FOPS: Record<Level, readonly (readonly [FOp, number])[]> = {
 const fracGroups = (level: Level): Group[] => FOPS[level].map(([fop, n]) => ({ digits: 1, carry: fop === 'sub', n, fk: FK[level], fop }));
 export const groupsOf = (level: Level, float = false, op: Op = 'add'): Group[] => (op === 'frac' ? fracGroups(level) : op === 'div' ? DIV_GROUPS[level] : op === 'mul' ? MUL_GROUPS[level] : float ? GROUPS[level].map(g => ({ ...g, digits: Math.max(2, g.digits) })) : GROUPS[level]);
 export const groupSize = (g: Group): number => g.n ?? PER_GROUP;
+// (it. 1151, Julian: 10 questions, or 15 / 20 from middle school up) how many of each group in a test of `count`: as the groups' own sizes
+// (they make 18), at least one of each, the first ones taking what is left over
+export const sharesOf = (gs: readonly Group[], count: number): number[] => {
+  const all = gs.reduce((n, g) => n + groupSize(g), 0), out = gs.map(g => Math.max(1, Math.floor((count * groupSize(g)) / all)));
+  for (let i = 0, left = count - out.reduce((a, b) => a + b, 0); left > 0; i = (i + 1) % gs.length, left--) out[i]++;
+  return out;
+};
 export const decimalsLabel = (level: Level): string => {
   const [lo, hi] = FLOAT_DECIMALS[level];
   return lo === hi ? `${lo} decimal${lo > 1 ? 's' : ''}` : `${lo}–${hi} decimals`;

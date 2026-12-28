@@ -165,6 +165,6 @@ function arQ(kind: ArKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const AR_LEVELS: { id: string; label: string; color: string; kinds: ArKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['net', 'cube', 'cylSide'], lv: 0, what: 'nets, cubes, the side of a cylinder' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['net', 'cube', 'cylSide', 'cyl', 'sphere'], lv: 1, what: 'whole cylinders, spheres' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['cyl', 'sphere', 'coneSide', 'cone', 'pyramid'], lv: 2, what: 'cones and pyramids' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['cone', 'pyramid', 'pyramidH', 'back', 'story'], lv: 3, what: 'Pythagoras first, backwards, and stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['cyl', 'sphere', 'coneSide', 'cone', 'pyramid'], lv: 2, what: 'cones and pyramids' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['cone', 'pyramid', 'pyramidH', 'back', 'story'], lv: 3, what: 'Pythagoras first, backwards, and stories' },
 ];

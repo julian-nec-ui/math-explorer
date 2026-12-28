@@ -32,6 +32,8 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   // (multiplication by 2 digits: the partial rows are kept where the carries are)
   const mw = (q: Question) => (isMul2(q) ? 'partials' : markWord);
   const [level, setLevel] = useState<Level>('beginner');
+  // (it. 1151, Julian) how many questions: 10; from middle school up 15 or 20 too
+  const [count, setCount] = useState(10);
   const [timerOn, setTimerOn] = useState(false);
   const [mode, setMode] = useState<AnswerMode>('write');
   // (division, it. 309, Julian) the result with a remainder, or with decimals (up to 3)
@@ -168,7 +170,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     setDemo(null);
     const qs = retakeOf
       ? retakeOf.map(q => { const { choice, ...plain } = q; return mode === 'choice' ? { ...plain, choice: choice ?? makeChoices(plain) } : plain; })
-      : makeTest(level, mode === 'choice', float, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns);
+      : makeTest(level, mode === 'choice', float, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns, count);
     setRetakeOf(null);
     begin(qs);
   };
@@ -230,7 +232,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     setPending(null);
     setDemo(null);
     setRetakeOf(null);
-    setLevel(u.level); setMode(u.mode); setTimerOn(u.timerOn); setMinutesRaw(u.minutes);
+    setLevel(u.level); setCount(u.questions.length > 15 ? 20 : u.questions.length > 10 ? 15 : 10); setMode(u.mode); setTimerOn(u.timerOn); setMinutesRaw(u.minutes);
     setQuestions(u.questions);
     setAnswers(u.questions.map((_, i) => u.answers[i] ?? null));
     setCarries(u.questions.map((q, i) => u.carries[i] ?? Array.from({ length: carryBoxes(q) }, () => '')));
@@ -255,7 +257,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
 
   return {
     pending, resume, discardPending,
-    setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp, limit, bubble, closeBubble,
+    setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, count, setCount, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp, limit, bubble, closeBubble,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

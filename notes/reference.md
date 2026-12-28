@@ -4,7 +4,7 @@ Moved out of NOTES-CLAUDE.md on 3 Dec 2026 (it. 340), unchanged. Detailed behavi
 NOTES-CLAUDE.md wins if anything here contradicts it. Search here (grep) when working on one of these parts.
 
 ### 6. What the app is now (Testing mode — addition)
-- Levels: Beginner #dbaf57, Medium #b3e798, Advanced #67c936, Pro #0091bd (radio keys; unpressed keep their colour).
+- Levels (since it. 1151, every subject): green #4ade80, blue #38bdf8, violet #a78bfa, gold #fbbf24, on a drum (Repere R30); tests of 10 questions, from grade 6 also 15 or 20.
   Integer / Float (`useAdditionTest(problem.numberTypes.addition === 'float')`).
 - Float: decimals increase; from Medium the operands have different numbers of decimals; the point comes pre-placed.
   Dashed ghost 0s fill missing decimals.

@@ -124,6 +124,6 @@ export function makePlace(kind: PlaceKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const PLACE_LEVELS: { id: string; label: string; color: string; kinds: PlaceKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['count', 'tens', 'ones', 'build'], lv: 0, what: 'counting tens and ones, building a number' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['build', 'expanded', 'digit', 'compare', 'tenMore'], lv: 1, what: '40 + 7, what a digit is worth, comparing, 10 more' },
-  { id: 'advanced', label: 'Advanced', color: '#f59e0b', kinds: ['order', 'expanded', 'compare', 'tenMore', 'regroup'], lv: 2, what: 'tricky order, close numbers, 14 ones' },
-  { id: 'pro', label: 'Pro', color: '#f472b6', kinds: ['order', 'regroup', 'compare', 'digit', 'expanded', 'hundred'], lv: 3, what: 'everything, trading ones for a ten, 100' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['order', 'expanded', 'compare', 'tenMore', 'regroup'], lv: 2, what: 'tricky order, close numbers, 14 ones' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['order', 'regroup', 'compare', 'digit', 'expanded', 'hundred'], lv: 3, what: 'everything, trading ones for a ten, 100' },
 ];
